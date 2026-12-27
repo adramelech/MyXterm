@@ -89,7 +89,6 @@
 &lt;h3 id=&quot;behoben&quot;&gt;Behoben&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;macOS und Linux: Wurde ein Tab geschlossen, während seine Shell noch startete, konnte das ganze Programm einfrieren.&lt;/li&gt;
-&lt;li&gt;Windows portable: Das Update aus dem Programm heraus schloss es und änderte nichts (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;im-vergleich&quot;&gt;Im Vergleich&lt;/h2&gt;
 &lt;ul&gt;
@@ -99,7 +98,7 @@
 &lt;h2 id=&quot;update-von-0-1-x&quot;&gt;Update von 0.1.x&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;Holen Sie 1.0.0 von der &lt;a href=&quot;https://myxterm.org/de/download&quot;&gt;Downloadseite&lt;/a&gt; oder aktualisieren Sie mit Homebrew, Scoop oder Chocolatey. Im Microsoft Store kann es einige Tage länger dauern.&lt;/li&gt;
-&lt;li&gt;Portable Kopie unter Windows: Das Update aus dem Programm heraus sollte jetzt funktionieren, aber ein echtes Update wurde nicht ausprobiert. Passiert nichts, laden Sie 1.0.0 selbst herunter.&lt;/li&gt;
+&lt;li&gt;Portable Kopie unter Windows: Das Update aus dem Programm heraus funktioniert in 1.0.0 nicht. &lt;a href=&quot;https://myxterm.org/de/news/myxterm-1-0-1&quot;&gt;1.0.1&lt;/a&gt; behebt das.&lt;/li&gt;
 &lt;li&gt;Ihre Sessions und Einstellungen bleiben erhalten. Nachdem 1.0.0 Ihre Sessions gespeichert hat, kann 0.1.5 sie möglicherweise nicht mehr lesen.&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;Wir hatten dieses Release als 0.1.6 angekündigt. Eine 0.1.6 gibt es nicht.&lt;/p&gt;
@@ -194,6 +193,37 @@
 &lt;li&gt;Mehrere Monitore funktionieren unter macOS und Windows, nicht unter Linux. Wir haben sie unter Windows 11 ausprobiert, mit zwei Monitoren über dieses Gateway; unter macOS gibt es dafür nur automatisierte Tests. Der entfernte Computer braucht Windows 8.1, Windows Server 2012 R2 oder neuer.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;MyXterm 1.0.0 gibt es auf der &lt;a href=&quot;https://myxterm.org/de/download&quot;&gt;Downloadseite&lt;/a&gt;. Verhält sich Ihr Gateway anders? Schreiben Sie in den &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; oder &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;eröffnen Sie ein Issue&lt;/a&gt; mit dem Text unter Details, ohne Namen und Adressen. Korrekturen kommen meist innerhalb von Stunden bis Tagen.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0.1: Portable Kopien unter Windows aktualisieren sich</title>
+    <id>tag:myxterm.org,2026-12-27:de/news/myxterm-1-0-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/de/news/myxterm-1-0-1"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0.1 repariert das Update einer portablen Kopie unter Windows aus dem Programm heraus. Wer es braucht, wie es geht und was getestet wurde.</summary>
+    <content type="html">&lt;p&gt;MyXterm 1.0.1 ist da, am selben Tag wie 1.0.0. Es geht vor allem um einen Fehler: Eine &lt;strong&gt;portable Kopie unter Windows&lt;/strong&gt; konnte sich nicht aus dem Programm heraus aktualisieren (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;was-nicht-stimmte&quot;&gt;Was nicht stimmte&lt;/h2&gt;
+&lt;p&gt;Sie starteten das Update, MyXterm schloss sich, und die alte Version kam zurück. Der Updater legt die neuen Dateien zuerst in einen Arbeitsordner und tauscht sie dann ein. Diesen Ordner leerte er vor jeder Datei statt nur einmal. So blieb nur die letzte Datei übrig, und das Update brach ab.&lt;/p&gt;
+&lt;p&gt;Verloren ging nichts. Das Programm blieb auf der alten Version, Sitzungen und Einstellungen wurden nicht angefasst. In 1.0.0 hatten wir geschrieben, der Fehler sei behoben, ihn aber nicht mit einem echten Update geprüft. Das haben wir am Tag der Veröffentlichung getan und ihn dabei gefunden.&lt;/p&gt;
+&lt;h2 id=&quot;brauchen-sie-es&quot;&gt;Brauchen Sie es?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Ja&lt;/strong&gt;, wenn Sie das portable &lt;code&gt;.zip&lt;/code&gt; unter Windows benutzen.&lt;/li&gt;
+&lt;li&gt;Das &lt;code&gt;.msi&lt;/code&gt;, die Version aus dem Microsoft Store, Scoop, macOS und Linux haben diesen Fehler nicht.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;so-aktualisieren-sie&quot;&gt;So aktualisieren Sie&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Wählen Sie &lt;strong&gt;Hilfe &amp;gt; Nach Updates suchen&lt;/strong&gt;. Das geht ab Version 0.1.3, weil schon die neue Version die Installation übernimmt.&lt;/li&gt;
+&lt;li&gt;Oder laden Sie das &lt;code&gt;.zip&lt;/code&gt; von der &lt;a href=&quot;https://myxterm.org/de/download&quot;&gt;Downloadseite&lt;/a&gt; und entpacken Sie es über die alten Dateien. Den Ordner &lt;code&gt;data&lt;/code&gt; lassen Sie, wo er ist: Darin liegen Ihre Sitzungen.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;außerdem-in-1-0-1&quot;&gt;Außerdem in 1.0.1&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Ein abgebrochenes Update, etwa nach einem Stromausfall, wird beim nächsten Start rückgängig gemacht.&lt;/li&gt;
+&lt;li&gt;Eine Kopie ohne die Datei &lt;code&gt;MyXterm.portable&lt;/code&gt; bleibt so und findet deshalb ihre Sitzungen.&lt;/li&gt;
+&lt;li&gt;Team-Ordner lehnen eine Sitzung ab, deren Jump-Hosts versteckte Tabulatoren oder Zeilenumbrüche enthalten.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;was-getestet-wurde&quot;&gt;Was getestet wurde&lt;/h2&gt;
+&lt;p&gt;Unter Windows 11, mit einem gewöhnlichen Benutzerkonto und den echten Paketen, haben wir Kopien von 0.1.3, 0.1.5 und 1.0.0 aktualisiert. Alle Dateien waren neu, die Daten unverändert, und die alte Version blieb für den Weg zurück erhalten. USB-Sticks mit FAT oder exFAT wurden nicht ausprobiert. Die ganze Liste steht in den &lt;a href=&quot;https://myxterm.org/de/docs/changelog#v1.0.1&quot;&gt;Versionshinweisen&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Danke an alle, die solche Fehler melden. Bricht das Update bei Ihnen ab? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Eröffnen Sie ein Issue&lt;/a&gt; oder schreiben Sie in den &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. Korrekturen kommen meist innerhalb von Stunden bis Tagen.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>MyXterm ist im Microsoft Store</title>

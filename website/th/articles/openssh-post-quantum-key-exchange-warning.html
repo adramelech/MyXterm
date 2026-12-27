@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>แก้ SSH "not using a post-quantum key exchange" | MyXterm</title>
+  <meta name="description" content="คำเตือน OpenSSH &quot;not using a post-quantum key exchange algorithm&quot; หมายถึงอะไร วิธีแก้บนเซิร์ฟเวอร์ และวิธีปิดคำเตือนสำหรับหนึ่งโฮสต์">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/openssh-post-quantum-key-exchange-warning">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="แก้ SSH &quot;not using a post-quantum key exchange&quot; | MyXterm">
+  <meta property="og:description" content="คำเตือน OpenSSH &quot;not using a post-quantum key exchange algorithm&quot; หมายถึงอะไร วิธีแก้บนเซิร์ฟเวอร์ และวิธีปิดคำเตือนสำหรับหนึ่งโฮสต์">
+  <meta property="og:url" content="https://myxterm.org/th/articles/openssh-post-quantum-key-exchange-warning">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="แก้ SSH &quot;not using a post-quantum key exchange&quot; | MyXterm">
+  <meta name="twitter:description" content="คำเตือน OpenSSH &quot;not using a post-quantum key exchange algorithm&quot; หมายถึงอะไร วิธีแก้บนเซิร์ฟเวอร์ และวิธีปิดคำเตือนสำหรับหนึ่งโฮสต์">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "คำเตือนการแลกเปลี่ยนคีย์หลังยุคควอนตัม", "item": "https://myxterm.org/th/articles/openssh-post-quantum-key-exchange-warning"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "\"** WARNING: connection is not using a post-quantum key exchange algorithm\": ความหมายและวิธีดำเนินการ", "description": "คำเตือน OpenSSH \"not using a post-quantum key exchange algorithm\" หมายถึงอะไร วิธีแก้บนเซิร์ฟเวอร์ และวิธีปิดคำเตือนสำหรับหนึ่งโฮสต์", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/openssh-post-quantum-key-exchange-warning", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "การเชื่อมต่อ SSH ไม่ปลอดภัยหรือไม่ เมื่อเห็นคำเตือนเรื่องควอนตัม", "acceptedAnswer": {"@type": "Answer", "text": "ไม่ใช่สำหรับผู้โจมตีในปัจจุบัน เซสชันเข้ารหัสด้วยวิธีแลกเปลี่ยนคีย์แบบดั้งเดิมที่คอมพิวเตอร์ปัจจุบันไม่สามารถเจาะได้ คำเตือนเกี่ยวข้องกับการที่มีผู้บันทึกทราฟฟิกตอนนี้แล้วนำไปถอดรหัสในภายหลังด้วยคอมพิวเตอร์ควอนตัม จึงสำคัญที่สุดสำหรับข้อมูลที่ต้องเก็บเป็นความลับเป็นเวลาหลายปี"}}, {"@type": "Question", "name": "จะปิดคำเตือนเรื่องควอนตัมสำหรับโฮสต์เดียวได้อย่างไร", "acceptedAnswer": {"@type": "Answer", "text": "ใน ~/.ssh/config ให้เพิ่ม WarnWeakCrypto no-pq-kex ภายในบล็อก Host หรือ Match host สำหรับเซิร์ฟเวอร์นั้น หรือส่ง -o WarnWeakCrypto=no-pq-kex ในบรรทัดคำสั่ง การอัปเกรดเซิร์ฟเวอร์เป็น OpenSSH 9.0 หรือใหม่กว่าจะแก้ที่สาเหตุแทนที่จะปิดข้อความ"}}, {"@type": "Question", "name": "ทำไมจึงไม่เห็นคำเตือนบน macOS", "acceptedAnswer": {"@type": "Answer", "text": "macOS กำหนด KexAlgorithms ใน /etc/ssh/crypto.conf ให้ใช้ ecdh-sha2-nistp256 ก่อน ส่วน OpenSSH จะแสดงคำเตือนเมื่อไม่ได้กำหนด KexAlgorithms ในการกำหนดค่าเท่านั้น บน macOS 26.6 โปรแกรม ssh ที่มาพร้อมระบบตกลงใช้วิธีดั้งเดิมดังกล่าวโดยไม่มีคำเตือน แม้เชื่อมต่อกับเซิร์ฟเวอร์ที่รองรับ mlkem768x25519-sha256"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/openssh-post-quantum-key-exchange-warning" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/openssh-post-quantum-key-exchange-warning" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/openssh-post-quantum-key-exchange-warning" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/openssh-post-quantum-key-exchange-warning" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/openssh-post-quantum-key-exchange-warning" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/openssh-post-quantum-key-exchange-warning" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/openssh-post-quantum-key-exchange-warning" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/openssh-post-quantum-key-exchange-warning" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/openssh-post-quantum-key-exchange-warning" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/openssh-post-quantum-key-exchange-warning" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/openssh-post-quantum-key-exchange-warning" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/openssh-post-quantum-key-exchange-warning" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/articles/">บทความ</a> / คำเตือนการแลกเปลี่ยนคีย์หลังยุคควอนตัม</p>
+      <article class="doc guide">
+      <h1>"** WARNING: connection is not using a post-quantum key exchange algorithm": ความหมายและวิธีดำเนินการ</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-04">04/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>คำตอบสั้นๆ</strong> OpenSSH 10.1 และใหม่กว่าแสดงข้อความนี้เมื่อเลือกคีย์เซสชันด้วยอัลกอริทึมคลาสสิกแทนแบบหลังยุคควอนตัม การลงชื่อเข้าใช้ทำงานและไม่มีอะไรเสียในวันนี้ ประเด็นคือการบันทึก: ผู้ที่เก็บทราฟฟิกที่เข้ารหัสไว้ตอนนี้อาจถอดรหัสได้ในอีกหลายปีเมื่อมีคอมพิวเตอร์ควอนตัมขนาดใหญ่ วิธีแก้จริงอยู่ที่เซิร์ฟเวอร์ ซึ่ง OpenSSH 9.0 หรือใหม่กว่าเปิดการแลกเปลี่ยนคีย์หลังยุคควอนตัมตามค่าเริ่มต้น หากอัปเกรดเซิร์ฟเวอร์ไม่ได้ ให้ปิดคำเตือนเฉพาะโฮสต์นั้น</p>
+      </div>
+      <p>ข้อความทั้งหมดมี 3 บรรทัด:</p>
+      <pre data-i18n="skip"><code>** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html</code></pre>
+      <p>ปิดคำเตือนสำหรับเซิร์ฟเวอร์เดียวที่แก้ไม่ได้ ใน <code>~/.ssh/config</code>:</p>
+      <pre data-i18n="skip"><code>Match host old-server.example.com
+    WarnWeakCrypto no-pq-kex</code></pre>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#means">ความหมายของคำเตือน</a></li><li><a href="#server">แก้ไขบนเซิร์ฟเวอร์</a></li><li><a href="#client">ปิดคำเตือนบนไคลเอนต์</a></li><li><a href="#mac">บน Mac ไม่มีคำเตือนไม่ได้หมายความว่าใช้หลังยุคควอนตัม</a></li><li><a href="#myxterm">สิ่งที่ MyXterm มีให้</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="means">ความหมายของคำเตือน</h2>
+      <p>ทุกการเชื่อมต่อ SSH เริ่มด้วยการแลกเปลี่ยนคีย์: ทั้งสองฝั่งตกลงคีย์ลับสำหรับเซสชันโดยไม่ส่งคีย์ผ่านสาย วิธีแบบคลาสสิก (<code>curve25519-sha256</code>, <code>ecdh-sha2-nistp256</code>, กลุ่ม <code>diffie-hellman</code>) ปลอดภัยจากคอมพิวเตอร์ในปัจจุบัน คอมพิวเตอร์ควอนตัมที่ใหญ่เพียงพออาจทำลายการป้องกันนี้ได้</p>
+      <p data-i18n="fact">ยังไม่มีคอมพิวเตอร์เช่นนั้น หน้า OpenSSH เองระบุการประมาณ 5 ถึง 20 ปี ผู้สังเกตการณ์จำนวนมากคาดกลางทศวรรษ 2030 <a class="src" href="#s-pq">[1]</a> คำเตือนเกี่ยวกับสิ่งที่จะเกิดระหว่างนี้ ผู้โจมตีที่บันทึกเซสชันที่เข้ารหัสของคุณในวันนี้สามารถเก็บไว้และถอดรหัสเมื่อฮาร์ดแวร์มาถึง OpenSSH เรียกว่า <q>เก็บตอนนี้ ถอดรหัสภายหลัง</q> <a class="src" href="#s-pq">[1]</a></p>
+      <p>คำถามที่ควรถามจึงไม่ใช่ <q>ฉันกำลังถูกโจมตีหรือไม่</q> แต่เป็น <q>สิ่งที่ฉันส่งในเซสชันนี้จะยังสำคัญอีก 10 หรือ 15 ปีหรือไม่</q> รหัสผ่านที่พิมพ์ private key และไฟล์การกำหนดค่าที่คัดลอก รวมถึงข้อมูลลูกค้าที่เปิดดู ล้วนส่งผ่านเซสชันนี้</p>
+      <ul data-i18n="fact">
+        <li><strong>สิ่งที่ไม่ได้รับผลกระทบ:</strong> การลงชื่อเข้าใช้ host key และคีย์ผู้ใช้เป็นลายเซ็น การบันทึกลายเซ็นไว้ไม่สามารถนำมาใช้เข้าสู่ระบบภายหลังได้ OpenSSH ระบุว่าลายเซ็นไม่มีปัญหาเก็บไว้ก่อนแล้วถอดรหัสภายหลัง และวางแผนเพิ่มอัลกอริทึมลายเซ็นหลังยุคควอนตัมในอนาคต <a class="src" href="#s-pq">[1]</a></li>
+        <li><strong>วิธีแก้:</strong> การแลกเปลี่ยนคีย์แบบไฮบริด <code>mlkem768x25519-sha256</code> ผสาน ML-KEM ที่ทนต่อควอนตัมกับ X25519 แบบดั้งเดิม จึงแข็งแกร่งอย่างน้อยเท่ากับวิธีเดิม แม้ในอนาคตจะพบข้อบกพร่องในส่วนใหม่ <a class="src" href="#s-pq">[1]</a></li>
+      </ul>
+
+      <h2 id="server">แก้ไขที่เซิร์ฟเวอร์</h2>
+      <p data-i18n="fact">ข้อความเองระบุว่าอาจต้องอัปเกรดเซิร์ฟเวอร์ OpenSSH รองรับการแลกเปลี่ยนคีย์หลังยุคควอนตัมมาหลายปีแล้ว <a class="src" href="#s-pq">[1]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>OpenSSH 9.0</strong> (เมษายน 2022) ใช้ <code>sntrup761x25519-sha512</code> เป็นค่าเริ่มต้น</li>
+        <li><strong>OpenSSH 9.9</strong> เพิ่ม <code>mlkem768x25519-sha256</code> และ <strong>OpenSSH 10.0</strong> (9 เมษายน 2025) ใช้เป็นค่าเริ่มต้น <a class="src" href="#s-100">[2]</a></li>
+        <li><strong>OpenSSH 10.1</strong> (6 ตุลาคม 2025) เพิ่มคำเตือนและตัวเลือกควบคุมคำเตือนนี้ <a class="src" href="#s-101">[3]</a></li>
+      </ul>
+      <p>สิ่งที่ควรทำตามลำดับ:</p>
+      <ol>
+        <li>ตรวจสอบเวอร์ชันบนเซิร์ฟเวอร์ด้วย <code>ssh -V</code> หากต่ำกว่า 9.0 ให้อัปเกรด OpenSSH ผ่านตัวจัดการแพ็กเกจของระบบ หรืออัปเกรดระบบ</li>
+        <li>หากเวอร์ชันใหม่พอแต่ยังมีคำเตือน อาจมีการกำหนดรายการเก่าไว้ เรียกใช้ <code>sudo sshd -T | grep -i kexalgorithms</code> บนเซิร์ฟเวอร์ หากไม่มี <code>mlkem768x25519-sha256</code> และ <code>sntrup761x25519-sha512</code> ให้หาบรรทัด <code>KexAlgorithms</code> ใน <code>sshd_config</code> แล้วเอาออก หรือวางชื่อทั้งสองไว้เป็นลำดับแรก</li>
+        <li>เชื่อมต่อใหม่แล้วตรวจสอบวิธีที่ตกลงใช้ด้วย <code>ssh -v server 2&gt;&amp;1 | grep 'kex: algorithm'</code></li>
+      </ol>
+      <p>หากปลายทางไม่ใช่ OpenSSH (สวิตช์ อุปกรณ์จัดเก็บข้อมูล หรือบริการโฮสต์) รายการวิธีแลกเปลี่ยนคีย์ขึ้นกับผู้ผลิต ขอเฟิร์มแวร์ที่รองรับ <code>mlkem768x25519-sha256</code> และระหว่างนี้ถือว่าเป็นโฮสต์ที่คุณยังแก้ไขไม่ได้</p>
+
+      <h2 id="client">ปิดคำเตือนที่ไคลเอนต์</h2>
+      <p data-i18n="fact">ตัวเลือกคือ <code>WarnWeakCrypto</code> ค่า <code>no-pq-kex</code> จะปิดเฉพาะคำเตือนนี้ ส่วน <code>no</code> จะปิดคำเตือนการเข้ารหัสที่อ่อนแอทั้งหมด ค่าเริ่มต้นคือ <code>yes</code> <a class="src" href="#s-man">[4]</a> ควรเลือก <code>no-pq-kex</code> เพราะบันทึกการเผยแพร่ระบุว่าตัวเลือกนี้อาจครอบคลุมคำเตือนอื่นในอนาคต <a class="src" href="#s-101">[3]</a> ซึ่งคุณควรได้รับทราบ</p>
+      <p>จำกัดการตั้งค่านี้ไว้เฉพาะโฮสต์ที่จำเป็น หน้าเว็บ OpenSSH แสดงการใช้ภายในบล็อก <code>Match host</code> <a class="src" href="#s-pq">[1]</a> และบล็อก <code>Host</code> ก็ใช้งานได้เช่นกัน หากตั้งไว้ภายใต้ <code>Host *</code> จะซ่อนคำเตือนของเซิร์ฟเวอร์ที่แก้ไขได้ด้วย สำหรับการเชื่อมต่อครั้งเดียว:</p>
+      <pre data-i18n="skip"><code>ssh -o WarnWeakCrypto=no-pq-kex admin@old-server.example.com</code></pre>
+      <p data-i18n="fact"><strong>ข้อควรระวัง</strong> การตั้งค่า <code>KexAlgorithms</code> ด้วยตนเองทำให้คำเตือนหายไปด้วย แต่ไม่ได้ทำให้การเชื่อมต่อทนต่อควอนตัม ในซอร์สโค้ด OpenSSH 10.3 จะแสดงคำเตือนเมื่อไม่ได้กำหนด <code>KexAlgorithms</code> ในการกำหนดค่าเท่านั้น <a class="src" href="#s-src">[5]</a> หากเพิ่ม <code>KexAlgorithms +diffie-hellman-group14-sha1</code> สำหรับสวิตช์รุ่นเก่า ssh จะถือว่าคุณตั้งใจเลือกรายการนั้น และไม่แสดงคำเตือน</p>
+
+      <h2 id="mac">บน Mac การไม่มีคำเตือนไม่ได้หมายความว่าทนต่อควอนตัม</h2>
+      <p data-i18n="fact">ข้อควรระวังนี้มีผลกับ Mac ทุกเครื่องตั้งแต่ออกจากโรงงาน macOS มีค่าเริ่มต้นของตัวเองใน <code>/etc/ssh/crypto.conf</code> และบน macOS 26.6 ไฟล์นี้มี <code>KexAlgorithms ^ecdh-sha2-nistp256</code> ทำให้วิธีแลกเปลี่ยนคีย์ NIST P-256 แบบดั้งเดิมอยู่ลำดับแรก</p>
+      <p data-i18n="fact">เราตรวจสอบผลของการตั้งค่านี้เมื่อ 4 ธันวาคม 2026 บน macOS 26.6 ที่ใช้ <code>OpenSSH_10.3p1</code> กับเซิร์ฟเวอร์ OpenSSH ในเครื่องที่รองรับ <code>mlkem768x25519-sha256</code> โปรแกรม <code>ssh</code> ที่มาพร้อมระบบตกลงใช้ <code>ecdh-sha2-nistp256</code> และไม่แสดงคำเตือน คำสั่งเดียวกันที่มี <code>-F none</code> เพื่อไม่อ่านไฟล์การกำหนดค่าตกลงใช้ <code>mlkem768x25519-sha256</code> เมื่อเชื่อมต่อกับเซิร์ฟเวอร์ที่จำกัดไว้เฉพาะวิธีดั้งเดิม <code>-F none</code> แสดงคำเตือน แต่การกำหนดค่าเริ่มต้นไม่แสดง</p>
+      <p>หากต้องการแลกเปลี่ยนคีย์หลังยุคควอนตัมจาก Mac ทุกครั้งที่เซิร์ฟเวอร์รองรับ ให้ย้ายวิธีนี้ไปไว้ลำดับแรกใน <code>~/.ssh/config</code>:</p>
+      <pre data-i18n="skip"><code>Host *
+    KexAlgorithms ^mlkem768x25519-sha256</code></pre>
+      <p data-i18n="fact">เราทดลองการตั้งค่านี้เป็นตัวเลือกบรรทัดคำสั่ง (<code>-o</code>) แล้วการเชื่อมต่อใช้ <code>mlkem768x25519-sha256</code> คำเตือนยังไม่แสดงด้วยเหตุผลข้างต้น จึงควรตรวจสอบด้วย <code>ssh -v</code> แทนที่จะรอข้อความ</p>
+
+      <h2 id="myxterm">สิ่งที่ MyXterm มีให้</h2>
+      <p data-i18n="fact">MyXterm คือโปรแกรม SSH ฟรีและโอเพนซอร์สที่เราพัฒนา รุ่นเสถียรล่าสุดคือ <data class="rel" value="v1.0.1">v1.0.1</data> มีเอนจิน SSH 2 แบบ ซึ่งแตกต่างกันในเรื่องนี้</p>
+      <ul data-i18n="fact">
+        <li><strong>เอนจิน SSH ในตัว</strong> (ค่าเริ่มต้นบน Windows) เสนอ <code>mlkem768x25519-sha256</code> เป็นอันดับแรก ตามด้วย <code>curve25519-sha256</code> เส้นโค้ง NIST ECDH และกลุ่ม Diffie-Hellman แบบ SHA-2 โดยมีการทดสอบหน่วยกำหนดลำดับนี้ไว้ <a class="src" href="#s-client">[6]</a> เอนจินตกลงใช้วิธีไฮบริดกับ github.com และ gitlab.com ในการทดสอบการทำงานร่วมกันเมื่อ 28 พฤศจิกายน 2026 <a class="src" href="#s-interop">[7]</a> ไม่เสนอ <code>sntrup761x25519-sha512</code> ไม่แสดงคำเตือนเองเมื่อเซิร์ฟเวอร์รองรับเฉพาะการแลกเปลี่ยนคีย์แบบดั้งเดิม และแอปไม่แสดงอัลกอริทึมที่ตกลงใช้ ตั้งแต่เวอร์ชัน 1.0.0 เมื่อเซิร์ฟเวอร์กับ MyXterm ไม่มีอัลกอริทึมที่ใช้ร่วมกันได้ แท็บจะแสดงชื่อวิธีที่แต่ละฝ่ายเสนอ</li>
+        <li><strong>OpenSSH ของระบบ</strong> (ค่าเริ่มต้นบน macOS และ Linux) คือ <code>ssh</code> ของคุณเองในแท็บ คุณจะเห็นคำเตือนเหมือนกับในเทอร์มินัลทุกประการ บรรทัด <code>WarnWeakCrypto</code> ของคุณมีผล และบน Mac จะใช้ลำดับของ Apple ตามที่อธิบายไว้ข้างต้นเช่นกัน MyXterm ไม่เปลี่ยนการตั้งค่านี้ <a class="src" href="#s-features">[8]</a></li>
+      </ul>
+      <p data-i18n="fact">ยังไม่มีการตั้งค่าลำดับอัลกอริทึมแยกตามเซสชัน</p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-1">
+        <h3 id="faq-pq-1">การเชื่อมต่อ SSH ไม่ปลอดภัยหรือไม่ เมื่อเห็นคำเตือนเรื่องควอนตัม</h3>
+        <p>ไม่ใช่สำหรับผู้โจมตีในปัจจุบัน เซสชันเข้ารหัสด้วยวิธีแลกเปลี่ยนคีย์แบบดั้งเดิมที่คอมพิวเตอร์ปัจจุบันไม่สามารถเจาะได้ คำเตือนเกี่ยวข้องกับการที่มีผู้บันทึกทราฟฟิกตอนนี้แล้วนำไปถอดรหัสในภายหลังด้วยคอมพิวเตอร์ควอนตัม จึงสำคัญที่สุดสำหรับข้อมูลที่ต้องเก็บเป็นความลับเป็นเวลาหลายปี</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-2">
+        <h3 id="faq-pq-2">จะปิดคำเตือนเรื่องควอนตัมสำหรับโฮสต์เดียวได้อย่างไร</h3>
+        <p>ใน ~/.ssh/config ให้เพิ่ม WarnWeakCrypto no-pq-kex ภายในบล็อก Host หรือ Match host สำหรับเซิร์ฟเวอร์นั้น หรือส่ง -o WarnWeakCrypto=no-pq-kex ในบรรทัดคำสั่ง การอัปเกรดเซิร์ฟเวอร์เป็น OpenSSH 9.0 หรือใหม่กว่าจะแก้ที่สาเหตุแทนที่จะปิดข้อความ</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-3">
+        <h3 id="faq-pq-3">ทำไมจึงไม่เห็นคำเตือนบน macOS</h3>
+        <p>macOS กำหนด KexAlgorithms ใน /etc/ssh/crypto.conf ให้ใช้ ecdh-sha2-nistp256 ก่อน ส่วน OpenSSH จะแสดงคำเตือนเมื่อไม่ได้กำหนด KexAlgorithms ในการกำหนดค่าเท่านั้น บน macOS 26.6 โปรแกรม ssh ที่มาพร้อมระบบตกลงใช้วิธีดั้งเดิมดังกล่าวโดยไม่มีคำเตือน แม้เชื่อมต่อกับเซิร์ฟเวอร์ที่รองรับ mlkem768x25519-sha256</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านเมื่อ 4 ธันวาคม 2026 ผลการสังเกตบน macOS มาจากการทดสอบของเราเองในวันดังกล่าว ข้อมูล MyXterm มาจากที่เก็บซอร์สโค้ดในวันเดียวกัน</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pq">OpenSSH เรื่องวิทยาการเข้ารหัสหลังยุคควอนตัม: <a href="https://www.openssh.org/pq.html">openssh.org/pq.html</a></li>
+        <li id="s-100">บันทึกประจำรุ่น OpenSSH 10.0, 9 เมษายน 2025: <a href="https://www.openssh.org/txt/release-10.0">openssh.org/txt/release-10.0</a></li>
+        <li id="s-101">บันทึกการเผยแพร่ OpenSSH 10.1 วันที่ 6 ตุลาคม 2025: <a href="https://www.openssh.org/txt/release-10.1">openssh.org/txt/release-10.1</a></li>
+        <li id="s-man">คู่มือ OpenBSD, ssh_config(5), <code>WarnWeakCrypto</code> และ <code>KexAlgorithms</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-src">ซอร์สโค้ด OpenSSH portable 10.3p1, <code>ssh_login()</code> ใน sshconnect.c: <a href="https://github.com/openssh/openssh-portable/blob/V_10_3_P1/sshconnect.c">github.com/openssh/openssh-portable/blob/V_10_3_P1/sshconnect.c</a></li>
+        <li id="s-client">เอนจิน SSH ในตัวของ MyXterm ลำดับการแลกเปลี่ยนคีย์และการทดสอบ <code>post_quantum_key_exchange_is_offered_first</code>: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/ssh/src/client.rs">crates/ssh/src/client.rs</a></li>
+        <li id="s-interop">การทดสอบการทำงานร่วมกันแบบสาธารณะของ MyXterm วันที่ 28 พฤศจิกายน 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/PUBLIC_INTEROP_2026-11-28.md">docs/testing/PUBLIC_INTEROP_2026-11-28.md</a></li>
+        <li id="s-features">รายการฟีเจอร์ MyXterm, SSH-106 และ SSH-002: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/openssh-post-quantum-key-exchange-warning" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/openssh-post-quantum-key-exchange-warning" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/openssh-post-quantum-key-exchange-warning" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/openssh-post-quantum-key-exchange-warning" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/openssh-post-quantum-key-exchange-warning" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/openssh-post-quantum-key-exchange-warning" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/openssh-post-quantum-key-exchange-warning" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/openssh-post-quantum-key-exchange-warning" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/openssh-post-quantum-key-exchange-warning" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/openssh-post-quantum-key-exchange-warning" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/openssh-post-quantum-key-exchange-warning" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/openssh-post-quantum-key-exchange-warning" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/openssh-post-quantum-key-exchange-warning" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>OpenSSH เป็นโครงการของ OpenBSD Foundation ส่วน GitHub และ GitLab เป็นเครื่องหมายการค้าของเจ้าของแต่ละราย กล่าวถึงเพื่ออธิบายความเข้ากันได้เท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

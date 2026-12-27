@@ -39,7 +39,7 @@ BASE = "https://myxterm.org"
 NOT_INDEXED = {"404.html", "releases.html"}  # by file name, in every language
 VERIFICATION = re.compile(r"^(yandex_[0-9a-f]+|google[0-9a-f]+)\.html$")  # search-console ownership files
 HISTORY = {"docs/changelog.html"}  # lists every release with its own softwareVersion
-LANGS = ("ru", "uk", "de", "fr", "es", "pt-br", "zh-cn", "he", "ar")  # URL folders of website/i18n/*.toml
+LANGS = ("ru", "uk", "de", "fr", "es", "pt-br", "zh-cn", "he", "ar", "ja", "th", "vi")  # URL folders of website/i18n/*.toml
 
 # Phrases that are true only until the next release or feature ships. When one fails, reword the sentence so it stays
 # true (for example "the current stable release", "stable releases since December 2026"), never add it to an allowlist

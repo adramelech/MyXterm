@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>無料・オープンソースの Termius 代替 | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="デスクトップでの SSH・SFTP 向け無料オープンソース Termius 代替。アカウント・サブスクリプションなし、シークレットは OS のキーチェーン。Mac、Linux、Windows 対応。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/termius-alternative">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/termius-alternative">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/termius-alternative">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/termius-alternative">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/termius-alternative">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/termius-alternative">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/termius-alternative">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/termius-alternative">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/termius-alternative">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/termius-alternative">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/termius-alternative">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/termius-alternative">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/termius-alternative">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/termius-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/termius-alternative">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="無料・オープンソースの Termius 代替 | MyXterm">
+  <meta property="og:description" content="デスクトップでの SSH・SFTP 向け無料オープンソース Termius 代替。アカウント・サブスクリプションなし、シークレットは OS のキーチェーン。Mac、Linux、Windows 対応。">
+  <meta property="og:url" content="https://myxterm.org/ja/termius-alternative">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="無料・オープンソースの Termius 代替 | MyXterm">
+  <meta name="twitter:description" content="デスクトップでの SSH・SFTP 向け無料オープンソース Termius 代替。アカウント・サブスクリプションなし、シークレットは OS のキーチェーン。Mac、Linux、Windows 対応。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "代替ソフトウェア", "item": "https://myxterm.org/ja/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Termius 代替", "item": "https://myxterm.org/ja/termius-alternative"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm は無料の Termius 代替ですか？", "acceptedAnswer": {"@type": "Answer", "text": "デスクトップの SSH と SFTP なら、はい。MyXterm は Apache-2.0 のもとすべての人が無料で利用でき、アカウントも有料プランもありません。モバイルアプリやチーム保管庫はありません。"}}, {"@type": "Question", "name": "MyXterm にアカウントは必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。アカウント登録、ログイン、MyXterm サーバーはありません。セッションは手元のコンピューターに、保存済みのシークレットは OS のキーチェーンに保持されます。"}}, {"@type": "Question", "name": "MyXterm はデバイス間でホストを同期できますか？", "acceptedAnswer": {"@type": "Answer", "text": "コンピューター間では利用できます。セッション、フォルダー、ラベル、スニペットを暗号化して、独自のクラウドアプリやファイル共有で管理するフォルダーを介して同期します。既定ではオフです。パスワードは同期されず、スマートフォン版アプリもありません。"}}, {"@type": "Question", "name": "MyXterm の iPhone または Android 向けアプリはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。MyXterm は macOS、Windows、Linux 向けのデスクトップアプリです。モバイルアプリはロードマップで計画されていますが、日程は未定で、まだ開発されていません。"}}, {"@type": "Question", "name": "Termius のホストを MyXterm にインポートできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。CSV ファイルを介してインポートできます。フォルダー、名前、アドレス、プロトコル、ポート、ユーザー名は移行されますが、CSV に保存された鍵、タグ、パスワードは移行されません。~/.ssh/config のホストもインポートできます。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives" aria-current="true">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/termius-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/termius-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/termius-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/termius-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/termius-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/termius-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/termius-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/termius-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/termius-alternative" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/termius-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/termius-alternative" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/termius-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/alternatives">代替ソフトウェア</a> / Termius 代替</p>
+      <h1>デスクトップ向けの無料オープンソース Termius 代替</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 は macOS、Windows、Linux 対応の単一の無料オープンソース (Apache-2.0) プログラムです。SSH、SFTP、FTP、S3、RDP、VNC、Telnet、シリアル、トンネル、コンテナー、tmux、ホストモニターを 1 つのウィンドウのタブで利用できます。有料版もアカウントもありません。Termius はデスクトップとスマートフォン向けのクライアントで、無料の Starter プランと、同期・チーム保管庫向けの有料プランがあります。MyXterm では全機能を単一の無料エディションに含めています。<a class="src" href="#s-termius">[1]</a> <a class="src" href="#s-termius-pricing">[2]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版です。macOS ビルドは署名済み・公証済み、Windows と Linux のビルドはまだコード署名されていません。</strong></span> <span>macOS (Apple silicon)、Windows 11、Ubuntu Linux でリリースを検証済み</span> <span><a href="/ja/docs/changelog#v1.0.0-limitations">既知の制限事項</a></span></p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#glance">概要</a></li><li><a href="#differs">MyXterm が提供する機能</a></li><li><a href="#move">ホストの移行</a></li><li><a href="#behind">Termius にあって MyXterm にない機能</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="glance">Termius と MyXterm の概要</h2>
+      <p data-i18n="fact">Termius 列: 2026 年 11 月 28 日に確認した Termius のホームページと価格ページ。価格は変更されるため、出典をご確認ください。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Termius と MyXterm の比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">項目</th><th scope="col">Termius (termius.com による情報)</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">対応プラットフォーム</th><td data-label="Termius">Mac、Windows、Linux、iOS、Android に対応 <a class="src" href="#s-termius">[1]</a></td><td data-label="MyXterm">macOS、Windows、Linux。スマートフォンやタブレットは非対応</td></tr>
+            <tr><th scope="row">価格</th><td data-label="Termius">Starter は商用利用も無料。Pro は月額 $10、Team は利用者あたり月額 $20、Business は利用者あたり月額 $30、年払い。Enterprise は要問い合わせ <a class="src" href="#s-termius-pricing">[2]</a></td><td data-label="MyXterm">すべての人に無料、単一エディション、Apache-2.0</td></tr>
+            <tr><th scope="row">無料プラン</th><td data-label="Termius">Starter: ローカル保管庫、SSH と SFTP、AI による自動補完、ポート転送 <a class="src" href="#s-termius-pricing">[2]</a></td><td data-label="MyXterm">アプリの全機能。他のプランなし</td></tr>
+            <tr><th scope="row">同期と保管庫</th><td data-label="Termius">Pro はモバイルとデスクトップ間の同期と個人用クラウド保管庫。Team と Business にはチーム保管庫 <a class="src" href="#s-termius-pricing">[2]</a>。保管庫はエンドツーエンド暗号化と説明されています <a class="src" href="#s-termius">[1]</a></td><td data-label="MyXterm">選択したフォルダー (iCloud Drive、OneDrive、Dropbox、Syncthing、ネットワーク共有) を経由するセッション、フォルダー、ラベル、スニペットの暗号化同期。既定ではオフ。パスワードは同期せず、各コンピューターのキーチェーンに保持</td></tr>
+            <tr><th scope="row">ファイル転送</th><td data-label="Termius">すべてのプランで SFTP <a class="src" href="#s-termius-pricing">[2]</a></td><td data-label="MyXterm">SFTP パネルと 2 パネルの Commander、一時停止、再開、プレビュー。FTP、FTPS、S3 にも対応</td></tr>
+            <tr><th scope="row">その他のセッション種別</th><td data-label="Termius">ここでは比較対象外</td><td data-label="MyXterm">Telnet、シリアル、mosh、ローカルシェル。RDP と VNC はタブ内またはシステムのプログラムで利用可能。RDP はリモートデスクトップゲートウェイ経由、macOS と Windows では複数モニターに対応。クリップボード、有効化時の音声と共有フォルダーを利用可能。VNC はクリップボードとファイル転送にまだ非対応</td></tr>
+            <tr><th scope="row">ターミナル設定</th><td data-label="Termius">ここでは比較対象外</td><td data-label="MyXterm">コンピューターにインストールされている任意の等幅フォント、サイズ、配色、独自の 16 ANSI 色。vt100 などのターミナル種別をセッションごとに設定</td></tr>
+            <tr><th scope="row">貼り付けの安全性</th><td data-label="Termius">ここでは比較対象外</td><td data-label="MyXterm">改行や非表示文字を含む貼り付けはテキストを行ごとに表示し、Enter を待つ。PROD では常時有効</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compose-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compose-dark.webp"><img src="/assets/shots1120/v1-compose-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm の PROD セッションで「テキストを作成」: 番号付きの 6 行のコマンドを表示し、送信前に変更できます。"></picture></a><figcaption>PROD ホスト向けの複数行を送信前に 1 行ずつ表示。デモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+        <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-hosts-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-hosts-dark.webp"><img src="/assets/shots1120/v1-hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm のホスト画面。保存済みセッションをカードで表示し、それぞれにユーザー、アドレス、環境を表示します。"></picture></a><figcaption>フォルダー、環境、保存済みの全セッションを対象とした検索。デモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      </div>
+
+      <h2 id="differs">MyXterm が提供する機能</h2>
+      <ul data-i18n="fact">
+        <li><strong>アカウント不要、当方のクラウドなし。</strong> ダウンロードして接続するだけです。ホスト一覧を保管する MyXterm サーバーはなく、アプリはテレメトリーを送信しません。</li>
+        <li><strong>サブスクリプションや機能制限なし。</strong> 企業向けも含め、MyXterm の全機能は単一の無料エディションに含まれています。ソースは Apache-2.0 なので自分で閲覧・ビルドできます。</li>
+        <li><strong>シークレットは OS のキーチェーン:</strong> macOS キーチェーン、Windows 資格情報マネージャー、Linux Secret Service。MyXterm のファイルやサーバーには保存しません。</li>
+        <li><strong>大量のホスト管理を想定した設計。</strong> 10,000 件を超える保存済みセッションに対応する、フォルダー、環境ラベル、お気に入り付きのセッションツリー。MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm などの製品、CSV ファイル、<code>~/.ssh/config</code> からのインポート。</li>
+        <li><strong>ネットワーク機器やコンソールでの作業。</strong> ベンダー別プリセットを備えたシリアルコンソール、暗号化されていないことを明示する Telnet、ネットワーク機器用セットと独自の単語を使ったハイライト。</li>
+        <li><strong>本番環境の安全性。</strong> すべてのリモートペインに非表示にできない識別バーでホストと環境を表示します。ホスト鍵が変更されると接続は必ず停止します。</li>
+      </ul>
+
+      <h2 id="move">Termius からホストを移行</h2>
+      <ol data-i18n="fact">
+        <li>MyXterm の「ホスト」で「インポート」「CSV ファイル」を選択してください。Termius は CSV の列一覧を公開していません。MyXterm は <code>Groups</code>、<code>Label</code>、<code>Hostname/IP</code>、<code>Protocol</code>、<code>Port</code>、<code>Username</code> などの列を読み込みます。</li>
+        <li>タグ、CSV に保存された鍵、パスワードは移行されません。概要に除外された項目を表示します。</li>
+        <li><code>~/.ssh/config</code> 内のホストも登録できます。MyXterm は Host、Match、Include、ProxyJump などを ssh と同じ方法で解決します。</li>
+        <li>セッションに鍵ファイルを指定するか、ssh-agent を使用してください。パスワードを追加すると OS のキーチェーンに保存されます。</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">インポート機能は公開された形式に基づいて作成し、テスト用のファイルで検証しています。実際のプログラムが作成したファイルでは未検証です。移行できない項目がある場合は、ホスト名を記載せず Issue を作成してください。</p>
+
+      <h2 id="behind">Termius にあって MyXterm にない機能</h2>
+      <ul data-i18n="fact">
+        <li>iOS と Android 用のアプリ。MyXterm では計画中で、日程は未定です。</li>
+        <li>チームで共有する保管庫。MyXterm は <a href="/ja/articles/team-folders-shared-ssh-sessions">チームがすでに利用しているフォルダー</a> 経由でセッションを共有しますが、パスワードは共有しません。</li>
+        <li>スマートフォンを含む同期。MyXterm は選択したフォルダー経由でデスクトップコンピューター間の同期を行い、パスワードは同期しません。実際のクラウドアプリを使った 2 台のコンピューター間の同期は未検証です。</li>
+        <li>AI 自動補完。MyXterm は過去に実行したコマンドから補完し、AI は使用しません。</li>
+        <li><strong>プロジェクトの現状。</strong> 安定版は 2026 年 12 月から公開しています。Windows と Linux のビルドはまだコード署名されておらず、第三者によるセキュリティ監査も実施されていません。</li>
+      </ul>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-1">
+        <h3 id="faq-termius-1">MyXterm は無料の Termius 代替ですか？</h3>
+        <p>デスクトップの SSH と SFTP なら、はい。MyXterm は Apache-2.0 のもとすべての人が無料で利用でき、アカウントも有料プランもありません。モバイルアプリやチーム保管庫はありません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-2">
+        <h3 id="faq-termius-2">MyXterm にアカウントは必要ですか？</h3>
+        <p>いいえ。アカウント登録、ログイン、MyXterm サーバーはありません。セッションは手元のコンピューターに、保存済みのシークレットは OS のキーチェーンに保持されます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-3">
+        <h3 id="faq-termius-3">MyXterm はデバイス間でホストを同期できますか？</h3>
+        <p>コンピューター間では利用できます。セッション、フォルダー、ラベル、スニペットを暗号化して、独自のクラウドアプリやファイル共有で管理するフォルダーを介して同期します。既定ではオフです。パスワードは同期されず、スマートフォン版アプリもありません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-4">
+        <h3 id="faq-termius-4">MyXterm の iPhone または Android 向けアプリはありますか？</h3>
+        <p>いいえ。MyXterm は macOS、Windows、Linux 向けのデスクトップアプリです。モバイルアプリはロードマップで計画されていますが、日程は未定で、まだ開発されていません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-5">
+        <h3 id="faq-termius-5">Termius のホストを MyXterm にインポートできますか？</h3>
+        <p>はい。CSV ファイルを介してインポートできます。フォルダー、名前、アドレス、プロトコル、ポート、ユーザー名は移行されますが、CSV に保存された鍵、タグ、パスワードは移行されません。<code>~/.ssh/config</code> のホストもインポートできます。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026 年 11 月 28 日に確認しました。ベンダーのページ、価格、ライセンスは変更されるため、決定前に出典をご確認ください。MyXterm 側はバージョン 1.0.0 を説明しています。<a href="/ja/docs/features">ID 別の機能ステータス</a> に各機能の進捗を記載しています。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-termius">Termius ホームページ: <a href="https://termius.com/">termius.com</a></li>
+        <li id="s-termius-pricing">Termius 価格: <a href="https://termius.com/pricing">termius.com/pricing</a></li>
+      </ol>
+
+      <h2 id="more">関連情報</h2>
+      <ul data-i18n="fact">
+        <li><a href="/ja/alternatives">すべての代替製品の比較</a> と、<a href="/ja/mobaxterm-alternative">MobaXterm の詳細比較</a></li>
+        <li><a href="/ja/download-windows">Windows</a>、<a href="/ja/download-macos">Mac</a>、<a href="/ja/download-linux">Linux</a> 用無料 SSH クライアントをダウンロード、または <a href="/ja/download">すべてのダウンロード</a></li>
+        <li><a href="/ja/docs/features">ID 別の機能ステータス</a> と <a href="/ja/docs/security">セキュリティモデル</a></li>
+        <li><a href="/ja/tabby-alternative">Tabby 代替</a>、別のクロスプラットフォーム SSH クライアント</li>
+        <li><a href="/ja/termius-pro-free">Termius は無料ですか？</a> Termius の各プランの価格と、サブスクリプションなしで MyXterm が対応する機能</li>
+      </ul>
+      <p data-i18n="fact" class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/termius-alternative" hreflang="en" lang="en">English</a></li><li><a href="/ar/termius-alternative" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/termius-alternative" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/termius-alternative" hreflang="es" lang="es">Español</a></li><li><a href="/fr/termius-alternative" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/termius-alternative" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/termius-alternative" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/termius-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/termius-alternative" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/termius-alternative" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/termius-alternative" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/termius-alternative" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/termius-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Termius はその所有者の商標です。MyXterm は関係がなく、推奨やスポンサー提供を受けていません。製品名は互換性と相違点を説明する目的でのみ記載しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

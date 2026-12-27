@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Mac、Windows、Linux で RD Gateway：無料 RDP クライアント</title>
+  <meta name="description" content="Mac、Windows、Linux から無料クライアントで Remote Desktop Gateway 経由の接続。確認すべき情報、手順、.rdp インポート、よくあるエラー。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Mac、Windows、Linux で RD Gateway：無料 RDP クライアント">
+  <meta property="og:description" content="Mac、Windows、Linux から無料クライアントで Remote Desktop Gateway 経由の接続。確認すべき情報、手順、.rdp インポート、よくあるエラー。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mac、Windows、Linux で RD Gateway：無料 RDP クライアント">
+  <meta name="twitter:description" content="Mac、Windows、Linux から無料クライアントで Remote Desktop Gateway 経由の接続。確認すべき情報、手順、.rdp インポート、よくあるエラー。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "リモートデスクトップゲートウェイ", "item": "https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Mac、Windows、Linux から無料クライアントで Remote Desktop Gateway 経由で接続", "description": "Mac、Windows、Linux から無料クライアントで Remote Desktop Gateway 経由の接続。確認すべき情報、手順、.rdp インポート、よくあるエラー。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac 向けの RD Gateway 対応無料 RDP クライアントはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。Microsoft の Windows App は無料でゲートウェイ経由の接続に対応します。MyXterm は無料オープンソースで、SSH セッション横のタブ内で対応し、ユーザー名とパスワードを受け付けるゲートウェイで動作します。"}}, {"@type": "Question", "name": "Remote Desktop Gateway で VPN は必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。そのためのゲートウェイです。暗号化接続をネットワーク内のコンピューター1台へ中継します。ただし両方を利用する企業もあります。"}}, {"@type": "Question", "name": "RD Gateway はどのポートを使いますか？", "acceptedAnswer": {"@type": "Answer", "text": "管理者が別のポートを指定しなければ、HTTPS Web サイトと同じ TCP 443です。ゲートウェイは UDP 3391も使用できますが、MyXterm は TCP ポートのみを使います。"}}, {"@type": "Question", "name": "ゲートウェイとコンピューターに同じパスワードを使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。「コンピューターと同じユーザーでゲートウェイにサインイン」は各証明書を確認した後、両方に同じログイン情報を送信します。ゲートウェイに独自のログイン情報があるなら無効にします。"}}, {"@type": "Question", "name": "MyXterm はゲートウェイで MFA や Microsoft Entra ID に対応していますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。ユーザー名とパスワード（NTLM）でサインインします。コード、Web ページ、スマートカード、Kerberos を要求するゲートウェイでは Microsoft のアプリを使ってください。"}}, {"@type": "Question", "name": "RD Gateway と SSH 踏み台ホストの違いは？", "acceptedAnswer": {"@type": "Answer", "text": "どちらも1台のサーバー経由でネットワーク内のコンピューターに到達できます。ゲートウェイはリモートデスクトップのみを中継する Windows サーバーで、踏み台ホストは任意の SSH サーバーです。MyXterm のセッションではどちらか一方を使います。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/rd-gateway-client-mac-windows-linux" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/rd-gateway-client-mac-windows-linux" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / Remote Desktop Gateway</p>
+      <article class="doc guide">
+      <h1>Mac、Windows、Linux から無料クライアントで Remote Desktop Gateway 経由で接続</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-27">2026/12/27</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>結論から言うと。</strong> Remote Desktop Gateway は VPN なしでポート443経由で企業ネットワーク内の Windows コンピューターに接続できます。無料オープンソースの MyXterm は macOS、Windows、Linux のタブ内で対応しています。RDP セッションを編集し、<strong>Remote Desktop Gateway 経由</strong>をチェックしてゲートウェイのアドレスを入力し、サインインしてください。管理者から受け取った <code>.rdp</code> ファイルで自動入力もできます。ユーザー名とパスワードに対応します。Microsoft Entra ID、第2要素、スマートカードを要求するゲートウェイでは Microsoft の公式アプリを使ってください。</p>
+      </div>
+
+      <p data-i18n="fact">このページは「ゲートウェイ経由で接続するように」と言われた人と、そのゲートウェイを運用する人向けです。他のプログラムの記述は、出典に掲載した2026年12月26日閲覧の公式ページに基づきます。Windows と Windows Server は Microsoft Corporation の商標です。MyXterm は独立したプロジェクトで、Microsoft やここに挙げた他の製品とは関係ありません。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#what">ゲートウェイとは</a></li><li><a href="#ask">確認する情報</a></li><li><a href="#setup">手順</a></li><li><a href="#import">.rdp ファイルをインポート</a></li><li><a href="#errors">よくあるエラー</a></li><li><a href="#passwords">パスワードの送信先</a></li><li><a href="#limits">制限</a></li><li><a href="#compare">対応製品</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="what">Remote Desktop Gateway とは</h2>
+      <p data-i18n="fact">Windows Server の役割の1つで、略して RD Gateway と呼びます。ゲートウェイはネットワークの境界に位置し、外部の暗号化接続を内部のコンピューターに中継するため、リモートデスクトップに VPN が不要になります <a class="src" href="#s-msrole">[1]</a>。すべての HTTPS Web サイトと同じ TCP ポート443で待ち受けます <a class="src" href="#s-msroles">[2]</a>。したがってリモートデスクトップ自体のポート3389が閉じられているホテルやゲストネットワークからも接続できる場合が多いです。</p>
+      <p>2台のコンピューターが関わるので、区別すると理解しやすくなります。</p>
+      <ul>
+        <li><strong>ゲートウェイ</strong>には <code>gateway.example.com</code> のような公開名があります。手元のコンピューターはこれだけに接続します。</li>
+        <li>作業対象の<strong>コンピューター</strong>には企業ネットワーク内の名前（例えば <code>pc-0231</code>）があります。ゲートウェイが名前を解決するので、手元のコンピューターで解決できる必要はありません。</li>
+      </ul>
+      <p>それぞれ独自の証明書を持ち、それぞれがユーザーを認証します。多くの場合、同じユーザー名とパスワードを使いますが、必ずしもそうではありません。</p>
+
+      <h2 id="ask">管理者に確認する情報</h2>
+      <p>5つの短い質問で大半の問題を防げます。<code>.rdp</code> ファイルには最初の3つの回答が含まれます。</p>
+      <ol>
+        <li><strong>ゲートウェイのアドレス</strong>と、443以外の場合はポート。</li>
+        <li><strong>コンピューター名。</strong> ゲートウェイが認識する正確な名前。</li>
+        <li><strong>完全なユーザー名：</strong><code>COMPANY\anna</code> または <code>anna@company.example</code>。ゲートウェイとコンピューターで異なるユーザー名が必要かも確認しましょう。</li>
+        <li><strong>ゲートウェイのサインイン方法。</strong> ユーザー名とパスワードなら MyXterm で動作します。Microsoft Entra ID、スマートフォンのコード、スマートカード、Kerberos が必要なら動作しません。</li>
+        <li><strong>ゲートウェイの証明書が公開認証局によるものか。</strong> Microsoft はこれを推奨しています <a class="src" href="#s-msrole">[1]</a>。企業独自の証明書なら照合するためのフィンガープリントを確認しましょう。</li>
+      </ol>
+      <p>また、アカウントにはゲートウェイ自体の利用権限と、それを経由して特定のコンピューターにアクセスする権限の2つが必要です。新規利用者は両方を確認しましょう。</p>
+
+      <h2 id="setup">MyXterm で接続する手順</h2>
+      <p>Mac、Windows、Linux で手順は同じです。</p>
+      <ol data-i18n="fact">
+        <li><a href="/ja/download">ダウンロードページ</a>から MyXterm をインストールします。アカウントも有料版もありません。</li>
+        <li>RDP タイプのセッションを作成します。ホストにはゲートウェイではなく<strong>ゲートウェイの先にあるコンピューター</strong>を入力します。既にセッションがある場合は右クリックして<strong>セッション編集</strong>を選びます。</li>
+        <li><strong>Remote Desktop Gateway 経由</strong>をチェックし、ゲートウェイのアドレスを入力します。変更しなければポートは443です。</li>
+        <li>1つのログインで両方に対応するなら<strong>コンピューターと同じユーザーでゲートウェイにサインイン</strong>を有効にしておきます。ゲートウェイ独自のログインがあるなら無効にして、そのユーザー名を入力します。</li>
+        <li>保存してセッションを開きます。コンピューターがゲートウェイの証明書を認識していない場合はタブに表示されます。信頼する前にフィンガープリントを照合してください。</li>
+        <li>タブでパスワードを入力します。2つのログインがある場合、ゲートウェイが先です。</li>
+        <li>一部のゲートウェイは会社からのメッセージを表示します。読み終えたら<strong>同意して続行</strong>を押します。</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-fields-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-fields-1-0.webp"><img src="/assets/remote/rdp-gateway-fields-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="MyXterm のセッションエディター。「Remote Desktop Gateway 経由」がチェックされ、ゲートウェイ gateway.example.net、ポート443、独自のユーザー名が入力されています。"></picture></a><figcaption>RDP セッション内のゲートウェイ。この例には独自のログイン情報があります。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-two-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-two-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-two-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="MyXterm タブのサインインカード。先にゲートウェイのユーザー名とパスワード、次にコンピューターの情報を入力します。"></picture></a><figcaption>2つのログイン。ゲートウェイが先、コンピューターが次です。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <p data-i18n="fact">デスクトップが SSH セッションの隣のタブに開きます。上部のバーにはゲートウェイ › コンピューターという経路が常に表示されます。セッションはゲートウェイと SSH トンネルのどちらかを経由し、両方は経由しません。複数モニターがある場合はデスクトップを<a href="/ja/articles/rdp-multiple-monitors-mac-windows">全面表示</a>できます。</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="MyXterm タブ内の Windows Server 2022 デスクトップ。上部のバーに gateway.example.net › anna@app-01.example.net と「モニターを使用」ボタンが表示されます。"></picture></a><figcaption>Windows 11 のタブ内デスクトップ。バーにゲートウェイ › コンピューターと「モニターを使用」ボタンが表示されています。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <h2 id="import">.rdp ファイルまたは他のプログラムのセッションをインポート</h2>
+      <p data-i18n="fact"><strong>ホスト</strong>、<strong>インポート</strong>、<strong>他のプログラム…</strong>を選択し、ファイルまたは <code>.rdp</code> ファイルの入ったフォルダーを指定します。MyXterm は名前、コンピューター、ポート、ユーザー、ゲートウェイを取得し、保存前に概要を表示します。同じメニューから Remote Desktop Connection Manager（<code>.rdg</code>）、mRemoteNG、Remmina のゲートウェイも読み取れます。これらのファイルのパスワードは一切移行しません。詳しくは<a href="/ja/articles/move-mremoteng-rdcman-remmina-sessions">mRemoteNG、RDCMan、Remmina のセッション移行</a>をご覧ください。</p>
+
+      <h2 id="errors">よくあるエラーとその意味</h2>
+      <p data-i18n="fact">ゲートウェイ経由の接続が失敗すると、MyXterm はコンピューターではなくゲートウェイを示し、<strong>詳細</strong>に理由を表示します。コードはゲートウェイ自体のものです。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Remote Desktop Gateway のエラー" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">表示内容</th><th scope="col">意味</th><th scope="col">対処</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ゲートウェイがユーザー名またはパスワードを拒否</th><td data-label="意味">ゲートウェイが拒否しており、コンピューターにはまだ問い合わせていない。無効なアカウントも同じ応答</td><td data-label="対処">ユーザー名の記述形式を確認。ゲートウェイサーバー自体のアカウントは <code>GATEWAY\user</code> または <code>user</code>。<code>user@GATEWAY</code> は使用不可</td></tr>
+            <tr><th scope="row">接続ポリシー、<code>0x800759DB</code></th><td data-label="意味">パスワードは正しいが、ユーザーにゲートウェイの利用権限がない</td><td data-label="対処">利用できるグループへの追加を依頼</td></tr>
+            <tr><th scope="row">リソースポリシー、<code>0x800759DA</code></th><td data-label="意味">ゲートウェイは利用できるが、このコンピューターやポートへのアクセス権がない</td><td data-label="対処">コンピューター名を確認し、そのアクセス権を申請</td></tr>
+            <tr><th scope="row">ゲートウェイがコンピューターに到達できない、<code>0x800759DD</code></th><td data-label="意味">電源が切れているか、ゲートウェイが名前を知らない。テストではこの応答に約20秒かかった</td><td data-label="対処">完全な名前を試し、コンピューターの起動を依頼</td></tr>
+            <tr><th scope="row">NTLM が無効の可能性</th><td data-label="意味">MyXterm が対応していない Kerberos をゲートウェイが要求</td><td data-label="対処">システムのアプリでセッションを開く</td></tr>
+            <tr><th scope="row">ゲートウェイが WebSocket なしで応答</th><td data-label="意味">古い接続方式のみ有効。MyXterm は WebSocket のみ対応</td><td data-label="対処">同様にシステムアプリを利用するか、WebSocket について管理者に確認</td></tr>
+            <tr><th scope="row">サインイン時にゲートウェイが接続を閉じた</th><td data-label="意味">多くの場合、ゲートウェイの手前に暗号化を解除するプロキシがある。サインインはゲートウェイ証明書に紐付いているため検出する</td><td data-label="対処">管理者向け：確認機能の名称は <code>EnforceChannelBinding</code></td></tr>
+            <tr><th scope="row">証明書が変更された</th><td data-label="意味">MyXterm は送信前に停止。新しい証明書か、ゲートウェイとの間に第三者がいる可能性</td><td data-label="対処">続行前に管理者に新しいフィンガープリントを確認</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">ゲートウェイはクリップボードや共有フォルダーを禁止したり、数分間入力がない場合にセッションを終了したり、接続時間を制限したりする場合があります。MyXterm はデスクトップ上部のバーでその旨を示すので、手元の不具合を調べなくて済みます。時間制限後は<strong>再接続</strong>で再度サインインします。通常、プログラムは開いたままです。</p>
+
+      <h2 id="passwords">パスワードの送信先</h2>
+      <ul data-i18n="fact">
+        <li>各パスワードは対象の証明書を確認した後にのみ送信されます。先にゲートウェイ、次にコンピューターです。</li>
+        <li>1つのログインを両方に使う場合は、入力前にサインインカードに両方の送信先が表示されます。</li>
+        <li>保存済みパスワードをゲートウェイで使うのは、そのゲートウェイ用に保存した場合だけです。セッションを別のゲートウェイに変更すると MyXterm は再度確認します。</li>
+        <li>ゲートウェイはパスワードではなく、それから計算した応答（NTLM）を受け取ります。偽のゲートウェイを運用する人は、その応答からパスワードを推測できる可能性が残ります。不明なフィンガープリントを照合し、長いパスワードを使用してください。</li>
+      </ul>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-one-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-one-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-one-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="1つのログインを使う MyXterm タブのサインインカード。最初の数行にはユーザー名とパスワードがゲートウェイ、次にコンピューターに送られると表示しています。"></picture></a><figcaption>両方に1つのログインを使用。カードにパスワードの送信先を表示します。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <h2 id="limits">未対応機能と検証内容</h2>
+      <p data-i18n="fact">MyXterm は Kerberos のみ、スマートカードまたはクライアント証明書、Microsoft Entra ID、第2要素、Web ページでのサインイン、WebSocket なしの接続が必要なゲートウェイを利用できません。ゲートウェイへの経路上でプロキシを経由することもできません。そのようなセッションは Mac や Windows のシステムアプリで開け、MyXterm からゲートウェイ情報が引き渡されます。Remmina と FreeRDP は MyXterm からその情報を受け取りません。</p>
+      <p data-i18n="fact">実際のゲートウェイ1台（既定設定の Windows Server 2022 とその独自アカウント、ゲートウェイ自体が接続先も兼ねる）を使い、Mac からサインイン、10分間のセッション、再接続、誤ったパスワード、証明書変更、ポリシーの拒否や制限を試しました。Windows 11 から実際のゲートウェイ経由で Windows Server 2022 デスクトップをタブと2台のモニターに開きました。ドメインアカウント、他の Windows バージョン、ゲートウェイ群、プロキシの背後にあるもの、および Linux からの接続は未検証です。動作しない場合は名前とアドレスを削除した「詳細」のテキストを添えて <a href="https://github.com/adramelech/MyXterm/issues">issue を作成してください</a>。</p>
+
+      <h2 id="compare">ゲートウェイと複数モニターに対応するプログラム</h2>
+      <p data-i18n="fact">1つのプログラムで両方の機能を探しました。見つかった無料オープンソースプログラムのうち、macOS と Windows で SSH、SFTP、VNC と並んで独自のウィンドウ内に両方を実現するのは MyXterm のみでした。「記載なし」は、2026年12月26日にプログラムの公式ページや公開ソースコードで情報を見つけられなかったことを示します。他のプログラムは未検証です。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Remote Desktop Gateway と複数モニターに対応するプログラム" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">プログラム</th><th scope="col">リモートデスクトップゲートウェイ</th><th scope="col">複数のモニター</th><th scope="col">動作環境</th><th scope="col">価格とライセンス</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[3]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">macOS と Windows で対応</td><td data-label="動作環境">macOS、Windows、Linux</td><td data-label="価格とライセンス">無料、オープンソース（Apache-2.0）</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[4]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">対応</td><td data-label="動作環境">Windows</td><td data-label="価格とライセンス">制限付き無料 Home 版、有料 Professional 版。クローズドソース</td></tr>
+            <tr><th scope="row">Royal TS、Royal TSX <a class="src" href="#s-royalwin">[5]</a> <a class="src" href="#s-royalmac">[6]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">対応</td><td data-label="動作環境">Windows (TS)、macOS (TSX)</td><td data-label="価格とライセンス">制限付き無料版、有料ライセンス。クローズドソース</td></tr>
+            <tr><th scope="row">Remote Desktop Manager <a class="src" href="#s-rdm">[7]</a> <a class="src" href="#s-rdmmon">[8]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">対応</td><td data-label="動作環境">Windows、macOS、Linux</td><td data-label="価格とライセンス">個人向け無料版、有料 Team 版。クローズドソース</td></tr>
+            <tr><th scope="row">Mac 版 Windows App <a class="src" href="#s-winapp">[9]</a> <a class="src" href="#s-winappcmp">[10]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">はい、全モニター。個別選択は不可</td><td data-label="動作環境">macOS</td><td data-label="価格とライセンス">無料、クローズドソース。リモートデスクトップ専用</td></tr>
+            <tr><th scope="row">リモートデスクトップ接続、mstsc <a class="src" href="#s-mstsc">[11]</a> <a class="src" href="#s-rdpprop">[12]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">対応</td><td data-label="動作環境">Windows</td><td data-label="価格とライセンス">Windows の一部。リモートデスクトップ専用</td></tr>
+            <tr><th scope="row">Remmina <a class="src" href="#s-remmina">[13]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">対応</td><td data-label="動作環境">Linux</td><td data-label="価格とライセンス">無料、オープンソース（GPL）。SSH、SFTP、VNC にも対応</td></tr>
+            <tr><th scope="row">FreeRDP <a class="src" href="#s-freerdp">[14]</a></th><td data-label="リモートデスクトップゲートウェイ">はい、オプションで対応</td><td data-label="複数のモニター">はい、オプションで対応</td><td data-label="動作環境">macOS、Windows、Linux</td><td data-label="価格とライセンス">無料、オープンソース（Apache-2.0）。コマンドライン、RDP のみ</td></tr>
+            <tr><th scope="row">Jump Desktop <a class="src" href="#s-jump">[15]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">対応</td><td data-label="動作環境">macOS、Windows、iOS</td><td data-label="価格とライセンス">有料、クローズドソース</td></tr>
+            <tr><th scope="row">1Remote <a class="src" href="#s-oneremote">[16]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">対応</td><td data-label="動作環境">Windows</td><td data-label="価格とライセンス">無料、オープンソース（GPL-3.0）。SSH、SFTP、VNC にも対応</td></tr>
+            <tr><th scope="row">Submarine <a class="src" href="#s-submarine">[17]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">システムの RDP プログラム内で対応</td><td data-label="動作環境">Windows、macOS、Linux</td><td data-label="価格とライセンス">無料、オープンソース（MIT）。SSH、SFTP、VNC にも対応</td></tr>
+            <tr><th scope="row">XAXA Terminal <a class="src" href="#s-xaxa">[18]</a></th><td data-label="リモートデスクトップゲートウェイ">Linux で対応。Windows では別途 FreeRDP 経由。Mac 版ダウンロードには含まれない</td><td data-label="複数のモニター">対応</td><td data-label="動作環境">Windows、macOS、Linux</td><td data-label="価格とライセンス">無料、オープンソース（MIT）。SSH、SFTP、VNC にも対応</td></tr>
+            <tr><th scope="row">mRemoteNG <a class="src" href="#s-mremoteng">[19]</a></th><td data-label="リモートデスクトップゲートウェイ">対応</td><td data-label="複数のモニター">記載なし</td><td data-label="動作環境">Windows</td><td data-label="価格とライセンス">無料、オープンソース（GPL-2.0）。SSH と VNC にも対応</td></tr>
+            <tr><th scope="row">electerm、NyaTerm <a class="src" href="#s-electerm">[20]</a> <a class="src" href="#s-nyaterm">[21]</a></th><td data-label="リモートデスクトップゲートウェイ">記載なし</td><td data-label="複数のモニター">記載なし</td><td data-label="動作環境">macOS、Windows、Linux</td><td data-label="価格とライセンス">無料、オープンソース。SSH、SFTP、VNC にも対応</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="Windows Server 2022 の 1 つのデスクトップを 2 つのモニターに表示。左はメモ帳、右はエクスプローラーで、それぞれに MyXterm の識別バーがあり、ゲートウェイ名とコンピューター名が表示されています。"></picture></a><figcaption>Windows 11 PC の 2 つのモニターに、ゲートウェイ経由の Windows Server 2022 を表示。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <p data-i18n="fact">リモートデスクトップのみ必要なら、システムのプログラムで十分です。Mac なら Windows App、Windows ならリモートデスクトップ接続、Linux なら Remmina。MyXterm は Windows デスクトップを SSH セッションやファイルと同じウィンドウ、同じ一覧で扱いたい人向けです。Termius、Tabby、WindTerm は公式ページに RDP の記載が見つからないためここに含めていません。SecureCRT と Xshell は Windows で RDP の記載がありましたが、ゲートウェイも複数モニターも確認できませんでした。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm を無料ダウンロード</a> <a class="btn" href="/ja/features#desktop">MyXterm のリモートデスクトップ</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">Mac 向けの RD Gateway 対応無料 RDP クライアントはありますか？</h3>
+        <p>はい。Microsoft の Windows App は無料でゲートウェイ経由の接続に対応します。MyXterm は無料オープンソースで、SSH セッション横のタブ内で対応し、ユーザー名とパスワードを受け付けるゲートウェイで動作します。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">Remote Desktop Gateway で VPN は必要ですか？</h3>
+        <p>いいえ。そのためのゲートウェイです。暗号化接続をネットワーク内のコンピューター1台へ中継します。ただし両方を利用する企業もあります。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">RD Gateway はどのポートを使いますか？</h3>
+        <p>管理者が別のポートを指定しなければ、HTTPS Web サイトと同じ TCP 443です。ゲートウェイは UDP 3391も使用できますが、MyXterm は TCP ポートのみを使います。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">ゲートウェイとコンピューターに同じパスワードを使えますか？</h3>
+        <p>はい。「コンピューターと同じユーザーでゲートウェイにサインイン」は各証明書を確認した後、両方に同じログイン情報を送信します。ゲートウェイに独自のログイン情報があるなら無効にします。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">MyXterm はゲートウェイで MFA や Microsoft Entra ID に対応していますか？</h3>
+        <p>いいえ。ユーザー名とパスワード（NTLM）でサインインします。コード、Web ページ、スマートカード、Kerberos を要求するゲートウェイでは Microsoft のアプリを使ってください。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-6">
+        <h3 id="faq-6">RD Gateway と SSH 踏み台ホストの違いは？</h3>
+        <p>どちらも1台のサーバー経由でネットワーク内のコンピューターに到達できます。ゲートウェイはリモートデスクトップのみを中継する Windows サーバーで、踏み台ホストは任意の SSH サーバーです。MyXterm のセッションではどちらか一方を使います。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて2026年12月26日閲覧。ベンダーはページや価格を変更することがあるため、ここでリンクしたページが基準です。製品の記述に誤りや漏れがあれば <a href="https://github.com/adramelech/MyXterm/issues">お知らせください</a>。修正します。MyXterm はバージョン1.0.0時点の説明です。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-msrole">Microsoft Learn、「Remote Desktop Gateway の役割を展開する」：<a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role</a></li>
+        <li id="s-msroles">Microsoft Learn、「リモートデスクトップサービスの役割」（ポート）：<a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles</a></li>
+        <li id="s-mx">MyXterm：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_GATEWAY.md">docs/user/RDP_GATEWAY.md</a>、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a></li>
+        <li id="s-moba">MobaXterm、変更履歴、バージョン7.2と24.2：<a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+        <li id="s-royalwin">Windows 版 Royal TS、全機能：<a href="https://www.royalapps.com/ts/win/features-all">royalapps.com/ts/win/features-all</a></li>
+        <li id="s-royalmac">macOS 版 Royal TSX、全機能：<a href="https://www.royalapps.com/ts/mac/features-all">royalapps.com/ts/mac/features-all</a></li>
+        <li id="s-rdm">Devolutions、RDP エントリーの設定：<a href="https://docs.devolutions.net/rdm/knowledge-base/knowledge-base-articles/entry-settings/rdp-microsoft-remote-desktop">docs.devolutions.net</a></li>
+        <li id="s-rdmmon">Devolutions、複数モニターで RDP を表示：<a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a>。macOS では<a href="https://devolutions.net/remote-desktop-manager/release-notes/mac/">リリースノート</a>を参照。</li>
+        <li id="s-winapp">Mac App Store の Windows App：<a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com/us/app/windows-app/id1295203466</a></li>
+        <li id="s-winappcmp">Microsoft Learn、Windows App のプラットフォーム別機能：<a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-mstsc">Microsoft Learn、mstsc：<a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-rdpprop">Microsoft Learn、RDP プロパティ：<a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-remmina">Remmina、変更履歴：<a href="https://gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md">gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md</a></li>
+        <li id="s-freerdp">FreeRDP：<a href="https://github.com/FreeRDP/FreeRDP">github.com/FreeRDP/FreeRDP</a></li>
+        <li id="s-jump">Mac App Store の Jump Desktop：<a href="https://apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863">apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863</a></li>
+        <li id="s-oneremote">1Remote：<a href="https://github.com/1Remote/1Remote">github.com/1Remote/1Remote</a></li>
+        <li id="s-submarine">Submarine：<a href="https://github.com/SinaXhpm/Submarine">github.com/SinaXhpm/Submarine</a></li>
+        <li id="s-xaxa">XAXA Terminal、README と変更履歴：<a href="https://github.com/kilicberkay/XAXA-Terminal">github.com/kilicberkay/XAXA-Terminal</a></li>
+        <li id="s-mremoteng">mRemoteNG ドキュメント、RDP：<a href="https://github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst">github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst</a></li>
+        <li id="s-electerm">electerm：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-nyaterm">NyaTerm：<a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/rd-gateway-client-mac-windows-linux" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/rd-gateway-client-mac-windows-linux" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/rd-gateway-client-mac-windows-linux" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

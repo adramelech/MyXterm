@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>PC に kubectl を入れずに Kubernetes Pod のシェルを開く | MyXterm</title>
+  <meta name="description" content="既に kubectl のあるホストを SSH 経由で使い Kubernetes Pod のシェルやログを開く。コマンド、注意点、クリックで同じことを行う方法。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/kubernetes-pod-shell-without-kubectl">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="PC に kubectl を入れずに Kubernetes Pod のシェルを開く | MyXterm">
+  <meta property="og:description" content="既に kubectl のあるホストを SSH 経由で使い Kubernetes Pod のシェルやログを開く。コマンド、注意点、クリックで同じことを行う方法。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/kubernetes-pod-shell-without-kubectl">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PC に kubectl を入れずに Kubernetes Pod のシェルを開く | MyXterm">
+  <meta name="twitter:description" content="既に kubectl のあるホストを SSH 経由で使い Kubernetes Pod のシェルやログを開く。コマンド、注意点、クリックで同じことを行う方法。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "SSH 経由の Kubernetes Pod シェル", "item": "https://myxterm.org/ja/articles/kubernetes-pod-shell-without-kubectl"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "手元のコンピューターに kubectl を入れずに Kubernetes Pod 内のシェルを開く", "description": "既に kubectl のあるホストを SSH 経由で使い Kubernetes Pod のシェルやログを開く。コマンド、注意点、クリックで同じことを行う方法。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/kubernetes-pod-shell-without-kubectl", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "手元のコンピューターに kubectl は必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。SSH で到達できるホストにあれば不要です。コマンドはそのホスト上で動作し、手元のコンピューターにはターミナルだけがあります。MyXterm では手元のコンピューターの kubectl も利用できます。"}}, {"@type": "Question", "name": "Pod に SSH 接続するのと同じですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。通常 Pod には SSH サーバーがありません。kubectl exec はクラスターの API 経由でコンテナー内のプロセスを起動し、SSH は kubectl を実行するホストへの経路に過ぎません。"}}, {"@type": "Question", "name": "kubectl なしで Pod のログを見られますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい、同じ方法で、ホスト上で kubectl logs を実行し、出力を SSH 経由で受け取ります。MyXterm では Pod 一覧で「ログを表示」を押します。"}}, {"@type": "Question", "name": "クラウドのマネージドクラスターで動作しますか？", "acceptedAnswer": {"@type": "Answer", "text": "ホスト上の kubectl が動作する場所ならコマンドも動作します。MyXterm 自体は k3s でのみ検証しているので、ご利用の環境での結果をお知らせください。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/kubernetes-pod-shell-without-kubectl" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/kubernetes-pod-shell-without-kubectl" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/kubernetes-pod-shell-without-kubectl" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/kubernetes-pod-shell-without-kubectl" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/kubernetes-pod-shell-without-kubectl" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/kubernetes-pod-shell-without-kubectl" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/kubernetes-pod-shell-without-kubectl" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/kubernetes-pod-shell-without-kubectl" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/kubernetes-pod-shell-without-kubectl" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/kubernetes-pod-shell-without-kubectl" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/kubernetes-pod-shell-without-kubectl" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/kubernetes-pod-shell-without-kubectl" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / SSH 経由の Kubernetes Pod シェル</p>
+      <article class="doc guide">
+      <h1>手元のコンピューターに kubectl を入れずに Kubernetes Pod 内のシェルを開く</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-27">2026/12/27</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論から言うと。</strong> 既にクラスターに到達できるホストで、SSH 経由で <code>kubectl exec</code> を実行します。手元のコンピューターには kubectl も kubeconfig もクラスターへの経路も不要です。ターミナルでは1コマンド、MyXterm 1.0.0 では Pod の一覧からシェルまたはログのボタンを押します。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-kubernetes-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-kubernetes-dark.webp"><img src="/assets/shots1120/v1-kubernetes-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 内の Kubernetes クラスターの Pod。状態、再起動回数、ノード、経過時間、シェルとログのボタンを表示します。"></picture></a><figcaption>クラスターの Pod。デモデータです。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#why">ホスト経由にする理由</a></li><li><a href="#command">1つの SSH コマンドで</a></li><li><a href="#myxterm">MyXterm で接続</a></li><li><a href="#wrong">正しいクラスター</a></li><li><a href="#trouble">失敗した場合</a></li><li><a href="#limits">制限</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="why">ホストを経由する理由</h2>
+      <p>kubeconfig ファイルはクラスターのアドレスとサインイン方法を保持します <a class="src" href="#s-ctx">[1]</a>。すべてのノート PC にコピーを置くと、漏洩する場所が増えます。多くのチームは踏み台ホストやコントロールノードに保持しており、クラスター API はそこからしか到達できないことも多いです。</p>
+
+      <h2 id="command">1つの SSH コマンドで</h2>
+      <p>まずホストが認識するクラスターと実行中の Pod を確認して、シェルを開きます <a class="src" href="#s-exec">[2]</a>。<code>-t</code> オプションで実際のターミナルが割り当てられます。</p>
+      <pre data-i18n="skip"><code>ssh admin@jump.example.com kubectl config get-contexts
+ssh admin@jump.example.com kubectl --context lab -n shop get pods
+
+# a shell in one container of the pod
+ssh -t admin@jump.example.com kubectl --context lab -n shop exec -it web-7d4b9 -c app -- sh
+
+# the last 500 lines of its log, and what comes next
+ssh -t admin@jump.example.com kubectl --context lab -n shop logs web-7d4b9 -c app --tail=500 -f</code></pre>
+      <p>必ず <code>--context</code> を指定してください。指定しなければ kubectl は現在のコンテキストを使います <a class="src" href="#s-ctx">[1]</a> が、同じアカウントの同僚が1分前に変更しているかもしれません。</p>
+
+      <h2 id="myxterm">MyXterm での手順</h2>
+      <p data-i18n="fact">MyXterm は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）SSH クライアント兼接続マネージャーです。Pod 一覧はバージョン1.0.0に含まれます <a class="src" href="#s-mx">[5]</a>。</p>
+      <ol data-i18n="fact">
+      <li>kubectl があるホストに SSH タブを開きます。</li>
+      <li>検索ボックスに「Kubernetes」と入力し、<strong>Kubernetes Pod…</strong>を選択します。MyXterm はタブの接続経由でそのホストの kubectl に問い合わせます。手元のコンピューターに kubectl があるならボタンで切り替えられます。</li>
+      <li>クラスターを選択します。MyXterm は現在のクラスターに印を付け、自動では選択しません。</li>
+      <li>入力して Pod を検索します。各コンテナーは状態、ノード、経過時間とともに1行で表示されます。</li>
+      <li><strong>シェルを開く</strong>と、新しいタブで bash、または bash がない場合は sh を起動します。<strong>ログを表示</strong>は最後の500行を開いてログを追跡します。</li>
+      <li><strong>再起動…</strong>は Deployment などのコントローラーが再作成する Pod を削除します。<strong>削除…</strong>はその他の Pod 用です。いずれも事前に確認します。</li>
+      </ol>
+      <p data-i18n="fact">MyXterm はクラスターのパスワードを読み取らず、kubectl の設定も変更しません。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-kubernetes-shell-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-kubernetes-shell-dark.webp"><img src="/assets/shots1120/v1-kubernetes-shell-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="独立した MyXterm タブ内の Kubernetes Pod のシェル。ターミナル上部に K8S マークがあります。"></picture></a><figcaption>Pod のシェルを独立したタブで表示。デモデータです。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="wrong">どのクラスターにいるか把握する</h2>
+      <ul data-i18n="fact">
+      <li>ターミナル上部のバーにクラスター、名前空間、Pod、コンテナーの名前と K8S マークを表示します。</li>
+      <li>名前に <code>prod</code> または <code>production</code> を含むクラスターには PROD と表示されます。他のクラスターにも手動で設定できます。その場合は削除前に Pod 名を入力します。</li>
+      <li>Pod が同じ名前の新しいものに置き換えられた場合、MyXterm はその旨を表示し、開くことも削除することもありません。</li>
+      </ul>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-kubernetes-clusters-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-kubernetes-clusters-dark.webp"><img src="/assets/shots1120/v1-kubernetes-clusters-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm でのクラスター選択。1つは PROD と表示されています。"></picture></a><figcaption>クラスターをユーザーが選択します。デモデータです。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="trouble">失敗した場合</h2>
+      <ul>
+      <li><strong>ホストに問い合わせない。</strong> 一覧には MyXterm の内蔵 SSH エンジンを使用するタブが必要です。macOS と Linux はシステムの OpenSSH を初期設定で使うため、セッション編集の詳細 SSH で変更してください。</li>
+      <li><strong>シェルがない。</strong> 小さなイメージにはない場合が多いです。<code>kubectl debug</code> で実行中の Pod にツール付きコンテナーを追加できます <a class="src" href="#s-debug">[3]</a>。</li>
+      <li><strong>ログが空またはクラッシュ後のものしかない。</strong> <code>kubectl logs --previous</code> で再起動前のコンテナーのログを表示できます <a class="src" href="#s-logs">[4]</a>。</li>
+      <li><strong>クラスターがブラウザーでのサインインを求める。</strong> ターミナルで kubectl コマンドを一度実行し、そこでサインインしてから一覧を更新します。</li>
+      <li><strong>自分のクラスターが見つからない。</strong> Dock やメニューから起動したプログラムはシェルプロファイルの <code>KUBECONFIG</code> を参照できません。クラスターを <code>~/.kube/config</code> に追加してください。</li>
+      </ul>
+
+      <h2 id="limits">制限事項</h2>
+      <ul data-i18n="fact">
+      <li>MyXterm にないもの：ポート転送、Pod のファイルコピー、init およびデバッグコンテナー、メトリクス、Pod 以外のオブジェクト。</li>
+      <li>Linux の k3s 1.37 で検証しました。クラウド上のクラスターとそのサインインプログラムは未検証です。</li>
+      <li>一日中クラスターを運用するなら Kubernetes 専用プログラムの方が詳しく表示できます。MyXterm はホストで作業し、ときどき Pod を操作する人向けです。</li>
+      </ul>
+      <p>関連記事：<a href="/ja/articles/ssh-jump-host-proxyjump">SSH 踏み台ホストの解説</a>、<a href="/ja/articles/wrong-production-server-ssh">誤ったサーバーでコマンドを実行しない方法</a>、<a href="/ja/articles/monitor-linux-server-over-ssh">SSH 経由で Linux サーバーの負荷を確認</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">機能と対応状況</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-1">
+        <h3 id="faq-kpsw-1">手元のコンピューターに kubectl は必要ですか？</h3>
+        <p>いいえ。SSH で到達できるホストにあれば不要です。コマンドはそのホスト上で動作し、手元のコンピューターにはターミナルだけがあります。MyXterm では手元のコンピューターの kubectl も利用できます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-2">
+        <h3 id="faq-kpsw-2">Pod に SSH 接続するのと同じですか？</h3>
+        <p>いいえ。通常 Pod には SSH サーバーがありません。kubectl exec はクラスターの API 経由でコンテナー内のプロセスを起動し、SSH は kubectl を実行するホストへの経路に過ぎません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-3">
+        <h3 id="faq-kpsw-3">kubectl なしで Pod のログを見られますか？</h3>
+        <p>はい、同じ方法で、ホスト上で kubectl logs を実行し、出力を SSH 経由で受け取ります。MyXterm では Pod 一覧で「ログを表示」を押します。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-4">
+        <h3 id="faq-kpsw-4">クラウドのマネージドクラスターで動作しますか？</h3>
+        <p>ホスト上の kubectl が動作する場所ならコマンドも動作します。MyXterm 自体は k3s でのみ検証しているので、ご利用の環境での結果をお知らせください。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて2026年12月26日閲覧。例のホストとアドレスにはドキュメント用アドレスと <code>example.com</code> を使用しています。MyXterm に関する情報はバージョン1.0.0の変更履歴、ユーザーガイド、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ctx">Kubernetes ドキュメント、複数クラスターへのアクセス：<a href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/">kubernetes.io, configure-access-multiple-clusters</a></li>
+        <li id="s-exec">Kubernetes ドキュメント、実行中のコンテナー内のシェル：<a href="https://kubernetes.io/docs/tasks/debug/debug-application/get-shell-running-container/">kubernetes.io, get-shell-running-container</a></li>
+        <li id="s-debug">Kubernetes ドキュメント、実行中の Pod のデバッグ：<a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/">kubernetes.io, debug-running-pod</a></li>
+        <li id="s-logs">Kubernetes リファレンス、kubectl logs：<a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/">kubernetes.io, kubectl_logs</a></li>
+        <li id="s-mx">MyXterm ユーザーガイド、Kubernetes Pod：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/KUBERNETES.md">docs/user/KUBERNETES.md</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/termius-securecrt-alternative">Termius、SecureCRT の代替</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/kubernetes-pod-shell-without-kubectl" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/kubernetes-pod-shell-without-kubectl" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/kubernetes-pod-shell-without-kubectl" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/kubernetes-pod-shell-without-kubectl" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/kubernetes-pod-shell-without-kubectl" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/kubernetes-pod-shell-without-kubectl" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/kubernetes-pod-shell-without-kubectl" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/kubernetes-pod-shell-without-kubectl" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/kubernetes-pod-shell-without-kubectl" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/kubernetes-pod-shell-without-kubectl" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/kubernetes-pod-shell-without-kubectl" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/kubernetes-pod-shell-without-kubectl" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/kubernetes-pod-shell-without-kubectl" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

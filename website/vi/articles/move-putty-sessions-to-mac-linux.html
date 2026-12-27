@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Chuyển phiên PuTTY sang Mac hoặc Linux | MyXterm</title>
+  <meta name="description" content="Xuất phiên PuTTY từ Windows Registry, chuyển thành ~/.ssh/config và khóa .ppk sang định dạng OpenSSH, hoặc nhập tệp .reg vào MyXterm.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/move-putty-sessions-to-mac-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-putty-sessions-to-mac-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Chuyển phiên PuTTY sang Mac hoặc Linux | MyXterm">
+  <meta property="og:description" content="Xuất phiên PuTTY từ Windows Registry, chuyển thành ~/.ssh/config và khóa .ppk sang định dạng OpenSSH, hoặc nhập tệp .reg vào MyXterm.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/move-putty-sessions-to-mac-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Chuyển phiên PuTTY sang Mac hoặc Linux | MyXterm">
+  <meta name="twitter:description" content="Xuất phiên PuTTY từ Windows Registry, chuyển thành ~/.ssh/config và khóa .ppk sang định dạng OpenSSH, hoặc nhập tệp .reg vào MyXterm.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Chuyển phiên PuTTY", "item": "https://myxterm.org/vi/articles/move-putty-sessions-to-mac-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Chuyển phiên PuTTY sang Mac hoặc Linux", "description": "Xuất phiên PuTTY từ Windows Registry, chuyển thành ~/.ssh/config và khóa .ppk sang định dạng OpenSSH, hoặc nhập tệp .reg vào MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/move-putty-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "PuTTY lưu phiên đã lưu ở đâu?", "acceptedAnswer": {"@type": "Answer", "text": "Trên Windows, trong Registry dưới HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions. Trên Linux và các hệ thống Unix khác, trong thư mục ~/.putty/sessions, mỗi phiên một tệp."}}, {"@type": "Question", "name": "Làm cách nào xuất phiên PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Chạy reg export HKCU\\Software\\SimonTatham\\PuTTY\\Sessions putty-sessions.reg trong Windows Command Prompt hoặc xuất khóa đó từ Registry Editor. Kết quả là tệp văn bản với mỗi phiên một khối."}}, {"@type": "Question", "name": "Tôi có thể dùng phiên PuTTY trên Mac không?", "acceptedAnswer": {"@type": "Answer", "text": "Không trực tiếp: nhóm PuTTY không phát hành bản Mac, và macOS không có Registry. Viết lại từng phiên dưới dạng khối Host trong ~/.ssh/config cho lệnh ssh tích hợp hoặc nhập tệp đã xuất vào phần mềm đọc được nó, chẳng hạn MyXterm."}}, {"@type": "Question", "name": "Làm cách nào chuyển khóa .ppk sang định dạng OpenSSH?", "acceptedAnswer": {"@type": "Answer", "text": "Trong PuTTYgen trên Windows, nạp khóa rồi chọn Conversions, Export OpenSSH key. Trên Linux hoặc Mac, chạy puttygen mykey.ppk -O private-openssh -o my-openssh-key."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/move-putty-sessions-to-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-putty-sessions-to-mac-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-putty-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-putty-sessions-to-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-putty-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-putty-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/move-putty-sessions-to-mac-linux" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/move-putty-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-putty-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/move-putty-sessions-to-mac-linux" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/move-putty-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/move-putty-sessions-to-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Chuyển phiên PuTTY</p>
+      <article class="doc guide">
+      <h1>Chuyển phiên PuTTY sang Mac hoặc Linux</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-04">04/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p><strong>Trả lời ngắn.</strong> PuTTY giữ các phiên đã lưu trong Windows Registry, dưới <code>HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions</code>. Để chuyển phiên PuTTY sang Mac hoặc Linux, xuất khóa đó bằng <code>reg export</code>, sao chép tệp <code>.reg</code> cùng khóa sang máy mới, rồi viết lại mỗi phiên thành khối <code>Host</code> trong <code>~/.ssh/config</code>. Chuyển khóa <code>.ppk</code> sang định dạng OpenSSH bằng PuTTYgen trước. Không có mật khẩu để chuyển: PuTTY chưa bao giờ lưu chúng.</p>
+      </div>
+
+      <p>Nhiều năm sử dụng PuTTY để lại cho bạn danh sách phiên đã lưu dài và thư mục khóa <code>.ppk</code>, cả hai đều không mở trên Mac. Bài này cho biết dữ liệu đó nằm ở đâu, cách lấy ra, cách biến chúng thành thứ lệnh <code>ssh</code> trên macOS và Linux hiểu được, và trình nhập MyXterm mang theo hoặc không mang theo những gì.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#where">PuTTY lưu phiên ở đâu</a></li><li><a href="#export">Xuất phiên</a></li><li><a href="#config">Chuyển sang ~/.ssh/config</a></li><li><a href="#keys">Chuyển đổi khóa .ppk</a></li><li><a href="#hostkeys">Khóa máy chủ, serial, Telnet</a></li><li><a href="#myxterm">Nhập vào MyXterm</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="where">PuTTY lưu phiên ở đâu</h2>
+      <ul data-i18n="fact">
+        <li><strong>Windows.</strong> Trong Registry: phiên đã lưu dưới <code>HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions</code>, và khóa máy chủ PuTTY đã chấp nhận dưới <code>SshHostKeys</code> bên cạnh <a class="src" href="#s-putty-ch4">[1]</a> <a class="src" href="#s-putty-faq">[2]</a>.</li>
+        <li><strong>Linux và các hệ thống Unix khác.</strong> Trong thư mục <code>~/.putty</code> <a class="src" href="#s-putty-faq">[2]</a>, mỗi phiên một tệp trong <code>~/.putty/sessions</code>.</li>
+        <li><strong>macOS.</strong> Không có nơi nào: nhóm PuTTY không phát hành bản Mac và FAQ nghi ngờ sẽ không bao giờ có <a class="src" href="#s-putty-faq">[2]</a>.</li>
+        <li><strong>Mật khẩu.</strong> Hoàn toàn không lưu. Câu trả lời của FAQ cho <q>PuTTY có ghi nhớ mật khẩu của tôi không?</q> là không <a class="src" href="#s-putty-faq">[2]</a>.</li>
+      </ul>
+
+      <h2 id="export">Xuất phiên PuTTY từ Windows</h2>
+      <p>Trong Command Prompt trên máy Windows:</p>
+      <pre data-i18n="skip"><code>reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty-sessions.reg</code></pre>
+      <p>Hoặc mở Registry Editor, đi tới khóa đó, nhấp chuột phải rồi chọn Export. Kết quả là tệp văn bản với mỗi phiên một khối. Tên được escape (dấu cách trở thành <code>%20</code>), các số được viết ở hệ thập lục phân:</p>
+      <pre data-i18n="skip"><code>[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\core%20sw1]
+"HostName"="192.0.2.10"
+"PortNumber"=dword:00000016
+"UserName"="netops"
+"Protocol"="ssh"
+"PublicKeyFile"="C:\\Users\\me\\keys\\core.ppk"</code></pre>
+      <p>Ở đây <code>dword:00000016</code> là cổng 22. Tệp liệt kê mọi tên máy chủ và người dùng bạn làm việc, nên hãy coi nó như danh mục: sao chép qua kênh tin cậy và xóa những bản sao không cần.</p>
+
+      <h2 id="config">Chuyển phiên thành ~/.ssh/config</h2>
+      <p>Lệnh <code>ssh</code> trên macOS và Linux đọc kết nối đã lưu từ <code>~/.ssh/config</code>. Phiên PuTTY trở thành khối <code>Host</code> và giá trị ánh xạ trực tiếp từng mục <a class="src" href="#s-ssh-config">[3]</a>:</p>
+      <pre data-i18n="skip"><code>PuTTY value          ssh_config keyword
+HostName             HostName
+PortNumber           Port
+UserName             User
+PublicKeyFile        IdentityFile   (after converting the key)
+PingIntervalSecs     ServerAliveInterval
+Compression          Compression yes
+X11Forward           ForwardX11 yes
+AgentFwd             ForwardAgent yes
+PortForwardings      LocalForward / RemoteForward / DynamicForward</code></pre>
+      <p>Phiên ở trên trở thành:</p>
+      <pre data-i18n="skip"><code>Host core-sw1
+    HostName 192.0.2.10
+    User netops
+    Port 22
+    IdentityFile ~/.ssh/core</code></pre>
+      <p>Sau đó <code>ssh core-sw1</code> kết nối được. Chọn tên không có dấu cách. Trong PuTTY mỗi phiên đã lưu độc lập với Default Settings <a class="src" href="#s-putty-ch4">[1]</a>; trong <code>ssh_config</code>, thiết lập muốn áp dụng mọi nơi nằm dưới khối <code>Host *</code>. Với hơn vài chục phiên, hãy tách tệp bằng <code>Include</code>; hướng dẫn <a href="/vi/docs/guides/manage-many-ssh-sessions">quản lý nhiều phiên SSH</a> cho thấy cách tổ chức có thể mở rộng.</p>
+
+      <h2 id="keys">Chuyển khóa .ppk sang định dạng OpenSSH</h2>
+      <p>OpenSSH không đọc tệp <code>.ppk</code> của PuTTY. PuTTYgen chuyển đổi chúng:</p>
+      <ul>
+        <li><strong>Trên Windows:</strong> nạp khóa vào PuTTYgen, nhập cụm mật khẩu rồi chọn Conversions, Export OpenSSH key <a class="src" href="#s-putty-ch8">[4]</a>. Với khóa RSA chỉ dùng OpenSSH mới, <q>Export OpenSSH key (force new file format)</q> ghi định dạng mới hơn.</li>
+        <li><strong>Trên Linux hoặc Mac:</strong> dòng lệnh <code>puttygen</code> làm tương tự <a class="src" href="#s-puttygen">[5]</a>. Trên Debian và Ubuntu, nó nằm trong gói <code>putty-tools</code>.</li>
+      </ul>
+      <pre data-i18n="skip"><code>puttygen core.ppk -O private-openssh -o ~/.ssh/core
+chmod 600 ~/.ssh/core</code></pre>
+      <p>Cụm mật khẩu giữ nguyên qua chuyển đổi <a class="src" href="#s-putty-ch8">[4]</a>. Trỏ <code>IdentityFile</code> tới tệp mới và xóa các bản sao khóa riêng không cần thiết sau khi đăng nhập lần đầu thành công.</p>
+
+      <h2 id="hostkeys">Những gì không đi theo: khóa máy chủ, serial và Telnet</h2>
+      <p><strong>Khóa máy chủ.</strong> Khóa PuTTY đã chấp nhận nằm lại trong Registry. Trên máy mới, <code>ssh</code> hỏi về từng máy chủ lần đầu. Đừng trả lời yes theo thói quen: đối chiếu dấu vân tay nó hiển thị với dấu vân tay do chính máy chủ hoặc thiết bị báo.</p>
+      <p><strong>Phiên serial và Telnet.</strong> <code>~/.ssh/config</code> không có chỗ cho chúng. Ghi lại cổng, tốc độ và thiết lập đường truyền rồi tạo lại trong terminal bạn dùng; <a href="/vi/articles/cisco-console-mac-usb-serial">console Cisco từ Mac</a> đề cập phần serial. Trình nhập MyXterm chuyển được cả hai, xem bên dưới.</p>
+
+      <h2 id="myxterm">Nhập phiên PuTTY vào MyXterm</h2>
+      <p data-i18n="fact">MyXterm là trình quản lý kết nối và terminal miễn phí, mã nguồn mở (Apache-2.0) dành cho macOS, Linux và Windows. <strong><data class="rel" value="v1.0.1">v1.0.1</data> là bản phát hành ổn định hiện tại. Các bản dựng macOS đã được ký và công chứng; bản Windows và Linux chưa được ký mã.</strong></p>
+      <p data-i18n="fact">Nếu thích giữ danh sách phiên với thư mục hơn tệp cấu hình, MyXterm đọc trực tiếp bản xuất. Chạy <q>Nhập từ PuTTY…</q> (bảng lệnh hoặc Nhập trên trang Máy chủ) và chọn tệp <code>.reg</code> bằng <q>Chọn tệp…</q>, hoặc thư mục <code>~/.putty/sessions</code> bằng <q>Chọn thư mục…</q> <a class="src" href="#s-mx-putty">[6]</a>.</p>
+      <ul data-i18n="fact">
+        <li><strong>Được nhập:</strong> phiên SSH cùng máy chủ, cổng, người dùng, đường dẫn tệp khóa, nén, chuyển tiếp X11 và agent, keepalive và lệnh từ xa; phiên Telnet; phiên serial với thiết lập đường truyền. Phiên tên <code>Folder/Name</code> nằm vào thư mục đó. Nhập lại cùng tệp không tạo bản trùng.</li>
+        <li><strong>Được báo cáo nhưng không áp dụng:</strong> thiết lập proxy và chuyển tiếp cổng. Đường dẫn khóa Windows gặp trên hệ thống khác được đánh dấu để bạn trỏ tới vị trí mới.</li>
+        <li><strong>Bỏ qua và đếm:</strong> phiên raw, Rlogin và SUPDUP.</li>
+        <li><strong>Không bao giờ đọc:</strong> mật khẩu (PuTTY không có) và khóa máy chủ. MyXterm yêu cầu kiểm tra từng khóa máy chủ khi kết nối lần đầu.</li>
+      </ul>
+      <p data-i18n="fact"><strong>Khóa và giới hạn.</strong> MyXterm đọc trực tiếp khóa <code>.ppk</code> định dạng 2 và 3 nên không cần chuyển đổi cho nó; với cụm mật khẩu, ứng dụng hỏi cụm mật khẩu khi bạn kết nối. Trình nhập không đọc Registry Windows đang hoạt động, nên trên Windows cũng phải xuất tệp trước. Đã kiểm thử trên bản xuất registry giả lập, chưa thử trên bản thật lớn. Nếu có thứ không chuyển sang được, hãy <a href="https://github.com/adramelech/MyXterm/issues">mở issue</a> không kèm tên máy chủ.</p>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download">Tải MyXterm</a> <a class="btn" href="/vi/putty-alternative">So sánh PuTTY và MyXterm</a></p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pm-1">
+        <h3 id="faq-pm-1">PuTTY lưu phiên đã lưu ở đâu?</h3>
+        <p>Trên Windows, trong Registry dưới HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions. Trên Linux và các hệ thống Unix khác, trong thư mục ~/.putty/sessions, mỗi phiên một tệp.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pm-2">
+        <h3 id="faq-pm-2">Làm cách nào xuất phiên PuTTY?</h3>
+        <p>Chạy reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty-sessions.reg trong Windows Command Prompt hoặc xuất khóa đó từ Registry Editor. Kết quả là tệp văn bản với mỗi phiên một khối.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pm-3">
+        <h3 id="faq-pm-3">Tôi có thể dùng phiên PuTTY trên Mac không?</h3>
+        <p>Không trực tiếp: nhóm PuTTY không phát hành bản Mac, và macOS không có Registry. Viết lại từng phiên dưới dạng khối Host trong ~/.ssh/config cho lệnh ssh tích hợp hoặc nhập tệp đã xuất vào phần mềm đọc được nó, chẳng hạn MyXterm.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pm-4">
+        <h3 id="faq-pm-4">Làm cách nào chuyển khóa .ppk sang định dạng OpenSSH?</h3>
+        <p>Trong PuTTYgen trên Windows, nạp khóa rồi chọn Conversions, Export OpenSSH key. Trên Linux hoặc Mac, chạy puttygen mykey.ppk -O private-openssh -o my-openssh-key.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Trang PuTTY và OpenSSH được đọc ngày 4 tháng 12, 2026. Tính năng MyXterm tính theo phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-putty-ch4">Hướng dẫn PuTTY, §4.1.2 (phiên đã lưu trong Registry): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+        <li id="s-putty-faq">FAQ PuTTY, A.2.2 (mật khẩu), A.3.2 (bản Mac), A.5.2 (vị trí lưu dữ liệu): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
+        <li id="s-ssh-config">OpenSSH, trang hướng dẫn <code>ssh_config</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-putty-ch8">Hướng dẫn PuTTY, §8.2.15 (khóa riêng theo định dạng khác): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html</a></li>
+        <li id="s-puttygen">Trang hướng dẫn <code>puttygen</code>, được đóng gói trong putty-tools của Debian: <a href="https://manpages.debian.org/trixie/putty-tools/puttygen.1.en.html">manpages.debian.org/trixie/putty-tools/puttygen.1.en.html</a></li>
+        <li id="s-mx-putty">Trình nhập PuTTY của MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/putty.rs">crates/sessions/src/putty.rs</a> và SESS-006 trong <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/move-putty-sessions-to-mac-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-putty-sessions-to-mac-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-putty-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-putty-sessions-to-mac-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-putty-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-putty-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/move-putty-sessions-to-mac-linux" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/move-putty-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-putty-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/move-putty-sessions-to-mac-linux" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/move-putty-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/move-putty-sessions-to-mac-linux" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/move-putty-sessions-to-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Rust và Cargo là nhãn hiệu của Rust Foundation. Docker là nhãn hiệu của Docker, Inc.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

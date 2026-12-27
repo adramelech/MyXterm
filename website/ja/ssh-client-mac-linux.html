@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Mac・Linux 用タブ付き SSH・SFTP クライアント | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="Mac と Linux 用の無料オープンソース SSH クライアント兼 SSH マネージャー。タブと分割ペイン、SFTP、踏み台ホスト、トンネル、シリアルコンソール、キーチェーンによるシークレット管理。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/ssh-client-mac-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/ssh-client-mac-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/ssh-client-mac-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Mac・Linux 用タブ付き SSH・SFTP クライアント | MyXterm">
+  <meta property="og:description" content="Mac と Linux 用の無料オープンソース SSH クライアント兼 SSH マネージャー。タブと分割ペイン、SFTP、踏み台ホスト、トンネル、シリアルコンソール、キーチェーンによるシークレット管理。">
+  <meta property="og:url" content="https://myxterm.org/ja/ssh-client-mac-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mac・Linux 用タブ付き SSH・SFTP クライアント | MyXterm">
+  <meta name="twitter:description" content="Mac と Linux 用の無料オープンソース SSH クライアント兼 SSH マネージャー。タブと分割ペイン、SFTP、踏み台ホスト、トンネル、シリアルコンソール、キーチェーンによるシークレット管理。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "MyXterm", "description": "macOS、Windows、Linux 対応の無料オープンソース SSH クライアント兼接続マネージャー。タブ付きターミナル、SFTP、トンネル、シリアルコンソール、RDP・VNC タブを備えています。", "applicationCategory": "DeveloperApplication", "softwareVersion": "1.0.1", "releaseNotes": "https://myxterm.org/docs/changelog", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/ja/ssh-client-mac-linux", "downloadUrl": "https://myxterm.org/ja/download", "license": "https://www.apache.org/licenses/LICENSE-2.0", "isAccessibleForFree": true, "featureList": ["Terminal with tabs, splits and windows, local shells and WSL", "SSH with keys, certificates, one-time codes and jump hosts", "SFTP, FTP, FTPS and S3 file transfer", "RDP in a tab, through a Remote Desktop Gateway and on several monitors (macOS and Windows)", "VNC in a tab", "Host monitor for Linux servers", "docker and podman containers, tmux sessions", "Tunnels, serial consoles, Telnet and mosh", "Snippets, and one command on many hosts", "Session import from MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm and others", "Passwords only in the keychain of the operating system", "Production hosts marked in words, a stop on changed host keys", "Backups, and sync through a folder"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "sameAs": ["https://github.com/adramelech/MyXterm"]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives" aria-current="true">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/ssh-client-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/ssh-client-mac-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/ssh-client-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/ssh-client-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/ssh-client-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/ssh-client-mac-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/ssh-client-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/ssh-client-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/ssh-client-mac-linux" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/ssh-client-mac-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/ssh-client-mac-linux" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/ssh-client-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <h1>SFTP、タブ、トンネルを備えた Mac と Linux 用の SSH クライアント</h1>
+      
+      <p data-i18n="fact" class="lede">MyXterm は Mac、Linux、Windows 対応の無料オープンソース SSH クライアント兼 SSH マネージャーです。タブ、分割ペイン、SFTP を備えたマルチセッションターミナルです。保存済みホスト、踏み台ホスト、トンネル、シリアルコンソール、ファイル転送をキーボード操作中心の 1 つのアプリにまとめており、Wine 上の Windows ツールや 5 つの別々のユーティリティは必要ありません。</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版です。macOS ビルドは署名済み・公証済み、Windows と Linux のビルドはまだコード署名されていません。</strong></span> <span>macOS (Apple silicon) で開発・実行</span> <span>Linux は Ubuntu で検証し、10 ディストリビューションでインストールテスト済み</span> <span><a href="/ja/docs/changelog#v1.0.0-limitations">既知の制限事項</a></span></p>
+
+      <figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-split-dark.png"><img src="/assets/crops/split-detail.png" width="760" height="180" alt="2 つのローカル zsh ペインが並び、それぞれに識別バーが表示されています。"></a><figcaption>macOS の分割ターミナル。架空のデモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="ssh">SSH クライアント</h2>
+      <ul data-i18n="fact">
+        <li>システムの OpenSSH (通常のターミナルと同様に <code>~/.ssh/config</code>、エージェント、鍵を使用可能) またはペイン内部でサインインできる内蔵 SSH エンジンを利用できます。パスワード、キーボードインタラクティブ認証、MFA、キーチェーンのワンタイムコード、鍵 (PuTTY 鍵も対応)、証明書、エージェントを利用できます。</li>
+        <li>初回接続時にフィンガープリント付きのホスト鍵カードを表示。ホスト鍵が変更されると接続を必ず停止します。</li>
+        <li>踏み台ホスト (ProxyJump の連鎖) をホストカードとステータスバーに経由ホストの連鎖として表示します。</li>
+        <li>最初の経由ホストの手前に SOCKS5、HTTP CONNECT、プロキシコマンドを設定できます。</li>
+        <li>X11 転送は既定で信頼しないモード。MyXterm は Mac 上の XQuartz、Linux 上の Xorg または XWayland を検出します。</li>
+        <li>SSH 鍵のタブで、Ed25519、ECDSA、RSA 鍵の生成、エージェント内の鍵の確認、既知のホストの整理、ホストへの公開鍵の配置ができます。</li>
+        <li>切断後、スクロールバックを保持して同じペインで再接続します。</li>
+        <li>10,000 件を超えるホストを想定した保存済みセッション管理。フォルダー、環境 (PROD、ステージング、ラボ)、お気に入り、検索条件の保存、<code>~/.ssh/config</code>、PuTTY、SecureCRT、MobaXterm、Xshell、mRemoteNG、Remmina、Tabby などからのインポート。</li>
+      </ul>
+
+      <h2 id="sftp">SFTP クライアント</h2>
+      <ul data-i18n="fact">
+        <li>ファイルパネルは SSH タブで同じ接続を使って開きます。再度サインインする必要はなく、関連付けられたホストが常に表示されます。</li>
+        <li>Total Commander のキーボード操作に対応した 2 パネルの Commander (このコンピューターとサーバー)。</li>
+        <li>検証付き転送: 一時ファイル、アトミックな名前変更、SHA-256 検証を行って転送を完了とします。既存ファイルは確認なしに上書きしません。</li>
+        <li>一時停止、再開、再試行。テキストと画像のプレビュー、2 フォルダーの比較、独自のエディターでの編集。</li>
+        <li>Commander での FTP、FTPS、S3 ストレージ。</li>
+        <li>SFTP 非対応のルーターやアプライアンス用の SCP と、SSH、Telnet、シリアルターミナル内の ZMODEM (<code>sz</code>、<code>rz</code>)。</li>
+      </ul>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm: 左にセッションツリー、中央に SSH ターミナル、右にファイルパネル (SFTP)。"></picture></a><figcaption>架空のホストを使用した Mac 上の SSH とファイルパネル。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm の Commander。左にこのコンピューター、右にサーバーを表示し、異なるファイルに印を付けています。"></picture></a><figcaption>2 つのフォルダーを比較した後の Commander。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="more">ターミナルとツール</h2>
+      <ul data-i18n="fact">
+        <li>GPU 描画のターミナル、タブと分割ペイン、独自のシェル (zsh、bash、fish、nushell、pwsh)、スクロールバック検索、スニペット、独自のハイライト表示、貼り付け確認。</li>
+        <li>セッションごとのログ記録、ファイルへの出力保存、実際のアドレスを表示するターミナルリンク、プロンプト間を移動するためのコマンドマーク。</li>
+        <li>既定でループバック上で待ち受ける SSH トンネル (ローカル、リモート、SOCKS)。</li>
+        <li>ネットワーク機器向けベンダー別プリセットを備えたシリアルコンソール、Telnet (暗号化されていないことを明示)、mosh。</li>
+        <li>RDP と VNC セッションは MyXterm のタブで開きます。システムのクライアントも選択可能です (Linux では Remmina、FreeRDP、<code>vncviewer</code>)。</li>
+        <li>前面の Linux ホストのモニター、docker と podman のコンテナー、<a href="/ja/articles/tmux-windows-as-tabs">すべてのウィンドウをタブに表示する</a> tmux セッション。</li>
+        <li>ネットワークツール: ping、traceroute、DNS 照会、TCP ポート確認、Wake-on-LAN。</li>
+      </ul>
+      <p>大量のホストを管理しますか？ <a href="/ja/docs/guides/manage-many-ssh-sessions">数百の SSH・RDP セッションを管理する方法</a>、またはルーターやスイッチ向けの <a href="/ja/docs/guides/network-engineer-ssh-serial-telnet">ネットワークエンジニア向け SSH、シリアル、Telnet</a> をご覧ください。</p>
+
+      <h2 id="platform">各プラットフォームに合わせた設計</h2>
+      <div data-i18n="fact" class="grid-2">
+        <div class="card">
+          <h3>macOS</h3>
+          <p>ネイティブのメニューバー、<kbd>⌘</kbd> ショートカット、シークレット用の macOS キーチェーン。最小限の PATH で起動した場合でも Homebrew または MacPorts の mosh を検出します。Apple silicon で開発し、Intel Mac 用パッケージは CI でビルドと起動を確認していますが、手動検証は未実施です。</p>
+        </div>
+        <div class="card">
+          <h3>Linux</h3>
+          <p>Wayland と X11 に対応。ショートカットには <kbd>Ctrl+Shift</kbd> を使い、単独の <kbd>Ctrl</kbd> はシェルに送信します。シークレットは Secret Service、シリアルポートには <code>dialout</code> のヒントを表示します。Ubuntu で手動検証し、CI では 10 ディストリビューションでインストールテスト済みです。x64 と 64 ビット ARM 用パッケージがあります。</p>
+        </div>
+      </div>
+      <p data-i18n="fact">保存済みパスワードは OS のキーチェーンのみに保持し、ファイルには保存しません。アカウントやテレメトリーはなく、オフラインでも動作します。<a href="/ja/features">MyXterm の全機能</a> にそれぞれの制限事項を記載しています。</p>
+      <p data-i18n="fact"><a class="btn btn-primary" href="/ja/download-macos">Mac 版をダウンロード</a> <a class="btn" href="/ja/download-linux">Linux 版をダウンロード</a> <a class="btn" href="/ja/mobaxterm-alternative">MobaXterm 代替を比較</a></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div data-i18n="fact" class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/ssh-client-mac-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/ssh-client-mac-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/ssh-client-mac-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/ssh-client-mac-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/ssh-client-mac-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/ssh-client-mac-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/ssh-client-mac-linux" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/ssh-client-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/ssh-client-mac-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/ssh-client-mac-linux" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/ssh-client-mac-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/ssh-client-mac-linux" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/ssh-client-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

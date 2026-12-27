@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Windows 版 MyXterm の設定: インストールと初回接続、WSL</title>
+  <meta name="description" content="Windows 10/11 に .msi、ポータブル zip、Scoop、Store から MyXterm を導入: 初回セッション、WSL タブ、RDP、COM ポート、既知の制限事項。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/myxterm-on-windows">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/myxterm-on-windows">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Windows 版 MyXterm の設定: インストールと初回接続、WSL">
+  <meta property="og:description" content="Windows 10/11 に .msi、ポータブル zip、Scoop、Store から MyXterm を導入: 初回セッション、WSL タブ、RDP、COM ポート、既知の制限事項。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/myxterm-on-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Windows 版 MyXterm の設定: インストールと初回接続、WSL">
+  <meta name="twitter:description" content="Windows 10/11 に .msi、ポータブル zip、Scoop、Store から MyXterm を導入: 初回セッション、WSL タブ、RDP、COM ポート、既知の制限事項。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "Windows 版 MyXterm", "item": "https://myxterm.org/ja/articles/myxterm-on-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windows 版 MyXterm の設定: インストール、初回セッション、WSL、RDP、COM ポート", "description": "Windows 10/11 に .msi、ポータブル zip、Scoop、Store から MyXterm を導入: 初回セッション、WSL タブ、RDP、COM ポート、既知の制限事項。", "datePublished": "2026-12-06", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm は WSL で動作しますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。wsl.exe -l -q が表示する WSL ディストリビューションはすべてシェルの選択欄に表示され、ローカルタブで開きます。"}}, {"@type": "Question", "name": "管理者権限なしに Windows で MyXterm を使用できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。ポータブル .zip または Scoop を使えば可能です。全ユーザー向けにインストールする .msi のみ、管理者の承認が必要です。"}}, {"@type": "Question", "name": "MyXterm は Windows に組み込まれた OpenSSH クライアントを使用しますか？", "acceptedAnswer": {"@type": "Answer", "text": "既定では使用しません。新規セッションは MyXterm 内蔵の SSH エンジンを使い、セッションをシステムの OpenSSH へ切り替えることもできます。"}}, {"@type": "Question", "name": "SmartScreen が MyXterm への警告を表示するのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "Windows ファイルにまだコード署名がないためです。SHA-256 を確認して「詳細情報」と「実行」を選択してください。SmartScreen をオフにしないでください。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/myxterm-on-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/myxterm-on-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/myxterm-on-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/myxterm-on-windows" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/myxterm-on-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/myxterm-on-windows" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/myxterm-on-windows" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/myxterm-on-windows" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/myxterm-on-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / Windows 版 MyXterm</p>
+      <article class="doc guide">
+      <h1>Windows 版 MyXterm の設定: インストール、初回セッション、WSL、RDP、COM ポート</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-06">2026/12/06</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>結論。</strong>MyXterm は Windows 10 と 11 (x64) 向けのタブと SFTP ブラウザーを備えた無料・オープンソースの SSH クライアントです。<code>.msi</code> (Program Files に全ユーザー用にインストール)、ポータブル <code>.zip</code> (インストーラー不要、データはプログラムの隣)、Scoop でインストールでき、<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> にもあります。Windows 向けファイルはまだコード署名されていないため、初回起動前に SmartScreen の警告が表示されます。ローカルタブは PowerShell、cmd、Git Bash、WSL ディストリビューションを実行できます。SSH は既定で内蔵エンジン、リモートデスクトップはタブ内、シリアルコンソールは COM ポート、パスワードは Windows 資格情報マネージャーに保管されます。2026年12月27日、バージョン 1.0.0 に合わせて更新しました。</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#requirements">必要なもの</a></li><li><a href="#install">インストール方法</a></li><li><a href="#first-run">初回起動</a></li><li><a href="#shells">ローカルシェル</a></li><li><a href="#ssh">SSH</a></li><li><a href="#rdp">リモートデスクトップ</a></li><li><a href="#serial">シリアル</a></li><li><a href="#x11">X11 と X サーバー</a></li><li><a href="#keyboard">キーボード</a></li><li><a href="#data">データ</a></li><li><a href="#limits">既知の制限事項</a></li><li><a href="#feedback">フィードバック</a></li><li><a href="#related">関連情報</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+
+      <h2 id="requirements">Windows のシステム要件</h2>
+      <ul data-i18n="fact">
+        <li>Windows 10 または Windows 11、64 ビット (x64)。Windows 向け ARM64 ビルドはまだありません。</li>
+        <li>正常なグラフィックドライバー。インターフェイスは Direct3D 11 で GPU 描画されます。</li>
+        <li>ほかに必要なものはありません。C ランタイムは <code>myxterm.exe</code> に組み込まれているため、Visual C++ Redistributable は不要です。</li>
+        <li>任意: RDP タブより好む場合はリモートデスクトップ接続 (<code>mstsc.exe</code>、Windows の一部)、VNC タブより好む場合は TigerVNC、RealVNC、TightVNC、UltraVNC、TurboVNC。</li>
+      </ul>
+
+      <h2 id="install">Windows に MyXterm をインストールする方法: MSI、ポータブル zip、Scoop、Store</h2>
+      <p>すべてのファイルは <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> から提供されます。<a href="/ja/download-windows">Windows ダウンロードページ</a> では適切なファイルを選択し、SHA-256 を表示します。</p>
+      <h3>.msi インストーラー</h3>
+      <p data-i18n="fact">通常のインストール済みアプリ向けの一般的な選択肢です。ダブルクリックして管理者の確認に同意します。2 ページあり、1 つにはデスクトップショートカットのオプション、もう 1 つには MyXterm を開始するオプションがあります。全ユーザー向けに <code>C:\Program Files\MyXterm</code> へインストールし、スタートメニューに MyXterm を追加して上書き更新します。セッションと設定は <code>%APPDATA%\MyXterm</code> に保存されます。管理者 PowerShell からサイレントインストールするには <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code> を実行します。Windows Installer は旧ファイルのコピーを残さないため、この方法の更新では元に戻す機能はありません。以前のバージョンに戻すには古い <code>.msi</code> をインストールしてください。</p>
+      <h3>ポータブル版 .zip</h3>
+      <p data-i18n="fact">インストーラーも管理者権限も不要です。<code>%USERPROFILE%\Apps\MyXterm</code> など、自分が所有するフォルダーに展開し、<code>myxterm.exe</code> を実行してください。隣にある <code>MyXterm.portable</code> ファイルにより、セッション、設定、トンネル、ログ、信頼済み SSH ホストはユーザープロファイルではなくプログラムの隣の <code>data</code> フォルダーに保持されます。フォルダーを USB メモリや別の PC にコピーすることで持ち運べます。保存済みパスワードは、それを保存した PC の資格情報マネージャーに残ります。書き込み禁止の USB メモリでは MyXterm は読み取り専用で動作し、その旨を表示します。</p>
+      <h3>Scoop</h3>
+      <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
+scoop install myxterm/myxterm</code></pre>
+      <p data-i18n="fact">Scoop はポータブル <code>.zip</code> をダウンロードし、リリースと一緒に公開された SHA-256 と照合します。データは <code>%USERPROFILE%\scoop\persist\myxterm\data</code> にあり、更新後も保持されます。<code>scoop update myxterm</code> で更新してください。Scoop 版は自分のファイルを置き換えず、新しいバージョンを検出すると代わりにそのコマンドを表示します。<code>myxterm/myxterm-rc</code> ならリリース候補版にも追従します。</p>
+      <h3>Microsoft Store</h3>
+      <p data-i18n="fact">MyXterm は 2026年12月22日 から <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> で無料提供されています。Store 版は Microsoft が署名し、Store 経由で更新され、Windows 11 が必要です。ビルドが署名されたら winget パッケージを予定しています。</p>
+      <h3>どれを選ぶか</h3>
+      <ul>
+        <li><strong>試用する、または管理者権限がない:</strong> ポータブル <code>.zip</code>。</li>
+        <li><strong>PC の全ユーザー向けの通常のインストール済みアプリ:</strong> <code>.msi</code>。</li>
+        <li><strong>既に Scoop でツールを管理している:</strong> Scoop。</li>
+      </ul>
+
+      <h2 id="first-run">初回起動: SmartScreen の警告と以前のセッション</h2>
+      <p data-i18n="fact">まずダウンロードを確認してください。ファイルがあるフォルダーで PowerShell を開き、<code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code> を実行します。結果はダウンロードページの値、または <code>SHA256SUMS</code> のそのファイルの行と一致しなければなりません。</p>
+      <p data-i18n="fact">Windows 向けファイルにはまだコード署名がないので、SmartScreen は <strong>Windows によって PC が保護されました</strong> と <strong>不明な発行元</strong> を表示します。<strong>詳細情報</strong> をクリックし、名前が <code>myxterm.exe</code> またはダウンロードした <code>.msi</code> であることを確認して <strong>実行</strong> を選択してください。SmartScreen をオフにしないでください。Windows 11 では Microsoft が署名する <a href="/ja/download-windows#store">Microsoft Store</a> 版で警告を回避できます。</p>
+      <p data-i18n="fact">MyXterm はホストページで開きます。自分のデータに触れずに試すには、一切保存されない架空のデモホストで 1 回起動してください。<code>$env:MYXTERM_DEMO = "1"; .\myxterm.exe</code>。セッションを移行するには、ホストページの <strong>インポート</strong> またはコマンドパレットで、MobaXterm の <code>.mxtsessions</code> エクスポートまたは <code>MobaXterm.ini</code>、PuTTY のセッションの <code>.reg</code> エクスポート、SecureCRT の XML エクスポートまたは <code>Config</code> フォルダーを読み込みます。バージョン 1.0.0 から、Xshell、WindTerm、mRemoteNG、RDCMan、CSV 表も読み込め、インストール済みの MobaXterm は自動検出されます。保存済みパスワードのうち移行できるのは MobaXterm のものだけで、<a href="/ja/articles/move-mobaxterm-sessions-to-mac-linux#passwords">別の手順</a> が必要です。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hosts-dark.png"><img src="/assets/os/windows-hosts-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="ダークテーマの「ホスト」画面。保存済みセッションに PROD、STG、LAB のラベルが付いています。"></a><figcaption>Windows 11 のホストページ。文書用アドレス上のデモホスト。 <span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="shells">ローカルシェル: PowerShell、cmd、Git Bash、WSL</h2>
+      <p data-i18n="fact">新しいローカルタブでは、インストール済みなら PowerShell 7 (<code>pwsh.exe</code>)、なければ Windows PowerShell、さらにそれもなければ <code>cmd</code> が開きます。シェルの選択欄にはインストール済みの Git Bash、MSYS2、Cygwin、<code>wsl.exe -l -q</code> が報告する WSL ディストリビューションもすべて表示されます。WSL タブは <code>wsl.exe -d &lt;name&gt;</code> を実行します。ローカルタブは Windows の疑似コンソール ConPTY 上で動作します。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-terminal-split-dark.png"><img src="/assets/os/windows-terminal-split-dark.png" width="1120" height="578" loading="lazy" decoding="async" alt="タブを 2 つのターミナルペインに分割し、それぞれに識別バーを表示。"></a><figcaption>1 つのタブに 2 つの PowerShell ペイン。それぞれ LOCAL と表示。 <span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="ssh">どの SSH エンジンを使うか: 内蔵または Windows OpenSSH</h2>
+      <p data-i18n="fact">MyXterm には 2 種類の SSH エンジンがあります。Windows に付属する OpenSSH クライアントがペイン間で 1 つの接続を共有できないため、Windows では新規セッションに内蔵エンジンを使います。セッション単位でシステムの OpenSSH (<code>System32\OpenSSH\ssh.exe</code>) を選べます。どちらも OpenSSH と同じ信頼済みホストファイル <code>%USERPROFILE%\.ssh\known_hosts</code> を使います。ポータブル <code>.zip</code> は独自の <code>data\ssh\known_hosts</code> を保持します。</p>
+      <p data-i18n="fact">ホストへの初回接続時に鍵の種類と SHA256 フィンガープリントが表示されます。サーバー管理者の提示するものと比較して、<strong>信頼して保存</strong>、<strong>今回だけ信頼</strong>、<strong>キャンセル</strong> のいずれかを選択してください。カードには 1 文字のショートカットや既定ボタンがないため、入力中に誤って回答することはありません。鍵が変わっていれば接続を中止します。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="新しいホスト鍵のカード。鍵の種類、SHA256 フィンガープリント、「信頼して保存」「今回だけ信頼」「キャンセル」ボタンが表示されます。"></a><figcaption>初回接続時のホスト鍵の確認。 <span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <p data-i18n="fact">SSH タブではファイルパネルが同じ接続上で SFTP を使ってサーバーを参照し、Commander がこの PC とサーバー間を 2 パネルでコピーします。PROD ラベルを付けたセッションには赤い識別バーが表示され、改行を含む貼り付けの前とタブを閉じる前に確認します。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-files-dark.png"><img src="/assets/os/windows-files-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="SSH ターミナルとその隣のファイルパネル (SFTP)。"></a><figcaption>SSH セッションの隣にあるファイルパネル。 <span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-commander-dark.png"><img src="/assets/os/windows-commander-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Commander: このコンピューターとサーバーを並べて表示し、ステータス行にコピーの検証結果を表示しています。"></a><figcaption>Commander と SHA-256 で検証したコピー。 <span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-prod-strip-dark.png"><img src="/assets/os/windows-prod-strip-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="PROD タブを閉じる前に確認が表示されます。接続中のリモートセッション 1 つが切断されます。"></a><figcaption>PROD タブを閉じる操作。 <span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <p data-i18n="fact">これらのスクリーンショットは 2026年12月6日、Windows 11 で同じ PC (127.0.0.1) に SSH 接続して撮影しました。公開前に Windows 11 でリリースを試し、1.0.0 の追加機能の大半もそこで試しました。試していないものは <a href="/ja/docs/changelog#v1.0.0-limitations">リリースノート</a> に記載しています。</p>
+
+      <h2 id="rdp">Windows のリモートデスクトップ (RDP) と VNC</h2>
+      <p data-i18n="fact">RDP セッションは既定で MyXterm のタブに開きます。タブはネットワークレベル認証、証明書の確認、クリップボードに対応し、バージョン 1.0.0 から音声と共有フォルダーも利用できます (いずれも既定ではオフ)。リモートデスクトップにキーボードフォーカスがある間は Windows キーも送信されますが、Win+L は引き続き自分の PC をロックします。<a href="/ja/articles/rd-gateway-client-mac-windows-linux">リモートデスクトップゲートウェイ</a> 経由で接続でき、<a href="/ja/articles/rdp-multiple-monitors-mac-windows">複数モニター</a> に表示できます。リモートデスクトップ接続を使いたい場合は <strong>設定 › リモートデスクトップ</strong> またはセッションの <strong>開くアプリ</strong> でシステムアプリを選択します。セッションは同じサイドバーに残ります。VNC セッションも既定で MyXterm のタブで開き、システムアプリを選んだ場合は TigerVNC、RealVNC、TightVNC、UltraVNC で開きます。MyXterm はシステムクライアントにパスワードを渡しません。クライアントが入力を求めます。RDP タブでできること、できないことは <a href="/ja/articles/free-rdp-client-mac">RDP の記事</a> にあります。</p>
+
+      <h2 id="serial">COM ポートのシリアルコンソール</h2>
+      <p data-i18n="fact">シリアルセッションは <code>COM3</code> などの COM ポートを開きます。ポート一覧は開くときに読み込まれるため、先にアダプターを接続してください。回線設定は任意です。Cisco、Juniper、Arista、FortiGate コンソールのプリセットでベンダーの資料にある値を設定できます。<kbd>Ctrl+Shift+F9</kbd> で BREAK を送信します。ポートが開かない場合は、多くの場合、別のプログラムが開いています。シリアルは Mac の仮想ポートのペアでテスト済みですが、Windows の実際のアダプターでは未テストです。</p>
+
+      <h2 id="x11">X11 転送と実験的な X サーバー</h2>
+      <p data-i18n="fact">Linux サーバーのプログラムは VcXsrv など、インストールした X サーバーを通じて PC 上にウィンドウを開けます。バージョン 1.0.0 には MyXterm 独自の実験的な X サーバーも含まれます。そのサーバー上のプログラムがこちらの画面を見られるようになるため、セッションでオンにするまでオフです。<a href="/ja/articles/x-server-windows-x11-forwarding">Windows の X11 転送</a> で選択肢の比較とリスクを説明します。</p>
+
+      <h2 id="keyboard">Windows のキーボードショートカット</h2>
+      <p data-i18n="fact">Ctrl+文字だけの入力はシェルのものなので、アプリのショートカットには Windows Terminal と同じく Ctrl+Shift を使います。<kbd>Ctrl+Shift+T</kbd> 新しいタブ、<kbd>Ctrl+Shift+W</kbd> タブを閉じる、<kbd>Ctrl+Shift+K</kbd> コマンドパレット、<kbd>Ctrl+Shift+C</kbd> と <kbd>Ctrl+Shift+V</kbd> コピーと貼り付け (<kbd>Ctrl+Insert</kbd> と <kbd>Shift+Insert</kbd> も対応)、<kbd>Ctrl+Shift+D</kbd> と <kbd>Ctrl+Shift+S</kbd> 右と下に分割、<kbd>Alt+1</kbd>〜<kbd>Alt+9</kbd> タブ切り替え。Windows では Alt と Shift の組み合わせでキーボードレイアウトを変更するため、両方を同時に使うショートカットはありません。Windows Terminal と同様に AltGr でその文字をターミナルに入力できます (ドイツ語では AltGr+Q が @、AltGr+7 が {)。バージョン 1.0.0 から Alt とキーの組み合わせが nano、Emacs、シェルなどのプログラムに届くようになりました。設定の <q>Alt を Meta として使用</q> でオフにできます。</p>
+
+      <h2 id="data">MyXterm のデータ保存場所とアンインストール方法</h2>
+      <ul data-i18n="fact">
+        <li><strong>セッション、設定、トンネル、ログ:</strong> <code>%APPDATA%\MyXterm</code> またはポータブル <code>.zip</code> の <code>data</code> フォルダー。</li>
+        <li><strong>パスワードとその他のシークレット:</strong> Windows 資格情報マネージャーに <code>org.myxterm.MyXterm/&lt;id&gt;</code> という名前の汎用資格情報として保管され、この PC の自分のユーザーのみが対象です。名前にホスト名は含まれず、ファイルへのフォールバックもありません。</li>
+        <li><strong>アンインストール:</strong> <code>.msi</code> は「設定 › アプリ」から (データは保持されます)、<code>.zip</code> はフォルダーを削除します。データも消去したい場合は、<code>%APPDATA%\MyXterm</code> と資格情報マネージャーの <code>org.myxterm.MyXterm/</code> エントリも削除してください。MyXterm はサービスもスケジュールタスクもインストールしません。</li>
+      </ul>
+
+      <h2 id="limits">Windows での既知の制限事項</h2>
+      <ul data-i18n="fact">
+        <li>.msi と .zip ファイルにはコード署名がないため、SmartScreen が警告します。Microsoft Store 版は Microsoft が署名しています。</li>
+        <li>ARM64 ビルドはありません。</li>
+        <li>未テスト: 実際のアダプターでのシリアル、実験的な X サーバーでの大規模プログラム、RDP タブのディスプレイ拡大率 125% と 150%、インストール済みのコピーをアプリ内から更新する操作。</li>
+        <li>ターミナルでの日本語、中国語などの入力方式による文字変換にはまだ対応していません。</li>
+        <li>Shift と記号キーを組み合わせたショートカットは US 配列に従います。ドイツ語配列では <kbd>Ctrl+Shift+,</kbd> で設定が開かないため、メニューまたはコマンドパレットを使用してください。</li>
+      </ul>
+      <h2 id="feedback">不具合をお知らせください</h2>
+      <p>Windows で正常に動作しない、またはこのページと異なる動作をする場合は、<a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> を開始するか <a href="https://github.com/adramelech/MyXterm/issues">Issue</a> を作成してください。バージョン、インストール方法、期待した動作を記載してください。ほとんどの修正は数時間〜数日以内に公開され、変更点はリリースノートに記載されます。</p>
+
+      <h2 id="related">関連ガイドと比較</h2>
+      <ul>
+        <li><a href="/ja/download-windows">Windows 版 MyXterm をダウンロード</a></li>
+        <li><a href="/ja/articles/myxterm-on-linux">Linux 版 MyXterm</a></li>
+        <li><a href="/ja/articles/myxterm-on-macos">macOS 版 MyXterm</a></li>
+        <li><a href="/ja/articles/free-ssh-client-windows">タブと SFTP を備えた Windows 用無料 SSH クライアント（2026 年）</a></li>
+        <li><a href="/ja/mobaxterm-alternative">MyXterm と MobaXterm の比較</a></li>
+        <li><a href="/ja/putty-alternative">保存済みセッションと SFTP を備えた PuTTY 代替</a></li>
+        <li><a href="/ja/alternatives">MyXterm と他の SSH クライアントの比較</a></li>
+      </ul>
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-1">
+        <h3 id="faq-win-1">MyXterm は WSL で動作しますか？</h3>
+        <p>はい。<code>wsl.exe -l -q</code> が表示する WSL ディストリビューションはすべてシェルの選択欄に表示され、ローカルタブで開きます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-2">
+        <h3 id="faq-win-2">管理者権限なしに Windows で MyXterm を使用できますか？</h3>
+        <p>はい。ポータブル <code>.zip</code> または Scoop を使えば可能です。全ユーザー向けにインストールする <code>.msi</code> のみ、管理者の承認が必要です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-3">
+        <h3 id="faq-win-3">MyXterm は Windows に組み込まれた OpenSSH クライアントを使用しますか？</h3>
+        <p>既定では使用しません。新規セッションは MyXterm 内蔵の SSH エンジンを使い、セッションをシステムの OpenSSH へ切り替えることもできます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-4">
+        <h3 id="faq-win-4">SmartScreen が MyXterm への警告を表示するのはなぜですか？</h3>
+        <p>Windows ファイルにまだコード署名がないためです。SHA-256 を確認して「詳細情報」と「実行」を選択してください。SmartScreen をオフにしないでください。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <ol data-i18n="fact" class="small">
+        <li><a href="/ja/download-windows">Windows 版 MyXterm</a>: 要件、ファイル、インストール、データ、アンインストール。</li>
+        <li>MyXterm リリースノート、1.0.0 と既知の制限事項: <a href="/ja/docs/changelog#v1.0.0-limitations">myxterm.org/docs/changelog</a></li>
+        <li>MyXterm の機能一覧、検証済みの内容を含む: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
+        <li>Windows 11 のリリース候補 5: <a href="/ja/news/store-submission-and-windows-11">ニュース、2026年12月4日</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/myxterm-on-windows" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/myxterm-on-windows" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/myxterm-on-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/myxterm-on-windows" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/myxterm-on-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/myxterm-on-windows" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/myxterm-on-windows" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/myxterm-on-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/myxterm-on-windows" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/myxterm-on-windows" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/myxterm-on-windows" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/myxterm-on-windows" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/myxterm-on-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

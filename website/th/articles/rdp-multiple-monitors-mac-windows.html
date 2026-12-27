@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RDP บน 2 จอขึ้นไป บน Mac หรือ Windows PC</title>
+  <meta name="description" content="ใช้เซสชัน Remote Desktop เดียวบน 2 จอขึ้นไปบน Mac หรือ Windows PC: ขั้นตอน มาตราส่วน การถอดจอ ข้อจำกัด และวิธีของ Microsoft">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="RDP บน 2 จอขึ้นไป บน Mac หรือ Windows PC">
+  <meta property="og:description" content="ใช้เซสชัน Remote Desktop เดียวบน 2 จอขึ้นไปบน Mac หรือ Windows PC: ขั้นตอน มาตราส่วน การถอดจอ ข้อจำกัด และวิธีของ Microsoft">
+  <meta property="og:url" content="https://myxterm.org/th/articles/rdp-multiple-monitors-mac-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RDP บน 2 จอขึ้นไป บน Mac หรือ Windows PC">
+  <meta name="twitter:description" content="ใช้เซสชัน Remote Desktop เดียวบน 2 จอขึ้นไปบน Mac หรือ Windows PC: ขั้นตอน มาตราส่วน การถอดจอ ข้อจำกัด และวิธีของ Microsoft">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "RDP บนหลายจอภาพ", "item": "https://myxterm.org/th/articles/rdp-multiple-monitors-mac-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "วิธีใช้เซสชัน RDP เดียวบน 2 จอภาพขึ้นไปบน Mac หรือ Windows", "description": "ใช้เซสชัน Remote Desktop เดียวบน 2 จอขึ้นไปบน Mac หรือ Windows PC: ขั้นตอน มาตราส่วน การถอดจอ ข้อจำกัด และวิธีของ Microsoft", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/rdp-multiple-monitors-mac-windows", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ฉันใช้สองจอภาพกับ Remote Desktop บน Mac ได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ได้ ใน MyXterm กด “ใช้จอภาพ” เหนือเดสก์ท็อปที่เชื่อมต่อ: แต่ละจอของ Mac ได้หน้าต่างเต็มจอ Windows App ของ Microsoft ใช้ทุกจอได้เช่นกัน"}}, {"@type": "Question", "name": "ฉันเลือกได้ไหมว่าเดสก์ท็อประยะไกลใช้จอภาพใด?", "acceptedAnswer": {"@type": "Answer", "text": "ได้ แก้ไขเซสชัน ตั้ง “แสดงเดสก์ท็อปบน” เป็น “จอภาพที่เลือก” แล้วเลือก จออื่นยังว่างสำหรับโปรแกรมของคุณเอง"}}, {"@type": "Question", "name": "หากปิดหน้าต่างหนึ่งจะเกิดอะไรขึ้น?", "acceptedAnswer": {"@type": "Answer", "text": "เดสก์ท็อปกลับสู่แท็บ การเชื่อมต่อยังคงอยู่และโปรแกรมบนเครื่องระยะไกลทำงานต่อ"}}, {"@type": "Question", "name": "จอภาพมีความละเอียดและมาตราส่วนต่างกันได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ได้ จอระยะไกลแต่ละจอได้ขนาดและมาตราส่วนของจอที่อยู่ตรงหน้าคุณ ทั้งหมดรวมกันสูงสุด 8192 × 8192 พิกเซล และประมาณ 35 ล้านพิกเซล"}}, {"@type": "Question", "name": "ฟรีหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ฟรี MyXterm ฟรีและโอเพนซอร์สภายใต้ Apache-2.0 สำหรับใช้ส่วนตัวและที่ทำงาน ไม่มีรุ่นเสียเงิน"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/rdp-multiple-monitors-mac-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rdp-multiple-monitors-mac-windows" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/rdp-multiple-monitors-mac-windows" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rdp-multiple-monitors-mac-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/rdp-multiple-monitors-mac-windows" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/articles/">บทความ</a> / RDP บนหลายจอภาพ</p>
+      <article class="doc guide">
+      <h1>วิธีใช้เซสชัน RDP เดียวบน 2 จอภาพขึ้นไปบน Mac หรือ Windows</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-27">27/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>คำตอบสั้นๆ</strong> เชื่อมต่อคอมพิวเตอร์ Windows ใน MyXterm แล้วกด <strong>ใช้จอภาพ</strong> ในแถบเหนือเดสก์ท็อป บน Mac หรือ Windows PC เดสก์ท็อประยะไกลหนึ่งรายการจะแสดงเต็มทุกจอ และ Windows อีกฝั่งเห็นเป็นจอจริง หากต้องการเลือกบางจอหรือเปิดทุกครั้งเมื่อเชื่อมต่อ ให้ตั้ง <strong>แสดงเดสก์ท็อปบน</strong> ในเซสชัน MyXterm ฟรีและโอเพนซอร์ส โปรแกรมของ Microsoft ทำได้ด้วย: Windows App บน Mac และ Remote Desktop Connection บน Windows ด้วย <code>mstsc /multimon</code></p>
+      </div>
+
+      <p data-i18n="fact">ข้อมูลในหน้านี้เกี่ยวกับโปรแกรมอื่นมาจากหน้าเว็บของโปรแกรมเหล่านั้น ระบุในแหล่งที่มาและอ่านเมื่อ 26 ธันวาคม 2026 Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation, Mac และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับทั้งสองบริษัท</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="เดสก์ท็อป Windows Server 2022 เดียวบนสองจอภาพ: Notepad ทางซ้ายและ File Explorer ทางขวา แต่ละจอมีแถบ MyXterm ระบุชื่อเกตเวย์และคอมพิวเตอร์"></picture></a><figcaption>Windows Server 2022 ผ่านเกตเวย์บนสองจอภาพของพีซี Windows 11 <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#kinds">ยืดภาพหรือจอจริง</a></li><li><a href="#need">สิ่งที่ต้องมี</a></li><li><a href="#now">ทีละขั้นตอน</a></li><li><a href="#always">ทุกครั้งที่เชื่อมต่อ</a></li><li><a href="#scaling">มาตราส่วน</a></li><li><a href="#unplug">การถอดจอ</a></li><li><a href="#limits">ข้อจำกัด</a></li><li><a href="#others">โปรแกรมของ Microsoft</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="kinds">ยืดภาพหรือจอภาพจริง: ต่างกันอย่างไร</h2>
+      <p>มี 2 วิธีนำเดสก์ท็อประยะไกลไปแสดงบนสองหน้าจอ และมีเพียงแบบเดียวที่ใช้งานสบาย</p>
+      <ul>
+        <li><strong>ภาพกว้างภาพเดียว</strong> คอมพิวเตอร์ระยะไกลคิดว่ามีจอเดียวที่กว้างมาก หน้าต่างที่ขยายเต็มจะกินทั้งสองจอ และกล่องโต้ตอบเปิดกลางจอที่ขอบระหว่างสองจอ</li>
+        <li><strong>จอภาพจริง</strong> คอมพิวเตอร์ระยะไกลได้รับข้อมูลว่าจอภาพแต่ละจออยู่ที่ไหนและใหญ่เท่าใด หน้าต่างที่ขยายเต็มจะเต็มหนึ่งจอ แถบงานรู้จักจออื่น และแต่ละจอมีมาตราส่วนของตัวเอง</li>
+      </ul>
+      <p data-i18n="fact">MyXterm ทำแบบที่ 2 ใน Remote Desktop Connection ของ Microsoft แบบแรกคือ <code>/span</code> ซึ่งต้องการจอความละเอียดเท่ากันตั้งข้างกัน และแบบที่สองคือ <code>/multimon</code> <a class="src" href="#s-mstsc">[1]</a></p>
+
+      <h2 id="need">สิ่งที่ต้องมี</h2>
+      <ul data-i18n="fact">
+        <li>Mac หรือ Windows PC ที่มีจอภาพ 2 จอขึ้นไป นับจอในตัวแล็ปท็อปด้วย</li>
+        <li>คอมพิวเตอร์ระยะไกลที่มี Windows 8.1, Windows Server 2012 R2 หรือใหม่กว่า ต้องเป็นรุ่นที่รับการเชื่อมต่อ Remote Desktop: Pro, Enterprise, Education หรือ Server ไม่ใช่ Home <a class="src" href="#s-allow">[2]</a></li>
+        <li>MyXterm 1.0 จาก <a href="/th/download">หน้าดาวน์โหลด</a> ไม่มีรุ่นเสียเงินและไม่มีบัญชี</li>
+      </ul>
+
+      <h2 id="now">ใช้หลายจอภาพตอนนี้ ทีละขั้นตอน</h2>
+      <ol data-i18n="fact">
+        <li>เปิดเซสชัน RDP เชื่อมต่อในแท็บตามปกติ</li>
+        <li>กด <strong>ใช้จอภาพ</strong> ในแถบเหนือเดสก์ท็อป ปุ่มจะปรากฏเมื่อคอมพิวเตอร์ของคุณมีจอเชื่อมต่อมากกว่าหนึ่งจอ</li>
+        <li>ทุกจอภาพมีหน้าต่างเต็มจอแสดงส่วนของเดสก์ท็อป ด้านบนเป็นแถบแคบพร้อมชื่อเซสชันและป้ายสภาพแวดล้อม เช่น PROD</li>
+        <li>คลิกจอภาพเพื่อพิมพ์ที่นั่น ลากหน้าต่างจากจอหนึ่งไปอีกจอได้เหมือนนั่งหน้าเครื่องระยะไกล</li>
+        <li>กด <strong>กลับไปหน้าต่างเดียว</strong> บนจอใดก็ได้เมื่อเสร็จ เดสก์ท็อปกลับสู่แท็บและโปรแกรมยังเปิดอยู่</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="เดสก์ท็อป Windows Server 2022 ในแท็บ MyXterm แถบด้านบนระบุ gateway.example.net › anna@app-01.example.net และมีปุ่ม ใช้จอภาพ"></picture></a><figcaption>เดสก์ท็อปในแท็บบน Windows 11: แถบระบุ gateway › คอมพิวเตอร์ และมีปุ่ม ใช้จอภาพ <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <p data-i18n="fact">ปิดหน้าต่างหนึ่งก็ได้ผลเดียวกัน ไม่ตัดการเชื่อมต่อ ระหว่างนั้นแท็บระบุจำนวนจอที่แสดงเดสก์ท็อป และปุ่ม <strong>แสดงหน้าต่างจอภาพ</strong> นำหน้าต่างมาด้านหน้าเมื่อโปรแกรมอื่นบัง</p>
+
+      <h2 id="always">เปิดจอภาพเดิมทุกครั้งที่เชื่อมต่อ</h2>
+      <ol data-i18n="fact">
+        <li>คลิกขวาเซสชันแล้วเลือก <strong>แก้ไขเซสชัน</strong></li>
+        <li>ใต้ <strong>แสดงเดสก์ท็อปบน</strong> เลือก <strong>ทุกจอภาพ</strong> หรือ <strong>จอภาพที่เลือก</strong> แล้วเลือกจอที่ต้องการ รายการแสดงขนาดแต่ละจอและจอหลัก</li>
+        <li>บันทึก จากนี้จอภาพจะเปิดเมื่อเซสชันเชื่อมต่อแล้ว</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-monitors-choice-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-monitors-choice-1-0.webp"><img src="/assets/remote/rdp-monitors-choice-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="ตัวแก้ไขเซสชันของ MyXterm: ตั้ง “แสดงเดสก์ท็อปบน” เป็น “จอภาพที่เลือก” และเลือกจอ 1 กับ 2"></picture></a><figcaption>“แสดงเดสก์ท็อปบน” ที่เลือกสองจอภาพ <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <p data-i18n="fact">จอภาพจะเปิดเฉพาะขณะที่คุณดูแท็บนั้น หากไปทำอย่างอื่น จะไม่มีอะไรบังงานคุณ กด <strong>ใช้จอภาพ</strong> เมื่อพร้อม การนำเข้าไม่เปิดตัวเลือกนี้ หากไฟล์ <code>.rdp</code> ขอใช้ทุกจอ สรุปการนำเข้าจะระบุไว้</p>
+      <p data-i18n="fact">การเลือกจอภาพมีประโยชน์บน Mac: เก็บจอหนึ่งไว้สำหรับอีเมลและเทอร์มินัล มอบจอที่เหลือให้ Windows ตาราง Windows App ของ Microsoft ระบุหลายจอภาพสำหรับ macOS แต่ระบุการเลือกจอเฉพาะสำหรับระบบอื่น <a class="src" href="#s-winappcmp">[3]</a></p>
+
+      <h2 id="scaling">ขนาดและมาตราส่วนที่แตกต่างกัน</h2>
+      <p data-i18n="fact">แต่ละจอคงขนาดและมาตราส่วนของตัวเอง จอแล็ปท็อปความละเอียดสูงที่ 200% อยู่ข้างจอทั่วไป 100% ได้ ข้อความมีขนาดถูกต้องทั้งคู่ จอภาพอาจอยู่ข้างกัน ซ้อนบนล่าง หรือไม่อยู่ในแนวเดียวกัน MyXterm ส่งต่อการจัดวางตามการตั้งค่าระบบของคุณ ดังนั้นหากเมาส์ออกผิดด้าน ให้แก้การจัดวางที่นั่น</p>
+      <p data-i18n="fact">มีขีดจำกัดสูงสุด: ทุกจอรวมกันกว้าง 8192 พิกเซล สูง 8192 และรวมประมาณ 35 ล้านพิกเซล จอ 4K สองจอตั้งข้างกันอยู่ภายในขีดจำกัดที่ 16.6 ล้านพิกเซล หากภาพคมชัดใหญ่เกินไป MyXterm เลือกภาพคมชัดน้อยกว่า หากยังใหญ่เกิน เดสก์ท็อปคงอยู่ในแท็บและแจ้งคุณ ให้เลือกจอน้อยลง</p>
+
+      <h2 id="unplug">การถอดจอหรือปิดฝาแล็ปท็อป</h2>
+      <p data-i18n="fact">เมื่อจอภาพหายไป เดสก์ท็อปจัดวางใหม่บนจอที่เหลือ หากเหลือเพียงจอเดียว จะกลับสู่แท็บ การเชื่อมต่อและโปรแกรมที่เปิดยังอยู่ เมื่อกลับมาที่โต๊ะให้กด <strong>ใช้จอภาพ</strong> อีกครั้ง</p>
+
+      <h2 id="limits">สิ่งที่ทำไม่ได้</h2>
+      <ul data-i18n="fact">
+        <li><strong>Linux เป็นคอมพิวเตอร์ของคุณ:</strong> ยังไม่มีเดสก์ท็อประยะไกลหนึ่งรายการบนหลายจอภาพ เดสก์ท็อปยังอยู่ในแท็บ</li>
+        <li><strong>คอมพิวเตอร์ระยะไกลรุ่นเก่า:</strong> ก่อน Windows 8.1 และ Windows Server 2012 R2 ใช้ไม่ได้ MyXterm ตรวจพบภายใน 10 วินาทีและคืนเดสก์ท็อปสู่แท็บพร้อมข้อความ</li>
+        <li><strong>แถบอยู่บนทุกจอภาพ</strong> ทำให้จอระยะไกลเตี้ยกว่าจอคุณเล็กน้อย เพื่อไม่ให้สับสนว่ากำลังอยู่บนคอมพิวเตอร์ใด</li>
+        <li><strong>การเลือกจอภาพผูกกับคอมพิวเตอร์นี้</strong> ไม่ย้ายไปยังคอมพิวเตอร์เครื่องอื่นของคุณผ่านการซิงค์</li>
+        <li><strong>โปรแกรมของระบบไม่รับการตั้งค่านี้</strong> หากเปิดเซสชันใน Windows App หรือ Remote Desktop Connection ให้เลือกจอภาพที่นั่น</li>
+      </ul>
+      <p data-i18n="fact">เราลองบน Windows 11 ด้วย 2 จอภาพ ผ่าน gateway จริง โดยใช้ Windows Server 2022 เป็นคอมพิวเตอร์ระยะไกล ในการทดสอบเฉพาะโปรโตคอล เซิร์ฟเวอร์นั้นรับ 3 จอด้วย บางจออยู่เหนือและซ้ายของจอหลัก และมาตราส่วน 150% บน Mac หน้าต่างจอภาพยังมีเฉพาะการทดสอบอัตโนมัติ Windows รุ่นอื่นและ xrdp ยังไม่ได้ทดสอบ</p>
+
+      <h2 id="others">ทำแบบเดียวกันด้วยโปรแกรมของ Microsoft</h2>
+      <ul data-i18n="fact">
+        <li><strong>Remote Desktop Connection บน Windows</strong> เริ่ม <code>mstsc /multimon</code> สำหรับจอภาพเฉพาะ <code>mstsc /l</code> แสดงหมายเลขจอ เพื่อนำไปใส่ในไฟล์ <code>.rdp</code> เป็น <code>selectedmonitors:s:0,1</code> ร่วมกับ <code>use multimon:i:1</code> <a class="src" href="#s-mstsc">[1]</a> <a class="src" href="#s-rdpprop">[4]</a> จอที่เลือกต้องอยู่ติดกัน</li>
+        <li><strong>Windows App บน Mac</strong> ฟรีบน App Store ใช้ทุกจอภาพ <a class="src" href="#s-winappcmp">[3]</a></li>
+      </ul>
+      <p data-i18n="fact">ทั้งคู่ดีหากต้องการเพียงเดสก์ท็อประยะไกล หากคุณทำงานกับ SSH และไฟล์ด้วย MyXterm รวมทั้งหมดในหน้าต่างเดียว MyXterm เป็นโปรแกรมฟรี โอเพนซอร์สตัวเดียวที่เราพบว่าทำทั้งสองอย่างเองในหน้าต่างของตัวเองบน macOS และ Windows ข้าง SSH, SFTP และ VNC, Remote Desktop Manager ของ Devolutions มีทั้งคู่บนสองระบบด้วย <a class="src" href="#s-rdm">[5]</a> แต่ไม่ใช่โอเพนซอร์ส MobaXterm มีทั้งคู่เฉพาะบน Windows <a class="src" href="#s-moba">[6]</a> <a href="/th/articles/rd-gateway-client-mac-windows-linux#compare">ตารางพร้อมแหล่งที่มา</a> ระบุเครื่องมือเพิ่มเติม ตรวจเมื่อ 26 ธันวาคม 2026</p>
+      <p data-i18n="fact">คอมพิวเตอร์ของคุณอยู่หลัง gateway หรือไม่? ใช้ร่วมกับหลายจอภาพได้: <a href="/th/articles/rd-gateway-client-mac-windows-linux">วิธีเชื่อมต่อผ่าน Remote Desktop Gateway</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/th/download">ดาวน์โหลด MyXterm ฟรี</a> <a class="btn" href="/th/articles/free-rdp-client-mac">ไคลเอนต์ RDP ฟรีสำหรับ Mac</a></p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">ฉันใช้สองจอภาพกับ Remote Desktop บน Mac ได้หรือไม่?</h3>
+        <p>ได้ ใน MyXterm กด “ใช้จอภาพ” เหนือเดสก์ท็อปที่เชื่อมต่อ: แต่ละจอของ Mac ได้หน้าต่างเต็มจอ Windows App ของ Microsoft ใช้ทุกจอได้เช่นกัน</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">ฉันเลือกได้ไหมว่าเดสก์ท็อประยะไกลใช้จอภาพใด?</h3>
+        <p>ได้ แก้ไขเซสชัน ตั้ง “แสดงเดสก์ท็อปบน” เป็น “จอภาพที่เลือก” แล้วเลือก จออื่นยังว่างสำหรับโปรแกรมของคุณเอง</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">หากปิดหน้าต่างหนึ่งจะเกิดอะไรขึ้น?</h3>
+        <p>เดสก์ท็อปกลับสู่แท็บ การเชื่อมต่อยังคงอยู่และโปรแกรมบนเครื่องระยะไกลทำงานต่อ</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">จอภาพมีความละเอียดและมาตราส่วนต่างกันได้หรือไม่?</h3>
+        <p>ได้ จอระยะไกลแต่ละจอได้ขนาดและมาตราส่วนของจอที่อยู่ตรงหน้าคุณ ทั้งหมดรวมกันสูงสุด 8192 × 8192 พิกเซล และประมาณ 35 ล้านพิกเซล</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">ฟรีหรือไม่?</h3>
+        <p>ฟรี MyXterm ฟรีและโอเพนซอร์สภายใต้ Apache-2.0 สำหรับใช้ส่วนตัวและที่ทำงาน ไม่มีรุ่นเสียเงิน</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านทั้งหมดเมื่อ 26 ธันวาคม 2026 สิ่งที่ MyXterm ทำได้มาจากหน้า <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a> และบันทึกการเปลี่ยนแปลงรุ่น 1.0.0</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-mstsc">Microsoft Learn, mstsc: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-allow">Microsoft Learn อนุญาตให้เข้าถึง PC ด้วย Remote Desktop: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access</a></li>
+        <li id="s-winappcmp">Microsoft Learn ฟีเจอร์ Windows App แยกตามแพลตฟอร์ม: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-rdpprop">Microsoft Learn คุณสมบัติ RDP: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-rdm">Devolutions, RDP บนหลายจอภาพ: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a></li>
+        <li id="s-moba">MobaXterm บันทึกการเปลี่ยนแปลงรุ่น 24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/rdp-multiple-monitors-mac-windows" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rdp-multiple-monitors-mac-windows" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/rdp-multiple-monitors-mac-windows" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rdp-multiple-monitors-mac-windows" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/rdp-multiple-monitors-mac-windows" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/rdp-multiple-monitors-mac-windows" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden และ KeePassXC เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านี้ กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

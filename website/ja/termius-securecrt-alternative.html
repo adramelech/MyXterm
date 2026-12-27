@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>オープンソースの Termius・SecureCRT 代替 | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="無料オープンソース SSH 接続マネージャー MyXterm と Termius、SecureCRT、Royal TS、Remote Desktop Manager、PuTTY、Tabby の比較。出典と確認日を掲載。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/termius-securecrt-alternative">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/termius-securecrt-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/termius-securecrt-alternative">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="オープンソースの Termius・SecureCRT 代替 | MyXterm">
+  <meta property="og:description" content="無料オープンソース SSH 接続マネージャー MyXterm と Termius、SecureCRT、Royal TS、Remote Desktop Manager、PuTTY、Tabby の比較。出典と確認日を掲載。">
+  <meta property="og:url" content="https://myxterm.org/ja/termius-securecrt-alternative">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="オープンソースの Termius・SecureCRT 代替 | MyXterm">
+  <meta name="twitter:description" content="無料オープンソース SSH 接続マネージャー MyXterm と Termius、SecureCRT、Royal TS、Remote Desktop Manager、PuTTY、Tabby の比較。出典と確認日を掲載。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "Termius、SecureCRT、Royal TS 代替", "item": "https://myxterm.org/ja/termius-securecrt-alternative"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm は無料の Termius 代替ですか？", "acceptedAnswer": {"@type": "Answer", "text": "デスクトップの SSH と SFTP なら、はい。MyXterm は Apache-2.0 のもとすべての人が無料で利用でき、アカウントも有料プランもありません。モバイルアプリやチーム保管庫はありません。"}}, {"@type": "Question", "name": "MyXterm は SecureCRT や PuTTY のセッションをインポートできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。SecureCRT は XML エクスポートまたは Config フォルダー、PuTTY は .reg エクスポートまたは ~/.putty/sessions フォルダーからセッションをインポートできます。保存済みパスワードは読み込みません。シークレットは再度追加すると OS のキーチェーンに保存されます。"}}, {"@type": "Question", "name": "MyXterm で Royal TS や Remote Desktop Manager を置き換えられますか？", "acceptedAnswer": {"@type": "Answer", "text": "ターミナルとファイル操作では可能です。リモートデスクトップにはリモートデスクトップゲートウェイがあり、Mac または Windows PC では 1 セッションを複数モニターに表示できます。チームはフォルダー経由でセッションを共有できますが、パスワードは共有しません。両製品のエクスポート形式は公開されていませんが、CSV ファイルで移行できます。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives" aria-current="true">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/termius-securecrt-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/termius-securecrt-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/termius-securecrt-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/termius-securecrt-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/termius-securecrt-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/termius-securecrt-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/termius-securecrt-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/termius-securecrt-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/termius-securecrt-alternative" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/termius-securecrt-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/termius-securecrt-alternative" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/termius-securecrt-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / Termius、SecureCRT、Royal TS 代替</p>
+      <h1>Termius、SecureCRT、Royal TS の無料オープンソース代替</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 は macOS、Windows、Linux 対応の単一の無料オープンソース (Apache-2.0) プログラムです。SSH、SFTP、FTP、S3、RDP、VNC、Telnet、シリアル、トンネル、コンテナー、tmux、ホストモニターを 1 つのウィンドウのタブで利用できます。有料版もアカウントもありません。このページでは Termius、SecureCRT、Royal TS、Remote Desktop Manager、PuTTY、Tabby と比較します。各ベンダーの記述は公式サイトから引用し、閲覧日を記載しています。</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版です。macOS ビルドは署名済み・公証済み、Windows と Linux のビルドはまだコード署名されていません。</strong></span> <span>macOS (Apple silicon)、Windows 11、Ubuntu Linux でリリースを検証済み</span> <span><a href="/ja/docs/changelog#v1.0.0-limitations">既知の制限事項</a></span></p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#tools">ツール一覧</a></li><li><a href="#differs">MyXterm が提供する機能</a></li><li><a href="#move">セッションの移行</a></li><li><a href="#behind">他の製品にあって MyXterm にない機能</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="tools">ツールの概要</h2>
+      <p data-i18n="fact">ライセンスと価格は 2026 年 11 月 28 日に各ベンダーの公開情報を確認したものです。Royal TS の無料版と価格は 2026 年 12 月 26 日に確認しました。価格は変更されることがあるため、選択前に出典をご確認ください。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="SSH クライアントと接続マネージャーの比較" tabindex="0">
+        <table class="stack stack-4">
+          <thead><tr><th scope="col">ツール</th><th scope="col">内容</th><th scope="col">対応プラットフォーム</th><th scope="col">公開ライセンスと価格</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Termius</th><td data-label="内容">モダンな SSH クライアントと称する製品 <a class="src" href="#s-termius">[1]</a></td><td data-label="対応プラットフォーム">macOS、Windows、Linux、iOS、Android</td><td data-label="ライセンスと価格">商用製品。無料 Starter プラン (ローカル保管庫、SSH と SFTP、ポート転送)。Pro は月額 $10、Team は利用者あたり月額 $20、Business は利用者あたり月額 $30。年払い。Enterprise は要問い合わせ <a class="src" href="#s-termius-pricing">[2]</a></td></tr>
+            <tr><th scope="row">SecureCRT</th><td data-label="内容">VanDyke の Telnet・SSH クライアント: ターミナルエミュレーション、セッション管理、ファイル転送、スクリプト機能 <a class="src" href="#s-securecrt">[3]</a></td><td data-label="対応プラットフォーム">Windows、macOS、Linux</td><td data-label="ライセンスと価格">商用ライセンス: 1 年間の更新付き $119、3 年間付き $190。30 日間の評価版 <a class="src" href="#s-securecrt-pricing">[4]</a></td></tr>
+            <tr><th scope="row">Royal TS / TSX</th><td data-label="内容">RDP、VNC、SSH などのリモート管理ソリューション <a class="src" href="#s-royal">[5]</a></td><td data-label="対応プラットフォーム">Windows (Royal TS)、macOS (Royal TSX)、iOS、Android に対応</td><td data-label="ライセンスと価格">商用製品。無料版は開いているドキュメント 1 つ、接続 2 つ。Single User は €65 から、サブスクリプションまたは永続ライセンス <a class="src" href="#s-royal">[5]</a></td></tr>
+            <tr><th scope="row">Remote Desktop Manager</th><td data-label="内容">あらゆる種類のリモート接続に対応する Devolutions のアプリ <a class="src" href="#s-rdm">[6]</a></td><td data-label="対応プラットフォーム">Windows、macOS、Linux、iOS、Android</td><td data-label="ライセンスと価格">商用製品。Free (Solo) 版はチームで接続を共有しないユーザー向けで、商用利用も無料。有料 Team 版 <a class="src" href="#s-rdm">[6]</a></td></tr>
+            <tr><th scope="row">PuTTY</th><td data-label="内容">無料の SSH・Telnet 実装 <a class="src" href="#s-putty">[7]</a></td><td data-label="対応プラットフォーム">Windows と Unix</td><td data-label="ライセンスと価格">無料。ライセンス条件は公式サイトに記載 <a class="src" href="#s-putty">[7]</a></td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="内容">接続マネージャーを備えた設定可能なターミナルエミュレーター、SSH・シリアルクライアント <a class="src" href="#s-tabby">[8]</a></td><td data-label="対応プラットフォーム">Windows、macOS、Linux</td><td data-label="ライセンスと価格">オープンソース、MIT ライセンス <a class="src" href="#s-tabby">[8]</a></td></tr>
+            <tr><th scope="row">MyXterm</th><td data-label="内容">SFTP、トンネル、シリアルコンソール、Telnet、mosh、RDP・VNC タブを備えた SSH クライアント兼接続マネージャー</td><td data-label="対応プラットフォーム">macOS、Windows、Linux (デスクトップのみ)</td><td data-label="ライセンスと価格">オープンソース、Apache-2.0。すべての人に無料、単一エディション、アカウント不要</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="differs">MyXterm が提供する機能</h2>
+      <ul data-i18n="fact">
+        <li><strong>機能を制限せず無料。</strong> Apache-2.0 の単一エディションで、有料プラン、接続制限、ライセンスキー、登録はありません。企業も全機能を使えます。</li>
+        <li><strong>シークレットは OS のキーチェーンに保持:</strong> macOS キーチェーン、Windows 資格情報マネージャー、Linux Secret Service。ファイルや当方のクラウドには保存しません。テレメトリーはありません。</li>
+        <li><strong>本番環境のホストを想定した設計。</strong> すべてのリモートペインに非表示にできない識別バー (ホスト、経由ホスト、環境) があり、本番環境には PROD の文字が表示され、ホスト鍵が変更されると必ず接続を停止し、PROD では改行を含む貼り付け前に確認します。<a href="/ja/docs/security">セキュリティモデル</a> を参照してください。</li>
+        <li><strong>多数のホストを管理する接続マネージャー。</strong> 10,000 件を超える保存済みセッションを想定して設計された、フォルダー、環境タグ、お気に入り、検索機能付きのセッションツリーと、任意のホストへ移動するコマンドパレット。</li>
+        <li><strong>同じ接続での SFTP。</strong> SSH タブのファイルパネルはそのタブの接続を共用するため再サインインが不要で、ホストと関連付けられています。コピーは SHA-256 チェックの後にのみ正式な名前に変更されます。</li>
+        <li>Rust で開発した GPU 描画のインターフェイスを備えた、macOS、Windows、Linux 向けの <strong>単一のネイティブデスクトップアプリ</strong>。</li>
+      </ul>
+
+      <h2 id="move">セッションの移行</h2>
+      <ul data-i18n="fact">
+        <li>SecureCRT から: XML エクスポートまたは Config フォルダーをインポートします。SSH、Telnet セッションはフォルダー、ホスト、ポート、ユーザーとともに移行します。保存済みパスワードは件数のみ数え、読み込みません。</li>
+        <li>PuTTY から: Windows では <code>HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions</code> の <code>.reg</code> エクスポート、Linux では <code>~/.putty/sessions</code> をインポートします。</li>
+        <li><strong>MobaXterm から:</strong> <code>.mxtsessions</code> エクスポートまたは <code>MobaXterm.ini</code> を使用します。<a href="/ja/mobaxterm-alternative">MobaXterm 代替ページ</a> をご覧ください。</li>
+        <li><strong><code>~/.ssh/config</code> を書き込む任意のツールから:</strong> MyXterm は Host、HostName、User、Port、ProxyJump、IdentityFile、Include をインポートします。</li>
+        <li>パスワードはインポートしません。ただし MobaXterm からの移行に限り、希望してマスターパスワードを入力すればインポートできます。他のパスワードは MyXterm で一度入力すれば、OS のキーチェーンに保存されます。</li>
+      </ul>
+
+      <h2 id="behind">他の製品にあって MyXterm にない機能</h2>
+      <ul data-i18n="fact">
+        <li>モバイルアプリとチーム保管庫: Termius、Royal TS、Remote Desktop Manager。</li>
+        <li>スクリプトとベンダーのサポート: SecureCRT。</li>
+        <li>VNC のクリップボードとチーム内のリモートデスクトップ共有: Royal TS、Remote Desktop Manager。</li>
+        <li>プラグイン: Tabby。</li>
+        <li><strong>プロジェクトの現状。</strong> 安定版は 2026 年 12 月から公開しています。Windows と Linux のビルドはまだコード署名されておらず、第三者によるセキュリティ監査も実施されていません。</li>
+      </ul>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-termius">
+        <h3 id="faq-termius">MyXterm は無料の Termius 代替ですか？</h3>
+        <p>デスクトップの SSH と SFTP なら、はい。MyXterm は Apache-2.0 のもとすべての人が無料で利用でき、アカウントも有料プランもありません。モバイルアプリやチーム保管庫はありません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-import">
+        <h3 id="faq-import">MyXterm は SecureCRT や PuTTY のセッションをインポートできますか？</h3>
+        <p>はい。SecureCRT は XML エクスポートまたは Config フォルダー、PuTTY は <code>.reg</code> エクスポートまたは <code>~/.putty/sessions</code> フォルダーからセッションをインポートできます。保存済みパスワードは読み込みません。シークレットは再度追加すると OS のキーチェーンに保存されます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-royal">
+        <h3 id="faq-royal">MyXterm で Royal TS や Remote Desktop Manager を置き換えられますか？</h3>
+        <p>ターミナルとファイル操作では可能です。リモートデスクトップにはリモートデスクトップゲートウェイがあり、Mac または Windows PC では 1 セッションを複数モニターに表示できます。チームはフォルダー経由でセッションを共有できますが、パスワードは共有しません。両製品のエクスポート形式は公開されていませんが、CSV ファイルで移行できます。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026 年 11 月 28 日に確認しました。Royal TS の無料版と価格は 2026 年 12 月 26 日に確認しました。製品名は各所有者の商標であり、MyXterm はいずれとも関係ありません。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-termius">Termius ホームページ: <a href="https://termius.com/">termius.com</a></li>
+        <li id="s-termius-pricing">Termius 価格: <a href="https://termius.com/pricing">termius.com/pricing</a></li>
+        <li id="s-securecrt">SecureCRT 製品ページ: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
+        <li id="s-securecrt-pricing">VanDyke 価格: <a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a></li>
+        <li id="s-royal">Windows 版 Royal TS の機能とエディション: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a></li>
+        <li id="s-rdm">Remote Desktop Manager: <a href="https://devolutions.net/remote-desktop-manager/">devolutions.net/remote-desktop-manager</a></li>
+        <li id="s-putty">PuTTY ホームページとライセンス: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a></li>
+        <li id="s-tabby">Tabby リポジトリと README: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+      </ol>
+
+      <h2 id="more">関連情報</h2>
+      <ul>
+        <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替: 詳細な比較</a></li>
+        <li>ツールごとの比較ページ: <a href="/ja/alternatives">すべての代替製品</a> (<a href="/ja/termius-alternative">Termius</a>、<a href="/ja/securecrt-alternative">SecureCRT</a>、<a href="/ja/royal-ts-alternative">Royal TS</a>、<a href="/ja/remote-desktop-manager-alternative">Remote Desktop Manager</a>、<a href="/ja/putty-alternative">PuTTY</a>、<a href="/ja/tabby-alternative">Tabby</a>、<a href="/ja/xshell-alternative">Xshell</a> など)</li>
+        <li><a href="/ja/download-windows">Windows</a>、<a href="/ja/download-macos">Mac</a>、<a href="/ja/download-linux">Linux</a> 用の無料 SSH クライアントをダウンロード</li>
+        <li><a href="/ja/docs/features">ID 別の機能ステータス</a></li>
+      </ul>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/termius-securecrt-alternative" hreflang="en" lang="en">English</a></li><li><a href="/ar/termius-securecrt-alternative" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/termius-securecrt-alternative" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/termius-securecrt-alternative" hreflang="es" lang="es">Español</a></li><li><a href="/fr/termius-securecrt-alternative" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/termius-securecrt-alternative" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/termius-securecrt-alternative" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/termius-securecrt-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/termius-securecrt-alternative" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/termius-securecrt-alternative" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/termius-securecrt-alternative" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/termius-securecrt-alternative" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/termius-securecrt-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

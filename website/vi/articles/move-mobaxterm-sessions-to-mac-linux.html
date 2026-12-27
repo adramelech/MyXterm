@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Xuất phiên và mật khẩu MobaXterm sang Mac hoặc Linux</title>
+  <meta name="description" content="Nơi MobaXterm lưu phiên và mật khẩu, cách xuất MobaXterm.ini hoặc .mxtsessions, rồi nhập cả hai vào MyXterm trên Mac hoặc Linux.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/move-mobaxterm-sessions-to-mac-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Xuất phiên và mật khẩu MobaXterm sang Mac hoặc Linux">
+  <meta property="og:description" content="Nơi MobaXterm lưu phiên và mật khẩu, cách xuất MobaXterm.ini hoặc .mxtsessions, rồi nhập cả hai vào MyXterm trên Mac hoặc Linux.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/move-mobaxterm-sessions-to-mac-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Xuất phiên và mật khẩu MobaXterm sang Mac hoặc Linux">
+  <meta name="twitter:description" content="Nơi MobaXterm lưu phiên và mật khẩu, cách xuất MobaXterm.ini hoặc .mxtsessions, rồi nhập cả hai vào MyXterm trên Mac hoặc Linux.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Chuyển phiên MobaXterm sang Mac hoặc Linux", "item": "https://myxterm.org/vi/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Cách chuyển phiên MobaXterm và mật khẩu đã lưu sang Mac hoặc Linux", "description": "Nơi MobaXterm lưu phiên và mật khẩu, cách xuất MobaXterm.ini hoặc .mxtsessions, rồi nhập cả hai vào MyXterm trên Mac hoặc Linux.", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MobaXterm lưu phiên ở đâu?", "acceptedAnswer": {"@type": "Answer", "text": "Trong tệp tên MobaXterm.ini, theo tài liệu Mobatek: trong thư mục MobaXterm bên trong Documents đối với bản cài đặt, cạnh chương trình với bản portable hoặc trong %AppData%\\MobaXterm với một số phiên bản."}}, {"@type": "Question", "name": "Làm cách nào xuất phiên MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Nhấp chuột phải vào thư mục phiên trong thanh bên MobaXterm và chọn \"Export sessions from this folder\". Để chuyển mọi thứ, xuất thư mục trên cùng hoặc sao chép MobaXterm.ini khi MobaXterm đã đóng."}}, {"@type": "Question", "name": "MyXterm có nhập mật khẩu MobaXterm không?", "acceptedAnswer": {"@type": "Answer", "text": "Có, từ phiên bản 1.0.0, nếu MobaXterm có mật khẩu chính và bạn nhập nó. Mật khẩu đăng nhập SSH đi vào kho khóa hệ thống. Không hỗ trợ mật khẩu RDP, VNC và FTP, tệp không có mật khẩu chính và bản MobaXterm trước 25."}}, {"@type": "Question", "name": "Nhập có bao gồm phiên RDP, VNC và serial không?", "acceptedAnswer": {"@type": "Answer", "text": "Có, cả phiên Telnet. Phiên RDP và VNC mà MobaXterm truy cập qua gateway bị bỏ qua. SFTP, FTP, Mosh và các loại khác được đếm trong bản tóm tắt để bạn biết cần tạo lại thủ công những gì."}}, {"@type": "Question", "name": "MyXterm có mở tệp .mobaconf được không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. MyXterm đọc bản xuất .mxtsessions và MobaXterm.ini. Tệp .mobaconf là bản xuất cấu hình riêng của MobaXterm dành cho bản cài MobaXterm khác."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Chuyển phiên MobaXterm sang Mac hoặc Linux</p>
+      <article class="doc guide">
+      <h1>Cách chuyển phiên MobaXterm và mật khẩu đã lưu sang Mac hoặc Linux</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-04">04/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Trả lời ngắn.</strong> MobaXterm giữ phiên trong <code>MobaXterm.ini</code> hoặc xuất dưới dạng tệp <code>.mxtsessions</code> khi nhấp chuột phải vào thư mục phiên và chọn <q>Export sessions from this folder</q>. MyXterm nhập được cả hai tệp trên Mac hoặc Linux: phiên SSH, Telnet, RDP, VNC và serial cùng thư mục, cổng và tên người dùng. Từ phiên bản 1.0.0, nó có thể sao chép mật khẩu SSH đã lưu vào kho khóa hệ thống nếu bạn nhập mật khẩu chính MobaXterm.</p>
+      </div>
+
+      <p data-i18n="fact">MobaXterm là ứng dụng Windows, nên các phiên của nó không thể theo bạn sang macOS hoặc Linux trong chính MobaXterm. Hướng dẫn này dùng MyXterm, phần mềm SSH miễn phí, mã nguồn mở của chúng tôi, làm đích chuyển đến; hai phần đầu hữu ích cho mọi công cụ đọc tệp MobaXterm. MobaXterm là nhãn hiệu của Mobatek. MyXterm là dự án độc lập và không liên kết với Mobatek hoặc MobaXterm.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#where">Tệp phiên nằm ở đâu</a></li><li><a href="#export">Xuất các phiên</a></li><li><a href="#import">Nhập vào MyXterm</a></li><li><a href="#carries">Những gì được chuyển sang</a></li><li><a href="#not">Những gì không được chuyển</a></li><li><a href="#passwords">Chuyển mật khẩu</a></li><li><a href="#after">Sau khi nhập</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="where">Nơi MobaXterm lưu tệp phiên</h2>
+      <p data-i18n="fact">Tài liệu Mobatek cho biết MobaXterm lưu cấu hình và phiên trong một tệp <code>MobaXterm.ini</code> <a class="src" href="#s-moba-doc">[1]</a>. Mục 6.7 nêu ba nơi cần tìm:</p>
+      <ul data-i18n="fact">
+        <li><strong>Bản cài đặt:</strong> thư mục <code>MobaXterm</code> bên trong thư mục Documents.</li>
+        <li><strong>Bản portable:</strong> cùng thư mục với chương trình MobaXterm.</li>
+        <li><strong>Một số phiên bản:</strong> <code>%AppData%\MobaXterm</code>.</li>
+      </ul>
+      <p data-i18n="fact">Cùng mục đó nói thiết lập dòng lệnh <code>-i</code> có thể trỏ MobaXterm tới tệp cấu hình ở nơi khác, nên trên PC được quản lý, tệp có thể nằm trên thư mục mạng. Tài liệu Mobatek không mô tả vị trí registry cho phiên, nên hướng dẫn này cũng không nêu: nếu không tìm thấy <code>MobaXterm.ini</code>, hãy dùng cách xuất bên dưới.</p>
+
+      <h2 id="export">Xuất phiên MobaXterm trên Windows</h2>
+      <p data-i18n="fact">Mobatek mô tả hai cách đưa phiên ra ngoài, và MyXterm đọc được kết quả của cách đầu tiên hoặc chính tệp ini:</p>
+      <ol data-i18n="fact">
+        <li><strong>Xuất thư mục phiên.</strong> Trong thanh bên, nhấp chuột phải vào thư mục phiên và chọn "Export sessions from this folder" <a class="src" href="#s-moba-doc">[1]</a>. Nhấp chuột phải thư mục trên cùng để lấy tất cả. MobaXterm ghi tệp văn bản; trình nhập MyXterm yêu cầu định dạng <code>.mxtsessions</code>.</li>
+        <li><strong>Sao chép <code>MobaXterm.ini</code>.</strong> Đóng MobaXterm trước rồi sao chép tệp. MyXterm đọc các mục phiên của nó giống như bản xuất.</li>
+        <li><strong>Settings › Export configuration</strong> ghi tệp <code>.mobaconf</code> <a class="src" href="#s-moba-blog">[2]</a>, từ phiên bản 25.2 có thể tùy chọn dùng mật khẩu <a class="src" href="#s-moba-log">[3]</a>. Đó là để chuyển sang MobaXterm khác. MyXterm không đọc tệp <code>.mobaconf</code>.</li>
+      </ol>
+      <p data-i18n="fact">Xem tệp này là dữ liệu nhạy cảm: nó liệt kê máy chủ và tên người dùng, và toàn bộ <code>MobaXterm.ini</code> còn chứa phần cấu hình MobaXterm khác. Chuyển qua kênh bạn tin cậy, ví dụ <code>scp</code> hoặc USB, và xóa bản sao sau khi nhập xong.</p>
+
+      <h2 id="import">Nhập phiên MobaXterm vào MyXterm</h2>
+      <ol data-i18n="fact">
+        <li>Cài MyXterm trên máy Mac hoặc Linux từ <a href="/vi/download">trang tải xuống</a>. Bản ổn định mới nhất là <data class="rel" value="v1.0.1">v1.0.1</data>; bản macOS đã được ký và công chứng, các gói Linux chưa ký mã.</li>
+        <li>Chọn Phiên › Nhập từ MobaXterm…, hoặc nhấn Nhập trên trang Máy chủ rồi chọn MobaXterm. Lệnh tương tự có trong hộp lệnh (<kbd>⌘K</kbd> trên macOS, <kbd>Ctrl+Shift+K</kbd> trên Linux).</li>
+        <li>Chọn tệp <code>.mxtsessions</code> hoặc <code>MobaXterm.ini</code>.</li>
+        <li>Đọc phần tóm tắt. Nó liệt kê số phiên mới sẽ được lưu và lưu vào thư mục nào, số đã lưu, các mục bị bỏ qua cùng lý do và thiết lập không được áp dụng. Không có gì được lưu cho đến khi bạn nhấn <strong>Nhập</strong>; Hủy là nút mặc định.</li>
+      </ol>
+      <p data-i18n="fact">Nhập lại cùng một tệp không tạo bản trùng: phiên đã lưu được giữ nguyên. Trình nhập chỉ đọc tệp, không bao giờ ghi vào tệp hay kết nối tới bất kỳ đâu.</p>
+
+      <h2 id="carries">Những gì được chuyển sang</h2>
+      <p data-i18n="fact">Với từng phiên SSH, theo mã nguồn trình nhập <a class="src" href="#s-mx-code">[4]</a>:</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Trường phiên MobaXterm mà MyXterm nhập" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Trong MobaXterm</th><th scope="col">Trong MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Tên phiên</th><td>Tên phiên</td></tr>
+            <tr><th scope="row">Thư mục và thư mục con</th><td>Cùng đường dẫn thư mục trong thanh bên</td></tr>
+            <tr><th scope="row">Máy chủ và cổng từ xa</th><td>Máy chủ và cổng</td></tr>
+            <tr><th scope="row">Tên người dùng</th><td>Tên người dùng; phiên đặt dùng đăng nhập mặc định MobaXterm đến nơi không có tên người dùng, và thông tin xác thực MobaXterm đã lưu, viết <code>[name]</code>, được nhập thành tên người dùng <code>name</code>, được đếm trong bản tóm tắt để bạn kiểm tra</td></tr>
+            <tr><th scope="row">Gateway SSH (máy chủ trung gian), cùng người dùng và cổng</th><td>Chuỗi máy chủ trung gian theo cùng thứ tự</td></tr>
+            <tr><th scope="row">Chú thích</th><td>Ghi chú phiên</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Phiên RDP và VNC được nhập với máy chủ, cổng, tên người dùng (chỉ RDP), thư mục và chú thích. Phiên Telnet cũng được chuyển sang, cùng phiên serial và thiết lập đường truyền. Chế độ admin-console, lệnh từ xa, VNC chỉ xem và thiết lập proxy được liệt kê là không áp dụng.</p>
+      <p data-i18n="fact">Tên viết bằng bảng chữ cái khác được giữ nguyên. Ví dụ tệp lưu trên Windows tiếng Nga, Hy Lạp hoặc Nhật được đọc theo bảng mã máy đó. Thẻ nhập hiển thị vài tên và bảng mã đã chọn; nếu hiển thị sai, <q>Bảng mã khác</q> thử bảng mã tiếp theo trước khi lưu bất cứ thứ gì.</p>
+
+      <h2 id="not">Những gì không được chuyển sang</h2>
+      <ul data-i18n="fact">
+        <li><strong>Mật khẩu, trừ khi bạn yêu cầu.</strong> Bản thân việc nhập phiên không đọc mật khẩu. Sao chép mật khẩu là bước riêng với các giới hạn, được mô tả <a href="#passwords">bên dưới</a>.</li>
+        <li><strong>Đường dẫn khóa riêng tư.</strong> Đường dẫn Windows sẽ sai trên máy mới. Bản tóm tắt đếm các phiên này; hãy tự sao chép khóa và chọn lại khóa trong từng phiên. MyXterm đọc khóa OpenSSH, PEM và PuTTY <code>.ppk</code>, cả tệp <code>.ppk</code> có cụm mật khẩu.</li>
+        <li><strong>Lệnh khi đăng nhập, khóa riêng gateway và thiết lập proxy.</strong> Không áp dụng, được đếm trong phần tóm tắt "Không áp dụng".</li>
+        <li><strong>Phiên RDP và VNC sau gateway.</strong> Phiên mà MobaXterm truy cập qua gateway SSH hoặc RD Gateway bị bỏ qua kèm lý do, vì nếu không có gateway nó sẽ tới máy chủ theo đường mạng khác.</li>
+        <li><strong>Các loại phiên khác.</strong> SFTP, FTP, Mosh, shell, WSL, trình duyệt và các loại còn lại bị bỏ qua và đếm theo loại.</li>
+        <li><strong>Mọi thứ ngoài danh sách phiên.</strong> Màu và phông terminal, macro, tunnel đã lưu và thiết lập riêng của MobaXterm không được đọc.</li>
+        <li><strong>Phiên mà trình nhập không thể tin cậy.</strong> Phiên có máy chủ trống hoặc sai định dạng, tên máy chủ hoặc người dùng bắt đầu bằng <code>-</code>, cổng không hợp lệ hoặc gateway không đọc được bị bỏ qua kèm lý do, thay vì nhập thiếu gateway.</li>
+      </ul>
+      <p data-i18n="fact"><strong>Những gì đã được kiểm thử.</strong> Mobatek không công bố tài liệu định dạng. Trình nhập có kiểm thử tự động với phiên giả lập, và đã đối chiếu tệp do MobaXterm 26.7 ghi. Nếu bản tóm tắt bỏ qua phiên đáng lẽ đọc được, hãy <a href="https://github.com/adramelech/MyXterm/issues">mở issue</a> kèm dòng bị bỏ qua đã xóa máy chủ và tên.</p>
+
+      <h2 id="passwords">Chuyển mật khẩu đã lưu</h2>
+      <p data-i18n="fact">MobaXterm mã hóa mật khẩu đã lưu bằng mật khẩu chính. MyXterm có thể đọc chúng sau khi bạn nhập mật khẩu đó <a class="src" href="#s-mx-log">[5]</a>:</p>
+      <ol data-i18n="fact">
+        <li><strong>Tìm tệp.</strong> Bản portable giữ mật khẩu trong <code>MobaXterm.ini</code>. Bản cài đặt giữ trong registry Windows; chạy lệnh bên dưới trên máy Windows và mang theo <code>MobaXterm.reg</code>.</li>
+        <li><strong>Nhập các phiên trước,</strong> rồi chấp nhận đề nghị sao chép mật khẩu của MyXterm và nhập mật khẩu chính MobaXterm. Mật khẩu được kiểm tra và không lưu.</li>
+        <li><strong>Đọc báo cáo.</strong> Báo cáo nêu những gì bị bỏ qua và tên người dùng nào thay đổi. Phiên gắn nhãn PROD chỉ nhận mật khẩu nếu bạn đánh dấu chọn. MyXterm hỏi trước khi gửi mật khẩu đã nhập lần đầu tiên.</li>
+      </ol>
+      <pre data-i18n="skip"><code>reg export HKCU\Software\Mobatek\MobaXterm MobaXterm.reg</code></pre>
+      <p data-i18n="fact">Mật khẩu chỉ đi vào các phiên tham chiếu đến tên nó hoặc có đúng người dùng, máy chủ và cổng của nó. Không hỗ trợ: mật khẩu đăng nhập RDP, VNC và FTP, tệp không có mật khẩu chính và phiên bản MobaXterm trước 25. Giải mã đã được kiểm tra với tệp thật của MobaXterm 26.7, và sao chép trong ứng dụng đã thử trên Windows 11. Xóa tệp <code>.reg</code> và bản sao <code>MobaXterm.ini</code> khi hoàn tất: người có tệp và mật khẩu chính sẽ có toàn bộ mật khẩu.</p>
+
+      <h2 id="after">Sau khi nhập</h2>
+      <ul data-i18n="fact">
+        <li>Kết nối đến một phiên đã nhập và kiểm tra thẻ khóa máy chủ trước khi chấp nhận: máy mới chưa từng biết những máy chủ này.</li>
+        <li>Đặt môi trường của máy chủ production thành PROD, để các khung có nhãn PROD và được yêu cầu xác nhận bổ sung.</li>
+        <li>Sao chép khóa riêng tư vào <code>~/.ssh</code> với quyền <code>600</code> hoặc nạp vào SSH agent.</li>
+        <li>Tạo lại mọi phiên RDP hoặc VNC bị bỏ qua vì gateway.</li>
+      </ul>
+      <p data-i18n="fact">Để biết MyXterm làm được và chưa làm được gì sau khi nhập phiên, xem <a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh lựa chọn thay thế</a> và bảng so sánh đầy đủ <a href="/vi/mobaxterm-alternative">Thay thế MobaXterm</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download">Tải MyXterm</a> <a class="btn" href="/vi/mobaxterm-alternative">So sánh lựa chọn thay thế MobaXterm</a></p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-1">
+        <h3 id="faq-mv-1">MobaXterm lưu phiên ở đâu?</h3>
+        <p>Trong tệp tên MobaXterm.ini, theo tài liệu Mobatek: trong thư mục MobaXterm bên trong Documents đối với bản cài đặt, cạnh chương trình với bản portable hoặc trong %AppData%\MobaXterm với một số phiên bản.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-2">
+        <h3 id="faq-mv-2">Làm cách nào xuất phiên MobaXterm?</h3>
+        <p>Nhấp chuột phải vào thư mục phiên trong thanh bên MobaXterm và chọn "Export sessions from this folder". Để chuyển mọi thứ, xuất thư mục trên cùng hoặc sao chép MobaXterm.ini khi MobaXterm đã đóng.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-3">
+        <h3 id="faq-mv-3">MyXterm có nhập mật khẩu MobaXterm không?</h3>
+        <p>Có, từ phiên bản 1.0.0, nếu MobaXterm có mật khẩu chính và bạn nhập nó. Mật khẩu đăng nhập SSH đi vào kho khóa hệ thống. Không hỗ trợ mật khẩu RDP, VNC và FTP, tệp không có mật khẩu chính và bản MobaXterm trước 25.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-4">
+        <h3 id="faq-mv-4">Nhập có bao gồm phiên RDP, VNC và serial không?</h3>
+        <p>Có, cả phiên Telnet. Phiên RDP và VNC mà MobaXterm truy cập qua gateway bị bỏ qua. SFTP, FTP, Mosh và các loại khác được đếm trong bản tóm tắt để bạn biết cần tạo lại thủ công những gì.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-5">
+        <h3 id="faq-mv-5">MyXterm có mở tệp .mobaconf được không?</h3>
+        <p>Không. MyXterm đọc bản xuất .mxtsessions và MobaXterm.ini. Tệp .mobaconf là bản xuất cấu hình riêng của MobaXterm dành cho bản cài MobaXterm khác.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Các trang Mobatek được đọc ngày 26 tháng 12, 2026; nội dung có thể thay đổi. Tính năng MyXterm tính theo phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-moba-doc">Tài liệu MobaXterm, mục 1.2 và 6.7: <a href="https://mobaxterm.mobatek.net/documentation.html">mobaxterm.mobatek.net/documentation.html</a></li>
+        <li id="s-moba-blog">Blog Mobatek, xuất và nhập cấu hình (29 tháng 12, 2023): <a href="https://blog.mobatek.net/post/mobaxterm-restore-settings/">blog.mobatek.net/post/mobaxterm-restore-settings</a></li>
+        <li id="s-moba-log">Nhật ký thay đổi MobaXterm, phiên bản 25.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+        <li id="s-mx-code">Trình nhập MobaXterm của MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/mobaxterm.rs">crates/sessions/src/mobaxterm.rs</a></li>
+        <li id="s-mx-log">Nhật ký thay đổi MyXterm, "Nhập dữ liệu hỏi trước": <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

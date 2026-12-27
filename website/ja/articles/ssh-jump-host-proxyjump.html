@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH 踏み台ホストと ProxyJump の解説 | MyXterm</title>
+  <meta name="description" content="SSH 踏み台ホストの解説: ssh -J、~/.ssh/config の ProxyJump、踏み台経由の scp と rsync、よくあるエラー、agent forwarding を避ける理由。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH 踏み台ホストと ProxyJump の解説 | MyXterm">
+  <meta property="og:description" content="SSH 踏み台ホストの解説: ssh -J、~/.ssh/config の ProxyJump、踏み台経由の scp と rsync、よくあるエラー、agent forwarding を避ける理由。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/ssh-jump-host-proxyjump">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH 踏み台ホストと ProxyJump の解説 | MyXterm">
+  <meta name="twitter:description" content="SSH 踏み台ホストの解説: ssh -J、~/.ssh/config の ProxyJump、踏み台経由の scp と rsync、よくあるエラー、agent forwarding を避ける理由。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "SSH 踏み台ホスト", "item": "https://myxterm.org/ja/articles/ssh-jump-host-proxyjump"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SSH 踏み台ホストと ProxyJump の解説: -J、~/.ssh/config、よくあるエラー", "description": "SSH 踏み台ホストの解説: ssh -J、~/.ssh/config の ProxyJump、踏み台経由の scp と rsync、よくあるエラー、agent forwarding を避ける理由。", "datePublished": "2026-12-07", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/ssh-jump-host-proxyjump", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ProxyJump と ProxyCommand の違いは何ですか？", "acceptedAnswer": {"@type": "Answer", "text": "どちらも SSH 接続を別のホスト経由で送ります。OpenSSH 7.3 からの ProxyJump は踏み台ホストの一覧を受け取り、転送を代行します。ProxyCommand は ssh -W %h:%p bastion など、指定された任意のコマンドを実行するため、旧バージョンや SSH ではないプロキシでも動作します。"}}, {"@type": "Question", "name": "秘密鍵を踏み台ホストに置く必要はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。ProxyJump では自分のコンピューターが踏み台ホストと接続先自体にサインインするため、鍵は自分のコンピューターに留まります。各サインイン先のマシンの authorized_keys に公開鍵を置くだけです。"}}, {"@type": "Question", "name": "踏み台ホストは自分のセッションを読み取れますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。接続先へのセッションは自分のコンピューターから接続先まで暗号化され、踏み台ホストはデータを中継するだけです。ただし、接続したこと、接続時刻、接続先アドレスはわかります。"}}, {"@type": "Question", "name": "踏み台ホスト経由でファイルをコピーするには？", "acceptedAnswer": {"@type": "Answer", "text": "scp と sftp は ssh と同じく -J を受け入れ、rsync は ssh -J をリモートシェルとして使用できます。~/.ssh/config に ProxyJump 行があれば、ssh を実行するすべてのツールが追加オプションなしに踏み台ホストを使用します。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/ssh-jump-host-proxyjump" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-jump-host-proxyjump" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-jump-host-proxyjump" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ssh-jump-host-proxyjump" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/ssh-jump-host-proxyjump" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/ssh-jump-host-proxyjump" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/ssh-jump-host-proxyjump" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / SSH 踏み台ホスト</p>
+      <article class="doc guide">
+      <h1>SSH 踏み台ホストと ProxyJump の解説: -J、~/.ssh/config、よくあるエラー</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-07">2026/12/07</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論。</strong>踏み台ホストの奥にあるサーバーに接続するには、<code>ssh -J user@bastion user@target</code> を使うか、<code>~/.ssh/config</code> に <code>ProxyJump bastion</code> を記述してください。踏み台ホストは暗号化されたデータを中継するだけで、自分のコンピューターが両方のマシンにサインインして両方のホスト鍵を確認し、秘密鍵がコンピューターから出ることはありません。踏み台ホストを経由するだけなら agent forwarding (<code>-A</code>) を使わないでください。</p>
+      </div>
+
+      <p>bastion とも呼ばれる踏み台ホストは、プライベートネットワークの外部からアクセスできる唯一の SSH サーバーです。他のすべてのマシンはその奥にあります。従来の接続方法は 2 回のログインでした。踏み台ホストへ SSH 接続してから、そのシェルでさらに SSH 接続します。この方法は機能しますが、踏み台ホストに鍵またはエージェントが必要で、2 番目のホップは踏み台ホストの <code>known_hosts</code> を信頼します。この記事では OpenSSH の <code>ProxyJump</code> を使った新しい方法、保存、ファイルコピー、よく検索されるエラーメッセージ、MyXterm の踏み台ホストの扱いを説明します。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#j">ssh -J</a></li><li><a href="#config">~/.ssh/config の ProxyJump</a></li><li><a href="#agent">agent forwarding を避ける理由</a></li><li><a href="#files">scp、sftp、rsync</a></li><li><a href="#errors">エラーと解決方法</a></li><li><a href="#bastion">踏み台ホスト側</a></li><li><a href="#myxterm">MyXterm の踏み台ホスト</a></li><li><a href="#limits">制限</a></li><li><a href="#telnet">踏み台ホスト経由の Telnet</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="j">1 つのコマンド: ssh -J</h2>
+      <p>OpenSSH 7.3 で <code>-J</code> オプションが追加されました <a class="src" href="#s-73">[1]</a>。まず踏み台ホストへ接続し、そのホストに接続先への TCP 接続を開くよう要求します。<code>-W</code> と同じ種類の転送です。接続先への SSH セッションがその接続内でエンドツーエンドに動作します <a class="src" href="#s-ssh">[2]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com ops@10.20.0.15</code></pre>
+      <p>複数の踏み台ホストはカンマで区切り、順に経由します。それぞれ独自のユーザーとポートを指定できます。</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com,netops@192.0.2.10:2222 ops@10.20.0.15</code></pre>
+      <p>この仕組みには 2 つの効果があります。接続先の名前は最後の踏み台ホストが名前解決するため、プライベートネットワーク内の DNS にしかない名前でも機能します。また、接続先のホスト鍵は踏み台ホストではなく <em>自分の</em> <code>known_hosts</code> に照らして確認するため、初回接続では 2 つのフィンガープリントを尋ねられます。</p>
+
+      <h2 id="config">~/.ssh/config に保存する</h2>
+      <p>毎回 <code>-J</code> を入力するのは面倒です。設定ファイルの <code>ProxyJump</code> キーワードで同じことができ <a class="src" href="#s-config">[3]</a>、パターンを使えばネットワーク全体をまとめて対象にできます。</p>
+      <pre data-i18n="skip"><code>Host bastion
+    HostName bastion.example.com
+    User admin
+
+Host 10.20.*
+    ProxyJump bastion
+    User ops
+
+Host db1
+    HostName 10.20.0.15</code></pre>
+      <p>これで <code>ssh db1</code> と <code>ssh 10.20.0.40</code> の両方が踏み台ホストを経由します。パターンの範囲は狭く保ってください。<code>Host *</code> に <code>ProxyJump</code> 行を記述すると、踏み台ホスト自身への接続も踏み台ホスト経由になります。広いパターンを避けられない場合は、先に見つかった値が有効になるため、前のブロックで踏み台ホストに <code>ProxyJump none</code> を指定してください。</p>
+      <p>7.3 より前の OpenSSH では、同じ仕組みを <code>ProxyCommand ssh -W %h:%p bastion</code> と記述します。新しいバージョンは両方を受け入れます。<code>ProxyJump</code> はより短く読みやすい書き方です。</p>
+
+      <h2 id="agent">agent forwarding を避ける理由</h2>
+      <p>2 度ログインする習慣では、踏み台ホスト上の 2 回目の <code>ssh</code> が自分の鍵を使えるよう <code>ssh -A</code> を併用することが多いです。OpenSSH のマニュアルはこれに警告しています。そのホストのファイルアクセス権を回避できる人 (例えば root) は、接続中に自分のエージェントを使って、鍵がアクセスできる場所でサインインできるためです <a class="src" href="#s-ssh">[2]</a>。鍵をコピーすることはできませんが、その必要もありません。踏み台ホストはまさに多くの人がログインできるマシンです。<code>ProxyJump</code> を使えば踏み台ホストにエージェントは一切不要です。</p>
+
+      <h2 id="files">踏み台ホスト経由の scp、sftp、rsync</h2>
+      <p><code>scp</code> と <code>sftp</code> も <code>-J</code> を受け入れ <a class="src" href="#s-scp">[4]</a>、内部で <code>ssh</code> を実行するすべてのツールが設定ファイルの <code>ProxyJump</code> を参照します。</p>
+      <pre data-i18n="skip"><code>scp -J admin@bastion.example.com backup.tar.gz ops@10.20.0.15:/tmp/
+sftp -J admin@bastion.example.com ops@10.20.0.15
+rsync -av -e "ssh -J admin@bastion.example.com" ./site/ ops@10.20.0.15:/srv/site/</code></pre>
+      <p>ファイルは暗号化接続内を、自分のコンピューターから接続先へ直接送られます。途中の踏み台ホストには何も保存されません。</p>
+
+      <h2 id="errors">エラーメッセージとその意味</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">メッセージ</th><th scope="col">一般的な原因</th><th scope="col">対処</th></tr></thead>
+          <tbody>
+            <tr><td data-label="メッセージ"><code>channel 0: open failed: administratively prohibited: open failed</code></td><td data-label="一般的な原因">踏み台ホストが TCP 転送を許可していないか、その接続先への転送を許可していない</td><td data-label="対処">踏み台ホストの <code>AllowTcpForwarding</code>、または <code>PermitOpen</code> に接続先を追加するよう依頼する</td></tr>
+            <tr><td data-label="メッセージ"><code>stdio forwarding failed</code></td><td data-label="一般的な原因"><code>-J</code> と <code>-W</code> について報告された同じ拒否</td><td data-label="対処">上記と同じ。<code>ssh -v</code> を実行してどのホップが拒否したかを確認</td></tr>
+            <tr><td data-label="メッセージ">踏み台ホストの後に <code>Permission denied (publickey)</code></td><td data-label="一般的な原因">踏み台ホストでは鍵が受け入れられたが、接続先で受け入れられない</td><td data-label="対処">接続先の <code>authorized_keys</code> に公開鍵を追加する。踏み台ホストに置く必要はない</td></tr>
+            <tr><td data-label="メッセージ">接続先で <code>Could not resolve hostname</code> またはタイムアウト</td><td data-label="一般的な原因">踏み台ホストが名前またはアドレスを名前解決できない、あるいはアクセスできない</td><td data-label="対処">アドレスを試す、または踏み台ホスト側のネットワークから名前を確認する</td></tr>
+            <tr><td data-label="メッセージ"><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td data-label="一般的な原因">接続先または踏み台ホストが再構築された、あるいは経路上に問題がある</td><td data-label="対処">操作を停止し、古いエントリを削除する前に別の方法で新しいフィンガープリントを確認する</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="bastion">踏み台ホスト側</h2>
+      <p>ProxyJump には踏み台ホスト上の TCP 転送が必要であり、OpenSSH は既定で許可しています。踏み台ホストを通過点に限定する場合、管理者は許可範囲を絞れます <a class="src" href="#s-sshd">[5]</a>:</p>
+      <ul>
+        <li><code>PermitOpen</code> には転送からアクセス可能なホストとポートを列挙するため、踏み台ホストをネットワーク全体のスキャンに使うことはできません。</li>
+        <li><code>AllowAgentForwarding no</code> と <code>X11Forwarding no</code> で踏み台ホストに不要な機能をオフにします。</li>
+        <li><code>Match User</code> ブロックで踏み台専用のアカウントにこれらのルールを適用し、管理者は対象外にできます。</li>
+      </ul>
+      <p>踏み台ホスト自身の SSH ログを保持してください。ProxyJump を使えば、誰が接続し、どの内部アドレスに進んだかがわかります。</p>
+
+      <h2 id="myxterm">MyXterm の踏み台ホスト</h2>
+      <p data-i18n="fact">MyXterm は macOS、Linux、Windows 向けの無料オープンソース（Apache-2.0）接続マネージャー兼ターミナルです。<strong>現行の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名・公証済みで、Windows と Linux ビルドにはまだコード署名がありません。</strong></p>
+      <p data-i18n="fact">踏み台ホストは保存済み SSH セッションごとの設定です <a class="src" href="#s-mx">[6]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>1 つの入力欄。</strong>セッションエディターのネットワークページには <q>踏み台ホスト</q> 欄があり、<code>admin@bastion.example.com,netops@192.0.2.10:2222</code> などの ProxyJump のチェーンを順番に入力します。保存時に各ホップが確認されます。</li>
+        <li><strong>すべてのホップを確認。</strong>内蔵 SSH エンジンでは各踏み台ホストの鍵を、接続先と同じ保管場所に照らして確認します。未知の鍵には専用のフィンガープリントカードが表示され、変更された鍵はそのホップで接続を停止します。</li>
+        <li><strong>各ホップで個別にサインイン。</strong>パスワードやコードのカードには、<q>JUMP 1/2</q> のように要求しているホップが表示されます。踏み台ホストの保存済みパスワードはそのホスト自身の保存済みセッションから取得され、接続先のパスワードが踏み台ホストに送られることはありません。</li>
+        <li><strong>経路が見える。</strong>ペインの識別バーには接続先に続いて <q>via</q> と踏み台ホストが表示され、閉じる際の確認でもそれらが明示されます。</li>
+        <li><strong>インポートでチェーンを維持。</strong><code>~/.ssh/config</code> の <code>ProxyJump</code> 行と MobaXterm の SSH ゲートウェイは踏み台ホストのチェーンになり、<code>ssh bastion -W %h:%p</code> などの <code>ProxyCommand</code> はシェルを経由せずに実行するセッションのプロキシコマンドになります。<code>~/.ssh/config</code> の各ホストはワイルドカード付き <code>Host</code> ブロックと <code>Match</code> ブロックも含め、<code>ssh</code> と同じように解決されます。MyXterm が経路を確定できないホストは名前を示して除外され、踏み台ホストなしでインポートすることはありません。SecureCRT のファイアウォールと踏み台設定はインポートレポートに表示するだけで適用しません。</li>
+        <li>タブメニューの <strong>SSH コマンドをコピー</strong> では、鍵、プロキシ、パスワードを含まない、対応する <code>ssh -J …</code> 行を取得できます。</li>
+        <li><strong>前段にプロキシを置ける。</strong>内蔵エンジンでは、SOCKS5 または HTTP プロキシ、あるいはプロキシコマンドがチェーンの最初のホップの通信を運べます。</li>
+      </ul>
+
+      <h2 id="limits">MyXterm がまだできないこと</h2>
+      <ul data-i18n="fact">
+        <li><strong>テスト済みの内容。</strong>自動テストでは 2 ホップのテスト環境 (踏み台と接続先) および同一プロセス内のチェーンを経由して接続します。3 ホップのチェーンは未テストです。</li>
+        <li><strong>システムの OpenSSH。</strong>システムの <code>ssh</code> エンジンでは踏み台ホストからの確認 (ホスト鍵、パスワード、コード) は通常の <code>ssh</code> と同じくターミナルで行われます。このエンジンではプロキシと踏み台ホストを併用できませんが、内蔵エンジンでは併用できます。</li>
+        <li><strong>未実装:</strong> 接続が失敗したホップと段階を示す診断ビュー。mosh の UDP 通信はホストに直接送信されるため、Mosh セッションでは踏み台ホストを使えません。</li>
+        <li><strong>未検証:</strong> 踏み台ホスト経由のトンネル。</li>
+      </ul>
+      <p>複数の踏み台ホストの奥にある数百台のホストを整理するには <a href="/ja/docs/guides/manage-many-ssh-sessions">大量の SSH セッション管理</a>、ポート転送については <a href="/ja/articles/ssh-tunnel-port-forwarding-mac">SSH トンネル</a> を参照してください。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">ID 別の機能ステータス</a></p>
+
+      <h2 id="telnet">踏み台ホスト経由で旧型機器に Telnet 接続する</h2>
+      <p>旧型のスイッチやコンソールサーバーは Telnet しか対応していないことがあります。<code>ProxyJump</code> は使えませんが、SSH サーバーは接続を中継できます。ローカルポートを 1 つ転送するか、踏み台ホスト自体で <code>telnet</code> を実行してください。</p>
+      <pre data-i18n="skip"><code>ssh -N -L 2323:sw-old.example.com:23 admin@jump.example.com
+telnet localhost 2323            # in a second terminal
+
+ssh -t admin@jump.example.com telnet sw-old.example.com</code></pre>
+      <p>暗号化されるのは踏み台ホストまでの経路だけです。そこから機器までは平文の Telnet であり、そのネットワーク上の誰もがパスワードも含めて読み取ることができます。</p>
+      <p data-i18n="fact"><strong>MyXterm では</strong> バージョン 1.0.0 から Telnet セッションを編集し、<strong>接続</strong> に踏み台サーバーのセッション名の一部を入力して <q>via …</q> を選択します。自分のコンピューター上でポートは開かれず、そのサーバーを迂回して接続することもありません。踏み台サーバーへのサインインには鍵かエージェントのみを使用し、パスワードは使えません。Windows では自身が踏み台ホストを経由する SSH セッションはまだ選択できません。識別バーには引き続き TELNET と表示されます。</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-1">
+        <h3 id="faq-jh-1">ProxyJump と ProxyCommand の違いは何ですか？</h3>
+        <p>どちらも SSH 接続を別のホスト経由で送ります。OpenSSH 7.3 からの ProxyJump は踏み台ホストの一覧を受け取り、転送を代行します。ProxyCommand は ssh -W %h:%p bastion など、指定された任意のコマンドを実行するため、旧バージョンや SSH ではないプロキシでも動作します。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-2">
+        <h3 id="faq-jh-2">秘密鍵を踏み台ホストに置く必要はありますか？</h3>
+        <p>いいえ。ProxyJump では自分のコンピューターが踏み台ホストと接続先自体にサインインするため、鍵は自分のコンピューターに留まります。各サインイン先のマシンの authorized_keys に公開鍵を置くだけです。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-3">
+        <h3 id="faq-jh-3">踏み台ホストは自分のセッションを読み取れますか？</h3>
+        <p>いいえ。接続先へのセッションは自分のコンピューターから接続先まで暗号化され、踏み台ホストはデータを中継するだけです。ただし、接続したこと、接続時刻、接続先アドレスはわかります。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-4">
+        <h3 id="faq-jh-4">踏み台ホスト経由でファイルをコピーするには？</h3>
+        <p>scp と sftp は ssh と同じく -J を受け入れ、rsync は ssh -J をリモートシェルとして使用できます。~/.ssh/config に ProxyJump 行があれば、ssh を実行するすべてのツールが追加オプションなしに踏み台ホストを使用します。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026年12月7日 に確認しました。例のアドレスは文書用アドレス、プライベートアドレス、<code>example.com</code> です。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-73">OpenSSH 7.3 リリースノート (ProxyJump、<code>-J</code>): <a href="https://www.openssh.org/txt/release-7.3">openssh.org/txt/release-7.3</a></li>
+        <li id="s-ssh">OpenSSH、<code>ssh</code> マニュアルページ (<code>-J</code>、<code>-W</code>、<code>-A</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-config">OpenSSH、<code>ssh_config</code> マニュアルページ (<code>ProxyJump</code>、<code>ProxyCommand</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-scp">OpenSSH、<code>scp</code> と <code>sftp</code> のマニュアルページ (<code>-J</code>): <a href="https://man.openbsd.org/scp">man.openbsd.org/scp</a>、<a href="https://man.openbsd.org/sftp">man.openbsd.org/sftp</a></li>
+        <li id="s-sshd">OpenSSH、<code>sshd_config</code> マニュアルページ (<code>AllowTcpForwarding</code>、<code>PermitOpen</code>、<code>Match</code>): <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-mx">MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> の SSH-009 と SSH-010、<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> の踏み台ホストの項目、<a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/connect.rs">apps/desktop/src/connect.rs</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/ssh-jump-host-proxyjump" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ssh-jump-host-proxyjump" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-jump-host-proxyjump" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/ssh-jump-host-proxyjump" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/ssh-jump-host-proxyjump" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/ssh-jump-host-proxyjump" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/ssh-jump-host-proxyjump" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/ssh-jump-host-proxyjump" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Rust と Cargo は Rust Foundation の商標です。Docker は Docker, Inc. の商標です。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>WindTerm の代替：オープンソース SSH クライアント | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="WindTerm はソースの一部が公開された無料の SSH、SFTP、Telnet、シリアルターミナルです。MyXterm は完全なオープンソース（Apache-2.0）。両者を比較します。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/windterm-alternative">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/windterm-alternative">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/windterm-alternative">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/windterm-alternative">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/windterm-alternative">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/windterm-alternative">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/windterm-alternative">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/windterm-alternative">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/windterm-alternative">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/windterm-alternative">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/windterm-alternative">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/windterm-alternative">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/windterm-alternative">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/windterm-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/windterm-alternative">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="WindTerm の代替：オープンソース SSH クライアント | MyXterm">
+  <meta property="og:description" content="WindTerm はソースの一部が公開された無料の SSH、SFTP、Telnet、シリアルターミナルです。MyXterm は完全なオープンソース（Apache-2.0）。両者を比較します。">
+  <meta property="og:url" content="https://myxterm.org/ja/windterm-alternative">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WindTerm の代替：オープンソース SSH クライアント | MyXterm">
+  <meta name="twitter:description" content="WindTerm はソースの一部が公開された無料の SSH、SFTP、Telnet、シリアルターミナルです。MyXterm は完全なオープンソース（Apache-2.0）。両者を比較します。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "代替ソフトウェア", "item": "https://myxterm.org/ja/alternatives"}, {"@type": "ListItem", "position": 3, "name": "WindTerm の代替", "item": "https://myxterm.org/ja/windterm-alternative"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "A WindTerm alternative that is fully open source", "description": "WindTerm はソースの一部が公開された無料の SSH、SFTP、Telnet、シリアルターミナルです。MyXterm は完全なオープンソース（Apache-2.0）。両者を比較します。", "url": "https://myxterm.org/ja/windterm-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-27", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/ja/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "WindTerm はオープンソースですか？", "acceptedAnswer": {"@type": "Answer", "text": "一部のみです。README には部分的なオープンソースプロジェクトと記載されています。現在公開されているソースは third-party ディレクトリを除き Apache-2.0 で、残りも順次公開予定です。MyXterm のコードはすべて Apache-2.0 です。"}}, {"@type": "Question", "name": "WindTerm は開発が中止されたのですか？", "acceptedAnswer": {"@type": "Answer", "text": "「This project has been abandoned」というタイトルの Issue は、メンテナーが 2023 年 4 月 1 日に投稿したエイプリルフールのもので、同じ投稿には WindTerm を簡単には放棄しないと書かれています。2026 年 12 月 1 日時点で GitHub の最新リリースは 2025 年 3 月 11 日の 2.7.0 です。"}}, {"@type": "Question", "name": "MyXterm は WindTerm のように ZMODEM に対応していますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MyXterm は SSH、Telnet、シリアルの各タブで rz と sz を検出し、ZMODEM で転送できます。XModem と YModem はまだ非対応です。"}}, {"@type": "Question", "name": "MyXterm は WindTerm のセッションをインポートできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。WindTerm の user.sessions ファイルから SSH と Telnet セッションをフォルダーごと移行できます。パスワード、鍵、プロキシ、ポートフォワーディングは移行されません。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives" aria-current="true">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/windterm-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/windterm-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/windterm-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/windterm-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/windterm-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/windterm-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/windterm-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/windterm-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/windterm-alternative" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/windterm-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/windterm-alternative" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/windterm-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/alternatives">代替ソフト</a> / WindTerm の代替</p>
+      <h1>完全なオープンソースの WindTerm 代替</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）プログラムです。SSH、SFTP、FTP、S3、RDP、VNC、Telnet、シリアル、トンネル、コンテナー、tmux、ホストモニターを 1 つのウィンドウのタブにまとめています。有料版やアカウントはありません。WindTerm も無料ですが公開されているソースは一部のみです。MyXterm は全行が公開され、リモートデスクトップも開けます。<a class="src" href="#s-windterm">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版です。macOS ビルドは署名済み・公証済み、Windows と Linux のビルドはまだコード署名されていません。</strong></span> <span>macOS (Apple silicon)、Windows 11、Ubuntu Linux でリリースを検証済み</span> <span><a href="/ja/docs/changelog#v1.0.0-limitations">既知の制限事項</a></span></p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#glance">概要</a></li><li><a href="#differs">MyXterm が提供する機能</a></li><li><a href="#move">セッションの移行</a></li><li><a href="#behind">WindTerm にあり MyXterm にない機能</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="glance">WindTerm と MyXterm の概要</h2>
+      <p data-i18n="fact">WindTerm の欄は GitHub リポジトリ、README、リリースに基づきます（2026 年 12 月 1 日確認）。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="WindTerm と MyXterm の比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">項目</th><th scope="col">WindTerm（リポジトリによる）</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ライセンスと価格</th><td data-label="WindTerm に対応">商用・非商用を問わず無料の部分的オープンソースプロジェクト。公開済みソースは third-party ディレクトリを除き Apache-2.0 <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">無料、全コードが Apache-2.0、単一エディション、アカウント不要</td></tr>
+            <tr><th scope="row">動作環境</th><td data-label="WindTerm に対応">Windows、macOS、Linux に対応 <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">macOS、Windows、Linux (デスクトップのみ)</td></tr>
+            <tr><th scope="row">リリース状況</th><td data-label="WindTerm に対応">2.7.0（2025 年 3 月 11 日公開）<a class="src" href="#s-windterm-rel">[2]</a></td><td data-label="MyXterm">安定版 <data class="rel" value="v1.0.1">v1.0.1</data>、署名済みは macOS のみ</td></tr>
+            <tr><th scope="row">プロトコル</th><td data-label="WindTerm に対応">SSH v2、Telnet、raw TCP、シリアル、ローカルシェル <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">SSH、シリアル、Telnet、mosh、ローカルシェル。RDP と VNC はタブまたは OS のプログラムで開きます。RDP はリモートデスクトップゲートウェイ経由に対応し、macOS と Windows では複数モニターも利用できます。クリップボードのほか、有効にした場合は音声と共有フォルダーも利用できます。VNC はまだクリップボードやファイル転送には非対応です</td></tr>
+            <tr><th scope="row">ファイル</th><td data-label="WindTerm に対応">統合 SFTP・SCP クライアント、XModem、YModem、ZModem <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">タブの接続を利用する SFTP パネルと 2 ペインの Commander（一時停止、再開、プレビュー対応）、SFTP 非対応機器向け SCP、FTP、FTPS、S3、ZMODEM</td></tr>
+            <tr><th scope="row">tmux 連携</th><td data-label="WindTerm に対応">tmux 連携 <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">ホストの tmux セッションを一覧表示し、1 つをタブで開くか、<a href="/ja/articles/tmux-windows-as-tabs">各ウィンドウを独立したタブ</a>で開いてペインを分割表示します</td></tr>
+            <tr><th scope="row">ホストの登録</th><td data-label="WindTerm に対応">README にインポーターの記載なし</td><td data-label="MyXterm">MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm など、CSV ファイル、<code>~/.ssh/config</code> からインポート</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="differs">MyXterm が提供する機能</h2>
+      <ul data-i18n="fact">
+        <li><strong>全コードを公開。</strong> WindTerm の README では部分的なオープンソースプロジェクトで、ソースを段階的に公開すると説明しています <a class="src" href="#s-windterm">[1]</a>。MyXterm は全行が Apache-2.0 として GitHub で公開され、すべての変更が公開プルリクエストを経由します。</li>
+        <li><strong>大規模インベントリ向け接続マネージャー。</strong> フォルダー、環境ラベル、お気に入り、保存済み検索を備えたセッションツリーは、10,000 件以上の保存済みセッションを想定して設計されています。</li>
+        <li><strong>シークレットは OS のキーチェーン:</strong> macOS キーチェーン、Windows 資格情報マネージャー、Linux Secret Service。</li>
+        <li><strong>接続に関連付けられた SFTP。</strong> ファイルパネルは SSH タブ自身の接続を共用するため、別のホストに切り替わることがなく、転送は SHA-256 で検証します。</li>
+        <li><strong>本番環境のマーク。</strong> 非表示にできない識別バー、PROD の文字表示、PROD で改行を含む貼り付けを行う前の確認、ホスト鍵の変更時の接続停止。</li>
+        <li><strong>同じツリー内のリモートデスクトップ。</strong> RDP と VNC はタブ内またはシステムのプログラムで利用可能。RDP はリモートデスクトップゲートウェイ経由、macOS と Windows では複数モニターに対応。クリップボード、有効化時の音声と共有フォルダーが利用可能。VNC はクリップボードとファイル転送にまだ非対応。</li>
+      </ul>
+
+      <h2 id="move">WindTerm からのセッション移行</h2>
+      <ol data-i18n="fact">
+        <li>MyXterm で「ホスト」→「インポート」→「WindTerm」を選び、WindTerm の <code>user.sessions</code> を指定します。カードに WindTerm の保存場所が示されます。</li>
+        <li>SSH と Telnet セッションをフォルダーごと移行できます。</li>
+        <li>保存済みパスワード、鍵、プロキシ、ポートフォワーディングは移行されません。対象外の項目はカードに表示されます。</li>
+        <li>セッションに鍵ファイルを指定するか ssh-agent を利用します。追加したパスワードは OS のキーチェーンに保存されます。</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">インポート機能は公開された形式に基づいて作成し、テスト用のファイルで検証しています。実際のプログラムが作成したファイルでは未検証です。移行できない項目がある場合は、ホスト名を記載せず Issue を作成してください。</p>
+
+      <h2 id="behind">WindTerm にあり MyXterm にない機能</h2>
+      <ul data-i18n="fact">
+        <li>XMODEM と YMODEM。MyXterm は ZMODEM に対応しています。</li>
+        <li>2019 年からのリリース実績。</li>
+        <li><strong>プロジェクトの現状。</strong> 安定版は 2026 年 12 月から公開しています。Windows と Linux のビルドはまだコード署名されておらず、第三者によるセキュリティ監査も実施されていません。</li>
+      </ul>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-windterm-1">
+        <h3 id="faq-windterm-1">WindTerm はオープンソースですか？</h3>
+        <p>一部のみです。README には部分的なオープンソースプロジェクトと記載されています。現在公開されているソースは third-party ディレクトリを除き Apache-2.0 で、残りも順次公開予定です。MyXterm のコードはすべて Apache-2.0 です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-windterm-2">
+        <h3 id="faq-windterm-2">WindTerm は開発が中止されたのですか？</h3>
+        <p>「This project has been abandoned」というタイトルの Issue は、メンテナーが 2023 年 4 月 1 日に投稿したエイプリルフールのもので、同じ投稿には WindTerm を簡単には放棄しないと書かれています <a class="src" href="#s-windterm-1596">[3]</a>。2026 年 12 月 1 日時点で GitHub の最新リリースは 2025 年 3 月 11 日の 2.7.0 です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-windterm-3">
+        <h3 id="faq-windterm-3">MyXterm は WindTerm のように ZMODEM に対応していますか？</h3>
+        <p>はい。MyXterm は SSH、Telnet、シリアルの各タブで rz と sz を検出し、ZMODEM で転送できます。XModem と YModem はまだ非対応です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-windterm-4">
+        <h3 id="faq-windterm-4">MyXterm は WindTerm のセッションをインポートできますか？</h3>
+        <p>はい。WindTerm の <code>user.sessions</code> ファイルから SSH と Telnet セッションをフォルダーごと移行できます。パスワード、鍵、プロキシ、ポートフォワーディングは移行されません。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026 年 12 月 1 日に確認しました。各社はページ、価格、ライセンスを変更することがあります。選択前に出典を確認してください。MyXterm 側の記載はバージョン 1.0.0 のものです。<a href="/ja/docs/features">ID 別の機能状況</a>で各機能の実装状況を確認できます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-windterm">WindTerm リポジトリと README: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-windterm-rel">WindTerm のリリース：<a href="https://github.com/kingToolbox/WindTerm/releases">github.com/kingToolbox/WindTerm/releases</a></li>
+        <li id="s-windterm-1596">WindTerm Issue 1596（2023 年 4 月 1 日）：<a href="https://github.com/kingToolbox/WindTerm/issues/1596">github.com/kingToolbox/WindTerm/issues/1596</a></li>
+      </ol>
+
+      <h2 id="more">関連情報</h2>
+      <ul data-i18n="fact">
+        <li><a href="/ja/alternatives">すべての代替製品の比較</a> と、<a href="/ja/mobaxterm-alternative">MobaXterm の詳細比較</a></li>
+        <li><a href="/ja/download-windows">Windows</a>、<a href="/ja/download-macos">Mac</a>、<a href="/ja/download-linux">Linux</a> 用無料 SSH クライアントをダウンロード、または <a href="/ja/download">すべてのダウンロード</a></li>
+        <li><a href="/ja/docs/features">ID 別の機能ステータス</a> と <a href="/ja/docs/security">セキュリティモデル</a></li>
+        <li>ガイド：<a href="/ja/docs/guides/manage-many-ssh-sessions">数百の SSH・RDP セッションを管理する</a>、<a href="/ja/docs/guides/network-engineer-ssh-serial-telnet">ネットワークエンジニア向けシリアルと Telnet</a></li>
+        <li><a href="/ja/tabby-alternative">Tabby の代替</a>と<a href="/ja/electerm-alternative">electerm の代替</a>、その他 2 つの無料クロスプラットフォームクライアント</li>
+      </ul>
+      <p data-i18n="fact" class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/windterm-alternative" hreflang="en" lang="en">English</a></li><li><a href="/ar/windterm-alternative" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/windterm-alternative" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/windterm-alternative" hreflang="es" lang="es">Español</a></li><li><a href="/fr/windterm-alternative" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/windterm-alternative" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/windterm-alternative" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/windterm-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/windterm-alternative" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/windterm-alternative" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/windterm-alternative" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/windterm-alternative" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/windterm-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>WindTerm、Tabby、electerm は各所有者の商標です。MyXterm はいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

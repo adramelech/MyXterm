@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>โปรแกรม SSH ฟรีสำหรับ Windows พร้อมแท็บและ SFTP (2026)</title>
+  <meta name="description" content="เทียบโปรแกรม SSH ฟรีบน Windows: แท็บ เซสชันที่บันทึก แผง SFTP คีย์ พอร์ตอนุกรม Telnet และ RDP และตัวใดใช้ทำงานฟรีได้ รวม MyXterm">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/free-ssh-client-windows">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/free-ssh-client-windows">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/free-ssh-client-windows">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="โปรแกรม SSH ฟรีสำหรับ Windows พร้อมแท็บและ SFTP (2026)">
+  <meta property="og:description" content="เทียบโปรแกรม SSH ฟรีบน Windows: แท็บ เซสชันที่บันทึก แผง SFTP คีย์ พอร์ตอนุกรม Telnet และ RDP และตัวใดใช้ทำงานฟรีได้ รวม MyXterm">
+  <meta property="og:url" content="https://myxterm.org/th/articles/free-ssh-client-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="โปรแกรม SSH ฟรีสำหรับ Windows พร้อมแท็บและ SFTP (2026)">
+  <meta name="twitter:description" content="เทียบโปรแกรม SSH ฟรีบน Windows: แท็บ เซสชันที่บันทึก แผง SFTP คีย์ พอร์ตอนุกรม Telnet และ RDP และตัวใดใช้ทำงานฟรีได้ รวม MyXterm">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "โปรแกรม SSH ฟรีสำหรับ Windows", "item": "https://myxterm.org/th/articles/free-ssh-client-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "โปรแกรม SSH ฟรีสำหรับ Windows พร้อมแท็บและ SFTP (2026)", "description": "เทียบโปรแกรม SSH ฟรีบน Windows: แท็บ เซสชันที่บันทึก แผง SFTP คีย์ พอร์ตอนุกรม Telnet และ RDP และตัวใดใช้ทำงานฟรีได้ รวม MyXterm", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/free-ssh-client-windows", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Windows มีโปรแกรม SSH ในตัวหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "มี ตั้งแต่ Windows 10 build 1809, Windows มีไคลเอนต์ OpenSSH เป็นฟีเจอร์เสริม พร้อม ssh, scp, sftp และ ssh-agent เป็นไคลเอนต์บรรทัดคำสั่ง: ไม่มีแท็บ ไม่มีตัวจัดการเซสชันที่บันทึก และไม่มีแผงไฟล์ของตัวเอง"}}, {"@type": "Question", "name": "โปรแกรม SSH ฟรีสำหรับ Windows ตัวใดมีแท็บและ SFTP?", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm Home, Tabby, WindTerm และแผนฟรีของ Termius มีแท็บหรือโฮสต์ที่บันทึก พร้อม SFTP ในตัว PuTTY ไม่มีแท็บและถ่ายโอนไฟล์ผ่านบรรทัดคำสั่งเท่านั้น MyXterm มีแท็บ บานหน้าต่างแยก และแผง SFTP ในทุกแท็บ SSH"}}, {"@type": "Question", "name": "ฉันใช้โปรแกรม SSH ฟรีในที่ทำงานได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ขึ้นอยู่กับสัญญาอนุญาต ไคลเอนต์โอเพนซอร์สอย่าง PuTTY, Tabby และ MyXterm ใช้ที่ไหนก็ได้ สัญญาอนุญาตฟรีของ Xshell ใช้ได้เฉพาะงานไม่เชิงพาณิชย์ รุ่น Home ของ MobaXterm ใช้ที่ทำงานได้โดยคนที่ดาวน์โหลดและติดตั้งเอง แต่การปรับใช้งานทั่วบริษัทต้องใช้รุ่น Professional"}}, {"@type": "Question", "name": "ติดตั้ง MyXterm บน Windows ปลอดภัยหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ไฟล์ Windows ยังไม่ลงลายเซ็นโค้ด SmartScreen จึงเตือนเมื่อเปิดครั้งแรก ตรวจ SHA-256 ของไฟล์ดาวน์โหลดเทียบกับค่าบนหน้าดาวน์โหลดหรือใน SHA256SUMS ก่อนเรียกใช้ และอ่าน ข้อจำกัดที่ทราบ ก่อนใช้บนโฮสต์ production"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/free-ssh-client-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/free-ssh-client-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/free-ssh-client-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/free-ssh-client-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/free-ssh-client-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/free-ssh-client-windows" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/free-ssh-client-windows" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/free-ssh-client-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/free-ssh-client-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/free-ssh-client-windows" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/free-ssh-client-windows" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/free-ssh-client-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/articles/">บทความ</a> / โปรแกรม SSH ฟรีสำหรับ Windows</p>
+      <article class="doc guide">
+      <h1>โปรแกรม SSH ฟรีสำหรับ Windows พร้อมแท็บและ SFTP (2026)</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-04">04/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>คำตอบสั้นๆ</strong> บน Windows โปรแกรม SSH ฟรีที่ดีมีแท็บ เซสชันที่บันทึกในโฟลเดอร์ แผงไฟล์ SFTP ข้างเทอร์มินัล คีย์ผ่าน agent พอร์ตอนุกรมและ Telnet สำหรับอุปกรณ์เครือข่าย และเก็บรหัสผ่านใน Windows Credential Manager แทนไฟล์การตั้งค่า ตรวจสัญญาอนุญาตด้วย: ไคลเอนต์ "ฟรี" บางตัวฟรีเฉพาะใช้ที่บ้าน MyXterm เป็นตัวเลือกฟรี โอเพนซอร์ส (Apache-2.0) รวมทั้งหมดในหน้าต่างเดียว ใช้เชิงพาณิชย์ฟรีด้วย แต่รุ่น Windows ยังไม่ลงลายเซ็นโค้ด</p>
+      </div>
+
+      <p>เราสร้าง MyXterm จึงขอให้อ่านโดยคำนึงถึงเรื่องนี้ ทุกข้อมูลเกี่ยวกับเครื่องมืออื่นลิงก์ไปยังหน้าของผู้ผลิตเองที่อ่านเมื่อ 4 ธันวาคม 2026 สิ่งที่ MyXterm มีอยู่ใน <a href="/th/docs/features">รายการฟีเจอร์</a> ของเรา</p>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#look">สิ่งที่ควรมองหา</a></li><li><a href="#compare">เปรียบเทียบตัวเลือกฟรี</a></li><li><a href="#myxterm">MyXterm บน Windows</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="look">สิ่งที่ควรมองหาในโปรแกรม SSH บน Windows</h2>
+      <p>คำสั่ง <code>ssh</code> ในตัวเพียงพอสำหรับโฮสต์เดียว ไคลเอนต์จะคุ้มค่าเมื่อคุณมีรายการโฮสต์ เปิดหลายตัวพร้อมกัน และต้องย้ายไฟล์ สิ่งเหล่านี้คือสิ่งที่ต้องตรวจสอบ ตามลำดับที่มักเริ่มสำคัญ</p>
+
+      <h3 id="tabs">แท็บ บานหน้าต่างแยก และเซสชันที่บันทึก</h3>
+      <p>เปิดโฮสต์ 5 ตัวและดูว่าไคลเอนต์เก็บไว้ในแท็บของหน้าต่างเดียวหรือไม่ แยกแท็บเป็นหลายบานหน้าต่างได้หรือไม่ และจำโฮสต์แต่ละตัวในโครงสร้างต้นไม้โฟลเดอร์ที่ค้นหาได้หรือไม่ โครงสร้างต้นไม้ที่มีตัวกรองตรงขณะพิมพ์สำคัญกว่าธีมใดๆ เมื่อมีโฮสต์เกิน 50 ตัว</p>
+      <p data-i18n="fact"><strong>MyXterm:</strong> แท็บและบานหน้าต่างแยก โครงสร้างต้นไม้เซสชันพร้อมโฟลเดอร์ รายการโปรด และแท็ก PROD, STG และ LAB ออกแบบสำหรับ 10,000+ โฮสต์ นำเข้าเซสชัน PuTTY และ MobaXterm พร้อมโฟลเดอร์</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="ดูหน้าต่างเต็ม: หน้าโฮสต์ MyXterm แสดงเซสชันที่บันทึกเป็นการ์ดพร้อมผู้ใช้ ที่อยู่ และแท็ก PROD หรือ STG"><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="หน้าโฮสต์ MyXterm แสดงเซสชันที่บันทึกเป็นการ์ดพร้อมผู้ใช้ ที่อยู่ และแท็ก PROD หรือ STG"></a><figcaption>เซสชันที่บันทึกจัดกลุ่มตามโฟลเดอร์ พร้อมระบุสภาพแวดล้อมบนแต่ละการ์ด ข้อมูลสาธิตจำลอง <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h3 id="sftp">แผง SFTP ข้างเทอร์มินัล</h3>
+      <p>คนส่วนใหญ่ที่ถามหา "SSH พร้อม SFTP" ต้องการตัวเรียกดูไฟล์ที่เปิดข้างเซสชัน SSH ในการเข้าสู่ระบบเดียวกัน เพื่อให้ลากไฟล์กำหนดค่าลงและสคริปต์ขึ้นได้โดยไม่เปิดโปรแกรมที่สอง ตรวจอีกอย่าง: แผงควรติดตามการเชื่อมต่อของแท็บเอง ไม่ใช่เดาโฮสต์จาก prompt หลัง hop <code>ssh</code> ที่ 2 การเดาจะชี้ไปผิดเซิร์ฟเวอร์</p>
+      <p data-i18n="fact"><strong>MyXterm:</strong> แผงไฟล์ที่ผูกกับการเชื่อมต่อของแท็บและ Commander แบบสองแผง การถ่ายโอนเขียนไปไฟล์ชั่วคราวและนับว่าเสร็จหลังตรวจ SHA-256 เท่านั้น มี SCP สำหรับอุปกรณ์ที่ไม่มี SFTP</p>
+
+      <h3 id="keys">คีย์และ SSH agent</h3>
+      <p>บน Windows คีย์ของคุณอาจอยู่ใน Pageant (จาก PuTTY) หรือ Windows OpenSSH agent และคีย์เก่าอาจเป็นรูปแบบ <code>.ppk</code> ของ PuTTY ไคลเอนต์ที่อ่านทั้งสองรูปแบบและสื่อสารกับ agent ที่ใช้อยู่ช่วยให้ไม่ต้องแปลงคีย์หรือพิมพ์ passphrase ทั้งวัน</p>
+      <p data-i18n="fact"><strong>MyXterm:</strong> ไฟล์คีย์ OpenSSH, PEM และ PuTTY รวมถึงแบบเข้ารหัส รองรับ agent ครอบคลุม ssh-agent, pipe ของ Windows OpenSSH agent และ Pageant บน Windows โค้ดดังกล่าวสร้างและทดสอบใน CI แล้ว แต่ยังไม่ได้ลองด้วยตนเอง</p>
+
+      <h3 id="serial">พอร์ตอนุกรมและ Telnet สำหรับอุปกรณ์เครือข่าย</h3>
+      <p>หากดูแลสวิตช์และไฟร์วอลล์ คุณต้องใช้พอร์ต COM สำหรับสายคอนโซล และ Telnet สำหรับเซิร์ฟเวอร์คอนโซลกับอุปกรณ์เก่า แท็บ Telnet ควรระบุชัดเจนว่าไม่เข้ารหัส</p>
+      <p data-i18n="fact"><strong>MyXterm:</strong> คอนโซลอนุกรมพร้อมการตั้งค่าสายสัญญาณ BREAK และค่าที่ตั้งไว้สำหรับ Cisco, Juniper, Arista และ FortiGate และแท็บ Telnet ที่ระบุ <q>TELNET · ไม่เข้ารหัส</q> พอร์ตอนุกรมทดสอบกับคู่พอร์ตเสมือนแล้ว ไม่ใช่อะแดปเตอร์ USB จริง <a href="/th/docs/guides/network-engineer-ssh-serial-telnet">คู่มือสำหรับวิศวกรเครือข่าย</a> ครอบคลุมการตั้งค่าคอนโซลและหมายเลขพอร์ต COM</p>
+
+      <h3 id="x11">X11 forwarding</h3>
+      <p>Windows ไม่มีเซิร์ฟเวอร์ X ของตัวเอง หากต้องการเรียกใช้โปรแกรม Linux แบบกราฟิกผ่าน SSH ต้องมีสักตัว เช่น VcXsrv หรือ WSLg ใน WSL และไคลเอนต์ที่ส่งต่อ X11 ไปยังเซิร์ฟเวอร์นั้น แบบไม่เชื่อถือตามค่าเริ่มต้น</p>
+      <p data-i18n="fact"><strong>MyXterm:</strong> X11 forwarding แบบเชื่อถือหรือไม่เชื่อถือพร้อมตรวจหาเซิร์ฟเวอร์ X ที่กำลังทำงานบน PC มีเซิร์ฟเวอร์ X ของตัวเองแบบทดลอง ปิดตามค่าเริ่มต้น หรือใช้ตัวที่คุณติดตั้ง</p>
+
+      <h3 id="rdp">RDP และ VNC ในแท็บ</h3>
+      <p>ผู้ดูแลระบบ Linux ส่วนใหญ่ยังมีเซิร์ฟเวอร์ Windows อยู่บ้าง การมี RDP ในแท็บของหน้าต่างเดียวกันข้างเซสชัน SSH ช่วยให้ไม่ต้องสลับโปรแกรม</p>
+      <p data-i18n="fact"><strong>MyXterm:</strong> เซสชัน RDP ที่บันทึกเปิดในแท็บ RDP ในตัวตามค่าเริ่มต้น พร้อมคัดลอกและวางข้อความและไฟล์ แอป RDP ของระบบยังเป็นตัวเลือก เซสชัน VNC เปิดในแท็บด้วย แต่ไม่มีคลิปบอร์ดหรือการถ่ายโอนไฟล์</p>
+
+      <h3 id="secrets">รหัสผ่านที่บันทึกไปอยู่ที่ไหน</h3>
+      <p>ตรวจว่าไคลเอนต์เขียนรหัสผ่านที่บันทึกไว้ที่ใด คำตอบที่ปลอดภัยคือ Windows Credential Manager หรือไฟล์ห้องนิรภัยที่เข้ารหัสและต้องใช้รหัสผ่านหลัก รหัสผ่านในไฟล์การตั้งค่าหรือ registry จะติดไปกับทุกไฟล์สำรองและสำเนา ตรวจด้วยว่าไคลเอนต์ทำอะไรเมื่อ host key ของเซิร์ฟเวอร์เปลี่ยน ควรหยุด ไม่ใช่เสนอปุ่ม "ยอมรับ"</p>
+      <p data-i18n="fact"><strong>MyXterm:</strong> ข้อมูลลับไปยัง Windows Credential Manager เท่านั้น ไม่เก็บในไฟล์การตั้งค่า MyXterm หยุดทันทีเมื่อ host key เปลี่ยน รายละเอียดใน <a href="/th/docs/security">รูปแบบความปลอดภัย</a></p>
+
+      <h3 id="licence">ฟรีสำหรับทำงานหรือเฉพาะใช้ที่บ้าน?</h3>
+      <p data-i18n="fact">อ่านสัญญาอนุญาตก่อนติดตั้งไคลเอนต์ฟรีบน PC ที่ทำงาน สัญญาอนุญาตฟรีของ Xshell ใช้ได้เฉพาะงานไม่เชิงพาณิชย์ <a class="src" href="#s-xshell">[7]</a> รุ่น Home ฟรีของ MobaXterm ใช้ที่ทำงานได้โดยคนที่ติดตั้งเอง มีข้อจำกัดเช่น 12 เซสชันที่บันทึก <a class="src" href="#s-moba-dl">[3]</a> <a class="src" href="#s-moba-lic">[4]</a> อ่านรายละเอียดใน <a href="/th/articles/is-mobaxterm-free-for-work">MobaXterm ใช้ทำงานฟรีหรือไม่?</a> ไคลเอนต์โอเพนซอร์สอย่าง PuTTY, Tabby และ MyXterm ฟรีสำหรับทุกคน</p>
+
+      <h2 id="compare">เปรียบเทียบโปรแกรม SSH ฟรีสำหรับ Windows</h2>
+      <p data-i18n="fact">อ่านข้อมูลจากเว็บไซต์หรือ repository ของผู้ผลิตแต่ละรายเมื่อ 4 ธันวาคม 2026 ตัวเลขลิงก์ไปยัง <a href="#sources">แหล่งที่มา</a> "ไม่ระบุ" หมายถึงหน้าที่อ่านไม่ได้บอก ไม่ใช่ว่าไม่มีฟีเจอร์ ชื่อเครื่องมือลิงก์ไปยังบทเปรียบเทียบกับ MyXterm ที่ยาวกว่า</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="โปรแกรม SSH ฟรีสำหรับ Windows ตามสัญญาอนุญาต แท็บ SFTP พอร์ตอนุกรม Telnet และเดสก์ท็อประยะไกล" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">เครื่องมือ</th><th scope="col">ฟรีสำหรับทำงาน?</th><th scope="col">แท็บและเซสชันที่บันทึก</th><th scope="col">SFTP</th><th scope="col">พอร์ตอนุกรมและ Telnet</th><th scope="col">RDP / VNC</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Windows OpenSSH</th><td data-label="ฟรีสำหรับทำงาน?">ใช่ เป็นส่วนหนึ่งของ Windows 10 (build 1809 ขึ้นไป) และ 11 ในรูปฟีเจอร์เสริม <a class="src" href="#s-ms">[1]</a></td><td data-label="แท็บและเซสชันที่บันทึก">เฉพาะบรรทัดคำสั่ง บันทึกโฮสต์ใน <code>~/.ssh/config</code> ได้</td><td data-label="SFTP">คำสั่ง <code>sftp</code> และ <code>scp</code> <a class="src" href="#s-ms">[1]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ไม่มีในตัว <a class="src" href="#s-ms">[1]</a></td><td data-label="RDP / VNC">ไม่</td></tr>
+            <tr><th scope="row"><a href="/th/putty-alternative">PuTTY</a></th><td data-label="ฟรีสำหรับทำงาน?">ใช่ สัญญาอนุญาต MIT <a class="src" href="#s-putty">[2]</a></td><td data-label="แท็บและเซสชันที่บันทึก">เซสชันที่บันทึก หนึ่งหน้าต่างต่อเซสชัน</td><td data-label="SFTP">PSFTP และ PSCP แบบบรรทัดคำสั่ง <a class="src" href="#s-putty">[2]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-putty">[2]</a></td><td data-label="RDP / VNC">ไม่ระบุ</td></tr>
+            <tr><th scope="row"><a href="/th/mobaxterm-alternative">MobaXterm</a> Home</th><td data-label="ฟรีสำหรับทำงาน?">ใช่ สำหรับผู้ที่ติดตั้งเอง สูงสุด 12 เซสชัน, 2 SSH tunnel และ 4 มาโคร <a class="src" href="#s-moba-dl">[3]</a> <a class="src" href="#s-moba-lic">[4]</a></td><td data-label="แท็บและเซสชันที่บันทึก">เทอร์มินัลแบบแท็บ บันทึกเซสชันในแถบด้านข้าง <a class="src" href="#s-moba">[5]</a></td><td data-label="SFTP">ตัวเรียกดู SFTP แบบกราฟิกเปิดในแถบด้านข้าง <a class="src" href="#s-moba">[5]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-moba">[5]</a></td><td data-label="RDP / VNC">ทั้งคู่ <a class="src" href="#s-moba">[5]</a></td></tr>
+            <tr><th scope="row"><a href="/th/termius-alternative">Termius</a> Starter</th><td data-label="ฟรีสำหรับทำงาน?">ใช่ แผนฟรีสำหรับใช้ส่วนบุคคลและเชิงพาณิชย์ <a class="src" href="#s-termius">[6]</a></td><td data-label="แท็บและเซสชันที่บันทึก">โฮสต์ที่บันทึกในกลุ่มซ้อนกัน <a class="src" href="#s-termius">[6]</a></td><td data-label="SFTP">ในตัว <a class="src" href="#s-termius">[6]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-termius">[6]</a></td><td data-label="RDP / VNC">ไม่ระบุ</td></tr>
+            <tr><th scope="row"><a href="/th/tabby-alternative">Tabby</a></th><td data-label="ฟรีสำหรับทำงาน?">ใช่ สัญญาอนุญาต MIT <a class="src" href="#s-tabby">[8]</a></td><td data-label="แท็บและเซสชันที่บันทึก">แท็บ บานหน้าต่างแยก ตัวจัดการการเชื่อมต่อ <a class="src" href="#s-tabby">[8]</a></td><td data-label="SFTP">แผง SFTP ในแท็บ SSH <a class="src" href="#s-tabby">[8]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-tabby">[8]</a></td><td data-label="RDP / VNC">ไม่ระบุ</td></tr>
+            <tr><th scope="row"><a href="/th/windterm-alternative">WindTerm</a></th><td data-label="ฟรีสำหรับทำงาน?">ใช่ ฟรีสำหรับใช้เชิงพาณิชย์ ซอร์สเปิดบางส่วน <a class="src" href="#s-windterm">[9]</a></td><td data-label="แท็บและเซสชันที่บันทึก">แท็บและโครงสร้างต้นไม้เซสชัน <a class="src" href="#s-windterm">[9]</a></td><td data-label="SFTP">มี <a class="src" href="#s-windterm">[9]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-windterm">[9]</a></td><td data-label="RDP / VNC">ไม่ระบุ</td></tr>
+            <tr><th scope="row">MyXterm (<data class="rel" value="v1.0.1">v1.0.1</data>)</th><td data-label="ฟรีสำหรับทำงาน?">ใช่ Apache-2.0 รุ่นเดียว</td><td data-label="แท็บและเซสชันที่บันทึก">แท็บ บานหน้าต่างแยก โครงสร้างต้นไม้โฟลเดอร์</td><td data-label="SFTP">แผงไฟล์บนการเชื่อมต่อของแท็บ</td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่</td><td data-label="RDP / VNC">RDP ในแท็บ VNC ในแท็บ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">เครื่องมือรุ่นเก่ามีสิ่งที่ MyXterm ยังไม่มี: ประวัติยาวนาน PuTTY, MobaXterm และ Termius มีมาหลายปี WindTerm รุ่นล่าสุด 2.7.0 มาจากมีนาคม 2025 <a class="src" href="#s-windterm">[9]</a> MobaXterm ยังรวมเซิร์ฟเวอร์ X มาให้ ตัวของ MyXterm สำหรับ Windows ยังใหม่ เป็นรุ่นทดลอง และปิดตามค่าเริ่มต้น เปรียบเทียบ 12 เครื่องมือในทุกระบบที่ <a href="/th/articles/free-ssh-connection-manager">ตัวจัดการการเชื่อมต่อ SSH ฟรี: เปรียบเทียบ 12 เครื่องมือ</a></p>
+
+      <h2 id="myxterm">MyXterm บน Windows</h2>
+      <p data-i18n="fact">MyXterm สร้างสำหรับ Windows 10 และ 11 (x64) มี .zip แบบพกพาหรือตัวติดตั้ง .msi จาก GitHub Releases โดยตรง นำเข้าเซสชัน PuTTY และ MobaXterm ของคุณ วาง SFTP ข้างทุกแท็บ SSH และเก็บรหัสผ่านใน Credential Manager ไม่มีบัญชี ไม่มีคีย์สัญญาอนุญาต และไม่มี telemetry ไม่มีรุ่นเสียเงินให้อัปเกรด</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน รุ่น macOS ลงลายเซ็นและผ่านการรับรองจาก Apple รุ่น Windows และ Linux ยังไม่ลงลายเซ็นโค้ด</strong></span> <span>รุ่นเผยแพร่ผ่านการทดสอบบน macOS (Apple silicon), Windows 11 และ Ubuntu Linux</span></p>
+      <p data-i18n="fact">MyXterm พัฒนาบน macOS สร้างและทดสอบสำหรับ Windows ใน CI และสิ่งที่ 1.0.0 เพิ่มส่วนใหญ่ลองแล้วบน Windows 11 <a href="/th/docs/changelog#v1.0.0-limitations">บันทึกประจำรุ่น</a> ระบุสิ่งที่ยังไม่ได้ทดสอบ ไฟล์ยังไม่ลงลายเซ็นโค้ด SmartScreen จึงเตือนเมื่อเปิดครั้งแรก MyXterm ยังมีใน <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> และรุ่นนั้นลงลายเซ็นโดย Microsoft</p>
+      <p class="actions"><a class="btn btn-primary" href="/th/download-windows">ดาวน์โหลดสำหรับ Windows</a> <a class="btn" href="/th/putty-alternative">ใช้แทน PuTTY</a> <a class="btn" href="/th/mobaxterm-alternative">ใช้แทน MobaXterm</a></p>
+      <p><a href="/th/download-windows">หน้าดาวน์โหลด Windows</a> อธิบายว่าควรเลือกไฟล์ใด วิธีตรวจ SHA-256 ขั้นตอน SmartScreen และตำแหน่งข้อมูลของคุณ</p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-1">
+        <h3 id="faq-win-1">Windows มีโปรแกรม SSH ในตัวหรือไม่?</h3>
+        <p>มี ตั้งแต่ Windows 10 build 1809, Windows มีไคลเอนต์ OpenSSH เป็นฟีเจอร์เสริม พร้อม ssh, scp, sftp และ ssh-agent เป็นไคลเอนต์บรรทัดคำสั่ง: ไม่มีแท็บ ไม่มีตัวจัดการเซสชันที่บันทึก และไม่มีแผงไฟล์ของตัวเอง</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-2">
+        <h3 id="faq-win-2">โปรแกรม SSH ฟรีสำหรับ Windows ตัวใดมีแท็บและ SFTP?</h3>
+        <p>MobaXterm Home, Tabby, WindTerm และแผนฟรีของ Termius มีแท็บหรือโฮสต์ที่บันทึก พร้อม SFTP ในตัว PuTTY ไม่มีแท็บและถ่ายโอนไฟล์ผ่านบรรทัดคำสั่งเท่านั้น MyXterm มีแท็บ บานหน้าต่างแยก และแผง SFTP ในทุกแท็บ SSH</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-3">
+        <h3 id="faq-win-3">ฉันใช้โปรแกรม SSH ฟรีในที่ทำงานได้หรือไม่?</h3>
+        <p>ขึ้นอยู่กับสัญญาอนุญาต ไคลเอนต์โอเพนซอร์สอย่าง PuTTY, Tabby และ MyXterm ใช้ที่ไหนก็ได้ สัญญาอนุญาตฟรีของ Xshell ใช้ได้เฉพาะงานไม่เชิงพาณิชย์ รุ่น Home ของ MobaXterm ใช้ที่ทำงานได้โดยคนที่ดาวน์โหลดและติดตั้งเอง แต่การปรับใช้งานทั่วบริษัทต้องใช้รุ่น Professional</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-4">
+        <h3 id="faq-win-4">ติดตั้ง MyXterm บน Windows ปลอดภัยหรือไม่?</h3>
+        <p>ไฟล์ Windows ยังไม่ลงลายเซ็นโค้ด SmartScreen จึงเตือนเมื่อเปิดครั้งแรก ตรวจ SHA-256 ของไฟล์ดาวน์โหลดเทียบกับค่าบนหน้าดาวน์โหลดหรือใน SHA256SUMS ก่อนเรียกใช้ และอ่าน <a href="/th/docs/changelog#v1.0.0-limitations">ข้อจำกัดที่ทราบ</a> ก่อนใช้บนโฮสต์ production</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านทั้งหมดเมื่อ 4 ธันวาคม 2026 ผู้ผลิตเปลี่ยนหน้าเว็บ ราคา และสัญญาอนุญาตได้ ตรวจสอบแหล่งที่มาก่อนตัดสินใจ</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ms">Microsoft Learn, ภาพรวม OpenSSH สำหรับ Windows: <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview">learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview</a></li>
+        <li id="s-putty">หน้าหลัก สัญญาอนุญาต และคู่มือบท 3 ของ PuTTY: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a>, <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">licence.html</a>, <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html</a></li>
+        <li id="s-moba-dl">รุ่นและราคา MobaXterm: <a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
+        <li id="s-moba-lic">สัญญาอนุญาต MobaXterm Home Edition ส่วน 5.1: <a href="https://mobaxterm.mobatek.net/license.html">mobaxterm.mobatek.net/license.html</a></li>
+        <li id="s-moba">ฟีเจอร์ MobaXterm: <a href="https://mobaxterm.mobatek.net/features.html">mobaxterm.mobatek.net/features.html</a></li>
+        <li id="s-termius">Termius โปรแกรม SSH ฟรีสำหรับ Windows: <a href="https://termius.com/free-ssh-client-for-windows">termius.com/free-ssh-client-for-windows</a></li>
+        <li id="s-xshell">เงื่อนไขสัญญาอนุญาตฟรี Xshell และ Xftp: <a href="https://www.netsarang.com/en/free-for-home-school/">netsarang.com/en/free-for-home-school</a></li>
+        <li id="s-tabby">Repository, README และแผง SFTP ในซอร์สของ Tabby: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a>, <a href="https://github.com/Eugeny/tabby/tree/master/tabby-ssh/src/components">github.com/Eugeny/tabby/tree/master/tabby-ssh/src/components</a></li>
+        <li id="s-windterm">Repository, README และรุ่น WindTerm: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-06">06/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/free-ssh-client-windows" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/free-ssh-client-windows" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/free-ssh-client-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/free-ssh-client-windows" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/free-ssh-client-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/free-ssh-client-windows" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/free-ssh-client-windows" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/free-ssh-client-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/free-ssh-client-windows" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/free-ssh-client-windows" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/free-ssh-client-windows" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/free-ssh-client-windows" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/free-ssh-client-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden และ KeePassXC เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านี้ กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

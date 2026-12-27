@@ -12,6 +12,9 @@ pages (`RELEASE = "v1.0.1"`), which are merged only after the GitHub release is 
 - Windows 11, as an ordinary user, 1.0.1-rc.2, 27 December 2026, by script with the real packages: update of a portable copy
   from 0.1.3, 0.1.5 and 1.0.0, and of a 1.0.0 without `MyXterm.portable`. All files new, the user's own files and data untouched,
   no work folder left, the old version kept for the way back.
+- The same package by hand: an update cut off in the middle, the way back, a second update and a folder with a space and Cyrillic
+  letters worked. One fault was found: the helper didn't wait for a running MyXterm (BUG-289). It is corrected after rc.2; the
+  repeat with rc.3 is recorded in the release pull request.
 
 ## Not verified
 

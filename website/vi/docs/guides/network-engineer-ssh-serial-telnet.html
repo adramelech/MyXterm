@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH, serial và Telnet cho kỹ sư mạng | MyXterm</title>
+  <meta name="description" content="Thiết lập console, bộ chuyển USB-serial, Telnet, thuật toán SSH cũ, lệnh hàng loạt thử trước trên một máy, nhật ký phiên và SCP cho thiết bị mạng.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/docs/guides/network-engineer-ssh-serial-telnet">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH, serial và Telnet cho kỹ sư mạng | MyXterm">
+  <meta property="og:description" content="Thiết lập console, bộ chuyển USB-serial, Telnet, thuật toán SSH cũ, lệnh hàng loạt thử trước trên một máy, nhật ký phiên và SCP cho thiết bị mạng.">
+  <meta property="og:url" content="https://myxterm.org/vi/docs/guides/network-engineer-ssh-serial-telnet">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH, serial và Telnet cho kỹ sư mạng | MyXterm">
+  <meta name="twitter:description" content="Thiết lập console, bộ chuyển USB-serial, Telnet, thuật toán SSH cũ, lệnh hàng loạt thử trước trên một máy, nhật ký phiên và SCP cho thiết bị mạng.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Tài liệu", "item": "https://myxterm.org/vi/docs/"}, {"@type": "ListItem", "position": 3, "name": "Hướng dẫn", "item": "https://myxterm.org/vi/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "SSH, serial và Telnet cho kỹ sư mạng", "item": "https://myxterm.org/vi/docs/guides/network-engineer-ssh-serial-telnet"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "SSH, serial và Telnet cho kỹ sư mạng: cách thiết lập thực tế", "description": "Thiết lập console, bộ chuyển USB-serial, Telnet, thuật toán SSH cũ, lệnh hàng loạt thử trước trên một máy, nhật ký phiên và SCP cho thiết bị mạng.", "datePublished": "2026-12-01", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/docs/guides/network-engineer-ssh-serial-telnet", "image": "https://myxterm.org/assets/crops/highlight-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Nên dùng thiết lập terminal nào cho cổng console Cisco?", "acceptedAnswer": {"@type": "Answer", "text": "9600 bps, 8 bit dữ liệu, không parity, 1 bit dừng và không điều khiển luồng, thường viết 9600 8N1. Đó là thiết lập mà tài liệu khắc phục sự cố Cisco khuyến nghị cho console router."}}, {"@type": "Question", "name": "Tại sao SSH báo no matching key exchange method found?", "acceptedAnswer": {"@type": "Answer", "text": "Thiết bị chỉ cung cấp thuật toán mà OpenSSH của bạn không còn bật mặc định. Hãy thêm thuật toán cũ chỉ cho máy chủ đó, ví dụ KexAlgorithms +diffie-hellman-group1-sha1 trong khối Host, tuyệt đối không đặt dưới Host *."}}, {"@type": "Question", "name": "Làm thế nào để chạy cùng một lệnh trên nhiều switch an toàn?", "acceptedAnswer": {"@type": "Answer", "text": "Cố định danh sách đích, chạy trên một thiết bị thử trước, đọc đầu ra rồi tiếp tục theo từng đợt nhỏ và dừng khi có lỗi hoặc kết quả ngoài dự kiến. Với thay đổi có thể cắt kết nối, dùng commit có xác nhận hoặc đặt lịch reload."}}, {"@type": "Question", "name": "Làm cách nào sao chép tệp tới switch không có SFTP?", "acceptedAnswer": {"@type": "Answer", "text": "Dùng SCP nếu thiết bị hỗ trợ. Với OpenSSH 9.0 trở lên, thêm -O để scp dùng giao thức cũ. TFTP và ZMODEM là các lựa chọn khác. So sánh tổng kiểm sau khi chuyển."}}, {"@type": "Question", "name": "Dùng Telnet có an toàn không?", "acceptedAnswer": {"@type": "Answer", "text": "Telnet gửi mọi thứ, kể cả mật khẩu, dưới dạng rõ. Chỉ dùng trên mạng quản trị cô lập hoặc lab cục bộ, lý tưởng là qua máy chủ trung gian trên mạng đó, và không bao giờ dùng mật khẩu mà bạn sử dụng ở nơi khác."}}, {"@type": "Question", "name": "Công cụ terminal nào hỗ trợ console serial và Telnet?", "acceptedAnswer": {"@type": "Answer", "text": "PuTTY, SecureCRT, Xshell, WindTerm, MobaXterm, Tabby và electerm đều liệt kê cả serial và Telnet; mRemoteNG liệt kê Telnet nhưng không có serial. SecureCRT, Xshell, WindTerm, MobaXterm và mRemoteNG cũng có chức năng tích hợp gửi một lệnh đến nhiều phiên đang mở. MyXterm cũng hỗ trợ serial và Telnet, nhưng serial chưa được thử trên phần cứng USB thật."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/" aria-current="true">Tài liệu</a></li>
+          <li><a href="/vi/articles/">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/docs/guides/network-engineer-ssh-serial-telnet" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/guides/network-engineer-ssh-serial-telnet" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/network-engineer-ssh-serial-telnet" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/network-engineer-ssh-serial-telnet" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/guides/network-engineer-ssh-serial-telnet" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/docs/guides/network-engineer-ssh-serial-telnet" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/docs/guides/network-engineer-ssh-serial-telnet" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/docs/">Tài liệu</a> / <a href="/vi/docs/guides/">Hướng dẫn</a> / SSH, serial và Telnet cho kỹ sư mạng</p>
+      <article class="doc guide">
+      <h1>SSH, serial và Telnet cho kỹ sư mạng: cách thiết lập thực tế</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Công bố <time datetime="2026-12-01">01/12/2026</time> · <a href="/vi/docs/guides/">Tất cả hướng dẫn</a></p>
+      <div class="tldr">
+        <p><strong>Trả lời ngắn.</strong> Thiết bị mạng đòi hỏi terminal nhiều hơn máy chủ: console serial với BREAK thực, Telnet cho máy chủ console và thiết bị cũ, thuật toán SSH cũ chỉ bật theo từng thiết bị (không bao giờ bật toàn cục), chạy một lệnh trên nhiều thiết bị nhưng thử trước trên một thiết bị, nhật ký phiên được bật trước khi cần và SCP khi thiết bị từ chối SFTP.</p>
+      </div>
+
+      <p>Phần mềm SSH của quản trị viên hệ thống giả định đầu bên kia là máy Linux: có shell, SFTP và OpenSSH hiện đại. Thiết bị mạng phá vỡ từng giả định đó. Switch bạn đang cứu chưa có địa chỉ IP. Tường lửa tại văn phòng chi nhánh dùng biến thể SSH từ năm 2012. Router chấp nhận SCP nhưng trả về "subsystem request failed" khi dùng SFTP. Và thay đổi bạn sắp thực hiện có thể cắt luôn phiên mà bạn đang gõ lệnh.</p>
+      <p>Hướng dẫn này trình bày cách thiết lập phù hợp cho tình huống như vậy, với các lệnh và thiết lập thực sự cần nhập.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#serial">Console serial</a></li><li><a href="#telnet">Telnet</a></li><li><a href="#legacy">SSH cũ</a></li><li><a href="#pagers">Bộ phân trang</a></li><li><a href="#bulk">Một lệnh, nhiều thiết bị</a></li><li><a href="#logs">Nhật ký phiên</a></li><li><a href="#files">Di chuyển tệp</a></li><li><a href="#x11">X11</a></li><li><a href="#tools">Tính năng của các công cụ</a></li><li><a href="#checklist">Danh sách kiểm tra</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="serial">Console serial: sợi cáp cứu nguy khi mọi cách khác đều thất bại</h2>
+      <p>Cổng console dùng để cấu hình thiết bị mới, khôi phục mật khẩu và theo dõi khởi động sau lần nâng cấp lỗi. Tài liệu khắc phục sự cố của Cisco nêu thiết lập phù hợp với hầu hết thiết bị: 9600 bps, 8 bit dữ liệu, không parity, 1 bit dừng, không điều khiển luồng <a class="src" href="#s-cisco">[1]</a>. Người ta viết tắt là "9600 8N1". Nếu nhận được ký tự rác, thử tiếp 115200; một số nền tảng dùng mặc định tốc độ này và cũng có thể người khác đã đổi tốc độ.</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg5-title dg5-desc" viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg5-title">Hai cách truy cập cổng console</title>
+          <desc id="dg5-desc">Trực tiếp: máy tính xách tay, bộ chuyển USB sang serial, cáp rollover, cổng console của thiết bị. Từ xa: máy tính xách tay kết nối qua SSH hoặc Telnet với máy chủ console, có đường serial tới nhiều thiết bị.</desc>
+          <defs><marker id="dg5-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="dg-head" x="20" y="28">Trực tiếp</text>
+          <rect class="dg-box" x="20" y="40" width="150" height="60" rx="8"/><text x="95" y="75" text-anchor="middle">Máy tính xách tay</text>
+          <rect class="dg-box" x="210" y="40" width="150" height="60" rx="8"/><text x="285" y="66" text-anchor="middle">USB-serial</text><text class="dg-small" x="285" y="86" text-anchor="middle">bộ chuyển</text>
+          <rect class="dg-box" x="400" y="40" width="130" height="60" rx="8"/><text x="465" y="66" text-anchor="middle">Rollover</text><text class="dg-small" x="465" y="86" text-anchor="middle">cáp</text>
+          <rect class="dg-accent" x="570" y="40" width="130" height="60" rx="8"/><text x="635" y="66" text-anchor="middle">Console</text><text class="dg-small" x="635" y="86" text-anchor="middle">cổng</text>
+          <line class="dg-line" x1="170" y1="70" x2="206" y2="70" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="360" y1="70" x2="396" y2="70" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="530" y1="70" x2="566" y2="70" marker-end="url(#dg5-ah)"/>
+          <text class="dg-head" x="20" y="146">Từ xa</text>
+          <rect class="dg-box" x="20" y="158" width="150" height="60" rx="8"/><text x="95" y="193" text-anchor="middle">Máy tính xách tay</text>
+          <rect class="dg-box" x="290" y="158" width="170" height="60" rx="8"/><text x="375" y="184" text-anchor="middle">Máy chủ console</text><text class="dg-small" x="375" y="204" text-anchor="middle">mỗi đường một cổng TCP</text>
+          <line class="dg-line" x1="170" y1="188" x2="286" y2="188" marker-end="url(#dg5-ah)"/>
+          <text class="dg-small" x="230" y="176" text-anchor="middle">SSH hoặc Telnet</text>
+          <rect class="dg-accent" x="520" y="140" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="160" text-anchor="middle">Console core-sw-01</text>
+          <rect class="dg-accent" x="520" y="176" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="196" text-anchor="middle">Console fw-edge-01</text>
+          <rect class="dg-accent" x="520" y="212" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="232" text-anchor="middle">Console rtr-wan-01</text>
+          <line class="dg-line" x1="460" y1="180" x2="516" y2="155" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="460" y1="188" x2="516" y2="191" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="460" y1="196" x2="516" y2="227" marker-end="url(#dg5-ah)"/>
+        </svg>
+        <figcaption>Trực tiếp qua bộ chuyển USB hoặc từ xa qua máy chủ console ánh xạ từng đường serial tới một cổng mạng.</figcaption>
+      </figure>
+      <p>Bộ chuyển là phần thường khiến bạn mất nhiều thời gian nhất:</p>
+      <ul>
+        <li><strong>macOS:</strong> dùng thiết bị <code>/dev/cu.usbserial-…</code>, không phải <code>/dev/tty.usbserial-…</code>. Loại <code>tty.</code> chờ tín hiệu sóng mang mà cổng console không bao giờ gửi, vì vậy phiên sẽ bị treo.</li>
+        <li><strong>Linux:</strong> bộ chuyển thường là <code>/dev/ttyUSB0</code> hoặc <code>/dev/ttyACM0</code> đối với console USB tích hợp sẵn trong thiết bị. "Permission denied" nghĩa là người dùng của bạn không thuộc nhóm sở hữu thiết bị đó: <code>dialout</code> trên Debian và Ubuntu, <code>uucp</code> trên Arch. Hãy thêm người dùng vào nhóm rồi đăng xuất, đăng nhập lại.</li>
+        <li><strong>Windows:</strong> đó là cổng COM và số cổng thay đổi khi bạn cắm sang cổng USB khác. Kiểm tra Device Manager trước khi cho rằng cáp có lỗi.</li>
+      </ul>
+      <p>BREAK quan trọng hơn bạn nghĩ. Trên nhiều router, tín hiệu BREAK lúc khởi động đưa bạn vào ROM monitor, nơi bắt đầu quy trình khôi phục mật khẩu. Terminal không gửi được BREAK đúng chuẩn (trạng thái đường truyền, không phải ký tự) sẽ khiến bạn không thể truy cập thiết bị.</p>
+
+      <h2 id="telnet">Telnet vẫn tồn tại, nên hãy cô lập nó</h2>
+      <p>Bạn sẽ gặp Telnet trên máy chủ console, trình mô phỏng lab và thiết bị cũ hơn cả tuổi một số đồng nghiệp. Mọi thứ, kể cả mật khẩu, đều được gửi dưới dạng rõ. Chấp nhận được trên mạng quản trị cô lập hoặc lab trên máy của bạn, nhưng không chấp nhận được trên LAN văn phòng.</p>
+      <p>Quy tắc thực tế: truy cập thiết bị chỉ có Telnet qua máy chủ trung gian trên mạng quản trị thay vì trực tiếp; ghi "không mã hóa" trên tab để tránh nhầm với SSH; tuyệt đối không dùng lại mật khẩu Telnet ở những nơi có mã hóa.</p>
+
+      <h2 id="legacy">SSH cũ trên thiết bị cũ</h2>
+      <p>OpenSSH hiện đại tắt các thuật toán mà thiết bị cũ vẫn cần. Kể từ OpenSSH 8.8 (26 tháng 9, 2021), chữ ký RSA với SHA-1 (<code>ssh-rsa</code>) bị tắt mặc định <a class="src" href="#s-ssh88">[2]</a>, và các thuật toán trao đổi khóa cũ hơn đã bị loại bỏ từ trước. Kết quả là kết nối bị từ chối ngay trước khi hiện dấu nhắc đăng nhập:</p>
+      <pre><code>Unable to negotiate with 192.0.2.50 port 22: no matching key exchange method found.
+Their offer: diffie-hellman-group1-sha1</code></pre>
+      <p>Cách khắc phục là bổ sung thuật toán cũ chỉ cho máy chủ đó. Dấu <code>+</code> nối thuật toán vào danh sách mặc định thay vì thay thế danh sách, nên thuật toán hiện đại vẫn được ưu tiên <a class="src" href="#s-legacy">[3]</a>:</p>
+      <pre><code>Host branch-fw-01
+    HostName 192.0.2.50
+    KexAlgorithms +diffie-hellman-group1-sha1
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedAlgorithms +ssh-rsa</code></pre>
+      <p>Đừng đặt dưới <code>Host *</code>. Như vậy bạn sẽ làm yếu mọi kết nối để sửa một thiết bị. Chính OpenSSH gọi group1 là yếu và nói rằng bật lại các thuật toán này chỉ là biện pháp tạm thời cho đến khi nâng cấp thiết bị <a class="src" href="#s-legacy">[3]</a>. Hãy giữ danh sách thiết bị cần chúng; đó cũng là danh sách cần nâng cấp.</p>
+
+      <h2 id="pagers">Tắt bộ phân trang trước khi thu thập dữ liệu</h2>
+      <p>CLI thiết bị mạng phân trang kết quả dài với <code>--More--</code>, gây gián đoạn sao chép, ghi nhật ký và script. Tắt phân trang cho phiên: <code>terminal length 0</code> trên Cisco IOS và tương tự, <code>set cli screen-length 0</code> trên Junos hoặc truyền đầu ra của một lệnh qua <code>| no-more</code> trên Junos. Nếu terminal có thể gửi lệnh sau khi đăng nhập, hãy đặt lệnh tắt phân trang tại đó.</p>
+
+      <h2 id="bulk">Một lệnh trên nhiều thiết bị: thử trên một thiết bị trước</h2>
+      <p>Sớm muộn bạn cũng cần kiểm tra hoặc thay đổi cùng một thứ trên bốn mươi switch. Có hai công cụ rất khác nhau cho việc đó, và nhầm lẫn giữa chúng là nguồn gây sự cố.</p>
+      <ul>
+        <li><strong>Nhập đồng thời</strong> gửi phím bạn bấm đến nhiều phiên đang mở cùng lúc. Rất tiện khi thao tác tương tác với hai hoặc ba thiết bị tương tự, nhưng nguy hiểm với các thay đổi: bạn không thấy bốn mươi đầu ra và một lỗi gõ phím sẽ lan ra tất cả cùng lúc.</li>
+        <li><strong>Chạy trên N máy chủ</strong> gửi một lệnh đến danh sách và thu kết quả theo từng thiết bị. Đây là công cụ phù hợp khi thay đổi, miễn là bắt đầu với quy mô nhỏ.</li>
+      </ul>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg6-title dg6-desc" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg6-title">Chạy trên nhiều thiết bị với bước thử nghiệm trước</title>
+          <desc id="dg6-desc">Xem trước danh sách đích, chạy trên một thiết bị thử, đọc kết quả rồi tiếp tục theo từng đợt với vài thiết bị và cuối cùng là số còn lại. Đầu ra ngoài dự kiến ở bất kỳ bước nào sẽ dừng quá trình.</desc>
+          <defs><marker id="dg6-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="90" y="74" text-anchor="middle">Xem trước</text><text class="dg-small" x="90" y="98" text-anchor="middle">40 đích, đã cố định</text>
+          <rect class="dg-accent" x="200" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="270" y="74" text-anchor="middle">Thử nghiệm</text><text class="dg-small" x="270" y="98" text-anchor="middle">1 thiết bị</text>
+          <rect class="dg-box" x="380" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="450" y="74" text-anchor="middle">Đợt 2</text><text class="dg-small" x="450" y="98" text-anchor="middle">4 thiết bị</text>
+          <rect class="dg-box" x="560" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="630" y="74" text-anchor="middle">Đợt 3</text><text class="dg-small" x="630" y="98" text-anchor="middle">35 thiết bị còn lại</text>
+          <line class="dg-line" x1="160" y1="80" x2="196" y2="80" marker-end="url(#dg6-ah)"/>
+          <line class="dg-line" x1="340" y1="80" x2="376" y2="80" marker-end="url(#dg6-ah)"/>
+          <line class="dg-line" x1="520" y1="80" x2="556" y2="80" marker-end="url(#dg6-ah)"/>
+          <text class="dg-ok-text" x="360" y="28" text-anchor="middle">Bạn đọc kết quả rồi nhấn Tiếp tục</text>
+          <line class="dg-warn" x1="270" y1="120" x2="270" y2="186"/>
+          <line class="dg-warn" x1="450" y1="120" x2="450" y2="186"/>
+          <line class="dg-warn" x1="630" y1="120" x2="630" y2="186"/>
+          <rect class="dg-prod" x="200" y="186" width="500" height="44" rx="8"/>
+          <text class="dg-prod-text" x="450" y="214" text-anchor="middle">Lỗi, hết thời gian chờ hoặc đầu ra ngoài dự kiến: dừng</text>
+        </svg>
+        <figcaption>Chạy trên một thiết bị, kiểm tra kết quả rồi mới mở rộng. Cùng ý tưởng như phát hành canary, áp dụng cho thay đổi CLI.</figcaption>
+      </figure>
+      <p>Cố định danh sách đích trước khi bắt đầu để việc chỉnh sửa danh mục giữa chừng không làm thay đổi đối tượng nhận lệnh. Tự đọc đầu ra của thiết bị thử, chứ không chỉ trạng thái thoát; trên thiết bị mạng, một lệnh "thành công" vẫn có thể in <code>% Invalid input</code>. Nhóm các kết quả có đầu ra giống nhau để ba thiết bị trả lời khác nổi bật so với ba mươi bảy thiết bị còn lại.</p>
+      <p>Đối với thay đổi có thể khiến bạn mất kết nối, hãy tạo đường lui cho thiết bị. Trên Junos, <code>commit confirmed 10</code> hoàn tác thay đổi sau 10 phút nếu bạn không xác nhận <a class="src" href="#s-junos">[4]</a>. Trên Cisco IOS, cách quen thuộc là chạy <code>reload in 10</code> trước thay đổi và <code>reload cancel</code> sau đó. Nếu dùng script thay thế, <code>serial</code> của Ansible nhận danh sách kích thước các đợt như <code>1</code>, rồi <code>"10%"</code>, rồi <code>"100%"</code> <a class="src" href="#s-ansible">[5]</a>.</p>
+
+      <h2 id="logs">Nhật ký phiên: bật trước khi cần</h2>
+      <p>Phiếu thay đổi yêu cầu bạn ghi lại đã làm gì và thiết bị trả lời ra sao. Trí nhớ không phải bằng chứng. Ghi nhật ký mỗi phiên vào tệp có tên dễ tìm, ví dụ <code>2026-12-01_ams1-fw-prod-01.log</code>, với dấu thời gian trên mỗi dòng. Hai vấn đề có thể xảy ra: nhật ký âm thầm ngừng khi đĩa đầy và mật khẩu nhập tại dấu nhắc lệnh bị ghi vào tệp. Tính năng ghi nhật ký phải báo lỗi rõ ràng ở trường hợp đầu và chỉ ghi những gì thiết bị gửi ở trường hợp sau.</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-highlight-dark.png" aria-label="Xem toàn bộ cửa sổ: nhật ký terminal tô nổi bật các dòng mất liên kết, lỗi và hết thời gian chờ."><img src="/assets/crops/highlight-detail.png" width="760" height="250" loading="lazy" decoding="async" alt="Đầu ra terminal có các dòng được tô nổi bật: giao diện chuyển xuống màu đỏ, láng giềng BGP được thiết lập màu xanh, cảnh báo màu hổ phách và lỗi hết thời gian chờ."></a><figcaption>Tô nổi bật từ khóa trong MyXterm: lỗi, thay đổi trạng thái và cảnh báo nổi bật trong nhật ký đang cuộn. Dữ liệu minh họa giả lập. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+
+      <h2 id="files">Chuyển tệp vào và ra khỏi thiết bị</h2>
+      <p>Nâng cấp firmware hay lấy cấu hình đều cần chuyển tệp, và thiết bị mạng khá kén phương thức chuyển.</p>
+      <div class="table-wrap" role="region" aria-label="Các phương thức chuyển tệp cho thiết bị mạng" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Phương thức</th><th scope="col">Khi nào phù hợp</th><th scope="col">Lưu ý</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SFTP</th><td data-label="Khi nào">Máy chủ, nhiều loại tường lửa và thiết bị mới hơn</td><td data-label="Lưu ý">Nhiều switch và router hoàn toàn không chạy phân hệ SFTP.</td></tr>
+            <tr><th scope="row">SCP</th><td data-label="Khi nào">Thiết bị có SSH nhưng không có SFTP</td><td data-label="Lưu ý">Kể từ OpenSSH 9.0 (8 tháng 4, 2022), <code>scp</code> mặc định dùng giao thức SFTP; thêm <code>-O</code> để dùng giao thức cũ mà các thiết bị này yêu cầu <a class="src" href="#s-ssh90">[6]</a>.</td></tr>
+            <tr><th scope="row">TFTP</th><td data-label="Khi nào">Thiết bị lấy từ máy chủ, ví dụ <code>copy running-config tftp:</code></td><td data-label="Lưu ý">Không xác thực và không mã hóa. Chỉ chạy máy chủ trong thời gian chuyển tệp, trên mạng quản trị.</td></tr>
+            <tr><th scope="row">ZMODEM</th><td data-label="Khi nào">Truyền tệp qua phiên đã có, kể cả console serial</td><td data-label="Lưu ý">Chậm trên console 9600 bps; terminal phải hỗ trợ phương thức này.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Dù dùng phương thức nào, hãy so sánh tổng kiểm sau khi chuyển. Nhiều nền tảng có thể in tổng kiểm, ví dụ lệnh <code>verify /md5 flash:</code> của Cisco theo sau bởi tên tệp. Phát hiện liên kết bị rớt qua ảnh firmware thiếu vài byte là chuyện không nên xảy ra.</p>
+
+      <h2 id="x11">Vài nét về X11</h2>
+      <p>Đôi khi công cụ bạn cần có giao diện đồ họa và nằm trên máy chủ trung gian: trình xem bản bắt gói hay GUI quản trị cũ của nhà cung cấp. SSH có thể chuyển tiếp X11 cho mục đích đó. Ưu tiên chuyển tiếp không tin cậy (<code>ssh -X</code>), giới hạn những gì chương trình từ xa có thể làm với màn hình, thay cho chuyển tiếp tin cậy (<code>ssh -Y</code>). Trên macOS bạn cần XQuartz; trên Windows cần máy chủ X như VcXsrv hoặc WSLg.</p>
+
+      <h2 id="tools">Các công cụ phổ biến cung cấp gì cho kỹ sư mạng?</h2>
+      <p>Hầu hết các nhóm mạng đều đã có công cụ yêu thích: PuTTY vì sẵn có, SecureCRT vì kỹ sư cấp cao đã mua, MobaXterm vì nó làm được mọi thứ trên Windows. Dưới đây là thông tin từ trang chính thức của từng nhà cung cấp về bốn tính năng trọng tâm của hướng dẫn này.</p>
+      <p data-i18n="fact" class="small muted">Đọc ngày 2 tháng 12, 2026, trừ khi phần <a href="#sources">Nguồn</a> ghi ngày khác. Dấu gạch ngang nghĩa là trang đã đọc không đề cập, chứ không phải công cụ thiếu tính năng đó.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Serial, Telnet, nhật ký phiên và lệnh nhiều phiên trong các công cụ terminal phổ biến" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Công cụ</th><th scope="col">Serial</th><th scope="col">Telnet</th><th scope="col">Nhật ký phiên</th><th scope="col">Một lệnh tới nhiều phiên</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/vi/putty-alternative">PuTTY</a></th><td data-label="Serial">Đường serial cục bộ <a class="src" href="#s-putty-ch3">[7]</a></td><td data-label="Telnet">Có <a class="src" href="#s-putty-ch3">[7]</a></td><td data-label="Nhật ký">Toàn bộ đầu ra phiên, chỉ đầu ra in được hoặc gói SSH; tên tệp có ngày, giờ và máy chủ (<code>&amp;Y</code>, <code>&amp;D</code>, <code>&amp;T</code>, <code>&amp;H</code>) <a class="src" href="#s-putty-ch4">[8]</a></td><td data-label="Nhiều phiên">-</td></tr>
+            <tr><th scope="row"><a href="/vi/securecrt-alternative">SecureCRT</a></th><td data-label="Serial">Có <a class="src" href="#s-crt">[9]</a></td><td data-label="Telnet">Telnet và Telnet/TLS <a class="src" href="#s-crt">[9]</a></td><td data-label="Nhật ký">Bắt đầu ghi nhật ký khi kết nối; tên tệp chứa máy chủ, phiên, thư mục và ngày (<code>%H</code>, <code>%S</code>, <code>%F</code>, <code>%Y</code>); dấu thời gian trên mỗi dòng <a class="src" href="#s-crt-log">[10]</a></td><td data-label="Nhiều phiên">Send Commands to All Sessions của cửa sổ Command <a class="src" href="#s-crt-cmd">[11]</a>; Command Manager, thanh nút và script VBScript, JScript, PerlScript hoặc Python <a class="src" href="#s-crt">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/xshell-alternative">Xshell</a></th><td data-label="Serial">Có <a class="src" href="#s-xshell">[12]</a></td><td data-label="Telnet">Có <a class="src" href="#s-xshell">[12]</a></td><td data-label="Nhật ký">Ghi nhật ký phiên với tự động lưu và nhiều định dạng <a class="src" href="#s-xshell">[12]</a></td><td data-label="Nhiều phiên">Compose Pane gửi dòng lệnh đến nhiều phiên; hỗ trợ script VB, JScript và Python <a class="src" href="#s-xshell">[12]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/windterm-alternative">WindTerm</a></th><td data-label="Serial">Có <a class="src" href="#s-windterm">[13]</a></td><td data-label="Telnet">Có <a class="src" href="#s-windterm">[13]</a></td><td data-label="Nhật ký">Ghi nhật ký phiên thủ công và tự động <a class="src" href="#s-windterm">[13]</a></td><td data-label="Nhiều phiên">Sync Input <a class="src" href="#s-windterm">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/mobaxterm-alternative">MobaXterm</a></th><td data-label="Serial">Loại phiên serial <a class="src" href="#s-moba">[14]</a></td><td data-label="Telnet">Có <a class="src" href="#s-moba">[14]</a></td><td data-label="Nhật ký">Tùy chọn sao chép toàn bộ hoạt động terminal vào tệp văn bản <a class="src" href="#s-moba">[14]</a></td><td data-label="Nhiều phiên">MultiExec: hiển thị mọi terminal và nhập đồng thời vào tất cả <a class="src" href="#s-moba">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/tabby-alternative">Tabby</a></th><td data-label="Serial">Terminal serial tích hợp <a class="src" href="#s-tabby">[15]</a></td><td data-label="Telnet">Có <a class="src" href="#s-tabby">[15]</a></td><td data-label="Nhật ký">Thông qua plugin save-output <a class="src" href="#s-tabby">[15]</a></td><td data-label="Nhiều phiên">Thông qua plugin quick-cmds, tới một hoặc tất cả tab <a class="src" href="#s-tabby">[15]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/mremoteng-alternative">mRemoteNG</a></th><td data-label="Serial">Không có trong danh sách giao thức <a class="src" href="#s-mremoteng">[16]</a></td><td data-label="Telnet">Có <a class="src" href="#s-mremoteng">[16]</a></td><td data-label="Nhật ký">-</td><td data-label="Nhiều phiên">Thanh công cụ Multi SSH <a class="src" href="#s-mrem-menu">[17]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/electerm-alternative">electerm</a></th><td data-label="Serial">Có <a class="src" href="#s-electerm">[18]</a></td><td data-label="Telnet">Có <a class="src" href="#s-electerm">[18]</a></td><td data-label="Nhật ký">-</td><td data-label="Nhiều phiên">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Mọi tính năng nhiều phiên trong bảng này đều thuộc loại nhập đồng thời đã mô tả ở trên: gửi nội dung bạn gõ tới các phiên đang mở. Không trang nào chúng tôi đọc mô tả việc thử trên một thiết bị trước hoặc nhóm kết quả theo thiết bị, vì vậy hãy dùng script cho các thay đổi (SecureCRT và Xshell có script tích hợp) hoặc dùng công cụ như Ansible. Để truyền tệp qua console, WindTerm và Xshell liệt kê XModem, YModem và ZModem <a class="src" href="#s-windterm">[13]</a> <a class="src" href="#s-xshell">[12]</a>; Tabby và electerm liệt kê Zmodem <a class="src" href="#s-tabby">[15]</a> <a class="src" href="#s-electerm">[18]</a>.</p>
+      <p>Termius, Royal TS, Remote Desktop Manager và Remmina được chủ động bỏ qua: chúng được xây dựng cho công việc khác (đồng bộ giữa các thiết bị, chia sẻ theo nhóm, màn hình từ xa). <a href="/vi/alternatives">Xem bảng so sánh đầy đủ</a> cả mười hai công cụ, với giá và nền tảng.</p>
+
+      <h2 id="checklist">Danh sách kiểm tra và mức độ hoàn thiện của MyXterm</h2>
+      <p data-i18n="fact">MyXterm là trình quản lý kết nối và terminal miễn phí, mã nguồn mở (Apache-2.0) dành cho macOS, Linux và Windows. <strong><data class="rel" value="v1.0.1">v1.0.1</data> là bản phát hành ổn định hiện tại. Các bản dựng macOS đã được ký và công chứng; bản Windows và Linux chưa được ký mã.</strong> Serial đã được thử nghiệm trên cặp cổng ảo, chưa thử với phần cứng USB thật; SCP cũng chưa được thử với thiết bị mạng thật.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Danh sách kiểm tra dành cho kỹ sư mạng và trạng thái MyXterm" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Nhiệm vụ</th><th scope="col">Yêu cầu đối với công cụ</th><th scope="col">MyXterm hiện tại</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Truy cập console</th><td data-label="Cần">Serial với thiết lập đường truyền, BREAK, cấu hình sẵn của nhà cung cấp</td><td data-label="MyXterm">Serial với BREAK, DTR và RTS, cấu hình sẵn cho Cisco, Juniper, Arista và FortiGate, cùng dán chậm cho thiết bị dễ mất ký tự</td></tr>
+            <tr><th scope="row">Thiết bị cũ và lab</th><td data-label="Cần">Telnet, có dấu hiệu rõ ràng rằng không được mã hóa</td><td data-label="MyXterm">Telnet với dải nhận diện "TELNET · không mã hóa", cũng có thể đi qua máy chủ SSH</td></tr>
+            <tr><th scope="row">SSH cũ</th><td data-label="Cần">Thuật toán cũ theo từng máy chủ, không bao giờ bật âm thầm</td><td data-label="MyXterm">Cho phép trao đổi khóa SHA-1, ssh-rsa và CBC trong một phiên, lần lượt từng nhóm</td></tr>
+            <tr><th scope="row">Lệnh hàng loạt</th><td data-label="Cần">Xem trước, thử trước trên một thiết bị, kết quả theo từng thiết bị</td><td data-label="MyXterm">Chạy lệnh trên các máy chủ, bắt đầu với một máy chủ và nhóm kết quả; nhập đồng thời vào nhiều khung</td></tr>
+            <tr><th scope="row">Bằng chứng</th><td data-label="Cần">Nhật ký có dấu thời gian và mẫu tên; báo lỗi rõ ràng</td><td data-label="MyXterm">Nhật ký phiên theo mẫu tên; thời gian từng dòng; tô nổi bật theo từ khóa tự chọn</td></tr>
+            <tr><th scope="row">Tệp</th><td data-label="Cần">SFTP, chuyển sang SCP khi cần, ZMODEM</td><td data-label="MyXterm">SFTP trên kết nối của tab; SCP cho thiết bị không có SFTP; ZMODEM; máy chủ TFTP và HTTP tích hợp. Không có XMODEM</td></tr>
+            <tr><th scope="row">Các bước đăng nhập</th><td data-label="Cần">Gửi lệnh tắt phân trang sau khi đăng nhập</td><td data-label="MyXterm">Lệnh khởi đầu theo từng phiên và chuyển sang root sau khi đăng nhập; không có script chờ dấu nhắc</td></tr>
+            <tr><th scope="row">Công cụ GUI</th><td data-label="Cần">Chuyển tiếp X11, mặc định không tin cậy</td><td data-label="MyXterm">Chuyển tiếp X11 đến máy chủ X của hệ thống; máy chủ X thử nghiệm trên Windows, tắt mặc định</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Nếu còn đang chọn công cụ, hãy bắt đầu với <a href="/vi/articles/what-is-a-connection-manager">khái niệm trình quản lý kết nối</a> và cách <a href="/vi/docs/guides/manage-many-ssh-sessions">tổ chức danh mục lớn</a>. Các trang so sánh MyXterm với những công cụ mà nhóm mạng đang dùng: <a href="/vi/securecrt-alternative">SecureCRT</a>, <a href="/vi/putty-alternative">PuTTY</a>, <a href="/vi/xshell-alternative">Xshell</a>, <a href="/vi/mobaxterm-alternative">MobaXterm</a>, <a href="/vi/windterm-alternative">WindTerm</a>, <a href="/vi/tabby-alternative">Tabby</a>, <a href="/vi/mremoteng-alternative">mRemoteNG</a> và <a href="/vi/electerm-alternative">electerm</a>.</p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-1">
+        <h3 id="faq-network-1">Nên dùng thiết lập terminal nào cho cổng console Cisco?</h3>
+        <p>9600 bps, 8 bit dữ liệu, không parity, 1 bit dừng và không điều khiển luồng, thường viết 9600 8N1. Đó là thiết lập mà tài liệu khắc phục sự cố Cisco khuyến nghị cho console router.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-2">
+        <h3 id="faq-network-2">Tại sao SSH báo no matching key exchange method found?</h3>
+        <p>Thiết bị chỉ cung cấp thuật toán mà OpenSSH của bạn không còn bật mặc định. Hãy thêm thuật toán cũ chỉ cho máy chủ đó, ví dụ KexAlgorithms +diffie-hellman-group1-sha1 trong khối Host, tuyệt đối không đặt dưới Host *.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-3">
+        <h3 id="faq-network-3">Làm thế nào để chạy cùng một lệnh trên nhiều switch an toàn?</h3>
+        <p>Cố định danh sách đích, chạy trên một thiết bị thử trước, đọc đầu ra rồi tiếp tục theo từng đợt nhỏ và dừng khi có lỗi hoặc kết quả ngoài dự kiến. Với thay đổi có thể cắt kết nối, dùng commit có xác nhận hoặc đặt lịch reload.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-4">
+        <h3 id="faq-network-4">Làm cách nào sao chép tệp tới switch không có SFTP?</h3>
+        <p>Dùng SCP nếu thiết bị hỗ trợ. Với OpenSSH 9.0 trở lên, thêm -O để scp dùng giao thức cũ. TFTP và ZMODEM là các lựa chọn khác. So sánh tổng kiểm sau khi chuyển.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-5">
+        <h3 id="faq-network-5">Dùng Telnet có an toàn không?</h3>
+        <p>Telnet gửi mọi thứ, kể cả mật khẩu, dưới dạng rõ. Chỉ dùng trên mạng quản trị cô lập hoặc lab cục bộ, lý tưởng là qua máy chủ trung gian trên mạng đó, và không bao giờ dùng mật khẩu mà bạn sử dụng ở nơi khác.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-6">
+        <h3 id="faq-network-6">Công cụ terminal nào hỗ trợ console serial và Telnet?</h3>
+        <p>PuTTY, SecureCRT, Xshell, WindTerm, MobaXterm, Tabby và electerm đều liệt kê cả serial và Telnet; mRemoteNG liệt kê Telnet nhưng không có serial. SecureCRT, Xshell, WindTerm, MobaXterm và mRemoteNG cũng có chức năng tích hợp gửi một lệnh đến nhiều phiên đang mở. MyXterm cũng hỗ trợ serial và Telnet, nhưng serial chưa được thử trên phần cứng USB thật.</p>
+      </section>
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Nguồn 1 đến 6 được đọc ngày 1 tháng 12, 2026; nguồn 7 đến 18 vào ngày 2 tháng 12, 2026. Nhà cung cấp thay đổi trang của họ; hãy kiểm tra nguồn trước khi quyết định. Phần nói về MyXterm mô tả phiên bản 1.0.0. <a href="/vi/docs/features">Trạng thái tính năng theo ID</a> cho biết mức độ hoàn thiện của mỗi chức năng.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-cisco">Cisco, khắc phục sự cố và áp dụng thiết lập trình mô phỏng terminal đúng cho kết nối console: <a href="https://www.cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html">cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html</a></li>
+        <li id="s-ssh88">Ghi chú phát hành OpenSSH 8.8: <a href="https://www.openssh.org/txt/release-8.8">openssh.org/txt/release-8.8</a></li>
+        <li id="s-legacy">OpenSSH, dùng OpenSSH với các triển khai SSH cũ: <a href="https://www.openssh.org/legacy.html">openssh.org/legacy.html</a></li>
+        <li id="s-junos">Tham chiếu lệnh <code>commit</code> của Junos (commit có xác nhận): <a href="https://www.juniper.net/documentation/en_US/junos13.2/topics/reference/command-summary/commit.html">juniper.net/documentation/en_US/junos13.2/topics/reference/command-summary/commit.html</a></li>
+        <li id="s-ansible">Ansible, điều khiển thực thi playbook (các đợt serial): <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html">docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html</a></li>
+        <li id="s-ssh90">Ghi chú phát hành OpenSSH 9.0 (scp dùng SFTP): <a href="https://www.openssh.org/txt/release-9.0">openssh.org/txt/release-9.0</a></li>
+        <li id="s-putty-ch3">Hướng dẫn PuTTY, chương 3 (§3.6 đường serial, §3.8 Telnet): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html</a></li>
+        <li id="s-putty-ch4">Hướng dẫn PuTTY, §4.2 (ghi nhật ký) và §4.2.1 (tên tệp nhật ký): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+        <li id="s-crt">Trang sản phẩm SecureCRT: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
+        <li id="s-crt-log">VanDyke, cách cấu hình SecureCRT tự động ghi dữ liệu phiên vào tệp: <a href="https://www.vandyke.com/support/tips/configure-automated-logging-in-securecrt.html">vandyke.com/support/tips/configure-automated-logging-in-securecrt.html</a></li>
+        <li id="s-crt-cmd">VanDyke, dùng cửa sổ Command để gửi lệnh đến nhiều phiên SecureCRT: <a href="https://www.vandyke.com/support/tips/chatsendcom.html">vandyke.com/support/tips/chatsendcom.html</a></li>
+        <li id="s-xshell">Tính năng và thông số Xshell: <a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a></li>
+        <li id="s-windterm">Kho mã nguồn và README WindTerm: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-moba">Tài liệu MobaXterm (§1.2 loại phiên, §1.3 MultiExec, §3.2.12 nhật ký, §4.2 Telnet): <a href="https://mobaxterm.mobatek.net/documentation.html">mobaxterm.mobatek.net/documentation.html</a></li>
+        <li id="s-tabby">Kho mã và README của Tabby (kèm danh sách plugin): <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-mremoteng">Kho mã nguồn và README mRemoteNG: <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a></li>
+        <li id="s-mrem-menu">Tài liệu mRemoteNG, tham chiếu menu (View, Multi SSH Toolbar): <a href="https://mremoteng.readthedocs.io/en/latest/user_interface/menu_container.html">mremoteng.readthedocs.io/en/latest/user_interface/menu_container.html</a></li>
+        <li id="s-electerm">Kho mã nguồn và README electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/docs/guides/network-engineer-ssh-serial-telnet" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/guides/network-engineer-ssh-serial-telnet" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/guides/network-engineer-ssh-serial-telnet" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/guides/network-engineer-ssh-serial-telnet" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/guides/network-engineer-ssh-serial-telnet" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/guides/network-engineer-ssh-serial-telnet" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/docs/guides/network-engineer-ssh-serial-telnet" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/guides/network-engineer-ssh-serial-telnet" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Cisco, Juniper, Junos, Arista, FortiGate, Ansible, PuTTY, SecureCRT, Xshell, WindTerm, Tabby, mRemoteNG, electerm, Termius, Royal TS, Remote Desktop Manager và Remmina là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

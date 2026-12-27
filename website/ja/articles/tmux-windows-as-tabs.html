@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Windows、Mac、Linux で tmux ウィンドウをタブ化 | MyXterm</title>
+  <meta name="description" content="サーバーの各 tmux ウィンドウを独立したタブで開き、プレフィックスキーなしでネイティブのスクロールを利用。tmux -CC の動作、手順、制限。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Windows、Mac、Linux で tmux ウィンドウをタブ化 | MyXterm">
+  <meta property="og:description" content="サーバーの各 tmux ウィンドウを独立したタブで開き、プレフィックスキーなしでネイティブのスクロールを利用。tmux -CC の動作、手順、制限。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/tmux-windows-as-tabs">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Windows、Mac、Linux で tmux ウィンドウをタブ化 | MyXterm">
+  <meta name="twitter:description" content="サーバーの各 tmux ウィンドウを独立したタブで開き、プレフィックスキーなしでネイティブのスクロールを利用。tmux -CC の動作、手順、制限。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "tmux ウィンドウをタブ化", "item": "https://myxterm.org/ja/articles/tmux-windows-as-tabs"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windows、macOS、Linux で tmux ウィンドウをネイティブのタブとして表示", "description": "サーバーの各 tmux ウィンドウを独立したタブで開き、プレフィックスキーなしでネイティブのスクロールを利用。tmux -CC の動作、手順、制限。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/tmux-windows-as-tabs", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Windows や Linux で tmux -CC を使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。コントロールモードを理解するプログラムを使います。MyXterm は Windows、Linux、macOS で対応しています。コマンドの入力は不要で、一覧の「各ウィンドウをタブに」の行でセッションを選びます。"}}, {"@type": "Question", "name": "引き続きプレフィックスキーは必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "これらのタブでは不要です。MyXterm のメニューとショートカットで分割、名前変更、サイズ変更、拡大ができます。tmux のキーを使いたい場合は、セッション名を選んで1つのタブに開きます。"}}, {"@type": "Question", "name": "タブを閉じると tmux セッションは終了しますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。ウィンドウとプログラムはホスト上で動作し続けます。MyXterm はペインやウィンドウを終了する前に確認します。"}}, {"@type": "Question", "name": "サーバーに何かをインストールする必要はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "tmux 自体のバージョン3.2以降のみが必要です。MyXterm はサーバーに何もインストールしません。"}}, {"@type": "Question", "name": "同僚と同じセッションで作業できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。双方に同じウィンドウが表示され、一方の変更はキーボードの入力先を奪うことなく他方のタブに反映されます。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/tmux-windows-as-tabs" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/tmux-windows-as-tabs" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / tmux ウィンドウをタブ化</p>
+      <article class="doc guide">
+      <h1>Windows、macOS、Linux で tmux ウィンドウをネイティブのタブとして表示</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-27">2026/12/27</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論から言うと。</strong> tmux は接続が切れてもサーバー上のプログラムを動かし続けます。コントロールモード <code>tmux -CC</code> を使えば、ターミナルプログラムが tmux のウィンドウを独自のタブとして表示でき、プレフィックスキーなしでスクロール、コピー、分割ができます。MyXterm 1.0.0 は macOS、Windows、Linux でこの機能に対応し、一覧からセッションを選ぶと各ウィンドウがタブになります。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-tabs-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-tabs-dark.webp"><img src="/assets/shots1120/v1-tmux-tabs-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="1 つの tmux セッションのウィンドウを MyXterm タブに表示し、前面のウィンドウのペインを分割表示しています。"></picture></a><figcaption>tmux のウィンドウをタブとして表示。デモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#keep">セッションを維持</a></li><li><a href="#control">tmux -CC</a></li><li><a href="#steps">手順</a></li><li><a href="#table">操作の対応表</a></li><li><a href="#close">タブを閉じる</a></li><li><a href="#reconnect">切断後</a></li><li><a href="#together">同僚との共同作業と本番環境</a></li><li><a href="#needs">必要なもの</a></li><li><a href="#limits">制限</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="keep">切断後も SSH セッションを維持</h2>
+      <p>通常の SSH セッションで起動したプログラムは、たいてい接続終了とともに終わります。tmux では動作が続き、各 tmux セッションは維持され、予期しない切断でも残ります <a class="src" href="#s-man">[1]</a>。これはどの SSH クライアントでも機能します。</p>
+      <pre data-i18n="skip"><code>ssh admin@web-02.example.com
+
+# opens the session "work", or starts it if it isn't there
+tmux new-session -A -s work
+
+# leave it running: press Ctrl+B, then d
+# later, also from another computer: the same command again
+tmux new-session -A -s work</code></pre>
+      <p>その代わり、別の操作方法に慣れる必要があります。tmux のすべてのコマンドは既定の Ctrl+B などのプレフィックスキーで始まり、スクロールバックするには最初に tmux のコピーモードに入ります <a class="src" href="#s-man">[1]</a>。</p>
+
+      <h2 id="control">tmux -CC の動作</h2>
+      <p>コントロールモードは tmux と別のプログラム間のテキストプロトコルです <a class="src" href="#s-control">[2]</a>。tmux は自身でウィンドウやステータス行を描画せず、各ウィンドウの変化を報告してターミナルプログラムが独自に表示します。コントロールモードのために設計された macOS の iTerm2 は tmux のウィンドウを独自のウィンドウやタブとして開きます <a class="src" href="#s-control">[2]</a> <a class="src" href="#s-iterm">[3]</a>。</p>
+      <p data-i18n="fact">MyXterm は無料のオープンソース（Apache-2.0）SSH クライアント兼接続マネージャーです。バージョン1.0.0以降、macOS、Windows、Linux で同様の動作をします <a class="src" href="#s-mx">[4]</a>。<code>-CC</code> を入力する必要はなく、MyXterm が代わりに開始します。</p>
+
+      <h2 id="steps">MyXterm での手順</h2>
+      <ol data-i18n="fact">
+      <li>ホストへの SSH タブを開きます。</li>
+      <li>検索ボックスに「tmux」と入力し、<strong>このホストの tmux セッション…</strong>を選びます。MyXterm はタブの接続経由でホストに問い合わせ、セッション、ウィンドウ数、他の人が開いているかどうかを表示します。</li>
+      <li>セッションの開き方を選びます。表に示すように各セッションは一覧に2回表示されます。</li>
+      <li>まだセッションがない場合、一覧の最後の行で新規セッションを作成でき、同じく2つの開き方を選べます。</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-list-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-list-dark.webp"><img src="/assets/shots1120/v1-tmux-list-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm で表示したホストの tmux セッション。各セッションを1タブ、または各ウィンドウを1タブとして開けます。"></picture></a><figcaption>各セッションは一覧に2回表示されます。デモデータです。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">行</th><th scope="col">開くもの</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">セッション名</th><td data-label="開くもの">通常のターミナルと同じように tmux を1つのタブに表示。独自のステータス行とキーを使用</td></tr>
+            <tr><th scope="row">名前と「各ウィンドウをタブに」</th><td data-label="開くもの">ウィンドウごとにタブを作成。ウィンドウのペインはタブの分割として表示</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="table">MyXterm での操作と tmux の動作</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">MyXterm 側</th><th scope="col">tmux 側</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">右に分割、下に分割</th><td data-label="tmux 側">ペインを分割する</td></tr>
+            <tr><th scope="row">タブを複製</th><td data-label="tmux 側">現在のウィンドウの背後に新しいウィンドウを開く</td></tr>
+            <tr><th scope="row">タブの名前を変更</th><td data-label="tmux 側">ウィンドウ名を変更</td></tr>
+            <tr><th scope="row">2つのペイン間の線をドラッグ</th><td data-label="tmux 側">ペインのサイズを変更</td></tr>
+            <tr><th scope="row">線をダブルクリック</th><td data-label="tmux 側">ペインを同じサイズにする</td></tr>
+            <tr><th scope="row">分割レイアウトを変更</th><td data-label="tmux 側">次の配置に切り替える</td></tr>
+            <tr><th scope="row">tmux：ペインの拡大を切り替え</th><td data-label="tmux 側">ペインを拡大するか拡大を終了</td></tr>
+            <tr><th scope="row">スクロール、選択、検索、コピー</th><td data-label="tmux 側">何もしない。MyXterm がペインごとに処理し、以前の内容を最大5,000行保持</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">検索ボックスに「tmux」と入力すると拡大やその他の tmux コマンドにアクセスできます。Ctrl+B など tmux 自体のキーはこれらのタブでは何も行いません。</p>
+
+      <h2 id="close">タブを閉じても何も終了しません</h2>
+      <ul data-i18n="fact">
+      <li><strong>タブを閉じる</strong>操作は表示を片付けるだけです。ウィンドウとプログラムはホスト上で動き続けます。一覧の同じ行で再度開けます。</li>
+      <li>分割したタブの<strong>ペインを1つ閉じる</strong>と、ホスト上のペインとそのプログラムが終了します。MyXterm は必ず事前に確認します。</li>
+      <li><strong>tmux：このウィンドウを終了…</strong>は確認後に手前のウィンドウを終了します。</li>
+      <li><strong>ホスト上で終了したウィンドウ</strong>に対応するタブも閉じます。手前のタブだけは残って終了を知らせるため、別のタブに誤って入力することはありません。</li>
+      </ul>
+
+      <h2 id="reconnect">接続が切れたとき</h2>
+      <p data-i18n="fact">tmux と内部のプログラムは動き続けます。いずれかのタブの<strong>再接続</strong>を押すと、セッションの全タブがそれまでの出力を含めて復帰します。ホストで tmux が新たに起動された場合、タブは同じ名前のセッションの新しいウィンドウに追従します。tmux が別の名前のセッションを提示するとタブは停止して知らせ、入力は送信されません。いずれかのタブの<strong>切断</strong>でセッションの全タブが切断されますが、セッションは動き続けます。</p>
+
+      <h2 id="together">同僚との共同作業と本番ホスト</h2>
+      <ul data-i18n="fact">
+      <li>他の人やプログラムがセッションを変更すると、ユーザーのタブにも反映されます。新しいウィンドウは他のタブの背後に開き、キーボードの入力先は変わりません。</li>
+      <li>ユーザーが要求した分割やウィンドウにはキーボードが移ります。ただし開く前に別の場所へ入力したりクリックしたりした場合は移りません。</li>
+      <li>各ペインにホスト名のバーがあります。PROD と表示されたホストではすべてのペインが PROD になります。</li>
+      </ul>
+
+      <h2 id="needs">必要なもの</h2>
+      <ul data-i18n="fact">
+      <li>ホストに <strong>tmux 3.2以降</strong>が必要です。<code>tmux -V</code> でバージョンを表示します。セッション名だけの行ではこの条件は不要です。</li>
+      <li>SSH タブには <strong>MyXterm の内蔵 SSH エンジン</strong>が必要です。macOS と Linux はシステムの OpenSSH が初期設定なので、セッション編集の詳細 SSH で変更します。</li>
+      </ul>
+
+      <h2 id="limits">制限事項</h2>
+      <ul data-i18n="fact">
+      <li>最大40ウィンドウをタブとして開き、各タブは最大32ペインです。ペインを別のタブに移動することはできません。</li>
+      <li>MyXterm はこれらのタブを自動で再接続しません。保存済みワークスペースには、これらに対応するホストの通常のタブ1つを保持します。</li>
+      <li>他の人が小さいターミナルでセッションを開いていると、tmux はウィンドウをそのサイズに合わせることがあります。その場合、タブには余白ができます。</li>
+      <li>低速な接続で運べる量より多くのデータをプログラムが出力すると、MyXterm のスクロールバックに欠落が生じる場合があります。ホスト側の tmux にはすべて残っています。</li>
+      <li>tmux が応答する前に入力した内容は破棄され、後から送信されることはありません。それまではバーに「接続中」と表示されます。</li>
+      <li>ZMODEM 転送は tmux 内では動作しません。</li>
+      <li>macOS と Windows 11 から tmux 3.2a、Linux から3.2aと3.8を使用して手動で検証しました。低速回線は未検証です。</li>
+      </ul>
+      <p>関連記事：<a href="/ja/articles/wrong-production-server-ssh">誤ったサーバーでコマンドを実行しない方法</a>、<a href="/ja/articles/run-command-on-multiple-servers">複数サーバーで1つのコマンドを実行</a>、<a href="/ja/articles/monitor-linux-server-over-ssh">SSH 経由で Linux サーバーの負荷を確認</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">機能と対応状況</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-1">
+        <h3 id="faq-tmuxt-1">Windows や Linux で tmux -CC を使えますか？</h3>
+        <p>はい。コントロールモードを理解するプログラムを使います。MyXterm は Windows、Linux、macOS で対応しています。コマンドの入力は不要で、一覧の「各ウィンドウをタブに」の行でセッションを選びます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-2">
+        <h3 id="faq-tmuxt-2">引き続きプレフィックスキーは必要ですか？</h3>
+        <p>これらのタブでは不要です。MyXterm のメニューとショートカットで分割、名前変更、サイズ変更、拡大ができます。tmux のキーを使いたい場合は、セッション名を選んで1つのタブに開きます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-3">
+        <h3 id="faq-tmuxt-3">タブを閉じると tmux セッションは終了しますか？</h3>
+        <p>いいえ。ウィンドウとプログラムはホスト上で動作し続けます。MyXterm はペインやウィンドウを終了する前に確認します。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-4">
+        <h3 id="faq-tmuxt-4">サーバーに何かをインストールする必要はありますか？</h3>
+        <p>tmux 自体のバージョン3.2以降のみが必要です。MyXterm はサーバーに何もインストールしません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-5">
+        <h3 id="faq-tmuxt-5">同僚と同じセッションで作業できますか？</h3>
+        <p>はい。双方に同じウィンドウが表示され、一方の変更はキーボードの入力先を奪うことなく他方のタブに反映されます。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて2026年12月27日閲覧。例のホストとアドレスにはドキュメント用アドレスと <code>example.com</code> を使用しています。MyXterm の情報はバージョン1.0.0の変更履歴、ユーザーガイド、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-man">tmux マニュアルページ（セッション、プレフィックスキー、コピーモード、<code>new-session -A</code>）：<a href="https://man.openbsd.org/tmux">man.openbsd.org/tmux</a></li>
+        <li id="s-control">tmux wiki、コントロールモード：<a href="https://github.com/tmux/tmux/wiki/Control-Mode">github.com/tmux/tmux/wiki/Control-Mode</a></li>
+        <li id="s-iterm">iTerm2 ドキュメント、tmux 統合：<a href="https://iterm2.com/documentation-tmux-integration.html">iterm2.com/documentation-tmux-integration.html</a></li>
+        <li id="s-mx">MyXterm ユーザーガイド、tmux セッションとウィンドウのタブ表示：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TMUX_TABS.md">docs/user/TMUX_TABS.md</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/termius-securecrt-alternative">Termius、SecureCRT の代替</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/tmux-windows-as-tabs" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/tmux-windows-as-tabs" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/tmux-windows-as-tabs" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

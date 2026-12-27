@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Windows 向け MobaXterm 代替: 確認項目 | MyXterm</title>
+  <meta name="description" content="Windows の MobaXterm から移行するなら: タブ、SFTP、RDP、シリアル、X11、ポータブル版、セッションインポートなどの要件と MyXterm の位置付け。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/mobaxterm-alternative-windows">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/mobaxterm-alternative-windows">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/mobaxterm-alternative-windows">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Windows 向け MobaXterm 代替: 確認項目 | MyXterm">
+  <meta property="og:description" content="Windows の MobaXterm から移行するなら: タブ、SFTP、RDP、シリアル、X11、ポータブル版、セッションインポートなどの要件と MyXterm の位置付け。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/mobaxterm-alternative-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Windows 向け MobaXterm 代替: 確認項目 | MyXterm">
+  <meta name="twitter:description" content="Windows の MobaXterm から移行するなら: タブ、SFTP、RDP、シリアル、X11、ポータブル版、セッションインポートなどの要件と MyXterm の位置付け。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "Windows 向け MobaXterm 代替", "item": "https://myxterm.org/ja/articles/mobaxterm-alternative-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windows 向け MobaXterm 代替: 移行前に確認すること", "description": "Windows の MobaXterm から移行するなら: タブ、SFTP、RDP、シリアル、X11、ポータブル版、セッションインポートなどの要件と MyXterm の位置付け。", "datePublished": "2026-12-14", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/mobaxterm-alternative-windows", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/mobaxterm-alternative-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/mobaxterm-alternative-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/mobaxterm-alternative-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/mobaxterm-alternative-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/mobaxterm-alternative-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/mobaxterm-alternative-windows" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/mobaxterm-alternative-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/mobaxterm-alternative-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/mobaxterm-alternative-windows" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/mobaxterm-alternative-windows" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/mobaxterm-alternative-windows" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/mobaxterm-alternative-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / Windows 向け MobaXterm 代替</p>
+      <article class="doc guide">
+      <h1>Windows 向け MobaXterm 代替: 移行前に確認すること</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-14">2026/12/14</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論。</strong>MobaXterm がまとめて提供するすべての機能を、Windows 上の 1 つの別ツールで代替することはできません。タブ、保存済みセッション、SFTP パネル、RDP、シリアルは他でも簡単に見つかります。難しいのは内蔵 X サーバーとローカルターミナルの Unix コマンドです。Windows では VcXsrv などの X サーバーや WSL で置き換えます。実際に使っている機能を一覧にして、候補ごとに確認してください。このページでは一覧、一般的な代替、現在の MyXterm の対応状況を正直に説明します。</p>
+      </div>
+
+      <p>Windows 向け MobaXterm 代替を探す理由は主に 3 つです。無料の Home Edition は 12 セッション、2 SSH トンネル、4 マクロに制限されています <a class="src" href="#s-moba-dl">[1]</a>。ライセンスでは 1 人が自分でインストールした場合のみ業務利用が許可されるため、チームに導入するには有料の Professional Edition が必要です <a class="src" href="#s-moba-lic">[2]</a>。さらに、オープンソースや macOS、Linux でも動作するツールを求めるチームがあります。いずれにも当てはまらなければ、MobaXterm Home のままでよいかもしれません。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#inventory">MobaXterm で使っている機能</a></li><li><a href="#checklist">確認事項</a></li><li><a href="#others">Windows のその他の代替</a></li><li><a href="#myxterm">現在の Windows 版 MyXterm</a></li><li><a href="#limits">MyXterm ができないこと</a></li><li><a href="#switch">移行方法</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="inventory">まず MobaXterm で使っている機能を一覧にする</h2>
+      <p data-i18n="fact">Mobatek の機能ページでは 1 つのプログラムに多くの機能が挙げられています <a class="src" href="#s-moba-feat">[3]</a>。<code>grep</code>、<code>sed</code>、<code>rsync</code> などの Unix コマンドを備えたタブ付きターミナル、X.org ベースで自動 X11 転送を行う X サーバー、SSH、Telnet、Rlogin、RDP、VNC、XDMCP、FTP、SFTP、シリアルセッション、グラフィカル SFTP ブラウザー、複数サーバーへの 1 コマンドの一斉実行、マクロ、プラグイン、ネットワークデーモンです。Portable 版と Installer 版があります <a class="src" href="#s-moba-home">[4]</a>。</p>
+      <p>多くの人はこのうちいくつかを毎日使い、残りはまったく使いません。比較を始める前に 5 分かけて自分が使う機能を書き出してください。以下の表は MobaXterm を使わなくなった後、各機能をどこから得られるか示しています。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="MobaXterm の機能と Windows 上での代替方法" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">MobaXterm で使用する機能</th><th scope="col">Windows 上での代替方法</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">SSH タブと保存済みセッション</th><td data-label="Windows 上での代替方法">以下のツールのいずれか。<code>~/.ssh/config</code> でよければ Windows 標準の OpenSSH クライアントと Windows Terminal の組み合わせ</td></tr>
+          <tr><th scope="row">ターミナルの隣の SFTP ブラウザー</th><td data-label="Windows 上での代替方法">SSH タブごとのファイルパネルを備えたクライアント、または別の SFTP プログラム</td></tr>
+          <tr><th scope="row">X サーバーと X11 転送</th><td data-label="Windows 上での代替方法">VcXsrv、または WSL 内の Linux プログラムには WSLg。SSH クライアントがそこに X11 を転送する</td></tr>
+          <tr><th scope="row">ローカルターミナルの Unix コマンド</th><td data-label="Windows 上での代替方法">WSL、または少数のツールで十分なら Git Bash</td></tr>
+          <tr><th scope="row">RDP と VNC</th><td data-label="Windows 上での代替方法">リモートデスクトップ接続 (<code>mstsc.exe</code>) と VNC ビューアー、またはこれらをタブで開くマネージャー</td></tr>
+          <tr><th scope="row">シリアルと Telnet</th><td data-label="Windows 上での代替方法">PuTTY、または COM ポートと Telnet を内蔵したターミナル</td></tr>
+          <tr><th scope="row">一斉実行とマクロ</th><td data-label="Windows 上での代替方法">一部のクライアントでの入力の一斉送信。反復可能な変更にはスクリプトや自動化ツール</td></tr>
+          <tr><th scope="row">TFTP、NFS、その他のデーモン</th><td data-label="Windows 上での代替方法">TFTP と HTTP には MyXterm のファイルサーバー、NFS には専用の小規模サーバー</td></tr>
+        </tbody>
+        </table>
+      </div>
+
+      <h2 id="checklist">Windows 向け MobaXterm 代替で確認すること</h2>
+      <ol>
+        <li><strong>タブ、分割、セッションツリー。</strong>フォルダー内の保存済みセッション、入力しながらホストを検索できるフィルター、1 ウィンドウ内の複数セッション。</li>
+        <li><strong>同じログインでターミナルの隣に SFTP。</strong>ファイルパネルはプロンプトからホストを推測するのではなく、SSH タブ自身の接続に属するべきです。</li>
+        <li><strong>まだ残っている少数の Windows サーバー向けの RDP。</strong>タブ内、または少なくとも同じセッション一覧から起動できること。</li>
+        <li>ネットワーク機器を管理するなら <strong>シリアルと Telnet</strong>、COM ポート、回線設定、実際の BREAK 信号。</li>
+        <li><strong>X11</strong> はグラフィカルな Linux プログラムを実行する場合のみ必要です。その場合は PC に X サーバーと転送可能なクライアントが必要です。</li>
+        <li><strong>管理者権限なしのインストール。</strong>MobaXterm の多くのユーザーはツール用フォルダーや USB メモリから Portable 版を実行します。ポータブルビルド、または Scoop などのユーザー単位のパッケージマネージャーを確認してください。</li>
+        <li><strong>セッションのインポート。</strong>200 台のホストを再入力することは移行が滞る原因です。MobaXterm のセッションエクスポートまたは <code>MobaXterm.ini</code> を読み取れるインポーターを探してください。</li>
+        <li><strong>パスワードの保存場所。</strong>設定ファイルではなく Windows 資格情報マネージャー、またはマスターパスワードで暗号化する保管庫。</li>
+        <li><strong>業務用ライセンス。</strong>無料クライアントには家庭利用のみ無料のものがあります。会社の PC に導入する前に確認してください。</li>
+      </ol>
+
+      <h2 id="others">Windows 向けのその他の MobaXterm 代替</h2>
+      <p>私たちは MyXterm を開発しており、中立的な立場ではありません。通常比較されるツールを、各公式ページの記載とともに紹介します。出典付きの全比較表は <a href="/ja/articles/free-ssh-client-windows">タブと SFTP を備えた Windows 向け無料 SSH クライアント</a> にあります。</p>
+      <ul data-i18n="fact">
+        <li><strong>OpenSSH と Windows Terminal。</strong>Windows 10 ビルド 1809 以降、Windows には <code>ssh</code>、<code>scp</code>、<code>sftp</code>、<code>ssh-agent</code> を備えた OpenSSH クライアントがオプション機能として提供されています <a class="src" href="#s-openssh">[5]</a>。ホストは <code>~/.ssh/config</code> に保存されます。ファイルパネル、RDP、シリアルはありません。</li>
+        <li><strong>PuTTY。</strong>MIT ライセンス、SSH、Telnet、シリアル、1 セッションにつき 1 ウィンドウ、コマンドラインでのファイル転送。<a href="/ja/putty-alternative">専用の比較ページ</a> があります。</li>
+        <li><strong>Tabby。</strong>GitHub の MIT ライセンス <a class="src" href="#s-gh">[6]</a>。タブ、分割ペイン、SSH タブの SFTP パネル。</li>
+        <li><strong>WindTerm。</strong>商用利用も無料で、一部オープンソース <a class="src" href="#s-windterm">[7]</a>。SSH、Telnet、シリアル、SFTP。</li>
+        <li><strong>mRemoteNG。</strong>GPL-2.0、Windows のみ <a class="src" href="#s-gh">[6]</a>。SSH のほか RDP と VNC に強く、シリアルはありません。<a href="/ja/mremoteng-alternative">mRemoteNG との比較</a> を参照してください。</li>
+        <li><strong>MobaXterm Home 自体</strong> も、12 セッションで十分で自分でインストールする場合は選択肢です。内蔵 X サーバーは成熟しています。</li>
+      </ul>
+
+      <h2 id="myxterm">現在の Windows 版 MyXterm</h2>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong>現在の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名および公証済みですが、Windows と Linux のビルドはまだコード署名されていません。</strong></span> <span>リリースは macOS（Apple silicon）、Windows 11、Ubuntu Linux でテストされています</span></p>
+      <p data-i18n="fact">MyXterm は無料・オープンソース (Apache-2.0) の SSH クライアント兼接続マネージャーです。エディションは 1 つで、セッション数の制限、ライセンスキー、アカウントはなく、会社で全エンジニア向けにインストールできます。Windows 10 と 11 (x64) では次の機能があります。</p>
+      <ul data-i18n="fact">
+        <li><strong>タブ、分割ペイン、セッションツリー</strong>。フォルダーと PROD、STG、LAB ラベル付き。</li>
+        <li><strong>SSH タブ自身の接続上のファイルパネル</strong> と、FTP、FTPS、S3 ストレージも開ける 2 パネルの Commander。</li>
+        <li>PowerShell、cmd、Git Bash、任意の WSL ディストリビューションを使える <strong>ローカルタブ</strong>。</li>
+        <li><strong>タブ内の RDP と VNC デスクトップ。</strong>RDP は <a href="/ja/articles/rd-gateway-client-mac-windows-linux">リモートデスクトップゲートウェイ</a> を経由でき、<a href="/ja/articles/rdp-multiple-monitors-mac-windows">複数モニター</a> に表示できます。音声と共有フォルダーも利用可能で、オンにするまでは両方ともオフです。</li>
+        <li>BREAK とベンダープリセットを備えた <strong>COM ポートのシリアルコンソール</strong> と Telnet。</li>
+        <li>VcXsrv などインストールした X サーバーや MyXterm 独自の実験的な X サーバーへの <strong>X11 転送</strong> (以下の制限を参照)。</li>
+        <li><strong>MobaXterm からのインポート:</strong> <code>.mxtsessions</code> エクスポートまたは <code>MobaXterm.ini</code> から、SSH、Telnet、RDP、VNC、シリアルセッションをフォルダーごと取り込みます。MobaXterm のマスターパスワードを入力すれば保存済み SSH パスワードも移行できます。</li>
+        <li><strong>パスワードは Windows 資格情報マネージャーにのみ保存</strong> し、ファイルには一切保存しません。</li>
+        <li>Linux ホストの CPU、メモリ、ディスク、ネットワークの <strong>モニターパネル</strong> と、保存済みコマンド (スニペット) の一覧。</li>
+      </ul>
+      <p data-i18n="fact">ポータブル <code>.zip</code> (管理者権限不要、セッションと設定はプログラムの隣のフォルダー)、全ユーザー用の <code>.msi</code>、Scoop、Chocolatey (<code>choco install myxterm</code>)、または <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> でインストールできます。ビルドに署名が付与されたら <code>winget</code> パッケージを予定しています。Windows のファイルはまだコード署名がないため、初回起動前に SmartScreen が警告します。詳細は <a href="/ja/articles/myxterm-on-windows">Windows 版 MyXterm</a> にあります。</p>
+
+      <h2 id="limits">MyXterm ができないこと</h2>
+      <p>以下のいずれかを日常的に利用する場合は、その用途に MobaXterm を残すか、上記の一覧から別のツールを選んでください。</p>
+      <ul data-i18n="fact">
+        <li><strong>X サーバーは実験的です。</strong>既定でオフ、OpenGL とクリップボードはありません。Windows 11 と Windows 10 で小さなプログラムを使って試しました。サーバー上のプログラムがこれを通して自分の画面を見ることができます。詳細は <a href="/ja/articles/x-server-windows-x11-forwarding">Windows 向け X サーバーの比較</a> を参照してください。</li>
+        <li><strong>マクロの記録やスクリプト機能はなく</strong>、プラグインもありません。ネットワークデーモンは TFTP と HTTP のみです。</li>
+        <li><strong>RDP には未対応機能があります。</strong>スマートカードや Microsoft Entra ID によるサインイン、プリンター、マイクは未対応です。</li>
+        <li><strong>インポートでは移行できないものがあります。</strong>RDP、VNC、FTP の保存済みパスワード、ゲートウェイ経由セッション、SFTP、FTP、Mosh などのタイプです。サマリーに件数が表示されます。</li>
+        <li><strong>未テスト:</strong> 物理アダプターでのシリアル。Windows 向け ARM64 ビルドはありません。</li>
+        <li><strong>開発の歴史が短い。</strong>MobaXterm は長年のリリース実績がありますが、MyXterm の安定版のリリースは 2026年12月から始まりました。</li>
+      </ul>
+
+      <h2 id="switch">セッションを失わずに移行する方法</h2>
+      <ol>
+        <li>MobaXterm で最上位のセッションフォルダーを右クリックして <q>Export sessions from this folder</q> を選ぶか、MobaXterm を閉じて <code>MobaXterm.ini</code> をコピーします。</li>
+        <li><a href="/ja/download-windows">Windows ダウンロードページ</a> からポータブル <code>.zip</code> をダウンロードし、SHA-256 を確認して自分が所有するフォルダーに展開します。</li>
+        <li>MyXterm のホストページで「インポート」を押し、MobaXterm を選択します。サマリーを読んでください。保存されるもの、スキップされるもの、それぞれの理由が表示されます。「インポート」を押すまで何も保存されません。</li>
+        <li>インポートした 1 台のホストに接続し、信頼する前にホスト鍵のフィンガープリントを比較してください。この PC の MyXterm では初めて見る鍵だからです。</li>
+        <li>スキップされたセッションを手動で作り直し、グラフィカルなプログラムを実行するなら X サーバーをインストールしてください。</li>
+        <li>MobaXterm を 1〜2 週間はインストールしたままにしておき、開かなくなったら削除してください。</li>
+      </ol>
+      <p>各セッションからインポーターが読み取る情報を含む詳しい手順は <a href="/ja/articles/move-mobaxterm-sessions-to-mac-linux">MobaXterm セッションのエクスポート</a> にあります。機能別の比較は <a href="/ja/mobaxterm-alternative">MobaXterm 代替</a> ページにあります。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download-windows">Windows 版をダウンロード</a> <a class="btn" href="/ja/docs/features">ID 別の機能ステータス</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <h3>Windows 向けのオープンソースの MobaXterm 代替はありますか？</h3>
+      <p>はい。PuTTY、Tabby、mRemoteNG、MyXterm はオープンソースで、WindTerm はソースの一部を公開しています。MyXterm は独自の X サーバーを持ちますが、実験的で既定ではオフになっています。</p>
+      <h3>X サーバーを備えた MobaXterm 代替はどれですか？</h3>
+      <p>MyXterm は実験的な X サーバーを備え、既定ではオフです。日常業務では VcXsrv などの X サーバーをインストールするか、WSL 内のプログラムには WSLg を使い、SSH クライアントからそこへ X11 を転送してください。</p>
+      <h3>管理者権限なしに Windows で MyXterm を使用できますか？</h3>
+      <p>はい。ポータブル <code>.zip</code> または Scoop を使えば可能です。全ユーザー向けにインストールする <code>.msi</code> のみ、管理者が必要です。</p>
+      <h3>MyXterm は MobaXterm のパスワードをインポートしますか？</h3>
+      <p>はい。MobaXterm にマスターパスワードがあり、それを入力すれば可能です。SSH のサインイン用パスワードを Windows 資格情報マネージャーにコピーします。RDP、VNC、FTP のパスワードは移行されません。</p>
+      <p>MobaXterm を使い続けている理由となる未対応機能はありますか？ <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> でお知らせいただくか、<a href="https://github.com/adramelech/MyXterm/issues">Issue を作成</a> してください。</p>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">ベンダーのページは 2026年12月14日 に確認しました。各社のページ、価格、ライセンスは変更されるため、判断前に出典をご確認ください。MyXterm の機能はバージョン 1.0.0 時点です。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-moba-dl">MobaXterm のエディション、制限、価格: <a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
+        <li id="s-moba-lic">MobaXterm Home Edition ライセンス、第5.1節：<a href="https://mobaxterm.mobatek.net/license.html">mobaxterm.mobatek.net/license.html</a></li>
+        <li id="s-moba-feat">MobaXterm の機能：<a href="https://mobaxterm.mobatek.net/features.html">mobaxterm.mobatek.net/features.html</a></li>
+        <li id="s-moba-home">MobaXterm Home Edition のダウンロード、Portable 版と Installer 版: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+        <li id="s-openssh">Microsoft Learn、Windows 向け OpenSSH の概要: <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview">learn.microsoft.com</a></li>
+        <li id="s-gh">GitHub に表示されるライセンス: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a>、<a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a>。対応システムは mRemoteNG の README を参照</li>
+        <li id="s-windterm">WindTerm README: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/mobaxterm-alternative-windows" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/mobaxterm-alternative-windows" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/mobaxterm-alternative-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/mobaxterm-alternative-windows" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/mobaxterm-alternative-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/mobaxterm-alternative-windows" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/mobaxterm-alternative-windows" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/mobaxterm-alternative-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/mobaxterm-alternative-windows" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/mobaxterm-alternative-windows" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/mobaxterm-alternative-windows" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/mobaxterm-alternative-windows" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/mobaxterm-alternative-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

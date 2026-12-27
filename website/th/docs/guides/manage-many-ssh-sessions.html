@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>จัดการเซสชัน SSH และ RDP หลายร้อยรายการ | MyXterm</title>
+  <meta name="description" content="ชื่อ โฟลเดอร์ แท็กสภาพแวดล้อม ssh_config Include, jump host, host key และข้อมูลลับ: จัดรายการ SSH และ RDP ให้ใช้ได้แม้มี 1,000 โฮสต์">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/docs/guides/manage-many-ssh-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/guides/manage-many-ssh-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="จัดการเซสชัน SSH และ RDP หลายร้อยรายการ | MyXterm">
+  <meta property="og:description" content="ชื่อ โฟลเดอร์ แท็กสภาพแวดล้อม ssh_config Include, jump host, host key และข้อมูลลับ: จัดรายการ SSH และ RDP ให้ใช้ได้แม้มี 1,000 โฮสต์">
+  <meta property="og:url" content="https://myxterm.org/th/docs/guides/manage-many-ssh-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="จัดการเซสชัน SSH และ RDP หลายร้อยรายการ | MyXterm">
+  <meta name="twitter:description" content="ชื่อ โฟลเดอร์ แท็กสภาพแวดล้อม ssh_config Include, jump host, host key และข้อมูลลับ: จัดรายการ SSH และ RDP ให้ใช้ได้แม้มี 1,000 โฮสต์">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "เอกสาร", "item": "https://myxterm.org/th/docs/"}, {"@type": "ListItem", "position": 3, "name": "คู่มือ", "item": "https://myxterm.org/th/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "จัดการเซสชัน SSH และ RDP หลายร้อยรายการ", "item": "https://myxterm.org/th/docs/guides/manage-many-ssh-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "วิธีจัดการเซสชัน SSH และ RDP หลายร้อยรายการโดยไม่สับสน", "description": "ชื่อ โฟลเดอร์ แท็กสภาพแวดล้อม ssh_config Include, jump host, host key และข้อมูลลับ: จัดรายการ SSH และ RDP ให้ใช้ได้แม้มี 1,000 โฮสต์", "datePublished": "2026-12-01", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/docs/guides/manage-many-ssh-sessions", "image": "https://myxterm.org/assets/crops/editor-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ฉันจะจัดการการเชื่อมต่อ SSH หลายร้อยรายการได้อย่างไร?", "acceptedAnswer": {"@type": "Answer", "text": "เลือกหนึ่งรายการทรัพยากรเป็นแหล่งข้อมูลหลัก ตั้งชื่อโฮสต์ตามไซต์ บทบาท สภาพแวดล้อม และหมายเลข ใช้โฟลเดอร์ระบุตำแหน่งและแท็กระบุสภาพแวดล้อม เก็บ jump host และข้อมูลประจำตัวเป็นการตั้งค่าของแต่ละเซสชันหรือโฟลเดอร์"}}, {"@type": "Question", "name": "ควรใช้ ~/.ssh/config หรือตัวจัดการการเชื่อมต่อแบบ GUI?", "acceptedAnswer": {"@type": "Answer", "text": "ใช้ ~/.ssh/config ถ้าโฮสต์ทั้งหมดใช้ SSH และทีมตรวจสอบการเปลี่ยนแปลงเป็นข้อความ ใช้ตัวจัดการการเชื่อมต่อเมื่อรายการรวม RDP, VNC, พอร์ตอนุกรม หรือ Telnet หรือเมื่อต้องการค้นหา ทำเครื่องหมายสภาพแวดล้อม และนำเข้า หลายทีมเก็บไฟล์กำหนดค่าเป็นหลักแล้วนำเข้า"}}, {"@type": "Question", "name": "ฉันจะเชื่อมต่อผ่าน jump host ได้อย่างไร?", "acceptedAnswer": {"@type": "Answer", "text": "ใช้ ProxyJump: ssh -J user@bastion user@target บนบรรทัดคำสั่ง หรือบรรทัด ProxyJump ใน ~/.ssh/config แล็ปท็อปของคุณจะตรวจสอบ host key ทั้งสอง และไม่ต้องคัดลอก private key ไปยัง bastion"}}, {"@type": "Question", "name": "ควรทำอย่างไรเมื่อ SSH แจ้งว่าตัวระบุโฮสต์ระยะไกลเปลี่ยนไป?", "acceptedAnswer": {"@type": "Answer", "text": "หยุดและตรวจสอบ fingerprint ใหม่ด้วยวิธีอื่น เช่น จากคอนโซลหรือกับคนที่ติดตั้งโฮสต์ใหม่ จากนั้นจึงลบรายการเก่าด้วย ssh-keygen -R แล้วเชื่อมต่ออีกครั้ง"}}, {"@type": "Question", "name": "ควรเก็บรหัสผ่าน SSH ที่ไหน?", "acceptedAnswer": {"@type": "Answer", "text": "ไม่ใช่ในรายการเซสชัน ใช้คีย์ร่วมกับ agent เมื่อทำได้ เก็บรหัสผ่านในพวงกุญแจของระบบปฏิบัติการหรือตัวจัดการรหัสผ่าน แล้วอ้างอิงตามชื่อจากเซสชันที่ต้องใช้"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/" aria-current="true">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/docs/guides/manage-many-ssh-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/guides/manage-many-ssh-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/guides/manage-many-ssh-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/manage-many-ssh-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/manage-many-ssh-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/guides/manage-many-ssh-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/guides/manage-many-ssh-sessions" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/guides/manage-many-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/manage-many-ssh-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/guides/manage-many-ssh-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/guides/manage-many-ssh-sessions" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/guides/manage-many-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/docs/">เอกสาร</a> / <a href="/th/docs/guides/">คู่มือ</a> / จัดการเซสชัน SSH และ RDP หลายร้อยรายการ</p>
+      <article class="doc guide">
+      <h1>วิธีจัดการเซสชัน SSH และ RDP หลายร้อยรายการโดยไม่สับสน</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-01">01/12/2026</time> · <a href="/th/docs/guides/">คู่มือทั้งหมด</a></p>
+      <div class="tldr">
+        <p><strong>คำตอบสั้นๆ</strong> ใช้แหล่งข้อมูลหลักของโฮสต์เพียงแห่งเดียว ตั้งชื่อให้ค้นหาด้วยส่วนใดของชื่อก็เจอ ใช้โฟลเดอร์ระบุว่าโฮสต์ <em>อยู่ที่ไหน</em> และแท็กระบุว่าอยู่ใน <em>สภาพแวดล้อมใด</em> บันทึก jump host เป็นการตั้งค่าแทนการจำเป็นนิสัย อย่าใส่รหัสผ่านในรายการทรัพยากร และหยุดเมื่อ host key เปลี่ยน</p>
+      </div>
+
+      <p>ไม่มีใครออกแบบรายการเซสชันจำนวน 600 รายการตั้งแต่ต้น มันค่อยๆ เพิ่มขึ้น โฮสต์ไม่กี่ตัวใน <code>~/.ssh/config</code> แล้วก็โฟลเดอร์เซสชัน PuTTY ที่ใครสักคนส่งออกไว้ในปี 2019 ตามด้วยไฟล์ RDP ฝั่ง Windows และไฟล์ส่งออกจาก MobaXterm ของเพื่อนร่วมงานที่มีชื่อครึ่งหนึ่งเป็นอีกภาษา แต่ละอย่างมีเหตุผลในตอนที่เพิ่มเข้ามา</p>
+      <p>คู่มือนี้ว่าด้วยการจัดกองข้อมูลนั้นให้ยังใช้งานได้เมื่อมีโฮสต์ถึงพันตัว ไม่ว่าจะใช้เครื่องมือใด ตัวอย่างใช้ OpenSSH เพราะทุกคนมี กฎเดียวกันใช้กับตัวจัดการการเชื่อมต่อแบบ GUI</p>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#truth">แหล่งข้อมูลหลักแห่งเดียว</a></li><li><a href="#names">ชื่อ</a></li><li><a href="#folders">โฟลเดอร์และแท็ก</a></li><li><a href="#include">แยก ssh_config</a></li><li><a href="#jump">Jump host</a></li><li><a href="#hostkeys">Host key</a></li><li><a href="#secrets">ข้อมูลลับ</a></li><li><a href="#prod">ทำเครื่องหมาย production</a></li><li><a href="#layout">เลย์เอาต์ที่รองรับการเติบโต</a></li><li><a href="#tools">เครื่องมือทั่วไปทำอย่างไร</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="truth">เลือกแหล่งข้อมูลหลักเพียงแห่งเดียว</h2>
+      <p>การตั้งค่าที่แย่ที่สุดไม่ใช่รายการรก แต่เป็นรายการเรียบร้อยสองชุดที่ข้อมูลไม่ตรงกัน ใครสักคนย้ายไฟร์วอลล์ไปยังที่อยู่จัดการใหม่ อัปเดตสเปรดชีต แต่ลืมการกำหนดค่า SSH คนถัดไปจึงเชื่อมต่อไปยังที่อยู่เดิม ซึ่งตอนนี้เป็นของอุปกรณ์อื่นแล้ว</p>
+      <p>ตัดสินใจว่ารายการทรัพยากรใดเป็นหลัก และทำให้ส่วนอื่นเป็นสำเนาของรายการนั้น:</p>
+      <ul>
+        <li><strong>ใช้ข้อความเป็นหลัก</strong> <code>~/.ssh/config</code> (หรือ repository ของไฟล์กำหนดค่าย่อย) เป็นข้อมูลหลัก เครื่องมือ GUI นำเข้าจากไฟล์นั้น เหมาะกับทีมที่ใช้เฉพาะ SSH และตรวจสอบการเปลี่ยนแปลงใน git อยู่แล้ว</li>
+        <li><strong>ใช้ตัวจัดการเป็นหลัก</strong> ตัวจัดการการเชื่อมต่อเป็นข้อมูลหลัก ส่งออกจากตัวจัดการเมื่อต้องการไฟล์ เหมาะกว่าเมื่อรายการรวม RDP, VNC, พอร์ตอนุกรม และ Telnet ที่ <code>ssh_config</code> อธิบายไม่ได้</li>
+        <li><strong>สร้างอัตโนมัติ</strong> ในระบบคลาวด์ขนาดใหญ่ไม่มีใครกรอกโฮสต์เอง สคริปต์เขียนรายการจาก CMDB หรือ API ของคลาวด์ มนุษย์เพิ่มเพียงค่าที่ต้องแทนที่</li>
+      </ul>
+      <p>ไม่ว่าจะเลือกแบบใด เขียนไว้เป็นบรรทัดเดียวที่ด้านบนของไฟล์หรือวิกิทีมว่า "โฮสต์มาจาก X ให้แก้ไขที่นั่น"</p>
+
+      <h2 id="names">ตั้งชื่อโฮสต์ให้ค้นหาเจอ</h2>
+      <p>เมื่อเกินไม่กี่ร้อยรายการ คุณจะเลิกไล่ดูและเริ่มพิมพ์ค้นหา ชื่อควรออกแบบมาเพื่อการนี้ รูปแบบที่ใช้ได้กับทีมส่วนใหญ่คือ <em>ไซต์ บทบาท สภาพแวดล้อม หมายเลข</em>:</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg3-title dg3-desc" viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg3-title">ส่วนประกอบของชื่อโฮสต์</title>
+          <desc id="dg3-desc">ชื่อ ams1-fw-prod-01 แบ่งเป็น 4 ส่วน: ไซต์ ams1, บทบาท fw, สภาพแวดล้อม prod และหมายเลข 01 พิมพ์ส่วนใดก็พบโฮสต์</desc>
+          <text class="dg-big" x="360" y="62" text-anchor="middle" data-i18n="skip">ams1-fw-prod-01</text>
+          <line class="dg-line" x1="209" y1="84" x2="287" y2="84"/>
+          <line class="dg-line" x1="311" y1="84" x2="348" y2="84"/>
+          <line class="dg-prod" x1="373" y1="84" x2="450" y2="84"/>
+          <line class="dg-line" x1="475" y1="84" x2="511" y2="84"/>
+          <text class="dg-head" x="248" y="116" text-anchor="middle">เว็บไซต์</text>
+          <text class="dg-small" x="248" y="138" text-anchor="middle">ศูนย์ข้อมูลหรือเมือง</text>
+          <text class="dg-head" x="330" y="116" text-anchor="middle">บทบาท</text>
+          <text class="dg-small" x="330" y="160" text-anchor="middle">fw, sw, db, web</text>
+          <text class="dg-prod-text" x="412" y="116" text-anchor="middle">สภาพแวดล้อม</text>
+          <text class="dg-small" x="412" y="138" text-anchor="middle">prod, stg, lab</text>
+          <text class="dg-head" x="493" y="116" text-anchor="middle">หมายเลข</text>
+          <text class="dg-small" x="493" y="160" text-anchor="middle">สองหลัก</text>
+          <text class="dg-small" x="360" y="196" text-anchor="middle">พิมพ์ "ams1 fw", "prod-01" หรือ "fw prod" ก็เจอ ส่วน "new-firewall-2" ไม่ให้ข้อมูลที่เป็นประโยชน์</text>
+        </svg>
+        <figcaption>ชื่อประกอบจากส่วนต่างๆ ที่คุณจะค้นหา สภาพแวดล้อมอยู่ทั้งในชื่อและแท็ก</figcaption>
+      </figure>
+      <p>กฎสองสามข้อที่ช่วยลดการโต้เถียงในภายหลัง:</p>
+      <ul>
+        <li>ตัวพิมพ์เล็ก ขีดกลาง ไม่มีช่องว่าง ใช้ได้ในทุกเครื่องมือ shell และชื่อไฟล์</li>
+        <li>หมายเลขสองหลัก (<code>01</code> ไม่ใช่ <code>1</code>) เพื่อให้ <code>02</code> เรียงก่อน <code>10</code></li>
+        <li>ไม่ใช้ "new", "old", "test2" หรือชื่อคน ภายในหนึ่งปีชื่อเหล่านี้ก็ใช้ไม่ได้แล้ว</li>
+        <li>เก็บชื่อ DNS หรือที่อยู่จริงในช่องโฮสต์ และชื่อที่อ่านง่ายในช่องชื่อ อย่าให้ชื่อทำทั้งสองหน้าที่</li>
+        <li>ห้ามใส่ข้อมูลประจำตัวหรือชื่อบัญชีในชื่อเซสชัน ชื่อจะปรากฏในภาพหน้าจอ log และชื่อหน้าต่าง</li>
+      </ul>
+
+      <h2 id="folders">โฟลเดอร์ระบุตำแหน่ง แท็กระบุประเภท</h2>
+      <p>โฟลเดอร์มีลำดับชั้นเดียว จึงควรให้ทำหน้าที่เดียว สำหรับทีมส่วนใหญ่นั่นคือ <em>ตำแหน่ง</em>: ลูกค้า แล้วไซต์ แล้วอาจเป็นโซนเครือข่าย สภาพแวดล้อมครอบคลุมข้ามทั้งหมดนี้ ไซต์มีอุปกรณ์ production และ lab อยู่ข้างกัน จึงควรใช้แท็ก (PROD, STG, LAB) แทนระดับโฟลเดอร์</p>
+      <p>โฟลเดอร์ 3 ระดับก็เพียงพอ ถ้าต้องมีระดับ 4 แสดงว่าชื่อให้ข้อมูลไม่พอ ใช้รายการโปรดและรายการล่าสุดสำหรับโฮสต์ 20 ตัวที่ใช้ทุกวัน แทนการจัดโครงสร้างต้นไม้ใหม่เพื่อให้โฮสต์เหล่านั้นอยู่ด้านบน</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="ดูหน้าต่างเต็ม: หน้าโฮสต์ MyXterm แสดงเซสชันที่บันทึกเป็นการ์ดพร้อมผู้ใช้ ที่อยู่ และแท็ก PROD หรือ STG"><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="หน้าโฮสต์ MyXterm แสดงเซสชันที่บันทึกเป็นการ์ดพร้อมผู้ใช้ ที่อยู่ และแท็ก PROD หรือ STG"></a><figcaption>โฟลเดอร์ตามไซต์ สภาพแวดล้อมเป็นแท็ก ในหน้าโฮสต์ของ MyXterm ข้อมูลสาธิตจำลอง <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="include">แยก ssh_config ขนาดยาวด้วย Include</h2>
+      <p>OpenSSH อ่านไฟล์อื่นด้วย <code>Include</code> ตั้งแต่รุ่น 7.3 ที่เผยแพร่เมื่อ 1 สิงหาคม 2016 <a class="src" href="#s-ssh73">[1]</a> พาธสัมพัทธ์อ้างจาก <code>~/.ssh</code> และรองรับ glob <a class="src" href="#s-sshconfig">[2]</a> แยกหนึ่งไฟล์ต่อไซต์หรือทีมช่วยให้ diff เล็กลง:</p>
+      <pre><code># ~/.ssh/config
+Include config.d/*.conf
+
+# Defaults go last: for each option, ssh uses the first value it finds.
+Host *
+    ServerAliveInterval 30
+    IdentitiesOnly yes</code></pre>
+      <pre><code># ~/.ssh/config.d/20-ams1.conf
+Host ams1-*
+    User admin
+    ProxyJump ams1-bastion</code></pre>
+      <p>มี 2 จุดที่มักพลาด วาง <code>Include</code> ไว้ด้านบน นอกบล็อก <code>Host</code> หากอยู่ในบล็อก ไฟล์ที่รวมเข้ามาจะใช้เฉพาะกับบล็อกนั้น และวาง <code>Host *</code> ไว้ล่างสุด OpenSSH ใช้ค่า <em>แรก</em> ที่พบสำหรับแต่ละตัวเลือก ดังนั้นค่าครอบคลุมทั้งหมดด้านบนจะแทนค่าการตั้งค่าเฉพาะด้านล่างโดยไม่แจ้ง <a class="src" href="#s-sshconfig">[2]</a> ใส่หมายเลขในชื่อไฟล์ (<code>10-bastions.conf</code>, <code>20-ams1.conf</code>) เพื่อเลือกลำดับด้วยตัวเอง</p>
+
+      <h2 id="jump">ทำให้ jump host เป็นส่วนหนึ่งของเซสชัน</h2>
+      <p>ถ้าการเข้าถึงโฮสต์หมายถึง "SSH ไปยัง bastion ก่อน แล้ว SSH อีกครั้ง" ความรู้นั้นก็อยู่ในความเคยชินของใครบางคน บันทึกไว้ในเซสชันแทน <code>ProxyJump</code> ของ OpenSSH ซึ่งมีตั้งแต่ 7.3 เช่นกัน รับ jump host หนึ่งตัวขึ้นไป คั่นด้วยเครื่องหมายจุลภาคและเข้าตามลำดับ <a class="src" href="#s-sshconfig">[2]</a>:</p>
+      <pre><code>ssh -J ops@ams1-bastion admin@ams1-fw-prod-01</code></pre>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg4-title dg4-desc" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg4-title">การเชื่อมต่อผ่าน jump host</title>
+          <desc id="dg4-desc">แล็ปท็อปเชื่อมต่อกับ bastion และการเชื่อมต่อไปยังปลายทางทำงานอยู่ภายใน ตรวจสอบ host key ของแต่ละเครื่องแยกกัน Private key ยังอยู่บนแล็ปท็อป</desc>
+          <defs><marker id="dg4-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="40" width="180" height="96" rx="8"/>
+          <text class="dg-head" x="110" y="76" text-anchor="middle">แล็ปท็อปของคุณ</text>
+          <text class="dg-small" x="110" y="102" text-anchor="middle">คีย์อยู่ที่นี่</text>
+          <text class="dg-small" x="110" y="122" text-anchor="middle">(agent หรือไฟล์คีย์)</text>
+          <rect class="dg-box" x="270" y="40" width="180" height="96" rx="8"/>
+          <text class="dg-head" x="360" y="76" text-anchor="middle">Bastion</text>
+          <text class="dg-mono" x="360" y="102" text-anchor="middle" data-i18n="skip">ams1-bastion</text>
+          <text class="dg-mono" x="360" y="122" text-anchor="middle" data-i18n="skip">203.0.113.10</text>
+          <rect class="dg-box" x="520" y="40" width="180" height="96" rx="8"/>
+          <rect class="dg-prod" x="520" y="40" width="180" height="96" rx="8"/>
+          <text class="dg-head" x="610" y="76" text-anchor="middle">ปลายทาง</text>
+          <text class="dg-mono" x="610" y="102" text-anchor="middle" data-i18n="skip">ams1-fw-prod-01</text>
+          <text class="dg-prod-text" x="610" y="122" text-anchor="middle">PROD</text>
+          <line class="dg-line" x1="200" y1="76" x2="266" y2="76" marker-end="url(#dg4-ah)"/>
+          <line class="dg-line" x1="450" y1="76" x2="516" y2="76" marker-end="url(#dg4-ah)"/>
+          <path class="dg-dash" d="M110,136 C110,210 610,210 610,140" marker-end="url(#dg4-ah)"/>
+          <text class="dg-ok-text" x="360" y="28" text-anchor="middle">ตรวจสอบ host key 1</text>
+          <text class="dg-small" x="360" y="176" text-anchor="middle">เซสชัน SSH ชั้นในแบบต้นทางถึงปลายทาง</text>
+          <text class="dg-small" x="360" y="240" text-anchor="middle">เซสชัน SSH ครั้งที่ 2 ทำงานภายในครั้งแรก: แล็ปท็อปของคุณตรวจสอบ host key 2 ไม่ใช่ bastion</text>
+          <text class="dg-ok-text" x="610" y="28" text-anchor="middle">ตรวจสอบ host key 2</text>
+        </svg>
+        <figcaption>เมื่อใช้ ProxyJump, bastion เพียงส่งต่อไบต์ แล็ปท็อปของคุณยืนยันตัวตนกับทั้งสองเครื่องและตรวจสอบ host key ทั้งคู่</figcaption>
+      </figure>
+      <p>วิธีนี้ดีกว่าการ SSH เข้า bastion แล้วพิมพ์ <code>ssh</code> อีกครั้งด้วย 3 เหตุผล Private key ไม่จำเป็นต้องอยู่บน bastion แล็ปท็อปตรวจสอบ host key ของปลายทางเอง และชื่อปลายทางถูกแปลงที่ฝั่ง bastion จึงใช้ชื่อ DNS ภายในได้ Agent forwarding (<code>-A</code>) เป็นวิธีเดิมในการเข้าถึง hop ที่ 2 และทำให้ทุกคนที่มีสิทธิ์ root บน bastion ใช้ agent ของคุณได้ระหว่างที่เชื่อมต่อ ใช้เมื่อจำเป็นเท่านั้น</p>
+
+      <h2 id="hostkeys">เมื่อ host key เปลี่ยนให้หยุดการเชื่อมต่อ</h2>
+      <p>ไม่ช้าก็เร็วคุณจะเห็นสิ่งนี้:</p>
+      <pre><code>@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@</code></pre>
+      <p>ปฏิกิริยาตามความเคยชินคือ <code>ssh-keygen -R hostname</code> แล้วเชื่อมต่อใหม่ ส่วนใหญ่สาเหตุเป็นเรื่องทั่วไป: เครื่องถูกติดตั้งใหม่หรือที่อยู่ถูกนำไปใช้กับ VM ใหม่ แต่คำว่า "ส่วนใหญ่" นี่แหละคือปัญหา ก่อนเอาคีย์เก่าออก ให้ตรวจสอบ fingerprint ใหม่ด้วยวิธีอื่น: จากคอนโซล ไฮเปอร์ไวเซอร์ หรือเพื่อนร่วมงานที่ติดตั้งใหม่ บนโฮสต์ <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> จะแสดงค่านี้</p>
+      <p>สำหรับ OpenSSH การตั้งค่า <code>StrictHostKeyChecking accept-new</code> เหมาะสมสำหรับระบบอัตโนมัติ: บันทึกคีย์ใหม่และยังปฏิเสธคีย์ที่เปลี่ยน <a class="src" href="#s-sshconfig">[2]</a> ส่วน <code>StrictHostKeyChecking no</code> ยอมให้คีย์ที่เปลี่ยนผ่านได้ อย่าใช้กับงานที่เกี่ยวข้องกับ production</p>
+
+      <h2 id="secrets">เก็บข้อมูลลับออกจากรายการทรัพยากร</h2>
+      <p>รายการทรัพยากรควรเรียบง่ายจนวางในทิกเก็ตได้ นั่นหมายถึงไม่มีรหัสผ่านอยู่ในรายการไม่ว่าในรูปแบบใด ใช้คีย์ร่วมกับ agent เมื่อทำได้ หากต้องใช้รหัสผ่าน เก็บในพวงกุญแจของ OS หรือตัวจัดการรหัสผ่าน แล้วให้เซสชันอ้างอิง</p>
+      <p>บัญชีที่แชร์ควรมีข้อมูลประจำตัวที่ตั้งชื่อไว้เพื่อให้หลายเซสชันอ้างอิง การหมุนเวียนรหัสผ่านจึงแก้เพียงครั้งเดียว ไม่ใช่ 300 ครั้ง Remote Desktop Connection Manager ของ Microsoft ทำเช่นนี้มาหลายปีด้วยโปรไฟล์ข้อมูลประจำตัว <a class="src" href="#s-rdcman">[3]</a> มองหาแนวคิดเดียวกันในเครื่องมือที่คุณใช้</p>
+
+      <h2 id="prod">ทำเครื่องหมาย production ให้เห็นชัดจนไม่พลาด</h2>
+      <p>ข้อผิดพลาดที่พบประจำไม่ใช่เรื่องซับซ้อน คุณเปิด 12 แท็บตอนเช้า แล้วตอนบ่ายพิมพ์คำสั่งเริ่มใหม่ในแท็บที่คิดว่าเป็น staging แท็บสีแดงช่วยได้ จนกระทั่งคุณตาบอดสี ภาพหน้าจอเป็นสีเทา หรือมีแท็บแดง 6 แท็บ</p>
+      <ul>
+        <li>แสดงสภาพแวดล้อมเป็นข้อความตรงที่สายตามอง: ชื่อแท็บ prompt และชื่อหน้าต่าง</li>
+        <li>ให้ถามก่อนวางข้อความบน production อย่างน้อยสำหรับการวางหลายบรรทัด</li>
+        <li>ปิดแท็บ production เมื่อเสร็จงาน แท็บ PROD ที่ปล่อยไว้เป็นเพียงกับดักที่รอเวลา</li>
+      </ul>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/editor-dark.png" aria-label="ดูหน้าต่างเต็ม: ตัวแก้ไขเซสชันที่เลือกสภาพแวดล้อม PROD และตัวอย่างคำสั่ง ssh แบบสด"><img src="/assets/crops/editor-detail.png" width="680" height="700" loading="lazy" decoding="async" alt="ตัวแก้ไขเซสชัน MyXterm สำหรับ web-eu-01: แท็บ SSH โฮสต์ 192.0.2.11 ผู้ใช้ deploy ลงชื่อเข้าใช้ด้วย SSH key หรือ agent ตั้งสภาพแวดล้อมเป็น PROD และตัวอย่างคำสั่ง ssh ด้านล่าง"></a><figcaption>สภาพแวดล้อมเป็นช่องข้อมูลของเซสชัน ตัวแก้ไขแสดงคำสั่ง ssh ที่เทียบเท่ากัน ข้อมูลสาธิตจำลอง <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="layout">เลย์เอาต์ที่ยังใช้ได้เมื่อมี 1,000 โฮสต์</h2>
+      <div class="table-wrap" role="region" aria-label="คำแนะนำการจัดรายการทรัพยากร" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">ส่วน</th><th scope="col">คำแนะนำ</th><th scope="col">ตัวอย่าง</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">แหล่งข้อมูลหลัก</th><td data-label="คำแนะนำ">ใช้รายการทรัพยากรหลักชุดเดียว ส่วนอื่นสร้างหรือนำเข้าจากรายการนั้น</td><td data-label="ตัวอย่าง">"โฮสต์มาจากไฟล์ส่งออก CMDB ให้แก้ไขที่นั่น"</td></tr>
+            <tr><th scope="row">ชื่อ</th><td data-label="คำแนะนำ">ไซต์ บทบาท สภาพแวดล้อม หมายเลข ใช้ตัวพิมพ์เล็กและขีดกลาง</td><td data-label="ตัวอย่าง"><code>fra2-db-stg-03</code></td></tr>
+            <tr><th scope="row">โฟลเดอร์</th><td data-label="คำแนะนำ">ตำแหน่งเท่านั้น สูงสุด 3 ระดับ</td><td data-label="ตัวอย่าง">ลูกค้า A / FRA2 / DMZ</td></tr>
+            <tr><th scope="row">สภาพแวดล้อม</th><td data-label="คำแนะนำ">แท็กแสดงเป็นคำ ไม่ใช่โฟลเดอร์</td><td data-label="ตัวอย่าง">PROD, STG, LAB</td></tr>
+            <tr><th scope="row">jump host</th><td data-label="คำแนะนำ">การตั้งค่าของเซสชันหรือโฟลเดอร์ ไม่ใช้ hop ที่ 2 ด้วยตนเอง</td><td data-label="ตัวอย่าง"><code>ProxyJump ams1-bastion</code></td></tr>
+            <tr><th scope="row">ข้อมูลประจำตัว</th><td data-label="คำแนะนำ">คีย์และ agent ก่อน รหัสผ่านในพวงกุญแจ อ้างอิงตามชื่อ</td><td data-label="ตัวอย่าง">"lab-admin" ใช้ใน 140 เซสชัน</td></tr>
+            <tr><th scope="row">host key</th><td data-label="คำแนะนำ">คีย์ที่เปลี่ยนหยุดการเชื่อมต่อ ตรวจสอบ fingerprint ใหม่ผ่านช่องทางอื่น</td><td data-label="ตัวอย่าง"><code>StrictHostKeyChecking accept-new</code></td></tr>
+            <tr><th scope="row">การจัดระเบียบ</th><td data-label="คำแนะนำ">ทุกไตรมาส ลบสิ่งที่ไม่มีใครเชื่อมต่อ</td><td data-label="ตัวอย่าง">VM ที่เลิกใช้แล้ว ช่วงที่อยู่ lab เก่า</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="tools">เครื่องมือทั่วไปจัดการโฟลเดอร์ การนำเข้า และรหัสผ่านอย่างไร</h2>
+      <p>กฎข้างต้นใช้ได้กับทุกเครื่องมือ แต่เครื่องมือทำให้บางอย่างง่ายและบางอย่างยุ่งยาก ก่อนนำ 1,000 โฮสต์เข้าเครื่องมือใด ให้ตรวจสอบ 3 สิ่ง: จัดรายการอย่างไร นำโฮสต์เข้าและออกอย่างไร และเก็บรหัสผ่านที่ไหน นี่คือข้อมูลจากหน้าเว็บของผู้ผลิตแต่ละราย</p>
+      <p data-i18n="fact" class="small muted">อ่านข้อมูลตามวันที่ใน <a href="#sources">แหล่งที่มา</a> ขีดกลางหมายถึงหน้าที่อ่านไม่ได้ระบุ ไม่ได้หมายความว่าเครื่องมือไม่มีความสามารถนั้น</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="โปรแกรม SSH และตัวจัดการการเชื่อมต่อจัดเซสชัน นำเข้าโฮสต์ และเก็บรหัสผ่านอย่างไร" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">เครื่องมือ</th><th scope="col">จัดระเบียบรายการ</th><th scope="col">นำโฮสต์เข้าและออก</th><th scope="col">รหัสผ่านและข้อมูลประจำตัว</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/th/putty-alternative">PuTTY</a></th><td data-label="จัดระเบียบ">เซสชันที่บันทึกใน Windows Registry หรือ <code>~/.putty</code> บน Unix <a class="src" href="#s-putty-faq">[4]</a> การจัดการเซสชันที่บันทึกจำนวนมากให้ง่ายขึ้นอยู่ในรายการสิ่งที่ต้องการ <a class="src" href="#s-putty-wish">[5]</a></td><td data-label="นำเข้าและส่งออก">บน Windows เซสชันอยู่ภายใต้คีย์ Registry เดียว <a class="src" href="#s-putty-ch4">[6]</a> ที่ <code>reg export</code> บันทึกเป็นไฟล์ได้</td><td data-label="รหัสผ่าน">ตั้งใจไม่จำรหัสผ่าน <a class="src" href="#s-putty-faq">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/th/mobaxterm-alternative">MobaXterm</a></th><td data-label="จัดระเบียบ">เซสชันในโฟลเดอร์ รุ่น Home ฟรีเก็บได้สูงสุด 12 รายการ <a class="src" href="#s-moba">[7]</a></td><td data-label="นำเข้าและส่งออก">เก็บไว้ในไฟล์ส่งออก <code>.mxtsessions</code> หรือ <code>MobaXterm.ini</code> (ที่ตัวนำเข้าของ MyXterm อ่าน)</td><td data-label="รหัสผ่าน">บันทึกรหัสผ่านและป้องกันด้วยรหัสผ่านหลัก <a class="src" href="#s-moba">[7]</a></td></tr>
+            <tr><th scope="row"><a href="/th/securecrt-alternative">SecureCRT</a></th><td data-label="จัดระเบียบ">เซสชันในโฟลเดอร์ หนึ่งไฟล์ต่อเซสชันในโฟลเดอร์ <code>Config</code></td><td data-label="นำเข้าและส่งออก">ไฟล์ส่งออกการตั้งค่าแบบ XML (ที่ตัวนำเข้าของ MyXterm อ่าน)</td><td data-label="รหัสผ่าน">-</td></tr>
+            <tr><th scope="row"><a href="/th/xshell-alternative">Xshell</a></th><td data-label="จัดระเบียบ">มุมมองโฟลเดอร์และโครงสร้างต้นไม้ในกล่องโต้ตอบ Sessions <a class="src" href="#s-xshell">[8]</a></td><td data-label="นำเข้าและส่งออก">นำเข้าและส่งออกเซสชัน <a class="src" href="#s-xshell">[8]</a></td><td data-label="รหัสผ่าน">ตัวช่วยจัดการคีย์พร้อมนำเข้าและส่งออกคีย์ และ agent Xagent <a class="src" href="#s-xshell">[8]</a></td></tr>
+            <tr><th scope="row"><a href="/th/termius-alternative">Termius</a></th><td data-label="จัดระเบียบ">-</td><td data-label="นำเข้าและส่งออก">ซิงค์ระหว่างมือถือและเดสก์ท็อปในแผน Pro <a class="src" href="#s-termius">[9]</a></td><td data-label="รหัสผ่าน">ห้องนิรภัยในเครื่องในแผนฟรี ห้องนิรภัยคลาวด์ส่วนตัวใน Pro และห้องนิรภัยทีมใน Team และ Business ที่ระบุว่าเข้ารหัสจากต้นทางถึงปลายทาง <a class="src" href="#s-termius">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/th/royal-ts-alternative">Royal TS / TSX</a></th><td data-label="จัดระเบียบ">เอกสารพร้อมโฟลเดอร์ ใช้สลับระหว่างแอป Windows, macOS และมือถือ <a class="src" href="#s-royal">[10]</a></td><td data-label="นำเข้าและส่งออก">แชร์รายการการเชื่อมต่อโดยไม่มีข้อมูลประจำตัวส่วนตัวผ่านทรัพยากรแชร์บนเครือข่าย ที่เก็บข้อมูลคลาวด์ หรือ Royal Server <a class="src" href="#s-royal">[10]</a></td><td data-label="รหัสผ่าน">ข้อมูลประจำตัวในตัว สืบทอดจากโฟลเดอร์ ผสานกับ LastPass และ KeePass <a class="src" href="#s-royal">[10]</a></td></tr>
+            <tr><th scope="row"><a href="/th/remote-desktop-manager-alternative">Remote Desktop Manager</a></th><td data-label="จัดระเบียบ">การเชื่อมต่อที่แชร์พร้อมควบคุมการเข้าถึงสำหรับทีม <a class="src" href="#s-rdm">[11]</a></td><td data-label="นำเข้าและส่งออก">-</td><td data-label="รหัสผ่าน">การจัดการรหัสผ่านในตัว KeePass, Bitwarden, 1Password, Keeper และอื่นๆ <a class="src" href="#s-rdm">[11]</a></td></tr>
+            <tr><th scope="row"><a href="/th/mremoteng-alternative">mRemoteNG</a></th><td data-label="จัดระเบียบ">-</td><td data-label="นำเข้าและส่งออก">นำเข้าจากไฟล์ XML หรือ CSV ของมัน, Active Directory หรือการสแกนพอร์ต nmap ส่งออกเป็น XML หรือ CSV <a class="src" href="#s-mrem-import">[12]</a></td><td data-label="รหัสผ่าน">สำหรับ SSH โปรแกรมส่งรหัสผ่านบนบรรทัดคำสั่งที่เรียกใช้ PuTTY ที่ให้มาด้วย ตามหน้าปัญหาที่ทราบ <a class="src" href="#s-mrem-issues">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/th/tabby-alternative">Tabby</a></th><td data-label="จัดระเบียบ">ตัวจัดการการเชื่อมต่อ SSH พร้อม jump host อัตโนมัติ <a class="src" href="#s-tabby">[14]</a></td><td data-label="นำเข้าและส่งออก">-</td><td data-label="รหัสผ่าน">คอนเทนเนอร์ที่เข้ารหัสในตัวสำหรับข้อมูลลับและการกำหนดค่า SSH <a class="src" href="#s-tabby">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/th/windterm-alternative">WindTerm</a></th><td data-label="จัดระเบียบ">-</td><td data-label="นำเข้าและส่งออก">ไม่มีตัวนำเข้าระบุใน README <a class="src" href="#s-windterm">[15]</a></td><td data-label="รหัสผ่าน">-</td></tr>
+            <tr><th scope="row"><a href="/th/electerm-alternative">electerm</a></th><td data-label="จัดระเบียบ">บุ๊กมาร์ก <a class="src" href="#s-electerm">[16]</a></td><td data-label="นำเข้าและส่งออก">ซิงค์บุ๊กมาร์กและการตั้งค่าไปยัง gist ลับของ GitHub หรือ Gitee, WebDAV, เซิร์ฟเวอร์ของคุณเอง หรือ electerm cloud <a class="src" href="#s-electerm">[16]</a></td><td data-label="รหัสผ่าน">-</td></tr>
+            <tr><th scope="row"><a href="/th/remmina-alternative">Remmina</a></th><td data-label="จัดระเบียบ">โปรไฟล์การเชื่อมต่อสำหรับ RDP, VNC, SPICE, X2Go และ SSH บน Linux <a class="src" href="#s-remmina">[17]</a></td><td data-label="นำเข้าและส่งออก">-</td><td data-label="รหัสผ่าน">-</td></tr>
+            <tr><th scope="row">Remote Desktop Connection Manager</th><td data-label="จัดระเบียบ">กลุ่มเซิร์ฟเวอร์ Windows เฉพาะ RDP <a class="src" href="#s-rdcman">[3]</a></td><td data-label="นำเข้าและส่งออก">-</td><td data-label="รหัสผ่าน">โปรไฟล์ข้อมูลประจำตัวที่ใช้ร่วมกันหลายเซิร์ฟเวอร์ รหัสผ่านที่เก็บเข้ารหัสด้วยข้อมูลประจำตัว Windows หรือใบรับรอง <a class="src" href="#s-rdcman">[3]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">มี 2 รูปแบบที่น่าสังเกต เครื่องมือสำหรับทีม (Royal TS, Remote Desktop Manager, Termius ในแผนเสียเงิน) แก้ปัญหา "แหล่งข้อมูลหลักแห่งเดียว" ด้วยการวางรายการทรัพยากรบนเซิร์ฟเวอร์หรือไฟล์ที่แชร์ เครื่องมือผู้ใช้คนเดียวปล่อยให้คุณจัดการเอง ส่วนการเก็บข้อมูลลับมีแนวทางต่างกันชัดเจน: บางตัวไม่เก็บเลย (PuTTY) บางตัวใช้ที่เก็บที่เข้ารหัสของตัวเอง และบางตัวส่งต่อหน้าที่ให้ตัวจัดการรหัสผ่าน ไม่ว่าคุณใช้ตัวใด ให้ตรวจว่ารายการที่ย้ายมาพร้อมรหัสผ่านหรือไม่ โดยปกติไม่ควร <a href="/th/alternatives">ดูการเปรียบเทียบฉบับเต็ม</a> สำหรับแพลตฟอร์ม ราคา และสัญญาอนุญาต</p>
+
+      <h2 id="myxterm">MyXterm จัดการสิ่งนี้อย่างไร</h2>
+      <p data-i18n="fact">MyXterm เป็นตัวจัดการการเชื่อมต่อและเทอร์มินัลฟรี โอเพนซอร์ส (Apache-2.0) สำหรับ macOS, Linux และ Windows <strong><data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน รุ่นสำหรับ macOS ลงลายเซ็นและผ่านการรับรองจาก Apple รุ่น Windows และ Linux ยังไม่ลงลายเซ็นโค้ด</strong> สิ่งที่มีสำหรับแนวคิดข้างต้น:</p>
+      <ul data-i18n="fact">
+        <li>โครงสร้างต้นไม้เซสชันพร้อมโฟลเดอร์ รายการโปรด ไอคอน ป้ายสภาพแวดล้อม และการค้นหาที่บันทึกไว้ จัดลำดับด้วยตนเองได้ ยังไม่มีค่าเริ่มต้นของโฟลเดอร์</li>
+        <li>นำเข้า <code>~/.ssh/config</code> โดยแปลค่าต่อโฮสต์แบบเดียวกับ ssh โฮสต์ที่ไม่สามารถอ่านเส้นทางอย่างแน่นอนจะถูกข้ามและระบุชื่อ ไม่ถูกนำเข้าโดยไม่มี jump host นำเข้าจาก MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm และอื่นๆ รวมถึงตาราง CSV</li>
+        <li>ลำดับ jump host พร้อมตรวจสอบ host key ของทุก hop เมื่อ host key เปลี่ยนจะหยุดทันที</li>
+        <li>ข้อมูลประจำตัวที่ตั้งชื่อ แชร์ผ่านหลายเซสชัน และเก็บในพวงกุญแจของ OS</li>
+        <li>แถบระบุตัวตนในทุกบานหน้าต่าง และระบบป้องกันการวางที่ถามก่อนวางข้อความที่มีตัวแบ่งบรรทัดใน PROD</li>
+        <li>วันที่และผลการเชื่อมต่อล่าสุดในโครงสร้างต้นไม้ เพื่อหารายการที่ใช้ไม่ได้</li>
+        <li>ไม่มีตัวนำเข้าสำหรับ Royal TS และ Remote Desktop Manager ซึ่งไม่ได้เผยแพร่รูปแบบไฟล์ส่งออก นำโฮสต์เหล่านั้นมาผ่านตาราง CSV <q>เพิ่มหลายเซสชัน…</q> สร้างเซสชันจากรายการที่วางหรือช่วงเช่น <code>10.0.0.1-20</code></li>
+      </ul>
+      <p>หากอยากรู้ว่าตัวจัดการการเชื่อมต่อคืออะไร ดู <a href="/th/articles/what-is-a-connection-manager">ตัวจัดการการเชื่อมต่อคืออะไร?</a> อุปกรณ์เครือข่ายมีปัญหาเฉพาะตัว: <a href="/th/docs/guides/network-engineer-ssh-serial-telnet">พอร์ตอนุกรม Telnet และคำสั่งแบบกลุ่ม</a></p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-1">
+        <h3 id="faq-manage-1">ฉันจะจัดการการเชื่อมต่อ SSH หลายร้อยรายการได้อย่างไร?</h3>
+        <p>เลือกหนึ่งรายการทรัพยากรเป็นแหล่งข้อมูลหลัก ตั้งชื่อโฮสต์ตามไซต์ บทบาท สภาพแวดล้อม และหมายเลข ใช้โฟลเดอร์ระบุตำแหน่งและแท็กระบุสภาพแวดล้อม เก็บ jump host และข้อมูลประจำตัวเป็นการตั้งค่าของแต่ละเซสชันหรือโฟลเดอร์</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-2">
+        <h3 id="faq-manage-2">ควรใช้ ~/.ssh/config หรือตัวจัดการการเชื่อมต่อแบบ GUI?</h3>
+        <p>ใช้ ~/.ssh/config ถ้าโฮสต์ทั้งหมดใช้ SSH และทีมตรวจสอบการเปลี่ยนแปลงเป็นข้อความ ใช้ตัวจัดการการเชื่อมต่อเมื่อรายการรวม RDP, VNC, พอร์ตอนุกรม หรือ Telnet หรือเมื่อต้องการค้นหา ทำเครื่องหมายสภาพแวดล้อม และนำเข้า หลายทีมเก็บไฟล์กำหนดค่าเป็นหลักแล้วนำเข้า</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-3">
+        <h3 id="faq-manage-3">ฉันจะเชื่อมต่อผ่าน jump host ได้อย่างไร?</h3>
+        <p>ใช้ ProxyJump: ssh -J user@bastion user@target บนบรรทัดคำสั่ง หรือบรรทัด ProxyJump ใน ~/.ssh/config แล็ปท็อปของคุณจะตรวจสอบ host key ทั้งสอง และไม่ต้องคัดลอก private key ไปยัง bastion</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-4">
+        <h3 id="faq-manage-4">ควรทำอย่างไรเมื่อ SSH แจ้งว่าตัวระบุโฮสต์ระยะไกลเปลี่ยนไป?</h3>
+        <p>หยุดและตรวจสอบ fingerprint ใหม่ด้วยวิธีอื่น เช่น จากคอนโซลหรือกับคนที่ติดตั้งโฮสต์ใหม่ จากนั้นจึงลบรายการเก่าด้วย ssh-keygen -R แล้วเชื่อมต่ออีกครั้ง</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-5">
+        <h3 id="faq-manage-5">ควรเก็บรหัสผ่าน SSH ที่ไหน?</h3>
+        <p>ไม่ใช่ในรายการเซสชัน ใช้คีย์ร่วมกับ agent เมื่อทำได้ เก็บรหัสผ่านในพวงกุญแจของระบบปฏิบัติการหรือตัวจัดการรหัสผ่าน แล้วอ้างอิงตามชื่อจากเซสชันที่ต้องใช้</p>
+      </section>
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านแหล่งที่มา 1 ถึง 3 เมื่อ 1 ธันวาคม 2026 ส่วนอื่นอ่านตามวันที่ที่ระบุ ข้อมูลฝั่ง MyXterm อธิบายรุ่น 1.0.0 <a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a> ระบุความคืบหน้าของแต่ละฟังก์ชัน</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ssh73">บันทึกประจำรุ่น OpenSSH 7.3 (Include, ProxyJump): <a href="https://www.openssh.org/txt/release-7.3">openssh.org/txt/release-7.3</a></li>
+        <li id="s-sshconfig">OpenSSH <code>ssh_config(5)</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-rdcman">Remote Desktop Connection Manager ของ Microsoft Sysinternals: <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/rdcman">learn.microsoft.com/en-us/sysinternals/downloads/rdcman</a></li>
+        <li id="s-putty-faq">PuTTY FAQ, A.2.2 (รหัสผ่าน) และ A.5.2 (ตำแหน่งเก็บข้อมูล) อ่าน 28 พฤศจิกายน 2026: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
+        <li id="s-putty-wish">รายการสิ่งที่ต้องการของ PuTTY (many-sessions) อ่าน 28 พฤศจิกายน 2026: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/wishlist/">chiark.greenend.org.uk/~sgtatham/putty/wishlist</a></li>
+        <li id="s-putty-ch4">คู่มือ PuTTY, §4.1.2 (เซสชันที่บันทึกใน Registry) อ่าน 28 พฤศจิกายน 2026: <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+        <li id="s-moba">การดาวน์โหลดและรุ่น MobaXterm อ่าน 27 พฤศจิกายน 2026: <a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
+        <li id="s-xshell">ฟีเจอร์และข้อมูลจำเพาะ Xshell อ่าน 28 พฤศจิกายน 2026: <a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a></li>
+        <li id="s-termius">หน้าหลักและหน้าราคา Termius อ่าน 28 พฤศจิกายน 2026: <a href="https://termius.com/">termius.com</a>, <a href="https://termius.com/pricing">termius.com/pricing</a></li>
+        <li id="s-royal">Royal TS สำหรับ Windows ฟีเจอร์และรุ่น อ่าน 28 พฤศจิกายน 2026: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a></li>
+        <li id="s-rdm">หน้าผลิตภัณฑ์ Remote Desktop Manager อ่าน 28 พฤศจิกายน 2026: <a href="https://devolutions.net/remote-desktop-manager/">devolutions.net/remote-desktop-manager</a></li>
+        <li id="s-mrem-import">เอกสาร mRemoteNG เรื่องนำเข้าและส่งออก อ่าน 1 ธันวาคม 2026: <a href="https://mremoteng.readthedocs.io/en/latest/user_interface/import_export.html">mremoteng.readthedocs.io/en/latest/user_interface/import_export.html</a></li>
+        <li id="s-mrem-issues">เอกสาร mRemoteNG เรื่องปัญหาที่ทราบ อ่าน 1 ธันวาคม 2026: <a href="https://mremoteng.readthedocs.io/en/latest/known_issues.html">mremoteng.readthedocs.io/en/latest/known_issues.html</a></li>
+        <li id="s-tabby">Repository และ README ของ Tabby อ่าน 2 ธันวาคม 2026: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-windterm">Repository และ README ของ WindTerm อ่าน 2 ธันวาคม 2026: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-electerm">Repository และ README ของ electerm อ่าน 1 ธันวาคม 2026: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-remmina">Repository และ README ของ Remmina อ่าน 1 ธันวาคม 2026: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/docs/guides/manage-many-ssh-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/guides/manage-many-ssh-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/guides/manage-many-ssh-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/guides/manage-many-ssh-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/guides/manage-many-ssh-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/guides/manage-many-ssh-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/guides/manage-many-ssh-sessions" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/guides/manage-many-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/guides/manage-many-ssh-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/guides/manage-many-ssh-sessions" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/docs/guides/manage-many-ssh-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/guides/manage-many-ssh-sessions" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/guides/manage-many-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>PuTTY, Termius, Tabby, SecureCRT, Xshell, Royal TS, Remote Desktop Manager, mRemoteNG, Remmina, WindTerm, electerm และ Windows Terminal เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านี้ กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

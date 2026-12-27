@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ロードマップ: 完了したもの、1.0 以降の予定 | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="MyXterm 1.0 の変更点、追跡対象の機能のうち動作するものの数、ユーザーの要望、1.0 以降の予定。無料で有料版はありません。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/roadmap">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/roadmap">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/roadmap">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/roadmap">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/roadmap">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/roadmap">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/roadmap">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/roadmap">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/roadmap">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/roadmap">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/roadmap">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/roadmap">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/roadmap">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/roadmap">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/roadmap">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ロードマップ: 完了したもの、1.0 以降の予定 | MyXterm">
+  <meta data-i18n="fact" property="og:description" content="MyXterm 1.0 の変更点、追跡対象の機能のうち動作するものの数、ユーザーの要望、1.0 以降の予定。無料で有料版はありません。">
+  <meta property="og:url" content="https://myxterm.org/ja/roadmap">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ロードマップ: 完了したもの、1.0 以降の予定 | MyXterm">
+  <meta data-i18n="fact" name="twitter:description" content="MyXterm 1.0 の変更点、追跡対象の機能のうち動作するものの数、ユーザーの要望、1.0 以降の予定。無料で有料版はありません。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap" aria-current="page">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/roadmap" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/roadmap" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/roadmap" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/roadmap" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/roadmap" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/roadmap" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/roadmap" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/roadmap" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/roadmap" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/roadmap" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/roadmap" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/roadmap" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <h1>ロードマップ</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm は macOS、Linux、Windows 向けの無料のオープンソース SSH クライアント兼接続マネージャーです。<data class="rel" value="v1.0.1">v1.0.1</data> が現在の安定版です。<a href="/ja/docs/changelog#v1.0.0-limitations">既知の制約</a> はリリースノートに掲載しています。このページでは各リリースの変更点、ユーザーの要望、1.0 以降の予定を紹介します。予定の日付は決めておらず、すべての機能が無料です。</p>
+      <p data-i18n="fact">項目横のステータスは <a href="/ja/docs/features">ID 別の機能ステータス</a> に基づきます。<q>一部対応</q> は動作するものの、仕様のすべてが実装されたわけではないことを示します。</p>
+
+      <nav class="faq-index" aria-label="このページの目次"><h2>このページの目次</h2><ul><li><a href="#today">現在利用できる機能</a></li><li><a href="#next">1.0 以降の予定</a></li><li><a href="#later">将来 (時期未定)</a></li><li><a href="#done-1-0-0">1.0.0 で完了</a></li><li><a href="#done-0-1-5">0.1.5 で完了</a></li><li><a href="#done-0-1-3">0.1.3 で完了</a></li><li><a href="#done-0-1-2">0.1.2 で完了</a></li><li><a href="#done-0-1-1">0.1.1 で完了</a></li><li><a href="#done">0.1.0 で完了</a></li><li><a href="#feedback">ユーザーのフィードバックから</a></li><li><a href="#rc">リリース候補版テストで判明</a></li><li><a href="#wont">行わないこと</a></li><li><a href="#matters">重視する点をお聞かせください</a></li></ul></nav>
+
+      <section data-i18n="fact" aria-labelledby="today">
+        <div class="section-head">
+          <h2 id="today">現在利用できる機能</h2>
+        </div>
+        <p><a href="/ja/features">MyXterm でできること</a> では、機能を作業別に説明し、場所と制約を紹介しています。ターミナル、SSH、ファイル、リモートデスクトップ、セッションとインポート、サーバーとコンテナー、トンネル、複数ホストの同時操作、安全性、バックアップ、AI エージェントです。</p>
+        <h3 id="numbers">数字で見る機能ステータス</h3>
+        <p>すべての機能は <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> に受け入れ基準とともに記録しています。これらの数字はサイトのビルドごとにそのファイルから集計されます。</p>
+        <dl class="facts">
+          <dt>追跡対象機能</dt><dd><data class="fcount" value="total">270</data></dd>
+          <dt>実装済み</dt><dd><data class="fcount" value="implemented">40</data></dd>
+          <dt>一部対応</dt><dd><data class="fcount" value="partial">140</data> (動作しますが、仕様のすべてが実装されたわけではありません)</dd>
+          <dt>作業中</dt><dd><data class="fcount" value="in_progress">13</data></dd>
+          <dt>計画中</dt><dd><data class="fcount" value="planned">77</data></dd>
+          <dt>検証済み</dt><dd><data class="fcount" value="verified">0</data> (実装済みで、機能の対象となるすべてのシステムでテスト合格)</dd>
+        </dl>
+        <p><a href="/ja/docs/features">ID 別の機能ステータス</a></p>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="next">
+        <h2 id="next">1.0 以降の予定</h2>
+        <p>報告されたバグの修正は新機能に優先します。その後、次の機能を予定しています。いずれも時期は未定です。</p>
+        <ol>
+          <li><strong>セッションの記録と再生</strong> <span class="st st-planned">計画中</span> <span class="id">REC-001</span></li>
+          <li><strong>アプリロック</strong> <span class="st st-planned">計画中</span> <span class="id">APP-110</span>: 一定時間操作がないとウィンドウを非表示にし、セッションを維持したままシステムのサインインでロック解除</li>
+          <li><strong>専用ウィンドウを持たない Windows 向け X サーバー</strong> <span class="st st-partial">一部対応</span> <span class="id">SSH-018</span>: 現在の X サーバーは実験的なもので、サーバー上のプログラムから画面全体を参照できるため、信頼できるサーバー専用です。次の版ではその状況の解消を目指します</li>
+        </ol>
+        <h3>着手済み、未完了</h3>
+        <ul>
+          <li>Linux で 1 つのリモートデスクトップを複数モニターに表示。現在は macOS と Windows で対応 <span class="st st-partial">一部対応</span> <span class="id">PROTO-105</span></li>
+          <li>VNC: クリップボード、ファイル転送、パスワードの記憶 <span class="st st-in_progress">開発中</span> <span class="id">PROTO-004</span></li>
+          <li>サインイン時に 1Password、Bitwarden、KeePassXC のパスワードを利用。現時点では設定とテストのみ可能 <span class="st st-partial">一部対応</span> <span class="id">VAULT-102</span></li>
+          <li>Windows で MCP 経由の AI エージェント。現在は macOS と Linux のプレビュー機能 <span class="st st-in_progress">開発中</span> <span class="id">MCP-001</span></li>
+          <li>Windows と Linux で機器の Web ページをタブ表示。現在は macOS のみ <span class="id">PROTO-008</span></li>
+          <li>Kubernetes Pod へのポート転送と、自分のコンピューターのコンテナー <span class="st st-in_progress">開発中</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
+          <li>現在のスニペットに加えてマクロ <span class="st st-partial">一部対応</span> <span class="id">AUTO-001</span></li>
+        </ul>
+        <h3>プログラム周辺の機能</h3>
+        <ul>
+          <li>Windows と Linux のコード署名付きパッケージ (macOS ビルドは署名および公証済み)</li>
+          <li>外部セキュリティレビュー。現時点では未実施です。</li>
+          <li>再現可能なパフォーマンス測定値 <span class="st st-planned">計画中</span> <span class="id">BENCH-001</span></li>
+          <li>ターミナルのスクリーンリーダー対応 <span class="st st-planned">計画中</span> <span class="id">TERM-013</span></li>
+          <li>Windows ARM64 対応、Ubuntu 20.04 などの古いシステム向け Linux ビルド</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="later">
+        <h2 id="later">将来 (時期未定)</h2>
+        <p>ここにある項目はすべて計画段階で、日付も確約もありません。ユーザーの要望に応じた順序で段階的に構築します。すべて無料で、アカウント、必須のクラウド、テレメトリーはありません。ネットワークと通信する機能はユーザーが有効化するまで無効です。</p>
+        <h3>サインイン</h3>
+        <ul>
+          <li>FIDO2 セキュリティキー <span class="st st-planned">計画中</span> <span class="id">SSH-007</span> とスマートカード <span class="st st-planned">計画中</span> <span class="id">SSH-105</span></li>
+          <li>組み込み SSH エンジンの Kerberos 対応 <span class="st st-planned">計画中</span> <span class="id">SSH-110</span></li>
+          <li>キーチェーンのほかに選択できるパスワード用暗号化ファイル <span class="st st-partial">一部対応</span> <span class="id">VAULT-002</span></li>
+        </ul>
+        <h3>リモートデスクトップ</h3>
+        <ul>
+          <li>Apple Remote Desktop (画面共有) セッション <span class="st st-planned">計画中</span> <span class="id">PROTO-109</span></li>
+          <li>RDP の追加機能: マイクとプリンター (音声と共有フォルダーは 1.0.0 で対応) <span class="st st-partial">一部対応</span> <span class="id">PROTO-107</span></li>
+        </ul>
+        <h3>追加のプロトコルとファイル転送</h3>
+        <ul>
+          <li>SFTP 非対応機器のフォールバックだけでなく、通常の選択肢として SCP を提供 <span class="st st-partial">一部対応</span> <span class="id">SFTP-002</span></li>
+          <li>WebDAV 対応 <span class="st st-planned">計画中</span> <span class="id">PROTO-110</span></li>
+          <li>WinRM (PowerShell リモート処理) <span class="st st-planned">計画中</span> <span class="id">PROTO-111</span></li>
+        </ul>
+        <h3>コンテナーと仮想化</h3>
+        <ul>
+          <li>Hyper-V と VMware <span class="st st-in_progress">開発中</span> <span class="id">VIRT-001</span></li>
+        </ul>
+        <h3>データベース</h3>
+        <ul>
+          <li>SSH トンネル経由で PostgreSQL、MySQL と MariaDB、SQL Server、Oracle、ClickHouse、MongoDB に対応するデータベースクライアント <span class="st st-planned">計画中</span> <span class="id">DB-001</span></li>
+        </ul>
+        <h3>サーバーの可視化とツール</h3>
+        <ul>
+          <li>追加のネットワークツール: MTR、TLS インスペクション、サブネット計算、DNS レコード (ping、traceroute、DNS 検索、ポートチェック、Wake-on-LAN は対応済み) <span class="st st-partial">一部対応</span> <span class="id">TOOL-001</span></li>
+          <li>組み込みエディターと差分ビュー <span class="st st-planned">計画中</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
+        </ul>
+        <h3>拡張性</h3>
+        <ul>
+          <li>プラグイン: 分離、サンドボックス化、ケイパビリティベース (WebAssembly が最有力候補)。まず Git に対応 <span class="st st-planned">計画中</span> <span class="id">PLUG-001</span></li>
+          <li>コマンドライン (アドレス、スニペット、完了時終了) と出力トリガーの追加機能 <span class="st st-partial">一部対応</span> <span class="id">API-101</span> <span class="id">AUTO-101</span></li>
+          <li>REST と HTTP クライアント <span class="st st-planned">計画中</span> <span class="id">HTTP-001</span></li>
+          <li>エディター連携: IDE 向けプラグイン <span class="st st-planned">計画中</span> <span class="id">IDE-001</span></li>
+        </ul>
+        <h3>デバイスとチーム</h3>
+        <ul>
+          <li>iOS と Android 向けモバイルアプリ <span class="st st-planned">計画中</span> <span class="id">MOB-001</span></li>
+          <li>WebDAV または git 経由の同期、および設定とワークスペースの同期 (フォルダー経由のセッション同期は 1.0.0 で対応) <span class="st st-partial">一部対応</span> <span class="id">SYNC-001</span></li>
+          <li>共有フォルダーまたは Web アドレスからリンクしたセッション一覧 <span class="st st-planned">計画中</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span></li>
+          <li>デバイス間の直接転送 <span class="st st-planned">計画中</span> <span class="id">XFER-104</span></li>
+          <li>自分の ID プロバイダーを利用したシングルサインオン (SAML と OIDC) <span class="st st-planned">計画中</span> <span class="id">ENT-103</span></li>
+          <li>特権アクセスの記録と監査エクスポート <span class="st st-planned">計画中</span> <span class="id">ENT-104</span></li>
+          <li>ネイティブ話者によるインターフェース翻訳の確認 <span class="st st-partial">一部対応</span> <span class="id">APP-111</span></li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" id="planned-0-1-6" aria-labelledby="done-1-0-0">
+        <h2 id="done-1-0-0">1.0.0 で完了</h2>
+        <p>2026 年 12 月 27 日公開 (<a href="/ja/docs/changelog#v1.0.0">リリースノート</a>、<a href="/ja/news/myxterm-1-0-0">ニュース</a>)。当初は 0.1.6 として発表していました。</p>
+        <ul>
+          <li><strong>インポート:</strong> Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、KiTTY、SuperPuTTY、Remote Desktop Connection Manager、CSV テーブル。希望する場合は MobaXterm からシステムのキーチェーンへのパスワードインポート</li>
+          <li><strong>サーバー:</strong> ホストモニター、docker と podman コンテナー、前面のホストの tmux セッション</li>
+          <li><strong>SSH:</strong> キーチェーンのワンタイムコード、証明書、暗号化 PuTTY 鍵、接続失敗の段階表示。Windows 向けの実験的な X サーバー (既定で無効)</li>
+          <li><strong>ファイル:</strong> 一時停止、再開、再試行、プレビュー、2 フォルダー比較、root 権限でのファイル操作、小さなファイルを含むフォルダーを 1 ストリームで転送。FTP、FTPS、S3 (<a href="https://github.com/adramelech/MyXterm/issues/474">#474</a>)</li>
+          <li><strong>リモートデスクトップ:</strong> <a href="/ja/articles/rd-gateway-client-mac-windows-linux">Remote Desktop Gateway</a>、<a href="/ja/articles/rdp-multiple-monitors-mac-windows">複数モニター</a> で 1 つのデスクトップを表示、音声と共有フォルダー (両方とも既定で無効)、125 % などの倍率で鮮明な画面 (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>)、Windows キー (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>)、パスワードなしのアカウント (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>)</li>
+          <li><strong>セッション:</strong> サイドバーのドラッグによるサイズ変更、フォルダーの順序と見出し (<a href="https://github.com/adramelech/MyXterm/issues/448">#448</a>)、開いているタブへの 1 クリック移動 (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>)、保存済み検索、コマンドラインからのセッションとワークスペース (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>)、ユーザー名を尋ねる機能 (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>)</li>
+          <li><strong>ターミナル:</strong> スニペットとコマンドパネル (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>)、独自のハイライト、行ごとの時刻、長い行の折り返しなし表示、コピーモード、コマンド候補 (既定で無効)、<code>/etc/shells</code> の全シェル (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>)</li>
+          <li><strong>タブ:</strong> タブをターミナルにドラッグして分割 (<a href="https://github.com/adramelech/MyXterm/issues/213">#213</a>)、または外にドラッグして専用ウィンドウを作成 (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>)</li>
+          <li><strong>外観とキー:</strong> 背景画像と独自のキーボードショートカット (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>)</li>
+          <li><strong>ユーザーデータ:</strong> バックアップ、最近削除したセッション、自分のフォルダー経由の同期 (既定で無効)、オフラインモード</li>
+          <li><strong>ファイルサーバー:</strong> TFTP または HTTP 経由の <a href="/ja/articles/tftp-server-router-switch-firmware">ネットワーク機器向けフォルダー</a>。起動するまで無効</li>
+          <li><strong>ネットワークスキャン:</strong> <a href="/ja/articles/find-devices-open-ports-network">ネットワーク内で応答するホストとポート</a> をセッションから 1 クリックで確認</li>
+          <li><strong>Tailscale:</strong> 接続可能な <a href="/ja/articles/tailscale-devices-ssh-client">ネットワーク内のデバイス</a> を一覧表示</li>
+          <li><strong>Kubernetes:</strong> SSH 経由のホストから <a href="/ja/articles/kubernetes-pod-shell-without-kubectl">Pod のシェルとログ</a>、再起動と削除</li>
+          <li><strong>tmux:</strong> <a href="/ja/articles/tmux-windows-as-tabs">セッションの各ウィンドウを専用タブで表示</a>、そのペインを分割表示</li>
+          <li><strong>パケットキャプチャ:</strong> このコンピューターまたは <a href="/ja/articles/packet-capture-remote-server-wireshark">SSH 経由のホスト上</a> で実行し、Wireshark 用ファイルに保存</li>
+          <li><strong>チームフォルダー:</strong> チームがすでに持つ <a href="/ja/articles/team-folders-shared-ssh-sessions">フォルダー経由のセッション共有</a>。パスワードは一切共有しない</li>
+          <li><strong>Proxmox:</strong> <a href="/ja/articles/proxmox-client-mac-windows-linux">サーバーの仮想マシンとコンテナー</a> の状態、起動、シャットダウン、各マシンへのセッション</li>
+          <li><strong>修正:</strong> nano と emacs の Alt ショートカット (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>)、独自の鍵でサインインする踏み台ホスト (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>)、密集した分割内のペインを閉じる操作 (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>)、MobaXterm からのキリル文字名 (<a href="https://github.com/adramelech/MyXterm/issues/431">#431</a>)、証明書がない TurboVNC サーバー (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>)</li>
+          <li><strong>1.0.1 以降:</strong> Windows のポータブル版をプログラム内から更新 (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>)</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="done-0-1-5">
+        <h2 id="done-0-1-5">0.1.5 で完了</h2>
+        <p>2026 年 12 月 20 日公開 (<a href="/ja/docs/changelog#v0.1.5">リリースノート</a>、<a href="/ja/news/myxterm-0-1-5">ニュース</a>)。</p>
+        <ul>
+          <li><strong>インターフェース:</strong> 7 言語を追加 (<a href="https://github.com/adramelech/MyXterm/issues/305">#305</a>)、100～200 % のサイズ (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>)、専用ウィンドウでタブ表示 (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>)、セッションとフォルダーのアイコン (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>)</li>
+          <li><strong>SSH:</strong> セッションと一緒に保存される転送と、パスワードやコードを要求するトンネル (<a href="https://github.com/adramelech/MyXterm/issues/335">#335</a>)、古いスイッチ向けのセッション別旧式アルゴリズム (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>)、再サインインなしのタブ複製</li>
+          <li><strong>ファイル:</strong> 複数のファイルとフォルダー全体を一度に転送 (<a href="https://github.com/adramelech/MyXterm/issues/369">#369</a>)、好みのエディターで編集、任意のダウンロードフォルダー (<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>)</li>
+          <li><strong>ターミナル:</strong> 右クリックでコピーまたは貼り付け (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>)、貼り付け前に編集 (<a href="https://github.com/adramelech/MyXterm/issues/302">#302</a>)、Windows の管理者シェルに ADMIN を表示 (<a href="https://github.com/adramelech/MyXterm/issues/360">#360</a>)</li>
+          <li><strong>その他:</strong> macOS のタブで機器の Web ページを表示 (<a href="https://github.com/adramelech/MyXterm/issues/301">#301</a>)、macOS と Linux の MCP 経由 AI エージェントのプレビュー (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>)、64 ビット ARM 向け Linux パッケージ</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="done-0-1-3">
+        <h2 id="done-0-1-3">0.1.3 で完了</h2>
+        <p>0.1.2 以降のユーザーの要望、2026 年 12 月 14 日公開 (<a href="/ja/docs/changelog#v0.1.3">リリースノート</a>)。現時点ではほとんどが自動テストのみで、手動確認項目はリリースノートに記載しています。</p>
+        <ul>
+          <li><strong>Windows:</strong> Windows 10 1809 と 2004 より前のその他のリリースで、マウスによるウィンドウの移動、サイズ変更、最小化、終了が再び可能に (<a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>)。全 Windows バージョンで MyXterm の上部行で移動可能 (<a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>)。フォントのスムージングが無効でもターミナルのテキストが鮮明に (<a href="https://github.com/adramelech/MyXterm/issues/277">#277</a>)</li>
+          <li><strong>レイアウトの記憶:</strong> ホストの表示 (リストまたはカード)、閉じたファイルパネル、非表示のセッションサイドバーを再起動後に復元 (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>)</li>
+          <li><strong>ターミナル設定:</strong> Windows で Consolas と Cascadia Mono が優先されるフォント選択、フォントサイズと配色 (<a href="https://github.com/adramelech/MyXterm/issues/311">#311</a>、<a href="https://github.com/adramelech/MyXterm/issues/225">#225</a>)、独自の ANSI 16 色 (<a href="https://github.com/adramelech/MyXterm/issues/238">#238</a>)、セッション別のターミナルタイプ (例: <code>vt100</code>) (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>)、Ctrl + ホイールでズーム (<a href="https://github.com/adramelech/MyXterm/issues/278">#278</a>)</li>
+          <li><strong>キーとマウス:</strong> 任意で Windows と Linux の Ctrl+C でコピー、Ctrl+V で貼り付け (<a href="https://github.com/adramelech/MyXterm/issues/302">#302</a>)、Ctrl+PgUp / Ctrl+PgDn が vim、tmux、mc に届く (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>)、選択範囲を端より外にドラッグするとターミナルがスクロール (<a href="https://github.com/adramelech/MyXterm/issues/275">#275</a>)、中央クリックで保存済みセッションを新しいタブで開く (<a href="https://github.com/adramelech/MyXterm/issues/259">#259</a>)</li>
+          <li><strong>より安全で迅速な終了と貼り付け:</strong> 貼り付け確認にテキストを表示 (<a href="https://github.com/adramelech/MyXterm/issues/226">#226</a>)、PROD を除いて確認なしで接続中タブを閉じる (<a href="https://github.com/adramelech/MyXterm/issues/227">#227</a>)</li>
+          <li><strong>セッション:</strong> 保存済みセッションを手動で並べ替え (<a href="https://github.com/adramelech/MyXterm/issues/228">#228</a>)、<code>@</code> を含む SSH ユーザー名 (<a href="https://github.com/adramelech/MyXterm/issues/261">#261</a>)、両 SSH エンジンでサインイン後に <code>su -</code> または <code>sudo -i</code> で root に昇格 (<a href="https://github.com/adramelech/MyXterm/issues/292">#292</a>)</li>
+          <li><strong>RDP と VNC:</strong> RDP キープアライブ (<a href="https://github.com/adramelech/MyXterm/issues/288">#288</a>)、VNC は既定で MyXterm タブ内に開き、SSH トンネル経由にも対応。手動検証は macOS のみ</li>
+          <li><strong>更新とパッケージ:</strong> 更新チェックは既定で有効で、新しい更新を通知。Chocolatey パッケージ (<code>choco install myxterm</code>)</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="done-0-1-2">
+        <h2 id="done-0-1-2">0.1.2 で完了</h2>
+        <p>0.1.0 と 0.1.1 以降にユーザーから報告された問題の修正。2026 年 12 月 12 日公開 (<a href="/ja/docs/changelog#v0.1.2">リリースノート</a>)。</p>
+        <ul>
+          <li><strong>ターミナルプログラムでのマウス:</strong> Midnight Commander、htop、vim、tmux がクリック、ドラッグ、ホイールを受け取る。Shift を押しながら従来どおりテキストを選択 (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>)。Windows 11、Linux、macOS で手動確認済み</li>
+          <li><strong><code>~/.ssh/config</code> の踏み台ホスト:</strong> <code>ProxyCommand</code>、ワイルドカードブロック、<code>Match</code> を <code>ssh</code> と同様に解決し、経路が不明なホストは通知付きで除外 (<a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>)</li>
+          <li><strong>ファイルパネル:</strong> シェルがフォルダーを報告しない Linux サーバーでもターミナルのフォルダーに追従 (<a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>)</li>
+          <li><strong>MobaXterm インポート:</strong> RDP と VNC セッションにも対応し、資格情報が保存されているセッションの正しいユーザー名を取得</li>
+          <li><strong>ウィンドウ:</strong> サイズと位置を記憶し、小さな画面や拡大表示にも収まる (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>、<a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>)。ツールページがスクロール可能になりスクロールバーを表示 (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>、<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>)。ダークテーマでトンネルページが読みやすく (<a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>)</li>
+          <li><strong>RDP:</strong> リモートデスクトップライセンスを持つ Windows サーバーへの接続 (Windows 11 から手動確認済み)。リモート側で修飾キーが押されたままにならない</li>
+          <li><strong>Windows のシリアル:</strong> ポートのデータ待機中も入力が止まらない (<a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>)。自動テスト済み、実際の COM ポートでは未検証</li>
+          <li><strong>Microsoft Store パッケージ:</strong> Store の仮想化ポリシーに従い、Windows 11 が必要</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="done-0-1-1">
+        <h2 id="done-0-1-1">0.1.1 で完了</h2>
+        <p>0.1.0 の小規模アップデート。2026 年 12 月 7 日公開 (<a href="/ja/news/myxterm-0-1-1-terminal-scrollbar">ニュース</a>、<a href="/ja/docs/changelog#v0.1.1">リリースノート</a>)。</p>
+        <ul>
+          <li><strong>ターミナルのスクロールバー:</strong> ターミナル右端にスクロールバーを重ね、Shift+PgUp / Shift+PgDn でスクロールバックを 1 ページずつ移動 (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>)。自動テスト済み、どの OS でも手動確認は未実施</li>
+          <li><strong>Windows の新規タブ:</strong> 新しいローカルタブで初めからスクロールバーや空の履歴が表示されない。CI の実 Windows コンソールを含む自動テスト済み、手動確認は未実施</li>
+          <li><strong>スクロールバーのドラッグ:</strong> つまみが押したままのドラッグに追従し、リモートデスクトップセッションと自動化ツールからの入力にも対応。自動テスト済み、手動確認は未実施</li>
+          <li><strong>Intel Mac:</strong> リリースワークフローで別個の Intel (x86_64) パッケージもビルド。CI での起動確認のみで、Intel Mac での手動確認は未実施</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="done">
+        <h2 id="done">0.1.0 で完了</h2>
+        <p>0.1.0 前に各リリース候補版で追加された機能です。RC1 以降、各リリースは macOS (Apple silicon)、Windows 11 / Windows Server 2022、Linux で手動テストしています。<a href="/ja/download">リリース 0.1.0</a> はそのすべてを含みます。</p>
+        <ul>
+          <li><strong>ターミナル:</strong> ローカルシェル、タブと分割ペイン、スクロールバック検索、複数行の貼り付け前および PROD で改行を含む貼り付け前に確認する貼り付けガード <span class="st st-partial">一部対応</span> <span class="id">TERM-001</span> <span class="id">TERM-004</span> <span class="id">TERM-009</span></li>
+          <li><strong>SSH:</strong> システムの OpenSSH または組み込みエンジン。パスワード、MFA、鍵、エージェント、踏み台ホスト。ホスト鍵が変更されたら強制停止 <span class="st st-partial">一部対応</span> <span class="id">SSH-003</span> <span class="id">SSH-009</span> <span class="id">SSH-008</span></li>
+          <li><strong>ファイル:</strong> タブ自身の接続に紐付いた SFTP パネル、2 パネル Commander、SHA-256 による転送検証 <span class="st st-partial">一部対応</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span> <span class="id">XFER-002</span></li>
+          <li><strong>セッション:</strong> 10,000+ ホストに対応するストア。MobaXterm (SSH セッション)、PuTTY、SecureCRT、OpenSSH 設定からのインポート <span class="st st-partial">一部対応</span> <span class="id">SESS-001</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SSH-011</span></li>
+          <li><strong>秘密情報:</strong> OS のキーチェーンのみ <span class="st st-partial">一部対応</span> <span class="id">VAULT-001</span></li>
+          <li><strong>その他の接続:</strong> SSH トンネル、シリアルコンソール、Telnet、mosh <span class="st st-partial">一部対応</span> <span class="id">TUN-001</span> <span class="id">SER-001</span> <span class="id">PROTO-001</span> <span class="id">PROTO-002</span>、既定で組み込みタブ内の RDP <span class="st st-partial">一部対応</span> <span class="id">PROTO-003</span>、システムクライアントでの VNC および任意で RDP <span class="st st-partial">一部対応</span> <span class="id">SESS-111</span></li>
+          <li><strong>アプリ:</strong> ダーク、ライト、ハイコントラストテーマ、コマンドパレット、ネットワークツールボックス、既定で有効で無効化可能な更新チェック、ポータブルモード</li>
+          <li><strong>11 月 29 日追加:</strong> 組み込み SSH エンジンで耐量子 ML-KEM 鍵交換を優先 <span class="st st-partial">一部対応</span> <span class="id">SSH-106</span>。OSC 52 による保護付きのリモートからのクリップボード操作 <span class="st st-partial">一部対応</span> <span class="id">TERM-007</span>。Web アドレスの Cmd/Ctrl クリック。SOCKS5、HTTP CONNECT、プロキシコマンドを経由する SSH、踏み台ホストの手前にも対応 <span class="st st-partial">一部対応</span> <span class="id">SSH-010</span>。プレビュー、カナリアホストからの開始、結果のグループ化を伴う複数ホストのコマンド実行 <span class="st st-partial">一部対応</span> <span class="id">AUTO-002</span>。SFTP 非対応機器向けの SCP (単一ファイルのみ) <span class="st st-partial">一部対応</span> <span class="id">SFTP-002</span></li>
+          <li><strong>ビルド:</strong> マージごとに新しいプレビュー。全パッケージ (合計 <data class="fcount" value="packages">14</data>) がチェックに合格した場合のみ公開。クリーンな Windows で起動し、macOS で「壊れている」というメッセージなしで開くダウンロード。2026 年 12 月 22 日から <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> で提供される Microsoft Store パッケージ <span class="st st-partial">一部対応</span> <span class="id">APP-102</span></li>
+          <li><strong>11 月 30 日追加:</strong> 両 SSH エンジンでの X11 転送 (既定で信頼しないモード) <span class="st st-partial">一部対応</span> <span class="id">SSH-018</span> とローカル X サーバーの検出 <span class="st st-partial">一部対応</span> <span class="id">PROTO-005</span>。鍵生成、エージェントの鍵、既知のホスト、ホストへの公開鍵の配置を備えた SSH 鍵タブ <span class="st st-partial">一部対応</span> <span class="id">SSH-014</span> <span class="id">SSH-111</span>。低速回線でタイムアウトせず、迅速にキャンセルでき、高遅延でより速くアップロードできる SFTP 転送 <span class="st st-partial">一部対応</span> <span class="id">SFTP-001</span></li>
+          <li><strong>12 月 1 日追加:</strong> タブメニュー (複製、名前の変更、タブを残して切断、他のタブを閉じる) とドラッグやキーでの並べ替え <span class="st st-partial">一部対応</span> <span class="id">TERM-003</span>。セッション別のログ設定と出力のファイルまたは HTML への保存 <span class="st st-partial">一部対応</span> <span class="id">TERM-014</span>。実際のアドレスを表示するターミナルリンクとプロンプト間の移動用コマンドマーク <span class="st st-partial">一部対応</span> <span class="id">TERM-008</span> <span class="id">TERM-010</span>。ターミナル内の ZMODEM 転送 <span class="st st-partial">一部対応</span> <span class="id">XFER-101</span>。SSH パスワードの記憶 (macOS と Linux のシステム ssh にも対応) <span class="st st-partial">一部対応</span> <span class="id">VAULT-101</span>。XQuartz のインストール直後にログアウトなしで X11 を使用 <span class="st st-partial">一部対応</span> <span class="id">PROTO-005</span>。ホスト鍵の保存と同時に開く接続が失敗しなくなりました</li>
+          <li><strong>12 月 2 日追加:</strong> タブ内の RDP で NLA なしの TLS、グラフィックスパイプライン、GNOME サーバーに対応 <span class="st st-partial">一部対応</span> <span class="id">PROTO-003</span>。保存済み RDP セッションは既定で組み込みタブ内に開き、システムの RDP アプリも選択可能 (<a href="https://github.com/adramelech/MyXterm/pull/93">#93</a>)。タブと分割を保存し、ユーザーの要求時にのみ接続する未接続タブとして復元する名前付きワークスペース <span class="st st-partial">一部対応</span> <span class="id">WS-001</span>。RDP タブ内でテキストとファイルをコピー・貼り付け (<a href="https://github.com/adramelech/MyXterm/pull/74">#74</a>)。自分のコンピューターに留まるクラッシュレポート (<a href="https://github.com/adramelech/MyXterm/pull/83">#83</a>)。保存途中のクラッシュでも設定とセッションファイルを維持 (<a href="https://github.com/adramelech/MyXterm/pull/73">#73</a>)。高速なリモートコマンドがタブに過剰な出力を送り続けない SSH フロー制御 (<a href="https://github.com/adramelech/MyXterm/pull/80">#80</a>)。最初のリリース候補版以降のビルドが通知を受信できるよう更新通知への署名鍵を追加 (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>)。アプリ全体の脅威モデル (<a href="https://github.com/adramelech/MyXterm/pull/92">#92</a>) と CI 実行ごとにターミナルと ZMODEM のパーサーをファジング (<a href="https://github.com/adramelech/MyXterm/pull/91">#91</a>)。サードパーティー通知、パッケージング、インストールのリリースチェック (<a href="https://github.com/adramelech/MyXterm/pull/84">#84</a>)</li>
+          <li><strong>12 月 3 日追加:</strong> 選択時のコピーとマウスボタンによる貼り付け (両方とも既定で無効) (<a href="https://github.com/adramelech/MyXterm/pull/95">#95</a>)。macOS で資格情報を保存してもウィンドウが固まらない (<a href="https://github.com/adramelech/MyXterm/pull/99">#99</a>)。PROD ダイアログをキーボードだけで操作可能 (<a href="https://github.com/adramelech/MyXterm/pull/104">#104</a>)。Linux のポータブルパッケージが再び起動可能 (<a href="https://github.com/adramelech/MyXterm/pull/107">#107</a>)。最新 macOS の形式に対応する新アプリアイコン、Linux パッケージにも適用 (<a href="https://github.com/adramelech/MyXterm/pull/96">#96</a>、<a href="https://github.com/adramelech/MyXterm/pull/108">#108</a>)。Developer ID で署名し Apple が公証した Mac ビルド、ビルド 0bbbf8d で確認 (<a href="https://github.com/adramelech/MyXterm/pull/98">#98</a>、<a href="/ja/news/mac-signed-and-notarized">ニュース</a>)。以上すべてを含む最初のリリース候補版 v0.1.0-rc.1 を公開 (<a href="/ja/news/release-candidate-1">ニュース</a>)</li>
+          <li><strong>RC1 後の 12 月 3 日 (RC2):</strong> 本番環境扱いにするスイッチを備えた独自の環境ラベル (<a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>)。保存済みパスワードの変更と削除、入力を間違えた後も機能するパスワード記憶 (<a href="https://github.com/adramelech/MyXterm/pull/101">#101</a>)。PROD では改行を含む貼り付け前に確認 (<a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>)。サイズ変更後に再描画する RDP タブ (<a href="https://github.com/adramelech/MyXterm/pull/97">#97</a>)、RDP クリップボード経由の大きなファイルの進捗表示 (<a href="https://github.com/adramelech/MyXterm/pull/103">#103</a>)、スペースを含む RDP ユーザー名 (<a href="https://github.com/adramelech/MyXterm/pull/117">#117</a>)。Option を Meta として利用、ターミナルの Shift+F10、その他の小規模な修正 (<a href="https://github.com/adramelech/MyXterm/pull/106">#106</a>)。About ウィンドウの新アイコン (<a href="https://github.com/adramelech/MyXterm/pull/110">#110</a>) (<a href="/ja/news/since-rc1-labels-and-password-changes">ニュース</a>)</li>
+          <li><strong>12 月 3 日と 4 日追加 (RC3):</strong> PROD では再接続に 2 回目の入力が必要で、Enter だけでは再接続しない。未接続の PROD タブでは Tab で接続ボタンに移動可能 (<a href="https://github.com/adramelech/MyXterm/pull/124">#124</a>)。ファイル競合カードにホスト名を表示、Esc に応答、ファイル名を省略せずに表示し、PROD マークを外すと明示的な保存確認を要求 (<a href="https://github.com/adramelech/MyXterm/pull/127">#127</a>)。セッションエディターの Tab で描画順にすべてのフィールドに移動 (<a href="https://github.com/adramelech/MyXterm/pull/128">#128</a>)。コントラストの高いターミナルの色、閉じたタブを再度開く、書き込み前のインポート概要、その他の小規模な修正 (<a href="https://github.com/adramelech/MyXterm/pull/122">#122</a>) (<a href="/ja/news/release-candidate-3">ニュース</a>)</li>
+          <li><strong>RC3 後の 12 月 4 日 (RC4):</strong> 起動時のファイルオープン上限を引き上げ、数十タブでもファイルディスクリプターが不足しなくなり、ターミナルタブごとの使用数を 1 つ削減 (<a href="https://github.com/adramelech/MyXterm/pull/129">#129</a>)。「すべて開く」は同時に最大 4 件のサインインに制限し、試行回数を使い切ると一時停止 (<a href="https://github.com/adramelech/MyXterm/pull/130">#130</a>) (<a href="/ja/news/release-candidate-4">ニュース</a>)</li>
+          <li><strong>RC4 後の 12 月 4 日 (RC5):</strong> Windows と Linux で Ctrl+Shift+, で設定を開き、Alt+Shift+= と Alt+Shift+- でペイン分割 (<a href="https://github.com/adramelech/MyXterm/pull/133">#133</a>)。プレーンテキストのセッションログが折り返された長いコマンドを保持し、全モードでヘッダー行とフッター行を記録 (<a href="https://github.com/adramelech/MyXterm/pull/135">#135</a>)。リリース候補版が既定設定で新しいリリース候補版を検出し、署名済みの最上位バージョンを優先 (<a href="https://github.com/adramelech/MyXterm/pull/136">#136</a>) (<a href="/ja/news/release-candidate-5">ニュース</a>)</li>
+          <li><strong>RC5 後 (0.1.0):</strong> サイズ変更可能な分割と各ペインのボタン (<a href="https://github.com/adramelech/MyXterm/pull/159">#159</a>)。Windows で Scoop によるインストール。入力がホスト鍵カードへの応答にならない。パスワードは安全なフィールドのみを経由。RDP の信頼済み証明書ファイル、クリップボードのファイルサイズ、切断を修正。高速な出力でチャンクごとにウェイクアップをキューに入れない。「すべて開く」、PROD ガード、ファイルドック、更新チェックの修正。Windows と Linux では Alt と Shift の同時押しが必要なショートカットなし (<a href="https://github.com/adramelech/MyXterm/pull/164">#164</a>) (<a href="/ja/docs/changelog#v0.1.0">リリースノート</a>)</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="feedback">
+        <h2 id="feedback">ユーザーからのフィードバック</h2>
+        <p>2026 年 12 月 1 日と 2 日に最初のテスターが <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> で要望した内容です。5 件すべて修正済み。詳細は <a href="/ja/news/first-user-feedback-and-plans">ニュース記事</a> にあります。</p>
+        <ul>
+          <li>保存済み RDP セッションを組み込み RDP タブで開くため、Mac で Microsoft のアプリが不要に (<a href="https://github.com/adramelech/MyXterm/discussions/89">#89</a>): <a href="https://github.com/adramelech/MyXterm/pull/93">#93</a> で修正</li>
+          <li>PuTTY のように選択時にコピーし、任意でマウスボタンによる貼り付け (<a href="https://github.com/adramelech/MyXterm/discussions/90">#90</a>): <a href="https://github.com/adramelech/MyXterm/pull/95">#95</a> で修正</li>
+          <li>最新 macOS の Dock のアプリアイコン (<a href="https://github.com/adramelech/MyXterm/discussions/88">#88</a>): <a href="https://github.com/adramelech/MyXterm/pull/96">#96</a> で修正</li>
+          <li>保存済みパスワードを変更または削除 (<a href="https://github.com/adramelech/MyXterm/discussions/87">#87</a>): RC2 の <a href="https://github.com/adramelech/MyXterm/pull/101">#101</a> で修正</li>
+          <li>本番環境扱いのフラグを持つカスタム環境ラベル (<a href="https://github.com/adramelech/MyXterm/discussions/86">#86</a>): RC2 の <a href="https://github.com/adramelech/MyXterm/pull/105">#105</a> で修正</li>
+        </ul>
+        <p>Git 連携 (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) はプラグインシステムとともに計画中。それまで Git は任意のターミナルタブで動作します。</p>
+        <h3 id="feedback-0-1">0.1.0 以降</h3>
+        <p>GitHub Issue と公開時の投稿へのコメントでのユーザーの要望と、1.0.0 時点の状況です。</p>
+        <ul>
+          <li>ターミナル内のスクロールバーと Shift+PgUp / Shift+PgDn によるスクロールバック (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): 0.1.1 で修正</li>
+          <li>設定と他のツールページがウィンドウより高い場合にスクロール (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): 0.1.2 で修正</li>
+          <li>リモートデスクトップライセンスを持つサーバーへの RDP と、MobaXterm インポートの RDP、VNC セッション: 0.1.2 で修正</li>
+          <li>設定でキーボードショートカットを変更し、Ctrl+PgUp / Ctrl+PgDn がタブを切り替える代わりに vim などのプログラムに届くようにする (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): Ctrl+PgUp / Ctrl+PgDn は 0.1.3 で修正、独自ショートカットは 1.0.0 で対応</li>
+          <li>フィルター付きのコマンド履歴パネルで、ダブルクリックでコマンドを貼り付け (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): 0.1.5 で対応、1.0.0 でサイドパネル化</li>
+          <li>チーム全体が接続一覧を読み込める共有セッションフォルダーまたはファイル: 計画中</li>
+          <li>現在の ZMODEM に加えて、シリアルコンソール機器向けの XMODEM と YMODEM: 計画中</li>
+          <li>スニペット: 1.0.0 で対応。マクロは計画中</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="rc">
+        <h2 id="rc">リリース候補版のテストで判明</h2>
+        <p>RC1 前のビルドを macOS、Windows、Linux で独立して手動テストした結果、次の問題が見つかりました。すべて修正済みで、3 件は RC1、残りの 3 件は RC2 に間に合いました。「修正済み」はプルリクエストがマージ済みであることを意味します。</p>
+        <ul>
+          <li>macOS で資格情報を保存するとアプリが固まる場合があった: <a href="https://github.com/adramelech/MyXterm/pull/99">#99</a> で修正</li>
+          <li>パスワードの記憶が正常に機能しない場合があった: RC2 の <a href="https://github.com/adramelech/MyXterm/pull/101">#101</a> で修正</li>
+          <li>PROD セッションへの 1 つの貼り付け経路で貼り付けガードを回避してしまう: RC2 の <a href="https://github.com/adramelech/MyXterm/pull/102">#102</a> で修正</li>
+          <li>Linux のポータブルパッケージが起動時にクラッシュ: <a href="https://github.com/adramelech/MyXterm/pull/107">#107</a> で修正</li>
+          <li>サイズ変更後に RDP タブが正常に再描画されない場合があった: RC2 の <a href="https://github.com/adramelech/MyXterm/pull/97">#97</a> で修正</li>
+          <li>PROD ダイアログをキーボードのみで完全に操作できなかった: <a href="https://github.com/adramelech/MyXterm/pull/104">#104</a> で修正</li>
+        </ul>
+        <p>RC1、RC2、RC3 のテストで次のリリース阻害要因が見つかりました。すべて修正済みです。</p>
+        <ul>
+          <li>PROD で接続が失われた後、1 回の再接続操作で接続していた: RC3 の <a href="https://github.com/adramelech/MyXterm/pull/124">#124</a> で修正</li>
+          <li>新規セッションで Tab がユーザー名とポート欄を飛ばすため、キーボードだけで作成できなかった: RC3 の <a href="https://github.com/adramelech/MyXterm/pull/128">#128</a> で修正</li>
+          <li>「すべて開く」が同時 4 件ではなくフォルダー内のすべての接続を一度に開始していた: <a href="https://github.com/adramelech/MyXterm/pull/124">#124</a> と <a href="https://github.com/adramelech/MyXterm/pull/130">#130</a> で修正。RC4 で完全に修正</li>
+          <li>47 タブの後に新しいローカルシェルで <q>Too many open files</q> が発生: RC4 の <a href="https://github.com/adramelech/MyXterm/pull/129">#129</a> で修正</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="wont">
+        <h2 id="wont">行わないこと</h2>
+        <ul>
+          <li>アカウントなし。MyXterm 自体にサインインすることはありません。</li>
+          <li>当社が運営するクラウド同期サービスなし。セッションはローカルファイルに留まります。</li>
+          <li>有料版、プレミアム機能、ライセンスキーなし。企業もすべての機能を利用できます。</li>
+          <li>テレメトリーなし。</li>
+        </ul>
+      </section>
+
+      <h2 id="matters">重視する点をお聞かせください</h2>
+      <p>毎日使う機能が不足していますか？ <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> でスレッドを立てるか、<a href="https://github.com/adramelech/MyXterm/issues">Issue を作成</a>して用途をお聞かせください。詳細は <a href="/ja/docs/roadmap">マイルストーンのロードマップ</a> と <a href="/ja/docs/features">ID 別の機能ステータス</a> を参照してください。</p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/roadmap" hreflang="en" lang="en">English</a></li><li><a href="/ar/roadmap" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/roadmap" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/roadmap" hreflang="es" lang="es">Español</a></li><li><a href="/fr/roadmap" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/roadmap" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/roadmap" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/roadmap" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/roadmap" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/roadmap" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/roadmap" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/roadmap" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/roadmap" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated" data-content="7b56d1485325">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

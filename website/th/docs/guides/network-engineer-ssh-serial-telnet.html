@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH, serial และ Telnet สำหรับวิศวกรเครือข่าย | MyXterm</title>
+  <meta name="description" content="ตั้งค่าคอนโซล อะแดปเตอร์ USB-serial, Telnet, อัลกอริทึม SSH เก่า คำสั่งกลุ่มที่ทดสอบนำร่องก่อน log เซสชัน และ SCP สำหรับเราเตอร์ สวิตช์ ไฟร์วอลล์">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/docs/guides/network-engineer-ssh-serial-telnet">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH, serial และ Telnet สำหรับวิศวกรเครือข่าย | MyXterm">
+  <meta property="og:description" content="ตั้งค่าคอนโซล อะแดปเตอร์ USB-serial, Telnet, อัลกอริทึม SSH เก่า คำสั่งกลุ่มที่ทดสอบนำร่องก่อน log เซสชัน และ SCP สำหรับเราเตอร์ สวิตช์ ไฟร์วอลล์">
+  <meta property="og:url" content="https://myxterm.org/th/docs/guides/network-engineer-ssh-serial-telnet">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH, serial และ Telnet สำหรับวิศวกรเครือข่าย | MyXterm">
+  <meta name="twitter:description" content="ตั้งค่าคอนโซล อะแดปเตอร์ USB-serial, Telnet, อัลกอริทึม SSH เก่า คำสั่งกลุ่มที่ทดสอบนำร่องก่อน log เซสชัน และ SCP สำหรับเราเตอร์ สวิตช์ ไฟร์วอลล์">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "เอกสาร", "item": "https://myxterm.org/th/docs/"}, {"@type": "ListItem", "position": 3, "name": "คู่มือ", "item": "https://myxterm.org/th/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "SSH พอร์ตอนุกรม และ Telnet สำหรับวิศวกรเครือข่าย", "item": "https://myxterm.org/th/docs/guides/network-engineer-ssh-serial-telnet"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "SSH พอร์ตอนุกรม และ Telnet สำหรับวิศวกรเครือข่าย: การตั้งค่าที่ใช้งานได้จริง", "description": "ตั้งค่าคอนโซล อะแดปเตอร์ USB-serial, Telnet, อัลกอริทึม SSH เก่า คำสั่งกลุ่มที่ทดสอบนำร่องก่อน log เซสชัน และ SCP สำหรับเราเตอร์ สวิตช์ ไฟร์วอลล์", "datePublished": "2026-12-01", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/docs/guides/network-engineer-ssh-serial-telnet", "image": "https://myxterm.org/assets/crops/highlight-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ใช้การตั้งค่าเทอร์มินัลอะไรสำหรับพอร์ตคอนโซล Cisco?", "acceptedAnswer": {"@type": "Answer", "text": "9600 bps, 8 บิตข้อมูล, ไม่มี parity, 1 stop bit และไม่มี flow control มักเขียนว่า 9600 8N1 นี่คือค่าที่เอกสารแก้ปัญหา Cisco แนะนำสำหรับคอนโซลเราเตอร์"}}, {"@type": "Question", "name": "ทำไม SSH แจ้งว่า no matching key exchange method found?", "acceptedAnswer": {"@type": "Answer", "text": "อุปกรณ์เสนอเฉพาะอัลกอริทึมที่ OpenSSH ของคุณไม่ได้เปิดตามค่าเริ่มต้นแล้ว เพิ่มอัลกอริทึมเก่าเฉพาะโฮสต์นั้น เช่น KexAlgorithms +diffie-hellman-group1-sha1 ในบล็อก Host ห้ามใส่ใต้ Host *"}}, {"@type": "Question", "name": "จะเรียกใช้คำสั่งเดียวกันบนสวิตช์หลายตัวอย่างปลอดภัยได้อย่างไร?", "acceptedAnswer": {"@type": "Answer", "text": "ตรึงรายการปลายทาง เรียกใช้บนอุปกรณ์นำร่องหนึ่งตัวก่อน อ่านเอาต์พุต แล้วดำเนินการต่อเป็นกลุ่มเล็กๆ และหยุดเมื่อมีข้อผิดพลาดหรือเอาต์พุตไม่คาดคิด สำหรับการเปลี่ยนแปลงที่อาจตัดการเชื่อมต่อ ใช้ commit แบบยืนยันหรือกำหนดเวลา reload"}}, {"@type": "Question", "name": "จะคัดลอกไฟล์ไปยังสวิตช์ที่ไม่มี SFTP ได้อย่างไร?", "acceptedAnswer": {"@type": "Answer", "text": "ใช้ SCP หากอุปกรณ์รองรับ เมื่อใช้ OpenSSH 9.0 ขึ้นไป เพิ่ม -O เพื่อให้ scp ใช้โปรโตคอลรุ่นเก่า TFTP และ ZMODEM เป็นอีกทางเลือก เปรียบเทียบ checksum หลังถ่ายโอน"}}, {"@type": "Question", "name": "Telnet ปลอดภัยหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "Telnet ส่งทุกสิ่งรวมถึงรหัสผ่านเป็นข้อความธรรมดา ใช้เฉพาะบนเครือข่ายจัดการที่แยกหรือ lab ในเครื่อง โดยควรผ่าน jump host ในเครือข่ายนั้น และไม่ใช้รหัสผ่านซ้ำกับที่อื่นเด็ดขาด"}}, {"@type": "Question", "name": "เครื่องมือเทอร์มินัลใดรองรับคอนโซลอนุกรมและ Telnet?", "acceptedAnswer": {"@type": "Answer", "text": "PuTTY, SecureCRT, Xshell, WindTerm, MobaXterm, Tabby และ electerm ระบุทั้งพอร์ตอนุกรมและ Telnet ส่วน mRemoteNG ระบุ Telnet แต่ไม่ระบุพอร์ตอนุกรม SecureCRT, Xshell, WindTerm, MobaXterm และ mRemoteNG ยังมีวิธีส่งคำสั่งเดียวไปยังหลายเซสชันที่เปิดอยู่ในตัว MyXterm มีพอร์ตอนุกรมและ Telnet เช่นกัน แต่ยังไม่ได้ทดสอบการรองรับพอร์ตอนุกรมบนฮาร์ดแวร์ USB จริง"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/" aria-current="true">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/docs/guides/network-engineer-ssh-serial-telnet" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/guides/network-engineer-ssh-serial-telnet" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/network-engineer-ssh-serial-telnet" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/network-engineer-ssh-serial-telnet" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/guides/network-engineer-ssh-serial-telnet" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/guides/network-engineer-ssh-serial-telnet" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/guides/network-engineer-ssh-serial-telnet" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/docs/">เอกสาร</a> / <a href="/th/docs/guides/">คู่มือ</a> / SSH พอร์ตอนุกรม และ Telnet สำหรับวิศวกรเครือข่าย</p>
+      <article class="doc guide">
+      <h1>SSH พอร์ตอนุกรม และ Telnet สำหรับวิศวกรเครือข่าย: การตั้งค่าที่ใช้งานได้จริง</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-01">01/12/2026</time> · <a href="/th/docs/guides/">คู่มือทั้งหมด</a></p>
+      <div class="tldr">
+        <p><strong>คำตอบสั้นๆ</strong> อุปกรณ์เครือข่ายต้องการความสามารถของเทอร์มินัลมากกว่าเซิร์ฟเวอร์: คอนโซลอนุกรมพร้อม BREAK จริง Telnet สำหรับเซิร์ฟเวอร์คอนโซลและเครื่องเก่า เปิดอัลกอริทึม SSH รุ่นเก่าต่ออุปกรณ์ (ไม่เปิดรวมทั้งหมด) วิธีเรียกใช้คำสั่งเดียวบนหลายอุปกรณ์ที่เริ่มจากอุปกรณ์นำร่องหนึ่งตัว log เซสชันที่เปิดไว้ก่อนต้องใช้ และ SCP เมื่ออุปกรณ์ปฏิเสธ SFTP</p>
+      </div>
+
+      <p>โปรแกรม SSH ของผู้ดูแลระบบมักคาดว่าปลายทางเป็นเครื่อง Linux: มี shell, SFTP และ OpenSSH รุ่นใหม่ อุปกรณ์เครือข่ายทำให้สมมติฐานเหล่านี้ใช้ไม่ได้ สวิตช์ที่คุณกำลังกู้คืนยังไม่มีที่อยู่ IP ไฟร์วอลล์ที่สาขาพูด SSH แบบปี 2012 เราเตอร์รับ SCP แต่ตอบ SFTP ว่า "subsystem request failed" และการเปลี่ยนแปลงที่กำลังจะทำอาจตัดเซสชันที่คุณกำลังพิมพ์อยู่</p>
+      <p>คู่มือนี้อธิบายการตั้งค่าที่ใช้ได้จริงในสถานการณ์เช่นนั้น พร้อมคำสั่งและค่าที่คุณต้องพิมพ์จริง</p>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#serial">คอนโซลอนุกรม</a></li><li><a href="#telnet">Telnet</a></li><li><a href="#legacy">SSH รุ่นเก่า</a></li><li><a href="#pagers">Pager</a></li><li><a href="#bulk">คำสั่งเดียว หลายอุปกรณ์</a></li><li><a href="#logs">log เซสชัน</a></li><li><a href="#files">ถ่ายโอนไฟล์</a></li><li><a href="#x11">X11</a></li><li><a href="#tools">สิ่งที่เครื่องมือมีให้</a></li><li><a href="#checklist">รายการตรวจสอบ</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="serial">คอนโซลอนุกรม: สายเคเบิลเมื่อวิธีอื่นใช้ไม่ได้</h2>
+      <p>พอร์ตคอนโซลช่วยกำหนดค่าเครื่องตั้งแต่แกะกล่อง กู้คืนรหัสผ่าน และดูการบูตหลังอัปเกรดล้มเหลว เอกสารแก้ปัญหาของ Cisco ระบุค่าที่เหมาะกับอุปกรณ์ส่วนใหญ่: 9600 bps, 8 บิตข้อมูล, ไม่มี parity, 1 stop bit, ไม่มี flow control <a class="src" href="#s-cisco">[1]</a> มักเรียกย่อว่า "9600 8N1" หากได้ข้อความอ่านไม่รู้เรื่อง ให้ลอง 115200 ต่อ บางแพลตฟอร์มใช้ค่านี้ตั้งแต่แรก หรืออาจมีคนเปลี่ยนความเร็ว</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg5-title dg5-desc" viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg5-title">2 วิธีเข้าถึงพอร์ตคอนโซล</title>
+          <desc id="dg5-desc">โดยตรง: แล็ปท็อป อะแดปเตอร์ USB-to-serial สาย rollover พอร์ตคอนโซลอุปกรณ์ ระยะไกล: แล็ปท็อปเชื่อมผ่าน SSH หรือ Telnet ไปยังเซิร์ฟเวอร์คอนโซลที่มีสายอนุกรมไปยังหลายอุปกรณ์</desc>
+          <defs><marker id="dg5-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="dg-head" x="20" y="28">โดยตรง</text>
+          <rect class="dg-box" x="20" y="40" width="150" height="60" rx="8"/><text x="95" y="75" text-anchor="middle">แล็ปท็อป</text>
+          <rect class="dg-box" x="210" y="40" width="150" height="60" rx="8"/><text x="285" y="66" text-anchor="middle">USB-serial</text><text class="dg-small" x="285" y="86" text-anchor="middle">อะแดปเตอร์</text>
+          <rect class="dg-box" x="400" y="40" width="130" height="60" rx="8"/><text x="465" y="66" text-anchor="middle">Rollover</text><text class="dg-small" x="465" y="86" text-anchor="middle">สายเคเบิล</text>
+          <rect class="dg-accent" x="570" y="40" width="130" height="60" rx="8"/><text x="635" y="66" text-anchor="middle">คอนโซล</text><text class="dg-small" x="635" y="86" text-anchor="middle">พอร์ต</text>
+          <line class="dg-line" x1="170" y1="70" x2="206" y2="70" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="360" y1="70" x2="396" y2="70" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="530" y1="70" x2="566" y2="70" marker-end="url(#dg5-ah)"/>
+          <text class="dg-head" x="20" y="146">ระยะไกล</text>
+          <rect class="dg-box" x="20" y="158" width="150" height="60" rx="8"/><text x="95" y="193" text-anchor="middle">แล็ปท็อป</text>
+          <rect class="dg-box" x="290" y="158" width="170" height="60" rx="8"/><text x="375" y="184" text-anchor="middle">เซิร์ฟเวอร์คอนโซล</text><text class="dg-small" x="375" y="204" text-anchor="middle">พอร์ต TCP หนึ่งพอร์ตต่อสาย</text>
+          <line class="dg-line" x1="170" y1="188" x2="286" y2="188" marker-end="url(#dg5-ah)"/>
+          <text class="dg-small" x="230" y="176" text-anchor="middle">SSH หรือ Telnet</text>
+          <rect class="dg-accent" x="520" y="140" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="160" text-anchor="middle">คอนโซล core-sw-01</text>
+          <rect class="dg-accent" x="520" y="176" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="196" text-anchor="middle">คอนโซล fw-edge-01</text>
+          <rect class="dg-accent" x="520" y="212" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="232" text-anchor="middle">คอนโซล rtr-wan-01</text>
+          <line class="dg-line" x1="460" y1="180" x2="516" y2="155" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="460" y1="188" x2="516" y2="191" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="460" y1="196" x2="516" y2="227" marker-end="url(#dg5-ah)"/>
+        </svg>
+        <figcaption>เชื่อมต่อโดยตรงด้วยอะแดปเตอร์ USB หรือระยะไกลผ่านเซิร์ฟเวอร์คอนโซลที่แมปแต่ละสายอนุกรมกับพอร์ตเครือข่าย</figcaption>
+      </figure>
+      <p>อะแดปเตอร์เป็นจุดที่ทำให้เสียเวลามากที่สุด:</p>
+      <ul>
+        <li><strong>macOS:</strong> ใช้อุปกรณ์ <code>/dev/cu.usbserial-…</code> ไม่ใช่ <code>/dev/tty.usbserial-…</code> ตัว <code>tty.</code> รอสัญญาณ carrier ที่พอร์ตคอนโซลไม่ส่งมา เซสชันจึงค้าง</li>
+        <li><strong>Linux:</strong> อะแดปเตอร์มักเป็น <code>/dev/ttyUSB0</code> หรือ <code>/dev/ttyACM0</code> สำหรับคอนโซล USB ในตัวอุปกรณ์ "Permission denied" หมายถึงผู้ใช้ของคุณไม่อยู่ในกลุ่มเจ้าของ: <code>dialout</code> บน Debian และ Ubuntu, <code>uucp</code> บน Arch เพิ่มตัวเองเข้ากลุ่มแล้วออกจากระบบและเข้าใหม่</li>
+        <li><strong>Windows:</strong> เป็นพอร์ต COM และหมายเลขเปลี่ยนเมื่อเสียบ USB ช่องอื่น ตรวจ Device Manager ก่อนโทษสาย</li>
+      </ul>
+      <p>BREAK สำคัญกว่าที่เห็น ในเราเตอร์หลายรุ่น BREAK ระหว่างบูตจะพาเข้าสู่ ROM monitor ซึ่งเป็นจุดเริ่มต้นการกู้คืนรหัสผ่าน เทอร์มินัลที่ส่ง BREAK ที่ถูกต้องไม่ได้ (สถานะของสาย ไม่ใช่อักขระ) จะทำให้คุณเข้าเครื่องไม่ได้</p>
+
+      <h2 id="telnet">Telnet ยังมีอยู่ จึงต้องจำกัดขอบเขต</h2>
+      <p>คุณจะเจอ Telnet ในเซิร์ฟเวอร์คอนโซล โปรแกรมจำลองใน lab และอุปกรณ์ที่เก่ากว่าเพื่อนร่วมงานบางคน มันส่งทุกอย่างรวมถึงรหัสผ่านเป็นข้อความธรรมดา ยอมรับได้ในเครือข่ายจัดการที่แยกหรือ lab บนเครื่องของคุณเอง ไม่เหมาะกับการใช้ผ่าน LAN ของสำนักงาน</p>
+      <p>กฎปฏิบัติ: เข้าถึงอุปกรณ์ที่มีเฉพาะ Telnet ผ่าน jump host ในเครือข่ายจัดการแทนการเข้าถึงโดยตรง ให้แท็บระบุว่า "ไม่เข้ารหัส" เพื่อไม่ให้เข้าใจผิดว่าเป็น SSH และอย่าใช้รหัสผ่านบนอุปกรณ์ Telnet ซ้ำกับรหัสผ่านที่ใช้ในช่องทางเข้ารหัสที่อื่น</p>
+
+      <h2 id="legacy">SSH รุ่นเก่าบนอุปกรณ์เก่า</h2>
+      <p>OpenSSH รุ่นใหม่ปิดอัลกอริทึมที่อุปกรณ์เก่ายังต้องใช้ ตั้งแต่ OpenSSH 8.8 (26 กันยายน 2021) ลายเซ็น RSA ด้วย SHA-1 (<code>ssh-rsa</code>) ปิดตามค่าเริ่มต้น <a class="src" href="#s-ssh88">[2]</a> และการแลกเปลี่ยนคีย์รุ่นเก่าถูกเอาออกก่อนหน้านั้น ผลคือถูกปฏิเสธก่อนจะเห็น prompt ลงชื่อเข้าใช้:</p>
+      <pre><code>Unable to negotiate with 192.0.2.50 port 22: no matching key exchange method found.
+Their offer: diffie-hellman-group1-sha1</code></pre>
+      <p>วิธีแก้คือเพิ่มอัลกอริทึมเก่าให้กับโฮสต์นั้นเท่านั้น เครื่องหมาย <code>+</code> เพิ่มต่อท้ายรายการเริ่มต้นแทนการแทนที่รายการ จึงยังเลือกใช้อัลกอริทึมใหม่ก่อน <a class="src" href="#s-legacy">[3]</a>:</p>
+      <pre><code>Host branch-fw-01
+    HostName 192.0.2.50
+    KexAlgorithms +diffie-hellman-group1-sha1
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedAlgorithms +ssh-rsa</code></pre>
+      <p>อย่าใส่ไว้ใต้ <code>Host *</code> เพราะจะลดความปลอดภัยทุกการเชื่อมต่อเพื่อแก้อุปกรณ์เดียว OpenSSH เองระบุว่า group1 อ่อนแอและการเปิดใช้ใหม่เป็นเพียงวิธีชั่วคราวจนกว่าอุปกรณ์จะได้รับการอัปเกรด <a class="src" href="#s-legacy">[3]</a> เก็บรายชื่ออุปกรณ์ที่ต้องใช้ไว้ นั่นคือรายการอัปเกรดของคุณด้วย</p>
+
+      <h2 id="pagers">ปิด pager ก่อนบันทึกข้อมูลใดๆ</h2>
+      <p>CLI ของอุปกรณ์เครือข่ายแบ่งหน้าเอาต์พุตยาวด้วย <code>--More--</code> ซึ่งรบกวนการคัดลอก เขียน log และสคริปต์ ปิดในเซสชัน: <code>terminal length 0</code> บน Cisco IOS และที่คล้ายกัน, <code>set cli screen-length 0</code> บน Junos หรือ pipe คำสั่งหนึ่งผ่าน <code>| no-more</code> บน Junos หากเทอร์มินัลส่งคำสั่งหลังเข้าใช้ได้ ให้ใส่คำสั่ง pager ไว้ตรงนั้น</p>
+
+      <h2 id="bulk">คำสั่งเดียวบนหลายอุปกรณ์: ทดสอบด้วยเครื่องนำร่องก่อน</h2>
+      <p>ไม่ช้าก็เร็วคุณจะต้องตรวจสอบหรือเปลี่ยนสิ่งเดียวกันบนสวิตช์ 40 ตัว มีเครื่องมือ 2 แบบที่ต่างกันมาก หากใช้สับสนกันอาจทำให้ระบบหยุดทำงานได้</p>
+      <ul>
+        <li><strong>กระจายการพิมพ์</strong> ส่งการกดแป้นของคุณไปยังหลายเซสชันที่เปิดอยู่พร้อมกัน สะดวกสำหรับทำงานแบบโต้ตอบบนเครื่องที่คล้ายกัน 2–3 เครื่อง แต่เสี่ยงสำหรับการเปลี่ยนแปลง: คุณไม่เห็นเอาต์พุตทั้งหมด 40 เครื่อง และเมื่อพิมพ์ผิดก็ส่งไปทุกแห่งพร้อมกัน</li>
+        <li><strong>เรียกใช้บน N โฮสต์</strong> ส่งคำสั่งเดียวไปยังรายการแล้วรวบรวมผลลัพธ์ของแต่ละอุปกรณ์ นี่คือสิ่งที่ควรใช้ในการเปลี่ยนแปลง ตราบที่เริ่มจากกลุ่มเล็กๆ</li>
+      </ul>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg6-title dg6-desc" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg6-title">เรียกใช้บนหลายอุปกรณ์โดยเริ่มจากเครื่องนำร่อง</title>
+          <desc id="dg6-desc">ดูตัวอย่างรายการปลายทาง เรียกใช้บนอุปกรณ์นำร่องหนึ่งตัว อ่านผลลัพธ์ แล้วดำเนินการเป็นรอบไปยังอุปกรณ์ไม่กี่ตัวและทั้งหมดที่เหลือ เอาต์พุตที่ไม่คาดคิดในขั้นตอนใดจะหยุดการทำงาน</desc>
+          <defs><marker id="dg6-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="90" y="74" text-anchor="middle">ดูตัวอย่าง</text><text class="dg-small" x="90" y="98" text-anchor="middle">40 เป้าหมาย ตรึงรายการแล้ว</text>
+          <rect class="dg-accent" x="200" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="270" y="74" text-anchor="middle">อุปกรณ์นำร่อง</text><text class="dg-small" x="270" y="98" text-anchor="middle">1 อุปกรณ์</text>
+          <rect class="dg-box" x="380" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="450" y="74" text-anchor="middle">รอบ 2</text><text class="dg-small" x="450" y="98" text-anchor="middle">4 อุปกรณ์</text>
+          <rect class="dg-box" x="560" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="630" y="74" text-anchor="middle">รอบ 3</text><text class="dg-small" x="630" y="98" text-anchor="middle">อีก 35 อุปกรณ์</text>
+          <line class="dg-line" x1="160" y1="80" x2="196" y2="80" marker-end="url(#dg6-ah)"/>
+          <line class="dg-line" x1="340" y1="80" x2="376" y2="80" marker-end="url(#dg6-ah)"/>
+          <line class="dg-line" x1="520" y1="80" x2="556" y2="80" marker-end="url(#dg6-ah)"/>
+          <text class="dg-ok-text" x="360" y="28" text-anchor="middle">คุณอ่านผลลัพธ์แล้วกดดำเนินการต่อ</text>
+          <line class="dg-warn" x1="270" y1="120" x2="270" y2="186"/>
+          <line class="dg-warn" x1="450" y1="120" x2="450" y2="186"/>
+          <line class="dg-warn" x1="630" y1="120" x2="630" y2="186"/>
+          <rect class="dg-prod" x="200" y="186" width="500" height="44" rx="8"/>
+          <text class="dg-prod-text" x="450" y="214" text-anchor="middle">ข้อผิดพลาด หมดเวลา หรือเอาต์พุตไม่คาดคิด: หยุด</text>
+        </svg>
+        <figcaption>เรียกใช้บนอุปกรณ์เดียว ดูผล แล้วขยายวง แนวคิดเดียวกับการเผยแพร่แบบ canary แต่นำมาใช้กับการเปลี่ยนแปลงผ่าน CLI</figcaption>
+      </figure>
+      <p>ตรึงรายการปลายทางก่อนเริ่ม เพื่อให้การแก้ไขรายการทรัพยากรระหว่างทางไม่เปลี่ยนว่าใครจะรับคำสั่ง ดูเอาต์พุตของอุปกรณ์นำร่องด้วยตัวเอง ไม่ใช่แค่สถานะออกจากโปรแกรม บนอุปกรณ์เครือข่ายคำสั่งที่ "สำเร็จ" อาจยังพิมพ์ <code>% Invalid input</code> จัดกลุ่มผลลัพธ์ที่เหมือนกัน เพื่อให้อุปกรณ์ 3 ตัวที่ตอบต่างจากอีก 37 ตัวเห็นได้ชัด</p>
+      <p>สำหรับการเปลี่ยนแปลงที่อาจตัดการเชื่อมต่อของคุณ ให้อุปกรณ์มีทางย้อนกลับ บน Junos <code>commit confirmed 10</code> จะย้อนการเปลี่ยนแปลงหลัง 10 นาทีหากไม่ยืนยัน <a class="src" href="#s-junos">[4]</a> บน Cisco IOS วิธีที่ใช้มานานคือ <code>reload in 10</code> ก่อนเปลี่ยนและ <code>reload cancel</code> หลังเปลี่ยน หากเขียนสคริปต์แทน <code>serial</code> ของ Ansible รับรายการขนาดกลุ่ม เช่น <code>1</code> แล้ว <code>"10%"</code> แล้ว <code>"100%"</code> <a class="src" href="#s-ansible">[5]</a></p>
+
+      <h2 id="logs">log เซสชัน: เปิดไว้ก่อนต้องใช้</h2>
+      <p>ทิกเก็ตการเปลี่ยนแปลงถามว่าคุณทำอะไรและอุปกรณ์ตอบอะไร ความจำไม่ใช่หลักฐาน บันทึก log ทุกเซสชันลงไฟล์ที่ตั้งชื่อให้ค้นพบภายหลัง เช่น <code>2026-12-01_ams1-fw-prod-01.log</code> พร้อมตราประทับเวลาในแต่ละบรรทัด มี 2 อย่างที่ผิดพลาดในการเขียน log: หยุดโดยไม่แจ้งเมื่อดิสก์เต็ม และรหัสผ่านที่พิมพ์ใน prompt หลุดเข้าไฟล์ ฟีเจอร์ log ที่ดีควรแจ้งชัดเจนเมื่อกรณีแรกเกิดขึ้น และบันทึกเฉพาะสิ่งที่อุปกรณ์ส่งมาในกรณีหลัง</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-highlight-dark.png" aria-label="ดูหน้าต่างเต็ม: log เทอร์มินัลที่เน้นบรรทัด link-down ข้อผิดพลาด และการหมดเวลา"><img src="/assets/crops/highlight-detail.png" width="760" height="250" loading="lazy" decoding="async" alt="เอาต์พุตเทอร์มินัลพร้อมบรรทัดที่เน้น: อินเทอร์เฟซเปลี่ยนเป็น down ด้วยสีแดง BGP neighbour established ด้วยสีเขียว คำเตือนสีส้มอำพัน และข้อผิดพลาดหมดเวลา"></a><figcaption>การเน้นคำสำคัญใน MyXterm: ข้อผิดพลาด การเปลี่ยนสถานะ และคำเตือนโดดเด่นใน log ที่เลื่อนอยู่ ข้อมูลสาธิตจำลอง <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="files">ย้ายไฟล์เข้าและออกจากอุปกรณ์</h2>
+      <p>การอัปเกรดเฟิร์มแวร์หรือดึงการกำหนดค่าต้องถ่ายโอนไฟล์ และอุปกรณ์เครือข่ายเลือกวิธีที่รองรับ</p>
+      <div class="table-wrap" role="region" aria-label="วิธีถ่ายโอนไฟล์สำหรับอุปกรณ์เครือข่าย" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">วิธี</th><th scope="col">เมื่อใดจึงเหมาะ</th><th scope="col">สิ่งที่ต้องระวัง</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SFTP</th><td data-label="เมื่อใด">เซิร์ฟเวอร์ ไฟร์วอลล์จำนวนมาก และอุปกรณ์รุ่นใหม่</td><td data-label="ระวัง">สวิตช์และเราเตอร์จำนวนมากไม่มีระบบย่อย SFTP เลย</td></tr>
+            <tr><th scope="row">SCP</th><td data-label="เมื่อใด">อุปกรณ์ที่มี SSH แต่ไม่มี SFTP</td><td data-label="ระวัง">ตั้งแต่ OpenSSH 9.0 (8 เมษายน 2022) <code>scp</code> ใช้โปรโตคอล SFTP ตามค่าเริ่มต้น เพิ่ม <code>-O</code> เพื่อใช้โปรโตคอลรุ่นเก่าที่อุปกรณ์เหล่านี้ต้องการ <a class="src" href="#s-ssh90">[6]</a></td></tr>
+            <tr><th scope="row">TFTP</th><td data-label="เมื่อใด">อุปกรณ์ดึงไฟล์จากเซิร์ฟเวอร์ เช่น <code>copy running-config tftp:</code></td><td data-label="ระวัง">ไม่มีการยืนยันตัวตนและการเข้ารหัส เรียกใช้เซิร์ฟเวอร์เฉพาะช่วงถ่ายโอนบนเครือข่ายจัดการ</td></tr>
+            <tr><th scope="row">ZMODEM</th><td data-label="เมื่อใด">ไฟล์ผ่านเซสชันที่มีอยู่แล้ว รวมถึงคอนโซลอนุกรม</td><td data-label="ระวัง">ช้าบนคอนโซล 9600 bps และเทอร์มินัลต้องรองรับ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>ไม่ว่าวิธีใด ให้เปรียบเทียบ checksum หลังถ่ายโอน หลายแพลตฟอร์มแสดงค่านี้ได้ เช่น <code>verify /md5 flash:</code> ของ Cisco ตามด้วยชื่อไฟล์ ไม่ควรพบว่าลิงก์หลุดเพราะอิมเมจเฟิร์มแวร์ขาดไปไม่กี่ไบต์</p>
+
+      <h2 id="x11">X11 โดยย่อ</h2>
+      <p>บางครั้งเครื่องมือที่ต้องใช้เป็นแบบกราฟิกและอยู่บน jump box: ตัวแสดงการดักจับแพ็กเก็ต หรือ GUI จัดการรุ่นเก่าของผู้ผลิต SSH ส่งต่อ X11 เพื่อใช้สิ่งเหล่านี้ได้ เลือก forwarding แบบไม่เชื่อถือ (<code>ssh -X</code>) ซึ่งจำกัดสิ่งที่โปรแกรมระยะไกลทำกับจอภาพของคุณได้ แทนแบบเชื่อถือ (<code>ssh -Y</code>) บน macOS ต้องมี XQuartz ส่วน Windows ต้องมีเซิร์ฟเวอร์ X เช่น VcXsrv หรือ WSLg</p>
+
+      <h2 id="tools">เครื่องมือยอดนิยมมีอะไรให้วิศวกรเครือข่าย</h2>
+      <p>ทีมเครือข่ายส่วนใหญ่มีเครื่องมือโปรดอยู่แล้ว: PuTTY เพราะติดตั้งไว้แล้ว SecureCRT เพราะวิศวกรอาวุโสซื้อไว้ MobaXterm เพราะทำได้ทุกอย่างบน Windows ต่อไปนี้เป็นข้อมูลจากหน้าเว็บของผู้ผลิตแต่ละรายเกี่ยวกับ 4 สิ่งที่คู่มือนี้เน้นมากที่สุด</p>
+      <p data-i18n="fact" class="small muted">อ่านเมื่อ 2 ธันวาคม 2026 ยกเว้นกรณีที่ <a href="#sources">แหล่งที่มา</a> ระบุวันอื่น ขีดกลางหมายถึงหน้าที่อ่านไม่ได้ระบุ ไม่ใช่ว่าเครื่องมือไม่มีความสามารถนั้น</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="พอร์ตอนุกรม Telnet, log เซสชัน และคำสั่งหลายเซสชันในเครื่องมือเทอร์มินัลทั่วไป" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">เครื่องมือ</th><th scope="col">พอร์ตอนุกรม</th><th scope="col">Telnet</th><th scope="col">log ของเซสชัน</th><th scope="col">คำสั่งเดียวไปยังหลายเซสชัน</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/th/putty-alternative">PuTTY</a></th><td data-label="พอร์ตอนุกรม">สายอนุกรมในเครื่อง <a class="src" href="#s-putty-ch3">[7]</a></td><td data-label="Telnet">มี <a class="src" href="#s-putty-ch3">[7]</a></td><td data-label="log">เอาต์พุตเซสชันทั้งหมด เฉพาะเอาต์พุตที่พิมพ์ได้ หรือแพ็กเก็ต SSH ชื่อไฟล์พร้อมวันที่ เวลา และโฮสต์ (<code>&amp;Y</code>, <code>&amp;D</code>, <code>&amp;T</code>, <code>&amp;H</code>) <a class="src" href="#s-putty-ch4">[8]</a></td><td data-label="หลายเซสชัน">-</td></tr>
+            <tr><th scope="row"><a href="/th/securecrt-alternative">SecureCRT</a></th><td data-label="พอร์ตอนุกรม">มี <a class="src" href="#s-crt">[9]</a></td><td data-label="Telnet">Telnet และ Telnet/TLS <a class="src" href="#s-crt">[9]</a></td><td data-label="log">เริ่ม log เมื่อเชื่อมต่อ ชื่อไฟล์พร้อมโฮสต์ เซสชัน โฟลเดอร์ และวันที่ (<code>%H</code>, <code>%S</code>, <code>%F</code>, <code>%Y</code>) ตราประทับเวลาในแต่ละบรรทัด <a class="src" href="#s-crt-log">[10]</a></td><td data-label="หลายเซสชัน">Send Commands to All Sessions ในหน้าต่าง Command <a class="src" href="#s-crt-cmd">[11]</a> Command Manager แถบปุ่ม และสคริปต์ VBScript, JScript, PerlScript หรือ Python <a class="src" href="#s-crt">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/th/xshell-alternative">Xshell</a></th><td data-label="พอร์ตอนุกรม">มี <a class="src" href="#s-xshell">[12]</a></td><td data-label="Telnet">มี <a class="src" href="#s-xshell">[12]</a></td><td data-label="log">log เซสชันพร้อมบันทึกอัตโนมัติและหลายรูปแบบ <a class="src" href="#s-xshell">[12]</a></td><td data-label="หลายเซสชัน">Compose Pane ส่งบรรทัดไปยังหลายเซสชัน สคริปต์ VB, JScript และ Python <a class="src" href="#s-xshell">[12]</a></td></tr>
+            <tr><th scope="row"><a href="/th/windterm-alternative">WindTerm</a></th><td data-label="พอร์ตอนุกรม">มี <a class="src" href="#s-windterm">[13]</a></td><td data-label="Telnet">มี <a class="src" href="#s-windterm">[13]</a></td><td data-label="log">log เซสชันด้วยตนเองและอัตโนมัติ <a class="src" href="#s-windterm">[13]</a></td><td data-label="หลายเซสชัน">Sync Input <a class="src" href="#s-windterm">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/th/mobaxterm-alternative">MobaXterm</a></th><td data-label="พอร์ตอนุกรม">ประเภทเซสชันพอร์ตอนุกรม <a class="src" href="#s-moba">[14]</a></td><td data-label="Telnet">มี <a class="src" href="#s-moba">[14]</a></td><td data-label="log">ตัวเลือกคัดลอกกิจกรรมทั้งหมดของเทอร์มินัลไปยังไฟล์ข้อความ <a class="src" href="#s-moba">[14]</a></td><td data-label="หลายเซสชัน">MultiExec: แสดงทุกเทอร์มินัลและพิมพ์ไปยังทั้งหมดพร้อมกัน <a class="src" href="#s-moba">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/th/tabby-alternative">Tabby</a></th><td data-label="พอร์ตอนุกรม">เทอร์มินัลอนุกรมในตัว <a class="src" href="#s-tabby">[15]</a></td><td data-label="Telnet">มี <a class="src" href="#s-tabby">[15]</a></td><td data-label="log">ผ่านปลั๊กอิน save-output <a class="src" href="#s-tabby">[15]</a></td><td data-label="หลายเซสชัน">ผ่านปลั๊กอิน quick-cmds ไปยังหนึ่งแท็บหรือทุกแท็บ <a class="src" href="#s-tabby">[15]</a></td></tr>
+            <tr><th scope="row"><a href="/th/mremoteng-alternative">mRemoteNG</a></th><td data-label="พอร์ตอนุกรม">ไม่อยู่ในรายการโปรโตคอล <a class="src" href="#s-mremoteng">[16]</a></td><td data-label="Telnet">มี <a class="src" href="#s-mremoteng">[16]</a></td><td data-label="log">-</td><td data-label="หลายเซสชัน">แถบเครื่องมือ Multi SSH <a class="src" href="#s-mrem-menu">[17]</a></td></tr>
+            <tr><th scope="row"><a href="/th/electerm-alternative">electerm</a></th><td data-label="พอร์ตอนุกรม">มี <a class="src" href="#s-electerm">[18]</a></td><td data-label="Telnet">มี <a class="src" href="#s-electerm">[18]</a></td><td data-label="log">-</td><td data-label="หลายเซสชัน">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">ฟีเจอร์หลายเซสชันทั้งหมดในตารางนี้เป็นการกระจายอินพุตตามที่อธิบายด้านบน: ส่งสิ่งที่คุณพิมพ์ไปยังเซสชันที่เปิดอยู่ ไม่มีหน้าที่อ่านระบุการเรียกใช้แบบนำร่องหรือผลลัพธ์ที่จัดกลุ่มตามอุปกรณ์ สำหรับการเปลี่ยนแปลงจึงควรเขียนสคริปต์ (SecureCRT และ Xshell มีสคริปต์ในตัว) หรือใช้เครื่องมืออย่าง Ansible สำหรับไฟล์ผ่านคอนโซล WindTerm และ Xshell ระบุ XModem, YModem และ ZModem <a class="src" href="#s-windterm">[13]</a> <a class="src" href="#s-xshell">[12]</a> ส่วน Tabby และ electerm ระบุ Zmodem <a class="src" href="#s-tabby">[15]</a> <a class="src" href="#s-electerm">[18]</a></p>
+      <p>ตั้งใจไม่รวม Termius, Royal TS, Remote Desktop Manager และ Remmina เพราะสร้างสำหรับงานอื่น (ซิงค์ระหว่างอุปกรณ์ แชร์ในทีม เดสก์ท็อประยะไกล) <a href="/th/alternatives">ดูการเปรียบเทียบฉบับเต็ม</a> ของทั้ง 12 เครื่องมือ พร้อมราคาและแพลตฟอร์ม</p>
+
+      <h2 id="checklist">รายการตรวจสอบและสถานะ MyXterm</h2>
+      <p data-i18n="fact">MyXterm เป็นตัวจัดการการเชื่อมต่อและเทอร์มินัลฟรี โอเพนซอร์ส (Apache-2.0) สำหรับ macOS, Linux และ Windows <strong><data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน รุ่น macOS ลงลายเซ็นและผ่านการรับรองจาก Apple รุ่น Windows และ Linux ยังไม่ลงลายเซ็นโค้ด</strong> การรองรับพอร์ตอนุกรมผ่านการทดสอบบนคู่พอร์ตเสมือน ยังไม่ผ่านฮาร์ดแวร์ USB จริง และ SCP ยังไม่เคยพบกับอุปกรณ์เครือข่ายจริง</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="รายการตรวจสอบสำหรับวิศวกรเครือข่ายและสถานะ MyXterm" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">งาน</th><th scope="col">สิ่งที่คุณต้องการจากเครื่องมือ</th><th scope="col">MyXterm ปัจจุบัน</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">เข้าถึงคอนโซล</th><td data-label="ต้องการ">พอร์ตอนุกรมพร้อมการตั้งค่าสายสัญญาณ BREAK ค่าที่ตั้งไว้ตามผู้ผลิต</td><td data-label="MyXterm">พอร์ตอนุกรมพร้อม BREAK, DTR และ RTS ค่าที่ตั้งไว้สำหรับ Cisco, Juniper, Arista และ FortiGate และการวางช้าสำหรับอุปกรณ์ที่ข้อความตกหล่น</td></tr>
+            <tr><th scope="row">อุปกรณ์เก่าและ lab</th><td data-label="ต้องการ">Telnet ระบุชัดเจนว่าไม่เข้ารหัส</td><td data-label="MyXterm">Telnet พร้อมแถบระบุตัวตน "TELNET · ไม่เข้ารหัส" ผ่านเซิร์ฟเวอร์ SSH ได้ด้วย</td></tr>
+            <tr><th scope="row">SSH รุ่นเก่า</th><td data-label="ต้องการ">อัลกอริทึมรุ่นเก่าแยกตามโฮสต์ ไม่เปิดโดยไม่แจ้ง</td><td data-label="MyXterm">การแลกเปลี่ยนคีย์ SHA-1, ssh-rsa และ CBC อนุญาตสำหรับเซสชันเดียว ทีละคลาส</td></tr>
+            <tr><th scope="row">คำสั่งแบบกลุ่ม</th><td data-label="ต้องการ">ดูตัวอย่าง อุปกรณ์นำร่อง ผลลัพธ์แยกตามอุปกรณ์</td><td data-label="MyXterm">เรียกใช้คำสั่งบนหลายโฮสต์โดยเริ่มจากโฮสต์เดียวและจัดกลุ่มผลลัพธ์ พิมพ์ในหลายบานหน้าต่างพร้อมกัน</td></tr>
+            <tr><th scope="row">หลักฐาน</th><td data-label="ต้องการ">log พร้อมตราประทับเวลาและแม่แบบชื่อ แจ้งความล้มเหลวชัดเจน</td><td data-label="MyXterm">log เซสชันพร้อมแม่แบบชื่อ เวลาของแต่ละบรรทัด การเน้นด้วยคำที่คุณกำหนด</td></tr>
+            <tr><th scope="row">ไฟล์</th><td data-label="ต้องการ">SFTP, SCP เป็นทางเลือกสำรอง, ZMODEM</td><td data-label="MyXterm">SFTP บนการเชื่อมต่อของแท็บ SCP สำหรับอุปกรณ์ที่ไม่มี SFTP, ZMODEM, เซิร์ฟเวอร์ TFTP และ HTTP ในตัว ไม่มี XMODEM</td></tr>
+            <tr><th scope="row">ขั้นตอนเข้าสู่ระบบ</th><td data-label="ต้องการ">ส่งคำสั่ง pager หลังเข้าสู่ระบบ</td><td data-label="MyXterm">คำสั่งเริ่มต้นแยกตามเซสชันและเปลี่ยนเป็น root หลังลงชื่อเข้าใช้ ไม่มีสคริปต์รอ prompt</td></tr>
+            <tr><th scope="row">เครื่องมือ GUI</th><td data-label="ต้องการ">X11 forwarding แบบไม่เชื่อถือตามค่าเริ่มต้น</td><td data-label="MyXterm">X11 forwarding ไปยังเซิร์ฟเวอร์ X ของระบบ เซิร์ฟเวอร์ X รุ่นทดลองสำหรับ Windows ปิดตามค่าเริ่มต้น</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>หากยังเลือกเครื่องมืออยู่ ให้เริ่มจาก <a href="/th/articles/what-is-a-connection-manager">ตัวจัดการการเชื่อมต่อคืออะไร</a> และวิธี <a href="/th/docs/guides/manage-many-ssh-sessions">จัดระเบียบรายการทรัพยากรขนาดใหญ่</a> หน้าเครื่องมือเปรียบเทียบ MyXterm กับสิ่งที่ทีมเครือข่ายใช้ในปัจจุบัน: <a href="/th/securecrt-alternative">SecureCRT</a>, <a href="/th/putty-alternative">PuTTY</a>, <a href="/th/xshell-alternative">Xshell</a>, <a href="/th/mobaxterm-alternative">MobaXterm</a>, <a href="/th/windterm-alternative">WindTerm</a>, <a href="/th/tabby-alternative">Tabby</a>, <a href="/th/mremoteng-alternative">mRemoteNG</a> และ <a href="/th/electerm-alternative">electerm</a></p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-1">
+        <h3 id="faq-network-1">ใช้การตั้งค่าเทอร์มินัลอะไรสำหรับพอร์ตคอนโซล Cisco?</h3>
+        <p>9600 bps, 8 บิตข้อมูล, ไม่มี parity, 1 stop bit และไม่มี flow control มักเขียนว่า 9600 8N1 นี่คือค่าที่เอกสารแก้ปัญหา Cisco แนะนำสำหรับคอนโซลเราเตอร์</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-2">
+        <h3 id="faq-network-2">ทำไม SSH แจ้งว่า no matching key exchange method found?</h3>
+        <p>อุปกรณ์เสนอเฉพาะอัลกอริทึมที่ OpenSSH ของคุณไม่ได้เปิดตามค่าเริ่มต้นแล้ว เพิ่มอัลกอริทึมเก่าเฉพาะโฮสต์นั้น เช่น KexAlgorithms +diffie-hellman-group1-sha1 ในบล็อก Host ห้ามใส่ใต้ Host *</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-3">
+        <h3 id="faq-network-3">จะเรียกใช้คำสั่งเดียวกันบนสวิตช์หลายตัวอย่างปลอดภัยได้อย่างไร?</h3>
+        <p>ตรึงรายการปลายทาง เรียกใช้บนอุปกรณ์นำร่องหนึ่งตัวก่อน อ่านเอาต์พุต แล้วดำเนินการต่อเป็นกลุ่มเล็กๆ และหยุดเมื่อมีข้อผิดพลาดหรือเอาต์พุตไม่คาดคิด สำหรับการเปลี่ยนแปลงที่อาจตัดการเชื่อมต่อ ใช้ commit แบบยืนยันหรือกำหนดเวลา reload</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-4">
+        <h3 id="faq-network-4">จะคัดลอกไฟล์ไปยังสวิตช์ที่ไม่มี SFTP ได้อย่างไร?</h3>
+        <p>ใช้ SCP หากอุปกรณ์รองรับ เมื่อใช้ OpenSSH 9.0 ขึ้นไป เพิ่ม -O เพื่อให้ scp ใช้โปรโตคอลรุ่นเก่า TFTP และ ZMODEM เป็นอีกทางเลือก เปรียบเทียบ checksum หลังถ่ายโอน</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-5">
+        <h3 id="faq-network-5">Telnet ปลอดภัยหรือไม่?</h3>
+        <p>Telnet ส่งทุกสิ่งรวมถึงรหัสผ่านเป็นข้อความธรรมดา ใช้เฉพาะบนเครือข่ายจัดการที่แยกหรือ lab ในเครื่อง โดยควรผ่าน jump host ในเครือข่ายนั้น และไม่ใช้รหัสผ่านซ้ำกับที่อื่นเด็ดขาด</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-6">
+        <h3 id="faq-network-6">เครื่องมือเทอร์มินัลใดรองรับคอนโซลอนุกรมและ Telnet?</h3>
+        <p>PuTTY, SecureCRT, Xshell, WindTerm, MobaXterm, Tabby และ electerm ระบุทั้งพอร์ตอนุกรมและ Telnet ส่วน mRemoteNG ระบุ Telnet แต่ไม่ระบุพอร์ตอนุกรม SecureCRT, Xshell, WindTerm, MobaXterm และ mRemoteNG ยังมีวิธีส่งคำสั่งเดียวไปยังหลายเซสชันที่เปิดอยู่ในตัว MyXterm มีพอร์ตอนุกรมและ Telnet เช่นกัน แต่ยังไม่ได้ทดสอบการรองรับพอร์ตอนุกรมบนฮาร์ดแวร์ USB จริง</p>
+      </section>
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านแหล่งที่มา 1 ถึง 6 เมื่อ 1 ธันวาคม 2026 และ 7 ถึง 18 เมื่อ 2 ธันวาคม 2026 ผู้ผลิตเปลี่ยนหน้าเว็บได้ ควรตรวจสอบแหล่งที่มาก่อนตัดสินใจ ข้อมูลฝั่ง MyXterm อธิบายรุ่น 1.0.0 <a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a> ระบุความคืบหน้าของแต่ละฟังก์ชัน</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-cisco">Cisco, แก้ปัญหาและใช้การตั้งค่าตัวจำลองเทอร์มินัลที่ถูกต้องสำหรับการเชื่อมต่อคอนโซล: <a href="https://www.cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html">cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html</a></li>
+        <li id="s-ssh88">บันทึกประจำรุ่น OpenSSH 8.8: <a href="https://www.openssh.org/txt/release-8.8">openssh.org/txt/release-8.8</a></li>
+        <li id="s-legacy">OpenSSH, การใช้ OpenSSH กับระบบ SSH รุ่นเก่า: <a href="https://www.openssh.org/legacy.html">openssh.org/legacy.html</a></li>
+        <li id="s-junos">อ้างอิงคำสั่ง <code>commit</code> ของ Junos (confirmed commit): <a href="https://www.juniper.net/documentation/en_US/junos13.2/topics/reference/command-summary/commit.html">juniper.net/documentation/en_US/junos13.2/topics/reference/command-summary/commit.html</a></li>
+        <li id="s-ansible">Ansible, ควบคุมการเรียกใช้ playbook (กลุ่มแบบ serial): <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html">docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html</a></li>
+        <li id="s-ssh90">บันทึกประจำรุ่น OpenSSH 9.0 (scp ใช้ SFTP): <a href="https://www.openssh.org/txt/release-9.0">openssh.org/txt/release-9.0</a></li>
+        <li id="s-putty-ch3">คู่มือ PuTTY บท 3 (§3.6 สายอนุกรม, §3.8 Telnet): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html</a></li>
+        <li id="s-putty-ch4">คู่มือ PuTTY, §4.2 (การเขียน log) และ §4.2.1 (ชื่อไฟล์ log): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+        <li id="s-crt">หน้าผลิตภัณฑ์ SecureCRT: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
+        <li id="s-crt-log">VanDyke, วิธีกำหนดค่า SecureCRT ให้บันทึก log ข้อมูลเซสชันลงไฟล์อัตโนมัติ: <a href="https://www.vandyke.com/support/tips/configure-automated-logging-in-securecrt.html">vandyke.com/support/tips/configure-automated-logging-in-securecrt.html</a></li>
+        <li id="s-crt-cmd">VanDyke, การใช้หน้าต่าง Command เพื่อส่งคำสั่งไปยังหลายเซสชัน SecureCRT: <a href="https://www.vandyke.com/support/tips/chatsendcom.html">vandyke.com/support/tips/chatsendcom.html</a></li>
+        <li id="s-xshell">ฟีเจอร์และข้อมูลจำเพาะ Xshell: <a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a></li>
+        <li id="s-windterm">ที่เก็บโค้ดและ README ของ WindTerm: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-moba">เอกสาร MobaXterm (§1.2 ประเภทเซสชัน, §1.3 MultiExec, §3.2.12 การเขียน log, §4.2 Telnet): <a href="https://mobaxterm.mobatek.net/documentation.html">mobaxterm.mobatek.net/documentation.html</a></li>
+        <li id="s-tabby">Repository และ README ของ Tabby (พร้อมรายการปลั๊กอิน): <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-mremoteng">ที่เก็บโค้ดและ README ของ mRemoteNG: <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a></li>
+        <li id="s-mrem-menu">เอกสาร mRemoteNG อ้างอิงเมนู (View, Multi SSH Toolbar): <a href="https://mremoteng.readthedocs.io/en/latest/user_interface/menu_container.html">mremoteng.readthedocs.io/en/latest/user_interface/menu_container.html</a></li>
+        <li id="s-electerm">ที่เก็บโค้ดและ README ของ electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/docs/guides/network-engineer-ssh-serial-telnet" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/guides/network-engineer-ssh-serial-telnet" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/guides/network-engineer-ssh-serial-telnet" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/guides/network-engineer-ssh-serial-telnet" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/guides/network-engineer-ssh-serial-telnet" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/guides/network-engineer-ssh-serial-telnet" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/docs/guides/network-engineer-ssh-serial-telnet" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/guides/network-engineer-ssh-serial-telnet" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Cisco, Juniper, Junos, Arista, FortiGate, Ansible, PuTTY, SecureCRT, Xshell, WindTerm, Tabby, mRemoteNG, electerm, Termius, Royal TS, Remote Desktop Manager และ Remmina เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านั้น กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

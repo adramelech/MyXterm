@@ -89,7 +89,6 @@
 &lt;h3 id=&quot;תוקן&quot;&gt;תוקן&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;macOS ו־Linux: סגירת לשונית בזמן שה־shell שלה עדיין עלה הייתה עלולה להקפיא את התוכנה כולה.&lt;/li&gt;
-&lt;li&gt;Windows נייד: העדכון מתוך התוכנה סגר אותה ולא שינה דבר (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;איך-היא-משתווה-לאחרות&quot;&gt;איך היא משתווה לאחרות&lt;/h2&gt;
 &lt;ul&gt;
@@ -99,7 +98,7 @@
 &lt;h2 id=&quot;איך-לעדכן-מ-0-1-x&quot;&gt;איך לעדכן מ־0.1.x&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;קחו את 1.0.0 מ&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;, או עדכנו עם Homebrew, Scoop או Chocolatey. ב־Microsoft Store זה עשוי לקחת כמה ימים יותר.&lt;/li&gt;
-&lt;li&gt;עותק נייד ב־Windows: העדכון מתוך התוכנה אמור לעבוד עכשיו, אבל לא נוסה עדכון אמיתי. אם לא קורה דבר, הורידו את 1.0.0 בעצמכם.&lt;/li&gt;
+&lt;li&gt;עותק נייד ב־Windows: העדכון מתוך התוכנה לא עובד ב־1.0.0. &lt;a href=&quot;https://myxterm.org/he/news/myxterm-1-0-1&quot;&gt;1.0.1&lt;/a&gt; מתקנת את זה.&lt;/li&gt;
 &lt;li&gt;ה־sessions וההגדרות שלכם נשארים. אחרי ש־1.0.0 שומרת את ה־sessions שלכם, ייתכן ש־0.1.5 לא תצליח לקרוא אותם.&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;הכרזנו על הגרסה הזו בתור 0.1.6. אין גרסה 0.1.6.&lt;/p&gt;
@@ -194,6 +193,37 @@
 &lt;li&gt;כמה מסכים עובדים ב־macOS וב־Windows, לא ב־Linux. ניסינו אותם ב־Windows 11, עם שני מסכים דרך אותו gateway; ב־macOS יש להם רק בדיקות אוטומטיות. המחשב המרוחק חייב להיות Windows 8.1, Windows Server 2012 R2 או מאוחר יותר.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;MyXterm 1.0.0 נמצא ב&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;. ה־gateway שלכם מתנהג אחרת? כתבו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt; עם הטקסט שתחת Details, בלי שמות וכתובות. אנחנו בדרך כלל מתקנים בתוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0.1: עותקים ניידים ב־Windows מתעדכנים בעצמם</title>
+    <id>tag:myxterm.org,2026-12-27:he/news/myxterm-1-0-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/myxterm-1-0-1"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0.1 מתקנת את העדכון של עותק נייד ב־Windows מתוך התוכנה. מי צריך אותה, איך מעדכנים ומה נבדק.</summary>
+    <content type="html">&lt;p&gt;MyXterm 1.0.1 יצאה, באותו יום כמו 1.0.0. היא נועדה בעיקר לתקלה אחת: &lt;strong&gt;עותק נייד ב־Windows&lt;/strong&gt; לא הצליח לעדכן את עצמו מתוך התוכנה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;מה-לא-עבד&quot;&gt;מה לא עבד&lt;/h2&gt;
+&lt;p&gt;הפעלתם את העדכון, MyXterm נסגרה, והגרסה הישנה חזרה. רכיב העדכון שם קודם את הקבצים החדשים בתיקיית עבודה, ואז מחליף אותם. הוא רוקן את התיקייה לפני כל קובץ במקום פעם אחת, ולכן נשאר רק הקובץ האחרון והעדכון נעצר.&lt;/p&gt;
+&lt;p&gt;שום דבר לא אבד. התוכנה נשארה בגרסה הישנה, וההתחברויות וההגדרות לא השתנו. ב־1.0.0 כתבנו שזה תוקן, אבל לא ניסינו את זה בעדכון אמיתי. ביום השחרור ניסינו, ואז מצאנו את התקלה.&lt;/p&gt;
+&lt;h2 id=&quot;האם-אתם-צריכים-אותה&quot;&gt;האם אתם צריכים אותה?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;כן&lt;/strong&gt;, אם אתם משתמשים ב־&lt;code&gt;.zip&lt;/code&gt; הנייד ב־Windows.&lt;/li&gt;
+&lt;li&gt;ב־&lt;code&gt;.msi&lt;/code&gt;, בגרסה מ־Microsoft Store, ב־Scoop, ב־macOS וב־Linux אין את התקלה הזאת.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;איך-מעדכנים&quot;&gt;איך מעדכנים&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;בחרו &lt;strong&gt;Help &amp;gt; Check for updates&lt;/strong&gt;. זה עובד מ־0.1.3 ואילך, כי הגרסה החדשה היא זו שמבצעת את ההתקנה.&lt;/li&gt;
+&lt;li&gt;או הורידו את ה־&lt;code&gt;.zip&lt;/code&gt; מ&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt; וחלצו אותו על הקבצים הישנים. השאירו את התיקייה &lt;code&gt;data&lt;/code&gt; במקומה: ההתחברויות שלכם נמצאות בה.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;עוד-ב-1-0-1&quot;&gt;עוד ב־1.0.1&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;עדכון שנקטע, למשל בגלל הפסקת חשמל, מבוטל בהפעלה הבאה.&lt;/li&gt;
+&lt;li&gt;עותק בלי הקובץ &lt;code&gt;MyXterm.portable&lt;/code&gt; נשאר כך, ולכן מוצא את ההתחברויות שלו.&lt;/li&gt;
+&lt;li&gt;תיקיות צוות דוחות התחברות שב־jump hosts שלה מוסתרים טאבים או מעברי שורה.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;מה-נבדק&quot;&gt;מה נבדק&lt;/h2&gt;
+&lt;p&gt;ב־Windows 11, עם חשבון משתמש רגיל ועם החבילות האמיתיות, עדכנו עותקים של 0.1.3, 0.1.5 ו־1.0.0. כל הקבצים היו חדשים, הנתונים לא השתנו, והגרסה הישנה נשמרה למקרה שתרצו לחזור. כונני USB עם FAT או exFAT לא נוסו. הרשימה המלאה נמצאת ב&lt;a href=&quot;https://myxterm.org/he/docs/changelog#v1.0.1&quot;&gt;הערות הגרסה&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;תודה לכל מי שמדווח על תקלות כאלה. העדכון נעצר אצלכם? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt; או כתבו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. אנחנו בדרך כלל מתקנים בתוך שעות עד ימים.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>MyXterm זמין ב־Microsoft Store</title>

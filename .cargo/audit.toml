@@ -1,0 +1,4 @@
+# cargo-audit runs on the lock file with the vendored russh made visible (scripts/vendor/russh-advisories.sh).
+# Keep this list equal to `ignore` in deny.toml: the reasons, issues and review dates stand there.
+[advisories]
+ignore = ["RUSTSEC-2026-0724"]

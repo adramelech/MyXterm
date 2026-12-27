@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>การมีส่วนร่วม | เอกสาร MyXterm</title>
+  <meta data-i18n="fact" name="description" content="วิธีมีส่วนร่วมกับ MyXterm: กฎพื้นฐาน การลงชื่อรับรอง DCO ขั้นตอนการทำงาน และใบอนุญาต">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/docs/contributing">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/contributing">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/contributing">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/contributing">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/contributing">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/contributing">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/contributing">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/contributing">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/contributing">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/contributing">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/contributing">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/contributing">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/contributing">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/contributing">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/contributing">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="การมีส่วนร่วม | เอกสาร MyXterm">
+  <meta property="og:description" content="วิธีมีส่วนร่วมกับ MyXterm: กฎพื้นฐาน การลงชื่อรับรอง DCO ขั้นตอนการทำงาน และใบอนุญาต">
+  <meta property="og:url" content="https://myxterm.org/th/docs/contributing">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="การมีส่วนร่วม | เอกสาร MyXterm">
+  <meta name="twitter:description" content="วิธีมีส่วนร่วมกับ MyXterm: กฎพื้นฐาน การลงชื่อรับรอง DCO ขั้นตอนการทำงาน และใบอนุญาต">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "เอกสาร", "item": "https://myxterm.org/th/docs/"}, {"@type": "ListItem", "position": 2, "name": "การร่วมพัฒนา", "item": "https://myxterm.org/th/docs/contributing"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/" aria-current="true">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/docs/contributing" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/contributing" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/contributing" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/contributing" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/contributing" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/contributing" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/contributing" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/contributing" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/contributing" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/contributing" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/contributing" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/contributing" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/docs/">เอกสาร</a> / การมีส่วนร่วม</p>
+      <details class="docs-mobile"><summary>เมนูเอกสาร</summary>      <nav class="docs-nav" aria-label="หน้าเอกสารบนมือถือ"><ul><li><a href="/th/docs/">ภาพรวม</a></li><li><a href="/th/docs/getting-started">เริ่มต้นใช้งาน</a></li><li><a href="/th/docs/guides/">คู่มือ</a></li><li><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></li><li><a href="/th/docs/roadmap">แผนการพัฒนา</a></li><li><a href="/th/docs/security">รูปแบบการรักษาความปลอดภัย</a></li><li><a href="/th/docs/contributing" aria-current="page">การร่วมพัฒนา</a></li><li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li></ul></nav></details>
+      <div class="docs-layout">
+      <nav class="docs-nav" aria-label="หน้าเอกสาร"><ul><li><a href="/th/docs/">ภาพรวม</a></li><li><a href="/th/docs/getting-started">เริ่มต้นใช้งาน</a></li><li><a href="/th/docs/guides/">คู่มือ</a></li><li><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></li><li><a href="/th/docs/roadmap">แผนการพัฒนา</a></li><li><a href="/th/docs/security">รูปแบบการรักษาความปลอดภัย</a></li><li><a href="/th/docs/contributing" aria-current="page">การร่วมพัฒนา</a></li><li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li></ul></nav>
+      <article class="doc">
+      <h1>การมีส่วนร่วมกับ MyXterm</h1>
+      
+      <p class="doc-meta">แหล่งข้อมูล: <a href="https://github.com/adramelech/MyXterm/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> แสดงผลจาก commit <code>6fb53aa</code> ดู <a href="https://github.com/adramelech/MyXterm/blob/main/CODE_OF_CONDUCT.md">จรรยาบรรณ</a> และ <a href="https://github.com/adramelech/MyXterm/blob/main/GOVERNANCE.md">การกำกับดูแล</a> ด้วย</p>
+      <p>ขอบคุณที่สนใจ! รุ่นเสถียรล่าสุดของ MyXterm คือ <data class="rel" value="v1.0.1">v1.0.1</data> พัฒนาบน macOS และบิลด์กับตรวจสอบแพ็กเกจ Windows และ Linux ใน CI สิ่งที่เป็นประโยชน์ที่สุดในตอนนี้คือรายงานบั๊ก คำอธิบายขั้นตอนงานจากงานโครงสร้างพื้นฐานจริง การทดสอบบน Windows และ Linux และการทบทวนเอกสารออกแบบใน <code>docs/</code> เริ่มต้นที่ <a href="https://github.com/adramelech/MyXterm/issues">ระบบติดตามประเด็น</a></p>
+
+      <h2 id="rules">กฎพื้นฐาน</h2>
+      <ul>
+        <li><strong>ฟรีตลอดไป</strong> การมีส่วนร่วมต้องไม่เพิ่มฟีเจอร์แบบชำระเงิน การตรวจสอบใบอนุญาต การบังคับใช้บัญชี โฆษณา หรือการเก็บข้อมูลการใช้งาน</li>
+        <li><strong>ให้ความสำคัญกับความปลอดภัยและความเร็วก่อน</strong> อ่านคู่มือวิศวกรรมของโครงการ (หลักการวิศวกรรม), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">docs/performance/PERFORMANCE_BUDGET.md</a> และ <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a></li>
+        <li><strong>ไม่ใช้ข้อมูลจริง</strong> ห้ามใส่ชื่อโฮสต์จริง ที่อยู่ IP ข้อมูลประจำตัว คีย์ หรือเอาต์พุตของลูกค้าในประเด็น การทดสอบ ข้อมูลทดสอบ หรือภาพหน้าจอ ให้ใช้ข้อมูลสมมติ</li>
+        <li><strong>ความซื่อสัตย์</strong> อย่ากล่าวอ้างผลแพลตฟอร์ม การทดสอบ หรือเบนช์มาร์กที่ไม่ได้เรียกใช้จริง</li>
+      </ul>
+
+      <h2 id="dco">หนังสือรับรองแหล่งที่มาของนักพัฒนา (DCO)</h2>
+      <p>เราใช้ <a href="https://developercertificate.org/">DCO</a> แทน CLA ลงชื่อรับรองทุก commit:</p>
+<pre><code>git commit -s -m "feat(ssh): host-key store [SSH-004]"</code></pre>
+      <p>วิธีนี้เพิ่ม <code>Signed-off-by: Your Name &lt;you@example.com&gt;</code> เพื่อรับรองว่าคุณมีสิทธิ์ส่งผลงานภายใต้ใบอนุญาต Apache-2.0</p>
+
+      <h2 id="workflow">ขั้นตอนการทำงาน</h2>
+      <ol>
+        <li>เปิดหรือเลือกประเด็น สำหรับการเปลี่ยนแปลงขนาดใหญ่ให้หารือเรื่องการออกแบบก่อน</li>
+        <li>สร้าง branch จาก <code>main</code>: <code>feature/…</code>, <code>fix/…</code>, <code>perf/…</code>, <code>security/…</code>, <code>docs/…</code></li>
+        <li>ใช้ Conventional Commits พร้อม ID หากมี: <code>fix(terminal): prevent resize race [REG-005]</code></li>
+        <li>เปิด pull request โดยใช้เทมเพลต การเปลี่ยนแปลง UI ต้องมีภาพหน้าจอก่อนและหลัง (ธีมมืด ธีมสว่าง หน้าจอขนาดเล็ก) พร้อมข้อมูลสมมติ</li>
+        <li>CI ต้องผ่านบน macOS, Windows และ Linux รวมถึงเกณฑ์ประสิทธิภาพและการถดถอยด้านภาพเมื่อมีการจัดทำ ห้ามปิดการทดสอบเพียงเพื่อให้ CI ผ่าน</li>
+      </ol>
+
+      <h2 id="building">การบิลด์</h2>
+      <p>ดู <a href="/th/docs/getting-started">เริ่มต้นใช้งาน</a> โดยย่อ: Rust 1.100 จากนั้น <code>cargo run -p myxterm-desktop</code> เรียกใช้ <code>./scripts/gate.sh</code> ก่อนทุก commit</p>
+
+      <h2 id="translations">การแปลและทบทวนเว็บไซต์</h2>
+      <p>เว็บไซต์นี้มีหน้าที่แปลภายใต้ <code>/&lt;lang&gt;/</code> อินเทอร์เฟซของแอปได้รับการแปลด้วย ส่วนระบบติดตามประเด็นใช้ภาษาอังกฤษ (ยอมรับประเด็นภาษารัสเซียด้วย) การแปลจะได้รับการทบทวนเช่นเดียวกับโค้ด</p>
+      <ul>
+        <li><strong>ตำแหน่ง:</strong> หนึ่งแค็ตตาล็อกต่อภาษา <code>website/i18n/&lt;lang&gt;.toml</code> พร้อมอภิธานศัพท์ภาษานั้น (<code>website/i18n/glossary.&lt;lang&gt;.md</code>) และแนวทางคีย์เวิร์ด (<code>website/i18n/&lt;lang&gt;-keywords.md</code>) หน้าต่าง ๆ ใน <code>website/&lt;lang&gt;/</code> ถูกสร้างโดยอัตโนมัติ ห้ามแก้ไขด้วยตนเอง</li>
+        <li><strong>สิ่งที่แปล:</strong> ทุกหน้าของเว็บไซต์ ในทุกภาษาที่เผยแพร่ ได้แก่ หน้าเว็บ เอกสารนี้ หน้าข่าว และทุกโพสต์ข่าว (โพสต์เป็นฉบับร่าง Markdown ใน <code>scripts/website/news/&lt;lang&gt;/</code> หนึ่งฉบับต่อต้นฉบับภาษาอังกฤษ เผยแพร่ในวันเดียวกัน) <strong>สิ่งที่ไม่แปล:</strong> <code>llms.txt</code> รายการ commit ของบันทึกการพัฒนา UI ของแอปและภาพหน้าจอ (แปลข้อความ alt และคำบรรยายภาพ) ชื่อผลิตภัณฑ์ โปรโตคอล และ UI ของแอปคงเป็นภาษาอังกฤษ โดยมีรายการในอภิธานศัพท์</li>
+        <li><strong>วิธีการ:</strong> เปลี่ยนเฉพาะ <code>tgt</code> คำแปลใช้ได้เฉพาะแท็กจาก <code>src</code> ซึ่งต้องคัดลอกให้ตรงกัน (คง <code>href</code>, <code>class</code>, <code>datetime</code> เดิม) แต่ละแท็กใช้ 1 ครั้ง ข้อความ <code>&lt;code&gt;</code> คงเดิม สิ่งอื่นจะแสดงเป็นข้อความที่ escape และไม่ผ่านการตรวจสอบ จากนั้นเรียกใช้ <code>python3 scripts/website/i18n.py check</code> และ <code>python3 scripts/website/news.py build</code> แล้ว commit แค็ตตาล็อกพร้อมหน้าที่สร้างใหม่</li>
+        <li><strong>การตรวจสอบคำแปลล้าสมัย:</strong> เมื่อภาษาอังกฤษเปลี่ยน <code>python3 scripts/website/i18n.py extract</code> จะสร้างรายการข้อความใหม่ที่มี <code>stale_since</code> (พร้อมคำแปลก่อนหน้าและ <code>old_src</code> เป็นจุดเริ่มต้น) จนกว่าจะอัปเดต <code>tgt</code> และลบทั้ง 2 บรรทัด ข้อความนั้นจะแสดงเป็นภาษาอังกฤษ หน้าที่มีคำภาษาอังกฤษมากกว่า 15&nbsp;% จะแสดงหมายเหตุ หากมากกว่า 40&nbsp;% หน้านั้นจะถูกถอดออก (URL เปลี่ยนเส้นทางไปยังภาษาอังกฤษ) รายการที่มี <code>fact = true</code> (สถานะรุ่นและแพลตฟอร์ม ความปลอดภัย ความเป็นส่วนตัว ราคา และการเปรียบเทียบ) ต้องไม่ล้าสมัย มิฉะนั้นบิลด์ล้มเหลว CI จะล้มเหลวเมื่อมีสิ่งใดล้าสมัยเกิน 14 วัน</li>
+        <li><strong>หน้าเปรียบเทียบ:</strong> ทุกข้อกล่าวอ้างตรงกับหน้าภาษาอังกฤษ ใช้แหล่งข้อมูลและวันที่เดียวกัน แปลข้อความชี้แจงเครื่องหมายการค้าให้ครบ ห้ามเรียก MyXterm ว่าเป็นรุ่นฟรี รุ่นใหม่ รุ่นอื่น หรือโปรแกรมเลียนแบบของผลิตภัณฑ์ที่นำมาเปรียบเทียบ โดยวลีที่ควรเลี่ยงอยู่ในอภิธานศัพท์</li>
+        <li><strong>การทบทวน:</strong> เจ้าของภาษาอ่านแค็ตตาล็อกหรือหน้าที่สร้างแล้วและแสดงความคิดเห็นใน pull request หรือส่ง pull request ที่แก้ไขแค็ตตาล็อก ผู้ทบทวนจะได้รับเครดิตด้วยชื่อหรือนามแฝงตามที่เลือก บนหน้าของภาษานั้นและในบันทึกการเปลี่ยนแปลง เครื่องมือค้นหาจัดทำดัชนีภาษานั้นเมื่อผู้ทบทวนเจ้าของภาษาอย่างน้อย 1 คนอนุมัติแค็ตตาล็อก หรือเจ้าของเว็บไซต์อนุมัติการเผยแพร่แล้ว ระหว่างที่ยังไม่มีรายชื่อผู้ทบทวนเจ้าของภาษา หน้าภาษานั้นจะแจ้งให้ทราบและขอความช่วยเหลือ แทนที่จะกล่าวว่าได้รับการทบทวนแล้ว</li>
+        <li>การแปลเป็นการมีส่วนร่วมเช่นเดียวกับงานอื่น ลงชื่อรับรองทุก commit (DCO, <code>git commit -s</code>)</li>
+      </ul>
+
+      <h2 id="licensing">ใบอนุญาตของผลงานที่ส่งเข้ามา</h2>
+      <p>การมีส่วนร่วมหมายความว่าคุณยอมรับให้ผลงานอยู่ภายใต้ <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache License 2.0</a> การพึ่งพาใหม่ต้องมีใบอนุญาตที่เข้ากันได้กับ Apache-2.0 (ตรวจสอบด้วย <code>cargo-deny</code>) ส่วนประกอบ copyleft ใช้ได้เฉพาะเป็นโปรแกรมภายนอกแยกต่างหาก</p>
+
+      <h2 id="security">ประเด็นความปลอดภัย</h2>
+      <p>โปรดรายงานแบบส่วนตัว ไม่เผยแพร่เป็นประเด็นสาธารณะ ดู <a href="/th/docs/security#report">การรายงานช่องโหว่</a></p>
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/docs/contributing" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/contributing" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/contributing" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/contributing" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/contributing" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/contributing" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/contributing" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/contributing" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/contributing" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/contributing" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/docs/contributing" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/contributing" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/contributing" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

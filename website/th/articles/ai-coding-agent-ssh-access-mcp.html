@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ให้เอเจนต์ AI เข้าถึง SSH โดยไม่ให้คีย์ | MyXterm</title>
+  <meta name="description" content="Claude Code, OpenCode หรือเอเจนต์เขียนโค้ดอื่นเรียกใช้คำสั่งบนเซิร์ฟเวอร์ได้อย่างไร โดยคุณอนุมัติทีละคำสั่งและเก็บรหัสผ่านกับ SSH key ไว้">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/ai-coding-agent-ssh-access-mcp">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ai-coding-agent-ssh-access-mcp">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ให้เอเจนต์ AI เข้าถึง SSH โดยไม่ให้คีย์ | MyXterm">
+  <meta property="og:description" content="Claude Code, OpenCode หรือเอเจนต์เขียนโค้ดอื่นเรียกใช้คำสั่งบนเซิร์ฟเวอร์ได้อย่างไร โดยคุณอนุมัติทีละคำสั่งและเก็บรหัสผ่านกับ SSH key ไว้">
+  <meta property="og:url" content="https://myxterm.org/th/articles/ai-coding-agent-ssh-access-mcp">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ให้เอเจนต์ AI เข้าถึง SSH โดยไม่ให้คีย์ | MyXterm">
+  <meta name="twitter:description" content="Claude Code, OpenCode หรือเอเจนต์เขียนโค้ดอื่นเรียกใช้คำสั่งบนเซิร์ฟเวอร์ได้อย่างไร โดยคุณอนุมัติทีละคำสั่งและเก็บรหัสผ่านกับ SSH key ไว้">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "การเข้าถึง SSH สำหรับเอเจนต์ AI", "item": "https://myxterm.org/th/articles/ai-coding-agent-ssh-access-mcp"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "ให้เอเจนต์ AI เขียนโค้ดเข้าถึงเซิร์ฟเวอร์โดยไม่มอบรหัสผ่านหรือคีย์", "description": "Claude Code, OpenCode หรือเอเจนต์เขียนโค้ดอื่นเรียกใช้คำสั่งบนเซิร์ฟเวอร์ได้อย่างไร โดยคุณอนุมัติทีละคำสั่งและเก็บรหัสผ่านกับ SSH key ไว้", "datePublished": "2026-12-26", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/ai-coding-agent-ssh-access-mcp", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Claude Code ใช้ SSH ได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ได้ เรียกใช้ ssh ใน shell เหมือนคำสั่งอื่นด้วยคีย์และ agent ของคุณ ผ่านเซิร์ฟเวอร์ MCP เช่นของ MyXterm เอเจนต์เรียกใช้คำสั่งบนโฮสต์ได้โดยไม่มีคีย์"}}, {"@type": "Question", "name": "เอเจนต์ AI เห็นรหัสผ่านของฉันหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ไม่เห็นผ่าน MyXterm เพราะ MyXterm ลงชื่อเข้าใช้เองและส่งกลับเฉพาะเอาต์พุตคำสั่ง"}}, {"@type": "Question", "name": "ให้เอเจนต์ทำงานบนเซิร์ฟเวอร์ production ได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ไม่ได้ผ่าน MyXterm: เซสชัน PROD หรือไม่มีป้ายให้สิทธิ์ไม่ได้ บัญชีแยกพร้อมคีย์ที่ผูกกับคำสั่งอ่านอย่างเดียวหนึ่งคำสั่งเป็นวิธีที่เหมาะกว่า"}}, {"@type": "Question", "name": "ทำงานบน Windows ได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "เซิร์ฟเวอร์ MCP มีเฉพาะรุ่น macOS และ Linux บน Windows ใช้บัญชีและคีย์แบบจำกัดบนเซิร์ฟเวอร์"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/ai-coding-agent-ssh-access-mcp" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ai-coding-agent-ssh-access-mcp" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ai-coding-agent-ssh-access-mcp" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ai-coding-agent-ssh-access-mcp" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ai-coding-agent-ssh-access-mcp" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ai-coding-agent-ssh-access-mcp" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/ai-coding-agent-ssh-access-mcp" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/ai-coding-agent-ssh-access-mcp" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ai-coding-agent-ssh-access-mcp" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ai-coding-agent-ssh-access-mcp" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/ai-coding-agent-ssh-access-mcp" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/ai-coding-agent-ssh-access-mcp" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">FAQ</a><a href="/th/roadmap">แผนงาน</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/articles/">บทความ</a> / การเข้าถึง SSH สำหรับเอเจนต์ AI</p>
+      <article class="doc guide">
+      <h1>ให้เอเจนต์ AI เขียนโค้ดเข้าถึงเซิร์ฟเวอร์โดยไม่มอบรหัสผ่านหรือคีย์</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-26">26/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p><strong>คำตอบสั้นๆ</strong> อย่าใส่รหัสผ่านหรือ private key ในที่ที่เอเจนต์อ่านได้ และอย่าให้เรียกใช้ <code>ssh</code> ด้วย agent และคีย์ของคุณเองโดยไม่มีการเฝ้าดู ให้บัญชีบนเซิร์ฟเวอร์ที่ทำได้เพียงงานเดียว หรือวางตัวกลางที่ลงชื่อเข้าใช้เองและถามคุณก่อนระหว่างทั้งสอง MyXterm 1.0.0 มีตัวกลางเช่นนั้นเป็นเซิร์ฟเวอร์ MCP รุ่นทดลองสำหรับ macOS และ Linux</p>
+      </div>
+
+      <p>เอเจนต์ที่อ่าน log หรือเริ่มบริการทดสอบใหม่บนโฮสต์จริงช่วยลดการคัดลอกมาก คำถามคือมันทำอะไรได้อีกด้วยสิทธิ์เข้าถึงแบบเดียวกัน</p>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#risk">สิ่งที่เอเจนต์เข้าถึงได้</a></li><li><a href="#ways">เปรียบเทียบ 3 วิธี</a></li><li><a href="#restricted">คีย์ที่ทำได้เพียงอย่างเดียว</a></li><li><a href="#myxterm">เซิร์ฟเวอร์ MCP ของ MyXterm</a></li><li><a href="#setup">ตั้งค่า</a></li><li><a href="#limits">ข้อจำกัด</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="risk">สิ่งที่เอเจนต์เข้าถึงได้เมื่อเรียกใช้ ssh ให้คุณ</h2>
+      <p>เอเจนต์ในเทอร์มินัลทำงานในนามคุณ หากเริ่ม <code>ssh</code> ได้ ก็ลงชื่อเข้าใช้ด้วยทุกคีย์ที่ <code>ssh-agent</code> ของคุณถืออยู่ ไปยังทุกโฮสต์ใน <code>~/.ssh/config</code> ได้ ไม่จำเป็นต้องเห็นคีย์เพื่อใช้คีย์</p>
+      <p>เอเจนต์อาจถูกชักนำผิดได้ด้วย ข้อความใน log หรือ repository อาจแฝงคำสั่งที่โมเดลทำตาม OWASP เรียกว่า indirect prompt injection และแนะนำสิทธิ์ขั้นต่ำกับการอนุมัติโดยมนุษย์สำหรับการกระทำที่เสี่ยง <a class="src" href="#s-owasp">[1]</a></p>
+      <p>เอเจนต์มีกฎสิทธิ์และคุณควรใช้กฎเหล่านี้:</p>
+      <ul>
+      <li><strong>Claude Code</strong> ถามก่อนคำสั่ง shell ส่วนใหญ่ และมีกฎ deny, ask และ allow เอกสารระบุว่ารูปแบบที่จำกัดอาร์กิวเมนต์คำสั่งเปราะบาง และกฎห้ามอ่านไฟล์ไม่ครอบคลุมสคริปต์ที่เปิดไฟล์นั้น <a class="src" href="#s-ccperm">[2]</a></li>
+      <li><strong>OpenCode</strong> ตั้งให้ถามก่อนทุกคำสั่ง shell ได้ <a class="src" href="#s-ocperm">[3]</a></li>
+      </ul>
+      <p>กฎเหล่านี้ดูข้อความบนคอมพิวเตอร์ของคุณ ไม่รู้ว่าโฮสต์ใดคือ production</p>
+
+      <h2 id="ways">3 วิธีให้เอเจนต์เข้าถึงเซิร์ฟเวอร์</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">วิธี</th><th scope="col">สิ่งที่เอเจนต์มี</th><th scope="col">ใครตัดสินใจ</th><th scope="col">เหมาะกับ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>ssh</code> และคีย์ของคุณเอง</th><td data-label="สิ่งที่เอเจนต์มี">ทุกอย่างที่คีย์ของคุณเปิดได้</td><td data-label="ใครตัดสินใจ">กฎสิทธิ์ของเอเจนต์</td><td data-label="เหมาะกับ">VM ใช้แล้วทิ้ง</td></tr>
+            <tr><th scope="row">บัญชีของตัวเองและคีย์แบบจำกัด</th><td data-label="สิ่งที่เอเจนต์มี">คีย์เดียวที่ทำได้อย่างเดียว</td><td data-label="ใครตัดสินใจ">เซิร์ฟเวอร์</td><td data-label="เหมาะกับ">งานตายตัว เช่น อ่าน log หนึ่งไฟล์หรือตรวจสอบข้อมูลสำรอง</td></tr>
+            <tr><th scope="row">ตัวกลางที่ลงชื่อเข้าใช้ให้</th><td data-label="สิ่งที่เอเจนต์มี">ไม่มีคีย์และไม่มีรหัสผ่าน</td><td data-label="ใครตัดสินใจ">คุณ ตัดสินใจทีละคำสั่ง</td><td data-label="เหมาะกับ">งานที่เปลี่ยนไปบนโฮสต์ lab และ staging</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="restricted">คีย์ที่ทำได้เพียงอย่างเดียว</h2>
+      <p>สำหรับงานตายตัวไม่ต้องมีซอฟต์แวร์เพิ่ม สร้างบัญชีและคีย์แยกต่างหาก แล้วผูกคีย์กับคำสั่งเดียวใน <code>authorized_keys</code> บนเซิร์ฟเวอร์:</p>
+      <pre data-i18n="skip"><code>restrict,command="journalctl -u nginx -n 200 --no-pager" ssh-ed25519 AAAA... agent-readlog</code></pre>
+      <p>เมื่อใช้ <code>command=</code> เซิร์ฟเวอร์เรียกคำสั่งนั้นไม่ว่าไคลเอนต์ขออะไร และ <code>restrict</code> ปิด port, agent และ X11 forwarding <a class="src" href="#s-sshd">[4]</a> บัญชีต้องอยู่ในกลุ่ม <code>systemd-journal</code> เพื่ออ่าน journal วิธีนี้เข้มงวดกว่าอีกสองวิธีเพราะเซิร์ฟเวอร์บังคับใช้ แต่ไม่เหมาะกับงานที่ต่างกันในแต่ละครั้ง</p>
+      <p>หากเอเจนต์ใช้คีย์ของคุณจริง ให้โหลดด้วย <code>ssh-add -c</code> จากนั้น <code>ssh-agent</code> จะถามคุณทุกครั้งที่ใช้คีย์ <a class="src" href="#s-sshadd">[5]</a> เป็นการถามเรื่องการลงชื่อเข้าใช้ ไม่ใช่คำสั่ง</p>
+
+      <h2 id="myxterm">เซิร์ฟเวอร์ MCP ของ MyXterm: คุณอนุมัติทุกคำสั่ง</h2>
+      <p data-i18n="fact">MyXterm เป็นโปรแกรม SSH และตัวจัดการการเชื่อมต่อฟรี โอเพนซอร์ส (Apache-2.0) สำหรับ macOS, Windows และ Linux ทุกอย่างด้านล่างอยู่ในรุ่น 1.0.0</p>
+      <p data-i18n="fact">MCP หรือ Model Context Protocol คือวิธีที่เอเจนต์เรียกเครื่องมือภายนอก เซิร์ฟเวอร์ในเครื่องเป็นโปรแกรมที่เอเจนต์เริ่มและสื่อสารผ่านอินพุตและเอาต์พุตมาตรฐาน <a class="src" href="#s-mcp">[6]</a> ของ MyXterm เป็นโปรแกรมช่วยขนาดเล็ก <code>myxterm mcp</code> ส่งคำขอต่อไปยังแอปที่กำลังทำงาน <a class="src" href="#s-mx">[7]</a> ไม่มีสิ่งใดรับฟังบนเครือข่าย</p>
+      <ul data-i18n="fact">
+      <li><strong>เอเจนต์เห็น</strong> ชื่อเซสชัน SSH ที่คุณให้สิทธิ์ และขอเรียกใช้คำสั่งบนหนึ่งในนั้นได้</li>
+      <li><strong>คุณเห็น</strong> การ์ดอนุมัติใน MyXterm พร้อมคำสั่งจริง โฮสต์ และเหตุผลของเอเจนต์ ไม่มีสิ่งใดส่งก่อนคุณอนุมัติ เลือกให้ทำซ้ำคำสั่งเดิมทุกอย่างเป็นเวลาสองสามนาทีได้</li>
+      <li><strong>MyXterm ลงชื่อเข้าใช้</strong> ด้วยรหัสผ่านหรือคีย์ของเซสชัน เอเจนต์ได้รับเฉพาะเอาต์พุต หากมีรหัสผ่านหรือคีย์ที่ MyXterm รู้จักสำหรับโฮสต์นั้น ผลทั้งหมดจะถูกระงับ</li>
+      <li><strong>ไม่รวม production</strong> เซสชัน PROD ให้สิทธิ์ไม่ได้ และเซสชันที่ไม่มีป้ายสภาพแวดล้อมนับเป็น PROD</li>
+      <li><strong>การให้สิทธิ์สิ้นสุด</strong> หลัง 8 ชั่วโมงสำหรับเซสชัน lab และ 1 ชั่วโมงสำหรับ staging เว้นแต่คุณเลือกเป็นอย่างอื่น หากโฮสต์ ผู้ใช้ jump host หรือ host key เปลี่ยน สิทธิ์จะหยุดจนกว่าคุณตรวจ คำขอและผลลัพธ์บันทึกในคอมพิวเตอร์ของคุณ</li>
+      </ul>
+      <p data-i18n="fact">เมื่อคำสั่งเริ่มสคริปต์ เช่น <code>cd /srv/app && ./deploy.sh</code> การ์ดจะแสดงชื่อไฟล์ <strong>ตรวจสอบไฟล์</strong> แสดงเนื้อหาและ SHA-256 หากไฟล์เปลี่ยนเมื่อกำลังจะเรียกใช้คำสั่ง จะไม่เรียกใช้อะไร</p>
+
+      <h2 id="setup">ตั้งค่ากับ Claude Code หรือ OpenCode</h2>
+      <ol data-i18n="fact">
+      <li>ติดป้ายเซสชันที่เอเจนต์ใช้ได้เป็น LAB หรือ STG</li>
+      <li>เปิดเอเจนต์ AI ในการตั้งค่า จับคู่เครื่องมือในหน้าเอเจนต์และให้สิทธิ์เซสชันเหล่านั้น MyXterm แสดง client id และข้อความที่จะวาง</li>
+      <li>เพิ่มเซิร์ฟเวอร์ในเอเจนต์ สำหรับ Claude Code บน Mac พร้อม client id ของคุณ:</li>
+      </ol>
+      <pre data-i18n="skip"><code>claude mcp add myxterm -- /Applications/MyXterm.app/Contents/MacOS/MyXterm mcp --client claude-code-91c0</code></pre>
+      <p data-i18n="fact">บน Linux โปรแกรมคือ <code>myxterm</code> ต้องอนุญาตเอเจนต์ใหม่ทุกครั้งที่เริ่ม MyXterm</p>
+      <p>จากนั้นปฏิเสธ <code>ssh</code> และ <code>scp</code> ใน shell ของเอเจนต์เอง เช่น <code>Bash(ssh *)</code> ใต้ <code>deny</code> ใน Claude Code กฎนี้ไม่จับคู่ <code>ssh</code> ที่เริ่มผ่านพาธหรือจากสคริปต์ <a class="src" href="#s-ccperm">[2]</a> จึงเป็นแนวทางให้เอเจนต์ ไม่ใช่กำแพงป้องกัน</p>
+
+      <h2 id="limits">สิ่งที่วิธีนี้ไม่ป้องกัน</h2>
+      <ul data-i18n="fact">
+      <li><strong>ยังเป็นรุ่นทดลอง</strong> ลอง Claude Code บน macOS แล้ว แต่ยังไม่ลอง OpenCode เอเจนต์อื่น และ Linux รุ่น Windows ไม่มี</li>
+      <li><strong>การอนุมัติของคุณคือการป้องกัน</strong> MyXterm ไม่ตัดสินว่าคำสั่งเป็นอันตรายหรือไม่</li>
+      <li><strong>เอเจนต์ยังคงทำงานในนามคุณ</strong> อ่านสิ่งที่คุณอ่านได้ รวมถึง <code>~/.ssh</code> เว้นแต่ sandbox หยุดไว้</li>
+      <li><strong>เอาต์พุตออกจากคอมพิวเตอร์ของคุณ</strong> หากโมเดลของเอเจนต์ทำงานในคลาวด์</li>
+      <li><strong>สคริปต์โหลดไฟล์อื่นได้</strong> ตรวจเฉพาะไฟล์เดียวบนการ์ด</li>
+      </ul>
+      <p>สำหรับการเปลี่ยนแปลงบนหลายเซิร์ฟเวอร์ ให้เอเจนต์เขียน Ansible playbook ตรวจทานเหมือนโค้ดอื่นแล้วเรียกใช้เอง สำหรับงานกลางคืน ใช้คีย์แบบจำกัดเพราะไม่มีใครอยู่อนุมัติ</p>
+      <p>เกี่ยวข้อง: <a href="/th/articles/run-command-on-multiple-servers">เรียกใช้คำสั่งเดียวบนหลายเซิร์ฟเวอร์</a>, <a href="/th/articles/ssh-jump-host-proxyjump">ใช้ jump host แทน agent forwarding</a> และ <a href="/th/docs/">เอกสาร MyXterm</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/th/download">ดาวน์โหลด MyXterm</a> <a class="btn" href="/th/docs/features">ฟีเจอร์และสถานะ</a></p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-1">
+        <h3 id="faq-acas-1">Claude Code ใช้ SSH ได้หรือไม่?</h3>
+        <p>ได้ เรียกใช้ ssh ใน shell เหมือนคำสั่งอื่นด้วยคีย์และ agent ของคุณ ผ่านเซิร์ฟเวอร์ MCP เช่นของ MyXterm เอเจนต์เรียกใช้คำสั่งบนโฮสต์ได้โดยไม่มีคีย์</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-2">
+        <h3 id="faq-acas-2">เอเจนต์ AI เห็นรหัสผ่านของฉันหรือไม่?</h3>
+        <p>ไม่เห็นผ่าน MyXterm เพราะ MyXterm ลงชื่อเข้าใช้เองและส่งกลับเฉพาะเอาต์พุตคำสั่ง</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-3">
+        <h3 id="faq-acas-3">ให้เอเจนต์ทำงานบนเซิร์ฟเวอร์ production ได้หรือไม่?</h3>
+        <p>ไม่ได้ผ่าน MyXterm: เซสชัน PROD หรือไม่มีป้ายให้สิทธิ์ไม่ได้ บัญชีแยกพร้อมคีย์ที่ผูกกับคำสั่งอ่านอย่างเดียวหนึ่งคำสั่งเป็นวิธีที่เหมาะกว่า</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-4">
+        <h3 id="faq-acas-4">ทำงานบน Windows ได้หรือไม่?</h3>
+        <p>เซิร์ฟเวอร์ MCP มีเฉพาะรุ่น macOS และ Linux บน Windows ใช้บัญชีและคีย์แบบจำกัดบนเซิร์ฟเวอร์</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านทั้งหมดเมื่อ 26 ธันวาคม 2026 โฮสต์และที่อยู่ในตัวอย่างเป็นที่อยู่สำหรับเอกสารและ <code>example.com</code> ข้อมูล MyXterm มาจากบันทึกการเปลี่ยนแปลง คู่มือผู้ใช้ และ <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> ของรุ่น 1.0.0</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-owasp">OWASP, prompt injection (LLM01): <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">genai.owasp.org/llmrisk/llm01-prompt-injection</a></li>
+        <li id="s-ccperm">เอกสาร Claude Code สิทธิ์: <a href="https://code.claude.com/docs/en/permissions">code.claude.com/docs/en/permissions</a></li>
+        <li id="s-ocperm">เอกสาร OpenCode สิทธิ์: <a href="https://opencode.ai/docs/permissions/">opencode.ai/docs/permissions</a></li>
+        <li id="s-sshd">OpenSSH หน้าคู่มือ <code>sshd</code> ตัวเลือก <code>authorized_keys</code>: <a href="https://man.openbsd.org/sshd.8">man.openbsd.org/sshd.8</a></li>
+        <li id="s-sshadd">OpenSSH หน้าคู่มือ <code>ssh-add</code>: <a href="https://man.openbsd.org/ssh-add.1">man.openbsd.org/ssh-add.1</a></li>
+        <li id="s-mcp">Model Context Protocol สถาปัตยกรรม: <a href="https://modelcontextprotocol.io/docs/learn/architecture">modelcontextprotocol.io/docs/learn/architecture</a></li>
+        <li id="s-mx">คู่มือผู้ใช้ MyXterm เอเจนต์ AI: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/AI_AGENTS.md">docs/user/AI_AGENTS.md</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/termius-securecrt-alternative">ตัวเลือกใช้แทน Termius, SecureCRT</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/ai-coding-agent-ssh-access-mcp" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ai-coding-agent-ssh-access-mcp" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ai-coding-agent-ssh-access-mcp" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ai-coding-agent-ssh-access-mcp" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ai-coding-agent-ssh-access-mcp" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ai-coding-agent-ssh-access-mcp" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/ai-coding-agent-ssh-access-mcp" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/ai-coding-agent-ssh-access-mcp" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ai-coding-agent-ssh-access-mcp" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/ai-coding-agent-ssh-access-mcp" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/ai-coding-agent-ssh-access-mcp" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/ai-coding-agent-ssh-access-mcp" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/ai-coding-agent-ssh-access-mcp" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden และ KeePassXC เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านี้ กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

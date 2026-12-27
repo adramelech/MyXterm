@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Thiết lập MyXterm trên Linux: cài, phiên đầu, keyring</title>
+  <meta name="description" content="Cài MyXterm trên Linux qua .deb, .rpm, AppImage hoặc .tar.gz: Wayland và X11, phiên đầu, ~/.ssh/config, keyring, cổng serial và giới hạn.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/myxterm-on-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/myxterm-on-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Thiết lập MyXterm trên Linux: cài, phiên đầu, keyring">
+  <meta property="og:description" content="Cài MyXterm trên Linux qua .deb, .rpm, AppImage hoặc .tar.gz: Wayland và X11, phiên đầu, ~/.ssh/config, keyring, cổng serial và giới hạn.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/myxterm-on-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Thiết lập MyXterm trên Linux: cài, phiên đầu, keyring">
+  <meta name="twitter:description" content="Cài MyXterm trên Linux qua .deb, .rpm, AppImage hoặc .tar.gz: Wayland và X11, phiên đầu, ~/.ssh/config, keyring, cổng serial và giới hạn.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm trên Linux", "item": "https://myxterm.org/vi/articles/myxterm-on-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Thiết lập MyXterm trên Linux: cài đặt, phiên đầu tiên, keyring và cổng serial", "description": "Cài MyXterm trên Linux qua .deb, .rpm, AppImage hoặc .tar.gz: Wayland và X11, phiên đầu, ~/.ssh/config, keyring, cổng serial và giới hạn.", "datePublished": "2026-12-06", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/myxterm-on-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Nên chọn gói Linux nào?", "acceptedAnswer": {"@type": "Answer", "text": ".deb trên Debian, Ubuntu và bản phái sinh, .rpm trên Fedora, RHEL và openSUSE, còn AppImage hoặc .tar.gz ở nơi khác. Tất cả chỉ x64."}}, {"@type": "Question", "name": "MyXterm có hoạt động trên Wayland không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Chạy gốc dưới Wayland và X11. Wayland được kiểm tra ít hơn X11."}}, {"@type": "Question", "name": "Tại sao MyXterm không mở được bộ chuyển USB serial của tôi?", "acceptedAnswer": {"@type": "Answer", "text": "Người dùng của bạn có lẽ không thuộc nhóm dialout (uucp trên Arch). Chạy sudo usermod -aG dialout $USER, rồi đăng xuất và đăng nhập lại."}}, {"@type": "Question", "name": "MyXterm lưu mật khẩu ở đâu trên Linux?", "acceptedAnswer": {"@type": "Answer", "text": "Trong Secret Service của desktop, chẳng hạn GNOME Keyring, KWallet hoặc KeePassXC. Không có nó thì MyXterm không thể lưu mật khẩu; không bao giờ chuyển sang lưu tệp."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/myxterm-on-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/myxterm-on-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/myxterm-on-linux" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/myxterm-on-linux" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/myxterm-on-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / MyXterm trên Linux</p>
+      <article class="doc guide">
+      <h1>Thiết lập MyXterm trên Linux: cài đặt, phiên đầu tiên, keyring và cổng serial</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-06">06/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Trả lời ngắn.</strong> MyXterm là phần mềm SSH miễn phí, mã nguồn mở cho Linux với tab và trình duyệt SFTP, dành cho desktop x64 dưới Wayland hoặc X11 có driver Vulkan. Cài <code>.deb</code> trên Debian và Ubuntu, <code>.rpm</code> trên Fedora, RHEL và openSUSE, hoặc AppImage hay portable <code>.tar.gz</code> ở nơi khác. Các gói chưa ký GPG, nên kiểm tra SHA-256. SSH mặc định dùng OpenSSH hệ thống và <code>~/.ssh/config</code>; mật khẩu đi vào Secret Service (GNOME Keyring, KWallet hoặc KeePassXC), còn cổng serial cần nhóm <code>dialout</code>. Cập nhật cho phiên bản 1.0.0 ngày 27 tháng 12, 2026.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#requirements">Những gì bạn cần</a></li><li><a href="#install">Tùy chọn cài đặt</a></li><li><a href="#first-run">Chạy lần đầu</a></li><li><a href="#desktop">Wayland và X11</a></li><li><a href="#shells">Shell cục bộ</a></li><li><a href="#ssh">SSH</a></li><li><a href="#keyring">Mật khẩu</a></li><li><a href="#serial">Serial</a></li><li><a href="#rdp">Màn hình từ xa</a></li><li><a href="#keyboard">Bàn phím</a></li><li><a href="#data">Dữ liệu</a></li><li><a href="#limits">Các giới hạn đã biết</a></li><li><a href="#feedback">Phản hồi</a></li><li><a href="#related">Liên quan</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li></ul></nav>
+
+      <h2 id="requirements">Yêu cầu hệ thống cho Linux</h2>
+      <ul data-i18n="fact">
+        <li>Máy tính x64 (x86_64). ARM64 là đích dựng từ mã nguồn, không được dựng trong CI.</li>
+        <li>Phiên desktop Wayland hoặc X11.</li>
+        <li>Driver Vulkan: driver Mesa cho Intel và AMD (<code>mesa-vulkan-drivers</code> trên Debian và Ubuntu), hoặc driver đi kèm driver độc quyền của NVIDIA. <code>vulkaninfo --summary</code> từ <code>vulkan-tools</code> cho biết driver có hoạt động hay không.</li>
+        <li>libxkbcommon với phần X11 của nó, libxcb, fontconfig, freetype và trình nạp Vulkan. <code>.deb</code> và <code>.rpm</code> tự cài các thư viện này.</li>
+        <li>Để lưu mật khẩu, cần nhà cung cấp Secret Service: GNOME Keyring, KWallet 5.97 trở lên hoặc KeePassXC.</li>
+      </ul>
+
+      <h2 id="install">Cách cài MyXterm trên Linux: .deb, .rpm, AppImage hoặc .tar.gz</h2>
+      <p>Tất cả tệp đến từ <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>; <a href="/vi/download-linux">trang tải Linux</a> liệt kê cùng SHA-256. Với <code>SHA256SUMS</code> trong cùng thư mục, <code>sha256sum -c SHA256SUMS --ignore-missing</code> phải in OK cho tệp của bạn.</p>
+      <h3>.deb: Debian, Ubuntu, Linux Mint, Pop!_OS</h3>
+      <pre><code>sudo apt install ./myxterm_&lt;ver&gt;_amd64.deb</code></pre>
+      <p data-i18n="fact">Giữ <code>./</code>: nó bảo apt dùng tệp cục bộ. Cài <code>/usr/bin/myxterm</code>, chương trình trợ giúp RDP và mục menu, còn apt cài thư viện. Ghi chú bản tải được thực hiện ngoài sandbox với quyền root không gây hại cho tệp cục bộ.</p>
+      <h3>.rpm: Fedora, RHEL và bản tương thích, openSUSE</h3>
+      <pre><code>sudo dnf install ./myxterm-&lt;ver&gt;-1.x86_64.rpm</code></pre>
+      <p data-i18n="fact">Trên openSUSE, dùng <code>sudo zypper install</code> với cùng tệp; zypper có thể cảnh báo gói chưa ký.</p>
+      <h3>AppImage: mọi bản phân phối</h3>
+      <pre><code>chmod +x MyXterm-&lt;ver&gt;-x86_64.AppImage
+./MyXterm-&lt;ver&gt;-x86_64.AppImage</code></pre>
+      <p data-i18n="fact">Một tệp, không cài gì, không mục menu. AppImage tự mount bằng FUSE; nếu không chạy và nhắc FUSE, cài <code>fuse3</code> hoặc chạy với <code>--appimage-extract-and-run</code>.</p>
+      <h3>.tar.gz: portable</h3>
+      <p data-i18n="fact">Giải nén rồi chạy <code>./myxterm</code>. Nhờ tệp <code>MyXterm.portable</code>, phiên, thiết lập, tunnel, nhật ký và máy chủ SSH đã tin cậy nằm trong thư mục <code>data</code> cạnh chương trình; xóa tệp đó để dùng <code>~/.config/myxterm</code> thay thế. Tệp nén không tự nạp thư viện: trên desktop Ubuntu mới, có thể cần <code>sudo apt install libxkbcommon-x11-0 libxcb-xkb1</code>.</p>
+      <h3>Những bản phân phối nào đã kiểm thử</h3>
+      <p data-i18n="fact">Mỗi đêm CI cài gói bằng trình quản lý gói riêng của mỗi bản phân phối trong container mới, khởi chạy, nâng cấp từ bản dựng trước và gỡ bỏ: <code>.deb</code> trên Ubuntu 22.04, 24.04 và 26.04, Debian 12; <code>.rpm</code> trên Rocky Linux 9, AlmaLinux 9 và Fedora hiện tại; AppImage trên Ubuntu 24.04 có và không FUSE. Các container đó không có màn hình. MyXterm đã chạy thủ công trên desktop GNOME Ubuntu 26.04 dưới Wayland và X11, và ảnh chụp trên trang này từ desktop Linux ngày 6 tháng 12, 2026. Bản phân phối có thư viện C cũ hơn Ubuntu 24.04 có thể không chạy gói; hãy dựng từ mã nguồn ở đó.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hosts-dark.png"><img src="/assets/os/linux-hosts-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Trang Máy chủ với các phiên đã lưu đánh dấu PROD, STG và LAB, chủ đề tối."></a><figcaption>Trang Máy chủ trên Linux. Máy chủ minh họa dùng địa chỉ dành cho tài liệu. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+
+      <h2 id="first-run">Lần chạy đầu tiên và các phiên cũ</h2>
+      <p data-i18n="fact">Linux không có bước SmartScreen hay Gatekeeper, nhưng gói chưa có chữ ký GPG, nên kiểm tra SHA-256 trước khi cài. Khởi chạy MyXterm từ menu ứng dụng hoặc chạy <code>myxterm</code>; mở ở trang Máy chủ. <code>MYXTERM_DEMO=1 myxterm</code> khởi chạy với máy chủ giả lập không bao giờ lưu. <strong>Nhập</strong> trên trang Máy chủ đọc phiên MobaXterm, PuTTY và SecureCRT, và từ phiên bản 1.0.0 cả Xshell, WindTerm, mRemoteNG, RDCMan, Remmina, Tabby và bảng CSV. Trong các mật khẩu đã lưu, chỉ mật khẩu MobaXterm được chuyển sang qua <a href="/vi/articles/move-mobaxterm-sessions-to-mac-linux#passwords">bước riêng</a>.</p>
+
+      <h2 id="desktop">MyXterm có hoạt động trên Wayland và X11 không?</h2>
+      <p data-i18n="fact">MyXterm vẽ cửa sổ qua Vulkan, chạy gốc dưới Wayland và X11. Trên Wayland, tự vẽ thanh tiêu đề; dưới X11, trình quản lý cửa sổ vẽ. ID ứng dụng <code>org.myxterm.MyXterm</code> vừa là <code>app_id</code> Wayland, vừa là <code>WM_CLASS</code> X11 cho quy tắc cửa sổ. Wayland được kiểm tra ít hơn X11. Nếu MyXterm không chạy, kiểm tra đang ở phiên desktop và <code>vulkaninfo --summary</code> có liệt kê GPU.</p>
+
+      <h2 id="shells">Shell cục bộ</h2>
+      <p data-i18n="fact">Tab cục bộ mới chạy shell đăng nhập từ <code>$SHELL</code> với <code>-l</code>, nên hồ sơ và <code>PATH</code> được nạp; không có <code>$SHELL</code> thì dùng <code>/bin/bash</code>. Trình chọn shell liệt kê các shell trong <code>/etc/shells</code> và zsh, bash, fish, nushell, pwsh khi chúng có trong <code>PATH</code>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-terminal-split-dark.png"><img src="/assets/os/linux-terminal-split-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Một tab chia thành hai khung terminal, mỗi khung có dải nhận diện riêng."></a><figcaption>Hai khung cục bộ trong một tab. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+
+      <h2 id="ssh">SSH với OpenSSH và ~/.ssh/config, cùng trình duyệt SFTP</h2>
+      <p data-i18n="fact">Trên Linux, phiên SSH mới dùng OpenSSH hệ thống của bạn nên <code>~/.ssh/config</code>, agent và khóa hoạt động như trong terminal. Máy chủ trong <code>~/.ssh/config</code> được liệt kê chỉ đọc trong thanh bên, bảng lệnh tìm được chúng. Bộ máy tích hợp có thể chọn theo phiên. Cả hai tin cậy cùng <code>~/.ssh/known_hosts</code>; <code>.tar.gz</code> giữ tệp riêng trong <code>data/ssh/known_hosts</code>.</p>
+
+      <p data-i18n="fact">Trên tab SSH, khung Tệp duyệt máy chủ qua SFTP trên cùng kết nối, và Commander sao chép giữa máy tính này và máy chủ trong hai khung. Phiên gắn nhãn PROD có dải nhận diện đỏ và hỏi trước khi dán nội dung có ngắt dòng.</p>
+
+      <h2 id="keyring">Mật khẩu được lưu ở đâu? Secret Service</h2>
+      <p data-i18n="fact">Mật khẩu đã lưu và thông tin bí mật khác vào Secret Service qua D-Bus, trong bộ sưu tập mặc định của nó, mang nhãn <code>MyXterm credential &lt;id&gt;</code> với thuộc tính <code>application = org.myxterm.MyXterm</code>. Nhãn không bao giờ chứa tên máy chủ hay người dùng. GNOME Keyring được kiểm tra thủ công trên Ubuntu 26.04. Trên máy tính không có Secret Service, chẳng hạn máy chủ không có phiên desktop, MyXterm thông báo và không lưu thông tin bí mật; không bao giờ chuyển sang lưu tệp.</p>
+
+      <h2 id="serial">Console serial: nhóm dialout và /dev/ttyUSB0</h2>
+      <p data-i18n="fact">Thiết bị serial như <code>/dev/ttyUSB0</code> thuộc nhóm <code>dialout</code> (<code>uucp</code> trên Arch). Thêm tài khoản của bạn một lần, rồi đăng xuất và đăng nhập lại:</p>
+      <pre><code>sudo usermod -aG dialout $USER</code></pre>
+      <p data-i18n="fact">Không thuộc nhóm, mở cổng thất bại với lỗi quyền truy cập báo như vậy. Danh sách cổng được đọc khi bạn mở nên hãy cắm bộ chuyển trước. Cấu hình sẵn cho console Cisco, Juniper, Arista và FortiGate điền thiết lập đường truyền theo tài liệu nhà cung cấp, và <kbd>Ctrl+Shift+F9</kbd> gửi BREAK. Serial đã được thử trên cặp cổng ảo trên Mac; trên Linux chưa kiểm tra thủ công.</p>
+
+      <h2 id="rdp">Màn hình từ xa (RDP), VNC và chuyển tiếp X11</h2>
+      <p data-i18n="fact">Phiên RDP mặc định mở trong tab MyXterm; mọi gói mang chương trình trợ giúp mà tab cần. Từ phiên bản 1.0.0, phiên có thể phát âm thanh của máy từ xa (cần thư viện ALSA, <code>libasound.so.2</code>) và chia sẻ thư mục máy tính của bạn, cả hai mặc định tắt và chưa thử trên Linux. Tab hoạt động với xrdp và máy chủ Windows. Có thể đi qua <a href="/vi/articles/rd-gateway-client-mac-windows-linux">Remote Desktop Gateway</a>, đã thử từ Mac và Windows 11, chưa thử từ Linux. Một desktop trên nhiều màn hình hoạt động trên macOS và Windows, không trên Linux. GNOME Remote Desktop, máy chủ RDP mặc định trên Ubuntu hiện tại, đóng kết nối sau đăng nhập vì tab chưa hỗ trợ pipeline đồ họa mà nó yêu cầu. Nếu chọn ứng dụng hệ thống trong <strong>Cài đặt › Màn hình từ xa</strong>, phiên mở trong Remmina hoặc FreeRDP nếu chưa cài Remmina. Phiên VNC mặc định mở trong tab MyXterm; khi chọn ứng dụng hệ thống, chúng mở trong vncviewer hoặc Remmina. Chuyển tiếp X11 được kiểm tra với Xvfb trong CI, chưa thử trên desktop Xorg hoặc XWayland.</p>
+
+      <h2 id="keyboard">Phím tắt trên Linux</h2>
+      <p data-i18n="fact">Phím tắt ứng dụng dùng Ctrl+Shift, như GNOME Terminal: <kbd>Ctrl+Shift+T</kbd> tab mới, <kbd>Ctrl+Shift+W</kbd> đóng tab, <kbd>Ctrl+Shift+K</kbd> bảng lệnh, <kbd>Ctrl+Shift+C</kbd> và <kbd>Ctrl+Shift+V</kbd> sao chép và dán, <kbd>Ctrl+Shift+D</kbd> và <kbd>Ctrl+Shift+S</kbd> chia phải và xuống, <kbd>Alt+1</kbd> tới <kbd>Alt+9</kbd> đổi tab. Không phím tắt nào cần Alt cùng Shift nên vẫn hoạt động ở nơi Alt+Shift đổi bố cục bàn phím.</p>
+
+      <h2 id="data">Nơi MyXterm lưu dữ liệu và cách gỡ cài đặt</h2>
+      <ul data-i18n="fact">
+        <li><strong>Phiên, thiết lập, tunnel và nhật ký:</strong> <code>~/.config/myxterm</code> (hoặc <code>$XDG_CONFIG_HOME/myxterm</code>) hoặc thư mục <code>data</code> của <code>.tar.gz</code>.</li>
+        <li><strong>Gỡ cài đặt:</strong> dùng <code>sudo apt remove myxterm</code> hoặc <code>sudo dnf remove myxterm</code>; xóa AppImage hoặc thư mục. Sau đó chạy <code>rm -r ~/.config/myxterm</code> và <code>secret-tool clear application org.myxterm.MyXterm</code> nếu muốn xóa dữ liệu và thông tin bí mật.</li>
+      </ul>
+
+      <h2 id="limits">Các giới hạn đã biết trên Linux</h2>
+      <ul data-i18n="fact">
+        <li>Gói chưa được ký GPG và chưa có kho apt hay dnf; Flatpak có thể có sau.</li>
+        <li>Chỉ x64. Bản phân phối có thư viện C cũ hơn Ubuntu 24.04 chưa được kiểm tra.</li>
+        <li>Wayland được kiểm tra ít hơn X11; driver GPU và desktop ngoài GNOME chưa kiểm tra thủ công.</li>
+        <li>Tab RDP chưa kết nối được tới GNOME Remote Desktop; chuyển tiếp X11 chưa kiểm tra thủ công trên desktop Linux.</li>
+        <li>Tổ hợp nhập qua bộ gõ IBus hoặc fcitx5 chưa được kiểm thử.</li>
+        <li>Phím tắt với Shift và phím dấu câu theo bố cục Mỹ.</li>
+      </ul>
+      <h2 id="feedback">Hãy báo với chúng tôi điều gì bị lỗi</h2>
+      <p>Nếu có thứ không hoạt động trên Linux hoặc khác với trang này, hãy mở <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> hoặc <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. Cho biết phiên bản, tùy chọn cài đặt và điều bạn mong đợi. Phần lớn bản sửa ra trong vài giờ đến vài ngày và ghi chú phát hành nêu những gì thay đổi.</p>
+
+      <h2 id="related">Hướng dẫn và so sánh liên quan</h2>
+      <ul>
+        <li><a href="/vi/download-linux">Tải MyXterm cho Linux</a></li>
+        <li><a href="/vi/articles/myxterm-on-windows">MyXterm trên Windows</a></li>
+        <li><a href="/vi/articles/myxterm-on-macos">MyXterm trên macOS</a></li>
+        <li><a href="/vi/mobaxterm-alternative">So sánh MyXterm với MobaXterm</a></li>
+        <li><a href="/vi/articles/move-mobaxterm-sessions-to-mac-linux">Cách chuyển phiên MobaXterm sang Mac hoặc Linux</a></li>
+        <li><a href="/vi/ssh-client-mac-linux">Phần mềm SSH cho Mac và Linux</a></li>
+        <li><a href="/vi/alternatives">So sánh MyXterm với các phần mềm SSH khác</a></li>
+      </ul>
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-1">
+        <h3 id="faq-lin-1">Nên chọn gói Linux nào?</h3>
+        <p><code>.deb</code> trên Debian, Ubuntu và bản phái sinh, <code>.rpm</code> trên Fedora, RHEL và openSUSE, còn AppImage hoặc <code>.tar.gz</code> ở nơi khác. Tất cả chỉ x64.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-2">
+        <h3 id="faq-lin-2">MyXterm có hoạt động trên Wayland không?</h3>
+        <p>Có. Chạy gốc dưới Wayland và X11. Wayland được kiểm tra ít hơn X11.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-3">
+        <h3 id="faq-lin-3">Tại sao MyXterm không mở được bộ chuyển USB serial của tôi?</h3>
+        <p>Người dùng của bạn có lẽ không thuộc nhóm <code>dialout</code> (<code>uucp</code> trên Arch). Chạy <code>sudo usermod -aG dialout $USER</code>, rồi đăng xuất và đăng nhập lại.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-4">
+        <h3 id="faq-lin-4">MyXterm lưu mật khẩu ở đâu trên Linux?</h3>
+        <p>Trong Secret Service của desktop, chẳng hạn GNOME Keyring, KWallet hoặc KeePassXC. Không có nó thì MyXterm không thể lưu mật khẩu; không bao giờ chuyển sang lưu tệp.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <ol data-i18n="fact" class="small">
+        <li><a href="/vi/download-linux">MyXterm cho Linux</a>: yêu cầu, tệp, cài đặt, dữ liệu và gỡ cài đặt.</li>
+        <li>Ghi chú phát hành MyXterm, 1.0.0 và các giới hạn đã biết: <a href="/vi/docs/changelog#v1.0.0-limitations">myxterm.org/docs/changelog</a></li>
+        <li>Kiểm thử cài gói hằng đêm: <a href="https://github.com/adramelech/MyXterm/blob/main/.github/workflows/package-install.yml">package-install.yml</a></li>
+        <li>Kiểm thử lab Linux, 29 tháng 11, 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LINUX_LAB_2026-11-29.md">docs/testing/LINUX_LAB_2026-11-29.md</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/myxterm-on-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/myxterm-on-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/myxterm-on-linux" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/myxterm-on-linux" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/myxterm-on-linux" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/myxterm-on-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

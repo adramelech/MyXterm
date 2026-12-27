@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MobaXterm のセッションとパスワードを Mac または Linux に移行</title>
+  <meta name="description" content="MobaXterm のセッションとパスワードの保存先、MobaXterm.ini または .mxtsessions のエクスポート、Mac や Linux 上の MyXterm へのインポート方法。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/move-mobaxterm-sessions-to-mac-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MobaXterm のセッションとパスワードを Mac または Linux に移行">
+  <meta property="og:description" content="MobaXterm のセッションとパスワードの保存先、MobaXterm.ini または .mxtsessions のエクスポート、Mac や Linux 上の MyXterm へのインポート方法。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/move-mobaxterm-sessions-to-mac-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MobaXterm のセッションとパスワードを Mac または Linux に移行">
+  <meta name="twitter:description" content="MobaXterm のセッションとパスワードの保存先、MobaXterm.ini または .mxtsessions のエクスポート、Mac や Linux 上の MyXterm へのインポート方法。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "MobaXterm セッションを Mac または Linux に移行", "item": "https://myxterm.org/ja/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MobaXterm のセッションと保存済みパスワードを Mac または Linux に移行する方法", "description": "MobaXterm のセッションとパスワードの保存先、MobaXterm.ini または .mxtsessions のエクスポート、Mac や Linux 上の MyXterm へのインポート方法。", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MobaXterm のセッションの保存先はどこですか？", "acceptedAnswer": {"@type": "Answer", "text": "Mobatek のドキュメントによると、MobaXterm.ini というファイルに保存されます。インストール版はドキュメント内の MobaXterm フォルダー、ポータブル版はプログラムと同じ場所、一部のバージョンは %AppData%\\MobaXterm にあります。"}}, {"@type": "Question", "name": "MobaXterm のセッションをエクスポートするには？", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm のサイドバーでセッションフォルダーを右クリックし「Export sessions from this folder」を選択します。すべて移行するには最上位フォルダーをエクスポートするか、MobaXterm を終了して MobaXterm.ini をコピーします。"}}, {"@type": "Question", "name": "MyXterm は MobaXterm のパスワードをインポートできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。バージョン1.0.0以降、MobaXterm のマスターパスワードがあり、それを入力すれば可能です。SSH サインイン用パスワードはシステムのキーチェーンに保存されます。RDP、VNC、FTP 用パスワード、マスターパスワードのないファイル、バージョン25より前の MobaXterm は非対応です。"}}, {"@type": "Question", "name": "RDP、VNC、シリアルセッションもインポートされますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい、Telnet セッションも対象です。MobaXterm がゲートウェイ経由で接続する RDP と VNC セッションはスキップされます。SFTP、FTP、Mosh などは手動で再作成すべきものが分かるように概要で集計されます。"}}, {"@type": "Question", "name": "MyXterm は .mobaconf ファイルを開けますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。MyXterm が読み取れるのは .mxtsessions のエクスポートと MobaXterm.ini です。.mobaconf ファイルは別の MobaXterm インストール先に移行するための独自の設定エクスポートです。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / MobaXterm セッションを Mac または Linux に移行</p>
+      <article class="doc guide">
+      <h1>MobaXterm のセッションと保存済みパスワードを Mac または Linux に移行する方法</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-04">2026/12/04</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>結論から言うと。</strong> MobaXterm はセッションを <code>MobaXterm.ini</code> に保持します。セッションフォルダーを右クリックして <q>Export sessions from this folder</q> を選ぶと <code>.mxtsessions</code> ファイルにエクスポートできます。MyXterm は Mac と Linux でどちらのファイルもインポートし、SSH、Telnet、RDP、VNC、シリアルのセッションをフォルダー、ポート、ユーザー名とともに取り込みます。バージョン1.0.0からは MobaXterm のマスターパスワードを入力することで、保存済み SSH パスワードをシステムのキーチェーンにコピーすることもできます。</p>
+      </div>
+
+      <p data-i18n="fact">MobaXterm は Windows アプリケーションなので、MobaXterm 自体のセッションを macOS や Linux へ持っていくことはできません。このガイドでは無料のオープンソース SSH クライアントである MyXterm を移行先として扱います。最初の2節は MobaXterm ファイルを読み取るすべてのツールに役立ちます。MobaXterm は Mobatek の商標です。MyXterm は独立したプロジェクトで、Mobatek や MobaXterm と関係ありません。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#where">セッションファイルの場所</a></li><li><a href="#export">セッションのエクスポート</a></li><li><a href="#import">MyXterm へのインポート</a></li><li><a href="#carries">移行される項目</a></li><li><a href="#not">移行されない項目</a></li><li><a href="#passwords">パスワードの移行</a></li><li><a href="#after">インポート後</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="where">MobaXterm のセッションファイルの保存場所</h2>
+      <p data-i18n="fact">Mobatek のドキュメントによると、MobaXterm は設定とセッションを1つのファイル <code>MobaXterm.ini</code> に保存します <a class="src" href="#s-moba-doc">[1]</a>。第6.7節には3つの確認先が記載されています。</p>
+      <ul data-i18n="fact">
+        <li><strong>インストール版：</strong>ドキュメントフォルダー内の <code>MobaXterm</code> フォルダー。</li>
+        <li><strong>ポータブル版：</strong>MobaXterm プログラムと同じフォルダー。</li>
+        <li><strong>一部のバージョン：</strong><code>%AppData%\MobaXterm</code>。</li>
+      </ul>
+      <p data-i18n="fact">同じ節にはコマンドライン設定 <code>-i</code> で MobaXterm の設定ファイルの場所を指定できるとあるため、管理対象 PC ではネットワーク共有にファイルが存在する場合もあります。Mobatek のドキュメントにはセッションのレジストリ上の保存先が記載されていないため、このガイドでも扱いません。<code>MobaXterm.ini</code> が見つからない場合は、以下のエクスポートを使ってください。</p>
+
+      <h2 id="export">Windows で MobaXterm セッションをエクスポート</h2>
+      <p data-i18n="fact">Mobatek はセッションの取り出し方を2種類記載しています。MyXterm は1つ目の出力ファイルや ini ファイル自体を読み取れます。</p>
+      <ol data-i18n="fact">
+        <li><strong>セッションフォルダーをエクスポート。</strong> サイドバーでセッションフォルダーを右クリックして「Export sessions from this folder」を選択します <a class="src" href="#s-moba-doc">[1]</a>。すべて取り出すには最上位フォルダーを右クリックします。MobaXterm はテキストファイルを書き出します。MyXterm のインポーターは <code>.mxtsessions</code> 形式を想定しています。</li>
+        <li><strong><code>MobaXterm.ini</code> をコピー。</strong> 先に MobaXterm を終了してからファイルをコピーします。MyXterm はエクスポートと同じようにセッションのセクションを読み取ります。</li>
+        <li><strong>Settings › Export configuration</strong> は <code>.mobaconf</code> ファイルを書き出し <a class="src" href="#s-moba-blog">[2]</a>、バージョン25.2以降はオプションでパスワードを付けられます <a class="src" href="#s-moba-log">[3]</a>。これは別の MobaXterm への移行用です。MyXterm は <code>.mobaconf</code> ファイルを読み取りません。</li>
+      </ol>
+      <p data-i18n="fact">ファイルは機密情報として扱ってください。ホストとユーザー名が記載され、<code>MobaXterm.ini</code> 全体にはその他の MobaXterm 設定も含まれます。<code>scp</code> や USB メモリなど、信頼できる経路で移動し、インポート完了後にコピーを削除してください。</p>
+
+      <h2 id="import">MyXterm に MobaXterm セッションをインポート</h2>
+      <ol data-i18n="fact">
+        <li><a href="/ja/download">ダウンロードページ</a>から Mac または Linux マシンに MyXterm をインストールします。最新の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名と公証済みで、Linux パッケージはコード署名されていません。</li>
+        <li>Session › Import from MobaXterm… を選択するか、Hosts ページの Import を押して MobaXterm を選びます。同じコマンドはコマンドパレット（macOS は <kbd>⌘K</kbd>、Linux は <kbd>Ctrl+Shift+K</kbd>）にもあります。</li>
+        <li><code>.mxtsessions</code> ファイルまたは <code>MobaXterm.ini</code> を選びます。</li>
+        <li>概要を確認します。保存される新規セッション数とフォルダー、保存済みの件数、スキップとその理由、適用されない設定が一覧表示されます。<strong>Import</strong> を押すまで何も保存されず、既定のボタンは Cancel です。</li>
+      </ol>
+      <p data-i18n="fact">同じファイルを再度インポートしても重複は作成されず、保存済みセッションはそのままです。インポーターはファイルを読み取るだけです。書き込みも接続も行いません。</p>
+
+      <h2 id="carries">移行される項目</h2>
+      <p data-i18n="fact">インポーターのソースコード <a class="src" href="#s-mx-code">[4]</a> によると、SSH セッションごとに次の項目が移行されます。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="MyXterm がインポートする MobaXterm のセッション項目" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">MobaXterm 側</th><th scope="col">MyXterm 側</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">セッション名</th><td>セッション名</td></tr>
+            <tr><th scope="row">フォルダーとサブフォルダー</th><td>サイドバー内の同じフォルダーパス</td></tr>
+            <tr><th scope="row">リモートホストとポート</th><td>ホストとポート</td></tr>
+            <tr><th scope="row">ユーザー名</th><td>ユーザー名。MobaXterm の既定ログインに設定したセッションはユーザー名なしで移行され、<code>[name]</code> と記された MobaXterm の保存済み資格情報はユーザー名 <code>name</code> として移行され、確認できるように概要で集計されます。</td></tr>
+            <tr><th scope="row">SSH ゲートウェイ（踏み台ホスト）とそのユーザー、ポート</th><td>同じ順序の踏み台ホストチェーン</td></tr>
+            <tr><th scope="row">コメント</th><td>セッションメモ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">RDP と VNC セッションではホスト、ポート、ユーザー名（RDP のみ）、フォルダー、コメントが移行されます。Telnet セッション、シリアルセッションとその回線設定も移行されます。管理者コンソールモード、リモートコマンド、VNC の表示専用、プロキシ設定は未適用として表示されます。</p>
+      <p data-i18n="fact">他の文字体系の名前も保持されます。例えばロシア語、ギリシャ語、日本語の Windows で保存したファイルは、そのコンピューターのエンコーディングで読み取ります。インポートカードにはいくつかの名前と使用したエンコーディングが表示されます。文字化けしていれば <q>Another encoding</q> で保存前に次の候補を試せます。</p>
+
+      <h2 id="not">移行されない項目</h2>
+      <ul data-i18n="fact">
+        <li><strong>指定しない限りパスワードは移行しません。</strong> セッションのインポート自体はパスワードを読み取りません。コピーは制限付きの別操作で、<a href="#passwords">以下</a>で説明します。</li>
+        <li><strong>秘密鍵のパス。</strong> Windows のパスは新しいマシンでは無効です。概要で該当セッションを集計するので、ご自身で鍵をコピーし、各セッションで再度指定してください。MyXterm は OpenSSH、PEM、PuTTY の <code>.ppk</code> 鍵を読み取り、パスフレーズ付きの <code>.ppk</code> ファイルにも対応します。</li>
+        <li><strong>ログイン時のコマンド、ゲートウェイの秘密鍵、プロキシ設定。</strong> 適用されず、概要の「Not applied」で集計されます。</li>
+        <li><strong>ゲートウェイの先にある RDP と VNC セッション。</strong> MobaXterm が SSH ゲートウェイまたは RD Gateway 経由で接続するセッションは理由付きでスキップされます。ゲートウェイがなければ異なるネットワーク経路でホストに到達してしまうためです。</li>
+        <li><strong>他のセッションタイプ。</strong> SFTP、FTP、Mosh、シェル、WSL、ブラウザーなどは種類ごとにスキップされ、集計されます。</li>
+        <li><strong>セッション一覧以外のすべて。</strong> ターミナルの色やフォント、マクロ、保存済みトンネル、MobaXterm 独自の設定は読み取りません。</li>
+        <li><strong>インポーターが信頼できないセッション。</strong> 空欄または不正な形式のホスト、<code>-</code> で始まるホスト名やユーザー名、無効なポート、読み取れないゲートウェイがあるセッションは、ゲートウェイなしでインポートするのではなく理由付きでスキップします。</li>
+      </ul>
+      <p data-i18n="fact"><strong>検証した内容。</strong> Mobatek は形式を文書化していません。インポーターには架空のセッションを使った自動テストがあり、MobaXterm 26.7 が書き出したファイルでも確認しています。読み取るべきセッションが概要でスキップされる場合は、ホストや名前を削除した該当行を添えて <a href="https://github.com/adramelech/MyXterm/issues">issue を作成してください</a>。</p>
+
+      <h2 id="passwords">保存済みパスワードを移行</h2>
+      <p data-i18n="fact">MobaXterm は保存済みパスワードをマスターパスワードで暗号化しています。MyXterm はマスターパスワードを入力すると読み取れます <a class="src" href="#s-mx-log">[5]</a>。</p>
+      <ol data-i18n="fact">
+        <li><strong>ファイルを探す。</strong> ポータブル版はパスワードを <code>MobaXterm.ini</code> に保持します。インストール版は Windows レジストリに保存するので、Windows コンピューターで下記のコマンドを実行して <code>MobaXterm.reg</code> を持っていきます。</li>
+        <li><strong>先にセッションをインポート</strong>してから、MyXterm のパスワードコピーの提案を承認し、MobaXterm のマスターパスワードを入力します。マスターパスワードは確認するだけで保存されません。</li>
+        <li><strong>レポートを確認。</strong> 移行されなかったものと変更されるユーザー名が記載されます。PROD と表示されたセッションにパスワードが設定されるのは、該当オプションにチェックした場合のみです。インポートしたパスワードを初めて送信する前には MyXterm が確認します。</li>
+      </ol>
+      <pre data-i18n="skip"><code>reg export HKCU\Software\Mobatek\MobaXterm MobaXterm.reg</code></pre>
+      <p data-i18n="fact">パスワードはその名前を指定したセッション、またはユーザー、ホスト、ポートが正確に一致するセッションのみに設定されます。RDP、VNC、FTP のサインイン用パスワード、マスターパスワードのないファイル、バージョン25より前の MobaXterm は非対応です。復号は MobaXterm 26.7 の実ファイルで検証し、アプリ内でのコピーは Windows 11 で確認しました。完了したら <code>.reg</code> ファイルと <code>MobaXterm.ini</code> のコピーを削除してください。ファイルとマスターパスワードを取得した人はすべてのパスワードを入手できます。</p>
+
+      <h2 id="after">インポート後</h2>
+      <ul data-i18n="fact">
+        <li>インポートしたセッションを1つ接続し、承認する前にホスト鍵カードを確認してください。新しいマシンはこれまでこれらのホストに接続したことがありません。</li>
+        <li>本番ホストの環境を PROD に設定すると、ペインに PROD の表示が付き、追加の確認が行われます。</li>
+        <li>秘密鍵を <code>~/.ssh</code> にアクセス権 <code>600</code> でコピーするか、SSH エージェントに読み込ませます。</li>
+        <li>ゲートウェイが理由でスキップされた RDP または VNC のセッションは再作成します。</li>
+      </ul>
+      <p data-i18n="fact">移行後の MyXterm の対応機能と未対応機能については、<a href="/ja/articles/mobaxterm-for-mac">Mac 版 MobaXterm の代替比較</a>と完全版の<a href="/ja/mobaxterm-alternative">MobaXterm 代替比較</a>をご覧ください。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/mobaxterm-alternative">MobaXterm の代替を比較</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-1">
+        <h3 id="faq-mv-1">MobaXterm のセッションの保存先はどこですか？</h3>
+        <p>Mobatek のドキュメントによると、MobaXterm.ini というファイルに保存されます。インストール版はドキュメント内の MobaXterm フォルダー、ポータブル版はプログラムと同じ場所、一部のバージョンは %AppData%\MobaXterm にあります。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-2">
+        <h3 id="faq-mv-2">MobaXterm のセッションをエクスポートするには？</h3>
+        <p>MobaXterm のサイドバーでセッションフォルダーを右クリックし「Export sessions from this folder」を選択します。すべて移行するには最上位フォルダーをエクスポートするか、MobaXterm を終了して MobaXterm.ini をコピーします。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-3">
+        <h3 id="faq-mv-3">MyXterm は MobaXterm のパスワードをインポートできますか？</h3>
+        <p>はい。バージョン1.0.0以降、MobaXterm のマスターパスワードがあり、それを入力すれば可能です。SSH サインイン用パスワードはシステムのキーチェーンに保存されます。RDP、VNC、FTP 用パスワード、マスターパスワードのないファイル、バージョン25より前の MobaXterm は非対応です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-4">
+        <h3 id="faq-mv-4">RDP、VNC、シリアルセッションもインポートされますか？</h3>
+        <p>はい、Telnet セッションも対象です。MobaXterm がゲートウェイ経由で接続する RDP と VNC セッションはスキップされます。SFTP、FTP、Mosh などは手動で再作成すべきものが分かるように概要で集計されます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-5">
+        <h3 id="faq-mv-5">MyXterm は .mobaconf ファイルを開けますか？</h3>
+        <p>いいえ。MyXterm が読み取れるのは .mxtsessions のエクスポートと MobaXterm.ini です。.mobaconf ファイルは別の MobaXterm インストール先に移行するための独自の設定エクスポートです。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">Mobatek のページは2026年12月26日閲覧。変更される可能性があります。MyXterm はバージョン1.0.0時点です。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-moba-doc">MobaXterm ドキュメント、第1.2節と第6.7節：<a href="https://mobaxterm.mobatek.net/documentation.html">mobaxterm.mobatek.net/documentation.html</a></li>
+        <li id="s-moba-blog">Mobatek ブログ、設定のエクスポートとインポート（2023年12月29日）：<a href="https://blog.mobatek.net/post/mobaxterm-restore-settings/">blog.mobatek.net/post/mobaxterm-restore-settings</a></li>
+        <li id="s-moba-log">MobaXterm 変更履歴、バージョン25.2：<a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+        <li id="s-mx-code">MyXterm の MobaXterm インポーター：<a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/mobaxterm.rs">crates/sessions/src/mobaxterm.rs</a></li>
+        <li id="s-mx-log">MyXterm の変更履歴、「Imports ask first」：<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

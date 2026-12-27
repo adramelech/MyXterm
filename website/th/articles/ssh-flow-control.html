@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>เหตุใดเอนจิน SSH จึงตัดเซิร์ฟเวอร์ที่ไม่ผิด | MyXterm</title>
+  <meta name="description" content="เอนจิน SSH ปิดช่องทางของเซิร์ฟเวอร์ที่ส่งข้อมูลเร็วแต่ไม่ผิด: russh เปิดหน้าต่างใหม่เมื่อข้อมูลมาถึง แพตช์ ต้นทุนซัพพลายเชน การทดสอบและตัวเลข">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/ssh-flow-control">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ssh-flow-control">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-flow-control">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="เหตุใดเอนจิน SSH จึงตัดเซิร์ฟเวอร์ที่ไม่ผิด | MyXterm">
+  <meta property="og:description" content="เอนจิน SSH ปิดช่องทางของเซิร์ฟเวอร์ที่ส่งข้อมูลเร็วแต่ไม่ผิด: russh เปิดหน้าต่างใหม่เมื่อข้อมูลมาถึง แพตช์ ต้นทุนซัพพลายเชน การทดสอบและตัวเลข">
+  <meta property="og:url" content="https://myxterm.org/th/articles/ssh-flow-control">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="เหตุใดเอนจิน SSH จึงตัดเซิร์ฟเวอร์ที่ไม่ผิด | MyXterm">
+  <meta name="twitter:description" content="เอนจิน SSH ปิดช่องทางของเซิร์ฟเวอร์ที่ส่งข้อมูลเร็วแต่ไม่ผิด: russh เปิดหน้าต่างใหม่เมื่อข้อมูลมาถึง แพตช์ ต้นทุนซัพพลายเชน การทดสอบและตัวเลข">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "การควบคุมการไหล SSH", "item": "https://myxterm.org/th/articles/ssh-flow-control"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "เหตุใดเอนจิน SSH ของเราจึงตัดการเชื่อมต่อเซิร์ฟเวอร์ที่ไม่ได้ทำอะไรผิด", "description": "เอนจิน SSH ปิดช่องทางของเซิร์ฟเวอร์ที่ส่งข้อมูลเร็วแต่ไม่ผิด: russh เปิดหน้าต่างใหม่เมื่อข้อมูลมาถึง แพตช์ ต้นทุนซัพพลายเชน การทดสอบและตัวเลข", "datePublished": "2026-12-03", "dateModified": "2026-12-03", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/ssh-flow-control", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/ssh-flow-control" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-flow-control" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-flow-control" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-flow-control" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-flow-control" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-flow-control" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/ssh-flow-control" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/ssh-flow-control" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-flow-control" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-flow-control" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/ssh-flow-control" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/ssh-flow-control" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/articles/">บทความ</a> / การควบคุมการไหล SSH</p>
+      <article class="doc guide">
+      <h1>เหตุใดเอนจิน SSH ของเราจึงตัดการเชื่อมต่อเซิร์ฟเวอร์ที่ไม่ได้ทำอะไรผิด</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-03">03/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p><strong>สรุปสั้นๆ</strong> เอนจิน SSH ในตัว MyXterm ปิดช่องทางเมื่อเซิร์ฟเวอร์ส่งข้อมูลเร็วกว่าแอปรับไปประมวลผล: shell หลังมีเอาต์พุตที่ยังไม่อ่าน 16 MiB หน้าต่าง X11 หลัง 4 MiB เซิร์ฟเวอร์ไม่ได้ทำผิด สาเหตุจริงอยู่ในไลบรารี SSH ที่เราใช้ ซึ่งเปิดหน้าต่างรับของช่องทางใหม่ทันทีที่ข้อมูลมาถึง แทนที่จะเปิดเมื่อผู้อ่านรับไปแล้ว ตอนนี้เราใช้แพตช์ขนาดเล็กที่ตรวจสอบแล้วกับไลบรารีนั้น ช่องทางที่หยุดชั่วคราวเก็บหนึ่งหน้าต่างขนาด 2 MiB และยังเปิดอยู่ ผสานเมื่อ 2 ธันวาคม 2026 ใน pull request #80</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#window">SSH บอกให้ "ช้าลง" อย่างไร</a></li><li><a href="#trap">กับดักในไลบรารี</a></li><li><a href="#interim">วิธีแรกของเราและเหตุผลที่ผิด</a></li><li><a href="#fix">วิธีแก้: คืนเครดิตตามการอ่านข้อมูล</a></li><li><a href="#cost">ต้นทุนของไลบรารีที่แพตช์</a></li><li><a href="#tests">วิธีทดสอบ</a></li><li><a href="#numbers">ก่อนและหลัง</a></li><li><a href="#open">สิ่งที่ยังไม่เสร็จ</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="window">SSH บอกให้ "ช้าลง" อย่างไร</h2>
+      <p>การเชื่อมต่อ SSH เดียวส่งข้อมูลผ่านหลายช่องทาง: shell, เซสชัน SFTP, port forward, หน้าต่าง X11 ทั้งหมดใช้สตรีม TCP เดียวกัน การควบคุมการไหลของ TCP จึงทำให้ช่องทางหนึ่งช้าลงโดยไม่ทำให้อื่นทั้งหมดค้างไม่ได้ SSH แก้ด้วยหน้าต่างแยกตามช่องทาง <a class="src" href="#s-rfc">[5]</a> ผู้รับบอกผู้ส่งว่าส่งได้กี่ไบต์ แต่ละแพ็กเก็ตข้อมูลใช้สิทธิ์บางส่วน และผู้รับเติมสิทธิ์ด้วยข้อความ <code>WINDOW_ADJUST</code> ผู้ส่งที่ใช้สิทธิ์ทั้งหมดแล้วต้องรอ</p>
+      <p>แนวคิดทั้งหมดขึ้นกับการเลือกหนึ่งอย่าง: ผู้รับส่งการเติมสิทธิ์ <em>เมื่อใด</em> ส่งเมื่ออ่านข้อมูลจริงแล้ว ผู้อ่านที่ช้าจะทำให้ผู้ส่งช้าลง ส่งเมื่อข้อมูลเพียงมาถึง หน้าต่างจะไม่ปิด ผู้ส่งเดินหน้าที่ความเร็วเต็มและไบต์สะสมที่ใดสักแห่งในผู้รับ</p>
+
+      <h2 id="trap">กับดักในไลบรารี</h2>
+      <p>เอนจินเนทีฟของเราสร้างจาก russh 0.65.4 ไลบรารี SSH ที่เขียนด้วย Rust ล้วน <a class="src" href="#s-adr">[2]</a> russh ต้นน้ำเปิดหน้าต่างของช่องทางใหม่เมื่อข้อมูล <em>มาถึง</em> แล้วส่งข้อมูลเข้าคิวแบบจำกัดของช่องทางนั้น หากแอปอ่านช้ากว่าเซิร์ฟเวอร์เขียน คิวจะเต็ม และลูปเซสชันของไลบรารีรอจนมีพื้นที่ ลูปนี้ให้บริการทุกช่องทางในการเชื่อมต่อ ช่องทางเดียวที่ยังไม่ได้อ่านจึงทำให้ shell, keepalive และแม้แต่การตัดการเชื่อมต่อค้าง</p>
+      <p>สำหรับเราไม่ใช่กรณีเฉพาะทาง เทอร์มินัลในแท็บเบื้องหลังแยกวิเคราะห์เอาต์พุตแต่ไม่ได้วาด การใช้ <code>cat</code> กับ log ขนาดใหญ่สร้างเอาต์พุตเร็วกว่าที่หน้าจอจะแสดงได้ ไคลเอนต์ X11 อาจส่งเร็วกว่าที่เซิร์ฟเวอร์ X ในเครื่องซึ่งกำลังยุ่งรับได้ ต้นน้ำรู้กลไกนี้: issue #829 อธิบายฝั่งเซิร์ฟเวอร์ และมี pull request 2 รายการเสนอการแก้ คือ #831 (เปิดอยู่) และ #730 (ปิดโดยไม่ได้ผสาน) <a class="src" href="#s-patch">[3]</a></p>
+
+      <h2 id="interim">วิธีแรกของเราและเหตุผลที่ผิด</h2>
+      <p>เมื่อการตรวจสอบการออกแบบเอนจินชี้ไปที่ลูปค้างเมื่อ 27 พฤศจิกายน เราทำสิ่งที่ทำได้โดยไม่แตะไลบรารี แต่ละช่องทางมีงาน pump ของตัวเองที่ระบายคิวไลบรารีเข้าคิวของเราเสมอ โดยจำกัดจำนวนไบต์ หากช่องทางค้างข้อมูล 16 MiB (4 MiB สำหรับ X11) เราปิดช่องทางนั้น ช่องทางเดียวที่ค้างจะไม่ทำให้ช่องทางอื่นค้างอีก เราบันทึกว่านี่คือการแก้ไข</p>
+      <p>มันเป็นเพียงการแก้ครึ่งเดียว การทบทวนโค้ดเมื่อ 2 ธันวาคม อ่าน pump อีกครั้งและเปิดบั๊ก BUG-010 ระดับความรุนแรงสูง <a class="src" href="#s-bugs">[4]</a> เพราะไลบรารียังเปิดหน้าต่างใหม่เมื่อข้อมูลมาถึง เซิร์ฟเวอร์จึงไม่เคยถูกบอกให้ช้าลง เซิร์ฟเวอร์ที่ทำงานปกติส่ง log ใหญ่ไปยังแท็บที่หยุดชั่วคราวจนถึงขีดจำกัดของเราและสูญเสียช่องทาง ขีดจำกัดนี้คือการจำกัดหน่วยความจำที่ทำให้ดูเหมือนการควบคุมการไหล การเพิ่มขีดจำกัดเพียงเลื่อนจุดตัด และ 16 MiB ต่อช่องทางคูณหลายแท็บก็ใช้หน่วยความจำมากกับไบต์ที่ไม่มีใครดูอยู่แล้ว</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgf-title dgf-desc" viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgf-title">เมื่อหน้าต่างเปิดใหม่: ตอนข้อมูลมาถึงเทียบกับตอนอ่านข้อมูล</title>
+          <desc id="dgf-desc">ก่อน: ไคลเอนต์เปิดหน้าต่างใหม่ทันทีที่ข้อมูลมาถึง เซิร์ฟเวอร์จึงไม่หยุด คิวโตถึง 16 MiB และช่องทางถูกปิด หลัง: ไคลเอนต์เปิดหน้าต่างใหม่เมื่อผู้อ่านรับข้อมูลเท่านั้น เซิร์ฟเวอร์จึงหยุดหลังหนึ่งหน้าต่างขนาด 2 MiB และช่องทางยังเปิด</desc>
+          <defs><marker id="dgf-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="dg-head" x="20" y="28">ก่อน: เปิดหน้าต่างใหม่เมื่อข้อมูลมาถึง</text>
+          <rect class="dg-box" x="20" y="44" width="150" height="64" rx="8"/>
+          <text class="dg-mono" x="36" y="72">เซิร์ฟเวอร์</text>
+          <text class="dg-small" x="36" y="94">ไม่เคยถูกบอกให้หยุด</text>
+          <line class="dg-line" x1="170" y1="76" x2="262" y2="76" marker-end="url(#dgf-ah)"/>
+          <rect class="dg-box" x="264" y="44" width="190" height="64" rx="8"/>
+          <text class="dg-mono" x="280" y="72">คิวไคลเอนต์</text>
+          <text class="dg-small" x="280" y="94">โตถึง 16 MiB</text>
+          <line class="dg-dash" x1="454" y1="76" x2="530" y2="76"/>
+          <rect class="dg-prod" x="532" y="44" width="168" height="64" rx="8"/>
+          <text class="dg-prod-text" x="548" y="72">ช่องทางถูกปิด</text>
+          <text class="dg-small" x="548" y="94">ผู้อ่านหยุดชั่วคราว</text>
+          <text class="dg-head" x="20" y="178">หลัง: เปิดหน้าต่างใหม่เมื่ออ่านข้อมูล</text>
+          <rect class="dg-box" x="20" y="194" width="150" height="64" rx="8"/>
+          <text class="dg-mono" x="36" y="222">เซิร์ฟเวอร์</text>
+          <text class="dg-small" x="36" y="244">รอหลัง 2 MiB</text>
+          <line class="dg-line" x1="170" y1="226" x2="262" y2="226" marker-end="url(#dgf-ah)"/>
+          <rect class="dg-box" x="264" y="194" width="190" height="64" rx="8"/>
+          <text class="dg-mono" x="280" y="222">คิวไคลเอนต์</text>
+          <text class="dg-small" x="280" y="244">สูงสุดหนึ่งหน้าต่าง</text>
+          <line class="dg-line" x1="454" y1="226" x2="530" y2="226" marker-end="url(#dgf-ah)"/>
+          <rect class="dg-ok" x="532" y="194" width="168" height="64" rx="8"/>
+          <text class="dg-ok-text" x="548" y="222">ผู้อ่านรับข้อมูล</text>
+          <text class="dg-small" x="548" y="244">แล้วจึงส่งเครดิต</text>
+          <path class="dg-dash" d="M616,258 C616,300 95,300 95,262" marker-end="url(#dgf-ah)"/>
+          <text class="dg-small" x="250" y="292" data-i18n="skip">WINDOW_ADJUST</text>
+        </svg>
+        <figcaption>การหยุดชั่วคราวแบบเดียวกันก่อนและหลัง ต่างกันเพียงว่าไคลเอนต์ส่ง <code>WINDOW_ADJUST</code> เมื่อใด</figcaption>
+      </figure>
+
+      <h2 id="fix">วิธีแก้: คืนเครดิตตามการอ่านข้อมูล</h2>
+      <p>คำตอบที่ถูกต้องต้องแก้ภายใน russh เราจึงใช้แพตช์หนึ่งตัว <a class="src" href="#s-patch">[3]</a> เป็นไฟล์แพตช์เดียว เปลี่ยนประมาณ 340 บรรทัดรวมการทดสอบและหมายเหตุ อยู่หลังตัวเลือกไคลเอนต์ที่ปิดตามค่าเริ่มต้น เมื่อเปิด <code>consumer_window_adjust</code> ข้อมูลขาเข้าเพียงใช้สิทธิ์ของหน้าต่าง:</p>
+      <pre data-i18n="skip"><code>if self.common.config.consumer_window_adjust {
+    // MyXterm: the window re-opens when the consumer credits it (WindowCredit).
+    enc.consume_window(channel_num, data.len());
+} else if enc.adjust_window_size(channel_num, &amp;data, target)? {</code></pre>
+      <p>แอปคืนสิทธิ์หน้าต่างด้วย <code>WindowCredit::consumed(bytes)</code> การเรียกนี้ทำงานแบบ synchronous ไม่บล็อกและไม่จัดสรรหน่วยความจำ: เพิ่มตัวนับแยกตามช่องทางแล้วปลุกลูปเซสชัน ซึ่งมีสาขาเพิ่มหนึ่งสาขาที่ส่ง <code>WINDOW_ADJUST</code> ให้ทุกช่องทางที่มีเครดิต เครดิตไม่ดันขนาดหน้าต่างเกินค่าที่กำหนดไว้ เครดิตสำหรับช่องทางที่ปิดแล้วไม่มีผล และแต่ละช่องทางมีตัวนับของตัวเอง handle เก่าจึงไม่เติมเครดิตให้ช่องทางใหม่ที่ใช้ ID เดิม</p>
+      <p>เอนจินของเราคืนเครดิตเมื่อผู้อ่าน <em>รับ</em> ข้อมูลไป เป็นกลุ่มขนาดหนึ่งในสี่ของหน้าต่าง โดยไม่ใช้ตัวจับเวลา ยังคืนเครดิตสำหรับไบต์ที่จงใจทิ้งและสิ่งที่ค้างในคิวเมื่อผู้อ่านหายไป หากลืมกรณีใด ช่องทางจะค้างตลอดไป หน้าต่างแต่ละช่องทางมี 2 MiB ตอนนี้มีเหตุผลการปิด 3 แบบแทนแบบเดียว: เซิร์ฟเวอร์ส่งมากกว่าที่อนุญาต (ละเมิดโปรโตคอล) ขีดจำกัดหน่วยความจำสำรองที่เซิร์ฟเวอร์ปกติไปไม่ถึง และขีดจำกัด 64 KiB สำหรับข้อมูล X11 ก่อนตรวจคุกกี้</p>
+      <p>การสลับตรรกะหน้าต่างทำให้พบบั๊กที่ 2 เมื่อคำขอในช่องทางใหม่ล้มเหลว (เช่น <code>pty</code> ถูกปฏิเสธ) เอนจินทิ้งช่องทางโดยไม่ส่ง <code>CLOSE</code> ภายใต้ตรรกะเดิมไม่มีใครสังเกต ภายใต้ตรรกะใหม่ฝั่งเซิร์ฟเวอร์ของช่องทางนั้นจะบล็อกหลัง 2 MiB และค้างจนจบการเชื่อมต่อ เรื่องนี้เป็น BUG-011 และได้รับการแก้ใน pull request เดียวกัน</p>
+
+      <h2 id="cost">ต้นทุนของไลบรารีที่แพตช์</h2>
+      <p>การใช้ dependency ที่แก้ไขเป็นการตัดสินใจด้านซัพพลายเชน เราจึงบันทึกต้นทุนไว้ <a class="src" href="#s-adr">[2]</a> สำเนาอยู่ใน <code>third_party/russh</code>: tarball จาก crates.io ที่ไม่แก้ไข พร้อมแพตช์ สคริปต์สร้างใหม่จาก tarball ที่มี checksum และทำให้ CI ล้มเหลวเมื่อมีความคลาดเคลื่อน และงาน CI เดียวกันเรียกชุดทดสอบของ russh เองกับสำเนานั้น</p>
+      <p>ต้นทุนที่มองเห็นได้ยากกว่า: cargo-deny และ cargo-audit จับคู่ประกาศช่องโหว่กับแพ็กเกจใน registry เท่านั้น เราตรวจด้วยประกาศจำลอง: รายงานสำหรับ lockfile จาก registry แต่เงียบสำหรับแบบแพตช์ จึงมีสคริปต์ที่ 2 ตรวจสำเนา lockfile ของเราโดยชี้ russh กลับไปยัง crates.io ทุกครั้งที่ push และทุกสัปดาห์ บันทึกแผนยุติไว้ด้วย: นำสำเนาเข้ามาใหม่ภายใน 14 วันหลังต้นน้ำออกรุ่นแก้ความปลอดภัย และทิ้งสำเนาเมื่อต้นน้ำเผยแพร่กลไกฝั่งไคลเอนต์ที่เทียบเท่า การสร้าง fork สาธารณะมีจุดบอดเรื่องประกาศช่องโหว่เหมือนกัน จึงไม่ใช่ทางออก การเสนอแพตช์ให้ต้นน้ำเป็นการตัดสินใจของเจ้าของและยังไม่ได้ทำ</p>
+
+      <h2 id="tests">วิธีทดสอบ</h2>
+      <p>ด่านก่อนเผยแพร่คือ <code>crates/ssh/tests/flow_control.rs</code> ใช้กับเซิร์ฟเวอร์ทดสอบในโปรเซสที่นับสิ่งที่ส่งอย่างแม่นยำ <a class="src" href="#s-pr80">[1]</a> การทดสอบหลักหยุดผู้อ่านชั่วคราวในขณะที่เซิร์ฟเวอร์ส่งข้อมูลอย่างต่อเนื่อง ยังคง echo ผ่าน shell ในการเชื่อมต่อเดียวกัน และตรวจว่า:</p>
+      <ul>
+        <li>เซิร์ฟเวอร์ส่งหนึ่งหน้าต่างพอดี 2048 KiB แล้วหยุด</li>
+        <li>ช่องทางยังเปิดและ echo ของ shell ใช้เวลาต่ำกว่า 500 ms</li>
+        <li>หลังผู้อ่านทำงานต่อ ทุกไบต์มาถึงตามลำดับ (16 MiB ในเครื่อง 128 MiB พร้อมหยุด 5 วินาทีใน CI)</li>
+        <li>เมื่ออ่านทุกอย่างแล้ว ไม่ส่ง <code>WINDOW_ADJUST</code> ขณะว่าง</li>
+      </ul>
+      <p>การทดสอบอื่นครอบคลุมการส่งแพ็กเก็ต 1 ไบต์และ 32 ไบต์ต่อเนื่อง การทิ้งผู้อ่านเมื่อคิวเต็ม เครดิตที่มาหลังปิด การเปลี่ยนคีย์ใหม่ทุก 1 MiB ระหว่างการส่งต่อเนื่อง forward ที่ปลายทางในเครื่องค้าง และช่องทางทุกชนิดที่ส่งมากกว่า 3 หน้าต่าง การทดสอบตัวจัดสรรแบบนับตรวจว่าการรับข้อมูลและคืนเครดิตไม่จัดสรรหน่วยความจำ</p>
+
+      <h2 id="numbers">ก่อนและหลัง</h2>
+      <p>ไบนารีเดียวกัน เครื่องเดียวกัน พร้อมสวิตช์เฉพาะทดสอบสลับตรรกะหน้าต่างเก่าและใหม่ <a class="src" href="#s-bench">[6]</a> Loopback รุ่น debug อย่างละหนึ่งครั้ง (SFTP: มัธยฐานของ 3 ครั้ง):</p>
+      <pre data-i18n="skip"><code>mode       exec MiB/s  SFTP MiB/s  echo p50 / p99   paused 128 MiB flood after 3 s
+receipt        92         189      3.42 / 3.94 ms   closed: Overflow { cap: 16 MiB }
+consumer       93         190      3.48 / 3.98 ms   open, 2052 KiB queued</code></pre>
+      <p>อัตราส่งข้อมูลและความหน่วง echo เท่ากันภายในความผันผวนของการทดสอบครั้งเดียว ความแตกต่างอยู่ในคอลัมน์สุดท้าย: ช่องทางที่หยุดชั่วคราวยังคงอยู่และเก็บหนึ่งหน้าต่างแทนที่จะสูงสุด 16 MiB</p>
+
+      <h2 id="open">สิ่งที่ยังไม่เสร็จ</h2>
+      <ul>
+        <li><strong>ยังไม่ได้ตรวจสอบด้วยตนเองบน Windows หรือ Linux</strong> ทั้งสองระบบทดสอบใน CI เท่านั้น</li>
+        <li><strong>ยังไม่ได้ทดสอบปริมาณเต็มกับเซิร์ฟเวอร์ OpenSSH จริง</strong> ใน CI มีการทดสอบส่ง 256 MiB ต่อเนื่องขณะหยุดรับกับ fixture OpenSSH ใน Docker แต่เรียกใช้ด้วยตนเองเท่านั้น</li>
+        <li><strong>ยังไม่มีตัวเลขรุ่นเผยแพร่และตัวเลขความหน่วง WAN</strong></li>
+        <li><strong>BUG-012 ยังเปิดอยู่</strong>: หลังเราปิดช่องทางก่อน russh เก็บ handle ของมันไว้จนจบการเชื่อมต่อ จึงมีงานที่พักรออยู่หนึ่งงานต่อช่องทางที่ปิด พบจากการอ่านโค้ด ยังไม่ได้ทำซ้ำ</li>
+      </ul>
+      <p>บทเรียนที่เราเรียนรู้ซ้ำ: ขีดจำกัดไม่ใช่การควบคุมการไหล หากโปรโตคอลมีวิธีบอกว่า "ช้าลง" วิธีแก้ต้องอยู่ในจุดที่ส่งสัญญาณนั้น แม้จะอยู่ภายในไลบรารีของคนอื่น</p>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านเมื่อ 3 ธันวาคม 2026 Pull request, commit, บันทึกการตัดสินใจ และผลการทดสอบประสิทธิภาพอยู่ใน repository ของ MyXterm</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pr80">Pull request #80, <q>การควบคุมการไหล SSH ตามการรับข้อมูลผ่านแพตช์ russh ที่รวมไว้</q>: <a href="https://github.com/adramelech/MyXterm/pull/80">github.com/adramelech/MyXterm/pull/80</a>, commit <a href="https://github.com/adramelech/MyXterm/commit/671f0f6">671f0f6</a> และ <a href="https://github.com/adramelech/MyXterm/commit/e59108c">e59108c</a></li>
+        <li id="s-adr">ADR-0004 เอนจิน SSH เนทีฟบน russh ข้อ 5 (การควบคุมการไหล): <a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/adr/ADR-0004-native-ssh-russh.md">docs/architecture/adr/ADR-0004-native-ssh-russh.md</a></li>
+        <li id="s-patch">สิ่งที่แพตช์ russh เปลี่ยน และ issue กับ pull request ต้นน้ำที่เกี่ยวข้อง: <a href="https://github.com/adramelech/MyXterm/blob/main/third_party/russh/MYXTERM_PATCH.md">third_party/russh/MYXTERM_PATCH.md</a></li>
+        <li id="s-bugs">BUG-010, BUG-011 และ BUG-012: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/bugs.toml">docs/bugs.toml</a></li>
+        <li id="s-rfc">RFC 4254 ส่วน 5.2 การถ่ายโอนข้อมูลและการปรับหน้าต่าง: <a href="https://www.rfc-editor.org/rfc/rfc4254#section-5.2">rfc-editor.org/rfc/rfc4254</a></li>
+        <li id="s-bench">การทดสอบประสิทธิภาพ 2 ธันวาคม 2026: <a href="https://github.com/adramelech/MyXterm/tree/main/benchmarks/results/2026-12-02-ssh-flow-control">benchmarks/results/2026-12-02-ssh-flow-control</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-03">03/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/ssh-flow-control" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ssh-flow-control" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ssh-flow-control" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-flow-control" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-flow-control" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-flow-control" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/ssh-flow-control" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/ssh-flow-control" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-flow-control" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/ssh-flow-control" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/ssh-flow-control" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/ssh-flow-control" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/ssh-flow-control" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Rust และ Cargo เป็นเครื่องหมายการค้าของ Rust Foundation ส่วน Docker เป็นเครื่องหมายการค้าของ Docker, Inc.</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-03">03/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

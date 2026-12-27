@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ID 別の機能状況 | MyXterm ドキュメント</title>
+  <meta data-i18n="fact" name="description" content="現在利用できる MyXterm の機能、状況別の件数、features.toml による追跡対象機能一覧。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/docs/features">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/features">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/features">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/features">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/features">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/features">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/features">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/features">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/features">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/features">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/features">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/features">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/features">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/features">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/features">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ID 別の機能状況 | MyXterm ドキュメント">
+  <meta property="og:description" content="現在利用できる MyXterm の機能、状況別の件数、features.toml による追跡対象機能一覧。">
+  <meta property="og:url" content="https://myxterm.org/ja/docs/features">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ID 別の機能状況 | MyXterm ドキュメント">
+  <meta name="twitter:description" content="現在利用できる MyXterm の機能、状況別の件数、features.toml による追跡対象機能一覧。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ドキュメント", "item": "https://myxterm.org/ja/docs/"}, {"@type": "ListItem", "position": 2, "name": "ID 別の機能ステータス", "item": "https://myxterm.org/ja/docs/features"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/" aria-current="true">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/docs/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/features" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/docs/features" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/features" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/ja/docs/">ドキュメント</a> / ID 別の機能状況</p>
+      <details class="docs-mobile"><summary>ドキュメントメニュー</summary>      <nav class="docs-nav" aria-label="モバイル用ドキュメントページ"><ul><li><a href="/ja/docs/">概要</a></li><li><a href="/ja/docs/getting-started">はじめに</a></li><li><a href="/ja/docs/guides/">ガイド</a></li><li><a href="/ja/docs/features" aria-current="page">ID 別の機能ステータス</a></li><li><a href="/ja/docs/roadmap">ロードマップ</a></li><li><a href="/ja/docs/security">セキュリティモデル</a></li><li><a href="/ja/docs/contributing">コントリビューション</a></li><li><a href="/ja/docs/changelog">リリースノート</a></li></ul></nav></details>
+      <div data-i18n="fact" class="docs-layout">
+      <nav class="docs-nav" aria-label="ドキュメントページ"><ul><li><a href="/ja/docs/">概要</a></li><li><a href="/ja/docs/getting-started">はじめに</a></li><li><a href="/ja/docs/guides/">ガイド</a></li><li><a href="/ja/docs/features" aria-current="page">ID 別の機能ステータス</a></li><li><a href="/ja/docs/roadmap">ロードマップ</a></li><li><a href="/ja/docs/security">セキュリティモデル</a></li><li><a href="/ja/docs/contributing">コントリビューション</a></li><li><a href="/ja/docs/changelog">リリースノート</a></li></ul></nav>
+      <article>
+<nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#numbers">件数</a></li><li><a href="#today">現在利用できる機能</a></li><li><a href="#all">追跡中の全機能</a></li></ul></nav>
+      <h1>ID 別の機能状況</h1>
+      
+      <p data-i18n="fact" class="doc-meta">出典：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（生成された件数）および <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（受け入れ基準付きの全機能）。コミット <code class="features-commit">c4cb1774</code> 時点で生成しています。リポジトリの方が新しい場合があります。</p>
+
+      <p data-i18n="fact" class="lede">MyXterm は各機能を受け入れ基準付きで追跡しており、このページでは機能ごとの状態を ID 別に掲載しています。わかりやすい概要は「<a href="/ja/features">MyXterm でできること</a>」をご覧ください。件数はサイトのビルドごとに <code>features.toml</code> から集計し、下の機能表は上記コミット時点のスナップショットです。</p>
+
+      <h2 id="numbers">件数</h2>
+      <p data-i18n="fact">サイトをビルドするたびに <code>features.toml</code> から集計します。<q>一部実装</q> は動作するものの仕様のすべては実装されていないこと、<q>検証済み</q> は実装済みで適用対象の全プラットフォームでテストに合格していることを示します。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="優先度別の機能数" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">優先度</th><th scope="col" class="num">合計</th><th scope="col" class="num">計画中</th><th scope="col" class="num">作業中</th><th scope="col" class="num">一部対応</th><th scope="col" class="num">実装済み</th><th scope="col" class="num">検証済み</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">P0</th><td class="num"><data class="fcount" value="P0">98</data></td><td class="num"><data class="fcount" value="P0:planned">14</data></td><td class="num"><data class="fcount" value="P0:in_progress">3</data></td><td class="num"><data class="fcount" value="P0:partial">76</data></td><td class="num"><data class="fcount" value="P0:implemented">5</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
+            <tr><th scope="row">P1</th><td class="num"><data class="fcount" value="P1">107</data></td><td class="num"><data class="fcount" value="P1:planned">29</data></td><td class="num"><data class="fcount" value="P1:in_progress">5</data></td><td class="num"><data class="fcount" value="P1:partial">46</data></td><td class="num"><data class="fcount" value="P1:implemented">27</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
+            <tr><th scope="row">P2</th><td class="num"><data class="fcount" value="P2">65</data></td><td class="num"><data class="fcount" value="P2:planned">34</data></td><td class="num"><data class="fcount" value="P2:in_progress">5</data></td><td class="num"><data class="fcount" value="P2:partial">18</data></td><td class="num"><data class="fcount" value="P2:implemented">8</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
+            <tr><th scope="row">全体</th><td class="num"><data class="fcount" value="total">270</data></td><td class="num"><data class="fcount" value="planned">77</data></td><td class="num"><data class="fcount" value="in_progress">13</data></td><td class="num"><data class="fcount" value="partial">140</data></td><td class="num"><data class="fcount" value="implemented">40</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact" class="small muted">回帰要件と不具合（<code>bugs.toml</code>）は <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> に集計されています。</p>
+
+      <h2 id="today">現在利用できる機能</h2>
+      <p data-i18n="fact">概要です。各機能の場所は<a href="/ja/features">機能紹介</a>をご覧ください。OS を明記していないものはすべて macOS、Windows、Linux の現行リリースで利用できます。<q>一部実装</q> は動作するものの計画に記載された一部が今後実装されることを示します。</p>
+      <div data-i18n="fact" class="grid">
+        <div class="card"><h3><a href="/ja/features#terminal">ターミナル</a></h3><ul>
+          <li>ローカルシェル、タブ、分割ペイン、独立ウィンドウのタブ。</li>
+          <li>出力検索、独自の単語の強調表示、コピーモード、行の時刻、長い行の折り返しなし表示。</li>
+          <li>貼り付けチェック、貼り付け履歴、コマンド履歴、コマンド候補（初期状態ではオフ）。</li>
+          <li>バックグラウンドタブの通知、ベル設定、閲覧専用、セッションログ、出力の保存。</li>
+          <li>プログラムが出力したリンク（OSC 8）は開く前に実際のアドレスを表示します。サーバーがクリップボードにコピーできる（OSC 52）のは、そのペインへの入力直後のみです。</li>
+        </ul></div>
+        <div class="card"><h3><a href="/ja/features#ssh">SSH 接続</a></h3><ul>
+          <li>システムの OpenSSH またはペイン内サインインに対応する内蔵エンジン。</li>
+          <li>パスワード、keyboard-interactive、ワンタイムコード、鍵（OpenSSH、PEM、PuTTY）、証明書、エージェント。</li>
+          <li>踏み台ホスト、SOCKS5、HTTP CONNECT、プロキシコマンド。プロキシが失敗しても直接接続には切り替わりません。</li>
+          <li>X11 フォワーディングと Windows の実験的 X サーバー（初期状態ではオフ）。</li>
+          <li>失敗した段階を示す接続詳細、同じペインでの再接続、セッションごとの旧式アルゴリズム。</li>
+        </ul></div>
+        <div class="card"><h3><a href="/ja/features#files">ファイル</a></h3><ul>
+          <li>タブの接続を利用するファイルパネルと 2 ペインの Commander。</li>
+          <li>SHA-256 照合付き一時ファイル経由の転送（<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">OpenSSH との比較測定</a>）、一時停止、再開、再試行。</li>
+          <li>プレビュー、任意のエディターでの編集、2 フォルダーの比較、root 権限でのファイル操作。</li>
+          <li>FTP と FTPS、S3 ストレージ（Amazon S3 自体は未検証）、SFTP 非対応機器向け SCP、ZMODEM。</li>
+        </ul></div>
+        <div class="card"><h3><a href="/ja/features#desktop">リモートデスクトップ</a></h3><ul>
+          <li>タブ内の RDP、クリップボード、音声と共有フォルダー（後者 2 つは初期状態ではオフ）。</li>
+          <li>タブ内の VNC。現時点ではクリップボードとファイル転送は非対応。</li>
+          <li>システムのプログラムも選択可能。コマンドラインにパスワードを渡すことはありません。</li>
+          <li>機器の Web ページをタブで開く機能（macOS のみ）。</li>
+        </ul></div>
+        <div class="card"><h3><a href="/ja/features#sessions">セッション</a></h3><ul>
+          <li>フォルダー、アイコン、環境、保存済み検索、ワークスペース。10,000 件以上のセッションを想定した設計（<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">10,000 件でインデックス測定</a>）。</li>
+          <li>MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、KiTTY、SuperPuTTY、RDCMan、<code>.rdp</code> ファイル、CSV テーブル、<code>~/.ssh/config</code> からのインポート。</li>
+          <li>シリアルコンソール、Telnet（暗号化されていないことを表示）、mosh。</li>
+        </ul></div>
+        <div class="card"><h3><a href="/ja/features#watch">サーバーとネットワーク</a></h3><ul>
+          <li>Linux ホスト用ホストモニター、コンテナー（docker、podman）、tmux セッション。<a href="/ja/articles/tmux-windows-as-tabs">tmux の各ウィンドウをタブで開く</a>機能も含みます。</li>
+          <li>トンネル、セッション別フォワーディング、ping、traceroute、DNS、ポート確認、Wake-on-LAN、このコンピューターで使用中のポート。</li>
+          <li>ネットワークスキャン、Wireshark 向け<a href="/ja/articles/packet-capture-remote-server-wireshark">パケットキャプチャ</a>、機器向けファイルサーバー。</li>
+          <li>ホストでコマンド実行、同時入力、スニペット。</li>
+        </ul></div>
+        <div class="card"><h3><a href="/ja/features#safety">安全性</a></h3><ul>
+          <li>各リモートペインに識別バー、文字での PROD 表示。</li>
+          <li>ホスト鍵が変更されると接続を停止。</li>
+          <li>パスワードはシステムのキーチェーンにのみ保存。</li>
+          <li>オフラインモード、MyXterm が保持する全ファイルを一覧表示するページ。</li>
+        </ul></div>
+        <div class="card"><h3><a href="/ja/features#look">外観、バックアップ、エージェント</a></h3><ul>
+          <li>テーマ、背景画像、独自のショートカット、インターフェイス言語 8 種類、100～200% のサイズ。</li>
+          <li>このコンピューターでのバックアップ、任意のフォルダー経由の同期、<a href="/ja/articles/team-folders-shared-ssh-sessions">チームフォルダー</a>（後者 2 つは初期状態ではオフ）。</li>
+          <li>MCP 経由の AI エージェント：macOS と Linux 向けプレビュー。初期状態ではオフ、PROD ホストでは一切利用不可。</li>
+          <li>Windows の <code>.zip</code> と Linux の <code>.tar.gz</code> のポータブルモード。</li>
+        </ul></div>
+      </div>
+
+      <h2 id="all">追跡中の全機能</h2>
+      <p data-i18n="fact"><code>features.toml</code> の全行を領域別に分類しています。優先度は作業順序であり、リリースの内容ではありません。1.0.0 には 3 段階すべての機能が含まれ、一部の P0 は未完了です（<a href="/ja/docs/roadmap">マイルストーン</a>）。各 ID の受け入れ基準と注記はソースファイルにあります。</p>
+<p class="small muted">領域を開くと機能を表示できます。</p>
+<!-- features:tables:begin -->
+<details class="area" id="area-ai"><summary><h3>AI <span class="muted small">（1 件：計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="AI 領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">AI-001</td><td>任意のローカル AI アシスタント（初期状態ではオフ、オフの場合は操作 UI なし）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-app"><summary><h3>アプリ <span class="muted small">（31 件：実装済み 7、進行中 1、一部実装 16、計画中 7）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="アプリ領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">APP-001</td><td>ネイティブウィンドウ、ネイティブメニュー、High DPI、複数モニター、分離可能なウィンドウ</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-002</td><td>テーマ：ダーク、ライト、システム、ハイコントラスト。厳選アクセントカラー、独立したターミナル配色とインポート</td><td>P0</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">APP-003</td><td>表示密度 Compact/Comfortable/Spacious と UI 表示レベル Full/Compact/Focus</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">APP-004</td><td>コマンドボックス（パレットと移動機能の統合、Cmd+K / Ctrl+Shift+K）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-005</td><td>ステータスバー、通知センター、操作を妨げないトースト通知</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-006</td><td>初回起動画面（アカウント不要）、アップデートの同意とインポートの提案</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-007</td><td>同義語対応の設定検索、リセット、再起動・再接続のマーク、ポリシーによるロック状態</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-008</td><td>バージョン情報画面（ツールタブ、開発者クレジット、ライセンス表示、バージョン情報コピー）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-009</td><td>キーボードモデル：ターミナルが Ctrl キーを扱う、Leader レイヤー、プリセット、キー割り当て変更、プロファイルエクスポート</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-011</td><td>オフライン・エアギャップモード（ネットワーク呼び出し 0 件）と「データの保存場所」ページ</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-102</td><td>OS 別のネイティブ署名付きインストーラーとパッケージ（MSI/MSIX、DMG/pkg、deb/rpm/AppImage/Flatpak）、制限されたインストールディレクトリのアクセス権</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-104</td><td>設定・セッションストアの自動バージョン管理バックアップ（直近 N 件のスナップショット、書き込み検証）とワンクリック復元</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-105</td><td>初期状態で単一インスタンス（2 回目の起動は実行中のインスタンスにタブを開く）、任意の複数インスタンス</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">APP-010</td><td>ワークスペースプリセット：Focus、Workstation、Operations、File Management、Investigation</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">APP-101</td><td>ポータブルモード：インストールや管理者権限なしでフォルダー・USB メモリから実行。設定とデータはバイナリと同じ場所</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">APP-103</td><td>プロファイル・データの保存場所を設定可能（CLI フラグ、環境変数、ポータブルディレクトリ）。読み取り専用共有設定も含む</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">APP-106</td><td>任意で有効にするアプリのデバッグログ、機密情報の伏字化、ローテーション、ポリシーによる緊急停止</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">APP-108</td><td>オフラインで利用できる内蔵ヘルプとドキュメントビューアー（ネットワーク不要）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-109</td><td>OS ファイルマネージャー連携：「ここで MyXterm を開く」「MyXterm で編集・比較」（Explorer、Finder Services、Nautilus/Dolphin）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-112</td><td>Intel Mac 向け macOS パッケージ（x86_64）を Apple silicon 版とは別に提供し、アーキテクチャごとに署名、公証、更新</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">APP-113</td><td>+ ボタンで開く機能を選択、最近のセッションを含む + メニュー</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-114</td><td>タブ幅設定（Compact / Normal / Wide）、コンパクトなタブの PROD ドット</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-116</td><td>OS のスケールとは独立したウィンドウ全体のインターフェイスサイズ設定、100～200%</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-120</td><td>全画面ウィンドウと Commander のショートカット</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">APP-121</td><td>テキスト入力欄の右クリックメニュー：切り取り、コピー、貼り付け、すべて選択</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">APP-122</td><td>分割ペインを独立したタブに移動し、タブを別のタブの分割ペインに結合</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">APP-107</td><td>システムトレイ・メニューバー表示、表示・非表示のグローバルホットキー、非表示で起動</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">APP-110</td><td>アプリロック：無操作時または任意のタイミングでウィンドウをロックし、OS 認証で解除。セッションは動作を続け、内容は非表示</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">APP-111</td><td>UI のローカライズ：文字列の外部化、初期設定は英語、コミュニティ翻訳、ロケール対応の日付・数値、RTL 対応 UI</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-124</td><td>ローカルタブごとに独立したコマンド履歴（bash、zsh と tcsh は起動ファイルへの設定行追加）</td><td>P2</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">APP-123</td><td>ターミナルの背景画像（全体に広げる、収める、タイル表示、濃さ 3 段階）</td><td>P2</td><td><span class="st st-implemented">実装済み</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-appliances"><summary><h3>アプライアンス <span class="muted small">（1 件：計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="アプライアンス領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">APPL-001</td><td>ネットワークアプライアンスのプロファイル（ページャー、プロンプト、SCP 専用、強調表示）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-automation"><summary><h3>自動化 <span class="muted small">（11 件：実装済み 3、一部実装 6、計画中 2）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="自動化領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">AUTO-002</td><td>N 台のホストで実行（プレビュー、先行実行、ホスト別結果と差分）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">AUTO-003</td><td>安全対策付きのリアルタイム同時入力（AUTO-002 の後に提供）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">AUTO-108</td><td>同時入力の対象管理：ペインごとの対象・対象外切替、複数タブまたは選択したセッションへの同時入力、「フォーカス中のペインのみに貼り付け」の上書きオプション</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">AUTO-001</td><td>スニペットとマクロ（変数、プロンプト検出、資格情報を記録しない）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">AUTO-110</td><td>ペインごとの同時入力の対象設定：明示的な操作でのみ受信側を変更（#342 項目 3、パート A1）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">AUTO-111</td><td>各ペイン識別バーの同時入力コントロール、バッジの翻訳、バーの文言、パレットの行（#342 項目 3、パート A2）</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">AUTO-112</td><td>複数セッションを 1 つの分割タブに開く。任意で同時入力を準備状態に（#342 項目 3、パート B）</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">AUTO-101</td><td>出力トリガー：出力の正規表現一致で強調表示・通知・マーク。「テキスト送信」は任意で有効化し、PROD では不可、資格情報も不可</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">AUTO-102</td><td>テキスト作成ボックス：明示的に開く複数行入力の下書きツール。貼り付けガードまたは複数ホスト実行経由で送信し、キーストロークの経路に介入しない</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">AUTO-107</td><td>ログインスクリプト：セッション別のプロンプト待機→送信のステップ（telnet、シリアル、SSH）、機密情報は保管庫参照、可視のステップ一覧</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">AUTO-106</td><td>ランブック：セッション・フォルダー別の Markdown メモと実行可能なスニペットブロック（貼り付けガードまたは複数ホスト実行から送信、自動実行なし）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-containers"><summary><h3>コンテナー <span class="muted small">（2 件：進行中 2）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="コンテナー領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">CONT-001</td><td>Docker と Kubernetes：インベントリ、ログ、ポートフォワーディング（exec は PROTO-104）</td><td>P2</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">VIRT-001</td><td>ハイパーバイザーのコンソールとインベントリ：Proxmox、Hyper-V、VMware</td><td>P2</td><td><span class="st st-in_progress">進行中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-databases"><summary><h3>データベース <span class="muted small">（1 件：計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="データベース領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">DB-001</td><td>SSH トンネル経由のデータベースクライアント（PostgreSQL、MySQL/MariaDB、SQL Server、Oracle、ClickHouse、MongoDB）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-editor"><summary><h3>エディター <span class="muted small">（4 件：計画中 4）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="エディター領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">EDIT-001</td><td>内蔵リモートエディター（構文、文字エンコーディング、大きなファイル、安全な保存）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">EDIT-002</td><td>差分・比較ビュー（設定、出力、ルーティングテーブル）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">EDIT-101</td><td>ローカルまたはリモートのフォルダー内ファイル検索（ストリーミング、キャンセル可能、正規表現）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">EDIT-102</td><td>フォルダー・ツリー比較（ローカル⇄リモートまたはリモート⇄リモート、再帰処理、除外ルール、コピー・削除操作）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-enterprise"><summary><h3>エンタープライズ <span class="muted small">（10 件：一部実装 1、計画中 9）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="エンタープライズ領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">POL-001</td><td>ポリシーファイル（安全性の初期値を固定、機能の無効化）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">API-101</td><td>CLI ランチャー：セッション・URI・ワークスペースを開く、実行中のインスタンスで新しいタブ、スニペット実行、終了時に閉じる</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">API-102</td><td>セッションや転送から CLI コマンド・スクリプトを生成。ホスト鍵フィンガープリントを固定し、機密情報は埋め込まない</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">API-001</td><td>ローカル自動化 CLI・IPC（ユーザー単位、ネットワークリスナーなし）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">PLUG-001</td><td>プラグインシステム（ケイパビリティベース、隔離）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">ENT-001</td><td>OS ネイティブの管理対象設定（MDM、GPO、/etc）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">ENT-101</td><td>管理対象展開での組織ブランディング：ポリシー経由の歓迎バナーとロゴ（再ビルド不要、有料版なし）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">ENT-102</td><td>展開キット：保存済みプロファイルからポリシー、リンク済みセッション、拡張機能を含む事前設定済みインストーラー・ポータブルバンドル（MSI、pkg、deb/rpm）を生成</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">ENT-103</td><td>組織独自の ID プロバイダーを利用したチーム機能向けシングルサインオン（SAML/OIDC）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">ENT-104</td><td>チーム向け特権アクセスセッションの記録と監査エクスポート（REC-001 とローカル監査ログに基づく）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-extensibility"><summary><h3>拡張性 <span class="muted small">（3 件：進行中 1、計画中 2）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="拡張性領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">HTTP-001</td><td>保存済みリクエストを備えた REST・HTTP クライアント、トンネルや踏み台ホスト経由</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">MCP-001</td><td>ローカル AI ツールから MyXterm を操作するための MCP サーバー（任意で有効化、初期状態ではオフ、ループバックのみ、機能単位で許可）</td><td>P2</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">IDE-001</td><td>エディター連携：主要 IDE から MyXterm のセッションやファイルを開くプラグイン</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-files"><summary><h3>ファイル <span class="muted small">（20 件：進行中 2、一部実装 15、計画中 3）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ファイル領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">SFTP-001</td><td>SFTP エンジン：独立チャネル、適応型パイプライン処理、ストリーミングによるキャンセル可能な一覧取得</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SFTP-002</td><td>SFTP 非対応機器向け SCP フォールバック</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SFTP-003</td><td>接続の識別情報に連動するファイルパネル、ターミナル追従モード、多段接続バナー</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SFTP-004</td><td>ファイル操作：パンくずリスト、編集可能なパス、お気に入り・最近使った項目、chmod/chown、インライン名前変更、プレビュー</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SFTP-006</td><td>外部エディターで開き安全に保存（リモートの変更検出、競合シート）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SFTP-106</td><td>ファイルパネル：複数項目の一括操作（Explorer 方式の複数選択、選択項目のダウンロード、削除、パスのコピー）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SFTP-107</td><td>ファイルパネル：フォルダーの再帰ダウンロードと任意のフォルダーへの「ダウンロード先…」（タブごとに記憶）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">XFER-001</td><td>転送キュー：同時実行、優先順位、一時停止・再開、再試行、帯域制限、履歴</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">XFER-002</td><td>転送の整合性：一時ファイルとアトミックな名前変更、SHA-256 照合、照合後のみ成功表示</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">XFER-102</td><td>転送競合ポリシー：確認・上書き・スキップ・名前変更・新しいもののみ、すべてに適用、置換対象のプレビュー付き</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SFTP-005</td><td>ローカル⇄リモートの 2 ペインモード</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SFTP-108</td><td>ファイルパネル：ファイルやフォルダーを Finder、Explorer、デスクトップへドラッグしてダウンロード</td><td>P1</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">XFER-101</td><td>SSH、telnet、シリアルターミナル内のインバンド ZMODEM/XMODEM/YMODEM 転送（rz/sz）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">XFER-105</td><td>画像やファイルをターミナルに貼り付け・ドロップし、アップロードしてパスを挿入</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">XFER-106</td><td>多数の小ファイルを含むフォルダーを単一ストリームとして転送（コマンドチャネル経由の tar）。フォールバックはファイル単位</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SFTP-101</td><td>特権での参照：sudo で昇格した SFTP サブシステム（sudo -n sftp-server）と目立つ昇格インジケーター</td><td>P1</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">SFTP-102</td><td>リモートで編集したファイルのローカルバージョン履歴（直近 N 回の保存、復元、差分、保存時暗号化）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SFTP-103</td><td>ドライランのプレビュー付きディレクトリ比較と同期（一方向・双方向、削除は任意で有効化、PROD はホストとパスを確認）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">XFER-103</td><td>改行コード変換付き ASCII・テキスト転送モード（FTP TYPE A、SFTP では任意で有効化）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SFTP-104</td><td>リモート SFTP をローカルドライブとしてマウント（macFUSE/WinFsp が必要：所有者の承認付きシステムインストール）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-incident"><summary><h3>インシデント <span class="muted small">（1 件：計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="インシデント領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">INC-001</td><td>インシデント調査ワークスペース（ブックマーク、タイムライン、証跡エクスポート）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-mobile"><summary><h3>モバイル <span class="muted small">（1 件：計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="モバイル領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">MOB-001</td><td>モバイルアプリ（iOS、Android）：セッション、ターミナル、ファイル</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-monitoring"><summary><h3>モニタリング <span class="muted small">（1 件：一部実装 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="モニタリング領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">MON-001</td><td>リモートモニタリング（独立チャネル、機能検出）</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-protocols"><summary><h3>プロトコル <span class="muted small">（19 件：実装済み 1、進行中 2、一部実装 9、計画中 7）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="プロトコル領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">PROTO-001</td><td>Telnet セッション</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">PROTO-002</td><td>外部 mosh-client 経由の Mosh</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">PROTO-003</td><td>内蔵 RDP セッション</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">PROTO-104</td><td>コンテナーと Kubernetes の exec セッション（docker/podman exec、kubectl exec。経路にホスト › コンテナー・namespace を表示）</td><td>P1</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">PROTO-105</td><td>RDP の画面処理：リサイズ時の動的解像度、DPI スケーリング、「すべてのモニターを使用」・選択モニター、モニター別全画面</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">PROTO-106</td><td>タブ内の RD Gateway（MS-TSGU）と SSH 踏み台経由 RDP</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">PROTO-004</td><td>内蔵 VNC セッション</td><td>P2</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">PROTO-005</td><td>X11 サーバーの検出と状態（XQuartz、WSLg、VcXsrv、ネイティブ）</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">PROTO-006</td><td>FTP/FTPS セッションとファイルパネルのバックエンド</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">PROTO-007</td><td>ファイルパネルのバックエンドとして S3・S3 互換ストレージ</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">PROTO-008</td><td>Web セッション：保存済み機器の Web ページを MyXterm のタブで開く（システムの Web エンジン、macOS から対応）</td><td>P2</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">PROTO-101</td><td>rlogin/rsh セッション（旧式の平文通信、有効化しない限り無効、PROD 警告、ポリシーでロック可能）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">PROTO-102</td><td>システムの X サーバーを利用する XDMCP ランチャー（Xephyr/XQuartz/VcXsrv -query/-broadcast）、X サーバーは同梱しない</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">PROTO-103</td><td>RDP の Azure Virtual Desktop・Entra ID Web アカウント認証</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">PROTO-107</td><td>RDP 機器リダイレクト：ドライブフォルダー、音声再生・録音、クリップボードのファイル（USB は対応する場合も後日）</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">PROTO-108</td><td>外部クライアント経由の SPICE・X2Go セッション（構造化された引数）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">PROTO-109</td><td>タブ内の Apple Remote Desktop（ARD）・画面共有セッション</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">PROTO-110</td><td>ファイルパネルのバックエンドとして WebDAV</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">PROTO-111</td><td>WinRM・PowerShell リモーティングセッション</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-release"><summary><h3>リリース <span class="muted small">（2 件：計画中 2）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="リリース領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">REL-001</td><td>再現可能なビルド、CycloneDX SBOM、署名済み成果物とビルド来歴の証明</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">BENCH-001</td><td>公開・再現可能なベンチマーク一式と特定ツールとの比較結果ページ（遅延測定環境、vtebench、RTT を変えた SFTP、100 タブのメモリ、24 時間の連続稼働）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-safety"><summary><h3>安全性 <span class="muted small">（5 件：実装済み 1、一部実装 2、計画中 2）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="安全性領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">SAFE-001</td><td>専用テスト一式付きの本番環境安全ポリシー（タグ、帯状表示、動作の初期値）</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SAFE-002</td><td>入力ロック・閲覧専用モード</td><td>P0</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SAFE-101</td><td>貼り付けのリスク分析：同形異字、ゼロ幅・改行なしスペース、curl|sh、シェルプロファイルへの書き込み、/ への展開。編集可能なプレビュー</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SAFE-102</td><td>アプリ操作のローカル監査ログ（接続、ホスト鍵の判断、転送、ポリシー、入力ロック）：追記専用、ハッシュチェーン、ターミナル内容は含まない</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SAFE-130</td><td>Windows の権限昇格済みローカルシェル向け ADMIN クラス（厳密な貼り付け制御、同時入力の対象外）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-search"><summary><h3>検索 <span class="muted small">（1 件：計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="検索領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">SRCH-001</td><td>統合検索（セッション、メモ、タグ、スニペット、トンネル、ワークスペース、ログ）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-serial"><summary><h3>シリアル <span class="muted small">（5 件：一部実装 4、計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="シリアル領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">SER-001</td><td>シリアルコンソール：検出、ホットプラグ、回線設定、BREAK、ベンダープリセット</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SER-101</td><td>名前付きパイプ・Unix ソケット・pty 経由のシリアル（VM コンソール：Hyper-V、VMware、QEMU、仮想 COM）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SER-102</td><td>シリアルのラインモードとモデム信号線：履歴付きローカル行編集、カスタム（非標準）ボーレート、RTS/DTR の手動切替、CTS/DSR/DCD のリアルタイム表示</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SER-103</td><td>シリアル：切断されたタブはすぐにポートを解放</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SER-104</td><td>シリアルの開始時回線制御：セッション別 DTR/RTS（初期値はアサート）、Windows での実際の RTS/CTS ハンドシェイク</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-servers"><summary><h3>サーバー <span class="muted small">（2 件：一部実装 1、計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="サーバー領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">SRV-001</td><td>内蔵サーバー（TFTP、HTTP、その他は必要性が認められる場合のみ）、初期状態ではオフ</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SRV-101</td><td>内蔵の一時的 SFTP サーバー（鍵認証のみ、初期状態ではループバック、LAN は任意で有効化、自動停止タイマー）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sessions"><summary><h3>セッション <span class="muted small">（38 件：実装済み 8、進行中 1、一部実装 22、計画中 7）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="セッション領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">SESS-001</td><td>10k 件以上のセッション向けストア、インメモリのあいまい検索フィルター</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-002</td><td>既定値を継承するフォルダー、お気に入り、最近使った項目、タグ、環境、一括編集</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-003</td><td>リンク済み TOML フォルダー、ローカル上書き、TOML ツリーへのエクスポート</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SESS-004</td><td>クイック接続、ssh:// URI ハンドラー、解釈結果のカードを表示する貼り付け接続</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-005</td><td>MobaXterm セッションのインポート（初回起動の主要フロー）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-006</td><td>PuTTY セッションのインポート</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-007</td><td>CSV/JSON のインポートとネイティブバックアップ・復元</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-102</td><td>フォルダー・タグ・選択した全セッションを一括で開く（N 件超で確認、時間差で接続）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-104</td><td>セッションツリーに開いている状態・接続済み状態を表示し、クリックで重複タブを開かず既存のタブに移動</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-106</td><td>タブの複製（許される場合に認証済みトランスポートを再利用）と保存済みセッションのクローン</td><td>P0</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SESS-111</td><td>インポートした RDP/VNC セッションをシステムクライアント（mstsc、Windows App、デスクトップクライアント）で開く。構造化された引数を使用し、コマンドラインにパスワードは渡さない</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-008</td><td>SecureCRT と Royal TS のエクスポートをインポート</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-101</td><td>ローカルコマンド・スクリプトのセッション種類（プログラム + args + cwd + env をタブで実行。指定プログラムでローカルファイル・フォルダーを開く）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SESS-103</td><td>OS のエントリポイントからセッションを起動：デスクトップショートカット、.desktop ファイル、Dock &amp; タスクバーのジャンプリスト、ポータブルセッションファイル</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-107</td><td>mRemoteNG、SuperPuTTY、PuTTY Connection Manager、Devolutions RDM、Exceed（.xs）からフォルダー構造を維持してインポート</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-108</td><td>HTTPS/SFTP 経由のリンク済みセッションソース（初期状態で読み取り専用、固定・署名済み、オフライン用キャッシュ、変更バッジ付き自動更新）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SESS-109</td><td>ユーザー名、コマンド、ログパス、開始フォルダー内のセッションフィールド変数（${local_user}、${session}、${host}、env）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SESS-112</td><td>セッションツリー内の接続状態：最終接続、最後の結果（成功・認証失敗・ホスト鍵で停止・到達不可）、任意のタイミングで疎通確認</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-113</td><td>サイドバーとコマンドボックスの保存済み検索・スマートフォルダー（タグ、環境、種類、テキスト、接続状態）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-115</td><td>外部ツール：選択したセッションに対し ${host}/${port}/${user}/${session} 変数を使用したユーザー定義のローカルプログラムを実行（構造化された argv、機密情報の変数なし）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-116</td><td>セッション・フォルダーごとのカスタムフィールド（拠点、資産タグ、ベンダー、ラック…）：型付きキーと値、フォルダーから継承、検索可能、${field} 変数として利用可能</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SESS-117</td><td>セッションテンプレート：${tokens} 付きの名前付きプロトコル・設定プリセット。テンプレートから新しいセッションや一時セッションの作成、貼り付けたホスト一覧や IP 範囲から一括追加</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-118</td><td>オプション付き接続：保存済みセッションを編集せず、1 回の接続に限りユーザー名、資格情報、踏み台ホスト、環境を上書き</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SESS-119</td><td>最近削除した項目：削除済みセッション、フォルダー、テンプレート、トンネルを件数と期限のあるローカルごみ箱（N 日・N 件）に保持し、ワンクリックで復元</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">APP-115</td><td>保存済みのローカルシェルをサイドバーの「ローカル」に表示</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-130</td><td>セッションツリーで ~/.ssh/config グループを非表示にする設定</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SESS-131</td><td>サインインするユーザーの確認：入力したホストまたは選択した保存済みセッションへの接続前にユーザー名を確認</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SESS-132</td><td>コマンドラインから保存済みセッションまたはワークスペースを開く。ホストページのワークスペースと最近のホスト件数</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SESS-133</td><td>Xshell セッションのインポート（.xsh ファイルと Sessions フォルダー）</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SESS-134</td><td>WindTerm セッションのインポート（user.sessions）</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SESS-135</td><td>mRemoteNG、Remmina、Tabby、electerm、.rdp ファイル、KiTTY、SuperPuTTY からのインポート</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SESS-105</td><td>セッション・フォルダーごとのアイコン（内蔵セットとカスタム PNG/SVG のインポート）、セッションと一緒にエクスポート</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-110</td><td>動的インベントリフォルダー：コマンドまたはファイル（CMDB/NetBox/Ansible）から必要時に生成する読み取り専用フォルダー、スキーマ検証付き</td><td>P2</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">SESS-114</td><td>セッション・フォルダー別の接続前後ローカルタスク（例：VPN の接続・切断）、構造化された引数と診断タイムライン上のステップ表示</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SESS-120</td><td>RDCMan（.rdg）、iTerm2 プロファイル、.rdp / .vnc / .vncloc ファイルをグループを維持してセッションとしてインポート</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-121</td><td>Windows Terminal プロファイル（settings.json）と Xshell（.xsh）セッションのインポート</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-122</td><td>フォルダー内の保存済みセッションの手動並べ替え：他のセッションの上か下にドラッグ、Alt+Up/Down。再起動後も順序を維持</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SESS-123</td><td>セッション・フォルダーのアイコン：セッション用機器アイコンとフォルダー用場所アイコンを内蔵、プロトコル表示を維持</td><td>P2</td><td><span class="st st-implemented">実装済み</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sftp"><summary><h3>SFTP <span class="muted small">（2 件：実装済み 1、一部実装 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="SFTP 領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">SFTP-109</td><td>設定：ダウンロードフォルダーとダウンロードごとに保存先を確認</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SFTP-105</td><td>ここでターミナルを開く：ファイルパネルのフォルダーから、連動するホストの同じディレクトリに新しいペインを開く（または貼り付けガード経由で連動ペインを cd）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-ssh"><summary><h3>SSH <span class="muted small">（30 件：実装済み 1、進行中 2、一部実装 19、計画中 8）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="SSH 領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">SSH-001</td><td>キャンセル、タイムアウト、キープアライブ、IPv4/IPv6 に対応するトランスポートの状態機械</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-002</td><td>接続診断タイムライン（DNS→TCP→KEX→ホスト鍵→認証→PTY→シェル→SFTP）</td><td>P0</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">SSH-003</td><td>パスワード、keyboard-interactive、MFA/OTP 認証</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-004</td><td>公開鍵認証：OpenSSH/PEM/PuTTY 鍵、暗号化された鍵</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-005</td><td>SSH エージェント対応（ssh-agent、Pageant、Windows パイプ、1Password/Secretive）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-006</td><td>SSH 証明書と @cert-authority</td><td>P0</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">SSH-007</td><td>FIDO/sk ハードウェア鍵と「鍵に触れてください」の状態表示</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SSH-008</td><td>ホスト鍵ストア（known_hosts 互換）、初回接続カード、鍵変更時の強制停止</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-009</td><td>踏み台ホスト（ProxyJump チェーン）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-010</td><td>プロキシ：SOCKS5、HTTP CONNECT、ProxyCommand（構造化された引数）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-011</td><td>OpenSSH 設定インポート（Include、ワイルドカード、IdentityFile）、読み取り専用リンク</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-012</td><td>バックオフ付き再接続、スリープ・復帰とネットワーク変更の処理、実際の状態を正しく伝える UI</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-013</td><td>認証ブローカー：接続ごとに各資格情報の入力を 1 回だけ要求、トランスポート共有</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-014</td><td>鍵・エージェント・既知ホスト管理 UI</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-015</td><td>ホスト別の旧式アルゴリズムの明示的有効化（自動では行わない）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-017</td><td>ホスト別警告付きエージェントフォワーディング</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-101</td><td>セッションごとのリモート開始コマンド・exec モード、「コマンド後もセッションを開いたままにする」オプション、安全な変数展開</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-106</td><td>セッション別アルゴリズム優先順（KEX、ホスト鍵、暗号方式、MAC）、耐量子ハイブリッド（mlkem768x25519-sha256、sntrup761x25519）と「既知のホスト鍵アルゴリズムを通知しない」を含む</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-107</td><td>PAM ゲートウェイ・踏み台との互換性：CyberArk PSMP 複合ユーザー名、Teleport tsh、BeyondTrust。セッション別の「SCP 専用」・SFTP ブラウザー無効化による上書き</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SSH-016</td><td>OpenSSH プロセスによるトランスポートのフォールバック（GSSAPI、内蔵ライブラリにない方式）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SSH-018</td><td>X11 フォワーディング（信頼あり・なし、Xauthority）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-102</td><td>セッション別の SSH 圧縮切替（zlib@openssh.com）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-103</td><td>セッション別のロケールと環境変数の転送（SendEnv LANG/LC_*、カスタム環境変数）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-104</td><td>内蔵鍵エージェント：起動時に選択した鍵を読み込む、使用ごとの確認、存続時間、転送可能。OS エージェントとの共存</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SSH-105</td><td>スマートカード・PIV・PKCS#11 および OS 証明書ストア（CAPI/CNG、macOS CryptoTokenKit）による SSH 認証とトークンマネージャー（証明書一覧、OpenSSH 公開鍵をコピー）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SSH-108</td><td>ホストの tmux セッションの一覧表示、起動、接続。再接続時に同じセッションをタブで再度開く（PROD では自動実行なし）</td><td>P1</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">SSH-109</td><td>ホスト鍵ローテーション（hostkeys-00@openssh.com）：サーバーから通知された鍵を、検証済みセッション経由でのみ受け入れる</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SSH-110</td><td>内蔵 SSH ライブラリ経由の Kerberos/GSSAPI 認証</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">SSH-111</td><td>鍵生成（Ed25519/ECDSA/RSA、パスフレーズはキーチェーン、OpenSSH + PPK エクスポート）とホストへの公開鍵展開（ssh-copy-id 相当、追記専用、フィンガープリント表示）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">SSH-112</td><td>踏み台ホストのフェイルオーバー：セッション・フォルダー別に優先順付きの代替踏み台を順に試し、各ホップを検証。識別バーに実際に使用した踏み台を表示</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sync"><summary><h3>同期 <span class="muted small">（1 件：一部実装 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="同期領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">SYNC-001</td><td>ユーザーが選択したストレージ上での任意のエンドツーエンド暗号化セッション・設定同期（当方のアカウントは不要）</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-teams"><summary><h3>チーム <span class="muted small">（1 件：一部実装 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="チーム領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">TEAM-001</td><td>チームでの接続共有：機密情報を共有せずセッションフォルダーを共有</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-terminal"><summary><h3>ターミナル <span class="muted small">（55 件：実装済み 16、進行中 2、一部実装 26、計画中 11）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ターミナル領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">TERM-001</td><td>PTY/ConPTY 経由のローカルシェル（bash、zsh、fish、sh、PowerShell、cmd、WSL）、孤立プロセスなし</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-002</td><td>変更領域追跡、フレームペーシング、ソフトウェア描画へのフォールバックを備える GPU レンダラー</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-003</td><td>タブ：グループ、ピン留め、色、バッジ、開いている項目のビュー（縦型インベントリ）、ウィンドウ間の移動</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-004</td><td>キーボードで移動・リサイズ可能な入れ子状の分割ペイン</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-005</td><td>上限付きスクロールバック：高速リングバッファーと圧縮された低頻度層、任意で暗号化したディスク退避</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-006</td><td>強調表示付きスクロールバック検索（通常・正規表現）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-007</td><td>選択（単語・行・矩形）、クリップボード、OSC 52 は初期状態でオフ</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-008</td><td>URL 表示とスキーム確認付き OSC 8 ハイパーリンク</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-009</td><td>複数行・ブラケットペーストガード（PROD では常時オン）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-010</td><td>コマンドマーク（OSC 133）と任意のコマンドブロック、初期設定はクラシックモード</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-011</td><td>OSC 7 による作業ディレクトリの追跡</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-012</td><td>IME/CJK 変換、デッドキー、Option-as-Meta、AltGr</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-013</td><td>ターミナル出力のスクリーンリーダー対応（範囲は所有者の判断による）</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-014</td><td>セッションログのディスク保存（タイムスタンプ、テンプレート、ローテーション、明確な失敗通知）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-015</td><td>キーワード強調表示（内蔵のベンダー別ルールセットとルールファイル）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-016</td><td>特殊キーとターミナルエミュレーション設定（Break、キーパッドモード、backspace、TERM、文字セット）</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-017</td><td>すべてのペインの識別バー（ホスト、ホップ、環境、信頼度）。ローカルでの折りたたみルール</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-018</td><td>エスケープシーケンスの堅牢化とパーサーのファジング</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-019</td><td>フォント：等幅フォント同梱、フォールバックチェーン、Unicode・絵文字の幅、手続き型罫線描画、合字は任意で有効化</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-102</td><td>xterm 互換エミュレーションの基本：truecolor/256 色、マウス報告モード、代替画面切替、フォーカスイベント、カーソルスタイル、準拠テスト（vttest/esctest）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-103</td><td>ペインごとのフォントズーム（Ctrl/Cmd +/-/0、Ctrl+ホイール）、リサイズ中の列×行ツールチップ、任意の固定行×列サイズ</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-104</td><td>低速機器向けの貼り付け速度制御：行・チャンク単位の遅延とエコー待機モード</td><td>P0</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-105</td><td>終了ガード：動作中のプロセスまたは接続中のリモートセッションを含むタブ・ウィンドウの終了確認。セッション別の終了防止フラグ</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-107</td><td>通常の出力中の URL、ファイルパス、IP の自動検出。Ctrl/Cmd+クリックでスキームを確認して開く</td><td>P0</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">TERM-109</td><td>ベル処理：セッション別の視覚・音・バッジ・通知、頻度制限、フォーカスを奪わない</td><td>P0</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-111</td><td>ローカルシェルプロファイルの自動検出（WSL ディストリビューション、Git-Bash、MSYS2、Cygwin、PowerShell 7/5、cmd、zsh/fish/nushell）、既定シェル選択</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-114</td><td>同期出力（DEC モード 2026）と安全タイムアウト、フォーカスイベント、モダンなブラケットペースト</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-117</td><td>キーボードコピーモード（vi 方式の選択）と IP、URL、ハッシュ、パスを選ぶ画面上のヒント（Leader から開始）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-120</td><td>タイルビュー：N 件のタブ・セッションを 1 つのタブ内に自動グリッド表示（2 と 4 ペインのプリセット、最大 16）、同時入力のエントリポイント</td><td>P0</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-126</td><td>設定 &gt; ターミナル：フォントファミリー、フォントサイズ、配色。セッションごとのターミナル種類</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">HL-001</td><td>キーワード強調表示ルールのグラフィカルエディター</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-101</td><td>グローバルホットキーで表示する Quake 方式のドロップダウンターミナル（任意でフローティングウィンドウ）</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-106</td><td>スクロールバックや選択内容のファイル保存・エクスポート（プレーン、ANSI、HTML）と印刷</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-108</td><td>再接続せずペインのコンテキストメニューからリアルタイムにペイン別設定を上書き（フォント、文字セット、色、強調表示、読み取り専用）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-110</td><td>タブタイトルポリシー：セッション名とリモート OSC タイトルの選択、タイトル固定、タイトル更新の頻度制限</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-113</td><td>tmux コントロールモード連携：tmux のウィンドウ・ペインをネイティブタブと分割ペインで表示し、ペイン別の識別情報を保持</td><td>P1</td><td><span class="st st-in_progress">進行中</span></td></tr>
+<tr><td class="id">TERM-115</td><td>kitty キーボードプロトコル（段階的な機能拡張）。アプリのキー割り当ては引き続きキーボードモデルに準拠</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-121</td><td>クリップボードをキーストロークとして RDP/VNC/ターミナルに入力（速度制御、プレビュー、文字セット確認付き）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-124</td><td>選択時のコピーとマウスボタンによる貼り付け（PuTTY 方式）、どちらも任意で有効化</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-127</td><td>Ctrl+C で選択内容をコピー、Ctrl+V で貼り付け（Windows Terminal 方式）。どちらも任意で有効化、PROD では不可</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-125</td><td>コマンド履歴パネル：タブ内で入力したコマンド、絞り込み可能、ダブルクリックで貼り付け（WindTerm 方式）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-140</td><td>バックグラウンドタブの新着出力マーク</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-142</td><td>複数行の貼り付けを送信前に貼り付けカードで編集（SecureCRT 方式）</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-145</td><td>長時間コマンドの終了やプログラムの待機を通知（タブのマーク、システム通知）</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-147</td><td>入力中のコマンド候補、ホスト自身のコマンド履歴とスニペットから取得</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-146</td><td>ペインで長い行を折り返さず横スクロール</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-141</td><td>ターミナルテキスト上のテキスト（I ビーム）ポインターとペイン内の右クリックメニュー</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">REC-001</td><td>セッションの記録と再生</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-112</td><td>権限昇格済みローカルシェルランチャー（Windows UAC の「管理者として実行」、macOS/Linux で sudo を認識）と区別できる識別バーの状態</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-116</td><td>バイト数上限付きインライン画像（sixel / kitty graphics）、PROD では初期状態でオフ</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-118</td><td>貼り付け履歴（上限付き、メモリ内保持、貼り付けガードで機密情報と判定された項目は除外、ロック・終了時に消去）</td><td>P2</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-122</td><td>アプリ再起動後の任意のスクロールバック復元（保存時暗号化、セッション単位、PROD では初期状態でオフ）</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TERM-123</td><td>ターミナルビューの任意のタイムスタンプ欄（行ごとの受信時刻、ローカル・UTC、ミリ秒精度）。必要に応じて選択内容とともにコピー</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TERM-128</td><td>環境ラベルに応じたターミナル背景色（オフ・本番環境のみ・すべて）、セッション別の「なし」</td><td>P2</td><td><span class="st st-implemented">実装済み</span></td></tr>
+<tr><td class="id">TERM-143</td><td>Fonts フォルダー：フォントファイルをインストールせず起動時に読み込み（ポータブル）</td><td>P2</td><td><span class="st st-implemented">実装済み</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-toolbox"><summary><h3>ツールボックス <span class="muted small">（6 件：一部実装 4、計画中 2）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ツールボックス領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">TOOL-001</td><td>ネットワークツールボックス（ping、traceroute/MTR、DNS、TLS 検査、ポートテスト、サブネット計算、WoL…）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TOOL-002</td><td>大容量ログビューアー（mmap、バックグラウンドインデックス、10 GB）</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TOOL-103</td><td>ローカルの待機ポートと接続を所有プロセスとともに表示（トンネルの競合解決に役立つ）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TOOL-101</td><td>LAN ホストの検出と TCP ポートスキャナー（速度制限、MAC ベンダー照会、ポリシーで無効化可能）</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TOOL-102</td><td>pcapng 形式へのパケットキャプチャランチャー（tcpdump/dumpcap/pktmon）、ローカルおよび SSH 経由のリモート</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TOOL-104</td><td>mDNS/DNS-SD ブラウザー：ローカルリンク上の SSH、SFTP、VNC・画面共有、RDP サービスを必要時に検出し、検出したホストをセッションとして追加</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-transfers"><summary><h3>転送 <span class="muted small">（1 件：計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="転送領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">XFER-104</td><td>2 台の MyXterm インストール間での直接デバイス間転送、エンドツーエンド暗号化、当方が運営する中継サーバーはなし</td><td>P2</td><td><span class="st st-planned">計画中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-tunnels"><summary><h3>トンネル <span class="muted small">（5 件：実装済み 1、一部実装 3、計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="トンネル領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">TUN-001</td><td>トンネルマネージャー：ローカル・リモート・動的、グループ、自動起動、初期値ループバック、競合検出</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TUN-002</td><td>トンネルのトポロジービュー</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">TUN-101</td><td>一時的なループバックフォワードを利用した非 SSH セッション（telnet、RDP、VNC、raw TCP・TCP 経由シリアル）の踏み台ホストトランスポート</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TUN-003</td><td>セッションの接続そのものを使うセッション別ポートフォワーディング（-L、-R、-D）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">TUN-004</td><td>独立トンネルのパスワード、keyboard-interactive、MFA によるサインイン（内蔵エンジン）</td><td>P1</td><td><span class="st st-implemented">実装済み</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-update"><summary><h3>アップデート <span class="muted small">（2 件：一部実装 2）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="アップデート領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">UPD-001</td><td>アップデート確認：同意、署名付きメタデータ（2 鍵）、ミラー、追跡なし</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">UPD-002</td><td>アップデートインストーラー：終了時の置き換え、スナップショットと自動ロールバック、14 日以内の復元</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-vault"><summary><h3>保管庫 <span class="muted small">（7 件：実装済み 1、一部実装 5、計画中 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="保管庫領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">VAULT-001</td><td>OS キーチェーンの抽象化（キーチェーン、資格情報マネージャー/DPAPI、Secret Service/KWallet）</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">VAULT-101</td><td>複数のセッションが参照する名前付き再利用可能な資格情報（1 回の更新がすべてに反映）、共有セッション用のユーザー別の値</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">VAULT-102</td><td>接続時に解決する外部機密情報プロバイダー（1Password、Bitwarden、KeePassXC CLI、構造化された引数）、ディスクには一切キャッシュしない</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">VAULT-002</td><td>OS キーチェーンの代替として任意で有効にする暗号化保管庫ファイル（平文禁止、自動フォールバック禁止）</td><td>P1</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">VAULT-003</td><td>保管庫のロック、無操作時のロック、任意の生体認証による解除</td><td>P1</td><td><span class="st st-planned">計画中</span></td></tr>
+<tr><td class="id">OTP-001</td><td>ワンタイムコード（TOTP）を OS のキーチェーンで保持し、サインインカードでボタンを押して入力</td><td>P2</td><td><span class="st st-partial">一部実装</span></td></tr>
+<tr><td class="id">VAULT-103</td><td>ユーザーのマスターパスワードを使い MobaXterm 保存済みパスワードを任意で OS のキーチェーンへ直接インポート</td><td>P2</td><td><span class="st st-implemented">実装済み</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-workspaces"><summary><h3>ワークスペース <span class="muted small">（1 件：一部実装 1）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ワークスペース領域の機能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">機能</th><th scope="col">優先度</th><th scope="col">状態</th></tr></thead>
+<tbody>
+<tr><td class="id">WS-001</td><td>ワークスペース：未接続タブを使用したレイアウトの保存・復元、切替、テンプレート</td><td>P0</td><td><span class="st st-partial">一部実装</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<!-- features:tables:end -->
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/docs/features" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/features" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/features" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/features" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/features" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/features" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/features" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/features" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/features" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated" data-content="157b0c8507bc">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

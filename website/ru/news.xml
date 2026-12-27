@@ -89,7 +89,6 @@
 &lt;h3 id=&quot;исправлено&quot;&gt;Исправлено&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;macOS и Linux: если закрыть вкладку, пока её shell ещё запускался, могла зависнуть вся программа.&lt;/li&gt;
-&lt;li&gt;Переносимая версия для Windows: обновление из самой программы закрывало её и ничего не меняло (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;сравнение-с-другими&quot;&gt;Сравнение с другими&lt;/h2&gt;
 &lt;ul&gt;
@@ -99,7 +98,7 @@
 &lt;h2 id=&quot;как-обновиться-с-0-1-x&quot;&gt;Как обновиться с 0.1.x&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;Скачайте 1.0.0 со &lt;a href=&quot;https://myxterm.org/ru/download&quot;&gt;страницы загрузки&lt;/a&gt; или обновитесь через Homebrew, Scoop или Chocolatey. В Microsoft Store версия может появиться на несколько дней позже.&lt;/li&gt;
-&lt;li&gt;Переносимая копия в Windows: обновление из самой программы теперь должно работать, но настоящее обновление не проверялось. Если ничего не произойдёт, скачайте 1.0.0 сами.&lt;/li&gt;
+&lt;li&gt;Переносимая копия в Windows: в 1.0.0 обновление из самой программы не работает. Это исправлено в &lt;a href=&quot;https://myxterm.org/ru/news/myxterm-1-0-1&quot;&gt;1.0.1&lt;/a&gt;.&lt;/li&gt;
 &lt;li&gt;Ваши сессии и настройки сохранятся. После того как 1.0.0 сохранит ваши сессии, 0.1.5 может не суметь их прочитать.&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;Мы анонсировали этот релиз как 0.1.6. Версии 0.1.6 не будет.&lt;/p&gt;
@@ -194,6 +193,37 @@
 &lt;li&gt;Несколько мониторов работают на macOS и Windows, не на Linux. Мы пробовали их в Windows 11, с двумя мониторами через тот же шлюз; на macOS для них есть только автоматические тесты. Удалённый компьютер должен быть на Windows 8.1, Windows Server 2012 R2 или новее.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;MyXterm 1.0.0 доступен на &lt;a href=&quot;https://myxterm.org/ru/download&quot;&gt;странице загрузки&lt;/a&gt;. Ваш шлюз ведёт себя иначе? Напишите в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; или &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;создайте задачу (issue)&lt;/a&gt; с текстом из «Подробностей», без имён и адресов. Обычно мы исправляем за несколько часов или дней.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0.1: портативная версия для Windows обновляется сама</title>
+    <id>tag:myxterm.org,2026-12-27:ru/news/myxterm-1-0-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/myxterm-1-0-1"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0.1 исправляет обновление портативной копии в Windows из самой программы. Кому это нужно, как обновиться и что мы проверили.</summary>
+    <content type="html">&lt;p&gt;Вышел MyXterm 1.0.1, в один день с 1.0.0. Он нужен в основном из-за одной ошибки: &lt;strong&gt;портативная копия в Windows&lt;/strong&gt; не могла обновиться из самой программы (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;что-было-не-так&quot;&gt;Что было не так&lt;/h2&gt;
+&lt;p&gt;Вы нажимали «Обновить», MyXterm закрывался, и снова открывалась старая версия. Программа обновления сначала складывает новые файлы в рабочую папку, а потом ставит их на место. Эту папку она очищала перед каждым файлом, а не один раз, поэтому в ней оставался только последний файл, и обновление останавливалось.&lt;/p&gt;
+&lt;p&gt;Ничего не пропало. Программа оставалась на старой версии, сессии и настройки никто не трогал. В описании 1.0.0 мы написали, что это исправлено, но на настоящем обновлении не проверили. Проверили в день выпуска и нашли ошибку.&lt;/p&gt;
+&lt;h2 id=&quot;нужно-ли-это-вам&quot;&gt;Нужно ли это вам?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Да&lt;/strong&gt;, если вы пользуетесь портативным архивом &lt;code&gt;.zip&lt;/code&gt; в Windows.&lt;/li&gt;
+&lt;li&gt;В &lt;code&gt;.msi&lt;/code&gt;, в версии из Microsoft Store, в Scoop, на macOS и в Linux этой ошибки нет.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;как-обновиться&quot;&gt;Как обновиться&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Выберите &lt;strong&gt;Справка &amp;gt; Проверить обновления&lt;/strong&gt;. Это работает с версии 0.1.3 и новее, потому что установкой занимается уже новая версия.&lt;/li&gt;
+&lt;li&gt;Или возьмите &lt;code&gt;.zip&lt;/code&gt; на &lt;a href=&quot;https://myxterm.org/ru/download&quot;&gt;странице загрузки&lt;/a&gt; и распакуйте поверх старых файлов. Папку &lt;code&gt;data&lt;/code&gt; не трогайте: в ней ваши сессии.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;что-ещё-в-1-0-1&quot;&gt;Что ещё в 1.0.1&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Обновление, которое прервалось, например из-за отключения питания, отменяется при следующем запуске.&lt;/li&gt;
+&lt;li&gt;Копия без файла &lt;code&gt;MyXterm.portable&lt;/code&gt; такой и остаётся, поэтому находит свои сессии.&lt;/li&gt;
+&lt;li&gt;Общие папки команды не принимают сессию, если рядом с её jump-хостами спрятаны табуляции или переносы строк.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;что-проверено&quot;&gt;Что проверено&lt;/h2&gt;
+&lt;p&gt;В Windows 11, под обычной учётной записью и с настоящими пакетами, мы обновили копии 0.1.3, 0.1.5 и 1.0.0. Все файлы стали новыми, данные остались нетронутыми, старая версия сохранилась на случай возврата. Флешки с FAT и exFAT не проверяли. Полный список есть в &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v1.0.1&quot;&gt;описании версий&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Спасибо всем, кто сообщает о таких ошибках. У вас обновление останавливается? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Создайте задачу (issue)&lt;/a&gt; или напишите в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. Обычно мы исправляем за несколько часов или дней.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>MyXterm теперь в Microsoft Store</title>

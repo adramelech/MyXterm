@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm có an toàn? Ký mã, công chứng, kiểm tra | MyXterm</title>
+  <meta name="description" content="Cách MyXterm được ký và công chứng trên macOS, vì sao SmartScreen cảnh báo trên Windows, Store, Homebrew và cách tự kiểm tra bản tải.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/is-myxterm-safe-to-install">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/is-myxterm-safe-to-install">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/is-myxterm-safe-to-install">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MyXterm có an toàn? Ký mã, công chứng, kiểm tra | MyXterm">
+  <meta property="og:description" content="Cách MyXterm được ký và công chứng trên macOS, vì sao SmartScreen cảnh báo trên Windows, Store, Homebrew và cách tự kiểm tra bản tải.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/is-myxterm-safe-to-install">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm có an toàn? Ký mã, công chứng, kiểm tra | MyXterm">
+  <meta name="twitter:description" content="Cách MyXterm được ký và công chứng trên macOS, vì sao SmartScreen cảnh báo trên Windows, Store, Homebrew và cách tự kiểm tra bản tải.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Cài MyXterm có an toàn không?", "item": "https://myxterm.org/vi/articles/is-myxterm-safe-to-install"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Cài MyXterm có an toàn không? Đã ký và công chứng trên macOS, Microsoft Store trên Windows", "description": "Cách MyXterm được ký và công chứng trên macOS, vì sao SmartScreen cảnh báo trên Windows, Store, Homebrew và cách tự kiểm tra bản tải.", "datePublished": "2026-12-03", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/is-myxterm-safe-to-install", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cài MyXterm có an toàn không?", "acceptedAnswer": {"@type": "Answer", "text": "Bản Mac được ký bằng Apple Developer ID của nhà phát triển và được Apple công chứng, có thể kiểm tra bằng spctl. Mã nguồn công khai, mọi bản tải đều có tổng kiểm SHA-256, ứng dụng không telemetry. Các bản tải Windows trên GitHub chưa được ký. Hãy thử trước trên máy chủ kiểm thử như với mọi công cụ mới."}}, {"@type": "Question", "name": "Làm cách nào kiểm tra ứng dụng Mac đã được công chứng?", "acceptedAnswer": {"@type": "Answer", "text": "Chạy spctl -a -vv trên ứng dụng trong Terminal. Ứng dụng đã công chứng hiển thị accepted và source=Notarized Developer ID, theo sau là tên và Team ID của nhà phát triển. Với MyXterm là Developer ID Application: Pavel Stegnii (GSP98WGP7L)."}}, {"@type": "Question", "name": "Tại sao Windows SmartScreen cảnh báo về MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Tệp .msi và .zip trên GitHub chưa được ký mã, và SmartScreen cảnh báo tệp chưa ký từ nhà phát hành mới. Bạn có thể nhấp More info và Run anyway sau khi đối chiếu tệp với SHA256SUMS. Bản Microsoft Store do Microsoft ký không hiện cảnh báo này."}}, {"@type": "Question", "name": "MyXterm có trên Microsoft Store không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. MyXterm có trên Microsoft Store từ ngày 22 tháng 12, 2026, miễn phí. Bản Store được Microsoft ký và cập nhật qua Store."}}, {"@type": "Question", "name": "Tôi có thể cài MyXterm bằng Homebrew không?", "acceptedAnswer": {"@type": "Answer", "text": "Có, trên Mac Apple silicon: brew install --cask adramelech/tap/myxterm cài bản ổn định. Cask có thể chậm hơn một chút so với bản mới nhất trên GitHub. Người thử nghiệm có thể cài bản ứng viên phát hành của phiên bản mới hơn với brew install --cask adramelech/tap/myxterm@rc."}}, {"@type": "Question", "name": "MyXterm có thu thập dữ liệu không?", "acceptedAnswer": {"@type": "Answer", "text": "Ứng dụng không telemetry và không tài khoản. Yêu cầu mạng duy nhất nó tự thực hiện là kiểm tra phiên bản mới, bật mặc định, có thể tắt trong Cài đặt và không gửi định danh. Trang web đếm lượt truy cập bằng công cụ phân tích mà bạn có thể từ chối."}}, {"@type": "Question", "name": "Tại sao MyXterm không có trên Mac App Store?", "acceptedAnswer": {"@type": "Answer", "text": "Mac App Store yêu cầu sandbox ứng dụng, làm chặn shell cục bộ, ssh-agent, cổng serial và truy cập ~/.ssh. Terminal và phần mềm SSH cần cả bốn, nên MyXterm được phân phối dưới dạng bản tải đã ký và công chứng, cũng như qua Homebrew."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/is-myxterm-safe-to-install" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/is-myxterm-safe-to-install" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/is-myxterm-safe-to-install" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/is-myxterm-safe-to-install" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/is-myxterm-safe-to-install" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/is-myxterm-safe-to-install" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/is-myxterm-safe-to-install" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/is-myxterm-safe-to-install" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/is-myxterm-safe-to-install" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/is-myxterm-safe-to-install" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/is-myxterm-safe-to-install" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/is-myxterm-safe-to-install" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Cài MyXterm có an toàn không?</p>
+      <article class="doc guide">
+      <h1>Cài MyXterm có an toàn không? Đã ký và công chứng trên macOS, Microsoft Store trên Windows</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-03">03/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Trả lời ngắn.</strong> Trên macOS, bản dựng MyXterm hiện được ký bằng Apple Developer ID của nhà phát triển và được Apple công chứng, bạn có thể kiểm tra cả hai trong Terminal trong mười giây. Trên Windows, tệp .msi và .zip vẫn chưa ký nên SmartScreen có thể cảnh báo; MyXterm cũng có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, và bản đó được Microsoft ký. Mọi bản tải đều có tổng kiểm SHA-256, mã nguồn công khai theo Apache-2.0; ứng dụng không telemetry và không tài khoản.</p>
+      </div>
+
+      <p>"Có an toàn không?" là câu hỏi đúng với bất kỳ chương trình nào sẽ giữ khóa SSH và mật khẩu của bạn. Chữ ký không thể chứng minh phần mềm tốt. Nó chứng minh hai điều cụ thể hơn mà bạn có thể tự kiểm tra: người đã dựng tệp và việc tệp không bị người khác thay đổi sau đó. Bài viết giải thích ý nghĩa từng kiểm tra, cách thực hiện và những điều còn thiếu.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#words">Giải thích đơn giản về ký mã và công chứng</a></li><li><a href="#mac">macOS: bạn sẽ thấy gì</a></li><li><a href="#check">Tự kiểm tra trên Mac</a></li><li><a href="#windows">Windows: SmartScreen và Store</a></li><li><a href="#sums">Tổng kiểm: SHA256SUMS</a></li><li><a href="#brew">Homebrew</a></li><li><a href="#data">Ứng dụng gửi dữ liệu gì</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="words">Giải thích đơn giản về ký mã và công chứng</h2>
+      <p><strong>Ký mã</strong> là niêm phong ứng dụng. Nhà phát triển ký mọi tệp trong ứng dụng bằng khóa riêng tư, và hệ điều hành kiểm tra niêm phong dựa trên chứng chỉ do cơ quan có thẩm quyền tin cậy cấp cho nhà phát triển đó. Nếu một byte thay đổi sau khi ký, niêm phong bị phá và hệ thống nhận thấy.</p>
+      <p data-i18n="fact"><strong>Công chứng</strong> là bước bổ sung của Apple. Trước khi phát hành, ứng dụng đã ký được tải lên Apple, nơi dịch vụ tự động quét nội dung độc hại đã biết và vấn đề ký mã <a class="src" href="#s-notary">[1]</a>. Nếu vượt qua, Apple cấp vé xác nhận. <strong>Stapling</strong> gắn vé đó vào ứng dụng và .dmg, để Mac có thể xác nhận ngay cả khi không có kết nối mạng.</p>
+      <p data-i18n="fact">Với MyXterm, danh tính trên niêm phong là <code>Developer ID Application: Pavel Stegnii (GSP98WGP7L)</code>. Phần cuối là Apple Team ID. Các bản dựng từ nhánh chính mang chữ ký này từ build 0bbbf8d trở đi, và nhật ký của bản dựng đó cho thấy cả ứng dụng và .dmg được công chứng và gắn vé (<a href="https://github.com/adramelech/MyXterm/pull/98">#98</a>).</p>
+
+      <h2 id="mac">macOS: bạn sẽ thấy gì</h2>
+      <p data-i18n="fact">macOS đánh dấu mọi tệp tải xuống bằng cờ cách ly, và Gatekeeper kiểm tra ứng dụng có cờ này khi bạn mở lần đầu <a class="src" href="#s-apple-open">[2]</a>.</p>
+      <ul data-i18n="fact">
+        <li><strong>Bản chưa ký (MyXterm trước 0bbbf8d):</strong> macOS báo không xác minh được nhà phát triển hoặc thậm chí ứng dụng bị hỏng. Bạn phải vào <strong>System Settings → Privacy &amp; Security</strong> và nhấp <strong>Open Anyway</strong>. Bài <a href="/vi/articles/macos-app-is-damaged">"MyXterm.app is damaged"</a> giải thích lý do.</li>
+        <li><strong>Bản đã ký và công chứng (hiện tại):</strong> macOS hỏi một lần liệu bạn có muốn mở ứng dụng tải từ internet hay không, như với mọi ứng dụng ngoài App Store, rồi mở ứng dụng. Không cần đổi thiết lập, không cần lệnh Terminal.</li>
+      </ul>
+      <p data-i18n="fact">Bản Mac có hai gói, một cho Apple silicon và một cho Intel. Chúng tôi không phát hành MyXterm trên Mac App Store, vì sandbox của nó chặn những gì terminal cần: shell cục bộ, <code>ssh-agent</code>, cổng serial và thư mục <code>~/.ssh</code> của bạn.</p>
+
+      <h2 id="check">Tự kiểm tra trên Mac</h2>
+      <p>Kéo MyXterm vào Applications, mở Terminal rồi chạy:</p>
+      <pre data-i18n="skip"><code>spctl -a -vv /Applications/MyXterm.app</code></pre>
+      <p>Bản đã ký và công chứng trả về ba dòng như sau:</p>
+      <pre data-i18n="skip"><code>/Applications/MyXterm.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Pavel Stegnii (GSP98WGP7L)</code></pre>
+      <p>Nếu thấy <code>rejected</code> hoặc <code>source=</code> ghi nội dung khác, đừng mở ứng dụng; hãy báo với chúng tôi trong Discussions. Để xem đầy đủ chi tiết chữ ký:</p>
+      <pre data-i18n="skip"><code>codesign -dv --verbose=4 /Applications/MyXterm.app</code></pre>
+      <p>Tìm <code>Authority=Developer ID Application: Pavel Stegnii (GSP98WGP7L)</code> và <code>TeamIdentifier=GSP98WGP7L</code>. Để kiểm tra vé đã gắn vào ảnh đĩa ngay trước khi mở, dùng <code>xcrun stapler validate</code> trên .dmg; cần bộ công cụ dòng lệnh Apple.</p>
+
+      <h2 id="windows">Windows: SmartScreen và Store</h2>
+      <p data-i18n="fact">Windows có kiểm tra riêng, Microsoft Defender SmartScreen. Nó xem chữ ký tệp và uy tín: bao nhiêu người đã tải và chạy tệp <a class="src" href="#s-smartscreen">[3]</a>. Tệp .msi và .zip MyXterm trên GitHub chưa được ký, nên SmartScreen có thể hiện <q>Windows protected your PC</q>. <strong>More info</strong> → <strong>Run anyway</strong> cho phép tiếp tục, trừ khi chính sách công ty tắt tùy chọn đó; trên Windows 11 bật Smart App Control, tệp chưa ký có thể bị chặn hoàn toàn <a class="src" href="#s-smartscreen">[3]</a>. Theo tài liệu Microsoft, ngay cả chứng chỉ trả phí cũng không loại bỏ cảnh báo cho ứng dụng mới cho đến khi có lịch sử tải xuống, mất nhiều tuần <a class="src" href="#s-msix">[4]</a>.</p>
+      <p data-i18n="fact">Microsoft Store tránh được vấn đề này. Gói gửi vào Store được Store ký, không mất phí cho nhà phát triển <a class="src" href="#s-msix">[4]</a>, và Microsoft cho biết cài từ Store không bao giờ hiện cảnh báo SmartScreen <a class="src" href="#s-smartscreen">[3]</a>. MyXterm có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> từ ngày 22 tháng 12, 2026, miễn phí. Với các bản tải khác, xem trang <a href="/vi/download-windows">tải xuống Windows</a> và tổng kiểm bên dưới.</p>
+
+      <h2 id="sums">Tổng kiểm: SHA256SUMS</h2>
+      <p>Mỗi bản phát hành trên GitHub có tệp <code>SHA256SUMS</code> với hash SHA-256 của mọi bản tải. Sau khi tải xuống, so sánh tệp của bạn với nó. Trên macOS hoặc Linux, trong thư mục tải xuống:</p>
+      <pre data-i18n="skip"><code>shasum -a 256 -c SHA256SUMS --ignore-missing</code></pre>
+      <p>Mỗi tệp của bạn phải báo <code>OK</code>. Trên Windows, trong PowerShell:</p>
+      <pre data-i18n="skip"><code>Get-FileHash .\myxterm-windows-x86_64-*.msi -Algorithm SHA256</code></pre>
+      <p>và so sánh hash với dòng trong <code>SHA256SUMS</code>. Hãy hiểu rõ điều này chứng minh gì: tệp đến đúng như GitHub lưu, không bị hỏng trên đường truyền. Vì tổng kiểm đến từ cùng một nơi với tệp, nó không chứng minh người đã tạo tệp. Đó là nhiệm vụ của chữ ký, cũng là lý do các tệp Windows chưa ký vẫn còn là khoảng trống.</p>
+
+      <h2 id="brew">Homebrew</h2>
+      <p data-i18n="fact">Nhiều người dùng Mac thích cài qua Homebrew. Tap của dự án có cask cài bản ổn định trên Mac Apple silicon:</p>
+      <pre data-i18n="skip"><code>brew install --cask adramelech/tap/myxterm</code></pre>
+      <p data-i18n="fact">Homebrew kiểm tra bản tải theo SHA-256 ghi trong cask, và macOS vẫn kiểm tra chữ ký và công chứng của ứng dụng như mô tả ở trên. Cask có thể chậm hơn một chút so với bản mới nhất trên GitHub; <code>brew info --cask adramelech/tap/myxterm</code> hiển thị phiên bản mà nó cài. Người thử nghiệm có thể cài bản ứng viên phát hành của phiên bản mới hơn với <code>brew install --cask adramelech/tap/myxterm@rc</code>.</p>
+
+      <h2 id="data">Ứng dụng gửi dữ liệu gì</h2>
+      <p data-i18n="fact">An toàn còn liên quan tới những gì chương trình làm sau khi khởi chạy. MyXterm miễn phí theo Apache-2.0, một phiên bản duy nhất. Không tài khoản, không telemetry và không dịch vụ đám mây. Mật khẩu chỉ vào kho khóa hệ điều hành. Kiểm tra phiên bản mới bật mặc định (khi khởi chạy và mỗi ngày một lần) và chỉ đọc hai tệp nhỏ đã ký; có thể tắt trong Cài đặt. Mã nguồn mọi bản dựng nằm trên <a href="https://github.com/adramelech/MyXterm">GitHub</a>, nên không cần tin lời chúng tôi một cách mù quáng. Chi tiết: <a href="/vi/privacy">quyền riêng tư</a> và <a href="/vi/docs/security">mô hình bảo mật</a>.</p>
+      <p>Một lưu ý trung thực nữa: bản ổn định mới nhất của MyXterm là <data class="rel" value="v1.0.1">v1.0.1</data>, và có <a href="/vi/docs/changelog#v1.0.0-limitations">các giới hạn đã biết</a>. Chữ ký cho biết người dựng phần mềm, không làm chương trình hết lỗi, nên hãy thử trên máy chủ thử nghiệm trước khi dùng trên production.</p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sf-1">
+        <h3 id="faq-sf-1">Cài MyXterm có an toàn không?</h3>
+        <p>Bản Mac được ký bằng Apple Developer ID của nhà phát triển và được Apple công chứng, có thể kiểm tra bằng spctl. Mã nguồn công khai, mọi bản tải đều có tổng kiểm SHA-256, ứng dụng không telemetry. Các bản tải Windows trên GitHub chưa được ký. Hãy thử trước trên máy chủ kiểm thử như với mọi công cụ mới.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sf-2">
+        <h3 id="faq-sf-2">Làm cách nào kiểm tra ứng dụng Mac đã được công chứng?</h3>
+        <p>Chạy spctl -a -vv trên ứng dụng trong Terminal. Ứng dụng đã công chứng hiển thị accepted và source=Notarized Developer ID, theo sau là tên và Team ID của nhà phát triển. Với MyXterm là Developer ID Application: Pavel Stegnii (GSP98WGP7L).</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sf-3">
+        <h3 id="faq-sf-3">Tại sao Windows SmartScreen cảnh báo về MyXterm?</h3>
+        <p>Tệp .msi và .zip trên GitHub chưa được ký mã, và SmartScreen cảnh báo tệp chưa ký từ nhà phát hành mới. Bạn có thể nhấp More info và Run anyway sau khi đối chiếu tệp với SHA256SUMS. Bản Microsoft Store do Microsoft ký không hiện cảnh báo này.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sf-4">
+        <h3 id="faq-sf-4">MyXterm có trên Microsoft Store không?</h3>
+        <p>Có. MyXterm có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> từ ngày 22 tháng 12, 2026, miễn phí. Bản Store được Microsoft ký và cập nhật qua Store.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sf-5">
+        <h3 id="faq-sf-5">Tôi có thể cài MyXterm bằng Homebrew không?</h3>
+        <p>Có, trên Mac Apple silicon: brew install --cask adramelech/tap/myxterm cài bản ổn định. Cask có thể chậm hơn một chút so với bản mới nhất trên GitHub. Người thử nghiệm có thể cài bản ứng viên phát hành của phiên bản mới hơn với brew install --cask adramelech/tap/myxterm@rc.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sf-6">
+        <h3 id="faq-sf-6">MyXterm có thu thập dữ liệu không?</h3>
+        <p>Ứng dụng không telemetry và không tài khoản. Yêu cầu mạng duy nhất nó tự thực hiện là kiểm tra phiên bản mới, bật mặc định, có thể tắt trong Cài đặt và không gửi định danh. Trang web đếm lượt truy cập bằng công cụ phân tích mà bạn có thể từ chối.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sf-7">
+        <h3 id="faq-sf-7">Tại sao MyXterm không có trên Mac App Store?</h3>
+        <p>Mac App Store yêu cầu sandbox ứng dụng, làm chặn shell cục bộ, ssh-agent, cổng serial và truy cập ~/.ssh. Terminal và phần mềm SSH cần cả bốn, nên MyXterm được phân phối dưới dạng bản tải đã ký và công chứng, cũng như qua Homebrew.</p>
+      </section>
+
+      <p>Sẵn sàng thử? <a href="/vi/download">Tải MyXterm</a> cho <a href="/vi/download-macos">Mac</a>, <a href="/vi/download-windows">Windows</a> hoặc <a href="/vi/download-linux">Linux</a>, và báo với chúng tôi trong <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> nếu kiểm tra nào ở trên cho kết quả khác.</p>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Đọc ngày 3 tháng 12, 2026. Chi tiết ký mã MyXterm lấy từ nhật ký bản dựng 0bbbf8d.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-notary">Apple, công chứng phần mềm macOS trước khi phân phối: <a href="https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution">developer.apple.com</a></li>
+        <li id="s-apple-open">Apple Support, mở ứng dụng an toàn trên Mac: <a href="https://support.apple.com/en-us/102445">support.apple.com/en-us/102445</a></li>
+        <li id="s-smartscreen">Microsoft, uy tín SmartScreen cho nhà phát triển ứng dụng Windows: <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">learn.microsoft.com</a></li>
+        <li id="s-msix">Microsoft, ký gói MSIX (tùy chọn ký và ký bởi Store): <a href="https://learn.microsoft.com/en-us/windows/msix/package/signing-package-overview">learn.microsoft.com</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-05">05/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/is-myxterm-safe-to-install" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/is-myxterm-safe-to-install" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/is-myxterm-safe-to-install" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/is-myxterm-safe-to-install" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/is-myxterm-safe-to-install" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/is-myxterm-safe-to-install" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/is-myxterm-safe-to-install" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/is-myxterm-safe-to-install" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/is-myxterm-safe-to-install" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/is-myxterm-safe-to-install" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/is-myxterm-safe-to-install" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/is-myxterm-safe-to-install" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/is-myxterm-safe-to-install" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-22">22/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

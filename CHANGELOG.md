@@ -6,6 +6,10 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Security
+
+- Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
+
 ## [1.0.1] - 2026-12-27
 
 ### Highlights
@@ -15,7 +19,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ### Fixed
 
 - **Windows portable: the update from inside the program works (BUG-288, issue #435)**: updating a portable copy to 1.0.0 stopped with "… LICENSE is missing" and kept the old version, because the folder in which the new files wait was emptied before each of them. Going back to the previous version had the same fault. Nothing was lost: program and data stayed as they were. The update to this version works from 0.1.3 and later, because it is installed by the new version. The .msi, macOS, Linux and Scoop were not affected.
-- Windows portable: a copy that runs without the `MyXterm.portable` file stays that way after an update, so it finds its sessions. An update that is cut off half way, for example by a power loss, is undone at the next start, and one waits until the Remote Desktop, VNC and X server programs of MyXterm have ended (BUG-288).
+- Windows portable: a copy that runs without the `MyXterm.portable` file stays that way after an update, so it finds its sessions. An update that is cut off half way, for example by a power loss, is undone at the next start, and one waits until MyXterm and its Remote Desktop, VNC and X server programs have really ended (BUG-288, BUG-289).
 - Team folders: a session whose jump hosts have tabs, line breaks or runs of spaces around them is refused, so nothing can push part of the address out of sight.
 
 ## [1.0.0] - 2026-12-27

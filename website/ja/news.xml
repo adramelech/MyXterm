@@ -1,0 +1,1536 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ja">
+  <title>MyXterm ニュース</title>
+  <subtitle>MyXterm で現在利用できる機能を毎週紹介します。</subtitle>
+  <id>tag:myxterm.org,2026:news-ja</id>
+  <link rel="self" type="application/atom+xml" href="https://myxterm.org/ja/news.xml"/>
+  <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news"/>
+  <updated>2026-12-27T00:00:00Z</updated>
+  <author><name>Pavel Stegnii</name></author>
+  <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0、安定版の新機能</title>
+    <id>tag:myxterm.org,2026-12-27:ja/news/myxterm-1-0-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/myxterm-1-0-0"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 は macOS、Windows、Linux 向けの無料のオープンソース安定版です。新機能、更新方法、未検証事項、よくある質問を紹介します。</summary>
+    <content type="html">&lt;p&gt;MyXterm 1.0.0 は macOS、Windows、Linux 向けの無料のオープンソース SSH クライアント兼接続マネージャーの安定版で、2026 年 12 月 27 日に公開しました。SSH、SFTP、FTP、S3、RDP、VNC、Telnet、シリアルセッションを 1 つのウィンドウにタブとして開き、家庭や職場で無料で利用できます。MobaXterm、PuTTY、SecureCRT とその他 9 プログラムからセッションをインポートできます。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm: 左にセッションツリー、中央に SSH ターミナル、右にファイルパネル (SFTP)。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;概要&quot;&gt;概要&lt;/h2&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;項目&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;MyXterm 1.0.0&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;ステータス&lt;/td&gt;&lt;td&gt;安定版、日常業務に必要な機能を完備&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;公開日&lt;/td&gt;&lt;td&gt;2026 年 12 月 27 日&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;価格&lt;/td&gt;&lt;td&gt;無料、単一エディション、ライセンスキーやアカウント不要&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ライセンス&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/LICENSE&quot;&gt;Apache-2.0&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;システム&lt;/td&gt;&lt;td&gt;macOS (Apple silicon と Intel)、Windows 10 と 11 (x64)、Linux (x64 と 64 ビット ARM)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ターミナル&lt;/td&gt;&lt;td&gt;SSH、Telnet、mosh、シリアル、ローカルシェル、WSL&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ファイル&lt;/td&gt;&lt;td&gt;SFTP、SCP、FTP、FTPS、S3&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;デスクトップ&lt;/td&gt;&lt;td&gt;タブ内の RDP と VNC&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;インポート元&lt;/td&gt;&lt;td&gt;MobaXterm、PuTTY、SecureCRT、KiTTY、SuperPuTTY、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、Remote Desktop Connection Manager、.rdp ファイル、CSV テーブル、&lt;code&gt;~/.ssh/config&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ダウンロード&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;全ファイル&lt;/a&gt;、&lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;Microsoft Store&lt;/a&gt;、Homebrew、Scoop、Chocolatey&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ソースコード&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm&quot;&gt;GitHub の adramelech/MyXterm&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;h2 id=&quot;作業別の新機能&quot;&gt;作業別の新機能&lt;/h2&gt;
+&lt;p&gt;現時点で最も機能が充実した MyXterm です。&lt;a href=&quot;https://myxterm.org/ja/features&quot;&gt;機能ページ&lt;/a&gt; ではプログラム全体を説明し、&lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v1.0.0&quot;&gt;リリースノート&lt;/a&gt; では全変更項目を掲載しています。&lt;/p&gt;
+&lt;h3 id=&quot;windows-デスクトップに接続&quot;&gt;Windows デスクトップに接続&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop Gateway&lt;/strong&gt;: VPN なしで企業ネットワーク内の Windows デスクトップを開きます (&lt;a href=&quot;https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux&quot;&gt;使用方法&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;複数モニター&lt;/strong&gt;: Mac または Windows PC の各モニターに独自の倍率で 1 つのリモートデスクトップを表示 (&lt;a href=&quot;https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows&quot;&gt;使用方法&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;音声と共有フォルダーは許可するまで無効です。Windows キーがリモートデスクトップに届き (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/462&quot;&gt;#462&lt;/a&gt;)、パスワードのないアカウントも動作します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/471&quot;&gt;#471&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot; width=&quot;2560&quot; height=&quot;800&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;2 台のモニターに表示した 1 つの Windows Server 2022 デスクトップ。左にメモ帳、右にエクスプローラーがあり、各 MyXterm バーにゲートウェイとコンピューター名を表示。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;サーバーを監視&quot;&gt;サーバーを監視&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ホストモニター&lt;/strong&gt;: 作業中にウィンドウ下部に Linux サーバーの CPU、メモリ、ディスク、ネットワークを表示。クリックすると負荷、全ディスク、負荷の高いプロセスを開きます。&lt;a href=&quot;https://myxterm.org/ja/articles/monitor-linux-server-over-ssh&quot;&gt;サーバーには何もインストールしません&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;コンテナー&lt;/strong&gt;: docker と podman コンテナーのシェルとログをそれぞれタブで表示。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ネットワークスキャン&lt;/strong&gt;: セッションから 1 クリックでネットワーク内のホストと開放ポートを確認 (&lt;a href=&quot;https://myxterm.org/ja/articles/find-devices-open-ports-network&quot;&gt;使用方法&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Kubernetes&lt;/strong&gt;: 自分のコンピューターに kubectl がなくても、SSH 経由のホストから Pod のシェルとログを表示 (&lt;a href=&quot;https://myxterm.org/ja/articles/kubernetes-pod-shell-without-kubectl&quot;&gt;使用方法&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;tmux ウィンドウのタブ表示&lt;/strong&gt;: セッションの各ウィンドウを個別のタブに、ペインは分割表示 (&lt;a href=&quot;https://myxterm.org/ja/articles/tmux-windows-as-tabs&quot;&gt;使用方法&lt;/a&gt;、&lt;a href=&quot;https://myxterm.org/ja/news/tmux-windows-as-tabs&quot;&gt;ニュース記事&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;パケットキャプチャ&lt;/strong&gt; をこのコンピューターまたは SSH 経由のホストで実行し、Wireshark 用ファイルに保存。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Proxmox&lt;/strong&gt;: サーバーの仮想マシンとコンテナーを起動、シャットダウン、セッションを開く (&lt;a href=&quot;https://myxterm.org/ja/articles/proxmox-client-mac-windows-linux&quot;&gt;使用方法&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Proxmox コンソール&lt;/strong&gt;: マシンの画面をタブで表示。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;ターミナル横の MyXterm モニター: Linux ホストのプロセッサー、負荷、メモリ、ネットワーク、ディスク。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm に表示した Proxmox サーバーの仮想マシンとコンテナー。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;ファイルを転送&quot;&gt;ファイルを転送&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;2 パネルの Commander で &lt;strong&gt;FTP、FTPS、S3 ストレージ&lt;/strong&gt; (&lt;a href=&quot;https://myxterm.org/ja/articles/ftp-s3-client-with-ssh&quot;&gt;使用方法&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/474&quot;&gt;#474&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;転送の一時停止、再開、再試行、中断した SFTP ダウンロードの続行、多数の小さなファイルを含むフォルダーのコピーの高速化。&lt;/li&gt;
+&lt;li&gt;テキストと画像のプレビュー、2 フォルダーの比較、SSH ホスト上の root 権限でのファイル操作。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ファイルサーバー&lt;/strong&gt;: TFTP または HTTP 経由でスイッチやルーターにファームウェアを提供 (&lt;a href=&quot;https://myxterm.org/ja/articles/tftp-server-router-switch-firmware&quot;&gt;使用方法&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm タブ内の FTPS サーバー。左にこのコンピューターのファイル、右にサーバー。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;ファームウェアのフォルダーと転送一覧を備えた MyXterm のファイルサーバー。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;サインインとコマンド実行&quot;&gt;サインインとコマンド実行&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH 証明書&lt;/strong&gt; と、ボタンを押すまでシステムのキーチェーンに保持する &lt;strong&gt;ワンタイムコード&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;スニペット&lt;/strong&gt;: 毎回入力を求めるフィールド付きの保存済みコマンド (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows 向け X サーバー&lt;/strong&gt;。実験的機能で、セッションで有効化するまで無効です。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store 版の管理者シェル&lt;/strong&gt;: 専用ウィンドウのコマンドプロンプトと PowerShell。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;セッションを移行&quot;&gt;セッションを移行&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;追加 9 プログラムからのインポート&lt;/strong&gt;: Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、KiTTY、SuperPuTTY、Remote Desktop Connection Manager。CSV テーブルも使えます。希望すれば MobaXterm のパスワードも移行します。&lt;/li&gt;
+&lt;li&gt;バックアップ、最近削除したセッション、自分のフォルダー経由での同期 (既定で無効)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tailscale デバイス&lt;/strong&gt; の一覧: SSH 接続またはセッションの保存 (&lt;a href=&quot;https://myxterm.org/ja/articles/tailscale-devices-ssh-client&quot;&gt;使用方法&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;チームフォルダー&lt;/strong&gt;: 共通フォルダーを介したセッション共有。パスワードや鍵は一切共有しません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;自分好みにカスタマイズ&quot;&gt;自分好みにカスタマイズ&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;全ターミナルまたは 1 セッションの背景画像。本番ホストの背後には一切表示しません。&lt;/li&gt;
+&lt;li&gt;独自のキーボードショートカット (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;) とハイライト用の単語。&lt;/li&gt;
+&lt;li&gt;タブを外にドラッグして専用ウィンドウを作成 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;)、またはターミナル上にドラッグして画面を分割 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;テキストの背後に薄いアニメ風イラストがある SSH ターミナル。夜の窓辺のシステム管理者、サーバーラック、眠る猫。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;修正&quot;&gt;修正&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS と Linux: シェルの起動中にタブを閉じるとプログラム全体が固まる場合がありました。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;他製品との比較&quot;&gt;他製品との比較&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;比較した 14 プログラムの中で、無料かつ完全なオープンソースで 3 システムすべてで動作し、プラグインなしで SSH、SFTP、FTP、S3 ストレージ、RDP、VNC、Telnet、シリアル接続を開けるのは MyXterm のみでした。2026 年 11 月 28 日～12 月 26 日に各製品の公式ページを確認: &lt;a href=&quot;https://myxterm.org/ja/alternatives#proof&quot;&gt;比較表と出典&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;ゲートウェイと複数モニター: 確認した中で macOS と Windows の両方で、SSH、SFTP、VNC と並べて自身のウィンドウで両機能を備える無料のオープンソース製品は MyXterm のみでした。2026 年 12 月 26 日確認: &lt;a href=&quot;https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux#compare&quot;&gt;比較表と出典&lt;/a&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;0-1-x-からの更新方法&quot;&gt;0.1.x からの更新方法&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; から 1.0.0 を入手するか、Homebrew、Scoop、Chocolatey で更新してください。Microsoft Store では数日余計にかかる場合があります。&lt;/li&gt;
+&lt;li&gt;Windows のポータブル版: 1.0.0 はプログラム内からの更新が動作しません。&lt;a href=&quot;https://myxterm.org/ja/news/myxterm-1-0-1&quot;&gt;1.0.1&lt;/a&gt; で修正しました。&lt;/li&gt;
+&lt;li&gt;セッションと設定は維持されます。1.0.0 でセッションを保存した後、0.1.5 では読み取れない場合があります。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;当初はこのリリースを 0.1.6 として発表していました。0.1.6 は存在しません。&lt;/p&gt;
+&lt;h2 id=&quot;未検証の点&quot;&gt;未検証の点&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS、Windows 11、Linux で主要機能を手動検証し、新機能のほとんどは Windows 11 で検証しました。Mac のその他の多くは自動テストのみです。&lt;/li&gt;
+&lt;li&gt;実際の Windows Server 2022 ゲートウェイに Mac と Windows 11 から接続し、Windows 11 で 2 台のモニターも検証しました。macOS の複数モニターは自動テストのみで、Linux では動作しません。&lt;/li&gt;
+&lt;li&gt;音声と共有フォルダーは 1 台のコンピューターで、X サーバーは小規模なプログラムのみで検証しました。&lt;/li&gt;
+&lt;li&gt;実際のクラウドプログラムや 2 台の実コンピューター間の同期は未検証です。シリアルポートは実際のアダプターで試していません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;その他は &lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v1.0.0-limitations&quot;&gt;既知の制約&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h2 id=&quot;よくある質問&quot;&gt;よくある質問&lt;/h2&gt;
+&lt;h3 id=&quot;myxterm-1-0-は安定版ですか&quot;&gt;MyXterm 1.0 は安定版ですか？&lt;/h3&gt;
+&lt;p&gt;はい、安定版で、日常業務に必要な機能を備えています。プログラムの各変更は macOS、Windows、Linux で約 4,900 件 (Windows は 4,600 件) の自動テストで検証し、主要機能は手動でも試しました。外部セキュリティ監査は未実施です。&lt;/p&gt;
+&lt;h3 id=&quot;myxterm-は企業でも無料ですか&quot;&gt;MyXterm は企業でも無料ですか？&lt;/h3&gt;
+&lt;p&gt;はい、コンピューター台数を問いません。Apache-2.0 ライセンスの単一エディションに全機能を搭載し、ライセンスキーやアカウントは不要です。&lt;/p&gt;
+&lt;h3 id=&quot;myxterm-は-mac-で-mobaxterm-の代わりになりますか&quot;&gt;MyXterm は Mac で MobaXterm の代わりになりますか？&lt;/h3&gt;
+&lt;p&gt;SSH、SFTP、トンネル、RDP、VNC、シリアルコンソールであれば、はい。macOS 自体で動作し、MobaXterm セッションをインポートできます。記録型マクロとプラグインはありません。&lt;a href=&quot;https://myxterm.org/ja/articles/mobaxterm-for-mac&quot;&gt;Mac 向けの他のプログラム&lt;/a&gt; も比較しています。&lt;/p&gt;
+&lt;h3 id=&quot;セッションをインポートする方法は&quot;&gt;セッションをインポートする方法は？&lt;/h3&gt;
+&lt;p&gt;最初のページで &lt;strong&gt;セッションをインポート&lt;/strong&gt; を押して移行元のプログラムを選びます。MyXterm はそのエクスポートファイルや設定を読み込み、フォルダーを維持します。パスワードは移行しませんが、MobaXterm のパスワードは希望すれば移行できます。&lt;/p&gt;
+&lt;h3 id=&quot;myxterm-は安全にインストールできますか&quot;&gt;MyXterm は安全にインストールできますか？&lt;/h3&gt;
+&lt;p&gt;macOS のファイルは署名済みで Apple による公証も済んでいます。GitHub 上の Windows と Linux のファイルはまだコード署名されていないため Windows が警告する場合があります。Microsoft Store 版は Microsoft により署名されています。全ファイルに SHA-256 チェックサムがあります。&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;確認方法&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;問題や不足している点がありますか？ &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; に投稿するか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間から数日で修正します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0 で tmux のウィンドウをタブ表示</title>
+    <id>tag:myxterm.org,2026-12-27:ja/news/tmux-windows-as-tabs</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/tmux-windows-as-tabs"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 は tmux セッションの各ウィンドウを個別のタブで開き、macOS、Windows、Linux でネイティブスクロールを利用できます。プレフィックスキー不要。</summary>
+    <content type="html">&lt;p&gt;tmux は接続が切断されてもサーバー上でプログラムを動かし続けます。&lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; では tmux セッションの各ウィンドウを&lt;strong&gt;個別のタブ&lt;/strong&gt;として開けます。そのウィンドウのペインはタブ内の分割になります。プレフィックスキーは不要で、他のタブと同様にスクロール、検索、コピーできます。macOS、Windows、Linux で動作し、MyXterm の全機能と同様に無料です。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;1 つの tmux セッションのウィンドウを MyXterm のタブで表示し、前面のタブではペインを分割表示。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;セッションを開く&quot;&gt;セッションを開く&lt;/h2&gt;
+&lt;p&gt;SSH タブを前面に表示し、検索欄に「tmux」と入力して &lt;strong&gt;このホストの tmux セッション…&lt;/strong&gt; を選択します。各セッションはリストに 2 回表示されます。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;名前&lt;/strong&gt; を選択すると、ステータス行と独自のキーを備えた使い慣れた tmux を 1 タブに開きます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;各ウィンドウをタブで開く&lt;/strong&gt; を選ぶとウィンドウごとにタブを開きます。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;最後の行から新規セッションを開始できます。すべて既存の接続経由です。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm でのホストの tmux セッション。各セッションを 1 タブまたはウィンドウごとのタブで開けます。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;変更は双方向に反映&quot;&gt;変更は双方向に反映&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;タブを分割すると tmux がペインを分割します。タブを複製すると tmux がウィンドウを開き、タブの名前を変更するとウィンドウ名が変わります。&lt;/li&gt;
+&lt;li&gt;2 つのペインの間の線をドラッグするか、ダブルクリックで同じサイズにします。&lt;strong&gt;分割レイアウトを変更&lt;/strong&gt; やズームも機能します。&lt;/li&gt;
+&lt;li&gt;同僚やプログラムが開いたウィンドウは他のタブの背後にタブとして追加されます。キーボードフォーカスを奪うことはありません。&lt;/li&gt;
+&lt;li&gt;全ペインにはホスト名のバーがあります。PROD と記されたホストでは全ペインが PROD です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;誤って終了しない&quot;&gt;誤って終了しない&lt;/h2&gt;
+&lt;p&gt;タブを閉じてもその表示をしまうだけです。ウィンドウとプログラムはサーバー上で動作し続けます。MyXterm はペインやウィンドウを終了する前に確認します。接続が切断されたら 1 つのタブの &lt;strong&gt;再接続&lt;/strong&gt; を押すと、その間の出力とともにセッションの全タブが復元されます。&lt;/p&gt;
+&lt;h2 id=&quot;基盤となる-tmux-の機能&quot;&gt;基盤となる tmux の機能&lt;/h2&gt;
+&lt;p&gt;tmux にはウィンドウを独自の方法で表示するプログラム向けの制御モード &lt;code&gt;tmux -CC&lt;/code&gt; があります。iTerm2 は macOS で使用しています。MyXterm は macOS、Windows、Linux で使い、代わりに起動します。&lt;/p&gt;
+&lt;h2 id=&quot;要件と制約&quot;&gt;要件と制約&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;ホストの tmux 3.2 以降と MyXterm 独自の SSH エンジンが必要です。macOS と Linux はシステムの OpenSSH が既定のため、セッションの編集、SSH 詳細設定で切り替えてください。&lt;/li&gt;
+&lt;li&gt;これらのタブでは tmux 自体のキーは機能せず、ステータス行もありません。必要な場合はセッション名から開いてください。&lt;/li&gt;
+&lt;li&gt;最大 40 ウィンドウをタブとして開き、各タブは最大 32 ペインです。MyXterm はこれらのタブを自動再接続しません。&lt;/li&gt;
+&lt;li&gt;macOS と Windows 11 から tmux 3.2a、Linux から 3.2a と 3.8 で手動検証しました。低速回線では未検証です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/articles/tmux-windows-as-tabs&quot;&gt;操作手順と tmux での操作対応表&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;MyXterm 1.0.0 は &lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; にあります。tmux の動作が異なりますか？ バージョンを添えて &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; に投稿するか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間から数日で修正します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0 の Remote Desktop Gateway と複数モニター</title>
+    <id>tag:myxterm.org,2026-12-27:ja/news/rd-gateway-and-several-monitors</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/rd-gateway-and-several-monitors"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 は Remote Desktop Gateway 経由で Windows デスクトップに接続し、1 つのデスクトップを全モニターに表示します。無料、オープンソース。</summary>
+    <content type="html">&lt;p&gt;Windows デスクトップで作業するユーザーから最初に要望が寄せられる 2 つの機能が &lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; に追加されました。&lt;strong&gt;Remote Desktop Gateway&lt;/strong&gt; 経由の RDP と、&lt;strong&gt;1 つのリモートデスクトップを複数モニターに表示&lt;/strong&gt;する機能です。MyXterm の全機能と同様、どちらも無料です。&lt;/p&gt;
+&lt;h2 id=&quot;vpn-なしでゲートウェイ経由&quot;&gt;VPN なしでゲートウェイ経由&lt;/h2&gt;
+&lt;p&gt;多くの企業では、ネットワーク内のコンピューターへはポート 443 のゲートウェイ経由でのみアクセスできます。RDP セッションを編集し、&lt;strong&gt;リモートデスクトップゲートウェイ経由&lt;/strong&gt; にチェックしてアドレスを入力します。macOS、Windows、Linux で SSH セッションの横のタブにデスクトップを開きます。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;ゲートウェイとコンピューターに共通のサインイン、または個別のサインインを使用します。パスワードは対応する接続先の証明書を確認した後にのみ送信します。&lt;/li&gt;
+&lt;li&gt;デスクトップ上のバーにゲートウェイ › コンピューターの経路と、ゲートウェイが禁止する操作を表示します。&lt;/li&gt;
+&lt;li&gt;失敗時にはゲートウェイとコンピューターのどちらで発生したか、その理由も確認できます。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;.rdp&lt;/code&gt; ファイル、Remote Desktop Connection Manager、mRemoteNG、Remmina からのインポートでゲートウェイを設定します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.png&quot; width=&quot;1278&quot; height=&quot;751&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm タブ内の Windows Server 2022 デスクトップ。上部バーに gateway.example.net › anna@app-01.example.net とモニターを使用するボタンを表示。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux&quot;&gt;操作手順、管理者に確認すべき項目、よくあるエラー&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;全モニターで-1-つのデスクトップ&quot;&gt;全モニターで 1 つのデスクトップ&lt;/h2&gt;
+&lt;p&gt;Mac または Windows PC で接続済みデスクトップ上部の &lt;strong&gt;モニターを使用&lt;/strong&gt; を押します。各モニターに全画面ウィンドウが開きます。リモートの Windows は倍率が個別に設定された実モニターを認識し、最大化したウィンドウは全画面ではなく 1 台のモニターに収まります。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot; width=&quot;2560&quot; height=&quot;800&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;2 台のモニターに表示した 1 つの Windows Server 2022 デスクトップ。左にメモ帳、右にエクスプローラーがあり、各 MyXterm バーにゲートウェイとコンピューター名を表示。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;p&gt;一部のモニターだけを選択し、残りは自分のプログラムのために確保できます。&lt;strong&gt;1 ウィンドウに戻る&lt;/strong&gt; 操作、ウィンドウを閉じること、モニターの抜線で切断されることはありません。&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows&quot;&gt;使用方法、拡大率、制約&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;両機能を備える他の製品&quot;&gt;両機能を備える他の製品&lt;/h2&gt;
+&lt;p&gt;2026 年 12 月 26 日、16 製品と小規模なオープンソース製品のページを確認しました。MobaXterm は Windows で両機能に対応しています。Royal TS と Remote Desktop Manager は両機能を備え、オープンソースではありません。Remmina は Linux で両機能を備えています。確認した中で macOS と Windows の両方で、SSH、SFTP、VNC と並べて、自身のウィンドウで両機能を提供する無料のオープンソース製品は MyXterm のみでした。&lt;a href=&quot;https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux#compare&quot;&gt;各行に出典のある比較表&lt;/a&gt; で各製品の対応状況を確認できます。見落とした製品があればお知らせください。追加します。&lt;/p&gt;
+&lt;h2 id=&quot;未対応の点&quot;&gt;未対応の点&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;ゲートウェイはユーザー名とパスワードを受け入れる必要があります。Microsoft Entra ID、第 2 認証要素、スマートカード、Kerberos は動作しません。それらには Microsoft 自身のアプリを使用してください。&lt;/li&gt;
+&lt;li&gt;実際の Windows Server 2022 ゲートウェイに Mac と Windows 11 から接続して検証しました。ドメインアカウントとその他のゲートウェイは未検証です。&lt;/li&gt;
+&lt;li&gt;複数モニターは macOS と Windows で動作し、Linux では未対応です。Windows 11 からそのゲートウェイ経由で 2 台のモニターを使って検証しました。macOS は自動テストのみです。リモートコンピューターは Windows 8.1、Windows Server 2012 R2 以降が必要です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;MyXterm 1.0.0 は &lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; にあります。ゲートウェイの動作が異なりますか？ 名前やアドレスを除いた「詳細」のテキストを添えて &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; に投稿するか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間から数日で修正します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0.1: Windows のポータブル版が自己更新に対応</title>
+    <id>tag:myxterm.org,2026-12-27:ja/news/myxterm-1-0-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/myxterm-1-0-1"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0.1 は Windows のポータブル版をプログラム内から更新できない不具合を修正しました。対象ユーザー、更新方法、テスト内容を紹介します。</summary>
+    <content type="html">&lt;p&gt;MyXterm 1.0.1 を公開しました。1.0.0 と同日の次のリリースで、主に 1 つの不具合を修正しています。&lt;strong&gt;Windows のポータブル版&lt;/strong&gt;をプログラム内から自己更新できませんでした (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;発生していた問題&quot;&gt;発生していた問題&lt;/h2&gt;
+&lt;p&gt;更新を押すと MyXterm が閉じ、その後旧バージョンが戻ってきました。アップデーターは新しいファイルをまず作業フォルダーに配置し、その後交換します。ところが最初の 1 回ではなくファイルごとにそのフォルダーを空にしていたため、最後のファイルだけが残り、更新が停止していました。&lt;/p&gt;
+&lt;p&gt;データが失われることはありませんでした。プログラムは旧バージョンのままで、セッションと設定は変更されていません。1.0.0 で修正済みと記載していましたが、実際の更新で検証していませんでした。リリース当日に実際に更新して判明しました。&lt;/p&gt;
+&lt;h2 id=&quot;更新は必要ですか&quot;&gt;更新は必要ですか？&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows のポータブル &lt;code&gt;.zip&lt;/code&gt; を使用している場合は &lt;strong&gt;必要です&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;.msi&lt;/code&gt;、Microsoft Store 版、Scoop、macOS、Linux にはこの不具合はありません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;更新方法&quot;&gt;更新方法&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;ヘルプ &amp;gt; 更新を確認&lt;/strong&gt; を選択してください。新バージョンがインストールを担うため、0.1.3 以降で動作します。&lt;/li&gt;
+&lt;li&gt;または &lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; から &lt;code&gt;.zip&lt;/code&gt; を取得し、旧ファイルに上書き展開します。&lt;code&gt;data&lt;/code&gt; フォルダーは移動しないでください。セッションが保存されています。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;1-0-1-のその他の修正&quot;&gt;1.0.1 のその他の修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;停電などで中断した更新を次回起動時に元に戻します。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;MyXterm.portable&lt;/code&gt; ファイルのないコピーはその状態を保ち、セッションを検出できるようにします。&lt;/li&gt;
+&lt;li&gt;チームフォルダーでは踏み台ホストにタブ文字や改行が隠れているセッションを拒否します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;テスト内容&quot;&gt;テスト内容&lt;/h2&gt;
+&lt;p&gt;Windows 11 で通常のユーザーアカウントと実際のパッケージを使い、0.1.3、0.1.5、1.0.0 のコピーを更新しました。全ファイルが新しくなり、データは変更されず、戻すための旧バージョンも保持されました。FAT または exFAT の USB メモリでは未検証です。全変更は &lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v1.0.1&quot;&gt;リリースノート&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;p&gt;このような不具合を報告してくださる皆さま、ありがとうございます。お使いのコンピューターで更新が停止しますか？ &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;するか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; に投稿してください。通常は数時間から数日で修正します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm が Microsoft Store に登場</title>
+    <id>tag:myxterm.org,2026-12-22:ja/news/myxterm-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/myxterm-in-the-microsoft-store"/>
+    <published>2026-12-22T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>MyXterm の無料版が Microsoft Store に登場しました。現在は 0.1.2、0.1.5 は認定審査中で、更新として提供されます。</summary>
+    <content type="html">&lt;p&gt;MyXterm が Microsoft Store に登場しました。&lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;Microsoft Store から MyXterm を入手&lt;/a&gt; できます。他の入手方法と同様に無料で、発行元は Pavel Stegnii です。Windows のツールを Store からインストールしたい場合は本日から利用できます。Store 版には Windows 11 が必要です。Windows 10 では .zip または .msi を使用してください。&lt;/p&gt;
+&lt;h2 id=&quot;現在入手できるバージョン&quot;&gt;現在入手できるバージョン&lt;/h2&gt;
+&lt;p&gt;Store には現在 &lt;strong&gt;0.1.2&lt;/strong&gt; があります。制限付き機能を宣言しているため 12 月 12 日から認定審査待ちだった初回提出のパッケージです。最新バージョンではありません。&lt;/p&gt;
+&lt;p&gt;12 月 22 日に &lt;strong&gt;0.1.5&lt;/strong&gt; を提出し、現在は認定審査中です。Microsoft が承認すると Store が自動でアプリを更新するので、何もする必要はありません。通常は数日かかりますが、日付は確約できません。今すぐ 0.1.5 が必要な場合は以下の別パッケージを使用してください。&lt;/p&gt;
+&lt;h2 id=&quot;store-版の違い&quot;&gt;Store 版の違い&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SmartScreen 警告なし。&lt;/strong&gt; Store 版は Microsoft により署名されているため、未署名の .zip と .msi で表示される「不明な発行元」警告は Windows に表示されません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;更新は Store から。&lt;/strong&gt; 組み込みアップデーターは Store 版には適用されません。Store が最新状態に維持します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;同じアプリ、同じ価格。&lt;/strong&gt; 同じ無料の MyXterm です。有料版やライセンスキーはありません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;他のインストール方法も継続&quot;&gt;他のインストール方法も継続&lt;/h2&gt;
+&lt;p&gt;廃止されるものはありません。引き続き次の方法を使えます。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;データをプログラムの横に保持し、USB メモリから動作するポータブル .zip&lt;/li&gt;
+&lt;li&gt;.msi インストーラー&lt;/li&gt;
+&lt;li&gt;Scoop&lt;/li&gt;
+&lt;li&gt;Chocolatey (&lt;code&gt;choco install myxterm&lt;/code&gt;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;各手順は &lt;a href=&quot;https://myxterm.org/ja/download-windows&quot;&gt;Windows ダウンロードページ&lt;/a&gt; にあります。winget パッケージは計画中ですが、まだ利用できません。当社から直接ダウンロードする Windows ファイルはまだコード署名されていないため、SmartScreen が警告します。実行前にダウンロードの SHA-256 を確認してください。&lt;/p&gt;
+&lt;h2 id=&quot;フィードバックをお寄せください&quot;&gt;フィードバックをお寄せください&lt;/h2&gt;
+&lt;p&gt;Store から MyXterm をインストールしたら、特に以前使っていた .zip や .msi と動作が異なる場合、結果をぜひお聞かせください。&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussion&lt;/a&gt; を開始するか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。修正は通常数時間から数日で行います。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.6 の予定</title>
+    <id>tag:myxterm.org,2026-12-21:ja/news/what-is-coming-in-myxterm-0-1-6</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/what-is-coming-in-myxterm-0-1-6"/>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <summary>MyXterm 0.1.6 の計画: パスワード付き MobaXterm インポート、サーバーモニター、ワンタイムコード、転送キュー、ファイルプレビューなど。すべて計画中です。</summary>
+    <content type="html">&lt;p&gt;&lt;em&gt;このリリースは 2026 年 12 月 27 日に &lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; として公開されました。以下の計画は執筆当時の内容を維持しています。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;MyXterm 0.1.5 の次のリリース、0.1.6 の計画です。&lt;strong&gt;以下はすべて計画中であり、完了していません。&lt;/strong&gt; 順序が変わる場合や、小規模な項目が 0.1.7 に延期される場合があります。&lt;/p&gt;
+&lt;h2 id=&quot;0-1-6-向けにマージ済み&quot;&gt;0.1.6 向けにマージ済み&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows ポータブル版が再び自己更新可能に (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;)。アプリ内アップデーターを修正しました。&lt;/li&gt;
+&lt;li&gt;Web サイトでも署名付き更新メタデータのコピーを配信し、GitHub が遅い場合やブロックされている場合にも更新チェックが動作します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;0-1-6-の計画&quot;&gt;0.1.6 の計画&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;保存済みパスワードと鍵パス付き MobaXterm インポート。&lt;/strong&gt; オプトイン機能です。MobaXterm マスターパスワードを入力するとパスワードは OS キーチェーンに直接入り、復号されたデータはディスクに書き込まれません。&lt;/li&gt;
+&lt;li&gt;SSH セッションの &lt;strong&gt;サーバーモニター&lt;/strong&gt;: CPU、メモリ、ディスク、ネットワーク、負荷の高いプロセス。読み取り専用で、パネルを開いている間のみポーリングします。&lt;/li&gt;
+&lt;li&gt;OS キーチェーンに保管する &lt;strong&gt;ワンタイムコード (TOTP と HOTP)&lt;/strong&gt;。QR インポート付きです。紐付いたホストのみにコードを入力します。&lt;/li&gt;
+&lt;li&gt;一時停止、再開、再試行付き &lt;strong&gt;転送キュー&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;リモートファイルをダウンロードせずに &lt;strong&gt;プレビュー&lt;/strong&gt;: テキスト、JSON、CSV、画像。&lt;/li&gt;
+&lt;li&gt;ターミナル行横の &lt;strong&gt;タイムスタンプ&lt;/strong&gt; と、IP アドレスまたは host:port のクリックでセッションを開く機能。&lt;/li&gt;
+&lt;li&gt;ターミナルの &lt;strong&gt;背景画像と半透明表示&lt;/strong&gt;。既定で無効。ホスト識別バーと PROD マークは常に不透明です。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Xshell と WindTerm からのインポート。&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;全設定を 1 ファイルに &lt;strong&gt;暗号化エクスポート&lt;/strong&gt;。「秘密情報を含める」にチェックしない限りパスワードは含まれず、チェックすると暗号化ファイル内に格納します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;セッションサイドバー:&lt;/strong&gt; ドラッグによるサイズ変更 (幅を記憶)、手動のフォルダー順序、独自のセクション見出し (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/448&quot;&gt;#448&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows ARM64 ビルド&lt;/strong&gt;、古いシステム用 Linux ビルド (glibc 2.31、Ubuntu 20.04)。&lt;/li&gt;
+&lt;li&gt;TurboVNC 用 VNC 修正 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/445&quot;&gt;#445&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/422&quot;&gt;#422&lt;/a&gt;) と GitHub で報告された小規模な修正。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;その後-0-1-7-で予定&quot;&gt;その後、0.1.7 で予定&lt;/h2&gt;
+&lt;p&gt;Docker パネル、自分の WebDAV または S3 への暗号化同期、アプリロック、トレイアイコン、セッション別メモ。&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/roadmap#planned-0-1-6&quot;&gt;ロードマップ&lt;/a&gt; にも同じ一覧があります。不足している機能やバグがありますか？ &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で議論を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間、長くても数日以内に修正します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>ファイルパネルと 2 パネル Commander</title>
+    <id>tag:myxterm.org,2026-12-21:ja/news/files-and-commander</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/files-and-commander"/>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <summary>ターミナル自身の接続を使う SFTP、完了前に検証される転送、Total Commander のキー操作を備えた 2 パネル Commander。</summary>
+    <content type="html">&lt;p&gt;MyXterm で SSH タブを開くと、横のファイルドックは同じ接続で動作します。再サインインも 2 回目のホスト鍵確認も不要です。この記事では、その仕組みと転送の「完了」の意味を説明します。&lt;/p&gt;
+&lt;h2 id=&quot;タブ自身の接続を使うファイルパネル&quot;&gt;タブ自身の接続を使うファイルパネル&lt;/h2&gt;
+&lt;p&gt;最初の版は 2026 年 11 月 27 日に追加され、システム OpenSSH の制御ソケットを使用しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/6001002&quot;&gt;6001002&lt;/a&gt;)。11 月 28 日には組み込み SSH エンジンにも対応し、タブの接続上の新規チャネルとして SFTP を開きます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/588d0bf&quot;&gt;588d0bf&lt;/a&gt;)。そのチャネルが失敗すると、ファイルパネルだけがその旨を示し、再接続を提示します。ターミナルは動作し続けます。&lt;/p&gt;
+&lt;p&gt;ファイルパネルは自動でも開くようになりました。SSH タブのシェルが起動すると、MyXterm は静かに SFTP を試します。Linux または Unix サーバーではホームフォルダーにドックを開きます。SFTP を持たないスイッチ、ルーター、ファイアウォールではエラーを表示せず閉じたままです。手動で開くと「この機器は SFTP 非対応です」と表示します。表示 &amp;gt; 「ファイルを自動的に開く」で無効化できます。&lt;/p&gt;
+&lt;p&gt;ドックは明示的なホストと識別情報に紐付けられます。プロンプトのテキストから接続先を推測することはありません。&lt;/p&gt;
+&lt;h2 id=&quot;転送完了の意味&quot;&gt;転送完了の意味&lt;/h2&gt;
+&lt;p&gt;転送は検証された後にのみ完了として報告します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b58a6f4&quot;&gt;b58a6f4&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/f7290fc&quot;&gt;f7290fc&lt;/a&gt;)。&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;データを対象の隣の新しいランダム名の隠し一時ファイルに配置します。既存ファイルには一切書き込みません。&lt;/li&gt;
+&lt;li&gt;サイズと変更時刻を確認します。SHA-256 検証は既定で有効です。同じ接続で &lt;code&gt;sha256sum&lt;/code&gt; または &lt;code&gt;shasum&lt;/code&gt; を実行し、パスは標準入力に渡し、コマンドラインには一切配置しません。&lt;/li&gt;
+&lt;li&gt;その後にのみファイルを所定位置に移動します。新しい名前は途中で現れたファイルを上書きできず、置き換え時は旧ファイルのアクセス権を保持します。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;対象がすでに存在する場合は、カードにホスト、完全なパス、両側のサイズと日付を表示します。スキップ、名前の変更、新しい方のみ、上書きとバッチ全体の「すべてに適用」を提示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/101c56d&quot;&gt;101c56d&lt;/a&gt;)。フォルダーは内容ごとコピーし、リンクは一切たどらず、100,000 項目または 64 階層で走査を停止してその旨を表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/170bbf8&quot;&gt;170bbf8&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;commander&quot;&gt;Commander&lt;/h2&gt;
+&lt;p&gt;11 月 28 日にツール &amp;gt; 「Commander で開く」を追加しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/f6e63d2&quot;&gt;f6e63d2&lt;/a&gt;)。SSH タブの既存接続を使い、左にこのコンピューター、右にサーバーを表示するタブを開きます。Total Commander と同じキー操作です。Tab でパネル切り替え、F5 でコピー、F6 で移動、F7 でフォルダー作成、F8 で削除、F2 で名前の変更。パネル間でファイルをドラッグすることもできます。&lt;/p&gt;
+&lt;p&gt;各コピー、移動、削除は両側を特定するカードを表示し、本番環境では 2 回目の入力が必要です。移動時はコピーが検証された後にのみ元ファイルを削除します。ローカルでの削除は macOS 15 以降、Linux では &lt;code&gt;gio&lt;/code&gt; がインストールされている場合にゴミ箱に移動します。それ以外では完全削除である旨をカードに表示します。ファイルパネルと Commander は 1 つの転送キューを共有し、それぞれ自分のペインから環境を取得します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/01089ff&quot;&gt;01089ff&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;制約&quot;&gt;制約&lt;/h2&gt;
+&lt;p&gt;2026 年 11 月 28 日時点では、Windows の SFTP は組み込みエンジンが必要で、Windows や Linux の Commander はまだ目視で確認していません。転送機能は一部対応とされています (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/features.toml&quot;&gt;features.toml&lt;/a&gt; の SFTP-001、SFTP-005、XFER-002)。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.5: 専用ウィンドウのタブ、自動再接続、トンネル、ファイル</title>
+    <id>tag:myxterm.org,2026-12-20:ja/news/myxterm-0-1-5</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/myxterm-0-1-5"/>
+    <published>2026-12-20T00:00:00Z</published>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <summary>MyXterm 0.1.5 はタブの専用ウィンドウ化、切断した SSH セッションの再接続、トンネル認証、タブ内 Web セッション、7 言語に対応します。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;MyXterm v0.1.5&lt;/a&gt; を GitHub で公開しました。&lt;a href=&quot;https://myxterm.org/ja/news/no-0-1-4-everything-in-0-1-5&quot;&gt;お知らせ&lt;/a&gt; のとおり 0.1.4 はなく、その項目はこのリリースに含めました。今回の要望をお寄せくださった皆さま、ありがとうございます。各項目に Issue 番号を記載しています。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;タブを専用ウィンドウに移動して戻す&lt;/strong&gt;、また分割ペインを専用タブに移動 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;1 つの分割タブ内に複数セッション&lt;/strong&gt;。共有入力が明確になり、各ペインは入力を受け取るか、受け取らない場合は理由を表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;切断された SSH セッションの &lt;strong&gt;自動再接続&lt;/strong&gt;。既定で無効、PROD では一切行いません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/327&quot;&gt;#327&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;トンネルのサインイン&lt;/strong&gt; はパスワード、キーボード対話認証、ワンタイムコードに対応し、保存済みセッションには独自の -L、-R、-D 転送を設定できます。1 クリックの SOCKS プロキシも対応 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/335&quot;&gt;#335&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MyXterm タブ内の Web セッション&lt;/strong&gt;。このリリースでは macOS のみ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/301&quot;&gt;#301&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ファイルパネル&lt;/strong&gt;: 複数項目を選択、フォルダーのダウンロード、ダウンロード先…、ファイルを外にドラッグ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/369&quot;&gt;#369&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/326&quot;&gt;#326&lt;/a&gt;)、F4 でリモートファイルを好みのエディターで編集し、ダウンロードフォルダーを選択 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/337&quot;&gt;#337&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;送信前に &lt;strong&gt;複数行の貼り付けを編集&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/302&quot;&gt;#302&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;テキスト欄とターミナルの &lt;strong&gt;右クリックメニュー&lt;/strong&gt;、フォルダー内のフォントをインストールせず利用 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/332&quot;&gt;#332&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/344&quot;&gt;#344&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/391&quot;&gt;#391&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;100～200 % の &lt;strong&gt;インターフェースサイズ&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/347&quot;&gt;#347&lt;/a&gt;)、タブ幅と「+」メニュー (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/358&quot;&gt;#358&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/356&quot;&gt;#356&lt;/a&gt;)、セッションとフォルダーのアイコン (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/343&quot;&gt;#343&lt;/a&gt;)、環境別の背景色調 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/330&quot;&gt;#330&lt;/a&gt;)、コマンド履歴、全画面。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;7 種類のインターフェース言語&lt;/strong&gt;: ロシア語、ドイツ語、スペイン語、フランス語、ブラジルポルトガル語、ウクライナ語、中国語 (簡体字)。機械翻訳で、設定 &amp;gt; 言語から選択できます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/305&quot;&gt;#305&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;古いスイッチとルーター&lt;/strong&gt;: セッション別の旧式 SSH アルゴリズム、パスワードより先にキーボード対話認証 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/346&quot;&gt;#346&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/359&quot;&gt;#359&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows&lt;/strong&gt;: ローカルシェルの ADMIN クラスと「管理者として開く」 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/360&quot;&gt;#360&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MCP 経由のコーディングエージェント&lt;/strong&gt;。macOS と Linux のプレビュー。すべての接続とコマンドに承認カードが必要です。Windows は後続リリースで対応予定です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows の RDP と VNC タブでコンソールウィンドウを開かなくなりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/324&quot;&gt;#324&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;SFTP を拒否する機器でもターミナルが失われなくなりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/348&quot;&gt;#348&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;選択範囲を上へドラッグしても最初の文字を保持します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/365&quot;&gt;#365&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Windows で書き込みが終了したセッションログを削除できます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/340&quot;&gt;#340&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;2 ウィンドウで無限再描画がなくなり、更新チェックで全ウィンドウを再描画しなくなりました。&lt;/li&gt;
+&lt;li&gt;大きなインターフェースサイズのレイアウト修正と、RDP、VNC の画像タイル間の継ぎ目解消 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;全項目は &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;リリースノート&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;ファイルパネルから外へのドラッグはどのシステムでも手動確認していません。&lt;/li&gt;
+&lt;li&gt;SFTP 転送、転送、共有入力、SSH タブの移動を含む今回の変更の多くは、Windows と Linux では自動テストのみです。&lt;/li&gt;
+&lt;li&gt;Web タブ: macOS で公開ページを描画しましたが、サインインとナビゲーションは未確認で、パッケージ化されたアプリも起動していません。&lt;/li&gt;
+&lt;li&gt;MCP: macOS のみ手動で検証し、OpenCode と Linux は未検証です。&lt;/li&gt;
+&lt;li&gt;ロシア語以外のインターフェース言語とスクリーンリーダー。&lt;/li&gt;
+&lt;li&gt;以前のバージョンは Web セッション、アイコン、背景色調を保存したセッションファイルを読み取れません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;更新&quot;&gt;更新&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; から 0.1.5 を入手してください。各ダウンロードを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください (&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;確認方法&lt;/a&gt;)。&lt;/p&gt;
+&lt;p&gt;まだ問題や不足しているものがありますか？ &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で議論を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間、長くても数日以内に修正します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>0.1.4 は単独公開せず、すべて 0.1.5 にまとめます</title>
+    <id>tag:myxterm.org,2026-12-19:ja/news/no-0-1-4-everything-in-0-1-5</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/no-0-1-4-everything-in-0-1-5"/>
+    <published>2026-12-19T00:00:00Z</published>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <summary>0.1.4 はスキップします。修正と新機能を 0.1.5 として 12 月末にまとめて公開予定です。Windows、macOS、Linux で一通り手動テストを行います。</summary>
+    <content type="html">&lt;p&gt;0.1.4 は 12 月 23 日ごろに公開するとお知らせしていましたが、単独では公開しません。0.1.4 向けに予定していたものと、すでに 0.1.5 向けに実装したものをすべて &lt;strong&gt;0.1.5&lt;/strong&gt; としてまとめて公開します。0.1.5 をすぐに充実させる機会があったため 0.1.4 をスキップしました。Windows、macOS、Linux で 2 回ではなく 1 回の完全な手動テストを行い、ユーザーの更新も 1 回で済みます。&lt;/p&gt;
+&lt;p&gt;このため日程を変更します。0.1.5 は &lt;strong&gt;2026 年 12 月末&lt;/strong&gt; を予定し、正確な日付はこのニュースでお知らせします。12 月 19 日時点では、以下はまだ公開されていません (&lt;a href=&quot;https://myxterm.org/ja/roadmap#next-0-1-5&quot;&gt;ロードマップ&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;7 言語のインターフェース&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/305&quot;&gt;#305&lt;/a&gt;): Русский、Deutsch、Español、Français、Português (Brasil)、Українська、简体中文。設定 &amp;gt; 言語で選択できます。選択するまでは英語のままです。&lt;/li&gt;
+&lt;li&gt;システムの表示倍率とは独立した 100～200 % の &lt;strong&gt;インターフェースサイズ&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/347&quot;&gt;#347&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;2 要素サインイン&lt;/strong&gt;: 組み込み SSH エンジンがパスワードより先にキーボード対話認証を試行し、サーバーの選択メニュー全体を表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/359&quot;&gt;#359&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;セッション別のポート転送&lt;/strong&gt;: タブ自身の接続経由で -L、-R、-D。ネットワーク上での待ち受けには同意が必要です (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/335&quot;&gt;#335&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;古いスイッチとルーター&lt;/strong&gt;: SHA-1 鍵交換などの旧式アルゴリズムをセッションごとに明示的に指定 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/346&quot;&gt;#346&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows: 管理者としてシェルを開く&lt;/strong&gt; 専用マーク付きウィンドウと、昇格したローカルシェルの ADMIN マーク (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/360&quot;&gt;#360&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;セッションとフォルダーのアイコン&lt;/strong&gt;: ルーター、スイッチ、ファイアウォール、ラック、サイトなど (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/343&quot;&gt;#343&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;環境別の背景色調&lt;/strong&gt;: テキストの背後に環境色の淡い色合いを表示。既定で無効 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/330&quot;&gt;#330&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;フィルター付き &lt;strong&gt;コマンド履歴&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ファイルパネル&lt;/strong&gt;: 複数項目の選択、フォルダーのダウンロード、ダウンロード先の選択 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/369&quot;&gt;#369&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/326&quot;&gt;#326&lt;/a&gt;)、好みのエディターでのリモートファイル編集。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;小規模な要望&lt;/strong&gt;: 右クリックでコピーや貼り付け (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/344&quot;&gt;#344&lt;/a&gt;)、タブ幅 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/358&quot;&gt;#358&lt;/a&gt;)、「+」ボタンのメニュー (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/356&quot;&gt;#356&lt;/a&gt;)、セッションごとに自動で開くファイルパネル (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/348&quot;&gt;#348&lt;/a&gt;)、ローカルの保存済みローカルシェル (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/361&quot;&gt;#361&lt;/a&gt;)、独自の VNC ビューアー (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/362&quot;&gt;#362&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;0.1.5 向けに実装済みでレビュー中: F11 (macOS は Ctrl+Cmd+F) での &lt;strong&gt;全画面&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/337&quot;&gt;#337&lt;/a&gt;) と、新しい出力が発生した &lt;strong&gt;バックグラウンドタブのマーク&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/322&quot;&gt;#322&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows: RDP と VNC タブで余分なコンソールウィンドウを表示せず、RDP カーソルはリモートポインターに追従 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/324&quot;&gt;#324&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;切断したセッションを再度開くと再接続 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/327&quot;&gt;#327&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;選択範囲を上にドラッグしても最初の文字を保持 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/365&quot;&gt;#365&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Linux: ダウンロードフォルダー名が翻訳されている環境でもダウンロード可能 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/337&quot;&gt;#337&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;SFTP を拒否するスイッチでもターミナルを失わず (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/348&quot;&gt;#348&lt;/a&gt;)、端数倍率の RDP と VNC 画像に継ぎ目がありません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;テキスト欄: Windows と Linux の Shift+Insert、Ctrl+Insert、Shift+Delete (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/332&quot;&gt;#332&lt;/a&gt;)。フォーカスされた欄だけが選択範囲を表示 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/351&quot;&gt;#351&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;まだ利用できない機能&quot;&gt;まだ利用できない機能&lt;/h2&gt;
+&lt;p&gt;すべての接続とコマンドについてユーザーの承認を求め、ローカルのコーディングエージェントが MCP 経由でコマンドを実行するための基盤 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/357&quot;&gt;#357&lt;/a&gt;) は実装・テスト済みですが、リリースビルドには含まれず、0.1.5 では提供しません。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;p&gt;以上のほとんどは自動テストのみです。公開前に手動テストを行い、その範囲はリリースノートでお知らせします。&lt;/p&gt;
+&lt;h2 id=&quot;翻訳へのご協力&quot;&gt;翻訳へのご協力&lt;/h2&gt;
+&lt;p&gt;インターフェースの翻訳は機械翻訳による下書きで、ネイティブ話者による確認はまだ行っていません。ネイティブ話者の方は不自然な箇所をコメント、スクリーンショット、または &lt;code&gt;l10n/app/&amp;lt;lang&amp;gt;.toml&lt;/code&gt; へのプルリクエストでお知らせください (&lt;a href=&quot;https://github.com/adramelech/MyXterm/tree/b27d2778dcf2bd8e92ba6dccf0060e62270ab561/l10n/app&quot;&gt;カタログ&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;フィードバックをお寄せください&quot;&gt;フィードバックをお寄せください&lt;/h2&gt;
+&lt;p&gt;MyXterm はずっと無料で、有料版はありません。問題や不足があれば、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussion&lt;/a&gt; を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間から数日で修正します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>3 つの新ガイド: Windows の MobaXterm、MobaXterm のキー、SecureCRT ライセンス</title>
+    <id>tag:myxterm.org,2026-12-14:ja/news/windows-mobaxterm-securecrt-guides</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/windows-mobaxterm-securecrt-guides"/>
+    <published>2026-12-14T00:00:00Z</published>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>Windows での MobaXterm からの移行、MobaXterm Professional キーの仕組み、無料の SecureCRT ライセンスの有無について新記事を公開しました。</summary>
+    <content type="html">&lt;p&gt;検索結果から、ツールを変更する前にユーザーが知りたいことが分かります。特によく見られた 3 つの質問について、サイトの全 7 言語で記事を書きました。&lt;/p&gt;
+&lt;h2 id=&quot;windows-向け-mobaxterm-の代替&quot;&gt;Windows 向け MobaXterm の代替&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/articles/mobaxterm-alternative-windows&quot;&gt;Windows 向け MobaXterm の代替: 移行前に確認すべき点&lt;/a&gt; では MobaXterm が提供する機能、タブ、SFTP、RDP、シリアル、X サーバー、ローカルターミナルの Unix コマンドから説明します。その後、Windows で各機能をどう実現できるかを示し、代替製品のチェックリストと一般的な候補を紹介します。また、MyXterm の未対応事項も明記します。組み込み X サーバーやマクロはなく、RDP タブにはゲートウェイ、第 2 モニター、ドライブや音声のリダイレクトがありません。&lt;/p&gt;
+&lt;h2 id=&quot;mobaxterm-professional-キーの仕組み&quot;&gt;MobaXterm Professional キーの仕組み&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/articles/mobaxterm-professional-license-key&quot;&gt;MobaXterm Professional ライセンスキー&lt;/a&gt; では Mobatek 自身のページと規約をもとに、キーの提供方法、コンピューター単位ではなくユーザー単位のライセンス、1 年間の更新の意味、SSH 鍵を保管するコンピューターでクラックされたキーやキージェネレーターを使用すべきでない理由を説明します。&lt;/p&gt;
+&lt;h2 id=&quot;無料の-securecrt-ライセンスはありますか&quot;&gt;無料の SecureCRT ライセンスはありますか？&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/articles/securecrt-free-license&quot;&gt;無料の SecureCRT ライセンスはありますか？&lt;/a&gt; では VanDyke の 30 日間の評価版と価格、GitHub に公開された SecureCRT キーがライセンスではない理由、本物のオープンソースプロジェクトとキーの寄せ集めの見分け方、GitHub から入手できる無料の SSH クライアントを紹介します。&lt;/p&gt;
+&lt;p&gt;3 記事ともサイトの他の部分と同じルールに従います。他製品に関する事実はベンダーのページと閲覧日、MyXterm に関する事実はリポジトリと未検証事項を記載します。MyXterm 自体は単一エディションでライセンスキー不要、無料のままです。&lt;/p&gt;
+&lt;h2 id=&quot;フィードバックをお寄せください&quot;&gt;フィードバックをお寄せください&lt;/h2&gt;
+&lt;p&gt;間違いや記事にしてほしい質問があれば、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で議論を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間、長くても数日以内に回答します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>2 種類の SSH エンジンとホスト鍵カード</title>
+    <id>tag:myxterm.org,2026-12-14:ja/news/two-ssh-engines</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/two-ssh-engines"/>
+    <published>2026-12-14T00:00:00Z</published>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>MyXterm はシステムの OpenSSH と独自の組み込みエンジンに対応しています。選択方法、組み込みエンジンの確認事項、ペイン内のサインインを説明します。</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/crops/editor-detail.png&quot; alt=&quot;PROD を選択したセッションエディター、SSH フィールドとコマンドプレビュー。&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MyXterm には SSH 接続を行う 2 つの方法があり、セッションごとに選択できます。両方とも 2026 年 11 月 27 日に追加しました。&lt;/p&gt;
+&lt;h2 id=&quot;システムの-openssh&quot;&gt;システムの OpenSSH&lt;/h2&gt;
+&lt;p&gt;macOS と Linux では、SSH タブは既定でシステムの &lt;code&gt;ssh&lt;/code&gt; を実行します。&lt;code&gt;~/.ssh/config&lt;/code&gt;、エージェント、known_hosts は他のターミナルとまったく同様に機能します。MyXterm は制御ソケット付きで起動するため、分割ペイン、複製タブ、ファイルパネルは同じ接続を使い、サインインは 1 回で済みます。&lt;/p&gt;
+&lt;h2 id=&quot;組み込みエンジン&quot;&gt;組み込みエンジン&lt;/h2&gt;
+&lt;p&gt;2 つ目は Rust ライブラリ russh を基盤とする MyXterm 独自エンジンです (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/0201703&quot;&gt;0201703&lt;/a&gt;)。選択理由は &lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/architecture/adr/ADR-0004-native-ssh-russh.md&quot;&gt;ADR-0004&lt;/a&gt; にあります。セッションエディターの SSH 詳細設定にある「組み込み SSH エンジン」チェックボックスで有効化します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c206ae0&quot;&gt;c206ae0&lt;/a&gt;)。同梱の OpenSSH がペイン間で 1 接続を共有できない Windows では既定です。&lt;/p&gt;
+&lt;p&gt;機能:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;踏み台チェーンの &lt;strong&gt;全ホップで known_hosts を確認&lt;/strong&gt;: 平文とハッシュ化項目、&lt;code&gt;[host]:port&lt;/code&gt;、ワイルドカード、&lt;code&gt;@revoked&lt;/code&gt;。変更、失効、読み取り不能の鍵は強制停止します。両フィンガープリントを表示し、唯一のボタンは切断で、そのサーバーに何も送信しません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;認証ブローカー&lt;/strong&gt; がエージェント、鍵ファイル、パスワード、キーボード対話認証の順で、サーバーが提示した方式のみを試行します。各ホップで各プロンプトは 1 回だけ表示し、誤ったパスワードが自動再送されることはありません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;踏み台ホスト&lt;/strong&gt; (ProxyJump チェーン)、サイズ変更可能な PTY シェル、exec、SFTP、ローカル転送。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;未対応のオプション (X11、エージェント転送、リモートコマンド) は黙って無視せず、エディターで拒否します。&lt;/p&gt;
+&lt;h2 id=&quot;ペイン内のサインイン&quot;&gt;ペイン内のサインイン&lt;/h2&gt;
+&lt;p&gt;組み込みエンジンでは、すべての確認が別ウィンドウではなく要求元ペイン内のカードとして表示されます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/fef3cb5&quot;&gt;fef3cb5&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c767083&quot;&gt;c767083&lt;/a&gt;)。ペインには接続中、ホスト鍵検証中、サインイン中、シェルを開いています、という進捗を表示します。&lt;/p&gt;
+&lt;p&gt;ホスト鍵カードにはフィンガープリントとそのホップ、信頼して保存、1 回だけ信頼、キャンセルを表示します。本番セッションは Enter の既定操作なしです。パスワードとパスフレーズのカードは使用後消去するマスクされたフィールドを使用します。キーボード対話認証のテキストは「サーバーからの情報、未検証」として区別されます。&lt;/p&gt;
+&lt;p&gt;バックグラウンドタブ内のカードは待機し、タブにバッジを付けます。入力中のタブからフォーカスを奪うことはありません。シェルが開く前にターミナルに入力した内容は破棄され、後で送信されることはありません。&lt;/p&gt;
+&lt;h2 id=&quot;テスト&quot;&gt;テスト&lt;/h2&gt;
+&lt;p&gt;エンジンには単体テスト 22 件、プロセス内 SSH サーバーでのテスト 17 件、Docker テストサーバーでのテスト 9 件があります。OpenSSH が読み書きする known_hosts ファイルの双方向の検証も含みます。公開サーバーでの結果は後日別記事で紹介します。&lt;/p&gt;
+&lt;p&gt;2026 年 11 月 28 日時点では、組み込みエンジンは &lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/features.toml&quot;&gt;features.toml&lt;/a&gt; で一部対応とされています (SSH-001、SSH-013)。自動再接続と証明書ベースのホスト鍵はまだありません。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.3: Windows 10 1809 のタイトルバー、フォント、独自配色</title>
+    <id>tag:myxterm.org,2026-12-14:ja/news/myxterm-0-1-3</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/myxterm-0-1-3"/>
+    <published>2026-12-14T00:00:00Z</published>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>MyXterm 0.1.3 は Windows 10 1809 のタイトルバーを修正し、Cascadia Mono を含むフォント選択と独自のターミナル色を追加し、VNC を MyXterm タブで開きます。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.3&quot;&gt;MyXterm v0.1.3&lt;/a&gt; を GitHub で公開しました。&lt;a href=&quot;https://myxterm.org/ja/news/myxterm-0-1-2-mouse-and-jump-hosts&quot;&gt;0.1.2&lt;/a&gt; 以降のユーザーの要望を実装しました。投稿や報告をくださった皆さま、ありがとうございます。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;設定 &amp;gt; ターミナルの &lt;strong&gt;フォント選択&lt;/strong&gt;、フォントサイズ、配色。Windows では Consolas と Cascadia Mono を先頭に一覧表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/311&quot;&gt;#311&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;青いパネルが読みづらかった Midnight Commander などのための &lt;strong&gt;独自の ANSI 16 色&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/238&quot;&gt;#238&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Windows と Linux で任意の &lt;strong&gt;Ctrl+C でコピー、Ctrl+V で貼り付け&lt;/strong&gt;。両方とも既定で無効 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/302&quot;&gt;#302&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;PROD と記されたセッションを除き、&lt;strong&gt;確認なしでタブを閉じる&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/227&quot;&gt;#227&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;貼り付け確認に貼り付けるテキストを表示&lt;/strong&gt;、行ごとに確認 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/226&quot;&gt;#226&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;保存済みセッションを中央クリック&lt;/strong&gt; で新しいタブに開く (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/259&quot;&gt;#259&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;ドラッグまたは Alt+Up と Alt+Down による &lt;strong&gt;保存済みセッションの手動並べ替え&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/228&quot;&gt;#228&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;RDP キープアライブ&lt;/strong&gt;: 離席中でも RDP タブでリモートがロックされないようにできます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/288&quot;&gt;#288&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;両 SSH エンジンで &lt;strong&gt;サインイン後に root に昇格&lt;/strong&gt; (&lt;code&gt;su -&lt;/code&gt; または &lt;code&gt;sudo -i&lt;/code&gt;) (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/292&quot;&gt;#292&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;古いネットワーク機器の &lt;code&gt;vt100&lt;/code&gt; など、&lt;strong&gt;セッション別のターミナルタイプ&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;ターミナルペイン内の &lt;strong&gt;Ctrl + マウスホイールによるズーム&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/278&quot;&gt;#278&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MyXterm タブ内の VNC&lt;/strong&gt; が既定になり、SSH トンネル経由にも対応。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;更新チェックは既定で有効&lt;/strong&gt;、更新を検出すると通知。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Chocolatey パッケージ&lt;/strong&gt;、&lt;code&gt;choco install myxterm&lt;/code&gt;。Chocolatey のモデレーション待ちのため、まだ見つかりません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/0.1.3/settings-terminal.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/0.1.3/settings-terminal.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;フォント選択と独自配色&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/0.1.3/custom-palette.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/0.1.3/custom-palette.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;ターミナル内の独自配色&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/0.1.3/paste-confirm.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/0.1.3/paste-confirm.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;貼り付けプレビュー&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/0.1.3/become-root.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/0.1.3/become-root.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;sudo -i で root になる&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows 10 1809 と 2004 より前の他のリリースで、マウスによるウィンドウの移動、サイズ変更、最小化、終了ができませんでした (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/287&quot;&gt;#287&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/221&quot;&gt;#221&lt;/a&gt;)。再び可能になり、ユーザーが 1809 で確認しました。すべての Windows バージョンで MyXterm の上部行からもウィンドウを移動できます。&lt;/li&gt;
+&lt;li&gt;MyXterm はホスト表示、閉じたファイルパネル、非表示のセッションサイドバーを記憶します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;選択範囲をターミナル端の外までドラッグするとスクロールします (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/275&quot;&gt;#275&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Ctrl+PgUp と Ctrl+PgDn を vim や tmux などのプログラムへ送信でき、従来どおりタブを切り替えるオプションもあります (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;SSH ユーザー名に &lt;code&gt;admin@target&lt;/code&gt; のような &lt;code&gt;@&lt;/code&gt; を含められます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/261&quot;&gt;#261&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Windows でフォントスムージングが無効でもターミナルのテキストが鮮明に表示されます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/277&quot;&gt;#277&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;全項目は &lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v0.1.3&quot;&gt;リリースノート&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows 11 で手動検証済み: Cascadia Mono、独自配色、貼り付けプレビュー、root への昇格。&lt;/li&gt;
+&lt;li&gt;現時点で自動テストのみ: 確認なしの終了、中央クリック、Ctrl+C と Ctrl+V、Ctrl+PgUp と Ctrl+PgDn、表示とパネルの記憶、セッション順序、RDP キープアライブ、ユーザー名の &lt;code&gt;@&lt;/code&gt;、Ctrl + ホイールのズーム、鮮明なテキスト、Linux のフォント選択、更新通知。&lt;/li&gt;
+&lt;li&gt;選択範囲のスクロール (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/275&quot;&gt;#275&lt;/a&gt;): ユーザーが動作すると報告しました。Shift+クリックでの選択範囲拡張は未確認です。&lt;/li&gt;
+&lt;li&gt;タブ内の VNC: macOS のみ手動検証。SSH トンネル経由は自動テストのみ。&lt;/li&gt;
+&lt;li&gt;リリースビルドは Windows 11、Windows 10 1809、Rocky Linux 9 でスモークテスト合格。macOS: 公証済み、手動未検証。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;更新&quot;&gt;更新&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; から 0.1.3 を入手してください。各ダウンロードを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください (&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;確認方法&lt;/a&gt;)。&lt;/p&gt;
+&lt;p&gt;まだ問題や不足があれば、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で議論を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間、長くても数日以内に回答します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>0.1.2 以降のユーザーの要望と対応状況</title>
+    <id>tag:myxterm.org,2026-12-13:ja/news/user-requests-after-0-1-2</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/user-requests-after-0-1-2"/>
+    <published>2026-12-13T00:00:00Z</published>
+    <updated>2026-12-13T00:00:00Z</updated>
+    <summary>0.1.2 以降、フォント、鮮明なテキスト、ズーム、VNC の要望がありました。0.1.3 向け main で実装済み、進行中、計画中、未検証の内容を紹介します。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/news/myxterm-0-1-2-mouse-and-jump-hosts&quot;&gt;0.1.2&lt;/a&gt; は 12 月 12 日に公開しました。それ以降も GitHub と Habr で多くの投稿をいただき、ありがとうございます。2026 年 12 月 13 日時点の各要望の状況です。&lt;strong&gt;0.1.3 はまだ公開していません。&lt;/strong&gt; 「追加」の全項目は &lt;code&gt;main&lt;/code&gt; のみにあります。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ターミナルのフォント、サイズ、配色&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/225&quot;&gt;#225&lt;/a&gt;、フォントは &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt; の一部、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/276&quot;&gt;PR #276&lt;/a&gt;)。設定 &amp;gt; ターミナルにフォント選択、既定フォントサイズ、アプリテーマに従わない配色があります。Automatic、Night、Day、Night HC と、新しい Slate、Sand の 2 種類です。&lt;/li&gt;
+&lt;li&gt;全 OS での &lt;strong&gt;Ctrl とマウスホイールによるズーム&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/278&quot;&gt;#278&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/283&quot;&gt;PR #283&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;更新チェックは既定で有効&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/274&quot;&gt;PR #274&lt;/a&gt;)。メタデータは署名済みで、ユーザーを識別するものはなく、無効化もできます。更新が接続中セッションを無視してアプリを再起動することは一切ありません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MyXterm タブ内の VNC、SSH トンネル経由にも対応&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/268&quot;&gt;PR #268&lt;/a&gt;)。VNC のクリップボードと保存済みパスワードは今後対応予定です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Windows でより鮮明なテキスト&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/277&quot;&gt;#277&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/283&quot;&gt;PR #283&lt;/a&gt;)。フォントスムージング無効時にテキストがぼやけていました。現在はぼかしなしで描画し、全 OS でターミナルセルを整数ピクセルに配置します。こちらも &lt;code&gt;main&lt;/code&gt; のみです。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;進行中&quot;&gt;進行中&lt;/h2&gt;
+&lt;p&gt;修正は実装済みで、プルリクエストが開いておりテスト中です。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;コマンドバーを非表示にするとウィンドウを移動できなかった (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/284&quot;&gt;PR #284&lt;/a&gt;、Habr で報告)。&lt;/li&gt;
+&lt;li&gt;Windows 10 1809 でウィンドウをドラッグできず、フォーカスを失った (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/287&quot;&gt;#287&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/290&quot;&gt;PR #290&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;1 画面分を超えるテキストの選択と、Shift+クリックによる選択範囲の拡張 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/275&quot;&gt;#275&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/291&quot;&gt;PR #291&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;a@b.com&lt;/code&gt; のようにアットマークを含む SSH ユーザー名 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/261&quot;&gt;#261&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;ファイルのリストまたはグリッド表示を記憶し、SFTP パネルが毎回開き直さないようにする (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Ctrl+PgUp と Ctrl+PgDn をタブの切り替えではなく vim に送信する設定 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;計画中&quot;&gt;計画中&lt;/h2&gt;
+&lt;p&gt;時期は未定です。&lt;a href=&quot;https://myxterm.org/ja/roadmap&quot;&gt;ロードマップ&lt;/a&gt; を参照してください。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;SSH ログイン後のログイン手順: &lt;code&gt;su -&lt;/code&gt; または &lt;code&gt;sudo -i&lt;/code&gt; で root に昇格。パスワードは OS キーチェーンから取得し、セッションファイルには一切含めません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/292&quot;&gt;#292&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;リモートマシンがアイドル時にロックされないようにする RDP キープアライブ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/288&quot;&gt;#288&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;ファイルパネルから外部エディターでリモートファイルを編集 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/270&quot;&gt;#270&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;中央クリックで新しいタブに接続を開く (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/259&quot;&gt;#259&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;ANSI パレット (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/238&quot;&gt;#238&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;セッションの手動並べ替え (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/228&quot;&gt;#228&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;閉じる確認をスキップするオプション (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/227&quot;&gt;#227&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;複数行の貼り付け前にクリップボードのテキストを表示 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/226&quot;&gt;#226&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Termius のように、タブを現在のタブへドラッグして両方を横に並べる (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;全コマンドのログ記録 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;設定での完全なキー割り当て変更 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;iOS と Android 向けモバイルアプリはデスクトップ版が安定し、機能が揃った後に対応します。&lt;/p&gt;
+&lt;h2 id=&quot;報告者からの回答待ち&quot;&gt;報告者からの回答待ち&lt;/h2&gt;
+&lt;p&gt;0.1.2 の 3 件の修正について、報告してくださった方からの確認が必要です。SSH パスワードによるサインイン (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/208&quot;&gt;#208&lt;/a&gt;)、COM ポートのフリーズ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/217&quot;&gt;#217&lt;/a&gt;)、小画面でのウィンドウ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/221&quot;&gt;#221&lt;/a&gt;)。0.1.2 で動作するようになりましたか？ Issue に短いコメントを添えていただくだけで十分です。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;p&gt;0.1.3 のほとんどの項目は自動テストのみです。公開前に Windows と Linux で手動テストを行います。それまで未検証として扱ってください。&lt;/p&gt;
+&lt;h2 id=&quot;フィードバックをお寄せください&quot;&gt;フィードバックをお寄せください&lt;/h2&gt;
+&lt;p&gt;問題や不足があれば、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;するか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussion&lt;/a&gt; を始めてください。通常は数時間から数日で修正します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.2: mc と vim のマウス操作、踏み台ホストの維持</title>
+    <id>tag:myxterm.org,2026-12-12:ja/news/myxterm-0-1-2-mouse-and-jump-hosts</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/myxterm-0-1-2-mouse-and-jump-hosts"/>
+    <published>2026-12-12T00:00:00Z</published>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <summary>MyXterm 0.1.2 は mc、htop、vim、tmux のマウス操作、~/.ssh/config の踏み台ホストを維持し、0.1.0 以降のユーザー報告を修正します。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.2&quot;&gt;MyXterm v0.1.2&lt;/a&gt; を GitHub で公開しました。&lt;a href=&quot;https://myxterm.org/ja/news/myxterm-0-1-1-terminal-scrollbar&quot;&gt;0.1.1&lt;/a&gt; 以降のユーザーの報告を修正しています。投稿してくださった皆さま、また &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/196&quot;&gt;#196&lt;/a&gt; のテスト付き修正を送ってくださったユーザーに感謝します。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ターミナルプログラムでのマウス操作。&lt;/strong&gt; Midnight Commander、htop、&lt;code&gt;mouse=a&lt;/code&gt; を指定した vim、tmux がマウスを要求すると、クリック、ドラッグ、ホイールを受け取ります (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/220&quot;&gt;#220&lt;/a&gt;)。従来どおりのテキスト選択やスクロールバックは &lt;strong&gt;Shift&lt;/strong&gt; を押しながら行います。Windows 11、Linux、macOS で手動確認済みです。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ウィンドウのサイズと位置を記憶&lt;/strong&gt; し、以前と同じく最大化または全画面で復元します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MobaXterm インポートの RDP と VNC セッション&lt;/strong&gt;、ホスト、ポート、ユーザー名 (RDP)、フォルダー、コメントを含みます。SSH ゲートウェイまたは RD ゲートウェイの背後にあるセッションは理由付きでスキップします。パスワードは引き続き一切インポートしません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;~/.ssh/config&lt;/code&gt; のホストは、&lt;code&gt;ProxyCommand&lt;/code&gt;、&lt;code&gt;Host *.lab&lt;/code&gt; などのワイルドカードブロック、&lt;code&gt;Match&lt;/code&gt; ブロックで踏み台を設定していると迂回していました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/205&quot;&gt;#205&lt;/a&gt;)。各ホストは &lt;code&gt;ssh&lt;/code&gt; と同様に解決します。MyXterm が経路を確定できないホストはインポートせず、通知に名前を示します。&lt;/li&gt;
+&lt;li&gt;標準の bash など、シェルが OSC 7 でフォルダーを報告しない場合、ファイルパネルはターミナルフォルダーに追従しませんでした (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/207&quot;&gt;#207&lt;/a&gt;)。Linux サーバーでは Enter を押すと専用チャネルでサーバーに問い合わせます。ターミナルには何も入力しません。&lt;/li&gt;
+&lt;li&gt;資格情報が保存された MobaXterm セッションのインポートでユーザー名が &lt;code&gt;[admin]&lt;/code&gt; となっていました。現在は &lt;code&gt;admin&lt;/code&gt; です。&lt;/li&gt;
+&lt;li&gt;サインイン拒否時にはサーバーが提示した方式を表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/208&quot;&gt;#208&lt;/a&gt;)。報告された失敗については調査中です。&lt;/li&gt;
+&lt;li&gt;設定と他のツールページはウィンドウより高い場合にスクロールします (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/203&quot;&gt;#203&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;小画面や拡大表示では最初のウィンドウのタイトルバーが画面上端の外にありました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/221&quot;&gt;#221&lt;/a&gt;)。ウィンドウが収まるようになりました。&lt;/li&gt;
+&lt;li&gt;ダークとハイコントラストテーマでトンネルページの一部テキストが黒でした (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/219&quot;&gt;#219&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;システム OpenSSH の SSH タブが「too long for Unix domain socket」で終了する場合がありました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/196&quot;&gt;#196&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;リモートデスクトップライセンス付き Windows Server への RDP が「invalid securityHeaderFlags」で失敗しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/199&quot;&gt;#199&lt;/a&gt;)。該当サーバーで手動確認済みです。&lt;/li&gt;
+&lt;li&gt;Microsoft Store パッケージは Store の仮想化ポリシーに従い (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/209&quot;&gt;#209&lt;/a&gt;)、Windows 11 が必要になりました。Windows 10 では .msi、zip、winget のパッケージを使用してください。&lt;/li&gt;
+&lt;li&gt;Windows の COM ポートで入力するとデータを待っている間に止まっていました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/217&quot;&gt;#217&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;ウィンドウの X ボタンで閉じる場合も終了操作と同様にセッションログを完成させます。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;全項目は &lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v0.1.2&quot;&gt;リリースノート&lt;/a&gt; にあり、P-521 署名コードのセキュリティ更新も含まれます。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows のシリアル、ソケット修正、小画面への収まり: 自動テストのみ。&lt;/li&gt;
+&lt;li&gt;mc、htop、vim、tmux 上の Shift+ドラッグによる選択: 自動テストのみ。&lt;/li&gt;
+&lt;li&gt;ウィンドウのサイズと位置: macOS と最大化した Linux で手動確認済み。Windows では未確認。&lt;/li&gt;
+&lt;li&gt;2 種類のインポート: テストファイルで手動確認済み。実際の踏み台ホスト経由では未検証。&lt;/li&gt;
+&lt;li&gt;ターミナルのフォルダーに追従: Check Point では未検証。&lt;/li&gt;
+&lt;li&gt;トンネルの色: Linux で完全には確認していません。&lt;/li&gt;
+&lt;li&gt;Store パッケージ: Store からのインストールは未実施。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;更新&quot;&gt;更新&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; から 0.1.2 を入手してください。各ダウンロードを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください (&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;確認方法&lt;/a&gt;)。&lt;/p&gt;
+&lt;p&gt;まだ問題や不足があれば、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で議論を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間、長くても数日以内に回答します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Mac 用 MobaXterm？ macOS の MyXterm 0.1.0</title>
+    <id>tag:myxterm.org,2026-12-11:ja/news/macos-what-works</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/macos-what-works"/>
+    <published>2026-12-11T00:00:00Z</published>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>MobaXterm は Windows 専用。MyXterm 0.1.0 は Mac 向け無料の SFTP 対応 SSH クライアントです。公証済み .dmg または Homebrew、~/.ssh/config、キーチェーン、タブ内 RDP に対応。</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hosts-dark.png&quot; alt=&quot;PROD、STG、LAB とタグ付けされた保存済みセッションがある Mac のホストページ、ダークテーマ。&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MobaXterm は Windows 用プログラムなので Mac 用 MobaXterm はありません。MyXterm は Mac で開発された無料のオープンソース代替製品、SFTP ブラウザー付き SSH クライアントです。0.1.0 は Apple silicon 搭載 Mac と、別パッケージを使った Intel Mac で動作します。動作する機能、インストール方法、未検証の点を紹介します。Gatekeeper からシリアルデバイス名まで、詳細は新しいガイド &lt;a href=&quot;https://myxterm.org/ja/articles/myxterm-on-macos&quot;&gt;macOS の MyXterm&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h2 id=&quot;インストール&quot;&gt;インストール&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Homebrew:&lt;/strong&gt; &lt;code&gt;brew install --cask adramelech/tap/myxterm&lt;/code&gt;、更新は &lt;code&gt;brew upgrade --cask myxterm&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ディスクイメージ:&lt;/strong&gt; &lt;a href=&quot;https://myxterm.org/ja/download-macos&quot;&gt;ダウンロードページ&lt;/a&gt; の &lt;code&gt;.dmg&lt;/code&gt; を利用し、MyXterm を Applications にドラッグします。同じアプリの &lt;code&gt;.zip&lt;/code&gt; も用意しています。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;アプリは Developer ID で署名済みで Apple による公証も済んでいるため、macOS はインターネットからダウンロードしたアプリを開くか 1 回だけ確認します。引き続き &lt;code&gt;shasum -a 256&lt;/code&gt; でファイルを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合できます。&lt;/p&gt;
+&lt;h2 id=&quot;動作する機能&quot;&gt;動作する機能&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH&lt;/strong&gt; は既定でシステムの OpenSSH を使用するため、&lt;code&gt;~/.ssh/config&lt;/code&gt;、エージェント、鍵はターミナルと同様に機能します。&lt;code&gt;~/.ssh/config&lt;/code&gt; のホストはサイドバーに表示します。組み込みエンジンはセッションごとに選択可能です。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ファイルと Commander:&lt;/strong&gt; 同じ接続でターミナル横に SFTP を表示し、Mac とサーバー間で 2 パネルコピーを行えます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;パスワード&lt;/strong&gt; はログインキーチェーンに保持し、iCloud に同期せず、ファイルには一切保存しません。パスワード欄にキーボードフォーカスがある間は Secure Keyboard Entry が有効です。&lt;/li&gt;
+&lt;li&gt;⌘ を使う &lt;strong&gt;ショートカット&lt;/strong&gt;、ネイティブメニューバー、任意で Option を Meta として使用。&lt;/li&gt;
+&lt;li&gt;タブ内の &lt;strong&gt;リモートデスクトップ&lt;/strong&gt; (まだ実験的機能)。Windows サーバーのデスクトップを SSH セッションの横に表示できます。VNC は画面共有で開きます。組み込み VNC タブは &lt;a href=&quot;https://myxterm.org/ja/roadmap&quot;&gt;ロードマップ&lt;/a&gt; にあります。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;/dev/cu.*&lt;/code&gt; デバイスでの &lt;strong&gt;シリアルコンソール&lt;/strong&gt; と XQuartz を使った X11 転送。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;これらのスクリーンショットは 12 月 6 日、macOS からプロジェクトのラボマシンに接続したときのものです。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows-1-0.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows-1-0.png&quot; width=&quot;1434&quot; height=&quot;952&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm タブ内のリモートデスクトップ経由の Windows 11 デスクトップ&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;既知の制約&quot;&gt;既知の制約&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Intel パッケージは CI で起動したのみで手動未検証です。macOS 26 より前のバージョンでは何もテストしていません。&lt;/li&gt;
+&lt;li&gt;X11 転送は一部対応で、リモートデスクトップタブはまだ GNOME Remote Desktop に接続できません。&lt;/li&gt;
+&lt;li&gt;ターミナルのズームは再起動後に記憶されません。&lt;/li&gt;
+&lt;li&gt;シリアルは仮想ポートペアでテストしましたが、実際の USB アダプターでは未検証です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;フィードバックをお寄せください&quot;&gt;フィードバックをお寄せください&lt;/h2&gt;
+&lt;p&gt;Mac で異常な動作があれば、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussion&lt;/a&gt; を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue&lt;/a&gt; を作成してください。ほとんどの修正は数時間から数日で行います。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Linux 用 MobaXterm？ Linux の MyXterm 0.1.0</title>
+    <id>tag:myxterm.org,2026-12-09:ja/news/linux-what-works</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/linux-what-works"/>
+    <published>2026-12-09T00:00:00Z</published>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <summary>MobaXterm は Windows 専用。MyXterm 0.1.0 は Linux 向け無料の SFTP 対応 SSH クライアントです。.deb、.rpm、AppImage、Wayland、X11、キーリング、シリアルポートに対応。</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hosts-dark.png&quot; alt=&quot;PROD、STG、LAB とタグ付けした保存済みセッションがある Linux のホストページ、ダークテーマ。&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MobaXterm は Windows 用プログラムなので Linux 用 MobaXterm はありません。MyXterm は無料のオープンソース代替製品で、SFTP ブラウザー付き SSH クライアントです。0.1.0 は Vulkan ドライバーを備えた x64 Linux デスクトップの Wayland または X11 上で動作します。動作する機能、インストール方法、未検証の点を紹介します。ウィンドウのルールから &lt;code&gt;dialout&lt;/code&gt; グループまで、詳細は新しいガイド &lt;a href=&quot;https://myxterm.org/ja/articles/myxterm-on-linux&quot;&gt;Linux の MyXterm&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h2 id=&quot;インストール&quot;&gt;インストール&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Debian、Ubuntu、Mint、Pop!_OS:&lt;/strong&gt; &lt;code&gt;sudo apt install ./myxterm_&amp;lt;ver&amp;gt;_amd64.deb&lt;/code&gt;。apt がローカルファイルを使うよう &lt;code&gt;./&lt;/code&gt; は残してください。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Fedora、RHEL と互換ディストリビューション、openSUSE:&lt;/strong&gt; &lt;code&gt;sudo dnf install ./myxterm-&amp;lt;ver&amp;gt;-1.x86_64.rpm&lt;/code&gt;、または同じファイルを &lt;code&gt;sudo zypper install&lt;/code&gt; でインストールします。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;その他:&lt;/strong&gt; AppImage (FUSE または &lt;code&gt;--appimage-extract-and-run&lt;/code&gt; が必要)、またはプログラム横のフォルダーにデータを保持するポータブル &lt;code&gt;.tar.gz&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;パッケージはまだ GPG 署名されていません。&lt;code&gt;sha256sum -c SHA256SUMS --ignore-missing&lt;/code&gt; で確認してください。全ファイルは &lt;a href=&quot;https://myxterm.org/ja/download-linux&quot;&gt;ダウンロードページ&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;p&gt;CI は毎晩新しいコンテナーでパッケージのインストール、起動、アップグレード、削除を行います。&lt;code&gt;.deb&lt;/code&gt; は Ubuntu 22.04、24.04、26.04、Debian 12、&lt;code&gt;.rpm&lt;/code&gt; は Rocky Linux 9、AlmaLinux 9、Fedora、AppImage は Ubuntu 24.04 で検証します。手動では Ubuntu 26.04 の GNOME デスクトップの Wayland と X11 で MyXterm を実行しました。&lt;/p&gt;
+&lt;h2 id=&quot;動作する機能&quot;&gt;動作する機能&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH&lt;/strong&gt; は既定でシステムの OpenSSH を使用するため、&lt;code&gt;~/.ssh/config&lt;/code&gt;、エージェント、鍵がターミナルと同様に機能します。&lt;code&gt;~/.ssh/config&lt;/code&gt; のホストはサイドバーに一覧表示します。組み込みエンジンはセッションごとに選択可能です。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ファイルと Commander:&lt;/strong&gt; 同じ接続の SFTP と、このコンピューターとサーバー間の 2 パネルコピー。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;パスワード&lt;/strong&gt; は Secret Service (GNOME Keyring、KWallet、KeePassXC) に保持します。いずれもなければ MyXterm はその旨を表示し、ファイルへフォールバックすることはありません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;シリアルコンソール:&lt;/strong&gt; 自分を &lt;code&gt;dialout&lt;/code&gt; グループ (Arch は &lt;code&gt;uucp&lt;/code&gt;) に 1 回追加し、再ログインしてください。&lt;/li&gt;
+&lt;li&gt;タブ内の &lt;strong&gt;リモートデスクトップ&lt;/strong&gt; (まだ実験的機能) は xrdp と Windows サーバーに対応。好みに応じて Remmina または FreeRDP を使用できます。VNC は vncviewer または Remmina で開き、組み込み VNC タブは &lt;a href=&quot;https://myxterm.org/ja/roadmap&quot;&gt;ロードマップ&lt;/a&gt; にあります。&lt;/li&gt;
+&lt;li&gt;GNOME Terminal と同様に Ctrl+Shift を用いる &lt;strong&gt;ショートカット&lt;/strong&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;これらのスクリーンショットは 12 月 6 日の Linux デスクトップで、同じコンピューターに SSH 接続したものです。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;2 つのターミナルペインに分割したタブ&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;既知の制約&quot;&gt;既知の制約&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;x64 のみ、GPG 署名なし、apt や dnf リポジトリはまだありません。&lt;/li&gt;
+&lt;li&gt;Wayland は X11 より確認範囲が少なく、GNOME 以外のデスクトップは手動未検証です。&lt;/li&gt;
+&lt;li&gt;リモートデスクトップタブは GNOME Remote Desktop にまだ接続できず、X11 転送は一部対応です。&lt;/li&gt;
+&lt;li&gt;実際のアダプターを用いたシリアルや、IBus、fcitx5 などの入力メソッドは Linux で未検証です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;フィードバックをお寄せください&quot;&gt;フィードバックをお寄せください&lt;/h2&gt;
+&lt;p&gt;別のディストリビューションやデスクトップを使っていますか？ 結果をお聞かせください。&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussion&lt;/a&gt; を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue&lt;/a&gt; を作成してください。ほとんどの修正は数時間から数日で行います。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Windows 向け無料 SSH クライアント: MyXterm 0.1.0</title>
+    <id>tag:myxterm.org,2026-12-08:ja/news/windows-what-works</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/windows-what-works"/>
+    <published>2026-12-08T00:00:00Z</published>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0 は Windows 10 と 11 向け無料の SFTP 対応 SSH クライアントです。MSI、zip、Scoop、PowerShell と WSL タブ、RDP、未検証事項。</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-hosts-dark.png&quot; alt=&quot;PROD、STG、LAB とタグ付けした保存済みセッションがある Windows 11 のホストページ、ダークテーマ。&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MyXterm 0.1.0 は x64 PC の Windows 10 と 11 向け無料のオープンソース SSH クライアントで、SFTP ブラウザーを備えます。この記事は概要であり、動作する機能、インストール方法、未検証事項を紹介します。WSL タブから COM ポートまで、詳細は新しいガイド &lt;a href=&quot;https://myxterm.org/ja/articles/myxterm-on-windows&quot;&gt;Windows の MyXterm&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h2 id=&quot;インストール&quot;&gt;インストール&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;インストーラー:&lt;/strong&gt; &lt;code&gt;.msi&lt;/code&gt; は全ユーザー向けに &lt;code&gt;C:\Program Files\MyXterm&lt;/code&gt; へインストールし、その場でアップグレードします。サイレントインストールは &lt;code&gt;msiexec /i &amp;lt;file&amp;gt;.msi /qn&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ポータブル版:&lt;/strong&gt; &lt;code&gt;.zip&lt;/code&gt; はインストーラーや管理者権限が不要です。セッション、設定、信頼済みホストは &lt;code&gt;myxterm.exe&lt;/code&gt; 横の &lt;code&gt;data&lt;/code&gt; フォルダーに保持されるため、USB メモリからも起動できます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Scoop:&lt;/strong&gt; &lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket&lt;/code&gt; の後に &lt;code&gt;scoop install myxterm/myxterm&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store:&lt;/strong&gt; 12 月 4 日に提出し、まだ認定審査中です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Windows ファイルはまだコード署名されていないため、SmartScreen は「Windows によって PC が保護されました」と表示します。ファイルを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してから &lt;strong&gt;詳細情報&lt;/strong&gt; と &lt;strong&gt;実行&lt;/strong&gt; を選択します。全ファイルは &lt;a href=&quot;https://myxterm.org/ja/download-windows&quot;&gt;ダウンロードページ&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h2 id=&quot;動作する機能&quot;&gt;動作する機能&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ローカルタブ:&lt;/strong&gt; 既定で PowerShell 7 または Windows PowerShell。シェル選択で cmd、Git Bash、MSYS2、Cygwin、すべての WSL ディストリビューションに対応。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH:&lt;/strong&gt; Windows の OpenSSH クライアントはペイン間で 1 接続を共有できないため、組み込みエンジンが既定です。システムの OpenSSH はセッションごとに選択できます。ホスト鍵は初回接続時に確認し、OpenSSH と同じ &lt;code&gt;known_hosts&lt;/code&gt; ファイルに保持します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ファイルと Commander:&lt;/strong&gt; 同じ接続でターミナル横に SFTP を表示し、PC とサーバー間で 2 パネルコピー。&lt;/li&gt;
+&lt;li&gt;タブ内の &lt;strong&gt;リモートデスクトップ&lt;/strong&gt; (まだ実験的機能)。好みに応じてリモートデスクトップ接続でも開けます。VNC は VNC ビューアーで開き、組み込み VNC タブは &lt;a href=&quot;https://myxterm.org/ja/roadmap&quot;&gt;ロードマップ&lt;/a&gt; にあります。COM ポート上のシリアルコンソールにも対応。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;パスワード&lt;/strong&gt; は Windows 資格情報マネージャーに保持し、ファイルには一切保存しません。&lt;/li&gt;
+&lt;li&gt;Windows Terminal と同様に Ctrl+Shift を使う &lt;strong&gt;ショートカット&lt;/strong&gt;。@ や { などの AltGr 文字はターミナルで機能します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;0.1.0-rc.1 以降の各リリースは公開前に Windows 11 と Windows Server 2022 で SSH、SFTP、リモートデスクトップを含む手動テストを行いました。リリース候補版 5 ではインストーラー、PowerShell と cmd タブ、分割、鍵を使った SSH、SFTP、ポート転送、SOCKS プロキシを検証しました。これらのスクリーンショットは 12 月 6 日の Windows 11 で、同じ PC に SSH 接続したものです。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-terminal-split-dark.png&quot; width=&quot;1120&quot; height=&quot;578&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;1 つのタブに 2 つの PowerShell ペイン、両方とも LOCAL と表示&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;SHA256 フィンガープリントと、信頼して保存、1 回だけ信頼、キャンセルのボタンを備えた新しいホスト鍵カード&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-files-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;SSH ターミナルと横のファイルパネル (SFTP)&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-commander-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: この PC とサーバーを並べて表示、検証済みコピー&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;PROD タブを閉じる前に確認&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;既知の制約&quot;&gt;既知の制約&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;コード署名はまだなく、ARM64 ビルドもありません。&lt;/li&gt;
+&lt;li&gt;Windows で手動未検証: 実際のアダプターによるシリアル、X11 転送、125 % と 150 % の表示倍率、アプリ内からの更新。&lt;/li&gt;
+&lt;li&gt;Shift と句読点キーのショートカットは US 配列に従います。ドイツ語配列では Ctrl+Shift+, で設定を開けません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;フィードバックをお寄せください&quot;&gt;フィードバックをお寄せください&lt;/h2&gt;
+&lt;p&gt;問題やお使いの PC で異なる動作があれば、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussion&lt;/a&gt; を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue&lt;/a&gt; を作成してください。ほとんどの修正は数時間から数日で行います。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>本番環境の安全性: どのホストに接続中かを知る</title>
+    <id>tag:myxterm.org,2026-12-07:ja/news/production-safety</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/production-safety"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>MyXterm の本番環境表示: 全ペインの識別バー、文字での PROD 表示、「PROD に接続」のヒント、Enter だけでは通過できない確認。</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/crops/hosts-detail.png&quot; alt=&quot;MyXterm のホストページ。ユーザー、アドレス、PROD または STG タグ付きの保存済みセッションカード。&quot;&gt;&lt;/p&gt;
+&lt;p&gt;ターミナルの事故の多くは特殊なものではありません。正しいコマンドを間違ったウィンドウに入力してしまいます。MyXterm は「これはどのホストか、本番環境なのか」を、色だけに頼らずインターフェースのあらゆる場所で答えるべき質問として扱います。以下のほとんどは 2026 年 11 月 27 日と 28 日に追加しました。&lt;/p&gt;
+&lt;h2 id=&quot;識別バー&quot;&gt;識別バー&lt;/h2&gt;
+&lt;p&gt;全ターミナルペインには非表示にできない識別バーがあります。11 月 28 日以降、塗りつぶした環境バッジ (PROD、STG、LAB、または独自ラベル) とその色の帯が先頭にあり、その後にホストとホップが続きます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c281596&quot;&gt;c281596&lt;/a&gt;)。12 月 3 日以降、色付きの独自ラベルを定義でき、本番環境扱いのラベルにはすべての PROD 保護が適用されます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;)。分割タブでは各ペインが専用バーを持ちます。タブ自体には含まれるペインの最も厳しい環境が表示されるため、本番ペインが 1 つあれば本番環境と表示されます。&lt;/p&gt;
+&lt;p&gt;Telnet セッションは暗号化されていないと示す警告バッジを維持します。&lt;/p&gt;
+&lt;h2 id=&quot;選択と接続は別&quot;&gt;選択と接続は別&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;ホストページで 1 回クリックするとカードを選択します。ダブルクリックまたは Enter で接続します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8b14f13&quot;&gt;8b14f13&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;本番ホストを選択するとステータスバーに識別情報と赤い &lt;strong&gt;↩ PROD に接続&lt;/strong&gt; のヒントを文字で表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8cda239&quot;&gt;8cda239&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;コマンドパレットはフィルター結果がちょうど 1 件の保存済みホストの場合にのみ事前選択し、本番ホストは一切事前選択しません。Enter で本番に接続する場合、フッターに「PROD に接続」と表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/326babf&quot;&gt;326babf&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b5bf93a&quot;&gt;b5bf93a&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;enter-だけでは通過できない確認&quot;&gt;Enter だけでは通過できない確認&lt;/h2&gt;
+&lt;p&gt;本番環境の確認カードには Enter の既定操作がなく、反射的に Enter を押しても何も起きません。Tab で全ボタンに移動でき、Enter でフォーカスされたボタンのみを押します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;)。ほとんどのカードは危険なボタンを 2 回押す必要もあります。このルールは次の事項に適用されます。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;接続中のセッションを含むタブやペインを閉じる (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/258fce5&quot;&gt;258fce5&lt;/a&gt;)&lt;/li&gt;
+&lt;li&gt;ファイルパネルの上書き、削除、アクセス権変更 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/7ffb76b&quot;&gt;7ffb76b&lt;/a&gt;)&lt;/li&gt;
+&lt;li&gt;2 パネル Commander のコピー、移動、削除 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/f6e63d2&quot;&gt;f6e63d2&lt;/a&gt;)&lt;/li&gt;
+&lt;li&gt;切断された本番ペインの再接続。Enter では何も起きず、R または再接続を 2 回押す必要があります (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/bcb06b5&quot;&gt;bcb06b5&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;)&lt;/li&gt;
+&lt;li&gt;本番セッションでの新しいホスト鍵の信頼 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/fef3cb5&quot;&gt;fef3cb5&lt;/a&gt;)&lt;/li&gt;
+&lt;li&gt;PROD と記された RDP または VNC セッションを開く (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/5c7f4b9&quot;&gt;5c7f4b9&lt;/a&gt;)&lt;/li&gt;
+&lt;li&gt;本番ペインへの貼り付け: 改行でコマンドが実行されるため、改行を含む貼り付けはすべて事前に確認します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;一部の操作は既定で本番環境を除外します。マルチ入力 (タブ内の全ペインに一度に入力) は明示的な 2 回目のクリックで含めるまで PROD ペインをスキップします (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/cd56c0b&quot;&gt;cd56c0b&lt;/a&gt;)。トンネルは経由ホストを自動選択せず、PROD ホスト経由で自動起動することは一切ありません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/737b696&quot;&gt;737b696&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/387de43&quot;&gt;387de43&lt;/a&gt;)。本番セッションを含むフォルダーの「すべて開く」は事前に確認します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/4b07f1b&quot;&gt;4b07f1b&lt;/a&gt;)。&lt;/p&gt;
+&lt;p&gt;本番セッションの一部の編集は正確な変更を表示し、2 回目の保存が必要です。接続先の変更 (ホスト、ユーザー、ポート、踏み台ホスト、鍵、資格情報)、エージェント転送の有効化、環境の格下げです (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b4ff64b&quot;&gt;b4ff64b&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;ルールの記載場所&quot;&gt;ルールの記載場所&lt;/h2&gt;
+&lt;p&gt;ルールは全機能が従うべき UI 仕様の本番環境安全性セクション (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;) に基づきます。2026 年 11 月 28 日時点では、たとえば本番ペインのログ記録を強制するポリシーファイルはまだありません。計画中です。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.1: ターミナルにスクロールバーを追加</title>
+    <id>tag:myxterm.org,2026-12-07:ja/news/myxterm-0-1-1-terminal-scrollbar</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/myxterm-0-1-1-terminal-scrollbar"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>長い出力にスクロールバーがないというユーザー報告を受け、MyXterm 0.1.1 はターミナルのスクロールバーと Shift+PgUp / Shift+PgDn によるスクロールバックを追加しました。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; を GitHub で公開しました。&lt;a href=&quot;https://myxterm.org/ja/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; の小規模な更新です。ターミナルにスクロールバーを追加し、Windows の新規タブでは空の履歴から開始せず、スクロールバーのつまみは押したままのドラッグに追従します。&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;Issue #175 でスクロールバーがないことを報告&lt;/a&gt;してくださったユーザーに感謝します。出力が 1 画面を超えると、現在位置を示すものやドラッグできるものがありませんでした。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ターミナル右端のスクロールバー。&lt;/strong&gt; 出力上に描画される細いオーバーレイなので、ターミナルのサイズと列数は維持されます。スクロール中、スクロールバックを表示中、ポインターを重ねている間に表示され、約 1 秒後に非表示になります。&lt;/li&gt;
+&lt;li&gt;スクロールバック内の移動は &lt;strong&gt;スクロールバーをドラッグ&lt;/strong&gt;、1 ページ移動は &lt;strong&gt;トラックをクリック&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;全 OS で &lt;strong&gt;Shift+PgUp と Shift+PgDn&lt;/strong&gt; によるスクロールバックの 1 ページ移動。vim、less、htop などの全画面プログラムではキーはプログラムに届き、スクロールバーは描画されません。Shift+Home と Shift+End は PowerShell の行エディターが使うため、意図的に割り当てていません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Intel Mac パッケージ&lt;/strong&gt; は Apple silicon 版とともにリリースワークフロー自身で生成するようになりました。0.1.0 リリースにも同じソースからタグ付け後に追加したものを含みます。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;1 画面を超える出力にはスクロールバーもキーボードでのスクロールバック手段もありませんでした (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Windows の新規ローカルタブでは、コンソールが起動時に空の画面を消去するとターミナルが空行を履歴に残すため、何も実行していないのに全高のスクロールバーが表示されました。プログラムが書いていない空行だけの履歴を破棄するようになり、全 OS の新規タブに履歴はありません (BUG-093)。&lt;/li&gt;
+&lt;li&gt;ボタンを押していない状態としてポインターの移動が報告された場合 (リモートデスクトップセッションや自動化ツールからの入力)、最初のそのような移動でドラッグが終了してしまい、スクロールバーのつまみをドラッグしても動きませんでした。ボタンを離すまでつまみがポインターに追従するようになりました (BUG-094)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;その他のユーザー向け変更はありません。0.1.0 以降の他のコミットはテスト、CI、Web サイトに関するものです。&lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v0.1.1&quot;&gt;リリースノート&lt;/a&gt; に項目を記載しており、&lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v0.1.0-limitations&quot;&gt;0.1.0 の既知の制約&lt;/a&gt; は引き続き該当します。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;全 OS のスクロールバーと Shift+PgUp / Shift+PgDn の手動確認。現時点では自動テストのみです。&lt;/li&gt;
+&lt;li&gt;どの OS でもつまみのドラッグの手動確認。自動テスト済みです。&lt;/li&gt;
+&lt;li&gt;Windows での新規タブ修正の手動確認。CI の実 Windows コンソールを含む自動テスト済みです。&lt;/li&gt;
+&lt;li&gt;Intel Mac での Intel Mac パッケージ。CI で起動したのみです。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;更新&quot;&gt;更新&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; から 0.1.1 を入手してください。無料のオープンソースで、アカウントやテレメトリーはありません。各ダウンロードを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください (&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;確認方法&lt;/a&gt;)。&lt;/p&gt;
+&lt;p&gt;ターミナルにまだ不足する機能がありますか？ &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で議論を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間、長くても数日以内に回答し、このような修正は当日中に追加できる場合もあります。今後は &lt;a href=&quot;https://myxterm.org/ja/roadmap&quot;&gt;ロードマップ&lt;/a&gt; を参照してください。次のリリースでは組み込み VNC タブを予定しています。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0、最初の安定版</title>
+    <id>tag:myxterm.org,2026-12-06:ja/news/myxterm-0-1-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/myxterm-0-1-0"/>
+    <published>2026-12-06T00:00:00Z</published>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0 は最初の安定版です。5 つのリリース候補版とその後の修正をすべて含み、既知の制約も紹介します。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0&quot;&gt;MyXterm v0.1.0&lt;/a&gt; を GitHub で公開しました。最初の安定版です。macOS、Windows 11、Linux でテストした 5 つのリリース候補版と、&lt;a href=&quot;https://myxterm.org/ja/news/release-candidate-5&quot;&gt;RC5&lt;/a&gt; 以降にマージされた全修正を含みます。無料のオープンソースで、アカウントやテレメトリーはありません。安定版はすべて完成したという意味ではなく、既知の制約は以下のとおりです。&lt;/p&gt;
+&lt;h2 id=&quot;インストールや更新&quot;&gt;インストールや更新&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Mac (Apple silicon):&lt;/strong&gt; &lt;code&gt;brew install --cask adramelech/tap/myxterm&lt;/code&gt;、または &lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; の &lt;code&gt;.dmg&lt;/code&gt;。アプリは署名済みで Apple による公証も済んでいます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows (x64):&lt;/strong&gt; &lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket&lt;/code&gt; の後に &lt;code&gt;scoop install myxterm/myxterm&lt;/code&gt;、または &lt;code&gt;.msi&lt;/code&gt; やポータブル &lt;code&gt;.zip&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux (x64):&lt;/strong&gt; &lt;code&gt;.deb&lt;/code&gt;、&lt;code&gt;.rpm&lt;/code&gt;、AppImage、または &lt;code&gt;.tar.gz&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;リリース候補版は &lt;strong&gt;プレビュービルドを含める&lt;/strong&gt; がオンかオフかにかかわらず、自動で 0.1.0 に更新します。0.1.0 をインストールすると、そのスイッチを有効にしない限り安定版に追従します。各ダウンロードを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください (&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;確認方法&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;rc5-以降の追加&quot;&gt;RC5 以降の追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;サイズ変更可能な分割: ペイン間の線をドラッグ。各ペインに分割と閉じるボタンを配置。&lt;/li&gt;
+&lt;li&gt;Windows で Scoop によるインストール。Scoop のコピーは更新を Scoop に任せます。&lt;/li&gt;
+&lt;li&gt;拒否された保存済みパスワードのサインインカードからの更新、独自の環境名。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;rc5-以降の修正&quot;&gt;RC5 以降の修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;入力で新しいホスト鍵カードに応答することはできなくなりました。カードには 1 文字ショートカットがなく、表示と同時に押されたキーは保留されます。&lt;/li&gt;
+&lt;li&gt;MyXterm 独自のフォームに入力したパスワードは安全なフィールドのみを経由します。&lt;/li&gt;
+&lt;li&gt;パスワード欄は入力したものを正確に保持します。&lt;/li&gt;
+&lt;li&gt;RDP: 信頼済み証明書ファイルが読み取れないと接続を停止します。クリップボードのファイルサイズはコピー制限を超えず、切断は長い貼り付けより優先されます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;すべて開く&lt;/strong&gt; は待機タブにも接続し、RDP タブへ切り替えなくなり、サインイン待ちの間はアプリがスリープできます。&lt;/li&gt;
+&lt;li&gt;Windows ターミナルでの AltGr 文字、編集済みセッションに追従する PROD ガード、ホストページの PageUp と PageDown、より明確な更新チェック。&lt;/li&gt;
+&lt;li&gt;Windows と Linux: Alt と Shift の同時押しが必要なショートカットはなくなり、Alt+Shift でキーボード配列を切り替える環境でもすべて機能します。右と下への分割は Ctrl+Shift+D と Ctrl+Shift+S になりました。&lt;/li&gt;
+&lt;li&gt;全項目は &lt;a href=&quot;https://myxterm.org/ja/docs/changelog#v0.1.0&quot;&gt;リリースノート&lt;/a&gt; にあります。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;既知の制約&quot;&gt;既知の制約&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows と Linux のパッケージはコード署名されておらず、SmartScreen が警告します。Microsoft が署名する Microsoft Store 版はまだ認定審査中です。&lt;/li&gt;
+&lt;li&gt;Intel Mac ビルドはありません。&lt;/li&gt;
+&lt;li&gt;外部セキュリティ監査は未実施です。&lt;/li&gt;
+&lt;li&gt;X11 転送は一部対応。組み込み RDP クライアントはまだ GNOME Remote Desktop に接続できません (xrdp と Windows は動作)。&lt;/li&gt;
+&lt;li&gt;Windows と Linux では Shift と句読点キーのショートカットは US 配列に従います。たとえばドイツ語配列では Ctrl+Shift+, で設定を開けません。&lt;/li&gt;
+&lt;li&gt;パスワード欄は入力メソッドを受け付けません。ラテン文字配列を使ってください。&lt;/li&gt;
+&lt;li&gt;bash と zsh はペインより幅広いプロンプトをサイズ変更後に誤って再描画する場合があります。短いプロンプトで回避できます。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Intel Mac と Linux 上での入力メソッドの文字変換。&lt;/li&gt;
+&lt;li&gt;実際のインストール済みコピーでのアプリ内からの更新インストール。&lt;/li&gt;
+&lt;li&gt;RC5 以降の一部修正の Windows または Linux での手動確認。CI でテスト済みです。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;今後は &lt;a href=&quot;https://myxterm.org/ja/roadmap&quot;&gt;ロードマップ&lt;/a&gt; にあります。1.0 に向けて Windows と Linux パッケージの署名、外部セキュリティレビュー、パフォーマンス改善を予定しています。&lt;/p&gt;
+&lt;p&gt;質問や問題があれば、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で議論を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;してください。通常は数時間、長くても数日以内に回答します。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm はターミナルエミュレーターではなく接続マネージャーです</title>
+    <id>tag:myxterm.org,2026-12-05:ja/news/not-a-terminal-a-connection-manager</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/not-a-terminal-a-connection-manager"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>Ghostty、iTerm2、tmux は自分のコンピューターのシェルを改善します。MyXterm は MobaXterm と同様に、多数の他のコンピューターへの接続を管理します。</summary>
+    <content type="html">&lt;p&gt;MyXterm を初めて知ったユーザーから、Ghostty、iTerm2、WezTerm、Windows Terminal、tmux との比較をよく聞かれます。結論として、それらは優れたツールですが、解決する問題が異なります。MyXterm は MobaXterm、SecureCRT、Royal TS と同じ別カテゴリーに属します。&lt;/p&gt;
+&lt;h2 id=&quot;ターミナルエミュレーター&quot;&gt;ターミナルエミュレーター&lt;/h2&gt;
+&lt;p&gt;ターミナルエミュレーターは自分のコンピューター上のシェルを描画します。Ghostty、iTerm2、Alacritty、WezTerm、Windows Terminal は速度、フォント、色、キーボード操作で競っています。サーバーに接続する場合は他のコマンドと同様に &lt;code&gt;ssh user@host&lt;/code&gt; を入力します。ターミナルはそのサーバーが存在すること、サーバー名、必要な鍵、本番環境であることを知りません。&lt;/p&gt;
+&lt;h2 id=&quot;マルチプレクサー&quot;&gt;マルチプレクサー&lt;/h2&gt;
+&lt;p&gt;tmux と GNU Screen は 1 つのターミナルをウィンドウとペインに分け、切断後もシェルを動かし続けます。通常はサーバー自体で動作します。MyXterm 内でも問題なく機能します。SSH タブを開き、他と同様に tmux を起動してください。&lt;/p&gt;
+&lt;h2 id=&quot;接続マネージャー&quot;&gt;接続マネージャー&lt;/h2&gt;
+&lt;p&gt;接続マネージャーは逆の方向、つまり管理しているマシンの一覧から始まります。MobaXterm、SecureCRT、Royal TS がそうであり、MyXterm もそうです。MyXterm では次の機能があります。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;保存済みセッション。&lt;/strong&gt; ホストをフォルダー付きツリーと検索可能なホストページに数十件から 10,000 件まで管理できます。各ホストにプロトコル、ポート、ユーザー、鍵、オプションを保持します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;1 ウィンドウの多数のプロトコル。&lt;/strong&gt; SSH、Telnet、シリアルターミナル、RDP、VNC デスクトップをすべてタブで表示。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;シェル横のファイル。&lt;/strong&gt; 同じホストとユーザーに紐付けた SFTP パネルを SSH ターミナル横に開きます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;トンネルと踏み台ホスト。&lt;/strong&gt; ポート転送とプロキシはセッションごとに 1 回設定します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;資格情報を安全に保持。&lt;/strong&gt; 保存済みパスワードはシステムのキーチェーン (Keychain、資格情報マネージャー、Secret Service) に留まり、平文ファイルには一切保存しません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;正しいホストを常に表示。&lt;/strong&gt; 各リモートタブにはホスト名の非表示にできないバーがあります。セッションに PROD を設定するとタブにもマークし、マウス貼り付けなどの危険な操作は無効化または事前確認します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ターミナルエミュレーターはローカルシェルを改善します。接続マネージャーは多数の他のコンピューターを混同せずに作業するのに役立ちます。ネットワーク、セキュリティ、運用エンジニアは 1 日の大半を後者のツールで過ごしています。&lt;/p&gt;
+&lt;p&gt;MyXterm は macOS、Windows、Linux 向けの無料のオープンソースで、有料版はありません。MobaXterm から移行する場合は &lt;a href=&quot;https://myxterm.org/ja/mobaxterm-alternative&quot;&gt;比較ページ&lt;/a&gt; を参照して共通点と未対応項目を確認してください。ビルドは &lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;p&gt;この記事では追加はありません。MyXterm とは何かを説明しています。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;p&gt;この記事では修正はありません。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;p&gt;この記事に合わせたアプリの新機能はありません。&lt;/p&gt;
+&lt;p&gt;質問やアイデアがありますか？ &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で議論を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt; でバグを報告してください。数時間から数日以内の回答、修正を期待できます。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm が Awesome Mac に掲載</title>
+    <id>tag:myxterm.org,2026-12-05:ja/news/listed-in-awesome-mac</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/listed-in-awesome-mac"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>GitHub で 120,000 以上のスターを持つ macOS アプリの厳選一覧 Awesome Mac の Terminal Apps に MyXterm が掲載されました。</summary>
+    <content type="html">&lt;p&gt;2026 年 12 月 5 日、MyXterm が &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac&quot;&gt;Awesome Mac&lt;/a&gt; に追加されました。メンテナーと多くのコントリビューターが GitHub 上で管理する macOS アプリの厳選一覧です。120,000 以上のスターがあり、Mac 向けで最も読まれているアプリ一覧の 1 つです。利用者はインストールする価値のあるツールを探すのに使い、他のサイトやニュースレターも参照しています。&lt;/p&gt;
+&lt;p&gt;MyXterm は &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac#terminal-apps&quot;&gt;Terminal Apps&lt;/a&gt; セクションにあり、「オープンソース」と「無料」の 2 バッジが付いています。要約すると、タブ付き SSH、Telnet、シリアルターミナル、SFTP パネル、トンネル、組み込み RDP と VNC タブを備えるオープンソース SSH クライアント兼接続マネージャーです。&lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac/pull/5474&quot;&gt;プルリクエスト 5474&lt;/a&gt; で提案され、メンテナーが同日にマージしました。&lt;/p&gt;
+&lt;h2 id=&quot;掲載の意味&quot;&gt;掲載の意味&lt;/h2&gt;
+&lt;p&gt;MyXterm はまだ新しいプロジェクトです。リリース候補版は 12 月 3 日から始まり、最初の安定版は数日以内を予定しています。多くの Mac ユーザーが読む一覧に掲載されることで、SSH、RDP、ファイル転送用の無料ツールを探す人が、名前を知らなくても見つけられるようになります。&lt;/p&gt;
+&lt;p&gt;そのセクションのほとんどは、自分のコンピューター上でシェルを開くターミナルエミュレーターです。MyXterm は別の種類のツールで、保存済みホストを保持し、SSH、RDP、VNC、Telnet、シリアル接続をタブで開き、ターミナル横にリモートファイルを表示し、間違ったホストにコマンドを入力しないよう本番ホストをマークします。別の記事では &lt;a href=&quot;https://myxterm.org/ja/news/not-a-terminal-a-connection-manager&quot;&gt;ターミナルと接続マネージャーの違い&lt;/a&gt; を説明しています。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Awesome Mac の Terminal Apps セクションに &lt;strong&gt;掲載&lt;/strong&gt;。&lt;a href=&quot;https://myxterm.org&quot;&gt;myxterm.org&lt;/a&gt; と &lt;a href=&quot;https://github.com/adramelech/MyXterm&quot;&gt;ソースコード&lt;/a&gt; へのリンク付きです。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;p&gt;この記事では修正はありません。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;p&gt;この記事に合わせたアプリの新機能はありません。macOS ビルドは署名済みで Apple による公証も済んでいます。Windows と Linux のビルドは &lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;p&gt;Awesome Mac で MyXterm を見つけた方、ようこそ。&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で議論を始めるか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt; でバグを報告してください。数時間から数日以内の回答、修正を期待できます。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Windows で Scoop を使って MyXterm をインストール</title>
+    <id>tag:myxterm.org,2026-12-04:ja/news/windows-scoop-install</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/windows-scoop-install"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>MyXterm 独自の Scoop バケットを用意しました。Windows で 2 コマンドでリリース候補版をインストールし、ダウンロードを検証し、更新後もデータを保持します。</summary>
+    <content type="html">&lt;p&gt;2026 年 12 月 4 日から MyXterm 独自の &lt;a href=&quot;https://scoop.sh/&quot;&gt;Scoop&lt;/a&gt; バケット &lt;a href=&quot;https://github.com/adramelech/scoop-bucket&quot;&gt;adramelech/scoop-bucket&lt;/a&gt; が利用できます。Windows ですでに Scoop を使っていれば、PowerShell の 2 コマンドで現在のリリース候補版をインストールできます。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
+scoop install myxterm/myxterm-rc&lt;/code&gt;&lt;/pre&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;パッケージ &lt;code&gt;myxterm-rc&lt;/code&gt;。&lt;/strong&gt; &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt; のポータブル &lt;code&gt;.zip&lt;/code&gt; を Scoop が展開し、スタートメニューにショートカットを追加します。管理者権限は不要です。リリース候補版はまだコード署名されていません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ダウンロードの検証。&lt;/strong&gt; Scoop はファイルをリリースとともに公開された SHA-256 と比較し、不一致なら拒否します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;更新後も保持されるデータ。&lt;/strong&gt; 設定、セッション、ログ、信頼済み SSH ホストは Scoop の保持フォルダー &lt;code&gt;~\scoop\persist\myxterm-rc\data&lt;/code&gt; にあり、更新と再インストールを経ても残ります。&lt;code&gt;scoop uninstall --purge myxterm-rc&lt;/code&gt; はそれらも削除します。保存済みパスワードは常に Windows 資格情報マネージャーにあります。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;新リリースの自動取得。&lt;/strong&gt; バケットは 4 時間ごとに GitHub Releases を確認し、人が操作せずに新しいリリース候補版を取得します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MyXterm が Scoop からのインストールを認識。&lt;/strong&gt; 次のリリース候補版以降、この方法でインストールされたコピーは更新チェックで新バージョンを検出しても自分のファイルを置き換えません。代わりに更新ページにコマンド &lt;code&gt;scoop update myxterm-rc&lt;/code&gt; を表示します。これにより Scoop が記録するバージョンを正しく保ちます。それまでの 0.1.0-rc.5 ではアプリ内でなくそのコマンドで更新してください。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;詳細は &lt;a href=&quot;https://myxterm.org/ja/download-windows&quot;&gt;Windows ダウンロードページ&lt;/a&gt; と &lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/user/DATA_LOCATIONS.md&quot;&gt;MyXterm のデータ保存先&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;p&gt;この記事では修正はありません。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;バケット独自の &lt;a href=&quot;https://github.com/adramelech/scoop-bucket/actions&quot;&gt;チェック&lt;/a&gt; で GitHub Actions の &lt;code&gt;windows-latest&lt;/code&gt; ランナーへのインストールに合格しています。Windows 10 または 11 デスクトップでの手動検証は未実施です。&lt;/li&gt;
+&lt;li&gt;MyXterm が Scoop インストールを認識する仕組みはフォルダーレイアウトの自動テストのみで、実際の Scoop インストール内での実行は未検証です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;試した場合は &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で結果をお聞かせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm を Microsoft Store に提出、RC5 を Windows 11 で検証</title>
+    <id>tag:myxterm.org,2026-12-04:ja/news/store-submission-and-windows-11</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/store-submission-and-windows-11"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0-rc.5 を Microsoft Store に提出し、審査待ちです。Windows 11 で RC5 を手動テストし、動作する機能と修正中の点を紹介します。</summary>
+    <content type="html">&lt;p&gt;2026 年 12 月 4 日、&lt;a href=&quot;https://myxterm.org/ja/news/release-candidate-5&quot;&gt;MyXterm 0.1.0-rc.5&lt;/a&gt; を Microsoft Store に提出しました。Microsoft の審査 (認定) は通常 1～3 営業日かかります。掲載が公開されたら再度お知らせします。それまでは Windows ユーザーは &lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; の &lt;code&gt;.msi&lt;/code&gt; またはポータブル &lt;code&gt;.zip&lt;/code&gt; を使用できます。&lt;/p&gt;
+&lt;h2 id=&quot;store-版を用意する理由&quot;&gt;Store 版を用意する理由&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SmartScreen 警告なし。&lt;/strong&gt; Windows ファイルはまだコード署名されていないため &lt;code&gt;.msi&lt;/code&gt; について Windows が警告します。Microsoft は配信時に Store パッケージを署名します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows による更新。&lt;/strong&gt; 他の Store アプリと同様に Windows がインストールと更新を行い、MyXterm 独自の更新チェックは無効です。MyXterm の全ビルドと同様、無料でアカウント不要です。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;同じアプリ。&lt;/strong&gt; GitHub リリースと同じコミットから、同じ CI でビルドしています。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;掲載用スクリーンショットは実際の Windows ビルドで作成し、架空のホストとドキュメント用アドレスを使用しています。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/hosts.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/hosts.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Windows のホストページ&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/split.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/split.png&quot; width=&quot;1120&quot; height=&quot;578&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;並べた 2 つの PowerShell ペイン&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/palette.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/palette.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;コマンドパレット&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/light.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/light.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;ライトテーマ&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;windows-11-での-rc5-手動テスト&quot;&gt;Windows 11 での RC5 手動テスト&lt;/h2&gt;
+&lt;p&gt;新しい Windows 11 Enterprise 24H2 テストマシンで RC5 を 2 回にわたり手動テストしました。&lt;/p&gt;
+&lt;h3 id=&quot;動作する機能&quot;&gt;動作する機能&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;インストール。&lt;/strong&gt; Edge でダウンロードした &lt;code&gt;.msi&lt;/code&gt; は &lt;code&gt;SHA256SUMS&lt;/code&gt; と一致。未署名ファイルであるため想定どおり Edge と SmartScreen が「一般的にダウンロードされていません」、発行元不明と警告しましたが、Smart App Control は阻止しませんでした。&lt;strong&gt;About&lt;/strong&gt; は 0.1.0-rc.5 を表示。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ローカルシェル。&lt;/strong&gt; タブ内の PowerShell と cmd、色、スクロールバックの検索、Ctrl+Shift+C / Ctrl+Shift+V。右クリック貼り付けは有効化すると機能します (&lt;strong&gt;設定 › ターミナル › マウスで貼り付け&lt;/strong&gt;。既定で無効)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;タブとペイン。&lt;/strong&gt; 名前の変更、複製、並べ替え、分割、&lt;strong&gt;他のタブを閉じる&lt;/strong&gt;、Ctrl+Shift+T、Ctrl+Shift+P でのコマンドパレット。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH、SFTP、トンネル。&lt;/strong&gt; 鍵でのサインイン、初回接続時のホスト鍵確認 (以降は確認なし)、ダウンロード、「ファイルがすでに存在する場合」の選択肢付きアップロード、ローカルポート転送、SOCKS プロキシ。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;リモートデスクトップのクリップボード。&lt;/strong&gt; Mac と Windows の双方向でキリル文字テキストがそのまま届きます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;テーマ。&lt;/strong&gt; ダーク、ライト、ハイコントラスト。最大化、復元、Windows 11 のスナップレイアウト (Win+Z)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;エクスポート。&lt;/strong&gt; ターミナル出力をテキストと HTML として保存。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;メモリ。&lt;/strong&gt; MyXterm 自体はタブなしで約 15 MB、PowerShell タブ 30 個で 149 MB、アイドル時 CPU 0% でした。終了ダイアログは全 30 セッションを数えました。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;アンインストール。&lt;/strong&gt; &lt;strong&gt;設定 › アプリ&lt;/strong&gt; からプログラムを削除し、保存済みセッションを保持します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;組み込みリモートデスクトップクライアントも初めてネットワークレベル認証 (NLA) で Windows 11 にサインインしました。&lt;/p&gt;
+&lt;h3 id=&quot;rc6-向けに発見し修正中の問題&quot;&gt;RC6 向けに発見し修正中の問題&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;リモートデスクトップのサインインカード:&lt;/strong&gt; Tab でユーザー名とパスワード欄の間を移動できず、サーバーに NLA が必要でパスワード未入力の場合に欄が消え、保存済み資格情報名が「RDP RDP …」になる場合がありました。修正済み (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/138&quot;&gt;#138&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH:&lt;/strong&gt; セッションの鍵ファイルが存在しない場合、MyXterm がファイルがないと表示せずパスワードを求めます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ファイルパネル:&lt;/strong&gt; ファイルの名前変更時に Ctrl+A が旧名を選択せず、新名が旧名に追加されます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;タイトルバー:&lt;/strong&gt; Windows では MyXterm のテーマではなく Windows のライトまたはダークモードに従います。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;未検証&quot;&gt;未検証&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows でのアプリ内からの更新と空プロファイルでの初回起動: 現在実施中。&lt;/li&gt;
+&lt;li&gt;125% と 150% の表示倍率: リモートデスクトップ経由では変更できません。&lt;/li&gt;
+&lt;li&gt;基本操作以外の Narrator、60 タブ (テストマシンのメモリは 4 GB)。&lt;/li&gt;
+&lt;li&gt;X11 転送と Windows 内から別コンピューターへのリモートデスクトップ。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;何か見つけたら &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0-rc.5: Shift ショートカット、セッションログ、次の RC の更新検出</title>
+    <id>tag:myxterm.org,2026-12-04:ja/news/release-candidate-5</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/release-candidate-5"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>RC5 は Windows と Linux の Shift ショートカット、プレーンテキストログの長いコマンド、更新チェックを修正します。RC1～RC4 には RC5 が通知されないため一度ダウンロードしてください。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.5&quot;&gt;MyXterm v0.1.0-rc.5&lt;/a&gt; を 2026 年 12 月 4 日に GitHub で公開しました。Linux での &lt;a href=&quot;https://myxterm.org/ja/news/release-candidate-4&quot;&gt;RC4&lt;/a&gt; テストで判明したキーボードショートカット、プレーンテキストのセッションログ、更新チェックを修正します。まだプレリリースであり、安定版はありません。&lt;/p&gt;
+&lt;h2 id=&quot;rc1-rc4-を使用中-rc5-を一度手動で入手してください&quot;&gt;RC1～RC4 を使用中？ RC5 を一度手動で入手してください&lt;/h2&gt;
+&lt;p&gt;既定設定では RC1～RC4 に RC5 の存在が通知されません。これまでの MyXterm リリースはすべてプレリリースで、&lt;strong&gt;プレビュービルドを含める&lt;/strong&gt; がオンの場合のみプレリリースを探すためです。既定ではオフでした。&lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt; から RC5 を一度ダウンロードするか、&lt;strong&gt;ヘルプ › 更新…&lt;/strong&gt; を開き、&lt;strong&gt;プレビュービルドを含める&lt;/strong&gt; を有効にして &lt;strong&gt;今すぐ確認&lt;/strong&gt; をクリックしてください。RC5 以降はリリース候補版が既定で新しいリリース候補版を検出します。&lt;/p&gt;
+&lt;h2 id=&quot;ダウンロードと確認&quot;&gt;ダウンロードと確認&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.5&quot;&gt;リリースページ&lt;/a&gt; に Apple silicon Mac 用の &lt;code&gt;.dmg&lt;/code&gt; と &lt;code&gt;.zip&lt;/code&gt;、Windows x64 用の &lt;code&gt;.msi&lt;/code&gt; とポータブル &lt;code&gt;.zip&lt;/code&gt;、Linux x64 用の &lt;code&gt;.deb&lt;/code&gt;、&lt;code&gt;.rpm&lt;/code&gt;、AppImage、&lt;code&gt;.tar.gz&lt;/code&gt; があります。Mac アプリは署名済みで Apple による公証も済み、Windows と Linux のファイルはまだコード署名されていないため Windows SmartScreen が警告します。各ファイルを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください (&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;確認方法&lt;/a&gt;)。Mac では &lt;code&gt;brew install --cask adramelech/tap/myxterm@rc&lt;/code&gt; でも RC5 をインストールできます。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;h3 id=&quot;windows-と-linux-の-shift-ショートカット&quot;&gt;Windows と Linux の Shift ショートカット&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Ctrl+Shift+,&lt;/strong&gt; は設定を開く代わりに &lt;code&gt;&amp;lt;&lt;/code&gt; をシェルに入力し、&lt;strong&gt;Alt+Shift+=&lt;/strong&gt; と &lt;strong&gt;Alt+Shift+-&lt;/strong&gt; はペインを分割しませんでした。Windows と Linux は Shift と句読点キーを Shift なしのシフト後文字として報告するため、これらのショートカットが一致しませんでした。現在はその形式にも一致し、シェルには文字が届きません。macOS は変更なしです (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/133&quot;&gt;#133&lt;/a&gt;)。&lt;/p&gt;
+&lt;h3 id=&quot;プレーンテキストのセッションログ内の長いコマンド&quot;&gt;プレーンテキストのセッションログ内の長いコマンド&lt;/h3&gt;
+&lt;p&gt;ペインより幅広いコマンドは末尾がプロンプトに上書きされ、崩れて保存されていました。ログがペイン幅を認識していなかったためです。現在はサイズ変更ごとに幅に追従し、画面どおりに行編集を再現します。折り返されたコマンドもログでは 1 行です。記録した bash と zsh のセッションでテスト済みです (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/135&quot;&gt;#135&lt;/a&gt;)。&lt;/p&gt;
+&lt;h3 id=&quot;更新チェック&quot;&gt;更新チェック&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;リリース候補版は既定で新しい候補版を探します。安定版は引き続き安定版だけを検出し、ユーザー自身の選択と管理者ポリシーが優先されます。&lt;/li&gt;
+&lt;li&gt;署名済みリリースのうち、GitHub の一覧の先頭ではなく最上位バージョンを選択します。&lt;/li&gt;
+&lt;li&gt;Linux では &lt;code&gt;.deb&lt;/code&gt; をインストールしたコンピューター上の &lt;code&gt;.tar.gz&lt;/code&gt; コピーを &lt;code&gt;.deb&lt;/code&gt; インストールと誤認しなくなりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/136&quot;&gt;#136&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;改善&quot;&gt;改善&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;新しいファイル&lt;/strong&gt; モードのプレーンテキストログにセッション、ホスト、時刻を記載するヘッダー行とフッター行を追加しました。&lt;strong&gt;設定 › ログ › ヘッダー行とフッター行&lt;/strong&gt; は既存設定も含め既定で有効です。raw ログは変更していません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/135&quot;&gt;#135&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;既知の問題&quot;&gt;既知の問題&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Alt+Shift でキーボード配列を切り替える環境では Alt と Shift を使うショートカットを入力できません。システムが先に取得するためです。タブメニュー、&lt;strong&gt;ペイン&lt;/strong&gt; メニュー、またはコマンドパレットを使用してください (BUG-048、未解決)。&lt;/li&gt;
+&lt;li&gt;新形式は US 配列の文字を使用します。たとえばドイツ語配列では引き続き Ctrl+Shift+, で設定を開けません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows 11 での手動確認。ラボマシンの準備中です。Windows でのこれらの修正は CI のみで検証し、更新修正は Linux で実際に確認しました。&lt;/li&gt;
+&lt;li&gt;アプリ内からの更新インストール。&lt;/li&gt;
+&lt;li&gt;US 以外のキーボード配列と Wayland。Linux のショートカットは X11 下でシミュレートしたキーで確認しました。&lt;/li&gt;
+&lt;li&gt;接続中の SSH セッションからのセッションログと macOS でのこれらの修正の手動再テスト。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;何か見つけたら &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0-rc.4: 多数のタブのファイル上限と 4 ホストずつの「すべて開く」</title>
+    <id>tag:myxterm.org,2026-12-04:ja/news/release-candidate-4</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/release-candidate-4"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>RC4 はファイルオープン上限を引き上げ、多数のタブでの「Too many open files」を解消し、「すべて開く」で実際に 4 ホストずつサインインします。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.4&quot;&gt;MyXterm v0.1.0-rc.4&lt;/a&gt; を 2026 年 12 月 4 日に GitHub で公開しました。macOS で RC3 を手動テストして判明した &lt;a href=&quot;https://myxterm.org/ja/news/release-candidate-3&quot;&gt;RC3&lt;/a&gt; の既知の問題 2 件を修正し、他の変更はありません。まだプレリリースであり、安定版はありません。&lt;/p&gt;
+&lt;h2 id=&quot;ダウンロードと確認&quot;&gt;ダウンロードと確認&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.4&quot;&gt;リリースページ&lt;/a&gt; に Apple silicon Mac 用の &lt;code&gt;.dmg&lt;/code&gt; と &lt;code&gt;.zip&lt;/code&gt;、Windows x64 用の &lt;code&gt;.msi&lt;/code&gt; とポータブル &lt;code&gt;.zip&lt;/code&gt;、Linux x64 用の &lt;code&gt;.deb&lt;/code&gt;、&lt;code&gt;.rpm&lt;/code&gt;、AppImage、&lt;code&gt;.tar.gz&lt;/code&gt; があります。Mac アプリは署名済みで Apple による公証も済み、Windows と Linux のファイルはまだコード署名されていないため Windows SmartScreen が警告します。各ファイルを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください (&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;確認方法&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;h3 id=&quot;数十タブでも-too-many-open-files-が発生しない&quot;&gt;数十タブでも「Too many open files」が発生しない&lt;/h3&gt;
+&lt;p&gt;47 タブ (「&lt;strong&gt;すべて開く&lt;/strong&gt;」の SSH セッション 30 個とローカルシェル 17 個) が開いている状態で次のローカルシェルが「Too many open files (os error 24)」で失敗し、再試行でも失敗しました。Finder や Dock から起動した Mac アプリのファイルオープンソフト上限は 256 で、ターミナルタブごとにいくつかのファイルディスクリプターを保持するにも関わらず MyXterm は上限を引き上げていませんでした。現在は macOS と Linux で起動時に自身のソフト上限をハード上限まで (最大 10,240) 引き上げます。一切引き下げず、これが原因で起動に失敗することもありません。Windows にはこのような上限はありません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/129&quot;&gt;#129&lt;/a&gt;)。&lt;/p&gt;
+&lt;h3 id=&quot;すべて開く-で-4-ホストずつサインイン&quot;&gt;「すべて開く」で 4 ホストずつサインイン&lt;/h3&gt;
+&lt;p&gt;12 ホストのフォルダーで &lt;strong&gt;すべて開く&lt;/strong&gt; を実行すると、4 件が接続中で 8 件が待機中と表示したのに、パスワード入力前にサーバーは全 12 接続を認識していました。パスワードの失敗が繰り返されても止まりませんでした。実ネットワークでは同時 4 件という制限が重要です。OpenSSH は &lt;code&gt;MaxStartups&lt;/code&gt; 設定を超える認証前接続を拒否し始め、多数のホストで間違ったパスワードを試行するとアカウントがロックされる可能性があります。現在はサインインが終了するまでタブが自身の枠を保持します。サインイン成功、失敗、試行回数超過、切断、終了のいずれかで解放します。開いたままのパスワードプロンプトも枠を保持します。サインイン失敗時は残りを一時停止し、バーを閉じていた場合も &lt;strong&gt;再開&lt;/strong&gt; と &lt;strong&gt;残りをキャンセル&lt;/strong&gt; を表示します。PROD セッションをキューに入れることはありません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/130&quot;&gt;#130&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;改善&quot;&gt;改善&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;ターミナルタブごとのファイルディスクリプター使用数を 1 つ削減。macOS では 5 個から 4 個となり、テストで測定済みです (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/129&quot;&gt;#129&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;上限に達した場合は、メッセージで上限と開いているターミナル数を示し、タブを閉じることを提案します。&lt;/li&gt;
+&lt;li&gt;実行中のものがない一時停止状態の &lt;strong&gt;すべて開く&lt;/strong&gt; はタイマーを停止するため、アイドルウィンドウが処理を行いません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/130&quot;&gt;#130&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;MYXTERM_DEBUG_FDS=1&lt;/code&gt; はバグ報告用に引き上げ前後のファイルオープン上限を出力します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;両修正ともリグレッションテストがあります。1 つは上限を 256 に下げて 70 個のローカルターミナルセッションを開き、もう 1 つはシミュレートしたラボで受け入れられた接続を数え、旧コードでは 4 件ではなく 12 件になって失敗します。&lt;/li&gt;
+&lt;li&gt;手動再検証は未実施: Finder から起動した署名済みアプリで実タブ 47 個以上、実 SSH サーバーへの誤ったパスワードでの &lt;strong&gt;すべて開く&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;Windows と Linux: これらの修正は CI のみです。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;大規模な台帳で作業していますか？ &lt;a href=&quot;https://myxterm.org/ja/docs/guides/manage-many-ssh-sessions&quot;&gt;多数の SSH セッションを管理するガイド&lt;/a&gt; を参照し、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で結果をお聞かせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0-rc.3: より安全な PROD 再接続、キーボードのみのセッション編集</title>
+    <id>tag:myxterm.org,2026-12-04:ja/news/release-candidate-3</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/release-candidate-3"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>RC3: PROD の再接続には 2 回の入力が必要。Tab で全セッション編集欄へ移動でき、ファイル競合カードを明確化し、高コントラスト色を改善しました。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.3&quot;&gt;MyXterm v0.1.0-rc.3&lt;/a&gt; を &lt;a href=&quot;https://myxterm.org/ja/news/release-candidate-2&quot;&gt;RC2&lt;/a&gt; の直後、2026 年 12 月 4 日に GitHub で公開しました。macOS で RC1 と RC2 を手動テストして見つかった問題を修正します。多くは操作ミスの影響が最も大きい本番セッションとキーボードに関するものです。まだプレリリースであり、最新のリリース候補版です。&lt;/p&gt;
+&lt;h2 id=&quot;ダウンロードと確認&quot;&gt;ダウンロードと確認&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.3&quot;&gt;リリースページ&lt;/a&gt; に Apple silicon Mac 用の &lt;code&gt;.dmg&lt;/code&gt; と &lt;code&gt;.zip&lt;/code&gt;、Windows x64 用の &lt;code&gt;.msi&lt;/code&gt; とポータブル &lt;code&gt;.zip&lt;/code&gt;、Linux x64 用の &lt;code&gt;.deb&lt;/code&gt;、&lt;code&gt;.rpm&lt;/code&gt;、AppImage、&lt;code&gt;.tar.gz&lt;/code&gt; があります。Mac アプリは署名済みで Apple による公証も済み、Windows と Linux のファイルはまだコード署名されていません。各ファイルを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください (&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;確認方法&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;h3 id=&quot;prod-再接続には-2-回の入力が必要&quot;&gt;PROD 再接続には 2 回の入力が必要&lt;/h3&gt;
+&lt;p&gt;接続が切断した後、&lt;strong&gt;R&lt;/strong&gt; を 1 回押すか &lt;strong&gt;再接続&lt;/strong&gt; を 1 回クリックすると PROD セッションが再接続していました。現在は最初の入力で準備状態になり、バーに「PROD: R を再度押すか再接続をクリック」と表示します。&lt;strong&gt;Enter&lt;/strong&gt; だけでは PROD に一切再接続せず、&lt;strong&gt;Esc&lt;/strong&gt; は準備状態を解除します。他のセッションは引き続き 1 回の入力で再接続します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;)。ワークスペースの未接続 PROD タブは &lt;strong&gt;Tab&lt;/strong&gt; でそのカードと &lt;strong&gt;接続&lt;/strong&gt; の間のみ移動します。&lt;/p&gt;
+&lt;h3 id=&quot;tab-でセッションエディターの全フィールドに移動&quot;&gt;Tab でセッションエディターの全フィールドに移動&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;新しいセッション&lt;/strong&gt; で Tab がユーザー名とポートを飛ばして環境チップ内を循環したため、マウスなしでセッションを作成できませんでした。現在は Tab が画面の順序に従い、矢印キーでチップグループ内の選択を行います (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/128&quot;&gt;#128&lt;/a&gt;)。&lt;/p&gt;
+&lt;h3 id=&quot;ファイル競合カードに場所を表示し-esc-が動作&quot;&gt;ファイル競合カードに場所を表示し、Esc が動作&lt;/h3&gt;
+&lt;p&gt;ダウンロードやアップロードで既存ファイルに遭遇すると、カードには &lt;code&gt;user@host:port&lt;/code&gt; を表示し、ファイル名は完全に保持してフォルダーのみを省略します。&lt;strong&gt;Esc&lt;/strong&gt; は安全なボタン (スキップ、削除ならキャンセル) で回答します。リモート名の制御文字と双方向制御文字は解釈せず表示するため、細工された名前が偽装することはできません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/127&quot;&gt;#127&lt;/a&gt;)。&lt;/p&gt;
+&lt;h3 id=&quot;prod-マークの削除は明示的に確認&quot;&gt;PROD マークの削除は明示的に確認&lt;/h3&gt;
+&lt;p&gt;2 回目の保存は意図的な操作でしたが、見落としやすいものでした。現在はボタンに &lt;strong&gt;保存を確認&lt;/strong&gt; と &lt;strong&gt;確認して接続&lt;/strong&gt; と表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/127&quot;&gt;#127&lt;/a&gt;)。&lt;/p&gt;
+&lt;h3 id=&quot;実行中のローカルシェルを閉じる際に再確認&quot;&gt;実行中のローカルシェルを閉じる際に再確認&lt;/h3&gt;
+&lt;p&gt;RC2 ではプログラムを実行中のシェルを確認なしで閉じる場合がありました。修正済みです (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/122&quot;&gt;#122&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;タブメニューに直近 10 タブを対象とする &lt;strong&gt;閉じたタブを再度開く&lt;/strong&gt;、インポートで書き込む前の概要 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/122&quot;&gt;#122&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;改善&quot;&gt;改善&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ハイコントラスト:&lt;/strong&gt; 全ターミナル色が少なくとも 7:1 に達し、&lt;strong&gt;F2 での名前の変更&lt;/strong&gt; を元に戻せます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/122&quot;&gt;#122&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;パッケージのリリースチェックが誤って合格することはなくなりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/121&quot;&gt;#121&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;rc3-の既知の問題&quot;&gt;RC3 の既知の問題&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;フォルダーの &lt;strong&gt;すべて開く&lt;/strong&gt; が同時に 4 接続ずつではなく全接続を一度に開始し、パスワード試行回数を使い切っても残りを一時停止しませんでした (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/130&quot;&gt;#130&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;macOS で約 47 タブが開いていると新規タブが「Too many open files」で失敗する場合がありました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/129&quot;&gt;#129&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;両修正はマージ済みで &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;プレビュービルド&lt;/a&gt; に含まれ、次のリリース候補版に入ります。&lt;/p&gt;
+&lt;h2 id=&quot;検証済みと未検証&quot;&gt;検証済みと未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;手動検証済み: macOS の RC3 (そのテストで既知の問題を発見)、Ubuntu 26.04 の X11 下での RC3 &lt;code&gt;.deb&lt;/code&gt; (ターミナル、クリップボード、キリル文字入力、2× 倍率、ダークテーマ)。&lt;/li&gt;
+&lt;li&gt;上記の修正には自動テストがあります。競合カードは実際の SFTP サーバーではまだ検証していません。&lt;/li&gt;
+&lt;li&gt;手動未検証: Windows (CI のみ)、Wayland、Intel Mac。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;多数の SSH セッションを管理していますか？ &lt;a href=&quot;https://myxterm.org/ja/docs/guides/manage-many-ssh-sessions&quot;&gt;ガイド&lt;/a&gt; ではフォルダーと環境について紹介しています。&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で結果をお聞かせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0-rc.2: 独自の環境ラベルとパスワード変更</title>
+    <id>tag:myxterm.org,2026-12-04:ja/news/release-candidate-2</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/release-candidate-2"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>RC2 はカスタム環境ラベル、保存済みパスワードの変更と削除、より厳格な PROD 貼り付けガード、RDP 修正を追加します。macOS 版は署名、公証済み。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2&quot;&gt;MyXterm v0.1.0-rc.2&lt;/a&gt; を 2026 年 12 月 4 日、RC3 の数秒前に GitHub で公開しました。RC1 (&lt;a href=&quot;https://myxterm.org/ja/news/release-candidate-1&quot;&gt;ニュース&lt;/a&gt;) に加え、12 月 3 日にマージされたすべての変更を含み、&lt;a href=&quot;https://myxterm.org/ja/news/since-rc1-labels-and-password-changes&quot;&gt;RC1 以降&lt;/a&gt; の記事で詳しく説明しています。まだプレリリースであり、安定版はありません。本日インストールするなら、以下の既知の問題を修正した &lt;a href=&quot;https://myxterm.org/ja/news/release-candidate-3&quot;&gt;RC3&lt;/a&gt; を入手してください。&lt;/p&gt;
+&lt;h2 id=&quot;ダウンロードと確認&quot;&gt;ダウンロードと確認&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2&quot;&gt;リリースページ&lt;/a&gt; に Apple silicon Mac 用の &lt;code&gt;.dmg&lt;/code&gt; と &lt;code&gt;.zip&lt;/code&gt;、Windows x64 用の &lt;code&gt;.msi&lt;/code&gt; とポータブル &lt;code&gt;.zip&lt;/code&gt;、Linux x64 用の &lt;code&gt;.deb&lt;/code&gt;、&lt;code&gt;.rpm&lt;/code&gt;、AppImage、&lt;code&gt;.tar.gz&lt;/code&gt; があります。Mac アプリは当社の Developer ID で署名済みで Apple による公証も済みです。Windows と Linux のファイルはまだコード署名されていないため、Windows SmartScreen は初回起動前に警告します。全ファイルを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください。たとえば &lt;code&gt;shasum -a 256 -c SHA256SUMS --ignore-missing&lt;/code&gt; を使用できます。&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;ダウンロードの確認方法&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;h3 id=&quot;独自の環境ラベル&quot;&gt;独自の環境ラベル&lt;/h3&gt;
+&lt;p&gt;チームによって DEV、QA、UAT、顧客名など環境の命名方法は異なります。&lt;strong&gt;設定 → ホスト → 環境ラベル&lt;/strong&gt; で独自ラベルを設定でき、それぞれ色と &lt;strong&gt;本番環境扱い&lt;/strong&gt; スイッチがあります。本番環境扱いラベルは全 PROD 保護 (貼り付けガード、自動再接続なし、PROD バー) を受け、顧客の稼働中ネットワークを自社の本番環境と同様に保護します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;)。PROD マークの仕組みは &lt;a href=&quot;https://myxterm.org/ja/docs/security&quot;&gt;セキュリティモデル&lt;/a&gt; にあります。&lt;/p&gt;
+&lt;h3 id=&quot;保存済みパスワードの変更と削除&quot;&gt;保存済みパスワードの変更と削除&lt;/h3&gt;
+&lt;p&gt;パスワードは定期的に変更されます。セッションエディターの &lt;strong&gt;パスワードを変更…&lt;/strong&gt; と &lt;strong&gt;パスワードを削除&lt;/strong&gt; でセッションを削除せず OS キーチェーン内のパスワードを更新、削除できます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/101&quot;&gt;#101&lt;/a&gt;)。&lt;/p&gt;
+&lt;h3 id=&quot;option-を-meta-として使用-alt-を-meta-として使用&quot;&gt;Option を Meta として使用、Alt を Meta として使用&lt;/h3&gt;
+&lt;p&gt;Emacs やシェルの単語単位移動のため、macOS の左、右、または両 Option キー、Windows と Linux の Alt を使用。既定で無効です (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;PROD 貼り付けガード:&lt;/strong&gt; 末尾に改行のある 1 コマンドが PROD で即座に実行されていました。改行を含む貼り付けはすべて事前確認するようになりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;このパスワードを記憶する&lt;/strong&gt; は入力を間違えた後も機能します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/101&quot;&gt;#101&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;RDP:&lt;/strong&gt; サイズ変更後にデスクトップが黒くならず (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/97&quot;&gt;#97&lt;/a&gt;)、クリップボード経由の大きなファイルは進捗表示付きで届き (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/103&quot;&gt;#103&lt;/a&gt;)、スペースを含むユーザー名も機能します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/117&quot;&gt;#117&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+F10&lt;/strong&gt; がターミナルプログラムに届きます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;改善&quot;&gt;改善&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;通常の Web アドレスを &lt;strong&gt;Cmd-クリック&lt;/strong&gt; すると開く前に確認。フィルターで 1 件だけ残ったホストを &lt;strong&gt;Enter&lt;/strong&gt; で開きます (PROD を除く)。macOS のウィンドウメニューに &lt;strong&gt;タブを左に移動&lt;/strong&gt; と &lt;strong&gt;右に移動&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;About ウィンドウに新アイコンを表示 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/110&quot;&gt;#110&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;既知の問題-rc3-で修正&quot;&gt;既知の問題 (RC3 で修正)&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;一部のシェルでプログラム実行中もローカルシェルタブを確認なしで閉じる場合がありました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/122&quot;&gt;#122&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;PROD では接続切断後、再接続を 1 回押すと再接続していました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;新規セッションで Tab がユーザー名とポート欄を飛ばしていました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/128&quot;&gt;#128&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;RC1 と RC2 は macOS で手動テストし、その実行で上記問題を発見しました。Windows では CI がファイルをインストールして起動しますが、RC2 の手動検証は未実施です。&lt;/li&gt;
+&lt;li&gt;デスクトップ上の RC2 Linux パッケージの手動検証。&lt;/li&gt;
+&lt;li&gt;Windows サーバーとの大きな RDP クリップボードファイル。&lt;/li&gt;
+&lt;li&gt;RC1 から RC2 への更新通知。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;質問や問題は &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>RC1 以降: 独自の環境ラベル、パスワード変更、その他の修正</title>
+    <id>tag:myxterm.org,2026-12-03:ja/news/since-rc1-labels-and-password-changes</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/since-rc1-labels-and-password-changes"/>
+    <published>2026-12-03T00:00:00Z</published>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>カスタム環境ラベル、保存済みパスワードの変更と削除、より厳格な PROD 貼り付けガード、RDP 修正。現在プレビュービルド、次に RC2 に含まれます。</summary>
+    <content type="html">&lt;p&gt;以下はすべて &lt;a href=&quot;https://myxterm.org/ja/news/release-candidate-1&quot;&gt;RC1&lt;/a&gt; のビルド後、2026 年 12 月 3 日に main ブランチへマージされました。最新プレビュービルド &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/preview-1843de1&quot;&gt;preview-1843de1&lt;/a&gt; に含まれ、RC2 にも入ります。RC2 は準備中であり、まだ公開していません。2 項目は &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; で要望がありました。ありがとうございます。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;独自の環境ラベル&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/86&quot;&gt;#86&lt;/a&gt; で要望)。&lt;strong&gt;設定 → ホスト → 環境ラベル&lt;/strong&gt; で DEV、QA、顧客名などのラベルを追加し、それぞれに色と &lt;strong&gt;本番環境扱い&lt;/strong&gt; スイッチを設定できます。本番環境扱いラベルにはすべての PROD 保護 (貼り付けガード、自動再接続なし、PROD バー) が適用されます。PROD 自体は組み込みのままです。ラベルファイルを読み取れない場合は読み取れるまで全カスタムラベルを本番環境扱いとし、通知でその旨を表示します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;保存済みパスワードの変更と削除&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/101&quot;&gt;#101&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/87&quot;&gt;#87&lt;/a&gt; で要望)。セッションエディターの &lt;strong&gt;サインイン方法&lt;/strong&gt; の下で &lt;strong&gt;パスワードを変更…&lt;/strong&gt; は 2 つのマスク付き欄を開き、&lt;strong&gt;パスワードを削除&lt;/strong&gt; は 2 回の入力が必要で OS キーチェーンからパスワードを削除します。資格情報ウィンドウのボタン名も同じです。&lt;/li&gt;
+&lt;li&gt;macOS では &lt;strong&gt;Option を Meta として使用&lt;/strong&gt; (左、右、または両 Option キー)、Windows と Linux では &lt;strong&gt;Alt を Meta として使用&lt;/strong&gt;。既定で無効 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;macOS のウィンドウメニューに &lt;strong&gt;タブを左に移動&lt;/strong&gt; と &lt;strong&gt;タブを右に移動&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;入力間違い後の「このパスワードを記憶する」。&lt;/strong&gt; チェックして誤ったパスワードを入力し、その後正しいものを入力しても何も保存されませんでした。2 回目の試行でもチェックが残るようになりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/101&quot;&gt;#101&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;PROD 貼り付けガード。&lt;/strong&gt; 末尾に改行のある単一コマンドがそのまま PROD セッションに届き実行されました。現在は改行の種類に関わらず改行を含む貼り付けすべてを事前確認します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;サイズ変更後の RDP。&lt;/strong&gt; タブのサイズ変更後に xrdp デスクトップが黒いままになる場合がありました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/97&quot;&gt;#97&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;RDP クリップボード経由の大きなファイル。&lt;/strong&gt; 16 MB のファイルが届かず、エラーも表示されませんでした。大きなファイルが届くようになり、タブに進捗を表示し、失敗時にはファイル名と理由を表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/103&quot;&gt;#103&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Windows アカウント「John Smith」など &lt;strong&gt;スペースを含む RDP ユーザー名&lt;/strong&gt; や非ラテン文字のユーザー名が拒否されていました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/117&quot;&gt;#117&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+F10&lt;/strong&gt; はターミナルプログラムに届き、通常の Web アドレスを &lt;strong&gt;Cmd-クリック&lt;/strong&gt; すると開く前に確認し、保存済みホスト 1 件に絞り込むと PROD 以外は &lt;strong&gt;Enter&lt;/strong&gt; で開き、アイドル状態のローカルシェルを閉じる際には確認しなくなりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;About ウィンドウに新しい Trail アイコンを表示 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/110&quot;&gt;#110&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;p&gt;以下は自動テストのみで確認し、実行中のアプリでは試していません。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;画面上のラベル設定ページ (ダーク、ライト、ハイコントラスト)&lt;/li&gt;
+&lt;li&gt;両 SSH エンジンでの変更と削除、および入力間違い後の記憶操作&lt;/li&gt;
+&lt;li&gt;実 PROD セッションおよび Windows と Linux での貼り付けガード&lt;/li&gt;
+&lt;li&gt;Windows サーバーとの大きなファイルコピー (xrdp のサイズ変更修正は CI で実 xrdp を使ってテスト済み)&lt;/li&gt;
+&lt;li&gt;実際のキーボードでの Option を Meta として使用、Windows 独自のクライアントと Remmina でのスペースを含む RDP ユーザー名&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;プレビューを試しましたか？ 動作するもの、しないものを &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0 リリース候補版 1 を公開</title>
+    <id>tag:myxterm.org,2026-12-03:ja/news/release-candidate-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/release-candidate-1"/>
+    <published>2026-12-03T00:00:00Z</published>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>最初のリリース候補版 v0.1.0-rc.1。署名・公証済み Mac アプリ、Windows と Linux 向けパッケージ、12 月 1 日以降の全変更を含みます。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1&quot;&gt;MyXterm v0.1.0-rc.1&lt;/a&gt; を 2026 年 12 月 3 日に GitHub で公開しました。リリース候補版とは、テストで重大な問題が見つからなければ 0.1.0 として公開するビルドです。まだプレリリースであり、安定版はありません。&lt;/p&gt;
+&lt;h2 id=&quot;ダウンロード&quot;&gt;ダウンロード&lt;/h2&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;システム&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;ファイル&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;macOS (Apple silicon)&lt;/td&gt;&lt;td&gt;&lt;code&gt;.dmg&lt;/code&gt;、&lt;code&gt;.zip&lt;/code&gt;、または &lt;code&gt;brew install --cask adramelech/tap/myxterm@rc&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Windows (x64)&lt;/td&gt;&lt;td&gt;&lt;code&gt;.msi&lt;/code&gt;、ポータブル &lt;code&gt;.zip&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Linux (x64)&lt;/td&gt;&lt;td&gt;&lt;code&gt;.deb&lt;/code&gt;、&lt;code&gt;.rpm&lt;/code&gt;、AppImage、&lt;code&gt;.tar.gz&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;p&gt;Mac アプリは当社の Developer ID で署名済み、Apple による公証も済んでいます (&lt;a href=&quot;https://myxterm.org/ja/news/mac-signed-and-notarized&quot;&gt;ニュース&lt;/a&gt;)。Windows と Linux ファイルはまだコード署名されていないため Windows SmartScreen が警告します。&lt;strong&gt;詳細情報&lt;/strong&gt;、次に &lt;strong&gt;実行&lt;/strong&gt; を選択します。全ファイルを &lt;code&gt;SHA256SUMS&lt;/code&gt; と照合してください。リリースには Store 提出用の Microsoft Store パッケージ (&lt;code&gt;.msix&lt;/code&gt;) も含まれます。MyXterm はまだ Store に掲載されていません。以前のプレビューの保存済みセッション、設定、キーチェーン項目は引き継がれます。&lt;/p&gt;
+&lt;h2 id=&quot;前回の記事以降の追加&quot;&gt;前回の記事以降の追加&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ワークスペース:&lt;/strong&gt; タブ、分割、タイトルを名前付きで保存し、要求したときだけ接続する未接続タブとして再度開きます。任意で起動時に前回のセッションを復元し、フォルダー全体や選択項目を一度に開くこともできます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/70&quot;&gt;#70&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;タブ内の RDP:&lt;/strong&gt; 組み込みが既定になり Mac で Microsoft アプリが不要 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/93&quot;&gt;#93&lt;/a&gt;)。xrdp など NLA のないサーバー、GNOME のグラフィックスパイプライン (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/28&quot;&gt;#28&lt;/a&gt;)、テキストとファイルのコピー・貼り付け (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/74&quot;&gt;#74&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;選択時にコピー&lt;/strong&gt; とマウスボタンによる貼り付け。両方とも既定で無効です (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/95&quot;&gt;#95&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;自分のコンピューターに留まる &lt;strong&gt;クラッシュレポート&lt;/strong&gt; と次回起動時の注記。何も外部に送信しません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/83&quot;&gt;#83&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;署名付き更新通知:&lt;/strong&gt; 更新署名鍵を組み込み、RC1 の更新メタデータは署名済みなので RC1 に次のリリースを通知できます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/94&quot;&gt;#94&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Dock、Finder、スタートメニュー、Linux ランチャーの &lt;strong&gt;Trail&lt;/strong&gt; アイコン (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/96&quot;&gt;#96&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/108&quot;&gt;#108&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;内部の改善:&lt;/strong&gt; アプリ全体の脅威モデル (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/92&quot;&gt;#92&lt;/a&gt;) と、CI 実行ごとのターミナル・ZMODEM パーサーのファジング。ファイル名の不具合を 1 件発見しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/85&quot;&gt;#85&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/91&quot;&gt;#91&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH フロー制御。&lt;/strong&gt; 高速なサーバーにビジータブが追いつけないと組み込みエンジンがチャネルを閉じていました。現在はサーバーが待機します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/80&quot;&gt;#80&lt;/a&gt;)。パスフレーズ確認が他タブを停止しなくなりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/75&quot;&gt;#75&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;保存途中のクラッシュでも保存済みファイルを維持し&lt;/strong&gt;、破損した設定ファイルは失われず退避します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/73&quot;&gt;#73&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;macOS で資格情報を保存するとウィンドウが固まる場合がありました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/99&quot;&gt;#99&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;PROD ダイアログをキーボードだけで完全に操作できます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;ポータブル Linux パッケージは起動時にクラッシュしていました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/107&quot;&gt;#107&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;同じホストへの異なるポートの 2 つの RDP セッションは別々のタブに開きます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/100&quot;&gt;#100&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;rc1-の既知の問題&quot;&gt;RC1 の既知の問題&lt;/h2&gt;
+&lt;p&gt;カスタム環境ラベル、保存済みパスワードの変更や削除、PROD 貼り付けガード、RDP のサイズ変更、大きな RDP クリップボードファイル、スペースを含む RDP ユーザー名の修正は RC1 後に追加しました。最新のプレビュービルドに含まれ、RC2 に入ります。&lt;a href=&quot;https://myxterm.org/ja/news/since-rc1-labels-and-password-changes&quot;&gt;次の記事&lt;/a&gt; で紹介します。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows と Linux で RC1 ファイルを手動検証。現在は CI がインストールして起動し、手動テストは RC1 前のビルドで行いました。&lt;/li&gt;
+&lt;li&gt;クリーンな Mac での &lt;code&gt;brew install&lt;/code&gt; コマンド。&lt;/li&gt;
+&lt;li&gt;RC1 から新しいリリースへの更新通知。RC2 が必要です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;問題があれば &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Mac 版 MyXterm は Apple の署名・公証済みに、Microsoft Store は RC1 から</title>
+    <id>tag:myxterm.org,2026-12-03:ja/news/mac-signed-and-notarized</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/mac-signed-and-notarized"/>
+    <published>2026-12-03T00:00:00Z</published>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>Mac ビルドは Developer ID で署名し Apple による公証を受け、macOS で警告なしに開けます。Microsoft Store と Homebrew は RC1 から。</summary>
+    <content type="html">&lt;p&gt;本日まで Mac 用 MyXterm のダウンロードはすべて未署名で、macOS は「開発元を確認できません」、あるいは「壊れている」と表示していました。これが変わります。以下はすべて 2026 年 12 月 3 日時点の状況です。&lt;/p&gt;
+&lt;h2 id=&quot;新機能&quot;&gt;新機能&lt;/h2&gt;
+&lt;h3 id=&quot;macos-の署名と公証&quot;&gt;macOS の署名と公証&lt;/h3&gt;
+&lt;p&gt;main ブランチの Mac ビルドはプロジェクトの Apple Developer ID、&lt;strong&gt;Developer ID Application: Pavel Stegnii&lt;/strong&gt; で署名し、Apple による公証も受けるようになりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/98&quot;&gt;#98&lt;/a&gt;)。最初のビルド 0bbbf8d をビルドログで確認しました。&lt;code&gt;spctl&lt;/code&gt; はアプリと .dmg の両方で &lt;code&gt;source=Notarized Developer ID&lt;/code&gt; と報告し、公証チケットは両方にステープルされています。ステープルとは Mac が Apple に問い合わせる前にチケットを確認できるという意味です。&lt;/p&gt;
+&lt;p&gt;ユーザーはダブルクリックで MyXterm を開けます。初回のみ App Store 外の他のアプリと同様、macOS がインターネットからダウンロードしたアプリを開くか確認します。&lt;strong&gt;プライバシーとセキュリティ&lt;/strong&gt; の &lt;strong&gt;このまま開く&lt;/strong&gt; に移動したり、&lt;code&gt;xattr&lt;/code&gt; コマンドを実行したりする必要はありません。&lt;a href=&quot;https://myxterm.org/ja/articles/is-myxterm-safe-to-install&quot;&gt;MyXterm は安全にインストールできるか？&lt;/a&gt; の記事でターミナルから自分で署名を確認する方法を紹介しています。&lt;/p&gt;
+&lt;p&gt;新しい &lt;strong&gt;Trail&lt;/strong&gt; アイコンもアプリに含まれ、Dock と Finder に表示されます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/96&quot;&gt;#96&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/108&quot;&gt;#108&lt;/a&gt;)。About ウィンドウはまだ旧タイルを表示し、修正はレビュー中です。&lt;/p&gt;
+&lt;h3 id=&quot;rc1-から-homebrew&quot;&gt;RC1 から Homebrew&lt;/h3&gt;
+&lt;p&gt;Homebrew の tap は準備済みです。v0.1.0-rc.1 が公開されると、このコマンドでリリース候補版をインストールできます。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;brew install --cask adramelech/tap/myxterm@rc&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;まだ動作しません。tap に最初の cask が入るのは RC1 のときです。&lt;/p&gt;
+&lt;h3 id=&quot;rc1-から-microsoft-store&quot;&gt;RC1 から Microsoft Store&lt;/h3&gt;
+&lt;p&gt;開発者アカウントと Store 名の設定は完了しました。リリースパイプラインから各リリースを Store へ提出するジョブはレビュー中です。最初のバージョンは RC1 とともに Microsoft に提出します。Microsoft の審査は通常 1～3 営業日かかります。承認後の Store ページは apps.microsoft.com/detail/9P17PJMVCL8P です。まだ公開されておらず、本日時点で MyXterm は Store に掲載されていません。&lt;/p&gt;
+&lt;p&gt;Store の意義: Microsoft は配信するファイルに署名するため、Store からのインストールで SmartScreen 警告は表示されません。GitHub の .msi と .zip は現時点ではまだ未署名なので、Windows が警告する場合があります。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;0bbbf8d 以降のビルドで、macOS の「壊れている」と「開発元を確認できません」というメッセージ。&lt;/li&gt;
+&lt;li&gt;最新 macOS で Dock アイコンが空白になる問題 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/88&quot;&gt;#88&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;署名はビルドログで確認し、新しい Mac でプレビューをダウンロードして開くことはまだ行っていません。&lt;/li&gt;
+&lt;li&gt;Mac ビルドは Apple silicon のみ。Intel ビルドはまだありません。&lt;/li&gt;
+&lt;li&gt;Homebrew コマンドと Store 掲載は RC1 ができた後にしか検証できません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ダウンロードには今も &lt;code&gt;SHA256SUMS&lt;/code&gt; ファイルが付属し、MyXterm はアカウントもテレメトリーもない無料のままです。質問やまだ表示される警告があれば &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>最初のユーザーが MyXterm を試しています。寄せられた要望</title>
+    <id>tag:myxterm.org,2026-12-02:ja/news/first-user-feedback-and-plans</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/first-user-feedback-and-plans"/>
+    <published>2026-12-02T00:00:00Z</published>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>組み込み RDP の既定化、選択時のコピー、Mac アイコンは修正済み。パスワード変更とカスタムラベルは進行中。RC テスト結果と計画も紹介。</summary>
+    <content type="html">&lt;p&gt;プロジェクト外の方々がプレビュービルドを使い始め、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; に投稿しています。2026 年 12 月 1 日と 2 日に 6 スレッドが寄せられました。ありがとうございます。以下は 12 月 3 日時点の状況です。&lt;/p&gt;
+&lt;h2 id=&quot;テスターからの要望&quot;&gt;テスターからの要望&lt;/h2&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;要望&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;状況&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Mac で Microsoft アプリなしに RDP セッションを開く (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/89&quot;&gt;#89&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/93&quot;&gt;#93&lt;/a&gt; で &lt;strong&gt;修正済み&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;PuTTY のような選択時のコピー (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/90&quot;&gt;#90&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/95&quot;&gt;#95&lt;/a&gt; で &lt;strong&gt;修正済み&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;最新 macOS の空白の Dock アイコン (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/88&quot;&gt;#88&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/96&quot;&gt;#96&lt;/a&gt; で &lt;strong&gt;修正済み&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;保存済みパスワードの変更と削除 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/87&quot;&gt;#87&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;進行中&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;PROD と並ぶ独自の環境ラベル (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/86&quot;&gt;#86&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;進行中&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Git プラグイン (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/66&quot;&gt;#66&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;後日、プラグインシステムとともに対応&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;p&gt;プルリクエストのマージ後にのみ「修正済み」と記載しています。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;RDP。&lt;/strong&gt; MyXterm に独自の RDP タブがあるにも関わらず、テスターは Windows App のインストールを案内されました。現在は RDP セッションが既定でそのタブに開きます。&lt;strong&gt;設定 → リモートデスクトップ → RDP クライアント&lt;/strong&gt; で組み込みとシステムアプリを切り替えられ、各セッションに独自の &lt;strong&gt;開く場所&lt;/strong&gt; の選択肢があります。2 つの制約が残っています。SSH トンネル経由のセッションは引き続きシステムアプリが必要で、VNC は引き続きシステムビューアーで開きます。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;選択時にコピー&lt;/strong&gt; は既定で無効の設定で、任意のマウスボタンでの貼り付けも利用できます。PROD の貼り付けは引き続き事前確認します。&lt;strong&gt;Mac アイコン&lt;/strong&gt; は新しい macOS が期待する形式に対応しました。当社の macOS 26 では空白アイコンを確認できていないため、報告者が修正を確認します。3 修正とも次のプレビュービルドに含まれます。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;進行中。&lt;/strong&gt; &lt;strong&gt;パスワードを変更&lt;/strong&gt; と &lt;strong&gt;パスワードを削除&lt;/strong&gt; をセッションエディターと資格情報ウィンドウに追加予定です。カスタムラベル (DEV、QA、顧客名) には色と任意の本番環境扱いフラグを設定できます。プラグインができるまでは任意のタブで &lt;code&gt;git&lt;/code&gt;、&lt;code&gt;lazygit&lt;/code&gt;、&lt;code&gt;tig&lt;/code&gt; を使えます。&lt;/p&gt;
+&lt;h2 id=&quot;リリース候補版のテスト結果&quot;&gt;リリース候補版のテスト結果&lt;/h2&gt;
+&lt;p&gt;最初のリリース候補版ビルドは macOS、Windows、Linux で独立した手動テストを行いました。実際の問題が見つかり、RC1 はそれらを残したまま公開しません。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS で資格情報を保存するとアプリが固まる場合がありました。&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/99&quot;&gt;#99&lt;/a&gt; で &lt;strong&gt;修正済み&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;パスワードを記憶する&lt;/strong&gt; が常に機能するわけではありませんでした。進行中。&lt;/li&gt;
+&lt;li&gt;PROD セッションへの 1 つの貼り付け経路が貼り付けガードを回避しました。進行中。&lt;/li&gt;
+&lt;li&gt;ポータブル Linux パッケージが起動時にクラッシュしました。&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/107&quot;&gt;#107&lt;/a&gt; で &lt;strong&gt;修正済み&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;サイズ変更後に RDP タブが正常に再描画されない場合がありました。進行中。&lt;/li&gt;
+&lt;li&gt;PROD ダイアログをキーボードのみで完全に操作できませんでした。&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt; で &lt;strong&gt;修正済み&lt;/strong&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;mac-ダウンロードへの署名-進行中&quot;&gt;Mac ダウンロードへの署名: 進行中&lt;/h2&gt;
+&lt;p&gt;MyXterm は Apple Developer アカウントと Developer ID 証明書を取得しました。CI での署名と公証はマージ済み (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/98&quot;&gt;#98&lt;/a&gt;) ですが、署名済みビルドはまだ確認していません。次のビルドから Mac のダウンロードは Developer ID で署名し Apple の公証を受けるため、「壊れている」や「開発元を確認できません」という警告なしで開けます。Mac App Store は使用しません。サンドボックスがシェル、ssh-agent、シリアルポート、&lt;code&gt;~/.ssh&lt;/code&gt; を阻止するためです。代わりに Homebrew を予定しています。&lt;/p&gt;
+&lt;h2 id=&quot;今後の内容と時期&quot;&gt;今後の内容と時期&lt;/h2&gt;
+&lt;p&gt;以下はすべて &lt;strong&gt;計画中&lt;/strong&gt; です。日付は目安で変更する場合があります。&lt;/p&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;時期 (目安)&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;内容&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;2026 年 12 月&lt;/td&gt;&lt;td&gt;&lt;strong&gt;RC1&lt;/strong&gt;、上記の残りの修正後。&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2026 年 12 月または 2027 年 1 月&lt;/td&gt;&lt;td&gt;&lt;strong&gt;RC2&lt;/strong&gt;、アプリ内の署名付き更新通知のテスト。所有者の更新署名鍵は組み込み済み (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/94&quot;&gt;#94&lt;/a&gt;) で、RC1 に RC2 の存在を通知できます。&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2027 年 Q1&lt;/td&gt;&lt;td&gt;Microsoft Store、macOS 向け Homebrew。&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2027 年&lt;/td&gt;&lt;td&gt;プラグインシステム (Git も含む)、保管庫画面、組み込み VNC。&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/roadmap&quot;&gt;ロードマップ&lt;/a&gt; にも同じ計画を掲載しています。&lt;/p&gt;
+&lt;h2 id=&quot;不足している機能をお聞かせください&quot;&gt;不足している機能をお聞かせください&lt;/h2&gt;
+&lt;p&gt;プレビュービルドを試しましたか？ 問題や不足を &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; でお知らせください。スクリーンショットではホスト名とアドレスを隠してください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>タブメニュー、ターミナルリンク、ZMODEM、セッション別ログ</title>
+    <id>tag:myxterm.org,2026-12-01:ja/news/tab-menu-terminal-links-and-zmodem</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/tab-menu-terminal-links-and-zmodem"/>
+    <published>2026-12-01T00:00:00Z</published>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <summary>切断を備えたタブメニュー、実際のアドレスを示すターミナルリンク、ZMODEM、セッション別ログ、SSH パスワード記憶、known_hosts の修正。</summary>
+    <content type="html">&lt;p&gt;これらはすべて 2026 年 12 月 1 日に main へ追加しました。新機能は初期実装で、一部対応としています。全項目は &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/preview-f1fe4e2&quot;&gt;12 月 1 日のプレビュービルド f1fe4e2&lt;/a&gt; に含まれています。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;h3 id=&quot;各タブのメニュー&quot;&gt;各タブのメニュー&lt;/h3&gt;
+&lt;p&gt;タブを右クリック、または Shift+F10 を押します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/57&quot;&gt;#57&lt;/a&gt;)。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;複製&lt;/strong&gt;、&lt;strong&gt;名前の変更&lt;/strong&gt; (macOS では ⌘⇧R、他では Ctrl+Shift+F2)、&lt;strong&gt;セッションを編集&lt;/strong&gt;、&lt;strong&gt;ファイルを開く&lt;/strong&gt;、&lt;strong&gt;右に分割&lt;/strong&gt;、&lt;strong&gt;SSH コマンドをコピー&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;切断&lt;/strong&gt; は接続を終了しますが、タブと出力を保持します。R または再接続ボタンでのみ再度接続します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;他のタブを閉じる&lt;/strong&gt;、または左や右のタブを閉じる。PROD ホスト名は常に表示します。&lt;/li&gt;
+&lt;li&gt;ドラッグでタブを並べ替えるか、タブを左または右に移動する操作を使用します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;ターミナルリンクとコマンドマーク&quot;&gt;ターミナルリンクとコマンドマーク&lt;/h3&gt;
+&lt;p&gt;OSC 8 リンク (&lt;code&gt;ls --hyperlink&lt;/code&gt;、&lt;code&gt;gcc&lt;/code&gt;、&lt;code&gt;git&lt;/code&gt;) は何かを開く前に実際のアドレスを表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/53&quot;&gt;#53&lt;/a&gt;)。Web リンクは ⌘-クリックまたは Ctrl-クリックで開き、ssh、mailto、rdp リンクは事前確認します。javascript と data リンクは一切開きません。シェルからの OSC 133 マークによりプロンプト間移動、失敗したコマンドのマーカー、&lt;strong&gt;最後のコマンド出力をコピー&lt;/strong&gt; が利用できます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/user/LINKS_AND_PROMPTS.md&quot;&gt;シェル設定&lt;/a&gt;)。&lt;/p&gt;
+&lt;h3 id=&quot;ログ-zmodem-パスワード&quot;&gt;ログ、ZMODEM、パスワード&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;セッションエディターに &lt;strong&gt;ログ&lt;/strong&gt; タブを追加: 自動ログ記録または記録なし、フォルダー、ライブプレビュー付きファイル名、追記または新規ファイル、プレーンテキストまたは raw バイト、タイムスタンプ。入力内容は一切ログ記録しません。&lt;strong&gt;編集 → 出力をファイルに保存&lt;/strong&gt; または &lt;strong&gt;HTML として保存&lt;/strong&gt; でスクロールバックを保存します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/58&quot;&gt;#58&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;サーバー、スイッチ、シリアルコンソールで &lt;code&gt;sz&lt;/code&gt; または &lt;code&gt;rz&lt;/code&gt; を実行すると、ペインがターミナル自体を通じたファイル受信や送信を提示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/60&quot;&gt;#60&lt;/a&gt;)。受信ファイルは既存ファイルを一切置き換えません。&lt;/li&gt;
+&lt;li&gt;macOS と Linux で既定のシステム ssh を使うと、パスワード要求は &lt;strong&gt;このパスワードを記憶する&lt;/strong&gt; 付きカードを表示し、既定では一切チェックしません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/25&quot;&gt;#25&lt;/a&gt;)。MobaXterm と同様に保存済みセッションは自動でサインインしますが、すでに known_hosts にあるホストに限ります。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;x11-と-web-サイト&quot;&gt;X11 と Web サイト&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;X11 は XQuartz のインストール直後に実行中の XQuartz を使用し、ログアウトなしで &lt;strong&gt;XQuartz を起動&lt;/strong&gt; を提示します。ペイン注記がターミナルを覆わなくなりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/62&quot;&gt;#62&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;Web サイトには &lt;a href=&quot;https://myxterm.org/ja/articles/&quot;&gt;記事&lt;/a&gt;、&lt;a href=&quot;https://myxterm.org/ja/docs/guides/&quot;&gt;ドキュメント&lt;/a&gt; のガイド、mRemoteNG、Remmina、WindTerm、electerm を含む 12 ツールの &lt;a href=&quot;https://myxterm.org/ja/alternatives&quot;&gt;比較&lt;/a&gt; ページがあります (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/64&quot;&gt;#64&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/68&quot;&gt;#68&lt;/a&gt;)。Lighthouse が指摘した言語メニュー名には表示テキストも含まれるようになりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/65&quot;&gt;#65&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Windows: MyXterm が known_hosts を保存中に開いた接続が失敗する場合がありました。&lt;/strong&gt; 現在は書き込み側が別ファイルをロックし、新しい known_hosts を 1 ステップで交換します。読み取れない known_hosts は「既知のホストなし」とみなさず接続を停止します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/67&quot;&gt;#67&lt;/a&gt;)。Windows CI で発見しました。&lt;/li&gt;
+&lt;li&gt;セッションエディターが再びスクロールし、テキスト欄は枠内のどこでもクリックを受け付け、パレットの「選択したセッションを編集」が機能します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/57&quot;&gt;#57&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;保存した出力には不可視のコマンドマークを一切含めません (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/03be1dc&quot;&gt;03be1dc&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;p&gt;macOS の画面上で確認済み: ターミナルリンク、タブメニュー、メニューからの名前の変更と切断、左または右のタブの終了。画面上では未確認: タブのドラッグ、⌘⇧R、ログタブ、出力の保存、X11 注記バー、ZMODEM カード、パスワード記憶カード。未検証: Windows と Linux のデスクトップ、実 Telnet 経由の ZMODEM、実ホストに対する切断、Windows のシステム ssh でのパスワード記憶 (変更なし、引き続きターミナルで要求)。&lt;/p&gt;
+&lt;p&gt;試しましたか？ 動作した内容を &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>X11 転送、SSH 鍵タブ、クリーンなシステムで起動するダウンロード</title>
+    <id>tag:myxterm.org,2026-11-30:ja/news/x11-forwarding-and-ssh-keys</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/x11-forwarding-and-ssh-keys"/>
+    <published>2026-11-30T00:00:00Z</published>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>両 SSH エンジンの X11 転送、鍵生成・配置用 SSH 鍵タブ、マージごとのプレビュー、Windows と macOS のダウンロード修正。</summary>
+    <content type="html">&lt;p&gt;これらはすべて 2026 年 11 月 30 日に main へ追加しました。新機能は初期実装で、一部対応としています。X11 転送、SSH 鍵タブ、SFTP 修正は次のプレビュービルドに含まれ、その他はすでに 11 月 30 日の &lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;プレビュービルド&lt;/a&gt; に入っています。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;h3 id=&quot;x11-転送&quot;&gt;X11 転送&lt;/h3&gt;
+&lt;p&gt;セッションの詳細設定に &lt;strong&gt;X11 転送&lt;/strong&gt; と、その下に &lt;strong&gt;信頼済み X11&lt;/strong&gt; があります (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/50&quot;&gt;#50&lt;/a&gt;)。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;信頼しないモードが既定です。リモート X プログラムは X SECURITY 拡張で制限され、黙って信頼済みに変更しません。&lt;/li&gt;
+&lt;li&gt;両 SSH エンジンで対応。組み込みエンジンは X サーバーへの到達前に各 X 接続でランダムなクッキーを確認します。&lt;/li&gt;
+&lt;li&gt;MyXterm は X サーバー (XQuartz、Xorg、XWayland、WSLg、VcXsrv、X410) を検出します。存在しない場合はペインに理由を表示します。&lt;/li&gt;
+&lt;li&gt;PROD セッションを信頼済みに変更するには 2 回目の保存を求めます。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;macOS の XQuartz から Ubuntu サーバーへ手動接続し、CI では実 OpenSSH サーバーと Xvfb を使って両エンジンを確認しました。&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md&quot;&gt;詳細&lt;/a&gt;。&lt;/p&gt;
+&lt;h3 id=&quot;ssh-鍵と既知のホスト&quot;&gt;SSH 鍵と既知のホスト&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;ツール → SSH 鍵と既知のホスト&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/51&quot;&gt;#51&lt;/a&gt;):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;~/.ssh&lt;/code&gt; 内の &lt;strong&gt;鍵&lt;/strong&gt;。種類、フィンガープリント、証明書の有効期限、秘密鍵に一致しない &lt;code&gt;.pub&lt;/code&gt; などの問題を表示します。秘密鍵は一切表示、コピーしません。&lt;/li&gt;
+&lt;li&gt;Ed25519、ECDSA、RSA 鍵の &lt;strong&gt;生成&lt;/strong&gt;。既存ファイルは一切上書きしません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;エージェント&lt;/strong&gt;: ssh-agent または Pageant が保持する鍵。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;既知のホスト&lt;/strong&gt;: 項目を絞り込み、削除。フィンガープリント末尾の入力で確認し、他の全行はそのままです。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;配置…&lt;/strong&gt; は開いている SSH タブ経由で、再サインインなしでホストの &lt;code&gt;authorized_keys&lt;/code&gt; に公開鍵を追加します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/52&quot;&gt;#52&lt;/a&gt;)。カードは先にアカウントとホスト鍵を表示し、ファイルを書き換えることはありません。組み込みエンジンのタブのみ。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;ビルドとプロジェクト&quot;&gt;ビルドとプロジェクト&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;main へのマージごとに 8 パッケージすべてがチェックに合格した場合だけ、署名なしプレビューを公開します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/56&quot;&gt;#56&lt;/a&gt;)。アプリのアップデーターはプレビューを一切提示しません。&lt;/li&gt;
+&lt;li&gt;Microsoft Store に MyXterm の名前を確保し、Store パッケージをビルドしました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/44&quot;&gt;#44&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/45&quot;&gt;#45&lt;/a&gt;)。提出はまだです。&lt;/li&gt;
+&lt;li&gt;ユーザー調査で機能一覧に 10 項目を追加 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/47&quot;&gt;#47&lt;/a&gt;)、ドキュメントページを更新 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/49&quot;&gt;#49&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Windows のダウンロードがクリーンな Windows で起動しませんでした&lt;/strong&gt; (「VCRUNTIME140.dll が見つかりません」)。C ランタイムを再び静的リンクし、ビルドで確認します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/48&quot;&gt;#48&lt;/a&gt;)。Windows Server 2022 で &lt;code&gt;--self-check&lt;/code&gt; により確認済みです。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;macOS のダウンロードは「壊れている」と報告されていました。&lt;/strong&gt; アプリ全体をアドホック署名し、代わりに macOS の通常の「検証できません」確認を表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/54&quot;&gt;#54&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;RDP タブの音声入力と合成入力&lt;/strong&gt; がわずかな不規則な文字として Windows コンソールに届いていました。Windows Server 2022 に実際に接続して確認しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/46&quot;&gt;#46&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;低速回線の SFTP&lt;/strong&gt; が転送途中で「Timeout」により失敗しなくなり、停止回線でキャンセルが機能します。エミュレートした 50 ms でのアップロードは 6.4 から 22.3 MiB/s に向上しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/55&quot;&gt;#55&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;組み込み SSH エンジンは MyXterm が要求していないサーバー開設チャネルを拒否します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/50&quot;&gt;#50&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;ファイルパネルの「..」行、列の位置揃え、開始ページのテキスト折り返しは 11 月 30 日のプレビューで初めてダウンロードに含まれました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/80e4ddb&quot;&gt;80e4ddb&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/ef9d779&quot;&gt;ef9d779&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;不安定な CI テスト (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/59&quot;&gt;#59&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;レビュー中:&lt;/strong&gt; ターミナルリンク、タブメニュー、ログ設定、ZMODEM、保存済みパスワード。&lt;/p&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;p&gt;Windows 10 と 11 デスクトップ (Windows Server のみ検証)、Linux パッケージの手動検証。実 WAN 回線または Windows からの SFTP。Windows または Linux クライアントからの X11。Windows 上および画面上での SSH 鍵タブ。ネットワーク機器への鍵配置。macOS の画面上での確認表示。Microsoft Store の認定審査。&lt;/p&gt;
+&lt;p&gt;試しましたか？ 動作した内容を &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>ホストページとセッションツリー</title>
+    <id>tag:myxterm.org,2026-11-30:ja/news/hosts-page-and-sessions-tree</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/hosts-page-and-sessions-tree"/>
+    <published>2026-11-30T00:00:00Z</published>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>MyXterm の開始画面: カードとリスト表示のホストページ、フォルダー、種類別アイコン、ドラッグ＆ドロップ、元に戻す操作付きセッションツリー。</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hosts-dark.png&quot; alt=&quot;ダークテーマのホストウィンドウ、セッションサイドバー、PROD、STG、LAB とタグ付けしたカード。&quot;&gt;&lt;/p&gt;
+&lt;blockquote&gt;&lt;p&gt;2026 年 12 月 5 日更新: MyXterm はプレアルファではなくなりました。現在はリリース候補版 0.1.0-rc.5 で、安定版はまだありません。&lt;a href=&quot;https://myxterm.org/ja/docs/changelog&quot;&gt;リリースノート&lt;/a&gt; を参照してください。&lt;/p&gt;&lt;/blockquote&gt;
+&lt;p&gt;MyXterm はターミナルで一日を過ごす人向けの無料のオープンソース (Apache-2.0) ワークステーションです。macOS、Windows、Linux 向けで、ローカルシェル、SSH、ファイル転送、トンネル、シリアルコンソールを 1 ウィンドウにまとめています。GPUI ツールキット上の Rust で書かれており、プレアルファです。macOS で開発と実行を行い、Windows と Linux のビルドは CI から生成し、署名済みリリースはまだありません。毎週の記事ではアプリの各機能を順に紹介し、対応するコミットへのリンクを掲載します。&lt;/p&gt;
+&lt;p&gt;最初は開始画面、つまり接続するマシンの一覧についてです。&lt;/p&gt;
+&lt;h2 id=&quot;ホストページ&quot;&gt;ホストページ&lt;/h2&gt;
+&lt;p&gt;ホストタブは最初のタブとしてピン留めされています。2026 年 11 月 27 日に追加し (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/a18d5de&quot;&gt;a18d5de&lt;/a&gt;)、11 月 28 日に再描画しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8b14f13&quot;&gt;8b14f13&lt;/a&gt;)。各保存済みセッションは名前、アドレス、ホップチェーン (&lt;code&gt;bastion01 › ops@192.0.2.30&lt;/code&gt;)、1 つの環境マーク付きのコンパクトなカードです。カードはフォルダーごとにグループ化し、グループヘッダーに内容の概要を本番環境から順に表示します。&lt;/p&gt;
+&lt;p&gt;見た目以上に重要なルールがあります。1 回のクリックはカードの選択のみで、ダブルクリックまたは Enter で接続します。意図しないクリックで本番セッションを開くことはありません。200 ホストを超えると既定で仮想化リスト表示に切り替え、カード / リストのスイッチがあります (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/17d62a0&quot;&gt;17d62a0&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;セッションツリー&quot;&gt;セッションツリー&lt;/h2&gt;
+&lt;p&gt;サイドバーには同じ台帳をツリーとして表示します。11 月 28 日にキャッシュされたインデックスへ移行しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/4b07f1b&quot;&gt;4b07f1b&lt;/a&gt;)。ストア、フィルター、折りたたまれたフォルダーの集合が変わったときだけインデックスを再構築し、ツリーは 28 px の行を持つ仮想化リストとして描画します。867 フォルダーに 10,000 セッションを含む合成台帳では、開発用 Mac 上のインデックス構築は中央値約 5 ms、フィルター入力 1 回は約 0.09 ms でした (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md&quot;&gt;ベンチマーク記録&lt;/a&gt;)。実行中アプリのフレーム時間はまだ測定していないため、その部分は目標値です。&lt;/p&gt;
+&lt;p&gt;同日にフォルダー操作も追加しました。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;実際のフォルダー。&lt;/strong&gt; 空フォルダーも独立して存在します。作成、名前の変更、移動、グループ解除、削除はそれぞれセッションファイルへの 1 回の書き込みで、元に戻すトースト付きです (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/bb29d69&quot;&gt;bb29d69&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/9453a82&quot;&gt;9453a82&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;慎重な削除。&lt;/strong&gt; フォルダーを削除するとセッション、サブフォルダー、PROD セッション、開いているタブの件数を表示するシートが開きます。資格情報は削除されないと表示し、キャンセルが既定です。&lt;/li&gt;
+&lt;li&gt;セッション、フォルダー、複数選択 (Cmd/Ctrl-クリック、Shift-クリック) の &lt;strong&gt;ドラッグ＆ドロップ&lt;/strong&gt; に加え、「移動先…」、切り取りと貼り付け、ホバーで自動展開、Escape でキャンセル (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/573219b&quot;&gt;573219b&lt;/a&gt;)。フォルダー自身へのドロップは拒否します。設定の「セッションツリーをロック」で全移動を停止します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;接続タイプごとのアイコン。&lt;/strong&gt; SSH、mosh、Telnet、ローカルシェル、シリアル、RDP、VNC、SFTP、FTP に独自の記号があり、ツールチップに「Telnet · 暗号化されていません」と文字で表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/964923b&quot;&gt;964923b&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ツリーはキーボードのみで完全に操作できます。矢印キーで移動、左と右で折りたたみと展開、Enter で開く、Shift+F10 で行メニューを開き、文字入力でフィルターに戻ります。&lt;/p&gt;
+&lt;h2 id=&quot;未完了の項目&quot;&gt;未完了の項目&lt;/h2&gt;
+&lt;p&gt;2026 年 11 月 28 日時点で、フォルダーは既定設定を内包するセッションへ継承しません。また、アイコンセットはすべてのサイズとテーマで描画を確認していません。両方とも &lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/features.toml&quot;&gt;features.toml&lt;/a&gt; で追跡しています (SESS-002)。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>SSH プロキシ、複数ホストでのコマンド実行、ネットワーク機器向け SCP</title>
+    <id>tag:myxterm.org,2026-11-29:ja/news/ssh-proxies-run-on-many-hosts-and-scp</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/ssh-proxies-run-on-many-hosts-and-scp"/>
+    <published>2026-11-29T00:00:00Z</published>
+    <updated>2026-11-29T00:00:00Z</updated>
+    <summary>SOCKS5、HTTP、プロキシコマンド経由の SSH、カナリアから始める複数ホストへのコマンド実行、SFTP 非対応機器用 SCP。すべて初期プレビューです。</summary>
+    <content type="html">&lt;p&gt;以下は特記がない限り main ブランチにマージ済みで、次のプレビュービルドに含まれます。新機能は初期実装で、一部対応としています。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;h3 id=&quot;プロキシ経由の-ssh&quot;&gt;プロキシ経由の SSH&lt;/h3&gt;
+&lt;p&gt;保存済み SSH セッションは SOCKS5 プロキシ、HTTP CONNECT プロキシ、クラウドセッションマネージャーなどのプロキシコマンド (&lt;code&gt;aws ssm start-session --target %h&lt;/code&gt;) を経由できます。セッションエディターの &lt;strong&gt;ネットワーク → プロキシ&lt;/strong&gt; で設定します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/38&quot;&gt;#38&lt;/a&gt;)。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;踏み台ホストの手前でも機能します。&lt;/li&gt;
+&lt;li&gt;プロキシコマンドは引数の一覧であり、シェルのコマンド行ではありません。&lt;/li&gt;
+&lt;li&gt;プロキシパスワードはホスト一覧にプロキシを含む名前付きパスワード資格情報からのみ取得し、組み込み SSH エンジンが必要です。&lt;/li&gt;
+&lt;li&gt;プロキシ設定が無効なセッションは開かず、直接接続にフォールバックすることはありません。&lt;/li&gt;
+&lt;li&gt;システム OpenSSH エンジンでは現時点で Windows のプロキシコマンドを拒否します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;1-つのコマンドを複数ホストで実行&quot;&gt;1 つのコマンドを複数ホストで実行&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;ツール → ホストでコマンドを実行…&lt;/strong&gt; はサイドバーで選択したホストを対象にします (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/40&quot;&gt;#40&lt;/a&gt;)。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;プレビュー&lt;/strong&gt; に全ホストを環境、アドレス、踏み台チェーン、サインイン方法とともに一覧表示します。&lt;/li&gt;
+&lt;li&gt;最初にカナリアホストで実行します。結果を読んで続行を押します。&lt;/li&gt;
+&lt;li&gt;PROD ホストと環境未設定ホストは個々にチェックが必要で、専用のカナリアがあります。&lt;/li&gt;
+&lt;li&gt;何かを送信する前に監査記録を書き込みます。&lt;/li&gt;
+&lt;li&gt;結果は同一出力ごとにグループ化し、TSV または JSON でエクスポートできます。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;組み込みエンジンのみです。複数行コマンドはまだありません。&lt;/p&gt;
+&lt;h3 id=&quot;sftp-非対応機器向けの-scp&quot;&gt;SFTP 非対応機器向けの SCP&lt;/h3&gt;
+&lt;p&gt;ルーター、スイッチ、アプライアンスは SFTP を拒否することがよくあります。ファイルパネルは &lt;strong&gt;SCP モード&lt;/strong&gt; に切り替わるようになりました。パスを入力し、ターミナル自身の接続経由で &lt;strong&gt;ダウンロード&lt;/strong&gt; または &lt;strong&gt;ファイルをアップロード…&lt;/strong&gt; を行います (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/41&quot;&gt;#41&lt;/a&gt;)。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;チェックサムを有効にすると両方向を SHA-256 で確認します。&lt;/li&gt;
+&lt;li&gt;SCP は一時名に書き込めないため、既存ファイルの置き換えは事前に確認します。&lt;/li&gt;
+&lt;li&gt;単一ファイルのみ。フォルダーはまだ未対応です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;小規模な追加&quot;&gt;小規模な追加&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;tmux、vim、neovim はクリップボードにコピーできます (OSC 52)。そのペインに入力した直後で最大 1 MB の場合のみです。⌘-クリック (Windows と Linux では Ctrl-クリック) で Web アドレスを開きます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/34&quot;&gt;#34&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;組み込み SSH エンジンは耐量子 ML-KEM 鍵交換を最初に提示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/37&quot;&gt;#37&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;サイトに &lt;a href=&quot;https://myxterm.org/ja/roadmap&quot;&gt;ロードマップ&lt;/a&gt; ページを追加 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/42&quot;&gt;#42&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;接続欄で &lt;code&gt;rdp://&lt;/code&gt; と &lt;code&gt;vnc://&lt;/code&gt; アドレスを受け付け、接続中 RDP タブを閉じると「接続中セッション 0 件」ではなくセッション名を表示します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/32&quot;&gt;#32&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;ハイコントラストテーマで白文字が見えない問題の修正をマージしました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/30&quot;&gt;#30&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;curve25519-dalek のセキュリティ勧告に対するライブラリ更新。当社のビルドは影響のあるコードを使っていませんでした (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/36&quot;&gt;#36&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://myxterm.org/ja/privacy&quot;&gt;プライバシー&lt;/a&gt; ページにクッキーを設定しない Cloudflare Web Analytics を記載しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/35&quot;&gt;#35&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/39&quot;&gt;#39&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;RDP コピー・貼り付けプレビュー (まだレビュー中、未マージ):&lt;/strong&gt; リモートセッションで複数ファイルをコピーすると Mac のクリップボードには最初のファイルしか入りませんでした。Finder に貼り付けられるのは 1 ファイルだけでした。現在は全ファイルがクリップボードに入り、書き込みが不完全ならエラーとして報告します。Windows Server 2022 の実環境で発見しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/a0cfb84&quot;&gt;a0cfb84&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;p&gt;GitHub の macOS と Windows のテストは現時点でスキップされ、これらの変更は Linux の実行のみ合格しています。プロキシ、SCP、ホストでの実行は Windows や Linux で手動未検証で、新画面は実行中のアプリで未確認です。SCP は実際のネットワーク機器で未検証で、システム OpenSSH エンジン経由の SCP はエンドツーエンドでテストしていません。&lt;/p&gt;
+&lt;p&gt;試しましたか？ 動作した内容を &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>RDP タブのコピー・貼り付けと、より多くのシステムで動作する Linux パッケージ</title>
+    <id>tag:myxterm.org,2026-11-29:ja/news/rdp-clipboard-and-linux-packages</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/rdp-clipboard-and-linux-packages"/>
+    <published>2026-11-29T00:00:00Z</published>
+    <updated>2026-11-29T00:00:00Z</updated>
+    <summary>自分のコンピューターと RDP タブ間でテキストとファイルを双方向転送できます。Linux パッケージとハイコントラストテーマも修正しました。</summary>
+    <content type="html">&lt;p&gt;この作業はレビューとテスト中で、レビュー完了後に次のプレビュービルドに含まれます。まず新機能を、その後修正内容を紹介します。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;h3 id=&quot;rdp-タブ内のテキストのコピーと貼り付け&quot;&gt;RDP タブ内のテキストのコピーと貼り付け&lt;/h3&gt;
+&lt;p&gt;自分のコンピューターとリモートセッション間でテキストを双方向に転送できるようになりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/501154b&quot;&gt;501154b&lt;/a&gt;)。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Mac や PC でコピーし、リモートデスクトップをクリックして貼り付けます。macOS ではリモートセッションでも &lt;strong&gt;⌘C、⌘X、⌘V&lt;/strong&gt; が機能し、Microsoft 自身の Mac クライアントと同様に Ctrl+C/X/V として送信されます。&lt;/li&gt;
+&lt;li&gt;リモートセッションでコピーし、自分のコンピューターに貼り付けます。&lt;/li&gt;
+&lt;li&gt;テキストはそのタブがキーボードを取得している間にリモートが要求した場合にのみ送信します。最大 1 MB で、一切切り捨てません。&lt;/li&gt;
+&lt;li&gt;リモートが自ら何かをコピーしてもクリップボードを置き換えられません。タブを操作した直後にのみテキストが届きます。それ以外はタブのバーに &lt;strong&gt;リモートテキストをコピー&lt;/strong&gt; が表示されます。&lt;/li&gt;
+&lt;li&gt;本番 (PROD) ホストでは貼り付け時にのみテキストを送信し、複数行の貼り付けには 2 回目の入力が必要です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Windows Server 2022 で手動確認済みです。&lt;/p&gt;
+&lt;h3 id=&quot;rdp-タブとのファイルコピー&quot;&gt;RDP タブとのファイルコピー&lt;/h3&gt;
+&lt;p&gt;ファイルも双方向で動作します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/e3b3dd9&quot;&gt;e3b3dd9&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/caf639c&quot;&gt;caf639c&lt;/a&gt;)。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;自分のコンピューターから:&lt;/strong&gt; Finder またはエクスプローラーでファイルをコピーし、リモートフォルダーで ⌘V または Ctrl+V を押します。リモートデスクトップへのドロップや &lt;strong&gt;ファイルを送信…&lt;/strong&gt; も使用できます。タブを離れるとファイルはリモートのクリップボードから取り除かれます。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;リモートから:&lt;/strong&gt; リモートでファイルをコピーすると、小規模なコピー (最大 256 MB、200 ファイル) は自分のクリップボードに入り、Finder またはエクスプローラーに貼り付けられる状態になります。より大きなコピーは &lt;strong&gt;クリップボードにコピー&lt;/strong&gt; または &lt;strong&gt;リモートファイルを保存…&lt;/strong&gt; を待ちます。&lt;/li&gt;
+&lt;li&gt;一切上書きしません。既存ファイルには「report (1).pdf」などの新しい名前を付けます。危険な名前はスキップして一覧表示します。保存済みファイルにはブラウザーと同様にダウンロード済みのマークを付けます。&lt;/li&gt;
+&lt;li&gt;PROD ホストには対応しません。フォルダーのコピーもまだ未対応です。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Windows Server 2022 で確認し、各方向に 2 ファイルがバイト単位で完全一致して届きました。&lt;/p&gt;
+&lt;h3 id=&quot;linux-パッケージからのタブ内-rdp&quot;&gt;Linux パッケージからのタブ内 RDP&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;.deb&lt;/code&gt;、&lt;code&gt;.rpm&lt;/code&gt;、AppImage は RDP ヘルパーを同梱するようになったため、インストール直後にタブ内 RDP が機能します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/65b0e65&quot;&gt;65b0e65&lt;/a&gt;)。独自の RDP クライアントのないコンピューター (Remmina や FreeRDP なし) では、RDP セッションはエラーを表示する代わりに MyXterm タブで開きます (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/1a71b27&quot;&gt;1a71b27&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;古いシステム上の Linux パッケージ。&lt;/strong&gt; プログラムは RHEL 9、Debian 12、Ubuntu 22.04 より新しい C ライブラリが必要だったため、&lt;code&gt;.rpm&lt;/code&gt; は Rocky Linux 9 にインストールできませんでした。これらのシステム以降向けにビルドし、ビルドで確認するようになりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/388e297&quot;&gt;388e297&lt;/a&gt;)。Rocky Linux 9.9 でインストールと起動を確認済みです。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;新しい Ubuntu デスクトップでのポータブル Linux アーカイブ。&lt;/strong&gt; 通常の Ubuntu インストールに 2 つの小さなキーボードライブラリがないため、&lt;code&gt;.tar.gz&lt;/code&gt; は起動しませんでした。アーカイブと AppImage に同梱するようになりました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/e2d7a8a&quot;&gt;e2d7a8a&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ハイコントラストテーマの白文字。&lt;/strong&gt; 真っ白なターミナル文字は黒地に黒で描画され、コマンドと大半の出力が消えました。Linux で発見し、全システムに影響していました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c1e37f6&quot;&gt;c1e37f6&lt;/a&gt;)。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;テスト中に見つかった 2 件のクリップボード修正:&lt;/strong&gt; 古い「リモートクリップボード上のファイル」注記が残り、保存操作が実行中のクリップボードへのコピーを壊していました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/0ee3695&quot;&gt;0ee3695&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/caf639c&quot;&gt;caf639c&lt;/a&gt;)。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未検証&quot;&gt;未検証&lt;/h2&gt;
+&lt;p&gt;Windows セッションからのファイルコピーと Finder への貼り付け、xrdp と GNOME サーバーでのコピーと貼り付け、FAT または exFAT でフォーマットした USB メモリへの保存、非常に大規模なコピー。&lt;/p&gt;
+&lt;p&gt;試しましたか？ 動作した内容を &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>タブ内の RDP: 最初の実験的ビルド</title>
+    <id>tag:myxterm.org,2026-11-28:ja/news/rdp-in-a-tab</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/rdp-in-a-tab"/>
+    <published>2026-11-28T00:00:00Z</published>
+    <updated>2026-11-28T00:00:00Z</updated>
+    <summary>MyXterm の SSH セッションの横に、独自のタブで Windows デスクトップを表示できます。実験的機能で既定では無効。仕組みと未対応事項を紹介します。</summary>
+    <content type="html">&lt;p&gt;これまでは RDP セッションがシステム自身のクライアントを開いていました (macOS の Windows App、Windows の &lt;code&gt;mstsc&lt;/code&gt;、Linux の FreeRDP または Remmina)。これは既定のままです。新しい 2 つ目の方法では、リモートデスクトップが &lt;strong&gt;MyXterm タブ内&lt;/strong&gt; に開き、全 SSH ペインと同じ識別バーとキーボード操作ルールを備えます。&lt;/p&gt;
+&lt;p&gt;実験的な機能です。&lt;strong&gt;設定 → リモートデスクトップ → 「RDP セッションをタブで開く」&lt;/strong&gt; で有効化するか、セッションエディターで &lt;strong&gt;「開く場所: MyXterm タブ」&lt;/strong&gt; を選んでセッションごとに設定します。&lt;/p&gt;
+&lt;h2 id=&quot;仕組み&quot;&gt;仕組み&lt;/h2&gt;
+&lt;p&gt;RDP プロトコルは Rust のオープンソース実装 &lt;a href=&quot;https://github.com/Devolutions/IronRDP&quot;&gt;IronRDP&lt;/a&gt; が処理し、&lt;strong&gt;タブごとに個別のヘルパープロセス&lt;/strong&gt; で動作します (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/9c6d93e&quot;&gt;9c6d93e&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/13243c1&quot;&gt;13243c1&lt;/a&gt;)。サーバーによってヘルパーがクラッシュしても失われるのはその 1 タブだけで、他は影響を受けません。アプリはヘルパーが報告するすべてを信頼しないものとして扱い、MyXterm の終了時にはヘルパーも終了します。&lt;/p&gt;
+&lt;p&gt;デスクトップの変更部分のみを再描画し、タブが非表示の間は何も描画しません。サーバーが許可する場合はリモートデスクトップがウィンドウサイズに追従します。クリックでキーボードを取得し、⌘; (macOS) または Ctrl+Shift+Space で解放します。&lt;strong&gt;Ctrl+Alt+Del&lt;/strong&gt; と &lt;strong&gt;切断&lt;/strong&gt; はバーにあります。&lt;/p&gt;
+&lt;h2 id=&quot;最初に証明書-次にパスワード&quot;&gt;最初に証明書、次にパスワード&lt;/h2&gt;
+&lt;p&gt;最も重視した部分です。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;MyXterm は FTPS クライアントと同じ検証機構でサーバー証明書を自ら確認します。初回接続では証明書、SHA-256 フィンガープリント、信頼されない理由を表示し、&lt;strong&gt;まだ何も送信されていません&lt;/strong&gt;。そのホストとポートについて信頼するとピン留めされます。その後証明書が変わった場合は、新しいものが信頼できる認証局によって署名されていても強制停止します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;証明書が受け入れられた後にのみパスワードを読み取ります&lt;/strong&gt;。接続ごとに 1 回、ネットワークレベル認証 (NLA) 内のみです。&lt;/li&gt;
+&lt;li&gt;既定で NLA が必要です。セッションは NLA なしの TLS を明示的に許可でき、その場合は &lt;strong&gt;パスワードを一切送信しません&lt;/strong&gt;。代わりに Windows のログオン画面でサインインします。旧式の「Standard RDP Security」モードは一切提示しません。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;「このパスワードをキーチェーンに記憶する」&lt;/strong&gt; は既定で無効です。チェックすると NLA サインインが成功した後に限り、そのホスト専用の名前付き資格情報としてパスワードを保存します。その後サーバーが保存済みパスワードを拒否すると MyXterm は再度確認し、自動再試行は一切しません。そのため古いパスワード 1 つでアカウントがロックされることはありません。&lt;/li&gt;
+&lt;li&gt;本番セッションは接続を 2 回押す必要があります。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;追加の前に 2 回のセキュリティ修正を行いました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/a958f58&quot;&gt;a958f58&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/7794d4e&quot;&gt;7794d4e&lt;/a&gt;)。暗号化開始前に平文で送られたバイトを拒否し、パスワードは要求した接続にだけ届きます。&lt;/p&gt;
+&lt;h2 id=&quot;テスト内容&quot;&gt;テスト内容&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;変更ごとの CI: Linux の実 &lt;strong&gt;xrdp&lt;/strong&gt; サーバーと、セキュリティレベルをダウングレードしようとする偽サーバーで検証。&lt;/li&gt;
+&lt;li&gt;2026 年 11 月 28 日の手動テスト: macOS から NLA 経由で &lt;strong&gt;Windows Server 2022&lt;/strong&gt; マシンへ接続。証明書カード、デスクトップ、マウス、キーボード、サイズ変更、Ctrl+Alt+Del、切断が機能しました。キーボードの不具合が 2 件見つかり修正中です。物理キーなしのテキスト入力 (音声入力、一部の自動入力ツール) が誤った文字で届き、高速な連続入力で 1 キーが失われました。&lt;/li&gt;
+&lt;li&gt;未検証: Windows と Linux デスクトップ上のタブ、および高負荷デスクトップのフレームコスト。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;未対応&quot;&gt;未対応&lt;/h2&gt;
+&lt;p&gt;クリップボード、ドライブとプリンターの共有、音声、複数モニター、RD ゲートウェイ、自動再接続、タブ内の SSH トンネル経由の RDP (現時点ではトンネル経由のセッションはシステムクライアントで開く)。&lt;code&gt;.deb&lt;/code&gt;、&lt;code&gt;.rpm&lt;/code&gt;、AppImage、&lt;code&gt;.msi&lt;/code&gt; パッケージは次にヘルパーを同梱します。それまではシステムクライアントを提示します。&lt;/p&gt;
+&lt;p&gt;試しましたか？ 動作した内容を &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue&lt;/a&gt; でお知らせください。&lt;/p&gt;</content>
+  </entry>
+  <!-- news:end -->
+  <!-- devlog:begin (days, written by scripts/website/devlog.py) -->
+  <!-- devlog:end -->
+</feed>

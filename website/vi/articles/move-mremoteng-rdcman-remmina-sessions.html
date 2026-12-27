@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Chuyển phiên mRemoteNG, RDCMan sang Mac, Linux | MyXterm</title>
+  <meta name="description" content="Chuyển kết nối từ mRemoteNG, RDCMan, Remmina hoặc Tabby sang Mac hoặc Linux: tìm tệp ở đâu, những gì được chuyển và vì sao mật khẩu ở lại.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/move-mremoteng-rdcman-remmina-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-mremoteng-rdcman-remmina-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Chuyển phiên mRemoteNG, RDCMan sang Mac, Linux | MyXterm">
+  <meta property="og:description" content="Chuyển kết nối từ mRemoteNG, RDCMan, Remmina hoặc Tabby sang Mac hoặc Linux: tìm tệp ở đâu, những gì được chuyển và vì sao mật khẩu ở lại.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/move-mremoteng-rdcman-remmina-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Chuyển phiên mRemoteNG, RDCMan sang Mac, Linux | MyXterm">
+  <meta name="twitter:description" content="Chuyển kết nối từ mRemoteNG, RDCMan, Remmina hoặc Tabby sang Mac hoặc Linux: tìm tệp ở đâu, những gì được chuyển và vì sao mật khẩu ở lại.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Chuyển phiên mRemoteNG, RDCMan, Remmina hoặc Tabby", "item": "https://myxterm.org/vi/articles/move-mremoteng-rdcman-remmina-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Chuyển phiên từ mRemoteNG, RDCMan, Remmina hoặc Tabby sang Mac hoặc Linux", "description": "Chuyển kết nối từ mRemoteNG, RDCMan, Remmina hoặc Tabby sang Mac hoặc Linux: tìm tệp ở đâu, những gì được chuyển và vì sao mật khẩu ở lại.", "datePublished": "2026-12-26", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/move-mremoteng-rdcman-remmina-sessions", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Có mRemoteNG cho Mac hoặc Linux không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. Dự án chỉ phát hành cho Windows. Bạn có thể xuất kết nối sang XML và nhập vào phần mềm chạy trên hệ thống của bạn hoặc chuyển các phiên SSH thành ~/.ssh/config."}}, {"@type": "Question", "name": "Tôi có thể mở tệp .rdg trên Mac không?", "acceptedAnswer": {"@type": "Answer", "text": "Không bằng Remote Desktop Connection Manager, vốn là chương trình Windows. Tệp .rdg là XML, nên bạn có thể đọc tên máy chủ trong trình sửa văn bản, và MyXterm nhập các nhóm cùng máy chủ của tệp đó."}}, {"@type": "Question", "name": "Tôi có thể mang theo mật khẩu đã lưu không?", "acceptedAnswer": {"@type": "Answer", "text": "Không từ bốn chương trình này vào MyXterm. Trình nhập chỉ đếm chúng. Mật khẩu RDCMan gắn với tài khoản Windows hoặc chứng chỉ của bạn, nên dù sao cũng không mở được trên máy tính khác."}}, {"@type": "Question", "name": "Việc nhập có thay đổi chương trình cũ không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. MyXterm chỉ đọc tệp bạn chọn. mRemoteNG, RDCMan, Remmina và Tabby tiếp tục hoạt động với tệp như trước."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">FAQ</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Chuyển phiên mRemoteNG, RDCMan, Remmina hoặc Tabby</p>
+      <article class="doc guide">
+      <h1>Chuyển phiên từ mRemoteNG, RDCMan, Remmina hoặc Tabby sang Mac hoặc Linux</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-26">26/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p><strong>Trả lời ngắn.</strong> mRemoteNG và Remote Desktop Connection Manager chỉ chạy trên Windows, nhưng cả hai giữ kết nối trong một tệp XML mà bạn có thể mang theo. Xuất tệp đó, sao chép sang máy mới rồi chuyển phần SSH thành <code>~/.ssh/config</code> bằng script bên dưới hoặc nhập tệp vào MyXterm, cũng đọc được Remmina và Tabby. Tên, thư mục, máy chủ, cổng và người dùng được chuyển; phải nhập lại mật khẩu.</p>
+      </div>
+
+      <p>Gõ lại hai trăm kết nối là cách lỗi gõ lọt vào danh mục. Trang này cho biết mỗi chương trình giữ danh sách ở đâu, những phần nào tồn tại sau khi chuyển và cách kiểm tra kết quả trước khi xóa bất cứ thứ gì. Giữ máy cũ hoặc bản sao tệp cho đến khi đã mở mỗi máy chủ quan trọng một lần từ máy mới.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#where">Mỗi chương trình lưu danh sách ở đâu</a></li><li><a href="#passwords">Vì sao mật khẩu ở lại</a></li><li><a href="#script">mRemoteNG sang ~/.ssh/config</a></li><li><a href="#myxterm">Nhập vào MyXterm</a></li><li><a href="#other">Khi công cụ khác phù hợp hơn</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="where">Nơi mỗi chương trình lưu kết nối</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Chương trình</th><th scope="col">Tệp</th><th scope="col">Cách lấy</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">mRemoteNG</th><td data-label="Tệp"><code>%APPDATA%\mRemoteNG\confCons.xml</code> <a class="src" href="#s-mx">[5]</a></td><td data-label="Cách lấy">Sao chép hoặc xuất sang XML hay CSV bằng hộp thoại xuất <a class="src" href="#s-mrng">[1]</a></td></tr>
+            <tr><th scope="row">Remote Desktop Connection Manager (RDCMan)</th><td data-label="Tệp">Tệp <code>.rdg</code> bạn mở trong đó</td><td data-label="Cách lấy">Menu File, lưu <a class="src" href="#s-rdc">[2]</a>; rồi sao chép tệp</td></tr>
+            <tr><th scope="row">Remmina</th><td data-label="Tệp">Một tệp <code>.remmina</code> cho mỗi kết nối trong <code>~/.local/share/remmina</code> <a class="src" href="#s-rem">[3]</a></td><td data-label="Cách lấy">Sao chép thư mục</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="Tệp"><code>config.yaml</code> trong <code>%APPDATA%\tabby</code>, <code>~/.config/tabby</code> hoặc <code>~/Library/Application Support/tabby</code> <a class="src" href="#s-mx">[5]</a></td><td data-label="Cách lấy">Sao chép tệp</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>mRemoteNG có thể mã hóa toàn bộ tệp. Khi đó không chương trình khác nào đọc được, nên tắt <q>Completely encrypt connection file</q> trong Tools › Options › Security, lưu rồi xuất lại. Đối xử với tệp như danh sách mật khẩu khi chuyển: nó chứa mọi tên máy chủ và tên người dùng của bạn.</p>
+
+      <h2 id="passwords">Vì sao mật khẩu ở lại</h2>
+      <p>RDCMan mã hóa mật khẩu đã lưu cho tài khoản Windows đã lưu chúng hoặc bằng chứng chỉ <a class="src" href="#s-rdc">[2]</a>. Trên máy tính khác không thể mở chúng. Remmina giữ mật khẩu trong keyring desktop hoặc mã hóa theo cách riêng, còn mRemoteNG mã hóa chúng bên trong tệp. Hãy chuẩn bị một ngày nhập lại, hoặc tốt hơn, tận dụng lần chuyển để thay mật khẩu bằng khóa:</p>
+      <pre data-i18n="skip"><code>ssh-keygen -t ed25519
+ssh-copy-id ops@web01.example.com</code></pre>
+
+      <h2 id="script">Kết nối SSH của mRemoteNG dưới dạng ~/.ssh/config</h2>
+      <p>Nếu chỉ cần máy chủ SSH, có thể bạn không cần chương trình khác. Script Python này đọc <code>confCons.xml</code>, tuân theo thiết lập kế thừa từ thư mục và in một khối cho mỗi kết nối SSH. Nó không động đến mật khẩu:</p>
+      <pre data-i18n="skip"><code>import re, sys
+import xml.etree.ElementTree as ET
+
+def walk(node, up):
+    for n in node.findall("Node"):
+        get = lambda k: up.get(k, "") if n.get("Inherit" + k, "").lower() == "true" else n.get(k, "")
+        val = {k: get(k) for k in ("Username", "Port", "Protocol")}
+        if n.get("Type") == "Container":
+            walk(n, val)
+        elif val["Protocol"] == "SSH2":
+            print("Host", re.sub(r"[^\w.-]+", "-", n.get("Name", "")))
+            print("    HostName", n.get("Hostname", ""))
+            for key, word in (("Username", "User"), ("Port", "Port")):
+                if val[key]:
+                    print("   ", word, val[key])
+            print()
+
+walk(ET.parse(sys.argv[1]).getroot(), {})</code></pre>
+      <p>Lưu dưới tên <code>mremoteng.py</code>, chạy <code>python3 mremoteng.py confCons.xml &gt; hosts.conf</code>, đọc kết quả rồi thêm <code>Include hosts.conf</code> ở đầu <code>~/.ssh/config</code> sau khi đưa tệp vào <code>~/.ssh</code>. Chúng tôi đã thử script trên một tệp nhỏ viết tay theo định dạng mRemoteNG.</p>
+
+      <h2 id="myxterm">Nhập tệp vào MyXterm</h2>
+      <p data-i18n="fact">MyXterm là phần mềm SSH và trình quản lý kết nối miễn phí, mã nguồn mở (Apache-2.0) cho macOS, Windows và Linux. Mọi thứ bên dưới có trong phiên bản 1.0.0.</p>
+      <ol data-i18n="fact">
+      <li>Trên máy mới chọn Máy chủ › Nhập › <strong>Chương trình khác…</strong> rồi chọn tệp hoặc thư mục. MyXterm xác định chương trình tạo tệp bằng nội dung của nó <a class="src" href="#s-mx">[5]</a>.</li>
+      <li>Đọc bản tóm tắt: những gì được chuyển sang, bị bỏ qua và lý do. Không lưu gì trước khi nhấn Nhập.</li>
+      <li>Mở vài máy chủ thuộc mỗi loại. Nhập lại cùng một tệp không thêm bản trùng.</li>
+      </ol>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Từ</th><th scope="col">Được chuyển sang</th><th scope="col">Giữ lại ở nguồn</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">mRemoteNG</th><td data-label="Được chuyển sang">Thư mục và thiết lập kế thừa; SSH, Telnet, RDP, VNC, HTTP và HTTPS; máy chủ, cổng, người dùng, mô tả; RD Gateway của mục RDP</td><td data-label="Giữ lại ở nguồn">Rlogin và RAW, tunnel SSH, công cụ bên ngoài</td></tr>
+            <tr><th scope="row">RDCMan</th><td data-label="Được chuyển sang">Nhóm thành thư mục; tên, máy tính, cổng, người dùng và domain, kể cả khi nhóm đặt chúng; chú thích; RD Gateway</td><td data-label="Giữ lại ở nguồn">Chương trình khởi đầu, ổ đĩa dùng chung, console Hyper-V, nhóm thông minh</td></tr>
+            <tr><th scope="row">Remmina</th><td data-label="Được chuyển sang">Nhóm; SSH, SFTP (dưới dạng SSH), RDP, VNC; máy chủ, cổng, người dùng, domain, đường dẫn khóa; RD Gateway của mục RDP</td><td data-label="Giữ lại ở nguồn">Tunnel SSH, thư mục dùng chung, lệnh</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="Được chuyển sang">Hồ sơ SSH và Telnet, nhóm, máy chủ trung gian, tệp khóa, agent và chuyển tiếp X11</td><td data-label="Giữ lại ở nguồn">Hồ sơ serial và cục bộ, proxy, chuyển tiếp; tệp cấu hình mã hóa</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Mật khẩu và khóa riêng tư không bao giờ được đọc; bản tóm tắt chỉ đếm chúng. Nhập Remote Desktop Connection Manager đã thử với tệp do phiên bản 3.23 ghi. Các trình nhập khác được viết dựa trên mã nguồn đã công bố của chương trình và kiểm thử với tệp tạo riêng để thử. Nếu tệp của bạn không chuyển được đúng, hãy báo bằng ví dụ giả lập.</p>
+      <p data-i18n="fact">MyXterm cũng đọc electerm, KiTTY, SuperPuTTY, tệp <code>.rdp</code> và bảng CSV. Không đọc tài liệu Royal TS hoặc Remote Desktop Manager.</p>
+
+      <h2 id="other">Khi công cụ khác phù hợp hơn</h2>
+      <ul>
+      <li><strong>Gateway yêu cầu Microsoft Entra ID hoặc smart card:</strong> MyXterm đăng nhập vào <a href="/vi/articles/rd-gateway-client-mac-windows-linux">Remote Desktop Gateway</a> chỉ bằng tên người dùng và mật khẩu. Windows App của Microsoft cũng kết nối qua gateway trên Mac <a class="src" href="#s-winapp">[4]</a>.</li>
+      <li><strong>Tiếp tục dùng Windows:</strong> giữ mRemoteNG hoặc RDCMan. Microsoft phát hành RDCMan 3.23 ngày 5 tháng 11, 2026 <a class="src" href="#s-rdc">[2]</a>.</li>
+      <li><strong>Chỉ SSH trong terminal bạn thích:</strong> tệp cấu hình bên trên là đủ.</li>
+      </ul>
+      <p>Chuyển từ chương trình khác? Có hướng dẫn cho <a href="/vi/articles/move-mobaxterm-sessions-to-mac-linux">MobaXterm</a>, <a href="/vi/articles/move-putty-sessions-to-mac-linux">PuTTY</a> và <a href="/vi/articles/move-securecrt-sessions">SecureCRT</a>. Sự khác biệt giữa mRemoteNG và MyXterm nằm trên trang <a href="/vi/mremoteng-alternative">Thay thế mRemoteNG</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download">Tải MyXterm</a> <a class="btn" href="/vi/docs/features">Tính năng và trạng thái</a></p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-1">
+        <h3 id="faq-mmrr-1">Có mRemoteNG cho Mac hoặc Linux không?</h3>
+        <p>Không. Dự án chỉ phát hành cho Windows. Bạn có thể xuất kết nối sang XML và nhập vào phần mềm chạy trên hệ thống của bạn hoặc chuyển các phiên SSH thành ~/.ssh/config.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-2">
+        <h3 id="faq-mmrr-2">Tôi có thể mở tệp .rdg trên Mac không?</h3>
+        <p>Không bằng Remote Desktop Connection Manager, vốn là chương trình Windows. Tệp .rdg là XML, nên bạn có thể đọc tên máy chủ trong trình sửa văn bản, và MyXterm nhập các nhóm cùng máy chủ của tệp đó.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-3">
+        <h3 id="faq-mmrr-3">Tôi có thể mang theo mật khẩu đã lưu không?</h3>
+        <p>Không từ bốn chương trình này vào MyXterm. Trình nhập chỉ đếm chúng. Mật khẩu RDCMan gắn với tài khoản Windows hoặc chứng chỉ của bạn, nên dù sao cũng không mở được trên máy tính khác.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-4">
+        <h3 id="faq-mmrr-4">Việc nhập có thay đổi chương trình cũ không?</h3>
+        <p>Không. MyXterm chỉ đọc tệp bạn chọn. mRemoteNG, RDCMan, Remmina và Tabby tiếp tục hoạt động với tệp như trước.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Tất cả đọc ngày 26 tháng 12, 2026. Máy chủ và địa chỉ trong ví dụ là địa chỉ dành cho tài liệu và <code>example.com</code>. Dữ kiện MyXterm lấy từ nhật ký thay đổi, hướng dẫn người dùng và <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> của phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-mrng">Tài liệu mRemoteNG, nhập và xuất: <a href="https://mremoteng.readthedocs.io/en/latest/user_interface/import_export.html">mremoteng.readthedocs.io</a></li>
+        <li id="s-rdc">!Microsoft Sysinternals, Remote Desktop Connection Manager: <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/rdcman">learn.microsoft.com/en-us/sysinternals/downloads/rdcman</a></li>
+        <li id="s-rem">Mã nguồn Remmina, thư mục dữ liệu: <a href="https://gitlab.com/Remmina/Remmina/-/blob/master/src/remmina_file_manager.c">gitlab.com/Remmina/Remmina</a></li>
+        <li id="s-winapp">Apple App Store, Windows App (kết nối qua Remote Desktop Gateway): <a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com</a></li>
+        <li id="s-mx">Hướng dẫn người dùng MyXterm, nhập phiên (vị trí tệp và nội dung chuyển sang): <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/IMPORT.md">docs/user/IMPORT.md</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/termius-securecrt-alternative">Phần mềm thay thế Termius, SecureCRT</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

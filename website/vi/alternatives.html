@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Thay thế PuTTY, Termius, SecureCRT và khác | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="So sánh phần mềm SSH: MobaXterm, PuTTY, Termius, SecureCRT, Tabby, WindTerm, electerm, NyaTerm và các phần mềm khác. Mọi thông tin đều có nguồn.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/alternatives">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/alternatives">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/alternatives">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/alternatives">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/alternatives">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/alternatives">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/alternatives">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/alternatives">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/alternatives">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/alternatives">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/alternatives">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/alternatives">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/alternatives">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/alternatives">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/alternatives">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Thay thế PuTTY, Termius, SecureCRT và khác | MyXterm">
+  <meta property="og:description" content="So sánh phần mềm SSH: MobaXterm, PuTTY, Termius, SecureCRT, Tabby, WindTerm, electerm, NyaTerm và các phần mềm khác. Mọi thông tin đều có nguồn.">
+  <meta property="og:url" content="https://myxterm.org/vi/alternatives">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Thay thế PuTTY, Termius, SecureCRT và khác | MyXterm">
+  <meta name="twitter:description" content="So sánh phần mềm SSH: MobaXterm, PuTTY, Termius, SecureCRT, Tabby, WindTerm, electerm, NyaTerm và các phần mềm khác. Mọi thông tin đều có nguồn.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Phần mềm thay thế", "item": "https://myxterm.org/vi/alternatives"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared", "description": "So sánh phần mềm SSH: MobaXterm, PuTTY, Termius, SecureCRT, Tabby, WindTerm, electerm, NyaTerm và các phần mềm khác. Mọi thông tin đều có nguồn.", "url": "https://myxterm.org/vi/alternatives", "datePublished": "2026-11-28", "dateModified": "2026-12-27", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/vi/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm nhập được phiên từ công cụ nào?", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm, PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm và Remote Desktop Connection Manager, cùng tệp .rdp, bảng CSV và ~/.ssh/config. Mật khẩu chỉ được nhập từ MobaXterm và chỉ khi bạn chọn."}}, {"@type": "Question", "name": "MyXterm có miễn phí cho công ty không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. MyXterm là mã nguồn mở theo Apache-2.0, có một bản miễn phí cho tất cả mọi người, cả công ty: không cần khóa giấy phép, không tính phí theo người dùng và không cần tài khoản."}}, {"@type": "Question", "name": "MyXterm đã sẵn sàng thay phần mềm SSH hiện tại của tôi chưa?", "acceptedAnswer": {"@type": "Answer", "text": "Có, đối với công việc hằng ngày, với các giới hạn đã biết: bản dựng Windows và Linux chưa được ký mã, gói Mac Intel và Linux ARM mới chỉ được khởi động trong CI, và chưa có kiểm toán bảo mật do con người hoặc bên thứ ba thực hiện. Mỗi trang so sánh nêu đối tượng nên tiếp tục dùng công cụ kia hiện tại."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/">Bài viết</a></li>
+          <li><a href="/vi/alternatives" aria-current="page">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/alternatives" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/alternatives" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/alternatives" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/alternatives" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/alternatives" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/alternatives" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/alternatives" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/alternatives" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/alternatives" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/alternatives" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/alternatives" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/alternatives" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / Phần mềm thay thế</p>
+      <h1>Thay thế PuTTY, Termius, SecureCRT và các công cụ khác: so sánh phần mềm SSH và quản lý kết nối</h1>
+
+      <p data-i18n="fact" class="lede"><strong>MyXterm là chương trình duy nhất trong 14 chương trình được so sánh ở đây miễn phí, hoàn toàn mã nguồn mở, chạy trên macOS, Windows và Linux, đồng thời mở được kết nối SSH, SFTP, FTP, lưu trữ S3, RDP, VNC, Telnet và cổng nối tiếp mà không cần plugin.</strong> Dựa trên trang chính thức của mỗi chương trình, đọc từ 28 tháng 11 đến 26 tháng 12, 2026; <a href="#proof">bảng bên dưới</a> thể hiện điều đó. Mỗi chương trình cũng có trang riêng: so sánh kèm nguồn, những gì nó có mà MyXterm thiếu và cách chuyển phiên.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> là bản phát hành ổn định hiện tại. Bản dựng macOS đã được ký và công chứng; bản dựng Windows và Linux chưa được ký mã.</strong></span> <span>Bản phát hành được kiểm thử trên macOS (Apple silicon), Windows 11 và Ubuntu Linux</span> <span><a href="/vi/docs/changelog#v1.0.0-limitations">Giới hạn đã biết</a></span></p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#table">Tổng quan các công cụ</a></li><li><a href="#proof">Miễn phí và mã nguồn mở trên cả 3 hệ thống</a></li><li><a href="#pick">Công cụ nào phù hợp với bạn</a></li><li><a href="#choose">Cách đọc những trang này</a></li><li><a href="#imports">MyXterm nhập được gì</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="table">Tổng quan các công cụ</h2>
+      <p data-i18n="fact">Mô tả, nền tảng và giá theo công bố của từng nhà cung cấp, đọc ngày 28 tháng 11, 2026 (MobaXterm cũng đọc ngày 27 tháng 11 cho so sánh đầy đủ; mRemoteNG, Remmina, WindTerm và electerm ngày 1 tháng 12, 2026; Tabby, electerm, NyaTerm và bản miễn phí cùng giá Royal TS được đọc lại ngày 26 tháng 12, 2026). Giá thay đổi; kiểm tra nguồn trước khi quyết định. Tên mỗi công cụ liên kết đến trang so sánh riêng.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="So sánh phần mềm SSH và quản lý kết nối với MyXterm" tabindex="0">
+        <table class="stack stack-4">
+          <thead><tr><th scope="col">Công cụ</th><th scope="col">Loại công cụ, nền tảng</th><th scope="col">Nhập vào MyXterm</th><th scope="col">Giấy phép và giá theo công bố</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/vi/mobaxterm-alternative">MobaXterm</a></th><td data-label="Là gì">Terminal nâng cao cho Windows với máy chủ X11 và phần mềm SSH dạng tab <a class="src" href="#s-moba">[1]</a>. Chạy trên Windows <a class="src" href="#s-moba">[1]</a></td><td data-label="Nhập vào MyXterm">Có: phiên SSH, RDP, VNC, Telnet và nối tiếp kèm thư mục; mật khẩu nếu bạn chọn</td><td data-label="Giấy phép và giá">Bản Home miễn phí (tối đa 12 phiên, 2 tunnel SSH, 4 macro); Professional $69 / 49€ mỗi người dùng, chưa thuế <a class="src" href="#s-moba-dl">[2]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/putty-alternative">PuTTY</a></th><td data-label="Là gì">Phần mềm SSH và Telnet miễn phí <a class="src" href="#s-putty">[3]</a>. Chạy trên Windows và Unix <a class="src" href="#s-putty">[3]</a></td><td data-label="Nhập vào MyXterm">Có: phiên SSH, Telnet và nối tiếp</td><td data-label="Giấy phép và giá">Miễn phí, giấy phép MIT <a class="src" href="#s-putty-licence">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/termius-alternative">Termius</a></th><td data-label="Là gì">Phần mềm SSH hiện đại <a class="src" href="#s-termius">[5]</a>. Chạy trên Mac, Windows, Linux, iOS, Android <a class="src" href="#s-termius">[5]</a></td><td data-label="Nhập vào MyXterm">Qua bảng CSV</td><td data-label="Giấy phép và giá">Starter miễn phí; Pro $10 mỗi tháng; Team $20, Business $30 mỗi người dùng mỗi tháng, thanh toán theo năm <a class="src" href="#s-termius-pricing">[6]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/securecrt-alternative">SecureCRT</a></th><td data-label="Là gì">Giả lập terminal với quản lý phiên và script <a class="src" href="#s-crt">[7]</a>. Chạy trên Windows, macOS, Linux <a class="src" href="#s-crt">[7]</a></td><td data-label="Nhập vào MyXterm">Có: phiên SSH và Telnet kèm thư mục</td><td data-label="Giấy phép và giá">$119 với 1 năm cập nhật, $190 với 3 năm <a class="src" href="#s-crt-pricing">[8]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/xshell-alternative">Xshell</a></th><td data-label="Là gì">Phần mềm SSH với SFTP, Telnet và RDP <a class="src" href="#s-xshell">[9]</a>. Chạy trên Windows <a class="src" href="#s-xshell-features">[10]</a></td><td data-label="Nhập vào MyXterm">Có: phiên SSH và Telnet kèm thư mục</td><td data-label="Giấy phép và giá">$119 vĩnh viễn, 1 năm bảo trì; miễn phí cho mục đích phi thương mại <a class="src" href="#s-xshell">[9]</a> <a class="src" href="#s-xshell-free">[11]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/royal-ts-alternative">Royal TS / TSX</a></th><td data-label="Là gì">Quản lý từ xa đa giao thức <a class="src" href="#s-royal">[12]</a>. Chạy trên Windows, macOS, iOS, Android <a class="src" href="#s-royal">[12]</a></td><td data-label="Nhập vào MyXterm">Qua bảng CSV</td><td data-label="Giấy phép và giá">Bản miễn phí (2 kết nối đang mở); Single User từ €65, thuê bao hoặc vĩnh viễn <a class="src" href="#s-royal">[12]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/remote-desktop-manager-alternative">Remote Desktop Manager</a></th><td data-label="Là gì">Quản lý kết nối từ xa tập trung cho nhóm <a class="src" href="#s-rdm">[13]</a>. Chạy trên Windows, macOS, Linux, iOS, Android <a class="src" href="#s-rdm">[13]</a></td><td data-label="Nhập vào MyXterm">Qua bảng CSV</td><td data-label="Giấy phép và giá">Bản miễn phí cho cá nhân; bản Team trả phí <a class="src" href="#s-rdm">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/tabby-alternative">Tabby</a></th><td data-label="Là gì">Terminal tùy chỉnh, phần mềm SSH và cổng nối tiếp <a class="src" href="#s-tabby">[14]</a>. Chạy trên Windows, macOS, Linux <a class="src" href="#s-tabby">[14]</a></td><td data-label="Nhập vào MyXterm">Có: hồ sơ SSH và Telnet với nhóm và máy chủ trung gian</td><td data-label="Giấy phép và giá">Miễn phí, giấy phép MIT <a class="src" href="#s-tabby">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/mremoteng-alternative">mRemoteNG</a></th><td data-label="Là gì">Trình quản lý kết nối từ xa đa giao thức dạng tab: RDP, VNC, SSH, Telnet và hơn thế nữa <a class="src" href="#s-mremoteng">[15]</a>. Chạy trên Windows <a class="src" href="#s-mremoteng">[15]</a></td><td data-label="Nhập vào MyXterm">Có: mục SSH, Telnet, RDP, VNC và web kèm thư mục</td><td data-label="Giấy phép và giá">Miễn phí, GPL-2.0 <a class="src" href="#s-mremoteng">[15]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/remmina-alternative">Remmina</a></th><td data-label="Là gì">Phần mềm màn hình từ xa: RDP, VNC, SPICE, X2Go, SSH <a class="src" href="#s-remmina">[16]</a>. Chạy trên Linux <a class="src" href="#s-remmina-install">[17]</a></td><td data-label="Nhập vào MyXterm">Có: hồ sơ SSH, SFTP, RDP và VNC với nhóm</td><td data-label="Giấy phép và giá">Miễn phí, GPLv2+ <a class="src" href="#s-remmina">[16]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/windterm-alternative">WindTerm</a></th><td data-label="Là gì">Terminal SSH, SFTP, Telnet, nối tiếp và shell <a class="src" href="#s-windterm">[18]</a>. Chạy trên Windows, macOS, Linux <a class="src" href="#s-windterm">[18]</a></td><td data-label="Nhập vào MyXterm">Có: phiên SSH và Telnet kèm thư mục</td><td data-label="Giấy phép và giá">Miễn phí, kể cả sử dụng thương mại; mã nguồn mở một phần (Apache-2.0) <a class="src" href="#s-windterm">[18]</a></td></tr>
+            <tr><th scope="row"><a href="/vi/electerm-alternative">electerm</a></th><td data-label="Là gì">Terminal và máy khách SSH, SFTP, FTP, Telnet, nối tiếp, RDP và VNC <a class="src" href="#s-electerm">[19]</a>. Chạy trên Windows, macOS, Linux, Android, iOS <a class="src" href="#s-electerm">[19]</a></td><td data-label="Nhập vào MyXterm">Có: dấu trang SSH, Telnet, RDP, VNC, nối tiếp và web</td><td data-label="Giấy phép và giá">Miễn phí, giấy phép MIT <a class="src" href="#s-electerm">[19]</a></td></tr>
+            <tr><th scope="row">NyaTerm</th><td data-label="Là gì">Không gian làm việc terminal từ xa gốc xây dựng với GPUI: SSH, shell cục bộ, Telnet, nối tiếp, RDP, VNC, SFTP, tunnel, OTP, trợ lý chat và đồng bộ mã hóa <a class="src" href="#s-nyaterm">[20]</a>. Chạy trên Windows (x64, arm64), macOS và Linux <a class="src" href="#s-nyaterm">[20]</a></td><td data-label="Nhập vào MyXterm">Không</td><td data-label="Giấy phép và giá">Miễn phí, Apache-2.0 <a class="src" href="#s-nyaterm">[20]</a></td></tr>
+            <tr><th scope="row">MyXterm</th><td data-label="Là gì">Phần mềm SSH và quản lý kết nối với SFTP, FTP và S3, cổng nối tiếp, Telnet, mosh, RDP và VNC trong tab, giám sát máy chủ, container, tunnel, mã dùng một lần và đồng bộ qua thư mục. Chạy trên macOS, Windows, Linux (chỉ máy tính)</td><td data-label="Nhập vào MyXterm">Tệp xuất riêng, bảng CSV và <code>~/.ssh/config</code></td><td data-label="Giấy phép và giá">Miễn phí, Apache-2.0, một phiên bản, không cần tài khoản</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Đang so sánh nhiều chương trình? <a href="/vi/termius-securecrt-alternative">Tổng quan Termius, SecureCRT và Royal TS</a> đặt 6 chương trình trên một trang.</p>
+
+      <h2 id="proof">Miễn phí và mã nguồn mở trên cả 3 hệ thống</h2>
+      <p data-i18n="fact">Trong các chương trình ở trên, 4 chương trình miễn phí, hoàn toàn mã nguồn mở và chạy trên macOS, Windows và Linux. Đây là những gì mỗi chương trình mở được, dựa trên README và ghi chú phát hành, đọc ngày 26 tháng 12, 2026 <a class="src" href="#s-tabby">[14]</a> <a class="src" href="#s-electerm">[19]</a> <a class="src" href="#s-nyaterm">[20]</a>. <q>Không liệt kê</q> nghĩa là chúng tôi không tìm thấy ở đó. Chưa kiểm thử 3 chương trình còn lại.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Chương trình miễn phí, mã nguồn mở cho cả 3 hệ thống" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Chức năng</th><th scope="col">Tabby</th><th scope="col">electerm</th><th scope="col">NyaTerm</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SSH, Telnet, cổng nối tiếp</th><td>Có</td><td>Có</td><td>Có</td><td>Có</td></tr>
+            <tr><th scope="row">RDP và VNC</th><td>Không liệt kê</td><td>Có</td><td>Có</td><td>Có</td></tr>
+            <tr><th scope="row">RDP qua Remote Desktop Gateway</th><td>Không liệt kê</td><td>Không liệt kê</td><td>Không liệt kê</td><td>Có</td></tr>
+            <tr><th scope="row">Một màn hình từ xa trên nhiều màn hình</th><td>Không liệt kê</td><td>Không liệt kê</td><td>Không liệt kê</td><td>Có, trên macOS và Windows</td></tr>
+            <tr><th scope="row">FTP</th><td>Không liệt kê</td><td>Có</td><td>Có</td><td>Có</td></tr>
+            <tr><th scope="row">Lưu trữ S3 dưới dạng tệp</th><td>Không liệt kê</td><td>Không liệt kê</td><td>Chỉ để đồng bộ</td><td>Có</td></tr>
+            <tr><th scope="row">Giám sát máy chủ</th><td>Không liệt kê</td><td>Có</td><td>Có</td><td>Có</td></tr>
+            <tr><th scope="row">Container</th><td>Qua plugin</td><td>Không liệt kê</td><td>Có</td><td>Có</td></tr>
+            <tr><th scope="row">Máy chủ MCP cho tác nhân AI</th><td>Qua plugin</td><td>Có</td><td>Có</td><td>Có, trên macOS và Linux; bạn chấp thuận từng lệnh</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p data-i18n="fact">Ngoài danh sách này, chúng tôi tìm hiểu thêm về hai dòng màn hình từ xa. MyXterm là chương trình miễn phí, mã nguồn mở duy nhất mà chúng tôi tìm thấy có thể tự thực hiện cả hai chức năng trong cửa sổ riêng trên macOS và Windows, bên cạnh SSH, SFTP và VNC. MobaXterm, Royal TS và Remote Desktop Manager có cả hai nhưng không phải mã nguồn mở; Remmina có cả hai trên Linux. <a href="/vi/articles/rd-gateway-client-mac-windows-linux#compare">Chương trình nào có chức năng nào, kèm nguồn</a>, kiểm tra ngày 26 tháng 12, 2026.</p>
+
+      <h2 id="pick">Công cụ nào phù hợp với bạn</h2>
+      <p data-i18n="fact">Câu trả lời ngắn gọn từ các thông tin trong bảng và trên từng trang. Nếu có nhiều công cụ phù hợp, mở các trang tương ứng.</p>
+      <ul data-i18n="fact">
+        <li><strong>Mọi thứ trong một chương trình miễn phí, mã nguồn mở trên macOS, Windows và Linux:</strong> MyXterm. SSH, tệp, màn hình từ xa, cổng nối tiếp, container và giám sát máy chủ, với máy chủ sản xuất đánh dấu bằng chữ.</li>
+        <li><strong>Một ứng dụng Windows có máy chủ X và nhiều giao thức, ngay hôm nay:</strong> <a href="/vi/mobaxterm-alternative">MobaXterm</a>.</li>
+        <li><strong>Phần mềm SSH và Telnet nhỏ gọn, đã được chứng minh, chỉ cần danh sách máy chủ:</strong> <a href="/vi/putty-alternative">PuTTY</a>.</li>
+        <li><strong>SSH từ điện thoại hoặc máy tính bảng, với máy chủ trên mọi thiết bị:</strong> <a href="/vi/termius-alternative">Termius</a> hoặc <a href="/vi/electerm-alternative">electerm</a>.</li>
+        <li><strong>Làm việc bằng script trên thiết bị mạng, có hỗ trợ từ nhà cung cấp:</strong> <a href="/vi/securecrt-alternative">SecureCRT</a>; chỉ trên Windows, còn có <a href="/vi/xshell-alternative">Xshell</a>.</li>
+        <li><strong>Nhóm chia sẻ kết nối và thông tin đăng nhập, chủ yếu RDP:</strong> <a href="/vi/royal-ts-alternative">Royal TS</a> hoặc <a href="/vi/remote-desktop-manager-alternative">Remote Desktop Manager</a>.</li>
+        <li><strong>RDP và SSH miễn phí trong một cửa sổ Windows:</strong> <a href="/vi/mremoteng-alternative">mRemoteNG</a>.</li>
+        <li><strong>Màn hình Windows sau gateway, hoặc trên tất cả màn hình của Mac hay PC, miễn phí và cạnh SSH:</strong> MyXterm (<a href="/vi/articles/rd-gateway-client-mac-windows-linux">gateway</a>, <a href="/vi/articles/rdp-multiple-monitors-mac-windows">màn hình</a>).</li>
+        <li><strong>Màn hình từ xa trên máy Linux:</strong> <a href="/vi/remmina-alternative">Remmina</a>.</li>
+        <li><strong>Terminal miễn phí, đa nền tảng, lâu năm với SSH, SFTP và cổng nối tiếp:</strong> <a href="/vi/tabby-alternative">Tabby</a> (plugin, Electron), <a href="/vi/windterm-alternative">WindTerm</a> (mã nguồn mở một phần) hoặc <a href="/vi/electerm-alternative">electerm</a> (Electron, cả RDP và VNC).</li>
+        <li><strong>Trợ lý chat tích hợp, SPICE hoặc Docker Compose:</strong> <a href="#nyaterm">NyaTerm</a>.</li>
+      </ul>
+
+      <h2 id="choose">Cách đọc những trang này</h2>
+      <ul data-i18n="fact">
+        <li><strong>Thông tin nhà cung cấp được trích dẫn, không suy đoán.</strong> Mọi nhận định về công cụ khác liên kết tới trang của nhà cung cấp và ghi ngày đọc. Nếu không kiểm tra được, thông tin đó không được đưa vào.</li>
+        <li><strong>Phần MyXterm mô tả phiên bản 1.0.0.</strong> Những gì mỗi chức năng chưa làm được được nêu rõ bằng chữ. Trạng thái từng chức năng so với kế hoạch đầy đủ nằm trong <a href="/vi/docs/features">Trạng thái tính năng theo ID</a>.</li>
+        <li><strong>Mỗi trang kết thúc bằng những gì chương trình khác có mà MyXterm thiếu.</strong> Đối với MyXterm: gói Windows và Linux chưa được ký mã, và chưa có kiểm toán bảo mật bên thứ ba.</li>
+      </ul>
+
+      <h2 id="nyaterm">NyaTerm và MyXterm</h2>
+      <p data-i18n="fact">NyaTerm cũng là phần mềm máy tính miễn phí, mã nguồn mở (Apache-2.0, Rust, GPUI), bắt đầu từ tháng 4, 2026, phiên bản 2.1.9 ngày 26 tháng 12, 2026 <a class="src" href="#s-nyaterm">[20]</a> <a class="src" href="#s-nyaterm-site">[21]</a>. Đây là chương trình gần giống MyXterm nhất. Cả hai mở SSH, Telnet, cổng nối tiếp, mosh, RDP, VNC, SFTP, FTP và FTPS, hiển thị giám sát máy chủ và container docker, podman, đồng thời cho phép tác nhân AI bên ngoài làm việc qua MCP. Thông tin chúng tôi nêu đến từ README và ghi chú phát hành, đọc ngày 26 tháng 12, 2026; chưa kiểm thử chương trình này.</p>
+      <h3>Những gì MyXterm cung cấp</h3>
+      <ul data-i18n="fact">
+        <li><strong>Lưu trữ S3 dưới dạng tệp,</strong> trong cùng chế độ hai khung như SFTP và FTP. NyaTerm liệt kê S3 như một nơi đồng bộ.</li>
+        <li><strong>Môi trường sản xuất bằng chữ:</strong> dải người dùng, máy chủ và môi trường trên mỗi khung từ xa, PROD bị loại khỏi nhập liệu chung cho đến khi bạn đưa vào và PROD không bao giờ mở cho tác nhân AI.</li>
+        <li><strong>Mật khẩu đã lưu chỉ nằm trong kho khóa hệ điều hành.</strong> NyaTerm giữ mật khẩu trong kho mã hóa riêng với mật khẩu chính.</li>
+        <li><strong>Bản sao SFTP được kiểm tra bằng SHA-256</strong> trước khi nhận tên.</li>
+        <li><strong>Nhập từ 9 chương trình trên trang này</strong> và từ bảng CSV. NyaTerm liệt kê Xshell, MobaXterm và WindTerm.</li>
+      </ul>
+      <h3>Những gì NyaTerm có mà MyXterm thiếu</h3>
+      <ul data-i18n="fact">
+        <li>Trợ lý chat tích hợp, SPICE và khóa bảo mật phần cứng cho SSH.</li>
+        <li>Trình quản lý tiến trình, tải GPU và NPU, image, volume, mạng và Compose cho Docker.</li>
+        <li>Đồng bộ qua WebDAV, S3 hoặc GitHub Gist, xem trước Markdown và PDF, cùng bản dựng Windows trên ARM.</li>
+      </ul>
+
+      <h2 id="imports">Những gì MyXterm hiện nhập được</h2>
+      <ul data-i18n="fact">
+        <li><strong>Có thẻ riêng:</strong> MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, bảng CSV và <code>~/.ssh/config</code>.</li>
+        <li><strong>Trong Các chương trình khác:</strong> mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, Remote Desktop Connection Manager (<code>.rdg</code>) và tệp <code>.rdp</code>. Bạn chọn tệp, MyXterm nhận biết chương trình tạo tệp dựa vào nội dung.</li>
+        <li><strong>Không thể:</strong> Royal TS và Remote Desktop Manager không công bố định dạng xuất. Bảng CSV có thể dùng cho chúng cũng như Termius.</li>
+        <li>Bản tóm tắt hiển thị mục nào được nhập và mục nào không trước khi lưu. Mật khẩu chỉ được nhập từ MobaXterm và chỉ khi bạn chọn.</li>
+        <li>Hầu hết trình nhập được thử bằng tệp tạo cho kiểm thử, chưa thử với tệp do chính chương trình tạo.</li>
+      </ul>
+
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-alt-1">
+        <h3 id="faq-alt-1">MyXterm nhập được phiên từ công cụ nào?</h3>
+        <p>MobaXterm, PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm và Remote Desktop Connection Manager, cùng tệp .rdp, bảng CSV và <code>~/.ssh/config</code>. Mật khẩu chỉ được nhập từ MobaXterm và chỉ khi bạn chọn.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-alt-2">
+        <h3 id="faq-alt-2">MyXterm có miễn phí cho công ty không?</h3>
+        <p>Có. MyXterm là mã nguồn mở theo Apache-2.0, có một bản miễn phí cho tất cả mọi người, cả công ty: không cần khóa giấy phép, không tính phí theo người dùng và không cần tài khoản.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-alt-3">
+        <h3 id="faq-alt-3">MyXterm đã sẵn sàng thay phần mềm SSH hiện tại của tôi chưa?</h3>
+        <p>Có, đối với công việc hằng ngày, với các giới hạn đã biết: bản dựng Windows và Linux chưa được ký mã, gói Mac Intel và Linux ARM mới chỉ được khởi động trong CI, và chưa có kiểm toán bảo mật do con người hoặc bên thứ ba thực hiện. Mỗi trang so sánh nêu đối tượng nên tiếp tục dùng công cụ kia hiện tại.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Các nguồn 1 đến 14 được đọc ngày 28 tháng 11, 2026, nguồn 15 đến 19 ngày 1 tháng 12, 2026, nguồn 20 và 21 ngày 21 tháng 12, 2026, trừ khi trang so sánh ghi ngày khác. Nhà cung cấp thay đổi trang, giá và giấy phép; kiểm tra nguồn trước khi quyết định.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-moba">Trang chủ MobaXterm: <a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a></li>
+        <li id="s-moba-dl">Tải xuống và phiên bản MobaXterm: <a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
+        <li id="s-putty">Trang chủ PuTTY: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a></li>
+        <li id="s-putty-licence">Giấy phép PuTTY: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">chiark.greenend.org.uk/~sgtatham/putty/licence.html</a></li>
+        <li id="s-termius">Trang chủ Termius: <a href="https://termius.com/">termius.com</a></li>
+        <li id="s-termius-pricing">Giá Termius: <a href="https://termius.com/pricing">termius.com/pricing</a></li>
+        <li id="s-crt">Trang sản phẩm SecureCRT: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
+        <li id="s-crt-pricing">Giá VanDyke: <a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a></li>
+        <li id="s-xshell">Trang sản phẩm Xshell có giá: <a href="https://www.netsarang.com/en/xshell/">netsarang.com/en/xshell</a></li>
+        <li id="s-xshell-features">Tính năng và thông số Xshell: <a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a></li>
+        <li id="s-xshell-free">Giấy phép NetSarang miễn phí tại nhà và trường học: <a href="https://www.netsarang.com/en/free-for-home-school/">netsarang.com/en/free-for-home-school</a></li>
+        <li id="s-royal">Royal TS cho Windows, tính năng và phiên bản: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a> (bản miễn phí và giá đọc ngày 26 tháng 12, 2026)</li>
+        <li id="s-rdm">Trang sản phẩm Remote Desktop Manager: <a href="https://devolutions.net/remote-desktop-manager/">devolutions.net/remote-desktop-manager</a></li>
+        <li id="s-tabby">Kho mã nguồn và README Tabby: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-mremoteng">Kho mã nguồn và README mRemoteNG: <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a></li>
+        <li id="s-remmina">Kho mã nguồn và README Remmina: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a></li>
+        <li id="s-remmina-install">Cách cài Remmina: <a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina</a></li>
+        <li id="s-windterm">Kho mã nguồn và README WindTerm: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-electerm">Kho mã nguồn và README electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-nyaterm">Kho mã nguồn, README và ghi chú phát hành NyaTerm (đọc ngày 26 tháng 12, 2026): <a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
+        <li id="s-nyaterm-site">Trang chủ NyaTerm: <a href="https://nyaterm.app/">nyaterm.app</a></li>
+      </ol>
+
+      <h2 id="more">Xem thêm</h2>
+      <ul>
+        <li>Tải phần mềm SSH miễn phí cho <a href="/vi/download-windows">Windows</a>, <a href="/vi/download-macos">Mac</a> và <a href="/vi/download-linux">Linux</a>, hoặc <a href="/vi/download">tất cả bản tải xuống</a></li>
+        <li><a href="/vi/ssh-client-mac-linux">Phần mềm SSH cho Mac và Linux</a></li>
+        <li>Bài viết <a href="/vi/articles/what-is-a-connection-manager">trình quản lý kết nối là gì</a> và hướng dẫn <a href="/vi/docs/guides/manage-many-ssh-sessions">quản lý hàng trăm phiên SSH và RDP</a>, <a href="/vi/docs/guides/network-engineer-ssh-serial-telnet">cổng nối tiếp và Telnet cho kỹ sư mạng</a></li>
+        <li><a href="/vi/docs/features">Trạng thái tính năng theo ID</a> và <a href="/vi/docs/security">mô hình bảo mật</a></li>
+        <li>Dùng Mac? <a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac</a>: chỉ có trên Windows và những chương trình chạy thay thế trên Mac</li>
+        <li>Theo công cụ: <a href="/vi/articles/securecrt-alternatives-network-engineers">Phần mềm thay thế SecureCRT cho kỹ sư mạng</a>, <a href="/vi/articles/securecrt-free-license">giấy phép SecureCRT miễn phí</a> và <a href="/vi/articles/termius-without-account-or-subscription">Termius không cần tài khoản hay thuê bao</a></li>
+        <li><a href="/vi/free">Miễn phí mãi mãi</a>: vì sao MyXterm không cần khóa giấy phép, và MobaXterm, SecureCRT, Xshell, Termius, Royal TS và Remote Desktop Manager thu phí bao nhiêu</li>
+      </ul>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/alternatives" hreflang="en" lang="en">English</a></li><li><a href="/ar/alternatives" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/alternatives" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/alternatives" hreflang="es" lang="es">Español</a></li><li><a href="/fr/alternatives" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/alternatives" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/alternatives" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/alternatives" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/alternatives" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/alternatives" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/alternatives" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/alternatives" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/alternatives" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>MobaXterm, PuTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm và electerm là nhãn hiệu của chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi bất kỳ sản phẩm nào. Chúng chỉ được nêu để mô tả khả năng tương thích và khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

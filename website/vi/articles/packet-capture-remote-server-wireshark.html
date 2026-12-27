@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Bắt gói từ xa cho Wireshark | MyXterm</title>
+  <meta name="description" content="Ghi lưu lượng máy chủ Linux qua SSH và mở trong Wireshark: lệnh tcpdump, sshdump, các bước trong MyXterm, quyền và giới hạn.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/packet-capture-remote-server-wireshark">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/packet-capture-remote-server-wireshark">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Bắt gói từ xa cho Wireshark | MyXterm">
+  <meta property="og:description" content="Ghi lưu lượng máy chủ Linux qua SSH và mở trong Wireshark: lệnh tcpdump, sshdump, các bước trong MyXterm, quyền và giới hạn.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/packet-capture-remote-server-wireshark">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bắt gói từ xa cho Wireshark | MyXterm">
+  <meta name="twitter:description" content="Ghi lưu lượng máy chủ Linux qua SSH và mở trong Wireshark: lệnh tcpdump, sshdump, các bước trong MyXterm, quyền và giới hạn.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Bắt gói trên máy chủ", "item": "https://myxterm.org/vi/articles/packet-capture-remote-server-wireshark"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Bắt gói trên máy chủ từ xa để xem bằng Wireshark trên máy tính", "description": "Ghi lưu lượng máy chủ Linux qua SSH và mở trong Wireshark: lệnh tcpdump, sshdump, các bước trong MyXterm, quyền và giới hạn.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/packet-capture-remote-server-wireshark", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wireshark có bắt gói trên máy chủ từ xa được không?", "acceptedAnswer": {"@type": "Answer", "text": "Có, với sshdump, một phần của Wireshark khởi chạy tcpdump hoặc dumpcap trên máy chủ qua SSH. Bạn cũng có thể tự đưa tcpdump vào Wireshark qua pipe, hoặc để chương trình như MyXterm ghi tệp rồi mở tệp đó."}}, {"@type": "Question", "name": "Tôi có phải cài Wireshark trên máy chủ không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. Máy chủ chỉ cần tcpdump, chương trình dòng lệnh nhỏ, hoặc dumpcap. Bản thân Wireshark chạy trên máy tính của bạn."}}, {"@type": "Question", "name": "Làm cách nào loại kết nối SSH của chính tôi khỏi bản bắt gói?", "acceptedAnswer": {"@type": "Answer", "text": "Với bộ lọc như “not port 22” hoặc bộ lọc chỉ định đúng lưu lượng cần tìm. MyXterm và sshdump tự động bỏ kết nối của chính chúng."}}, {"@type": "Question", "name": "Tôi có thể bắt gói không cần root không?", "acceptedAnswer": {"@type": "Answer", "text": "Chỉ khi người dùng của bạn trên máy đó có quyền đọc từ card mạng. Nếu không thì tcpdump phải chạy với sudo. MyXterm không bao giờ hỏi mật khẩu sudo để làm việc này: quy tắc phải hoạt động không cần mật khẩu."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/packet-capture-remote-server-wireshark" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/packet-capture-remote-server-wireshark" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/packet-capture-remote-server-wireshark" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/packet-capture-remote-server-wireshark" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/packet-capture-remote-server-wireshark" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/packet-capture-remote-server-wireshark" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/packet-capture-remote-server-wireshark" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/packet-capture-remote-server-wireshark" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/packet-capture-remote-server-wireshark" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/packet-capture-remote-server-wireshark" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/packet-capture-remote-server-wireshark" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/packet-capture-remote-server-wireshark" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">FAQ</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Bắt gói trên máy chủ</p>
+      <article class="doc guide">
+      <h1>Bắt gói trên máy chủ từ xa để xem bằng Wireshark trên máy tính</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-27">27/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p><strong>Trả lời ngắn.</strong> Máy chủ không có màn hình vẫn có thể ghi lưu lượng: <code>tcpdump</code> chạy ở đó, các gói đến bạn qua SSH và Wireshark đọc tệp trên máy tính bạn. Có thể gõ lệnh, dùng thành phần sshdump trong Wireshark hoặc điền biểu mẫu trong MyXterm 1.0.0, công cụ cũng tự kết thúc việc bắt gói.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-packet-capture-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-packet-capture-dark.webp"><img src="/assets/shots1120/v1-packet-capture-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Chức năng bắt gói của MyXterm trước khi khởi động: máy chủ, card mạng, bộ lọc và thời gian hoặc kích thước để kết thúc."></picture></a><figcaption>Một lần bắt gói. Dữ liệu minh họa. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#command">Một lệnh</a></li><li><a href="#sshdump">sshdump</a></li><li><a href="#myxterm">Với MyXterm</a></li><li><a href="#rights">Quyền trên máy chủ</a></li><li><a href="#file">Tệp chứa gì</a></li><li><a href="#limits">Giới hạn</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="command">Một lệnh: tcpdump qua SSH vào Wireshark</h2>
+      <pre data-i18n="skip"><code># live, in the window of Wireshark
+ssh netops@web-02.example.com "sudo tcpdump -i eth0 -U -w - port 53" | wireshark -k -i -
+
+# into a file on your computer; Ctrl+C ends it
+ssh netops@web-02.example.com "sudo tcpdump -i eth0 -U -w - port 53" > dns.pcap</code></pre>
+      <p><code>-w -</code> ghi gói thô vào đầu ra chuẩn, <code>-U</code> ghi từng gói ngay lập tức <a class="src" href="#s-tcpdump">[1]</a>, và <code>wireshark -k -i -</code> bắt đầu đọc từ pipe <a class="src" href="#s-wireshark">[2]</a>. Hai việc thường sai:</p>
+      <ul>
+        <li><strong>sudo hỏi mật khẩu.</strong> Không có terminal để hỏi tại đây, nên quy tắc trong sudoers phải cho phép tcpdump mà không cần mật khẩu.</li>
+        <li><strong>Quá trình bắt gói ghi lại chính nó.</strong> Không có bộ lọc, kết nối SSH của bạn mang mọi gói và cũng bị ghi. Thêm <code>not port 22</code> hoặc chỉ định thứ cần tìm.</li>
+      </ul>
+
+      <h2 id="sshdump">sshdump, cách thực hiện bên trong Wireshark</h2>
+      <p>sshdump là một phần của Wireshark. Nó chạy tcpdump, dumpcap hoặc lệnh của bạn trên máy tính khác qua SSH. Có các trường bộ lọc và sudo hoặc doas, bộ lọc mặc định bỏ kết nối SSH của chính bạn <a class="src" href="#s-sshdump">[3]</a>. Nếu luôn làm việc trong Wireshark, đây là cách tốt.</p>
+
+      <h2 id="myxterm">Với MyXterm, từng bước</h2>
+      <p data-i18n="fact">MyXterm là phần mềm SSH và trình quản lý kết nối miễn phí, mã nguồn mở (Apache-2.0) cho macOS, Windows và Linux. Từ phiên bản 1.0.0, nó bắt đầu bắt gói qua tab SSH đã mở, nên không cần đăng nhập lại <a class="src" href="#s-mx">[5]</a>.</p>
+      <ol data-i18n="fact">
+        <li>Mở tab SSH tới máy chủ bằng bộ máy SSH riêng của MyXterm. Windows mặc định dùng nó; trên macOS và Linux, chọn trong Sửa phiên, SSH nâng cao.</li>
+        <li>Mở <strong>Công cụ mạng</strong>, <strong>Bắt gói</strong> rồi chọn máy chủ. Máy tính này cũng nằm trong danh sách.</li>
+        <li>Chọn card mạng. <strong>Liệt kê card mạng</strong> hỏi máy chủ; trên Linux, <code>any</code> nghĩa là tất cả.</li>
+        <li>Nhập bộ lọc theo ngôn ngữ tcpdump, ví dụ <code>host 192.0.2.1 and port 53</code>. MyXterm bỏ kết nối SSH của chính nó.</li>
+        <li>Chọn thời điểm dừng: sau 1 đến 60 phút hoặc 10 MB đến 1 GB, tùy điều kiện nào đến trước.</li>
+        <li>Nhấn <strong>Bắt đầu…</strong> và chọn tệp. Trên máy chủ PROD, bạn nhấn hai lần.</li>
+        <li>Trang đếm số gói. <strong>Dừng</strong> kết thúc bắt gói, <strong>Mở trong Wireshark</strong> mở tệp.</li>
+      </ol>
+      <p data-i18n="fact">Nếu kết nối đứt hoặc đĩa đầy, tệp giữ mọi gói hoàn chỉnh cho tới lúc đó. Chương trình trên máy chủ cũng kết thúc, muộn nhất mười giây sau thời gian bạn đã chọn.</p>
+
+      <h2 id="rights">Quyền trên máy chủ</h2>
+      <p>Đọc từ card mạng có thể cần quyền đặc biệt <a class="src" href="#s-tcpdump">[1]</a>. Trên Linux, tcpdump thường chạy với quyền root. MyXterm không cài gì và không thay đổi quyền. Bạn có hai cách:</p>
+      <ul data-i18n="fact">
+        <li>Đăng nhập với tư cách người dùng có quyền bắt gói.</li>
+        <li>Bật <strong>Dùng sudo tại đó</strong>. sudo phải cho phép <code>tcpdump</code> không cần mật khẩu, và trên một số máy chủ cả <code>kill</code>. MyXterm thử việc này trước và không khởi chạy gì nếu không hoạt động, nên mỗi lần bắt gói xuất hiện hai lần trong nhật ký sudo.</li>
+      </ul>
+      <p>Để bắt gói trên máy tính của bạn, bản phân phối Linux dùng nhóm <code>wireshark</code>, macOS cần quyền truy cập thiết bị BPF, còn Windows cần driver Npcap <a class="src" href="#s-rights">[4]</a>.</p>
+
+      <h2 id="file">Tệp chứa gì</h2>
+      <p data-i18n="fact">Mọi thứ đi qua card mạng, kể cả mật khẩu của đăng nhập không mã hóa. Giữ tệp ngoài thư mục đồng bộ đám mây và xóa khi hoàn tất. “Chỉ 128 byte đầu của mỗi gói” giữ ít nội dung hơn. Chỉ bắt gói ở nơi bạn được phép. Cẩn thận khi mở tệp từ máy chủ không tin cậy: Wireshark phân tích từng gói.</p>
+
+      <h2 id="limits">Giới hạn</h2>
+      <ul data-i18n="fact">
+        <li>Máy chủ cần shell Unix, OpenSSH hoặc Dropbear, và tcpdump hoặc dumpcap. Không hỗ trợ máy chủ Windows, switch và router.</li>
+        <li>MyXterm ghi tệp. Không có chế độ xem gói trực tiếp; để làm việc đó, dùng lệnh bên trên hoặc sshdump.</li>
+        <li>Đã thử thủ công từ macOS, Windows và Linux với máy chủ Linux, có và không có sudo. Chưa thử thủ công: nút Mở trong Wireshark, card mạng của máy Windows và card mạng của Mac.</li>
+      </ul>
+      <p data-i18n="fact">Liên quan: <a href="/vi/articles/find-devices-open-ports-network">tìm thiết bị và cổng mở trong mạng</a>, <a href="/vi/articles/monitor-linux-server-over-ssh">theo dõi tải máy chủ qua SSH</a>, <a href="/vi/features#network">tất cả công cụ mạng</a>.</p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-1">
+        <h3 id="faq-pcrs-1">Wireshark có bắt gói trên máy chủ từ xa được không?</h3>
+        <p>Có, với sshdump, một phần của Wireshark khởi chạy tcpdump hoặc dumpcap trên máy chủ qua SSH. Bạn cũng có thể tự đưa tcpdump vào Wireshark qua pipe, hoặc để chương trình như MyXterm ghi tệp rồi mở tệp đó.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-2">
+        <h3 id="faq-pcrs-2">Tôi có phải cài Wireshark trên máy chủ không?</h3>
+        <p>Không. Máy chủ chỉ cần tcpdump, chương trình dòng lệnh nhỏ, hoặc dumpcap. Bản thân Wireshark chạy trên máy tính của bạn.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-3">
+        <h3 id="faq-pcrs-3">Làm cách nào loại kết nối SSH của chính tôi khỏi bản bắt gói?</h3>
+        <p>Với bộ lọc như “not port 22” hoặc bộ lọc chỉ định đúng lưu lượng cần tìm. MyXterm và sshdump tự động bỏ kết nối của chính chúng.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-4">
+        <h3 id="faq-pcrs-4">Tôi có thể bắt gói không cần root không?</h3>
+        <p>Chỉ khi người dùng của bạn trên máy đó có quyền đọc từ card mạng. Nếu không thì tcpdump phải chạy với sudo. MyXterm không bao giờ hỏi mật khẩu sudo để làm việc này: quy tắc phải hoạt động không cần mật khẩu.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Tất cả đọc ngày 27 tháng 12, 2026. Máy chủ và địa chỉ trong ví dụ là địa chỉ dành cho tài liệu và <code>example.com</code>. Dữ kiện MyXterm lấy từ nhật ký thay đổi, hướng dẫn người dùng và <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> của phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tcpdump">Trang hướng dẫn tcpdump: <code>-w</code>, <code>-U</code>, <code>-i</code> và lưu ý về đặc quyền: <a href="https://man7.org/linux/man-pages/man1/tcpdump.1.html">man7.org, tcpdump(1)</a></li>
+        <li id="s-wireshark">Trang hướng dẫn Wireshark: <code>-k</code> và <code>-i</code>: <a href="https://www.wireshark.org/docs/man-pages/wireshark.html">wireshark.org, wireshark(1)</a></li>
+        <li id="s-sshdump">Trang hướng dẫn sshdump của Wireshark: <a href="https://www.wireshark.org/docs/man-pages/sshdump.html">wireshark.org, sshdump(1)</a></li>
+        <li id="s-rights">Wiki Wireshark, quyền bắt gói: <a href="https://wiki.wireshark.org/CaptureSetup/CapturePrivileges">wiki.wireshark.org</a></li>
+        <li id="s-mx">Hướng dẫn người dùng MyXterm, bắt gói: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/PACKET_CAPTURE.md">docs/user/PACKET_CAPTURE.md</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/termius-securecrt-alternative">Phần mềm thay thế Termius, SecureCRT</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/packet-capture-remote-server-wireshark" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/packet-capture-remote-server-wireshark" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/packet-capture-remote-server-wireshark" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/packet-capture-remote-server-wireshark" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/packet-capture-remote-server-wireshark" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/packet-capture-remote-server-wireshark" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/packet-capture-remote-server-wireshark" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/packet-capture-remote-server-wireshark" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/packet-capture-remote-server-wireshark" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/packet-capture-remote-server-wireshark" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/packet-capture-remote-server-wireshark" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/packet-capture-remote-server-wireshark" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/packet-capture-remote-server-wireshark" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

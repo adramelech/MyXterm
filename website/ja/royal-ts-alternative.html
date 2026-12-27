@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH・SFTP 向け Royal TS 代替 | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="Mac、Linux、Windows で SSH、SFTP、RDP、VNC を利用するための無料オープンソース Royal TS・Royal TSX 代替。機能と移行方法。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/royal-ts-alternative">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/royal-ts-alternative">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/royal-ts-alternative">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/royal-ts-alternative">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/royal-ts-alternative">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/royal-ts-alternative">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/royal-ts-alternative">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/royal-ts-alternative">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/royal-ts-alternative">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/royal-ts-alternative">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/royal-ts-alternative">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/royal-ts-alternative">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/royal-ts-alternative">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/royal-ts-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/royal-ts-alternative">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH・SFTP 向け Royal TS 代替 | MyXterm">
+  <meta property="og:description" content="Mac、Linux、Windows で SSH、SFTP、RDP、VNC を利用するための無料オープンソース Royal TS・Royal TSX 代替。機能と移行方法。">
+  <meta property="og:url" content="https://myxterm.org/ja/royal-ts-alternative">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH・SFTP 向け Royal TS 代替 | MyXterm">
+  <meta name="twitter:description" content="Mac、Linux、Windows で SSH、SFTP、RDP、VNC を利用するための無料オープンソース Royal TS・Royal TSX 代替。機能と移行方法。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "代替ソフトウェア", "item": "https://myxterm.org/ja/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Royal TS 代替", "item": "https://myxterm.org/ja/royal-ts-alternative"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm は Royal TS を置き換えられますか？", "acceptedAnswer": {"@type": "Answer", "text": "ターミナル、ファイル、上記の制限内でのタブ内 RDP、VNC なら可能です。Windows 管理用の接続種別はありません。チームでセッションを共有できますが、パスワードは共有しません。SSH、SFTP、Telnet、シリアルなら無料の選択肢です。"}}, {"@type": "Question", "name": "MyXterm は Royal TS のドキュメントをインポートできますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。Royal TS のドキュメント形式は公開されていません。接続一覧の CSV ファイル、.rdp ファイル、RDCMan、PuTTY、~/.ssh/config を利用できます。"}}, {"@type": "Question", "name": "Mac 用の無料 Royal TSX 代替はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "SSH、SFTP、タブ内 RDP と VNC なら、MyXterm は macOS で無料、接続数に上限もありません。Royal TSX の無料版は開いているドキュメント 1 つ、接続 2 つまでです。"}}, {"@type": "Question", "name": "MyXterm は Linux で動作しますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。x64 と 64 ビット ARM に対応し、.deb、.rpm、AppImage、.tar.gz で提供しています。Ubuntu でリリースを手動検証していますが、ARM 用パッケージは CI でのみ起動しています。Linux パッケージはまだコード署名されていません。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives" aria-current="true">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/royal-ts-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/royal-ts-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/royal-ts-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/royal-ts-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/royal-ts-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/royal-ts-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/royal-ts-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/royal-ts-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/royal-ts-alternative" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/royal-ts-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/royal-ts-alternative" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/royal-ts-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/alternatives">代替ソフトウェア</a> / Royal TS 代替</p>
+      <h1>SSH 中心の作業向け Royal TS・Royal TSX 代替</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 は macOS、Windows、Linux 対応の単一の無料オープンソース (Apache-2.0) プログラムです。SSH、SFTP、FTP、S3、RDP、VNC、Telnet、シリアル、トンネル、コンテナー、tmux、ホストモニターを 1 つのウィンドウのタブで利用できます。有料版もアカウントもありません。Royal TS (Windows) と Royal TSX (macOS) の無料版では同時に開ける接続が 2 つまでです。MyXterm にはその制限がなく、Linux でも動作します。<a class="src" href="#s-royal">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版です。macOS ビルドは署名済み・公証済み、Windows と Linux のビルドはまだコード署名されていません。</strong></span> <span>macOS (Apple silicon)、Windows 11、Ubuntu Linux でリリースを検証済み</span> <span><a href="/ja/docs/changelog#v1.0.0-limitations">既知の制限事項</a></span></p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#glance">概要</a></li><li><a href="#differs">MyXterm が提供する機能</a></li><li><a href="#move">接続の移行</a></li><li><a href="#behind">Royal TS にあって MyXterm にない機能</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="glance">Royal TS と MyXterm の概要</h2>
+      <p data-i18n="fact">Royal TS 列: 2026 年 11 月 28 日に確認した Royal Apps の Windows と macOS の機能ページ。無料版と価格は 2026 年 12 月 26 日に確認しました。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Royal TS と MyXterm の比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">項目</th><th scope="col">Royal TS / TSX (Royal Apps による情報)</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">アプリ</th><td data-label="Royal TS">Windows 用 Royal TS、macOS 用 Royal TSX、iOS 用 Royal TSi、Android 用 Royal TSD。ドキュメントはアプリ間で互換性あり <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">macOS、Windows、Linux 対応の単一デスクトップアプリ</td></tr>
+            <tr><th scope="row">価格</th><td data-label="Royal TS">無料版: 保存項目に上限なし、開いているドキュメント 1 つ、接続 2 つ。Single User は €65 から、サブスクリプションまたは永続ライセンス <a class="src" href="#s-royal">[1]</a>。ショップでは利用者あたり年額 €65 (VAT 別) と記載 <a class="src" href="#s-royalshop">[3]</a></td><td data-label="MyXterm">無料、Apache-2.0、接続数の上限なし</td></tr>
+            <tr><th scope="row">接続種別</th><td data-label="Royal TS">RDP、SSH、Telnet、VNC、Web、FTP/SFTP/SCP、TeamViewer、VMware、Hyper-V、Windows のイベント、サービス、プロセス、Terminal Services、PowerShell <a class="src" href="#s-royal">[1]</a>。macOS では Performance View と External Apps は現時点で Windows 専用 <a class="src" href="#s-royalx">[2]</a></td><td data-label="MyXterm">SSH、SFTP、Telnet、シリアル、mosh、ローカルシェル、FTP、FTPS、S3。Web ページをタブで開く機能は macOS のみ。RDP と VNC はタブ内またはシステムのプログラムで利用可能。RDP はリモートデスクトップゲートウェイ経由、macOS と Windows では複数モニターに対応。クリップボード、有効化時の音声と共有フォルダーを利用可能。VNC はクリップボードとファイル転送にまだ非対応</td></tr>
+            <tr><th scope="row">ターミナルエンジン</th><td data-label="Royal TS">Royal TSX: SSH と Telnet は iTerm2 ベース。RDP は FreeRDP ベース <a class="src" href="#s-royalx">[2]</a></td><td data-label="MyXterm">すべての OS で同じ独自のターミナル、SSH エンジン、SFTP クライアント</td></tr>
+            <tr><th scope="row">資格情報</th><td data-label="Royal TS">フォルダーから継承可能な内蔵資格情報管理。LastPass と KeePass の統合 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">OS のキーチェーンに保存した名前付きサインイン情報を複数セッションで共有。フォルダーからセッションにサインイン情報は継承されない</td></tr>
+            <tr><th scope="row">チーム</th><td data-label="Royal TS">個人の資格情報なしで接続一覧を共有。ネットワーク共有やクラウドストレージ経由の同期。Royal Server でドキュメントのホストが可能 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">チームがすでに利用するフォルダーを介してパスワードなしでセッションを共有</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="differs">MyXterm が提供する機能</h2>
+      <ul data-i18n="fact">
+        <li><strong>ターミナル中心。</strong> タブと分割ペイン、SSH タブの接続を共用するファイルパネル、2 パネルの Commander、ベンダー別プリセット付きシリアルコンソール、キーワードのハイライト、セッションログ。</li>
+        <li><strong>Linux にも対応。</strong> Royal Apps がデスクトップアプリを提供していない Linux ワークステーションでも同じアプリを利用できます。</li>
+        <li><strong>制限もライセンスも不要。</strong> 2 接続の上限、有料プラン、有効化はありません。単一エディションに全機能が含まれます。</li>
+        <li><strong>本番環境の安全性。</strong> 各リモートペインの識別バー、PROD を文字で明示、ホスト鍵の変更時には必ず停止、PROD とマークされた RDP や VNC セッションを開く前の再確認。</li>
+        <li><strong>シークレットは OS のキーチェーンのみ。</strong> ドキュメントファイルには保存しません。</li>
+      </ul>
+
+      <h2 id="move">Royal TS から接続を移行</h2>
+      <p data-i18n="fact">Royal TS のドキュメント形式は公開されていないため、専用インポート機能はありません。CSV ファイルで移行できます:</p>
+      <ol data-i18n="fact">
+        <li>接続一覧から <code>Label</code>、<code>Groups</code>、<code>Hostname/IP</code>、<code>Protocol</code>、<code>Port</code>、<code>Username</code> などの列を持つ CSV ファイルを作成してください。</li>
+        <li>MyXterm で「ホスト」「インポート」「CSV ファイル」を選択し、「インポート」を押す前に概要を確認してください。</li>
+        <li><code>.rdp</code> ファイル、Remote Desktop Connection Manager、PuTTY、<code>~/.ssh/config</code> にも保持している接続は、そこからインポートできます。</li>
+        <li>パスワードは読み込みません。MyXterm で一度入力するとシステムのキーチェーンに保存されます。</li>
+      </ol>
+
+      <h2 id="behind">Royal TS にあって MyXterm にない機能</h2>
+      <ul data-i18n="fact">
+        <li>Microsoft Entra ID サインインを使う RDP <a class="src" href="#s-royalall">[4]</a>、VNC のクリップボード。リモートデスクトップゲートウェイと複数モニターには両方のプログラムが対応。</li>
+        <li>Windows 管理: Hyper-V、サービス、イベント、プロセス、PowerShell。TeamViewer と VMware 接続にも対応。</li>
+        <li>チームで共有するドキュメントと Royal Server。</li>
+        <li>フォルダーから継承される資格情報。</li>
+        <li>モバイルアプリ。</li>
+        <li><strong>プロジェクトの現状。</strong> 安定版は 2026 年 12 月から公開しています。Windows と Linux のビルドはまだコード署名されておらず、第三者によるセキュリティ監査も実施されていません。</li>
+      </ul>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-1">
+        <h3 id="faq-royal-1">MyXterm は Royal TS を置き換えられますか？</h3>
+        <p>ターミナル、ファイル、上記の制限内でのタブ内 RDP、VNC なら可能です。Windows 管理用の接続種別はありません。チームでセッションを共有できますが、パスワードは共有しません。SSH、SFTP、Telnet、シリアルなら無料の選択肢です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-2">
+        <h3 id="faq-royal-2">MyXterm は Royal TS のドキュメントをインポートできますか？</h3>
+        <p>いいえ。Royal TS のドキュメント形式は公開されていません。接続一覧の CSV ファイル、.rdp ファイル、RDCMan、PuTTY、<code>~/.ssh/config</code> を利用できます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-3">
+        <h3 id="faq-royal-3">Mac 用の無料 Royal TSX 代替はありますか？</h3>
+        <p>SSH、SFTP、タブ内 RDP と VNC なら、MyXterm は macOS で無料、接続数に上限もありません。Royal TSX の無料版は開いているドキュメント 1 つ、接続 2 つまでです。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-4">
+        <h3 id="faq-royal-4">MyXterm は Linux で動作しますか？</h3>
+        <p>はい。x64 と 64 ビット ARM に対応し、.deb、.rpm、AppImage、.tar.gz で提供しています。Ubuntu でリリースを手動検証していますが、ARM 用パッケージは CI でのみ起動しています。Linux パッケージはまだコード署名されていません。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026 年 11 月 28 日に確認しました。Royal Apps の無料版と価格は 2026 年 12 月 26 日に確認しました。ベンダーのページ、価格、ライセンスは変更される可能性があるため、決定前に出典をご確認ください。MyXterm 側はバージョン 1.0.0 を説明しています。<a href="/ja/docs/features">ID 別の機能ステータス</a> に各機能の進捗を記載しています。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-royal">Windows 版 Royal TS の機能とエディション: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a></li>
+        <li id="s-royalx">macOS 版 Royal TSX の機能: <a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a></li>
+        <li id="s-royalshop">Royal Apps ショップ、ライセンス価格: <a href="https://my.royalapps.com/shop">my.royalapps.com/shop</a></li>
+        <li id="s-royalall">Royal Apps、<a href="https://www.royalapps.com/ts/win/features-all">Royal TS</a> と <a href="https://www.royalapps.com/ts/mac/features-all">Royal TSX</a> の全機能、2026 年 12 月 26 日閲覧</li>
+      </ol>
+
+      <h2 id="more">関連情報</h2>
+      <ul data-i18n="fact">
+        <li><a href="/ja/alternatives">すべての代替製品の比較</a> と、<a href="/ja/mobaxterm-alternative">MobaXterm の詳細比較</a></li>
+        <li><a href="/ja/download-windows">Windows</a>、<a href="/ja/download-macos">Mac</a>、<a href="/ja/download-linux">Linux</a> 用無料 SSH クライアントをダウンロード、または <a href="/ja/download">すべてのダウンロード</a></li>
+        <li><a href="/ja/docs/features">ID 別の機能ステータス</a> と <a href="/ja/docs/security">セキュリティモデル</a></li>
+        <li><a href="/ja/remote-desktop-manager-alternative">Remote Desktop Manager 代替</a>、もう 1 つのマルチプロトコルマネージャー</li>
+        <li><a href="/ja/royal-ts-license-key">Royal TS と Royal TSX の価格</a>: Royal TS の費用と、接続数制限なしで MyXterm が対応する機能</li>
+      </ul>
+      <p data-i18n="fact" class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/royal-ts-alternative" hreflang="en" lang="en">English</a></li><li><a href="/ar/royal-ts-alternative" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/royal-ts-alternative" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/royal-ts-alternative" hreflang="es" lang="es">Español</a></li><li><a href="/fr/royal-ts-alternative" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/royal-ts-alternative" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/royal-ts-alternative" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/royal-ts-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/royal-ts-alternative" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/royal-ts-alternative" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/royal-ts-alternative" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/royal-ts-alternative" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/royal-ts-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Royal TS、Royal TSX、Royal Server、Royal Apps は各所有者の商標です。MyXterm はいずれとも関係がなく、推奨やスポンサー提供を受けていません。製品名は互換性と相違点を説明する目的でのみ記載しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

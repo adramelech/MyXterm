@@ -239,7 +239,7 @@ class NewsBuild(unittest.TestCase):
     def test_unpublished_posts_appear_nowhere(self):
         self.build("2026-12-08")
         later = [p for p in news.load_posts() if p.date > datetime.date(2026, 12, 8)]
-        self.assertEqual(len(later), 17)
+        self.assertEqual(len(later), 18)
         # A release's own post: the pages that present the release link to it and go live with it.
         later = [p for p in later if not re.match(r"myxterm-\d", p.slug)]
         self.assertGreater(len(later), 10)

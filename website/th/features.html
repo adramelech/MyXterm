@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ฟีเจอร์ MyXterm: SSH, SFTP, RDP, VNC, tunnel, พอร์ตอนุกรม</title>
+  <meta data-i18n="fact" name="description" content="ฟีเจอร์ MyXterm 1.0: SSH ผ่าน jump host, ไฟล์ SFTP/FTP/S3, แท็บ RDP/VNC, tunnel, คอนโซลพอร์ตอนุกรม, การตรวจสอบโฮสต์ และสนิปเพ็ต ฟรีทั้งหมด">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/features">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/features">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/features">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/features">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/features">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/features">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/features">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/features">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/features">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/features">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/features">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/features">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/features">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/features">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/features">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ฟีเจอร์ MyXterm: SSH, SFTP, RDP, VNC, tunnel, พอร์ตอนุกรม">
+  <meta property="og:description" content="ฟีเจอร์ MyXterm 1.0: SSH ผ่าน jump host, ไฟล์ SFTP/FTP/S3, แท็บ RDP/VNC, tunnel, คอนโซลพอร์ตอนุกรม, การตรวจสอบโฮสต์ และสนิปเพ็ต ฟรีทั้งหมด">
+  <meta property="og:url" content="https://myxterm.org/th/features">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ฟีเจอร์ MyXterm: SSH, SFTP, RDP, VNC, tunnel, พอร์ตอนุกรม">
+  <meta name="twitter:description" content="ฟีเจอร์ MyXterm 1.0: SSH ผ่าน jump host, ไฟล์ SFTP/FTP/S3, แท็บ RDP/VNC, tunnel, คอนโซลพอร์ตอนุกรม, การตรวจสอบโฮสต์ และสนิปเพ็ต ฟรีทั้งหมด">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "ฟีเจอร์", "item": "https://myxterm.org/th/features"}]}, {"@type": "WebPage", "name": "What MyXterm can do", "url": "https://myxterm.org/th/features", "about": {"@id": "https://myxterm.org/th/#app"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features" aria-current="page">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/features" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/features" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/features" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/features" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/th/">หน้าแรก</a> / ฟีเจอร์</p>
+      <h1>ความสามารถของ MyXterm</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 เป็นโปรแกรมฟรี โอเพนซอร์สตัวเดียวที่ใช้บน macOS, Windows และ Linux ได้ เสถียรและมีความสามารถครบสำหรับงานประจำวัน เปิดเทอร์มินัล SSH, Telnet, mosh และพอร์ตอนุกรม ไฟล์ SFTP, FTP และ S3 รวมถึงเดสก์ท็อป RDP และ VNC แยกกันเป็นแท็บ มี tunnel, คอนเทนเนอร์, tmux, การตรวจสอบโฮสต์, สนิปเพ็ต, รหัสใช้ครั้งเดียว และเซิร์ฟเวอร์ MCP สำหรับเอเจนต์ AI มีเพียงรุ่นเดียวที่รวมทุกฟีเจอร์ไว้ ไม่ต้องมีบัญชี</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน เผยแพร่เมื่อ 27 ธันวาคม 2026 บิลด์ macOS ลงนามและผ่าน notarization แล้ว ส่วนบิลด์ Windows และ Linux ยังไม่มีลายเซ็นโค้ด</strong></span> <span><a href="/th/docs/changelog#v1.0.0-limitations">ข้อจำกัดที่ทราบ</a></span></p>
+
+      <h2 id="glance">ภาพรวม</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="ภาพรวม MyXterm" tabindex="0">
+        <table>
+          <tbody>
+            <tr><th scope="row">เทอร์มินัล</th><td>SSH, Telnet, mosh, พอร์ตอนุกรม, shell ในเครื่อง, WSL</td></tr>
+            <tr><th scope="row">ไฟล์</th><td>SFTP, SCP, FTP, FTPS, S3, ZMODEM</td></tr>
+            <tr><th scope="row">เดสก์ท็อป</th><td>RDP ในแท็บ ผ่าน Remote Desktop Gateway และหลายจอภาพได้ด้วย (macOS และ Windows), VNC ในแท็บ และ X11 forwarding</td></tr>
+            <tr><th scope="row">เซิร์ฟเวอร์</th><td>การตรวจสอบโฮสต์ Linux, คอนเทนเนอร์ docker และ podman, เซสชัน tmux, tunnel และการเรียกใช้คำสั่งเดียวบนหลายโฮสต์</td></tr>
+            <tr><th scope="row">เซิร์ฟเวอร์ไฟล์</th><td>โฟลเดอร์เดียวสำหรับอุปกรณ์เครือข่ายผ่าน TFTP หรือ HTTP</td></tr>
+            <tr><th scope="row">Kubernetes</th><td>shell และ log ของ pod ผ่าน kubectl บนโฮสต์ SSH หรือบนคอมพิวเตอร์ของคุณ</td></tr>
+            <tr><th scope="row">Proxmox</th><td>เครื่องเสมือนและคอนเทนเนอร์ของเซิร์ฟเวอร์: ดูสถานะ เริ่มทำงาน ปิดเครื่อง เปิดเซสชัน</td></tr>
+            <tr><th scope="row">นำเข้าจาก</th><td>MobaXterm, PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, Remote Desktop Connection Manager, ไฟล์ .rdp, ตาราง CSV, <code>~/.ssh/config</code></td></tr>
+            <tr><th scope="row">ระบบ</th><td>macOS (Apple silicon และ Intel), Windows 10 และ 11 (x64), Linux (x64 และ ARM 64 บิต)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tour-layout">
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#terminal">เทอร์มินัล</a></li><li><a href="#ssh">SSH และการลงชื่อเข้าใช้</a></li><li><a href="#files">ไฟล์และการถ่ายโอน</a></li><li><a href="#desktop">เดสก์ท็อประยะไกล</a></li><li><a href="#sessions">เซสชันและการนำเข้า</a></li><li><a href="#watch">เซิร์ฟเวอร์และคอนเทนเนอร์</a></li><li><a href="#network">Tunnel และเครื่องมือเครือข่าย</a></li><li><a href="#many">หลายโฮสต์และสนิปเพ็ต</a></li><li><a href="#safety">ความปลอดภัย</a></li><li><a href="#look">รูปลักษณ์และความสะดวกในการใช้งาน</a></li><li><a href="#backup">สำรองข้อมูลและซิงค์</a></li><li><a href="#agents">เอเจนต์ AI</a></li><li><a href="#systems">ความแตกต่างระหว่างระบบ</a></li><li><a href="#not-yet">สิ่งที่ยังไม่มี</a></li><li><a href="#questions">คำถาม</a></li></ul></nav>
+      <div class="tour-body">
+
+      <p data-i18n="fact">ป้ายข้างชื่อจะบอกข้อจำกัดของฟีเจอร์: รองรับเพียงระบบเดียว ปิดอยู่จนกว่าจะเปิดเอง เป็นรุ่นทดลอง หรือยังอยู่ระหว่างการทดลอง ฟีเจอร์ส่วนใหญ่ผ่านการทดสอบอัตโนมัติ ส่วนที่ทดสอบบนแอปที่กำลังทำงานระบุไว้ใน <a href="/th/docs/changelog#v1.0.0-limitations">บันทึกการออกรุ่น</a></p>
+
+      <h2 id="terminal">ทำงานในเทอร์มินัล</h2>
+      <p data-i18n="fact">shell ในเครื่อง, SSH, Telnet, พอร์ตอนุกรม และ mosh เปิดในแท็บชนิดเดียวกัน การตั้งค่าส่วนใหญ่อยู่ที่ การตั้งค่า &gt; เทอร์มินัล</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>แท็บ การแยก และหน้าต่าง</dt><dd>ลากแท็บไปวางบนเทอร์มินัลเพื่อแยกหน้าจอ หรือลากออกนอกหน้าต่างเพื่อเปิดเป็นหน้าต่างของตัวเอง ไม่เกิดการเชื่อมต่อใหม่ เปิดเซสชันที่บันทึกไว้ได้สูงสุด 9 เซสชันเคียงกันในแท็บเดียว</dd>
+        <dt>shell ในเครื่อง</dt><dd>bash, zsh, fish, tcsh, PowerShell, cmd, Git Bash และดิสทริบิวชัน WSL ตามที่ติดตั้งไว้ ลูกศรข้าง + แสดงรายการทั้งหมด</dd>
+        <dt>กล่องค้นหา</dt><dd><kbd>⌘K</kbd> บน Mac หรือ <kbd>Ctrl+Shift+K</kbd> บน Windows และ Linux ใช้ค้นหาทุกคำสั่ง แท็บที่เปิด เซสชันที่บันทึกไว้ และการตั้งค่า พิมพ์ <code>user@host</code> ที่นั่นเพื่อเชื่อมต่อโดยไม่บันทึกข้อมูลใด ๆ</dd>
+        <dt>การไฮไลต์</dt><dd>ไฮไลต์ข้อผิดพลาด คำเตือน และการเปลี่ยนสถานะในเอาต์พุต พร้อมชุดคำสำหรับอุปกรณ์เครือข่ายและ log ของ Linux เพิ่มคำของคุณเอง เช่น ชื่อลูกค้าหรือหมายเลขวงจร ใน การตั้งค่า &gt; เทอร์มินัล &gt; คำของคุณเอง… เมื่อคำนั้นปรากฏในแท็บที่ไม่ได้กำลังดูอยู่ ก็สามารถให้แจ้งเตือนได้</dd>
+        <dt>การแจ้งเตือนจากแท็บเบื้องหลัง</dt><dd>ไอคอนแท็บจะแสดงเมื่อคำสั่งที่ใช้เวลานานเสร็จหรือล้มเหลว หรือเมื่อโปรแกรมส่งเสียงกระดิ่ง “แจ้งฉันเมื่อเงียบลง” ในกล่องค้นหาจะเฝ้าดูแท็บหนึ่งครั้ง</dd>
+        <dt>โหมดคัดลอก</dt><dd><kbd>Ctrl+Shift+Space</kbd> ใช้แป้นพิมพ์เลื่อนเคอร์เซอร์บนหน้าจอและในประวัติหน้าจอ (scrollback) <kbd>F</kbd> เพิ่มตัวอักษรกำกับทุกที่อยู่ ลิงก์ แฮช และพาธ พิมพ์ตัวอักษรนั้นเพื่อคัดลอกข้อความ</dd>
+        <dt>บรรทัดยาวและเวลาของแต่ละบรรทัด</dt><dd>“ไม่ตัดบรรทัดยาว” ในเมนูคลิกขวาช่วยให้ตารางกว้าง เช่น <code>docker ps</code> คงรูปแบบคอลัมน์ไว้ “เวลาของแต่ละบรรทัดในบานนี้” แสดงเวลาที่แต่ละบรรทัดมาถึงในระดับมิลลิวินาที</dd>
+        <dt>ตรวจสอบการวางและประวัติการวาง</dt><dd>แสดงตัวอย่างการวางหลายบรรทัดก่อนและรอ Enter โดยแก้ไขได้ก่อนส่ง สามารถวางข้อความ 50 รายการล่าสุดซ้ำได้ ข้อมูลจะอยู่ในหน่วยความจำจนกว่าจะออกจากโปรแกรม</dd>
+        <dt>คำแนะนำคำสั่ง <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span></dt><dd>ขณะที่พิมพ์ ส่วนที่เหลือของคำสั่งที่เคยเรียกใช้บนโฮสต์นี้จะแสดงเป็นสีเทา กดลูกศรขวาเพื่อรับคำแนะนำ ไม่ส่งข้อมูลไปที่ใด และไม่กด Enter แทนคุณ shell บนเซิร์ฟเวอร์ต้องทำเครื่องหมายพรอมต์</dd>
+        <dt>เทอร์มินัลแบบดรอปดาวน์ <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span></dt><dd>กดปุ่มเดียวเพื่อแสดงเทอร์มินัลที่ด้านบนของหน้าจอจากโปรแกรมใดก็ได้ แล้วกดอีกครั้งเพื่อซ่อน บน Wayland ให้ผูกคำสั่ง <code>myxterm --drop-terminal</code> กับแป้นพิมพ์ด้วยตนเอง</dd>
+        <dt>log ของเซสชันและเอาต์พุตที่บันทึกไว้</dt><dd>บันทึก log ของเซสชันลงไฟล์ตามเทมเพลตชื่อ สร้างไฟล์ใหม่ตามขนาด และใส่เวลาในแต่ละบรรทัด บันทึกส่วนที่เลือกหรือเอาต์พุตทั้งหมดเป็นข้อความ ข้อความพร้อมสี หรือ HTML</dd>
+        <dt>ไฟล์ผ่านเทอร์มินัล</dt><dd>ZMODEM (<code>sz</code> และ <code>rz</code>) ใช้ได้ใน SSH, Telnet, พอร์ตอนุกรม รวมถึงแท็บในเครื่องบน macOS และ Linux โดย MyXterm จะถามก่อนบันทึกสิ่งใด</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png" aria-label="ดูหน้าต่างเต็ม: เทอร์มินัล 4 บานในแท็บ MyXterm เดียว แต่ละบานมีแถบระบุชื่อโฮสต์ โดยบานหนึ่งมีป้าย PROD"><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="เทอร์มินัล 4 บานในแท็บ MyXterm เดียว แต่ละบานมีแถบระบุชื่อโฮสต์ โดยบานหนึ่งมีป้าย PROD"></picture></a><figcaption>โฮสต์ 4 เครื่องในแท็บเดียว <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="ssh">เชื่อมต่อผ่าน SSH และลงชื่อเข้าใช้</h2>
+      <p data-i18n="fact">MyXterm มีเอนจิน SSH ของตัวเองและสามารถใช้ OpenSSH ของระบบได้ เลือกแยกตามเซสชัน ฟีเจอร์ที่ระบุว่า “เอนจิน SSH ในตัว” ต้องใช้เอนจินของ MyXterm ซึ่งเป็นค่าเริ่มต้นบน Windows ส่วน macOS และ Linux จะเริ่มด้วย OpenSSH ของระบบ</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>รหัสผ่าน คีย์ และเอเจนต์</dt><dd>รหัสผ่าน การถามแบบ keyboard-interactive คีย์ OpenSSH, PEM และ PuTTY <code>.ppk</code> (รวมคีย์ที่เข้ารหัส) รวมถึง ssh-agent หรือ Pageant ระบบถามข้อมูลในบานหน้าต่างที่ต้องการข้อมูลนั้น</dd>
+        <dt>รหัสใช้ครั้งเดียว <span class="plate plate-muted">เอนจิน SSH ในตัว</span></dt><dd>เก็บคีย์ตั้งค่ารหัสจากแอปยืนยันตัวตนของเซิร์ฟเวอร์ในพวงกุญแจ (Keychain) ของระบบ เมื่อเซิร์ฟเวอร์ถาม กดปุ่มครั้งเดียวเพื่อส่งรหัส รหัสจะไม่ถูกส่งออกไปโดยไม่ได้กดปุ่มดังกล่าว</dd>
+        <dt>ใบรับรอง SSH <span class="plate plate-muted">เอนจิน SSH ในตัว</span></dt><dd>ลงชื่อเข้าใช้ด้วยใบรับรองควบคู่กับคีย์ จากเอเจนต์หรือใบรับรองที่เลือกในเซสชัน สามารถเชื่อถือโฮสต์ผ่านหน่วยงานออกใบรับรองใน <code>known_hosts</code> ได้</dd>
+        <dt>jump host และพร็อกซี</dt><dd>เชื่อมต่อผ่าน jump host หลายชั้น โดยแต่ละโฮสต์ลงชื่อเข้าใช้ด้วยคีย์ที่บันทึกไว้ของตัวเอง ใช้ SOCKS5, HTTP CONNECT และคำสั่งพร็อกซีก่อนถึงโฮสต์แรกได้</dd>
+        <dt>ไฟล์ ~/.ssh/config ของคุณ</dt><dd>โฮสต์จากไฟล์นี้จะแสดงข้างเซสชันที่บันทึกไว้ ประมวลผล Include, Match และ wildcard เหมือน <code>ssh</code> หากอ่านเส้นทางของโฮสต์ใดได้ไม่แน่นอน จะข้ามและแจ้งชื่อโฮสต์นั้น</dd>
+        <dt>จุดที่การเชื่อมต่อล้มเหลว <span class="plate plate-muted">เอนจิน SSH ในตัว</span></dt><dd>เมื่อการเชื่อมต่อล้มเหลว จะแจ้งชื่อโฮสต์และขั้นตอน เช่น jump host ตัวที่สองปฏิเสธการลงชื่อเข้าใช้ รายละเอียดจะแสดงทุกขั้นตอนพร้อมเวลา สามารถคัดลอกลงในตั๋วแจ้งปัญหาได้</dd>
+        <dt>เชื่อมต่อใหม่</dt><dd>ปุ่ม R เชื่อมต่อใหม่ในบานหน้าต่างเดิมและคงเอาต์พุตด้านบนไว้ การเชื่อมต่อใหม่อัตโนมัติปิดตามค่าเริ่มต้น ต้องใช้เอนจิน SSH ในตัวและจะไม่ดำเนินการกับเซสชัน PROD “เชื่อมต่อแท็บที่หลุดใหม่ทั้งหมด” ช่วยหลังจากมีการเปลี่ยน VPN</dd>
+        <dt>อุปกรณ์เก่า</dt><dd>อนุญาตการแลกเปลี่ยนคีย์ SHA-1, host key แบบ ssh-rsa และรหัสลับ CBC ได้สำหรับเซสชันเดียว ทีละประเภท สำหรับเซิร์ฟเวอร์สมัยใหม่ เอนจินในตัวจะเสนอการแลกเปลี่ยนคีย์แบบ post-quantum ก่อน</dd>
+        <dt>โปรแกรม X11</dt><dd>X11 forwarding แสดงโปรแกรมกราฟิกจากเซิร์ฟเวอร์เป็นหน้าต่างที่นี่ ต้องมี X server: XQuartz บน Mac, X server ของเดสก์ท็อปบน Linux และ VcXsrv หรือ X410 บน Windows</dd>
+        <dt>X server สำหรับ Windows <span class="plate plate-warn">ทดลอง</span> <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span></dt><dd>X server ของ MyXterm เอง จึงไม่ต้องใช้ VcXsrv เปิดแยกตามเซสชันใน ขั้นสูง &gt; X11 forwarding และเปิดเฉพาะเซิร์ฟเวอร์ที่คุณเชื่อถือเท่านั้น เพราะโปรแกรมบนเซิร์ฟเวอร์อาจมองเห็นหน้าจอของคุณได้ ต้องใช้เอนจิน SSH ในตัว</dd>
+        <dt>คีย์และ known hosts</dt><dd>เครื่องมือ &gt; SSH key และ known hosts: สร้างคีย์ Ed25519, ECDSA หรือ RSA ดูคีย์ที่อยู่ในเอเจนต์ นำ public key ไปไว้บนเซิร์ฟเวอร์ และเอา host key เก่าออก</dd>
+      </dl>
+
+      <h2 id="files">จัดการและย้ายไฟล์</h2>
+      <p data-i18n="fact">แผงไฟล์อยู่ด้านข้างแท็บ SSH และใช้การเชื่อมต่อของแท็บนั้น จึงไม่ต้องลงชื่อเข้าใช้อีกครั้ง</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>แผงไฟล์ (SFTP)</dt><dd>เรียกดู อัปโหลด ดาวน์โหลด เปลี่ยนชื่อ ลบ และเปลี่ยนสิทธิ์ แผงจะแสดงชื่อโฮสต์ที่เชื่อมโยงอยู่ และสามารถติดตามโฟลเดอร์ของเทอร์มินัลได้ ลากไฟล์เข้าแผงได้ บน Mac ยังลากไฟล์ออกไปยัง Finder ได้ด้วย</dd>
+        <dt>Commander</dt><dd>แผง 2 แผงเคียงกัน แสดงคอมพิวเตอร์เครื่องนี้และเซิร์ฟเวอร์ พร้อมแป้นพิมพ์ลัดแบบ Total Commander บน Windows รายการไดรฟ์อยู่เหนือ root ขึ้นไปหนึ่งระดับ</dd>
+        <dt>ตรวจสอบการถ่ายโอน</dt><dd>ไฟล์จะถูกเขียนด้วยชื่อชั่วคราว ตรวจสอบด้วย SHA-256 แล้วจึงกำหนดชื่อจริง ไม่มีการเขียนทับไฟล์เดิมโดยไม่ถามก่อน</dd>
+        <dt>พัก ทำต่อ และลองอีกครั้ง</dt><dd>รายการการถ่ายโอนมีปุ่ม “พัก” “ทำต่อ” และ “ลองอีกครั้ง” หากการดาวน์โหลดผ่าน SFTP ถูกขัดจังหวะ จะดำเนินต่อจากจุดเดิมเมื่อ checksum ของเซิร์ฟเวอร์ยืนยันว่าตรงกัน โฟลเดอร์ที่มีไฟล์ขนาดเล็กจำนวนมากจะถูกถ่ายโอนเป็นสตรีมเดียวด้วยเอนจิน SSH ในตัว</dd>
+        <dt>ดูตัวอย่างและแก้ไข</dt><dd><kbd>F3</kbd> แสดงไฟล์ข้อความ JSON, CSV หรือภาพในแท็บแบบอ่านอย่างเดียว <kbd>F4</kbd> เปิดไฟล์ในตัวแก้ไขของคุณเองและเสนอให้อัปโหลดเมื่อบันทึก หากไฟล์บนเซิร์ฟเวอร์เปลี่ยนไปจะมีคำเตือน</dd>
+        <dt>เปรียบเทียบสองโฟลเดอร์</dt><dd><kbd>Shift+F2</kbd> ใน Commander ทำเครื่องหมายรายการที่อีกฝั่งไม่มีหรือมีรุ่นที่เก่ากว่า จะไม่คัดลอกสิ่งใดจนกว่าจะกด <kbd>F5</kbd> ไม่เปรียบเทียบโฟลเดอร์ย่อย</dd>
+        <dt>ไฟล์ในฐานะ root <span class="plate plate-muted">เอนจิน SSH ในตัว</span></dt><dd>ปุ่มล็อกในแผงไฟล์ช่วยเปิดและบันทึกไฟล์ทีละไฟล์ด้วยสิทธิ์ sudo เช่น ไฟล์ใน <code>/etc</code> แผงจะเป็นสีแดงระหว่างเปิดใช้และไม่มีการเก็บรหัสผ่าน</dd>
+        <dt>FTP และ FTPS</dt><dd>“เซสชันใหม่” &gt; FTP เปิดเซิร์ฟเวอร์ใน Commander โดยใช้ TLS ตามค่าเริ่มต้น MyXterm จะไม่ย้อนกลับไปใช้การเชื่อมต่อที่ไม่เข้ารหัส ใช้ได้เฉพาะ passive mode</dd>
+        <dt>พื้นที่เก็บข้อมูล S3</dt><dd>“เซสชันใหม่” &gt; S3 เปิด bucket ใน Commander ผ่านการทดสอบกับ RustFS, SeaweedFS, Garage และ Versity S3 Gateway แล้ว แต่ยังไม่ได้ยืนยันกับ Amazon S3 โดยตรง</dd>
+        <dt>วางไฟล์ลงในเทอร์มินัล</dt><dd>วางภาพหน้าจอหรือไฟล์ลงในเทอร์มินัล SSH: MyXterm จะถามก่อน อัปโหลดไฟล์ แล้วพิมพ์พาธที่พรอมต์</dd>
+        <dt>อุปกรณ์ที่ไม่มี SFTP</dt><dd>ถ่ายโอนไฟล์ทีละไฟล์ผ่าน SCP หากเราเตอร์หรืออุปกรณ์ไม่มี SFTP</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Commander ใน MyXterm แสดงคอมพิวเตอร์เครื่องนี้ทางซ้าย เซิร์ฟเวอร์ทางขวา และทำเครื่องหมายไฟล์ที่แตกต่างกัน"></picture></a><figcaption>Commander หลังเปรียบเทียบสองโฟลเดอร์ <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="desktop">เปิดเดสก์ท็อประยะไกล</h2>
+      <p data-i18n="fact">เซสชัน RDP และ VNC เปิดในแท็บ MyXterm ข้างเทอร์มินัล หากต้องการใช้โปรแกรมของระบบ ให้เลือกใน การตั้งค่า &gt; เดสก์ท็อประยะไกล หรือเลือกแยกตามเซสชัน</p>
+      <p data-i18n="fact">Remote Desktop Gateway และเดสก์ท็อปเดียวบนหลายจอภาพ: MyXterm เป็นโปรแกรมฟรีและโอเพนซอร์สเพียงตัวเดียวที่เราพบว่าทำทั้งสองอย่างได้ด้วยตัวเองในหน้าต่างของโปรแกรม บน macOS และ Windows เคียงข้าง SSH, SFTP และ VNC ตรวจสอบเมื่อ 26 ธันวาคม 2026 <a href="/th/articles/rd-gateway-client-mac-windows-linux#compare">ตารางและแหล่งข้อมูล</a></p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>RDP ในแท็บ</dt><dd>Network Level Authentication, ตรวจสอบใบรับรอง และคัดลอกวางข้อความกับไฟล์ ภาพคมชัดบนจอภาพที่ปรับสเกลและปรับตามขนาดแท็บ</dd>
+        <dt>Remote Desktop Gateway</dt><dd>เข้าถึงเดสก์ท็อปในเครือข่ายบริษัทผ่านเกตเวย์ของบริษัทที่พอร์ต 443 โดยไม่ใช้ VPN เลือก “ผ่าน Remote Desktop Gateway” ในเซสชัน เกตเวย์ใช้ข้อมูลลงชื่อเข้าใช้เดียวกับคอมพิวเตอร์หรือมีข้อมูลของตัวเองได้ แถบระบุตัวตนจะแสดงเกตเวย์ › คอมพิวเตอร์ และสิ่งที่เกตเวย์ห้าม <a href="/th/articles/rd-gateway-client-mac-windows-linux">วิธีตั้งค่า</a></dd>
+        <dt>หลายจอภาพ</dt><dd>“ใช้จอภาพ” เหนือเดสก์ท็อปจะแสดงเต็มทุกจอของ Mac หรือพีซี Windows เครื่อง Windows ระยะไกลจะเห็นจอภาพจริง โดยแต่ละจอมีสเกลของตัวเอง การปิดหน้าต่างใดหน้าต่างหนึ่งไม่ตัดการเชื่อมต่อ <a href="/th/articles/rdp-multiple-monitors-mac-windows">วิธีใช้งาน</a></dd>
+        <dt>เสียง <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span></dt><dd>เปิดแยกตามเซสชัน จากนั้นแท็บจะแสดง “เปิดเสียงอยู่” และ “ปิดเสียง” ไม่เปิดให้ใช้ไมโครโฟนของคุณ</dd>
+        <dt>โฟลเดอร์ที่แชร์ <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span></dt><dd>เลือกโฟลเดอร์ของคอมพิวเตอร์เครื่องนี้ที่จะแสดงเป็นไดรฟ์บนเดสก์ท็อประยะไกล แต่ละโฟลเดอร์เป็นแบบอ่านอย่างเดียวจนกว่าจะอนุญาตให้แก้ไข</dd>
+        <dt>ปุ่ม Windows <span class="plate plate-muted">Windows เท่านั้น</span></dt><dd>ปุ่ม Windows, Win+R และ Win+E จะถูกส่งไปยังเดสก์ท็อประยะไกลเมื่อแป้นพิมพ์ควบคุมอยู่ที่นั่น ส่วน Win+L ยังล็อกคอมพิวเตอร์เครื่องนี้</dd>
+        <dt>VNC ในแท็บ</dt><dd>สำหรับเซิร์ฟเวอร์ที่ใช้การลงชื่อเข้าใช้ VNC มาตรฐาน ทั้งแบบใช้และไม่ใช้ TLS ยังไม่มีคลิปบอร์ดหรือการถ่ายโอนไฟล์ และไม่มีการจำรหัสผ่าน</dd>
+        <dt>พิมพ์คลิปบอร์ดเป็นการกดแป้น</dt><dd>อยู่ในเมนูแก้ไข ใช้กับหน้าจอลงชื่อเข้าใช้และคอนโซลที่ไม่รับการวางข้อความ จะแสดงข้อความและชื่อโฮสต์ก่อน</dd>
+        <dt>ผ่านเซสชัน SSH</dt><dd>เซสชัน RDP หรือ VNC สามารถเชื่อมต่อผ่านเซสชัน SSH ที่บันทึกไว้ได้ เดสก์ท็อปจึงไม่ต้องมีพอร์ตเปิดของตัวเอง VNC จะยังอยู่ในแท็บ ส่วน RDP จะเปิดในโปรแกรมของระบบ</dd>
+        <dt>หน้าเว็บของอุปกรณ์ <span class="plate plate-muted">macOS เท่านั้น</span></dt><dd>เซสชันเว็บเก็บหน้าเว็บของสวิตช์ ไฟร์วอลล์ หรือ iLO ไว้ในรายการเซสชันและเปิดในแท็บ</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows-1-0.png"><img src="/assets/remote/rdp-windows-1-0.png" width="1434" height="952" loading="lazy" decoding="async" alt="เดสก์ท็อป Windows 11 ผ่าน Remote Desktop ในแท็บ MyXterm บน Mac"></a><figcaption>เดสก์ท็อประยะไกลไปยังเครื่องทดสอบ Windows 11 ในแท็บบน Mac <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="เดสก์ท็อป Windows Server 2022 เดียวบนสองจอภาพ: Notepad ทางซ้ายและ File Explorer ทางขวา แต่ละจอมีแถบ MyXterm ระบุชื่อเกตเวย์และคอมพิวเตอร์"></picture></a><figcaption>Windows Server 2022 ผ่านเกตเวย์บนสองจอภาพของพีซี Windows 11 <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="sessions">จัดระเบียบเซสชันและนำเซสชันติดตัวไปด้วย</h2>
+      <p data-i18n="fact">รายการเซสชันอยู่ด้านซ้าย หน้าโฮสต์แสดงเซสชันเดียวกันเป็นการ์ดหรือรายการ</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>โฟลเดอร์ ไอคอน และสภาพแวดล้อม</dt><dd>โฟลเดอร์ รายการโปรด ไอคอน และป้าย PROD, STG และ LAB รายการออกแบบมาสำหรับเซสชันมากกว่า 10,000 รายการ</dd>
+        <dt>ค้นหาและบันทึกการค้นหา</dt><dd>ค้นหาตามฟิลด์ เช่น <code>env:prod kind:ssh -folder:old</code> และเก็บการค้นหาไว้เป็นปุ่ม</dd>
+        <dt>นำเข้าจากโปรแกรมอื่น</dt><dd>MobaXterm, PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, Remote Desktop Connection Manager, ไฟล์ <code>.rdp</code> ตาราง CSV และ <code>~/.ssh/config</code> หน้าสรุปจะแจ้งรายการที่จะนำเข้าและรายการที่ไม่ได้รับการนำเข้าก่อนบันทึกข้อมูลใด ๆ เริ่มจาก “นำเข้า” ในหน้าโฮสต์</dd>
+        <dt>รหัสผ่านจาก MobaXterm</dt><dd>หลังนำเข้าเซสชัน MyXterm จะเสนอให้คัดลอกรหัสผ่านของเซสชันลงในพวงกุญแจ (Keychain) ของระบบ โปรแกรมจะถามรหัสผ่านหลักของ MobaXterm แต่ไม่เก็บไว้ ไม่นำเข้ารหัสผ่านจากโปรแกรมอื่น</dd>
+        <dt>เพิ่มหลายเซสชัน</dt><dd>วางรายการโฮสต์หรือพิมพ์ช่วง เช่น <code>10.0.0.1-20</code> และ <code>sw-[01-24]</code> ตรวจดูผลลัพธ์ แล้วบันทึกลงในโฟลเดอร์</dd>
+        <dt>โฮสต์ใดตอบสนอง</dt><dd>คลิกขวาที่โฟลเดอร์หรือรายการที่เลือก: MyXterm จะเปิดการเชื่อมต่อไปยังพอร์ตของแต่ละโฮสต์หนึ่งครั้งและทำเครื่องหมายโฮสต์ที่ตอบสนอง โดยทำเช่นนี้เฉพาะเมื่อคุณสั่งเท่านั้น</dd>
+        <dt>พื้นที่ทำงาน</dt><dd>บันทึกแท็บที่เปิดอยู่โดยตั้งชื่อ แล้วเปิดใหม่ได้ภายหลัง ตั้งให้เปิดพื้นที่ทำงานหนึ่งชุดเมื่อเริ่มโปรแกรมได้</dd>
+        <dt>บรรทัดคำสั่งและทางลัด</dt><dd><code>myxterm --session</code>, <code>--workspace</code> และ <code>--folder</code> ใช้เปิดรายการจากสคริปต์ “ทางลัดบนเดสก์ท็อป…” สร้างไฟล์บนเดสก์ท็อปเพื่อเปิดเซสชันหนึ่งรายการ</dd>
+        <dt>เครื่องมือภายนอก</dt><dd>เรียกใช้โปรแกรมของคุณเอง เช่น Wireshark หรือ WinSCP โดยกรอกชื่อโฮสต์ พอร์ต และชื่อผู้ใช้ของเซสชันไว้ให้</dd>
+        <dt>อุปกรณ์ Tailscale</dt><dd>“อุปกรณ์ Tailscale…” ในกล่องค้นหาจะแสดงรายการอุปกรณ์ในเครือข่าย Tailscale ของคุณ พร้อมระบบ ที่อยู่ และสถานะออนไลน์ เชื่อมต่อผ่าน SSH หรือบันทึกเป็นเซสชันได้ MyXterm สอบถามโปรแกรม Tailscale บนคอมพิวเตอร์ของคุณ ไม่ต้องใช้คีย์และไม่เปลี่ยนแปลงสิ่งใด <a href="/th/articles/tailscale-devices-ssh-client">ขั้นตอนการใช้งาน</a></dd>
+        <dt>เครื่องเสมือน Proxmox</dt><dd>“เครื่องเสมือน Proxmox…” ในกล่องค้นหาจะแสดงรายการเครื่องและคอนเทนเนอร์ของเซิร์ฟเวอร์ Proxmox VE พร้อมสถานะและที่อยู่ เปิดเซสชันไปยังเครื่อง เริ่มทำงาน ปิดเครื่อง หรือหยุดทำงาน โดยถามยืนยันก่อนทุกครั้ง MyXterm ใช้โทเค็น API และเก็บข้อมูลลับของโทเค็นในพวงกุญแจ (Keychain) <a href="/th/articles/proxmox-client-mac-windows-linux">ขั้นตอนการใช้งาน</a></dd>
+        <dt>คอนโซลของเครื่อง Proxmox</dt><dd>“คอนโซล” ในรายการเครื่องจะแสดงหน้าจอของเครื่องเสมือนที่กำลังทำงานในแท็บแม้เครื่องนั้นไม่มีเครือข่าย โทเค็นต้องมีสิทธิ์ <code>VM.Console</code> คอนเทนเนอร์ไม่มีปุ่มนี้ ให้ใช้ SSH</dd>
+        <dt>พอร์ตอนุกรมและ Telnet</dt><dd>คอนโซลพอร์ตอนุกรมพร้อมการตั้งค่าสาย, BREAK, DTR และ RTS รวมถึงค่าที่ตั้งไว้สำหรับ Cisco, Juniper, Arista และ FortiGate พร้อมการวางแบบช้าสำหรับอุปกรณ์ที่รับข้อความไม่ครบ แท็บ Telnet มีเครื่องหมายว่าไม่เข้ารหัส และสามารถผ่านเซิร์ฟเวอร์ SSH ได้ พอร์ตอนุกรมยังไม่ได้ทดสอบกับอะแดปเตอร์ USB จริง</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-hosts-dark.png" aria-label="ดูหน้าต่างเต็ม: หน้าโฮสต์ของ MyXterm แสดงเซสชันที่บันทึกไว้เป็นการ์ด แต่ละใบมีผู้ใช้ ที่อยู่ และสภาพแวดล้อม"><picture><source type="image/webp" srcset="/assets/shots1120/v1-hosts-dark.webp"><img src="/assets/shots1120/v1-hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="หน้าโฮสต์ของ MyXterm แสดงเซสชันที่บันทึกไว้เป็นการ์ด แต่ละใบมีผู้ใช้ ที่อยู่ และสภาพแวดล้อม"></picture></a><figcaption>หน้าโฮสต์ <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="watch">ดูว่าเซิร์ฟเวอร์กำลังทำอะไร</h2>
+      <p data-i18n="fact">ฟีเจอร์เหล่านี้ใช้การเชื่อมต่อของแท็บ SSH ที่อยู่ด้านหน้า ไม่ติดตั้งอะไรบนเซิร์ฟเวอร์</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>การตรวจสอบโฮสต์ <span class="plate plate-muted">เอนจิน SSH ในตัว</span></dt><dd>CPU, โหลด, หน่วยความจำ, เครือข่าย, เวลาที่ระบบทำงานต่อเนื่อง, ดิสก์ และโปรเซสที่ใช้งานหนักที่สุดของโฮสต์ Linux ในแผงใต้รายการเซสชัน เริ่มทำงานเอง และแต่ละเซสชันมีสวิตช์ควบคุม</dd>
+        <dt>โหลดของเซิร์ฟเวอร์ในแถบสถานะ</dt><dd>CPU, หน่วยความจำ, ดิสก์ที่มีพื้นที่เหลือน้อยที่สุด และเครือข่ายของโฮสต์ที่อยู่ด้านหน้า แสดงที่ด้านล่างหน้าต่างทันทีเมื่อลงชื่อเข้าใช้ คลิกเพื่อเปิดแผง สามารถปิดได้สำหรับบางเซสชันหรือทุกเซสชัน</dd>
+        <dt>คอนเทนเนอร์</dt><dd>“คอนเทนเนอร์ของโฮสต์นี้…” ในกล่องค้นหาแสดงรายการคอนเทนเนอร์ docker และ podman ของโฮสต์ เปิด shell หรือ log ในแท็บ หรือเริ่ม หยุด หรือเริ่มคอนเทนเนอร์ใหม่ได้</dd>
+        <dt>Kubernetes pods <span class="plate plate-muted">เอนจิน SSH ในตัว</span></dt><dd>“Kubernetes pods…” แสดงรายการ pod ของคลัสเตอร์ผ่าน kubectl ของโฮสต์ จึงไม่ต้องมี kubectl บนคอมพิวเตอร์ของคุณ แต่ก็สามารถใช้ kubectl ของคุณเองได้ เปิด shell หรือ log ของคอนเทนเนอร์ในแท็บ เริ่ม pod ใหม่ หรือลบ pod ได้ สำหรับคลัสเตอร์ที่มีป้าย PROD ต้องพิมพ์ชื่อ pod ก่อนลบ <a href="/th/articles/kubernetes-pod-shell-without-kubectl">ขั้นตอนการใช้งาน</a></dd>
+        <dt>เซสชัน tmux <span class="plate plate-muted">เอนจิน SSH ในตัว</span></dt><dd>“เซสชัน tmux ของโฮสต์นี้…” แสดงรายการและเปิดเซสชันในแท็บ หากการเชื่อมต่อหลุด แท็บสามารถเปิดเซสชันเดิมอีกครั้งได้</dd>
+        <dt>หน้าต่าง tmux เป็นแท็บ <span class="plate plate-muted">เอนจิน SSH ในตัว</span></dt><dd>รายการเดียวกันนี้สามารถเปิดทุกหน้าต่างของเซสชัน tmux ในแท็บของแต่ละหน้าต่าง พร้อมแสดงบานหน้าต่างที่แยกไว้ เลื่อน ค้นหา และคัดลอกได้เหมือนแท็บปกติโดยไม่ใช้ปุ่ม prefix หน้าต่างใหม่ การแยก และชื่อจะซิงค์ทั้งสองทิศทาง การปิดแท็บไม่ยุติสิ่งใดบนโฮสต์ และ “เชื่อมต่อใหม่” จะนำทุกแท็บกลับมา โฮสต์ต้องมี tmux 3.2 ขึ้นไป <a href="/th/articles/tmux-windows-as-tabs">ขั้นตอนการใช้งาน</a></dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png" aria-label="ดูหน้าต่างเต็ม: การตรวจสอบของ MyXterm ข้างเทอร์มินัล แสดงโปรเซสเซอร์ โหลด หน่วยความจำ เครือข่าย และดิสก์ของโฮสต์ Linux"><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="การตรวจสอบของ MyXterm ข้างเทอร์มินัล แสดงโปรเซสเซอร์ โหลด หน่วยความจำ เครือข่าย และดิสก์ของโฮสต์ Linux"></picture></a><figcaption>การตรวจสอบโฮสต์ Linux <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-tabs-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-tabs-dark.webp"><img src="/assets/shots1120/v1-tmux-tabs-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="หน้าต่างของเซสชัน tmux เดียวในแท็บ MyXterm โดยบานหน้าต่างของแท็บด้านหน้าแสดงแบบแยก"></picture></a><figcaption>หน้าต่าง tmux เป็นแท็บ ข้อมูลสาธิต <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="network">Tunnel และเครื่องมือเครือข่าย</h2>
+      <p data-i18n="fact">อยู่ในเมนูเครื่องมือ</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Tunnel</dt><dd>forward แบบในเครื่อง ระยะไกล และ SOCKS ในหน้าของตัวเอง พร้อมการ์ดลงชื่อเข้าใช้สำหรับรหัสผ่านและรหัสต่าง ๆ รอรับการเชื่อมต่อจากคอมพิวเตอร์เครื่องนี้เท่านั้น เว้นแต่จะอนุญาตให้เครือข่ายเข้าถึง</dd>
+        <dt>forward ของเซสชัน</dt><dd>เซสชัน SSH ที่บันทึกไว้มี forward ของตัวเองได้ เมนูของแท็บแสดงรายการและสามารถหยุด เริ่ม และคัดลอกแต่ละ forward ได้</dd>
+        <dt>โปรแกรมใดครองพอร์ต</dt><dd>เครื่องมือเครือข่าย &gt; พอร์ตในเครื่อง แสดงรายการพอร์ตที่รอรับการเชื่อมต่อบนคอมพิวเตอร์เครื่องนี้และโปรแกรมที่ใช้แต่ละพอร์ต</dd>
+        <dt>เซิร์ฟเวอร์ไฟล์ <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span></dt><dd>เครื่องมือเครือข่าย &gt; เซิร์ฟเวอร์ไฟล์ เปิดโฟลเดอร์หนึ่งให้สวิตช์ เราเตอร์ และอุปกรณ์อื่น ๆ เข้าถึงผ่าน TFTP หรือ HTTP อุปกรณ์สามารถส่งไฟล์ได้หากคุณอนุญาต บริการจะหยุดเองหลังผ่านไปหนึ่งชั่วโมงหรือตามเวลาที่เลือก <a href="/th/articles/tftp-server-router-switch-firmware">วิธีโหลดเฟิร์มแวร์</a></dd>
+        <dt>สแกนเครือข่าย</dt><dd>แสดงว่าที่อยู่ใดในเครือข่ายตอบสนอง พอร์ตใดเปิด พร้อมชื่อและที่อยู่ฮาร์ดแวร์ คลิกพอร์ตเพื่อเปิด SSH, Telnet, RDP, VNC หรือหน้าเว็บ หรือบันทึกรายการเป็น CSV ระบบจะถามก่อนสแกนมากกว่า 256 ที่อยู่หรือเครือข่ายที่ไม่ใช่ของคุณ <a href="/th/articles/find-devices-open-ports-network">ขั้นตอนการใช้งาน</a></dd>
+        <dt>การดักจับแพ็กเก็ต <span class="plate plate-muted">เอนจิน SSH ในตัว</span></dt><dd>บันทึกทราฟฟิกของการ์ดเครือข่ายด้วย tcpdump หรือ dumpcap ที่มีอยู่แล้ว บนคอมพิวเตอร์เครื่องนี้หรือบนโฮสต์ผ่านแท็บ SSH ของโฮสต์ จะสิ้นสุดตามเวลาและขนาดที่คุณเลือกเสมอ และเปิดไฟล์ใน Wireshark ได้ <a href="/th/articles/packet-capture-remote-server-wireshark">ขั้นตอนการใช้งาน</a></dd>
+        <dt>Ping, traceroute, DNS, ตรวจสอบพอร์ต, Wake-on-LAN</dt><dd>การตรวจสอบประจำวันในแท็บโดยไม่ต้องออกจากโปรแกรม</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-packet-capture-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-packet-capture-dark.webp"><img src="/assets/shots1120/v1-packet-capture-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="การดักจับแพ็กเก็ตของ MyXterm ก่อนเริ่ม: โฮสต์ การ์ดเครือข่าย ตัวกรอง และเวลาหรือขนาดที่จะสิ้นสุดการดักจับ"></picture></a><figcaption>การดักจับแพ็กเก็ต ข้อมูลสาธิต <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="many">ทำงานพร้อมกันบนหลายโฮสต์</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>เรียกใช้คำสั่งบนโฮสต์</dt><dd>เลือกเซสชันหรือโฟลเดอร์แล้วพิมพ์คำสั่งเดียว ระบบจะแสดงทุกโฮสต์ก่อน เรียกใช้บนโฮสต์หนึ่งก่อนโฮสต์อื่น และเรียกใช้บนโฮสต์ PROD เป็นลำดับสุดท้ายหลังทำเครื่องหมายอนุญาตแยกต่างหาก จัดกลุ่มผลลัพธ์ตามเอาต์พุตที่เหมือนกัน</dd>
+        <dt>multi-input</dt><dd>พิมพ์พร้อมกันในทุกบานหน้าต่างของแท็บ: <kbd>⌘⌥I</kbd> บน Mac และ <kbd>Ctrl+Shift+I</kbd> บน Windows และ Linux แต่ละบานระบุว่ารับอินพุตที่พิมพ์หรือไม่ บาน PROD จะไม่รวมอยู่จนกว่าคุณจะเลือกให้รวมเข้าไป</dd>
+        <dt>สนิปเพ็ต</dt><dd>เก็บคำสั่งไว้ในแผงใต้รายการเซสชัน ดับเบิลคลิกเพื่อวางคำสั่งที่พรอมต์โดยไม่เรียกใช้ และระบบจะถามค่าของ <code>{{name}}</code> ทุกครั้ง</dd>
+        <dt>ประวัติคำสั่ง</dt><dd>เครื่องมือ &gt; ประวัติคำสั่ง แสดงคำสั่งที่เรียกใช้ตั้งแต่เริ่มต้น พร้อมตัวกรอง บน macOS และ Linux แท็บในเครื่องสามารถเก็บประวัติของตัวเองได้ (ปิดไว้ตามค่าเริ่มต้น)</dd>
+        <dt>เขียนก่อน แล้วจึงส่ง</dt><dd>“เขียนข้อความ…” รับข้อความหลายบรรทัดแล้วส่งพร้อมกัน</dd>
+      </dl>
+
+      <h2 id="safety">ทำงานบนโฮสต์ที่ถูกต้อง</h2>
+      <p data-i18n="fact">ยังไม่มีการตรวจสอบความปลอดภัยโดยหน่วยงานภายนอก กฎต่าง ๆ อยู่ในหน้า <a href="/th/docs/security">รูปแบบการรักษาความปลอดภัย</a></p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>ระบุ PROD ด้วยข้อความ</dt><dd>บานหน้าต่างระยะไกลทุกบานมีแถบแสดงผู้ใช้ โฮสต์ และสภาพแวดล้อมที่ซ่อนไม่ได้ แสดง PROD เป็นข้อความ ไม่ใช่แค่สี และการดำเนินการที่เสี่ยงต้องยืนยันสองครั้ง</dd>
+        <dt>host key</dt><dd>การเชื่อมต่อครั้งแรกจะแสดง fingerprint และถามยืนยัน หากคีย์เปลี่ยน การเชื่อมต่อจะหยุดก่อนส่งสิ่งใด คุณสามารถแทนที่คีย์หลังจากเปรียบเทียบคีย์เก่ากับใหม่แล้ว</dd>
+        <dt>รหัสผ่าน</dt><dd>รหัสผ่านที่บันทึกไว้จะอยู่ใน macOS Keychain, Windows Credential Manager หรือ Linux Secret Service เท่านั้น MyXterm ไม่เขียนรหัสผ่านลงไฟล์โดยเด็ดขาด</dd>
+        <dt>ดูอย่างเดียว</dt><dd><kbd>⌘⌥L</kbd> หรือ <kbd>Ctrl+Shift+R</kbd> ล็อกบานหน้าต่าง เอาต์พุตยังแสดงต่อไป แต่สิ่งที่คุณพิมพ์หรือวางจะไม่ถูกส่งไปยังบานนั้น</dd>
+        <dt>โหมดออฟไลน์ <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span></dt><dd>MyXterm ไม่เชื่อมต่อกับสิ่งใดเอง แม้แต่เพื่ออัปเดต การเชื่อมต่อที่คุณสั่งเองยังทำงานตามปกติ</dd>
+        <dt>ข้อมูลของฉันอยู่ที่ไหน?</dt><dd>ในเมนูวิธีใช้: แสดงทุกไฟล์ที่ MyXterm เก็บไว้ พร้อมตำแหน่งและขนาด</dd>
+        <dt>shell ในฐานะผู้ดูแลระบบ <span class="plate plate-muted">Windows เท่านั้น</span></dt><dd>เปิด PowerShell หรือ cmd ด้วยสิทธิ์ผู้ดูแลระบบในหน้าต่างที่มีป้าย ADMIN มีเฉพาะรุ่นที่ติดตั้งผ่าน .msi</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="การ์ด host key ใหม่ พร้อมชนิดคีย์ fingerprint แบบ SHA256 และปุ่ม “เชื่อถือและบันทึก” “เชื่อถือครั้งเดียว” และ “ยกเลิก”"></a><figcaption>การเชื่อมต่อกับโฮสต์ครั้งแรกบน Windows <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="look">ปรับแต่งตามความต้องการ</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>ธีมและขนาด</dt><dd>ธีมมืด สว่าง และคอนทราสต์สูง ชุดสีของเทอร์มินัล และสีที่กำหนดเอง ปรับขนาดอินเทอร์เฟซทั้งหมดได้ตั้งแต่ 100 ถึง 200%</dd>
+        <dt>ภาพพื้นหลัง</dt><dd>แสดงภาพหลังข้อความของเทอร์มินัลทั้งหมดหรือเซสชันเดียว ไม่แสดงหลังเซสชัน PROD โดยเด็ดขาด</dd>
+        <dt>แป้นพิมพ์ลัด</dt><dd>การตั้งค่า &gt; แป้นพิมพ์ แสดงรายการทุกคำสั่ง เปลี่ยน เพิ่ม หรือเอาปุ่มลัดออกได้</dd>
+        <dt>ภาษา</dt><dd>ภาษาอังกฤษ รัสเซีย เยอรมัน สเปน ฝรั่งเศส โปรตุเกสแบบบราซิล ยูเครน และจีนตัวย่อ คำแปลจัดทำด้วยเครื่องและยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษาทั้งหมด</dd>
+        <dt>วิธีใช้ภายในโปรแกรม</dt><dd>วิธีใช้ &gt; หน้าวิธีใช้ เปิดหน้าคู่มือทั้งหมดพร้อมการค้นหา ไม่ต้องใช้เครือข่ายและเนื้อหาเป็นภาษาอังกฤษ</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="เทอร์มินัล SSH ใน MyXterm มีภาพอนิเมะจาง ๆ อยู่หลังข้อความ เป็นผู้ดูแลระบบถือแก้วอยู่ที่หน้าต่างยามค่ำคืน ข้างตู้เซิร์ฟเวอร์และแมวที่กำลังหลับ"></picture></a><figcaption>ภาพที่คุณเลือกเองเป็นพื้นหลังเทอร์มินัล <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <div class="theme-grid theme-pair"><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-off-dark.png" aria-label="ดูหน้าต่างเต็ม: เทอร์มินัล SSH ใน MyXterm ที่ไม่มีภาพพื้นหลัง"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-off-dark.webp"><img src="/assets/shots1120/v1-background-off-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="เทอร์มินัล SSH ใน MyXterm ที่ไม่มีภาพพื้นหลัง"></picture></a><figcaption>ไม่มีภาพพื้นหลัง</figcaption></figure><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-dark.png" aria-label="ดูหน้าต่างเต็ม: เทอร์มินัลเดิมใน MyXterm มีภาพเนินเขายามค่ำคืนเป็นพื้นหลังข้อความ"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-dark.webp"><img src="/assets/shots1120/v1-background-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="เทอร์มินัลเดิมใน MyXterm มีภาพเนินเขายามค่ำคืนเป็นพื้นหลังข้อความ"></picture></a><figcaption>มีภาพพื้นหลัง</figcaption></figure></div>
+
+      <h2 id="backup">เก็บสำเนาและใช้เซสชันชุดเดียวกันทุกที่</h2>
+      <p data-i18n="fact">ทั้งสองอย่างจะไม่มีรหัสผ่านอยู่ด้วยโดยเด็ดขาด</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>ข้อมูลสำรอง</dt><dd>MyXterm เก็บสำเนาเซสชันและการตั้งค่าล่าสุด 20 ชุด และอีกวันละ 1 ชุดสำหรับ 30 วันก่อนหน้านั้น กู้คืนได้ใน การตั้งค่า &gt; ข้อมูลสำรอง เซสชันที่ลบจะกู้คืนได้จากที่นี่ภายใน 30 วัน</dd>
+        <dt>ซิงค์ผ่านโฟลเดอร์ <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span></dt><dd>ทำให้เซสชัน โฟลเดอร์ ป้าย และสนิปเพ็ตเหมือนกันบนคอมพิวเตอร์ของคุณผ่านโฟลเดอร์ที่เลือก เช่น iCloud Drive, OneDrive, Dropbox, Syncthing หรือโฟลเดอร์แชร์บนเครือข่าย ไฟล์จะถูกเข้ารหัส ไม่ต้องมีบัญชีและไม่ผ่านเซิร์ฟเวอร์ของเรา ได้ทดสอบกับโฟลเดอร์ทั่วไปแล้ว แต่ยังไม่ได้ทดสอบกับโปรแกรมคลาวด์จริง</dd>
+        <dt>โฟลเดอร์สำหรับทีม <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span></dt><dd>การตั้งค่า &gt; ทีม: แชร์เซสชันผ่านโฟลเดอร์ที่ทีมมีอยู่แล้ว ไม่ต้องมีบัญชีและไม่ใช้เซิร์ฟเวอร์ ไม่มีการแชร์รหัสผ่าน คีย์ หรือคำสั่งโดยเด็ดขาด และเซสชันใหม่หรือเซสชันที่ถูกย้ายจะถามยืนยันก่อนเชื่อมต่อครั้งแรก <a href="/th/articles/team-folders-shared-ssh-sessions">ขั้นตอนการใช้งาน</a></dd>
+        <dt>ส่งออก</dt><dd>ไฟล์เดียวที่รวมทุกอย่าง หรือตาราง CSV ของเซสชัน ทั้งสองแบบไม่ได้เข้ารหัส</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-team-folders-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-team-folders-dark.webp"><img src="/assets/shots1120/v1-team-folders-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="การตั้งค่า &gt; ทีม ใน MyXterm: โฟลเดอร์สำหรับทีมและเซสชันที่มาจากโฟลเดอร์นั้น"></picture></a><figcaption>โฟลเดอร์สำหรับทีม ข้อมูลสาธิต <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="agents">ให้เอเจนต์ AI เรียกใช้คำสั่ง</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>เซิร์ฟเวอร์ MCP <span class="plate plate-warn">รุ่นทดลอง</span> <span class="plate plate-muted">ปิดไว้ตามค่าเริ่มต้น</span> <span class="plate plate-muted">macOS และ Linux</span></dt><dd>เอเจนต์เขียนโค้ดบนคอมพิวเตอร์ของคุณสามารถขอให้ MyXterm เรียกใช้คำสั่งบนโฮสต์ได้ คุณอนุมัติทุกการเชื่อมต่อและทุกคำสั่งใน MyXterm ไม่สามารถอนุญาตโฮสต์ PROD ให้เอเจนต์ และเอเจนต์จะไม่เห็นรหัสผ่านโดยเด็ดขาด เปิดใช้ใน การตั้งค่า &gt; เอเจนต์ AI</dd>
+      </dl>
+
+      <h2 id="systems">ความแตกต่างระหว่าง macOS, Windows และ Linux</h2>
+      <ul data-i18n="fact">
+        <li><strong>เฉพาะ macOS:</strong> หน้าเว็บของอุปกรณ์ในแท็บ และลากไฟล์ออกจากแผงไฟล์ไปยัง Finder</li>
+        <li><strong>เฉพาะ Windows:</strong> X server แบบทดลอง ปุ่ม Windows ในเดสก์ท็อประยะไกล และ shell ในฐานะผู้ดูแลระบบ</li>
+        <li><strong>เฉพาะ macOS และ Windows:</strong> เดสก์ท็อประยะไกลเดียวบนหลายจอภาพ บน Linux จะอยู่ในแท็บเท่านั้น</li>
+        <li><strong>เฉพาะ macOS และ Linux:</strong> เซิร์ฟเวอร์ MCP สำหรับเอเจนต์ AI และ ZMODEM ในแท็บในเครื่อง</li>
+        <li><strong>SSH:</strong> Windows เริ่มด้วยเอนจิน SSH ในตัว ส่วน macOS และ Linux เริ่มด้วย OpenSSH ของระบบ เปลี่ยนได้แยกตามเซสชัน</li>
+        <li><strong>แป้น:</strong> <kbd>&#8984;</kbd> บน Mac ส่วนใหญ่เทียบกับ <kbd>Ctrl+Shift</kbd> บน Windows และ Linux</li>
+        <li><strong>วิธีป้อนข้อมูล:</strong> การป้อนภาษาจีน ญี่ปุ่น และเกาหลีในเทอร์มินัลบน Windows และ Linux ยังไม่ได้ทดสอบ</li>
+      </ul>
+
+      <h2 id="not-yet">สิ่งที่ยังไม่มี</h2>
+      <p data-i18n="fact">รายการเหล่านี้ยังไม่มีในโปรแกรมขณะนี้ การเรียงลำดับไม่ได้บ่งบอกกำหนดเวลา</p>
+      <ul data-i18n="fact" id="missing">
+        <li data-status-of="PROTO-103=planned">การลงชื่อเข้าใช้ Microsoft Entra และ Azure Virtual Desktop</li>
+        <li data-status-of="PROTO-004=in_progress">คลิปบอร์ดและการถ่ายโอนไฟล์ VNC</li>
+        <li data-status-of="VAULT-102=partial">รหัสผ่านจาก 1Password, Bitwarden หรือ KeePassXC ขณะลงชื่อเข้าใช้ (ทำได้เพียงตั้งค่าและทดสอบ)</li>
+        <li data-status-of="SSH-007=planned">คีย์รักษาความปลอดภัย FIDO2</li>
+        <li data-status-of="SSH-105=planned">สมาร์ตการ์ด</li>
+        <li data-status-of="SSH-110=planned">Kerberos ในเอนจิน SSH ในตัว</li>
+        <li data-status-of="PLUG-001=planned">ปลั๊กอิน</li>
+        <li data-status-of="EDIT-001=planned">ตัวแก้ไขข้อความภายในโปรแกรม</li>
+        <li data-status-of="REC-001=planned">การบันทึกเซสชันและเล่นซ้ำ</li>
+        <li data-status-of="APP-110=planned">ล็อกโปรแกรมเมื่อไม่มีการใช้งานสักระยะ</li>
+        <li data-status-of="SRV-001=partial">เซิร์ฟเวอร์ FTP และ NFS ในตัว</li>
+        <li data-status-of="MOB-001=planned">แอปสำหรับ iOS และ Android</li>
+      </ul>
+      <p data-i18n="fact">หลายฟีเจอร์ที่มีอยู่แล้วยังทำได้ไม่ครบตามที่วางแผนไว้ <a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a> ระบุสถานะของแต่ละฟีเจอร์</p>
+
+      <h2 id="questions">คำถาม</h2>
+      <dl data-i18n="fact" class="qa">
+        <dt>ทุกอย่างทำงานเหมือนกันบน Windows, macOS และ Linux หรือไม่?</dt><dd>เกือบทั้งหมด ข้อยกเว้นมี <a href="#systems">ระบุไว้ด้านบน</a></dd>
+        <dt>ฟีเจอร์ใดอยู่ระหว่างการทดลอง?</dt><dd>X server สำหรับ Windows ส่วนเซิร์ฟเวอร์ MCP สำหรับเอเจนต์ AI เป็นรุ่นทดลอง ทั้งสองอย่างปิดไว้ตามค่าเริ่มต้น</dd>
+        <dt>มีฟีเจอร์ที่ต้องเสียเงินหรือไม่?</dt><dd>ไม่มีรุ่นเสียเงิน ไม่ต้องใช้คีย์ใบอนุญาต และไม่ต้องมีบัญชี</dd>
+        <dt>MyXterm ทำงานโดยไม่ใช้อินเทอร์เน็ตได้หรือไม่?</dt><dd>ได้ โปรแกรมเพียงสอบถามการอัปเดตจาก GitHub และโหมดออฟไลน์จะหยุดการตรวจสอบนั้นด้วย</dd>
+        <dt>มีอะไรเปลี่ยนแปลงตั้งแต่ 0.1.5?</dt><dd><a href="/th/docs/changelog#v1.0.0">บันทึกการออกรุ่น 1.0.0</a> มีรายการทั้งหมด</dd>
+      </dl>
+
+      <h2 id="next">ลองใช้หรืออ่านต่อ</h2>
+      <p class="actions"><a class="btn btn-primary" href="/th/download">ดาวน์โหลด MyXterm ฟรี</a> <a class="btn" href="/th/docs/getting-started">เริ่มต้นใช้งาน</a></p>
+      <ul data-i18n="fact">
+        <li><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a>: สถานะของแต่ละฟีเจอร์</li>
+        <li><a href="/th/news/myxterm-1-0-0">ข่าว: มีอะไรใหม่ใน 1.0.0</a> และ <a href="/th/docs/changelog#v1.0.0">บันทึกการออกรุ่น</a></li>
+        <li><a href="/th/mobaxterm-alternative">เปรียบเทียบ MyXterm กับ MobaXterm</a> หรือ <a href="/th/alternatives">เทียบกับอีก 12 โปรแกรม</a></li>
+        <li><a href="/th/roadmap">แผนการพัฒนา</a>: สิ่งที่จะตามมาหลัง 1.0</li>
+      </ul>
+      </div>
+      </div>
+      <p data-i18n="fact" class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/features" hreflang="en" lang="en">English</a></li><li><a href="/ar/features" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/features" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/features" hreflang="es" lang="es">Español</a></li><li><a href="/fr/features" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/features" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/features" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/features" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/features" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/features" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/features" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>MobaXterm และผลิตภัณฑ์อื่นที่ระบุในที่นี้เป็นเครื่องหมายการค้าของเจ้าของแต่ละราย MyXterm ไม่ได้มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากผู้ใดในรายชื่อนี้ การระบุชื่อมีจุดประสงค์เพื่ออธิบายความเข้ากันได้เท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

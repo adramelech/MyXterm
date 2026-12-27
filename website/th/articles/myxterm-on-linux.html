@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ตั้งค่า MyXterm บน Linux: ติดตั้ง เซสชันแรก และ keyring</title>
+  <meta name="description" content="ติดตั้ง MyXterm บน Linux ด้วย .deb, .rpm, AppImage หรือ .tar.gz: Wayland, X11, เซสชันแรก, ~/.ssh/config, keyring, พอร์ตอนุกรมและข้อจำกัด">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/myxterm-on-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/myxterm-on-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ตั้งค่า MyXterm บน Linux: ติดตั้ง เซสชันแรก และ keyring">
+  <meta property="og:description" content="ติดตั้ง MyXterm บน Linux ด้วย .deb, .rpm, AppImage หรือ .tar.gz: Wayland, X11, เซสชันแรก, ~/.ssh/config, keyring, พอร์ตอนุกรมและข้อจำกัด">
+  <meta property="og:url" content="https://myxterm.org/th/articles/myxterm-on-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ตั้งค่า MyXterm บน Linux: ติดตั้ง เซสชันแรก และ keyring">
+  <meta name="twitter:description" content="ติดตั้ง MyXterm บน Linux ด้วย .deb, .rpm, AppImage หรือ .tar.gz: Wayland, X11, เซสชันแรก, ~/.ssh/config, keyring, พอร์ตอนุกรมและข้อจำกัด">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm บน Linux", "item": "https://myxterm.org/th/articles/myxterm-on-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "ตั้งค่า MyXterm บน Linux: ติดตั้ง เซสชันแรก keyring และพอร์ตอนุกรม", "description": "ติดตั้ง MyXterm บน Linux ด้วย .deb, .rpm, AppImage หรือ .tar.gz: Wayland, X11, เซสชันแรก, ~/.ssh/config, keyring, พอร์ตอนุกรมและข้อจำกัด", "datePublished": "2026-12-06", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/myxterm-on-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ควรเลือกแพ็กเกจ Linux แบบใด?", "acceptedAnswer": {"@type": "Answer", "text": "ใช้ .deb บน Debian, Ubuntu และดิสทริบิวชันที่พัฒนาต่อยอด ใช้ .rpm บน Fedora, RHEL และ openSUSE และใช้ AppImage หรือ .tar.gz บนระบบอื่น ทั้งหมดรองรับเฉพาะ x64"}}, {"@type": "Question", "name": "MyXterm ทำงานบน Wayland หรือไม่", "acceptedAnswer": {"@type": "Answer", "text": "ใช่ ทำงานโดยตรงทั้งบน Wayland และ X11 โดย Wayland ได้รับการตรวจสอบน้อยกว่า X11"}}, {"@type": "Question", "name": "ทำไม MyXterm จึงเปิดอะแดปเตอร์อนุกรม USB ไม่ได้", "acceptedAnswer": {"@type": "Answer", "text": "ผู้ใช้ของคุณอาจไม่ได้อยู่ในกลุ่ม dialout (uucp บน Arch) ให้เรียกใช้ sudo usermod -aG dialout $USER แล้วออกจากระบบและเข้าสู่ระบบอีกครั้ง"}}, {"@type": "Question", "name": "MyXterm เก็บรหัสผ่านของฉันไว้ที่ใดบน Linux?", "acceptedAnswer": {"@type": "Answer", "text": "อยู่ใน Secret Service ของเดสก์ท็อป เช่น GNOME Keyring, KWallet หรือ KeePassXC หากไม่มี MyXterm จะบันทึกรหัสผ่านไม่ได้ และไม่เปลี่ยนไปเก็บในไฟล์"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/myxterm-on-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/myxterm-on-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/myxterm-on-linux" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/myxterm-on-linux" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/myxterm-on-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าแรก</a> / <a href="/th/articles/">บทความ</a> / MyXterm บน Linux</p>
+      <article class="doc guide">
+      <h1>ตั้งค่า MyXterm บน Linux: ติดตั้ง เซสชันแรก keyring และพอร์ตอนุกรม</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-06">06/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>คำตอบสั้น ๆ</strong> MyXterm เป็นโปรแกรม SSH ฟรีและโอเพนซอร์สสำหรับ Linux พร้อมแท็บและเบราว์เซอร์ SFTP สำหรับเดสก์ท็อป x64 บน Wayland หรือ X11 พร้อมไดรเวอร์ Vulkan ติดตั้ง <code>.deb</code> บน Debian และ Ubuntu, <code>.rpm</code> บน Fedora, RHEL และ openSUSE หรือ AppImage หรือ <code>.tar.gz</code> แบบพกพาบนระบบอื่น แพ็กเกจยังไม่ได้ลงลายเซ็น GPG จึงควรตรวจสอบ SHA-256 SSH ใช้ OpenSSH ของระบบและ <code>~/.ssh/config</code> เป็นค่าเริ่มต้น รหัสผ่านจัดเก็บใน Secret Service (GNOME Keyring, KWallet หรือ KeePassXC) และพอร์ตอนุกรมต้องใช้กลุ่ม <code>dialout</code> อัปเดตสำหรับเวอร์ชัน 1.0.0 เมื่อ 27 ธันวาคม 2026</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#requirements">สิ่งที่ต้องมี</a></li><li><a href="#install">ตัวเลือกการติดตั้ง</a></li><li><a href="#first-run">เปิดใช้ครั้งแรก</a></li><li><a href="#desktop">Wayland และ X11</a></li><li><a href="#shells">shell ในเครื่อง</a></li><li><a href="#ssh">SSH</a></li><li><a href="#keyring">รหัสผ่าน</a></li><li><a href="#serial">การเชื่อมต่ออนุกรม</a></li><li><a href="#rdp">เดสก์ท็อประยะไกล</a></li><li><a href="#keyboard">แป้นพิมพ์</a></li><li><a href="#data">ข้อมูล</a></li><li><a href="#limits">ข้อจำกัดที่ทราบ</a></li><li><a href="#feedback">ความคิดเห็น</a></li><li><a href="#related">เนื้อหาที่เกี่ยวข้อง</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li></ul></nav>
+
+      <h2 id="requirements">ข้อกำหนดของระบบสำหรับ Linux</h2>
+      <ul data-i18n="fact">
+        <li>คอมพิวเตอร์ x64 (x86_64) ส่วน ARM64 เป็นเป้าหมายสำหรับบิลด์จากซอร์สโค้ดและไม่ถูกบิลด์ใน CI</li>
+        <li>เซสชันเดสก์ท็อป Wayland หรือ X11</li>
+        <li>ไดรเวอร์ Vulkan: ไดรเวอร์ Mesa สำหรับ Intel และ AMD (<code>mesa-vulkan-drivers</code> บน Debian และ Ubuntu) หรือไดรเวอร์ที่มาพร้อมไดรเวอร์กรรมสิทธิ์ของ NVIDIA คำสั่ง <code>vulkaninfo --summary</code> จาก <code>vulkan-tools</code> แสดงว่ามีไดรเวอร์ที่ทำงานได้หรือไม่</li>
+        <li>libxkbcommon พร้อมส่วน X11, libxcb, fontconfig, freetype และตัวโหลด Vulkan โดย <code>.deb</code> และ <code>.rpm</code> จะติดตั้งให้</li>
+        <li>สำหรับรหัสผ่านที่บันทึก ต้องมีผู้ให้บริการ Secret Service: GNOME Keyring, KWallet 5.97 หรือใหม่กว่า หรือ KeePassXC</li>
+      </ul>
+
+      <h2 id="install">วิธีติดตั้ง MyXterm บน Linux: .deb, .rpm, AppImage หรือ .tar.gz</h2>
+      <p>ไฟล์ทั้งหมดมาจาก <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> โดย <a href="/th/download-linux">หน้าดาวน์โหลดสำหรับ Linux</a> แสดงรายการพร้อม SHA-256 เมื่อมี <code>SHA256SUMS</code> ในโฟลเดอร์เดียวกัน คำสั่ง <code>sha256sum -c SHA256SUMS --ignore-missing</code> ต้องแสดง OK สำหรับไฟล์ของคุณ</p>
+      <h3>.deb: Debian, Ubuntu, Linux Mint และ Pop!_OS</h3>
+      <pre><code>sudo apt install ./myxterm_&lt;ver&gt;_amd64.deb</code></pre>
+      <p data-i18n="fact">เก็บ <code>./</code> ไว้ เพราะเป็นการสั่ง apt ให้ใช้ไฟล์ในเครื่อง โดยจะติดตั้ง <code>/usr/bin/myxterm</code> ตัวช่วย RDP และรายการเมนู ส่วน apt จะติดตั้งไลบรารี ข้อความแจ้งว่าดาวน์โหลดแบบไม่อยู่ใน sandbox ด้วยสิทธิ์ root ไม่เป็นปัญหาสำหรับไฟล์ในเครื่อง</p>
+      <h3>.rpm: Fedora, RHEL และระบบที่เข้ากันได้ รวมถึง openSUSE</h3>
+      <pre><code>sudo dnf install ./myxterm-&lt;ver&gt;-1.x86_64.rpm</code></pre>
+      <p data-i18n="fact">บน openSUSE ใช้ <code>sudo zypper install</code> กับไฟล์เดิม zypper อาจเตือนว่าแพ็กเกจไม่มีลายเซ็น</p>
+      <h3>AppImage: สำหรับทุกดิสทริบิวชัน</h3>
+      <pre><code>chmod +x MyXterm-&lt;ver&gt;-x86_64.AppImage
+./MyXterm-&lt;ver&gt;-x86_64.AppImage</code></pre>
+      <p data-i18n="fact">ไฟล์เดียว ไม่ต้องติดตั้ง ไม่มีรายการเมนู AppImage เมานต์ตัวเองด้วย FUSE หากเริ่มไม่ได้และมีข้อความเกี่ยวกับ FUSE ให้ติดตั้ง <code>fuse3</code> หรือเรียกใช้ด้วย <code>--appimage-extract-and-run</code></p>
+      <h3>.tar.gz: แบบพกพา</h3>
+      <p data-i18n="fact">แตกไฟล์แล้วเรียกใช้ <code>./myxterm</code> เนื่องจากไฟล์ <code>MyXterm.portable</code> เซสชัน การตั้งค่า tunnel, log และโฮสต์ SSH ที่เชื่อถือจะอยู่ในโฟลเดอร์ <code>data</code> ข้างโปรแกรม ลบไฟล์ดังกล่าวหากต้องการใช้ <code>~/.config/myxterm</code> แทน ไฟล์เก็บถาวรไม่สามารถติดตั้งไลบรารีให้ได้ บนเดสก์ท็อป Ubuntu ที่ติดตั้งใหม่อาจต้องใช้ <code>sudo apt install libxkbcommon-x11-0 libxcb-xkb1</code></p>
+      <h3>ดิสทริบิวชันใดที่ได้รับการทดสอบ</h3>
+      <p data-i18n="fact">ทุกคืน CI ติดตั้งแพ็กเกจด้วยตัวจัดการแพ็กเกจของแต่ละดิสทริบิวชันในคอนเทนเนอร์ใหม่ เริ่มโปรแกรม อัปเกรดจากบิลด์ก่อนหน้า แล้วถอนการติดตั้ง: <code>.deb</code> บน Ubuntu 22.04, 24.04 และ 26.04 และ Debian 12, <code>.rpm</code> บน Rocky Linux 9, AlmaLinux 9 และ Fedora รุ่นปัจจุบัน และ AppImage บน Ubuntu 24.04 ทั้งที่มีและไม่มี FUSE คอนเทนเนอร์เหล่านี้ไม่มีหน้าจอ สำหรับการทดสอบด้วยตนเอง MyXterm ทำงานบนเดสก์ท็อป GNOME ของ Ubuntu 26.04 ทั้ง Wayland และ X11 และภาพหน้าจอในหน้านี้มาจากเดสก์ท็อป Linux เมื่อ 6 ธันวาคม 2026 ดิสทริบิวชันที่มีไลบรารี C เก่ากว่า Ubuntu 24.04 อาจเรียกใช้แพ็กเกจไม่ได้ ให้บิลด์จากซอร์สโค้ดบนระบบนั้น</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hosts-dark.png"><img src="/assets/os/linux-hosts-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="หน้าโฮสต์ในธีมมืดพร้อมเซสชันที่บันทึกไว้ติดป้าย PROD, STG และ LAB"></a><figcaption>หน้าโฮสต์บน Linux โฮสต์ตัวอย่างใช้ที่อยู่สำหรับเอกสาร <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="first-run">การเรียกใช้ครั้งแรกและเซสชันเก่า</h2>
+      <p data-i18n="fact">Linux ไม่มีขั้นตอน SmartScreen หรือ Gatekeeper แต่แพ็กเกจยังไม่มีลายเซ็น GPG จึงควรตรวจสอบ SHA-256 ก่อนติดตั้ง เริ่ม MyXterm จากเมนูแอปพลิเคชันหรือเรียก <code>myxterm</code> จะเปิดที่หน้าโฮสต์ <code>MYXTERM_DEMO=1 myxterm</code> เริ่มโปรแกรมพร้อมโฮสต์ตัวอย่างที่ไม่ถูกบันทึก <strong>นำเข้า</strong> ในหน้าโฮสต์อ่านเซสชัน MobaXterm, PuTTY และ SecureCRT และตั้งแต่เวอร์ชัน 1.0.0 ยังอ่าน Xshell, WindTerm, mRemoteNG, RDCMan, Remmina, Tabby และตาราง CSV ได้ สำหรับรหัสผ่านที่บันทึกไว้ นำเข้าจาก MobaXterm ได้เท่านั้นใน <a href="/th/articles/move-mobaxterm-sessions-to-mac-linux#passwords">ขั้นตอนแยกต่างหาก</a></p>
+
+      <h2 id="desktop">MyXterm ทำงานบน Wayland และ X11 หรือไม่</h2>
+      <p data-i18n="fact">MyXterm วาดหน้าต่างผ่าน Vulkan และทำงานโดยตรงทั้งบน Wayland และ X11 บน Wayland แอปวาดแถบชื่อเรื่องเอง ส่วนบน X11 ตัวจัดการหน้าต่างจะเป็นผู้วาด app id <code>org.myxterm.MyXterm</code> เป็นทั้ง <code>app_id</code> ของ Wayland และ <code>WM_CLASS</code> ของ X11 สำหรับกฎหน้าต่าง Wayland ได้รับการตรวจสอบน้อยกว่า X11 หาก MyXterm เริ่มไม่ได้ ให้ตรวจสอบว่าคุณอยู่ในเซสชันเดสก์ท็อปและ <code>vulkaninfo --summary</code> แสดง GPU ของคุณ</p>
+
+      <h2 id="shells">shell ในเครื่อง</h2>
+      <p data-i18n="fact">แท็บในเครื่องใหม่เรียกใช้ login shell จาก <code>$SHELL</code> พร้อม <code>-l</code> เพื่อโหลดโปรไฟล์และ <code>PATH</code> หากไม่มี <code>$SHELL</code> จะใช้ <code>/bin/bash</code> ตัวเลือก shell แสดงรายการ shell ใน <code>/etc/shells</code> และ zsh, bash, fish, nushell และ pwsh เมื่ออยู่ใน <code>PATH</code></p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-terminal-split-dark.png"><img src="/assets/os/linux-terminal-split-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="แท็บถูกแยกเป็นเทอร์มินัลสองบาน แต่ละบานมีแถบระบุตัวตนของตัวเอง"></a><figcaption>บานหน้าต่างในเครื่อง 2 บานในแท็บเดียว <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="ssh">SSH พร้อม OpenSSH และ ~/.ssh/config รวมถึงเบราว์เซอร์ SFTP</h2>
+      <p data-i18n="fact">บน Linux เซสชัน SSH ใหม่ใช้ OpenSSH ของระบบ ทำให้ <code>~/.ssh/config</code> เอเจนต์ และคีย์ทำงานเช่นเดียวกับในเทอร์มินัล โฮสต์ใน <code>~/.ssh/config</code> แสดงแบบอ่านอย่างเดียวในแถบด้านข้าง และค้นหาได้จากแผงคำสั่ง สามารถเลือกเอนจินในตัวแยกตามเซสชันได้ เอนจินทั้งสองเชื่อถือ <code>~/.ssh/known_hosts</code> เดียวกัน ส่วน <code>.tar.gz</code> เก็บไฟล์ของตัวเองใน <code>data/ssh/known_hosts</code></p>
+
+      <p data-i18n="fact">ในแท็บ SSH แผงไฟล์เรียกดูเซิร์ฟเวอร์ผ่าน SFTP บนการเชื่อมต่อเดียวกัน และ Commander คัดลอกระหว่างคอมพิวเตอร์นี้กับเซิร์ฟเวอร์ใน 2 แผง เซสชันที่ติดป้าย PROD มีแถบระบุตัวตนสีแดงและขอการยืนยันก่อนวางข้อความที่มีการขึ้นบรรทัดใหม่</p>
+
+      <h2 id="keyring">รหัสผ่านเก็บไว้ที่ไหน: Secret Service</h2>
+      <p data-i18n="fact">รหัสผ่านที่บันทึกและข้อมูลลับอื่น ๆ จะไปที่ Secret Service ผ่าน D-Bus ในคอลเลกชันเริ่มต้น โดยมีป้าย <code>MyXterm credential &lt;id&gt;</code> พร้อมแอตทริบิวต์ <code>application = org.myxterm.MyXterm</code> ป้ายไม่เคยมีชื่อโฮสต์หรือชื่อผู้ใช้ GNOME Keyring ผ่านการตรวจสอบด้วยตนเองบน Ubuntu 26.04 ในคอมพิวเตอร์ที่ไม่มี Secret Service เช่น เซิร์ฟเวอร์ที่ไม่มีเซสชันเดสก์ท็อป MyXterm จะแจ้งให้ทราบและไม่บันทึกข้อมูลลับ โดยไม่เปลี่ยนไปเก็บในไฟล์</p>
+
+      <h2 id="serial">คอนโซลอนุกรม: กลุ่ม dialout และ /dev/ttyUSB0</h2>
+      <p data-i18n="fact">อุปกรณ์อนุกรม เช่น <code>/dev/ttyUSB0</code> อยู่ในกลุ่ม <code>dialout</code> (<code>uucp</code> บน Arch) เพิ่มผู้ใช้ของคุณหนึ่งครั้ง แล้วออกจากระบบและเข้าสู่ระบบอีกครั้ง:</p>
+      <pre><code>sudo usermod -aG dialout $USER</code></pre>
+      <p data-i18n="fact">หากไม่ได้อยู่ในกลุ่ม การเปิดพอร์ตจะล้มเหลวพร้อมข้อผิดพลาดเรื่องสิทธิ์ที่ชี้แจงเช่นเดียวกัน รายการพอร์ตถูกอ่านเมื่อเปิด จึงควรเสียบอะแดปเตอร์ก่อน ค่าที่ตั้งไว้ล่วงหน้าสำหรับคอนโซล Cisco, Juniper, Arista และ FortiGate จะเติมการตั้งค่าสายตามเอกสารผู้ผลิต และ <kbd>Ctrl+Shift+F9</kbd> ส่ง BREAK การเชื่อมต่ออนุกรมผ่านการทดสอบบนคู่พอร์ตเสมือนบน Mac ยังไม่ได้ตรวจสอบด้วยตนเองบน Linux</p>
+
+      <h2 id="rdp">Remote Desktop (RDP), VNC และ X11 forwarding</h2>
+      <p data-i18n="fact">เซสชัน RDP เปิดในแท็บ MyXterm เป็นค่าเริ่มต้น ทุกแพ็กเกจมีตัวช่วยที่แท็บต้องใช้ ตั้งแต่เวอร์ชัน 1.0.0 เซสชันสามารถเล่นเสียงจากคอมพิวเตอร์ระยะไกล (ต้องใช้ไลบรารี ALSA, <code>libasound.so.2</code>) และแชร์โฟลเดอร์ของคอมพิวเตอร์คุณได้ ทั้งสองปิดเป็นค่าเริ่มต้นและยังไม่ได้ทดลองบน Linux แท็บทำงานกับ xrdp และเซิร์ฟเวอร์ Windows สามารถเชื่อมต่อผ่าน <a href="/th/articles/rd-gateway-client-mac-windows-linux">Remote Desktop Gateway</a> ซึ่งเราทดลองจาก Mac และ Windows 11 แต่ยังไม่ได้ทดลองจาก Linux เดสก์ท็อปหนึ่งชุดบนหลายจอภาพทำงานบน macOS และ Windows ไม่ใช่ Linux โดย GNOME Remote Desktop ซึ่งเป็นเซิร์ฟเวอร์ RDP เริ่มต้นบน Ubuntu รุ่นปัจจุบัน จะปิดการเชื่อมต่อหลังลงชื่อเข้าใช้ เพราะแท็บยังไม่รองรับไปป์ไลน์กราฟิกที่จำเป็น หากเลือกแอประบบใน <strong>การตั้งค่า › เดสก์ท็อประยะไกล</strong> เซสชันจะเปิดใน Remmina หรือ FreeRDP เมื่อไม่ได้ติดตั้ง Remmina เซสชัน VNC เปิดในแท็บ MyXterm เป็นค่าเริ่มต้น เมื่อเลือกแอประบบ จะเปิดใน vncviewer หรือ Remmina โดย X11 forwarding ผ่านการตรวจสอบกับ Xvfb ใน CI แต่ยังไม่ได้ตรวจสอบบนเดสก์ท็อป Xorg หรือ XWayland</p>
+
+      <h2 id="keyboard">แป้นพิมพ์ลัดบน Linux</h2>
+      <p data-i18n="fact">แป้นพิมพ์ลัดของแอปใช้ Ctrl+Shift เหมือน GNOME Terminal: <kbd>Ctrl+Shift+T</kbd> เปิดแท็บใหม่, <kbd>Ctrl+Shift+W</kbd> ปิดแท็บ, <kbd>Ctrl+Shift+K</kbd> เปิดแผงคำสั่ง, <kbd>Ctrl+Shift+C</kbd> และ <kbd>Ctrl+Shift+V</kbd> คัดลอกและวาง, <kbd>Ctrl+Shift+D</kbd> และ <kbd>Ctrl+Shift+S</kbd> แยกไปทางขวาและลงล่าง, <kbd>Alt+1</kbd> ถึง <kbd>Alt+9</kbd> สลับแท็บ ไม่มีแป้นพิมพ์ลัดที่ต้องใช้ Alt และ Shift พร้อมกัน จึงทำงานได้ในระบบที่ Alt+Shift ใช้สลับรูปแบบแป้นพิมพ์</p>
+
+      <h2 id="data">MyXterm เก็บข้อมูลไว้ที่ไหน และวิธีถอนการติดตั้ง</h2>
+      <ul data-i18n="fact">
+        <li><strong>เซสชัน การตั้งค่า tunnel และ log:</strong> <code>~/.config/myxterm</code> (หรือ <code>$XDG_CONFIG_HOME/myxterm</code>) หรือโฟลเดอร์ <code>data</code> ของ <code>.tar.gz</code></li>
+        <li><strong>ถอนการติดตั้ง:</strong> <code>sudo apt remove myxterm</code> หรือ <code>sudo dnf remove myxterm</code> ลบ AppImage หรือโฟลเดอร์ จากนั้นใช้ <code>rm -r ~/.config/myxterm</code> และ <code>secret-tool clear application org.myxterm.MyXterm</code> หากต้องการลบข้อมูลและข้อมูลลับด้วย</li>
+      </ul>
+
+      <h2 id="limits">ข้อจำกัดที่ทราบบน Linux</h2>
+      <ul data-i18n="fact">
+        <li>แพ็กเกจยังไม่ได้ลงลายเซ็น GPG และยังไม่มีที่เก็บแพ็กเกจ apt หรือ dnf อาจมี Flatpak ในอนาคต</li>
+        <li>เฉพาะ x64 ยังไม่ได้ตรวจสอบดิสทริบิวชันที่มีไลบรารี C เก่ากว่า Ubuntu 24.04</li>
+        <li>Wayland ได้รับการตรวจสอบน้อยกว่า X11 ยังไม่ได้ตรวจสอบไดรเวอร์ GPU และเดสก์ท็อปอื่นนอกจาก GNOME ด้วยตนเอง</li>
+        <li>แท็บ RDP ยังเชื่อมต่อกับ GNOME Remote Desktop ไม่ได้ และยังไม่ได้ตรวจสอบ X11 forwarding ด้วยตนเองบนเดสก์ท็อป Linux</li>
+        <li>ยังไม่ได้ทดสอบการประกอบอักขระผ่านระบบป้อนข้อมูล IBus หรือ fcitx5</li>
+        <li>แป้นพิมพ์ลัดที่ใช้ Shift และแป้นเครื่องหมายวรรคตอนยึดรูปแบบ US</li>
+      </ul>
+      <h2 id="feedback">แจ้งเราว่าสิ่งใดมีปัญหา</h2>
+      <p>หากบางอย่างไม่ทำงานบน Linux หรือทำงานต่างจากที่อธิบายในหน้านี้ ให้เริ่ม <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> หรือเปิด <a href="https://github.com/adramelech/MyXterm/issues">ประเด็น</a> ระบุเวอร์ชัน ตัวเลือกการติดตั้ง และสิ่งที่คาดหวัง การแก้ไขส่วนใหญ่เผยแพร่ภายในไม่กี่ชั่วโมงถึงไม่กี่วัน โดยบันทึกการเผยแพร่ระบุสิ่งที่เปลี่ยนแปลง</p>
+
+      <h2 id="related">คู่มือและบทเปรียบเทียบที่เกี่ยวข้อง</h2>
+      <ul>
+        <li><a href="/th/download-linux">ดาวน์โหลด MyXterm สำหรับ Linux</a></li>
+        <li><a href="/th/articles/myxterm-on-windows">MyXterm บน Windows</a></li>
+        <li><a href="/th/articles/myxterm-on-macos">MyXterm บน macOS</a></li>
+        <li><a href="/th/mobaxterm-alternative">เปรียบเทียบ MyXterm กับ MobaXterm</a></li>
+        <li><a href="/th/articles/move-mobaxterm-sessions-to-mac-linux">วิธีย้ายเซสชัน MobaXterm ไปยัง Mac หรือ Linux</a></li>
+        <li><a href="/th/ssh-client-mac-linux">โปรแกรม SSH สำหรับ Mac และ Linux</a></li>
+        <li><a href="/th/alternatives">เปรียบเทียบ MyXterm กับโปรแกรม SSH อื่น</a></li>
+      </ul>
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-1">
+        <h3 id="faq-lin-1">ควรเลือกแพ็กเกจ Linux แบบใด?</h3>
+        <p>ใช้ <code>.deb</code> บน Debian, Ubuntu และดิสทริบิวชันที่พัฒนาต่อยอด ใช้ <code>.rpm</code> บน Fedora, RHEL และ openSUSE และใช้ AppImage หรือ <code>.tar.gz</code> บนระบบอื่น ทั้งหมดรองรับเฉพาะ x64</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-2">
+        <h3 id="faq-lin-2">MyXterm ทำงานบน Wayland หรือไม่</h3>
+        <p>ใช่ ทำงานโดยตรงทั้งบน Wayland และ X11 โดย Wayland ได้รับการตรวจสอบน้อยกว่า X11</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-3">
+        <h3 id="faq-lin-3">ทำไม MyXterm จึงเปิดอะแดปเตอร์อนุกรม USB ไม่ได้</h3>
+        <p>ผู้ใช้ของคุณอาจไม่ได้อยู่ในกลุ่ม <code>dialout</code> (<code>uucp</code> บน Arch) ให้เรียกใช้ <code>sudo usermod -aG dialout $USER</code> แล้วออกจากระบบและเข้าสู่ระบบอีกครั้ง</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-4">
+        <h3 id="faq-lin-4">MyXterm เก็บรหัสผ่านของฉันไว้ที่ใดบน Linux?</h3>
+        <p>อยู่ใน Secret Service ของเดสก์ท็อป เช่น GNOME Keyring, KWallet หรือ KeePassXC หากไม่มี MyXterm จะบันทึกรหัสผ่านไม่ได้ และไม่เปลี่ยนไปเก็บในไฟล์</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <ol data-i18n="fact" class="small">
+        <li><a href="/th/download-linux">MyXterm สำหรับ Linux</a>: ข้อกำหนด ไฟล์ การติดตั้ง ข้อมูล และการถอนการติดตั้ง</li>
+        <li>บันทึกการเผยแพร่ MyXterm เวอร์ชัน 1.0.0 และข้อจำกัดที่ทราบ: <a href="/th/docs/changelog#v1.0.0-limitations">myxterm.org/docs/changelog</a></li>
+        <li>การทดสอบติดตั้งแพ็กเกจรายคืน: <a href="https://github.com/adramelech/MyXterm/blob/main/.github/workflows/package-install.yml">package-install.yml</a></li>
+        <li>การทดสอบ Linux ในห้องปฏิบัติการ 29 พฤศจิกายน 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LINUX_LAB_2026-11-29.md">docs/testing/LINUX_LAB_2026-11-29.md</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/myxterm-on-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/myxterm-on-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/myxterm-on-linux" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/myxterm-on-linux" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/myxterm-on-linux" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/myxterm-on-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden และ KeePassXC เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านี้ กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

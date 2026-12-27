@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>「MyXterm.app は壊れています」：macOS の確認内容 | MyXterm</title>
+  <meta name="description" content="macOS がアプリを壊れていると判断した理由：リンカー署名のみでシールされていないバンドル、Gatekeeper の確認内容、修正、公証が重要な理由。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/macos-app-is-damaged">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/macos-app-is-damaged">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content=""MyXterm.app is damaged": what macOS checks | MyXterm">
+  <meta property="og:description" content="macOS がアプリを壊れていると判断した理由：リンカー署名のみでシールされていないバンドル、Gatekeeper の確認内容、修正、公証が重要な理由。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/macos-app-is-damaged">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content=""MyXterm.app is damaged": what macOS checks | MyXterm">
+  <meta name="twitter:description" content="macOS がアプリを壊れていると判断した理由：リンカー署名のみでシールされていないバンドル、Gatekeeper の確認内容、修正、公証が重要な理由。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "「MyXterm.app は壊れています」", "item": "https://myxterm.org/ja/articles/macos-app-is-damaged"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "「MyXterm.app は壊れています」：macOS が実際に確認すること", "description": "macOS がアプリを壊れていると判断した理由：リンカー署名のみでシールされていないバンドル、Gatekeeper の確認内容、修正、公証が重要な理由。", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/macos-app-is-damaged", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/macos-app-is-damaged" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/macos-app-is-damaged" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/macos-app-is-damaged" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/macos-app-is-damaged" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/macos-app-is-damaged" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/macos-app-is-damaged" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/macos-app-is-damaged" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/macos-app-is-damaged" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/macos-app-is-damaged" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/macos-app-is-damaged" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/macos-app-is-damaged" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/macos-app-is-damaged" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / 「MyXterm.app は壊れています」</p>
+      <article class="doc guide">
+      <h1>「MyXterm.app は壊れています」：macOS が実際に確認すること</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-01">2026/12/01</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>要点。</strong> ダウンロードには何も破損していませんでした。アプリバンドルにはリンカーが実行ファイルに付ける署名しかなく、バンドルのリソースはシールされていませんでした。<code>codesign</code> はこれを無効な署名と判断し、インターネットからダウンロードしたファイルについて macOS は<q>壊れています</q>と表示し、強制的に開く方法もありません。プルリクエスト #54 はバンドルに正しく署名（アドホック）し、署名の検証に失敗すればビルドを失敗させます。本質的な修正は Developer ID 署名と公証ですが、そのためには当時まだ保有していない有料 Apple 開発者アカウントが必要です。</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#symptom">症状</a></li><li><a href="#bundle">バンドル署名が対象とするもの</a></li><li><a href="#check">初回起動時に macOS が確認するもの</a></li><li><a href="#fix">修正</a></li><li><a href="#notarize">公証が本質的な修正である理由</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="symptom">症状</h2>
+      <p>2026 年 11 月 30 日、このサイトから別の Mac にダウンロードした macOS プレビューが開きませんでした。macOS の表示は次のとおりでした。</p>
+      <blockquote><p>「MyXterm.app」は壊れているため開けません。ゴミ箱に入れる必要があります。</p></blockquote>
+      <p>「このまま開く」ボタンは表示されず、「プライバシーとセキュリティ」にもありませんでした。一方、ビルドした Mac では同じアプリが問題なく開きました。この違いが最初の手がかりです。ビルドした Mac はそのアプリをダウンロードしたものとして扱っていませんでした。</p>
+
+      <h2 id="bundle">バンドル署名が対象とするもの</h2>
+      <p>macOS アプリはフォルダーです。実行ファイルは <code>Contents/MacOS</code> にあり、<code>Info.plist</code>、リソース、私たちの場合は RDP 用ヘルパープログラムも含まれます。署名済みバンドルには <code>Contents/_CodeSignature/CodeResources</code> も含まれます。これは他のすべてのファイルとそのハッシュを記載した一覧で、署名でシールされています。</p>
+      <p>Apple silicon では arm64 のコードを実行するには署名が必須のため、リンカーが出力するすべての実行ファイルにアドホック署名を付けます <a class="src" href="#s-apple-dist">[3]</a>。私たちのビルドスクリプトは実行ファイルをバンドルにコピーするだけで止まっていました。実行ファイルの署名は周囲のバンドルにシール済みリソースがあることを示していたのに、バンドルにはそれがありませんでした。</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgm-title dgm-desc" viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgm-title">修正前後のアプリバンドル</title>
+          <desc id="dgm-desc">修正前：メイン実行ファイルにのみリンカーのアドホック署名があり、ヘルパーは未署名、CodeResources ファイルがないためリソースはシールされていません。修正後：最初にヘルパーに署名し、次にバンドル全体に署名することで CodeResources が作成され、すべてのファイルがシールされます。</desc>
+          <rect class="dg-prod" x="20" y="16" width="330" height="248" rx="8"/>
+          <text class="dg-prod-text" x="36" y="44">修正前</text>
+          <text class="dg-mono" x="36" y="80" data-i18n="skip">MyXterm.app/Contents/</text>
+          <text class="dg-mono" x="52" y="106" data-i18n="skip">Info.plist</text>
+          <text class="dg-mono" x="52" y="132" data-i18n="skip">MacOS/myxterm</text>
+          <text class="dg-small" x="52" y="150">リンカーのアドホック署名のみ</text>
+          <text class="dg-mono" x="52" y="178" data-i18n="skip">MacOS/myxterm-rdp-engine</text>
+          <text class="dg-small" x="52" y="196">私たちによる署名なし</text>
+          <text class="dg-mono" x="52" y="224" data-i18n="skip">_CodeSignature/</text>
+          <text class="dg-small" x="52" y="242">欠落：リソースはシールされていない</text>
+          <rect class="dg-ok" x="370" y="16" width="330" height="248" rx="8"/>
+          <text class="dg-ok-text" x="386" y="44">プルリクエスト #54 の適用後</text>
+          <text class="dg-mono" x="386" y="80" data-i18n="skip">MyXterm.app/Contents/</text>
+          <text class="dg-mono" x="402" y="106" data-i18n="skip">Info.plist</text>
+          <text class="dg-mono" x="402" y="132" data-i18n="skip">MacOS/myxterm</text>
+          <text class="dg-small" x="402" y="150">バンドルとともに署名</text>
+          <text class="dg-mono" x="402" y="178" data-i18n="skip">MacOS/myxterm-rdp-engine</text>
+          <text class="dg-small" x="402" y="196">最初にアドホック署名</text>
+          <text class="dg-mono" x="402" y="224" data-i18n="skip">_CodeSignature/CodeResources</text>
+          <text class="dg-small" x="402" y="242">各ファイルはハッシュでシール済み</text>
+        </svg>
+        <figcaption>同じファイルを正しい順序で署名します。アドホック署名は証明書を使用しない署名で、ファイルに変更がないことは証明しますが、作成者は証明しません。</figcaption>
+      </figure>
+      <p><code>codesign</code> はこの問題を明確に報告します。CI ビルドのバンドルに対する表示は次のとおりでした <a class="src" href="#s-pr54">[1]</a>。</p>
+      <pre data-i18n="skip"><code>$ codesign --verify --deep --strict --verbose=2 MyXterm.app
+MyXterm.app: code has no resources but signature indicates they must be present</code></pre>
+
+      <h2 id="check">初回起動時に macOS が確認するもの</h2>
+      <p>ブラウザーはダウンロードした各ファイルに <code>com.apple.quarantine</code> 拡張属性を付けます。隔離属性付きのアプリを初めて開くと、Gatekeeper が署名と Apple による公証の有無を確認します <a class="src" href="#s-apple-gk">[4]</a>。自分の Mac でビルドしたアプリはこの属性が付かないため、ビルドした Mac ではアプリが開きました。</p>
+      <p>破損はないものの公証されていないアプリには、Gatekeeper は開発元を確認できないと表示し、「プライバシーとセキュリティ」に「このまま開く」を表示します。署名の検証に失敗したアプリには壊れていると表示し、そのような選択肢は提示しません。私たちのバンドルは後者でした。バイトが変わったからではなく、署名に記載されているファイルがシールされていなかったためです。</p>
+
+      <h2 id="fix">修正</h2>
+      <p>2026 年 11 月 30 日にマージされたプルリクエスト #54 <a class="src" href="#s-pr54">[1]</a> は、<code>MyXterm.app</code> を組み立てるステップである <code>cargo xtask bundle-macos</code> を変更しました。</p>
+      <ol>
+        <li>RDP ヘルパーにアドホック署名を付ける。</li>
+        <li>バンドルにアドホック署名を付ける。これによりメイン実行ファイルに署名し、<code>CodeResources</code> を書き込みます。Apple の推奨に従い、<code>--deep</code> の代わりに入れ子になったコードを先に、そのコンテナーを後に署名します <a class="src" href="#s-apple-dist">[3]</a>。</li>
+        <li><code>codesign --verify --deep --strict</code> を実行し、検証に失敗したらビルドを失敗させる。</li>
+      </ol>
+      <p>CI でビルドしたアプリへの署名後、<code>codesign --verify</code> はバンドルを <q>valid on disk</q>、<q>satisfies its Designated Requirement</q> と報告し、4 ファイルをシール済みリソースでカバーしていました。Gatekeeper の判定を確認する <code>spctl</code> は引き続き拒否します。公証されていないので想定どおりです。</p>
+      <p>これによりダウンロードしたコピーでは、<a href="/ja/download-macos">macOS ダウンロードページ</a>の説明どおり、通常の<q>検証できません</q>という表示と「プライバシーとセキュリティ」の「このまま開く」が表示されるはずです。新規ダウンロードではまだ画面上でこのダイアログを確認していません。確認するまでは想定であり、確認済みではないものとして扱ってください。</p>
+
+      <h2 id="notarize">公証が本質的な修正である理由</h2>
+      <p>アドホック署名は、署名後にファイルが変更されていないことを証明します。署名者については何も証明しません。Developer ID 署名はアプリを Apple が確認した開発者と関連付け、公証はアップロードしたアプリに Apple の自動検査を追加します。その後 Gatekeeper は通常の<q>インターネットからダウンロードされたアプリ</q>という確認の後にアプリを開きます <a class="src" href="#s-apple-notary">[5]</a>。どちらも費用のかかる Apple Developer Program のメンバーシップが必要なため、プロジェクト所有者が決めることです。それまでは macOS ビルドはアドホック署名であることを明示します。</p>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">2026 年 12 月 1 日確認。プルリクエスト、コミット、ラボログは MyXterm リポジトリにあります。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pr54">プルリクエスト #54、<q>macOS アプリのダウンロードが破損と報告されなくなった</q>：<a href="https://github.com/adramelech/MyXterm/pull/54">github.com/adramelech/MyXterm/pull/54</a>、コミット <a href="https://github.com/adramelech/MyXterm/commit/256a984">256a984</a></li>
+        <li id="s-changelog">MyXterm の変更履歴、macOS ダウンロード関連の項目：<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+        <li id="s-apple-dist">Apple Developer ドキュメント、macOS 向け配布署名付きコードの作成：<a href="https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac">developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac</a></li>
+        <li id="s-apple-gk">Apple Platform Security、macOS の Gatekeeper とランタイム保護：<a href="https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web">support.apple.com/guide/security/sec5599b66df</a></li>
+        <li id="s-apple-notary">Apple Developer ドキュメント、配布前の macOS ソフトウェアの公証：<a href="https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution">developer.apple.com/documentation/security/notarizing-macos-software-before-distribution</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-01">2026/12/01</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/macos-app-is-damaged" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/macos-app-is-damaged" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/macos-app-is-damaged" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/macos-app-is-damaged" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/macos-app-is-damaged" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/macos-app-is-damaged" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/macos-app-is-damaged" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/macos-app-is-damaged" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/macos-app-is-damaged" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/macos-app-is-damaged" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/macos-app-is-damaged" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/macos-app-is-damaged" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/macos-app-is-damaged" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple、macOS、Gatekeeper、Xcode は Apple Inc. の商標です。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-01">2026/12/01</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>โปรแกรมใช้แทน PuTTY สำหรับ Mac, Linux, Windows | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="โปรแกรมใช้แทน PuTTY พร้อมแท็บ แผนผังเซสชัน และ SFTP บนการเชื่อมต่อเดียวกัน ฟรี โอเพนซอร์ส สำหรับ Mac, Linux และ Windows นำเข้าเซสชัน PuTTY ได้">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/putty-alternative">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/putty-alternative">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/putty-alternative">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/putty-alternative">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/putty-alternative">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/putty-alternative">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/putty-alternative">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/putty-alternative">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/putty-alternative">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/putty-alternative">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/putty-alternative">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/putty-alternative">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/putty-alternative">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/putty-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/putty-alternative">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="โปรแกรมใช้แทน PuTTY สำหรับ Mac, Linux, Windows | MyXterm">
+  <meta property="og:description" content="โปรแกรมใช้แทน PuTTY พร้อมแท็บ แผนผังเซสชัน และ SFTP บนการเชื่อมต่อเดียวกัน ฟรี โอเพนซอร์ส สำหรับ Mac, Linux และ Windows นำเข้าเซสชัน PuTTY ได้">
+  <meta property="og:url" content="https://myxterm.org/th/putty-alternative">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="โปรแกรมใช้แทน PuTTY สำหรับ Mac, Linux, Windows | MyXterm">
+  <meta name="twitter:description" content="โปรแกรมใช้แทน PuTTY พร้อมแท็บ แผนผังเซสชัน และ SFTP บนการเชื่อมต่อเดียวกัน ฟรี โอเพนซอร์ส สำหรับ Mac, Linux และ Windows นำเข้าเซสชัน PuTTY ได้">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "ทางเลือก", "item": "https://myxterm.org/th/alternatives"}, {"@type": "ListItem", "position": 3, "name": "โปรแกรมใช้แทน PuTTY", "item": "https://myxterm.org/th/putty-alternative"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "มีโปรแกรมใช้แทน PuTTY สำหรับ Mac หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "มี MyXterm ทำงานแบบเนทีฟบน macOS, Windows และ Linux และนำเข้าโฟลเดอร์ ~/.putty/sessions หรือไฟล์ส่งออก .reg จาก Windows ได้ เริ่มเผยแพร่รุ่นเสถียรตั้งแต่เดือนธันวาคม 2026 ส่วนบิลด์ Windows และ Linux ยังไม่มีลายเซ็นโค้ด FAQ ของ PuTTY ระบุว่าทีมหลักของ PuTTY ไม่น่าจะทำรุ่น Mac เสร็จ"}}, {"@type": "Question", "name": "MyXterm เป็นโปรแกรมใช้แทน PuTTY ที่มีแท็บหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ใช่ MyXterm เปิดเซสชัน SSH, Telnet และพอร์ตอนุกรมเป็นแท็บ แยกได้สูงสุด 9 บานหน้าต่างต่อแท็บ พร้อมแผนผังเซสชันและโฟลเดอร์ ส่วนหน้าต่างแบบแท็บยังอยู่ในรายการฟีเจอร์ที่ต้องการของ PuTTY และจัดเป็นฟีเจอร์ที่ทำได้ยาก"}}, {"@type": "Question", "name": "MyXterm นำเข้าเซสชัน PuTTY ของฉันได้ไหม?", "acceptedAnswer": {"@type": "Answer", "text": "ได้ จากไฟล์ส่งออก .reg ของคีย์ PuTTY Sessions ใน Registry บน Windows หรือโฟลเดอร์ ~/.putty/sessions บน Linux นำเข้าเซสชัน SSH, Telnet และพอร์ตอนุกรม ส่วนเซสชัน raw และ Rlogin จะถูกข้ามและนับจำนวน PuTTY ไม่เก็บรหัสผ่าน จึงไม่มีรหัสผ่านให้นำเข้า"}}, {"@type": "Question", "name": "ใช้คีย์ .ppk ของ PuTTY ใน MyXterm ได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ได้ โดยไม่ต้องแปลง MyXterm อ่านไฟล์ .ppk รูปแบบ 2 และ 3 และจะถาม passphrase หากมี"}}, {"@type": "Question", "name": "MyXterm ฟรีเหมือน PuTTY หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ใช่ MyXterm ฟรีและโอเพนซอร์สภายใต้ Apache-2.0 สำหรับการใช้งานส่วนตัวและเชิงพาณิชย์ ไม่มีรุ่นเสียเงิน ไม่ต้องมีบัญชี ส่วน PuTTY ฟรีภายใต้ใบอนุญาต MIT"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives" aria-current="true">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/putty-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/putty-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/putty-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/putty-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/putty-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/putty-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/putty-alternative" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/putty-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/putty-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/putty-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/putty-alternative" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/putty-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/th/">หน้าแรก</a> / <a href="/th/alternatives">ทางเลือก</a> / โปรแกรมใช้แทน PuTTY</p>
+      <h1>โปรแกรมใช้แทน PuTTY พร้อมแท็บสำหรับ Mac, Linux และ Windows</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 เป็นโปรแกรมฟรี โอเพนซอร์ส (Apache-2.0) ตัวเดียวสำหรับ macOS, Windows และ Linux: SSH, SFTP, FTP และ S3, RDP และ VNC, Telnet และพอร์ตอนุกรม, tunnel, คอนเทนเนอร์, tmux และการตรวจสอบโฮสต์ ในแท็บของหน้าต่างเดียว ไม่มีรุ่นเสียเงินและไม่ต้องมีบัญชี PuTTY ระบุว่าตัวเองเป็นโปรแกรม SSH และ Telnet ฟรีสำหรับแพลตฟอร์ม Windows และ Unix ส่วน MyXterm เพิ่มแผนผังเซสชัน แท็บ และตัวเรียกดูไฟล์ และสามารถเปิดเซสชัน PuTTY กับคีย์ .ppk ของคุณได้ <a class="src" href="#s-putty">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน บิลด์ macOS ลงนามและผ่าน notarization แล้ว ส่วนบิลด์ Windows และ Linux ยังไม่มีลายเซ็นโค้ด</strong></span> <span>ทดสอบรุ่นเผยแพร่บน macOS (Apple silicon), Windows 11 และ Ubuntu Linux</span> <span><a href="/th/docs/changelog#v1.0.0-limitations">ข้อจำกัดที่ทราบ</a></span></p>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#glance">ภาพรวม</a></li><li><a href="#differs">สิ่งที่ MyXterm มอบให้</a></li><li><a href="#move">ย้ายเซสชัน PuTTY ของคุณ</a></li><li><a href="#behind">สิ่งที่ PuTTY มีแต่ MyXterm ยังไม่มี</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="glance">ภาพรวม PuTTY และ MyXterm</h2>
+      <p data-i18n="fact">คอลัมน์ PuTTY: สิ่งที่ระบุในเว็บไซต์ PuTTY คู่มือ และรายการฟีเจอร์ที่ต้องการ ตรวจสอบเมื่อ 28 พฤศจิกายน 2026 คอลัมน์ MyXterm: สถานะใน features.toml พร้อม ID ของฟีเจอร์</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="เปรียบเทียบ PuTTY และ MyXterm" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">หัวข้อ</th><th scope="col">PuTTY (ตามเว็บไซต์ของตัวเอง)</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">แพลตฟอร์ม</th><td data-label="PuTTY">Windows และ Unix <a class="src" href="#s-putty">[1]</a> FAQ ไม่แน่ใจว่าทีมหลักจะทำรุ่น Mac สำเร็จหรือไม่ <a class="src" href="#s-putty-faq">[3]</a></td><td data-label="MyXterm">โปรแกรมเนทีฟตัวเดียวสำหรับ macOS, Windows และ Linux</td></tr>
+            <tr><th scope="row">ใบอนุญาตและราคา</th><td data-label="PuTTY">ฟรี ใบอนุญาต MIT <a class="src" href="#s-putty-licence">[2]</a></td><td data-label="MyXterm">ฟรี Apache-2.0 มีรุ่นเดียว</td></tr>
+            <tr><th scope="row">โปรโตคอล</th><td data-label="PuTTY">SSH, Telnet, Rlogin และ SUPDUP <a class="src" href="#s-putty-ch1">[4]</a>; สายอนุกรมในเครื่อง <a class="src" href="#s-putty-ch3">[5]</a></td><td data-label="MyXterm">SSH, Telnet, พอร์ตอนุกรม, mosh และ shell ในเครื่อง เปิด RDP และ VNC ในแท็บหรือในโปรแกรมของระบบ RDP รองรับ Remote Desktop Gateway และหลายจอภาพบน macOS และ Windows มีคลิปบอร์ด รวมถึงเสียงและโฟลเดอร์ที่แชร์เมื่อเปิดใช้งาน VNC ยังไม่มีคลิปบอร์ดและการถ่ายโอนไฟล์ ไม่มี Rlogin และ raw TCP</td></tr>
+            <tr><th scope="row">หลายเซสชันในหน้าต่างเดียว</th><td data-label="PuTTY">หน้าต่างแบบแท็บอยู่ในรายการฟีเจอร์ที่ต้องการ โดยจัดเป็น <q>tricky</q> (ทำได้ยาก) <a class="src" href="#s-putty-wish">[6]</a></td><td data-label="MyXterm">แท็บและแยกบานหน้าต่างได้สูงสุด 9 บานต่อแท็บ</td></tr>
+            <tr><th scope="row">เซสชันที่บันทึกไว้</th><td data-label="PuTTY">เก็บใน Windows Registry และใน <code>~/.putty</code> บน Unix <a class="src" href="#s-putty-faq">[3]</a> การจัดการเซสชันที่บันทึกไว้จำนวนมากให้ง่ายขึ้นอยู่ในรายการฟีเจอร์ที่ต้องการ <a class="src" href="#s-putty-wish">[6]</a></td><td data-label="MyXterm">แผนผังเซสชันพร้อมโฟลเดอร์ ป้ายสภาพแวดล้อม รายการโปรด และการค้นหา เก็บในไฟล์ในโฟลเดอร์ข้อมูลของแอป</td></tr>
+            <tr><th scope="row">รหัสผ่าน</th><td data-label="PuTTY">ตั้งใจไม่จำรหัสผ่าน <a class="src" href="#s-putty-faq">[3]</a></td><td data-label="MyXterm">เลือกบันทึกได้ เฉพาะในพวงกุญแจ (Keychain) ของระบบปฏิบัติการ ไม่เก็บในไฟล์</td></tr>
+            <tr><th scope="row">คีย์</th><td data-label="PuTTY">PuTTYgen ส่งออกคีย์ในรูปแบบ OpenSSH ได้ <a class="src" href="#s-putty-keys">[7]</a>; เอเจนต์ Pageant <a class="src" href="#s-putty-ch3">[5]</a></td><td data-label="MyXterm">คีย์ OpenSSH, PEM และ PuTTY .ppk รวมคีย์ที่เข้ารหัส ใบรับรอง SSH, ssh-agent และ Pageant บน Windows (สร้างแล้ว ยังไม่ได้ยืนยัน)</td></tr>
+            <tr><th scope="row">การถ่ายโอนไฟล์</th><td data-label="PuTTY">เครื่องมือบรรทัดคำสั่ง PSCP และ PSFTP <a class="src" href="#s-putty">[1]</a></td><td data-label="MyXterm">แผงไฟล์บนการเชื่อมต่อของแท็บ SSH เอง และ Commander แบบสองแผง ตรวจสอบไฟล์ที่คัดลอกผ่าน SFTP ด้วย SHA-256 รองรับ FTP, FTPS และ S3 ด้วย</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="differs">สิ่งที่ MyXterm มอบให้</h2>
+      <ul data-i18n="fact">
+        <li><strong>แท็บและการแยก</strong> หลายโฮสต์ในหน้าต่างเดียว: แท็บ สูงสุด 9 บานหน้าต่างต่อแท็บ และพิมพ์พร้อมกันทุกบานในแท็บ โดยไม่รวมบาน production เว้นแต่คุณยืนยัน</li>
+        <li><strong>แผนผังเซสชันที่รองรับการขยายจำนวน</strong> โฟลเดอร์ ป้ายสภาพแวดล้อม (PROD, STG, LAB) รายการโปรด และตัวกรอง ออกแบบมาสำหรับเซสชันที่บันทึกไว้ 10,000+ รายการ ชื่อโฟลเดอร์ PuTTY (<code>Folder/Name</code>) จะกลายเป็นโฟลเดอร์จริงเมื่อนำเข้า</li>
+        <li><strong>SFTP โดยไม่ต้องลงชื่อเข้าใช้ครั้งที่สอง</strong> แผงไฟล์บนแท็บ SSH ใช้การเชื่อมต่อของแท็บเดิมและผูกกับโฮสต์ของแท็บนั้น ไฟล์อัปโหลดจะเขียนลงไฟล์ชั่วคราว เปลี่ยนชื่อไปยังตำแหน่งเป้าหมาย และตรวจสอบด้วย SHA-256</li>
+        <li><strong>ใช้งานบน Mac และ Linux ได้ด้วย</strong> แอปเดียวกันและแผนผังเซสชันเดียวกันบนทุกระบบที่คุณใช้งาน โดยใช้แป้นพิมพ์ลัด <kbd>⌘</kbd> บน macOS และ <kbd>Ctrl+Shift</kbd> บนระบบอื่น</li>
+        <li><strong>production ระบุด้วยข้อความ</strong> ทุกบานหน้าต่างระยะไกลมีแถบระบุตัวตนพร้อมโฮสต์และสภาพแวดล้อมที่ซ่อนไม่ได้ การวางหลายบรรทัดต้องยืนยันก่อน</li>
+        <li><strong>บันทึกรหัสผ่านได้หากต้องการ</strong> PuTTY ไม่เก็บรหัสผ่าน ส่วน MyXterm เก็บได้ แต่เฉพาะใน macOS Keychain, Windows Credential Manager หรือ Linux Secret Service ไม่มีการบันทึกลงไฟล์แทน</li>
+      </ul>
+
+      <h2 id="move">ย้ายเซสชัน PuTTY ของคุณ</h2>
+      <ol data-i18n="fact">
+        <li><strong>Windows:</strong> PuTTY เก็บเซสชันที่บันทึกไว้ใน Registry <a class="src" href="#s-putty-ch4">[8]</a> ส่งออกด้วย <code>reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty-sessions.reg</code> หรือใน Registry Editor คลิกขวาที่คีย์นั้นและเลือก Export <strong>Linux:</strong> ใช้โฟลเดอร์ <code>~/.putty/sessions</code> ได้โดยตรง</li>
+        <li>ใน MyXterm เรียกใช้ <q>นำเข้าจาก PuTTY…</q> (แผงคำสั่ง หรือ “นำเข้า” ในหน้าโฮสต์) แล้วเลือกไฟล์ <code>.reg</code> หรือโฟลเดอร์เซสชัน</li>
+        <li>นำเข้าเซสชัน SSH, Telnet และพอร์ตอนุกรม: โฮสต์ พอร์ต ผู้ใช้ ไฟล์คีย์ การบีบอัด keepalive คำสั่งระยะไกล และการตั้งค่าสายอนุกรม ชื่อเซสชัน <code>Folder/Name</code> จะกลายเป็นโฟลเดอร์ การตั้งค่าพร็อกซีจะแสดงชื่อในหน้าสรุป แต่ไม่นำไปใช้ นำเข้าไฟล์เดิมสองครั้งไม่สร้างรายการซ้ำ</li>
+        <li>คีย์: ไม่ต้องแปลงข้อมูลใด ๆ MyXterm อ่านไฟล์ <code>.ppk</code> รูปแบบ 2 และ 3 ได้ ทั้งมีและไม่มี passphrase โดยเซสชันยังอ้างอิงไฟล์เดิม</li>
+        <li>PuTTY ไม่มีรหัสผ่านที่บันทึกไว้ให้นำเข้า หากต้องการให้ MyXterm จำรหัสผ่าน ให้เพิ่มใน MyXterm รหัสผ่านจะถูกเก็บในพวงกุญแจ (Keychain) ของระบบ</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">ตัวนำเข้าผ่านการทดสอบกับชุดข้อมูลทดสอบหน่วย (ไฟล์ส่งออก Registry ในรูปแบบ UTF-16 และ ANSI โครงสร้างโฟลเดอร์ Unix และอินพุตที่เสียหาย) แต่ยังไม่ได้ทดสอบกับไฟล์ส่งออก PuTTY ขนาดใหญ่จากการใช้งานจริง หากมีสิ่งใดนำเข้าไม่ได้ สามารถ <a href="https://github.com/adramelech/MyXterm/issues">เปิด Issue</a> โดยไม่ระบุชื่อโฮสต์</p>
+
+      <h2 id="behind">สิ่งที่ PuTTY มีแต่ MyXterm ยังไม่มี</h2>
+      <ul data-i18n="fact">
+        <li>เครื่องมือบรรทัดคำสั่งสำหรับสคริปต์: Plink, PSCP และ PSFTP ส่วนบรรทัดคำสั่งของ MyXterm ใช้เปิดเซสชันและพื้นที่ทำงาน</li>
+        <li>เซสชัน Rlogin, SUPDUP และ raw TCP ตัวนำเข้าจะข้ามและนับจำนวน</li>
+        <li>agent forwarding ที่ได้รับการตรวจสอบแล้ว MyXterm มีตัวเลือกการตั้งค่าพร้อมคำเตือน แต่เรายังไม่ได้ยืนยันการทำงาน</li>
+        <li><strong>ข้อเท็จจริงเกี่ยวกับโครงการ</strong> มีรุ่นเสถียรตั้งแต่เดือนธันวาคม 2026 บิลด์ Windows และ Linux ยังไม่มีลายเซ็นโค้ด และยังไม่มีการตรวจสอบความปลอดภัยโดยบุคคลที่สาม</li>
+      </ul>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-1">
+        <h3 id="faq-putty-1">มีโปรแกรมใช้แทน PuTTY สำหรับ Mac หรือไม่?</h3>
+        <p>มี MyXterm ทำงานแบบเนทีฟบน macOS, Windows และ Linux และนำเข้าโฟลเดอร์ ~/.putty/sessions หรือไฟล์ส่งออก .reg จาก Windows ได้ เริ่มเผยแพร่รุ่นเสถียรตั้งแต่เดือนธันวาคม 2026 ส่วนบิลด์ Windows และ Linux ยังไม่มีลายเซ็นโค้ด FAQ ของ PuTTY ระบุว่าทีมหลักของ PuTTY ไม่น่าจะทำรุ่น Mac เสร็จ</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-2">
+        <h3 id="faq-putty-2">MyXterm เป็นโปรแกรมใช้แทน PuTTY ที่มีแท็บหรือไม่?</h3>
+        <p>ใช่ MyXterm เปิดเซสชัน SSH, Telnet และพอร์ตอนุกรมเป็นแท็บ แยกได้สูงสุด 9 บานหน้าต่างต่อแท็บ พร้อมแผนผังเซสชันและโฟลเดอร์ ส่วนหน้าต่างแบบแท็บยังอยู่ในรายการฟีเจอร์ที่ต้องการของ PuTTY และจัดเป็นฟีเจอร์ที่ทำได้ยาก</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-3">
+        <h3 id="faq-putty-3">MyXterm นำเข้าเซสชัน PuTTY ของฉันได้ไหม?</h3>
+        <p>ได้ จากไฟล์ส่งออก <code>.reg</code> ของคีย์ PuTTY Sessions ใน Registry บน Windows หรือโฟลเดอร์ <code>~/.putty/sessions</code> บน Linux นำเข้าเซสชัน SSH, Telnet และพอร์ตอนุกรม ส่วนเซสชัน raw และ Rlogin จะถูกข้ามและนับจำนวน PuTTY ไม่เก็บรหัสผ่าน จึงไม่มีรหัสผ่านให้นำเข้า</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-4">
+        <h3 id="faq-putty-4">ใช้คีย์ .ppk ของ PuTTY ใน MyXterm ได้หรือไม่?</h3>
+        <p>ได้ โดยไม่ต้องแปลง MyXterm อ่านไฟล์ <code>.ppk</code> รูปแบบ 2 และ 3 และจะถาม passphrase หากมี</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-5">
+        <h3 id="faq-putty-5">MyXterm ฟรีเหมือน PuTTY หรือไม่?</h3>
+        <p>ใช่ MyXterm ฟรีและโอเพนซอร์สภายใต้ Apache-2.0 สำหรับการใช้งานส่วนตัวและเชิงพาณิชย์ ไม่มีรุ่นเสียเงิน ไม่ต้องมีบัญชี ส่วน PuTTY ฟรีภายใต้ใบอนุญาต MIT</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">ตรวจสอบทั้งหมดเมื่อ 28 พฤศจิกายน 2026 ผู้จำหน่ายอาจเปลี่ยนหน้าเว็บ ราคา และใบอนุญาต ตรวจสอบแหล่งข้อมูลก่อนตัดสินใจ ข้อมูล MyXterm อธิบายรุ่น 1.0.0 โดย <a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a> ระบุความคืบหน้าของแต่ละฟีเจอร์</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-putty">หน้าแรก PuTTY: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a></li>
+        <li id="s-putty-licence">ใบอนุญาต PuTTY: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">chiark.greenend.org.uk/~sgtatham/putty/licence.html</a></li>
+        <li id="s-putty-faq">FAQ ของ PuTTY, A.2.2 (รหัสผ่าน), A.3.2 (รุ่น Mac), A.5.2 (ตำแหน่งจัดเก็บข้อมูล): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
+        <li id="s-putty-ch1">คู่มือ PuTTY บทที่ 1 (บทนำ): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html</a></li>
+        <li id="s-putty-ch3">คู่มือ PuTTY บทที่ 3 (§3.6 สายอนุกรม, §3.11.3.9 Pageant): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html</a></li>
+        <li id="s-putty-wish">รายการฟีเจอร์ที่ต้องการของ PuTTY (<q>multiple-connections</q>, <q>many-sessions</q>): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/wishlist/">chiark.greenend.org.uk/~sgtatham/putty/wishlist</a></li>
+        <li id="s-putty-keys">คู่มือ PuTTY, §8.2.15 (private key ในรูปแบบอื่น): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html</a></li>
+        <li id="s-putty-ch4">คู่มือ PuTTY, §4.1.2 (เซสชันที่บันทึกไว้ใน Registry): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+      </ol>
+
+      <p>กำลังเปรียบเทียบไคลเอนต์ Windows ฟรีอื่นที่มีแท็บและแผง SFTP? ดู <a href="/th/articles/free-ssh-client-windows">โปรแกรม SSH ฟรีสำหรับ Windows พร้อมแท็บและ SFTP</a></p>
+      <h2 id="more">เพิ่มเติม</h2>
+      <ul data-i18n="fact">
+        <li><a href="/th/alternatives">เปรียบเทียบทางเลือกทั้งหมด</a> และ <a href="/th/mobaxterm-alternative">เปรียบเทียบ MobaXterm ฉบับเต็ม</a></li>
+        <li>ดาวน์โหลดโปรแกรม SSH ฟรีสำหรับ <a href="/th/download-windows">Windows</a>, <a href="/th/download-macos">Mac</a> และ <a href="/th/download-linux">Linux</a> หรือ <a href="/th/download">ดาวน์โหลดทั้งหมด</a></li>
+        <li><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a> และ <a href="/th/docs/security">รูปแบบการรักษาความปลอดภัย</a></li>
+        <li><a href="/th/securecrt-alternative">โปรแกรมใช้แทน SecureCRT</a> และ <a href="/th/xshell-alternative">โปรแกรมใช้แทน Xshell</a> สำหรับโปรแกรม SSH อื่นบน Windows</li>
+      </ul>
+      <p data-i18n="fact" class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/putty-alternative" hreflang="en" lang="en">English</a></li><li><a href="/ar/putty-alternative" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/putty-alternative" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/putty-alternative" hreflang="es" lang="es">Español</a></li><li><a href="/fr/putty-alternative" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/putty-alternative" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/putty-alternative" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/putty-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/putty-alternative" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/putty-alternative" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/putty-alternative" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/putty-alternative" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/putty-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>PuTTY เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่ได้มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของ ระบุชื่อเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

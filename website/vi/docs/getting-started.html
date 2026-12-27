@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Biên dịch mã nguồn trên macOS, Linux, Windows | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="Cách biên dịch và chạy MyXterm từ mã nguồn trên macOS, Linux và Windows: bộ công cụ, phần phụ thuộc, chế độ demo, vị trí dữ liệu, hồ sơ dựng.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/docs/getting-started">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/getting-started">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/getting-started">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/getting-started">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/getting-started">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/getting-started">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/getting-started">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/getting-started">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/getting-started">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/getting-started">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/getting-started">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/getting-started">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/getting-started">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/getting-started">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/getting-started">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Biên dịch mã nguồn trên macOS, Linux, Windows | MyXterm">
+  <meta property="og:description" content="Cách biên dịch và chạy MyXterm từ mã nguồn trên macOS, Linux và Windows: bộ công cụ, phần phụ thuộc, chế độ demo, vị trí dữ liệu, hồ sơ dựng.">
+  <meta property="og:url" content="https://myxterm.org/vi/docs/getting-started">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Biên dịch mã nguồn trên macOS, Linux, Windows | MyXterm">
+  <meta name="twitter:description" content="Cách biên dịch và chạy MyXterm từ mã nguồn trên macOS, Linux và Windows: bộ công cụ, phần phụ thuộc, chế độ demo, vị trí dữ liệu, hồ sơ dựng.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tài liệu", "item": "https://myxterm.org/vi/docs/"}, {"@type": "ListItem", "position": 2, "name": "Bắt đầu sử dụng", "item": "https://myxterm.org/vi/docs/getting-started"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/" aria-current="true">Tài liệu</a></li>
+          <li><a href="/vi/articles/">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/docs/getting-started" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/getting-started" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/getting-started" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/getting-started" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/getting-started" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/getting-started" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/getting-started" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/getting-started" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/getting-started" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/docs/getting-started" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/docs/getting-started" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/getting-started" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/vi/docs/">Tài liệu</a> / Bắt đầu sử dụng</p>
+      <details class="docs-mobile"><summary>Menu tài liệu</summary>      <nav class="docs-nav" aria-label="Trang tài liệu trên thiết bị di động"><ul><li><a href="/vi/docs/">Tổng quan</a></li><li><a href="/vi/docs/getting-started" aria-current="page">Bắt đầu sử dụng</a></li><li><a href="/vi/docs/guides/">Hướng dẫn</a></li><li><a href="/vi/docs/features">Trạng thái tính năng theo ID</a></li><li><a href="/vi/docs/roadmap">Lộ trình</a></li><li><a href="/vi/docs/security">Mô hình bảo mật</a></li><li><a href="/vi/docs/contributing">Đóng góp</a></li><li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li></ul></nav></details>
+      <div data-i18n="fact" class="docs-layout">
+      <nav class="docs-nav" aria-label="Trang tài liệu"><ul><li><a href="/vi/docs/">Tổng quan</a></li><li><a href="/vi/docs/getting-started" aria-current="page">Bắt đầu sử dụng</a></li><li><a href="/vi/docs/guides/">Hướng dẫn</a></li><li><a href="/vi/docs/features">Trạng thái tính năng theo ID</a></li><li><a href="/vi/docs/roadmap">Lộ trình</a></li><li><a href="/vi/docs/security">Mô hình bảo mật</a></li><li><a href="/vi/docs/contributing">Đóng góp</a></li><li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li></ul></nav>
+      <article class="doc">
+      <h1>Bắt đầu sử dụng: biên dịch từ mã nguồn</h1>
+      
+      <p data-i18n="fact" class="doc-meta">Nguồn: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/BUILD_GUIDE.md">docs/BUILD_GUIDE.md</a>, README và <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, tính đến 1.0.0.</p>
+      <p data-i18n="fact" class="callout" role="note"><data class="rel" value="v1.0.1">v1.0.1</data> là bản phát hành ổn định hiện tại. Bản dựng macOS đã được ký và công chứng; bản dựng Windows và Linux chưa được ký mã. Các bản phát hành được kiểm thử trên macOS (Apple silicon), Windows 11 và Ubuntu Linux; gói Linux cũng được kiểm thử cài đặt trong CI trên 10 bản phân phối. Đọc <a href="/vi/docs/changelog#v1.0.0-limitations">giới hạn đã biết</a> của bản phát hành này.</p>
+
+      <p data-i18n="fact" class="lede">MyXterm được biên dịch từ mã nguồn bằng Rust 1.100 và Cargo trên macOS, Linux và Windows: clone kho mã rồi chạy <code>cargo run --release -p myxterm-desktop</code>.</p>
+
+      <h2 id="quick">Bắt đầu nhanh</h2>
+<pre><code>git clone https://github.com/adramelech/MyXterm.git
+cd MyXterm
+cargo run --release -p myxterm-desktop</code></pre>
+
+      <h2 id="toolchain">Bộ công cụ</h2>
+      <p data-i18n="fact">Rust <strong>1.100</strong> (cố định trong <code>rust-toolchain.toml</code>; <code>rustup</code> cài ở lần dựng đầu tiên). Workspace dựng ứng dụng (<code>apps/desktop</code>, tệp nhị phân <code>myxterm</code>) và các crate của nó (<code>crates/*</code>).</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Yêu cầu nền tảng" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Hệ điều hành</th><th scope="col">Cũng cần</th><th scope="col">Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td>macOS (Apple Silicon, Intel)</td><td>Công cụ dòng lệnh Xcode (<code>xcode-select --install</code>)</td><td>phát triển và chạy trên Apple Silicon (macOS 26); Intel và macOS cũ hơn chưa được kiểm tra</td></tr>
+            <tr><td>Linux (x64, ARM 64-bit)</td><td><code>pkg-config libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libfontconfig-dev libfreetype-dev</code>; một phiên Wayland hoặc X11; <code>mold</code> không bắt buộc</td><td>dựng trong CI</td></tr>
+            <tr><td>Windows 10/11 (x64)</td><td>Bộ công cụ dựng Visual Studio 2022 Build Tools, <q>Desktop development with C++</q></td><td>dựng trong CI</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="run">Chạy</h2>
+<pre><code>cargo run --release -p myxterm-desktop          # your own sessions (stored in the platform data dir)
+MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothing is saved</code></pre>
+      <p data-i18n="fact">Các biến môi trường hữu ích:</p>
+      <ul data-i18n="fact">
+        <li><code>MYXTERM_DEMO=1</code>: danh sách demo có địa chỉ RFC 5737. Dùng cho mọi ảnh chụp màn hình.</li>
+        <li><code>MYXTERM_WINDOW=1280x800</code>: kích thước cửa sổ ban đầu (ảnh chụp màn hình, kiểm tra màn hình nhỏ).</li>
+      </ul>
+      <p data-i18n="fact">Dữ liệu nằm trong <code>~/Library/Application Support/MyXterm</code> (macOS), <code>%APPDATA%\MyXterm</code> (Windows) và <code>$XDG_CONFIG_HOME/myxterm</code> (Linux). Bí mật chỉ nằm trong kho khóa hệ điều hành.</p>
+
+      <h2 id="newer">Một số chức năng hoạt động như thế nào</h2>
+      <p data-i18n="fact">Tất cả chức năng, kèm vị trí: <a href="/vi/features">MyXterm có thể làm gì</a>. Phần này có chi tiết về một số chức năng. Chương trình có cùng trợ giúp trong Trợ giúp, <strong>Trang trợ giúp</strong>.</p>
+
+      <h3 id="proxy">Kết nối qua proxy</h3>
+      <p data-i18n="fact">Trình sửa phiên, trang <strong>Mạng</strong>, <strong>Proxy</strong>: Không, SOCKS5, HTTP CONNECT hoặc Lệnh.</p>
+      <ul data-i18n="fact">
+        <li>SOCKS5 và HTTP CONNECT: <strong>Máy chủ proxy</strong>, <strong>Cổng proxy</strong> (để trống nghĩa là 1080 cho SOCKS5, 3128 cho HTTP) và nếu cần, <strong>Người dùng proxy</strong>. Proxy SOCKS5 tự phân giải tên máy chủ (không tra DNS cục bộ).</li>
+        <li>Mật khẩu proxy lấy từ thông tin đăng nhập có tên với danh sách máy chủ chứa proxy và cần bộ máy SSH tích hợp (SSH nâng cao).</li>
+        <li>Lệnh: một chương trình và đối số, ví dụ <code>aws ssm start-session --target %h</code> (<code>%h</code>, <code>%p</code>, <code>%r</code> là máy chủ, cổng và người dùng). Khởi động trực tiếp, không bao giờ qua shell. Trên Windows, lệnh proxy cần bộ máy tích hợp.</li>
+        <li>Proxy chuyển tiếp chặng đầu nên hoạt động cả trước các máy chủ trung gian (bộ máy tích hợp). Nếu proxy lỗi, kết nối thất bại: MyXterm không bao giờ chuyển dự phòng sang kết nối trực tiếp. Hiện từ chối tunnel qua phiên dùng proxy.</li>
+      </ul>
+
+      <h3 id="run-on-hosts">Chạy một lệnh trên nhiều máy chủ</h3>
+      <p data-i18n="fact">Chọn máy chủ trong thanh bên, rồi <strong>Công cụ &gt; Chạy lệnh trên các máy chủ…</strong> (cũng trong bảng lệnh; menu thư mục có <strong>Chạy lệnh trên N máy chủ…</strong>). Mở tab chưa chạy gì.</p>
+      <ol data-i18n="fact">
+        <li>Nhập một lệnh và nhấn <strong>Xem trước</strong>. Mỗi máy chủ được liệt kê kèm môi trường, địa chỉ, chuỗi chặng trung gian và cách đăng nhập. Các máy cần nhập mật khẩu, phiên dùng OpenSSH hệ thống và phiên không phải SSH được liệt kê là bị loại trừ, kèm lý do.</li>
+        <li>Một máy chủ kiểm tra thăm dò chạy trước. Đọc kết quả trước khi tiếp tục. Máy chủ PROD chạy sau cùng, mỗi máy cần đánh dấu xác nhận và chúng có máy kiểm tra thăm dò PROD riêng.</li>
+        <li>Mặc định lượt chạy dừng sau lỗi đầu tiên và luôn dừng sau 3 lỗi đăng nhập liên tiếp. Kết quả được nhóm theo đầu ra giống nhau và có thể xuất dưới dạng TSV hoặc JSON.</li>
+      </ol>
+      <p data-i18n="fact">Mỗi lượt chạy ghi bản ghi kiểm toán trong thư mục nhật ký (<code>run-on-hosts/</code>) trước khi gửi bất kỳ gì. Chưa có: chạy theo đợt, lệnh nhiều dòng, phiên OpenSSH hệ thống.</p>
+
+      <h3 id="scp">Tệp trên thiết bị không có SFTP (SCP)</h3>
+      <p data-i18n="fact">Khung Tệp chỉ tự mở nơi SFTP hoạt động. Trên router, switch hoặc thiết bị chuyên dụng không có SFTP, mở Tệp thủ công: chức năng chuyển sang SCP cho kết nối đó. Không thể liệt kê thư mục. Nhập đường dẫn, rồi <strong>Tải xuống</strong> (tệp đó vào thư mục Downloads) hoặc <strong>Tải tệp lên…</strong> (vào thư mục đó trên thiết bị). Chỉ từng tệp một, không có thư mục. Tệp đã có trên thiết bị chỉ được thay thế sau khi nhấn <strong>Thay tại chỗ</strong>, vì SCP không thể ghi vào tên tạm trước.</p>
+
+      <h3 id="tabs">Tab: menu, đổi tên, sắp xếp lại</h3>
+      <p data-i18n="fact">Nhấp chuột phải tab, hoặc nhấn <kbd>Shift+F10</kbd> trên tab đang có tiêu điểm, để xem các thao tác áp dụng: Kết nối lại, Nhân bản tab, Đổi tên tab…, Chuyển tab, Sửa phiên…, Mở Tệp, Chia sang phải, Sao chép địa chỉ máy chủ, Sao chép lệnh SSH, Ngắt kết nối và các lệnh đóng. <strong>Ngắt kết nối</strong> kết thúc phiên từ xa nhưng giữ tab và đầu ra; chỉ <kbd>R</kbd> hoặc nút Kết nối lại mới kết nối lại. Kéo tab dọc thanh tab để sắp xếp lại hoặc dùng <kbd>⌘⇧←</kbd> / <kbd>⌘⇧→</kbd> (<kbd>Ctrl+Alt+PgUp</kbd> / <kbd>PgDn</kbd> trên Windows và Linux). Tab đổi tên vẫn giữ nhãn PROD và tên máy chủ thật.</p>
+
+      <h3 id="logging">Nhật ký phiên và Lưu đầu ra</h3>
+      <p data-i18n="fact">Tab <strong>Ghi nhật ký</strong> của trình sửa phiên thiết lập theo từng phiên: có ghi tự động hay không, thư mục, mẫu tên tệp có xem trước trực tiếp (có thể chuyển đổi mã kiểu PuTTY <code>&amp;H &amp;Y &amp;M &amp;D</code>), tạo tệp mới hay nối thêm, văn bản thuần hay byte thô, và dấu thời gian. <strong>Sửa › Lưu đầu ra vào tệp…</strong> và <strong>Lưu đầu ra dưới dạng HTML…</strong> lưu lịch sử cuộn theo yêu cầu. Trên PROD, tắt ghi nhật ký tự động hoặc di chuyển nhật ký sẽ yêu cầu Lưu lần hai.</p>
+
+      <h3 id="x11">Chuyển tiếp X11</h3>
+      <p data-i18n="fact">Bật <strong>Chuyển tiếp X11</strong> trong cài đặt Nâng cao của phiên để hiển thị chương trình đồ họa trên máy chủ dưới dạng cửa sổ tại đây; hoạt động với cả hai bộ máy SSH và mặc định không tin cậy. Cần máy chủ X trên máy tính này: XQuartz trên macOS (ngay sau khi cài, khung cung cấp <strong>Khởi động XQuartz</strong>), Xorg hoặc XWayland của desktop trên Linux, VcXsrv hoặc X410 trên Windows. MyXterm cho Windows cũng có máy chủ X riêng: thử nghiệm, tắt đến khi bật cho một phiên và chỉ dành cho máy chủ tin cậy. Máy chủ cần <code>X11Forwarding yes</code> và <code>xauth</code>. Chi tiết: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md">X11_FORWARDING.md</a>.</p>
+
+      <h3 id="keys">Khóa SSH và máy chủ đã biết</h3>
+      <p data-i18n="fact"><strong>Công cụ › Khóa SSH và máy chủ đã biết</strong> (cũng trong bảng lệnh) liệt kê khóa trong <code>~/.ssh</code> với dấu vân tay, tạo khóa Ed25519 (mặc định), ECDSA hoặc RSA, hiển thị khóa mà SSH agent giữ và cho phép xóa mục máy chủ đã biết sau khi nhập 6 ký tự cuối của dấu vân tay. <strong>Triển khai…</strong> trên một khóa thêm dòng công khai vào <code>authorized_keys</code> qua tab SSH đang mở dùng bộ máy tích hợp, giống <code>ssh-copy-id</code>, sau khi hiển thị chính xác dòng đó và tài khoản nhận.</p>
+
+      <h3 id="remember">Ghi nhớ mật khẩu</h3>
+      <p data-i18n="fact">Thẻ mật khẩu có <strong>Ghi nhớ mật khẩu này</strong>, không bao giờ đánh dấu theo mặc định. Mật khẩu chỉ được đưa vào kho khóa hệ điều hành sau khi máy chủ chấp nhận, dưới dạng thông tin đăng nhập cho đúng máy chủ đó; lần đăng nhập kế tiếp sử dụng nó. Cách này hoạt động với bộ máy tích hợp và với ssh hệ thống trên macOS và Linux, máy khách này chỉ nhận mật khẩu đã lưu khi khóa máy chủ đã nằm trong <code>known_hosts</code>. Mật khẩu bị máy chủ từ chối không bao giờ được gửi lại cho đến khi bạn thay đổi.</p>
+
+      <h3 id="zmodem">ZMODEM (sz và rz)</h3>
+      <p data-i18n="fact">Chạy <code>sz file</code> trên máy chủ, switch hoặc console cổng nối tiếp, MyXterm đề nghị nhận tệp trong khung; chạy <code>rz</code>, MyXterm đề nghị gửi tệp bạn chọn. Hoạt động trong tab SSH, Telnet, nối tiếp và shell cục bộ trên macOS và Linux nên không cần SFTP. Không lưu gì cho đến khi bạn chấp nhận; tệp nhận vào Downloads, không bao giờ thay thế tệp hiện có và không bao giờ trở thành tệp thực thi. Ctrl+C hoặc Hủy dừng lượt truyền. Chưa có XMODEM và YMODEM. Chi tiết: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/ZMODEM.md">ZMODEM.md</a>.</p>
+
+      <h3 id="terminal">Terminal: liên kết, dấu lệnh, bảng nhớ tạm từ máy chủ</h3>
+      <p data-i18n="fact">Khi tmux, vim hoặc neovim trên máy chủ sao chép vào bảng nhớ tạm hệ thống (OSC 52), văn bản chỉ tới bảng nhớ tạm của bạn ngay sau khi bạn gõ trong khung đó, tối đa 1 MB; chương trình vẫn không thể đọc bảng nhớ tạm. Nhấp kèm ⌘ (Ctrl trên Windows và Linux) vào địa chỉ http hoặc https để mở trong trình duyệt.</p>
+      <p data-i18n="fact">Liên kết mà chương trình in bằng OSC 8 (<code>ls --hyperlink</code>, <code>gcc</code>, <code>git</code>) được gạch chân khi bạn trỏ vào, và nhãn hiển thị địa chỉ thật trước khi mở gì. Liên kết đến loại địa chỉ khác chỉ mở sau khi thẻ hiển thị toàn bộ địa chỉ; <code>javascript:</code>, <code>data:</code> và tương tự không bao giờ mở. Với tích hợp shell (OSC 133), <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> (<kbd>Ctrl+Shift+PgUp</kbd> / <kbd>PgDn</kbd>) chuyển giữa các prompt và bảng lệnh có <strong>Sao chép đầu ra của lệnh cuối</strong>. Chưa có trong shell cục bộ Windows.</p>
+      <p data-i18n="fact">Để cuộn lại đầu ra trước đó, dùng con lăn chuột, kéo thanh cuộn ở cạnh phải khung (xuất hiện khi cuộn hoặc trỏ vào) hoặc nhấn <kbd>Shift+PgUp</kbd> / <kbd>Shift+PgDn</kbd>. Trong chương trình toàn màn hình như vim hoặc htop, các phím này được gửi tới chương trình.</p>
+
+      <h3 id="copy-paste">Sao chép và dán trong terminal</h3>
+      <p data-i18n="fact">Trên Mac, sao chép và dán bằng <kbd>⌘C</kbd> và <kbd>⌘V</kbd>. Trên Windows và Linux, dùng <kbd>Ctrl+Shift+C</kbd> và <kbd>Ctrl+Shift+V</kbd> (hoặc <kbd>Ctrl+Insert</kbd> và <kbd>Shift+Insert</kbd>). Ở đó, <kbd>Ctrl+C</kbd> và <kbd>Ctrl+V</kbd> thông thường đi tới chương trình, như các terminal Linux khác: <kbd>Ctrl+C</kbd> ngắt lệnh đang chạy. Nội dung dán nhiều dòng hoặc có ký tự ẩn chờ Enter; trong phiên PROD, mọi nội dung dán có ngắt dòng cũng vậy.</p>
+      <p data-i18n="fact">Cài đặt &gt; Terminal có thêm 4 tùy chọn, tất cả mặc định tắt:</p>
+      <ul data-i18n="fact">
+        <li><strong>Sao chép khi chọn</strong>: văn bản chọn bằng chuột được đưa vào bảng nhớ tạm khi thả nút chuột, như PuTTY.</li>
+        <li><strong>Dán bằng chuột</strong>: nhấp chuột phải, giữa hoặc cả hai để dán bảng nhớ tạm. <strong>Phải: sao chép hoặc dán</strong> hoạt động như Windows Terminal: nhấp chuột phải sao chép văn bản đã chọn rồi bỏ chọn, hoặc dán khi không chọn gì. Chỉ chọn thì không sao chép.</li>
+        <li><strong>Ctrl+C sao chép vùng chọn</strong> (Windows và Linux): khi có văn bản được chọn, <kbd>Ctrl+C</kbd> sao chép thay vì ngắt, rồi vùng chọn biến mất. Khi không chọn gì, <kbd>Ctrl+C</kbd> ngắt như bình thường. Vì vậy khi có vùng chọn mà cần dừng lệnh, nhấn <kbd>Ctrl+C</kbd> hai lần: lần đầu sao chép, lần hai ngắt.</li>
+        <li><strong>Ctrl+V để dán</strong> (Windows và Linux): <kbd>Ctrl+V</kbd> dán như <kbd>Ctrl+Shift+V</kbd>, qua cùng bước kiểm tra Enter. Đây là tùy chọn riêng vì các chương trình cũng dùng <kbd>Ctrl+V</kbd>: vim để chọn khối và shell để gõ nguyên phím kế tiếp. Khi bật, chúng không còn nhận phím này.</li>
+      </ul>
+      <p data-i18n="fact">Trong phiên PROD, các tùy chọn này không bao giờ áp dụng. <kbd>Ctrl+C</kbd> luôn ngắt, <kbd>Ctrl+V</kbd> luôn tới chương trình và chuột không bao giờ dán (nhấp chuột phải với <strong>Phải: sao chép hoặc dán</strong> vẫn sao chép vùng chọn). Vùng chọn vẫn còn, ghi chú đầu khung nêu <kbd>Ctrl+Shift+C</kbd> hoặc <kbd>Ctrl+Shift+V</kbd>.</p>
+
+      <h3 id="remote-desktop">Màn hình từ xa: rdp:// và vnc://, RDP trong tab</h3>
+      <p data-i18n="fact">Trong ô Kết nối (⌘K hoặc Ctrl+Shift+K), <code>rdp://user@host</code> hoặc <code>vnc://host</code> mở phiên RDP hoặc VNC chưa lưu: tương tự mở phiên đã lưu.</p>
+      <p data-i18n="fact">Phiên RDP mặc định mở trong tab MyXterm. Cài đặt &gt; Màn hình từ xa &gt; <strong>Máy khách RDP</strong> chọn Tích hợp sẵn hoặc Ứng dụng hệ thống, từng phiên có thể chọn riêng trong trình sửa, mục <strong>Mở trong</strong>. Nếu chọn ứng dụng hệ thống nhưng chưa cài, tab sẽ mở; phiên đi qua phiên SSH mở trong ứng dụng hệ thống. Tab đăng nhập ngay trong khung, dùng Network Level Authentication khi máy chủ cung cấp (và hỏi trước khi đăng nhập không có xác thực này), chạy trong tiến trình trợ giúp riêng nên khi lỗi chỉ kết thúc tab đó. Có thể sao chép và dán văn bản và tệp hai chiều. Âm thanh và thư mục chia sẻ tắt đến khi bật trong phiên. Nếu máy tính nằm sau Remote Desktop Gateway, đánh dấu <strong>Qua Remote Desktop Gateway</strong> trong phiên rồi nhập địa chỉ (<a href="/vi/articles/rd-gateway-client-mac-windows-linux">hướng dẫn từng bước</a>). Trên macOS và Windows, <strong>Dùng các màn hình</strong> trong dải hiển thị màn hình từ xa trên mọi màn hình của bạn (<a href="/vi/articles/rdp-multiple-monitors-mac-windows">hướng dẫn từng bước</a>). Micrô của bạn không bao giờ được chuyển tiếp. Nhập bằng giọng nói và các kiểu nhập giả lập khác tới được console Windows (kiểm tra trên máy thử nghiệm Windows Server 2022 ngày 30 tháng 11). Mọi gói Linux đều kèm chương trình trợ giúp RDP.</p>
+
+      <h3 id="vnc-viewer">VNC: trình xem riêng và macOS Screen Sharing</h3>
+      <p data-i18n="fact">Phiên VNC mở trong tab MyXterm. Nếu chọn ứng dụng hệ thống thay thế (Cài đặt &gt; Màn hình từ xa &gt; <strong>Máy khách VNC</strong>), chương trình dùng trình xem đầu tiên tìm thấy. Để dùng trình khác, ví dụ TigerVNC giải nén từ <code>.zip</code>, nhập đường dẫn đầy đủ trong Cài đặt &gt; Màn hình từ xa &gt; <strong>Chương trình trình xem VNC</strong> (trên Windows là <code>.exe</code>; từ chối script và lối tắt). Chỉ nhận địa chỉ, không bao giờ nhận mật khẩu, và đường dẫn được kiểm tra lại mỗi lần khởi động; ghi chú sau khi mở nêu tên chương trình.</p>
+      <p data-i18n="fact">Kết nối tới Screen Sharing của Mac: nếu máy khách tích hợp báo loại bảo mật không được hỗ trợ, bật <strong>VNC viewers may control screen with password</strong> trên Mac (System Settings &gt; General &gt; Sharing &gt; Screen Sharing, nút <strong>i</strong>) và đặt mật khẩu tại đó, hoặc dùng trình xem hỗ trợ đăng nhập riêng của Apple.</p>
+
+      <h3 id="interface-size">Kích thước giao diện</h3>
+      <p data-i18n="fact">Cài đặt &gt; Giao diện &gt; <strong>Kích thước giao diện</strong> phóng to mọi thứ trong cửa sổ: 100 % (như trước), 110, 125, 150, 175 hoặc 200 %. Độc lập với tỷ lệ hiển thị của hệ điều hành, nên màn hình lớn ở 100 % có thể có menu, tab và văn bản lớn hơn. Thanh bên, tab, menu, hộp thoại, Cài đặt, khung Tệp và terminal đều lớn lên; kích thước phông terminal tính từ kích thước giao diện, và thu phóng bằng <kbd>Ctrl+=</kbd> vẫn hoạt động trên đó. Thay đổi áp dụng tức thì; terminal bố trí lại theo kích thước mới. Màn hình từ xa giữ độ phân giải và vẫn sắc nét.</p>
+      <p data-i18n="fact">Những gì hệ điều hành vẽ vẫn giữ kích thước: thanh menu macOS, thanh tiêu đề Windows và Linux, hộp thoại tệp, con trỏ chuột. Cửa sổ quá nhỏ cho kích thước mới sẽ lớn lên; kích thước nhỏ nhất có thể kéo tới sẽ điều chỉnh khi khởi động lần sau. Để thử nhanh không thay đổi cài đặt, khởi động MyXterm với <code>MYXTERM_UI_SCALE=1.25</code> (1.0 đến 2.0). Đã kiểm tra bằng kiểm thử tự động; chưa kiểm tra trên màn hình mọi hệ thống.</p>
+
+      <h3 id="portable">Chế độ portable (Windows .zip, Linux .tar.gz)</h3>
+      <p data-i18n="fact">Windows <code>.zip</code> và Linux <code>.tar.gz</code> đi kèm tệp <code>MyXterm.portable</code>, nên giữ cài đặt, phiên đã lưu, nhật ký và máy chủ SSH tin cậy trong thư mục <code>data</code> cạnh chương trình và không ghi gì vào hồ sơ máy tính. Mật khẩu đã lưu vẫn nằm trong kho khóa của máy nơi chúng được lưu. <code>myxterm --paths</code> hiển thị vị trí dữ liệu. Trình cài đặt không bao giờ bật chế độ này. Đã kiểm tra trong CI; chưa thử trên USB thật.</p>
+
+      <h3 id="store">Gói Microsoft Store</h3>
+      <p data-i18n="fact">MyXterm có trên <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, miễn phí; quy trình phát hành dựng gói MSIX. Từ 0.1.2, gói giữ bật ảo hóa tệp và registry của Windows, chỉ loại trừ hai thư mục dữ liệu MyXterm, nên bản Store cần Windows 11; trên Windows 10 dùng .msi hoặc zip. Trong gói Store, trình cập nhật tích hợp tắt và không thể bật chế độ portable.</p>
+
+      <h2 id="new-0-1-2">Chi tiết hơn</h2>
+
+      <h3 id="mouse">Chuột trong mc, htop, vim và tmux</h3>
+      <p data-i18n="fact">Các chương trình yêu cầu chuột, như Midnight Commander, htop, vim với <code>mouse=a</code> và tmux, nhận nhấp, kéo, nhấp phải và giữa cùng con lăn. Trong lúc chương trình như vậy chạy, giữ <kbd>Shift</kbd> để chọn văn bản hoặc cuộn lại đầu ra như bình thường. Thanh cuộn luôn thuộc MyXterm. Di chuyển con trỏ và xoay con lăn chỉ tới khung đang làm việc, trong cửa sổ ở phía trước.</p>
+      <ul data-i18n="fact">
+        <li>Một lần nhấp tới chương trình cũng đưa tiêu điểm vào khung của chương trình đó, nên phím tiếp theo đi tới cùng máy chủ.</li>
+        <li>Trong khung PROD, lần nhấp chuyển tiêu điểm vào đó chỉ đặt tiêu điểm, nên không thể vô tình nhấn nút của chương trình; nhấp lại để dùng chuột tại đó. Dán bằng chuột vẫn tắt trong tab PROD.</li>
+        <li>Khi nhập liệu bị khóa hoặc đang truyền tệp, chuột chọn văn bản như bình thường.</li>
+        <li>Trong chương trình không dùng chuột, như less và man, con lăn vẫn gửi phím mũi tên trừ khi chương trình tắt chức năng này.</li>
+      </ul>
+
+      <h3 id="ssh-config">Máy chủ từ ~/.ssh/config</h3>
+      <p data-i18n="fact">Máy chủ từ <code>~/.ssh/config</code> được phân giải theo cách <code>ssh</code> phân giải: các dòng trước <code>Host</code> đầu tiên, mọi khối <code>Host</code> khớp (kể cả ký tự đại diện và <code>!</code>), khối <code>Match all</code>, <code>Match host</code> và <code>Match originalhost</code>, các tệp <code>Include</code>, theo thứ tự và giá trị đầu tiên được dùng. <code>ProxyJump</code> trở thành chuỗi máy chủ trung gian của phiên, <code>ProxyCommand</code> là lệnh proxy của phiên, khởi động không qua shell. Nếu máy chủ có nhiều dòng <code>IdentityFile</code>, chỉ dùng dòng đầu.</p>
+      <p data-i18n="fact">Khi MyXterm không thể xác định chắc chắn cách <code>ssh</code> đến máy chủ, nó bỏ máy chủ đó và nêu tên trong thông báo lúc khởi động, thay vì nhập mà không có máy chủ trung gian. Điều này xảy ra với:</p>
+      <ul data-i18n="fact">
+        <li><code>ProxyCommand</code> cần shell, chẳng hạn pipe, <code>$</code>, <code>~</code> hoặc token <code>%</code> ngoài <code>%h</code>, <code>%p</code>, <code>%r</code> và <code>%%</code>;</li>
+        <li><code>Match exec</code>, <code>Match final</code> hoặc <code>Match</code> khác mà MyXterm không thể đánh giá, khi đặt máy chủ trung gian hoặc địa chỉ;</li>
+        <li><code>CanonicalizeHostname</code> dùng cùng máy chủ trung gian được đặt ở khối khác;</li>
+        <li><code>Port</code> không phải số hoặc <code>HostName</code> có token MyXterm không mở rộng.</li>
+      </ul>
+      <p data-i18n="fact">Đối với máy chủ như vậy, ghi tuyến dưới dạng dòng <code>ProxyJump</code> đơn giản, hoặc tạo phiên thủ công cùng máy chủ trung gian. Các quy tắc này có kiểm thử tự động; chưa kiểm tra thủ công với bastion thật.</p>
+
+      <h3 id="follow-folder">Khung Tệp: theo thư mục terminal</h3>
+      <p data-i18n="fact">Bật <strong>Theo thư mục của terminal</strong> trong khung Tệp, hoặc dùng <strong>Đến thư mục của terminal</strong> một lần. Khi shell trên máy chủ báo thư mục bằng OSC 7, khung dùng giá trị đó. Trên máy chủ Linux có shell không báo (ví dụ bash mặc định), khung hỏi máy chủ mỗi khi nhấn Enter trong terminal: một lệnh cố định, chỉ đọc trên kênh riêng của cùng kết nối, nên không nhập gì vào terminal. Sau <code>sudo -i</code>, bên trong tmux hoặc screen, hoặc trên máy chủ không phải Linux, chú giải báo không xác định được; sau <code>ssh</code> tới máy khác, báo terminal đang trên máy chủ khác. Đã kiểm tra thủ công với máy chủ Linux, cả từ Windows 11; chưa kiểm tra trên Check Point.</p>
+
+      <h3 id="window">Kích thước và vị trí cửa sổ</h3>
+      <p data-i18n="fact">MyXterm mở lại nơi bạn để lại: cùng kích thước, vị trí và màn hình, ở trạng thái tối đa hóa hoặc toàn màn hình nếu trước đó như vậy. Lưu cửa sổ khoảng 1 giây sau khi ngừng di chuyển hoặc đổi kích thước, và khi thoát, trong <code>window.toml</code> cạnh các tệp MyXterm khác; bản portable giữ trong thư mục riêng. Nếu màn hình không còn kết nối hoặc vị trí làm thanh tiêu đề nằm ngoài màn hình, cửa sổ mở giữa màn hình chính; cửa sổ lớn hơn màn hình sẽ được thu nhỏ cho vừa. Trên màn hình nhỏ hoặc có tỷ lệ hiển thị, cửa sổ đầu tiên tối đa 90 % không gian dưới thanh tiêu đề. Chế độ demo và <code>MYXTERM_WINDOW</code> không đọc cũng không ghi cửa sổ đã lưu.</p>
+
+      <h3 id="mobaxterm-import">Nhập từ MobaXterm: loại phiên và mật khẩu</h3>
+      <p data-i18n="fact"><strong>Phiên › Nhập từ MobaXterm…</strong> nhập phiên SSH, RDP, VNC, Telnet và nối tiếp: máy chủ, cổng, tên người dùng (RDP), thư mục và nhận xét. Phiên mà MobaXterm đến qua gateway SSH hoặc RD Gateway bị bỏ qua kèm lý do, vì nếu thiếu gateway, chúng sẽ đến máy chủ theo đường mạng khác. Chế độ console quản trị, lệnh từ xa, VNC chỉ xem và cài đặt proxy được liệt kê là không áp dụng. Phiên sử dụng thông tin đăng nhập đã lưu MobaXterm, ghi dưới dạng <code>[name]</code> trong tệp, nhận <code>name</code> làm tên người dùng, và bản tóm tắt cho biết số phiên cần kiểm tra. Sau khi nhập, MyXterm đề nghị sao chép mật khẩu các phiên này dùng vào kho khóa hệ thống. Chương trình hỏi mật khẩu chính MobaXterm, kiểm tra và không lưu. Có thể từ chối.</p>
+
+      <h2 id="profiles">Hồ sơ dựng</h2>
+      <ul data-i18n="fact">
+        <li><code>--profile fast</code>: tối ưu hóa có thông tin gỡ lỗi. Đây là bản dựng phát triển hằng ngày.</li>
+        <li><code>--release</code>: fat LTO, <code>codegen-units = 1</code>, <code>panic = "unwind"</code>. Dựng chậm; dùng cho đo hiệu năng và phát hành.</li>
+      </ul>
+
+      <h2 id="gate">Cổng kiểm tra (chạy trước mỗi commit)</h2>
+<pre><code>./scripts/gate.sh</code></pre>
+      <p data-i18n="fact">Nó chạy <code>cargo fmt --check</code>, <code>cargo clippy --all-targets -- -D warnings</code>, <code>cargo nextest run</code> cho workspace, <code>cargo deny check</code> (giấy phép, cảnh báo bảo mật, nguồn) và <code>gitleaks</code> (bí mật). CI chạy cùng kiểm tra trên Linux, macOS và Windows (<code>.github/workflows/</code>).</p>
+      <p data-i18n="fact">Trên máy ít bộ nhớ, giới hạn số tác vụ song song: <code>CARGO_BUILD_JOBS=2 ./scripts/gate.sh</code>.</p>
+
+      <h2 id="lab">Kiểm thử lab không bắt buộc</h2>
+      <p data-i18n="fact">Một số kiểm thử tích hợp (ví dụ <code>crates/files/tests/lab.rs</code>) chỉ chạy khi bạn trỏ chúng tới máy chủ thử nghiệm riêng qua biến môi trường như <code>MYXTERM_LAB_SFTP</code>. Mặc định bỏ qua. Không bao giờ commit tên hoặc địa chỉ máy chủ thật.</p>
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/docs/getting-started" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/getting-started" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/getting-started" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/getting-started" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/getting-started" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/getting-started" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/getting-started" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/getting-started" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/getting-started" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/getting-started" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/docs/getting-started" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/getting-started" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/docs/getting-started" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SecureCRT セッションを ssh config または MyXterm にエクスポート</title>
+  <meta name="description" content="SecureCRT セッションを XML にエクスポートするか Config フォルダーをコピーし、スクリプトで ~/.ssh/config に変換するか MyXterm にインポートする方法。移行できない項目も説明します。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/move-securecrt-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-securecrt-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SecureCRT セッションを ssh config または MyXterm にエクスポート">
+  <meta property="og:description" content="SecureCRT セッションを XML にエクスポートするか Config フォルダーをコピーし、スクリプトで ~/.ssh/config に変換するか MyXterm にインポートする方法。移行できない項目も説明します。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/move-securecrt-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SecureCRT セッションを ssh config または MyXterm にエクスポート">
+  <meta name="twitter:description" content="SecureCRT セッションを XML にエクスポートするか Config フォルダーをコピーし、スクリプトで ~/.ssh/config に変換するか MyXterm にインポートする方法。移行できない項目も説明します。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "SecureCRT セッションの移行", "item": "https://myxterm.org/ja/articles/move-securecrt-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SecureCRT セッションをエクスポートして別の SSH クライアントに移行する方法", "description": "SecureCRT セッションを XML にエクスポートするか Config フォルダーをコピーし、スクリプトで ~/.ssh/config に変換するか MyXterm にインポートする方法。移行できない項目も説明します。", "datePublished": "2026-12-23", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/move-securecrt-sessions", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "SecureCRT はどこにセッションを保存しますか？", "acceptedAnswer": {"@type": "Answer", "text": "設定フォルダーの Sessions サブフォルダーに、セッションごとに 1 つの .ini ファイルで保存します。Options、Global Options、Configuration Paths で自分のコンピューター上の場所を確認できます。"}}, {"@type": "Question", "name": "SecureCRT セッションはどうエクスポートしますか？", "acceptedAnswer": {"@type": "Answer", "text": "SecureCRT 7.3 以降では Tools メニューの Export Settings を選んで XML ファイルを保存します。SecureCRT を閉じて Config フォルダーをコピーする方法もあります。"}}, {"@type": "Question", "name": "保存済みパスワードはエクスポートされますか？", "acceptedAnswer": {"@type": "Answer", "text": "される場合があります。VanDyke によると、個人設定データを含むバックアップにはユーザー名、パスワード、ログオン情報が含まれます。MyXterm はそれらを一切読み取らないため、各パスワードは再度入力してください。"}}, {"@type": "Question", "name": "SecureCRT セッションを OpenSSH 設定ファイルに変換できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい、SSH2 セッションの場合は可能です。ホスト名、ポート、ユーザー名は HostName、Port、User に直接対応します。鍵と踏み台ホストは手動確認が必要です。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/move-securecrt-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-securecrt-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-securecrt-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-securecrt-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-securecrt-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-securecrt-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-securecrt-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-securecrt-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/move-securecrt-sessions" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/move-securecrt-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/move-securecrt-sessions" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/move-securecrt-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / SecureCRT セッションを移行</p>
+      <article class="doc guide">
+      <h1>SecureCRT セッションをエクスポートして別の SSH クライアントに移行する方法</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-23">2026/12/23</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論。</strong> SecureCRT 7.3 以降では Tools、Export Settings を選択して XML ファイルを保存するか、セッションごとに 1 つの <code>.ini</code> ファイルを含む <code>Config</code> フォルダーをコピーします。その後、以下のスクリプトで SSH2 セッションを <code>~/.ssh/config</code> のブロックに変換するか、SecureCRT のファイルを読み取れるクライアントにインポートします。ホスト、ポート、ユーザー、フォルダーはそのまま移行できます。パスワード、鍵、踏み台ホストは確認が必要です。</p>
+      </div>
+
+      <p>SecureCRT のセッション一覧は、多くの場合、何年ものスイッチ、ルーター、サーバーをフォルダーに整理した唯一の完全なネットワーク台帳です。SecureCRT を使い続けてコンピューターだけを変更する場合は、新しいマシンで SecureCRT 自身の Import Settings コマンドを使うだけです <a class="src" href="#s-vd-backup">[1]</a>。この記事は別の場合、つまり同じ一覧を OpenSSH や別のクライアントで使いたい場合を対象としています。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#where">SecureCRT のセッション保存場所</a></li><li><a href="#export">エクスポート</a></li><li><a href="#config">~/.ssh/config への変換</a></li><li><a href="#left">移行できないもの</a></li><li><a href="#myxterm">MyXterm にインポート</a></li><li><a href="#check">結果を確認</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="where">SecureCRT のセッション保存場所</h2>
+      <p>各セッションは設定フォルダー内の <code>Sessions</code> サブフォルダーにある <code>.ini</code> 拡張子のテキストファイルです <a class="src" href="#s-vd-faq">[2]</a>。セッション一覧のフォルダーはディスク上のフォルダーに対応します。自分のコンピューターで場所を確認するには Options、Global Options を開き、Configuration Paths を参照してください <a class="src" href="#s-vd-faq">[2]</a>。重要なのは次のような行です。</p>
+      <pre data-i18n="skip"><code>S:"Protocol Name"=SSH2
+S:"Hostname"=192.0.2.10
+S:"Username"=netops
+D:"[SSH2] Port"=00000016</code></pre>
+      <p>数値は 16 進数です。<code>00000016</code> はポート 22 です。セッションではない 2 種類のファイルがあります。<code>Default.ini</code> は既定の設定を保持し、<code>__FolderData__.ini</code> はフォルダーを記述します。</p>
+
+      <h2 id="export">SecureCRT セッションをエクスポート</h2>
+      <ul>
+        <li><strong>XML 形式。</strong> Tools メニューから Export Settings を選び、ファイル名を指定します。このコマンドは Windows、macOS、Linux のバージョン 7.3 以降で利用できます <a class="src" href="#s-vd-backup">[1]</a>。</li>
+        <li><strong>フォルダー形式。</strong> SecureCRT を閉じて <code>Config</code> フォルダー全体をコピーします。ディスクのバックアップしかない場合でも利用できます。</li>
+      </ul>
+      <p><strong>個人データに注意。</strong> SecureCRT はユーザー名、パスワード、ログオン情報を個人データ専用フォルダーに保管できます。その場合、エクスポートにはこれらを XML ファイルに追加する Include Personal Configuration Data オプションがあります <a class="src" href="#s-vd-backup">[1]</a>。ユーザー名が必要でなければオフのままにしてください。その場合はユーザー名がないセッションが含まれることを想定してください。どちらにしてもファイルはネットワーク全体の地図です。信頼できる経路で移行し、その後コピーを削除してください。</p>
+
+      <h2 id="config">セッションを ~/.ssh/config に変換する</h2>
+      <p>OpenSSH では各 SSH2 セッションが <code>Host</code> ブロックになります <a class="src" href="#s-ssh-config">[3]</a>。以下のシェルスクリプトは macOS または Linux で <code>Config</code> フォルダーのコピーを読み取り、<code>securecrt-hosts</code> というファイルを書き出します。フォルダー内の内容は変更しません。</p>
+      <pre data-i18n="skip"><code>cd Config    # your copy of the SecureCRT Config folder
+find Sessions -name '*.ini' ! -name '__FolderData__.ini' ! -name 'Default.ini' |
+while IFS= read -r f; do
+  get() { LC_ALL=C sed -n "s/^[SD]:\"$1\"=//p" "$f" | tr -d '\r' | head -n 1; }
+  [ "$(get 'Protocol Name')" = SSH2 ] || continue
+  name=${f#Sessions/}; name=${name%.ini}
+  port=$(get '\[SSH2\] Port'); user=$(get Username)
+  printf 'Host %s\n' "$(printf %s "$name" | tr '/ ' '--')"
+  printf '    HostName %s\n    Port %d\n' "$(get Hostname)" "0x${port:-16}"
+  [ -z "$user" ] || printf '    User %s\n' "$user"
+done &gt; ../securecrt-hosts</code></pre>
+      <p><code>Site A</code> フォルダーの <code>core sw1</code> セッションは <code>Host Site-A-core-sw1</code> になります。ファイルを確認して <code>~/.ssh/</code> に移動し、<code>~/.ssh/config</code> の先頭に <code>Include securecrt-hosts</code> を追加します。その後 <code>ssh -G Site-A-core-sw1</code> で、実際には接続せず <code>ssh</code> が使う設定を表示できます。</p>
+      <p>このスクリプトは Mac 上の sh、bash、zsh で小さなサンプルファイルを使って実行しました。実際のエクスポートでは未検証です。長い一覧の場合は <a href="/ja/docs/guides/manage-many-ssh-sessions">多数の SSH セッションの管理</a> ガイドでサイト別に設定を分ける方法を紹介しています。</p>
+
+      <h2 id="left">移行できないもの</h2>
+      <ul>
+        <li><strong>パスワード。</strong> SecureCRT は暗号化して保管します。復号するツールを探すのではなく、個々に再入力するか、移行を機に鍵認証に切り替えてください。</li>
+        <li><strong>秘密鍵。</strong> セッションには鍵ファイルのパスしか含まれません。鍵は別にコピーし、新しいクライアントの <code>IdentityFile</code> または鍵設定を指定してください。</li>
+        <li><strong>踏み台ホスト。</strong> 別のマシンを経由するセッションでは Firewall 設定にその名前があります。OpenSSH では <code>ProxyJump</code> が相当します。<a href="/ja/articles/ssh-jump-host-proxyjump">SSH 踏み台ホストと ProxyJump の解説</a> を参照してください。</li>
+        <li><strong>Telnet とシリアルセッション。</strong> <code>~/.ssh/config</code> には記載する場所がありません。古いコンピューターを廃止する前に一覧化し、新しいクライアントで作り直してください。MyXterm のインポーターは Telnet セッションを移行できます。</li>
+        <li><strong>ホスト鍵。</strong> 新しいクライアントでは各ホストについて一度確認されます。何も確認せず受け入れず、機器が示すフィンガープリントと比較してください。</li>
+        <li><strong>スクリプト、ボタンバー、ログ設定。</strong> SecureCRT 固有のもので、共通の形式はありません。</li>
+      </ul>
+
+      <h2 id="myxterm">MyXterm に SecureCRT セッションをインポート</h2>
+      <p data-i18n="fact">MyXterm は macOS、Linux、Windows 向けの無料オープンソース（Apache-2.0）接続マネージャー兼ターミナルです。<strong>現行の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名・公証済みで、Windows と Linux ビルドにはまだコード署名がありません。</strong></p>
+      <p data-i18n="fact">MyXterm は XML エクスポートと <code>Config</code> フォルダーの両方を読み取ります。<q>SecureCRT からインポート…</q> (コマンドパレット、またはホスト画面のインポート) を実行し、XML なら <q>ファイルを選択…</q>、フォルダーなら <q>フォルダーを選択…</q> を選びます <a class="src" href="#s-mx-crt">[4]</a>。</p>
+      <ul data-i18n="fact">
+        <li><strong>インポート対象:</strong> SSH2 と Telnet のセッション、フォルダー、名前、ホスト、ポート、ユーザー。最初に概要とインポート、キャンセルが表示され、同じセッションを再度インポートしても重複は作成されません。</li>
+        <li><strong>報告のみ、適用しない項目:</strong> ファイアウォール (踏み台ホスト) 設定と秘密鍵のパス。セッションで再設定してください。</li>
+        <li><strong>スキップして件数を報告:</strong> シリアル、RLogin、raw、SSH1 セッション。MyXterm 独自のシリアルセッションはありますが、手動で作成する必要があります。</li>
+        <li><strong>読み取り不能なファイル:</strong> 1 つのファイルやサブフォルダーが読み取れなくてもインポート全体を中断しません。概要に名前と理由を表示し、他のセッションはインポートされます。</li>
+        <li><strong>一切読み取らない項目:</strong> パスワード。概要にパスワードを持つセッション数が示され、再入力が必要なことが分かります。</li>
+      </ul>
+      <p data-i18n="fact"><strong>未検証。</strong> インポーターは破損ファイルや悪意のあるファイルを含む自作サンプルでテストしていますが、大規模な実際の SecureCRT エクスポートでは未検証です。移行できないものがあれば、ホスト名を含めずに <a href="https://github.com/adramelech/MyXterm/issues">Issue を作成</a>してください。インポートの問題は迅速に修正することを目指しています。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/securecrt-alternative">SecureCRT と MyXterm の比較</a></p>
+
+      <h2 id="check">削除する前に結果を確認</h2>
+      <ol>
+        <li>SecureCRT の SSH2 セッション数と、新しい一覧の項目数にスキップされたと分かっている項目数を足した数を比較してください。</li>
+        <li>各フォルダーから 1 セッションを開いてください。非標準ポートのものと踏み台ホスト経由のものも含めます。</li>
+        <li>どれが本番ホストかまだ覚えているうちに、最初の業務日の前にマークしてください。理由は <a href="/ja/articles/wrong-production-server-ssh">間違った本番サーバーでのコマンド実行を避ける</a> を参照してください。</li>
+        <li>古い <code>Config</code> フォルダーを暗号化されたバックアップに数週間保管してから、エクスポートと一緒に削除してください。</li>
+      </ol>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-1">
+        <h3 id="faq-sm-1">SecureCRT はどこにセッションを保存しますか？</h3>
+        <p>設定フォルダーの Sessions サブフォルダーに、セッションごとに 1 つの .ini ファイルで保存します。Options、Global Options、Configuration Paths で自分のコンピューター上の場所を確認できます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-2">
+        <h3 id="faq-sm-2">SecureCRT セッションはどうエクスポートしますか？</h3>
+        <p>SecureCRT 7.3 以降では Tools メニューの Export Settings を選んで XML ファイルを保存します。SecureCRT を閉じて Config フォルダーをコピーする方法もあります。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-3">
+        <h3 id="faq-sm-3">保存済みパスワードはエクスポートされますか？</h3>
+        <p>される場合があります。VanDyke によると、個人設定データを含むバックアップにはユーザー名、パスワード、ログオン情報が含まれます。MyXterm はそれらを一切読み取らないため、各パスワードは再度入力してください。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-4">
+        <h3 id="faq-sm-4">SecureCRT セッションを OpenSSH 設定ファイルに変換できますか？</h3>
+        <p>はい、SSH2 セッションの場合は可能です。ホスト名、ポート、ユーザー名は HostName、Port、User に直接対応します。鍵と踏み台ホストは手動確認が必要です。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026 年 12 月 23 日閲覧。MyXterm の機能はバージョン 1.0.0 時点のものです。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-vd-backup">VanDyke、設定のバックアップと復元 (バージョン 7.3 以降): <a href="https://www.vandyke.com/support/tips/backupsessions.html">vandyke.com/support/tips/backupsessions.html</a></li>
+        <li id="s-vd-faq">VanDyke、SecureCRT FAQ (設定フォルダー、セッションファイル): <a href="https://www.vandyke.com/products/securecrt/faq/index.html">vandyke.com/products/securecrt/faq</a></li>
+        <li id="s-ssh-config">OpenSSH、<code>ssh_config</code> マニュアルページ: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx-crt">MyXterm の SecureCRT インポーター: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/securecrt.rs">crates/sessions/src/securecrt.rs</a>、<a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/import_view.rs">import_view.rs</a> のダイアログ、および <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> の SESS-008</li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/move-securecrt-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-securecrt-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-securecrt-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-securecrt-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-securecrt-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-securecrt-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/move-securecrt-sessions" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/move-securecrt-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-securecrt-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/move-securecrt-sessions" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/move-securecrt-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/move-securecrt-sessions" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/move-securecrt-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、SecureFX、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm は各社と提携しておらず、各社の推奨や支援を受けていません。互換性と相違点を説明する目的でのみ名称を記載しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

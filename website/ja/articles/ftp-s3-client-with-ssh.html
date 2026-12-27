@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH タブ横の FTP、FTPS、S3 クライアント | MyXterm</title>
+  <meta name="description" content="ファイルコピーに使うプロトコルの選び方、コマンドラインからの FTPS と S3 のテスト、SSH の隣に FTP と S3 ストレージのタブを開く方法。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/ftp-s3-client-with-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ftp-s3-client-with-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH タブ横の FTP、FTPS、S3 クライアント | MyXterm">
+  <meta property="og:description" content="ファイルコピーに使うプロトコルの選び方、コマンドラインからの FTPS と S3 のテスト、SSH の隣に FTP と S3 ストレージのタブを開く方法。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/ftp-s3-client-with-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH タブ横の FTP、FTPS、S3 クライアント | MyXterm">
+  <meta name="twitter:description" content="ファイルコピーに使うプロトコルの選び方、コマンドラインからの FTPS と S3 のテスト、SSH の隣に FTP と S3 ストレージのタブを開く方法。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "SSH の隣の FTP と S3", "item": "https://myxterm.org/ja/articles/ftp-s3-client-with-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SSH セッションと同じウィンドウで FTP、FTPS、S3 ストレージ", "description": "ファイルコピーに使うプロトコルの選び方、コマンドラインからの FTPS と S3 のテスト、SSH の隣に FTP と S3 ストレージのタブを開く方法。", "datePublished": "2026-12-26", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/ftp-s3-client-with-ssh", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "SFTP と FTPS は同じですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。SFTP は SSH の内部のファイルプロトコルで、ポート22と SSH アカウントを使用します。FTPS は従来の FTP を TLS で保護し、ポート21と証明書を使用します。両方に対応する設計でなければ、一方のクライアントでもう一方は扱えません。"}}, {"@type": "Question", "name": "S3 バケットをフォルダーのように閲覧できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。オブジェクト名の共通の先頭部分をフォルダーとして表示するクライアントを使用します。このようなフォルダーの名前を変更するには内部の全オブジェクトをコピーする必要があるため、MyXterm はファイル名のみ変更でき、フォルダー名は変更できません。"}}, {"@type": "Question", "name": "MyXterm は Amazon S3 に対応していますか？", "acceptedAnswer": {"@type": "Answer", "text": "選択肢はありますが未検証です。4つの S3 互換サーバーでテストしました。Amazon S3 については、検証されるまでは AWS コマンドライン、Cyberduck、rclone を使用してください。"}}, {"@type": "Question", "name": "FTP サーバーはまだ運用するべきですか？", "acceptedAnswer": {"@type": "Answer", "text": "機器や取引先が他の方法に対応しない場合のみ、FTPS または別のネットワークで運用してください。サーバーにアカウントを持つユーザーなら、SFTP は追加サービスやポートを必要としません。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/ftp-s3-client-with-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ftp-s3-client-with-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ftp-s3-client-with-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ftp-s3-client-with-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ftp-s3-client-with-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ftp-s3-client-with-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ftp-s3-client-with-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ftp-s3-client-with-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/ftp-s3-client-with-ssh" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/ftp-s3-client-with-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/ftp-s3-client-with-ssh" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/ftp-s3-client-with-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / SSH の隣の FTP と S3</p>
+      <article class="doc guide">
+      <h1>SSH セッションと同じウィンドウで FTP、FTPS、S3 ストレージ</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-26">2026/12/26</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論から言うと。</strong> SSH 対応サーバーでは SFTP でファイルをコピーし、FTP は使わないようにしましょう。FTP しか提供していないホストでは FTPS を要求し、バケットには S3 クライアントを使います。MyXterm 1.0.0 はすべて1つのウィンドウのタブに開きます。ターミナルの隣に SFTP、2パネルビューに FTP、FTPS、S3 を表示します。S3 を毎日使うなら専用クライアントの方が多機能です。</p>
+      </div>
+
+      <p>サーバーのファイル作業の大半は SSH 経由で行います。それ以外には FTP しかない Web ホスト、FTP サーバーからファームウェアを取得するスイッチ、バケットに保存されるバックアップなどがあります。このページではプロトコルの選択、テスト方法、適したクライアントを紹介します。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#which">どのプロトコルを使うか</a></li><li><a href="#test">シェルからテスト</a></li><li><a href="#broken">アップロードが中断したとき</a></li><li><a href="#myxterm">MyXterm の FTP と S3</a></li><li><a href="#other">S3 と FTP に適した別の選択肢</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="which">SFTP、FTPS、FTP、S3 のどれを使うか</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">プロトコル</th><th scope="col">暗号化</th><th scope="col">通常のポート</th><th scope="col">知っておくべき点</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SFTP 転送</th><td data-label="暗号化">はい、SSH の一部</td><td data-label="通常のポート">22</td><td data-label="知っておくべき点">ターミナルと同じアカウント、鍵、ホスト鍵</td></tr>
+            <tr><th scope="row">FTPS、明示的</th><td data-label="暗号化">はい、<code>AUTH TLS</code> の後 <a class="src" href="#s-ftps">[1]</a></td><td data-label="通常のポート">21、さらに転送ごとのポート</td><td data-label="知っておくべき点">証明書が必要。ファイアウォールでパッシブポートを許可する必要あり</td></tr>
+            <tr><th scope="row">FTP</th><td data-label="暗号化">いいえ、パスワードは平文で送信 <a class="src" href="#s-ftpsec">[2]</a></td><td data-label="通常のポート">21、さらに転送ごとのポート</td><td data-label="知っておくべき点">管理下のネットワークでのみ</td></tr>
+            <tr><th scope="row">S3</th><td data-label="暗号化">はい、HTTPS の場合</td><td data-label="通常のポート">443</td><td data-label="知っておくべき点">バケット内のオブジェクト。フォルダーは名前の共通の先頭部分に過ぎない <a class="src" href="#s-folders">[3]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>SFTP と FTPS は似た名前ですが、共通点はありません。プロバイダーが <q>セキュア FTP</q> を提供しているなら、どちらかを確認するか、まずポート22を試してください。</p>
+
+      <h2 id="test">シェルから FTPS や S3 サーバーをテスト</h2>
+      <p>クライアントの問題だと判断する前に、サーバーの提供機能を確認しましょう。FTPS の場合：</p>
+      <pre data-i18n="skip"><code># does it offer TLS, and with which certificate?
+openssl s_client -connect ftp.example.com:21 -starttls ftp
+
+# list the start folder; stop if there is no TLS
+curl --ssl-reqd --user deploy ftp://ftp.example.com/</code></pre>
+      <p><code>--ssl</code> ではなく <code>--ssl-reqd</code> を使用します。前者はサーバーが TLS に対応しない場合に暗号化なしで処理を続けます <a class="src" href="#s-curl">[4]</a>。サインイン後に一覧表示が止まるなら、パッシブポートがファイアウォールでブロックされています。</p>
+      <p>独自の S3 ストレージでは、アドレスを指定すれば AWS コマンドラインがどの互換サーバーでも動作します <a class="src" href="#s-awscli">[5]</a>。</p>
+      <pre data-i18n="skip"><code>aws configure --profile nas          # access key, secret key, region
+aws s3 ls --profile nas --endpoint-url https://nas.example.com:9000
+aws s3 cp backup.tar.zst s3://backup/ --profile nas --endpoint-url https://nas.example.com:9000</code></pre>
+      <p>サーバーとバケット間でコピーするには、SSH タブ内のサーバーでコマンドを実行します。データは手元のコンピューターを経由しません。<code>rclone</code> も同じ構文で S3、FTP、SFTP の処理ができます <a class="src" href="#s-rclone">[6]</a>。</p>
+
+      <h2 id="broken">アップロードが中断した場合に残るもの</h2>
+      <ul>
+      <li><strong>FTP と SFTP：</strong> 最終ファイル名に直接書き込むプログラムでは未完成のファイルが残り、Web サーバーが既に配信する可能性があります。一時ファイル名にアップロードし、完了後に名前を変更しましょう。</li>
+      <li><strong>S3：</strong>オブジェクトはアップロード完了時にのみ表示されます。ただし中断したマルチパートアップロードの各パートがバケットに残り、Amazon から課金されます <a class="src" href="#s-s3multi">[7]</a>。一定日数後に未完了アップロードを削除するライフサイクルルールで対処できます <a class="src" href="#s-s3life">[8]</a>。</li>
+      </ul>
+      <pre data-i18n="skip"><code># parts that nobody finished
+aws s3api list-multipart-uploads --bucket backup --profile nas --endpoint-url https://nas.example.com:9000</code></pre>
+
+      <h2 id="myxterm">MyXterm の FTP、FTPS、S3</h2>
+      <p data-i18n="fact">MyXterm は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）SSH クライアント兼接続マネージャーです。以下はすべてバージョン1.0.0に含まれています。</p>
+      <p data-i18n="fact">新規セッション › <strong>FTP</strong> または <strong>S3</strong> を選ぶと、左に手元のコンピューター、右にサーバーまたはバケットを表示するタブが開きます。セッションは SSH ホストと同じツリーにあり、同じ PROD、STG、LAB のラベルが付きます。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-ftp-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-ftp-dark.webp"><img src="/assets/shots1120/v1-ftp-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm タブ内の FTPS サーバー。左にこのコンピューターのファイル、右にサーバーを表示。"></picture></a><figcaption>タブ内の FTPS サーバー。S3 バケットも同じ2パネルで開きます。デモデータです。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>既定は FTPS で、</strong>MyXterm は暗号化なしで勝手に処理を続けません。通常の FTP はセッションでユーザーが選択した場合のみで、初回接続前に確認します <a class="src" href="#s-mxftp">[9]</a>。</li>
+      <li><strong>コンピューターが信頼していない証明書</strong>はパスワードや鍵を使う前に SHA-256 とともに表示されます。サーバーが後に別の証明書を提示したら MyXterm は停止します。</li>
+      <li><strong>FTP アップロード</strong>は一時名で行い、最後に名前を変更します。多くの FTP サーバーはチェックサムを提供しないため、サイズのみを比較することが多く、転送一覧に確認内容が表示されます。</li>
+      <li><strong>S3 のシークレットキー</strong>は要求の署名に使い、送信されることはありません。<strong>記憶する</strong>を選択するとパスワードと鍵をシステムのキーチェーンに保存します。</li>
+      <li><strong>S3 ストレージ：</strong>閲覧、アップロード、ダウンロード、ファイル名の変更、削除。フォルダーのコピーは手元のコンピューターを経由します <a class="src" href="#s-mxs3">[10]</a>。</li>
+      </ul>
+      <h3 id="tested">検証した内容と未対応機能</h3>
+      <ul data-i18n="fact">
+      <li><strong>S3</strong> は RustFS、SeaweedFS、Garage、Versity S3 Gateway でテストしました。Amazon S3 自体、MinIO、Ceph、Wasabi、R2、B2 は未検証です。失っても構わないバケットで試してください。</li>
+      <li><strong>FTP</strong> は vsftpd と ProFTPD でテストしました。IIS、FileZilla Server、ネットワーク機器は未検証です。</li>
+      <li><strong>手動検証：</strong>小さなテストファイルを使い、Mac では FTPS 経由でファイルをアップロードして削除し、Windows 11 では FTP および S3 ストレージでファイル名を変更して削除しました。その他のテストはプログラムで実行しました。</li>
+      <li><strong>未対応：</strong>暗黙的 FTPS（ポート990）、アクティブモード、転送の再開、1つの S3 ファイルの複数パートの同時転送、AWS プロファイルと SSO、アクセス権、バージョン、タグ。</li>
+      </ul>
+
+      <h2 id="other">別のクライアントが適している場合</h2>
+      <ul>
+      <li><strong>Cyberduck</strong>（macOS と Windows、オープンソース）は FTP、SFTP、WebDAV、Amazon S3、Azure、Backblaze B2、いくつかのクラウドドライブに対応します <a class="src" href="#s-cyberduck">[11]</a>。</li>
+      <li><strong>WinSCP</strong>（Windows、オープンソース）は SFTP、SCP、FTP、WebDAV、S3 に対応し、スクリプト化できます <a class="src" href="#s-winscp">[12]</a>。</li>
+      <li><strong>rclone</strong>（コマンドライン、3つのシステムすべてに対応）は毎晩実行する同期に適したツールです。</li>
+      </ul>
+      <p>SSH が日常業務の中心で FTP やバケットの利用が例外的であり、セッションツリーとパスワードの保存先を1つにまとめたい場合に MyXterm が適しています。</p>
+      <p>関連記事：<a href="/ja/articles/sftp-side-panel-ssh-terminal">SFTP サイドパネル、再開、多数の小さなファイル</a>、<a href="/ja/articles/free-ssh-client-windows">SFTP 対応 Windows 向け SSH クライアント</a>、<a href="/ja/docs/">MyXterm ドキュメント</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">機能と対応状況</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-1">
+        <h3 id="faq-fscw-1">SFTP と FTPS は同じですか？</h3>
+        <p>いいえ。SFTP は SSH の内部のファイルプロトコルで、ポート22と SSH アカウントを使用します。FTPS は従来の FTP を TLS で保護し、ポート21と証明書を使用します。両方に対応する設計でなければ、一方のクライアントでもう一方は扱えません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-2">
+        <h3 id="faq-fscw-2">S3 バケットをフォルダーのように閲覧できますか？</h3>
+        <p>はい。オブジェクト名の共通の先頭部分をフォルダーとして表示するクライアントを使用します。このようなフォルダーの名前を変更するには内部の全オブジェクトをコピーする必要があるため、MyXterm はファイル名のみ変更でき、フォルダー名は変更できません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-3">
+        <h3 id="faq-fscw-3">MyXterm は Amazon S3 に対応していますか？</h3>
+        <p>選択肢はありますが未検証です。4つの S3 互換サーバーでテストしました。Amazon S3 については、検証されるまでは AWS コマンドライン、Cyberduck、rclone を使用してください。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-4">
+        <h3 id="faq-fscw-4">FTP サーバーはまだ運用するべきですか？</h3>
+        <p>機器や取引先が他の方法に対応しない場合のみ、FTPS または別のネットワークで運用してください。サーバーにアカウントを持つユーザーなら、SFTP は追加サービスやポートを必要としません。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて2026年12月26日閲覧。例のホストとアドレスにはドキュメント用アドレスと <code>example.com</code> を使用しています。MyXterm に関する情報はバージョン1.0.0の変更履歴、ユーザーガイド、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ftps">RFC 4217、TLS による FTP の保護：<a href="https://www.rfc-editor.org/rfc/rfc4217">rfc-editor.org/rfc/rfc4217</a></li>
+        <li id="s-ftpsec">RFC 2577、FTP のセキュリティ上の考慮事項：<a href="https://www.rfc-editor.org/rfc/rfc2577">rfc-editor.org/rfc/rfc2577</a></li>
+        <li id="s-folders">Amazon S3 ユーザーガイド、フォルダー：<a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-folders.html">docs.aws.amazon.com, using-folders</a></li>
+        <li id="s-curl">curl マニュアルページ（<code>--ssl</code>、<code>--ssl-reqd</code>）：<a href="https://curl.se/docs/manpage.html">curl.se/docs/manpage.html</a></li>
+        <li id="s-awscli">AWS CLI ユーザーガイド、エンドポイント：<a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-endpoints.html">docs.aws.amazon.com, cli-configure-endpoints</a></li>
+        <li id="s-rclone">rclone ホームページ：<a href="https://rclone.org/">rclone.org</a></li>
+        <li id="s-s3multi">Amazon S3 ユーザーガイド、マルチパートアップロード：<a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html">docs.aws.amazon.com, mpuoverview</a></li>
+        <li id="s-s3life">Amazon S3 ユーザーガイド、未完了のマルチパートアップロードの削除：<a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html">docs.aws.amazon.com, mpu-abort-incomplete-mpu-lifecycle-config</a></li>
+        <li id="s-mxftp">MyXterm ユーザーガイド、FTP と FTPS：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FTP.md">docs/user/FTP.md</a></li>
+        <li id="s-mxs3">MyXterm ユーザーガイド、S3 ストレージ：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/S3.md">docs/user/S3.md</a></li>
+        <li id="s-cyberduck">Cyberduck ホームページ：<a href="https://cyberduck.io/">cyberduck.io</a></li>
+        <li id="s-winscp">WinSCP の概要：<a href="https://winscp.net/eng/docs/introduction">winscp.net/eng/docs/introduction</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/termius-securecrt-alternative">Termius、SecureCRT の代替</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/ftp-s3-client-with-ssh" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ftp-s3-client-with-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ftp-s3-client-with-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ftp-s3-client-with-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ftp-s3-client-with-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ftp-s3-client-with-ssh" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/ftp-s3-client-with-ssh" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/ftp-s3-client-with-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ftp-s3-client-with-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/ftp-s3-client-with-ssh" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/ftp-s3-client-with-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/ftp-s3-client-with-ssh" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/ftp-s3-client-with-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

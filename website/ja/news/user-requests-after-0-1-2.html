@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>0.1.2 以降のユーザーの要望と対応状況 · MyXterm ニュース</title>
+  <meta name="description" content="0.1.2 以降、フォント、鮮明なテキスト、ズーム、VNC の要望がありました。0.1.3 向け main で実装済み、進行中、計画中、未検証の内容を紹介します。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm ニュース" href="/ja/news.xml">
+  <link rel="canonical" href="https://myxterm.org/ja/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/news/user-requests-after-0-1-2">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/user-requests-after-0-1-2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="0.1.2 以降のユーザーの要望と対応状況">
+  <meta property="og:description" content="0.1.2 以降、フォント、鮮明なテキスト、ズーム、VNC の要望がありました。0.1.3 向け main で実装済み、進行中、計画中、未検証の内容を紹介します。">
+  <meta property="og:url" content="https://myxterm.org/ja/news/user-requests-after-0-1-2">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta property="article:published_time" content="2026-12-13">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="0.1.2 以降のユーザーの要望と対応状況">
+  <meta name="twitter:description" content="0.1.2 以降、フォント、鮮明なテキスト、ズーム、VNC の要望がありました。0.1.3 向け main で実装済み、進行中、計画中、未検証の内容を紹介します。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "0.1.2 以降のユーザーの要望と対応状況", "description": "0.1.2 以降、フォント、鮮明なテキスト、ズーム、VNC の要望がありました。0.1.3 向け main で実装済み、進行中、計画中、未検証の内容を紹介します。", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://myxterm.org/ja/news/user-requests-after-0-1-2", "mainEntityOfPage": "https://myxterm.org/ja/news/user-requests-after-0-1-2", "inLanguage": "ja", "image": "https://myxterm.org/assets/og-card-1-0.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ニュース", "item": "https://myxterm.org/ja/news"}, {"@type": "ListItem", "position": 2, "name": "0.1.2 以降のユーザーの要望と対応状況", "item": "https://myxterm.org/ja/news/user-requests-after-0-1-2"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news" aria-current="page">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/news/user-requests-after-0-1-2" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/news/user-requests-after-0-1-2" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/news/user-requests-after-0-1-2" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/user-requests-after-0-1-2" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/user-requests-after-0-1-2" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news/user-requests-after-0-1-2" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/news/user-requests-after-0-1-2" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/user-requests-after-0-1-2" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/news/user-requests-after-0-1-2" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/news/user-requests-after-0-1-2" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/news/user-requests-after-0-1-2" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/news/user-requests-after-0-1-2" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/news">ニュース</a> / 0.1.2 以降のユーザーの要望と対応状況</p>
+      <article class="doc post">
+<h1>0.1.2 以降のユーザーの要望と対応状況</h1>
+<p class="doc-meta">公開日 <time datetime="2026-12-13">2026年12月13日</time> · <a href="/ja/news.xml">Atom フィード</a></p>
+<p><a href="/ja/news/myxterm-0-1-2-mouse-and-jump-hosts">0.1.2</a> は 12 月 12 日に公開しました。それ以降も GitHub と Habr で多くの投稿をいただき、ありがとうございます。2026 年 12 月 13 日時点の各要望の状況です。<strong>0.1.3 はまだ公開していません。</strong> 「追加」の全項目は <code>main</code> のみにあります。</p>
+<h2 id="追加">追加</h2>
+<ul>
+<li><strong>ターミナルのフォント、サイズ、配色</strong> (<a href="https://github.com/adramelech/MyXterm/issues/225">#225</a>、フォントは <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a> の一部、<a href="https://github.com/adramelech/MyXterm/pull/276">PR #276</a>)。設定 &gt; ターミナルにフォント選択、既定フォントサイズ、アプリテーマに従わない配色があります。Automatic、Night、Day、Night HC と、新しい Slate、Sand の 2 種類です。</li>
+<li>全 OS での <strong>Ctrl とマウスホイールによるズーム</strong> (<a href="https://github.com/adramelech/MyXterm/issues/278">#278</a>、<a href="https://github.com/adramelech/MyXterm/pull/283">PR #283</a>)。</li>
+<li><strong>更新チェックは既定で有効</strong> (<a href="https://github.com/adramelech/MyXterm/pull/274">PR #274</a>)。メタデータは署名済みで、ユーザーを識別するものはなく、無効化もできます。更新が接続中セッションを無視してアプリを再起動することは一切ありません。</li>
+<li><strong>MyXterm タブ内の VNC、SSH トンネル経由にも対応</strong> (<a href="https://github.com/adramelech/MyXterm/pull/268">PR #268</a>)。VNC のクリップボードと保存済みパスワードは今後対応予定です。</li>
+</ul>
+<h2 id="修正">修正</h2>
+<ul>
+<li><strong>Windows でより鮮明なテキスト</strong> (<a href="https://github.com/adramelech/MyXterm/issues/277">#277</a>、<a href="https://github.com/adramelech/MyXterm/pull/283">PR #283</a>)。フォントスムージング無効時にテキストがぼやけていました。現在はぼかしなしで描画し、全 OS でターミナルセルを整数ピクセルに配置します。こちらも <code>main</code> のみです。</li>
+</ul>
+<h2 id="進行中">進行中</h2>
+<p>修正は実装済みで、プルリクエストが開いておりテスト中です。</p>
+<ul>
+<li>コマンドバーを非表示にするとウィンドウを移動できなかった (<a href="https://github.com/adramelech/MyXterm/pull/284">PR #284</a>、Habr で報告)。</li>
+<li>Windows 10 1809 でウィンドウをドラッグできず、フォーカスを失った (<a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>、<a href="https://github.com/adramelech/MyXterm/pull/290">PR #290</a>)。</li>
+<li>1 画面分を超えるテキストの選択と、Shift+クリックによる選択範囲の拡張 (<a href="https://github.com/adramelech/MyXterm/issues/275">#275</a>、<a href="https://github.com/adramelech/MyXterm/pull/291">PR #291</a>)。</li>
+<li><code>a@b.com</code> のようにアットマークを含む SSH ユーザー名 (<a href="https://github.com/adramelech/MyXterm/issues/261">#261</a>)。</li>
+<li>ファイルのリストまたはグリッド表示を記憶し、SFTP パネルが毎回開き直さないようにする (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>)。</li>
+<li>Ctrl+PgUp と Ctrl+PgDn をタブの切り替えではなく vim に送信する設定 (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>)。</li>
+</ul>
+<h2 id="計画中">計画中</h2>
+<p>時期は未定です。<a href="/ja/roadmap">ロードマップ</a> を参照してください。</p>
+<ul>
+<li>SSH ログイン後のログイン手順: <code>su -</code> または <code>sudo -i</code> で root に昇格。パスワードは OS キーチェーンから取得し、セッションファイルには一切含めません (<a href="https://github.com/adramelech/MyXterm/issues/292">#292</a>)。</li>
+<li>リモートマシンがアイドル時にロックされないようにする RDP キープアライブ (<a href="https://github.com/adramelech/MyXterm/issues/288">#288</a>)。</li>
+<li>ファイルパネルから外部エディターでリモートファイルを編集 (<a href="https://github.com/adramelech/MyXterm/issues/270">#270</a>)。</li>
+<li>中央クリックで新しいタブに接続を開く (<a href="https://github.com/adramelech/MyXterm/issues/259">#259</a>)。</li>
+<li>ANSI パレット (<a href="https://github.com/adramelech/MyXterm/issues/238">#238</a>)。</li>
+<li>セッションの手動並べ替え (<a href="https://github.com/adramelech/MyXterm/issues/228">#228</a>)。</li>
+<li>閉じる確認をスキップするオプション (<a href="https://github.com/adramelech/MyXterm/issues/227">#227</a>)。</li>
+<li>複数行の貼り付け前にクリップボードのテキストを表示 (<a href="https://github.com/adramelech/MyXterm/issues/226">#226</a>)。</li>
+<li>Termius のように、タブを現在のタブへドラッグして両方を横に並べる (<a href="https://github.com/adramelech/MyXterm/issues/213">#213</a>)。</li>
+<li>全コマンドのログ記録 (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>)。</li>
+<li>設定での完全なキー割り当て変更 (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>)。</li>
+</ul>
+<p>iOS と Android 向けモバイルアプリはデスクトップ版が安定し、機能が揃った後に対応します。</p>
+<h2 id="報告者からの回答待ち">報告者からの回答待ち</h2>
+<p>0.1.2 の 3 件の修正について、報告してくださった方からの確認が必要です。SSH パスワードによるサインイン (<a href="https://github.com/adramelech/MyXterm/issues/208">#208</a>)、COM ポートのフリーズ (<a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>)、小画面でのウィンドウ (<a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>)。0.1.2 で動作するようになりましたか？ Issue に短いコメントを添えていただくだけで十分です。</p>
+<h2 id="未検証">未検証</h2>
+<p>0.1.3 のほとんどの項目は自動テストのみです。公開前に Windows と Linux で手動テストを行います。それまで未検証として扱ってください。</p>
+<h2 id="フィードバックをお寄せください">フィードバックをお寄せください</h2>
+<p>問題や不足があれば、<a href="https://github.com/adramelech/MyXterm/issues">Issue を作成</a>するか、<a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> を始めてください。通常は数時間から数日で修正します。</p>
+<nav class="post-nav" aria-label="その他のニュース"><a href="/ja/news/myxterm-0-1-2-mouse-and-jump-hosts" rel="prev">以前の記事: MyXterm 0.1.2: mc と vim のマウス操作、踏み台ホストの維持</a> <a href="/ja/news/myxterm-0-1-3" rel="next">新しい記事: MyXterm 0.1.3: Windows 10 1809 のタイトルバー、フォント、独自配色</a> <a href="/ja/news">すべてのニュース</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/news/user-requests-after-0-1-2" hreflang="en" lang="en">English</a></li><li><a href="/ar/news/user-requests-after-0-1-2" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/news/user-requests-after-0-1-2" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/user-requests-after-0-1-2" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/user-requests-after-0-1-2" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/user-requests-after-0-1-2" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/news/user-requests-after-0-1-2" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/news/user-requests-after-0-1-2" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/user-requests-after-0-1-2" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/news/user-requests-after-0-1-2" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/news/user-requests-after-0-1-2" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/news/user-requests-after-0-1-2" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/news/user-requests-after-0-1-2" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-13">2026/12/13</time></p>
+    </div>
+  </footer>
+</body>
+</html>

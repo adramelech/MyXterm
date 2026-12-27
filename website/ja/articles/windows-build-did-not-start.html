@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>クリーンな Windows で Windows ビルドが起動しなかった理由 | MyXterm</title>
+  <meta name="description" content="Windows ダウンロードがクリーンな Windows Server で 0xC0000135 で終了。RUSTFLAGS が +crt-static を上書きした経緯、CI が見逃した理由、追加したチェック。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/windows-build-did-not-start">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/windows-build-did-not-start">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="クリーンな Windows で Windows ビルドが起動しなかった理由 | MyXterm">
+  <meta property="og:description" content="Windows ダウンロードがクリーンな Windows Server で 0xC0000135 で終了。RUSTFLAGS が +crt-static を上書きした経緯、CI が見逃した理由、追加したチェック。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/windows-build-did-not-start">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="クリーンな Windows で Windows ビルドが起動しなかった理由 | MyXterm">
+  <meta name="twitter:description" content="Windows ダウンロードがクリーンな Windows Server で 0xC0000135 で終了。RUSTFLAGS が +crt-static を上書きした経緯、CI が見逃した理由、追加したチェック。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "クリーンな Windows での Windows ビルド", "item": "https://myxterm.org/ja/articles/windows-build-did-not-start"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "クリーンな Windows で Windows ビルドが起動しなかった理由", "description": "Windows ダウンロードがクリーンな Windows Server で 0xC0000135 で終了。RUSTFLAGS が +crt-static を上書きした経緯、CI が見逃した理由、追加したチェック。", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/windows-build-did-not-start", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/windows-build-did-not-start" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/windows-build-did-not-start" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/windows-build-did-not-start" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/windows-build-did-not-start" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/windows-build-did-not-start" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/windows-build-did-not-start" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/windows-build-did-not-start" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/windows-build-did-not-start" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/windows-build-did-not-start" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/windows-build-did-not-start" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/windows-build-did-not-start" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/windows-build-did-not-start" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / クリーンな Windows での Windows ビルド</p>
+      <article class="doc guide">
+      <h1>クリーンな Windows で Windows ビルドが起動しなかった理由</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-01">2026/12/01</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>要点。</strong> リリースワークフローがビルドしたすべての Windows ダウンロードは <code>VCRUNTIME140.dll</code> を必要としていました。そのため Visual C++ 再頒布可能パッケージをインストールしていない Windows では画面描画前に 0xC0000135 で終了しました。<code>.cargo/config.toml</code> では静的 C ランタイムを要求していましたが、リリースワークフローが <code>RUSTFLAGS</code> を設定したため、Cargo が設定ファイル内のフラグを無視しました。ビルドマシンには再頒布可能パッケージがインストール済みだったため CI は検出できませんでした。2026 年 11 月 30 日にパッケージのないラボサーバーで検出されました。</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#symptom">症状</a></li><li><a href="#cause">原因</a></li><li><a href="#ci">CI が成功だった理由</a></li><li><a href="#fix">修正</a></li><li><a href="#after">修正後</a></li><li><a href="#lessons">テスト方法の変更点</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="symptom">症状</h2>
+      <p>2026 年 11 月 30 日、Mac から SSH 経由で Windows を検証できるよう、ラボの Windows Server 2022 仮想マシン（ビルド 20348）に OpenSSH Server を設定しました。最初に最新のリリースビルドのポータブル zip を実行しました。<code>myxterm.exe --version</code> は何も出力せずコード 0xC0000135 で終了しました。<code>--self-check</code> も同じでした。</p>
+      <p>0xC0000135 は <code>STATUS_DLL_NOT_FOUND</code> です。Windows がプログラムのインポートする DLL を読み込めず、プログラムの最初の行にさえ到達しませんでした。<code>myxterm.exe</code> のインポートテーブルには Visual C++ 再頒布可能パッケージに含まれる Microsoft C ランタイムの <code>VCRUNTIME140.dll</code> が記載されていました。新規 Windows Server にはこの DLL がありません。zip、MSI、Store パッケージは同じ exe を含むため、3 種類すべてが影響を受けました。</p>
+      <p class="small muted">PowerShell はこの終了コードを <code>-1073741515</code> と表示します。同じ 32 ビットを符号付き数値として読み取ったものです。</p>
+
+      <h2 id="cause">原因：1 つの環境変数</h2>
+      <p>MSVC ツールチェーンで Windows 向けにビルドした Rust プログラムは、<code>+crt-static</code> を要求しない限り C ランタイムを動的リンクします <a class="src" href="#s-rust-crt">[3]</a>。私たちは <code>.cargo/config.toml</code> で要求していました。</p>
+      <pre data-i18n="skip"><code>[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]</code></pre>
+      <p>リリースワークフローでは警告をビルド失敗とするため、すべてのジョブに <code>RUSTFLAGS: -D warnings</code> を設定します。Cargo が追加コンパイラーフラグを取得するのは 1 つの情報源のみです。<code>RUSTFLAGS</code> が設定されていると、設定ファイル内の <code>rustflags</code> はマージされず無視されます <a class="src" href="#s-cargo-config">[4]</a>。したがってリリースビルドは <code>-D warnings</code> だけでコンパイルされ、C ランタイムを DLL としてリンクしました。</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgw-title dgw-desc" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgw-title">静的 C ランタイムのフラグが失われた箇所</title>
+          <desc id="dgw-desc">Cargo はワークフローの RUSTFLAGS を使用し、.cargo/config.toml の rustflags を無視します。その結果 exe は VCRUNTIME140.dll をインポートします。Visual C++ 再頒布可能パッケージがあるビルドマシンでは起動し、クリーンな Windows では失敗します。</desc>
+          <defs><marker id="dgw-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="20" width="320" height="64" rx="8"/>
+          <text class="dg-mono" x="36" y="46" data-i18n="skip">.cargo/config.toml</text>
+          <text class="dg-small" x="36" y="70">+crt-static を要求：無視</text>
+          <rect class="dg-accent" x="380" y="20" width="320" height="64" rx="8"/>
+          <text class="dg-mono" x="396" y="46" data-i18n="skip">RUSTFLAGS="-D warnings"</text>
+          <text class="dg-small" x="396" y="70">リリースワークフローで設定：使用</text>
+          <line class="dg-line" x1="540" y1="84" x2="400" y2="122" marker-end="url(#dgw-ah)"/>
+          <line class="dg-dash" x1="180" y1="84" x2="320" y2="122"/>
+          <rect class="dg-box" x="200" y="124" width="320" height="56" rx="8"/>
+          <text class="dg-mono" x="216" y="148" data-i18n="skip">myxterm.exe</text>
+          <text class="dg-small" x="216" y="170">VCRUNTIME140.dll をインポート</text>
+          <line class="dg-line" x1="300" y1="180" x2="190" y2="220" marker-end="url(#dgw-ah)"/>
+          <line class="dg-line" x1="420" y1="180" x2="530" y2="220" marker-end="url(#dgw-ah)"/>
+          <rect class="dg-ok" x="20" y="222" width="320" height="60" rx="8"/>
+          <text class="dg-ok-text" x="36" y="248">ビルドマシン：起動</text>
+          <text class="dg-small" x="36" y="270">再頒布可能パッケージがインストール済み</text>
+          <rect class="dg-prod" x="380" y="222" width="320" height="60" rx="8"/>
+          <text class="dg-prod-text" x="396" y="248">クリーンな Windows：0xC0000135</text>
+          <text class="dg-small" x="396" y="270">システムに VCRUNTIME140.dll がない</text>
+        </svg>
+        <figcaption>設定ファイルのフラグが環境変数に負け、移行先のランタイムがないマシンだけが問題を検出できました。</figcaption>
+      </figure>
+      <p>私たちはこの落とし穴を知っていました。2 日前の 11 月 28 日、同じラボサーバーでの初回実行は <q>VCRUNTIME140.dll was not found</q> で失敗していました。その修正（コミット <a href="https://github.com/adramelech/MyXterm/commit/ae3070e">ae3070e</a>）で設定ファイル、メイン CI ワークフロー、リリースワークフローの <code>RUSTFLAGS</code> にフラグを追加し、exe が DLL をインポートし続ける場合はメイン CI を失敗させるようにしました。同日、.deb、.rpm、AppImage、.dmg、.msi パッケージを追加するリリースワークフローの書き換え（コミット <a href="https://github.com/adramelech/MyXterm/commit/503740a">503740a</a>）が <code>RUSTFLAGS</code> 行を単純な <code>-D warnings</code> に置き換えました。リリースワークフローにはインポート検査がなく、何も失敗しませんでした。</p>
+
+      <h2 id="ci">CI が成功だった理由</h2>
+      <p>リリースワークフローは exe を実際に起動していました。ビルド後に Windows ランナー上で <code>myxterm.exe --version</code> を実行しました。ホスト型 Windows ランナーには Visual C++ 再頒布可能パッケージがあるため、成功しました。すべてのランタイムがあるマシンでの起動テストは、何もないマシンでの動作をほとんど証明しません。</p>
+
+      <h2 id="fix">修正</h2>
+      <p>2026 年 11 月 30 日にマージされたプルリクエスト #48 <a class="src" href="#s-pr48">[1]</a> は、<code>release-build.yml</code> の 2 点を変更しました。</p>
+      <ul>
+        <li>Windows のリリースビルドが <code>-D warnings</code> の横にフラグを自ら <code>RUSTFLAGS</code> に追加する。</li>
+        <li>パッケージ化ステップで <code>myxterm.exe</code> または RDP ヘルパーに <code>VCRUNTIME140.dll</code> の記載が残っている場合は失敗する。exe を実行する必要がないため、ランナーにインストールされているランタイムで問題が隠れることはありません。</li>
+      </ul>
+      <pre data-i18n="skip"><code>if [[ "$RUNNER_OS" == Windows ]]; then
+  export RUSTFLAGS="$RUSTFLAGS -C target-feature=+crt-static"
+fi
+...
+for exe in target/release/myxterm.exe target/release/myxterm-rdp-engine.exe; do
+  if [ -f "$exe" ] &amp;&amp; grep -a -i -q 'vcruntime140\.dll' "$exe"; then
+    echo "::error::$exe imports VCRUNTIME140.dll: it would not start on a clean Windows"; exit 1
+  fi
+done</code></pre>
+      <p>バイナリから DLL 名を探す方法は粗いですが、メイン CI ですでに実施していた検査と同じで、ランナーに追加ツールを必要としません。また失敗する方向が適切です。誤検知ならリリースが停止し、見落としが無言で通過することはありません。</p>
+
+      <h2 id="after">修正後</h2>
+      <p>同じラボサーバーでプルリクエストのビルドを実行しました <a class="src" href="#s-lab">[2]</a>。</p>
+      <ul>
+        <li><code>--version</code> は終了コード 0。</li>
+        <li><code>--self-check</code> はサインイン済みデスクトップセッションで 7 件中 7 件の検査に合格しました。RDP ヘルパーの起動、資格情報マネージャーのテスト項目の保存、読み戻し、削除を含みます。</li>
+        <li>SSH 鍵でログインすると、資格情報マネージャーの検査は <code>ERROR_NO_SUCH_LOGON_SESSION</code> で失敗します。Windows は鍵を使ったネットワークログオンに資格情報保管庫を提供しないため、MyXterm はそこで機密情報を保存することを拒否し、ファイルにもフォールバックしません。意図した動作であり、どう表示されるかも確認できました。</li>
+      </ul>
+
+      <h2 id="lessons">テスト方法の変更点</h2>
+      <ul>
+        <li><strong>クリーンなマシンをテスト構成に含める。</strong> ラボの Windows サーバーには Visual C++ 再頒布可能パッケージがなく、この検査のために未導入のままにします。</li>
+        <li><strong>修正のテストはバグの混入した配布元に置く。</strong> 11 月 28 日の修正ではメイン CI にのみインポート検査を追加しました。ダウンロードはリリースワークフローから提供されるため、回帰がそこをすり抜けました。現在は両方のワークフローで検査します。</li>
+        <li><strong>ランナーではなく成果物を検査する。</strong> インポート検査は配布するものを確認します。ビルドマシンでの起動はスモークテストであり、動作を証明するものではありません。</li>
+        <li><strong>上書き可能な設定にはテストが必要。</strong> 環境変数が無断で置き換えられる設定ファイルのフラグについて、必要なのは近くのコメントだけでなく出力の検査です。</li>
+      </ul>
+      <p>修正まではリリースワークフローのすべての Windows ダウンロードにバグがありました。試したものが起動しなかった場合は、修正後のすべてのビルドに修正が適用されています。<a href="/ja/download-windows">Windows ダウンロードページ</a>にあります。</p>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">2026 年 12 月 1 日確認。プルリクエスト、コミット、ラボログは MyXterm リポジトリにあります。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pr48">プルリクエスト #48、<q>Windows リリースビルドで再び Visual C++ ランタイムが不要に</q>：<a href="https://github.com/adramelech/MyXterm/pull/48">github.com/adramelech/MyXterm/pull/48</a>、コミット <a href="https://github.com/adramelech/MyXterm/commit/c3cc388">c3cc388</a></li>
+        <li id="s-lab">2026 年 11 月 30 日のラボログ、第 1 節：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
+        <li id="s-rust-crt">The Rust Reference、静的・動的 C ランタイム：<a href="https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes">doc.rust-lang.org/reference/linkage.html</a></li>
+        <li id="s-cargo-config">The Cargo Book、設定、<code>build.rustflags</code>：<a href="https://doc.rust-lang.org/cargo/reference/config.html#buildrustflags">doc.rust-lang.org/cargo/reference/config.html</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-01">2026/12/01</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/windows-build-did-not-start" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/windows-build-did-not-start" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/windows-build-did-not-start" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/windows-build-did-not-start" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/windows-build-did-not-start" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/windows-build-did-not-start" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/windows-build-did-not-start" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/windows-build-did-not-start" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/windows-build-did-not-start" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/windows-build-did-not-start" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/windows-build-did-not-start" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/windows-build-did-not-start" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/windows-build-did-not-start" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Microsoft、Windows、Windows Server、Visual C++、PowerShell は Microsoft Corporation の商標です。Rust と Cargo は Rust Foundation の商標です。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-01">2026/12/01</time></p>
+    </div>
+  </footer>
+</body>
+</html>

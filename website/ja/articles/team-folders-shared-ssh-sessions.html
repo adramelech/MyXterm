@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>パスワードを共有せず SSH セッションをチームで共有 | MyXterm</title>
+  <meta name="description" content="チーム全体で1つのサーバー一覧を利用。git の ssh 設定、または MyXterm のチームフォルダー。共有対象と非共有対象、確認、制限を解説。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/team-folders-shared-ssh-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/team-folders-shared-ssh-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="パスワードを共有せず SSH セッションをチームで共有 | MyXterm">
+  <meta property="og:description" content="チーム全体で1つのサーバー一覧を利用。git の ssh 設定、または MyXterm のチームフォルダー。共有対象と非共有対象、確認、制限を解説。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/team-folders-shared-ssh-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="パスワードを共有せず SSH セッションをチームで共有 | MyXterm">
+  <meta name="twitter:description" content="チーム全体で1つのサーバー一覧を利用。git の ssh 設定、または MyXterm のチームフォルダー。共有対象と非共有対象、確認、制限を解説。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "チームフォルダー", "item": "https://myxterm.org/ja/articles/team-folders-shared-ssh-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "パスワードを共有せずに SSH セッションをチームと共有", "description": "チーム全体で1つのサーバー一覧を利用。git の ssh 設定、または MyXterm のチームフォルダー。共有対象と非共有対象、確認、制限を解説。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/team-folders-shared-ssh-sessions", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "同僚と SSH セッションを共有するには？", "acceptedAnswer": {"@type": "Answer", "text": "チーム全員が参照する場所に名前とアドレスを置き、パスワードは含めません。プライベート git リポジトリ内の ssh 設定や、ファイルに署名しアドレス変更時に接続前の確認を行う MyXterm のチームフォルダーが使えます。"}}, {"@type": "Question", "name": "チームフォルダーにパスワードは含まれますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。パスワード、鍵、ワンタイムコードは各コンピューターのシステムキーチェーンに残り、各自の資格情報でサインインします。"}}, {"@type": "Question", "name": "サーバーやアカウントは必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。MyXterm はチームが既に持っているフォルダーを使用し、アカウントはありません。"}}, {"@type": "Question", "name": "同僚が離れた場合はどうなりますか？", "acceptedAnswer": {"@type": "Answer", "text": "所有者が一覧から外すと、その人の変更は受け入れられなくなります。フォルダーへのアクセス権も解除してください。その人が知っているものやコンピューター上のものは残るため、使用していた鍵やパスワードは交換しましょう。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/team-folders-shared-ssh-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/team-folders-shared-ssh-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/team-folders-shared-ssh-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/team-folders-shared-ssh-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/team-folders-shared-ssh-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/team-folders-shared-ssh-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/team-folders-shared-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/team-folders-shared-ssh-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/team-folders-shared-ssh-sessions" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/team-folders-shared-ssh-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/team-folders-shared-ssh-sessions" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/team-folders-shared-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / チームフォルダー</p>
+      <article class="doc guide">
+      <h1>パスワードを共有せずに SSH セッションをチームと共有</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-27">2026/12/27</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論から言うと。</strong> 共有するのはサーバー一覧であり、認証手段ではありません。名前、アドレス、フォルダー、踏み台ホストを全員で利用し、各自の鍵やパスワードでサインインします。小規模チームなら git で ssh 設定を管理できます。MyXterm 1.0.0 にはチームフォルダーがあり、既存のチームフォルダー内の署名済みセッションファイルを、アカウントもサーバーも不要で利用できます。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-team-folders-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-team-folders-dark.webp"><img src="/assets/shots1120/v1-team-folders-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm の「設定」「チーム」。チームフォルダーと、そこから取得したセッションを表示。"></picture></a><figcaption>チームフォルダー。デモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#config">git 内の ssh 設定</a></li><li><a href="#myxterm">MyXterm のチームフォルダー</a></li><li><a href="#shared">共有される内容</a></li><li><a href="#moved">アドレスが変わったとき</a></li><li><a href="#people">誰が何を変更できるか</a></li><li><a href="#limits">制限</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="config">新しいツールなしで git に ssh 設定を保存</h2>
+      <pre data-i18n="skip"><code># ~/.ssh/config, first lines
+Include ~/work/ssh-hosts/config
+
+# ~/work/ssh-hosts/config, in the team's private repository
+Host web-02
+    HostName web-02.example.com
+    ProxyJump bastion.example.com</code></pre>
+      <p><code>Include</code> は別ファイルを自身の設定に読み込みます <a class="src" href="#s-config">[1]</a>。OpenSSH を使用するすべてのプログラムで動作します。弱点が2つあります。SSH しか認識せず、<code>ProxyCommand</code> と <code>Match exec</code> が手元でコマンドを実行するため、リポジトリに書き込める人は誰でもユーザーのコンピューターでプログラムを実行できるという点です <a class="src" href="#s-config">[1]</a>。</p>
+
+      <h2 id="myxterm">MyXterm のチームフォルダーの手順</h2>
+      <p data-i18n="fact">MyXterm は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）SSH クライアント兼接続マネージャーです。設定のチームでチームを作成するか参加するまで、チームフォルダーは無効です <a class="src" href="#s-mx">[2]</a>。</p>
+      <ol data-i18n="fact">
+        <li><strong>チームを作成…</strong>を選び、チームだけが開けるフォルダーを指定します。MyXterm が鍵を作成し、このコンピューターのキーチェーンに保持します。</li>
+        <li>セッション一覧の新しいフォルダーにセッションを追加し、それぞれの<strong>公開</strong>を押します。それまでは何も外に送られません。</li>
+        <li><strong>招待をコピー</strong>して、信頼できるチャットで送信します。シークレットは含まれません。正しいフォルダーであることを証明するものなので、フォルダー自体には入れないでください。</li>
+        <li>同僚は<strong>チームに参加…</strong>、フォルダーを選択して、招待を貼り付けます。</li>
+        <li>2人目の所有者を追加します。すべての所有者の鍵が失われた場合、チームを作り直す必要があります。</li>
+      </ol>
+
+      <h2 id="shared">共有されるものと共有されないもの</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">共有</th><th scope="col">内容</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">常に</th><td data-label="内容">名前、フォルダー、タイプ（SSH、Mosh、Telnet、RDP、VNC、Web）、ホスト、ポート、踏み台ホスト、環境、PROD マーク、ターミナルの種類などの設定</td></tr>
+            <tr><th scope="row">チェックした場合のみ</th><td data-label="内容">ユーザー名、メモ、Web アドレスの <code>?</code> より後ろの部分</td></tr>
+            <tr><th scope="row">共有しない</th><td data-label="内容">パスワード、鍵、ワンタイムコード、起動コマンド、プロキシコマンド、ポート転送、セッションログ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">ファイルは署名されますが暗号化されません。フォルダーを開ける人は名前とアドレスを読めるので、公開 git ホスティングは絶対に使わないでください。</p>
+
+      <h2 id="moved">アドレスが変わったとき</h2>
+      <p data-i18n="fact">共有一覧では、気付かないうちに誰かがアドレスを変更するリスクがあります。そこで MyXterm は2つのタイミングで確認します。新規セッションへの初回接続前には接続先と署名者を表示します。接続先が別のホスト、ポート、踏み台ホストに変わると、以前と新しい接続先を表示し、ユーザーが選択します。新しい方を選択した場合、旧ホスト用に追加した保存済みパスワード、起動コマンド、転送がそのセッションで無効化されます。</p>
+      <p data-i18n="fact">確認待ちの変更はステータスバーに件数が表示されます。チームの PROD マークはローカルコンピューターで解除できません。</p>
+
+      <h2 id="people">誰が何を変更できるか</h2>
+      <ul data-i18n="fact">
+        <li>フォルダーを開ける<strong>全員</strong>がセッションを使用し、自分のサインイン、色、ポート転送を追加できます。追加した部分は自分のコンピューターに保持されます。</li>
+        <li><strong>編集者</strong>はセッションを公開・削除します。</li>
+        <li><strong>所有者</strong>はメンバー一覧も変更します。誰かが離れたら一覧から削除し、フォルダーへのアクセス権も解除してください。</li>
+      </ul>
+
+      <h2 id="limits">制限事項</h2>
+      <ul data-i18n="fact">
+        <li>Windows と Linux の1台のコンピューター上のフォルダーで手動検証しました。コンピューター間のネットワーク共有、git サーバー、Dropbox、OneDrive、Nextcloud は未検証です。</li>
+        <li>git では自分でプルとプッシュを行います。MyXterm は git を実行しません。</li>
+        <li>ローカルシェル、シリアル回線、FTP、S3、およびプロキシ、ゲートウェイ、別のセッションを経由するセッションは共有できません。</li>
+        <li>MyXterm のポータブル版にはチームフォルダーがありません。Linux ではチームの作成や編集にキーチェーン（Secret Service）が必要です。</li>
+        <li>新規参加者のコンピューターはファイルが古いことを判断できません。初回接続前にアドレスを確認してください。</li>
+        <li>コピーは自分のセッションとなり、確認を行いません。例えばエクスポートして再インポートしたセッションが該当します。</li>
+        <li>チーム全体で使うパスワードはチーム向けパスワードマネージャーで管理しましょう。MyXterm は共有しません。</li>
+      </ul>
+      <p data-i18n="fact">関連記事：<a href="/ja/articles/what-is-a-connection-manager">接続マネージャーとは</a>、<a href="/ja/articles/wrong-production-server-ssh">誤った本番サーバーで作業しない方法</a>、<a href="/ja/features#backup">バックアップと同期</a>。</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-1">
+        <h3 id="faq-tfss-1">同僚と SSH セッションを共有するには？</h3>
+        <p>チーム全員が参照する場所に名前とアドレスを置き、パスワードは含めません。プライベート git リポジトリ内の ssh 設定や、ファイルに署名しアドレス変更時に接続前の確認を行う MyXterm のチームフォルダーが使えます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-2">
+        <h3 id="faq-tfss-2">チームフォルダーにパスワードは含まれますか？</h3>
+        <p>いいえ。パスワード、鍵、ワンタイムコードは各コンピューターのシステムキーチェーンに残り、各自の資格情報でサインインします。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-3">
+        <h3 id="faq-tfss-3">サーバーやアカウントは必要ですか？</h3>
+        <p>いいえ。MyXterm はチームが既に持っているフォルダーを使用し、アカウントはありません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-4">
+        <h3 id="faq-tfss-4">同僚が離れた場合はどうなりますか？</h3>
+        <p>所有者が一覧から外すと、その人の変更は受け入れられなくなります。フォルダーへのアクセス権も解除してください。その人が知っているものやコンピューター上のものは残るため、使用していた鍵やパスワードは交換しましょう。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて2026年12月27日閲覧。例のホストとアドレスにはドキュメント用アドレスと <code>example.com</code> を使用しています。MyXterm の情報はバージョン1.0.0の変更履歴、ユーザーガイド、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-config">OpenBSD マニュアル、ssh_config(5)：<code>Include</code>、<code>ProxyCommand</code>、<code>ProxyJump</code>、<code>Match exec</code>：<a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx">MyXterm ユーザーガイド、チームフォルダー：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TEAM_FOLDERS.md">docs/user/TEAM_FOLDERS.md</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/termius-securecrt-alternative">Termius、SecureCRT の代替</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/team-folders-shared-ssh-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/team-folders-shared-ssh-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/team-folders-shared-ssh-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/team-folders-shared-ssh-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/team-folders-shared-ssh-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/team-folders-shared-ssh-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/team-folders-shared-ssh-sessions" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/team-folders-shared-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/team-folders-shared-ssh-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/team-folders-shared-ssh-sessions" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/team-folders-shared-ssh-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/team-folders-shared-ssh-sessions" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/team-folders-shared-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

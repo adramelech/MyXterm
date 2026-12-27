@@ -89,7 +89,6 @@
 &lt;h3 id=&quot;correcciones&quot;&gt;Correcciones&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;macOS y Linux: cerrar una pestaña mientras su shell todavía arrancaba podía congelar todo el programa.&lt;/li&gt;
-&lt;li&gt;Windows portátil: la actualización desde el propio programa lo cerraba y no cambiaba nada (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;comparación-con-otros-programas&quot;&gt;Comparación con otros programas&lt;/h2&gt;
 &lt;ul&gt;
@@ -99,7 +98,7 @@
 &lt;h2 id=&quot;cómo-actualizar-desde-0-1-x&quot;&gt;Cómo actualizar desde 0.1.x&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;Descargar 1.0.0 desde la &lt;a href=&quot;https://myxterm.org/es/download&quot;&gt;página de descarga&lt;/a&gt;, o actualizar con Homebrew, Scoop o Chocolatey. La Microsoft Store puede tardar unos días más.&lt;/li&gt;
-&lt;li&gt;Copia portátil en Windows: la actualización desde el propio programa debería funcionar ahora, pero no se ha probado ninguna actualización real. Si no ocurre nada, conviene descargar 1.0.0 manualmente.&lt;/li&gt;
+&lt;li&gt;Copia portátil en Windows: la actualización desde el propio programa no funciona en 1.0.0. La &lt;a href=&quot;https://myxterm.org/es/news/myxterm-1-0-1&quot;&gt;1.0.1&lt;/a&gt; lo corrige.&lt;/li&gt;
 &lt;li&gt;Las sesiones y los ajustes se conservan. Una vez que 1.0.0 haya guardado las sesiones, es posible que 0.1.5 no pueda leerlas.&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;Habíamos anunciado esta versión como 0.1.6. No existe una 0.1.6.&lt;/p&gt;
@@ -194,6 +193,37 @@
 &lt;li&gt;Varios monitores funcionan en macOS y Windows, no en Linux. Los probamos en Windows 11, con dos monitores a través de esa puerta de enlace; en macOS solo tienen pruebas automatizadas. El equipo remoto debe tener Windows 8.1, Windows Server 2012 R2 o posterior.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;MyXterm 1.0.0 está en la &lt;a href=&quot;https://myxterm.org/es/download&quot;&gt;página de descarga&lt;/a&gt;. ¿Su puerta de enlace se comporta de otra manera? Se puede escribir en &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; o &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;abrir una incidencia&lt;/a&gt; con el texto de Detalles, sin nombres ni direcciones. Solemos corregir en cuestión de horas o días.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0.1: las copias portátiles de Windows ya se actualizan</title>
+    <id>tag:myxterm.org,2026-12-27:es/news/myxterm-1-0-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/es/news/myxterm-1-0-1"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0.1 corrige la actualización de una copia portátil en Windows desde el propio programa. Quién la necesita, cómo actualizar y qué se probó.</summary>
+    <content type="html">&lt;p&gt;Ya está disponible MyXterm 1.0.1, el mismo día que 1.0.0. Se publica sobre todo por un fallo: una &lt;strong&gt;copia portátil en Windows&lt;/strong&gt; no podía actualizarse desde el propio programa (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;qué-fallaba&quot;&gt;Qué fallaba&lt;/h2&gt;
+&lt;p&gt;Al iniciar la actualización, MyXterm se cerraba y volvía la versión anterior. El actualizador coloca primero los archivos nuevos en una carpeta de trabajo y después los pone en su sitio. Vaciaba esa carpeta antes de cada archivo, en lugar de una sola vez, así que solo quedaba el último y la actualización se detenía.&lt;/p&gt;
+&lt;p&gt;No se perdió nada. El programa seguía en la versión anterior, y las sesiones y los ajustes no se tocaban. En 1.0.0 habíamos escrito que esto estaba corregido, pero no lo habíamos probado con una actualización real. Lo hicimos el día de la publicación y encontramos el fallo.&lt;/p&gt;
+&lt;h2 id=&quot;a-quién-afecta&quot;&gt;¿A quién afecta?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Afecta&lt;/strong&gt; a quien usa el &lt;code&gt;.zip&lt;/code&gt; portátil en Windows.&lt;/li&gt;
+&lt;li&gt;El &lt;code&gt;.msi&lt;/code&gt;, la versión de Microsoft Store, Scoop, macOS y Linux no tienen este fallo.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;cómo-actualizar&quot;&gt;Cómo actualizar&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Elegir &lt;strong&gt;Ayuda &amp;gt; Buscar actualizaciones&lt;/strong&gt;. Funciona desde la 0.1.3, porque de la instalación se encarga ya la versión nueva.&lt;/li&gt;
+&lt;li&gt;O descargar el &lt;code&gt;.zip&lt;/code&gt; de la &lt;a href=&quot;https://myxterm.org/es/download&quot;&gt;página de descargas&lt;/a&gt; y descomprimirlo sobre los archivos anteriores. La carpeta &lt;code&gt;data&lt;/code&gt; debe quedarse donde está: contiene las sesiones.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;también-en-1-0-1&quot;&gt;También en 1.0.1&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Una actualización interrumpida, por ejemplo por un corte de luz, se deshace en el siguiente inicio.&lt;/li&gt;
+&lt;li&gt;Una copia sin el archivo &lt;code&gt;MyXterm.portable&lt;/code&gt; sigue así, de modo que encuentra sus sesiones.&lt;/li&gt;
+&lt;li&gt;Las carpetas de equipo rechazan una sesión cuyos hosts de salto oculten tabuladores o saltos de línea.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;qué-se-probó&quot;&gt;Qué se probó&lt;/h2&gt;
+&lt;p&gt;En Windows 11, con una cuenta de usuario normal y los paquetes reales, actualizamos copias de 0.1.3, 0.1.5 y 1.0.0. Todos los archivos eran nuevos, los datos seguían intactos y la versión anterior se conservó para poder volver atrás. No se probaron memorias USB con FAT o exFAT. La lista completa está en las &lt;a href=&quot;https://myxterm.org/es/docs/changelog#v1.0.1&quot;&gt;notas de la versión&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Gracias a quienes avisan de fallos como este. ¿La actualización se detiene en su equipo? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Abra un issue&lt;/a&gt; o escriba en &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. Solemos corregir en horas o días.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>MyXterm ya está en Microsoft Store</title>

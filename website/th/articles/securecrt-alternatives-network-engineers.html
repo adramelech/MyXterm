@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ตัวเลือกฟรีใช้แทน SecureCRT สำหรับวิศวกรเครือข่าย | MyXterm</title>
+  <meta name="description" content="ตัวเลือกฟรีใช้แทน SecureCRT สำหรับคอนโซลอนุกรม Telnet, log และคำสั่งไปยังหลายอุปกรณ์: PuTTY, Tabby, WindTerm, MobaXterm Home และ MyXterm">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/securecrt-alternatives-network-engineers">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/securecrt-alternatives-network-engineers">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/securecrt-alternatives-network-engineers">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ตัวเลือกฟรีใช้แทน SecureCRT สำหรับวิศวกรเครือข่าย | MyXterm">
+  <meta property="og:description" content="ตัวเลือกฟรีใช้แทน SecureCRT สำหรับคอนโซลอนุกรม Telnet, log และคำสั่งไปยังหลายอุปกรณ์: PuTTY, Tabby, WindTerm, MobaXterm Home และ MyXterm">
+  <meta property="og:url" content="https://myxterm.org/th/articles/securecrt-alternatives-network-engineers">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ตัวเลือกฟรีใช้แทน SecureCRT สำหรับวิศวกรเครือข่าย | MyXterm">
+  <meta name="twitter:description" content="ตัวเลือกฟรีใช้แทน SecureCRT สำหรับคอนโซลอนุกรม Telnet, log และคำสั่งไปยังหลายอุปกรณ์: PuTTY, Tabby, WindTerm, MobaXterm Home และ MyXterm">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "ตัวเลือกฟรีใช้แทน SecureCRT", "item": "https://myxterm.org/th/articles/securecrt-alternatives-network-engineers"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "ตัวเลือกฟรีใช้แทน SecureCRT สำหรับวิศวกรเครือข่าย", "description": "ตัวเลือกฟรีใช้แทน SecureCRT สำหรับคอนโซลอนุกรม Telnet, log และคำสั่งไปยังหลายอุปกรณ์: PuTTY, Tabby, WindTerm, MobaXterm Home และ MyXterm", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/securecrt-alternatives-network-engineers", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "มีตัวเลือกฟรีใช้แทน SecureCRT หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "มี สำหรับงานแบบโต้ตอบ PuTTY, Tabby, WindTerm และ electerm ฟรีและจัดการ SSH, Telnet และพอร์ตอนุกรม MobaXterm มีรุ่น Home ฟรีสำหรับ Windows จำกัด 12 เซสชัน MyXterm ฟรีและโอเพนซอร์สพร้อมพอร์ตอนุกรม Telnet และความปลอดภัย production ไม่มีตัวใดเทียบเท่าการเขียนสคริปต์ Python ของ SecureCRT"}}, {"@type": "Question", "name": "SecureCRT ราคาเท่าไร?", "acceptedAnswer": {"@type": "Answer", "text": "VanDyke ระบุ SecureCRT หนึ่งสัญญาอนุญาต $119 และ SecureCRT พร้อม SecureFX $129 ราคาต่อหน่วยลดลงตั้งแต่ 2 สัญญาอนุญาตขึ้นไป สัญญาอนุญาตไม่หมดอายุและรวมอัปเดตกับการสนับสนุนหนึ่งปี หลังจากนั้นเลือกต่ออายุได้ ไม่ต้องสมัครสมาชิก และทดลองใช้ 30 วันฟรี"}}, {"@type": "Question", "name": "เทอร์มินัลฟรีใดส่งคำสั่งเดียวไปยังหลายสวิตช์ได้?", "acceptedAnswer": {"@type": "Answer", "text": "WindTerm มี Sync Input, MobaXterm มีการเรียกใช้หลายเซสชัน และ Tabby ทำได้ด้วยปลั๊กอินชุมชน ทั้งหมดกระจายอินพุตไปยังเซสชันที่เปิดอยู่ MyXterm ยังมีการเรียกใช้คำสั่งบนหลายโฮสต์ที่เริ่มจากอุปกรณ์นำร่องและจัดกลุ่มผลแยกตามอุปกรณ์"}}, {"@type": "Question", "name": "MyXterm นำเข้าเซสชัน SecureCRT ของฉันได้ไหม?", "acceptedAnswer": {"@type": "Answer", "text": "นำเข้าเซสชัน SSH2 พร้อมโฟลเดอร์ โฮสต์ พอร์ต และผู้ใช้ จากไฟล์ส่งออก XML หรือโฟลเดอร์ Config ของ SecureCRT เซสชัน Telnet พอร์ตอนุกรม และประเภทอื่นถูกข้ามและนับ ไม่อ่านรหัสผ่านที่บันทึกไว้"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/securecrt-alternatives-network-engineers" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/securecrt-alternatives-network-engineers" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/securecrt-alternatives-network-engineers" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/securecrt-alternatives-network-engineers" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/securecrt-alternatives-network-engineers" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/securecrt-alternatives-network-engineers" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/securecrt-alternatives-network-engineers" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/securecrt-alternatives-network-engineers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/securecrt-alternatives-network-engineers" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/securecrt-alternatives-network-engineers" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/securecrt-alternatives-network-engineers" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/securecrt-alternatives-network-engineers" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/articles/">บทความ</a> / ตัวเลือกฟรีใช้แทน SecureCRT</p>
+      <article class="doc guide">
+      <h1>ตัวเลือกฟรีใช้แทน SecureCRT สำหรับวิศวกรเครือข่าย</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-04">04/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>คำตอบสั้นๆ</strong> สำหรับคอนโซลอนุกรม Telnet แท็บ และ log เซสชัน เครื่องมือฟรี เช่น PuTTY, Tabby, WindTerm และ MobaXterm Home ครอบคลุมงานส่วนใหญ่ที่วิศวกรเครือข่ายใช้ SecureCRT สิ่งที่ไม่มีตัวใดแทนได้คือการเขียนสคริปต์ Python ในตัวและ Command Manager ของ SecureCRT, MyXterm ตัวเลือกฟรีและโอเพนซอร์ส (Apache-2.0) ของเราเพิ่มความปลอดภัยของ production: ป้าย PROD ในทุกบานหน้าต่าง การป้องกันการวางหลายบรรทัด และวิธีเรียกใช้คำสั่งเดียวบนหลายอุปกรณ์โดยเริ่มจากเครื่องนำร่อง ยังไม่มีการเขียนสคริปต์ และรุ่นเสถียรล่าสุดคือ <data class="rel" value="v1.0.1">v1.0.1</data></p>
+      </div>
+
+      <p>เราสร้าง MyXterm จึงไม่ได้เป็นกลาง ข้อมูล SecureCRT มาจากหน้าเว็บของ VanDyke เอง ข้อมูลเครื่องมือฟรีมาจากเว็บไซต์หรือ repository ของเครื่องมือเหล่านั้น ทั้งหมดอ่านเมื่อ 4 ธันวาคม 2026 สิ่งที่ MyXterm มีระบุสถานะจาก <a href="/th/docs/features">รายการฟีเจอร์</a> ของเรา และสิ่งที่ยังไม่ได้สร้างจะถูกทำเครื่องหมาย <q>วางแผนไว้</q></p>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#crt">สิ่งที่ SecureCRT ให้คุณ</a></li><li><a href="#needs">สิ่งที่ต้องตรวจสอบในทางเลือก</a></li><li><a href="#table">เปรียบเทียบเครื่องมือฟรี</a></li><li><a href="#myxterm">MyXterm สำหรับงานเครือข่าย</a></li><li><a href="#not-yet">สิ่งที่ MyXterm ยังทำไม่ได้</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="crt">สิ่งที่ SecureCRT ให้คุณและราคา</h2>
+      <p data-i18n="fact">SecureCRT เป็นเทอร์มินัลของ VanDyke Software สำหรับ Windows, macOS และ Linux หน้าฟีเจอร์ระบุสิ่งที่ทำให้ได้รับความนิยมในทีมเครือข่าย <a class="src" href="#s-crt-features">[2]</a>: การเชื่อมต่ออนุกรมผ่านพอร์ต COM, Telnet, Telnet/TLS บน Windows, SSH1 และ SSH2, เซสชันในโฟลเดอร์ซ้อนกันพร้อมเปิดทั้งโฟลเดอร์ในแท็บด้วยคลิกเดียว หน้าต่าง Command ที่ส่งบรรทัดไปยังเซสชันที่กำลังใช้งาน ทุกเซสชัน หรือกลุ่มแท็บ แถบปุ่มและ Command Manager สำหรับคำสั่งที่ใช้ซ้ำ log เซสชันที่เริ่มได้เมื่อเชื่อมต่อ การเน้นคำสำคัญ และเขียนสคริปต์ด้วย Python, VBScript, JScript หรือ PerlScript</p>
+      <p data-i18n="fact">VanDyke จำหน่ายสัญญาอนุญาตมาตรฐาน ไม่ใช่สมัครสมาชิก SecureCRT หนึ่งสัญญาอนุญาต $119 ราคาต่อหน่วยลดลงตั้งแต่ 2 สัญญาอนุญาตขึ้นไป และ SecureCRT พร้อม SecureFX ราคา $129 สัญญาอนุญาตไม่หมดอายุ รวมอัปเดตและการสนับสนุนหนึ่งปี หลังจากนั้นต่ออายุเป็นทางเลือก และอัปเดตที่ติดตั้งหลังผ่านปีโดยไม่ต่ออายุจะกลับสู่โหมดทดลอง ทุกรุ่นทดลองใช้ฟรีได้ 30 วัน <a class="src" href="#s-crt-pricing">[1]</a> <a class="src" href="#s-crt">[3]</a></p>
+      <p>เป็นราคาที่สมเหตุสมผลสำหรับเครื่องมือที่พัฒนาเต็มที่ แต่ทีมยังมองหาทางเลือกฟรีเมื่อสัญญาอนุญาตต่อวิศวกรมีต้นทุนที่อธิบายยาก เมื่อผู้รับเหมาต้องใช้การตั้งค่าเดียวกัน หรือเมื่อต้องการโอเพนซอร์ส</p>
+
+      <h2 id="needs">สิ่งที่ต้องตรวจสอบในทางเลือกฟรี</h2>
+      <ul>
+        <li><strong>คอนโซลอนุกรม</strong> พอร์ต COM หรือ <code>/dev/ttyUSB0</code> การตั้งค่าสายสัญญาณ และ BREAK จริงสำหรับการกู้คืนรหัสผ่านบนเราเตอร์</li>
+        <li><strong>Telnet</strong> สำหรับเซิร์ฟเวอร์คอนโซล โปรแกรมจำลองใน lab และอุปกรณ์เก่า ระบุชัดว่าไม่เข้ารหัส</li>
+        <li><strong>เซสชันจำนวนมาก</strong> อุปกรณ์หลายร้อยรายการในโฟลเดอร์ ตัวกรองหา hostname ขณะพิมพ์ และวิธีเปิดทั้งโฟลเดอร์พร้อมกัน</li>
+        <li><strong>คำสั่งเดียวไปยังหลายอุปกรณ์</strong> กระจายการพิมพ์เหมาะกับเครื่องคล้ายกัน 3 ตัว สำหรับการเปลี่ยนแปลง คุณต้องการรายการ อุปกรณ์นำร่องก่อน และผลลัพธ์แยกตามอุปกรณ์</li>
+        <li><strong>log</strong> log เซสชันที่เริ่มเมื่อเชื่อมต่อ ตั้งชื่อให้หาในทิกเก็ตการเปลี่ยนแปลงได้ และมีตราประทับเวลาในทุกบรรทัด</li>
+        <li><strong>การเขียนสคริปต์</strong> หากทีมพึ่งสคริปต์ SecureCRT ให้ตรวจข้อนี้ก่อน เป็นจุดที่เครื่องมือฟรีแตกต่างกันมาก</li>
+        <li><strong>ความปลอดภัย production</strong> เมื่อ 40 แท็บดูเหมือนกัน เครื่องมือควรทำให้แท็บ production ดูต่างออกไป และหยุดบล็อกการกำหนดค่าที่วางก่อนส่งถึง core switch</li>
+      </ul>
+      <p><a href="/th/docs/guides/network-engineer-ssh-serial-telnet">คู่มือสำหรับวิศวกรเครือข่าย</a> ลงลึกทุกเรื่องเหล่านี้: การตั้งค่าคอนโซล อัลกอริทึม SSH รุ่นเก่า pager และการทดสอบแบบนำร่อง</p>
+
+      <h2 id="table">เปรียบเทียบเครื่องมือฟรี</h2>
+      <p data-i18n="fact">อ่านเว็บไซต์หรือ repository ของแต่ละโครงการเมื่อ 4 ธันวาคม 2026 ตัวเลขลิงก์ไปยัง <a href="#sources">แหล่งที่มา</a> "ไม่ระบุ" หมายถึงหน้าที่อ่านไม่ได้บอก ไม่ใช่ว่าไม่มีฟีเจอร์ ชื่อเครื่องมือลิงก์ไปยังการเปรียบเทียบกับ MyXterm แบบละเอียด</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="ตัวเลือกฟรีใช้แทน SecureCRT ตามสัญญาอนุญาต แพลตฟอร์ม พอร์ตอนุกรม Telnet คำสั่งไปยังหลายเซสชัน และ log เซสชัน" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">เครื่องมือ</th><th scope="col">ใบอนุญาต</th><th scope="col">ทำงานบน</th><th scope="col">พอร์ตอนุกรมและ Telnet</th><th scope="col">คำสั่งไปยังหลายเซสชัน</th><th scope="col">log ของเซสชัน</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/th/putty-alternative">PuTTY</a></th><td data-label="ใบอนุญาต">ฟรี MIT <a class="src" href="#s-putty">[4]</a></td><td data-label="ทำงานบน">Windows และ Unix <a class="src" href="#s-putty">[4]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-putty">[4]</a></td><td data-label="คำสั่งไปยังหลายเซสชัน">ไม่ระบุ</td><td data-label="log ของเซสชัน">มี พร้อมตัวเลือกชื่อไฟล์ <a class="src" href="#s-putty">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/th/tabby-alternative">Tabby</a></th><td data-label="ใบอนุญาต">ฟรี MIT <a class="src" href="#s-tabby">[5]</a></td><td data-label="ทำงานบน">Windows, macOS, Linux <a class="src" href="#s-tabby">[5]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-tabby">[5]</a></td><td data-label="คำสั่งไปยังหลายเซสชัน">ผ่านปลั๊กอินชุมชน ไปยังหนึ่งแท็บหรือทุกแท็บ <a class="src" href="#s-tabby">[5]</a></td><td data-label="log ของเซสชัน">ผ่านปลั๊กอิน <a class="src" href="#s-tabby">[5]</a></td></tr>
+            <tr><th scope="row"><a href="/th/windterm-alternative">WindTerm</a></th><td data-label="ใบอนุญาต">ฟรี รวมถึงใช้เชิงพาณิชย์ เปิดซอร์สบางส่วน <a class="src" href="#s-windterm">[6]</a></td><td data-label="ทำงานบน">Windows, macOS, Linux <a class="src" href="#s-windterm">[6]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-windterm">[6]</a></td><td data-label="คำสั่งไปยังหลายเซสชัน">Sync Input <a class="src" href="#s-windterm">[6]</a></td><td data-label="log ของเซสชัน">ด้วยตนเองและอัตโนมัติ <a class="src" href="#s-windterm">[6]</a></td></tr>
+            <tr><th scope="row"><a href="/th/mobaxterm-alternative">MobaXterm</a> Home</th><td data-label="ใบอนุญาต">รุ่นฟรีสูงสุด 12 เซสชัน Professional $69 / 49€ ต่อผู้ใช้ <a class="src" href="#s-moba-dl">[7]</a></td><td data-label="ทำงานบน">Windows <a class="src" href="#s-moba">[8]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-moba">[8]</a></td><td data-label="คำสั่งไปยังหลายเซสชัน">เรียกใช้ในหลายเซสชันพร้อมกัน <a class="src" href="#s-moba">[8]</a></td><td data-label="log ของเซสชัน">ไม่ระบุ</td></tr>
+            <tr><th scope="row"><a href="/th/electerm-alternative">electerm</a></th><td data-label="ใบอนุญาต">ฟรี MIT <a class="src" href="#s-electerm">[9]</a></td><td data-label="ทำงานบน">Windows, macOS, Linux และมือถือ <a class="src" href="#s-electerm">[9]</a></td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่ <a class="src" href="#s-electerm">[9]</a></td><td data-label="คำสั่งไปยังหลายเซสชัน">ไม่ระบุ</td><td data-label="log ของเซสชัน">ไม่ระบุ</td></tr>
+            <tr><th scope="row">MyXterm (<data class="rel" value="v1.0.1">v1.0.1</data>)</th><td data-label="ใบอนุญาต">ฟรี Apache-2.0 มีรุ่นเดียว</td><td data-label="ทำงานบน">macOS, Windows, Linux</td><td data-label="พอร์ตอนุกรมและ Telnet">ทั้งคู่</td><td data-label="คำสั่งไปยังหลายเซสชัน">เรียกใช้บน N โฮสต์พร้อมอุปกรณ์นำร่อง พิมพ์ลงทุกบานหน้าต่างของแท็บ</td><td data-label="log ของเซสชัน">แม่แบบ ตราประทับเวลา หมุนเวียนไฟล์ แจ้งความล้มเหลวอย่างชัดเจน</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">เครื่องมือฟรีข้างต้นไม่มีตัวใดระบุการเขียนสคริปต์ Python ในตัวเทียบเท่าของ SecureCRT, Tabby มีสคริปต์เข้าสู่ระบบสำหรับ SSH <a class="src" href="#s-tabby">[5]</a> ส่วน MobaXterm บันทึกมาโคร โดยมี 4 มาโครในรุ่น Home <a class="src" href="#s-moba">[8]</a> <a class="src" href="#s-moba-dl">[7]</a> หากสคริปต์เป็นงานประจำวันหลัก ให้ใช้ SecureCRT สำหรับงานนั้นต่อไปหรือย้ายงานไปยังเครื่องมืออัตโนมัติเฉพาะทาง</p>
+
+      <h2 id="myxterm">MyXterm สำหรับงานเครือข่าย</h2>
+      <p data-i18n="fact">MyXterm เป็นเทอร์มินัลและตัวจัดการการเชื่อมต่อฟรี โอเพนซอร์ส (Apache-2.0) สำหรับ macOS, Windows และ Linux ไม่มีการแบ่งรุ่นและไม่มีคีย์สัญญาอนุญาต สำหรับวิศวกรเครือข่าย สิ่งที่มีในปัจจุบัน:</p>
+      <ul data-i18n="fact">
+        <li><strong>คอนโซลอนุกรม</strong> พร้อมการตั้งค่าสายสัญญาณ BREAK และค่าที่ตั้งไว้สำหรับ Cisco, Juniper, Arista และ FortiGate ทดสอบบนคู่พอร์ตเสมือน ยังไม่ทดสอบอะแดปเตอร์ USB จริง</li>
+        <li><strong>Telnet</strong> ในแท็บที่มีแถบ <q>TELNET · ไม่เข้ารหัส</q></li>
+        <li><strong>เซสชันจำนวนมาก:</strong> โครงสร้างต้นไม้เซสชันพร้อมโฟลเดอร์และแท็ก PROD, STG และ LAB ออกแบบสำหรับ 10,000+ เซสชัน เปิดทั้งโฟลเดอร์พร้อมกัน โดยถามเมื่อเกิน 10 แท็บและเปิดโฮสต์ production โดยไม่เชื่อมต่อ นำเข้าเซสชัน SSH2 จาก SecureCRT พร้อมโฟลเดอร์</li>
+        <li><strong>คำสั่งเดียว หลายอุปกรณ์:</strong> การเรียกใช้คำสั่งบนหลายโฮสต์แสดงตัวอย่าง เริ่มจากโฮสต์นำร่อง และจัดกลุ่มผลตามเอาต์พุตที่เหมือนกัน สำหรับงานแบบโต้ตอบ การพิมพ์ไปถึงทุกบานหน้าต่างของแท็บ และแท็บที่มีบานหน้าต่าง PROD ต้องยืนยันครั้งที่สอง</li>
+        <li><strong>log เซสชัน</strong> พร้อมแม่แบบชื่อ ตราประทับเวลา และการหมุนเวียนไฟล์ เมื่อดิสก์เต็ม การเขียน log แจ้งความล้มเหลวชัดเจนและหยุดอินพุตแทนการสูญเสียบรรทัดเงียบๆ การเน้นคำสำคัญมีชุดในตัวสำหรับอุปกรณ์เครือข่าย</li>
+        <li><strong>ไฟล์:</strong> SFTP บนการเชื่อมต่อของแท็บเอง SCP สำหรับอุปกรณ์ที่ไม่มี SFTP และ ZMODEM ผ่าน SSH, Telnet และพอร์ตอนุกรม</li>
+      </ul>
+      <h3 id="prod">ความปลอดภัย production</h3>
+      <p data-i18n="fact">นี่คือส่วนที่เราให้ความสำคัญมากที่สุด ทุกบานหน้าต่างระยะไกลมีแถบระบุตัวตนที่แสดงโฮสต์และสภาพแวดล้อมแบบซ่อนไม่ได้ การวางข้อความที่มีตัวแบ่งบรรทัดต้องยืนยัน และบนโฮสต์ PROD ระบบป้องกันนี้เปิดเสมอ แผงคำสั่งระบุ <q>เชื่อมต่อกับ PROD</q> เป็นข้อความก่อนเปิดโฮสต์ และการส่งอินพุตหลายปลายทางไม่รวมบานหน้าต่าง PROD จนกว่าคุณยืนยัน</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-highlight-dark.png" aria-label="ดูหน้าต่างเต็ม: log เทอร์มินัลที่เน้นบรรทัด link-down ข้อผิดพลาด และการหมดเวลา"><img src="/assets/crops/highlight-detail.png" width="760" height="250" loading="lazy" decoding="async" alt="เอาต์พุตเทอร์มินัลพร้อมบรรทัดที่เน้น: อินเทอร์เฟซเปลี่ยนเป็น down ด้วยสีแดง BGP neighbour established ด้วยสีเขียว คำเตือนสีส้มอำพัน และข้อผิดพลาดหมดเวลา"></a><figcaption>การเน้นคำสำคัญใน MyXterm: ข้อผิดพลาด การเปลี่ยนสถานะ และคำเตือนโดดเด่นใน log ที่เลื่อนอยู่ ข้อมูลสาธิตจำลอง <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="not-yet">สิ่งที่ MyXterm ยังทำไม่ได้</h2>
+      <p>หากสิ่งใดต่อไปนี้เป็นส่วนหนึ่งของงานประจำวันของคุณ ให้ใช้ SecureCRT สำหรับงานนั้นต่อ</p>
+      <ul data-i18n="fact">
+        <li><strong>ไม่มีการเขียนสคริปต์</strong> ไม่มีอินเทอร์เฟซสคริปต์ Python หรือภาษาอื่น ไม่มีมาโครที่บันทึกจากการกระทำ และไม่มีสคริปต์ลงชื่อเข้าใช้ที่รอ prompt แล้วส่งคำสั่ง pager ตั้งแต่รุ่น 1.0.0 มีคำสั่งที่บันทึกไว้ (สนิปเพ็ต) และบรรทัดคำสั่งที่เปิดเซสชันที่บันทึกได้</li>
+        <li><strong>ไม่มีแถบปุ่มหรือ Command Manager</strong> การเรียกใช้คำสั่งบนหลายโฮสต์รองรับคำสั่งเฉพาะกิจ แต่คำสั่งที่บันทึกอยู่ในรายการ ไม่ได้อยู่บนปุ่ม</li>
+        <li><strong>อุปกรณ์เก่า:</strong> ไม่มี Telnet/TLS และไม่มี SSH-1 อนุญาตอัลกอริทึม SHA-1 และ cipher AES-CBC สำหรับหนึ่งเซสชันได้ แต่ไม่รองรับ 3DES และ DSA</li>
+        <li><strong>Telnet ผ่าน jump host</strong> และการวางช้าสำหรับคอนโซลอนุกรมมากับรุ่น 1.0.0 Jump host ต้องยอมรับคีย์หรือ agent ไม่ใช่เฉพาะรหัสผ่าน และทั้งคู่ยังไม่เคยลองกับอุปกรณ์เครือข่ายจริง ไม่มี XMODEM และ YMODEM มีเพียง ZMODEM</li>
+        <li><strong>ความพร้อมของโครงการ:</strong> รุ่นเสถียรล่าสุดของ MyXterm คือ <data class="rel" value="v1.0.1">v1.0.1</data> พอร์ตอนุกรมและ Telnet ยังไม่ได้ทดสอบบนอุปกรณ์เครือข่ายจริง รุ่น Windows และ Linux ยังไม่ลงลายเซ็นโค้ด และไม่มีสัญญาสนับสนุนจากผู้ผลิต มีเพียง GitHub issue</li>
+      </ul>
+      <p class="actions"><a class="btn btn-primary" href="/th/download">ดาวน์โหลด MyXterm</a> <a class="btn" href="/th/securecrt-alternative">เปรียบเทียบ SecureCRT กับ MyXterm</a></p>
+      <p>ราคา SecureCRT และเหตุผลที่ MyXterm ไม่ต้องมีคีย์สัญญาอนุญาต: <a href="/th/securecrt-license-key">กำลังหาคีย์สัญญาอนุญาต SecureCRT?</a></p>
+      <p><a href="/th/securecrt-alternative">เปรียบเทียบ SecureCRT</a> ยังอธิบายวิธีนำเข้าเซสชัน แจ้งเราว่าคุณต้องการอะไรจึงจะเปลี่ยนเครื่องมือได้ใน <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a></p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-1">
+        <h3 id="faq-ne-1">มีตัวเลือกฟรีใช้แทน SecureCRT หรือไม่?</h3>
+        <p>มี สำหรับงานแบบโต้ตอบ PuTTY, Tabby, WindTerm และ electerm ฟรีและจัดการ SSH, Telnet และพอร์ตอนุกรม MobaXterm มีรุ่น Home ฟรีสำหรับ Windows จำกัด 12 เซสชัน MyXterm ฟรีและโอเพนซอร์สพร้อมพอร์ตอนุกรม Telnet และความปลอดภัย production ไม่มีตัวใดเทียบเท่าการเขียนสคริปต์ Python ของ SecureCRT</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-2">
+        <h3 id="faq-ne-2">SecureCRT ราคาเท่าไร?</h3>
+        <p>VanDyke ระบุ SecureCRT หนึ่งสัญญาอนุญาต $119 และ SecureCRT พร้อม SecureFX $129 ราคาต่อหน่วยลดลงตั้งแต่ 2 สัญญาอนุญาตขึ้นไป สัญญาอนุญาตไม่หมดอายุและรวมอัปเดตกับการสนับสนุนหนึ่งปี หลังจากนั้นเลือกต่ออายุได้ ไม่ต้องสมัครสมาชิก และทดลองใช้ 30 วันฟรี</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-3">
+        <h3 id="faq-ne-3">เทอร์มินัลฟรีใดส่งคำสั่งเดียวไปยังหลายสวิตช์ได้?</h3>
+        <p>WindTerm มี Sync Input, MobaXterm มีการเรียกใช้หลายเซสชัน และ Tabby ทำได้ด้วยปลั๊กอินชุมชน ทั้งหมดกระจายอินพุตไปยังเซสชันที่เปิดอยู่ MyXterm ยังมีการเรียกใช้คำสั่งบนหลายโฮสต์ที่เริ่มจากอุปกรณ์นำร่องและจัดกลุ่มผลแยกตามอุปกรณ์</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-4">
+        <h3 id="faq-ne-4">MyXterm นำเข้าเซสชัน SecureCRT ของฉันได้ไหม?</h3>
+        <p>นำเข้าเซสชัน SSH2 พร้อมโฟลเดอร์ โฮสต์ พอร์ต และผู้ใช้ จากไฟล์ส่งออก XML หรือโฟลเดอร์ Config ของ SecureCRT เซสชัน Telnet พอร์ตอนุกรม และประเภทอื่นถูกข้ามและนับ ไม่อ่านรหัสผ่านที่บันทึกไว้</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านทั้งหมดเมื่อ 4 ธันวาคม 2026 ผู้ผลิตเปลี่ยนหน้าเว็บ ราคา และสัญญาอนุญาตได้ ตรวจสอบแหล่งที่มาก่อนตัดสินใจ</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-crt-pricing">ราคา VanDyke: <a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a></li>
+        <li id="s-crt-features">ฟีเจอร์ SecureCRT: <a href="https://www.vandyke.com/products/securecrt/features.html">vandyke.com/products/securecrt/features.html</a></li>
+        <li id="s-crt">หน้าผลิตภัณฑ์ SecureCRT: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
+        <li id="s-putty">หน้าหลัก สัญญาอนุญาต และคู่มือ PuTTY บท 3 และ 4: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a>, <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">licence.html</a>, <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">Chapter3.html</a>, <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">Chapter4.html</a></li>
+        <li id="s-tabby">Repository และ README ของ Tabby (ฟีเจอร์และรายการปลั๊กอิน): <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-windterm">Repository, README และรุ่น WindTerm: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-moba-dl">รุ่นและราคา MobaXterm: <a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
+        <li id="s-moba">หน้าหลักและฟีเจอร์ของ MobaXterm: <a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a>, <a href="https://mobaxterm.mobatek.net/features.html">mobaxterm.mobatek.net/features.html</a></li>
+        <li id="s-electerm">ที่เก็บโค้ดและ README ของ electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/securecrt-alternatives-network-engineers" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/securecrt-alternatives-network-engineers" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/securecrt-alternatives-network-engineers" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/securecrt-alternatives-network-engineers" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/securecrt-alternatives-network-engineers" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/securecrt-alternatives-network-engineers" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/securecrt-alternatives-network-engineers" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/securecrt-alternatives-network-engineers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/securecrt-alternatives-network-engineers" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/securecrt-alternatives-network-engineers" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/securecrt-alternatives-network-engineers" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/securecrt-alternatives-network-engineers" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/securecrt-alternatives-network-engineers" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, SecureFX, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden และ KeePassXC เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านี้ กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

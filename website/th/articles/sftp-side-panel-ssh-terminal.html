@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>แผง SFTP ข้างเทอร์มินัล SSH | MyXterm</title>
+  <meta name="description" content="เรียกดู แก้ไข และคัดลอกไฟล์ข้างเซสชัน SSH โดยไม่เข้าสู่ระบบซ้ำ: แผง SFTP ด้านข้างทำงานอย่างไร งานใดเร็วขึ้น และสิ่งที่ต้องตรวจ">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/sftp-side-panel-ssh-terminal">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/sftp-side-panel-ssh-terminal">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="แผง SFTP ข้างเทอร์มินัล SSH | MyXterm">
+  <meta property="og:description" content="เรียกดู แก้ไข และคัดลอกไฟล์ข้างเซสชัน SSH โดยไม่เข้าสู่ระบบซ้ำ: แผง SFTP ด้านข้างทำงานอย่างไร งานใดเร็วขึ้น และสิ่งที่ต้องตรวจ">
+  <meta property="og:url" content="https://myxterm.org/th/articles/sftp-side-panel-ssh-terminal">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="แผง SFTP ข้างเทอร์มินัล SSH | MyXterm">
+  <meta name="twitter:description" content="เรียกดู แก้ไข และคัดลอกไฟล์ข้างเซสชัน SSH โดยไม่เข้าสู่ระบบซ้ำ: แผง SFTP ด้านข้างทำงานอย่างไร งานใดเร็วขึ้น และสิ่งที่ต้องตรวจ">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "แผง SFTP ด้านข้าง", "item": "https://myxterm.org/th/articles/sftp-side-panel-ssh-terminal"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SFTP ข้างเทอร์มินัล SSH: แผงไฟล์ด้านข้างและวิธีใช้อย่างปลอดภัย", "description": "เรียกดู แก้ไข และคัดลอกไฟล์ข้างเซสชัน SSH โดยไม่เข้าสู่ระบบซ้ำ: แผง SFTP ด้านข้างทำงานอย่างไร งานใดเร็วขึ้น และสิ่งที่ต้องตรวจ", "datePublished": "2026-12-21", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/sftp-side-panel-ssh-terminal", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/sftp-side-panel-ssh-terminal" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/sftp-side-panel-ssh-terminal" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/sftp-side-panel-ssh-terminal" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/sftp-side-panel-ssh-terminal" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/sftp-side-panel-ssh-terminal" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/sftp-side-panel-ssh-terminal" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/sftp-side-panel-ssh-terminal" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/sftp-side-panel-ssh-terminal" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/sftp-side-panel-ssh-terminal" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/sftp-side-panel-ssh-terminal" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/sftp-side-panel-ssh-terminal" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/sftp-side-panel-ssh-terminal" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าแรก</a> / <a href="/th/articles/">บทความ</a> / แผง SFTP ด้านข้าง</p>
+      <article class="doc guide">
+      <h1>SFTP ข้างเทอร์มินัล SSH: แผงไฟล์ด้านข้างและวิธีใช้อย่างปลอดภัย</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-21">21/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p><strong>คำตอบสั้น ๆ</strong> แผง SFTP ด้านข้างแสดงรายการไฟล์ของเซิร์ฟเวอร์ที่เทอร์มินัล SSH เชื่อมต่ออยู่ผ่านการเชื่อมต่อเดียวกัน จึงดาวน์โหลด log อัปโหลดการกำหนดค่า หรือแก้ไขไฟล์ได้โดยไม่ต้องเปิดโปรแกรมอีกตัวและลงชื่อเข้าใช้อีกครั้ง มีกฎสำคัญ 1 ข้อ: ต้องแสดงเสมอว่าแผงผูกอยู่กับโฮสต์และการเข้าสู่ระบบใด และห้ามย้ายตามคุณไปยังเครื่องอื่นโดยไม่แจ้ง</p>
+      </div>
+
+      <p>ผู้ดูแลระบบส่วนใหญ่ย้ายไฟล์โดยใช้ไคลเอนต์ SFTP แยก หรือพิมพ์ <code>scp</code> ด้วยตนเอง ทั้งสองทำงานได้ แต่ต้องมีการเชื่อมต่อครั้งที่ 2 ซึ่งหมายถึงคำขอรหัสผ่านหรือ MFA อีกครั้ง การตั้งค่า jump host อีกครั้ง และโอกาสเลือกเซิร์ฟเวอร์ผิดจากรายการอีกครั้ง แผงข้างเทอร์มินัลตัดขั้นตอนนี้ออก บทความนี้อธิบายการทำงานของแผงดังกล่าว งานประจำที่ทำได้เร็วขึ้น และสิ่งที่ควรตรวจสอบก่อนเชื่อถือแผงบนโฮสต์ production</p>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#why">ทำไมต้องมีแผงข้างเทอร์มินัล</a></li><li><a href="#binding">กฎ: แผงต้องอยู่บนโฮสต์เดิม</a></li><li><a href="#workflows">ขั้นตอนงานประจำวัน</a></li><li><a href="#safe">การถ่ายโอนที่ปลอดภัยเป็นอย่างไร</a></li><li><a href="#resume">ทำต่อและถ่ายโอนไฟล์ขนาดเล็กจำนวนมาก</a></li><li><a href="#no-sftp">อุปกรณ์ที่ไม่มี SFTP</a></li><li><a href="#myxterm">สิ่งที่ MyXterm ทำ</a></li><li><a href="#limits">สิ่งที่ MyXterm ยังทำไม่ได้</a></li></ul></nav>
+
+      <h2 id="why">ทำไมต้องมีแผงข้างเทอร์มินัล</h2>
+      <p>SFTP ไม่ใช่โปรโตคอลแยกบนพอร์ตของตัวเอง แต่เป็นระบบย่อยที่ทำงานภายในการเชื่อมต่อ SSH <a class="src" href="#s-sftp">[1]</a> ไคลเอนต์ที่เปิดการเชื่อมต่อ SSH อยู่สามารถเปิดช่องเพิ่มอีก 1 ช่องบนการเชื่อมต่อนั้นและสื่อสารแบบ SFTP ได้ มีผลในทางปฏิบัติดังนี้:</p>
+      <ul>
+        <li><strong>ไม่ต้องลงชื่อเข้าใช้ครั้งที่ 2</strong> รหัสผ่าน คีย์ รหัส MFA หรือโทเคนฮาร์ดแวร์ที่ใช้สำหรับเทอร์มินัลครอบคลุมไฟล์ด้วย</li>
+        <li><strong>ใช้ jump host ได้โดยไม่ต้องตั้งค่าเพิ่ม</strong> หากเทอร์มินัลเข้าถึงเซิร์ฟเวอร์ผ่าน bastion แผงก็ใช้เส้นทางเดียวกัน ไม่ต้องกำหนดค่า 2 ครั้ง (ดู <a href="/th/articles/ssh-jump-host-proxyjump">ทำความรู้จัก SSH jump host</a>)</li>
+        <li><strong>บริบทงานอยู่ด้วยกัน</strong> คุณอ่านข้อความผิดพลาดในเทอร์มินัล แล้วดึงไฟล์ที่ระบุในข้อความได้ในอีก 1 วินาทีจากหน้าต่างเดียวกัน</li>
+      </ul>
+
+      <h2 id="binding">กฎ: แผงต้องอยู่บนโฮสต์เดิม</h2>
+      <p>เทอร์มินัลสามารถเปลี่ยนโฮสต์โดยที่ไคลเอนต์ไม่รู้ เช่น เมื่อพิมพ์ <code>ssh db02</code> หรือ <code>sudo -i</code> หรือสคริปต์เข้าสู่ระบบย้ายไปที่อื่น หากแผงไฟล์พยายามเดาโฮสต์ใหม่จากข้อความพรอมต์ อาจแสดงรายการหรือเขียนไฟล์บนเครื่องผิดตัว ดังนั้นแผงที่ดีจึงควร:</p>
+      <ul>
+        <li>ผูกกับการเชื่อมต่อที่ใช้เปิดแผง และแสดงโฮสต์กับการเข้าสู่ระบบนั้นในส่วนหัวตลอดเวลา;</li>
+        <li>แจ้งเมื่อเทอร์มินัลย้ายไปแล้ว (<q>เทอร์มินัลอยู่บนโฮสต์อื่น</q>) แทนที่จะย้ายตาม;</li>
+        <li>ตามโฟลเดอร์ทำงานของเทอร์มินัลเฉพาะเมื่อมีการร้องขอและ shell รายงานโฟลเดอร์บนโฮสต์เดียวกันเท่านั้น เช่น ผ่านลำดับ escape OSC 7 ที่ shell หลายตัวส่งได้</li>
+      </ul>
+      <p>เรื่องนี้สำคัญที่สุดบน production พฤติกรรมเดียวกับที่ป้องกันการใช้คำสั่งบนเซิร์ฟเวอร์ผิดตัวใช้กับไฟล์ได้เช่นกัน ดู <a href="/th/articles/wrong-production-server-ssh">วิธีป้องกันการใช้คำสั่งบนเซิร์ฟเวอร์ production ผิดตัว</a></p>
+
+      <h2 id="workflows">ขั้นตอนงานประจำวัน</h2>
+      <ul>
+        <li><strong>ดึง log หรือ core dump</strong> เลือกไฟล์หรือทั้งโฟลเดอร์แล้วดาวน์โหลด แผงที่ดีให้คุณเลือกโฟลเดอร์ปลายทางสำหรับการดาวน์โหลดครั้งนี้ แทนการใช้ Downloads ทุกครั้ง</li>
+        <li><strong>ส่งการกำหนดค่า</strong> อัปโหลดไปยังโฟลเดอร์ที่กำลังดู หากมีไฟล์ชื่อนั้นอยู่แล้ว ไคลเอนต์ควรถามว่าจะเขียนทับ ข้าม เปลี่ยนชื่อ หรือเก็บไฟล์ใหม่กว่า</li>
+        <li><strong>แก้ไขไฟล์ระยะไกลในตัวแก้ไขของคุณ</strong> ไคลเอนต์คัดลอกไฟล์ไปยังโฟลเดอร์ส่วนตัวในเครื่อง เปิดในตัวแก้ไข แล้วอัปโหลดเมื่อคุณบันทึก ก่อนเขียนควรตรวจสอบว่าไม่มีใครแก้ไขไฟล์บนเซิร์ฟเวอร์ในระหว่างนั้น</li>
+        <li><strong>เปิด shell ในโฟลเดอร์นั้น</strong> จากโฟลเดอร์ในแผง เปิดเทอร์มินัลใหม่บนโฮสต์เดียวกัน โดยเริ่มในโฟลเดอร์นั้น</li>
+        <li><strong>คัดลอกจำนวนมาก</strong> เมื่อมีไฟล์หลายไฟล์ มุมมอง 2 แผง (คอมพิวเตอร์นี้ฝั่งหนึ่ง เซิร์ฟเวอร์อีกฝั่ง) เร็วกว่าการลากทีละไฟล์</li>
+      </ul>
+
+      <h2 id="safe">การถ่ายโอนที่ปลอดภัยเป็นอย่างไร</h2>
+      <p>การคัดลอกที่หยุดกลางทางต้องไม่ทิ้งไฟล์เสียหายแทนไฟล์ดีเดิม มองหาคุณสมบัติเหล่านี้ในไคลเอนต์:</p>
+      <ul>
+        <li><strong>ไฟล์ชั่วคราว แล้วเปลี่ยนชื่อ</strong> ข้อมูลจะไปยังชื่อชั่วคราวก่อน โดยแทนที่ไฟล์จริงเมื่อคัดลอกครบเท่านั้น</li>
+        <li><strong>checksum</strong> ไคลเอนต์เปรียบเทียบแฮชทั้ง 2 ฝั่ง (เช่น SHA-256) ก่อนแจ้งว่า <q>เสร็จแล้ว</q></li>
+        <li><strong>การยืนยันที่ระบุชื่อโฮสต์</strong> คำขอลบหรือเขียนทับควรแสดงโฮสต์ พาธแบบเต็ม และจำนวนรายการที่ได้รับผลกระทบ ไม่ใช่เพียง <q>คุณแน่ใจหรือไม่</q></li>
+      </ul>
+
+      <h2 id="resume">ทำต่อจากการดาวน์โหลดที่ขาดช่วงและคัดลอกไฟล์ขนาดเล็กจำนวนมาก</h2>
+      <p>การดาวน์โหลดไฟล์ขนาดใหญ่ที่ขาดช่วงที่ 90% ไม่จำเป็นต้องเริ่มใหม่ บนบรรทัดคำสั่งมี 3 ทางเลือก:</p>
+      <pre data-i18n="skip"><code>sftp admin@backup.example.com
+sftp&gt; reget /srv/images/disk.img
+
+rsync --partial --progress admin@backup.example.com:/srv/images/disk.img .
+
+lftp -e 'get -c /srv/images/disk.img; quit' sftp://admin@backup.example.com</code></pre>
+      <p data-i18n="fact"><code>reget</code> ทำต่อจากท้ายไฟล์บางส่วนโดยไม่ตรวจสอบเนื้อหาที่มีอยู่แล้ว คู่มือเตือนว่าผลลัพธ์มีแนวโน้มเสียหายหากทั้งสองส่วนไม่ตรงกัน <a class="src" href="#s-sftp-man">[3]</a> <code>rsync --partial</code> เก็บไฟล์บางส่วนไว้ เปรียบเทียบกับไฟล์ของเซิร์ฟเวอร์แล้วส่งเฉพาะส่วนที่ต่างกัน <a class="src" href="#s-rsync">[4]</a> จึงให้เรียกคำสั่งเดิมอีกครั้ง โดยต้องมี rsync ทั้งสองฝั่ง <code>lftp</code> ทำต่อแบบเดียวกันด้วย <code>get -c</code> <a class="src" href="#s-lftp">[5]</a> หลังใช้ <code>reget</code> หรือ <code>lftp</code> ให้เปรียบเทียบ <code>sha256sum</code> จากทั้งสองฝั่งด้วยตนเอง</p>
+      <p data-i18n="fact">ไฟล์ขนาดเล็กหลายพันไฟล์ทำงานช้าด้วยอีกเหตุผลหนึ่ง เพราะ SFTP ต้องถามเซิร์ฟเวอร์หลายครั้งต่อไฟล์ การส่งเป็นสตรีมเดียวช่วยเลี่ยงปัญหานั้น:</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'tar cf - -C /srv/www site' | tar xf -</code></pre>
+      <p data-i18n="fact"><strong>ใน MyXterm</strong> การดาวน์โหลดผ่าน SFTP ที่การเชื่อมต่อหลุดจะเก็บส่วนที่ดาวน์โหลดไว้ตั้งแต่ 1 MB จนกว่าจะปิดแท็บ <strong>ลองอีกครั้ง</strong> จะทำต่อจากจุดเดิม และบันทึกไฟล์เมื่อ SHA-256 ตรงกับของเซิร์ฟเวอร์เท่านั้น หากเซิร์ฟเวอร์ไม่สามารถคำนวณได้ การดาวน์โหลดจะเริ่มใหม่ การอัปโหลดและไฟล์ภายในโฟลเดอร์จะเริ่มจากต้นเสมอ การคัดลอกสามารถหยุดชั่วคราวและทำต่อได้ โฟลเดอร์ที่มีไฟล์ขนาดเล็กจำนวนมากจะถูกส่งเป็นสตรีม <code>tar</code> เดียวโดยอัตโนมัติ ในการทดสอบของเรา ไฟล์ 1,000 ไฟล์ขนาด 1 KB ใช้เวลาไม่ถึง 1 วินาที แทนประมาณ 25 วินาทีเมื่อเปิด checksum <a class="src" href="#s-mx-log">[6]</a> หากเซิร์ฟเวอร์ต้องบันทึก log ของทุกไฟล์ ให้ปิดฟีเจอร์นี้ใน การตั้งค่า › ไฟล์</p>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-transfers-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-transfers-dark.webp"><img src="/assets/shots1120/v1-transfers-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="รายการถ่ายโอนใน MyXterm ที่มีการดาวน์โหลดหยุดชั่วคราว การอัปโหลดที่กำลังทำงาน และไฟล์ที่เสร็จแล้ว"></picture></a><figcaption>รายการถ่ายโอน ข้อมูลตัวอย่าง <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="no-sftp">อุปกรณ์ที่ไม่มี SFTP</h2>
+      <p>สวิตช์ เราเตอร์ และอุปกรณ์เฉพาะทางจำนวนมากปฏิเสธระบบย่อย SFTP แต่ยังยอมรับ SCP สำหรับไฟล์เดียว ซึ่งเป็นวิธีที่มักใช้คัดลอกเฟิร์มแวร์และการกำหนดค่า ไคลเอนต์ที่เปลี่ยนไปใช้ SCP ได้จะให้คุณย้ายไฟล์นั้นโดยไม่ต้องเรียกดูไฟล์ และไม่สูญเสียเทอร์มินัลเมื่อ SFTP ถูกปฏิเสธ</p>
+
+      <h2 id="myxterm">สิ่งที่ MyXterm ทำ</h2>
+      <p data-i18n="fact">MyXterm เป็นตัวจัดการการเชื่อมต่อและเทอร์มินัลฟรี โอเพนซอร์ส (Apache-2.0) สำหรับ macOS, Linux และ Windows <strong><data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน รุ่น macOS ลงลายเซ็นและผ่านการรับรองจาก Apple รุ่น Windows และ Linux ยังไม่ลงลายเซ็นโค้ด</strong></p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm: แผนผังเซสชันทางซ้าย เทอร์มินัล SSH ตรงกลาง และแผงไฟล์ (SFTP) ทางขวา"></picture></a><figcaption>เซสชัน SSH ข้างแผงไฟล์ ข้อมูลตัวอย่าง <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <ul data-i18n="fact">
+        <li><strong>แผงไฟล์บนการเชื่อมต่อของแท็บเอง</strong> ไม่ต้องลงชื่อเข้าใช้ซ้ำ ส่วนหัวระบุโฮสต์และการเข้าสู่ระบบที่ผูกอยู่ <q>ตามโฟลเดอร์เทอร์มินัล</q> ปิดเป็นค่าเริ่มต้นและใช้ OSC 7 เมื่อโฮสต์ตรงกันเท่านั้น</li>
+        <li><strong>ดาวน์โหลดตามที่ต้องการ</strong> เลือกหลายรายการ ดาวน์โหลดทั้งโฟลเดอร์ เลือก <q>ดาวน์โหลดไปยัง…</q> โฟลเดอร์ใดก็ได้สำหรับแท็บ หรือกำหนดโฟลเดอร์ดาวน์โหลด (หรือถามทุกครั้ง) ในการตั้งค่า</li>
+        <li><strong>แก้ไขในตัวแก้ไขของคุณ</strong> F4 คัดลอกไฟล์ขนาดไม่เกิน 8 MiB ไปยังโฟลเดอร์ส่วนตัวและเปิดในตัวแก้ไขที่เลือกใน Settings เมื่อบันทึก การ์ดจะเสนอให้อัปโหลดและเตือนหากไฟล์บนเซิร์ฟเวอร์เปลี่ยนไป</li>
+        <li><strong>ตัวอย่าง</strong> F3 แสดงไฟล์ข้อความ JSON, CSV หรือรูปภาพระยะไกลในแท็บแบบอ่านอย่างเดียว โดยไม่บันทึกอะไรบนคอมพิวเตอร์</li>
+        <li><strong>ไฟล์ในฐานะ root</strong> ปุ่มล็อกเปิดและบันทึกไฟล์เดี่ยวที่บัญชีของคุณไม่มีสิทธิ์แก้ไข เช่น ไฟล์ใน <code>/etc</code> sudo ขอรหัสผ่านในเทอร์มินัล แผงจะเปลี่ยนเป็นสีแดง และโหมดสิ้นสุดหลังไม่ได้ใช้งาน 10 นาที</li>
+        <li><strong>การคัดลอกที่ตรวจสอบแล้ว</strong> การถ่ายโอนแต่ละครั้งเขียนไฟล์ชั่วคราว ตรวจสอบ SHA-256 แล้วจึงแทนที่เป้าหมาย หากชื่อซ้ำจะถามก่อน: เขียนทับ ข้าม เปลี่ยนชื่อ หรือเฉพาะไฟล์ใหม่กว่า</li>
+        <li><strong>มาตรการป้องกัน production</strong> การลบ chmod และเขียนทับจะระบุชื่อโฮสต์และพาธแบบเต็ม บนโฮสต์ที่ติดป้าย PROD ไม่มีปุ่มเริ่มต้นสำหรับ Enter และต้องกดครั้งที่ 2</li>
+        <li><strong>Commander และเปิดเทอร์มินัลที่นี่</strong> มุมมอง 2 แผงของคอมพิวเตอร์นี้กับเซิร์ฟเวอร์บนการเชื่อมต่อเดียวกัน และบานหน้าต่างใหม่ที่เริ่มในโฟลเดอร์ที่กำลังดู Shift+F2 ทำเครื่องหมายสิ่งที่อีกฝั่งไม่มีหรือมีเวอร์ชันเก่ากว่า ไม่เปรียบเทียบโฟลเดอร์ย่อย</li>
+        <li><strong>FTP และ S3</strong> เซิร์ฟเวอร์ที่ไม่มี SSH และ bucket จะเปิดใน <a href="/th/articles/ftp-s3-client-with-ssh">แท็บของตัวเอง</a> ไม่ใช่ในแผงนี้</li>
+        <li><strong>ใช้ SCP เมื่อ SFTP ถูกปฏิเสธ</strong> ไฟล์เดี่ยวจะส่งผ่าน SCP และเทอร์มินัลยังทำงานต่อ</li>
+      </ul>
+      <p>สิ่งที่เพิ่มในแต่ละรุ่นอยู่ใน <a href="/th/docs/changelog">บันทึกการเผยแพร่</a> สำหรับโฟลเดอร์ที่มีโฮสต์หลายร้อยตัว ดู <a href="/th/docs/guides/manage-many-ssh-sessions">การจัดการเซสชัน SSH จำนวนมาก</a> หากย้ายจาก MobaXterm ดูหน้า <a href="/th/mobaxterm-alternative">โปรแกรมแทน MobaXterm</a></p>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-preview-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-preview-dark.webp"><img src="/assets/shots1120/v1-preview-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="ไฟล์ JSON จากเซิร์ฟเวอร์ในแท็บตัวอย่าง พร้อมเลขบรรทัดและสี"></picture></a><figcaption>F3 แสดงไฟล์จากเซิร์ฟเวอร์โดยไม่บันทึก ข้อมูลตัวอย่าง <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+
+      <h2 id="limits">สิ่งที่ MyXterm ยังทำไม่ได้</h2>
+      <ul data-i18n="fact">
+        <li><strong>ไม่มีลำดับความสำคัญ ไม่มีการจำกัดแบนด์วิดท์</strong> และไม่มีประวัติการถ่ายโอนหลังเริ่มใหม่</li>
+        <li><strong>ไฟล์ในฐานะ root ใช้สำหรับแก้ไข</strong> ไม่สามารถลบ เปลี่ยนชื่อ หรืออัปโหลด ไม่มีการซิงค์โฟลเดอร์</li>
+        <li><strong>การลากไฟล์ออก</strong> บน macOS ไฟล์ที่ลากจากแผงไปยัง Finder จะถูกดาวน์โหลดไปที่นั่น บน Windows และ Linux การวางนอกหน้าต่างจะเสนอ <q>ดาวน์โหลดไปยัง…</q> แทน</li>
+        <li><strong>ทดลองส่วนใหญ่บน Windows 11</strong> การอัปโหลด ดาวน์โหลด หยุดชั่วคราว ทำต่อ ตัวอย่าง และไฟล์ในฐานะ root ได้รับการทดลองบนระบบนั้นกับเซิร์ฟเวอร์ Linux ยังไม่ได้ทดลองลากไฟล์ออกบนระบบใด</li>
+      </ul>
+      <p class="actions"><a class="btn btn-primary" href="/th/download">ดาวน์โหลด MyXterm</a> <a class="btn" href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></p>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านเมื่อ 21 ธันวาคม 2026 ส่วนคู่มือ sftp, rsync และ lftp อ่านเมื่อ 26 ธันวาคม ข้อมูลการทำงานของ MyXterm อ้างอิงเวอร์ชัน 1.0.0</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-sftp">คู่มือ OpenBSD, sftp(1): <a href="https://man.openbsd.org/sftp.1">man.openbsd.org/sftp.1</a></li>
+        <li id="s-mx">MyXterm: SFTP-002 ถึง SFTP-108, XFER-001, XFER-002 และ XFER-102 ใน <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>; pull request <a href="https://github.com/adramelech/MyXterm/pull/318">#318</a>, <a href="https://github.com/adramelech/MyXterm/pull/400">#400</a> และ <a href="https://github.com/adramelech/MyXterm/pull/420">#420</a></li>
+        <li id="s-sftp-man">OpenSSH, คู่มือ <code>sftp</code> (<code>reget</code>, <code>-a</code>): <a href="https://man.openbsd.org/sftp">man.openbsd.org/sftp</a></li>
+        <li id="s-rsync">คู่มือ rsync (<code>--partial</code>): <a href="https://download.samba.org/pub/rsync/rsync.1">download.samba.org/pub/rsync/rsync.1</a></li>
+        <li id="s-lftp">คู่มือ lftp (<code>get -c</code>): <a href="https://lftp.yar.ru/lftp-man.html">lftp.yar.ru/lftp-man.html</a></li>
+        <li id="s-mx-log">บันทึกการเปลี่ยนแปลง MyXterm เวอร์ชัน 1.0.0: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/sftp-side-panel-ssh-terminal" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/sftp-side-panel-ssh-terminal" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/sftp-side-panel-ssh-terminal" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/sftp-side-panel-ssh-terminal" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/sftp-side-panel-ssh-terminal" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/sftp-side-panel-ssh-terminal" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/sftp-side-panel-ssh-terminal" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/sftp-side-panel-ssh-terminal" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/sftp-side-panel-ssh-terminal" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/sftp-side-panel-ssh-terminal" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/sftp-side-panel-ssh-terminal" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/sftp-side-panel-ssh-terminal" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/sftp-side-panel-ssh-terminal" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Rust และ Cargo เป็นเครื่องหมายการค้าของ Rust Foundation ส่วน Docker เป็นเครื่องหมายการค้าของ Docker, Inc.</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

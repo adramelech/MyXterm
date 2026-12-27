@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>複数サーバーでコマンドを安全に一斉実行 | MyXterm</title>
+  <meta name="description" content="複数サーバーやスイッチに SSH でコマンドを実行: pssh、Ansible、tmux、ClusterSSH、よくある問題、カナリア優先の手順と MyXterm の保護機能。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/run-command-on-multiple-servers">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/run-command-on-multiple-servers">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/run-command-on-multiple-servers">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="複数サーバーでコマンドを安全に一斉実行 | MyXterm">
+  <meta property="og:description" content="複数サーバーやスイッチに SSH でコマンドを実行: pssh、Ansible、tmux、ClusterSSH、よくある問題、カナリア優先の手順と MyXterm の保護機能。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/run-command-on-multiple-servers">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="複数サーバーでコマンドを安全に一斉実行 | MyXterm">
+  <meta name="twitter:description" content="複数サーバーやスイッチに SSH でコマンドを実行: pssh、Ansible、tmux、ClusterSSH、よくある問題、カナリア優先の手順と MyXterm の保護機能。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "複数のホストで 1 つのコマンドを実行", "item": "https://myxterm.org/ja/articles/run-command-on-multiple-servers"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "複数のサーバーやスイッチで 1 つのコマンドを安全に一斉実行する", "description": "複数サーバーやスイッチに SSH でコマンドを実行: pssh、Ansible、tmux、ClusterSSH、よくある問題、カナリア優先の手順と MyXterm の保護機能。", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "SSH で複数のサーバーにコマンドを実行するには？", "acceptedAnswer": {"@type": "Answer", "text": "シェルからは、pssh がホストファイルを読み、全ホストでコマンドを並列実行します。Ansible のアドホックコマンドもインベントリから同じ処理を実行します。どちらも鍵またはエージェントによる認証に適しています。まず 1 台で実行し、出力を読んでから対象を広げてください。"}}, {"@type": "Question", "name": "複数のセッションに一度にコマンドを送るには？", "acceptedAnswer": {"@type": "Answer", "text": "tmux ではウィンドウの synchronize-panes をオンにすると、入力が全ペインに送られます。ClusterSSH はホストごとに 1 つのウィンドウで同じ処理を行います。MyXterm の一斉入力では入力がタブ内の全ペインに送られ、本番ペインは参加させるまで除外されます。"}}, {"@type": "Question", "name": "カナリアホストとは何ですか？", "acceptedAnswer": {"@type": "Answer", "text": "他のホストより先にコマンドを受け取る 1 台のホストです。その結果を読んだ後にのみ残りを実行します。40 台でのミスを 1 台のミスに抑えられます。"}}, {"@type": "Question", "name": "MyXterm はスイッチやルーターでコマンドを実行できますか？", "acceptedAnswer": {"@type": "Answer", "text": "「ホストでコマンドを実行」は内蔵エンジンの SSH で動作し、ターミナルなしでコマンドを送信します。サーバーには適していますが、ネットワーク機器によって扱いが異なり、実機でまだテストしていません。Telnet とシリアルのセッションは除外されます。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/run-command-on-multiple-servers" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/run-command-on-multiple-servers" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/run-command-on-multiple-servers" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/run-command-on-multiple-servers" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/run-command-on-multiple-servers" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/run-command-on-multiple-servers" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/run-command-on-multiple-servers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/run-command-on-multiple-servers" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/run-command-on-multiple-servers" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/run-command-on-multiple-servers" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/run-command-on-multiple-servers" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/run-command-on-multiple-servers" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / 複数ホストへの 1 コマンド実行</p>
+      <article class="doc guide">
+      <h1>複数のサーバーやスイッチで 1 つのコマンドを安全に一斉実行する</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-04">2026/12/04</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論。</strong>シェルから複数サーバーにコマンドを実行するには、<code>pssh -h hosts.txt -i 'uptime'</code> や Ansible のアドホックコマンドなら 1 行で実行できます。開いている複数セッションに一斉入力するには、tmux の <code>synchronize-panes</code> や、ホストごとにウィンドウを開く ClusterSSH が使えます。どのツールでも安全な順序は同じです。ホスト一覧を確定し、1 台のホストで実行し、その出力を読んでから範囲を広げ、本番環境は最後にします。</p>
+      </div>
+
+      <p>40 台に 1 つのコマンドを送る手間は 1 台に送るのと同じで、入力ミスも同じように送られます。この記事では実行ツール、よくある問題、ミスの影響を小さくする手順、MyXterm がその手順をアプリに組み込む方法を説明します。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#two">2 種類の作業</a></li><li><a href="#cli">コマンドラインツール</a></li><li><a href="#risks">よくある問題</a></li><li><a href="#routine">安全な手順</a></li><li><a href="#myxterm">MyXterm での操作</a></li><li><a href="#limits">MyXterm がまだできないこと</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="two">同じ言葉で呼ばれる 2 種類の作業</h2>
+      <p><q>すべてに実行する</q> には 2 つの意味があり、それぞれツールが異なります。</p>
+      <ul>
+        <li><strong>一覧に対して実行。</strong>ツールにコマンドとホスト一覧を渡します。各ホストに接続してコマンドを実行し、ホストごとの結果を返します。対話操作はありません。</li>
+        <li><strong>入力の一斉送信。</strong>各ホストへのセッションを開き、1 つのキーボードで全セッションに入力します。すべての画面がリアルタイムに見え、間違ったキーも含め、すべてのキー入力が全セッションに届きます。</li>
+      </ul>
+      <p>状態を変える作業には前者を使ってください。後者は同時に監視できる少数の似た機器での対話型作業に限定してください。</p>
+
+      <h2 id="cli">コマンドラインツール</h2>
+      <h3 id="pssh">pssh (Parallel SSH)</h3>
+      <p>pssh は OpenSSH ツールの並列実行版を提供します <a class="src" href="#s-pssh">[1]</a>。ファイルからホストを読み、各ホストで 1 つのコマンドを実行します。</p>
+      <pre data-i18n="skip"><code>pssh -h hosts.txt -l admin -i 'uptime'</code></pre>
+      <p><code>-h</code> はホストファイル、<code>-l</code> は既定のユーザーを指定し、<code>-i</code> は各ホストの完了時に出力を表示します。<code>-p</code> は同時接続数の上限、<code>-t</code> はタイムアウト、<code>-o</code> はホストごとの出力をフォルダー内のファイルに保存する指定です <a class="src" href="#s-pssh">[1]</a>。鍵やエージェントを使うのに適しており、<code>-A</code> はパスワードを 1 つ尋ね、それをすべての接続に渡します。</p>
+      <h3 id="ansible">Ansible のアドホックコマンド</h3>
+      <p>アドホックコマンドは playbook を書かずに 1 台以上のホストで単一タスクを自動化します <a class="src" href="#s-ansible">[2]</a>。ホストはインベントリから取得します。</p>
+      <pre data-i18n="skip"><code>ansible web -m ansible.builtin.shell -a 'uptime' -f 10</code></pre>
+      <p><code>-m</code> がなければ Ansible は <code>command</code> モジュールを使います。このモジュールはパイプやリダイレクトをサポートしませんが、<code>shell</code> モジュールはサポートします。<code>-f</code> で増やさない限り、5 台ずつ実行します。チェックモード (<code>-C</code>) ではリモートシステムに変更を加えません <a class="src" href="#s-ansible">[2]</a>。</p>
+      <h3 id="tmux">tmux の synchronize-panes</h3>
+      <p>tmux ウィンドウにホストごとのペインが既にある場合、1 つのウィンドウオプションで入力をすべてのペインに複製できます <a class="src" href="#s-tmux">[3]</a>:</p>
+      <pre data-i18n="skip"><code>tmux set-option -w synchronize-panes on
+tmux set-option -w synchronize-panes off</code></pre>
+      <p>2 行目は 1 行目と同じくらい重要です。ペイン自体にはオプションが有効であることを示す表示がなく、次に入力する内容がすべてのペインに送られます。</p>
+      <h3 id="cssh">ClusterSSH</h3>
+      <p><code>cssh server1 server2 server3</code> は各ホストへの xterm と小さな管理コンソールを開きます。コンソールに入力されたテキストはすべてのウィンドウに複製され、個別のウィンドウにも直接入力できます <a class="src" href="#s-cssh">[4]</a>。Perl/Tk と xterm をベースにしており、X ディスプレイが必要です。</p>
+
+      <h2 id="risks">よくある問題</h2>
+      <ul>
+        <li><strong>入力ミスが全体に波及する。</strong>最初のホストで間違いに気付く機会がありません。</li>
+        <li><strong>40 台分の出力を誰も読まない。</strong>大量のテキストの中に、異なる応答を返した 3 台のホストが埋もれます。</li>
+        <li><strong>対象一覧が思ったより広い。</strong>グループやファイルのパターンに本番ホストや今朝誰かが追加したホストが気付かないうちに含まれます。</li>
+        <li><strong>確認プロンプト。</strong>sudo のパスワードやスイッチの <q>[confirm]</q> など、質問するコマンドが止まるか、次の入力行を回答とみなします。</li>
+        <li><strong>途中までの実行。</strong>途中で接続が切れ、どのホストにコマンドが届いたのかわからなくなります。</li>
+        <li><strong>意味のない終了コード。</strong>ネットワーク機器ではコマンドが <q>成功</q> しても <code>% Invalid input</code> を出力することがあります。</li>
+        <li><strong>一斉送信の切り忘れ。</strong>作業を終えて別の作業に移っても、すべてのペインに入力し続けてしまいます。</li>
+      </ul>
+
+      <h2 id="routine">ミスの影響を小さくする手順</h2>
+      <ol>
+        <li><strong>読み取り専用から始める。</strong>まず <code>show</code> または <code>status</code> 版のコマンドを実行します。追加の手間をかけずに対象一覧、サインイン、構文を確認できます。</li>
+        <li><strong>一覧を確定する。</strong>開始前に対象を書き出し、途中のインベントリ編集で送信対象が変わらないようにします。</li>
+        <li><strong>カナリアは 1 台。</strong>本番ではない 1 台のホストで実行します。終了コードだけでなく、自分で出力を読みます。</li>
+        <li><strong>段階的に範囲を広げる。</strong>最初の失敗で停止し、無理に続けないようにします。</li>
+        <li><strong>本番は最後。</strong>本番専用のカナリアも用意します。</li>
+        <li><strong>記録を残す:</strong> 正確なコマンド、ホスト、各ホストの応答を記録します。</li>
+        <li><strong>復旧手段を用意する。</strong>接続が切れる可能性がある変更には復旧手段を用意します。<a href="/ja/docs/guides/network-engineer-ssh-serial-telnet#bulk">ネットワーク技術者向けガイド</a> で confirmed commit やスケジュールした再読み込みを紹介しています。</li>
+      </ol>
+      <p>pssh では最初に 1 行だけのホストファイルを使い、次に完全なファイルを使うことになります。Ansible ではホストパターンを狭めて 1 台に限定します。入力の一斉送信にはそもそもカナリアがないため、変更作業には使わない方がよいのです。</p>
+
+      <h2 id="myxterm">MyXterm の方法</h2>
+      <p data-i18n="fact">MyXterm は macOS、Linux、Windows 向けの無料オープンソース（Apache-2.0）接続マネージャー兼ターミナルです。<strong>現行の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名・公証済みで、Windows と Linux ビルドにはまだコード署名がありません。</strong></p>
+      <p data-i18n="fact">両方のツールを備えており、前者には上記の手順が組み込まれています <a class="src" href="#s-mx">[5]</a>。</p>
+      <h3 id="run-on-hosts">ホストでコマンドを実行</h3>
+      <p data-i18n="fact">サイドバーで保存済み SSH セッションまたはフォルダーを選び、「ツール」から <q>ホストでコマンドを実行…</q> を選択します。スニペット一覧から保存済みの 1 行コマンドを使う場合は、空欄を埋めてから <q>ホストで実行…</q> を選びます。1 つのコマンド欄と次の手順を備えたタブが開きます。</p>
+      <ul data-i18n="fact">
+        <li><strong>プレビュー。</strong>各ホストの環境、<code>user@host:port</code>、踏み台ホスト、サインインに使う唯一の方法を一覧表示します。参加できないホストは理由とともに除外対象として表示します。同じホストを指す 2 セッションは 1 回だけ実行します。コマンドは隠れた文字も見える形で表示されます。</li>
+        <li><strong>カナリア優先。</strong>他のホストより先に 1 台のホストで実行します。結果を読んで「続行」を押します。カナリアが失敗した場合と、結果が表示されてから最初の 1 秒間は無効になっています。</li>
+        <li><strong>本番環境は最後に、誤操作を防ぐ。</strong>本番以外のホストが本番ホストより先に実行されます。各 PROD ホストと環境を設定していない各ホストは個別にチェックが必要で、10 台を超える場合は件数を入力します。本番環境には専用のカナリアが割り当てられます。</li>
+        <li><strong>意図しないキー入力で開始しない。</strong>Enter と Space では実行が始まらず、ショートカットを押し続けても 1 ステップしか進みません。</li>
+        <li><strong>プロンプトなし。</strong>各ホストにターミナルも転送もない専用接続を作成します。未信頼のホスト鍵を持つホストは、確認を求める代わりに失敗します。既定では最初の失敗で実行を停止し、サインインが連続 3 回失敗した場合は必ず停止します。</li>
+        <li><strong>読みやすい結果。</strong>状態、終了コード、出力が同じホストをまとめるため、例外が目立ちます。結果には、コマンドが未開始か、送信したものの結果が不明か、完了したかが表示されます。TSV または JSON でエクスポートできます。</li>
+        <li><strong>記録。</strong>MyXterm は何も送信する前に、対象とコマンド、さらにホストごとの結果、接続先アドレス、ホスト鍵のフィンガープリントを、自分だけが読み取れる監査ファイルに記録します。ファイルに書き込めない場合、本番環境を含む実行はブロックされます。</li>
+      </ul>
+      <h3 id="multi-input">同時入力</h3>
+      <p data-i18n="fact">対話型作業では、一斉入力 (macOS は ⌘⌥I、Windows と Linux は Ctrl+Shift+I) により、入力をタブの全ペインに送信できます。参加するすべてのペインには枠線と MULTI-INPUT バッジが表示され、このモードが見えない状態にはなりません。2 回目のクリックで参加させるまで PROD ペインは除外され、PROD ペインにも複製される改行付きの貼り付けは、そのペインで引き続き確認を求めます。</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm の 1 つのタブ内に 4 つのターミナルペイン。各ペインの識別バーにホスト名が表示され、そのうち 1 つには PROD と明記されています。"></picture></a><figcaption>1 つのタブ内の 4 ホスト。ここでは一斉入力はオフです。オンにしても PROD ペインは除外されたままです。デモデータ。 <span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-snippets-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-snippets-dark.webp"><img src="/assets/shots1120/v1-snippets-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm のスニペット一覧。保存済みコマンドと入力する空欄があります。"></picture></a><figcaption>保存済みコマンド。1 行のスニペットを「ホストでコマンドを実行」に送れます。デモデータ。 <span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="limits">MyXterm がまだできないこと</h2>
+      <ul data-i18n="fact">
+        <li><strong>内蔵エンジンによる SSH のみ。</strong>「ホストでコマンドを実行」ではシステムの OpenSSH エンジンを使うセッション、入力によるサインインが必要なホスト、Telnet とシリアルのセッションを除外します。プレビューに除外対象として表示されます。</li>
+        <li><strong>1 行のみ。</strong>複数行コマンドと段階的なバッチ実行には対応していません。カナリアを実行してから残りを実行します。</li>
+        <li><strong>スイッチとルーター。</strong>ターミナルなしでコマンドを送信するため、サーバーに適しています。ネットワーク機器によって扱いが異なり、実機でまだテストしていません。</li>
+        <li><strong>一斉入力は 1 つのタブ内に限定。</strong>ペインの識別バーで参加・除外を切り替えられますが、タブをまたいでセッションを選択できません。ラボ VM の 3 ペインで手動確認しました。</li>
+        <li><strong>3 つのテーマで画面上の確認はしていません。</strong>Windows と Linux で手動テストした記録もまだありません。</li>
+        <li><strong>スクリプト機能なし。</strong>ループ、条件、テンプレートが必要なら、ターミナルではなく Ansible の役割です。</li>
+      </ul>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">ID 別の機能ステータス</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-1">
+        <h3 id="faq-rc-1">SSH で複数のサーバーにコマンドを実行するには？</h3>
+        <p>シェルからは、pssh がホストファイルを読み、全ホストでコマンドを並列実行します。Ansible のアドホックコマンドもインベントリから同じ処理を実行します。どちらも鍵またはエージェントによる認証に適しています。まず 1 台で実行し、出力を読んでから対象を広げてください。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-2">
+        <h3 id="faq-rc-2">複数のセッションに一度にコマンドを送るには？</h3>
+        <p>tmux ではウィンドウの synchronize-panes をオンにすると、入力が全ペインに送られます。ClusterSSH はホストごとに 1 つのウィンドウで同じ処理を行います。MyXterm の一斉入力では入力がタブ内の全ペインに送られ、本番ペインは参加させるまで除外されます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-3">
+        <h3 id="faq-rc-3">カナリアホストとは何ですか？</h3>
+        <p>他のホストより先にコマンドを受け取る 1 台のホストです。その結果を読んだ後にのみ残りを実行します。40 台でのミスを 1 台のミスに抑えられます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-4">
+        <h3 id="faq-rc-4">MyXterm はスイッチやルーターでコマンドを実行できますか？</h3>
+        <p>「ホストでコマンドを実行」は内蔵エンジンの SSH で動作し、ターミナルなしでコマンドを送信します。サーバーには適していますが、ネットワーク機器によって扱いが異なり、実機でまだテストしていません。Telnet とシリアルのセッションは除外されます。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026年12月4日 に確認しました。プロジェクトはオプションを変更することがあるため、利用前に出典を確認してください。MyXterm の機能はバージョン 1.0.0 時点です。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pssh">pssh (Parallel SSH Tools)、README と <code>pssh</code> マニュアルページ: <a href="https://github.com/lilydjwg/pssh">github.com/lilydjwg/pssh</a>、<a href="https://github.com/lilydjwg/pssh/blob/master/man/man1/pssh.1">man/man1/pssh.1</a></li>
+        <li id="s-ansible">Ansible、アドホックコマンドの導入: <a href="https://docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html">docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html</a></li>
+        <li id="s-tmux">tmux マニュアルページ (<code>synchronize-panes</code>、<code>set-option</code>): <a href="https://man.openbsd.org/tmux">man.openbsd.org/tmux</a></li>
+        <li id="s-cssh">ClusterSSH のリポジトリと README: <a href="https://github.com/duncs/clusterssh">github.com/duncs/clusterssh</a></li>
+        <li id="s-mx">MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> の <q>ホストでコマンドを実行</q> と一斉入力の項目、<a href="https://github.com/adramelech/MyXterm/blob/main/crates/runon/src/lib.rs">crates/runon/src/lib.rs</a> のルール、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> の AUTO-002 と AUTO-003</li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/run-command-on-multiple-servers" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/run-command-on-multiple-servers" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/run-command-on-multiple-servers" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/run-command-on-multiple-servers" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/run-command-on-multiple-servers" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/run-command-on-multiple-servers" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/run-command-on-multiple-servers" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/run-command-on-multiple-servers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/run-command-on-multiple-servers" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/run-command-on-multiple-servers" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/run-command-on-multiple-servers" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/run-command-on-multiple-servers" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/run-command-on-multiple-servers" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Rust と Cargo は Rust Foundation の商標です。Docker は Docker, Inc. の商標です。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

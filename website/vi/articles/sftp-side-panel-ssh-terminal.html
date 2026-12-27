@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Khung SFTP bên cạnh terminal SSH | MyXterm</title>
+  <meta name="description" content="Duyệt, sửa và sao chép tệp cạnh phiên SSH không cần đăng nhập lần hai: cách khung SFTP hoạt động, quy trình được rút ngắn và những điều cần kiểm tra.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/sftp-side-panel-ssh-terminal">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/sftp-side-panel-ssh-terminal">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/sftp-side-panel-ssh-terminal">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Khung SFTP bên cạnh terminal SSH | MyXterm">
+  <meta property="og:description" content="Duyệt, sửa và sao chép tệp cạnh phiên SSH không cần đăng nhập lần hai: cách khung SFTP hoạt động, quy trình được rút ngắn và những điều cần kiểm tra.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/sftp-side-panel-ssh-terminal">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Khung SFTP bên cạnh terminal SSH | MyXterm">
+  <meta name="twitter:description" content="Duyệt, sửa và sao chép tệp cạnh phiên SSH không cần đăng nhập lần hai: cách khung SFTP hoạt động, quy trình được rút ngắn và những điều cần kiểm tra.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Khung SFTP", "item": "https://myxterm.org/vi/articles/sftp-side-panel-ssh-terminal"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SFTP cạnh terminal SSH: khung quản lý tệp và cách sử dụng an toàn", "description": "Duyệt, sửa và sao chép tệp cạnh phiên SSH không cần đăng nhập lần hai: cách khung SFTP hoạt động, quy trình được rút ngắn và những điều cần kiểm tra.", "datePublished": "2026-12-21", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/sftp-side-panel-ssh-terminal", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/sftp-side-panel-ssh-terminal" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/sftp-side-panel-ssh-terminal" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/sftp-side-panel-ssh-terminal" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/sftp-side-panel-ssh-terminal" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/sftp-side-panel-ssh-terminal" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/sftp-side-panel-ssh-terminal" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/sftp-side-panel-ssh-terminal" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/sftp-side-panel-ssh-terminal" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/sftp-side-panel-ssh-terminal" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/sftp-side-panel-ssh-terminal" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/sftp-side-panel-ssh-terminal" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/sftp-side-panel-ssh-terminal" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Khung SFTP</p>
+      <article class="doc guide">
+      <h1>SFTP cạnh terminal SSH: khung quản lý tệp và cách sử dụng an toàn</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-21">21/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p><strong>Tóm tắt.</strong> Khung SFTP liệt kê các tệp trên máy chủ mà terminal SSH đang kết nối, thông qua cùng một kết nối. Bạn có thể tải nhật ký xuống, tải tệp cấu hình lên hoặc chỉnh sửa tệp mà không phải mở chương trình khác rồi đăng nhập lại. Nguyên tắc bắt buộc: khung phải luôn hiển thị máy chủ và tài khoản mà nó gắn với, không bao giờ âm thầm chuyển theo bạn sang máy khác.</p>
+      </div>
+
+      <p>Hầu hết quản trị viên chuyển tệp bằng phần mềm SFTP riêng hoặc gõ lệnh <code>scp</code>. Cả hai đều hiệu quả nhưng cần kết nối thứ hai, thêm một lần nhập mật khẩu hoặc MFA, thiết lập máy chủ trung gian và thêm khả năng chọn nhầm máy chủ trong danh sách. Khung bên cạnh terminal giúp bỏ qua bước đó. Bài viết giải thích cách khung hoạt động, những công việc hàng ngày được thực hiện nhanh hơn và những điểm cần kiểm tra trước khi tin dùng trên máy chủ production.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#why">Tại sao nên có khung bên cạnh terminal</a></li><li><a href="#binding">Nguyên tắc: khung luôn gắn với máy chủ ban đầu</a></li><li><a href="#workflows">Các công việc hàng ngày</a></li><li><a href="#safe">Truyền tệp an toàn cần những gì</a></li><li><a href="#resume">Tiếp tục truyền và xử lý nhiều tệp nhỏ</a></li><li><a href="#no-sftp">Thiết bị không hỗ trợ SFTP</a></li><li><a href="#myxterm">Cách MyXterm xử lý</a></li><li><a href="#limits">Những gì MyXterm chưa làm được</a></li></ul></nav>
+
+      <h2 id="why">Tại sao nên có khung bên cạnh terminal</h2>
+      <p>SFTP không phải giao thức riêng chạy trên cổng riêng. Đó là hệ thống con chạy trong kết nối SSH <a class="src" href="#s-sftp">[1]</a>. Phần mềm đã mở kết nối SSH có thể mở thêm một kênh trên kết nối đó để trao đổi qua SFTP. Điều này mang lại các lợi ích thiết thực:</p>
+      <ul>
+        <li><strong>Không phải đăng nhập lần nữa.</strong> Mật khẩu, khóa, mã MFA hoặc token phần cứng đã dùng cho terminal cũng áp dụng cho việc truy cập tệp.</li>
+        <li><strong>Dùng ngay máy chủ trung gian.</strong> Nếu terminal kết nối đến máy chủ qua bastion, khung cũng đi theo cùng đường. Không cần cấu hình hai lần (xem <a href="/vi/articles/ssh-jump-host-proxyjump">giải thích về máy chủ trung gian SSH</a>).</li>
+        <li><strong>Giữ nguyên ngữ cảnh.</strong> Bạn đọc lỗi trong terminal rồi lấy ngay tệp được nhắc tới từ cùng một cửa sổ.</li>
+      </ul>
+
+      <h2 id="binding">Nguyên tắc: khung luôn gắn với máy chủ ban đầu</h2>
+      <p>Terminal có thể chuyển máy chủ mà phần mềm không biết: bạn nhập <code>ssh db02</code>, <code>sudo -i</code> hoặc tập lệnh đăng nhập chuyển sang nơi khác. Nếu khung tệp cố đoán máy chủ mới từ văn bản dấu nhắc lệnh, nó có thể liệt kê hoặc tệ hơn là ghi tệp vào nhầm máy. Vì vậy, một khung tốt:</p>
+      <ul>
+        <li>gắn với kết nối lúc mở, luôn hiển thị máy chủ và tài khoản đó ở tiêu đề;</li>
+        <li>thông báo khi terminal đã chuyển nơi khác (<q>terminal đang ở máy chủ khác</q>) thay vì tự chuyển theo;</li>
+        <li>chỉ đi theo thư mục làm việc của terminal khi có yêu cầu và khi shell báo thư mục trên cùng máy chủ, chẳng hạn qua chuỗi thoát OSC 7 mà nhiều shell có thể gửi.</li>
+      </ul>
+      <p>Điều này đặc biệt quan trọng với production. Các thói quen giúp tránh chạy lệnh nhầm máy chủ cũng áp dụng cho tệp; xem <a href="/vi/articles/wrong-production-server-ssh">cách tránh chạy lệnh trên nhầm máy chủ production</a>.</p>
+
+      <h2 id="workflows">Các công việc hàng ngày</h2>
+      <ul>
+        <li><strong>Lấy nhật ký hoặc tệp core dump.</strong> Chọn tệp hoặc cả thư mục rồi tải xuống. Khung tốt cho phép chọn thư mục đích cho lần tải này thay vì luôn dùng Downloads.</li>
+        <li><strong>Đẩy tệp cấu hình lên.</strong> Tải lên thư mục bạn đang xem. Nếu đã có tệp trùng tên, phần mềm phải hỏi có ghi đè, bỏ qua, đổi tên hay giữ bản mới hơn hay không.</li>
+        <li><strong>Chỉnh sửa tệp từ xa bằng trình soạn thảo của bạn.</strong> Phần mềm sao chép tệp vào thư mục cục bộ riêng, mở trong trình soạn thảo và tải lên khi bạn lưu. Trước khi ghi, phần mềm nên kiểm tra xem có người khác thay đổi tệp trên máy chủ trong thời gian đó hay không.</li>
+        <li><strong>Mở shell tại thư mục đó.</strong> Từ thư mục trong khung, mở một terminal mới trên cùng máy chủ, bắt đầu tại thư mục đó.</li>
+        <li><strong>Sao chép hàng loạt.</strong> Với nhiều tệp, chế độ hai khung (máy này ở một bên, máy chủ ở bên kia) nhanh hơn kéo từng tệp.</li>
+      </ul>
+
+      <h2 id="safe">Truyền tệp an toàn cần những gì</h2>
+      <p>Một lần sao chép bị gián đoạn không được để lại tệp hỏng thay thế tệp còn nguyên vẹn. Hãy tìm các cơ chế sau trong phần mềm:</p>
+      <ul>
+        <li><strong>Tệp tạm, sau đó đổi tên.</strong> Dữ liệu được ghi vào tệp mang tên tạm trước; tệp thật chỉ được thay thế sau khi sao chép hoàn tất.</li>
+        <li><strong>Tổng kiểm tra.</strong> Phần mềm so sánh giá trị băm của cả hai bên (ví dụ SHA-256) trước khi báo <q>hoàn tất</q>.</li>
+        <li><strong>Xác nhận có tên máy chủ.</strong> Thông báo xóa hoặc ghi đè phải hiển thị máy chủ, đường dẫn đầy đủ và số mục bị ảnh hưởng, không chỉ hỏi <q>Bạn có chắc không?</q></li>
+      </ul>
+
+      <h2 id="resume">Tiếp tục tải xuống bị gián đoạn và sao chép nhiều tệp nhỏ</h2>
+      <p>Một lần tải xuống tệp lớn bị gián đoạn ở 90% không nhất thiết phải bắt đầu lại. Trên dòng lệnh, bạn có ba lựa chọn:</p>
+      <pre data-i18n="skip"><code>sftp admin@backup.example.com
+sftp&gt; reget /srv/images/disk.img
+
+rsync --partial --progress admin@backup.example.com:/srv/images/disk.img .
+
+lftp -e 'get -c /srv/images/disk.img; quit' sftp://admin@backup.example.com</code></pre>
+      <p data-i18n="fact"><code>reget</code> tiếp tục ở cuối tệp chưa hoàn tất và không kiểm tra dữ liệu hiện có. Tài liệu cảnh báo kết quả có khả năng bị hỏng nếu hai phần khác nhau <a class="src" href="#s-sftp-man">[3]</a>. <code>rsync --partial</code> giữ lại tệp chưa hoàn tất, so sánh với tệp trên máy chủ và chỉ gửi phần khác biệt <a class="src" href="#s-rsync">[4]</a>, nên hãy chạy lại cùng lệnh; cần có rsync ở cả hai bên. <code>lftp</code> tiếp tục theo cách tương tự bằng <code>get -c</code> <a class="src" href="#s-lftp">[5]</a>. Sau khi dùng <code>reget</code> hoặc <code>lftp</code>, hãy tự so sánh <code>sha256sum</code> của hai bên.</p>
+      <p data-i18n="fact">Hàng nghìn tệp nhỏ được chuyển chậm vì lý do khác: SFTP gửi nhiều yêu cầu đến máy chủ cho mỗi tệp. Một luồng duy nhất giúp tránh việc này:</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'tar cf - -C /srv/www site' | tar xf -</code></pre>
+      <p data-i18n="fact"><strong>Trong MyXterm,</strong> lần tải xuống qua SFTP bị mất kết nối giữ lại dữ liệu đã nhận từ 1 MB, cho đến khi bạn đóng tab. <strong>Thử lại</strong> tiếp tục từ điểm đó, và tệp chỉ được lưu khi SHA-256 khớp với máy chủ. Nếu máy chủ không tính được giá trị băm, quá trình tải xuống bắt đầu lại. Tải lên và tệp trong thư mục luôn bắt đầu từ đầu. Có thể tạm dừng và tiếp tục sao chép. Thư mục chứa nhiều tệp nhỏ tự động được chuyển qua một luồng <code>tar</code>: trong thử nghiệm của chúng tôi, 1,000 tệp dung lượng 1 KB mất chưa đến một giây thay vì khoảng 25 giây khi bật tổng kiểm tra <a class="src" href="#s-mx-log">[6]</a>. Nếu máy chủ của bạn phải ghi nhật ký từng tệp, hãy tắt tính năng đó trong Cài đặt › Tệp.</p>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-transfers-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-transfers-dark.webp"><img src="/assets/shots1120/v1-transfers-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Danh sách truyền tệp trong MyXterm với một tệp tải xuống đang tạm dừng, một tệp đang tải lên và một tệp đã hoàn tất."></picture></a><figcaption>Danh sách truyền tệp. Dữ liệu minh họa. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+
+      <h2 id="no-sftp">Thiết bị không có SFTP</h2>
+      <p>Nhiều switch, router và thiết bị mạng từ chối hệ thống con SFTP nhưng vẫn chấp nhận SCP cho một tệp, cách thường dùng để sao chép firmware và cấu hình. Phần mềm tự chuyển sang SCP cho phép bạn chuyển tệp đó mà không cần duyệt thư mục hay mất terminal khi SFTP bị từ chối.</p>
+
+      <h2 id="myxterm">Cách MyXterm xử lý</h2>
+      <p data-i18n="fact">MyXterm là trình quản lý kết nối và terminal miễn phí, mã nguồn mở (Apache-2.0) dành cho macOS, Linux và Windows. <strong><data class="rel" value="v1.0.1">v1.0.1</data> là bản phát hành ổn định hiện tại. Các bản dựng macOS đã được ký và công chứng; bản Windows và Linux chưa được ký mã.</strong></p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm: cây phiên bên trái, terminal SSH ở giữa và khung Tệp (SFTP) bên phải."></picture></a><figcaption>Phiên SSH bên cạnh khung Tệp. Dữ liệu minh họa. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+      <ul data-i18n="fact">
+        <li><strong>Khung Tệp dùng kết nối riêng của tab.</strong> Không phải đăng nhập lần nữa; tiêu đề hiển thị máy chủ và tài khoản mà khung gắn với. Tùy chọn <q>Theo thư mục terminal</q> mặc định tắt và chỉ dùng OSC 7 khi máy chủ khớp.</li>
+        <li><strong>Tải xuống theo ý bạn.</strong> Chọn nhiều mục, tải cả thư mục, chọn <q>Tải xuống vào…</q> để chọn thư mục bất kỳ cho tab, hoặc đặt thư mục tải xuống (hay hỏi mỗi lần) trong Cài đặt.</li>
+        <li><strong>Chỉnh sửa bằng trình soạn thảo của bạn.</strong> F4 sao chép tệp tối đa 8 MiB vào thư mục riêng và mở bằng trình soạn thảo đã chọn trong Cài đặt. Khi lưu, một thẻ cho phép tải lên và cảnh báo nếu tệp trên máy chủ đã thay đổi.</li>
+        <li><strong>Xem trước.</strong> F3 hiển thị tệp văn bản, JSON, CSV hoặc ảnh từ xa trong một tab ở chế độ chỉ đọc và không lưu gì vào máy tính.</li>
+        <li><strong>Tệp với quyền root.</strong> Nút khóa mở và lưu từng tệp mà tài khoản của bạn không được phép sửa đổi, chẳng hạn trong <code>/etc</code>. sudo yêu cầu mật khẩu trong terminal; khung chuyển đỏ và chế độ này kết thúc sau 10 phút không sử dụng.</li>
+        <li><strong>Sao chép có xác minh.</strong> Mỗi lần truyền ghi vào tệp tạm, kiểm tra SHA-256 rồi mới thay thế đích. Tệp trùng tên luôn được hỏi trước: ghi đè, bỏ qua, đổi tên hoặc chỉ giữ bản mới hơn.</li>
+        <li><strong>Bảo vệ production.</strong> Xóa, chmod và ghi đè đều hiển thị máy chủ và đường dẫn đầy đủ; trên máy chủ được đánh dấu PROD, Enter không phải lựa chọn mặc định và cần xác nhận lần hai.</li>
+        <li><strong>Commander và Mở terminal tại đây.</strong> Chế độ hai khung hiển thị máy tính này và máy chủ qua cùng kết nối, cùng khả năng mở khung terminal mới tại thư mục đang xem. Shift+F2 đánh dấu những tệp mà một bên không có hoặc cũ hơn; không so sánh các thư mục con.</li>
+        <li><strong>FTP và S3.</strong> Máy chủ không có SSH và bucket mở trong <a href="/vi/articles/ftp-s3-client-with-ssh">tab riêng</a>, không phải trong khung này.</li>
+        <li><strong>SCP khi SFTP bị từ chối.</strong> Tệp đơn được chuyển qua SCP và terminal tiếp tục hoạt động.</li>
+      </ul>
+      <p>Các tính năng được bổ sung trong mỗi bản phát hành có trong <a href="/vi/docs/changelog">ghi chú phát hành</a>. Về thư mục có hàng trăm máy chủ, xem <a href="/vi/docs/guides/manage-many-ssh-sessions">quản lý nhiều phiên SSH</a>; nếu chuyển từ MobaXterm, xem trang <a href="/vi/mobaxterm-alternative">thay thế MobaXterm</a>.</p>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-preview-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-preview-dark.webp"><img src="/assets/shots1120/v1-preview-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Tệp JSON từ máy chủ trong tab xem trước, có số dòng và tô màu."></picture></a><figcaption>F3 hiển thị tệp từ máy chủ mà không lưu. Dữ liệu minh họa. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+
+      <h2 id="limits">Những gì MyXterm chưa làm được</h2>
+      <ul data-i18n="fact">
+        <li><strong>Không có mức ưu tiên, không giới hạn băng thông</strong> và không giữ lịch sử truyền tệp sau khi khởi động lại.</li>
+        <li><strong>Tệp với quyền root chỉ dành cho chỉnh sửa.</strong> Không thể xóa, đổi tên hoặc tải lên. Chưa có đồng bộ thư mục.</li>
+        <li><strong>Kéo tệp ra ngoài.</strong> Trên macOS, tệp được kéo từ khung ra Finder sẽ tải xuống đó. Trên Windows và Linux, khi thả ngoài cửa sổ, phần mềm sẽ cung cấp tùy chọn <q>Tải xuống vào…</q>.</li>
+        <li><strong>Kiểm thử chủ yếu trên Windows 11.</strong> Tải lên, tải xuống, tạm dừng và tiếp tục, xem trước và tệp với quyền root đã được thử trên đó với máy chủ Linux. Chưa thử kéo tệp ra ngoài trên bất kỳ hệ thống nào.</li>
+      </ul>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download">Tải MyXterm</a> <a class="btn" href="/vi/docs/features">Trạng thái tính năng theo ID</a></p>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Đọc ngày 21 tháng 12, 2026; trang hướng dẫn sftp, rsync và lftp đọc ngày 26 tháng 12. Các tính năng MyXterm được mô tả theo phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-sftp">Tài liệu OpenBSD, sftp(1): <a href="https://man.openbsd.org/sftp.1">man.openbsd.org/sftp.1</a></li>
+        <li id="s-mx">MyXterm: SFTP-002 đến SFTP-108, XFER-001, XFER-002 và XFER-102 trong <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>; các pull request <a href="https://github.com/adramelech/MyXterm/pull/318">#318</a>, <a href="https://github.com/adramelech/MyXterm/pull/400">#400</a> và <a href="https://github.com/adramelech/MyXterm/pull/420">#420</a></li>
+        <li id="s-sftp-man">OpenSSH, trang hướng dẫn <code>sftp</code> (<code>reget</code>, <code>-a</code>): <a href="https://man.openbsd.org/sftp">man.openbsd.org/sftp</a></li>
+        <li id="s-rsync">Trang hướng dẫn rsync (<code>--partial</code>): <a href="https://download.samba.org/pub/rsync/rsync.1">download.samba.org/pub/rsync/rsync.1</a></li>
+        <li id="s-lftp">Trang hướng dẫn lftp (<code>get -c</code>): <a href="https://lftp.yar.ru/lftp-man.html">lftp.yar.ru/lftp-man.html</a></li>
+        <li id="s-mx-log">Nhật ký thay đổi MyXterm, phiên bản 1.0.0: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/sftp-side-panel-ssh-terminal" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/sftp-side-panel-ssh-terminal" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/sftp-side-panel-ssh-terminal" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/sftp-side-panel-ssh-terminal" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/sftp-side-panel-ssh-terminal" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/sftp-side-panel-ssh-terminal" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/sftp-side-panel-ssh-terminal" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/sftp-side-panel-ssh-terminal" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/sftp-side-panel-ssh-terminal" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/sftp-side-panel-ssh-terminal" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/sftp-side-panel-ssh-terminal" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/sftp-side-panel-ssh-terminal" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/sftp-side-panel-ssh-terminal" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Rust và Cargo là nhãn hiệu của Rust Foundation. Docker là nhãn hiệu của Docker, Inc.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

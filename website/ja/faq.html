@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>FAQ: 無料 SSH クライアント、MobaXterm インポート、パスワード | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="MyXterm は無料ですか？Mac と Linux で動作しますか？MobaXterm や PuTTY のセッションをインポートできますか？パスワードの保存先は？簡潔で率直な回答をご紹介します。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/faq">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/faq">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/faq">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/faq">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/faq">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/faq">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/faq">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/faq">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/faq">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/faq">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/faq">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/faq">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/faq">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/faq">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/faq">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="FAQ: 無料 SSH クライアント、MobaXterm インポート、パスワード | MyXterm">
+  <meta property="og:description" content="MyXterm は無料ですか？Mac と Linux で動作しますか？MobaXterm や PuTTY のセッションをインポートできますか？パスワードの保存先は？簡潔で率直な回答をご紹介します。">
+  <meta property="og:url" content="https://myxterm.org/ja/faq">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FAQ: 無料 SSH クライアント、MobaXterm インポート、パスワード | MyXterm">
+  <meta name="twitter:description" content="MyXterm は無料ですか？Mac と Linux で動作しますか？MobaXterm や PuTTY のセッションをインポートできますか？パスワードの保存先は？簡潔で率直な回答をご紹介します。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "dateModified": "2026-12-27", "mainEntity": [{"@type": "Question", "name": "MyXterm は無料ですか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。今後もずっと無料です。MyXterm は Apache License 2.0 に基づくオープンソースソフトウェアです。有料版、プレミアム機能、ライセンスキー、サブスクリプション、広告はありません。企業でもエンタープライズ向けを含むすべての機能を利用できます。"}}, {"@type": "Question", "name": "どの OS で動作しますか？", "acceptedAnswer": {"@type": "Answer", "text": "macOS、Windows、Linux で 1 つのネイティブアプリとして動作します。Apple silicon の Mac で開発しています。リリースは macOS (Apple silicon)、Windows 11、Ubuntu Linux で検証され、Linux パッケージは CI の 10 ディストリビューションでインストールテストを実施しています。Intel Mac と 64 ビット ARM Linux 用には専用パッケージがあり、CI でビルドと起動を行っていますが、手動検証は未実施です。"}}, {"@type": "Question", "name": "MyXterm は安定していますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MyXterm 1.0 は macOS、Windows、Linux で日常業務に必要な機能を備えた安定版です。プログラムのすべての変更は 3 つの OS の CI で約 4,900 件 (Windows は 4,600 件) の自動テストを実施しています。主要機能は macOS、Windows 11、Linux で手動検証済みで、新機能の大半は Windows 11 で確認しています。macOS ビルドは署名済み・公証済みですが、Windows と Linux のビルドはまだコード署名されていないため、Windows SmartScreen が警告を表示します。第三者によるセキュリティ監査はまだ実施されていません。「MyXterm でできること」に全機能が、リリースノートに既知の制限事項が記載されています。"}}, {"@type": "Question", "name": "どこからダウンロードできますか？", "acceptedAnswer": {"@type": "Answer", "text": "ダウンロードページから入手できます。このページは GitHub Releases のファイルにリンクしています。現在は Windows (x64)、macOS (Apple silicon と Intel)、Linux (x64 と 64 ビット ARM) 用の最新安定版が提供されており、macOS のみ署名・公証済みです。Homebrew、Scoop、Chocolatey、Microsoft Store、AUR でも入手できます。Rust 1.100 を使い、cargo run --release -p myxterm-desktop でソースからビルドもできます。"}}, {"@type": "Question", "name": "ターミナルの背景に画像を設定できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。「設定」の「ターミナル」にある「背景画像」で PNG、JPEG、GIF、WebP、BMP ファイルを全セッションに指定でき、「セッションの編集」では個別のセッションに指定できます。画像のサイズや表示の強さを調整でき、テキストは読みやすいままです。PROD セッションには背景画像が表示されることはありません。"}}, {"@type": "Question", "name": "MyXterm は FTP サーバーと S3 ストレージを開けますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。左に手元のコンピューター、右にサーバーを表示するタブで開けます。FTP は既定で暗号化 (FTPS) されます。平文 FTP は別の選択肢で、暗号化されていないことが表示されます。S3 は 4 種類の S3 互換サーバーで検証しましたが、Amazon S3 自体は未検証です。"}}, {"@type": "Question", "name": "接続が切れた後、MyXterm は再接続しますか？", "acceptedAnswer": {"@type": "Answer", "text": "ペインで R を押すと、同じ場所で再接続し、それまでの出力は保持されます。最大 10 分間、自動的に再試行することもできます。これは「設定」の「ワークスペース」でオンにするまで無効で、鍵またはエージェントによる認証と MyXterm 独自の SSH エンジンが必要です。PROD セッションは自動で再接続しません。"}}, {"@type": "Question", "name": "タブを独立したウィンドウにできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。ターミナルタブをウィンドウの外にドラッグするか、タブメニューの「タブを移動または分割」「タブを新しいウィンドウへ移動」を選択してください。再接続せずにセッションを継続します。別のターミナル上にドロップすると分割ペインになります。ファイル、リモートデスクトップ、設定のタブはメインウィンドウに残ります。ウィンドウの外へのドラッグは Windows 11 で手動検証しました。"}}, {"@type": "Question", "name": "MyXterm に TFTP サーバーはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。バージョン 1.0.0 から macOS、Windows、Linux で利用できます。「ネットワークツール」の「ファイルサーバー」で TFTP または HTTP 経由でスイッチやルーターに 1 つのフォルダーを提供します。「開始」を押すまで無効で、別の時間を指定しなければ 1 時間後に自動終了します。許可すれば機器から TFTP でファイルを送信することもできます。"}}, {"@type": "Question", "name": "MyXterm で自分のネットワークをスキャンできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。「ネットワークツール」の「ネットワークスキャン」で応答する IPv4 アドレス、開いている TCP ポート、名前、ハードウェアアドレスを確認し、一覧を CSV に保存できます。ポートをクリックするとセッションを開きます。管理者権限は不要です。スキャンが許可されているネットワークのみを対象にしてください。"}}, {"@type": "Question", "name": "MyXterm は Tailscale と連携しますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。Tailscale ネットワーク内のホストも他のホストと同様に開けます。検索ボックスの「Tailscale のデバイス…」ではデバイスの一覧を表示し、SSH で接続したり、セッションとして保存したりできます。MyXterm はこのコンピューター上の Tailscale プログラムから一覧を取得するため、鍵は不要で、何も変更しません。"}}, {"@type": "Question", "name": "Kubernetes の Pod でシェルを開けますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。検索ボックスの「Kubernetes の Pod…」は、前面の SSH 接続先ホストまたはこのコンピューターの kubectl を使って、クラスターの Pod を一覧表示します。コンテナーのシェルやログはタブで開きます。クラスターは自分で選択し、PROD とマークされたクラスターでは Pod の削除前に名前を入力します。"}}, {"@type": "Question", "name": "tmux のウィンドウをタブとして開けますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。検索ボックスの「このホストの tmux セッション…」から、tmux セッションのすべてのウィンドウを個別のタブに開き、ペインを分割表示できます。タブを閉じてもホスト上では何も終了せず、再接続ですべて復元されます。ホストには tmux 3.2 以降が必要で、セッションでは内蔵 SSH エンジンを使用します。"}}, {"@type": "Question", "name": "切断後も SSH セッションを稼働させ続けるにはどうすればよいですか？", "acceptedAnswer": {"@type": "Answer", "text": "サーバー上の tmux で作業してください。接続が切れても tmux セッションは継続します。MyXterm の検索ボックスの「このホストの tmux セッション…」で、セッションを新たに開始するか再度開き、1 つのタブまたはウィンドウごとに個別のタブで表示できます。本番環境のタブは自動で再接続しません。"}}, {"@type": "Question", "name": "サーバーの負荷を確認できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。SSH タブ内の Linux ホストについて、ステータスバーで CPU、メモリ、ディスク、ネットワークを確認し、パネルで最も負荷の高いプロセスを確認できます。サーバーには何もインストールしません。MyXterm 独自の SSH エンジンが必要です。個別のセッションまたはすべてのセッションで無効にできます。"}}, {"@type": "Question", "name": "docker や podman のコンテナーでシェルを開けますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。検索ボックスの「このホストのコンテナー…」で、前面の SSH タブのホスト上のコンテナーを一覧表示できます。シェルやログをタブで開くほか、起動、停止、再起動ができます。PROD ホストでは停止前にコンテナー名を入力します。MyXterm 独自の SSH エンジンが必要です。podman では手動検証済みですが、docker では未検証です。"}}, {"@type": "Question", "name": "Windows の X11 プログラムには VcXsrv が必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "必ずしも必要ではありません。Windows 版 MyXterm は独自の X サーバーを備えています。実験的な機能で、「セッションの編集」の「詳細」、「X11 転送」でセッションごとにオンにするまで無効です。有効にするとサーバー上のプログラムが画面を参照できるため、信頼できるサーバーのみで使用してください。VcXsrv や他の X サーバーも引き続き利用できます。"}}, {"@type": "Question", "name": "リモートサーバーでパケットキャプチャを行えますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。「ネットワークツール」の「パケットキャプチャ」で、SSH タブから Linux、BSD、macOS のホスト上の tcpdump または dumpcap を起動し、Wireshark 用の .pcap ファイルを手元のコンピューターに保存します。自身の SSH 接続はキャプチャの対象外です。プログラムはホスト上にインストール済みで、アカウントにキャプチャの権限が必要です。"}}, {"@type": "Question", "name": "チームでセッションを共有できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。アカウントやサーバーは不要で、チームがすでに使っているフォルダーを経由して共有できます。「設定」の「チーム」で設定し、それまでは無効です。パスワード、鍵、コマンドは一切共有されないため、各自が自分の情報でサインインします。新しいセッションや接続先が変わったセッションでは、接続前に確認します。"}}, {"@type": "Question", "name": "MyXterm で Proxmox の仮想マシンを管理できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。API トークンを使って Proxmox VE サーバーの仮想マシンとコンテナーを状態やアドレスとともに一覧表示し、確認後に起動、シャットダウン、停止を行い、SSH、RDP、VNC セッションを開けます。仮想マシンの作成、スナップショット、バックアップは引き続き Proxmox の Web ページで行います。"}}, {"@type": "Question", "name": "パスワードと鍵はどこに保存されますか？", "acceptedAnswer": {"@type": "Answer", "text": "OS のキーチェーン (macOS キーチェーン、Windows 資格情報マネージャー、Linux Secret Service) にのみ保存されます。MyXterm はパスワードをファイルに書き込むことはなく、キーチェーンがなければ何も保存しません。秘密鍵は元のファイルに保持されます。1Password、Bitwarden、KeePassXC のパスワードはサインイン時にまだ使用できません。"}}, {"@type": "Question", "name": "MyXterm はサインイン時にワンタイムコードを送信できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。「セッションの編集」の「サインイン方法」で、サーバーの認証コード用のセットアップ鍵を保存します。鍵はシステムのキーチェーンに保持されます。サーバーから要求されたときにボタンを一度押してコードを送信し、ボタンを押さなければ何も送信されません。MyXterm 独自の SSH エンジンが必要です。"}}, {"@type": "Question", "name": "MyXterm はテレメトリーを収集しますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。テレメトリー、アカウント、クラウドサービスはなく、オフラインでも利用できます。更新確認は既定ではオンで、「設定」で無効にできます。起動時と 1 日 1 回、GitHub 上の署名済みリリース情報を確認するだけで、追跡や識別子の送信は行いません。「設定」の「セキュリティ」にあるオフラインモードを使うと、MyXterm が自動で行う通信はすべて停止します。"}}, {"@type": "Question", "name": "本番環境のホストはどのように保護されますか？", "acceptedAnswer": {"@type": "Answer", "text": "本番環境を文字で明示し、危険な操作の前に再確認します。すべてのリモートペインにはホスト、経由ホスト、環境を表示する非表示にできない識別バーがあります。PROD は色だけでなく文字タグと帯で示されます。接続中のセッションを閉じる、リモートファイルの上書きや削除、再接続などの PROD での危険な操作は再確認が必要で、Enter だけでは確定されません。ホスト鍵が変更されると接続は必ず停止します。"}}, {"@type": "Question", "name": "MyXterm はリモートデスクトップゲートウェイに対応していますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。バージョン 1.0.0 から macOS、Windows、Linux で対応しています。RDP セッションの「リモートデスクトップゲートウェイ経由」にチェックを入れてアドレスを入力するか、.rdp ファイルをインポートしてください。ゲートウェイはユーザー名とパスワードによる認証を受け付ける必要があります。Microsoft Entra ID、2 要素認証、スマートカード、Kerberos は使用できません。手順とよくあるエラー。"}}, {"@type": "Question", "name": "1 つのリモートデスクトップに複数のモニターを使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。Mac または Windows PC で利用できます。接続済みデスクトップ上部の「使うモニター」を押すか、セッションでモニターを選択してください。それぞれに個別の拡大率を持つ全画面ウィンドウが表示され、1 つのウィンドウを閉じると、切断されずにデスクトップが元のタブに戻ります。手順。"}}, {"@type": "Question", "name": "リモートデスクトップゲートウェイと複数モニター対応のプログラムはどれですか？", "acceptedAnswer": {"@type": "Answer", "text": "MyXterm とその他のいくつかのプログラムです。MobaXterm は Windows、Remmina は Linux で動作し、Remote Desktop Manager と Royal TS はオープンソースではありません。確認した無料オープンソース製品の中で、macOS と Windows の両方で SSH、SFTP、VNC と並べ、独自のウィンドウ内にこれら両方の機能を実現するのは MyXterm だけです。2026 年 12 月 26 日に確認: 比較表と出典。"}}, {"@type": "Question", "name": "MobaXterm のセッションをインポートできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。「ファイル」の「MobaXterm のセッションをインポート」で .mxtsessions のエクスポートファイルまたは MobaXterm.ini を読み込み、SSH、RDP、VNC、Telnet、シリアルのセッションをフォルダーごとインポートします。他のセッション種別はスキップされ、その件数が表示されます。その後、パスワードもシステムのキーチェーンにコピーできます。MyXterm は MobaXterm のマスターパスワードを求めますが、保存はしません。PuTTY、KiTTY、SuperPuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、Remote Desktop Connection Manager、.rdp ファイル、CSV ファイル、~/.ssh/config からもセッションをインポートできます。MyXterm は Mobatek や MobaXterm とは関係ありません。"}}, {"@type": "Question", "name": "Mac や Linux 用の MobaXterm はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm 本体は Mobatek が開発した Windows 用プログラムです。2026 年 11 月 27 日時点で、変更履歴では macOS と Linux のユーザーに Wine、PlayOnMac、CrossOver を案内しています。MyXterm は Mobatek とは関係のない独立したオープンソースプロジェクトで、Windows に加えて macOS と Linux でもネイティブに動作し、MobaXterm のセッションファイルをインポートできます。"}}, {"@type": "Question", "name": "Termius、SecureCRT、PuTTY の代替になりますか？", "acceptedAnswer": {"@type": "Answer", "text": "デスクトップでの作業なら可能です。MyXterm は SFTP、RDP、VNC、トンネル、シリアルコンソールを備えた SSH クライアント兼接続マネージャーで、Apache-2.0 のもと無料で利用でき、アカウントは不要です。PuTTY と SecureCRT のセッションをインポートできます。モバイルアプリはありません。選択したフォルダーを経由して、複数のコンピューター間でセッションを同期できます (既定ではオフ)。Windows と Linux のビルドはまだコード署名されていません。Termius、SecureCRT、Royal TS などとの比較 に詳細と出典を記載しています。"}}, {"@type": "Question", "name": "開発者は誰ですか？", "acceptedAnswer": {"@type": "Answer", "text": "Pavel Stegnii が MyXterm を開発しています。人間または第三者によるセキュリティ監査はまだ行われていません。DCO の署名を付けたコントリビューションを歓迎します。質問やアイデアは GitHub Discussions へお寄せください。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq" aria-current="page">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/faq" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/faq" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/faq" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/faq" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/faq" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/faq" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/faq" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/faq" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/faq" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/faq" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/faq" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/faq" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <h1>よくある質問</h1>
+      
+      <p data-i18n="fact" class="lede">MyXterm は macOS、Linux、Windows 対応の無料オープンソース (Apache-2.0) SSH クライアント、接続マネージャー、ターミナルです。<data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版で、2026 年 12 月 27 日に公開されました。以下に簡潔に回答します。該当する質問がない場合は <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> で質問するか、<a href="https://github.com/adramelech/MyXterm/issues">Issue を作成</a> してください。</p>
+
+<nav class="faq-index" aria-label="よくある質問"><h2>回答を探す</h2><ul><li><a href="#free">MyXterm は無料ですか？</a></li><li><a href="#platforms">どの OS で動作しますか？</a></li><li><a href="#mobaxterm">MobaXterm のセッションをインポートできますか？</a></li><li><a href="#mac-linux">Mac や Linux 用の MobaXterm はありますか？</a></li><li><a href="#alternatives">Termius、SecureCRT、PuTTY の代替になりますか？</a></li><li><a href="#rd-gateway">MyXterm はリモートデスクトップゲートウェイに対応していますか？</a></li><li><a href="#rdp-monitors">1 つのリモートデスクトップに複数のモニターを使えますか？</a></li><li><a href="#rdp-others">リモートデスクトップゲートウェイと複数モニター対応のプログラムはどれですか？</a></li><li><a href="#background">ターミナルの背景に画像を設定できますか？</a></li><li><a href="#ftp-s3">MyXterm は FTP サーバーと S3 ストレージを開けますか？</a></li><li><a href="#reconnect">接続が切れた後、MyXterm は再接続しますか？</a></li><li><a href="#own-window">タブを独立したウィンドウにできますか？</a></li><li><a href="#tftp-server">MyXterm に TFTP サーバーはありますか？</a></li><li><a href="#network-scan">MyXterm で自分のネットワークをスキャンできますか？</a></li><li><a href="#tailscale">MyXterm は Tailscale と連携しますか？</a></li><li><a href="#kubernetes">Kubernetes の Pod でシェルを開けますか？</a></li><li><a href="#tmux">tmux のウィンドウをタブとして開けますか？</a></li><li><a href="#keep-ssh-session">切断後も SSH セッションを稼働させ続けるにはどうすればよいですか？</a></li><li><a href="#server-load">サーバーの負荷を確認できますか？</a></li><li><a href="#containers">docker や podman のコンテナーでシェルを開けますか？</a></li><li><a href="#x-server">Windows の X11 プログラムには VcXsrv が必要ですか？</a></li><li><a href="#packet-capture">リモートサーバーでパケットキャプチャを行えますか？</a></li><li><a href="#team">チームでセッションを共有できますか？</a></li><li><a href="#proxmox">MyXterm で Proxmox の仮想マシンを管理できますか？</a></li><li><a href="#passwords">パスワードと鍵はどこに保存されますか？</a></li><li><a href="#one-time-codes">MyXterm はサインイン時にワンタイムコードを送信できますか？</a></li><li><a href="#telemetry">MyXterm はテレメトリーを収集しますか？</a></li><li><a href="#status">MyXterm は安定していますか？</a></li><li><a href="#download">どこからダウンロードできますか？</a></li><li><a href="#production">本番環境のホストはどのように保護されますか？</a></li><li><a href="#who">開発者は誰ですか？</a></li></ul></nav>
+<div class="faq-group"><h2>価格とライセンス</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="free">
+        <h3 id="free">MyXterm は無料ですか？</h3>
+        <p>はい。今後もずっと無料です。MyXterm は Apache License 2.0 に基づくオープンソースソフトウェアです。有料版、プレミアム機能、ライセンスキー、サブスクリプション、広告はありません。企業でもエンタープライズ向けを含むすべての機能を利用できます。</p>
+      </section></div><div class="faq-group"><h2>対応 OS とダウンロード</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="platforms">
+        <h3 id="platforms">どの OS で動作しますか？</h3>
+        <p>macOS、Windows、Linux で 1 つのネイティブアプリとして動作します。Apple silicon の Mac で開発しています。リリースは macOS (Apple silicon)、Windows 11、Ubuntu Linux で検証され、Linux パッケージは CI の 10 ディストリビューションでインストールテストを実施しています。Intel Mac と 64 ビット ARM Linux 用には専用パッケージがあり、CI でビルドと起動を行っていますが、手動検証は未実施です。</p>
+      </section>      <section data-i18n="fact" class="faq" aria-labelledby="status">
+        <h3 id="status">MyXterm は安定していますか？</h3>
+        <p>はい。MyXterm 1.0 は macOS、Windows、Linux で日常業務に必要な機能を備えた安定版です。<data class="rel" value="v1.0.1">v1.0.1</data> は 2026 年 12 月 27 日に公開されました。プログラムのすべての変更について、3 つの OS の CI で約 4,900 件 (Windows は 4,600 件) の自動テストを行っています。主要機能は macOS、Windows 11、Linux で手動検証済みで、新機能の大半は Windows 11 で手動検証しました。macOS ビルドは署名済み・公証済みですが、Windows と Linux のビルドはまだコード署名されていないため、Windows SmartScreen が警告を表示します。第三者によるセキュリティ監査はまだ実施されていません。<a href="/ja/features">MyXterm でできること</a> にすべての機能が、リリースノートには <a href="/ja/docs/changelog#v1.0.0-limitations">既知の制限事項</a> が記載されています。</p>
+      </section>      <section data-i18n="fact" class="faq" aria-labelledby="download">
+        <h3 id="download">どこからダウンロードできますか？</h3>
+        <p><a href="/ja/download">ダウンロードページ</a> から入手できます。このページは <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> のファイルにリンクしています。現在は Windows (x64)、macOS (Apple silicon と Intel)、Linux (x64 と 64 ビット ARM) 用の最新安定版 <data class="rel" value="v1.0.1">v1.0.1</data> が提供されており、macOS のみ署名・公証済みです。Homebrew、Scoop、Chocolatey、Microsoft Store、AUR でも入手できます。Rust 1.100 を使い、<code>cargo run --release -p myxterm-desktop</code> でソースからビルドすることもできます。</p>
+      </section></div><div class="faq-group"><h2>セキュリティとプライバシー</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="passwords">
+        <h3 id="passwords">パスワードと鍵はどこに保存されますか？</h3>
+        <p>OS のキーチェーン (macOS キーチェーン、Windows 資格情報マネージャー、Linux Secret Service) にのみ保存されます。MyXterm はパスワードをファイルに書き込むことはなく、キーチェーンがなければ何も保存しません。秘密鍵は元のファイルに保持されます。1Password、Bitwarden、KeePassXC のパスワードはサインイン時にまだ使用できません。</p>
+      </section>      <section data-i18n="fact" class="faq" aria-labelledby="one-time-codes">
+        <h3 id="one-time-codes">MyXterm はサインイン時にワンタイムコードを送信できますか？</h3>
+        <p>はい。「セッションの編集」の「サインイン方法」で、サーバーの認証コード用のセットアップ鍵を保存します。鍵はシステムのキーチェーンに保持されます。サーバーから要求されたときにボタンを一度押してコードを送信し、ボタンを押さなければ何も送信されません。MyXterm 独自の SSH エンジンが必要です。</p>
+        <p><a href="/ja/features#ssh">機能ページで詳しく確認</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="telemetry">
+        <h3 id="telemetry">MyXterm はテレメトリーを収集しますか？</h3>
+        <p>いいえ。テレメトリー、アカウント、クラウドサービスはなく、オフラインでも利用できます。更新確認は既定ではオンで、「設定」で無効にできます。起動時と 1 日 1 回、GitHub 上の署名済みリリース情報を確認するだけで、追跡や識別子の送信は行いません。「設定」の「セキュリティ」にあるオフラインモードを使うと、MyXterm が自動で行う通信はすべて停止します。</p>
+      </section>      <section data-i18n="fact" class="faq" aria-labelledby="production">
+        <h3 id="production">本番環境のホストはどのように保護されますか？</h3>
+        <p>本番環境を文字で明示し、危険な操作の前に再確認します。すべてのリモートペインにはホスト、経由ホスト、環境を表示する非表示にできない識別バーがあります。PROD は色だけでなく文字タグと帯で示されます。接続中のセッションを閉じる、リモートファイルの上書きや削除、再接続などの PROD での危険な操作は再確認が必要で、Enter だけでは確定されません。ホスト鍵が変更されると接続は必ず停止します。</p>
+      </section></div><div class="faq-group"><h2>リモートデスクトップ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="rd-gateway">
+        <h3 id="rd-gateway">MyXterm はリモートデスクトップゲートウェイに対応していますか？</h3>
+        <p>はい。バージョン 1.0.0 から macOS、Windows、Linux で対応しています。RDP セッションの「リモートデスクトップゲートウェイ経由」にチェックを入れてアドレスを入力するか、.rdp ファイルをインポートしてください。ゲートウェイはユーザー名とパスワードによる認証を受け付ける必要があります。Microsoft Entra ID、2 要素認証、スマートカード、Kerberos は使用できません。<a href="/ja/articles/rd-gateway-client-mac-windows-linux">手順とよくあるエラー</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="rdp-monitors">
+        <h3 id="rdp-monitors">1 つのリモートデスクトップに複数のモニターを使えますか？</h3>
+        <p>はい。Mac または Windows PC で利用できます。接続済みデスクトップ上部の「使うモニター」を押すか、セッションでモニターを選択してください。それぞれに個別の拡大率を持つ全画面ウィンドウが表示され、1 つのウィンドウを閉じると、切断されずにデスクトップが元のタブに戻ります。<a href="/ja/articles/rdp-multiple-monitors-mac-windows">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="rdp-others">
+        <h3 id="rdp-others">リモートデスクトップゲートウェイと複数モニター対応のプログラムはどれですか？</h3>
+        <p>MyXterm とその他のいくつかのプログラムです。MobaXterm は Windows、Remmina は Linux で動作し、Remote Desktop Manager と Royal TS はオープンソースではありません。確認した無料オープンソース製品の中で、macOS と Windows の両方で SSH、SFTP、VNC と並べ、独自のウィンドウ内にこれら両方の機能を実現するのは MyXterm だけです。2026 年 12 月 26 日に確認: <a href="/ja/articles/rd-gateway-client-mac-windows-linux#compare">比較表と出典</a>。</p>
+      </section></div><div class="faq-group"><h2>ターミナル、タブ、ファイル</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="background">
+        <h3 id="background">ターミナルの背景に画像を設定できますか？</h3>
+        <p>はい。「設定」の「ターミナル」にある「背景画像」で PNG、JPEG、GIF、WebP、BMP ファイルを全セッションに指定でき、「セッションの編集」では個別のセッションに指定できます。画像のサイズや表示の強さを調整でき、テキストは読みやすいままです。PROD セッションには背景画像が表示されることはありません。</p>
+        <p><a href="/ja/articles/terminal-background-image-ssh">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="ftp-s3">
+        <h3 id="ftp-s3">MyXterm は FTP サーバーと S3 ストレージを開けますか？</h3>
+        <p>はい。左に手元のコンピューター、右にサーバーを表示するタブで開けます。FTP は既定で暗号化 (FTPS) されます。平文 FTP は別の選択肢で、暗号化されていないことが表示されます。S3 は 4 種類の S3 互換サーバーで検証しましたが、Amazon S3 自体は未検証です。</p>
+        <p><a href="/ja/articles/ftp-s3-client-with-ssh">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="reconnect">
+        <h3 id="reconnect">接続が切れた後、MyXterm は再接続しますか？</h3>
+        <p>ペインで R を押すと、同じ場所で再接続し、それまでの出力は保持されます。最大 10 分間、自動的に再試行することもできます。これは「設定」の「ワークスペース」でオンにするまで無効で、鍵またはエージェントによる認証と MyXterm 独自の SSH エンジンが必要です。PROD セッションは自動で再接続しません。</p>
+        <p><a href="/ja/features#ssh">機能ページで詳しく確認</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="own-window">
+        <h3 id="own-window">タブを独立したウィンドウにできますか？</h3>
+        <p>はい。ターミナルタブをウィンドウの外にドラッグするか、タブメニューの「タブを移動または分割」「タブを新しいウィンドウへ移動」を選択してください。再接続せずにセッションを継続します。別のターミナル上にドロップすると分割ペインになります。ファイル、リモートデスクトップ、設定のタブはメインウィンドウに残ります。ウィンドウの外へのドラッグは Windows 11 で手動検証しました。</p>
+        <p><a href="/ja/features#terminal">機能ページで詳しく確認</a>。</p>
+      </section></div><div class="faq-group"><h2>サーバーとネットワーク</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="tftp-server">
+        <h3 id="tftp-server">MyXterm に TFTP サーバーはありますか？</h3>
+        <p>はい。バージョン 1.0.0 から macOS、Windows、Linux で利用できます。「ネットワークツール」の「ファイルサーバー」で TFTP または HTTP 経由でスイッチやルーターに 1 つのフォルダーを提供します。「開始」を押すまで無効で、別の時間を指定しなければ 1 時間後に自動終了します。許可すれば機器から TFTP でファイルを送信することもできます。</p>
+        <p><a href="/ja/articles/tftp-server-router-switch-firmware">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="network-scan">
+        <h3 id="network-scan">MyXterm で自分のネットワークをスキャンできますか？</h3>
+        <p>はい。「ネットワークツール」の「ネットワークスキャン」で応答する IPv4 アドレス、開いている TCP ポート、名前、ハードウェアアドレスを確認し、一覧を CSV に保存できます。ポートをクリックするとセッションを開きます。管理者権限は不要です。スキャンが許可されているネットワークのみを対象にしてください。</p>
+        <p><a href="/ja/articles/find-devices-open-ports-network">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="tailscale">
+        <h3 id="tailscale">MyXterm は Tailscale と連携しますか？</h3>
+        <p>はい。Tailscale ネットワーク内のホストも他のホストと同様に開けます。検索ボックスの「Tailscale のデバイス…」ではデバイスの一覧を表示し、SSH で接続したり、セッションとして保存したりできます。MyXterm はこのコンピューター上の Tailscale プログラムから一覧を取得するため、鍵は不要で、何も変更しません。</p>
+        <p><a href="/ja/articles/tailscale-devices-ssh-client">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="kubernetes">
+        <h3 id="kubernetes">Kubernetes の Pod でシェルを開けますか？</h3>
+        <p>はい。検索ボックスの「Kubernetes の Pod…」は、前面の SSH 接続先ホストまたはこのコンピューターの kubectl を使って、クラスターの Pod を一覧表示します。コンテナーのシェルやログはタブで開きます。クラスターは自分で選択し、PROD とマークされたクラスターでは Pod の削除前に名前を入力します。</p>
+        <p><a href="/ja/articles/kubernetes-pod-shell-without-kubectl">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="tmux">
+        <h3 id="tmux">tmux のウィンドウをタブとして開けますか？</h3>
+        <p>はい。検索ボックスの「このホストの tmux セッション…」から、tmux セッションのすべてのウィンドウを個別のタブに開き、ペインを分割表示できます。タブを閉じてもホスト上では何も終了せず、再接続ですべて復元されます。ホストには tmux 3.2 以降が必要で、セッションでは内蔵 SSH エンジンを使用します。</p>
+        <p><a href="/ja/articles/tmux-windows-as-tabs">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="keep-ssh-session">
+        <h3 id="keep-ssh-session">切断後も SSH セッションを稼働させ続けるにはどうすればよいですか？</h3>
+        <p>サーバー上の tmux で作業してください。接続が切れても tmux セッションは継続します。MyXterm の検索ボックスの「このホストの tmux セッション…」で、セッションを新たに開始するか再度開き、1 つのタブまたはウィンドウごとに個別のタブで表示できます。本番環境のタブは自動で再接続しません。</p>
+        <p><a href="/ja/articles/tmux-windows-as-tabs#keep">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="server-load">
+        <h3 id="server-load">サーバーの負荷を確認できますか？</h3>
+        <p>はい。SSH タブ内の Linux ホストについて、ステータスバーで CPU、メモリ、ディスク、ネットワークを確認し、パネルで最も負荷の高いプロセスを確認できます。サーバーには何もインストールしません。MyXterm 独自の SSH エンジンが必要です。個別のセッションまたはすべてのセッションで無効にできます。</p>
+        <p><a href="/ja/articles/monitor-linux-server-over-ssh">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="containers">
+        <h3 id="containers">docker や podman のコンテナーでシェルを開けますか？</h3>
+        <p>はい。検索ボックスの「このホストのコンテナー…」で、前面の SSH タブのホスト上のコンテナーを一覧表示できます。シェルやログをタブで開くほか、起動、停止、再起動ができます。PROD ホストでは停止前にコンテナー名を入力します。MyXterm 独自の SSH エンジンが必要です。podman では手動検証済みですが、docker では未検証です。</p>
+        <p><a href="/ja/features#watch">機能ページで詳しく確認</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="x-server">
+        <h3 id="x-server">Windows の X11 プログラムには VcXsrv が必要ですか？</h3>
+        <p>必ずしも必要ではありません。Windows 版 MyXterm は独自の X サーバーを備えています。実験的な機能で、「セッションの編集」の「詳細」、「X11 転送」でセッションごとにオンにするまで無効です。有効にするとサーバー上のプログラムが画面を参照できるため、信頼できるサーバーのみで使用してください。VcXsrv や他の X サーバーも引き続き利用できます。</p>
+        <p><a href="/ja/articles/x-server-windows-x11-forwarding#myxterm">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="packet-capture">
+        <h3 id="packet-capture">リモートサーバーでパケットキャプチャを行えますか？</h3>
+        <p>はい。「ネットワークツール」の「パケットキャプチャ」で、SSH タブから Linux、BSD、macOS のホスト上の tcpdump または dumpcap を起動し、Wireshark 用の .pcap ファイルを手元のコンピューターに保存します。自身の SSH 接続はキャプチャの対象外です。プログラムはホスト上にインストール済みで、アカウントにキャプチャの権限が必要です。</p>
+        <p><a href="/ja/articles/packet-capture-remote-server-wireshark">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="team">
+        <h3 id="team">チームでセッションを共有できますか？</h3>
+        <p>はい。アカウントやサーバーは不要で、チームがすでに使っているフォルダーを経由して共有できます。「設定」の「チーム」で設定し、それまでは無効です。パスワード、鍵、コマンドは一切共有されないため、各自が自分の情報でサインインします。新しいセッションや接続先が変わったセッションでは、接続前に確認します。</p>
+        <p><a href="/ja/articles/team-folders-shared-ssh-sessions">手順</a>。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="proxmox">
+        <h3 id="proxmox">MyXterm で Proxmox の仮想マシンを管理できますか？</h3>
+        <p>はい。API トークンを使って Proxmox VE サーバーの仮想マシンとコンテナーを状態やアドレスとともに一覧表示し、確認後に起動、シャットダウン、停止を行い、SSH、RDP、VNC セッションを開けます。仮想マシンの作成、スナップショット、バックアップは引き続き Proxmox の Web ページで行います。</p>
+        <p><a href="/ja/articles/proxmox-client-mac-windows-linux">手順</a>。</p>
+      </section>
+</div><div class="faq-group"><h2>他のツールからの移行</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="mobaxterm">
+        <h3 id="mobaxterm">MobaXterm のセッションをインポートできますか？</h3>
+        <p>はい。「ファイル」の「MobaXterm のセッションをインポート」で .mxtsessions のエクスポートファイルまたは MobaXterm.ini を読み込み、SSH、RDP、VNC、Telnet、シリアルのセッションをフォルダーごとインポートします。他のセッション種別はスキップされ、その件数が表示されます。その後、パスワードもシステムのキーチェーンにコピーできます。MyXterm は MobaXterm のマスターパスワードを求めますが、保存はしません。PuTTY、KiTTY、SuperPuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、Remote Desktop Connection Manager、.rdp ファイル、CSV ファイル、~/.ssh/config からもセッションをインポートできます。MyXterm は Mobatek や MobaXterm とは関係ありません。</p>
+      </section>      <section data-i18n="fact" class="faq" aria-labelledby="mac-linux">
+        <h3 id="mac-linux">Mac や Linux 用の MobaXterm はありますか？</h3>
+        <p>MobaXterm 本体は Mobatek が開発した Windows 用プログラムです。2026 年 11 月 27 日時点で、変更履歴では macOS と Linux のユーザーに Wine、PlayOnMac、CrossOver を案内しています。MyXterm は Mobatek とは関係のない独立したオープンソースプロジェクトで、Windows に加えて macOS と Linux でもネイティブに動作し、MobaXterm のセッションファイルをインポートできます。</p>
+      </section>      <section data-i18n="fact" class="faq" aria-labelledby="alternatives">
+        <h3 id="alternatives">Termius、SecureCRT、PuTTY の代替になりますか？</h3>
+        <p>デスクトップでの作業なら可能です。MyXterm は SFTP、RDP、VNC、トンネル、シリアルコンソールを備えた SSH クライアント兼接続マネージャーで、Apache-2.0 のもと無料で利用でき、アカウントは不要です。PuTTY と SecureCRT のセッションをインポートできます。モバイルアプリはありません。選択したフォルダーを経由して、複数のコンピューター間でセッションを同期できます (既定ではオフ)。Windows と Linux のビルドはまだコード署名されていません。<a href="/ja/termius-securecrt-alternative">Termius、SecureCRT、Royal TS などとの比較</a> に詳細と出典を記載しています。</p>
+      </section>      <section data-i18n="fact" class="faq" aria-labelledby="who">
+        <h3 id="who">開発者は誰ですか？</h3>
+        <p>Pavel Stegnii が MyXterm を開発しています。人間または第三者によるセキュリティ監査はまだ行われていません。DCO の署名を付けたコントリビューションを歓迎します。質問やアイデアは <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> へお寄せください。</p>
+      </section></div>
+      <p>各機能の内容と利用場所: <a href="/ja/features">MyXterm でできることの一覧</a>。</p>
+      <p>関連資料: <a href="/ja/docs/guides/">接続マネージャー、SSH セッション、シリアルコンソールのガイド</a>。</p>
+      <p><a href="/ja/download">ダウンロード</a> · <a href="/ja/mobaxterm-alternative">MyXterm と MobaXterm の比較</a> · <a href="/ja/docs/security">セキュリティモデル</a></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/faq" hreflang="en" lang="en">English</a></li><li><a href="/ar/faq" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/faq" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/faq" hreflang="es" lang="es">Español</a></li><li><a href="/fr/faq" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/faq" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/faq" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/faq" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/faq" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/faq" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/faq" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/faq" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/faq" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

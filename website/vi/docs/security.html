@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Mô hình bảo mật phần mềm SSH | Tài liệu MyXterm</title>
+  <meta data-i18n="fact" name="description" content="Nguyên tắc bảo mật MyXterm, quy tắc an toàn môi trường sản xuất và cách báo cáo lỗ hổng.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/docs/security">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/security">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/security">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/security">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/security">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/security">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/security">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/security">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/security">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/security">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/security">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/security">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/security">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/security">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/security">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Mô hình bảo mật phần mềm SSH | Tài liệu MyXterm">
+  <meta property="og:description" content="Nguyên tắc bảo mật MyXterm, quy tắc an toàn môi trường sản xuất và cách báo cáo lỗ hổng.">
+  <meta property="og:url" content="https://myxterm.org/vi/docs/security">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mô hình bảo mật phần mềm SSH | Tài liệu MyXterm">
+  <meta name="twitter:description" content="Nguyên tắc bảo mật MyXterm, quy tắc an toàn môi trường sản xuất và cách báo cáo lỗ hổng.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tài liệu", "item": "https://myxterm.org/vi/docs/"}, {"@type": "ListItem", "position": 2, "name": "Mô hình bảo mật", "item": "https://myxterm.org/vi/docs/security"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/" aria-current="true">Tài liệu</a></li>
+          <li><a href="/vi/articles/">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/docs/security" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/security" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/security" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/security" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/security" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/security" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/security" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/security" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/security" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/docs/security" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/docs/security" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/security" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/vi/docs/">Tài liệu</a> / Mô hình bảo mật</p>
+      <details class="docs-mobile"><summary>Menu tài liệu</summary>      <nav class="docs-nav" aria-label="Trang tài liệu trên thiết bị di động"><ul><li><a href="/vi/docs/">Tổng quan</a></li><li><a href="/vi/docs/getting-started">Bắt đầu sử dụng</a></li><li><a href="/vi/docs/guides/">Hướng dẫn</a></li><li><a href="/vi/docs/features">Trạng thái tính năng theo ID</a></li><li><a href="/vi/docs/roadmap">Lộ trình</a></li><li><a href="/vi/docs/security" aria-current="page">Mô hình bảo mật</a></li><li><a href="/vi/docs/contributing">Đóng góp</a></li><li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li></ul></nav></details>
+      <div data-i18n="fact" class="docs-layout">
+      <nav class="docs-nav" aria-label="Trang tài liệu"><ul><li><a href="/vi/docs/">Tổng quan</a></li><li><a href="/vi/docs/getting-started">Bắt đầu sử dụng</a></li><li><a href="/vi/docs/guides/">Hướng dẫn</a></li><li><a href="/vi/docs/features">Trạng thái tính năng theo ID</a></li><li><a href="/vi/docs/roadmap">Lộ trình</a></li><li><a href="/vi/docs/security" aria-current="page">Mô hình bảo mật</a></li><li><a href="/vi/docs/contributing">Đóng góp</a></li><li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li></ul></nav>
+      <article class="doc">
+<nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#priorities">Ưu tiên</a></li><li><a href="#rules">Quy tắc kỹ thuật</a></li><li><a href="#production">An toàn môi trường sản xuất (đặc tả)</a></li><li><a href="#today">Trong ứng dụng hiện tại</a></li><li><a href="#process">Cách kiểm tra</a></li><li><a href="#report">Báo cáo lỗ hổng</a></li></ul></nav>
+      <h1>Mô hình bảo mật</h1>
+      
+      <p data-i18n="fact" class="doc-meta">Nguồn: hướng dẫn kỹ thuật dự án (§2, §3, §5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §3 và §5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> và <a href="/vi/docs/changelog">nhật ký thay đổi</a>.</p>
+      <p data-i18n="fact" class="lede">MyXterm chỉ lưu bí mật trong kho khóa hệ điều hành, không bao giờ âm thầm chấp nhận khóa máy chủ thay đổi, mặc định gắn trình lắng nghe vào loopback và đánh dấu máy chủ sản xuất bằng chữ. Bản phát hành ổn định hiện tại là <data class="rel" value="v1.0.1">v1.0.1</data>, chưa có kiểm toán bảo mật do con người hoặc bên thứ ba thực hiện.</p>
+      <p data-i18n="fact" class="callout" role="note">MyXterm chưa được kiểm toán bảo mật (kế hoạch mốc M13); xem <a href="/vi/docs/changelog#v1.0.0-limitations">giới hạn đã biết</a> trong ghi chú phát hành. Trang này tách <strong>các quy tắc</strong> mà mọi tính năng phải tuân theo khỏi những gì <strong>có trong ứng dụng hiện tại</strong>. An toàn môi trường sản xuất được đặc tả như bộ kiểm thử chặn phát hành; bộ đó chưa được xây dựng và danh sách dưới đây nêu những gì có trong ứng dụng ngày nay.</p>
+
+      <h2 id="priorities">Ưu tiên</h2>
+      <p data-i18n="fact">Khi các mục tiêu xung đột, <strong>bảo mật và toàn vẹn dữ liệu được đặt lên trước</strong>: không bao giờ làm hỏng tệp, rò rỉ bí mật hoặc thao tác trên máy chủ sai. Tiếp theo lần lượt là tốc độ, tính đúng đắn, trải nghiệm người dùng và phạm vi tính năng.</p>
+
+      <h2 id="rules">Quy tắc kỹ thuật</h2>
+      <ul data-i18n="fact">
+        <li><strong>Bí mật chỉ trong kho khóa hệ điều hành</strong> (macOS Keychain, Windows Credential Manager, Linux Secret Service). Tuyệt đối không dự phòng bằng văn bản thuần.</li>
+        <li><strong>Không bao giờ âm thầm chấp nhận</strong> khóa máy chủ thay đổi hoặc chứng chỉ không hợp lệ.</li>
+        <li><strong>Dữ liệu từ xa không được tin cậy.</strong> IPC có kiểu và được xác thực; chương trình ngoài chỉ nhận đối số có cấu trúc, không bao giờ nhận chuỗi nội suy qua shell.</li>
+        <li><strong>Trình lắng nghe mặc định gắn vào loopback.</strong></li>
+        <li><strong>Trình duyệt tệp được gắn tới máy chủ và danh tính rõ ràng</strong>, không bao giờ suy ra từ văn bản prompt.</li>
+        <li><strong>Một bộ điều phối xác thực cho mỗi kết nối</strong>: prompt xuất hiện một lần trong khung, không bao giờ chiếm tiêu điểm.</li>
+        <li><strong>Cách ly:</strong> sự cố một phiên không bao giờ ảnh hưởng phiên khác; lỗi SFTP không bao giờ chặn terminal SSH của nó; không tiến trình hoặc socket mồ côi.</li>
+        <li><strong>Không bao giờ tự phát minh lại mật mã.</strong></li>
+        <li><strong>Không thu thập dữ liệu đo từ xa, không tài khoản, không đám mây bắt buộc.</strong> Kiểm tra cập nhật mặc định bật, dùng siêu dữ liệu đã ký và không theo dõi; tắt trong chế độ ngoại tuyến.</li>
+      </ul>
+
+      <h2 id="production">An toàn môi trường sản xuất (đặc tả)</h2>
+      <p data-i18n="fact">Từ UI_SPEC §5. Luôn bật cho khung PROD: nhãn chữ <code>PROD</code> trên dải, tab, cây, thanh trạng thái, kết quả tìm kiếm và mọi xác nhận, kèm dải đặc; các môi trường khác nhau mà không phụ thuộc màu. Các mặc định, từng mục có thể cấu hình và khóa:</p>
+      <ul data-i18n="fact">
+        <li>dán nhiều dòng luôn xác nhận; tắt dán bằng chuột phải</li>
+        <li>loại khỏi phát nhập trừ khi đánh dấu; không tự kết nối lại; không tự kết nối khi khôi phục</li>
+        <li>đóng xác nhận với tên máy chủ; lưu, xóa, ghi đè và chmod xác nhận máy chủ và đường dẫn</li>
+        <li>đoạn lệnh qua xem trước; giám sát tắt trừ khi bật theo thư mục</li>
+        <li>lần đầu dùng khóa máy chủ không có nút mặc định</li>
+        <li>khóa nhập liệu / chế độ quan sát tùy chọn</li>
+      </ul>
+      <p data-i18n="fact">Có chủ đích không đặt mặc định trình chặn <q>lệnh nguy hiểm</q> đối sánh mẫu, vì nó tạo cảm giác an toàn sai. Cho đến khi có tệp chính sách, mặc định an toàn theo từng người dùng.</p>
+
+      <h2 id="today">Trong ứng dụng hiện tại</h2>
+      <p data-i18n="fact">Mỗi mục sau có trong phiên bản 1.0.0.</p>
+      <ul data-i18n="fact">
+        <li>Thẻ khóa máy chủ có dấu vân tay; khóa máy chủ thay đổi, bị thu hồi hoặc không đọc được buộc dừng và không gửi gì. Có thể thay khóa đã thay đổi từ thẻ đó, sau khi đối chiếu dấu vân tay cũ và mới; chỉ hoạt động trong bộ máy SSH tích hợp và nút chờ ít nhất 5 giây.</li>
+        <li>Câu hỏi đăng nhập (mật khẩu, cụm mật khẩu, keyboard-interactive) xuất hiện dưới dạng thẻ trong khung; thẻ ở tab nền chờ và không bao giờ chiếm tiêu điểm.</li>
+        <li>Trường bí mật dùng bộ đệm cố định tự xóa về 0, không cho sao chép hay phương thức nhập truy cập; mật khẩu đã lưu được gửi tối đa một lần mỗi kết nối, chỉ tới prompt của chính máy chủ đích.</li>
+        <li>Bảo vệ nội dung dán: nội dung dán nhiều dòng hoặc có ký tự ẩn chờ Enter; trên PROD, mọi lần dán có ngắt dòng cũng vậy, kể cả một lệnh kết thúc bằng ngắt dòng (đã sửa trong RC2, <a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>). Một dòng không ngắt được dán ngay.</li>
+        <li>Đóng tab có phiên hoạt động sẽ hỏi trước; trên PROD, Enter không bao giờ xác nhận. Xác nhận sao chép, di chuyển, xóa, ghi đè và chmod từ xa nêu tên máy chủ và đường dẫn, đồng thời cần nhấn lần hai trên PROD.</li>
+        <li>Chọn máy chủ sản xuất hiển thị <q>Kết nối tới PROD</q> màu đỏ; nhấp một lần chỉ chọn máy chủ, kết nối cần nhấp đúp hoặc Enter.</li>
+        <li>Nhập nhiều nơi mặc định loại các khung PROD.</li>
+        <li>Lượt truyền ghi vào tệp tạm riêng tư, xác minh rồi đổi tên; tệp hiện có không bao giờ bị ghi đè âm thầm.</li>
+        <li>Tunnel mặc định lắng nghe trên loopback; gắn LAN cần chấp thuận rõ ràng.</li>
+        <li>Khởi chạy RDP và VNC không bao giờ đặt mật khẩu trên dòng lệnh.</li>
+        <li>Thư mục chia sẻ trong tab Remote Desktop mặc định tắt, chỉ hiển thị thư mục bạn chọn và mỗi thư mục chỉ đọc cho đến khi bạn cho phép thay đổi. Âm thanh cũng mặc định tắt và micrô không bao giờ được cung cấp.</li>
+        <li><strong>Chỉ quan sát</strong> khóa một khung: đầu ra vẫn tiếp tục, không nội dung nào bạn gõ hay dán tới đó.</li>
+        <li><strong>Chế độ ngoại tuyến</strong> (Cài đặt &gt; Bảo mật, mặc định tắt): MyXterm không tự kết nối tới đâu, kể cả cập nhật.</li>
+        <li><strong>Dữ liệu của tôi ở đâu?</strong> trong menu Trợ giúp liệt kê mọi tệp MyXterm giữ, kèm vị trí và kích thước.</li>
+        <li>Bản sao lưu, tệp xuất và đồng bộ không bao giờ chứa mật khẩu. Tệp đồng bộ được mã hóa trước khi vào thư mục.</li>
+        <li>Máy chủ X riêng cho Windows của MyXterm (thử nghiệm, mặc định tắt) cho phép chương trình trên máy chủ nhìn thấy màn hình của bạn. Hỏi lựa chọn theo từng phiên và chỉ dành cho máy chủ tin cậy.</li>
+        <li>Tác nhân AI qua MCP (bản xem trước trên macOS và Linux, mặc định tắt) không thể được cấp quyền với máy chủ PROD, không bao giờ thấy mật khẩu và chờ bạn chấp thuận từng kết nối, từng lệnh.</li>
+        <li>Nhật ký phiên ở chế độ riêng tư (0600), không bao giờ ghi qua liên kết và chỉ ghi đầu ra nhận được.</li>
+        <li>Mật khẩu bạn yêu cầu MyXterm ghi nhớ chỉ được lưu trong kho khóa hệ điều hành sau khi máy chủ chấp nhận, cho chính xác máy chủ đó, không bao giờ gửi tới máy chủ trung gian; phiên PROD không bao giờ nhận thông tin đăng nhập cho phép máy chủ bất kỳ.</li>
+        <li>Các bộ ghi tệp máy chủ đã biết lần lượt dùng tệp khóa riêng và không bao giờ khóa chính tệp đó; xóa máy chủ thay tệp mới một bước, nên kết nối mở cùng thời điểm không bao giờ đọc tệp đang ghi dở.</li>
+        <li>Bộ máy SSH tích hợp từ chối các kênh máy chủ mở, trừ khi MyXterm yêu cầu chúng. Chuyển tiếp X11 mặc định không tin cậy, và bộ máy tích hợp kiểm tra cookie ngẫu nhiên trên mỗi kết nối X trước khi tới máy chủ X của bạn.</li>
+        <li>Liên kết terminal hiển thị địa chỉ thật trước khi mở; liên kết có văn bản nêu máy chủ khác hoặc địa chỉ che giấu máy chủ cần xác nhận, còn <code>javascript:</code>, <code>data:</code> và liên kết tương tự không bao giờ mở.</li>
+        <li>Truyền ZMODEM chỉ bắt đầu sau khi bạn chấp nhận (nhấn lần hai trên PROD); tệp nhận không bao giờ thay thế tệp hiện có, không bao giờ được đặt bit thực thi và được đánh dấu là đã tải xuống.</li>
+        <li>Triển khai khóa công khai hiển thị chính xác dòng và tài khoản nhận; tab PROD cần nhấn lần hai riêng biệt.</li>
+      </ul>
+
+      <h2 id="process">Cách kiểm tra</h2>
+      <p data-i18n="fact">Mọi thay đổi qua <code>scripts/gate.sh</code>: fmt, clippy với cảnh báo được coi là lỗi, kiểm thử, <code>cargo deny</code> (giấy phép, cảnh báo bảo mật, nguồn) và gitleaks (bí mật). Chưa có kiểm toán bảo mật do con người hoặc bên thứ ba thực hiện.</p>
+
+      <h2 id="report">Báo cáo lỗ hổng</h2>
+      <ul data-i18n="fact">
+        <li><strong>Ưu tiên:</strong> báo cáo lỗ hổng riêng tư trên GitHub (<q>Report a vulnerability</q> trong <a href="https://github.com/adramelech/MyXterm/security">tab Security</a> của kho mã nguồn).</li>
+        <li><strong>Phương án khác:</strong> gửi email tới <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a> với tiêu đề <code>SECURITY: &lt;short summary&gt;</code>.</li>
+        <li>Vui lòng không mở issue công khai cho vấn đề bảo mật. Không bao giờ gửi thông tin đăng nhập thật, khóa riêng hoặc dữ liệu khách hàng; sử dụng giá trị giả lập.</li>
+      </ul>
+      <p data-i18n="fact">Xác nhận đã nhận trong <strong>3 ngày làm việc</strong>, đánh giá ban đầu trong <strong>10 ngày làm việc</strong>, công bố phối hợp (thường ≤ 90 ngày) với GitHub Security Advisory, và kiểm thử hồi quy lâu dài cho mỗi bản sửa. Phiên bản được hỗ trợ: bản phát hành ổn định mới nhất và bản minor trước đó nhận bản sửa bảo mật. Bản phát hành ổn định mới nhất là <data class="rel" value="v1.0.1">v1.0.1</data>.</p>
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/docs/security" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/security" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/security" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/security" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/security" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/security" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/security" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/security" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/security" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/security" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/docs/security" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/security" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/docs/security" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>mRemoteNG または RDCMan セッションを Mac や Linux に移行 | MyXterm</title>
+  <meta name="description" content="mRemoteNG、RDCMan、Remmina、Tabby の保存済み接続を Mac や Linux に移行する方法。各ファイルの場所、移行内容、パスワードを移行しない理由。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/move-mremoteng-rdcman-remmina-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-mremoteng-rdcman-remmina-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="mRemoteNG または RDCMan セッションを Mac や Linux に移行 | MyXterm">
+  <meta property="og:description" content="mRemoteNG、RDCMan、Remmina、Tabby の保存済み接続を Mac や Linux に移行する方法。各ファイルの場所、移行内容、パスワードを移行しない理由。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/move-mremoteng-rdcman-remmina-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="mRemoteNG または RDCMan セッションを Mac や Linux に移行 | MyXterm">
+  <meta name="twitter:description" content="mRemoteNG、RDCMan、Remmina、Tabby の保存済み接続を Mac や Linux に移行する方法。各ファイルの場所、移行内容、パスワードを移行しない理由。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "mRemoteNG、RDCMan、Remmina、Tabby のセッションを移行", "item": "https://myxterm.org/ja/articles/move-mremoteng-rdcman-remmina-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "mRemoteNG、RDCMan、Remmina、Tabby のセッションを Mac や Linux に移行", "description": "mRemoteNG、RDCMan、Remmina、Tabby の保存済み接続を Mac や Linux に移行する方法。各ファイルの場所、移行内容、パスワードを移行しない理由。", "datePublished": "2026-12-26", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/move-mremoteng-rdcman-remmina-sessions", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac または Linux 版の mRemoteNG はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。プロジェクトでは Windows 専用に公開しています。接続を XML としてエクスポートし、使用中のシステムで動くクライアントにインポートするか、SSH 接続を ~/.ssh/config に変換できます。"}}, {"@type": "Question", "name": "Mac で .rdg ファイルを開けますか？", "acceptedAnswer": {"@type": "Answer", "text": "Remote Desktop Connection Manager は Windows プログラムなので、これでは開けません。.rdg ファイルは XML なので、テキストエディターでサーバー名を読めます。MyXterm はそのグループとサーバーをインポートします。"}}, {"@type": "Question", "name": "保存済みパスワードも持っていけますか？", "acceptedAnswer": {"@type": "Answer", "text": "これら4つのプログラムから MyXterm には移行できません。インポーターは件数を数えるだけです。RDCMan のパスワードは Windows アカウントや証明書に紐付けられているため、いずれにしても他のコンピューターでは開けません。"}}, {"@type": "Question", "name": "インポートで古いプログラムは変更されますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。MyXterm は選んだファイルを読み取るだけです。mRemoteNG、RDCMan、Remmina、Tabby は従来通りそのファイルを使用できます。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / mRemoteNG、RDCMan、Remmina、Tabby のセッションを移行</p>
+      <article class="doc guide">
+      <h1>mRemoteNG、RDCMan、Remmina、Tabby のセッションを Mac や Linux に移行</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-26">2026/12/26</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論から言うと。</strong> mRemoteNG と Remote Desktop Connection Manager は Windows 専用ですが、どちらも接続情報を持ち運び可能な1つの XML ファイルに保持します。そのファイルをエクスポートして新しいコンピューターにコピーし、下記のスクリプトで SSH の部分を <code>~/.ssh/config</code> に変換するか、Remmina と Tabby も読み取れる MyXterm にインポートします。名前、フォルダー、ホスト、ポート、ユーザーが移行し、パスワードは再入力が必要です。</p>
+      </div>
+
+      <p>200件の接続を再入力するとインベントリに入力ミスが入り込みます。このページでは各プログラムの一覧の保存場所、移行できる内容、何かを削除する前に結果を確認する方法を説明します。重要なホストすべてに新しいコンピューターから一度接続するまでは、旧コンピューターまたはファイルのコピーを保持してください。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#where">各プログラムの一覧の保存場所</a></li><li><a href="#passwords">パスワードが移行されない理由</a></li><li><a href="#script">mRemoteNG から ~/.ssh/config へ</a></li><li><a href="#myxterm">MyXterm にインポート</a></li><li><a href="#other">別のツールが適している場合</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="where">各プログラムの接続情報の保存場所</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">プログラム</th><th scope="col">ファイル</th><th scope="col">取り出し方</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">mRemoteNG</th><td data-label="ファイル"><code>%APPDATA%\mRemoteNG\confCons.xml</code> <a class="src" href="#s-mx">[5]</a></td><td data-label="取り出し方">コピーするか、エクスポートダイアログで XML または CSV にエクスポート <a class="src" href="#s-mrng">[1]</a></td></tr>
+            <tr><th scope="row">Remote Desktop Connection Manager (RDCMan)</th><td data-label="ファイル">プログラム内で開いた <code>.rdg</code> ファイル</td><td data-label="取り出し方">File メニューで保存 <a class="src" href="#s-rdc">[2]</a> してからファイルをコピー</td></tr>
+            <tr><th scope="row">Remmina に対応</th><td data-label="ファイル"><code>~/.local/share/remmina</code> に接続ごとに1つの <code>.remmina</code> ファイル <a class="src" href="#s-rem">[3]</a></td><td data-label="取り出し方">フォルダーをコピー</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="ファイル"><code>%APPDATA%\tabby</code>、<code>~/.config/tabby</code> または <code>~/Library/Application Support/tabby</code> 内の <code>config.yaml</code> <a class="src" href="#s-mx">[5]</a></td><td data-label="取り出し方">ファイルをコピー</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>mRemoteNG はファイル全体を暗号化できます。その場合は他のプログラムから読み取れないので、Tools › Options › Security で <q>Completely encrypt connection file</q> を無効にし、保存して再度エクスポートします。ファイルにはすべてのホスト名とユーザー名が含まれるため、移動中はパスワード一覧と同様に取り扱ってください。</p>
+
+      <h2 id="passwords">パスワードが移行されない理由</h2>
+      <p>RDCMan は保存した Windows アカウントまたは証明書でパスワードを暗号化します <a class="src" href="#s-rdc">[2]</a>。他のコンピューターでは開けません。Remmina はデスクトップのキーリングや独自方式で暗号化して保存し、mRemoteNG はファイル内で暗号化します。再入力の時間を確保するか、この機会にパスワードを鍵に置き換える方がよいでしょう。</p>
+      <pre data-i18n="skip"><code>ssh-keygen -t ed25519
+ssh-copy-id ops@web01.example.com</code></pre>
+
+      <h2 id="script">mRemoteNG の SSH 接続を ~/.ssh/config に変換</h2>
+      <p>SSH ホストのみ必要なら、別のプログラムが不要な場合もあります。この Python スクリプトは <code>confCons.xml</code> を読み取り、フォルダーから継承した設定に従い、SSH 接続ごとにブロックを出力します。パスワードは扱いません。</p>
+      <pre data-i18n="skip"><code>import re, sys
+import xml.etree.ElementTree as ET
+
+def walk(node, up):
+    for n in node.findall("Node"):
+        get = lambda k: up.get(k, "") if n.get("Inherit" + k, "").lower() == "true" else n.get(k, "")
+        val = {k: get(k) for k in ("Username", "Port", "Protocol")}
+        if n.get("Type") == "Container":
+            walk(n, val)
+        elif val["Protocol"] == "SSH2":
+            print("Host", re.sub(r"[^\w.-]+", "-", n.get("Name", "")))
+            print("    HostName", n.get("Hostname", ""))
+            for key, word in (("Username", "User"), ("Port", "Port")):
+                if val[key]:
+                    print("   ", word, val[key])
+            print()
+
+walk(ET.parse(sys.argv[1]).getroot(), {})</code></pre>
+      <p><code>mremoteng.py</code> として保存し、<code>python3 mremoteng.py confCons.xml &gt; hosts.conf</code> を実行します。結果を確認し、ファイルを <code>~/.ssh</code> に置いた後、<code>~/.ssh/config</code> の先頭に <code>Include hosts.conf</code> を追加します。mRemoteNG の形式に合わせて手書きした小さなファイルでスクリプトを試しました。</p>
+
+      <h2 id="myxterm">MyXterm にファイルをインポート</h2>
+      <p data-i18n="fact">MyXterm は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）SSH クライアント兼接続マネージャーです。以下はすべてバージョン1.0.0に含まれています。</p>
+      <ol data-i18n="fact">
+      <li>新しいコンピューターで Hosts › Import › <strong>Other programs…</strong> を選択し、ファイルまたはフォルダーを指定します。MyXterm は内容からどのプログラムが作成したかを判断します <a class="src" href="#s-mx">[5]</a>。</li>
+      <li>概要を確認します。移行内容、スキップされた項目と理由が表示されます。インポートを押すまで何も保存されません。</li>
+      <li>各種類のホストをいくつか開きます。同じファイルを再インポートしても重複は作成されません。</li>
+      </ol>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">移行元</th><th scope="col">移行されるもの</th><th scope="col">移行されないもの</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">mRemoteNG</th><td data-label="移行されるもの">フォルダーと継承設定、SSH、Telnet、RDP、VNC、HTTP、HTTPS、ホスト、ポート、ユーザー、説明、および RDP エントリーの RD Gateway</td><td data-label="移行されないもの">Rlogin と RAW、SSH トンネル、外部ツール</td></tr>
+            <tr><th scope="row">RDCMan</th><td data-label="移行されるもの">グループはフォルダーとして移行。名前、コンピューター、ポート、ユーザー、ドメイン（グループで指定した場合も含む）、コメント、RD Gateway</td><td data-label="移行されないもの">起動プログラム、共有ドライブ、Hyper-V コンソール、スマートグループ</td></tr>
+            <tr><th scope="row">Remmina に対応</th><td data-label="移行されるもの">グループ、SSH、SFTP（SSH として）、RDP、VNC、サーバー、ポート、ユーザー、ドメイン、鍵のパス、RDP エントリーの RD Gateway</td><td data-label="移行されないもの">SSH トンネル、共有フォルダー、コマンド</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="移行されるもの">SSH と Telnet のプロファイル、グループ、踏み台ホスト、鍵ファイル、エージェント、X11 転送</td><td data-label="移行されないもの">シリアルおよびローカルプロファイル、プロキシ、転送、暗号化した設定ファイル</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">パスワードと秘密鍵は一切読み取らず、概要で件数のみを数えます。Remote Desktop Connection Manager のインポートはバージョン3.23が作成したファイルで確認しました。その他は各プログラムの公開ソースコードをもとに実装し、テスト用ファイルで検証しました。正しく移行されない場合は、架空の例を添えて報告してください。</p>
+      <p data-i18n="fact">MyXterm は electerm、KiTTY、SuperPuTTY、<code>.rdp</code> ファイル、CSV 表も読み取ります。Royal TS や Remote Desktop Manager の文書は読み取りません。</p>
+
+      <h2 id="other">別のツールが適している場合</h2>
+      <ul>
+      <li><strong>Microsoft Entra ID やスマートカードを要求するゲートウェイ：</strong>MyXterm は <a href="/ja/articles/rd-gateway-client-mac-windows-linux">Remote Desktop Gateway</a> にユーザー名とパスワードのみでサインインします。Microsoft の Windows App も Mac 上でゲートウェイ経由で接続できます <a class="src" href="#s-winapp">[4]</a>。</li>
+      <li><strong>Windows を使い続ける：</strong>mRemoteNG または RDCMan を引き続き利用しましょう。Microsoft は2026年11月5日に RDCMan 3.23 を公開しました <a class="src" href="#s-rdc">[2]</a>。</li>
+      <li><strong>SSH のみ、お気に入りのターミナルを使用：</strong>上記の設定ファイルがあれば十分です。</li>
+      </ul>
+      <p>別のプログラムから移行しますか？ <a href="/ja/articles/move-mobaxterm-sessions-to-mac-linux">MobaXterm</a>、<a href="/ja/articles/move-putty-sessions-to-mac-linux">PuTTY</a>、<a href="/ja/articles/move-securecrt-sessions">SecureCRT</a> のガイドがあります。mRemoteNG と MyXterm の違いは <a href="/ja/mremoteng-alternative">mRemoteNG 代替</a>ページをご覧ください。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">機能と対応状況</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-1">
+        <h3 id="faq-mmrr-1">Mac または Linux 版の mRemoteNG はありますか？</h3>
+        <p>いいえ。プロジェクトでは Windows 専用に公開しています。接続を XML としてエクスポートし、使用中のシステムで動くクライアントにインポートするか、SSH 接続を ~/.ssh/config に変換できます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-2">
+        <h3 id="faq-mmrr-2">Mac で .rdg ファイルを開けますか？</h3>
+        <p>Remote Desktop Connection Manager は Windows プログラムなので、これでは開けません。.rdg ファイルは XML なので、テキストエディターでサーバー名を読めます。MyXterm はそのグループとサーバーをインポートします。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-3">
+        <h3 id="faq-mmrr-3">保存済みパスワードも持っていけますか？</h3>
+        <p>これら4つのプログラムから MyXterm には移行できません。インポーターは件数を数えるだけです。RDCMan のパスワードは Windows アカウントや証明書に紐付けられているため、いずれにしても他のコンピューターでは開けません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-4">
+        <h3 id="faq-mmrr-4">インポートで古いプログラムは変更されますか？</h3>
+        <p>いいえ。MyXterm は選んだファイルを読み取るだけです。mRemoteNG、RDCMan、Remmina、Tabby は従来通りそのファイルを使用できます。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて2026年12月26日閲覧。例のホストとアドレスにはドキュメント用アドレスと <code>example.com</code> を使用しています。MyXterm に関する情報はバージョン1.0.0の変更履歴、ユーザーガイド、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-mrng">mRemoteNG ドキュメント、インポートとエクスポート：<a href="https://mremoteng.readthedocs.io/en/latest/user_interface/import_export.html">mremoteng.readthedocs.io</a></li>
+        <li id="s-rdc">Microsoft Sysinternals、Remote Desktop Connection Manager の配布ページ：<a href="https://learn.microsoft.com/en-us/sysinternals/downloads/rdcman">learn.microsoft.com/en-us/sysinternals/downloads/rdcman</a></li>
+        <li id="s-rem">Remmina ソース、データフォルダー：<a href="https://gitlab.com/Remmina/Remmina/-/blob/master/src/remmina_file_manager.c">gitlab.com/Remmina/Remmina</a></li>
+        <li id="s-winapp">Apple App Store、Windows App（Remote Desktop Gateway 経由で接続）：<a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com</a></li>
+        <li id="s-mx">MyXterm ユーザーガイド、セッションのインポート（ファイルの場所と移行内容）：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/IMPORT.md">docs/user/IMPORT.md</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/termius-securecrt-alternative">Termius、SecureCRT の代替</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

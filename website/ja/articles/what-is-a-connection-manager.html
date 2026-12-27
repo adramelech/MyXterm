@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>接続マネージャーとは？ SSH、RDP、シリアル | MyXterm</title>
+  <meta name="description" content="接続マネージャーはサーバー、スイッチ、Windows ホストを 1 つのインベントリで管理し、正しいプロトコル、ユーザー、踏み台ホスト、資格情報で各接続を開きます。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/what-is-a-connection-manager">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/what-is-a-connection-manager">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/what-is-a-connection-manager">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="接続マネージャーとは？ SSH、RDP、シリアル | MyXterm">
+  <meta property="og:description" content="接続マネージャーはサーバー、スイッチ、Windows ホストを 1 つのインベントリで管理し、正しいプロトコル、ユーザー、踏み台ホスト、資格情報で各接続を開きます。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/what-is-a-connection-manager">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="接続マネージャーとは？ SSH、RDP、シリアル | MyXterm">
+  <meta name="twitter:description" content="接続マネージャーはサーバー、スイッチ、Windows ホストを 1 つのインベントリで管理し、正しいプロトコル、ユーザー、踏み台ホスト、資格情報で各接続を開きます。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "接続マネージャーとは？", "item": "https://myxterm.org/ja/articles/what-is-a-connection-manager"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "接続マネージャーとは？ SSH、RDP、シリアルセッションを一元管理", "description": "接続マネージャーはサーバー、スイッチ、Windows ホストを 1 つのインベントリで管理し、正しいプロトコル、ユーザー、踏み台ホスト、資格情報で各接続を開きます。", "datePublished": "2026-12-01", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/what-is-a-connection-manager", "image": "https://myxterm.org/assets/crops/hosts-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "接続マネージャーは SSH クライアントと同じですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。SSH クライアントは 1 つの接続を確立し、1 つのホスト鍵を確認します。接続マネージャーはホストとその設定（ユーザー、ポート、踏み台ホスト、資格情報）の一覧を保持し、それぞれに適したクライアントを起動します。多くのアプリが両方を行うため、用語が混同されます。"}}, {"@type": "Question", "name": "すでに ~/.ssh/config を利用している場合も接続マネージャーは必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "数十台の SSH ホストなら必要ありません。RDP、VNC、シリアル、Telnet も必要になる、インターフェイスで本番環境を識別したい、シェル中心の作業をしない人とインベントリを共有したい、という場合までは設定ファイルで十分です。"}}, {"@type": "Question", "name": "接続マネージャーにパスワードを保存するのは安全ですか？", "acceptedAnswer": {"@type": "Answer", "text": "保存場所によります。パスワードは OS のキーチェーンや暗号化ストアに保存し、セッションファイルには参照のみを保持するものを選んでください。平文設定ファイルに含まれるパスワードは、そのファイルのバックアップやコピーごとに一緒に移動します。"}}, {"@type": "Question", "name": "接続マネージャーと踏み台ホストの違いは何ですか？", "acceptedAnswer": {"@type": "Answer", "text": "踏み台ホストは、その背後の機器への到達を許可するかどうかを決めるサーバーです。接続マネージャーはそこに到達する方法を記憶するコンピューター上のアプリです。踏み台ホストを使う多くのチームも、アクセスするためにクライアント側のマネージャーを利用しています。"}}, {"@type": "Question", "name": "Mac、Windows、Linux 向けの無料オープンソース接続マネージャーはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい、複数あります。MyXterm は無料オープンソース（Apache-2.0）で 3 つの OS すべてで動作します。Tabby と electerm は成熟した MIT ライセンスの製品で同じく 3 OS で動作します。WindTerm は 3 OS すべてで無料ですが部分的なオープンソースです。代替ソフトページで比較しています。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/what-is-a-connection-manager" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/what-is-a-connection-manager" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/what-is-a-connection-manager" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/what-is-a-connection-manager" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/what-is-a-connection-manager" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/what-is-a-connection-manager" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/what-is-a-connection-manager" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/what-is-a-connection-manager" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/what-is-a-connection-manager" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/what-is-a-connection-manager" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/what-is-a-connection-manager" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/what-is-a-connection-manager" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / 接続マネージャーとは？</p>
+      <article class="doc guide">
+      <h1>接続マネージャーとは？ SSH、RDP、シリアルセッションを一元管理</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-01">2026/12/01</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>要点。</strong> 接続マネージャーは作業対象の機器（サーバー、スイッチ、ファイアウォール、Windows ホスト）を一覧として保持し、適切なプロトコル、アドレス、ユーザー、踏み台ホスト、資格情報で各機器を開くデスクトップアプリです。ターミナルエミュレーターはテキストを描画し、SSH・RDP クライアントは 1 つの接続を作ります。接続マネージャーは両者の上に位置するアドレス帳兼ランチャーです。</p>
+      </div>
+
+      <p>接続マネージャーを探し始める人は多くありません。いずれ必要になるものです。最初の 10 台のサーバーは頭に収まります。40 台になると IP アドレスを記したテキストファイルができ、400 台になると誰も理解できない <code>~/.ssh/config</code>、あるノート PC の PuTTY セッション一覧、別の PC のデスクトップにある RDP ファイル、3 月時点では正しかったスプレッドシートができます。</p>
+      <p>本記事では接続マネージャーとは何か、保存するべき情報と保存してはならない情報、同じ名前で呼ばれるツールの種類、数千台のホストを任せる前に確認すべき点を説明します。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#layers">3 つの層</a></li><li><a href="#stores">保存するもの</a></li><li><a href="#kinds">ツールの種類</a></li><li><a href="#tools">具体的なツール</a></li><li><a href="#checklist">チェックリスト</a></li><li><a href="#myxterm">MyXterm の位置づけ</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="layers">ターミナル、クライアント、マネージャー：混同される 3 つの層</h2>
+      <p>これらの用語は同じ意味で使われがちで、製品ページも区別の役には立ちません。3 つの層として考えると理解しやすくなります。</p>
+      <ul>
+        <li><strong>ビュー。</strong> ターミナルエミュレーターはバイトをグリッド上の文字に変換します。macOS のターミナル、Windows Terminal、GNOME Terminal などです。RDP と VNC ではピクセルを表示するリモートデスクトップビューアーが同等の役割を担います。</li>
+        <li><strong>プロトコルクライアント。</strong> SSH、RDP、VNC、Telnet、シリアル回線のプロトコルを扱う部分です。OpenSSH の <code>ssh</code> がその一例です。1 つの接続を確立し、1 つのホスト鍵を検証して、ログアウト時に終了します。</li>
+        <li><strong>接続マネージャー。</strong> インベントリを管理します。名前、フォルダー、環境、踏み台ホスト、どの鍵またはパスワードをどこで使うかを保持します。<em>ams1-fw-prod-01</em> をダブルクリックすると適切なクライアントを正しい設定で起動します。</li>
+      </ul>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg1-title dg1-desc" viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg1-title">リモートアクセスツールの 3 つの層</title>
+          <desc id="dg1-desc">最上位の接続マネージャーはインベントリを保持し、SSH、SFTP、RDP、VNC、Telnet、シリアルのプロトコルクライアントを起動します。その出力はターミナルエミュレーターまたはリモートデスクトップビューアーに表示されます。</desc>
+          <defs><marker id="dg1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-accent" x="20" y="16" width="680" height="76" rx="8"/>
+          <text class="dg-head" x="40" y="46">接続マネージャー</text>
+          <text class="dg-small" x="40" y="72">インベントリ、フォルダー、環境タグ、踏み台ホスト、資格情報への参照</text>
+          <line class="dg-line" x1="360" y1="92" x2="360" y2="122" marker-end="url(#dg1-ah)"/>
+          <text class="dg-head" x="40" y="144">プロトコルクライアント</text>
+          <rect class="dg-box" x="20" y="156" width="100" height="48" rx="6"/><text x="70" y="185" text-anchor="middle">SSH</text>
+          <rect class="dg-box" x="136" y="156" width="100" height="48" rx="6"/><text x="186" y="185" text-anchor="middle">SFTP 転送</text>
+          <rect class="dg-box" x="252" y="156" width="100" height="48" rx="6"/><text x="302" y="185" text-anchor="middle">RDP</text>
+          <rect class="dg-box" x="368" y="156" width="100" height="48" rx="6"/><text x="418" y="185" text-anchor="middle">VNC</text>
+          <rect class="dg-box" x="484" y="156" width="100" height="48" rx="6"/><text x="534" y="185" text-anchor="middle">Telnet 接続</text>
+          <rect class="dg-box" x="600" y="156" width="100" height="48" rx="6"/><text x="650" y="185" text-anchor="middle">シリアル</text>
+          <line class="dg-line" x1="186" y1="204" x2="186" y2="238" marker-end="url(#dg1-ah)"/>
+          <line class="dg-line" x1="360" y1="204" x2="530" y2="238" marker-end="url(#dg1-ah)"/>
+          <rect class="dg-box" x="20" y="242" width="330" height="70" rx="8"/>
+          <text class="dg-head" x="40" y="270">ターミナルエミュレーター</text>
+          <text class="dg-small" x="40" y="294">テキスト：シェル、CLI、ログ</text>
+          <rect class="dg-box" x="370" y="242" width="330" height="70" rx="8"/>
+          <text class="dg-head" x="390" y="270">リモートデスクトップビューアー</text>
+          <text class="dg-small" x="390" y="294">ピクセル：Windows と Linux のデスクトップ</text>
+        </svg>
+        <figcaption>接続マネージャーはプロトコルクライアントの上の層です。多くの製品が 3 つの層を 1 つのウィンドウにまとめています。</figcaption>
+      </figure>
+      <p>多くの製品は 3 つすべてをまとめているため、用語が曖昧になります。それ自体は問題ありません。重要なのは、機能がどの層に属するかを理解することです。「5,000 ホストに対応」はマネージャー、「<code>htop</code> をちらつかず描画」はターミナル、「VPN 切断後も維持」は主にクライアントの機能です。</p>
+
+      <h2 id="stores">接続マネージャーが保存するべきものと保存してはならないもの</h2>
+      <p>保存済みセッションは小さなレコードです。表示名、ホストとポート、プロトコル、ユーザー、踏み台ホストチェーン、環境タグ、フォルダー、いくつかのオプション、場合によってはメモが含まれます。どれも機密情報ではありません。バックアップ、機器間の同期、git での差分確認、新しい同僚への引き継ぎを行いたいものです。</p>
+      <p>パスワード、鍵のパスフレーズ、OTP のシードは別です。セッションファイルはバックアップへコピーされ、クラウドドライブと同期し、サポートチケットへ添付されます。機密情報をそこに書けば一緒に移動してしまいます。より安全な設計ではセッションに<em>参照</em>（「資格情報 7f3a を使用」）のみを保存し、値は機密情報専用のストアに置きます。macOS キーチェーン、Windows 資格情報マネージャー、Linux Secret Service、パスワードマネージャーなどです。</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg2-title dg2-desc" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg2-title">セッションレコードと機密情報ストアを分離</title>
+          <desc id="dg2-desc">セッションファイルには名前、ホスト、ユーザー、踏み台ホスト、環境、資格情報への参照を保持します。パスワード自体は OS のキーチェーンにあります。ファイルはバックアップや共有が可能で、キーチェーンはシステムによって暗号化されています。</desc>
+          <defs><marker id="dg2-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="20" width="330" height="200" rx="8"/>
+          <text class="dg-head" x="40" y="50">セッションファイル</text>
+          <text class="dg-mono" x="40" y="82" data-i18n="skip">name</text><text class="dg-mono" x="110" y="82" data-i18n="skip">ams1-fw-prod-01</text>
+          <text class="dg-mono" x="40" y="104" data-i18n="skip">host</text><text class="dg-mono" x="110" y="104" data-i18n="skip">203.0.113.21:22</text>
+          <text class="dg-mono" x="40" y="126" data-i18n="skip">user</text><text class="dg-mono" x="110" y="126" data-i18n="skip">admin</text>
+          <text class="dg-mono" x="40" y="148" data-i18n="skip">jump</text><text class="dg-mono" x="110" y="148" data-i18n="skip">ams1-bastion</text>
+          <text class="dg-mono" x="40" y="170" data-i18n="skip">env</text><text class="dg-mono" x="110" y="170" data-i18n="skip">PROD</text>
+          <text class="dg-mono" x="40" y="192" data-i18n="skip">secret</text><text class="dg-mono" x="110" y="192" data-i18n="skip">ref:7f3a</text>
+          <rect class="dg-accent" x="430" y="20" width="270" height="200" rx="8"/>
+          <text class="dg-head" x="450" y="50">OS のキーチェーン</text>
+          <text class="dg-mono" x="450" y="104" data-i18n="skip">7f3a</text><text class="dg-mono" x="520" y="104" data-i18n="skip">••••••••••••</text>
+          <text class="dg-small" x="450" y="150">システムが暗号化、</text>
+          <text class="dg-small" x="450" y="170">ユーザーのログインでロック解除</text>
+          <line class="dg-dash" x1="300" y1="188" x2="440" y2="104" marker-end="url(#dg2-ah)"/>
+          <text class="dg-small" x="370" y="250" text-anchor="middle">ファイルは機密情報を参照するだけで、内容そのものは含みません。</text>
+          <text class="dg-ok-text" x="185" y="282" text-anchor="middle">安全にバックアップ・共有可能</text>
+          <text class="dg-ok-text" x="565" y="282" text-anchor="middle">セッションファイルには一切含めない</text>
+        </svg>
+        <figcaption>インベントリと機密情報は別の場所に保管します。例の値はドキュメント用のアドレスを使用しています。</figcaption>
+      </figure>
+      <p>ツールによって大きく異なるため確認する価値があります。PuTTY はそもそもパスワードを保存せず、FAQ では「保存しません」と回答しています <a class="src" href="#s-putty">[1]</a>。Microsoft の Remote Desktop Connection Manager はログオン中のユーザーの Windows 資格情報または X.509 証明書で保存済みパスワードを暗号化し、資格情報プロファイルで 1 回のパスワード変更を多数のサーバーに適用できます <a class="src" href="#s-rdcman">[2]</a>。他のツールはマスターパスワードで保護した暗号化ファイルを使います。いずれも妥当な選択肢ですが、INI ファイル内の平文パスワードはそうではありません。</p>
+      <p>優れたマネージャーが保存するもう 1 つの情報はホスト鍵です。SSH の中間者攻撃に対する保護は、初回に受け入れたホスト鍵です。OpenSSH はそれを <code>known_hosts</code> に保存し、既定の <code>StrictHostKeyChecking ask</code> では鍵が変更された場合に接続を拒否します <a class="src" href="#s-sshconfig">[3]</a>。変更された鍵に対して「そのまま接続」を提示するマネージャーは、その保護を無断で無効にしたことになります。</p>
+
+      <h2 id="kinds">接続マネージャーを名乗るツールの種類</h2>
+      <p>「接続マネージャー」で検索すると 6 種類の製品が見つかります。これらは同じ作業を対象としているわけではありません。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="接続マネージャーの種類" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">種類</th><th scope="col">例</th><th scope="col">得意なことと割り切っていること</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">OpenSSH と設定ファイル</th><td data-label="例">macOS、Linux、Windows の <code>ssh</code> と <code>~/.ssh/config</code></td><td data-label="得意分野">スクリプト化可能なプレーンテキストで、どの SSH セッションでも動作します。RDP はなく、<code>Include</code> で作成するもの以外のフォルダーはなく、本番環境の視覚的目印もありません。</td></tr>
+            <tr><th scope="row">保存済みプロファイル付きターミナル</th><td data-label="例">Windows Terminal プロファイル、iTerm2 プロファイル</td><td data-label="得意分野">高速で優れたターミナル。プロファイルは一覧であってインベントリではありません。20 ホストには十分ですが、2,000 ホストでは不便です。</td></tr>
+            <tr><th scope="row">SSH 特化クライアント</th><td data-label="例">PuTTY、Termius、Tabby、SecureCRT、Xshell、WindTerm</td><td data-label="得意分野">セッション、鍵、SFTP、多くの場合シリアルと Telnet も扱います。リモートデスクトップは非対応、他アプリに引き渡す、または補助機能です。<a href="/ja/alternatives">代替ソフトページ</a>で個別に比較しています。</td></tr>
+            <tr><th scope="row">リモートデスクトップマネージャーとクライアント</th><td data-label="例">Remote Desktop Connection Manager、Remmina</td><td data-label="得意分野">デスクトップ優先。Remote Desktop Connection Manager は Windows で、RDP 専用の Windows サーバーグループをサムネイルと継承された資格情報付きで管理します <a class="src" href="#s-rdcman">[2]</a>。Linux の Remmina は RDP、VNC、SPICE、X2Go のデスクトップを表示し、SSH は数あるプロトコルの 1 つです <a class="src" href="#s-remmina">[13]</a>。</td></tr>
+            <tr><th scope="row">マルチプロトコルワークステーション</th><td data-label="例">MobaXterm、Royal TS、Remote Desktop Manager、mRemoteNG、electerm、MyXterm</td><td data-label="得意分野">1 つのツリーに SSH、RDP、VNC、Telnet などをまとめます。たとえば mRemoteNG は Windows 向けで RDP、VNC、SSH、Telnet、HTTP/HTTPS、rlogin、raw ソケットを掲載しています <a class="src" href="#s-mremoteng">[4]</a>。より重く、ライセンスと対応 OS は大きく異なります。</td></tr>
+            <tr><th scope="row">アクセスゲートウェイ</th><td data-label="例">企業が運営する踏み台と特権アクセスサービス</td><td data-label="得意分野">集中ポリシー、記録、承認。ノート PC ではなくサーバーで動作します。利用にはクライアント、しばしばマネージャーも必要です。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>2 つの点が目立ちます。まず、多くの人はこれらを同時に 2 つ、典型的には OpenSSH と GUI ツール 1 つを利用し、2 つのインベントリが食い違うと問題が始まります。次に、アクセスゲートウェイはデスクトップマネージャーの代替にはなりません。ゲートウェイはホストへの到達を<em>許可するかどうか</em>を判断します。マネージャーは正しいホストにいかに速く安全に到達するかを決めます。</p>
+
+      <h3 id="tools">具体的なツール</h3>
+      <p data-i18n="fact">よく比較される 12 ツールを上記の種類で分類しました。対応 OS、ライセンス、プロトコルは各ベンダーの公開情報に基づき、<a href="#sources">出典</a>の日付に確認しています。価格は変更されるため、選択前に出典を確認してください。各ツール名は MyXterm との詳細比較ページにリンクしています。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="接続マネージャーと SSH クライアントの種類、対応 OS、ライセンス、プロトコル別比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">ツール</th><th scope="col">種類</th><th scope="col">動作環境</th><th scope="col">ライセンスと価格モデル</th><th scope="col">記載されているプロトコル</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/ja/putty-alternative">PuTTY</a></th><td data-label="種類">SSH 特化クライアント</td><td data-label="動作環境">Windows、Unix に対応 <a class="src" href="#s-putty-home">[5]</a></td><td data-label="ライセンス">無料、MIT ライセンス <a class="src" href="#s-putty-home">[5]</a></td><td data-label="プロトコル">SSH、Telnet、Rlogin、SUPDUP、ローカルシリアル回線 <a class="src" href="#s-putty-ch3">[6]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/termius-alternative">Termius</a></th><td data-label="種類">SSH 特化クライアント</td><td data-label="動作環境">Mac、Windows、Linux、iOS、Android に対応 <a class="src" href="#s-termius">[7]</a></td><td data-label="ライセンス">無料の Starter プラン、Pro、Team、Business のサブスクリプション <a class="src" href="#s-termius">[7]</a></td><td data-label="プロトコル">SSH と SFTP、ポートフォワーディング付き <a class="src" href="#s-termius">[7]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/securecrt-alternative">SecureCRT</a></th><td data-label="種類">SSH 特化クライアント</td><td data-label="動作環境">Windows、macOS、Linux に対応 <a class="src" href="#s-crt">[8]</a></td><td data-label="ライセンス">1 年または 3 年のアップデート付き有料ライセンス <a class="src" href="#s-crt">[8]</a></td><td data-label="プロトコル">SSH2、SSH1、Telnet、Telnet/TLS、シリアル、Windows での RDP <a class="src" href="#s-crt">[8]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/xshell-alternative">Xshell</a></th><td data-label="種類">SSH 特化クライアント</td><td data-label="動作環境">Windows 向け <a class="src" href="#s-xshell">[9]</a></td><td data-label="ライセンス">有料の永続ライセンスと家庭・学校用、非商用利用の無料ライセンス <a class="src" href="#s-xshell">[9]</a></td><td data-label="プロトコル">SSH1、SSH2、SFTP、Telnet、Rlogin、シリアル、RDP に対応 <a class="src" href="#s-xshell">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/windterm-alternative">WindTerm</a></th><td data-label="種類">SSH 特化クライアント</td><td data-label="動作環境">Windows、macOS、Linux に対応 <a class="src" href="#s-windterm">[10]</a></td><td data-label="ライセンス">商用利用も無料、部分的オープンソース（Apache-2.0）<a class="src" href="#s-windterm">[10]</a></td><td data-label="プロトコル">SSH v2、Telnet、raw TCP、シリアル、ローカルシェル、SFTP と SCP を含む <a class="src" href="#s-windterm">[10]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/tabby-alternative">Tabby</a></th><td data-label="種類">ターミナル優先の SSH 特化クライアント</td><td data-label="動作環境">Windows、macOS、Linux、Web アプリもあり <a class="src" href="#s-tabby">[11]</a></td><td data-label="ライセンス">無料、MIT ライセンス <a class="src" href="#s-tabby">[11]</a></td><td data-label="プロトコル">SSH2、Telnet、シリアル、ローカルシェル <a class="src" href="#s-tabby">[11]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/remmina-alternative">Remmina</a></th><td data-label="種類">リモートデスクトップクライアント</td><td data-label="動作環境">Linux、ソースビルドによる FreeBSD <a class="src" href="#s-remmina">[13]</a></td><td data-label="ライセンス">無料、GPLv2+ <a class="src" href="#s-remmina">[13]</a></td><td data-label="プロトコル">RDP、VNC、SPICE、X2Go、SSH、WWW、EXEC に対応 <a class="src" href="#s-remmina">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/mobaxterm-alternative">MobaXterm</a></th><td data-label="種類">マルチプロトコルワークステーション</td><td data-label="動作環境">Windows 向け <a class="src" href="#s-moba">[12]</a></td><td data-label="ライセンス">制限付き無料の Home 版、ユーザー単位で有料の Professional 版 <a class="src" href="#s-moba">[12]</a></td><td data-label="プロトコル">SSH、Telnet、RDP、VNC、XDMCP、FTP、SFTP、シリアル、Mosh など <a class="src" href="#s-moba">[12]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/royal-ts-alternative">Royal TS / TSX</a></th><td data-label="種類">マルチプロトコルワークステーション</td><td data-label="動作環境">Windows、macOS、iOS、Android に対応 <a class="src" href="#s-royal">[14]</a></td><td data-label="ライセンス">無料版（同時接続 2 件）、有料ライセンスはサブスクリプションまたは永続版 <a class="src" href="#s-royal">[14]</a></td><td data-label="プロトコル">RDP、VNC、SSH、Telnet、Web、FTP/SFTP/SCP、Hyper-V、PowerShell など <a class="src" href="#s-royal">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/remote-desktop-manager-alternative">Remote Desktop Manager</a></th><td data-label="種類">チーム向けマルチプロトコルワークステーション</td><td data-label="動作環境">Windows、macOS、Linux、iOS、Android に対応 <a class="src" href="#s-rdm">[15]</a></td><td data-label="ライセンス">個人利用向け無料版、Team 有料版 <a class="src" href="#s-rdm">[15]</a></td><td data-label="プロトコル">150 以上のプロトコルを掲載 <a class="src" href="#s-rdm">[15]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/mremoteng-alternative">mRemoteNG</a></th><td data-label="種類">マルチプロトコルワークステーション</td><td data-label="動作環境">Windows 向け <a class="src" href="#s-mremoteng">[4]</a></td><td data-label="ライセンス">無料、GPL-2.0 <a class="src" href="#s-mremoteng">[4]</a></td><td data-label="プロトコル">RDP、VNC、SSH、Telnet、HTTP/HTTPS、rlogin、raw ソケットなど <a class="src" href="#s-mremoteng">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/electerm-alternative">electerm</a></th><td data-label="種類">ターミナル優先のマルチプロトコルクライアント</td><td data-label="動作環境">Windows、macOS、Linux、Android、iOS に対応 <a class="src" href="#s-electerm">[16]</a></td><td data-label="ライセンス">無料、MIT ライセンス <a class="src" href="#s-electerm">[16]</a></td><td data-label="プロトコル">SSH、SFTP、FTP、Telnet、シリアル、RDP、VNC、Spice に対応 <a class="src" href="#s-electerm">[16]</a></td></tr>
+            <tr><th scope="row">MyXterm</th><td data-label="種類">ターミナル優先のマルチプロトコルワークステーション</td><td data-label="動作環境">macOS、Windows、Linux（デスクトップのみ）</td><td data-label="ライセンス">無料、Apache-2.0、単一エディション、アカウント不要</td><td data-label="プロトコル">SSH、SFTP、Telnet、シリアル、mosh。内蔵タブでの RDP、タブでの VNC</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">ライセンスモデルは 3 グループに分かれます。無料オープンソース（PuTTY、Tabby、mRemoteNG、Remmina、electerm、MyXterm）、無料で使えるものの完全には公開されていないもの（WindTerm）、無料プラン・エディションのある商用製品（Termius、Xshell、MobaXterm、Royal TS、Remote Desktop Manager）とない商用製品（30 日間の評価版を提供する SecureCRT <a class="src" href="#s-crt">[8]</a>）です。価格、各ツールから MyXterm にインポートできるもの、作業別の適したツールについては<a href="/ja/alternatives">詳細比較</a>をご覧ください。</p>
+
+      <h2 id="checklist">選択前のチェックリスト</h2>
+      <p>機能一覧はどれも似て見えます。半年経ち、インベントリが大きくなって疲れているときに重要なのは、次の質問です。</p>
+      <div class="table-wrap" role="region" aria-label="接続マネージャーのチェックリスト" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">質問</th><th scope="col">重要な理由</th><th scope="col">10 分でテストする方法</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">既存データをインポートし、再びエクスポートできるか？</th><td data-label="理由">エクスポートできないインベントリはロックインとなり、後の移行で週末がつぶれます。</td><td data-label="テスト"><code>~/.ssh/config</code> または PuTTY セッションをインポートし、踏み台ホストが移行されたことを確認します。エクスポート機能も探します。</td></tr>
+            <tr><th scope="row">パスワードはどこに保存されるか？</th><td data-label="理由">セッションファイルはバックアップ、同期、共有されます。</td><td data-label="テスト">テスト用のパスワードを保存し、アプリのデータフォルダー内を検索します。</td></tr>
+            <tr><th scope="row">ホスト鍵が変更された場合に何が起こるか？</th><td data-label="理由">誤ったホストへの接続を防ぐ唯一の警告です。</td><td data-label="テスト">検証用ホストの <code>known_hosts</code> 行を編集して接続します。必要なのは「続行」ダイアログではなく停止です。</td></tr>
+            <tr><th scope="row">本番環境が文字で識別されるか？</th><td data-label="理由">色だけではスクリーンショット、色覚特性のある人、午前 2 時の作業には不十分です。</td><td data-label="テスト">PROD と検証用セッションを並べて開きます。タブだけで区別できますか？</td></tr>
+            <tr><th scope="row">踏み台ホストを多段接続できるか？</th><td data-label="理由">実際のネットワークでは 2 ホップ（VPN ホスト、次に踏み台）がよくあります。</td><td data-label="テスト">2 ホップのセッションを作成し、各ホップでそれぞれのホスト鍵の確認が求められるか確かめます。</td></tr>
+            <tr><th scope="row">ファイル転送が既存の接続を利用するか？</th><td data-label="理由">2 つ目の接続には 2 回目の MFA 入力が必要になり、別のホストにつながる可能性もあります。</td><td data-label="テスト">MFA ホストの SSH タブから SFTP を開き、入力の要求回数を数えます。</td></tr>
+            <tr><th scope="row">利用規模でも検索が高速か？</th><td data-label="理由">1,000 ホストになるとフォルダーを参照するのをやめ、検索入力するようになります。</td><td data-label="テスト">大規模な一覧をインポートし、名前の一部を入力します。入力しながら結果が出るべきです。</td></tr>
+            <tr><th scope="row">アカウントなしで自分の作業環境で動作するか？</th><td data-label="理由">混成チームは macOS、Windows、Linux を利用します。インターネット接続のないネットワークもあります。</td><td data-label="テスト">利用する各 OS にオフラインでインストールします。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>ネットワーク作業をするなら、シリアルコンソール、Telnet、多数の機器への一括コマンドを一覧に追加します。これらは別の要件として「<a href="/ja/docs/guides/network-engineer-ssh-serial-telnet">ネットワークエンジニア向け SSH、シリアル、Telnet</a>」で扱っています。問題が主に規模なら「<a href="/ja/docs/guides/manage-many-ssh-sessions">数百の SSH・RDP セッションを管理する方法</a>」をご覧ください。</p>
+
+      <h2 id="myxterm">MyXterm の位置づけ</h2>
+      <p data-i18n="fact">MyXterm は macOS、Linux、Windows 向けの無料オープンソース（Apache-2.0）接続マネージャー兼ターミナルです。<strong>現行の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名・公証済みで、Windows と Linux ビルドにはまだコード署名がありません。</strong></p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="ウィンドウ全体を表示：MyXterm のホストページ。フォルダー別のホストカードと PROD、STG タグ。"><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="MyXterm のホストページ：保存済みセッションをカードで表示し、それぞれにユーザー、アドレス、PROD または STG タグを表示。"></a><figcaption>MyXterm のホストページは保存済みセッションをフォルダー別に分類し、環境を文字で表示します。架空のデモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <ul data-i18n="fact">
+        <li>フォルダー、お気に入り、環境タグ付きのツリーに保存済みセッションを整理。10,000 件以上を想定した設計。</li>
+        <li>パスワードは OS のキーチェーンに保存し、セッションファイルには一切保存しません。</li>
+        <li>変更されたホスト鍵は強制停止の条件です。踏み台ホストの多段接続にも対応。</li>
+        <li><code>~/.ssh/config</code>、MobaXterm、PuTTY、SecureCRT からのインポート。バージョン 1.0.0 からは CSV テーブルとセッション・設定のバックアップも可能。</li>
+        <li>RDP と VNC セッションは初期状態でタブで開き、選択すればシステムのプログラムで開けます。</li>
+      </ul>
+      <p>12 ツールすべてと並べた<a href="/ja/alternatives">詳細比較</a>、または個別ページをご覧ください：<a href="/ja/mobaxterm-alternative">MobaXterm</a>、<a href="/ja/putty-alternative">PuTTY</a>、<a href="/ja/termius-alternative">Termius</a>、<a href="/ja/securecrt-alternative">SecureCRT</a>、<a href="/ja/xshell-alternative">Xshell</a>、<a href="/ja/royal-ts-alternative">Royal TS</a>、<a href="/ja/remote-desktop-manager-alternative">Remote Desktop Manager</a>、<a href="/ja/tabby-alternative">Tabby</a>、<a href="/ja/mremoteng-alternative">mRemoteNG</a>、<a href="/ja/remmina-alternative">Remmina</a>、<a href="/ja/windterm-alternative">WindTerm</a>、<a href="/ja/electerm-alternative">electerm</a>。</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-1">
+        <h3 id="faq-what-1">接続マネージャーは SSH クライアントと同じですか？</h3>
+        <p>いいえ。SSH クライアントは 1 つの接続を確立し、1 つのホスト鍵を確認します。接続マネージャーはホストとその設定（ユーザー、ポート、踏み台ホスト、資格情報）の一覧を保持し、それぞれに適したクライアントを起動します。多くのアプリが両方を行うため、用語が混同されます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-2">
+        <h3 id="faq-what-2">すでに ~/.ssh/config を利用している場合も接続マネージャーは必要ですか？</h3>
+        <p>数十台の SSH ホストなら必要ありません。RDP、VNC、シリアル、Telnet も必要になる、インターフェイスで本番環境を識別したい、シェル中心の作業をしない人とインベントリを共有したい、という場合までは設定ファイルで十分です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-3">
+        <h3 id="faq-what-3">接続マネージャーにパスワードを保存するのは安全ですか？</h3>
+        <p>保存場所によります。パスワードは OS のキーチェーンや暗号化ストアに保存し、セッションファイルには参照のみを保持するものを選んでください。平文設定ファイルに含まれるパスワードは、そのファイルのバックアップやコピーごとに一緒に移動します。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-4">
+        <h3 id="faq-what-4">接続マネージャーと踏み台ホストの違いは何ですか？</h3>
+        <p>踏み台ホストは、その背後の機器への到達を許可するかどうかを決めるサーバーです。接続マネージャーはそこに到達する方法を記憶するコンピューター上のアプリです。踏み台ホストを使う多くのチームも、アクセスするためにクライアント側のマネージャーを利用しています。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-5">
+        <h3 id="faq-what-5">Mac、Windows、Linux 向けの無料オープンソース接続マネージャーはありますか？</h3>
+        <p>はい、複数あります。MyXterm は無料オープンソース（Apache-2.0）で 3 つの OS すべてで動作します。Tabby と electerm は成熟した MIT ライセンスの製品で同じく 3 OS で動作します。WindTerm は 3 OS すべてで無料ですが部分的なオープンソースです。代替ソフトページで比較しています。</p>
+      </section>
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">出典 1～4 は 2026 年 12 月 1 日、その他は各記載の日付に確認しました。各社はページを変更することがあります。選択前に出典を確認してください。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-putty">PuTTY FAQ A.2.8、パスワードの記憶：<a href="https://the.earth.li/~sgtatham/putty/0.83/htmldoc/AppendixA.html#faq-password-remember">the.earth.li/~sgtatham/putty/0.83/htmldoc/AppendixA.html</a></li>
+        <li id="s-rdcman">Microsoft Sysinternals の Remote Desktop Connection Manager：<a href="https://learn.microsoft.com/en-us/sysinternals/downloads/rdcman">learn.microsoft.com/en-us/sysinternals/downloads/rdcman</a></li>
+        <li id="s-sshconfig">OpenSSH <code>ssh_config(5)</code>：<a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mremoteng">mRemoteNG リポジトリと README: <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a></li>
+        <li id="s-putty-home">PuTTY のホームページとライセンス、2026 年 11 月 28 日確認：<a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a>、<a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">chiark.greenend.org.uk/~sgtatham/putty/licence.html</a></li>
+        <li id="s-putty-ch3">PuTTY マニュアル、第 1 章と第 3 章（プロトコル、§3.6 シリアル回線）、2026 年 11 月 28 日確認：<a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html</a>、<a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html</a></li>
+        <li id="s-termius">Termius のホーム・価格ページ、2026 年 11 月 28 日確認：<a href="https://termius.com/">termius.com</a>、<a href="https://termius.com/pricing">termius.com/pricing</a></li>
+        <li id="s-crt">SecureCRT の製品ページと VanDyke の価格、2026 年 11 月 28 日確認：<a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a>、<a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a></li>
+        <li id="s-xshell">Xshell の製品、機能、無料ライセンスページ、2026 年 11 月 28 日確認：<a href="https://www.netsarang.com/en/xshell/">netsarang.com/en/xshell</a>、<a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a>、<a href="https://www.netsarang.com/en/free-for-home-school/">netsarang.com/en/free-for-home-school</a></li>
+        <li id="s-windterm">WindTerm リポジトリと README、2026 年 12 月 1 日確認：<a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-tabby">Tabby リポジトリと README、2026 年 11 月 28 日確認：<a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-moba">MobaXterm のホーム、ダウンロード、ドキュメントページ、2026 年 11 月 27 日確認：<a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a>、<a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a>、<a href="https://mobaxterm.mobatek.net/documentation.html">mobaxterm.mobatek.net/documentation.html</a></li>
+        <li id="s-remmina">Remmina リポジトリとインストールガイド、2026 年 12 月 1 日確認：<a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a>、<a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina</a></li>
+        <li id="s-royal">Windows 用 Royal TS、機能とエディション、2026 年 11 月 28 日確認、無料版とライセンスは 2026 年 12 月 26 日に再確認：<a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a></li>
+        <li id="s-rdm">Remote Desktop Manager の製品ページ、2026 年 11 月 28 日確認：<a href="https://devolutions.net/remote-desktop-manager/">devolutions.net/remote-desktop-manager</a></li>
+        <li id="s-electerm">electerm リポジトリと README、2026 年 12 月 1 日確認：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/what-is-a-connection-manager" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/what-is-a-connection-manager" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/what-is-a-connection-manager" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/what-is-a-connection-manager" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/what-is-a-connection-manager" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/what-is-a-connection-manager" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/what-is-a-connection-manager" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/what-is-a-connection-manager" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/what-is-a-connection-manager" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/what-is-a-connection-manager" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/what-is-a-connection-manager" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/what-is-a-connection-manager" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/what-is-a-connection-manager" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、Termius、Tabby、SecureCRT、Xshell、Royal TS、Remote Desktop Manager、mRemoteNG、Remmina、WindTerm、electerm、Windows Terminal は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

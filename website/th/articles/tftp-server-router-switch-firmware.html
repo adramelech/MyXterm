@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>เซิร์ฟเวอร์ TFTP สำหรับเฟิร์มแวร์เราเตอร์และสวิตช์ | MyXterm</title>
+  <meta name="description" content="โหลดเฟิร์มแวร์ลงเราเตอร์หรือสวิตช์ผ่าน TFTP หรือ HTTP จาก Mac, Windows หรือ Linux: คำสั่ง พอร์ต ไฟร์วอลล์ และ checksum ตอนท้าย">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="เซิร์ฟเวอร์ TFTP สำหรับเฟิร์มแวร์เราเตอร์และสวิตช์ | MyXterm">
+  <meta property="og:description" content="โหลดเฟิร์มแวร์ลงเราเตอร์หรือสวิตช์ผ่าน TFTP หรือ HTTP จาก Mac, Windows หรือ Linux: คำสั่ง พอร์ต ไฟร์วอลล์ และ checksum ตอนท้าย">
+  <meta property="og:url" content="https://myxterm.org/th/articles/tftp-server-router-switch-firmware">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="เซิร์ฟเวอร์ TFTP สำหรับเฟิร์มแวร์เราเตอร์และสวิตช์ | MyXterm">
+  <meta name="twitter:description" content="โหลดเฟิร์มแวร์ลงเราเตอร์หรือสวิตช์ผ่าน TFTP หรือ HTTP จาก Mac, Windows หรือ Linux: คำสั่ง พอร์ต ไฟร์วอลล์ และ checksum ตอนท้าย">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "เซิร์ฟเวอร์ TFTP สำหรับเฟิร์มแวร์", "item": "https://myxterm.org/th/articles/tftp-server-router-switch-firmware"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "วิธีโหลดเฟิร์มแวร์ลงเราเตอร์หรือสวิตช์ด้วยเซิร์ฟเวอร์ TFTP บนคอมพิวเตอร์ของคุณ", "description": "โหลดเฟิร์มแวร์ลงเราเตอร์หรือสวิตช์ผ่าน TFTP หรือ HTTP จาก Mac, Windows หรือ Linux: คำสั่ง พอร์ต ไฟร์วอลล์ และ checksum ตอนท้าย", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/tftp-server-router-switch-firmware", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "TFTP ปลอดภัยหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "เฉพาะบนเครือข่ายที่คุณควบคุม TFTP ไม่มีการเข้าสู่ระบบและการเข้ารหัส ทุกคนที่เข้าถึงเซิร์ฟเวอร์อ่านไฟล์ได้ เรียกใช้สำหรับการถ่ายโอนหนึ่งครั้งบนเครือข่ายจัดการและหยุดหลังจากนั้น"}}, {"@type": "Question", "name": "TFTP คัดลอกไฟล์ใหญ่กว่า 32 MB ได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ได้ หากทั้งสองฝั่งใช้บล็อกใหญ่ขึ้นหรืออนุญาตให้หมายเลขบล็อกเริ่มนับใหม่ โปรโตคอลเดิมนับบล็อก 512 ไบต์ด้วย 16 บิต ซึ่งสิ้นสุดที่ 32 MB เซิร์ฟเวอร์ MyXterm รองรับบล็อกใหญ่ขึ้น"}}, {"@type": "Question", "name": "เซิร์ฟเวอร์ TFTP ต้องใช้สิทธิ์ผู้ดูแลระบบหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "บน Linux ต้องใช้สำหรับพอร์ต 69 เพราะระบบสงวนพอร์ตต่ำไว้ให้ผู้ดูแลระบบ บน macOS และ Windows, MyXterm เริ่มในฐานะผู้ใช้ปกติ Windows ถามเรื่องไฟร์วอลล์หนึ่งครั้ง"}}, {"@type": "Question", "name": "โหลดเฟิร์มแวร์โดยไม่มีเซิร์ฟเวอร์ TFTP ได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "มักทำได้ อุปกรณ์จำนวนมากรับ HTTP หรือ SCP ด้วย HTTP ต้องใช้หนึ่งพอร์ต และ SCP ใช้การเชื่อมต่อ SSH ที่มีอยู่แล้ว"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/tftp-server-router-switch-firmware" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/tftp-server-router-switch-firmware" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">FAQ</a><a href="/th/roadmap">แผนงาน</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/articles/">บทความ</a> / เซิร์ฟเวอร์ TFTP สำหรับเฟิร์มแวร์</p>
+      <article class="doc guide">
+      <h1>วิธีโหลดเฟิร์มแวร์ลงเราเตอร์หรือสวิตช์ด้วยเซิร์ฟเวอร์ TFTP บนคอมพิวเตอร์ของคุณ</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-27">27/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p><strong>คำตอบสั้นๆ</strong> วางอิมเมจในโฟลเดอร์ของมันเอง เปิดให้บริการโฟลเดอร์นั้นบนที่อยู่ที่อุปกรณ์เข้าถึงได้ ให้อุปกรณ์ดึงไฟล์ เปรียบเทียบ checksum และหยุดเซิร์ฟเวอร์ เลือก HTTP แทน TFTP เมื่ออุปกรณ์มีทั้งคู่: ใช้หนึ่งพอร์ตและผ่านไฟร์วอลล์ง่ายกว่า MyXterm 1.0.0 มีเซิร์ฟเวอร์ทั้งสองแบบในตัวบน macOS, Windows และ Linux</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-dark.webp"><img src="/assets/shots1120/v1-file-server-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="เซิร์ฟเวอร์ไฟล์ของ MyXterm: โฟลเดอร์เฟิร์มแวร์ที่ให้บริการผ่าน TFTP และ HTTP พร้อมรายการถ่ายโอน"></picture></a><figcaption>เซิร์ฟเวอร์ไฟล์ขณะทำงาน ข้อมูลสาธิต <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#which">TFTP, HTTP หรือ SCP</a></li><li><a href="#steps">ทีละขั้นตอน</a></li><li><a href="#check">ตรวจสอบอิมเมจ</a></li><li><a href="#save">บันทึกการกำหนดค่า</a></li><li><a href="#trouble">เมื่ออุปกรณ์ไม่พบเซิร์ฟเวอร์</a></li><li><a href="#limits">ข้อจำกัด</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="which">TFTP, HTTP หรือ SCP: ควรใช้ตัวใด</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">โปรโตคอล</th><th scope="col">พอร์ต</th><th scope="col">การป้องกัน</th><th scope="col">เหมาะกับ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SCP หรือ SFTP</th><td data-label="พอร์ต">TCP 22</td><td data-label="การป้องกัน">การลงชื่อเข้าใช้และการเข้ารหัสของ SSH</td><td data-label="เหมาะกับ">ทุกอุปกรณ์ที่รองรับ ไม่ต้องมีเซิร์ฟเวอร์บนคอมพิวเตอร์ของคุณ</td></tr>
+            <tr><th scope="row">HTTP</th><td data-label="พอร์ต">พอร์ต TCP หนึ่งพอร์ต เช่น 8080</td><td data-label="การป้องกัน">ไม่มี</td><td data-label="เหมาะกับ">อิมเมจขนาดใหญ่และมีไฟร์วอลล์หรือ NAT คั่นกลาง</td></tr>
+            <tr><th scope="row">TFTP</th><td data-label="พอร์ต">UDP 69 สำหรับคำขอ พอร์ตอื่นสำหรับข้อมูล <a class="src" href="#s-tftp">[1]</a></td><td data-label="การป้องกัน">ไม่มี: ไม่ต้องเข้าสู่ระบบและไม่มีการควบคุมการเข้าถึง <a class="src" href="#s-tftp">[1]</a></td><td data-label="เหมาะกับ">Boot loader โทรศัพท์ และอุปกรณ์เก่าที่ไม่รองรับแบบอื่น</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>TFTP ช้าตามการออกแบบ: ส่ง 512 ไบต์แล้วรอคำตอบ <a class="src" href="#s-tftp">[1]</a> บล็อกใหญ่ขึ้น <a class="src" href="#s-blk">[2]</a> และหลายบล็อกต่อคำตอบ <a class="src" href="#s-win">[3]</a> มีมาในภายหลัง และทั้งสองฝั่งต้องรองรับ เซิร์ฟเวอร์ MyXterm รองรับ</p>
+
+      <h2 id="steps">ให้บริการอิมเมจจาก MyXterm ทีละขั้นตอน</h2>
+      <p data-i18n="fact">MyXterm เป็นโปรแกรม SSH และตัวจัดการการเชื่อมต่อฟรี โอเพนซอร์ส (Apache-2.0) เซิร์ฟเวอร์ไฟล์เป็นส่วนหนึ่งของรุ่น 1.0.0 <a class="src" href="#s-mx">[4]</a></p>
+      <ol data-i18n="fact">
+      <li>วางอิมเมจในโฟลเดอร์ที่ไม่มีสิ่งอื่น ทุกคนที่เข้าถึงเซิร์ฟเวอร์ได้สามารถอ่านโฟลเดอร์นั้น</li>
+      <li>เปิด <strong>เครื่องมือเครือข่าย</strong> แล้ว <strong>เซิร์ฟเวอร์ไฟล์</strong> และเลือกโฟลเดอร์ ระบบปฏิเสธทั้งดิสก์และโฟลเดอร์หลักของผู้ใช้</li>
+      <li>เลือกที่อยู่ที่อุปกรณ์สามารถเข้าถึงได้ ตัวเลือกแรก <strong>เฉพาะคอมพิวเตอร์นี้</strong> ไม่ให้บริการอุปกรณ์อื่น</li>
+      <li>เลือก TFTP, HTTP หรือทั้งคู่ แล้วกด <strong>เริ่ม</strong> แถบสถานะระบุ SERVING ตลอดเวลาที่ทำงาน</li>
+      <li>พิมพ์คำสั่งคัดลอกบนอุปกรณ์ หน้าเว็บแสดงที่อยู่ที่จะใช้</li>
+      <li>กด <strong>หยุด</strong> เมื่อคัดลอกเสร็จ หากลืมจะหยุดเองหลังผ่านไปหนึ่งชั่วโมง</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-setup-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-setup-dark.webp"><img src="/assets/shots1120/v1-file-server-setup-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="แบบฟอร์มเซิร์ฟเวอร์ไฟล์ก่อนเริ่ม: โฟลเดอร์ ที่อยู่ โปรโตคอล การอัปโหลด และเวลาที่จะหยุด"></picture></a><figcaption>ก่อนเริ่ม: โฟลเดอร์ ที่อยู่ และเวลา ข้อมูลสาธิต <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <p>บนสวิตช์ Cisco IOS คำสั่งคือหนึ่งในสองแบบนี้ ผู้ผลิตอื่นมีคำสั่งของตัวเอง:</p>
+      <pre data-i18n="skip"><code>copy tftp://192.0.2.17/c2960.bin flash:
+copy http://192.0.2.17:8080/c2960.bin flash:</code></pre>
+      <p data-i18n="fact">ใต้ปุ่ม MyXterm แสดงทุกการถ่ายโอนพร้อมที่อยู่อุปกรณ์ ความคืบหน้า และเหตุผลที่ปฏิเสธคำขอ เซสชัน SSH หรือพอร์ตอนุกรมไปยังสวิตช์เดียวกันยังเปิดอยู่ในแท็บข้างๆ</p>
+
+      <h2 id="check">ตรวจอิมเมจก่อนเริ่มอุปกรณ์ใหม่</h2>
+      <p>อิมเมจที่เสียหายอาจทำให้สวิตช์ไม่มีระบบ เปรียบเทียบ checksum ของสำเนากับค่าที่ผู้ผลิตเผยแพร่:</p>
+      <pre data-i18n="skip"><code># on the switch (Cisco IOS)
+verify /md5 flash:c2960.bin
+
+# on your computer
+md5 c2960.bin                            # macOS
+md5sum c2960.bin                         # Linux
+Get-FileHash c2960.bin -Algorithm MD5    # Windows PowerShell</code></pre>
+
+      <h2 id="save">บันทึกการกำหนดค่าลงคอมพิวเตอร์ของคุณ</h2>
+      <p data-i18n="fact">หน้าเดียวกันรับไฟล์จากอุปกรณ์ได้ด้วย เฉพาะผ่าน TFTP เปิด <strong>อนุญาตให้อุปกรณ์ส่งไฟล์มาที่นี่ด้วย (TFTP)</strong> กด เริ่ม แล้วพิมพ์บนสวิตช์:</p>
+      <pre data-i18n="skip"><code>copy running-config tftp://192.0.2.17/sw-31.cfg</code></pre>
+      <p data-i18n="fact">ไฟล์ที่มีอยู่แล้วจะถูกแทนที่เมื่อคุณอนุญาตด้วยเท่านั้น และการอัปโหลดที่ขาดตอนไม่ทิ้งอะไรไว้ การกำหนดค่าเก็บรหัสผ่านหรือแฮชและส่งเป็นข้อความธรรมดา จึงทำบนเครือข่ายจัดการหรือใช้ SCP</p>
+
+      <h2 id="trouble">เมื่ออุปกรณ์ไม่พบเซิร์ฟเวอร์</h2>
+      <ul data-i18n="fact">
+      <li><strong>ที่อยู่ผิด</strong> Ping ที่อยู่คอมพิวเตอร์จากอุปกรณ์ก่อน เครื่องที่มี Wi-Fi และสายมีสองที่อยู่</li>
+      <li><strong>มีไฟร์วอลล์หรือ NAT คั่น</strong> TFTP ตอบจากพอร์ตใหม่ และไฟร์วอลล์จำนวนมากทิ้งการตอบนั้น HTTP ผ่านได้</li>
+      <li><strong>Windows</strong> ถามครั้งเดียวว่า MyXterm รับการเชื่อมต่อจากเครือข่ายได้หรือไม่ หากไม่ตอบตกลงจะไม่มีสิ่งใดมาถึง</li>
+      <li><strong>macOS</strong> ต้องอนุญาตใน System Settings, Privacy &amp; Security, Local Network</li>
+      <li><strong>Linux</strong> สงวนพอร์ต 69 สำหรับผู้ดูแลระบบ ใช้พอร์ต 6969 หากกำหนดพอร์ตให้อุปกรณ์ได้ หากไม่ได้ ให้ผู้ดูแลระบบส่งต่อพอร์ต 69 จนกว่าจะเริ่มระบบใหม่:</li>
+      </ul>
+      <pre data-i18n="skip"><code>sudo iptables -t nat -A PREROUTING -p udp -d 192.0.2.17 --dport 69 -j DNAT --to 192.0.2.17:6969</code></pre>
+      <p>บรรทัดเดียวกันที่ใช้ <code>-D</code> แทน <code>-A</code> จะยกเลิก</p>
+
+      <h2 id="limits">ข้อจำกัด</h2>
+      <ul data-i18n="fact">
+      <li>สร้างสำหรับการถ่ายโอนหนึ่งครั้ง ไม่ใช่ให้ทำงานทั้งปี สำหรับโทรศัพท์ที่โหลดระบบจากเซิร์ฟเวอร์ทุกครั้งที่เริ่ม ให้ตั้งบริการบนเครื่อง Linux</li>
+      <li>ตอบที่อยู่ส่วนตัวและเครือข่ายของที่อยู่ที่เลือก หรือรายการที่คุณเขียน คำขอจากอินเทอร์เน็ตไม่ได้รับคำตอบ</li>
+      <li>ทดสอบด้วย tftp-hpa, BusyBox, curl, wget และคำสั่ง tftp ของ macOS ไม่ใช่สวิตช์จริง การรับไฟล์มีเฉพาะการทดสอบอัตโนมัติ หากอุปกรณ์ของคุณทำงานต่างไป โปรด <a href="https://github.com/adramelech/MyXterm/issues">เปิด issue</a></li>
+      </ul>
+      <p>เกี่ยวข้อง: <a href="/th/docs/guides/network-engineer-ssh-serial-telnet">SSH พอร์ตอนุกรม และ Telnet สำหรับวิศวกรเครือข่าย</a>, <a href="/th/articles/cisco-console-mac-usb-serial">คอนโซล Cisco จาก Mac</a> และ <a href="/th/articles/ssh-no-matching-host-key-type-ssh-rsa">สวิตช์เก่าที่เสนอเฉพาะ ssh-rsa</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/th/download">ดาวน์โหลด MyXterm</a> <a class="btn" href="/th/docs/features">ฟีเจอร์และสถานะ</a></p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-1">
+        <h3 id="faq-tsrf-1">TFTP ปลอดภัยหรือไม่?</h3>
+        <p>เฉพาะบนเครือข่ายที่คุณควบคุม TFTP ไม่มีการเข้าสู่ระบบและการเข้ารหัส ทุกคนที่เข้าถึงเซิร์ฟเวอร์อ่านไฟล์ได้ เรียกใช้สำหรับการถ่ายโอนหนึ่งครั้งบนเครือข่ายจัดการและหยุดหลังจากนั้น</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-2">
+        <h3 id="faq-tsrf-2">TFTP คัดลอกไฟล์ใหญ่กว่า 32 MB ได้หรือไม่?</h3>
+        <p>ได้ หากทั้งสองฝั่งใช้บล็อกใหญ่ขึ้นหรืออนุญาตให้หมายเลขบล็อกเริ่มนับใหม่ โปรโตคอลเดิมนับบล็อก 512 ไบต์ด้วย 16 บิต ซึ่งสิ้นสุดที่ 32 MB เซิร์ฟเวอร์ MyXterm รองรับบล็อกใหญ่ขึ้น</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-3">
+        <h3 id="faq-tsrf-3">เซิร์ฟเวอร์ TFTP ต้องใช้สิทธิ์ผู้ดูแลระบบหรือไม่?</h3>
+        <p>บน Linux ต้องใช้สำหรับพอร์ต 69 เพราะระบบสงวนพอร์ตต่ำไว้ให้ผู้ดูแลระบบ บน macOS และ Windows, MyXterm เริ่มในฐานะผู้ใช้ปกติ Windows ถามเรื่องไฟร์วอลล์หนึ่งครั้ง</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-4">
+        <h3 id="faq-tsrf-4">โหลดเฟิร์มแวร์โดยไม่มีเซิร์ฟเวอร์ TFTP ได้หรือไม่?</h3>
+        <p>มักทำได้ อุปกรณ์จำนวนมากรับ HTTP หรือ SCP ด้วย HTTP ต้องใช้หนึ่งพอร์ต และ SCP ใช้การเชื่อมต่อ SSH ที่มีอยู่แล้ว</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านทั้งหมดเมื่อ 26 ธันวาคม 2026 โฮสต์และที่อยู่ในตัวอย่างเป็นที่อยู่สำหรับเอกสารและ <code>example.com</code> ข้อมูล MyXterm มาจากบันทึกการเปลี่ยนแปลง คู่มือผู้ใช้ และ <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> ของรุ่น 1.0.0</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tftp">RFC 1350, โปรโตคอล TFTP: <a href="https://www.rfc-editor.org/rfc/rfc1350">rfc-editor.org/rfc/rfc1350</a></li>
+        <li id="s-blk">RFC 2348, ตัวเลือกขนาดบล็อก TFTP: <a href="https://www.rfc-editor.org/rfc/rfc2348">rfc-editor.org/rfc/rfc2348</a></li>
+        <li id="s-win">RFC 7440, ตัวเลือก Windowsize ของ TFTP: <a href="https://www.rfc-editor.org/rfc/rfc7440">rfc-editor.org/rfc/rfc7440</a></li>
+        <li id="s-mx">คู่มือผู้ใช้ MyXterm เซิร์ฟเวอร์ไฟล์: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FILE_SERVER.md">docs/user/FILE_SERVER.md</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/termius-securecrt-alternative">ตัวเลือกใช้แทน Termius, SecureCRT</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/tftp-server-router-switch-firmware" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/tftp-server-router-switch-firmware" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/tftp-server-router-switch-firmware" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden และ KeePassXC เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านี้ กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

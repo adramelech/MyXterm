@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH ターミナルでサーバーごとに背景画像を設定 | MyXterm</title>
+  <meta name="description" content="iTerm2、Windows Terminal、kitty、MyXterm の SSH ターミナルにサーバーごとの背景画像を設定し、文字を読みやすく保つ方法。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/terminal-background-image-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/terminal-background-image-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH ターミナルでサーバーごとに背景画像を設定 | MyXterm">
+  <meta property="og:description" content="iTerm2、Windows Terminal、kitty、MyXterm の SSH ターミナルにサーバーごとの背景画像を設定し、文字を読みやすく保つ方法。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/terminal-background-image-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH ターミナルでサーバーごとに背景画像を設定 | MyXterm">
+  <meta name="twitter:description" content="iTerm2、Windows Terminal、kitty、MyXterm の SSH ターミナルにサーバーごとの背景画像を設定し、文字を読みやすく保つ方法。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "サーバーごとの背景画像", "item": "https://myxterm.org/ja/articles/terminal-background-image-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SSH ターミナルの背景画像をサーバーごとに変える", "description": "iTerm2、Windows Terminal、kitty、MyXterm の SSH ターミナルにサーバーごとの背景画像を設定し、文字を読みやすく保つ方法。", "datePublished": "2026-12-26", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/terminal-background-image-ssh", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "SSH サーバーごとに異なる背景を設定できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。iTerm2 や Windows Terminal ではサーバーごとにプロファイルを使い、kitty ではホストごとの background_image オプションで起動し、MyXterm ではセッション設定の「独自画像」を選びます。"}}, {"@type": "Question", "name": "背景画像はターミナルを遅くしますか？", "acceptedAnswer": {"@type": "Answer", "text": "テキストの背後に描画する画像1枚とそれに必要なメモリが増えます。MyXterm では差を測定していません。スクロールが遅く感じる場合は、小さなファイルに変更するか画像を無効にしてみてください。"}}, {"@type": "Question", "name": "文字を再び読みやすくするには？", "acceptedAnswer": {"@type": "Answer", "text": "まず濃さを下げます。Windows Terminal は opacity、iTerm2 はブレンド、kitty は tint を上げ、MyXterm は「薄い」を選びます。それでも不十分なら細部の少ない暗い画像を選びましょう。"}}, {"@type": "Question", "name": "サーバーが背景画像を変更できますか？", "acceptedAnswer": {"@type": "Answer", "text": "MyXterm ではできません。設定またはセッションでユーザー自身が画像を選びます。iTerm2 にはプログラム出力から背景画像を設定するエスケープコードがあり、初回は確認を求めます。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/terminal-background-image-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/terminal-background-image-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/terminal-background-image-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/terminal-background-image-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/terminal-background-image-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/terminal-background-image-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/terminal-background-image-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/terminal-background-image-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/terminal-background-image-ssh" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/terminal-background-image-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/terminal-background-image-ssh" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/terminal-background-image-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / サーバーごとの背景画像</p>
+      <article class="doc guide">
+      <h1>SSH ターミナルの背景画像をサーバーごとに変える</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-26">2026/12/26</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論から言うと。</strong> iTerm2、Windows Terminal、kitty、MyXterm はいずれもテキストの背景に画像を表示できます。サーバーを区別するには画像を接続に紐付けます。iTerm2 や Windows Terminal ではホストごとのプロファイル、kitty ではコマンドラインオプション、MyXterm ではセッション独自の画像を利用します。濃さは10〜20 % に抑え、本番は無地にしましょう。</p>
+      </div>
+
+      <p>ターミナルの画像はほとんどの場合は装飾ですが、同じ見た目の SSH タブを8つ開いていると話が変わります。落ち着いた地図、ラックの写真、拠点ごとのロゴがあれば、プロンプトを読む前に接続先が分かります。このページでは各ターミナルの設定、サーバーごとの設定、文字を読みやすくする方法を紹介します。</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="MyXterm の SSH ターミナル。テキストの背後には、夜の窓辺でマグカップを手にしたシステム管理者、サーバーラック、眠る猫を描いた暗めのアニメ風イラストが表示されています。"></picture></a><figcaption>MyXterm の SSH セッションの背景画像。このイラストは本ページ用に生成したものでプログラムの一部ではありません。お好きな画像ファイルを選べます。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#settings">各ターミナルの設定</a></li><li><a href="#per-server">サーバーごとに1枚の画像</a></li><li><a href="#readable">文字を読みやすく保つ</a></li><li><a href="#myxterm">MyXterm での方法</a></li><li><a href="#prod">PROD に画像がない理由</a></li><li><a href="#which">どれを使うべきか</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="settings">設定の場所</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">ターミナル</th><th scope="col">設定</th><th scope="col">ウィンドウ内での画像の配置</th><th scope="col">画像を薄くする方法</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">iTerm2 <a class="src" href="#s-iterm">[1]</a></th><td data-label="設定">Settings › Profiles › Window › Background Image（背景画像）</td><td data-label="ウィンドウ内での画像の配置">Stretch（引き伸ばし）、Tile（並べて表示）、Scale to Fill（全体を埋める）、Scale to Fit（収める）</td><td data-label="画像を薄くする方法">ブレンドのスライダー</td></tr>
+            <tr><th scope="row">Windows Terminal <a class="src" href="#s-wt">[2]</a></th><td data-label="設定">プロファイル内の <code>backgroundImage</code></td><td data-label="ウィンドウ内での画像の配置"><code>backgroundImageStretchMode</code>：<code>none</code>、<code>fill</code>、<code>uniform</code>、<code>uniformToFill</code></td><td data-label="画像を薄くする方法"><code>backgroundImageOpacity</code>、0〜1</td></tr>
+            <tr><th scope="row">kitty <a class="src" href="#s-kitty">[3]</a></th><td data-label="設定"><code>kitty.conf</code> 内の <code>background_image</code></td><td data-label="ウィンドウ内での画像の配置"><code>background_image_layout</code>：<code>tiled</code>（既定）、<code>scaled</code>、<code>cscaled</code> など</td><td data-label="画像を薄くする方法"><code>background_tint</code></td></tr>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[11]</a></th><td data-label="設定">設定 › ターミナル › 背景画像</td><td data-label="ウィンドウ内での画像の配置">全体を埋める、収める、並べて表示</td><td data-label="画像を薄くする方法">濃さ：薄い、中間、濃い</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="per-server">サーバーごとに異なる画像</h2>
+      <h3>Windows Terminal</h3>
+      <p>サーバーごとにプロファイルを作成します。<code>commandline</code> 設定で <code>ssh</code> を直接起動でき <a class="src" href="#s-wtssh">[4]</a>、プロファイルごとに独自の画像を設定できます。</p>
+      <pre data-i18n="skip"><code>{
+    "name": "web01 (staging)",
+    "commandline": "ssh admin@web01.example.com",
+    "backgroundImage": "C:\\Users\\me\\Pictures\\terminal\\staging.png",
+    "backgroundImageOpacity": 0.15,
+    "backgroundImageStretchMode": "uniformToFill"
+}</code></pre>
+      <h3>iTerm2</h3>
+      <p>サーバーまたは拠点ごとにプロファイルを作り、画像を設定します。Automatic Profile Switching は <code>*.lab.example.com</code> などのホスト名によってプロファイルを変更できます。利用するすべてのマシンとアカウントに iTerm2 のシェル統合がインストールされている必要があります。インストールできない場所ではプロンプトのトリガーで同じことができます <a class="src" href="#s-itermaps">[5]</a>。</p>
+      <h3>kitty</h3>
+      <p>どの設定もコマンドラインで <code>-o</code> を使って指定できます <a class="src" href="#s-kittyinv">[6]</a>。サーバーごとのエイリアスがあれば十分です。</p>
+      <pre data-i18n="skip"><code>kitty -o background_image=$HOME/Pictures/staging.png \
+      -o background_image_layout=cscaled \
+      -o background_tint=0.9 ssh admin@web01.example.com</code></pre>
+      <p>リモート制御が有効なら、<code>kitten @ set-background-image</code> で開いているウィンドウの画像を変更でき、特別な値 <code>none</code> で削除できます <a class="src" href="#s-kittyrc">[7]</a>。色で十分なら kitty の <code>ssh</code> kitten が <code>hostname</code> パターンごとに <code>color_scheme</code> を設定します <a class="src" href="#s-kittyssh">[8]</a>。</p>
+
+      <h2 id="readable">文字を読みやすく保つ</h2>
+      <ul>
+      <li><strong>濃さは10〜15 % から</strong>始め、画像がまったく見えない場合のみ上げます。kitty では tint を高くすると画像が薄くなります。0.9から始めましょう。</li>
+      <li><strong>実際の出力でテスト。</strong> <code>ls --color</code> を実行し、<code>less</code> でログを開き、暗い色を確認します。濃い青と灰色のテキストが最初に見えにくくなります。</li>
+      <li><strong>落ち着いた画像を選ぶ。</strong> 大きな形と低いコントラストが適しています。細部の多い写真は同じ大きさの文字と競合します。</li>
+      <li><strong>基準を知る。</strong> Web アクセシビリティの規則では通常のテキストに少なくとも4.5対1のコントラスト比を求めています <a class="src" href="#s-wcag">[10]</a>。画像の平均ではなく、最も明るい部分と文字色を測定しましょう。</li>
+      <li><strong>画像だけに頼らない。</strong> テキストのスクリーンショット、ログ、別のクライアントを使う同僚には何も伝わりません。プロンプトにホスト名を残しましょう。</li>
+      </ul>
+
+      <h2 id="myxterm">MyXterm の背景画像</h2>
+      <p data-i18n="fact">MyXterm は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）SSH クライアント兼接続マネージャーです。以下はすべてバージョン1.0.0に含まれています。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-split-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-split-dark.webp"><img src="/assets/shots1120/v1-background-split-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm で並べた2つの SSH ペイン。テキストの背後にそれぞれ異なる薄い画像を表示しています。"></picture></a><figcaption>1つのタブ内の2つのセッションがそれぞれ独自の画像を持っています。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>全セッションの場合：</strong>設定 › ターミナル › 背景画像 › 選択…</li>
+      <li><strong>1つのセッションの場合：</strong>セッション編集 › ターミナル › 背景画像。通常は <q>設定に従う</q> で、<q>なし</q> は無地、<q>独自画像</q> は個別の画像を表示します。再起動後も含め、すべてのタブ、分割ペイン、ウィンドウでセッションとともに維持されます。</li>
+      <li><strong>可読性を確保するルール。</strong> <q>濃い</q> でも、どの画像やカラースキームでも文字の可読性を保つように濃さが抑えられます。</li>
+      <li><strong>ファイル：</strong>PNG、JPEG、GIF（最初の画像）、WebP、BMP。最大16 MB、40メガピクセル。セッション独自の画像はネットワーク共有ではなく、このコンピューター上にある必要があります。MyXterm はパスのみを保存するため、ファイルを移動または削除するとターミナルからも消えます。</li>
+      <li><strong>他の端末には引き継がれません。</strong> インポートや同期では画像は別のコンピューターに移行されません。RDP と VNC タブには背景画像がありません。</li>
+      </ul>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-settings-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-settings-dark.webp"><img src="/assets/shots1120/v1-background-settings-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm のターミナル設定内、サイズと濃さの選択肢がある背景画像の行。"></picture></a><figcaption>設定内のサイズと濃さ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <p data-i18n="fact">コントラストと本番環境のルールは自動テストの対象です。大きな画像による描画速度への影響は未測定です。</p>
+
+      <h2 id="prod">PROD に画像がない理由</h2>
+      <p data-i18n="fact">MyXterm は PROD と表示されたセッションの背後、環境や独自の色で着色したターミナルの背後、ハイコントラストテーマでは画像を描画しません。本番ターミナルは画面上のどれとも似ていないべきです。ステージングに山の写真があり本番には少し違う山があると、画像が間違いを招きやすくなります。</p>
+      <p>同じルールはどのターミナルでも通用します。ラボやステージングには画像、本番には目立つ色の無地背景を使います。詳しくは<a href="/ja/articles/wrong-production-server-ssh">誤ったサーバーでコマンドを実行しない方法</a>をご覧ください。</p>
+
+      <h2 id="which">どれを使うべきか</h2>
+      <p>既に iTerm2、kitty、Windows Terminal を日常的に使っているなら、そのまま使いましょう。いずれも MyXterm の3段階の濃さより細かく設定でき、iTerm2 はフォルダー内の画像を順番に表示することもできます。MyXterm は鍵、ファイル、トンネルと同じように画像を保存済み接続に紐付けたい場合に適しています。設定は <a href="/ja/articles/myxterm-on-macos">Mac</a>、<a href="/ja/articles/myxterm-on-windows">Windows</a>、<a href="/ja/articles/myxterm-on-linux">Linux</a> 向けの記事を参照してください。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">機能と対応状況</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-1">
+        <h3 id="faq-tbis-1">SSH サーバーごとに異なる背景を設定できますか？</h3>
+        <p>はい。iTerm2 や Windows Terminal ではサーバーごとにプロファイルを使い、kitty ではホストごとの background_image オプションで起動し、MyXterm ではセッション設定の「独自画像」を選びます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-2">
+        <h3 id="faq-tbis-2">背景画像はターミナルを遅くしますか？</h3>
+        <p>テキストの背後に描画する画像1枚とそれに必要なメモリが増えます。MyXterm では差を測定していません。スクロールが遅く感じる場合は、小さなファイルに変更するか画像を無効にしてみてください。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-3">
+        <h3 id="faq-tbis-3">文字を再び読みやすくするには？</h3>
+        <p>まず濃さを下げます。Windows Terminal は opacity、iTerm2 はブレンド、kitty は tint を上げ、MyXterm は「薄い」を選びます。それでも不十分なら細部の少ない暗い画像を選びましょう。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-4">
+        <h3 id="faq-tbis-4">サーバーが背景画像を変更できますか？</h3>
+        <p>MyXterm ではできません。設定やセッションでユーザー自身が画像を選びます。iTerm2 にはプログラム出力から背景画像を設定するエスケープコードがあり、初回は確認を求めます <a class="src" href="#s-itermesc">[9]</a>。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて2026年12月26日閲覧。例のホストとアドレスにはドキュメント用アドレスと <code>example.com</code> を使用しています。MyXterm に関する情報はバージョン1.0.0の変更履歴、ユーザーガイド、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-iterm">iTerm2 ドキュメント、プロファイルのウィンドウ設定：<a href="https://iterm2.com/documentation-preferences-profiles-window.html">iterm2.com/documentation-preferences-profiles-window.html</a></li>
+        <li id="s-wt">Microsoft Learn、Windows Terminal の外観設定：<a href="https://learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-appearance">learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-appearance</a></li>
+        <li id="s-kitty">kitty 設定、<code>background_image</code> と <code>background_tint</code>：<a href="https://sw.kovidgoyal.net/kitty/conf/">sw.kovidgoyal.net/kitty/conf</a></li>
+        <li id="s-wtssh">Microsoft Learn、Windows Terminal の SSH：<a href="https://learn.microsoft.com/en-us/windows/terminal/tutorials/ssh">learn.microsoft.com/en-us/windows/terminal/tutorials/ssh</a></li>
+        <li id="s-itermaps">iTerm2 ドキュメント、Automatic Profile Switching：<a href="https://iterm2.com/documentation-automatic-profile-switching.html">iterm2.com/documentation-automatic-profile-switching.html</a></li>
+        <li id="s-kittyinv">kitty、コマンドラインオプション（<code>--override</code>）：<a href="https://sw.kovidgoyal.net/kitty/invocation/">sw.kovidgoyal.net/kitty/invocation</a></li>
+        <li id="s-kittyrc">kitty、<code>set-background-image</code>：<a href="https://sw.kovidgoyal.net/kitty/remote-control/">sw.kovidgoyal.net/kitty/remote-control</a></li>
+        <li id="s-kittyssh">kitty、<code>ssh</code> kitten：<a href="https://sw.kovidgoyal.net/kitty/kittens/ssh/">sw.kovidgoyal.net/kitty/kittens/ssh</a></li>
+        <li id="s-itermesc">iTerm2 ドキュメント、エスケープコード：<a href="https://iterm2.com/documentation-escape-codes.html">iterm2.com/documentation-escape-codes.html</a></li>
+        <li id="s-wcag">W3C、コントラスト（最低限）の解説：<a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">w3.org/WAI/WCAG22/Understanding/contrast-minimum.html</a></li>
+        <li id="s-mx">MyXterm ユーザーガイド、背景画像：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/BACKGROUND_IMAGE.md">docs/user/BACKGROUND_IMAGE.md</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/termius-securecrt-alternative">Termius、SecureCRT の代替</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/terminal-background-image-ssh" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/terminal-background-image-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/terminal-background-image-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/terminal-background-image-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/terminal-background-image-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/terminal-background-image-ssh" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/terminal-background-image-ssh" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/terminal-background-image-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/terminal-background-image-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/terminal-background-image-ssh" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/terminal-background-image-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/terminal-background-image-ssh" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/terminal-background-image-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

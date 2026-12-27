@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>PuTTY のセッションを Mac や Linux に移行 | MyXterm</title>
+  <meta name="description" content="Windows レジストリから PuTTY セッションをエクスポートし、~/.ssh/config へ、.ppk 鍵は OpenSSH 形式へ変換。または .reg ファイルを MyXterm にインポート。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/move-putty-sessions-to-mac-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-putty-sessions-to-mac-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="PuTTY のセッションを Mac や Linux に移行 | MyXterm">
+  <meta property="og:description" content="Windows レジストリから PuTTY セッションをエクスポートし、~/.ssh/config へ、.ppk 鍵は OpenSSH 形式へ変換。または .reg ファイルを MyXterm にインポート。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/move-putty-sessions-to-mac-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PuTTY のセッションを Mac や Linux に移行 | MyXterm">
+  <meta name="twitter:description" content="Windows レジストリから PuTTY セッションをエクスポートし、~/.ssh/config へ、.ppk 鍵は OpenSSH 形式へ変換。または .reg ファイルを MyXterm にインポート。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "PuTTY セッションの移行", "item": "https://myxterm.org/ja/articles/move-putty-sessions-to-mac-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "PuTTY のセッションを Mac や Linux に移行する", "description": "Windows レジストリから PuTTY セッションをエクスポートし、~/.ssh/config へ、.ppk 鍵は OpenSSH 形式へ変換。または .reg ファイルを MyXterm にインポート。", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/move-putty-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "PuTTY の保存済みセッションはどこにありますか？", "acceptedAnswer": {"@type": "Answer", "text": "Windows ではレジストリの HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions にあります。Linux とその他の Unix システムでは ~/.putty/sessions フォルダーにセッションごとに 1 ファイルあります。"}}, {"@type": "Question", "name": "PuTTY のセッションをエクスポートするには？", "acceptedAnswer": {"@type": "Answer", "text": "Windows のコマンドプロンプトで reg export HKCU\\Software\\SimonTatham\\PuTTY\\Sessions putty-sessions.reg を実行するか、レジストリエディターでそのキーをエクスポートします。結果はセッションごとに 1 ブロックを持つテキストファイルです。"}}, {"@type": "Question", "name": "PuTTY のセッションを Mac で使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "直接は使えません。PuTTY チームは Mac 版を公開しておらず、macOS にレジストリはありません。組み込みの ssh コマンド向けに各セッションを ~/.ssh/config の Host ブロックへ書き直すか、MyXterm などエクスポートファイルを読み取れるクライアントにインポートします。"}}, {"@type": "Question", "name": ".ppk 鍵を OpenSSH 形式に変換するには？", "acceptedAnswer": {"@type": "Answer", "text": "Windows の PuTTYgen で鍵を読み込み、Conversions、Export OpenSSH key を選択します。Linux または Mac では puttygen mykey.ppk -O private-openssh -o my-openssh-key を実行します。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/move-putty-sessions-to-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-putty-sessions-to-mac-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-putty-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-putty-sessions-to-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-putty-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-putty-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-putty-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-putty-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/move-putty-sessions-to-mac-linux" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/move-putty-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/move-putty-sessions-to-mac-linux" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/move-putty-sessions-to-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / PuTTY セッションの移行</p>
+      <article class="doc guide">
+      <h1>PuTTY のセッションを Mac や Linux に移行する</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-04">2026/12/04</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論。</strong>PuTTY は保存済みセッションを Windows レジストリの <code>HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions</code> に保管します。PuTTY のセッションを Mac や Linux に移行するには、そのキーを <code>reg export</code> でエクスポートし、<code>.reg</code> ファイルと鍵をコピーして、各セッションを <code>~/.ssh/config</code> の <code>Host</code> ブロックに書き直します。<code>.ppk</code> 鍵は先に PuTTYgen で OpenSSH 形式に変換します。移行するパスワードはありません。PuTTY はパスワードを保存しないためです。</p>
+      </div>
+
+      <p>PuTTY を何年も使用すると、長い保存済みセッション一覧と <code>.ppk</code> 鍵のフォルダーが残りますが、どちらも Mac でそのまま開けません。この記事では保存場所、取り出し方、macOS と Linux の <code>ssh</code> コマンドが理解できる形式への変換、MyXterm のインポーターで移行できるものとできないものを説明します。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#where">PuTTY のセッション保存場所</a></li><li><a href="#export">エクスポート</a></li><li><a href="#config">~/.ssh/config への変換</a></li><li><a href="#keys">.ppk 鍵の変換</a></li><li><a href="#hostkeys">ホスト鍵、シリアル、Telnet</a></li><li><a href="#myxterm">MyXterm にインポート</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="where">PuTTY のセッション保存場所</h2>
+      <ul data-i18n="fact">
+        <li><strong>Windows。</strong>レジストリ内にあり、保存済みセッションは <code>HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions</code>、PuTTY が受け入れたホスト鍵は隣の <code>SshHostKeys</code> にあります <a class="src" href="#s-putty-ch4">[1]</a> <a class="src" href="#s-putty-faq">[2]</a>。</li>
+        <li><strong>Linux とその他の Unix システム。</strong><code>~/.putty</code> フォルダー <a class="src" href="#s-putty-faq">[2]</a>。<code>~/.putty/sessions</code> にセッションごとのファイルがあります。</li>
+        <li><strong>macOS。</strong>保存場所はありません。PuTTY チームは Mac 版を公開しておらず、FAQ では今後も公開する可能性は低いとしています <a class="src" href="#s-putty-faq">[2]</a>。</li>
+        <li><strong>パスワード。</strong>一切保存されません。FAQ の <q>PuTTY はパスワードを記憶しますか？</q> への答えは「いいえ」です <a class="src" href="#s-putty-faq">[2]</a>。</li>
+      </ul>
+
+      <h2 id="export">Windows から PuTTY セッションをエクスポートする</h2>
+      <p>Windows マシンのコマンドプロンプトで実行してください。</p>
+      <pre data-i18n="skip"><code>reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty-sessions.reg</code></pre>
+      <p>またはレジストリエディターを開き、そのキーに移動し、右クリックして「エクスポート」を選択します。結果はセッションごとに 1 ブロックを持つテキストファイルです。名前はエスケープされ (スペースは <code>%20</code> になります)、数値は 16 進数で記述されます。</p>
+      <pre data-i18n="skip"><code>[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\core%20sw1]
+"HostName"="192.0.2.10"
+"PortNumber"=dword:00000016
+"UserName"="netops"
+"Protocol"="ssh"
+"PublicKeyFile"="C:\\Users\\me\\keys\\core.ppk"</code></pre>
+      <p>ここで <code>dword:00000016</code> はポート 22 です。ファイルには業務で使うすべてのホストとユーザー名が記載されているため、インベントリと同様に扱ってください。信頼できる経路でコピーし、不要なコピーは削除してください。</p>
+
+      <h2 id="config">セッションを ~/.ssh/config に変換する</h2>
+      <p>macOS と Linux の <code>ssh</code> コマンドは保存済み接続を <code>~/.ssh/config</code> から読み込みます。PuTTY セッションは <code>Host</code> ブロックになり、値は 1 対 1 で対応します <a class="src" href="#s-ssh-config">[3]</a>:</p>
+      <pre data-i18n="skip"><code>PuTTY value          ssh_config keyword
+HostName             HostName
+PortNumber           Port
+UserName             User
+PublicKeyFile        IdentityFile   (after converting the key)
+PingIntervalSecs     ServerAliveInterval
+Compression          Compression yes
+X11Forward           ForwardX11 yes
+AgentFwd             ForwardAgent yes
+PortForwardings      LocalForward / RemoteForward / DynamicForward</code></pre>
+      <p>上記のセッションは次のようになります。</p>
+      <pre data-i18n="skip"><code>Host core-sw1
+    HostName 192.0.2.10
+    User netops
+    Port 22
+    IdentityFile ~/.ssh/core</code></pre>
+      <p>その後は <code>ssh core-sw1</code> で接続できます。名前にはスペースを使わないでください。PuTTY の保存済みセッションはそれぞれ Default Settings から独立しています <a class="src" href="#s-putty-ch4">[1]</a>。<code>ssh_config</code> ではすべてに適用したい設定を <code>Host *</code> ブロックに記述します。セッションが数十を超える場合は <code>Include</code> でファイルを分割してください。<a href="/ja/docs/guides/manage-many-ssh-sessions">大量の SSH セッション管理</a> ガイドでは規模が大きくなっても使える構成を紹介します。</p>
+
+      <h2 id="keys">.ppk 鍵を OpenSSH 形式に変換する</h2>
+      <p>OpenSSH は PuTTY の <code>.ppk</code> ファイルを読み取りません。PuTTYgen で変換します。</p>
+      <ul>
+        <li><strong>Windows:</strong> PuTTYgen で鍵を読み込み、パスフレーズを入力し、Conversions、Export OpenSSH key を選択します <a class="src" href="#s-putty-ch8">[4]</a>。新しい OpenSSH だけで使用する RSA 鍵なら、<q>Export OpenSSH key (force new file format)</q> で新しい形式を書き出します。</li>
+        <li><strong>Linux または Mac:</strong> コマンドラインの <code>puttygen</code> でも同じことができます <a class="src" href="#s-puttygen">[5]</a>。Debian と Ubuntu では <code>putty-tools</code> パッケージに入っています。</li>
+      </ul>
+      <pre data-i18n="skip"><code>puttygen core.ppk -O private-openssh -o ~/.ssh/core
+chmod 600 ~/.ssh/core</code></pre>
+      <p>変換してもパスフレーズは変わりません <a class="src" href="#s-putty-ch8">[4]</a>。<code>IdentityFile</code> で新しいファイルを指定し、初回サインインが成功したら余分な秘密鍵のコピーを削除してください。</p>
+
+      <h2 id="hostkeys">移行されないもの: ホスト鍵、シリアル、Telnet</h2>
+      <p><strong>ホスト鍵。</strong>PuTTY が受け入れた鍵はレジストリに残ります。新しいマシンでは <code>ssh</code> が各ホストについて初回に確認を求めます。習慣で yes と答えず、表示されるフィンガープリントをサーバーや機器自体が報告するものと比較してください。</p>
+      <p><strong>シリアルと Telnet のセッション。</strong><code>~/.ssh/config</code> に格納する場所はありません。ポート、速度、回線設定を書き留め、使用するターミナルで作成し直してください。<a href="/ja/articles/cisco-console-mac-usb-serial">Mac から Cisco コンソールへ</a> ではシリアル接続について説明します。MyXterm のインポーターでは両方を移行できます。以下を参照してください。</p>
+
+      <h2 id="myxterm">PuTTY セッションを MyXterm にインポートする</h2>
+      <p data-i18n="fact">MyXterm は macOS、Linux、Windows 向けの無料オープンソース（Apache-2.0）接続マネージャー兼ターミナルです。<strong>現行の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名・公証済みで、Windows と Linux ビルドにはまだコード署名がありません。</strong></p>
+      <p data-i18n="fact">設定ファイルよりもフォルダー付きのセッション一覧を使いたい場合は、MyXterm がエクスポートを直接読み込みます。<q>PuTTY からインポート…</q> (コマンドパレット、またはホストページのインポート) を実行し、<q>ファイルを選択…</q> で <code>.reg</code> ファイルを、または <q>フォルダーを選択…</q> で <code>~/.putty/sessions</code> フォルダーを選びます <a class="src" href="#s-mx-putty">[6]</a>。</p>
+      <ul data-i18n="fact">
+        <li><strong>インポート対象:</strong> ホスト、ポート、ユーザー、鍵ファイルのパス、圧縮、X11 と agent forwarding、キープアライブ、リモートコマンドを含む SSH セッション、Telnet セッション、回線設定を含むシリアルセッション。<code>Folder/Name</code> という名前のセッションはそのフォルダーに入ります。同じファイルを再びインポートしても重複は作成されません。</li>
+        <li><strong>報告のみ、適用しない:</strong> プロキシ設定とポート転送。別の OS で Windows の鍵パスが見つかった場合、新しい場所の鍵を指定できるように印が付きます。</li>
+        <li><strong>スキップして件数を表示:</strong> raw、Rlogin、SUPDUP セッション。</li>
+        <li><strong>読み取らない:</strong> パスワード (PuTTY は保存しません) とホスト鍵。MyXterm は各ホスト鍵を初回接続時に確認するよう求めます。</li>
+      </ul>
+      <p data-i18n="fact"><strong>鍵と制約。</strong>MyXterm は形式 2 と 3 の <code>.ppk</code> 鍵をそのまま読み込むため、変換は不要です。パスフレーズがある場合、接続時に入力を求めます。インポーターは動作中の Windows レジストリを直接読み取らないため、Windows でも先にファイルをエクスポートします。架空のレジストリエクスポートでテストしており、実際の大規模なエクスポートではまだテストしていません。移行できないものがあれば、ホスト名を含めずに <a href="https://github.com/adramelech/MyXterm/issues">Issue を作成</a> してください。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/putty-alternative">PuTTY と MyXterm の比較</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pm-1">
+        <h3 id="faq-pm-1">PuTTY の保存済みセッションはどこにありますか？</h3>
+        <p>Windows ではレジストリの HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions にあります。Linux とその他の Unix システムでは ~/.putty/sessions フォルダーにセッションごとに 1 ファイルあります。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pm-2">
+        <h3 id="faq-pm-2">PuTTY のセッションをエクスポートするには？</h3>
+        <p>Windows のコマンドプロンプトで reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty-sessions.reg を実行するか、レジストリエディターでそのキーをエクスポートします。結果はセッションごとに 1 ブロックを持つテキストファイルです。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pm-3">
+        <h3 id="faq-pm-3">PuTTY のセッションを Mac で使えますか？</h3>
+        <p>直接は使えません。PuTTY チームは Mac 版を公開しておらず、macOS にレジストリはありません。組み込みの ssh コマンド向けに各セッションを ~/.ssh/config の Host ブロックへ書き直すか、MyXterm などエクスポートファイルを読み取れるクライアントにインポートします。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pm-4">
+        <h3 id="faq-pm-4">.ppk 鍵を OpenSSH 形式に変換するには？</h3>
+        <p>Windows の PuTTYgen で鍵を読み込み、Conversions、Export OpenSSH key を選択します。Linux または Mac では puttygen mykey.ppk -O private-openssh -o my-openssh-key を実行します。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">PuTTY と OpenSSH のページは 2026年12月4日 に確認しました。MyXterm の機能はバージョン 1.0.0 時点です。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-putty-ch4">PuTTY マニュアル、§4.1.2 (レジストリの保存済みセッション): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+        <li id="s-putty-faq">PuTTY FAQ、A.2.2 (パスワード)、A.3.2 (Mac 版)、A.5.2 (データの保存場所): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
+        <li id="s-ssh-config">OpenSSH、<code>ssh_config</code> マニュアルページ: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-putty-ch8">PuTTY マニュアル、§8.2.15 (他の形式の秘密鍵): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html</a></li>
+        <li id="s-puttygen">Debian の putty-tools に含まれる <code>puttygen</code> マニュアルページ: <a href="https://manpages.debian.org/trixie/putty-tools/puttygen.1.en.html">manpages.debian.org/trixie/putty-tools/puttygen.1.en.html</a></li>
+        <li id="s-mx-putty">MyXterm の PuTTY インポーター: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/putty.rs">crates/sessions/src/putty.rs</a> と <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> の SESS-006</li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/move-putty-sessions-to-mac-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-putty-sessions-to-mac-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-putty-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-putty-sessions-to-mac-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-putty-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-putty-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/move-putty-sessions-to-mac-linux" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/move-putty-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-putty-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/move-putty-sessions-to-mac-linux" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/move-putty-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/move-putty-sessions-to-mac-linux" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/move-putty-sessions-to-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Rust と Cargo は Rust Foundation の商標です。Docker は Docker, Inc. の商標です。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -14,7 +14,7 @@ always know which host your keystrokes go to. An open-source MobaXterm alternati
 [![CI](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml)
 [![Security](https://github.com/adramelech/MyXterm/actions/workflows/security.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/security.yml)
 [![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to/)
-![Status: stable release v1.0.0](https://img.shields.io/badge/status-stable%20v1.0.0-green.svg)
+![Status: stable release v1.0.1](https://img.shields.io/badge/status-stable%20v1.0.1-green.svg)
 
 ![MyXterm: saved sessions, an SSH terminal and the Files panel in one window; the status bar shows the CPU, memory, disk and network of the server](website/assets/shots1120/v1-workstation-dark.png)
 
@@ -22,7 +22,7 @@ always know which host your keystrokes go to. An open-source MobaXterm alternati
 
 ## Install
 
-The stable release is **[v1.0.0](https://github.com/adramelech/MyXterm/releases/tag/v1.0.0)** of 27 December 2026.
+The stable release is **[v1.0.1](https://github.com/adramelech/MyXterm/releases/tag/v1.0.1)** of 27 December 2026.
 Packages for macOS (Apple silicon and Intel), Windows 10 and 11 (x64) and Linux (x64 and 64-bit ARM) are on the
 [download page](https://myxterm.org/download) and [GitHub Releases](https://github.com/adramelech/MyXterm/releases).
 

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>รูปแบบความปลอดภัยของโปรแกรม SSH | เอกสาร MyXterm</title>
+  <meta data-i18n="fact" name="description" content="หลักการความปลอดภัยของ MyXterm กฎความปลอดภัยในการทำงานบน production และวิธีรายงานช่องโหว่">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/docs/security">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/security">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/security">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/security">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/security">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/security">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/security">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/security">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/security">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/security">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/security">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/security">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/security">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/security">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/security">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="รูปแบบความปลอดภัยของโปรแกรม SSH | เอกสาร MyXterm">
+  <meta property="og:description" content="หลักการความปลอดภัยของ MyXterm กฎความปลอดภัยในการทำงานบน production และวิธีรายงานช่องโหว่">
+  <meta property="og:url" content="https://myxterm.org/th/docs/security">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="รูปแบบความปลอดภัยของโปรแกรม SSH | เอกสาร MyXterm">
+  <meta name="twitter:description" content="หลักการความปลอดภัยของ MyXterm กฎความปลอดภัยในการทำงานบน production และวิธีรายงานช่องโหว่">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "เอกสาร", "item": "https://myxterm.org/th/docs/"}, {"@type": "ListItem", "position": 2, "name": "รูปแบบการรักษาความปลอดภัย", "item": "https://myxterm.org/th/docs/security"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/" aria-current="true">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/docs/security" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/security" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/security" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/security" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/security" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/security" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/security" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/security" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/security" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/security" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/security" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/security" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/th/docs/">เอกสาร</a> / รูปแบบความปลอดภัย</p>
+      <details class="docs-mobile"><summary>เมนูเอกสาร</summary>      <nav class="docs-nav" aria-label="หน้าเอกสารบนมือถือ"><ul><li><a href="/th/docs/">ภาพรวม</a></li><li><a href="/th/docs/getting-started">เริ่มต้นใช้งาน</a></li><li><a href="/th/docs/guides/">คู่มือ</a></li><li><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></li><li><a href="/th/docs/roadmap">แผนการพัฒนา</a></li><li><a href="/th/docs/security" aria-current="page">รูปแบบการรักษาความปลอดภัย</a></li><li><a href="/th/docs/contributing">การร่วมพัฒนา</a></li><li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li></ul></nav></details>
+      <div data-i18n="fact" class="docs-layout">
+      <nav class="docs-nav" aria-label="หน้าเอกสาร"><ul><li><a href="/th/docs/">ภาพรวม</a></li><li><a href="/th/docs/getting-started">เริ่มต้นใช้งาน</a></li><li><a href="/th/docs/guides/">คู่มือ</a></li><li><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></li><li><a href="/th/docs/roadmap">แผนการพัฒนา</a></li><li><a href="/th/docs/security" aria-current="page">รูปแบบการรักษาความปลอดภัย</a></li><li><a href="/th/docs/contributing">การร่วมพัฒนา</a></li><li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li></ul></nav>
+      <article class="doc">
+<nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#priorities">ลำดับความสำคัญ</a></li><li><a href="#rules">กฎด้านวิศวกรรม</a></li><li><a href="#production">ความปลอดภัยของ production (ข้อกำหนด)</a></li><li><a href="#today">สิ่งที่มีในแอปปัจจุบัน</a></li><li><a href="#process">วิธีตรวจสอบ</a></li><li><a href="#report">รายงานช่องโหว่</a></li></ul></nav>
+      <h1>รูปแบบความปลอดภัย</h1>
+      
+      <p data-i18n="fact" class="doc-meta">แหล่งที่มา: คู่มือวิศวกรรมของโครงการ (§2, §3, §5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §3 และ §5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> และ <a href="/th/docs/changelog">บันทึกการเปลี่ยนแปลง</a></p>
+      <p data-i18n="fact" class="lede">MyXterm เก็บข้อมูลลับในพวงกุญแจของ OS เท่านั้น ไม่ยอมรับ host key ที่เปลี่ยนไปโดยไม่แจ้ง ผูกตัวรับฟังกับ loopback ตามค่าเริ่มต้นและทำเครื่องหมายโฮสต์ production ด้วยข้อความ รุ่นเสถียรปัจจุบันคือ <data class="rel" value="v1.0.1">v1.0.1</data> และยังไม่ได้รับการตรวจสอบความปลอดภัยโดยมนุษย์หรือบุคคลที่สาม</p>
+      <p data-i18n="fact" class="callout" role="note">MyXterm ยังไม่ได้รับการตรวจสอบความปลอดภัย (วางแผนไว้ในเป้าหมาย M13) ดู <a href="/th/docs/changelog#v1.0.0-limitations">ข้อจำกัดที่ทราบ</a> ในบันทึกประจำรุ่น หน้านี้แยก <strong>กฎ</strong> ที่ทุกฟีเจอร์ต้องปฏิบัติตามออกจากสิ่งที่ <strong>มีในแอปปัจจุบัน</strong> ความปลอดภัยของ production กำหนดให้เป็นชุดทดสอบก่อนอนุญาตให้เผยแพร่ ชุดทดสอบดังกล่าวยังไม่ได้สร้าง รายการด้านล่างระบุสิ่งที่มีในแอปปัจจุบัน</p>
+
+      <h2 id="priorities">ลำดับความสำคัญ</h2>
+      <p data-i18n="fact">เมื่อเป้าหมายขัดแย้งกัน <strong>ความปลอดภัยและความสมบูรณ์ของข้อมูลต้องมาก่อน</strong>: ไม่ทำไฟล์เสียหาย ข้อมูลลับรั่วไหล หรือดำเนินการผิดโฮสต์ รองลงมาคือความเร็ว ความถูกต้อง ประสบการณ์ผู้ใช้ และความครอบคลุมของฟีเจอร์ ตามลำดับ</p>
+
+      <h2 id="rules">กฎด้านวิศวกรรม</h2>
+      <ul data-i18n="fact">
+        <li><strong>ข้อมูลลับอยู่ในพวงกุญแจของ OS เท่านั้น</strong> (macOS Keychain, Windows Credential Manager, Linux Secret Service) ไม่ใช้ข้อความธรรมดาเป็นทางเลือกสำรองเด็ดขาด</li>
+        <li><strong>ไม่ยอมรับโดยไม่แจ้งเด็ดขาด</strong> เมื่อ host key เปลี่ยนหรือใบรับรองไม่ถูกต้อง</li>
+        <li><strong>ไม่เชื่อถือข้อมูลระยะไกล</strong> IPC ระบุชนิดข้อมูลและตรวจสอบแล้ว โปรแกรมภายนอกได้รับเฉพาะอาร์กิวเมนต์แบบมีโครงสร้าง ไม่ใช้สตริงที่แทรกค่าผ่าน shell</li>
+        <li><strong>ตัวรับฟังผูกกับ loopback ตามค่าเริ่มต้น</strong></li>
+        <li><strong>ตัวเรียกดูไฟล์ผูกกับโฮสต์และตัวตนที่ระบุชัดเจน</strong> ไม่อนุมานจากข้อความ prompt</li>
+        <li><strong>ตัวกลางยืนยันตัวตนหนึ่งตัวต่อการเชื่อมต่อ</strong>: แสดงคำถามครั้งเดียวในบานหน้าต่าง ไม่แย่งโฟกัส</li>
+        <li><strong>การแยกออกจากกัน:</strong> เซสชันหนึ่งขัดข้องไม่กระทบอีกเซสชัน SFTP ล้มเหลวไม่ขัดขวางเทอร์มินัล SSH ของมัน ไม่มีโปรเซสหรือซ็อกเก็ตกำพร้า</li>
+        <li><strong>ไม่สร้างระบบเข้ารหัสขึ้นใหม่เองเด็ดขาด</strong></li>
+        <li><strong>ไม่มี telemetry ไม่มีบัญชี ไม่มีคลาวด์ที่บังคับใช้</strong> การตรวจสอบอัปเดตเปิดตามค่าเริ่มต้น ใช้เมทาดาทาที่ลงลายเซ็นและไม่ติดตาม ปิดในโหมดออฟไลน์</li>
+      </ul>
+
+      <h2 id="production">ความปลอดภัยของ production (ข้อกำหนด)</h2>
+      <p data-i18n="fact">จาก UI_SPEC §5 เปิดเสมอสำหรับบานหน้าต่าง PROD: แท็กข้อความ <code>PROD</code> บนแถบระบุตัวตน แท็บ โครงสร้างต้นไม้ แถบสถานะ ผลการค้นหา และคำขอยืนยันทุกครั้ง รวมทั้งแถบทึบ แยกสภาพแวดล้อมโดยไม่ต้องอาศัยสี ค่าเริ่มต้นแต่ละรายการปรับและล็อกได้:</p>
+      <ul data-i18n="fact">
+        <li>ยืนยันการวางหลายบรรทัดเสมอ ปิดการวางด้วยคลิกขวา</li>
+        <li>ไม่รวมในการกระจายอินพุตหากไม่ได้ติ๊ก ไม่เชื่อมต่อใหม่อัตโนมัติ ไม่เชื่อมต่ออัตโนมัติเมื่อกู้คืน</li>
+        <li>เมื่อปิดให้ยืนยันพร้อมชื่อโฮสต์ เมื่อบันทึก ลบ เขียนทับ และ chmod ต้องยืนยันโฮสต์และพาธ</li>
+        <li>สนิปเพ็ตผ่านตัวอย่าง ปิดการตรวจสอบจนกว่าจะเปิดแยกตามโฟลเดอร์</li>
+        <li>เมื่อใช้ host key ครั้งแรกไม่มีปุ่มเริ่มต้น</li>
+        <li>ล็อกอินพุต / โหมดสังเกตการณ์แบบเลือกใช้ได้</li>
+      </ul>
+      <p data-i18n="fact">ตั้งใจไม่ใช้ตัวดักจับ <q>คำสั่งอันตราย</q> ด้วยการจับคู่รูปแบบตามค่าเริ่มต้น เพราะทำให้มั่นใจผิดๆ จนกว่าจะมีไฟล์นโยบาย ค่าเริ่มต้นด้านความปลอดภัยแยกตามผู้ใช้</p>
+
+      <h2 id="today">สิ่งที่มีในแอปปัจจุบัน</h2>
+      <p data-i18n="fact">ทั้งหมดนี้มีในรุ่น 1.0.0</p>
+      <ul data-i18n="fact">
+        <li>การ์ด host key พร้อม fingerprint หาก host key เปลี่ยน ถูกเพิกถอน หรืออ่านไม่ได้ จะหยุดทันทีและไม่ส่งอะไร สามารถแทนที่คีย์ที่เปลี่ยนจากการ์ดนั้นหลังเปรียบเทียบ fingerprint เก่าและใหม่ ใช้ได้เฉพาะเอนจิน SSH ในตัว และปุ่มต้องรออย่างน้อย 5 วินาที</li>
+        <li>คำถามลงชื่อเข้าใช้ (รหัสผ่าน passphrase keyboard-interactive) แสดงเป็นการ์ดในบานหน้าต่าง การ์ดในแท็บเบื้องหลังจะรอและไม่แย่งโฟกัส</li>
+        <li>ช่องข้อมูลลับใช้บัฟเฟอร์ขนาดคงที่ที่ล้างด้วยศูนย์ คัดลอกไม่ได้และระบบป้อนข้อความเข้าถึงไม่ได้ รหัสผ่านที่จัดเก็บถูกส่งอย่างมากหนึ่งครั้งต่อการเชื่อมต่อ เฉพาะ prompt ของโฮสต์ปลายทางเอง</li>
+        <li>การป้องกันการวาง: ข้อความหลายบรรทัดหรือที่มีอักขระซ่อนอยู่จะรอกด Enter สำหรับ PROD การวางใดๆ ที่มีตัวแบ่งบรรทัดก็เช่นกัน แม้เป็นคำสั่งเดียวที่ลงท้ายด้วยตัวแบ่งบรรทัด (แก้แล้วใน RC2, <a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>) บรรทัดเดียวที่ไม่มีตัวแบ่งบรรทัดจะวางทันที</li>
+        <li>ถามก่อนปิดแท็บที่ยังมีเซสชันเชื่อมต่ออยู่ สำหรับ PROD กด Enter เพื่อยืนยันไม่ได้ การยืนยันคัดลอก ย้าย ลบ เขียนทับ และ chmod ระยะไกลระบุโฮสต์และพาธ และต้องกดครั้งที่ 2 บน PROD</li>
+        <li>เมื่อเลือกโฮสต์ production จะแสดง <q>เชื่อมต่อกับ PROD</q> เป็นสีแดง คลิกหนึ่งครั้งเพื่อเลือกเท่านั้น ดับเบิลคลิกหรือกด Enter เพื่อเชื่อมต่อ</li>
+        <li>การส่งอินพุตหลายปลายทางไม่รวมบานหน้าต่าง PROD ตามค่าเริ่มต้น</li>
+        <li>การถ่ายโอนเขียนลงไฟล์ชั่วคราวส่วนตัว ตรวจสอบ แล้วเปลี่ยนชื่อ ไม่เขียนทับไฟล์เดิมโดยไม่แจ้ง</li>
+        <li>Tunnel รับฟังบน loopback ตามค่าเริ่มต้น การผูกกับ LAN ต้องได้รับความยินยอมอย่างชัดเจน</li>
+        <li>การเรียกใช้ RDP และ VNC ไม่ใส่รหัสผ่านบนบรรทัดคำสั่ง</li>
+        <li>โฟลเดอร์ที่แชร์ในแท็บ Remote Desktop ปิดตามค่าเริ่มต้น แสดงเฉพาะโฟลเดอร์ที่คุณเลือก ทุกโฟลเดอร์เป็นแบบอ่านอย่างเดียวจนกว่าคุณจะอนุญาตให้เปลี่ยนแปลง เสียงปิดตามค่าเริ่มต้นเช่นกัน และไม่เสนอตัวเลือกให้ใช้ไมโครโฟนของคุณ</li>
+        <li><strong>ดูอย่างเดียว</strong> ล็อกบานหน้าต่าง โดยเอาต์พุตยังทำงานต่อ และสิ่งที่คุณพิมพ์หรือวางจะไม่ส่งถึงบานหน้าต่างนั้น</li>
+        <li><strong>โหมดออฟไลน์</strong> (การตั้งค่า &gt; ความปลอดภัย ปิดตามค่าเริ่มต้น): MyXterm ไม่เชื่อมต่อกับสิ่งใดโดยอัตโนมัติ แม้แต่การอัปเดต</li>
+        <li><strong>ข้อมูลของฉันอยู่ที่ไหน?</strong> ในเมนูช่วยเหลือแสดงทุกไฟล์ที่ MyXterm เก็บไว้พร้อมตำแหน่งและขนาด</li>
+        <li>การสำรองข้อมูล ส่งออก และซิงค์ไม่มีรหัสผ่าน ไฟล์สำหรับการซิงค์จะถูกเข้ารหัสก่อนไปถึงโฟลเดอร์</li>
+        <li>เซิร์ฟเวอร์ X ของ MyXterm สำหรับ Windows (ทดลองใช้ ปิดตามค่าเริ่มต้น) ทำให้โปรแกรมบนเซิร์ฟเวอร์มองเห็นหน้าจอของคุณ ระบบถามตัวเลือกต่อเซสชันและออกแบบมาสำหรับเซิร์ฟเวอร์ที่คุณเชื่อถือเท่านั้น</li>
+        <li>เอเจนต์ AI ผ่าน MCP (รุ่นทดลองบน macOS และ Linux ปิดตามค่าเริ่มต้น) ไม่สามารถให้สิทธิ์เข้าถึงโฮสต์ PROD แก่เอเจนต์ได้ เอเจนต์ไม่เห็นรหัสผ่าน และรอให้คุณอนุมัติทุกการเชื่อมต่อและคำสั่ง</li>
+        <li>log เซสชันเป็นส่วนตัว (0600) ไม่เขียนผ่านลิงก์ และบันทึกเฉพาะเอาต์พุตที่ได้รับ</li>
+        <li>รหัสผ่านที่คุณขอให้ MyXterm จำจะจัดเก็บในพวงกุญแจของ OS หลังเซิร์ฟเวอร์ยอมรับแล้วเท่านั้น สำหรับโฮสต์นั้นโดยเฉพาะ ไม่ส่งไปยัง jump host เซสชัน PROD ไม่ได้รับข้อมูลประจำตัวที่อนุญาตให้ใช้กับโฮสต์ใดก็ได้</li>
+        <li>ตัวเขียนไฟล์ known_hosts เขียนตามลำดับโดยใช้ไฟล์ล็อกแยกต่างหาก ไม่ล็อกไฟล์นั้นโดยตรง การเอาโฮสต์ออกจะแทนที่ด้วยไฟล์ใหม่ในขั้นตอนเดียว การเชื่อมต่อที่เปิดพร้อมกันจึงไม่อ่านไฟล์ที่เขียนไม่เสร็จ</li>
+        <li>เอนจิน SSH ในตัวปฏิเสธช่องทางที่เซิร์ฟเวอร์เปิด เว้นแต่ MyXterm ขอไว้ X11 forwarding เป็นแบบไม่เชื่อถือตามค่าเริ่มต้น และเอนจินในตัวตรวจสอบคุกกี้แบบสุ่มทุกการเชื่อมต่อ X ก่อนถึงเซิร์ฟเวอร์ X ของคุณ</li>
+        <li>ลิงก์ในเทอร์มินัลแสดงที่อยู่จริงก่อนเปิด ลิงก์ที่ข้อความระบุโฮสต์อื่นหรือที่อยู่ซ่อนโฮสต์ต้องยืนยัน และไม่เปิดลิงก์ <code>javascript:</code>, <code>data:</code> และทำนองเดียวกันเด็ดขาด</li>
+        <li>การถ่ายโอน ZMODEM เริ่มหลังจากคุณยอมรับเท่านั้น (กดครั้งที่ 2 บน PROD) ไฟล์ที่รับมาไม่แทนที่ไฟล์เดิม ไม่ได้รับบิตเรียกใช้ และถูกทำเครื่องหมายเป็นไฟล์ที่ดาวน์โหลด</li>
+        <li>การปรับใช้ public key แสดงบรรทัดจริงและบัญชีปลายทาง แท็บ PROD ต้องกดแยกอีกครั้ง</li>
+      </ul>
+
+      <h2 id="process">วิธีตรวจสอบ</h2>
+      <p data-i18n="fact">ทุกการเปลี่ยนแปลงผ่าน <code>scripts/gate.sh</code>: fmt, clippy โดยถือคำเตือนเป็นข้อผิดพลาด, การทดสอบ, <code>cargo deny</code> (สัญญาอนุญาต ประกาศเตือน แหล่งที่มา) และ gitleaks (ข้อมูลลับ) ยังไม่มีการตรวจสอบความปลอดภัยโดยมนุษย์หรือบุคคลที่สาม</p>
+
+      <h2 id="report">รายงานช่องโหว่</h2>
+      <ul data-i18n="fact">
+        <li><strong>แนะนำ:</strong> รายงานช่องโหว่แบบส่วนตัวผ่าน GitHub (<q>Report a vulnerability</q> ใน <a href="https://github.com/adramelech/MyXterm/security">แท็บ Security</a> ของ repository)</li>
+        <li><strong>ทางเลือก:</strong> อีเมล <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a> โดยใช้หัวข้อ <code>SECURITY: &lt;short summary&gt;</code></li>
+        <li>โปรดอย่าเปิด issue สาธารณะสำหรับปัญหาความปลอดภัย ห้ามส่งข้อมูลประจำตัวจริง private key หรือข้อมูลลูกค้า ให้ใช้ค่าจำลอง</li>
+      </ul>
+      <p data-i18n="fact">ตอบรับภายใน <strong>3 วันทำการ</strong> ประเมินเบื้องต้นภายใน <strong>10 วันทำการ</strong> ประสานงานการเปิดเผย (โดยปกติ ≤ 90 วัน) ผ่าน GitHub Security Advisory และสร้างการทดสอบการถดถอยถาวรสำหรับทุกการแก้ไข รุ่นที่รองรับ: รุ่นเสถียรล่าสุดและรุ่น minor ก่อนหน้าได้รับการแก้ไขความปลอดภัย รุ่นเสถียรล่าสุดคือ <data class="rel" value="v1.0.1">v1.0.1</data></p>
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/docs/security" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/security" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/security" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/security" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/security" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/security" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/security" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/security" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/security" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/security" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/docs/security" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/security" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/security" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

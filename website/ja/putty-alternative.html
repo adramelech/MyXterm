@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Mac・Linux・Windows 用 PuTTY 代替 | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="タブ、セッションツリー、同じ接続での SFTP を備えた PuTTY 代替。Mac、Linux、Windows 対応の無料オープンソース。PuTTY セッションをインポート可能。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/putty-alternative">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/putty-alternative">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/putty-alternative">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/putty-alternative">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/putty-alternative">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/putty-alternative">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/putty-alternative">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/putty-alternative">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/putty-alternative">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/putty-alternative">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/putty-alternative">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/putty-alternative">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/putty-alternative">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/putty-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/putty-alternative">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Mac・Linux・Windows 用 PuTTY 代替 | MyXterm">
+  <meta property="og:description" content="タブ、セッションツリー、同じ接続での SFTP を備えた PuTTY 代替。Mac、Linux、Windows 対応の無料オープンソース。PuTTY セッションをインポート可能。">
+  <meta property="og:url" content="https://myxterm.org/ja/putty-alternative">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mac・Linux・Windows 用 PuTTY 代替 | MyXterm">
+  <meta name="twitter:description" content="タブ、セッションツリー、同じ接続での SFTP を備えた PuTTY 代替。Mac、Linux、Windows 対応の無料オープンソース。PuTTY セッションをインポート可能。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "代替ソフトウェア", "item": "https://myxterm.org/ja/alternatives"}, {"@type": "ListItem", "position": 3, "name": "PuTTY 代替", "item": "https://myxterm.org/ja/putty-alternative"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac 用の PuTTY 代替はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MyXterm は Windows と Linux に加えて macOS でネイティブに動作し、~/.putty/sessions フォルダーや Windows の .reg エクスポートファイルからインポートできます。安定版は 2026 年 12 月から公開しています。Windows と Linux のビルドはまだコード署名されていません。PuTTY の FAQ では、コアチームが Mac 版を完成させる可能性は低いと述べています。"}}, {"@type": "Question", "name": "MyXterm はタブ付きの PuTTY 代替ですか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MyXterm は SSH、Telnet、シリアルセッションをタブで開き、タブごとに最大 9 つの分割ペインと、フォルダー付きのセッションツリーを提供します。PuTTY ではタブ付きウィンドウが要望リストにあり、難しいと評価されています。"}}, {"@type": "Question", "name": "MyXterm は PuTTY セッションをインポートできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。Windows では PuTTY Sessions レジストリキーの .reg エクスポート、Linux では ~/.putty/sessions フォルダーからインポートできます。SSH、Telnet、シリアルセッションを移行し、生の TCP と Rlogin セッションはスキップして件数を表示します。PuTTY はパスワードを保存しないため、インポート対象のパスワードはありません。"}}, {"@type": "Question", "name": "MyXterm で PuTTY の .ppk 鍵を使用できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。そのまま利用できます。MyXterm は 2 と 3 の形式の .ppk ファイルを読み込み、パスフレーズがある場合は入力を求めます。"}}, {"@type": "Question", "name": "MyXterm は PuTTY と同様に無料ですか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MyXterm は Apache-2.0 ライセンスの無料オープンソースで、個人利用でも商用利用でも有料版やアカウントはありません。PuTTY は MIT ライセンスのもと無料で利用できます。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives" aria-current="true">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/putty-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/putty-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/putty-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/putty-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/putty-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/putty-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/putty-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/putty-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/putty-alternative" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/putty-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/putty-alternative" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/putty-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/alternatives">代替ソフトウェア</a> / PuTTY 代替</p>
+      <h1>Mac、Linux、Windows 用のタブ付き PuTTY 代替</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 は macOS、Windows、Linux 対応の単一の無料オープンソース (Apache-2.0) プログラムです。SSH、SFTP、FTP、S3、RDP、VNC、Telnet、シリアル、トンネル、コンテナー、tmux、ホストモニターを 1 つのウィンドウのタブで利用できます。有料版もアカウントもありません。PuTTY は Windows と Unix 向けの無料 SSH・Telnet 実装と称しています。MyXterm ではセッションツリー、タブ、ファイルブラウザーが追加されており、PuTTY のセッションや .ppk 鍵も開けます。<a class="src" href="#s-putty">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版です。macOS ビルドは署名済み・公証済み、Windows と Linux のビルドはまだコード署名されていません。</strong></span> <span>macOS (Apple silicon)、Windows 11、Ubuntu Linux でリリースを検証済み</span> <span><a href="/ja/docs/changelog#v1.0.0-limitations">既知の制限事項</a></span></p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#glance">概要</a></li><li><a href="#differs">MyXterm が提供する機能</a></li><li><a href="#move">PuTTY セッションの移行</a></li><li><a href="#behind">PuTTY にあって MyXterm にない機能</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="glance">PuTTY と MyXterm の概要</h2>
+      <p data-i18n="fact">PuTTY 列: 2026 年 11 月 28 日に閲覧した PuTTY のサイト、マニュアル、要望リストの内容。MyXterm 列: features.toml に記載された機能 ID ごとの状態。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="PuTTY と MyXterm の比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">項目</th><th scope="col">PuTTY (公式サイトによる情報)</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">対応プラットフォーム</th><td data-label="PuTTY">Windows と Unix <a class="src" href="#s-putty">[1]</a>。FAQ では開発コアチームが Mac 版を完成させることは難しいとされています <a class="src" href="#s-putty-faq">[3]</a></td><td data-label="MyXterm">macOS、Windows、Linux 向けの単一のネイティブプログラム</td></tr>
+            <tr><th scope="row">ライセンスと価格</th><td data-label="PuTTY">無料、MIT ライセンス <a class="src" href="#s-putty-licence">[2]</a></td><td data-label="MyXterm">無料、Apache-2.0、単一エディション</td></tr>
+            <tr><th scope="row">プロトコル</th><td data-label="PuTTY">SSH、Telnet、Rlogin、SUPDUP <a class="src" href="#s-putty-ch1">[4]</a>、ローカルシリアル回線 <a class="src" href="#s-putty-ch3">[5]</a></td><td data-label="MyXterm">SSH、Telnet、シリアル、mosh、ローカルシェル。RDP と VNC はタブ内またはシステムのプログラムで利用可能。RDP はリモートデスクトップゲートウェイ経由、macOS と Windows では複数モニターに対応。クリップボード、有効化時の音声と共有フォルダーを利用可能。VNC はクリップボードとファイル転送にまだ非対応。Rlogin と生の TCP は非対応</td></tr>
+            <tr><th scope="row">1 つのウィンドウ内の複数セッション</th><td data-label="PuTTY">タブ付きウィンドウは要望リストにあり、難易度は <q>難しい</q> <a class="src" href="#s-putty-wish">[6]</a></td><td data-label="MyXterm">タブと、タブごとに最大 9 つの分割ペイン</td></tr>
+            <tr><th scope="row">保存済みセッション</th><td data-label="PuTTY">Windows レジストリ、Unix では <code>~/.putty</code> に保存 <a class="src" href="#s-putty-faq">[3]</a>。多数の保存済みセッションの管理改善は要望リストに記載 <a class="src" href="#s-putty-wish">[6]</a></td><td data-label="MyXterm">フォルダー、環境タグ、お気に入り、検索機能付きのセッションツリー。アプリのデータフォルダー内のファイルに保存</td></tr>
+            <tr><th scope="row">パスワード</th><td data-label="PuTTY">設計上、保存しない <a class="src" href="#s-putty-faq">[3]</a></td><td data-label="MyXterm">オプションで OS のキーチェーンのみに保存。ファイルには保存しない</td></tr>
+            <tr><th scope="row">鍵</th><td data-label="PuTTY">PuTTYgen は OpenSSH 形式で鍵をエクスポート可能 <a class="src" href="#s-putty-keys">[7]</a>。Pageant エージェント <a class="src" href="#s-putty-ch3">[5]</a></td><td data-label="MyXterm">OpenSSH、PEM、PuTTY の .ppk 鍵 (暗号化済みも対応)、SSH 証明書、ssh-agent、Windows での Pageant (ビルド済み、未検証)</td></tr>
+            <tr><th scope="row">ファイル転送</th><td data-label="PuTTY">コマンドラインツール PSCP と PSFTP <a class="src" href="#s-putty">[1]</a></td><td data-label="MyXterm">SSH タブの接続を共用するファイルパネルと 2 パネルの Commander。SFTP コピーは SHA-256 で検証。FTP、FTPS、S3 にも対応</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="differs">MyXterm が提供する機能</h2>
+      <ul data-i18n="fact">
+        <li><strong>タブと分割。</strong> 1 つのウィンドウで多数のホストを扱えます。タブごとに最大 9 ペインに分割し、1 つのタブの全ペインに同時入力できます。本番環境のペインは確認するまで除外されます。</li>
+        <li><strong>多数のセッションに対応するツリー。</strong> フォルダー、環境タグ (PROD、STG、LAB)、お気に入り、フィルターを備え、10,000 件を超える保存済みセッションに対応するよう設計されています。PuTTY のフォルダー名 (<code>Folder/Name</code>) はインポート時に実際のフォルダーになります。</li>
+        <li><strong>再ログイン不要の SFTP。</strong> SSH タブのファイルパネルはそのタブの接続を共用し、ホストと関連付けられています。アップロードは一時ファイルに書き込み、名前を変更して配置し、SHA-256 で検証します。</li>
+        <li><strong>Mac と Linux でも同様に利用可能。</strong> 作業するすべての OS で同じアプリとセッションツリーを使用します。ショートカットは macOS では <kbd>⌘</kbd>、他では <kbd>Ctrl+Shift</kbd> を使います。</li>
+        <li><strong>本番環境を文字で明示。</strong> すべてのリモートペインにホストと環境を示す非表示にできない識別バーがあり、複数行の貼り付けには確認が必要です。</li>
+        <li><strong>必要に応じてパスワードを保存。</strong> PuTTY はパスワードを保存しません。MyXterm は macOS キーチェーン、Windows 資格情報マネージャー、Linux Secret Service のみに保存できます。ファイルへのフォールバックはありません。</li>
+      </ul>
+
+      <h2 id="move">PuTTY セッションの移行</h2>
+      <ol data-i18n="fact">
+        <li><strong>Windows:</strong> PuTTY はセッションをレジストリに保存します <a class="src" href="#s-putty-ch4">[8]</a>。<code>reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty-sessions.reg</code> でエクスポートするか、レジストリエディターで該当キーを右クリックして「エクスポート」を選択してください。<strong>Linux:</strong> <code>~/.putty/sessions</code> フォルダーをそのまま使用してください。</li>
+        <li>MyXterm で <q>PuTTY からインポート…</q> (コマンドパレット、または「ホスト」画面の「インポート」) を実行し、<code>.reg</code> ファイルまたはセッションフォルダーを選択してください。</li>
+        <li>SSH、Telnet、シリアルセッションのホスト、ポート、ユーザー、鍵ファイル、圧縮、キープアライブ、リモートコマンド、シリアル通信設定を移行します。<code>Folder/Name</code> のセッション名はフォルダーになります。プロキシ設定は概要で表示されるだけで適用されません。同じファイルを 2 回インポートしても重複しません。</li>
+        <li>鍵: 変換は不要です。MyXterm はパスフレーズの有無にかかわらず 2 と 3 の形式の <code>.ppk</code> ファイルを読み込み、セッションは引き続き同じ鍵ファイルを参照します。</li>
+        <li>PuTTY には移行すべき保存済みパスワードがありません。MyXterm にパスワードを記憶させたい場合は、MyXterm 内で追加すると OS のキーチェーンに保存されます。</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">インポート機能は単体テスト用のデータ (UTF-16 と ANSI のレジストリエクスポート、Unix のフォルダー構成、不正な入力) で検証済みですが、大規模な実運用の PuTTY エクスポートではまだ検証していません。移行できない項目があれば、ホスト名を記載せず <a href="https://github.com/adramelech/MyXterm/issues">Issue を作成</a> してください。</p>
+
+      <h2 id="behind">PuTTY にあって MyXterm にない機能</h2>
+      <ul data-i18n="fact">
+        <li>スクリプト用のコマンドラインツール: Plink、PSCP、PSFTP。MyXterm のコマンドラインはセッション、ワークスペースを開くためのものです。</li>
+        <li>Rlogin、SUPDUP、生の TCP セッション。インポート機能ではこれらをスキップし、件数を表示します。</li>
+        <li>検証済みのエージェント転送。MyXterm にも警告付きの設定がありますが、未検証です。</li>
+        <li><strong>プロジェクトの現状。</strong> 安定版は 2026 年 12 月から公開しています。Windows と Linux のビルドはまだコード署名されておらず、第三者によるセキュリティ監査も実施されていません。</li>
+      </ul>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-1">
+        <h3 id="faq-putty-1">Mac 用の PuTTY 代替はありますか？</h3>
+        <p>はい。MyXterm は Windows と Linux に加えて macOS でネイティブに動作し、~/.putty/sessions フォルダーや Windows の .reg エクスポートファイルからインポートできます。安定版は 2026 年 12 月から公開しています。Windows と Linux のビルドはまだコード署名されていません。PuTTY の FAQ では、コアチームが Mac 版を完成させる可能性は低いと述べています。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-2">
+        <h3 id="faq-putty-2">MyXterm はタブ付きの PuTTY 代替ですか？</h3>
+        <p>はい。MyXterm は SSH、Telnet、シリアルセッションをタブで開き、タブごとに最大 9 つの分割ペインと、フォルダー付きのセッションツリーを提供します。PuTTY ではタブ付きウィンドウが要望リストにあり、難しいと評価されています。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-3">
+        <h3 id="faq-putty-3">MyXterm は PuTTY セッションをインポートできますか？</h3>
+        <p>はい。Windows では PuTTY Sessions レジストリキーの <code>.reg</code> エクスポート、Linux では <code>~/.putty/sessions</code> フォルダーからインポートできます。SSH、Telnet、シリアルセッションを移行し、生の TCP と Rlogin セッションはスキップして件数を表示します。PuTTY はパスワードを保存しないため、インポート対象のパスワードはありません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-4">
+        <h3 id="faq-putty-4">MyXterm で PuTTY の .ppk 鍵を使用できますか？</h3>
+        <p>はい。そのまま利用できます。MyXterm は 2 と 3 の形式の <code>.ppk</code> ファイルを読み込み、パスフレーズがある場合は入力を求めます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-5">
+        <h3 id="faq-putty-5">MyXterm は PuTTY と同様に無料ですか？</h3>
+        <p>はい。MyXterm は Apache-2.0 ライセンスの無料オープンソースで、個人利用でも商用利用でも有料版やアカウントはありません。PuTTY は MIT ライセンスのもと無料で利用できます。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026 年 11 月 28 日に確認しました。ベンダーのページ、価格、ライセンスは変更されるため、決定前に出典をご確認ください。MyXterm 側はバージョン 1.0.0 を説明しています。<a href="/ja/docs/features">ID 別の機能ステータス</a> に各機能の進捗を記載しています。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-putty">PuTTY ホームページ: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a></li>
+        <li id="s-putty-licence">PuTTY ライセンス: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">chiark.greenend.org.uk/~sgtatham/putty/licence.html</a></li>
+        <li id="s-putty-faq">PuTTY FAQ、A.2.2 (パスワード)、A.3.2 (Mac 版)、A.5.2 (データの保存場所): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
+        <li id="s-putty-ch1">PuTTY マニュアル、第 1 章 (概要): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html</a></li>
+        <li id="s-putty-ch3">PuTTY マニュアル、第 3 章 (§3.6 シリアル回線、§3.11.3.9 Pageant): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html</a></li>
+        <li id="s-putty-wish">PuTTY 要望リスト (<q>multiple-connections</q>、<q>many-sessions</q>): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/wishlist/">chiark.greenend.org.uk/~sgtatham/putty/wishlist</a></li>
+        <li id="s-putty-keys">PuTTY マニュアル、§8.2.15 (他の形式の秘密鍵): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html</a></li>
+        <li id="s-putty-ch4">PuTTY マニュアル、§4.1.2 (レジストリの保存済みセッション): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+      </ol>
+
+      <p>タブと SFTP パネルを備えた他の Windows 用無料クライアントを比較しますか？ <a href="/ja/articles/free-ssh-client-windows">タブと SFTP 付きの Windows 用無料 SSH クライアント</a> をご覧ください。</p>
+      <h2 id="more">関連情報</h2>
+      <ul data-i18n="fact">
+        <li><a href="/ja/alternatives">すべての代替製品の比較</a> と、<a href="/ja/mobaxterm-alternative">MobaXterm の詳細比較</a></li>
+        <li><a href="/ja/download-windows">Windows</a>、<a href="/ja/download-macos">Mac</a>、<a href="/ja/download-linux">Linux</a> 用無料 SSH クライアントをダウンロード、または <a href="/ja/download">すべてのダウンロード</a></li>
+        <li><a href="/ja/docs/features">ID 別の機能ステータス</a> と <a href="/ja/docs/security">セキュリティモデル</a></li>
+        <li>その他の Windows 用 SSH クライアント: <a href="/ja/securecrt-alternative">SecureCRT 代替</a> と <a href="/ja/xshell-alternative">Xshell 代替</a></li>
+      </ul>
+      <p data-i18n="fact" class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/putty-alternative" hreflang="en" lang="en">English</a></li><li><a href="/ar/putty-alternative" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/putty-alternative" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/putty-alternative" hreflang="es" lang="es">Español</a></li><li><a href="/fr/putty-alternative" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/putty-alternative" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/putty-alternative" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/putty-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/putty-alternative" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/putty-alternative" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/putty-alternative" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/putty-alternative" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/putty-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY はその所有者の商標です。MyXterm は関係がなく、推奨やスポンサー提供を受けていません。製品名は互換性と相違点を説明する目的でのみ記載しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

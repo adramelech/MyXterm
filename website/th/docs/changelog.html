@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>บันทึกการเผยแพร่ MyXterm (บันทึกการเปลี่ยนแปลง)</title>
+  <meta data-i18n="fact" name="description" content="สิ่งที่เปลี่ยนใน MyXterm แต่ละรุ่น เรียงจากใหม่ไปเก่า: สิ่งที่เพิ่ม แก้ไข และปัญหาที่ทราบ พร้อมวันที่ โพสต์ข่าว และรุ่นเผยแพร่ GitHub">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/docs/changelog">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/changelog">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/changelog">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/changelog">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/changelog">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/changelog">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/changelog">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/changelog">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/changelog">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/changelog">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/changelog">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/changelog">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/changelog">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/changelog">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/changelog">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="บันทึกการเผยแพร่ MyXterm (บันทึกการเปลี่ยนแปลง)">
+  <meta property="og:description" content="สิ่งที่เปลี่ยนใน MyXterm แต่ละรุ่น เรียงจากใหม่ไปเก่า: สิ่งที่เพิ่ม แก้ไข และปัญหาที่ทราบ พร้อมวันที่ โพสต์ข่าว และรุ่นเผยแพร่ GitHub">
+  <meta property="og:url" content="https://myxterm.org/th/docs/changelog">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="บันทึกการเผยแพร่ MyXterm (บันทึกการเปลี่ยนแปลง)">
+  <meta name="twitter:description" content="สิ่งที่เปลี่ยนใน MyXterm แต่ละรุ่น เรียงจากใหม่ไปเก่า: สิ่งที่เพิ่ม แก้ไข และปัญหาที่ทราบ พร้อมวันที่ โพสต์ข่าว และรุ่นเผยแพร่ GitHub">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "เอกสาร", "item": "https://myxterm.org/th/docs/"}, {"@type": "ListItem", "position": 2, "name": "บันทึกการออกรุ่น", "item": "https://myxterm.org/th/docs/changelog"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "บันทึกการเผยแพร่ MyXterm (บันทึกการเปลี่ยนแปลง)", "description": "สิ่งที่เปลี่ยนใน MyXterm แต่ละรุ่น เรียงจากใหม่ไปเก่า: สิ่งที่เพิ่ม แก้ไข และปัญหาที่ทราบ พร้อมวันที่ โพสต์ข่าว และรุ่นเผยแพร่ GitHub", "url": "https://myxterm.org/th/docs/changelog", "mainEntityOfPage": "https://myxterm.org/th/docs/changelog", "inLanguage": "th", "datePublished": "2026-12-03", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntity": {"@type": "ItemList", "itemListOrder": "https://schema.org/ItemListOrderDescending", "numberOfItems": 12, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "1.0.1", "datePublished": "2026-12-27", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v1.0.1", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v1.0.1", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "1.0.0", "datePublished": "2026-12-27", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v1.0.0", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v1.0.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 3, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.5", "datePublished": "2026-12-20", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.5", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.5", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 4, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.3", "datePublished": "2026-12-14", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.3", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.3", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 5, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.2", "datePublished": "2026-12-12", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.2", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.2", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 6, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.1", "datePublished": "2026-12-07", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.1", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.1", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 7, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.0", "datePublished": "2026-12-06", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.0", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 8, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.0-rc.5", "datePublished": "2026-12-04", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.0-rc.5", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.5", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 9, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.0-rc.4", "datePublished": "2026-12-04", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.0-rc.4", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.4", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 10, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.0-rc.3", "datePublished": "2026-12-04", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.0-rc.3", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.3", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 11, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.0-rc.2", "datePublished": "2026-12-04", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.0-rc.2", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "ListItem", "position": 12, "item": {"@type": "SoftwareApplication", "name": "MyXterm", "softwareVersion": "0.1.0-rc.1", "datePublished": "2026-12-03", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://myxterm.org/th/docs/changelog#v0.1.0-rc.1", "releaseNotes": "https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}]}}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/" aria-current="true">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/docs/changelog" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/changelog" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/changelog" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/changelog" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/changelog" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/changelog" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/changelog" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/changelog" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/changelog" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/changelog" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/changelog" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/changelog" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/th/docs/">เอกสาร</a> / บันทึกการเผยแพร่</p>
+      <details class="docs-mobile"><summary>เมนูเอกสาร</summary>      <nav class="docs-nav" aria-label="หน้าเอกสารบนมือถือ"><ul><li><a href="/th/docs/">ภาพรวม</a></li><li><a href="/th/docs/getting-started">เริ่มต้นใช้งาน</a></li><li><a href="/th/docs/guides/">คู่มือ</a></li><li><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></li><li><a href="/th/docs/roadmap">แผนการพัฒนา</a></li><li><a href="/th/docs/security">รูปแบบการรักษาความปลอดภัย</a></li><li><a href="/th/docs/contributing">การร่วมพัฒนา</a></li><li><a href="/th/docs/changelog" aria-current="page">บันทึกการออกรุ่น</a></li></ul></nav></details>
+      <div data-i18n="fact" class="docs-layout">
+      <nav class="docs-nav" aria-label="หน้าเอกสาร"><ul><li><a href="/th/docs/">ภาพรวม</a></li><li><a href="/th/docs/getting-started">เริ่มต้นใช้งาน</a></li><li><a href="/th/docs/guides/">คู่มือ</a></li><li><a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></li><li><a href="/th/docs/roadmap">แผนการพัฒนา</a></li><li><a href="/th/docs/security">รูปแบบการรักษาความปลอดภัย</a></li><li><a href="/th/docs/contributing">การร่วมพัฒนา</a></li><li><a href="/th/docs/changelog" aria-current="page">บันทึกการออกรุ่น</a></li></ul></nav>
+      <article class="doc changelog">
+      <h1>บันทึกการเผยแพร่ MyXterm (บันทึกการเปลี่ยนแปลง)</h1>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน บิลด์ macOS ลงลายเซ็นและผ่านการรับรองจาก Apple ส่วนบิลด์ Windows และ Linux ยังไม่ได้ลงลายเซ็นโค้ด</strong></span> <span>รุ่นที่เผยแพร่ผ่านการทดสอบบน macOS (Apple silicon), Windows 11 และ Ubuntu Linux และมีการทดสอบติดตั้งแพ็กเกจ Linux บน 10 ดิสทริบิวชันด้วย</span></p>
+      <p data-i18n="fact" class="doc-meta">สิ่งที่เปลี่ยนใน MyXterm แต่ละเวอร์ชันที่เผยแพร่ เรียงจากใหม่ไปเก่า: สิ่งที่เพิ่ม สิ่งที่แก้ไข และปัญหาที่ทราบ พร้อมวันที่เผยแพร่ โพสต์ข่าว และรุ่นเผยแพร่ GitHub โดย <data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน รุ่นเสถียรเริ่มที่ 0.1.0 เวอร์ชันก่อนหน้านั้นคือรุ่นทดสอบก่อนเผยแพร่ซึ่งเผยแพร่เป็น pre-release ไม่มี 0.1.4 และไม่มี 0.1.6 สิ่งที่จะตามมาอยู่ใน <a href="/th/roadmap">แผนพัฒนา</a> รายการฉบับเต็มอยู่ใน <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> ดาวน์โหลดได้ใน <a href="/th/download">หน้าดาวน์โหลด</a></p>
+      <nav aria-label="เวอร์ชัน"><ul class="toc">
+        <li><a href="#unreleased">ยังไม่เผยแพร่ (บิลด์พรีวิว)</a></li>
+        <li><a href="#v1.0.1">1.0.1, <time datetime="2026-12-27">27 ธันวาคม 2026</time></a></li>
+        <li><a href="#v1.0.0">1.0.0, <time datetime="2026-12-27">27 ธันวาคม 2026</time></a></li>
+        <li><a href="#v0.1.5">0.1.5, <time datetime="2026-12-20">20 ธันวาคม 2026</time></a></li>
+        <li><a href="#v0.1.3">0.1.3, <time datetime="2026-12-14">14 ธันวาคม 2026</time></a></li>
+        <li><a href="#v0.1.2">0.1.2, <time datetime="2026-12-12">12 ธันวาคม 2026</time></a></li>
+        <li><a href="#v0.1.1">0.1.1, 7 ธันวาคม 2026</a></li>
+        <li><a href="#v0.1.0">0.1.0 รุ่นเสถียรแรก</a></li>
+        <li><a href="#v0.1.0-rc.5">0.1.0-rc.5, 4 ธันวาคม 2026</a></li>
+        <li><a href="#v0.1.0-rc.4">0.1.0-rc.4, 4 ธันวาคม 2026</a></li>
+        <li><a href="#v0.1.0-rc.3">0.1.0-rc.3, 4 ธันวาคม 2026</a></li>
+        <li><a href="#v0.1.0-rc.2">0.1.0-rc.2, 4 ธันวาคม 2026</a></li>
+        <li><a href="#v0.1.0-rc.1">0.1.0-rc.1, 3 ธันวาคม 2026</a></li>
+        <li><a href="#before-rc1">ก่อนรุ่นทดสอบก่อนเผยแพร่แรก</a></li>
+      </ul></nav>
+
+      <h2 id="unreleased">ยังไม่เผยแพร่</h2>
+      <p class="small muted">การเปลี่ยนแปลงที่ merge หลังรุ่นล่าสุดด้านล่างแสดงในส่วน Unreleased ของ <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a> จนถึงรุ่นเผยแพร่ถัดไป จะมีเฉพาะในบิลด์พรีวิวบน <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a></p>
+
+      <h2 id="v1.0.1">1.0.1</h2>
+      <p class="small muted"><time datetime="2026-12-27">27 ธันวาคม 2026</time> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v1.0.1">รุ่นเผยแพร่ GitHub v1.0.1</a> · <a href="/th/news/myxterm-1-0-1">โพสต์ข่าว</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">รายการฉบับเต็ม</a></p>
+      <p>รุ่นขนาดเล็กที่แก้ไขข้อผิดพลาดหลัก 1 อย่าง: สำเนาแบบพกพาบน Windows ไม่สามารถอัปเดตตัวเองจากภายในโปรแกรม</p>
+      <h3 id="v1.0.1-limitations">ข้อจำกัดที่ทราบ</h3>
+      <ul>
+        <li>ข้อจำกัดที่ทราบของ <a href="#v1.0.0-limitations">1.0.0</a> ยังมีผล ยกเว้นข้อจำกัดเรื่องอัปเดตสำเนาแบบพกพา</li>
+        <li>ยังไม่ได้ทดลองอัปเดตบนแฟลชไดรฟ์ FAT หรือ exFAT หรือจากโฟลเดอร์แบบอ่านอย่างเดียว</li>
+      </ul>
+      <h3 id="v1.0.1-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>Windows แบบพกพา: อัปเดตจากภายในโปรแกรมแล้วโปรแกรมปิดโดยไม่มีอะไรเปลี่ยนแปลง (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>)</li>
+        <li>Windows แบบพกพา: อัปเดตที่ถูกตัดกลางทาง เช่น ไฟดับ จะย้อนกลับเมื่อเริ่มครั้งถัดไป</li>
+        <li>Windows แบบพกพา: สำเนาที่ทำงานโดยไม่มีไฟล์ <code>MyXterm.portable</code> ยังคงเป็นแบบนั้นหลังอัปเดต จึงค้นพบเซสชันของตัวเอง</li>
+        <li>โฟลเดอร์ทีม: ปฏิเสธเซสชันที่มี jump host ซึ่งมีอักขระแท็บหรือการขึ้นบรรทัดใหม่ซ่อนอยู่รอบ ๆ</li>
+      </ul>
+
+      <h2 id="v1.0.0">1.0.0</h2>
+      <p class="small muted"><time datetime="2026-12-27">27 ธันวาคม 2026</time> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v1.0.0">รุ่นเผยแพร่ GitHub v1.0.0</a> · <a href="/th/news/myxterm-1-0-0">โพสต์ข่าว</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">รายการฉบับเต็ม</a></p>
+      <p>เราเคยประกาศรุ่นนี้เป็น 0.1.6 เพิ่มการตรวจสอบโฮสต์ คอนเทนเนอร์และเซสชัน tmux สนิปเพ็ต รหัสใช้ครั้งเดียวและใบรับรอง SSH คิวถ่ายโอน FTP และ S3 เกตเวย์ หลายจอภาพ เสียง และโฟลเดอร์ที่แชร์สำหรับ Remote Desktop การนำเข้าจากโปรแกรมเพิ่มเติม 9 ตัว การสำรองข้อมูลและการซิงค์ หน้านี้มีประเด็นหลัก ส่วน <a href="/th/features">สิ่งที่ MyXterm ทำได้</a> อธิบายโปรแกรมโดยรวม</p>
+      <h3 id="v1.0.0-limitations">ข้อจำกัดที่ทราบ</h3>
+      <ul>
+        <li><strong>สิ่งที่ทดลองแล้ว:</strong> ฟังก์ชันหลักด้วยตนเองบน macOS, Windows 11 และ Linux และสิ่งใหม่ส่วนใหญ่บน Windows 11 บน Mac ได้ทดลองเทอร์มินัลในเครื่อง SSH พร้อมโหลดเซิร์ฟเวอร์ในแถบสถานะ การคัดลอก เปลี่ยนชื่อ และลบไฟล์ผ่าน SFTP บานหน้าต่างแยก ย้ายแท็บไปยังหน้าต่างของตัวเองแล้วกลับ FTPS เดสก์ท็อป Windows ผ่าน Remote Desktop อินเทอร์เฟซภาษารัสเซีย อินเทอร์เฟซที่ 150% ประวัติการวาง และเริ่มใหม่โดยคงเซสชันที่บันทึกไว้ สิ่งใหม่ส่วนที่เหลือจำนวนมากได้รับเพียงการทดสอบอัตโนมัติบน Mac</li>
+        <li><strong>การย้อนกลับ:</strong> 0.1.5 และรุ่นเก่ากว่าไม่สามารถอ่านไฟล์เซสชันที่มีสิ่งที่ไม่รู้จัก เช่น เซสชัน FTP บัญชี RDP ที่ไม่มีรหัสผ่าน หรือตัวแปรสภาพแวดล้อม สำเนาสำรองไฟล์ของคุณอยู่ใน การตั้งค่า &gt; การสำรองข้อมูล</li>
+        <li><strong>X server สำหรับ Windows:</strong> แบบทดลอง ปิดเป็นค่าเริ่มต้น โปรแกรมบนเซิร์ฟเวอร์สามารถเห็นหน้าจอของคุณ จึงควรใช้กับเซิร์ฟเวอร์ที่เชื่อถือเท่านั้น ทดลองบน Windows 11 และ Windows 10 (1809) จาก .zip ด้วย xterm, xeyes และ xclock ไม่ได้ทดลองกับโปรแกรมขนาดใหญ่หรือหลายจอภาพ และไม่ได้ทดลองจากรุ่น Microsoft Store ด้วยเซสชันจริง</li>
+        <li><strong>อัปเดตสำเนาแบบพกพาบน Windows:</strong> ไม่สามารถอัปเดตจากภายในโปรแกรมใน 1.0.0 (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>) <a href="#v1.0.1">1.0.1</a> แก้ไขให้ รวมถึงสำเนา 0.1.3 และใหม่กว่า</li>
+        <li><strong>FTP และ S3:</strong> ทดสอบกับ vsftpd และ ProFTPD รวมถึง RustFS, SeaweedFS, Garage และ Versity S3 Gateway ทดลองด้วยตนเองบน Windows 11 และทดลอง FTPS บน Mac ยังไม่ได้ตรวจสอบ IIS, FileZilla Server และ Amazon S3 เอง</li>
+        <li><strong>นำเข้า:</strong> ทดลอง MobaXterm และ Remote Desktop Connection Manager ด้วยไฟล์ที่โปรแกรมเหล่านั้นเขียน ส่วนตัวอื่นทดลองด้วยไฟล์ที่เราสร้างเอง</li>
+        <li><strong>การซิงค์</strong> ทดสอบกับโฟลเดอร์ทั่วไป ไม่ใช่โปรแกรมคลาวด์จริงและไม่ใช่ระหว่างคอมพิวเตอร์จริง 2 เครื่อง</li>
+        <li><strong>เดสก์ท็อประยะไกล:</strong> ทดลองเสียงและโฟลเดอร์ที่แชร์กับคอมพิวเตอร์ 1 เครื่องที่ใช้ Windows 10 1809 จาก macOS และ Windows 11 ยังไม่มีใครประเมินเสียงด้วยการฟัง ไม่ได้ทดสอบทั้ง 2 ฟีเจอร์กับ xrdp, Windows เวอร์ชันอื่น และ Linux ในฐานะเครื่องของคุณเอง</li>
+        <li><strong>Remote Desktop Gateway:</strong> ทดลองกับเกตเวย์จริง Windows Server 2022 จาก macOS และ Windows 11 ยังไม่ได้ทดสอบบัญชีโดเมน Windows เวอร์ชันอื่น และเกตเวย์หลังพร็อกซี เกตเวย์ที่ต้องใช้ Kerberos สมาร์ตการ์ด Microsoft Entra ID หรือปัจจัยยืนยันตัวตนที่ 2 ไม่ทำงาน</li>
+        <li><strong>หลายจอภาพ:</strong> บน macOS และ Windows ไม่ใช่ Linux คอมพิวเตอร์ระยะไกลต้องใช้ Windows 8.1, Windows Server 2012 R2 หรือใหม่กว่า ทดลองบน Windows 11 พร้อมจอภาพ 2 จอ ผ่านเกตเวย์จริงไปยัง Windows Server 2022 ส่วนบน macOS มีเพียงการทดสอบอัตโนมัติ</li>
+        <li><strong>คอนเทนเนอร์</strong> ทดลองกับ podman ไม่ใช่ docker</li>
+        <li><strong>เซิร์ฟเวอร์ไฟล์:</strong> ทดสอบกับโปรแกรม TFTP ของ Linux และ macOS, curl และ wget ไม่ใช่สวิตช์หรือเราเตอร์จริง การรับไฟล์มีเพียงการทดสอบอัตโนมัติ TFTP และ HTTP ไม่มีการลงชื่อเข้าใช้และไม่มีการเข้ารหัส</li>
+        <li><strong>สแกนเครือข่าย:</strong> เฉพาะ IPv4 สูงสุด 4,096 ที่อยู่ และ 32 พอร์ตต่อครั้ง ทดลองบน Linux, macOS และ Windows</li>
+        <li><strong>อุปกรณ์ Tailscale:</strong> ทดลองรายการด้วย Tailscale บน macOS</li>
+        <li><strong>Kubernetes</strong> ทดลองกับ k3s 1.37 บน Linux ยังไม่ได้ทดสอบคลัสเตอร์บนคลาวด์และโปรแกรมลงชื่อเข้าใช้ของคลัสเตอร์เหล่านั้น</li>
+        <li><strong>หน้าต่าง tmux เป็นแท็บ</strong> ทดลองด้วยตนเองจาก macOS และ Windows 11 ด้วย tmux 3.2a และจาก Linux ด้วย 3.2a และ 3.8 ยังไม่ได้ทดลองกับการเชื่อมต่อช้า</li>
+        <li><strong>การดักจับแพ็กเก็ต:</strong> ทดลองบน Linux และกับโฮสต์ Linux ผ่าน SSH MyXterm ไม่ติดตั้งสิ่งใดและไม่เปลี่ยนสิทธิ์ โดยต้องมี tcpdump หรือ dumpcap และได้รับอนุญาตให้ดักจับ</li>
+        <li><strong>โฟลเดอร์ทีม:</strong> ทดสอบกับโฟลเดอร์ทั่วไป ไม่ใช่โฟลเดอร์แชร์ผ่านเครือข่าย เซิร์ฟเวอร์ git หรือโปรแกรมคลาวด์ สำเนาแบบพกพาไม่มีฟีเจอร์นี้</li>
+        <li><strong>Proxmox</strong> ทดลองกับ Proxmox VE 9.3 ที่มี 1 โหนด ยังไม่ได้ทดสอบคลัสเตอร์หลายโหนด</li>
+        <li><strong>คอนโซลของเครื่อง Proxmox:</strong> ทดลองกับเครื่องในโหมดข้อความ สลับแป้นพิมพ์เป็นรูปแบบอักษรละตินก่อนพิมพ์ในคอนโซล เพราะอักษรรัสเซียเป็นต้นจะไม่ถูกส่งไป ยังไม่ได้ทดสอบเดสก์ท็อปแบบกราฟิก เมาส์ และคลิปบอร์ด</li>
+        <li><strong>พอร์ตอนุกรม</strong> ยังไม่ได้ทดลองกับอะแดปเตอร์จริง</li>
+        <li><strong>ระบบป้อนข้อมูลภาษาจีน ญี่ปุ่น และเกาหลี</strong> ยังไม่ได้ทดสอบในเทอร์มินัลบน Windows และ Linux</li>
+        <li>ยังไม่มีการบันทึกเซสชัน การล็อกแอป และคลิปบอร์ด VNC <a href="/th/features#missing">รายการทั้งหมด</a></li>
+        <li>บิลด์ Windows และ Linux ยังไม่ได้ลงลายเซ็นโค้ด ยังไม่มีการตรวจสอบความปลอดภัยจากภายนอก</li>
+      </ul>
+      <h3 id="v1.0.0-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li><strong>การตรวจสอบโฮสต์</strong> สำหรับโฮสต์ Linux: CPU หน่วยความจำ ดิสก์ เครือข่าย และโปรเซส ข้างรายการเซสชันหรือในแถบสถานะ (MON-001)</li>
+        <li><strong>คอนเทนเนอร์และเซสชัน tmux ของโฮสต์:</strong> shell, log, เริ่มและหยุด docker กับ podman และเซสชัน tmux ในแท็บ (CONT-001, SSH-108)</li>
+        <li><strong>สนิปเพ็ตและแผงคำสั่ง</strong> ใต้รายการเซสชัน (AUTO-001, <a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>)</li>
+        <li><strong>รหัสใช้ครั้งเดียวเมื่อลงชื่อเข้าใช้</strong> เก็บไว้ในที่เก็บข้อมูลประจำตัวของระบบและส่งเมื่อคุณกดปุ่มเท่านั้น (OTP-001)</li>
+        <li><strong>ใบรับรอง SSH</strong> สำหรับผู้ใช้และโฮสต์ ด้วยเอนจิน SSH ในตัว (SSH-006) และขั้นตอนที่การเชื่อมต่อล้มเหลว (SSH-002)</li>
+        <li><strong>แทนที่ host key ที่เปลี่ยน</strong> จากการ์ดที่หยุดการเชื่อมต่อ (SSH-004)</li>
+        <li><strong>X server สำหรับ Windows</strong> แบบทดลองและปิดเป็นค่าเริ่มต้น (SSH-018)</li>
+        <li><strong>การถ่ายโอนไฟล์:</strong> หยุดชั่วคราว ทำต่อ และลองอีกครั้ง การดาวน์โหลด SFTP ที่ขาดช่วงจะทำต่อจากจุดเดิม 2 ไฟล์พร้อมกัน และโฟลเดอร์ไฟล์ขนาดเล็กในสตรีมเดียว (XFER-001, XFER-106)</li>
+        <li><strong>ไฟล์:</strong> ตัวอย่างข้อความ JSON, CSV และรูปภาพ (SFTP-004) เปรียบเทียบ 2 โฟลเดอร์ (SFTP-103) ไฟล์ในฐานะ root (SFTP-101) วางรูปภาพและไฟล์ในเทอร์มินัล SSH (XFER-105)</li>
+        <li>เซสชัน <strong>FTP, FTPS และ S3</strong> ใน Commander (PROTO-006, PROTO-007, <a href="https://github.com/adramelech/MyXterm/issues/474">#474</a>)</li>
+        <li><strong>Remote Desktop Gateway</strong> ในแท็บ RDP พร้อมการลงชื่อเข้าใช้เดียวกับคอมพิวเตอร์หรือของเกตเวย์เอง เติมข้อมูลจากไฟล์ .rdp, Remote Desktop Connection Manager, mRemoteNG และ Remmina (PROTO-106, <a href="/th/articles/rd-gateway-client-mac-windows-linux">วิธีใช้</a>)</li>
+        <li><strong>เดสก์ท็อประยะไกลหนึ่งชุดบนหลายจอภาพ</strong> หน้าต่างเต็มจอในแต่ละจอและแต่ละจอมีสเกลของตัวเอง (PROTO-105, <a href="/th/articles/rdp-multiple-monitors-mac-windows">วิธีใช้</a>)</li>
+        <li><strong>เดสก์ท็อประยะไกล:</strong> เสียงและโฟลเดอร์ที่แชร์ ทั้งคู่ปิดเป็นค่าเริ่มต้น (PROTO-107) บัญชีที่ไม่มีรหัสผ่าน (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>) แป้น Windows บน Windows (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>) เชื่อมต่อใหม่ขณะที่ยังเชื่อมต่ออยู่ (<a href="https://github.com/adramelech/MyXterm/issues/475">#475</a>)</li>
+        <li><strong>นำเข้า</strong> จาก Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, Remote Desktop Connection Manager และตาราง CSV (SESS-135, SESS-007, SESS-120) และรหัสผ่าน MobaXterm ไปยังพวงกุญแจหากต้องการ (VAULT-103)</li>
+        <li><strong>เซสชัน:</strong> หลายรายการพร้อมกันจากรายการหรือช่วง (SESS-117) ตรวจสอบว่าโฮสต์ใดตอบสนอง (SESS-112) การค้นหาที่บันทึก (SESS-113) แถบด้านข้างที่ปรับขนาดและจัดเรียงได้ (<a href="https://github.com/adramelech/MyXterm/issues/448">#448</a>) และเซสชันกับพื้นที่ทำงานจากบรรทัดคำสั่ง (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>)</li>
+        <li><strong>เทอร์มินัล:</strong> การเน้นข้อความของคุณเอง (HL-001) การแจ้งเตือนจากแท็บเบื้องหลัง (TERM-145, AUTO-101) โหมดคัดลอก (TERM-117) เวลาของบรรทัด (TERM-123) บรรทัดยาวไม่ตัดบรรทัด (TERM-146) คำแนะนำคำสั่ง (TERM-147) และเทอร์มินัลแบบเลื่อนลง (TERM-101) สองรายการสุดท้ายปิดเป็นค่าเริ่มต้น</li>
+        <li><strong>แท็บ:</strong> ลากแท็บไปยังเทอร์มินัลเพื่อแยกหน้าจอ (<a href="https://github.com/adramelech/MyXterm/issues/213">#213</a>) หรือลากออกเป็นหน้าต่างของตัวเอง (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>)</li>
+        <li><strong>ลักษณะและแป้นพิมพ์:</strong> ภาพพื้นหลัง (APP-123) และแป้นพิมพ์ลัดของคุณเอง (APP-009, <a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>)</li>
+        <li><strong>ข้อมูลของคุณ:</strong> การสำรองข้อมูลและเซสชันที่เพิ่งลบ (APP-104) การซิงค์ผ่านโฟลเดอร์ ปิดเป็นค่าเริ่มต้น (SYNC-001) โหมดออฟไลน์ และหน้าที่แสดงทุกไฟล์ที่ MyXterm เก็บ (APP-011)</li>
+        <li><strong>เซิร์ฟเวอร์ไฟล์:</strong> โฟลเดอร์เดียวสำหรับสวิตช์ เราเตอร์ และอุปกรณ์อื่นผ่าน TFTP หรือ HTTP ปิดจนกว่าคุณจะเริ่ม (SRV-001)</li>
+        <li><strong>สแกนเครือข่าย:</strong> โฮสต์และพอร์ต TCP ที่เปิดในเครือข่าย IPv4 พร้อมชื่อ ที่อยู่ฮาร์ดแวร์ และไฟล์ CSV (TOOL-101)</li>
+        <li><strong>อุปกรณ์ Tailscale</strong> เป็นรายการ: เชื่อมต่อผ่าน SSH หรือบันทึกอุปกรณ์เป็นเซสชัน (SESS-110)</li>
+        <li><strong>pod ของ Kubernetes:</strong> shell หรือ log ของคอนเทนเนอร์ในแท็บ เริ่มใหม่และลบ ผ่าน kubectl บนโฮสต์ SSH หรือคอมพิวเตอร์ของคุณ (CONT-001, PROTO-104)</li>
+        <li><strong>หน้าต่าง tmux เป็นแท็บ</strong> โดยแสดงบานหน้าต่างเป็นการแยก การเปลี่ยนแปลงมีผลทั้งสองทิศทาง การปิดแท็บไม่ยุติสิ่งใด และการเชื่อมต่อใหม่นำทุกแท็บกลับมา (TERM-113) <a href="/th/articles/tmux-windows-as-tabs">วิธีการทำงาน</a></li>
+        <li><strong>การดักจับแพ็กเก็ต</strong> ด้วย tcpdump หรือ dumpcap บนคอมพิวเตอร์นี้หรือบนโฮสต์ผ่านแท็บ SSH ของโฮสต์นั้น เป็นไฟล์ .pcap (TOOL-102) <a href="/th/articles/packet-capture-remote-server-wireshark">วิธีการทำงาน</a></li>
+        <li><strong>โฟลเดอร์ทีม</strong> ปิดเป็นค่าเริ่มต้น: เซสชันที่แชร์ผ่านโฟลเดอร์ที่ทีมมีอยู่แล้ว ไม่มีรหัสผ่าน คีย์ หรือคำสั่ง (TEAM-001) <a href="/th/articles/team-folders-shared-ssh-sessions">วิธีการทำงาน</a></li>
+        <li><strong>Proxmox VE:</strong> เครื่องเสมือนและคอนเทนเนอร์ของเซิร์ฟเวอร์พร้อมสถานะและที่อยู่ เริ่ม ปิดเครื่อง หรือหยุดเครื่องหนึ่ง และเปิดเซสชันไปยังเครื่องนั้น (VIRT-001)</li>
+        <li><strong>คอนโซลของเครื่อง Proxmox:</strong> หน้าจอเครื่องเสมือนที่ทำงานอยู่ในแท็บ แม้ไม่มีเครือข่าย (VIRT-001)</li>
+        <li><strong>หน้าความช่วยเหลือ</strong> ภายในโปรแกรมพร้อมการค้นหา (APP-108)</li>
+      </ul>
+      <h3 id="v1.0.0-changed">เปลี่ยนแปลงแล้ว</h3>
+      <ul>
+        <li>ตัวติดตั้ง Windows มี 2 หน้า: Install พร้อมตัวเลือกทางลัดบนเดสก์ท็อป และ Finish ซึ่งสามารถเริ่ม MyXterm ได้ (<a href="https://github.com/adramelech/MyXterm/issues/433">#433</a>)</li>
+        <li>คลิกเซสชันในแถบด้านข้างครั้งเดียวจะแสดงแท็บที่เซสชันเปิดอยู่แล้ว ไม่เชื่อมต่อใหม่ (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>)</li>
+        <li>การตั้งค่าเป็นรายการส่วนต่าง ๆ และการเปลี่ยนแปลงจะแจ้งเมื่อมีผล</li>
+        <li>การเริ่มครั้งแรกมีช่องสำหรับ <code>user@host</code> และช่องนำเข้าเดียวสำหรับทุกโปรแกรม</li>
+        <li>เมื่อพิมพ์โฮสต์โดยไม่มีชื่อผู้ใช้ จะถามชื่อก่อนทำการเชื่อมต่อใด ๆ (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>)</li>
+      </ul>
+      <h3 id="v1.0.0-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>macOS และ Linux: การปิดแท็บระหว่างที่ shell ยังเริ่มทำงานอาจทำให้ทั้งโปรแกรมค้าง (BUG-262)</li>
+        <li>คีย์ PuTTY ที่เข้ารหัส (<code>.ppk</code>) ถาม passphrase จากเดิมที่ข้ามคีย์เหล่านี้ (BUG-218)</li>
+        <li>jump host ลงชื่อเข้าใช้ด้วยคีย์ที่บันทึกของตัวเอง (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>) และแท็บที่เปิดด้วย <code>ssh -J</code> กลับมาพร้อม jump host ของตัวเอง (BUG-219)</li>
+        <li>ภาพ Remote Desktop คมชัดไม่มีเส้นที่ 125, 150 และ 175% (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>)</li>
+        <li>แป้นพิมพ์ลัด Alt ของ nano, emacs และ shell บน Windows และ Linux (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>)</li>
+        <li>ชื่ออักษรซีริลลิกและชื่ออื่นจาก MobaXterm แสดงเพี้ยน (<a href="https://github.com/adramelech/MyXterm/issues/431">#431</a>)</li>
+        <li>เซิร์ฟเวอร์ TurboVNC ที่ไม่มีใบรับรองได้รับคำตอบชัดเจนแทนข้อผิดพลาดที่ไม่ทราบสาเหตุ (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>)</li>
+        <li>Windows และ Linux: การนำเข้ากลับมาเลือกไฟล์ได้ ไม่ใช่เฉพาะโฟลเดอร์ (BUG-235)</li>
+        <li>แผงไฟล์ตาม shell ที่รายงานโฟลเดอร์ผ่าน SSH ด้วย</li>
+        <li>อนุกรม: แท็บที่ตัดการเชื่อมต่อปล่อยพอร์ต และ Windows คง DTR กับ RTS ไว้ขณะที่พอร์ตเปิด (SER-103, SER-104)</li>
+        <li>การกดแป้นค้างนานเกินไปไม่ยืนยันสิ่งใดบนโฮสต์ PROD อีกต่อไป (BUG-241)</li>
+        <li>ข้อความและปุ่มที่ถูกตัดบนหน้าต่างเล็กและที่ขนาดอินเทอร์เฟซใหญ่</li>
+      </ul>
+
+      <h2 id="v0.1.5">0.1.5</h2>
+      <p class="small muted"><time datetime="2026-12-20">20 ธันวาคม 2026</time> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.5">รุ่นเผยแพร่ GitHub v0.1.5</a> · <a href="/th/news/myxterm-0-1-5">โพสต์ข่าว</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">รายการฉบับเต็ม</a></p>
+      <p>ไม่มี 0.1.4 ทุกอย่างที่วางแผนไว้สำหรับรุ่นนั้นอยู่ใน 0.1.5 รุ่นนี้เพิ่มอินเทอร์เฟซ 7 ภาษา แท็บในหน้าต่างของตัวเอง port forward ที่บันทึกพร้อมเซสชัน อัลกอริทึมเก่าสำหรับสวิตช์เก่า หน้าเว็บอุปกรณ์ในแท็บบน macOS และพรีวิวเอเจนต์ AI ผ่าน MCP</p>
+      <h3 id="v0.1.5-limitations">ข้อจำกัดที่ทราบ</h3>
+      <ul>
+        <li>รุ่นนี้ส่วนใหญ่มีเพียงการทดสอบอัตโนมัติ</li>
+        <li>เซสชันเว็บทำงานเฉพาะบน macOS และเอเจนต์ AI ผ่าน MCP เป็นพรีวิวบน macOS และ Linux</li>
+        <li>เมื่อบันทึกเซสชันเว็บแล้ว 0.1.3 และรุ่นเก่ากว่าจะอ่านไฟล์เซสชันไม่ได้</li>
+        <li>เมื่อใช้ OpenSSH ของระบบ forward จะแสดงเป็น <q>ร้องขอแล้ว</q> โดยไม่มีสถานะสด (<a href="https://github.com/adramelech/MyXterm/issues/335">#335</a>)</li>
+        <li>คำแปลอินเทอร์เฟซแปลโดยเครื่อง</li>
+      </ul>
+      <h3 id="v0.1.5-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li><strong>ภาษาอินเทอร์เฟซ:</strong> รัสเซีย เยอรมัน สเปน ฝรั่งเศส โปรตุเกสแบบบราซิล ยูเครน และจีนตัวย่อ (<a href="https://github.com/adramelech/MyXterm/issues/305">#305</a>) และขนาดอินเทอร์เฟซตั้งแต่ 100 ถึง 200% (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>)</li>
+        <li><strong>แท็บและการแยก:</strong> ย้ายแท็บไปยังหน้าต่างของตัวเองและกลับมา หลายเซสชันในแท็บที่แยกเดียว ย้ายบานหน้าต่างไปยังแท็บใหม่ (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>) ความกว้างแท็บ (<a href="https://github.com/adramelech/MyXterm/issues/358">#358</a>)</li>
+        <li><strong>SSH:</strong> forward ที่บันทึกพร้อมเซสชันและ tunnel ที่ขอรหัสผ่านหรือรหัส (<a href="https://github.com/adramelech/MyXterm/issues/335">#335</a>) อัลกอริทึมเก่าแยกตามเซสชัน (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>) keyboard-interactive ก่อน password (<a href="https://github.com/adramelech/MyXterm/issues/359">#359</a>) เชื่อมต่อใหม่อัตโนมัติ ปิดเป็นค่าเริ่มต้นและไม่ใช้บน PROD (<a href="https://github.com/adramelech/MyXterm/issues/327">#327</a>)</li>
+        <li><strong>ไฟล์:</strong> หลายไฟล์และทั้งโฟลเดอร์พร้อมกัน (<a href="https://github.com/adramelech/MyXterm/issues/369">#369</a>) โฟลเดอร์ดาวน์โหลดที่คุณเลือกเอง (<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>) และการแก้ไขในตัวแก้ไขของคุณเอง (SFTP-006)</li>
+        <li><strong>เทอร์มินัล:</strong> คลิกขวาเพื่อคัดลอกหรือวาง (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>) แก้ไขข้อความที่วางก่อนส่ง (<a href="https://github.com/adramelech/MyXterm/issues/302">#302</a>) สีพื้นหลังตามสภาพแวดล้อม (<a href="https://github.com/adramelech/MyXterm/issues/330">#330</a>) ใช้ฟอนต์โดยไม่ต้องติดตั้ง (<a href="https://github.com/adramelech/MyXterm/issues/391">#391</a>)</li>
+        <li><strong>Windows:</strong> shell ของผู้ดูแลระบบในหน้าต่างที่มีป้าย ADMIN (<a href="https://github.com/adramelech/MyXterm/issues/360">#360</a>)</li>
+        <li><strong>เซสชันเว็บ</strong> ในแท็บ เฉพาะ macOS (<a href="https://github.com/adramelech/MyXterm/issues/301">#301</a>) และ <strong>เอเจนต์ AI ผ่าน MCP</strong> แบบพรีวิวบน macOS และ Linux (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>)</li>
+        <li><strong>ไอคอน</strong> สำหรับเซสชันและโฟลเดอร์ (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>) shell ในเครื่องที่บันทึกไว้ใต้ Local (<a href="https://github.com/adramelech/MyXterm/issues/361">#361</a>) และเมนูบนปุ่ม + (<a href="https://github.com/adramelech/MyXterm/issues/356">#356</a>)</li>
+      </ul>
+      <h3 id="v0.1.5-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>อินพุตหลายบาน: แต่ละบานหน้าต่างระบุว่ารับข้อความที่คุณพิมพ์หรือไม่ และจะเปลี่ยนเมื่อคุณดำเนินการเท่านั้น (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>)</li>
+        <li>อุปกรณ์ที่ปฏิเสธ SFTP ไม่สูญเสียเทอร์มินัลอีกต่อไป (<a href="https://github.com/adramelech/MyXterm/issues/348">#348</a>)</li>
+        <li>Windows: ไม่มีหน้าต่างคอนโซลเพิ่มเติมกับแท็บ RDP และ VNC (<a href="https://github.com/adramelech/MyXterm/issues/324">#324</a>) และการพิมพ์ในช่องแบบฟอร์มไม่ปิดโปรแกรมอีกต่อไป</li>
+        <li>เปิดเซสชันที่การเชื่อมต่อหลุดอีกครั้งจะเชื่อมต่อใหม่ (<a href="https://github.com/adramelech/MyXterm/issues/327">#327</a>)</li>
+        <li>ลากส่วนที่เลือกขึ้นด้านบนแล้วคงอักขระแรกไว้ (<a href="https://github.com/adramelech/MyXterm/issues/365">#365</a>)</li>
+        <li>การดาวน์โหลดในแผงไฟล์บนเดสก์ท็อป Linux ที่ใช้ภาษาอื่น (<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>)</li>
+      </ul>
+
+      <h2 id="v0.1.3">0.1.3</h2>
+      <p class="small muted"><time datetime="2026-12-14">14 ธันวาคม 2026</time> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.3">รุ่นเผยแพร่ GitHub v0.1.3</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">รายการฉบับเต็ม</a></p>
+      <p>สิ่งที่ผู้ใช้ร้องขอหลัง 0.1.2: หน้าต่างกลับมาย้าย ปรับขนาด ย่อ และปิดด้วยเมาส์บน Windows 10 1809 ได้อีกครั้ง (<a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>) MyXterm จำมุมมองโฮสต์ แผงไฟล์ และแถบด้านข้างที่ซ่อน (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>) การตั้งค่า &gt; เทอร์มินัล มีตัวเลือกฟอนต์ (<a href="https://github.com/adramelech/MyXterm/issues/311">#311</a>) และสี ANSI ของคุณเอง (<a href="https://github.com/adramelech/MyXterm/issues/238">#238</a>) VNC เปิดในแท็บ MyXterm เป็นค่าเริ่มต้น และการตรวจสอบอัปเดตเปิดเป็นค่าเริ่มต้น</p>
+      <h3 id="v0.1.3-limitations">ข้อจำกัดที่ทราบ</h3>
+      <ul>
+        <li>ข้อจำกัดที่ทราบของ <a href="#v0.1.0-limitations">0.1.0</a> ยังมีผลอยู่</li>
+        <li>ครอบคลุมด้วยการทดสอบอัตโนมัติเท่านั้น ยังไม่ได้ตรวจสอบด้วยตนเอง: สีแบบกำหนดเอง (<a href="https://github.com/adramelech/MyXterm/issues/238">#238</a>) ตัวอย่างก่อนวาง (<a href="https://github.com/adramelech/MyXterm/issues/226">#226</a>) การปิดโดยไม่ถาม (<a href="https://github.com/adramelech/MyXterm/issues/227">#227</a>) คลิกปุ่มกลาง (<a href="https://github.com/adramelech/MyXterm/issues/259">#259</a>) Ctrl+C / Ctrl+V (<a href="https://github.com/adramelech/MyXterm/issues/302">#302</a>) Ctrl+PgUp / Ctrl+PgDn (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>) การจำแถบด้านข้าง แผงไฟล์ และมุมมองโฮสต์ (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>) ลำดับเซสชันแบบกำหนดเอง (<a href="https://github.com/adramelech/MyXterm/issues/228">#228</a>) RDP keep-alive (<a href="https://github.com/adramelech/MyXterm/issues/288">#288</a>) คำสั่งระยะไกลบนเอนจิน SSH ในตัว (<a href="https://github.com/adramelech/MyXterm/issues/292">#292</a>) <code>@</code> ในชื่อผู้ใช้กับ bastion จริง (<a href="https://github.com/adramelech/MyXterm/issues/261">#261</a>) การซูมด้วย Ctrl + ล้อเมาส์ (<a href="https://github.com/adramelech/MyXterm/issues/278">#278</a>) ข้อความคมชัดเมื่อปิดการทำให้ฟอนต์เรียบ (<a href="https://github.com/adramelech/MyXterm/issues/277">#277</a>) ตัวเลือกฟอนต์บน Windows และ Linux การแจ้งอัปเดต และแถวบนสุดของหน้าต่างบน Windows (<a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>) การแก้ไข Windows 10 1809 (<a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>) ตรวจสอบบนเครื่องทดสอบด้วยการลากเมาส์อัตโนมัติ และผู้ใช้ยืนยันบน 1809 ผู้ใช้รายงานว่าการลากส่วนที่เลือกเลยขอบทำให้เลื่อนได้ (<a href="https://github.com/adramelech/MyXterm/issues/275">#275</a>) แต่ยังไม่ได้ยืนยัน Shift+คลิกเพื่อขยายส่วนที่เลือก</li>
+        <li>VNC ในแท็บ MyXterm ทดลองด้วยตนเองบน macOS กับ TigerVNC (ไม่มีความปลอดภัย รหัสผ่าน VNC, VeNCrypt พร้อมใบรับรองลงลายเซ็นเอง) ยังไม่ได้ทดลองบน Windows หรือ Linux การเชื่อมต่อผ่าน SSH tunnel มีเพียงการทดสอบอัตโนมัติ และจะถูกปฏิเสธเมื่อเซสชัน SSH มีพร็อกซี และเมื่อใช้ jump host บน Windows หรือรุ่นพกพา ยังไม่มีคลิปบอร์ด VNC การถ่ายโอนไฟล์ และการจำรหัสผ่าน VNC</li>
+        <li>แพ็กเกจ Chocolatey รอการพิจารณาจาก Chocolatey จนกว่าผู้ดูแลอนุมัติ <code>choco install myxterm</code> จะหาแพ็กเกจไม่พบ</li>
+        <li>ไฟล์เซสชันที่ตั้งประเภทเทอร์มินัลไม่สามารถอ่านด้วย 0.1.2 หรือรุ่นเก่ากว่า (จะแสดงข้อผิดพลาดและไม่เขียนทับไฟล์) ให้เอาบรรทัด <code>term = …</code> ออกหรือใช้ 0.1.3 ต่อไป</li>
+      </ul>
+      <h3 id="v0.1.3-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li><strong>ฟอนต์ ขนาด และสี</strong> ใน การตั้งค่า &gt; เทอร์มินัล: ตัวเลือกฟอนต์ (ฟอนต์ความกว้างคงที่ใดก็ได้ โดย Consolas และ Cascadia Mono แสดงก่อนบน Windows) ขนาดฟอนต์ 8 ถึง 32 และชุดสี (TERM-126, <a href="https://github.com/adramelech/MyXterm/issues/311">#311</a>)</li>
+        <li><strong>สีเทอร์มินัลของคุณเอง:</strong> สี ANSI 16 สีทับชุดสี วางเป็น <code>#RRGGBB</code> หรือตั้งค่าด้วยสคริปต์ (TERM-126, <a href="https://github.com/adramelech/MyXterm/issues/238">#238</a>)</li>
+        <li><strong>Ctrl+C คัดลอก Ctrl+V วาง</strong> บน Windows และ Linux เป็น 2 ตัวเลือก ทั้งคู่ปิดเป็นค่าเริ่มต้น (TERM-127, <a href="https://github.com/adramelech/MyXterm/issues/302">#302</a>)</li>
+        <li><strong>ปิดแท็บโดยไม่ถาม:</strong> สามารถปิด "ยืนยันการปิดเซสชันที่กำลังทำงาน" ได้ ส่วนเซสชัน PROD ยังถาม (TERM-105, <a href="https://github.com/adramelech/MyXterm/issues/227">#227</a>)</li>
+        <li><strong>คำขอยืนยันการวางแสดงสิ่งที่จะวาง</strong> พร้อมเลขบรรทัดและแสดงอักขระขึ้นบรรทัดใหม่ แท็บ และอักขระควบคุมให้เห็นชัดเจน (TERM-009, <a href="https://github.com/adramelech/MyXterm/issues/226">#226</a>)</li>
+        <li><strong>คลิกปุ่มกลางที่เซสชันที่บันทึกไว้</strong> เพื่อเปิดในแท็บใหม่ (SESS-104, <a href="https://github.com/adramelech/MyXterm/issues/259">#259</a>)</li>
+        <li><strong>จัดเรียงเซสชันที่บันทึกด้วยตนเอง</strong> โดยลากหรือใช้ Alt+Up / Alt+Down (SESS-122, <a href="https://github.com/adramelech/MyXterm/issues/228">#228</a>)</li>
+        <li><strong>RDP keep-alive:</strong> แก้ไขเซสชัน &gt; Keep alive เลื่อนตัวชี้ระยะไกล 1 พิกเซลแล้วกลับ หลังไม่ได้ใช้งาน 1 ถึง 29 นาที โดยไม่ส่งแป้นพิมพ์หรือการคลิก (PROTO-003, <a href="https://github.com/adramelech/MyXterm/issues/288">#288</a>)</li>
+        <li><strong>คำสั่งระยะไกลด้วยเอนจิน SSH ในตัว</strong> และ <strong>เปลี่ยนเป็น root หลังลงชื่อเข้าใช้</strong> (<code>su -</code> หรือ <code>sudo -i</code>) ด้วยเอนจินทั้งสอง MyXterm ไม่บันทึกหรือส่งรหัสผ่าน (AUTO-107, <a href="https://github.com/adramelech/MyXterm/issues/292">#292</a>)</li>
+        <li><strong>ประเภทเทอร์มินัลแยกตามเซสชัน:</strong> xterm-256color (ค่าเริ่มต้น), xterm, vt220, vt100 หรือชื่ออื่น (TERM-126)</li>
+        <li><strong>ซูมด้วย Ctrl + ล้อเมาส์</strong> บนบานหน้าต่างเทอร์มินัล รวมถึงโปรแกรมที่ใช้เมาส์ (TERM-103, <a href="https://github.com/adramelech/MyXterm/issues/278">#278</a>)</li>
+        <li><strong>แพ็กเกจ Chocolatey</strong> (<code>choco install myxterm</code>): ติดตั้ง MSI ของรุ่นเผยแพร่หลังตรวจสอบ SHA-256 จาก <code>SHA256SUMS</code> อยู่ระหว่างรอการพิจารณา</li>
+        <li><strong>log การวิเคราะห์หน้าต่าง Windows:</strong> <code>MYXTERM_DEBUG_WINDOW_LOG=&lt;file&gt;</code> เขียนข้อความการเปิดใช้งาน โฟกัส และแถบชื่อเรื่องของหน้าต่าง (<a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>)</li>
+        <li><strong>VNC ในแท็บ MyXterm</strong> (PROTO-004): ไลบรารีโปรโตคอล โปรเซสตัวช่วย <code>myxterm-vnc-engine</code> (ในทุกแพ็กเกจ) ตัวแท็บเอง และตัวเลือก VNC ในตัวแก้ไขเซสชัน</li>
+      </ul>
+      <h3 id="v0.1.3-changed">เปลี่ยนแปลงแล้ว</h3>
+      <ul>
+        <li><strong>การตรวจสอบอัปเดตเปิดเป็นค่าเริ่มต้น:</strong> MyXterm ค้นหาเวอร์ชันใหม่เมื่อเริ่มโปรแกรมและวันละครั้ง ดึงไฟล์ขนาดเล็กที่ลงลายเซ็นจาก github.com โดยไม่ส่งตัวระบุ เวอร์ชัน หรือรายละเอียดระบบ เมื่อเริ่มครั้งแรกจะมีข้อความแจ้งให้ทราบ</li>
+        <li><strong>เซสชัน VNC เปิดในแท็บ MyXterm เป็นค่าเริ่มต้น</strong> เช่นเดียวกับ RDP รวมถึงผ่าน SSH tunnel ด้วยคีย์หรือเอเจนต์ของคุณ เซสชัน PROD ไปยังเซิร์ฟเวอร์ VNC ที่ไม่มี TLS จะไม่เปิด ส่วนเซสชันอื่น เซิร์ฟเวอร์ที่ไม่มี TLS จะถามหนึ่งครั้งต่อโฮสต์และพอร์ต การตั้งค่า &gt; เดสก์ท็อประยะไกล &gt; "ไคลเอนต์ VNC" สามารถส่งเซสชันไปยังแอป VNC ของระบบแทน (PROTO-004)</li>
+      </ul>
+      <h3 id="v0.1.3-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>Windows 10 รุ่นก่อน 2004 เช่น 1809: การกดแถบชื่อเรื่องทะลุไปยังเดสก์ท็อป ทำให้ย้ายหน้าต่างด้วยเมาส์ไม่ได้ ปัจจุบัน MyXterm วาดโดยไม่ใช้ DirectComposition บนระบบเหล่านั้น และย้าย ปรับขนาด ย่อ และปิดหน้าต่างด้วยเมาส์ได้อีกครั้ง ผู้ใช้ยืนยันบน 1809 แล้ว (BUG-136, <a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>)</li>
+        <li>Windows: พื้นที่ว่างในแถวบนสุดและแถบแท็บของ MyXterm ใช้ย้ายหน้าต่างได้แล้ว พร้อม Snap ดับเบิลคลิกเพื่อขยายเต็ม และเมนูหน้าต่างเมื่อคลิกขวา (BUG-130, <a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>) ก่อนหน้านี้ยังย้ายหน้าต่างไม่ได้เมื่อซ่อน "เมนูและคำสั่ง" บน macOS และ Linux ที่ใช้กรอบหน้าต่างของ MyXterm เอง (BUG-129)</li>
+        <li>แถบด้านข้างเซสชันยังคงซ่อนหลังเริ่มใหม่ (BUG-137) แผงไฟล์ไม่เปิดใหม่หลังจากปิด (BUG-134) และหน้าโฮสต์จำมุมมองรายการหรือการ์ด (BUG-133, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>)</li>
+        <li>ชื่อผู้ใช้ SSH ที่มี <code>@</code> เช่น <code>admin@target</code> สำหรับ bastion และเกตเวย์ PAM เคยถูกปฏิเสธ ปัจจุบันทำงานได้ในการเชื่อมต่อด่วน ตัวแก้ไขเซสชัน jump host และ tunnel (BUG-132, <a href="https://github.com/adramelech/MyXterm/issues/261">#261</a>)</li>
+        <li>Ctrl+PgUp / Ctrl+PgDn สามารถส่งไปยังโปรแกรมได้: การตั้งค่า &gt; เทอร์มินัล "Ctrl+PgUp / Ctrl+PgDn สลับแท็บ" เปิดเป็นค่าเริ่มต้น เมื่อปิด แป้นจะส่งไปยัง vim, tmux และ mc (BUG-135, <a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>)</li>
+        <li>ลากส่วนที่เลือกขึ้นเหนือหรือลงใต้เทอร์มินัลจะเลื่อนเทอร์มินัล รวมถึงเข้าไปในประวัติหน้าจอ (scrollback) (BUG-131, <a href="https://github.com/adramelech/MyXterm/issues/275">#275</a>)</li>
+        <li>Windows: ข้อความเทอร์มินัลคมชัดเมื่อปิดการทำให้ฟอนต์เรียบ (BUG-128, <a href="https://github.com/adramelech/MyXterm/issues/277">#277</a>)</li>
+        <li>อัปเดต: ปุ่มติดตั้งไม่ซ่อนอยู่ใต้บันทึกการเผยแพร่อีกต่อไป และประกาศเมื่อพบอัปเดตด้วยข้อความแจ้ง</li>
+        <li>ส่วนเทอร์มินัลของการตั้งค่าระบุแป้นพิมพ์ลัดซูมบน Windows และ Linux ไม่ถูกต้อง แป้นที่ถูกต้องคือ Ctrl+= / Ctrl+- / Ctrl+0</li>
+        <li>การ์ดใบรับรอง RDP และ VNC อธิบายใบรับรองที่ไม่เชื่อถือด้วยข้อความที่เข้าใจง่ายแทนข้อความผิดพลาดของไลบรารี TLS</li>
+      </ul>
+      <h3 id="v0.1.3-security">ความปลอดภัย</h3>
+      <ul>
+        <li>เอนจิน RDP ไม่เขียนหน่วยความจำของตัวเองลงดิสก์เมื่อหยุดทำงานอีกต่อไป โดยปิด core dump ก่อนอ่านข้อมูลใด ๆ จากแอป (บน Linux ยังปฏิเสธการแนบดีบักเกอร์จากโปรเซสอื่นของผู้ใช้คนเดียวกันด้วย) และข้อผิดพลาดภายในบนเธรดใดจะยุติตัวช่วยทันที</li>
+      </ul>
+
+      <h2 id="v0.1.2">0.1.2</h2>
+      <p class="small muted"><time datetime="2026-12-12">12 ธันวาคม 2026</time> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.2">รุ่นเผยแพร่ GitHub v0.1.2</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">รายการฉบับเต็ม</a></p>
+      <p>การแก้ไขสิ่งที่ผู้ใช้รายงานหลัง 0.1.0 และ 0.1.1: เมาส์ในโปรแกรมเทอร์มินัล jump host จาก <code>~/.ssh/config</code> แผงไฟล์ที่ตามโฟลเดอร์เทอร์มินัล การนำเข้าจาก MobaXterm การเลื่อนหน้าเครื่องมือ ขนาดและตำแหน่งหน้าต่าง หน้า tunnel ในธีมมืด การพิมพ์บนพอร์ต COM ของ Windows และ RDP ไปยังเซิร์ฟเวอร์ที่มีใบอนุญาต Remote Desktop รุ่น Microsoft Store ปัจจุบันต้องใช้ Windows 11</p>
+      <h3 id="v0.1.2-limitations">ข้อจำกัดที่ทราบ</h3>
+      <ul>
+        <li>ข้อจำกัดที่ทราบของ <a href="#v0.1.0-limitations">0.1.0</a> ยังมีผลอยู่</li>
+        <li>ตรวจสอบด้วยตนเอง: เมาส์ใน mc, htop, vim และ tmux บน Windows 11 ผ่าน SSH ใน mc และ tmux บน Linux และใน tmux บน macOS; RDP ไปยัง Windows Server ที่มีใบอนุญาต Remote Desktop (จาก Windows 11: 0.1.1 ล้มเหลว ส่วน 0.1.2 ถึงเดสก์ท็อป 3 ครั้งติดต่อกัน); ตามโฟลเดอร์เทอร์มินัลกับเซิร์ฟเวอร์ Linux รวมถึงจาก Windows 11; นำเข้าจาก MobaXterm ด้วยไฟล์ส่งออกทดสอบบน Windows 11 และนำเข้า <code>~/.ssh/config</code> ด้วยการกำหนดค่าทดสอบบน Linux; เลื่อนหน้าเครื่องมือบน Windows 11 และ Linux; สีของหน้า tunnel บน macOS และ Windows 11; log เซสชันครบถ้วนหลังปิดด้วยปุ่ม X บนทั้ง 3 ระบบ</li>
+        <li>ตรวจสอบขนาดและตำแหน่งหน้าต่างด้วยตนเองบน macOS ที่มีจอภาพ 1 จอ (รวม Zoom และเต็มหน้าจอ) และแบบขยายเต็มบน Linux ส่วน Windows และหลายจอภาพครอบคลุมด้วยการทดสอบอัตโนมัติเท่านั้น</li>
+        <li>ครอบคลุมด้วยการทดสอบอัตโนมัติเท่านั้น ยังไม่ได้ตรวจสอบด้วยตนเอง: อนุกรมบน Windows ที่ใช้พอร์ต COM จริง; Shift+ล้อเมาส์; แป้นปรับเปลี่ยน RDP; การแก้โฟลเดอร์ซ็อกเก็ต; การปรับหน้าต่างแรกให้พอดีกับหน้าจอขนาดเล็ก; เลือกข้อความด้วย Shift+ลากบน mc, htop, vim และ tmux; แถบเลื่อนหน้าเครื่องมือบน Windows และ macOS ยังไม่มีโฮสต์ที่นำเข้าจาก <code>~/.ssh/config</code> เชื่อมต่อผ่าน jump host จริง การตามโฟลเดอร์เทอร์มินัลยังไม่ได้ตรวจสอบบน Check Point และสีหน้า tunnel ยังไม่ได้ตรวจสอบครบถ้วนบน Linux แพ็กเกจ Store ยังไม่ได้ตรวจสอบด้วยการติดตั้งจาก Store</li>
+      </ul>
+      <h3 id="v0.1.2-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li><strong>เมาส์ในโปรแกรมเทอร์มินัล:</strong> Midnight Commander, htop, vim พร้อม <code>mouse=a</code> และ tmux รับการคลิก การลาก การคลิกขวาและปุ่มกลาง และล้อเมาส์เมื่อขอใช้เมาส์ (โหมด xterm 1000, 1002 และ 1003 รูปแบบ SGR 1006 และ UTF-8 1005) กด <kbd>Shift</kbd> ค้างเพื่อเลือกข้อความหรือเลื่อนย้อนกลับเหมือนเดิม การคลิกที่ส่งไปยังโปรแกรมจะโฟกัสบานหน้าต่างด้วย ในบานหน้าต่าง PROD การคลิกเพื่อย้ายโฟกัสจะเพียงโฟกัสบานหน้าต่างนั้น ไม่รองรับโหมด 9 และ 1015 (BUG-101, <a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>)</li>
+        <li><strong>หน้าต่างจำขนาดและตำแหน่ง:</strong> ขนาด ตำแหน่ง และจอภาพเดิม รวมทั้งสถานะขยายเต็ม ซูม หรือเต็มหน้าจอหากเคยใช้ โดยบันทึกประมาณ 1 วินาทีหลังหยุดย้าย และเมื่อออกหรือปิดด้วยปุ่ม X หากจอภาพไม่อยู่แล้วหรือแถบชื่อเรื่องจะอยู่นอกหน้าจอ หน้าต่างจะเปิดตรงกลางจอภาพหลัก (BUG-102, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>)</li>
+        <li><strong>เซสชัน RDP และ VNC ในการนำเข้าจาก MobaXterm</strong> พร้อมโฮสต์ พอร์ต ชื่อผู้ใช้ (RDP) โฟลเดอร์ และความคิดเห็น เซสชันที่เข้าถึงผ่านเกตเวย์ SSH หรือ RD Gateway จะถูกข้ามพร้อมเหตุผล ส่วนโหมดคอนโซลผู้ดูแลระบบ คำสั่งระยะไกล โหมดดูอย่างเดียว VNC และการตั้งค่าพร็อกซีจะแสดงว่าไม่ถูกนำไปใช้ ยังไม่นำเข้ารหัสผ่าน (BUG-097)</li>
+      </ul>
+      <h3 id="v0.1.2-changed">เปลี่ยนแปลงแล้ว</h3>
+      <ul>
+        <li><strong>แพ็กเกจ Microsoft Store:</strong> คงการจำลองเสมือนของไฟล์และรีจิสทรี Windows ไว้ และยกเว้นเฉพาะ <code>%APPDATA%\MyXterm</code> กับ <code>%LOCALAPPDATA%\MyXterm</code> ตามนโยบาย Store เพื่อให้เซสชันและการตั้งค่าอยู่ในโฟลเดอร์เดียวกับ .msi และ zip ต้องใช้ Windows 11 ส่วน Windows 10 ให้ใช้ .msi, zip หรือแพ็กเกจ winget (APP-102, <a href="https://github.com/adramelech/MyXterm/pull/209">#209</a>)</li>
+      </ul>
+      <h3 id="v0.1.2-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>โฮสต์จาก <code>~/.ssh/config</code> เคยเชื่อมต่อข้าม jump host เมื่อกำหนดด้วย <code>ProxyCommand</code> ในบล็อก wildcard เช่น <code>Host *.lab</code> เหนือบรรทัด <code>Host</code> แรก หรือในบล็อก <code>Match</code> ปัจจุบันประมวลผลแต่ละโฮสต์เช่นเดียวกับ <code>ssh</code> และ <code>ProxyCommand</code> กลายเป็นคำสั่งพร็อกซีของเซสชันที่เรียกใช้โดยไม่ผ่าน shell โฮสต์ที่ MyXterm ไม่แน่ใจในเส้นทางจะไม่ถูกนำเข้า และข้อความแจ้งเมื่อเริ่มจะระบุชื่อ (BUG-103, <a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>)</li>
+        <li>แผงไฟล์ไม่ตามโฟลเดอร์เทอร์มินัลเมื่อ shell ของเซิร์ฟเวอร์ไม่รายงานผ่าน OSC 7 บนเซิร์ฟเวอร์ Linux ปัจจุบันแผงถามเซิร์ฟเวอร์ด้วยคำสั่งแบบอ่านอย่างเดียวที่กำหนดไว้ 1 คำสั่งบนช่องของตัวเอง ทุกครั้งที่กด Enter ขณะเปิดการติดตาม โดยไม่พิมพ์อะไรลงในเทอร์มินัล (BUG-099, <a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>)</li>
+        <li>เซสชันที่นำเข้าจาก MobaXterm ซึ่งใช้ข้อมูลประจำตัวที่บันทึกของ MobaXterm เคยได้รับชื่อผู้ใช้ <code>[name]</code> ปัจจุบันใช้ชื่อข้อมูลประจำตัวเป็นชื่อผู้ใช้ และสรุปการนำเข้าระบุจำนวนเซสชันที่ต้องตรวจสอบ (BUG-100)</li>
+        <li>เมื่อเซิร์ฟเวอร์ปฏิเสธทุกวิธีลงชื่อเข้าใช้ ข้อผิดพลาดจะแสดงชื่อวิธีที่เซิร์ฟเวอร์เสนอในตอนแรกด้วย (<a href="https://github.com/adramelech/MyXterm/issues/208">#208</a>)</li>
+        <li>การตั้งค่า อัปเดต เกี่ยวกับ และหน้าเครื่องมืออื่น เลื่อนด้วยล้อเมาส์ได้ทุกจุดเมื่อเนื้อหาสูงกว่าหน้าต่าง และแสดงแถบเลื่อนบางที่ลากได้ (BUG-098, BUG-110, BUG-123, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>)</li>
+        <li>หน้าเกี่ยวกับและข้อมูลเวอร์ชันที่คัดลอกเคยระบุเรนเดอร์ Metal บนทุก OS ปัจจุบัน Windows ระบุ Direct3D 11 และ Linux ระบุ wgpu (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>)</li>
+        <li>บนหน้าจอขนาดเล็กหรือที่ปรับสเกล เช่น 1366x768 ที่ 125% แถบชื่อเรื่องของหน้าต่างแรกเคยอยู่เหนือขอบบน ทำให้ย้ายหรือปิดหน้าต่างด้วยเมาส์ไม่ได้ ปัจจุบันหน้าต่างแรกมีขนาดไม่เกิน 90% ของพื้นที่ใต้แถบชื่อเรื่อง (BUG-105, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>)</li>
+        <li>ในธีมมืดและคอนทราสต์สูง ปุ่มประเภทในแบบฟอร์ม tunnel และคำบรรยาย "เริ่มเมื่อเปิด MyXterm" เคยเป็นสีดำ ปัจจุบันข้อความที่ไม่มีสีของตัวเองจะใช้สีข้อความของธีมทุกแห่ง (BUG-104, <a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>)</li>
+        <li>RDP ไปยัง Windows Server ที่มีใบอนุญาต Remote Desktop ล้มเหลวด้วย "invalid securityHeaderFlags" ปัจจุบันแท็บ RDP ตอบคำขอตรวจจับอัตโนมัติจากเซิร์ฟเวอร์ระหว่างขั้นตอนใบอนุญาต (BUG-096, <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>)</li>
+        <li>เมื่อใช้ OpenSSH ของระบบ แท็บ SSH อาจปิดพร้อมข้อความ "too long for Unix domain socket" ปัจจุบันโฟลเดอร์ซ็อกเก็ตเหลือพื้นที่สำหรับชื่อชั่วคราวของ OpenSSH (BUG-095, <a href="https://github.com/adramelech/MyXterm/issues/196">#196</a>)</li>
+        <li>อนุกรมบน Windows: ทุกแป้นที่พิมพ์บนพอร์ต COM เคยรอนานถึงครึ่งวินาทีจากการอ่านที่ค้างอยู่ของพอร์ต ทำให้พรอมต์บนบอร์ดดูเหมือนค้าง ปัจจุบันเปิดพอร์ต COM สำหรับ overlapped I/O เพื่อให้อ่านและเขียนพร้อมกัน และพอร์ตที่ว่างจะไม่ปลุกโปรเซส ชื่อพอร์ตอนุกรมบน Windows ต้องเป็นชื่ออุปกรณ์ เช่น <code>COM3</code> (BUG-106, <a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>)</li>
+        <li>การปิดหน้าต่างสุดท้ายด้วยปุ่ม X เคยข้ามสิ่งที่การออกจากแอปดำเนินการ log เซสชันอาจขาดบรรทัดสุดท้ายและส่วนท้ายปิด อัปเดตที่รอการออกจากแอปครั้งถัดไปไม่ถูกติดตั้ง และไฟล์คลิปบอร์ด RDP คงอยู่จนถึงการเริ่มครั้งถัดไป ปัจจุบันการจบแอปทั้งสองวิธีทำงานเหมือนกัน (BUG-111)</li>
+        <li>Shift+ล้อเมาส์เคยไม่ทำอะไรในเทอร์มินัลบน Windows, Linux และเมาส์ Mac ตอนนี้เลื่อนประวัติหน้าจอ (scrollback) ได้อีกครั้ง รวมถึงบน mc หรือ tmux (BUG-116) การเคลื่อนล้อเมาส์ที่รายงานเป็น "not a number" ไม่ทำให้ล้อเมาส์ของบานหน้าต่างเสียอีกต่อไป (BUG-117)</li>
+        <li>แท็บ RDP: Shift, Ctrl, Alt หรือ Win อาจค้างบนคอมพิวเตอร์ระยะไกลหลังพิมพ์อักษรตัวใหญ่ด้วย Caps Lock หรือข้อความจากการพิมพ์อัตโนมัติ การป้อนตามคำบอก หรือเครื่องมืออัตโนมัติ ปัจจุบันปล่อยแป้นปรับเปลี่ยนแต่ละตัวทันทีหลังแป้นนั้น และการคลิกกับหมุนล้อทุกครั้งจะส่งสถานะของแป้นปรับเปลี่ยนที่คุณกดอยู่ไปยังเครื่องระยะไกลก่อน (BUG-121)</li>
+      </ul>
+      <h3 id="v0.1.2-security">ความปลอดภัย</h3>
+      <ul>
+        <li>p521 0.14.1 และ ecdsa 0.17.1 (RUSTSEC-2026-0662): โค้ดลงลายเซ็น P-521 รุ่นก่อนอาจทำให้ private key รั่วไหลเมื่อลงลายเซ็น prehash ขนาด 66 ไบต์ขึ้นไป MyXterm ลงลายเซ็นเฉพาะแฮช SHA-512 (64 ไบต์) ด้วยคีย์ <code>ecdsa-sha2-nistp521</code> จึงไม่เชื่อว่าเข้าเงื่อนไขผิดพลาดนี้</li>
+      </ul>
+
+      <h2 id="v0.1.1">0.1.1</h2>
+      <p class="small muted">7 ธันวาคม 2026 · <a href="/th/news/myxterm-0-1-1-terminal-scrollbar">โพสต์ข่าว</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">รุ่นเผยแพร่ GitHub v0.1.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">รายการฉบับเต็ม</a></p>
+      <p>อัปเดตขนาดเล็กของ 0.1.0: เทอร์มินัลมีแถบเลื่อนและการเลื่อนประวัติด้วยแป้นพิมพ์ แท็บใหม่บน Windows ไม่เริ่มด้วยประวัติว่างอีกต่อไป ปุ่มแถบเลื่อนตามการลากค้าง และแพ็กเกจ Mac รุ่น Intel มาจากเวิร์กโฟลว์เผยแพร่เอง ไม่มีสิ่งอื่นเปลี่ยนสำหรับผู้ใช้</p>
+      <h3 id="v0.1.1-limitations">ข้อจำกัดที่ทราบ</h3>
+      <ul>
+        <li>ข้อจำกัดที่ทราบของ <a href="#v0.1.0-limitations">0.1.0</a> ยังมีผล แพ็กเกจ Mac รุ่น Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) ได้รับการเริ่มใน CI บน Mac รุ่น Intel เท่านั้น ยังไม่ได้ทดสอบด้วยตนเอง แถบเลื่อน Shift+PgUp / Shift+PgDn การลากปุ่มแถบเลื่อน และการแก้แท็บใหม่ครอบคลุมด้วยการทดสอบอัตโนมัติเท่านั้น (การแก้แท็บใหม่รวมคอนโซล Windows จริงใน CI ด้วย) ยังไม่ได้ตรวจสอบด้วยตนเองบน OS ใด</li>
+      </ul>
+      <h3 id="v0.1.1-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li><strong>แถบเลื่อนเทอร์มินัล:</strong> แถบเลื่อนบางที่ขอบขวาของเทอร์มินัลแสดงขณะเลื่อน ขณะมุมมองย้อนกลับ และขณะชี้ที่แถบ แล้วซ่อนหลังประมาณ 1 วินาที ลากเพื่อเลื่อน หรือคลิกแทร็กเพื่อเลื่อนทีละหน้า แถบจะวาดทับเอาต์พุตเพื่อให้เทอร์มินัลคงขนาดเดิม (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>)</li>
+        <li><strong>Shift+PgUp และ Shift+PgDn</strong> เลื่อนทีละหน้าในประวัติหน้าจอ (scrollback) บนทุก OS ในโปรแกรมเต็มหน้าจอ เช่น vim, less และ htop แป้นจะส่งไปยังโปรแกรม และไม่วาดแถบเลื่อน โดยตั้งใจไม่ผูก Shift+Home และ Shift+End เพราะตัวแก้ไขบรรทัด PowerShell (PSReadLine) ใช้แป้นเหล่านี้ (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>)</li>
+        <li><strong>Mac รุ่น Intel:</strong> เวิร์กโฟลว์เผยแพร่บิลด์แพ็กเกจ Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> และ <code>.zip</code>) ควบคู่แพ็กเกจ Apple silicon ลงลายเซ็นและผ่านการรับรองจาก Apple โดยการตรวจสอบอัปเดตไม่ดาวน์โหลดแพ็กเกจของสถาปัตยกรรมอื่น (APP-112) รุ่น v0.1.0 มีไฟล์เหล่านี้แล้ว ซึ่งเพิ่มหลังแท็กจากซอร์สโค้ดเดียวกัน</li>
+      </ul>
+      <h3 id="v0.1.1-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>เอาต์พุตที่ยาวกว่าหนึ่งหน้าจอเคยไม่มีแถบเลื่อน และเข้าถึงประวัติหน้าจอ (scrollback) ได้ด้วยล้อเมาส์หรือแทร็กแพดเท่านั้น (BUG-092, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>)</li>
+        <li>แท็บในเครื่องใหม่บน Windows เคยแสดงแถบเลื่อนเต็มความสูงก่อนมีโปรแกรมใดทำงาน เพราะเทอร์มินัลเก็บแถวว่างในประวัติเมื่อคอนโซลล้างหน้าจอว่างขณะเริ่ม ปัจจุบันทิ้งประวัติที่มีเพียงแถวว่างซึ่งไม่มีโปรแกรมใดเขียน ดังนั้นแท็บใหม่ไม่มีประวัติในทุก OS (BUG-093)</li>
+        <li>การลากปุ่มแถบเลื่อนใหม่เคยไม่ทำงานเมื่อมีการรายงานการขยับตัวชี้โดยไม่มีการกดปุ่มค้าง (อินพุตจากเซสชันเดสก์ท็อประยะไกลและเครื่องมืออัตโนมัติ) เพราะการขยับครั้งแรกดังกล่าวสิ้นสุดการลาก ปัจจุบันปุ่มเลื่อนตามตัวชี้จนกว่าจะปล่อยปุ่ม (BUG-094)</li>
+      </ul>
+
+      <h2 id="v0.1.0">0.1.0</h2>
+      <p class="small muted">รุ่นเสถียรแรก · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0">รุ่นเผยแพร่ GitHub v0.1.0</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">รายการฉบับเต็ม</a></p>
+      <p>ทุกอย่างในรุ่นทดสอบก่อนเผยแพร่ 0.1.0-rc.1 ถึง rc.5 พร้อมการเปลี่ยนแปลงด้านล่าง รุ่นทดสอบจะอัปเดตเป็น 0.1.0 เอง เมื่อติดตั้ง 0.1.0 แล้วจะติดตามรุ่นเสถียร เว้นแต่เปิด <strong>รวมบิลด์พรีวิว</strong> บน Mac ใช้ <code>brew install --cask adramelech/tap/myxterm</code> บน Windows ใช้ <code>scoop install myxterm/myxterm</code> หลัง <code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket</code></p>
+      <h3 id="v0.1.0-limitations">ข้อจำกัดที่ทราบ</h3>
+      <ul>
+        <li>แพ็กเกจ Windows และ Linux ยังไม่ได้ลงลายเซ็นโค้ด Windows SmartScreen เตือนก่อนเริ่มครั้งแรก และแพ็กเกจ Linux ไม่มีลายเซ็น GPG ตรวจสอบทุกไฟล์เทียบกับ <code>SHA256SUMS</code> รุ่น Microsoft Store จะลงลายเซ็นโดย Microsoft เมื่อรายการเผยแพร่แล้ว ขณะนี้ยังอยู่ระหว่างการรับรอง</li>
+        <li>แพ็กเกจ Mac รุ่น Intel (<code>myxterm-macos-x86_64-v0.1.0.dmg</code> เพิ่มในรุ่นเผยแพร่ภายหลังจากซอร์สโค้ดเดียวกัน) ได้รับการเริ่มใน CI บน Mac รุ่น Intel เท่านั้น ยังไม่ได้ทดสอบด้วยตนเอง</li>
+        <li>ยังไม่มีการตรวจสอบความปลอดภัยโดยมนุษย์หรือบุคคลที่สาม (<a href="/th/docs/security">แบบจำลองความปลอดภัย</a>)</li>
+        <li>X11 forwarding รองรับบางส่วน (SSH-018): ตรวจสอบกับ Xvfb ใน CI และจาก macOS พร้อม XQuartz แต่ยังไม่ได้ตรวจสอบกับเดสก์ท็อป Xorg หรือ XWayland, VcXsrv, X410 หรือ WSLg หรือจากไคลเอนต์ Windows</li>
+        <li>RDP ไปยัง Linux: ไคลเอนต์ในตัวยังไม่มีไปป์ไลน์กราฟิก (MS-RDPEGFX) ดังนั้น GNOME Remote Desktop ซึ่งเป็นเซิร์ฟเวอร์ RDP เริ่มต้นของ Ubuntu ปัจจุบันจะปิดการเชื่อมต่อหลังลงชื่อเข้าใช้ ส่วน xrdp และเซิร์ฟเวอร์ Windows ทำงานได้</li>
+        <li>ระบบป้อนข้อมูล: มีแผนรองรับการประกอบอักขระของภาษาญี่ปุ่น จีน และระบบป้อนข้อมูลอื่นในเทอร์มินัล (TERM-012) และยังไม่ได้ทดสอบบน Linux</li>
+        <li>ช่องรหัสผ่าน passphrase และข้อมูลลับไม่รองรับการประกอบอักขระผ่านระบบป้อนข้อมูล ให้สลับเป็นแป้นพิมพ์รูปแบบละตินเพื่อพิมพ์</li>
+        <li>พรอมต์ shell ที่กว้างกว่าบานหน้าต่างอาจถูก bash และ zsh วาดใหม่ผิดปกติหลังปรับขนาด เช่นเดียวกับเทอร์มินัลอื่นที่จัดบรรทัดใหม่ การใช้พรอมต์สั้นลงหรือบานหน้าต่างกว้างขึ้นช่วยป้องกันได้</li>
+        <li>การซูมเทอร์มินัล (<kbd>⌘+</kbd>/<kbd>⌘−</kbd> บน macOS, <kbd>Ctrl+=</kbd>/<kbd>Ctrl+−</kbd> บน Windows และ Linux) ใช้กับแท็บที่เปิดอยู่และไม่จดจำหลังเริ่มใหม่ มีแผนบันทึกขนาดฟอนต์เริ่มต้น</li>
+        <li>บน Windows และ Linux แป้นพิมพ์ลัดที่ใช้ Shift และแป้นเครื่องหมายวรรคตอนตรงตามรูปแบบ US หาก Shift+, ไม่ใช่ <code>&lt;</code> (เช่น ภาษาเยอรมัน) <kbd>Ctrl+Shift+,</kbd> จะไม่เปิดการตั้งค่า ให้ใช้เมนูหรือแผงคำสั่ง (BUG-047)</li>
+        <li>การติดตั้งอัปเดตจากภายในแอปยังไม่ได้รับการทดสอบบนสำเนาที่ติดตั้งจริง</li>
+      </ul>
+      <h3 id="v0.1.0-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li><strong>อัปเดตรหัสผ่านที่บันทึกไว้และถูกปฏิเสธ:</strong> เมื่อเซิร์ฟเวอร์ปฏิเสธรหัสผ่านที่บันทึกของเซสชัน การ์ดลงชื่อเข้าใช้จะเสนอให้เก็บรหัสใหม่หลังลงชื่อเข้าใช้สำเร็จ <strong>เปลี่ยนรหัสผ่านที่บันทึกไว้…</strong> อยู่ในเมนูแท็บและโครงสร้างเซสชัน (VAULT-101)</li>
+        <li><strong>สภาพแวดล้อมแบบกำหนดเอง:</strong> เซสชันสามารถมีชื่อสภาพแวดล้อมของตัวเอง ชื่อที่หมายถึง production จะนับเป็น PROD (SESS-002)</li>
+        <li><strong>การแยกที่ปรับขนาดได้:</strong> ลากเส้นระหว่างบานหน้าต่าง 2 บานเพื่อปรับขนาด แถบของแต่ละบานมีปุ่มแยกและปิด (TERM-004)</li>
+        <li><strong>ติดตั้งด้วย Scoop บน Windows:</strong> <code>scoop install myxterm/myxterm</code> จาก bucket ของโครงการเอง (UPD-002)</li>
+      </ul>
+      <h3 id="v0.1.0-security">ความปลอดภัย</h3>
+      <ul>
+        <li>การพิมพ์ไม่สามารถเชื่อถือ SSH host key ได้อีกต่อไป การ์ด <q>host key ใหม่</q> ไม่รับโฟกัสแป้นพิมพ์ขณะที่คุณพิมพ์</li>
+        <li>รหัสผ่านที่พิมพ์ในแบบฟอร์มของ MyXterm เองจะผ่านช่องที่ปลอดภัยเท่านั้น ไม่ผ่านช่องข้อความทั่วไป</li>
+        <li>RDP: ไฟล์ใบรับรองที่เชื่อถือซึ่งอ่านไม่ได้จะไม่นับเป็น <q>ไม่มีสิ่งที่ปักหมุด</q> ขนาดไฟล์ที่เซิร์ฟเวอร์ระบุไม่สามารถเกินข้อจำกัดคลิปบอร์ด และการตัดการเชื่อมต่อจะหยุดอินพุตที่ยังรอส่ง</li>
+        <li>ข้อมูลลับสำหรับลงลายเซ็นในเวิร์กโฟลว์เผยแพร่ไม่ไปถึงงานที่คอมไพล์โค้ด</li>
+      </ul>
+      <h3 id="v0.1.0-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>แผ่นยืนยัน <q>ปิดอยู่ดีหรือไม่</q> ระบุชื่อแท็บที่ขอปิดและปิดเฉพาะแท็บนั้น ก่อนหน้านี้แท็บเทอร์มินัลอาจใช้คีย์ภายในเดียวกับแท็บอื่น เช่น <strong>เกี่ยวกับ</strong> ทำให้แผ่นยืนยัน เมนูแท็บ หรือการลากมีผลกับแท็บอื่น (BUG-091)</li>
+        <li>ช่องรหัสผ่านเก็บตรงตามที่พิมพ์ รวมถึงข้อความจาก Dictation และเครื่องมือป้อนข้อมูลอื่นบน macOS และช่องคู่ <q>พิมพ์อีกครั้ง</q> ทุกคู่จะปฏิเสธข้อมูลที่ต่างกัน (BUG-088)</li>
+        <li>ข้อมูลประจำตัว: <q>ใช้โดย N เซสชัน</q> นับทุกเซสชันที่ใช้ข้อมูลประจำตัวนั้น และหน้าพอดีกับหน้าต่างแคบ (BUG-089, BUG-090)</li>
+        <li>เอนจิน SSH ในตัวเก็บข้อความที่พิมพ์ขณะแท็บกำลังเชื่อมต่อ <strong>เปิดทั้งหมด</strong> เชื่อมต่อแท็บที่ล้มเหลวใหม่ บานหน้าต่างวาดใหม่ครบหลังเปลี่ยนเลย์เอาต์การแยก และหมายเหตุการวาง PROD ไม่ถูกตัดเมื่อแผงไฟล์เปิดอยู่ (BUG-083 ถึง BUG-087)</li>
+        <li>อักขระ AltGr (รูปแบบเยอรมัน ฝรั่งเศส โปแลนด์ และอื่น ๆ) ในเทอร์มินัลบน Windows ยังไม่ได้ตรวจสอบบนเครื่อง Windows จริง</li>
+        <li>การตรวจสอบอัปเดตแจ้งสิ่งที่เกิดขึ้น <strong>เริ่มใหม่ตอนนี้</strong> และ <strong>ออก</strong> จะถามก่อนขณะที่ tunnel หรือการถ่ายโอนไฟล์กำลังทำงาน</li>
+        <li><strong>เปิดทั้งหมด</strong> เชื่อมต่อแท็บที่รอของเซสชันเดียวกันด้วย ไม่สลับไปยังแท็บ RDP และไม่ทำให้คอมพิวเตอร์ตื่นค้างขณะรอการลงชื่อเข้าใช้อีกต่อไป</li>
+        <li>มาตรการป้องกัน PROD ตามการแก้ไขเซสชันขณะที่แท็บยังเปิดอยู่</li>
+        <li>แถบชื่อเรื่อง Windows ตามธีม MyXterm โหมดพกพาบน macOS ใช้ PageUp และ PageDown ในหน้าโฮสต์ได้ แป้นพิมพ์ส่งไปยังแท็บที่เปิดด้วยการดับเบิลคลิก</li>
+        <li>การ์ดลงชื่อเข้าใช้ RDP: <kbd>Tab</kbd> และ <kbd>Shift+Tab</kbd> เลื่อนไปทั่วทั้งการ์ด รวมถึงช่องทำเครื่องหมายและปุ่ม (BUG-082)</li>
+        <li>Windows และ Linux: ไม่มีแป้นพิมพ์ลัดที่ต้องใช้ Alt และ Shift พร้อมกันอีกต่อไป ทุกแป้นพิมพ์ลัดจึงทำงานได้เมื่อ Alt+Shift ใช้สลับรูปแบบแป้นพิมพ์ (BUG-048) แยกไปทางขวาและแยกลงล่างใช้ <kbd>Ctrl+Shift+D</kbd> และ <kbd>Ctrl+Shift+S</kbd> ตามลำดับ ยังไม่ได้ตรวจสอบด้วยตนเองบน Windows หรือ Linux</li>
+      </ul>
+      <h3 id="v0.1.0-performance">ประสิทธิภาพ</h3>
+      <ul>
+        <li>เอาต์พุตเร็วไม่จัดคิวการปลุกหนึ่งครั้งต่อแต่ละส่วนอีกต่อไป และหน้าโฮสต์กับแผงคำสั่งยังรวดเร็วเมื่อมีเซสชันที่บันทึก 10,000 เซสชัน</li>
+      </ul>
+
+      <h2 id="v0.1.0-rc.5">0.1.0-rc.5</h2>
+      <p class="small muted">เผยแพร่ <time datetime="2026-12-04">4 ธันวาคม 2026</time> · <a href="/th/news/release-candidate-5">โพสต์ข่าว</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.5">รุ่นเผยแพร่ GitHub v0.1.0-rc.5</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc5---2026-12-04">รายการฉบับเต็ม</a></p>
+      <h3 id="rc5-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>Windows และ Linux: <kbd>Ctrl+Shift+,</kbd> เปิดการตั้งค่า และ <kbd>Alt+Shift+=</kbd> กับ <kbd>Alt+Shift+-</kbd> แยกบานหน้าต่าง</li>
+        <li>log เซสชันแบบข้อความธรรมดาเก็บคำสั่งที่กว้างกว่าบานหน้าต่างไว้ในบรรทัดเดียว</li>
+        <li>การตรวจสอบอัปเดต: รุ่นทดสอบก่อนเผยแพร่ค้นพบรุ่นทดสอบที่ใหม่กว่าเป็นค่าเริ่มต้น เลือกเวอร์ชันที่ลงลายเซ็นสูงสุด และบน Linux สำเนา <code>.tar.gz</code> จะไม่ถูกเข้าใจผิดว่าเป็นการติดตั้ง <code>.deb</code> อีกต่อไป</li>
+      </ul>
+      <h3 id="rc5-changed">เปลี่ยนแปลงแล้ว</h3>
+      <ul>
+        <li>log แบบข้อความธรรมดาในโหมด <strong>ไฟล์ใหม่</strong> มีบรรทัดส่วนหัวและส่วนท้ายที่ระบุเซสชัน โฮสต์ และเวลา</li>
+      </ul>
+      <h3 id="rc5-known">ปัญหาที่ทราบ</h3>
+      <ul>
+        <li>ด้วยการตั้งค่าเริ่มต้น 0.1.0-rc.1 ถึง rc.4 จะไม่ได้รับการแจ้งเกี่ยวกับ rc.5 ให้ดาวน์โหลดเอง 1 ครั้ง</li>
+        <li>เมื่อ Alt+Shift ใช้สลับรูปแบบแป้นพิมพ์ จะกดแป้นพิมพ์ลัดที่มี Alt และ Shift ไม่ได้ (BUG-048) รูปแบบแป้นพิมพ์ลัดใหม่ยึดรูปแบบ US</li>
+      </ul>
+
+      <h2 id="v0.1.0-rc.4">0.1.0-rc.4</h2>
+      <p class="small muted">เผยแพร่ <time datetime="2026-12-04">4 ธันวาคม 2026</time> · <a href="/th/news/release-candidate-4">โพสต์ข่าว</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.4">รุ่นเผยแพร่ GitHub v0.1.0-rc.4</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc4---2026-12-04">รายการฉบับเต็ม</a></p>
+      <h3 id="rc4-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>แท็บหลายสิบแท็บไม่ล้มเหลวด้วย <q>Too many open files</q> อีกต่อไป บน macOS และ Linux MyXterm เพิ่มขีดจำกัดไฟล์เปิดของตัวเองเมื่อเริ่ม</li>
+        <li><strong>เปิดทั้งหมด</strong> ลงชื่อเข้าใช้ครั้งละ 4 โฮสต์ และพักส่วนที่เหลือหลังลงชื่อเข้าใช้ล้มเหลว</li>
+      </ul>
+      <h3 id="rc4-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li><code>MYXTERM_DEBUG_FDS=1</code> แสดงขีดจำกัดไฟล์เปิดก่อนและหลังเพิ่ม สำหรับรายงานบั๊ก</li>
+      </ul>
+      <h3 id="rc4-known">ปัญหาที่ทราบ แก้ไขแล้วใน 0.1.0-rc.5</h3>
+      <ul>
+        <li>แป้นพิมพ์ลัด <kbd>Ctrl+Shift</kbd> และ <kbd>Alt+Shift</kbd> บางตัวไม่ทำงานบน Windows และ Linux คำสั่งยาวแสดงเพี้ยนใน log ข้อความธรรมดา รุ่นทดสอบก่อนเผยแพร่ไม่พบรุ่นทดสอบที่ใหม่กว่าด้วยการตั้งค่าเริ่มต้น</li>
+      </ul>
+
+      <h2 id="v0.1.0-rc.3">0.1.0-rc.3</h2>
+      <p class="small muted">เผยแพร่ <time datetime="2026-12-04">4 ธันวาคม 2026</time> · <a href="/th/news/release-candidate-3">โพสต์ข่าว</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.3">รุ่นเผยแพร่ GitHub v0.1.0-rc.3</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc3---2026-12-04">รายการฉบับเต็ม</a></p>
+      <h3 id="rc3-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>เชื่อมต่อเซสชัน PROD ใหม่ต้องกด 2 ครั้ง และ <kbd>Enter</kbd> อย่างเดียวไม่เชื่อมต่อ PROD ใหม่</li>
+        <li><kbd>Tab</kbd> เข้าถึงทุกช่องของ <strong>เซสชันใหม่</strong> จึงสร้างเซสชันได้โดยไม่ต้องใช้เมาส์</li>
+        <li>การ์ดไฟล์ขัดแย้งระบุ <code>user@host:port</code> และ <kbd>Esc</kbd> เลือกคำตอบที่ปลอดภัย</li>
+        <li>การเอาป้าย PROD ออกจากเซสชันจะถามให้เห็นชัดเจน (<strong>ยืนยันการบันทึก</strong>) และการปิด shell ในเครื่องที่มีโปรแกรมทำงานอยู่จะถามอีกครั้ง</li>
+        <li>คอนทราสต์สูง: สีเทอร์มินัลทุกสีมีอัตราส่วนอย่างน้อย 7:1 การเปลี่ยนชื่อเซสชันสามารถเลิกทำได้</li>
+      </ul>
+      <h3 id="rc3-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li><strong>เปิดแท็บที่ปิดอีกครั้ง</strong> ในเมนูแท็บ และแสดงสรุปก่อนนำเข้าจะเขียนข้อมูลใด</li>
+      </ul>
+      <h3 id="rc3-known">ปัญหาที่ทราบ แก้ไขแล้วใน 0.1.0-rc.4</h3>
+      <ul>
+        <li><strong>เปิดทั้งหมด</strong> เริ่มทุกการเชื่อมต่อพร้อมกัน และเมื่อเปิดประมาณ 47 แท็บบน macOS แท็บใหม่อาจล้มเหลวด้วย <q>Too many open files</q></li>
+      </ul>
+
+      <h2 id="v0.1.0-rc.2">0.1.0-rc.2</h2>
+      <p class="small muted">เผยแพร่ <time datetime="2026-12-04">4 ธันวาคม 2026</time> · <a href="/th/news/release-candidate-2">โพสต์ข่าว</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2">รุ่นเผยแพร่ GitHub v0.1.0-rc.2</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc2---2026-12-04">รายการฉบับเต็ม</a></p>
+      <h3 id="rc2-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li>ป้ายสภาพแวดล้อมของคุณเอง แต่ละป้ายมีสีและตัวเลือก <strong>ปฏิบัติเหมือน production</strong> ซึ่งเปิดมาตรการป้องกัน PROD ทั้งหมด</li>
+        <li><strong>เปลี่ยนรหัสผ่าน…</strong> และ <strong>ลืมรหัสผ่าน</strong> สำหรับรหัสผ่านที่บันทึกในตัวแก้ไขเซสชัน</li>
+        <li>ใช้ Option เป็น Meta บน macOS และ Alt เป็น Meta บน Windows และ Linux ปิดเป็นค่าเริ่มต้น</li>
+      </ul>
+      <h3 id="rc2-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>การป้องกันการวาง PROD: ข้อความที่วางซึ่งมีการขึ้นบรรทัดใหม่จะถามก่อน รวมถึงคำสั่งหนึ่งบรรทัดที่ลงท้ายด้วยการขึ้นบรรทัดใหม่</li>
+        <li><strong>จำรหัสผ่านนี้</strong> ทำงานได้หลังพิมพ์ผิด</li>
+        <li>RDP: ไม่มีเดสก์ท็อปสีดำหลังปรับขนาด ไฟล์คลิปบอร์ดขนาดใหญ่มาถึงพร้อมแสดงความคืบหน้า และชื่อผู้ใช้ที่มีช่องว่างทำงานได้</li>
+        <li><kbd>Shift+F10</kbd> ส่งไปยังโปรแกรมในเทอร์มินัล</li>
+      </ul>
+      <h3 id="rc2-known">ปัญหาที่ทราบ แก้ไขแล้วใน 0.1.0-rc.3</h3>
+      <ul>
+        <li>การปิดแท็บ shell ในเครื่องอาจข้ามคำถามขณะที่โปรแกรมทำงาน กดเชื่อมต่อใหม่ครั้งเดียวจะเชื่อมต่อเซสชัน PROD ใหม่ <kbd>Tab</kbd> ข้ามช่องใน <strong>เซสชันใหม่</strong></li>
+      </ul>
+
+      <h2 id="v0.1.0-rc.1">0.1.0-rc.1</h2>
+      <p class="small muted">เผยแพร่ <time datetime="2026-12-03">3 ธันวาคม 2026</time> · <a href="/th/news/release-candidate-1">โพสต์ข่าว</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1">รุ่นเผยแพร่ GitHub v0.1.0-rc.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc1---2026-12-03">รายการฉบับเต็ม</a></p>
+      <p>รุ่นทดสอบก่อนเผยแพร่แรก รวมทุกอย่างที่พัฒนาก่อนหน้านั้นซึ่งระบุใน <a href="#before-rc1">ก่อนรุ่นทดสอบก่อนเผยแพร่แรก</a> ด้านล่าง พร้อมการเปลี่ยนแปลงในส่วนนี้</p>
+      <h3 id="rc1-added">เพิ่มแล้ว</h3>
+      <ul>
+        <li>แพ็กเกจ: แอป Mac ที่ลงลายเซ็นและผ่านการรับรองจาก Apple (<code>.dmg</code>, <code>.zip</code>, Homebrew cask), <code>.msi</code> และ <code>.zip</code> แบบพกพาสำหรับ Windows และ <code>.deb</code>, <code>.rpm</code>, AppImage และ <code>.tar.gz</code> สำหรับ Linux พร้อม <code>SHA256SUMS</code></li>
+        <li>พื้นที่ทำงาน: บันทึกแท็บ การแยก และชื่อเรื่องตามชื่อพื้นที่แล้วเปิดอีกครั้ง เลือกคืนค่าเซสชันล่าสุดเมื่อเริ่มได้</li>
+        <li>RDP ในแท็บในตัว พร้อมคัดลอกและวางข้อความกับไฟล์</li>
+        <li>คัดลอกเมื่อเลือกและวางด้วยปุ่มเมาส์ (ปิดทั้งคู่เป็นค่าเริ่มต้น) รายงานโปรแกรมหยุดทำงานที่อยู่บนคอมพิวเตอร์ของคุณ และประกาศอัปเดตที่ลงลายเซ็น</li>
+      </ul>
+      <h3 id="rc1-fixed">แก้ไขแล้ว</h3>
+      <ul>
+        <li>การควบคุมการไหลของ SSH: เซิร์ฟเวอร์ที่ส่งข้อมูลเร็วไม่ทำให้เอนจินในตัวปิดช่องอีกต่อไป</li>
+        <li>ไฟล์ที่บันทึกยังคงอยู่เมื่อโปรแกรมหยุดทำงานกลางการบันทึก การบันทึกข้อมูลประจำตัวไม่ทำให้หน้าต่างค้างบน macOS อีกต่อไป</li>
+        <li>กล่องโต้ตอบ PROD ทำงานได้ครบด้วยแป้นพิมพ์ แพ็กเกจ Linux แบบพกพาเริ่มได้</li>
+      </ul>
+      <h3 id="rc1-known">ปัญหาที่ทราบ แก้ไขแล้วใน 0.1.0-rc.2</h3>
+      <ul>
+        <li>ยังไม่มีป้ายสภาพแวดล้อมแบบกำหนดเองและวิธีเปลี่ยนรหัสผ่านที่บันทึก การป้องกันการวาง PROD ปล่อยให้คำสั่งหนึ่งที่ลงท้ายด้วยการขึ้นบรรทัดใหม่ผ่าน การปรับขนาด RDP ไฟล์คลิปบอร์ดขนาดใหญ่ และชื่อผู้ใช้ที่มีช่องว่างล้มเหลว</li>
+      </ul>
+
+      <h2 id="before-rc1">ก่อนรุ่นทดสอบก่อนเผยแพร่แรก</h2>
+      <p data-i18n="fact" class="doc-meta">รายการด้านล่างมาจาก <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> ณ commit <code>d3c5c87</code> เมื่อ 1 ธันวาคม 2026 ก่อน 0.1.0-rc.1 2 วัน ทั้งหมดอยู่ใน 0.1.0-rc.1</p>
+<p>บันทึกการเปลี่ยนแปลงสำคัญทั้งหมดไว้ที่นี่ รูปแบบ: <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>; การกำหนดเวอร์ชัน: <a href="https://semver.org/">SemVer</a></p>
+<h3 id="added">เพิ่มแล้ว</h3>
+<ul>
+<li><strong>การถ่ายโอนไฟล์ ZMODEM ในเทอร์มินัล (XFER-101, บางส่วน)</strong>: เรียกใช้ <code>sz file</code> บนเซิร์ฟเวอร์ สวิตช์ หรือคอนโซลอนุกรม แล้ว MyXterm เสนอให้รับในบานหน้าต่าง เรียกใช้ <code>rz</code> แล้วจะเสนอให้ส่งไฟล์ที่คุณเลือก ทำงานผ่านสตรีมไบต์ของเทอร์มินัลเอง (SSH บนเอนจินทั้งสอง telnet อนุกรม shell ในเครื่องบน macOS และ Linux) จึงไม่ต้องใช้ SFTP รวมถึงเมื่อผ่าน jump host ไม่บันทึกหรืออ่านอะไรจนกว่าจะยอมรับ บนเซสชัน PROD ปุ่มต้องกดครั้งที่ 2 ไฟล์ที่รับไปยัง Downloads (หรือโฟลเดอร์ที่เลือก) ภายใต้ชื่อที่ปลอดภัย (ไม่มีพาธ อักขระควบคุมหรือ bidi และชื่ออุปกรณ์) ไม่แทนที่ไฟล์เดิม (<code>name (1).ext</code>) เขียนลงไฟล์ชั่วคราวก่อน ทำเครื่องหมายว่าดาวน์โหลด (macOS quarantine, Windows Mark of the Web) ไม่กำหนดบิตเรียกใช้ และแสดงรายการพร้อม SHA-256 แถบความคืบหน้าแสดงไฟล์ จำนวนไบต์ และความเร็ว Ctrl+C หรือยกเลิกหยุดการถ่ายโอน สั่งโปรแกรมระยะไกลหยุด ลบไฟล์บางส่วน และคืนเทอร์มินัล ไม่วาดไบต์ของโปรโตคอล และไม่ส่งการพิมพ์ขณะถ่ายโอน ส่วนหัวที่เพียงพิมพ์ออกมา (<code>cat</code> ของข้อมูลที่จับไว้) จะไม่เสนอการถ่ายโอน การอัปโหลดจะ escape อักขระที่ <code>ssh</code> และ <code>telnet</code> ถือเป็นคำสั่ง เผื่อไคลเอนต์ในลำดับการเชื่อมต่อจะดำเนินการกับอักขระเหล่านั้น ยังไม่มี: XMODEM/YMODEM, shell ในเครื่องบน Windows และบรรทัดต่อไฟล์ใน log เซสชัน ยังไม่ได้ตรวจสอบ telnet และการ์ดบนหน้าจอ <code>docs/user/ZMODEM.md</code>
+</li>
+<li><strong>การบันทึก log แยกตามเซสชันและบันทึกเอาต์พุต (TERM-014)</strong>: เซสชัน SSH, Telnet, Serial, Mosh และ Local มีแท็บ <strong>การบันทึก log</strong> ในตัวแก้ไขเซสชัน: บันทึกอัตโนมัติ (ตามการตั้งค่าแอป / เสมอ / ไม่เลย; ไม่เลยจะหยุดเฉพาะการเริ่มอัตโนมัติ) โฟลเดอร์ (ภายในโฟลเดอร์ log ของแอปหรือพาธเต็ม; เลือก…) เทมเพลตชื่อไฟล์พร้อมตัวอย่างสดของไฟล์ที่การเชื่อมต่อครั้งถัดไปจะเขียน และคำสั่ง <strong>แปลงรหัส PuTTY</strong> (<code>&amp;H &amp;Y &amp;M &amp;D &amp;T &amp;P</code>) หากมีไฟล์อยู่แล้ว (ไฟล์ใหม่พร้อมหมายเลข / ต่อท้าย) รูปแบบ (ข้อความธรรมดา / ไบต์ดิบ) และเวลาประทับ ทุกช่องสามารถคง "ตามการตั้งค่าแอป" มีตัวแทนค่าใหม่ <code>{port}</code> <code>{year}</code> <code>{month}</code> <code>{day}</code> ชื่อ log ลงท้ายด้วย <code>.log</code> หรือ <code>.txt</code> เสมอ การตั้งค่า › การบันทึก log เพิ่ม "หากมีไฟล์ log อยู่แล้ว" และ "บรรทัดส่วนหัวและส่วนท้าย" (log ข้อความธรรมดา: เซสชัน โฮสต์ เวลาเริ่ม/สิ้นสุด เปิดสำหรับ log แบบต่อท้าย) การต่อท้ายดำเนินต่อเฉพาะไฟล์ปกติที่คุณเป็นเจ้าของ มีลิงก์เดียว ผู้อื่นเขียนไม่ได้ ไม่ผ่านลิงก์ ไม่ใช้ไฟล์เดียวกับ 2 บานหน้าต่าง และการเชื่อมต่อใหม่หรือลองอีกครั้งใช้ไฟล์เดิมต่อ ไม่มีตัวเลือกเขียนทับ บนเซสชัน PROD การปิด log อัตโนมัติหรือย้ายหรือเปลี่ยนชื่อ log จะขอให้กดบันทึกครั้งที่ 2 เซสชันที่นำเข้าไม่สามารถชี้ log ออกนอกโฟลเดอร์ log หรือต่อท้ายได้ <strong>แก้ไข › บันทึกเอาต์พุตลงไฟล์…</strong> และ <strong>บันทึกเอาต์พุตเป็น HTML…</strong> (คงสีไว้ ไม่มีสคริปต์ ลิงก์ หรือการโหลดจากเครือข่าย บังคับข้อความซ้ายไปขวา) และ <strong>บันทึกหน้าจอที่มองเห็นลงไฟล์…</strong> ในแผงคำสั่ง บันทึกประวัติหน้าจอหรือหน้าจอตามต้องการ โดยจับสำเนาเมื่อเลือกคำสั่ง เขียนลงไฟล์ชั่วคราวส่วนตัวแล้วเปลี่ยนชื่อไปยังตำแหน่งจริง และข้อความระบุจำนวนบรรทัด โฮสต์ และพาธ การส่งออกของเรียกใช้คำสั่งบนหลายโฮสต์ใช้การบันทึกปลอดภัยแบบเดียวกัน <code>docs/user/SESSION_LOGS.md</code> ยังไม่ได้ตรวจสอบบนหน้าจอ การต่อท้ายและบันทึกบน Windows ยังไม่ได้ตรวจสอบขณะทำงาน
+</li>
+<li><strong>ไฮเปอร์ลิงก์เทอร์มินัล (OSC 8) และเครื่องหมายคำสั่ง (OSC 133) (TERM-008, TERM-010, บางส่วน)</strong>: ลิงก์ที่โปรแกรมพิมพ์ด้วย OSC 8 (<code>ls --hyperlink</code>, <code>gcc</code>, <code>systemd</code>, <code>git</code>) จะมีเส้นใต้เมื่อชี้ และป้ายด้านล่างบานหน้าต่างแสดงที่อยู่จริงโดยใช้ตัวหนากับโฮสต์ก่อนเปิดสิ่งใด (ข้อความที่มองเห็นอาจเป็นอะไรก็ได้) ⌘-คลิก (Ctrl-คลิกบน Windows และ Linux) เปิดเว็บลิงก์โดยตรง เว้นแต่ข้อความระบุโฮสต์อื่นหรือที่อยู่ซ่อนโฮสต์ (<code>good.com@evil.example</code>); ลิงก์ mailto:, ssh:, sftp:, ftp:, tel:, telnet:, rdp: และ vnc: เปิดหลังการ์ดแสดงที่อยู่เต็ม (Enter) ประเภทที่ไม่รู้จักเสนอคัดลอกก่อน (O เปิดด้วยตัวจัดการของระบบ ไม่มี Enter); ลิงก์ file: จะแสดงไฟล์บนคอมพิวเตอร์นี้ใน Finder / ตัวจัดการไฟล์เท่านั้น และเฉพาะจาก shell ในเครื่อง; javascript:, data:, ms-*, smb: และประเภทคล้ายกันไม่เปิดเลย "ลิงก์บนหน้าจอ…" ในแผงคำสั่งให้เข้าถึงด้วยแป้นพิมพ์ (Tab, Enter, C เพื่อคัดลอก) เมื่อผสาน shell (OSC 133 เช่นจาก fish หรือสคริปต์ผสาน bash/zsh) ⌘↑ / ⌘↓ (Ctrl+Shift+PgUp / PgDn) กระโดดระหว่างพรอมต์ พรอมต์ของคำสั่งที่ล้มเหลวมีสี่เหลี่ยมแดงเล็กในขอบ และ "คัดลอกเอาต์พุตคำสั่งล่าสุด" อยู่ในแผงคำสั่ง เทอร์มินัลยังอยู่ในโหมดคลาสสิก (ไม่มีบล็อกคำสั่ง) เบื้องหลัง MyXterm กรองคำสั่งระบบปฏิบัติการเองก่อนตัวแยกวิเคราะห์บน shell ในเครื่อง (macOS, Linux) และเซสชัน SSH, telnet และอนุกรม โดยจำกัดความยาวที่อยู่ลิงก์และเก็บในตารางที่มีขอบเขต OSC ที่ยาวเกินจะถูกตัด และเครื่องหมายติดไปกับบรรทัดผ่านการเลื่อน การปรับขนาด และขีดจำกัดประวัติหน้าจอ สำเนาและบันทึกข้อความจะไม่มีเครื่องหมายเหล่านั้น <code>MYXTERM_PTY_PARSER=alacritty</code> สลับ shell ในเครื่องกลับไปใช้ตัวแยกวิเคราะห์ก่อนหน้านี้เป็นเวลา 1 รุ่น ยังไม่มี: shell ในเครื่อง Windows (ไม่มีตัวกรอง ไม่มีเครื่องหมาย แต่ลิงก์ยังผ่านการตรวจสอบเมื่อคลิกเช่นเดียวกัน) ยังไม่ได้ตรวจสอบบนหน้าจอ
+</li>
+<li><strong>เมนูแท็บ (TERM-003, บางส่วน)</strong>: คลิกขวาที่แท็บเพื่อแสดงการทำงาน หรือกด Shift+F10 หรือแป้น Menu บนแท็บที่มีโฟกัส หรือเลือก "การทำงานของแท็บ…" ในแผงคำสั่ง (ทางเข้าจากเทอร์มินัลที่ Shift+F10 เป็นของ shell) แต่ละแท็บมีเฉพาะสิ่งที่ใช้ได้: เชื่อมต่อใหม่ (เฉพาะเมื่อการเชื่อมต่อของบานหน้าต่างหลุด บาน PROD ถาม 2 ครั้งเช่นเดียวกับแถบเชื่อมต่อใหม่) · ทำซ้ำแท็บ (shell ในเครื่องแบบธรรมดาเปิดในโฟลเดอร์ล่าสุดที่รายงาน) · เปลี่ยนชื่อแท็บ… (ในแท็บเอง รวม ⌘⇧R บน macOS, Ctrl+Shift+F2 บน Windows และ Linux และ F2 บนแท็บที่มีโฟกัส: Enter เก็บชื่อ Esc ยกเลิก ชื่อว่างคืนค่าอัตโนมัติ ชื่อคงอยู่ตราบใดที่แท็บยังอยู่) · ย้ายแท็บ › (ซ้าย/ขวา) · แก้ไขเซสชัน… · เปิดไฟล์ (SFTP) สำหรับแท็บ SSH · แยกไปทางขวา · คัดลอกที่อยู่โฮสต์ · คัดลอกคำสั่ง SSH · ตัดการเชื่อมต่อ · ปิดแท็บ · ปิดแท็บอื่น › (ทั้งหมดที่เหลือ ทางซ้าย ทางขวา) แท็บ RDP มีเปลี่ยนชื่อ แก้ไขเซสชัน คัดลอกที่อยู่โฮสต์ ตัดการเชื่อมต่อ และคำสั่งปิด ส่วน Commander และแท็บเครื่องมือมีเฉพาะคำสั่งปิด <strong>ตัดการเชื่อมต่อ</strong> ยุติเซสชันระยะไกลของแท็บแต่เก็บแท็บพร้อมเอาต์พุตและแถบเชื่อมต่อใหม่ ("คุณตัดการเชื่อมต่อแล้ว กด R หรือคลิกเชื่อมต่อใหม่เพื่อเชื่อมต่ออีกครั้ง") ไม่มีสิ่งใดเชื่อมต่อใหม่เอง และการพิมพ์ในบานหน้าต่างไม่ทำอะไร เฉพาะ R หรือปุ่มที่เชื่อมต่อใหม่ (PROD ถาม 2 ครั้ง) หากสิ่งอื่นใช้การเชื่อมต่อ (แผงไฟล์ แท็บ Commander การถ่ายโอนหรือการดำเนินการไฟล์ที่กำลังทำงาน) เมื่อแท็บมีเซสชันทำงานมากกว่า 1 เซสชัน หรือเป็น PROD จะมีการยืนยัน 1 ครั้งที่ระบุโฮสต์และสิ่งที่จะหยุดอย่างเจาะจง มิฉะนั้นจะตัดการเชื่อมต่อทันที การถ่ายโอนที่กำลังทำงานถูกยกเลิกและลบไฟล์บางส่วน แผงไฟล์แจ้งว่าตัดการเชื่อมต่อแล้วและเริ่มใหม่เมื่อเทอร์มินัลเชื่อมต่อใหม่ เมื่อใช้ ssh ของระบบ การเชื่อมต่อเข้าสู่ระบบที่แชร์จะปิดด้วยเมื่อไม่มีแท็บเปิดอื่นใช้งาน แถวที่ไม่สามารถเรียกใช้ได้ในขณะนั้นเป็นสีเทาและระบุเหตุผล (รวมจากแป้นพิมพ์) ทุกการปิดผ่านการยืนยัน ซึ่งปัจจุบันระบุชื่อโฮสต์ PROD ทุกตัวเสมอ (แสดงลำดับแรกและไม่รวมไว้ใน "และอีก N รายการ") และระบุเมื่อจะยกเลิกงาน "เรียกใช้คำสั่งบนหลายโฮสต์" ที่กำลังทำงาน แท็บที่เปลี่ยนชื่อยังคงป้าย PROD แถบสภาพแวดล้อม และชื่อโฮสต์จริงในคำแนะนำเครื่องมือ การยืนยันการปิด และการค้นหา "คัดลอกคำสั่ง SSH" สร้างจากผู้ใช้ โฮสต์ พอร์ต และ jump host ของเซสชันเท่านั้น ตรวจสอบและใส่เครื่องหมายคำพูดสำหรับ shell โดยไม่มีคีย์ พร็อกซี หรือรหัสผ่าน เมนูรับโฟกัสแป้นพิมพ์ขณะเปิด (อักขระที่พิมพ์ไม่ส่งไปยังเทอร์มินัล) และคืนโฟกัสเมื่อกด Esc การคลิกขวาที่แท็บเบื้องหลังไม่สลับไปยังแท็บนั้น เว้นแต่การทำงานต้องใช้ คลิกขวาพื้นที่ว่างในแถบแท็บ (หรือแท็บโฮสต์) สำหรับเทอร์มินัลในเครื่องใหม่ เซสชันใหม่… และเชื่อมต่อ… คลิกปุ่มกลางเพื่อปิดแท็บ <strong>จัดเรียงแท็บใหม่</strong> โดยลากตามแถบ (ขอบสีเน้นแสดงตำแหน่งที่แท็บจะลง การวางนอกแถบไม่ทำอะไร แท็บโฮสต์คงลำดับแรก) หรือใช้ ⌘⇧← / ⌘⇧→ บน macOS และ Ctrl+Shift+Alt+PgUp / PgDn บน Windows และ Linux (Ctrl+Shift+PgUp/PgDn เป็นการข้ามพรอมต์ของเทอร์มินัล) รวมถึงในเมนูแท็บและแผงคำสั่ง การย้ายแท็บไม่แตะเซสชันและแท็บที่ใช้งานยังคงใช้งานอยู่ สิ่งที่ไม่มีในเมนู: ย้ายแท็บไปอีกหน้าต่าง (หน้าต่างเดียว) และเปิดแท็บที่ปิดอีกครั้ง (ไม่มีประวัติ) แยกลงล่าง อินพุตหลายบาน และ log อยู่ในเมนูบานหน้าต่างและแถบ ยังไม่ได้ตรวจสอบบนหน้าจอ
+</li>
+<li><strong>การทดสอบการถ่ายโอนและเบนช์มาร์กในปริมาณมาก (SFTP-001, XFER-001, XFER-002)</strong>: <code>crates/files/tests/scale.rs</code> ถ่ายโอนไฟล์ขนาดใหญ่ทั้งสองทิศทางและไฟล์ขนาดเล็กจำนวนมากในโฟลเดอร์ซ้อน (ทั้งการคัดลอกโฟลเดอร์และการถ่ายโอนทีละไฟล์ผ่านคิว) ตรวจสอบ SHA-256 ด้วยเอนจินและตรวจสอบอีกครั้งด้วยการทดสอบ เก็บตัวอย่างหน่วยความจำสูงสุดขณะทำงาน ทดสอบยกเลิกและหยุดเซิร์ฟเวอร์กลางไฟล์ (ไฟล์เดิมยังตรงกันทุกไบต์ ไม่มีไฟล์ชั่วคราวในเครื่องเหลืออยู่) ขีดจำกัดคิว ลิงก์ช้า ลิงก์ที่หยุดตอบสนองโดยสิ้นเชิง และใช้ <code>sftp</code>/<code>scp</code> ของ OpenSSH กับเซิร์ฟเวอร์และไฟล์เดียวกันเป็นค่าฐาน ทำงานกับ <code>sftp-server</code> ของระบบทุกที่ และเลือกเปิดใช้กับ <code>sshd</code> จริงได้ งาน CI ใหม่บน Linux เรียกใช้กับ OpenSSH sshd บน runner ทั้งแบบ loopback และเวลาไปกลับ 50 ms (netem) ผลลัพธ์: <code>docs/performance/SFTP_SCALE_2026-11-30.md</code>
+</li>
+<li><strong>ส่ง public key ไปยังโฮสต์ (SSH-111, เทียบเท่า ssh-copy-id)</strong>: ใน เครื่องมือ → คีย์ SSH, "ส่งไปยังโฮสต์…" บนคีย์จะเปิดการ์ดแสดง fingerprint บรรทัดที่จะส่งอย่างเจาะจง และแท็บ SSH ที่เปิดอยู่ (เอนจินในตัว) ให้เลือกส่งผ่าน โดยไม่ลงชื่อเข้าใช้อีกครั้ง บัญชีที่คีย์จะส่งไปถึง (ผู้ใช้ โฮสต์ พอร์ต และ fingerprint ของ host key) อ่านจากการเชื่อมต่อของแท็บนั้น แสดงก่อนส่ง และตรวจสอบอีกครั้งเมื่อส่ง แท็บ PROD ต้องกดครั้งที่ 2 แยกต่างหาก Enter ไม่ส่งคีย์ บนโฮสต์ สคริปต์ POSIX sh ที่กำหนดไว้จะอ่านคีย์จาก stdin (ไม่ใส่สิ่งที่คุณพิมพ์ลงในบรรทัดคำสั่ง) สร้าง <code>~/.ssh</code> (700) และ <code>authorized_keys</code> (600) เฉพาะเมื่อยังไม่มี ไม่เปลี่ยนโหมดที่มีอยู่ ต่อท้ายบรรทัด (เพิ่มการขึ้นบรรทัดใหม่ก่อนหากไฟล์ยังไม่มี) และไม่เขียนไฟล์ใหม่ทั้งไฟล์ หากคีย์อยู่บนบรรทัดที่ใช้งานอยู่แล้ว จะแจ้งให้ทราบและไม่เปลี่ยนแปลงอะไร ความสำเร็จต้องอ้างอิง exit code ของสคริปต์เอง ดังนั้นคำสั่งบังคับ บัญชีที่ถูกจำกัด หรือ CLI ของอุปกรณ์จะแสดงว่า "ไม่ได้เรียกใช้" แทน "เพิ่มแล้ว" เสนอเฉพาะคีย์ที่ส่วนสาธารณะมาจากไฟล์ private key เอง (<code>.pub</code> ข้างคีย์ PEM ไม่สามารถตรวจสอบได้) ทดสอบผ่าน login shell sh, bash, zsh, dash, tcsh และ csh บน macOS และผ่านการเชื่อมต่อ SSH จริง ไม่ได้ทดสอบกับอุปกรณ์เครือข่ายหรือเซิร์ฟเวอร์ Windows ยังไม่มี: แท็บที่ใช้ ssh ของระบบ และการทดลองลงชื่อเข้าใช้ด้วยคีย์หลังส่งไปแล้ว ยังไม่ได้ตรวจสอบบนหน้าจอ
+</li>
+<li><strong>คีย์ SSH และโฮสต์ที่รู้จัก (SSH-014, SSH-111, บางส่วน)</strong>: เครื่องมือ → "คีย์ SSH และโฮสต์ที่รู้จัก" (อยู่ในแผงคำสั่งด้วย) เปิดแท็บ 3 ส่วน <strong>คีย์</strong> แสดงไฟล์คีย์ใน <code>~/.ssh</code> พร้อมประเภท ขนาด fingerprint SHA256 และ MD5 แบบเก่า ความคิดเห็น การป้องกันด้วย passphrase รูปแบบ OpenSSH/PEM/PuTTY ใบรับรองข้างคีย์ (ID คีย์ principal วันหมดอายุ แสดง EXPIRED สีเหลืองอำพัน) และปัญหา เช่น <code>.pub</code> ที่เก็บคีย์ต่างจากไฟล์ private key (จะแสดงคีย์ของไฟล์ private key เองแทน และไม่เสนอ <code>.pub</code> เพื่อคัดลอก) "คัดลอก public key" คัดลอกบรรทัดสาธารณะ private key จะไม่แสดงหรือคัดลอก และชื่อและความคิดเห็นทุกตัวที่อ่านจากไฟล์จะแสดงโดยแทนที่อักขระควบคุมและกำหนดทิศทาง <strong>เอเจนต์</strong> แสดงคีย์ที่ SSH agent ของคุณเก็บ (SSH_AUTH_SOCK; บน Windows ใช้ OpenSSH agent หรือ Pageant) เมื่อคลิกเท่านั้น ไฟล์คีย์ที่เอเจนต์เก็บจะติดป้าย IN AGENT <strong>สร้างคีย์</strong> สร้างคีย์ Ed25519 (ค่าเริ่มต้น), ECDSA P-256/P-384 หรือ RSA 3072/4096 ด้วย <code>ssh-key</code> (ไม่ใช้การเข้ารหัสที่พัฒนาเอง) เขียนในรูปแบบ OpenSSH เข้ารหัสด้วย aes256-ctr และ bcrypt-pbkdf 24 รอบเช่น ssh-keygen 9.4+ (passphrase อย่างน้อย 5 อักขระ หรือเลือก "ไม่มี passphrase" อย่างชัดเจน) สร้างไฟล์เฉพาะเมื่อชื่อยังว่าง (ไม่เขียนทับ private 0600 และ public 0644 บน macOS/Linux สร้าง <code>~/.ssh</code> เป็น 0700 หากยังไม่มี) ตรวจสอบชื่อ (ไม่มีพาธ ชื่อสงวน หรือชื่ออุปกรณ์) แล้วอ่านคีย์ที่เขียนกลับมา ถอดรหัส และเปรียบเทียบก่อนแจ้งว่าสำเร็จ <strong>โฮสต์ที่รู้จัก</strong> แสดงทุกรายการของไฟล์ known_hosts ที่ MyXterm ตรวจสอบ (สำเนาแบบพกพาในโหมดพกพา) ในรายการแบบ virtualized พร้อมตัวกรองตามโฮสต์ <code>host:port</code> หรือ fingerprint (รายการที่แฮชแล้วตรงกับโฮสต์แบบเจาะจง) สามารถเอารายการหนึ่งหรือทุกรายการของโฮสต์ที่พิมพ์ในตัวกรองออกได้ การ์ดระบุทุกโฮสต์และ fingerprint ที่ได้รับผลกระทบ พร้อมความหมายของการเอาออก ต้องพิมพ์ 6 อักขระสุดท้ายของ fingerprint ไม่สามารถยืนยันภายใน 5 วินาทีและไม่ยืนยันด้วย Enter อย่างเดียว บรรทัด <code>@revoked</code> และ <code>@cert-authority</code> จะแสดงแต่เอาออกไม่ได้ การเอาออกคงส่วนที่เหลือของไฟล์ตรงกันทุกไบต์ บันทึกไฟล์ก่อนหน้าเป็น <code>known_hosts.old</code> เขียนใหม่ที่เดิมภายใต้ล็อกเดียวกับ "เชื่อถือและบันทึก" (เพื่อไม่ให้การบันทึกพร้อมกันสูญหายและไฟล์ที่เป็น symlink ยังคงเป็น symlink) และเขียนก่อนลดขนาด เพื่อไม่ให้การเขียนล้มเหลวทิ้งไฟล์ว่าง ยังไม่มี: จำ passphrase ในพวงกุญแจ ส่งออก PuTTY (.ppk) ส่ง public key ไปยังโฮสต์ ปักหมุดและนำเข้าโฮสต์ที่รู้จัก ยังไม่ได้ตรวจสอบบนหน้าจอ
+</li>
+<li><strong>X11 forwarding (SSH-018) และการตรวจจับ X server (PROTO-005, บางส่วน)</strong>: การตั้งค่าขั้นสูงของเซสชันมี "X11 forwarding" และด้านล่างคือ "X11 ที่เชื่อถือ" ค่าเริ่มต้นคือไม่เชื่อถือ: โปรแกรม X ระยะไกลถูกจำกัดด้วยส่วนขยาย X SECURITY และเปิดหน้าต่าง X ใหม่ได้เป็นเวลา 20 นาทีหลังเชื่อมต่อ ปัจจุบันเอนจิน SSH ทั้งสองรองรับแล้ว (ก่อนหน้านี้เอนจินในตัวปฏิเสธเซสชัน X11) MyXterm ค้นหา X server ในเครื่อง (XQuartz บน macOS, Xorg หรือ XWayland บน Linux, WSLg ภายใน WSL, VcXsrv/X410 บน <code>localhost:0</code> บน Windows) หากไม่มี เซสชันยังเชื่อมต่อและบานหน้าต่างแจ้งเหตุผลที่ไม่ส่งต่อ X11 เอนจินในตัวส่งคุกกี้สุ่มให้เซิร์ฟเวอร์และตรวจสอบทุกการเชื่อมต่อ X ก่อนเข้าถึง X server ของคุณ แล้วจึงส่งคุกกี้จริงของคุณ การส่งต่อแบบไม่เชื่อถือต้องมีโปรแกรม <code>xauth</code> ในเครื่อง และไม่เปลี่ยนเป็นแบบเชื่อถืออย่างเงียบ ๆ เมื่อใช้ OpenSSH ของระบบ MyXterm กำหนด <code>ForwardX11Trusted</code> อย่างชัดเจน และให้แต่ละโหมด X11 มีการเชื่อมต่อร่วมของตัวเอง การเปลี่ยนเซสชัน PROD เป็นแบบเชื่อถือจะขอให้กดบันทึกครั้งที่ 2 ทดสอบครบวงจรบน Linux ใน CI ด้วยเอนจินทั้งสองกับเซิร์ฟเวอร์ OpenSSH จริงและ Xvfb จริง (ไคลเอนต์ที่ไม่เชื่อถือไม่เห็น XTEST ส่วนแบบเชื่อถือเห็นได้) ยังไม่ได้ทดลองกับ XQuartz, VcXsrv, X410, WSLg หรือ X server เดสก์ท็อป หรือใช้ macOS/Windows เป็นไคลเอนต์ ดู <code>docs/user/X11_FORWARDING.md</code>
+</li>
+<li><strong>บิลด์พรีวิวใหม่หลัง merge ทุกครั้ง</strong>: ทุก push ไปยัง <code>main</code> จะบิลด์ทุกแพ็กเกจ (Windows .zip และ .msi, macOS .dmg และ .zip, Linux .deb, .rpm, AppImage และ .tar.gz) และเฉพาะเมื่อทั้งหมดผ่านการตรวจสอบ จะเผยแพร่พร้อม <code>SHA256SUMS</code> เป็น GitHub pre-release ที่ไม่ลงลายเซ็น <code>preview-&lt;short sha&gt;</code> ("Preview &lt;short sha&gt; (&lt;date&gt;, unsigned test build)") โดยบันทึกแสดง commit ตั้งแต่พรีวิวก่อนหน้า ปุ่มดาวน์โหลดบน myxterm.org เสนอรุ่นใหม่ที่สุดโดยอัตโนมัติ หากแพ็กเกจใดล้มเหลวจะไม่เผยแพร่อะไร (พรีวิวเดิมยังอยู่) เก็บพรีวิวล่าสุด 5 รุ่นเท่านั้น พรีวิวและแท็กเก่าจะถูกลบ แต่ไม่ลบรุ่นเสถียร ตัวอัปเดตในแอปไม่เสนอรุ่นเหล่านี้ (ไม่มีข้อมูลอัปเดตที่ลงลายเซ็น) การเปลี่ยนแปลงเฉพาะเว็บไซต์จะไม่บิลด์พรีวิว
+</li>
+<li><strong>แพ็กเกจ Microsoft Store (APP-102, ADR-0012)</strong>: เวิร์กโฟลว์เผยแพร่บิลด์ MSIX ของ <code>myxterm.exe</code> ตัวเดียวกันด้วย (พร้อมตัวช่วย RDP ใบอนุญาตและโลโก้สำหรับทุกสเกลของ Store) เพื่อส่งไปยัง Microsoft Store ซึ่งลงลายเซ็นให้ ดังนั้นการติดตั้งจาก Store จะไม่มีคำเตือน SmartScreen แพ็กเกจยังไม่ได้ลงลายเซ็นและเป็นอาร์ติแฟกต์ของเวิร์กโฟลว์สำหรับ Partner Center เท่านั้น ไม่ใช่ไฟล์ดาวน์โหลดรุ่นเผยแพร่ ภายในแพ็กเกจ Store โปรแกรมเดียวกันทำงานในฐานะบิลด์ Store: ปิดตัวอัปเดตในตัวไว้ ("อัปเดตมาจาก Microsoft Store" ในเกี่ยวกับและการตั้งค่า › อัปเดต) ไม่สามารถเปิดโหมดพกพา และข้อมูลอยู่ในโฟลเดอร์ปกติ <code>%APPDATA%\MyXterm</code> และ <code>%LOCALAPPDATA%\MyXterm</code> (ปิดการเปลี่ยนเส้นทางส่วนตัวของ MSIX) ดังนั้นรุ่น Store, MSI และ zip ใช้เซสชันและการตั้งค่าร่วมกัน และข้อมูลยังคงอยู่หลังถอนการติดตั้ง รหัสผ่านที่บันทึกอยู่ใน Credential Manager <code>myxterm</code> ทำงานในเทอร์มินัลผ่านนามแฝงเรียกใช้แอป <code>myxterm --paths</code> ระบุแพ็กเกจ และ <code>myxterm --self-check</code> ใหม่ตรวจสอบพาธตัวช่วย โฟลเดอร์ข้อมูล และ Credential Manager โดยไม่เปิดหน้าต่าง CI ติดตั้งสำเนาที่ลงลายเซ็นทดสอบบน Windows runner และตรวจสอบทั้งหมด แล้วถอนการติดตั้ง การส่งไปยัง Store เป็นขั้นตอนของเจ้าของ (<code>docs/release/MICROSOFT_STORE.md</code>) ยังไม่ได้ทดสอบการรับรองของ Store เอง
+</li>
+<li><strong>SCP สำหรับอุปกรณ์ที่ไม่มี SFTP (SFTP-002, บางส่วน)</strong>: เมื่อเซิร์ฟเวอร์ปฏิเสธ SFTP (เราเตอร์ สวิตช์ อุปกรณ์เฉพาะทาง) แผงไฟล์จะสลับเป็น <strong>โหมด SCP</strong> สำหรับการเชื่อมต่อนั้นแทนที่จะหยุด โดยแจ้งว่าอุปกรณ์ไม่มี SFTP จึงเรียกดูโฟลเดอร์ไม่ได้ และเสนอช่องพาธพร้อม <strong>ดาวน์โหลด</strong> (ไฟล์นั้นไปยังโฟลเดอร์ Downloads ของคุณ) และ <strong>อัปโหลดไฟล์…</strong> (ไฟล์ที่เลือกไปยังโฟลเดอร์นั้นบนอุปกรณ์) ทำงานบนการเชื่อมต่อของเทอร์มินัลเองผ่านช่องแยก (ไม่ต้องลงชื่อเข้าใช้ซ้ำ) บนเอนจิน SSH ทั้งสอง และไม่มีข้อผิดพลาดใดจากการทำงานนี้ส่งถึงเทอร์มินัล การอัปโหลดไปยังชื่อที่ว่างเขียนโดยตรง ณ ตำแหน่งจริง ไฟล์ที่มีอยู่จะถูกแทนที่หลังเลือก "แทนที่ที่เดิม" เท่านั้น (ไม่มีปุ่มเริ่มต้น) เพราะ SCP ไม่สามารถใช้ชื่อชั่วคราวได้ เมื่อเปิด checksum จะอ่านการอัปโหลดกลับมาตรวจสอบและเปรียบเทียบการดาวน์โหลดด้วย SHA-256 การดาวน์โหลดยังคงเขียนไฟล์ชั่วคราวก่อน ชื่อไฟล์ที่มีช่องว่าง เครื่องหมายคำพูด <code>;</code>, <code>$(…)</code> เครื่องหมาย backtick และอักขระที่ไม่ใช่ ASCII จะถึงอุปกรณ์ตรงตามตัวอักษร ปฏิเสธชื่อที่มีการขึ้นบรรทัดใหม่ <code>\</code> หรือ <code>!</code> แทนที่จะเสี่ยง ทุกสิ่งที่อุปกรณ์ส่งมาถูกแยกวิเคราะห์อย่างเคร่งครัดและมีขีดจำกัด ตอนนี้เฉพาะไฟล์เดี่ยว (ไม่มีโฟลเดอร์) ADR-0011
+</li>
+<li><strong>เรียกใช้คำสั่งบนหลายโฮสต์ (AUTO-002, ส่วนแรก)</strong>: เครื่องมือ → "เรียกใช้คำสั่งบนหลายโฮสต์…" (อยู่ในแผงคำสั่งและเมนูโฟลเดอร์ด้วย) เปิดแท็บพร้อมรายการที่เลือกจากแถบด้านข้าง พิมพ์ 1 คำสั่งแล้วกดพรีวิว: แสดงทุกโฮสต์พร้อมป้ายสภาพแวดล้อม <code>user@host:port</code> ลำดับ jump host และวิธีลงชื่อเข้าใช้เพียงวิธีเดียว (เอเจนต์ ไฟล์คีย์ คีย์เริ่มต้น หรือรหัสผ่านที่บันทึก) โฮสต์ที่ต้องพิมพ์เพื่อเข้าสู่ระบบ เซสชัน OpenSSH ของระบบ และเซสชันที่ไม่ใช่ SSH จะแสดงว่าถูกยกเว้นพร้อมเหตุผล และ 2 เซสชันที่ชี้ไปยังโฮสต์เดียวกันจะเรียกใช้ครั้งเดียว แสดงคำสั่งที่ตรงทุกตัวอักษร โดยทำให้อักขระซ่อนมองเห็น โฮสต์ canary ทำงานก่อน อ่านผลลัพธ์แล้วกดดำเนินการต่อ (เปิดหลัง 1 วินาที ปิดหาก canary ล้มเหลว) โฮสต์ที่ไม่ใช่ PROD ทำงานก่อน PROD ส่วนโฮสต์ PROD และโฮสต์ที่ไม่มีสภาพแวดล้อมต้องทำเครื่องหมายแต่ละตัว (หากมากกว่า 10 ให้พิมพ์จำนวน) และมี PROD canary ของตัวเอง Enter และ Space ไม่เริ่มสิ่งใด และ ⌘↩ / Ctrl+Enter ที่กดค้างจะดำเนินการเพียงครั้งเดียว แต่ละโฮสต์มีการเชื่อมต่อของตัวเองบนเอนจินในตัวโดยไม่มีพรอมต์ forwarding และเทอร์มินัล host key ที่ไม่รู้จักทำให้โฮสต์นั้นล้มเหลว งานหยุดหลังความล้มเหลวแรก (ค่าเริ่มต้น) และหยุดเสมอหลังลงชื่อเข้าใช้ล้มเหลวติดต่อกัน 3 ครั้ง ผลลัพธ์ระบุชัดว่าคำสั่งไม่เคยเริ่ม ถูกส่งแต่ไม่ทราบผล หรือเสร็จแล้ว จัดกลุ่มตามสถานะ exit code และเอาต์พุตที่เหมือนกัน แสดง escape แทนการตีความ และส่งออกเป็น TSV หรือ JSON ได้ (ไฟล์เฉพาะเจ้าของ ทำให้สูตรสเปรดชีตเป็นกลาง) ทุกการเรียกใช้เขียนบันทึกตรวจสอบสำหรับเจ้าของเท่านั้นในโฟลเดอร์ log (<code>run-on-hosts/</code>) ก่อนส่งอะไร: เป้าหมายพร้อมที่อยู่ คำสั่ง (เว้นแต่เลือก "ไม่บันทึก") และผลลัพธ์ของแต่ละโฮสต์ IP ที่เชื่อมต่อ และ fingerprint ของ host key หากเขียนไม่ได้จะบล็อกงานที่รวม PROD แป้นพิมพ์ลัดเรียกใช้ที่กดค้างจะดำเนินการครั้งเดียวทุกแพลตฟอร์ม "เรียกใช้ canary" รอสักครู่หลังพรีวิวปรากฏหรือเปลี่ยน คำสั่งที่ออกขณะที่โปรเซสเบื้องหลังยังเปิดเอาต์พุตไว้จะรายงานว่าเสร็จ (พร้อมหมายเหตุ) และการลงชื่อเข้าใช้จะไม่ล้มเหลวติดต่อกันเกิน 3 ครั้งไม่ว่าจะมีโฮสต์ทำงานพร้อมกันเท่าใด ยังไม่มี: การแบ่งเป็นชุด คำสั่งหลายบรรทัด เซสชัน OpenSSH ของระบบ
+</li>
+<li><strong>พร็อกซี SSH (SSH-010, บางส่วน)</strong>: เซสชัน SSH ที่บันทึกสามารถผ่านพร็อกซี SOCKS5 (ไม่มีการลงชื่อเข้าใช้หรือใช้ผู้ใช้และรหัสผ่าน) พร็อกซี HTTP CONNECT (ไม่มีการลงชื่อเข้าใช้หรือ Basic) หรือคำสั่งพร็อกซี เช่น <code>aws ssm start-session --target %h</code> (ตัวแก้ไขเซสชัน หน้าเครือข่าย &gt; พร็อกซี) พร็อกซีส่งต่อช่วงแรก จึงทำงานด้านหน้า jump host ได้เช่นกัน ชื่อโฮสต์ส่งไปยังพร็อกซี SOCKS5 ในรูปชื่อ (ไม่ค้นหา DNS ในเครื่อง) คำตอบของพร็อกซีถือว่าอาจเป็นอันตราย: ตรวจสอบความยาวตรงตามกำหนด ปฏิเสธเวอร์ชันผิด จำกัดส่วนหัว HTTP ที่ 16 KiB ทุกอย่างอยู่ภายใต้เวลาหมดอายุการเชื่อมต่อ รหัสผ่านไม่ปรากฏในข้อผิดพลาดหรือ log คำสั่งพร็อกซีเป็นรายการอาร์กิวเมนต์ ไม่ใช่บรรทัด shell บนเอนจินในตัวจะเริ่มโดยตรงและหยุดเมื่อปิดเซสชัน เมื่อใช้ ssh ของระบบ MyXterm เองเป็นผู้เริ่ม (<code>--proxy-exec</code>) ดังนั้นข้อความไม่ผ่าน shell ของคุณ และ SOCKS5/HTTP ใช้ MyXterm เป็นตัวช่วยด้วย (<code>--proxy-connect</code>) จึงไม่ต้องใช้ <code>nc</code> รหัสผ่านพร็อกซีมาจากข้อมูลประจำตัวที่มีชื่อซึ่งมีรายการโฮสต์ครอบคลุมพร็อกซี ยืนยันในบานหน้าต่างเมื่อข้อมูลประจำตัวร้องขอ ไม่ส่งซ้ำหลังพร็อกซีปฏิเสธ และต้องใช้เอนจินในตัว ssh ของระบบปฏิเสธการลงชื่อเข้าใช้พร็อกซีและการใช้พร็อกซีร่วมกับ jump host พร้อมคำแนะนำดังกล่าว แผงไฟล์ใช้พร็อกซีเดียวกับเทอร์มินัลและไม่แชร์การเชื่อมต่อกับเซสชันโดยตรง เซสชันพร็อกซีที่การตั้งค่าไม่ถูกต้องจะไม่เปิด และปัจจุบันปฏิเสธ tunnel หรือ tunnel เดสก์ท็อประยะไกลผ่านเซสชันพร็อกซี แทนการเชื่อมต่อโดยตรง ยังไม่มี: หยุดโปรเซสลูกของคำสั่งพร็อกซีเอง และตรวจสอบ Windows กับ Linux นอก CI
+</li>
+<li><strong>คลิปบอร์ดจากโปรแกรมระยะไกล (OSC 52) และที่อยู่เว็บที่คลิกได้ (TERM-107)</strong>: เมื่อ tmux, vim หรือ neovim บนเซิร์ฟเวอร์ "คัดลอกไปยังคลิปบอร์ดระบบ" ข้อความจะมาถึงคลิปบอร์ดของคุณ แต่เฉพาะทันทีหลังพิมพ์ในบานหน้าต่างนั้นและไม่เกิน 1 MB โปรแกรมจึงไม่สามารถแทนที่คลิปบอร์ดของคุณเองได้ และโปรแกรมยังไม่สามารถอ่านคลิปบอร์ดของคุณ ⌘-คลิก (Ctrl-คลิกบน Windows และ Linux) ที่อยู่ http(s) ในเทอร์มินัลจะเปิดในเบราว์เซอร์ของคุณ ส่วนสคีมอื่น (file:, javascript:, แบบกำหนดเอง) จะไม่เปิด
+</li>
+<li><strong>RDP ในแท็บ (PROTO-003, แบบทดลอง, ปิดเป็นค่าเริ่มต้น)</strong>: การตั้งค่า &gt; เดสก์ท็อประยะไกล &gt; "เปิดเซสชัน RDP ในแท็บ (ทดลอง)" หรือแยกตามเซสชันในตัวแก้ไข ("เปิดใน": ตามการตั้งค่า / แท็บ MyXterm / ไคลเอนต์ระบบ) แท็บลงชื่อเข้าใช้ภายในบานหน้าต่าง (รหัสผ่านที่พิมพ์หรือข้อมูลประจำตัวที่บันทึกของเซสชัน) แสดงแถบระบุตัวตน (สภาพแวดล้อม โฮสต์ NLA หรือ TLS เท่านั้น สถานะแป้นพิมพ์) และวาดเดสก์ท็อประยะไกล คลิกหรือ Enter เพื่อให้โฟกัสแป้นพิมพ์ ⌘; (macOS) / Ctrl+Shift+Space คืนโฟกัส Ctrl+Alt+Del และตัดการเชื่อมต่ออยู่ในแถบ "จำรหัสผ่านนี้ในพวงกุญแจ" (ปิดเป็นค่าเริ่มต้น เฉพาะเซสชันที่บันทึกซึ่งพิมพ์รหัสผ่าน) เก็บรหัสผ่านในหน่วยความจำจนทราบผลการลงชื่อเข้าใช้ และเฉพาะหลังลงชื่อเข้าใช้ NLA สำเร็จ จะบันทึกเป็นข้อมูลประจำตัวที่มีชื่อ "RDP &lt;session&gt;" ในที่เก็บข้อมูลประจำตัวของ OS (จำกัดเฉพาะโฮสต์นั้น) และกำหนดให้เซสชัน หากล้มเหลวจะไม่จัดเก็บสิ่งใด และไฟล์เซสชันเก็บเพียง ID ข้อมูลประจำตัว ต้องใช้ Network Level Authentication เว้นแต่เซสชันอนุญาต TLS โดยไม่มี NLA (จากนั้นหน้าจอเข้าสู่ระบบของเซิร์ฟเวอร์จะถามเอง และ MyXterm ไม่ส่งรหัสผ่าน) ไม่ใช้ Standard RDP Security ใบรับรองที่คอมพิวเตอร์ไม่เชื่อถือจะแสดงการ์ดขอความเชื่อถือ (ไม่มีปุ่มเริ่มต้น) พร้อม fingerprint เมื่อเชื่อถือสำหรับ host:port แล้ว ใบรับรองที่แตกต่างจะหยุดการเชื่อมต่อก่อนส่งอะไร รหัสผ่านที่พิมพ์หรือบันทึกจะถูกอ่านหลังตรวจสอบใบรับรองเซิร์ฟเวอร์เท่านั้น ข้อมูลประจำตัวที่บันทึกซึ่งเซิร์ฟเวอร์ปฏิเสธจะไม่ถูกลองใหม่จนกว่าจะอัปเดต เสริมความแข็งแกร่งหลังทบทวน: ข้อมูลที่เซิร์ฟเวอร์ส่งก่อน TLS handshake เสร็จจะยุติการเชื่อมต่อ รหัสผ่านส่งไปยังคำขอของตัวช่วยที่รหัสนั้นตอบเท่านั้น เซสชันที่ใช้ SSH tunnel จะเปิดในไคลเอนต์ของระบบแทนการเชื่อมต่อโดยตรง ตัวช่วยออกทันทีเมื่อ MyXterm ปิด แต่ละแท็บเรียกใช้โปรเซสตัวช่วย <code>myxterm-rdp-engine</code> ของตัวเอง (IronRDP) ดังนั้นหากหยุดทำงานจะยุติเฉพาะแท็บนั้น ยังไม่มี: คลิปบอร์ด ไดรฟ์ เสียง หลายจอภาพ RD Gateway และ SSH tunnel สำหรับเซสชันแท็บ "เปิดในไคลเอนต์ระบบ" ยังเข้าถึงได้ในคลิกเดียว กฎใบรับรอง FTPS ปัจจุบันอยู่ในโมดูลที่ใช้ร่วมกันทั้งสองโปรโตคอล
+</li>
+<li><strong>โหมดพกพา (APP-101)</strong>: <code>.zip</code> ของ Windows และ <code>.tar.gz</code> ของ Linux เก็บทุกอย่างในโฟลเดอร์ <code>data</code> ข้างโปรแกรม (เปิดด้วยไฟล์ <code>MyXterm.portable</code> ที่มาพร้อมแพ็กเกจ) ได้แก่ การตั้งค่า เซสชันที่บันทึก tunnel รายการข้อมูลประจำตัว log เซสชัน ไฟล์ชั่วคราว และโฮสต์ SSH ที่เชื่อถือ คัดลอกโฟลเดอร์ไปยังแฟลชไดรฟ์ USB หรือพีซีอื่น ข้อมูลทั้งหมดจะไปด้วย ไม่มีการเขียนลงโปรไฟล์ของคอมพิวเตอร์ รหัสผ่านที่บันทึกจะอยู่ในที่เก็บข้อมูลประจำตัวของพีซีที่บันทึกไว้ และการตั้งค่า › ความปลอดภัย หน้า Credentials และป้าย PORTABLE ของแถบสถานะจะแจ้งให้ทราบ บนสื่อแบบอ่านอย่างเดียว MyXterm แจ้งเหตุผล แสดงสิ่งที่มี และไม่บันทึกอะไร โดยไม่เปลี่ยนไปใช้โปรไฟล์ สำเนาแบบพกพาเชื่อถือเฉพาะ <code>data/ssh/known_hosts</code> ของตัวเอง หน้าเกี่ยวกับและ <code>myxterm --paths</code> แสดงตำแหน่งข้อมูล ตัวติดตั้ง (.msi, .deb, .rpm, AppImage, .dmg) ไม่มีไฟล์เครื่องหมายมาด้วย CI ตรวจสอบทั้งสองกรณี ปัจจุบันตำแหน่งข้อมูลทั้งหมดมาจากจุดเดียว (<code>myxterm-paths</code>) โดยมีการทดสอบบังคับ ADR-0010, <code>docs/user/DATA_LOCATIONS.md</code>
+</li>
+<li><strong>ตัวติดตั้ง Windows คุณภาพสำหรับเผยแพร่ (APP-102)</strong>: Installed apps แสดงผู้เผยแพร่ ไอคอน เว็บไซต์ และลิงก์สนับสนุน การติดตั้ง <code>.msi</code> ที่ใหม่กว่าแทนที่รุ่นเก่า ณ ตำแหน่งเดิม รุ่นที่เก่ากว่าถูกปฏิเสธพร้อมข้อความชัดเจน การถอนการติดตั้งลบโปรแกรมและทางลัดเมนู Start แต่ไม่ลบเซสชัน การตั้งค่า หรือรหัสผ่านที่บันทึกไว้ <code>myxterm.exe</code> มีไอคอน (อักษรย่อ "M" ชั่วคราวจนมีโลโก้) และรายละเอียดเวอร์ชัน หมายเลขเวอร์ชันแมปกับเวอร์ชัน Windows Installer ตามเอกสาร <code>docs/release/WINDOWS_INSTALLER.md</code> CI ตรวจสอบความถูกต้องของ MSI (ICE) และทดสอบติดตั้ง อัปเกรด ปฏิเสธการดาวน์เกรด ซ่อมแซม และถอนการติดตั้งขณะที่มีข้อมูลผู้ใช้
+</li>
+<li><strong>จำรหัสผ่านนี้สำหรับ SSH, FTP และ Telnet (VAULT-101)</strong>: เซสชัน SSH บนเอนจิน <strong>OpenSSH ของระบบ</strong> ที่เป็นค่าเริ่มต้น (macOS และ Linux) ปัจจุบันมีการ์ดรหัสผ่านเหมือนเอนจินในตัว เมื่อ ssh ขอรหัสผ่านโฮสต์ บานหน้าต่างแสดงการ์ดพร้อม <strong>จำรหัสผ่านนี้</strong> (ไม่เลือกเป็นค่าเริ่มต้น รวมถึง PROD) และส่งรหัสผ่านที่บันทึกของเซสชันให้ครั้งเดียว เฉพาะเมื่อ host key อยู่ใน known_hosts แล้ว สิ่งอื่นที่ ssh ขอ (host key ใหม่ passphrase ของคีย์ รหัสใช้ครั้งเดียว jump host) ยังคงถามในเทอร์มินัล และ Esc บนการ์ดจะพิมพ์รหัสผ่านที่นั่นแทน รหัสผ่านที่จดจำจะถูกบันทึกเฉพาะเมื่อ ssh รายงานว่าลงชื่อเข้าใช้สำเร็จ รหัสผ่านที่เซิร์ฟเวอร์ปฏิเสธจะไม่ถูกส่งซ้ำและแสดง REJECTED ในข้อมูลประจำตัวจนกว่าจะเปลี่ยน หากการลงชื่อเข้าใช้ด้วยรหัสผ่านที่บันทึกไม่เสร็จ ครั้งถัดไปจะถามก่อน รหัสผ่านพร็อกซี (SOCKS5/HTTP) ส่งแบบข้อความธรรมดา ข้อมูลประจำตัวจึงต้องทำเครื่องหมาย "อาจส่งแบบไม่เข้ารหัส" ระบุโฮสต์พร็อกซีอย่างเจาะจง และไม่เคยใช้กับ PROD แท็บ RDP และเรียกใช้คำสั่งบนหลายโฮสต์ไม่ให้ข้อมูลประจำตัวที่อนุญาตทุกโฮสต์แก่เซสชัน PROD อีกต่อไป การ์ดรหัสผ่านของเอนจิน SSH ในตัว (และการ์ด keyboard-interactive ที่ถามคำถามแบบซ่อน 1 ข้อ) มีช่องทำเครื่องหมาย "จำรหัสผ่านนี้" ไม่เลือกเป็นค่าเริ่มต้น รวมถึง PROD รหัสผ่านจัดเก็บใน macOS Keychain, Windows Credential Manager หรือ Linux Secret Service หลังเซิร์ฟเวอร์ยอมรับเท่านั้น เป็นข้อมูลประจำตัวใหม่เฉพาะโฮสต์นั้น (ชื่อ <code>user@host</code>) และเซสชันที่บันทึกจะอ้างอิงข้อมูลประจำตัวนั้น บานหน้าต่างแจ้งว่าเก็บไว้ที่ไหนหรือเหตุใดจึงเก็บไม่ได้ รหัสผ่านผิด การลงชื่อเข้าใช้ที่ยกเลิกหรือล้มเหลว หรือรหัสใช้ครั้งเดียวที่ตามหลังรหัสผ่าน จะไม่ถูกบันทึก ครั้งถัดไปเซสชันจะลงชื่อเข้าใช้เอง หากเซิร์ฟเวอร์ปฏิเสธรหัสผ่านที่บันทึก จะไม่ส่งซ้ำจนกว่าจะอัปเดตในข้อมูลประจำตัว เมื่อผ่าน jump host แต่ละช่วงใช้ข้อมูลประจำตัวของตัวเอง ข้อมูลประจำตัวของ jump host มาจากเซสชันที่บันทึกของ jump host นั้นเอง และไม่เคยส่งรหัสผ่านปลายทางไปยัง jump host เซสชัน PROD ไม่เคยได้รับข้อมูลประจำตัวที่อนุญาตทุกโฮสต์ ข้อมูลประจำตัวสามารถทำเครื่องหมาย "อาจส่งแบบไม่เข้ารหัส" (ปิดเป็นค่าเริ่มต้น ต้องมีรายการโฮสต์ชัดเจน) เฉพาะข้อมูลเหล่านี้ใช้ผ่าน FTP แบบธรรมดา และแท็บ Telnet กับอนุกรมมีปุ่ม <strong>ส่งรหัสผ่านที่บันทึก</strong> (⌘⌥P / Ctrl+Shift+Alt+P) ซึ่งพิมพ์ครั้งเดียวต่อการกด ไม่พิมพ์เองเมื่อพบพรอมต์ "Password:" และไม่ใช้บน PROD เซสชัน VNC แจ้งเหตุผลที่ไม่จดจำรหัสผ่าน (โปรแกรมดูของระบบรับรหัสผ่านได้เฉพาะผ่านบรรทัดคำสั่ง) บน Linux ที่ไม่มีบริการ keyring หน้า Credentials แนะนำให้ติดตั้ง gnome-keyring หรือ Secret Service ของ KeePassXC ไม่เขียนอะไรลงไฟล์ข้อความธรรมดา การลงชื่อเข้าใช้ FTP ใช้กฎเดียวกันในเอนจิน ส่วนแท็บ FTP เองยังไม่อยู่ในแอป
+</li>
+<li><strong>รูปแบบไฟล์ห้องนิรภัยแบบเข้ารหัส v1 (VAULT-002, เฉพาะรูปแบบ ยังไม่อยู่ในแอป)</strong>: crate <code>myxterm-vault-format</code> ใหม่สำหรับไฟล์ห้องนิรภัยที่ผู้ใช้เลือกเปิดแทนที่เก็บข้อมูลประจำตัวของ OS (ADR-0008) รหัสผ่านหลัก (ปรับรูปแบบ Unicode ให้เป็นมาตรฐาน) ผ่าน Argon2id (ค่าเริ่มต้น 256 MiB ขั้นต่ำ 64 MiB ปฏิเสธเมื่อเกิน 1 GiB ก่อนจัดสรรอะไร) เพื่อถอดคีย์ข้อมูลแบบสุ่มที่เข้ารหัสตารางข้อมูลประจำตัวทั้งหมดเป็นข้อความ XChaCha20-Poly1305 เดียว โดยยืนยันความถูกต้องของส่วนหัวทั้งหมดและเติมข้อมูลถึง 4 KiB การเปลี่ยนรหัสผ่านสร้างคีย์ข้อมูลใหม่ ดังนั้นทั้งรหัสผ่านเก่าและคีย์เก่าไม่สามารถเปิดไฟล์ใหม่ได้ การเปิดไฟล์แยกแยะ "ไม่ใช่ห้องนิรภัย" "เสียหาย" "รหัสผ่านผิด" "รูปแบบใหม่กว่า" "การตั้งค่านอกช่วง" และ "ใหญ่เกินไป" โดยไม่โหลดไฟล์เพียงบางส่วน รูปแบบระดับไบต์เผยแพร่ใน <code>docs/security/VAULT_FORMAT.md</code> พร้อมเวกเตอร์ทดสอบที่การติดตั้งใช้งานอิสระสร้างซ้ำตรงกันทุกไบต์ แบบจำลองภัยคุกคาม (<code>docs/security/VAULT_THREAT_MODEL.md</code>) ระบุชัดว่าไฟล์ห้องนิรภัยไม่ป้องกันอะไร กฎ "ข้อมูลลับอยู่ในที่เก็บข้อมูลประจำตัวของ OS เท่านั้น" ปัจจุบันเป็น "เฉพาะในที่เก็บข้อมูลประจำตัวของ OS หรือไฟล์ห้องนิรภัยที่เข้ารหัสของผู้ใช้เอง (เลือกเปิดใช้ ไม่บันทึกรหัสผ่านหลัก)"
+</li>
+<li><strong>การตรวจสอบอัปเดตและอัปเดต (UPD-001, UPD-002, บางส่วน)</strong>: เมื่อเริ่มครั้งแรกมีแถบบรรทัดเดียวถาม "ตรวจสอบอัปเดตทุกวันหรือไม่" (เปิด / ปิดต่อไป / รายละเอียด; ถามอีกครั้งเมื่อเริ่มครั้งที่ 5 จากนั้นไม่ถามอีก ไม่มีการดึงข้อมูลจนกว่าจะตอบ) เครื่องมือ → อัปเดต (รวมถึงช่วยเหลือ → อัปเดต…, ⌘, → อัปเดต และแผงคำสั่ง) แสดงสถานะ เวอร์ชันที่มีพร้อมบันทึกข้อความธรรมดาที่ลงลายเซ็นและ "ลงลายเซ็นด้วยคีย์เผยแพร่ MyXterm …" และ <strong>ดาวน์โหลดและติดตั้งเมื่อออก</strong> (จากนั้น <strong>เริ่มใหม่ตอนนี้…</strong>) <strong>ข้ามเวอร์ชันนี้</strong> และ <strong>เตือนฉันพรุ่งนี้ / ในหนึ่งสัปดาห์</strong> (รุ่นความปลอดภัยปิดการแจ้งเตือนได้เพียง 7 วัน) แถบสถานะระบุ "มี 1.3.0" (หรือ "อัปเดตความปลอดภัย …", "1.3.0 จะติดตั้งเมื่อออก") การตั้งค่า: เมื่อเริ่มและทุกวัน / ทุกวัน / ทุกสัปดาห์ / เฉพาะเมื่อฉันขอ / ปิด, <strong>รวมบิลด์พรีวิว</strong> (ปิดเป็นค่าเริ่มต้น ปัจจุบันมีเฉพาะพรีวิว) ดาวน์โหลดอัตโนมัติ (ปิด) คำขอที่ส่งจริง fingerprint ของคีย์ เวอร์ชันที่ข้าม และ <strong>ย้อนกลับ</strong> ไปยังเวอร์ชันก่อนหน้าได้ 14 วัน การเริ่มใหม่ขณะมีเซสชันทำงานจะแสดงแผ่นรายการพร้อมทำเครื่องหมาย PROD <strong>Enter หมายถึง "ติดตั้งเมื่อออก" เสมอ</strong> การเริ่มใหม่ต้องกด Tab แล้ว Space หรือคลิก อัปเดตลงลายเซ็นด้วย minisign ภายใต้แบบจำลอง 2 คีย์ (เฉพาะ root key ออฟไลน์เท่านั้นที่สามารถแทนที่คีย์เผยแพร่) ตรวจสอบกับ SHA-256 สลับอย่างปลอดภัยต่อการหยุดทำงานเมื่อออก และย้อนกลับพร้อมที่เก็บเซสชันก่อนอัปเดตหากเวอร์ชันใหม่หยุดทำงาน 2 ครั้งก่อนเริ่มสำเร็จ (การออกตามปกติไม่นับ ไฟล์เซสชันที่การย้อนกลับแทนที่จะเก็บไว้ 14 วัน และเวอร์ชันแสดง "เริ่มบนเครื่องนี้ไม่สำเร็จ · ลองอีกครั้ง") macOS .app, AppImage และ zip ของ Windows อัปเดตตัวเอง MSI ต่อเครื่องเรียกตัวติดตั้งใหม่ที่ตรวจสอบแล้วหลังออก (Windows ขออนุญาต MyXterm ไม่ยกระดับสิทธิ์) .deb/.rpm แสดงคำสั่งที่ตรงกัน บิลด์ Flatpak ไม่มีตัวตรวจสอบ มิเรอร์องค์กรผ่านนโยบายเครื่อง (ไฟล์ของ root บน macOS/Linux, <code>HKLM\SOFTWARE\Policies\MyXterm\Updates</code> บน Windows) ไม่เปลี่ยนไปใช้อินเทอร์เน็ตทั้งการตรวจสอบและดาวน์โหลด นโยบายเสียหายทำให้ปิดการตรวจสอบแทนการเพิกเฉย และการตั้งค่าพร็อกซี SOCKS หรือ PAC ทำให้การตรวจสอบล้มเหลวแทนการเชื่อมต่อโดยตรง <strong>ไม่ทำงานจนกว่าเจ้าของสร้างคีย์ลงลายเซ็น</strong> (docs/release/UPDATE_KEYS.md): ก่อนหน้านั้นทุกบิลด์ระบุ "ยังไม่ได้กำหนดค่าอัปเดตสำหรับบิลด์นี้" เวิร์กโฟลว์เผยแพร่ยังบันทึกที่มาของบิลด์สำหรับทุกแพ็กเกจและสร้าง <code>latest.json</code> ที่ไม่ลงลายเซ็น เวิร์กโฟลว์แยกที่เริ่มด้วยตนเองจะตรวจสอบกับแพ็กเกจที่ได้รับการรับรองและแท็ก แสดง digest ให้ผู้อนุมัติ แล้วจึงลงลายเซ็น
+</li>
+<li><strong>การปรับปรุงอย่างรวดเร็วจากการทบทวนแอป</strong>: การยืนยันปิดบานหน้าต่างและแท็บระยะไกลระบุโฮสต์และสภาพแวดล้อม (<code>Close "fw-edge-01" (PROD)?</code>) และแสดงรายการ <code>user@host</code> ทุกตัว (พร้อมช่วงการเชื่อมต่อ) ที่จะตัดการเชื่อมต่อ พร้อมจำนวน การปิดเฉพาะในเครื่องใช้ข้อความเดิม และยกเลิกยังถูกเลือกอยู่ เมื่อมีแท็บมากเกินกว่าจะแสดงได้ แถบแท็บแสดง "เปิด N แท็บ" ซึ่งเปิดรายการแท็บที่กรองได้ (จำนวนบานหน้าต่าง ป้าย PROD; Enter สลับ Esc ปิด; รวมถึง บานหน้าต่าง → "ไปยังแท็บที่เปิดอยู่…") ปุ่มไฟล์เป็นสีเทาพร้อม "เลือกบานหน้าต่าง SSH เพื่อเปิดไฟล์" เว้นแต่บานหน้าต่างที่มีโฟกัสเป็น SSH มิฉะนั้นจะแสดง "ไฟล์ของ user@host" แถบระบุตัวตนของบานหน้าต่างที่มีโฟกัสใช้สีข้อความหลักและสัญลักษณ์แป้นพิมพ์ขนาดเล็ก ช่องค้นหาระบุขอบเขต ("กรองโครงสร้างนี้", "ค้นหาเซสชันที่บันทึก", "ค้นหาแท็บ โฮสต์ หรือคำสั่ง") หน้าโฮสต์คงพื้นที่ 24 px ใต้แถวสุดท้าย
+</li>
+<li><strong>แพ็กเกจที่ติดตั้งได้ (APP-102, บางส่วน)</strong>: เวิร์กโฟลว์เผยแพร่บิลด์ <code>.deb</code>, <code>.rpm</code> และ AppImage สำหรับ Linux, <code>.dmg</code> สำหรับ macOS (MyXterm.app พร้อมลิงก์ Applications) และ <code>.msi</code> สำหรับ Windows (ติดตั้งต่อเครื่องพร้อมรายการเมนู Start) พร้อม <code>SHA256SUMS</code> เดียวครอบคลุมทุกไฟล์ ทั้งหมด <strong>ไม่ได้ลงลายเซ็น</strong> และระบุไว้ การ push แท็ก <code>v*</code> สร้างฉบับร่าง pre-release พร้อมไฟล์เหล่านี้ให้เจ้าของทบทวนและเผยแพร่ การเรียกใช้ด้วยตนเองไม่เผยแพร่อะไร Linux มีรายการเดสก์ท็อปและเมทาดาทา AppStream (<code>org.myxterm.MyXterm</code> ไอคอนเทอร์มินัลทั่วไปจนกว่าจะมีโลโก้) และปัจจุบันหน้าต่างรายงาน ID นั้นเพื่อให้ dock จัดกลุ่มได้ถูกต้อง บิลด์เผยแพร่รายงานเวอร์ชันของแท็กใน <code>--version</code>, เกี่ยวกับ และ Info.plist
+</li>
+<li><strong>สีสภาพแวดล้อมที่ไม่รบกวนสายตา ธีมสว่างที่นุ่มนวลขึ้น และไอคอนโฟลเดอร์</strong>: ในรายการ (แถบด้านข้าง การ์ดโฮสต์และมุมมองรายการ tunnel) เฉพาะ PROD ที่คงป้ายสีแดง staging และ lab เป็นสี่เหลี่ยมสีขนาดเล็กพร้อมป้ายสีเทา จัดชิดขวาในคอลัมน์เดียว โฟลเดอร์ที่ย่อและมี production แสดง "N prod" เฉพาะการ์ด PROD มีขอบสีแดง สรุปกลุ่มระบุ prod เป็นลำดับแรก การ์ดไม่แสดงไอคอนการเชื่อมต่อซ้ำ และเซสชันที่เปิดเป็นวงแหวนขนาดเล็กแทนจุดสีเขียว แถวแถบด้านข้างปัจจุบันทอดเต็มความกว้าง (แถวในเครื่องเคยเป็นทรงแคปซูล) คอลัมน์ที่อยู่แสดงเฉพาะแถบด้านข้างกว้างอย่างน้อย 320 px ป้ายหัวข้อส่วนใช้อักษรตัวใหญ่ขนาดเล็ก และโฟลเดอร์มีไอคอนโฟลเดอร์พื้นสีเทาชนวนในคอลัมน์เดียวกับไอคอนเซสชัน ธีมสว่างเข้มขึ้นประมาณ 5% ไม่มีสีขาวล้วนและการ์ดไม่มีขอบ แถบสถานะไม่แสดง LOCAL ซ้ำ แถบระบุตัวตน แท็บ แผงคำสั่ง การยืนยัน และส่วนหัวตัวแก้ไขไม่เปลี่ยน
+</li>
+<li><strong>การเน้นเอาต์พุต (TERM-015, ส่วนแรก)</strong>: เอาต์พุตเทอร์มินัลลงสีตามความหมาย ข้อผิดพลาดและความล้มเหลวสีแดง คำเตือนสีเหลืองอำพัน ความสำเร็จ / up / established สีเขียว ทำเครื่องหมายที่อยู่ IPv4/IPv6, ที่อยู่ MAC, ชื่ออินเทอร์เฟซ (Gi0/1, eth0, ae1.100), URL และเวลาประทับ syslog การตั้งค่า &gt; เทอร์มินัล &gt; เน้นเอาต์พุต (เปิดเป็นค่าเริ่มต้น) เปลี่ยนเฉพาะข้อความที่เซิร์ฟเวอร์ไม่ได้ลงสี ไม่เปลี่ยนอะไรในแอปเต็มหน้าจอ และข้อความที่คัดลอกกับ log ไม่เปลี่ยน
+</li>
+<li><strong>FTP/FTPS ในเอนจินถ่ายโอน (PROTO-006, เฉพาะเอนจิน ยังไม่อยู่ในแอป)</strong>: เอนจินไฟล์สามารถทำงานผ่านการเข้าสู่ระบบ FTP หรือ FTPS พร้อมไฟล์ชั่วคราว คำถามเมื่อไฟล์ขัดแย้ง การคัดลอกโฟลเดอร์ และการตรวจสอบเหมือน SFTP และระบุข้อจำกัดของ FTP ตามจริง: การอัปโหลด "ตรวจสอบตามชื่อ" หรือ "ตรวจสอบ SHA-256 แล้ว" เฉพาะบนเซิร์ฟเวอร์ที่รองรับ HASH SHA-256 หรือ XSHA256 (ไม่ใช้ MD5/CRC) มิฉะนั้น "ตรวจสอบขนาดแล้ว" การบันทึกลงชื่อที่ว่างจะตรวจสอบก่อนเปลี่ยนชื่อทันที การแทนที่ใช้การเปลี่ยนชื่อทับไฟล์เก่าเมื่อเซิร์ฟเวอร์อนุญาต มิฉะนั้นย้ายไฟล์เก่าออกไว้และนำกลับหากล้มเหลว บนเซิร์ฟเวอร์ที่เปลี่ยนชื่อไม่ได้เลย การอัปโหลดหยุดก่อนเขียนอะไรและขอยืนยันการเขียน ณ ตำแหน่งจริงอย่างชัดเจน (ไม่ทำอัตโนมัติ) เบื้องหลังโค้ด SFTP อยู่หลังขอบเขตแบ็กเอนด์เดียวโดยไม่เปลี่ยนพฤติกรรม (การทดสอบเอนจินเดิมทั้งหมดไม่เปลี่ยนและผ่าน)
+</li>
+<li><strong>การบันทึก log เซสชัน (TERM-014, บางส่วน)</strong>: บานหน้าต่าง → "เริ่มหรือหยุดการบันทึก log" (อยู่ในแผงคำสั่งด้วย) เขียนสิ่งที่บานหน้าต่างเทอร์มินัลได้รับลงไฟล์ การตั้งค่า → การบันทึก log เปิดใช้สำหรับทุกบานหน้าต่างใหม่ (ปิดเป็นค่าเริ่มต้น) และกำหนดโฟลเดอร์ (ค่าเริ่มต้น: <code>logs</code> ในโฟลเดอร์ข้อมูล MyXterm) ชื่อไฟล์ (<code>{folder}/{session}_{date}_{time}.log</code>; รวม <code>{host}</code> <code>{user}</code> <code>{pid}</code> อักขระที่ OS ใช้ไม่ได้จะกลายเป็น <code>_</code> คงอักขระที่ไม่ใช่ ASCII และไม่มีสิ่งใดชี้ออกนอกโฟลเดอร์) รูปแบบธรรมดา (ข้อความตามที่แสดง) หรือดิบ (ทุกไบต์) เวลาประทับ ISO 8601 ต่อบรรทัด (ในเครื่องหรือ UTC) ไฟล์ใหม่หลัง 10 MB / 100 MB / 1 GB (ไม่ตัดกลางบรรทัด) และ "ล็อกอินพุตหากบันทึก log ล้มเหลว" แถบระบุตัวตนแสดง <strong>LOG</strong> หากเขียนล้มเหลว (ดิสก์เต็ม ไม่มีสิทธิ์ โฟลเดอร์ถูกลบ ดิสก์ช้าเกินไป) จะแสดง <strong>LOG FAILED</strong> พร้อมลองอีกครั้งและหยุด และคำเตือนที่คงอยู่จนกว่าจะปิด หากเปิดการล็อก สิ่งที่พิมพ์จะไม่ไปถึงเซสชันจนกว่าจะจัดการ บันทึกเฉพาะเอาต์พุตที่ได้รับ ดังนั้นรหัสผ่านที่พิมพ์ในพรอมต์ซึ่งไม่แสดงรหัสผ่านจะไม่อยู่ใน log ไฟล์เป็นแบบส่วนตัว (0600) และไม่เขียนผ่านลิงก์ โหมดตัวอย่างไม่บันทึก log ยังไม่มีสำหรับ shell ในเครื่องบน Windows
+</li>
+<li><strong>แกนโปรโตคอล FTP/FTPS (PROTO-006, ส่วนแรก ยังไม่อยู่ในแอป)</strong>: crate <code>myxterm-ftp</code> ใหม่ Explicit FTPS (AUTH TLS พร้อม PBSZ 0 + PROT P ที่บังคับใช้ ไม่ย้อนกลับไปแบบไม่เข้ารหัส ไม่ส่ง CCC) OS ตรวจสอบใบรับรอง ใบรับรองลงลายเซ็นเองจะแสดง subject ชื่อ อายุใช้งาน และ SHA-256 เพื่อให้เชื่อถือเฉพาะ host:port นั้น (ใบรับรองที่เปลี่ยนจะหยุดการเชื่อมต่อทันที) การเชื่อมต่อข้อมูลใช้เซสชัน TLS ควบคุมเดิมและต้องแสดงใบรับรองเดียวกัน FTP ธรรมดาใช้ได้เฉพาะเมื่อเลือกโหมด "ไม่เข้ารหัส" อย่างชัดเจน ปฏิเสธชื่อไฟล์ที่มีการขึ้นบรรทัดใหม่แทนที่จะส่งเป็นคำสั่งเพิ่มเติม LIST ไม่รับพาธ (ใช้ MLSD หรือ CWD + LIST) ไม่ใช้ที่อยู่ข้อมูลในคำตอบ PASV แต่ใช้เซิร์ฟเวอร์ที่เชื่อมต่อแทน (EPSV ก่อน ส่วน IPv6 ใช้เฉพาะ EPSV) รายการมีขีดจำกัดและคงชื่อที่ไม่ใช่ UTF-8 ไว้ รหัสผ่านไม่ปรากฏในข้อผิดพลาดหรือ log ADR-0007
+</li>
+<li><strong>กริดโฮสต์และรายละเอียดตัวตน</strong>: กริดโฮสต์จัดจนถึงขอบหน้า (จำนวนคอลัมน์ตามความกว้าง) หัวข้อกลุ่มมีเส้นคั่นและสรุปสภาพแวดล้อมด้านขวา รูปแบบ "ลำดับช่วงการเชื่อมต่อ" แบบเดียว (<code>bastion01 › ops@192.0.2.30</code> ผู้ใช้สีจาง โฮสต์สีสด) บนการ์ดและแถบสถานะ การ์ด SSH ตัดไอคอนเซิร์ฟเวอร์ซ้ำออก <strong>การเลือกโฮสต์แสดงตัวตนในแถบสถานะพร้อมแป้นพิมพ์ลัด โดย "↩ เชื่อมต่อกับ PROD" เป็นสีแดงสำหรับ production</strong> แถบด้านข้างมีแนวข้อความเดียว การเยื้องรายการย่อยน้อยลง และจำนวนในโฟลเดอร์ ช่องค้นหากว้างขึ้นพร้อมป้ายแป้นพิมพ์ การ์ดธีมสว่างยกตัวเมื่อชี้ ป้ายคอนทราสต์สูงใช้เส้นขอบ 1 px ป้าย PROD ในธีมสว่างชัดขึ้นเล็กน้อย
+</li>
+<li><strong>การแจ้งเตือนชั่วคราว (APP-005, บางส่วน)</strong>: การยืนยัน เช่น "ย้ายไปยัง … แล้ว" หรือ "เปิด … ใน Windows App แล้ว" แสดงที่ด้านล่างขวาและหายไปหลัง 4 วินาที (สูงสุด 3 รายการ แต่ละรายการมีตัวจับเวลาเดียว ไม่มีการสอบถามซ้ำ) คำเตือนยังคงเป็นแบนเนอร์จนกว่าจะปิด ประเภทข้อความกำหนดที่จุดเรียกใช้แต่ละจุด ไม่เดาจากถ้อยคำ
+</li>
+<li><strong>แก้ไขความชัดเจนของอินเทอร์เฟซ</strong>: ทั้งหน้าต่างปัจจุบันมีขนาดพื้นฐาน 13 px (หน้าโฮสต์เคยใช้ ~16 px) หัวข้อมุมมองรายการใช้ตัวพิมพ์แบบประโยคพร้อมเส้นคั่น ขอบและแถบสภาพแวดล้อมใช้สีเครื่องหมายที่สว่างขึ้นและผ่าน 3:1 ในทุกธีม (ไม่มีขอบสีน้ำตาลในธีมสว่างอีกต่อไป) ตัวแก้ไขเซสชันกว้าง 680 px พร้อมขอบจาง เขียนคำว่า "จำเป็น" เต็ม คำแนะนำ 12 px และยกเลิก / บันทึกแบบข้อความเท่านั้นเพื่อให้ปุ่มหลักเด่นชัด
+</li>
+<li><strong>แท็บการตั้งค่า (APP-007, บางส่วน)</strong>: เครื่องมือ → การตั้งค่า… (⌘, / Ctrl+Shift+,): ทุกการกำหนดค่าในหน้าเดียว แยกเป็นส่วน (ลักษณะที่ปรากฏ เทอร์มินัล ไฟล์ โฮสต์) การค้นหาที่เข้าใจคำพ้อง ("font" พบฟอนต์ทั้งสอง "sftp" พบไฟล์) สวิตช์เปิด/ปิด และตัวเลือกธีม มีรีเซ็ตข้างทุกสิ่งที่เปลี่ยนจากค่าเริ่มต้น และป้าย "ใช้กับเซสชันใหม่" / "ต้องเริ่มใหม่" แถวสามารถแสดงล็อกนโยบาย (แม่กุญแจและเหตุผล) เมื่อมีไฟล์นโยบาย
+</li>
+<li><strong>ลักษณะใหม่ ระยะ A (ดำเนินการ DES-007 ให้เสร็จ)</strong>: วาดไอคอนเซิร์ฟเวอร์ อินพุตหลายบาน และปักหมุดใหม่ พร้อมสามเหลี่ยมคำเตือนที่แตกต่างชัดเจน เมนูวางเครื่องหมายถูกในคอลัมน์ซ้าย และทำให้คำสั่งที่เรียกไม่ได้เป็นสีเทาพร้อมเหตุผล ("ต้องมีแท็บเทอร์มินัล") ตัวแก้ไขมีปุ่มปิดจริง คำแนะนำใต้ช่อง และข้อความเข้าใจง่ายสำหรับสวิตช์เอนจิน SSH ช่องข้อความสูง 30 px พร้อมแสงสีเน้นเมื่อโฟกัสและข้อความตัวอย่างด้วยฟอนต์ UI แผงคำสั่งจัดกลุ่มโฮสต์และคำสั่งโดยมีแถวกว้างขวางขึ้น เครื่องมือเครือข่ายใช้ตัวเลือกแบบแบ่งส่วน หน้าโฮสต์แสดงกลุ่ม <strong>ล่าสุด</strong>
+</li>
+<li><strong>Commander: 2 แผง คอมพิวเตอร์นี้และเซิร์ฟเวอร์ (SFTP-005, ส่วนแรก)</strong>: จากแท็บ SSH, เครื่องมือ &gt; "เปิดใน Commander" (รวมถึงในแผงคำสั่งและปุ่มในส่วนหัวแผงไฟล์) เปิดแท็บพร้อมไฟล์ในเครื่องด้านซ้ายและไฟล์โฮสต์ด้านขวา ผ่านการเชื่อมต่อที่มีอยู่ของแท็บ (ไม่ต้องลงชื่อเข้าใช้ครั้งที่ 2) แป้น Total Commander: Tab สลับแผง Enter เปิด Backspace ขึ้นระดับ Space/Insert ทำเครื่องหมาย F5 คัดลอก F6 ย้าย F7 โฟลเดอร์ใหม่ F8 ลบ F2 เปลี่ยนชื่อ (แต่ละรายการมีชุดแป้น ⌘⇧/Alt+Shift และปุ่มในแถบฟังก์ชันด้วย) ลากไฟล์จากแผงหนึ่งไปอีกแผงได้ ทุกการคัดลอก ย้าย และลบ แสดงการ์ดระบุทั้งสองฝั่ง (โฮสต์และพาธ) บน PROD ไม่มีปุ่มเริ่มต้นสำหรับ Enter และต้องกดครั้งที่ 2 การย้ายลบต้นฉบับแต่ละรายการหลังตรวจสอบสำเนาแล้วเท่านั้น การลบในเครื่องส่งไปยังถังขยะ (macOS 15+, Linux พร้อม gio; ระบบอื่นจะแจ้งว่าเป็นการลบถาวร) แผงไฟล์และ Commander ใช้คิวถ่ายโอนเดียวกัน คำถามที่ตอบในตัวหนึ่งจะหายจากอีกตัว หน้าต่างแคบแสดงแผงเดียวพร้อมตัวสลับ
+</li>
+<li><strong>คัดลอกโฟลเดอร์ (ไฟล์และ Commander)</strong>: อัปโหลดและดาวน์โหลดโฟลเดอร์พร้อมทุกสิ่งภายในได้ (รวมโฟลเดอร์ว่าง) ไม่ตามลิงก์ การไล่รายการมีขีดจำกัด (100,000 รายการ 64 ระดับ) และระบุจุดที่หยุด ถามทุกไฟล์ที่มีอยู่ (พร้อม "ใช้กับทั้งหมด" สำหรับโฟลเดอร์) และการยกเลิกไม่ทิ้งไฟล์ที่เขียนครึ่งเดียว แถบแสดงสรุป 1 บรรทัดต่อโฟลเดอร์ ("12 ไฟล์ 3 โฟลเดอร์ · 2 ลิงก์ที่ไม่ได้ตาม")
+</li>
+<li><strong>รวม JetBrains Mono</strong> (OFL-1.1, v2.304 จากรุ่นเผยแพร่ทางการ) เป็นฟอนต์เทอร์มินัลและฟอนต์ความกว้างคงที่บน macOS, Windows และ Linux โดยปิด ligature เสมอ มีฟอนต์สำรองตาม OS (SF Mono/Menlo, Cascadia Mono/Consolas, DejaVu/Noto Sans Mono) หากโหลดไม่ได้
+</li>
+<li>แผงคำสั่ง: เมื่อคำค้นว่าง จะแสดงโฮสต์ที่เปิดและรายการโปรด แล้วจึงคำสั่ง (ไม่ใช่รายการโฮสต์ทั้งหมด) เมื่อแถวที่ไฮไลต์เป็นโฮสต์ production ส่วนท้ายแสดง <strong>↩ เชื่อมต่อกับ PROD</strong> สีแดง
+</li>
+<li><strong>ลักษณะใหม่ ส่วนที่ 4</strong>: หน้าเกี่ยวกับเป็นหน้าผลิตภัณฑ์เต็มรูปแบบ แถบระบุตัวตนเทอร์มินัลใช้ป้ายร่วมกัน (พื้นสีสำหรับเซสชันระยะไกล ป้ายสีอ่อนสำหรับในเครื่อง) และบานหน้าต่างที่มีโฟกัสในการแยกมีเส้นสีเน้นแทนกรอบ หน้า tunnel และข้อมูลประจำตัวที่ว่างมีปุ่มหลักของตัวเอง
+</li>
+<li><strong>ลักษณะใหม่ ส่วนที่ 3</strong>: ช่องประเภท 7 ช่องของตัวแก้ไขเซสชันกลายเป็นตัวควบคุมแบบแบ่งส่วนเดียวพร้อมคำอธิบาย 1 บรรทัด เอากล่อง "การตั้งค่าพื้นฐาน" ด้านในออก และส่วนท้ายเรียงยกเลิก / บันทึก / บันทึกและเชื่อมต่ออย่างชัดเจน หน้าเครื่องมือเอาไอคอนหัวข้อที่ไม่จำเป็นออกและใช้ชื่อหน้าขนาด 20 px ตัวเลือกธีมระบุ "ลักษณะที่ปรากฏ" พร้อมระบบ / มืด / สว่าง / คอนทราสต์สูง และไอคอนที่เหมาะสม
+</li>
+<li><strong>ลักษณะใหม่ ส่วนที่ 2</strong>: การ์ดโฮสต์มีขนาดกะทัดรัด (264 × 68) พร้อมเครื่องหมายสภาพแวดล้อม 1 จุด (ขอบซ้ายสีและป้ายสีอ่อน) และ <strong>คลิกครั้งเดียวเพื่อเลือกการ์ด ดับเบิลคลิกหรือ Enter เพื่อเชื่อมต่อ</strong> (คลิกผิดไม่สามารถเปิดเซสชัน production อีกต่อไป) หัวข้อกลุ่มแสดง "5 prod · 1 staging" แถบด้านข้างแสดงจำนวนโฮสต์ในส่วนหัว ป้ายแบบประโยค ไม่มีไอคอนโฟลเดอร์ และไม่ตัดที่อยู่ แท็บเป็นทรงแคปซูล แบนเนอร์เรียบ (ข้อมูล) หรือสีอ่อน (คำเตือน) และปิดได้ โหมดตัวอย่างเป็นป้าย DEMO ในแถบสถานะแทนแถบสีส้ม แถบคำสั่งใช้ปุ่มแบบไม่มีพื้นหลังและ "ค้นหาหรือเชื่อมต่อ"
+</li>
+<li><strong>ลักษณะใหม่ ส่วนที่ 1</strong>: ธีมมืดสีกราไฟต์เป็นกลางและธีมสว่างสีกระดาษโทนอุ่น ปุ่มหลักสีครามพร้อมข้อความสีขาว ป้ายสภาพแวดล้อมพื้นสีอ่อนแทนเส้นขอบ ป้ายแป้นพิมพ์ไม่มีขอบ วงแหวนโฟกัสไม่ทำให้ตัวควบคุมขยับ เงา 3 ระดับสำหรับเมนูและแผ่นโต้ตอบ พื้นหลังเข้มขึ้นหลังกล่องโต้ตอบ และไอคอนที่หนาขึ้น
+</li>
+<li><strong>แถบเชื่อมต่อใหม่ (SSH-012, บางส่วน)</strong>: เมื่อเซสชันในบานหน้าต่างสิ้นสุด (SSH, telnet, อนุกรม, mosh หรือ shell ในเครื่อง) แถบในบานหน้าต่างจะแจ้งเหตุผล (สาเหตุการตัดการเชื่อมต่อของสตรีมหรือ exit code ของโปรเซส) พร้อมเชื่อมต่อใหม่ (R หรือ Enter) ทำซ้ำเป็นแท็บใหม่ (N) และปิด ไม่เปิดกล่องโต้ตอบและไม่ย้ายโฟกัส เชื่อมต่อใหม่เปิดเซสชันที่บันทึกเดิมอีกครั้งในบานหน้าต่างเดิม โดยค้นหาจาก ID ที่เก็บไว้ (แท็บที่ไม่ได้บันทึก: ปลายทางที่ใช้เปิดแท็บ) หากเซสชันที่บันทึกปัจจุบันชี้ไปยังโฮสต์ ผู้ใช้ พอร์ต หรือ jump host อื่น จะปฏิเสธและแจ้งให้ทราบ ประวัติหน้าจอก่อนหน้ายังคงอยู่ (เป็นข้อความธรรมดา) เหนือบรรทัดจาง "— เชื่อมต่อใหม่ HH:MM · shell ใหม่ โปรเซสเดิมหายไป —" บานหน้าต่าง PROD ต้องกดครั้งที่ 2 (Enter อย่างเดียวไม่ยืนยันบน PROD) แท็บเอนจินในตัวได้รับการเชื่อมต่อใหม่และลงชื่อเข้าใช้อีกครั้งในบานหน้าต่าง ไม่ส่งสิ่งที่พิมพ์ก่อนหน้าซ้ำ และรหัสผ่านที่บันทึกใช้กฎการส่งตามปกติ เมนูเซสชัน / แผงคำสั่ง: "เชื่อมต่อที่หลุดในแท็บใหม่" (บาน PROD เตรียมพร้อมก่อน แล้วเชื่อมต่อใหม่เมื่อเรียกครั้งที่ 2) ยังไม่มีการเชื่อมต่อใหม่อัตโนมัติ Enter ในแท็บที่สิ้นสุดเคยปิดแท็บ ปัจจุบันใช้ปิดหรือ ⌘W / Ctrl+Shift+W
+</li>
+<li><strong>ไฟล์บนแท็บ SSH ที่ใช้เอนจินในตัว (SFTP-001, SSH-013)</strong>: แผงไฟล์ปัจจุบันทำงานบนแท็บที่ใช้เอนจิน SSH ในตัว เปิด SFTP เป็นช่องใหม่บนการเชื่อมต่อของแท็บเอง จึงไม่มีการลงชื่อเข้าใช้ครั้งที่ 2 และไม่มีคำถาม host key ครั้งที่ 2 การอัปโหลดและดาวน์โหลดใช้ไฟล์ชั่วคราว การตรวจสอบ SHA-256 และคำถามเมื่อไฟล์ขัดแย้งเหมือนเดิม หากช่อง SFTP ล้มเหลว เฉพาะแผงไฟล์ที่แจ้ง (พร้อมเชื่อมต่อใหม่) เทอร์มินัลยังทำงาน การปิดแท็บจะปิดทั้งคู่
+</li>
+<li><strong>ไฟล์เปิดอัตโนมัติบนแท็บ SSH (พฤติกรรมแบบ MobaXterm)</strong>: เมื่อ shell ของแท็บ SSH เริ่มแล้ว แผงไฟล์จะลอง SFTP บนการเชื่อมต่อนั้นโดยไม่รบกวน เมื่อทำงานได้ (เซิร์ฟเวอร์ Linux/Unix) แผงไฟล์จะเปิดและแสดงรายการโฟลเดอร์ home อุปกรณ์ที่ไม่มี SFTP (สวิตช์ เราเตอร์ ไฟร์วอลล์) จะคงแผงปิดโดยไม่มีข้อผิดพลาด การเปิดไฟล์ที่นั่นด้วยตนเองจะแสดง "อุปกรณ์นี้ไม่มี SFTP" พร้อมลองอีกครั้ง แผงตามแท็บที่ใช้งานและยังปิดบนแท็บในเครื่อง telnet อนุกรม และเครื่องมือ เว้นแต่เปิดที่นั่น มุมมอง &gt; "เปิดไฟล์อัตโนมัติ" (เปิดเป็นค่าเริ่มต้น บันทึกใน settings.toml) ใช้ปิดการทำงานนี้
+</li>
+<li><strong>แถบคำสั่ง (APP-003)</strong>: แถวขนาด 34 px หนึ่งแถวด้านบนบนทุก OS: ชื่อเมนู เซสชัน · แก้ไข · มุมมอง · บานหน้าต่าง · เครื่องมือ · ช่วยเหลือ (Windows/Linux; แถบเมนู macOS สร้างจากรายการคำสั่งเดียวกัน) ปุ่มที่มีป้าย 10 ปุ่ม (เซสชัน, เชื่อมต่อ, ในเครื่อง | แยก, อินพุตหลายบาน | ไฟล์, ค้นหา | tunnel, เครือข่าย, ข้อมูลประจำตัว) การค้นหาคำสั่งและปุ่มปักหมุด ปักหมุดเป็นค่าเริ่มต้น เมื่อไม่ปักหมุดจะไม่กินพื้นที่ และ ☰ ในแถบแท็บจะแสดงแบบซ้อนทับ เมนูมุมมอง: ปักหมุด/เลิกปักหมุด และเปิด/ปิดป้าย บันทึกใน settings.toml หน้าต่างแคบจะตัดข้อความและป้ายออก พับเมนูเป็น ☰ และย้ายปุ่มเข้า » โดยไม่ตัดบรรทัดหรือตัดเนื้อหา
+</li>
+</ul>
+<h3 id="fixed">แก้ไขแล้ว</h3>
+<ul>
+<li><strong>การบันทึกหรือลืม host key ไม่ทำให้การเชื่อมต่อที่เปิดพร้อมกันล้มเหลวอีกต่อไป (BUG-001, REG-063)</strong>: บน Windows ขณะที่ MyXterm เขียน known_hosts ("เชื่อถือและบันทึก" ในหน้าต่างหนึ่ง เอาโฮสต์ออกในตัวจัดการคีย์ในอีกหน้าต่าง) การเชื่อมต่อที่อ่านไฟล์ในขณะนั้นอาจล้มเหลว เพราะ MyXterm ล็อก known_hosts เองและ Windows บังคับใช้ล็อกดังกล่าว บนทุก OS การเอาโฮสต์ออกเขียนไฟล์ใหม่ที่เดิม ทำให้ผู้อ่านอาจเห็นเพียงครึ่งหนึ่งของไฟล์ชั่วคราว ปัจจุบัน MyXterm ไม่ล็อก known_hosts ผู้เขียนผลัดกันใช้ไฟล์ <code>.known_hosts.myxterm-lock</code> แยกที่อยู่ข้างกัน (และหยุดพร้อมข้อความชัดเจนหลัง 10 วินาทีแทนที่จะค้าง) การเอาโฮสต์ออกจะเขียนไฟล์ใหม่แล้วสลับเข้าที่ในขั้นตอนเดียว โดยคงสิทธิ์และเจ้าของ symlink และสำเนาสำรอง <code>.old</code> หาก <code>ssh</code> เพิ่มโฮสต์ลงไฟล์ระหว่างการเอาออก จะยกเลิกการเอาออกและไม่มีอะไรเปลี่ยน known_hosts ที่อ่านไม่ได้ (รวมถึงลิงก์ไปยังไฟล์หรือโฟลเดอร์ที่ไม่มีอยู่ เช่น volume ที่ไม่ได้เมานต์) ปัจจุบันจะหยุดการเชื่อมต่อเสมอ แทนที่จะถือว่า "ไม่มีโฮสต์ที่รู้จัก" บน Windows ไฟล์ที่ไฟล์ใหม่แทนที่จะรับสิทธิ์สืบทอดของโฟลเดอร์ เช่นเดียวกับ <code>ssh-keygen -R</code> ทดสอบบน macOS ส่วน Windows และ Linux ครอบคลุมด้วย CI เท่านั้น
+</li>
+<li><strong>X11 ทันทีหลังติดตั้ง XQuartz (SSH-018, PROTO-005)</strong>: เมื่อยังไม่ได้กำหนด <code>DISPLAY</code> (กำหนดหลังเข้าสู่ระบบครั้งถัดไปเท่านั้น) แต่ XQuartz ทำงานและ <code>/tmp/.X11-unix/X&lt;n&gt;</code> เป็นซ็อกเก็ตที่คุณเป็นเจ้าของและตอบสนอง ปัจจุบัน MyXterm ส่งต่อไปยัง <code>:&lt;n&gt;</code> (ค่าต่ำที่สุด) ด้วยเอนจินทั้งสองแทนที่จะขอให้ออกจากระบบ ไม่ใช้ซ็อกเก็ตของผู้ใช้อื่น ลิงก์ และซ็อกเก็ตที่หมดอายุ หากติดตั้ง XQuartz แต่ยังไม่ทำงาน บานหน้าต่างเสนอ <strong>เริ่ม XQuartz</strong> (มีในเมนูเครื่องมือและแผงคำสั่งด้วย อินพุตหลายบานย้ายไปยังเครื่องมือเช่นกัน เพื่อให้เมนูบานหน้าต่างมี 12 แถว) จากนั้นเชื่อมต่อแท็บใหม่ เอนจิน OpenSSH ของระบบยังได้รับ <code>XAUTHORITY</code> (<code>~/.Xauthority</code> ของคุณ) เมื่อ MyXterm ไม่มี ตรวจสอบบน macOS 26 พร้อม XQuartz 2.8.6 กับเซิร์ฟเวอร์ OpenSSH ในเครื่อง: เอนจินทั้งสอง ทั้งแบบไม่เชื่อถือและเชื่อถือ เข้าถึง XQuartz โดยไม่ได้กำหนด <code>DISPLAY</code> ยังไม่ได้ทดลองปุ่มเริ่ม XQuartz บนหน้าจอ
+</li>
+<li><strong>เอนจินในตัว: หมายเหตุบานหน้าต่างไม่บังเทอร์มินัลอีกต่อไป</strong> (SSH-018): หมายเหตุ เช่น "X11 forwarding on (untrusted) to :0…" เคยวาดทับบรรทัดแรกของเทอร์มินัลและปุ่มปิดไม่ตอบสนอง ปัจจุบันอยู่ในแถบ 1 บรรทัดระหว่างแถบระบุตัวตนกับเทอร์มินัล (ข้อความเต็มอยู่ในคำแนะนำเครื่องมือ) พร้อมปุ่มปิดจริง (Tab stop, Enter/Space) และ "ปิดหมายเหตุบานหน้าต่าง" ในแผงคำสั่ง ยังไม่ได้ตรวจสอบบนหน้าจอ
+</li>
+<li><strong>ปิดช่อง X11 ระหว่างเพิกถอน (SSH-018)</strong>: การเชื่อมต่อ X ที่ยอมรับในจังหวะที่ shell สิ้นสุดจะถูกปิด ไม่เปิดค้าง มีการทดสอบกำหนดลำดับการทำงานที่เงื่อนไขนี้พึ่งพา
+</li>
+<li><strong>การแก้ไขจากการทบทวนของเจ้าของ (2026-11-30)</strong>: "แก้ไขเซสชันที่เลือก…" ในแผงคำสั่งแก้ไขเซสชันที่เลือกไว้เมื่อเปิดแผง ซึ่งเป็นเซสชันเดียวกับที่ เซสชัน › แก้ไขเซสชันที่เลือก… ใช้ (ก่อนหน้านี้อาจไม่ทำอะไรหลังเลือกในแถบด้านข้าง) ช่องข้อความรับการคลิกได้ทุกจุดในกล่อง และช่องภายในพื้นที่ที่คลิกได้ (การ์ดลงชื่อเข้าใช้ RDP) คงโฟกัสจากการคลิกนั้นไว้ บนการ์ดลงชื่อเข้าใช้ RDP เมื่อเลือกข้อมูลประจำตัวที่บันทึก จะแสดง "กำลังใช้ข้อมูลประจำตัวที่บันทึกไว้ คลิกเพื่อพิมพ์รหัสผ่านแทน" ในตำแหน่งรหัสผ่าน การคลิกจะยกเลิกเครื่องหมายและโฟกัสช่องรหัสผ่าน เนื้อหาตัวแก้ไขเซสชันกลับมาเลื่อนด้วยล้อเมาส์และแทร็กแพดได้อีกครั้ง (หน้าการตั้งค่าเคยถูกบีบให้พอดี ทำให้ไม่มีสิ่งให้เลื่อนและคำแนะนำท้ายสุดซ่อนหลังส่วนท้าย) และ Tab เลื่อนช่องที่มีโฟกัสเข้ามาในมุมมอง ยังไม่ได้ตรวจสอบบนหน้าจอ
+</li>
+<li><strong>ไฟล์: อัปโหลดช้าบนเซิร์ฟเวอร์ไกล และลิงก์ช้าทำให้การถ่ายโอนล้มเหลวด้วย "Timeout" (SFTP-001, XFER-002)</strong>: การอัปโหลดเคยส่งข้อมูลค้างระหว่างทางเพียง 512 KiB ดังนั้นที่เวลาไปกลับ 50 ms จึงทำงานประมาณ 6 MiB/s ปัจจุบันส่งค้าง 2 MiB (เขียน 64 ครั้ง ครั้งละ 32 KiB ตามหน้าต่างข้อมูลของช่องเซสชัน OpenSSH) วัดได้เร็วขึ้น 3.5 เท่า (22 MiB/s ที่จำลอง 50 ms) บนลิงก์ช้า (VPN ที่มีทราฟฟิกหนาแน่น เซิร์ฟเวอร์คอนโซลผ่านเครือข่ายมือถือ) การดาวน์โหลดเคยล้มเหลวด้วย "Timeout" หลัง 30 วินาทีทั้งที่ข้อมูลมาถึงตลอด เพราะคำขอในคิวแต่ละรายการเริ่มจับเวลาตั้งแต่ส่ง ปัจจุบันขณะที่ถ่ายโอน การตอบกลับสามารถรอหลังข้อมูลก่อนหน้าได้ถึง 10 นาที และการถ่ายโอนที่หยุดเคลื่อนไหวจริงล้มเหลวหลัง 2 นาทีพร้อมข้อความแจ้งว่าฝั่งใดหยุด ("ไม่มีข้อมูลเคลื่อนที่ 120 วินาทีขณะรับจากเซิร์ฟเวอร์") การยกเลิกการถ่ายโอนบนลิงก์ที่หยุดตอบสนองปัจจุบันสิ้นสุดในไม่กี่วินาทีแทนที่จะรอหมดเวลา (ก่อนหน้านี้รายงานเป็นความล้มเหลว "Timeout") รวมถึงขณะที่การอัปโหลดรอเซิร์ฟเวอร์ยืนยันข้อมูลสุดท้าย การล้างหลังล้มเหลวรอสูงสุด 10 วินาทีและระบุชื่อไฟล์ชั่วคราวที่ลบไม่ได้ เมื่อเปิด checksum การคำนวณ SHA-256 ในเครื่องและระยะไกลของการดาวน์โหลดทำงานพร้อมกัน และไม่อ่านไฟล์ในเครื่องอีกครั้งเมื่อเซิร์ฟเวอร์คำนวณแฮชไม่ได้
+</li>
+<li><strong>เอนจิน SSH ในตัว: ปฏิเสธช่องที่เซิร์ฟเวอร์เปิด</strong> เว้นแต่ MyXterm ร้องขอ ไลบรารีเบื้องหลังเคยยอมรับทุกช่องที่เซิร์ฟเวอร์เปิด (เซสชัน TCP เอเจนต์ Unix socket, X11) และปล่อยทิ้งไว้ ทำให้เซิร์ฟเวอร์หรือ jump host ที่เป็นอันตรายสะสมสถานะได้ ปัจจุบันยอมรับเฉพาะช่อง X11 บนปลายทางขณะที่ shell ซึ่งร้องขอ X11 ยังเปิดอยู่
+</li>
+<li><strong>เซสชัน X11 ที่บันทึกโดยรุ่นก่อนหน้าเป็นแบบไม่เชื่อถือในปัจจุบัน</strong> เมื่อใช้ OpenSSH ของระบบ ก่อนหน้านี้อาจเป็นแบบเชื่อถือ (Debian และ Ubuntu กำหนด <code>ForwardX11Trusted</code> เป็น <code>yes</code> โดยค่าเริ่มต้น) โปรแกรมที่ต้องเข้าถึงจอภาพเต็มที่ต้องเลือก "X11 ที่เชื่อถือ" ไฟล์เซสชันที่มีเซสชัน X11 แบบเชื่อถือไม่สามารถอ่านด้วย MyXterm เวอร์ชันก่อนหน้า
+</li>
+<li>ดาวน์โหลด macOS: MyXterm.app ที่ดาวน์โหลดจากเว็บไซต์หรือ GitHub เคยถูกแจ้งว่า "damaged and can't be opened" โดยไม่มี Open Anyway (พบบน Mac เครื่องที่ 2 วันที่ 2026-11-30) บันเดิลมีเพียงลายเซ็นจากตัวลิงก์บนไฟล์เรียกใช้ โดยไม่มีทรัพยากรที่ปิดผนึก ปัจจุบันลงลายเซ็นแอปทั้งชุดแบบ ad hoc และตรวจสอบลายเซ็นระหว่างบิลด์ ดังนั้น Gatekeeper จะแสดงข้อความปกติ "can't be verified" และ Privacy &amp; Security เสนอ Open Anyway จนกว่าบิลด์จะลงลายเซ็น Developer ID และผ่านการรับรองจาก Apple
+</li>
+<li>ไฟล์ดาวน์โหลด Windows (zip, MSI และแพ็กเกจ Store) จากบิลด์เผยแพร่เคยเริ่มไม่ได้บน Windows ที่ติดตั้งใหม่ ("VCRUNTIME140.dll was not found", exit 0xC0000135 พบในเครื่องทดสอบ Windows Server 2022) แฟล็กคอมไพเลอร์ของเวิร์กโฟลว์เผยแพร่เขียนทับการตั้งค่า C runtime แบบสแตติก และเครื่องบิลด์มี Visual C++ runtime ติดตั้งอยู่แล้ว จึงไม่ล้มเหลวที่นั่น ปัจจุบันบิลด์เผยแพร่ Windows ลิงก์ C runtime แบบสแตติกอีกครั้ง และบิลด์เผยแพร่ตรวจสอบการนำเข้าไลบรารีของทั้ง 2 โปรแกรม
+</li>
+<li>การพิมพ์ในแท็บ RDP (PROTO-003): ข้อความที่ macOS ส่งโดยไม่มีแป้นจริงที่ตรงกัน (Dictation การแทนที่ข้อความ ตัวดูอีโมจิและอักขระ การพิมพ์อัตโนมัติและการพิมพ์สังเคราะห์อื่น) ปัจจุบันส่งถึงคอนโซล Windows ก่อนหน้านี้ส่งเป็นเหตุการณ์ RDP Unicode ซึ่ง cmd และ PowerShell เพิกเฉย จึงมีเฉพาะตัวอักษรที่บังเอิญตรงกับแป้นที่กดไปถึง (พบจริง: คำสั่ง PowerShell ที่พิมพ์มาถึงเป็น "aa a aa") ทุกอักขระที่มีในรูปแบบ US ปัจจุบันส่งเป็นแป้นของอักขระนั้น พร้อม Shift เมื่อจำเป็น เฉพาะอักขระที่รูปแบบ US ไม่มี (ซีริลลิก อักขระมีเครื่องหมายกำกับ CJK อีโมจิ) ยังคงส่งเป็น Unicode ตรวจสอบด้วยการทดสอบหน่วย ส่วนการตรวจสอบจริงบนเซิร์ฟเวอร์ Windows ยังต้องทำ
+</li>
+<li><strong>การแก้ไขเล็กน้อยจากการทดสอบ Linux ในห้องปฏิบัติการ (2026-11-29)</strong>: กล่องเชื่อมต่อ (⌘K / Ctrl+Shift+K) รองรับ <code>rdp://[user@]host[:port]</code> และ <code>vnc://host[:port]</code> แล้ว และเปิดเซสชัน RDP หรือ VNC ที่ไม่บันทึก การปิดแท็บที่มีการเชื่อมต่อ RDP อยู่ระบุชื่อเซสชันนั้นแทนที่จะระบุ "0 live sessions" ตัวแก้ไขเซสชัน RDP ไม่กล่าวว่า RDP เปิดในไคลเอนต์ของระบบเสมออีกต่อไป หมายเหตุโหมดพกพาในหน้า Credentials ตัดขึ้นบรรทัดใหม่แทนที่จะถูกตัดออกในหน้าต่างแคบ
+</li>
+<li><strong>คอนทราสต์สูง: ข้อความเทอร์มินัลสีขาวมองไม่เห็น</strong>: ในธีมคอนทราสต์สูง ข้อความเทอร์มินัลในสีเริ่มต้น สีขาวสว่าง หรือสีใดที่กำหนดเป็น #FFFFFF โดยตรง เคยวาดเป็นสีดำบนพื้นดำ ทำให้คำสั่งและเอาต์พุตส่วนใหญ่หายไป (พบใน Linux มีผลต่อทุก OS) ปัจจุบันเทอร์มินัลวาดชุดสีของตัวเองและสีที่โปรแกรมเลือกตามจริง สีของธีมไม่แทนที่อีกต่อไป
+</li>
+<li><strong>เลย์เอาต์การ์ดลงชื่อเข้าใช้ RDP (การทดสอบ Windows ของเจ้าของ)</strong>: ป้ายช่องทำเครื่องหมาย ชื่อการ์ด คำแนะนำรหัสผ่าน และแถวปุ่มขึ้นบรรทัดใหม่ภายในการ์ดแทนที่จะเลยขอบขวา (ป้าย Windows Credential Manager ใน Segoe UI เคยเป็นเช่นนั้น) ช่องรหัสผ่านใช้พื้นสี ขอบ และวงแหวนโฟกัสของอินพุตที่เปิดใช้งานเช่นเดียวกับช่องข้อความ (ก่อนหน้านี้ช่องรหัสผ่านเป็นช่องยุบสีเทาในธีมสว่าง ดูเหมือนปิดใช้งาน) และรับโฟกัสเมื่อกด
+</li>
+<li><strong>RDP ในแท็บ: เซิร์ฟเวอร์ที่ต้องใช้ไปป์ไลน์กราฟิกได้รับการ์ดชัดเจน</strong>: GNOME Remote Desktop (เซิร์ฟเวอร์ RDP เริ่มต้นของ Ubuntu ปัจจุบัน) ปิดการเชื่อมต่อหลังลงชื่อเข้าใช้เมื่อไคลเอนต์ไม่ประกาศรองรับไปป์ไลน์กราฟิก RDP (GFX) ซึ่งแท็บยังไม่รองรับ แทน "decode_send_data_indication … received disconnect provider ultimatum" การ์ดระบุว่า "เซิร์ฟเวอร์นี้ต้องใช้ไปป์ไลน์กราฟิก RDP (GFX) ซึ่งแท็บ RDP ของ MyXterm ยังไม่รองรับ ให้เปิดในไคลเอนต์ระบบแทน" โดยมีเปิดในไคลเอนต์ระบบเป็นปุ่มหลัก และข้อผิดพลาดดิบใต้รายละเอียด ข้อสรุปนี้มาจากจุดที่เซิร์ฟเวอร์ตัดการเชื่อมต่อ (แท็บไม่เคยประกาศ GFX) โปรโตคอลแอป/ตัวช่วยปัจจุบันเป็นเวอร์ชัน 4
+</li>
+<li><strong>ช่องรหัสผ่านเตือนเรื่องรูปแบบแป้นพิมพ์และ Caps Lock; RDP อธิบายรหัสผ่านผิด</strong>: ช่องที่ปิดบังข้อความทุกช่อง (การ์ดลงชื่อเข้าใช้ RDP รหัสผ่าน SSH และ passphrase) แสดงคำแนะนำด้านล่างขณะมีโฟกัสเมื่อแหล่งอินพุตแป้นพิมพ์ไม่ใช่รูปแบบละติน ("แป้นพิมพ์: Русская โดยทั่วไปรหัสผ่านต้องใช้รูปแบบละติน" อ่านผ่าน crate <code>myxterm-kbd-probe</code> ใหม่: macOS Text Input Sources และรูปแบบแป้นพิมพ์ Windows ไม่ใช่บน Linux) และเมื่อ Caps Lock เปิด การพิมพ์ไม่ถูกบล็อก การลงชื่อเข้าใช้ RDP ที่ถูกปฏิเสธด้วย STATUS_LOGON_FAILURE (หรือรหัสผ่านผิด / ไม่มีผู้ใช้ดังกล่าว) ปัจจุบันระบุ "ชื่อผู้ใช้หรือรหัสผ่านผิด ตรวจสอบรูปแบบแป้นพิมพ์และ Caps Lock" พร้อมข้อผิดพลาด CredSSP ดิบใต้ "รายละเอียด"
+</li>
+<li><strong>RDP ในแท็บ: แป้นพิมพ์และ "จำรหัสผ่านนี้" (การทดสอบบนหน้าจอของเจ้าของ)</strong>: ปัจจุบันรับข้อความจากระบบป้อนข้อความของ OS แทนการเดารหัสแป้นของ GPUI ก่อนหน้านี้ macOS อ่านรหัสแป้น 0 เป็น "a" และ "notepad" มาถึงเป็น "aaaaaaa" การพิมพ์ปกติยังส่งเป็นการกดแป้น (scancode ของแป้นอักขระในรูปแบบ US เพิ่ม Shift เมื่อจำเป็น) เพราะคอนโซล Windows (cmd, PowerShell) เพิกเฉยเหตุการณ์ RDP Unicode เฉพาะข้อความที่ไม่มีแป้นตรงกัน (ข้อความสังเคราะห์หรือพิมพ์อัตโนมัติ การยืนยันข้อความ IME ผลลัพธ์แป้น dead key การป้อนตามคำบอก ตัวดูอักขระ อักขระที่ไม่มีในรูปแบบ US) จึงส่งเป็น Unicode ไม่มีอะไรถูกตัด ข้อความยาวส่งครบ และอินพุตรอตามลำดับเมื่อคิวตัวช่วยเต็มแทนการทิ้ง แป้นที่ส่งเป็นแป้นจะไม่ถูกพิมพ์ซ้ำ (Windows ส่งข้อความของแป้นด้วย) แป้นที่มีชื่อ (Backspace ลูกศร Enter...) ซึ่งแพลตฟอร์มกลืนเหตุการณ์กดแป้น จะถูกส่งเมื่อปล่อยแป้น ดังนั้นการกดซ้ำเร็วไม่สูญเสียการกดอีกต่อไป "จำรหัสผ่านนี้" และ "ใช้ข้อมูลประจำตัวที่บันทึกไว้" บนการ์ดลงชื่อเข้าใช้เป็นช่องทำเครื่องหมายจริง (กล่อง + เครื่องหมายถูก, Tab เข้าถึง, Space สลับ และแสดงเป็นช่องทำเครื่องหมายพร้อมสถานะ) หลังลงชื่อเข้าใช้สำเร็จ บานหน้าต่างระบุ "บันทึกเป็นข้อมูลประจำตัว “RDP …”" และการเขียนพวงกุญแจล้มเหลวระบุ "บันทึกรหัสผ่านไม่ได้: &lt;reason&gt; คุณยังเชื่อมต่ออยู่" ใต้แถบ (ไม่แสดงกล่องโต้ตอบ ไม่ลองซ้ำ) คำแนะนำเครื่องมือของปุ่ม Ctrl+Alt+Del ระบุว่าการคลิกจะคืนโฟกัสแป้นพิมพ์
+</li>
+<li>Linux: ซ็อกเก็ตควบคุม SSH ของเซสชัน OpenSSH ของระบบเคยสร้างใต้ <code>~/Library/Caches/MyXterm/cm</code> (พาธ macOS) ปัจจุบันอยู่ใน <code>~/.cache/myxterm/cm</code> และไม่ใช้ <code>$XDG_CONFIG_HOME</code> ที่เป็นพาธสัมพัทธ์ ตามข้อกำหนด XDG
+</li>
+<li>ไฟล์และ Commander (พบในการทดสอบห้องปฏิบัติการ): ทุกโฟลเดอร์ยกเว้น root เริ่มด้วยแถว <code>..</code> เพื่อขึ้นหนึ่งโฟลเดอร์ (Enter หรือดับเบิลคลิก เช่นเดียวกับ Up และ Backspace) แถวนี้ไม่ถูกทำเครื่องหมาย ลาก เปลี่ยนชื่อ ลบ หรือนับ การพิมพ์ชื่อจะข้ามแถวนี้ และการเรียงทุกแบบคงไว้ลำดับแรก ค่า SIZE, MODIFIED และ PERMS ปัจจุบันอยู่ใต้หัวข้อของตัวเองที่ทุกความกว้างแผง (ก่อนหน้านี้เลื่อนไปทางซ้าย ทำให้วันที่อยู่ใต้ SIZE) ชื่อยาวลงท้ายด้วยจุดไข่ปลาแทนที่จะดันคอลัมน์
+</li>
+<li>Telnet: เซิร์ฟเวอร์ที่ขอประเภทเทอร์มินัลก่อนยอมรับข้อเสนอของเราอย่างเป็นทางการ (พบบน BBS สาธารณะ) ปัจจุบันได้รับ <code>xterm-256color</code> ก่อนหน้านี้เพิกเฉยคำขอ เซิร์ฟเวอร์จึงไม่ทราบประเภทเทอร์มินัล
+</li>
+<li>เอนจิน SSH ในตัว: เมื่อใช้ chacha20-poly1305 หรือ AES-GCM รายงาน MAC ที่ตกลงใช้เป็น <code>&lt;implicit&gt;</code> (เช่นเดียวกับ <code>ssh -v</code>) แทนการระบุชื่อ HMAC ที่ไม่ได้ใช้
+</li>
+<li>มุมมองรายการโฮสต์: คลิกครั้งเดียวเลือกแถว ดับเบิลคลิกหรือ Enter เชื่อมต่อ (ก่อนหน้านี้เชื่อมต่อเมื่อคลิกครั้งเดียว ต่างจากการ์ด)
+</li>
+<li>แผงคำสั่งไม่ค้างบนหน้าจอโดยไม่มีโฟกัสแป้นพิมพ์หลังแท็บเปิดอยู่ด้านหลังอีกต่อไป
+</li>
+<li>คำแนะนำของเอนจิน SSH ในตัวไม่ระบุว่าไฟล์ไม่พร้อมใช้งานอีกต่อไป
+</li>
+<li>tunnel (พบในการทดสอบเซิร์ฟเวอร์จริง): พิมพ์ <code>user@host</code> เป็นตัวส่งต่อก็เพียงพอ (ไม่ต้องคลิกเพิ่ม) ป้ายประเภท tunnel ไม่เลยแบบฟอร์มอีกต่อไป และข้อผิดพลาด host key ที่ไม่เชื่อถือบอกสิ่งที่ควรทำ
+</li>
+<li>ปุ่มปิดของหน้าต่างเอง (ปุ่มแดง / X บนแถบชื่อเรื่อง) เคยปิด MyXterm โดยไม่ถามแม้มีเซสชันทำงาน ปัจจุบันใช้การยืนยันเดียวกับการออกจากแอป
+</li>
+<li>Windows/Linux: แถบชื่อเรื่อง OS (ย่อ ขยาย ปิด ลาก) กลับมาแล้ว ก่อนหน้านี้ถูกซ่อนด้วยการตั้งค่าเฉพาะ macOS ส่วน GNOME Wayland มีตัวควบคุมหน้าต่างและขอบปรับขนาดที่แอปวาด
+</li>
+<li>อินพุตหลายบานใช้สีของตัวเองแทนสีเหลืองอำพันของ staging
+</li>
+<li>หน้าต่างขนาดเล็ก: แถบด้านข้างแคบลง (ถึง 200 px) ส่วนหัวโฮสต์ขึ้นบรรทัดใหม่แทนที่จะเลยขอบ คำแนะนำแป้นพิมพ์ลัดในแถบสถานะซ่อนเมื่อไม่พอดี และปุ่มแถบคำสั่งที่ใช้ไม่ได้จะจางในทุกธีม
+</li>
+<li>แผงคำสั่ง: ไม่เลือกสิ่งใดจนกว่าจะพิมพ์หรือกดลูกศร ดังนั้น Enter ทันทีหลังเปิดไม่สามารถเชื่อมต่อกับโฮสต์ (แถวแรกอาจเป็น PROD)
+</li>
+<li>ตัวแก้ไขเซสชัน: ช่องประเภทไม่ตัดไอคอนอีกต่อไป (ความสูงบรรทัดคงที่ ป้ายย่อยขั้นต่ำ 11 px)
+</li>
+<li>แถบคำสั่ง: ปุ่มธีม (ตามระบบ มืด สว่าง คอนทราสต์สูง) ข้างการค้นหา
+</li>
+<li>Windows CI: การแยกวิเคราะห์ <code>/etc/shells</code> ใช้เฉพาะ Unix; crate ตัวดักข้อมูล PTY ไม่ดึงการพึ่งพาใดบน Windows
+</li>
+<li>Windows CI: การตรวจสอบตัวตนไฟล์ของ crate ไฟล์ไม่ใช้ค่า unit บน Windows อีกต่อไป (clippy <code>unit_cmp</code>) พฤติกรรมไม่เปลี่ยน (ไม่ตรวจสอบตัวตนบนระบบนั้น สร้างชื่อชั่วคราวแบบสุ่มโดยสิทธิ์เฉพาะ)
+</li>
+<li>การถ่ายโอนไฟล์: ปัจจุบันทุกการถ่ายโอนใช้ไฟล์ชั่วคราวซ่อนชื่อสุ่มของตัวเองและไม่ลบไฟล์ที่มีอยู่ ดังนั้นแท็บ 2 แท็บที่ดาวน์โหลดชื่อเดียวกันจะไม่บันทึกไบต์ของอีกแท็บแทน การตรวจสอบทำผ่านไฟล์ที่เปิดอยู่ SHA-256 เปิดเป็นค่าเริ่มต้น เขียนทับแทนที่เฉพาะเวอร์ชันที่การ์ดแสดง (ถามอีกครั้งหากไฟล์เปลี่ยน) ชื่อใหม่ไม่สามารถเขียนทับ (hard link) การแทนที่ที่ล้มเหลวแจ้งตำแหน่งของไฟล์ทั้งคู่ และไฟล์ที่แทนที่คงสิทธิ์และ symlink
+</li>
+<li>การยืนยันไฟล์ขัดแย้ง ลบ และ chmod ใหม่ ทำงานด้วยแป้นพิมพ์ (Tab/ลูกศร Enter/Space Esc = ตัวเลือกปลอดภัย) บน PROD แสดงป้าย PROD ไม่มีปุ่มเริ่มต้นสำหรับ Enter และต้องกดครั้งที่ 2 เพื่อเขียนทับ/ลบ/chmod คำถามที่รอคำตอบไม่ทำให้ส่วนที่เหลือของคิวถ่ายโอนค้างอีกต่อไป
+</li>
+<li>เปิดเทอร์มินัลที่นี่ส่งโฟลเดอร์เป็นข้อมูล (base64) ไปยังสคริปต์คงที่ ปลอดภัยภายใต้ทุก login shell (ทดสอบกับ sh, bash, zsh, dash, tcsh)
+</li>
+<li>OSC 7: จับคู่โฮสต์แบบเจาะจงเท่านั้น (ไม่จับคู่ชื่อสั้นหรือ octet แรก) ปฏิเสธอักขระจัดรูปแบบ Unicode ที่มองไม่เห็น รวมรายงานเข้าด้วยกัน (ไม่จัดสรรหน่วยความจำ ไม่เพิ่มขนาดคิวเมื่อข้อมูลท่วม) ตัวดักข้อมูล PTY แยกไปเป็น crate ของตัวเอง และ crate เทอร์มินัลกลับมาห้าม <code>unsafe</code>
+</li>
+<li>การลบแบบเรียกซ้ำปฏิเสธโฟลเดอร์ที่เปลี่ยนเป็นลิงก์ขณะลบ และคงขีดจำกัด 10,000 รายการขณะลบ chmod ปฏิเสธ symlink
+</li>
+</ul>
+<h3 id="added-2">เพิ่มแล้ว</h3>
+<ul>
+<li>ธีม: มืด สว่าง คอนทราสต์สูง และตามระบบ (เมนูมุมมอง แผงคำสั่ง) บันทึกตัวเลือกใน settings.toml ชุดสีเทอร์มินัลสลับตาม (กลางคืน / กลางวัน / คอนทราสต์สูง) ค่าคงที่สีเป็นบทบาทที่แมปตามธีมในจุดเดียว พร้อมการทดสอบว่าทุกธีมมีคอนทราสต์ข้อความ 4.5:1 (7:1 ในธีมคอนทราสต์สูง) และขอบตัวควบคุม 3:1 บนทุกระดับ ขอบตัวควบคุมและแถบ LOCAL ถูกเพิ่มเป็น &gt;= 3:1 ในธีมมืดด้วย
+</li>
+<li><strong>แท็บ SSH บนเอนจินในตัวพร้อมการลงชื่อเข้าใช้ในบานหน้าต่าง (SSH-013, SSH-003, SSH-001, บางส่วน)</strong>: การตั้งค่า SSH ขั้นสูงมีช่องทำเครื่องหมาย "เอนจิน SSH ในตัว" (ปิดเป็นค่าเริ่มต้นบน macOS/Linux เปิดบน Windows ซึ่ง OpenSSH ไม่สามารถแชร์การเชื่อมต่อ) แท็บดังกล่าวเชื่อมต่อในเธรดของตัวเองและแสดงความคืบหน้าในบานหน้าต่าง (กำลังเชื่อมต่อ ตรวจสอบ host key ลงชื่อเข้าใช้ เปิด shell) คำถามแสดงเป็นการ์ดภายในบานหน้าต่าง ไม่ใช่หน้าต่าง ได้แก่ host key ใหม่ (fingerprint, ช่วงการเชื่อมต่อ; เชื่อถือและบันทึก / เชื่อถือครั้งเดียว / ยกเลิก ไม่มีปุ่มเริ่มต้นสำหรับ Enter บน PROD) รหัสผ่าน passphrase ของคีย์ (ข้ามคีย์) และ keyboard-interactive (ข้อความเซิร์ฟเวอร์อยู่ในกรอบ "จากเซิร์ฟเวอร์ ยังไม่ได้ตรวจสอบ") host key ที่เปลี่ยน ถูกเพิกถอน หรืออ่านไม่ได้จะหยุดทันทีโดยมีเพียงตัดการเชื่อมต่อ ไม่ส่งสิ่งใด การ์ดในแท็บเบื้องหลังจะรอและแสดงป้ายบนแท็บ ไม่แย่งโฟกัสจากแท็บอื่น แป้นที่พิมพ์ในเทอร์มินัลก่อนเปิด shell จะถูกทิ้ง ไม่ส่งภายหลัง เมื่อเกิดความล้มเหลว แท็บจะอยู่ในสถานะตัดการเชื่อมต่อพร้อมข้อผิดพลาดของเอนจินที่ระบุช่วง
+</li>
+<li><strong>รหัสผ่านที่บันทึกเมื่อลงชื่อเข้าใช้ (VAULT-101, บางส่วน)</strong>: บนแท็บเอนจินในตัว จะส่งข้อมูลประจำตัวของเซสชันให้คุณสูงสุดหนึ่งครั้งต่อการเชื่อมต่อ เฉพาะที่พรอมต์รหัสผ่านของโฮสต์ปลายทางเอง (ไม่ส่งไปยัง jump host และไม่ส่งไปยัง keyboard-interactive) ภายในขอบเขตโฮสต์และผู้ใช้ของข้อมูลประจำตัวเท่านั้น และไม่ส่งในการเชื่อมต่อครั้งแรกกับ host key ใหม่ รหัสผ่านที่บันทึกแต่ถูกปฏิเสธจะถูกทำเครื่องหมาย ไม่ส่งซ้ำ และจะแสดงการ์ดรหัสผ่านพร้อม "รหัสผ่านที่บันทึกสำหรับ &lt;label&gt; ถูกปฏิเสธ ให้ป้อนด้วยตนเองหรืออัปเดตในข้อมูลประจำตัว" ยังไม่ใช้ข้อมูลประจำตัวจาก 1Password/Bitwarden/KeePassXC เมื่อลงชื่อเข้าใช้ และการ์ดจะแจ้งให้ทราบ ข้อมูลประจำตัวที่กำหนด "ยืนยันก่อนใช้" จะถามในบานหน้าต่างก่อน
+</li>
+<li>ช่องข้อมูลลับ: รหัสผ่าน passphrase และคำตอบ keyboard-interactive แบบปิดบังใช้ <code>SecureInput</code> ใหม่ บัฟเฟอร์ขนาดคงที่ซึ่งล้างเป็นศูนย์และแก้ไข ณ ที่เดิม แสดงเพียงจุด ไม่ให้ระบบป้อนข้อมูลหรือระบบช่วยการเข้าถึงอ่านข้อความ ไม่คัดลอก การวางใช้บรรทัดแรกและล้างสำเนาของตัวเอง
+</li>
+<li>มุมมองรายการโฮสต์: สวิตช์การ์ด / รายการในแท็บโฮสต์ รายการใช้ virtualized list (ชื่อ ที่อยู่ โฟลเดอร์ สภาพแวดล้อม จุดแสดงสถานะเปิด แถบสี) และเป็นค่าเริ่มต้นเมื่อมีมากกว่า 200 โฮสต์
+</li>
+<li>ขนาดข้อความขั้นต่ำ: <code>size::CAPTION</code> 12 px สำหรับคำแนะนำและคำบรรยาย <code>size::TAG</code> 11 px (12 px บน Windows) สำหรับป้ายและป้ายแป้นพิมพ์ ไม่มีข้อความขนาด 10 px ในพื้นที่ทำงาน tunnel และเครื่องมือเครือข่ายอีกต่อไป (ข้อมูลประจำตัว ไฟล์ และตัวแก้ไขจะตามมาหลัง merge งานที่ยังเปิดอยู่)
+</li>
+<li>tunnel: เลือกเซิร์ฟเวอร์ SSH ผ่านการค้นหาเซสชันที่บันทึก (แสดงสภาพแวดล้อม) หรือระบุ user@host โดยตรง ไม่เลือกอะไรไว้ล่วงหน้า ดังนั้น tunnel จึงไม่ผ่านโฮสต์ PROD โดยไม่แจ้ง
+</li>
+<li>แป้นพิมพ์: Tab / Shift-Tab เลื่อนระหว่างปุ่ม แถบเครื่องมือ แท็บ การ์ดโฮสต์ ช่องตัวเลือก แถวเมนู และป้ายเครื่องมือ (ไม่ใช่ภายในเทอร์มินัลหรือช่องข้อความ) วงแหวนที่มองเห็นแสดงโฟกัสแป้นพิมพ์ Enter / Space กดตัวควบคุมที่มีโฟกัส
+</li>
+<li>ความปลอดภัยของอินพุตหลายบาน: ไม่รวมบานหน้าต่าง PROD เป็นค่าเริ่มต้น (มีป้าย) รวมได้เฉพาะผ่านการคลิกครั้งที่ 2 ในแถบ MULTI-INPUT ที่คงอยู่ (N จาก M บานหน้าต่าง หยุด) วงแหวนโฟกัสแยกจากวงแหวนการเข้าร่วม
+</li>
+<li>เส้นทางแป้นพิมพ์สำหรับการป้องกันการปิด (B2/B3): เลือกยกเลิกเป็นค่าเริ่มต้น Tab/ลูกศรสลับ Enter/Space กด Esc ยกเลิก การปิดบานหน้าต่างที่มีเซสชันทำงานหนึ่งบานในการแยกจะถามด้วย
+</li>
+<li>tunnel และเครื่องมือเครือข่ายในเมนู ☰ และแผงคำสั่ง (เข้าถึงได้บน Windows/Linux) มีการทดสอบป้องกันการถดถอย
+</li>
+<li><strong>เซสชัน RDP และ VNC ในไคลเอนต์ของระบบ (SESS-111, บางส่วน)</strong>: ช่องประเภท RDP และ VNC ใหม่ในตัวแก้ไขเซสชัน (โฮสต์ พอร์ต ชื่อผู้ใช้ RDP เต็มหน้าจอ การเชื่อถือ FreeRDP เมื่อเชื่อมต่อครั้งแรก) พร้อมไอคอนของตัวเองบนการ์ด แถว และแผงคำสั่ง การเปิดจะเริ่มไคลเอนต์ของแพลตฟอร์มและไม่เปิดแท็บ: บน macOS ใช้ Windows App ผ่านไฟล์ <code>.rdp</code> ชั่วคราว (FreeRDP จาก Homebrew เมื่อไม่มีแอป Microsoft ติดตั้ง) และ Screen Sharing สำหรับ <code>vnc://</code>; Windows ใช้ <code>mstsc.exe</code> หรือ TigerVNC / RealVNC / TightVNC / UltraVNC; Linux ใช้ Remmina, FreeRDP หรือ <code>vncviewer</code> แบนเนอร์ระบุ "เปิด … ใน &lt;client&gt; แล้ว" หรือเหตุผลที่เปิดไม่ได้อย่างเจาะจง (พร้อมสิ่งที่ควรติดตั้ง) ไม่เขียนหรือส่งรหัสผ่าน ไฟล์ <code>.rdp</code> เก็บที่อยู่ ผู้ใช้ และโหมดหน้าจอ อยู่ในโฟลเดอร์ส่วนตัว (0600) และถูกลบหลังเริ่ม PROD ต้องเปิดครั้งที่ 2 ตัวเลือก "ผ่าน SSH": forward ในเครื่องผ่านเซสชัน SSH ที่บันทึก (เอนจิน tunnel คีย์/เอเจนต์) จากนั้นไคลเอนต์เชื่อมต่อ 127.0.0.1
+</li>
+<li><strong>เซสชัน Mosh (PROTO-002, บางส่วน)</strong>: เรียกใช้ <code>mosh</code> ของระบบในแท็บ (<code>mosh --ssh="ssh -p N" -- user@host</code> โดยค่า <code>--ssh</code> สร้างจากช่องที่ตรวจสอบแล้วเท่านั้น) แถบระบุตัวตน MOSH เมื่อไม่มี mosh แบนเนอร์จะแสดงคำสั่งติดตั้งสำหรับ OS (WSL บน Windows) ค้นหา mosh จาก Homebrew/MacPorts ได้แม้แอปเริ่มด้วย PATH ขั้นต่ำ
+</li>
+<li><strong>โปรไฟล์ shell ในเครื่อง (TERM-111, บางส่วน)</strong>: ประเภท shell ในเครื่องมีตัวเลือก shell: ค่าเริ่มต้น ทุก shell ใน <code>/etc/shells</code> และ PATH (zsh, bash, fish, nushell, pwsh) และบน Windows มี PowerShell 7/5, cmd, Git Bash, MSYS2, Cygwin และดิสทริบิวชัน WSL (<code>wsl.exe -d &lt;name&gt;</code>) ตรวจจับตามต้องการนอกเธรด UI บันทึกแยกตามเซสชันและตรวจสอบใหม่เมื่อเปิด (shell ที่ไม่มีจะย้อนกลับไปใช้ค่าเริ่มต้นพร้อมข้อความแจ้ง) การแยกและแท็บที่ทำซ้ำคง shell ของเซสชันไว้
+</li>
+<li><strong>โปรแกรมจัดการรหัสผ่านเป็นแหล่งข้อมูลประจำตัว (VAULT-102, บางส่วน)</strong>: ข้อมูลลับของข้อมูลประจำตัวที่มีชื่อสามารถอยู่ใน 1Password (ข้อมูลอ้างอิง <code>op://</code> ปลดล็อกโดยแอป 1Password), Bitwarden (ID รายการ ต้องมีเซสชัน <code>bw unlock</code> อยู่แล้ว) หรือ KeePassXC (.kdbx + รายการ จะถามรหัสผ่านฐานข้อมูลหนึ่งครั้งและส่งเฉพาะไปยัง stdin ของ keepassxc-cli) เรียกข้อมูลลับผ่าน CLI ของผู้ผลิตเมื่อได้รับอนุญาตให้ส่งเท่านั้น หลังตรวจสอบขอบเขตโฮสต์ และไม่แคช ความล้มเหลวไม่ทำให้เปลี่ยนไปใช้ข้อมูลลับอื่น แท็บข้อมูลประจำตัว: ป้าย "ข้อมูลลับมาจาก" ช่องอ้างอิง และปุ่มทดสอบที่แสดงพาธและเวอร์ชันของ CLI รวมทั้งความยาวของข้อมูลลับ ไม่แสดงค่า ยังไม่ได้ตรวจสอบกับ CLI จริงหรือบน Windows/Linux
+<ul>
+<li>เสริมความแข็งแกร่งเครื่องมือข้อมูลประจำตัว: ตรวจสอบโปรแกรม CLI (เจ้าของ สิทธิ์ไฟล์และโฟลเดอร์) แสดงและขอการยืนยันหนึ่งครั้งก่อนเรียกใช้ครั้งแรก และบล็อกหากโปรแกรมเปลี่ยน การดึงข้อมูลทำงานในเธรด worker แยกตามผู้ให้บริการ ไม่ใช่เธรด UI ข้อมูลประจำตัวภายนอกต้องมีรายการโฮสต์ที่อนุญาต ข้อความของ CLI แยกจากข้อความของ MyXterm เองและไม่แสดงหากมีข้อมูลลับ ปฏิเสธค่าหลายบรรทัด คีย์เซสชัน Bitwarden จากสภาพแวดล้อมที่เริ่มแอปจะไม่ถูกส่งต่อไปยัง shell, ssh หรือเครื่องมือ ปัจจุบันการทดสอบแจ้งเพียง "ตกลง ได้รับข้อมูลลับแล้ว" ยังไม่มีบน Windows
+</li>
+</ul>
+</li>
+<li>ความสมบูรณ์ของการถ่ายโอนไฟล์ (XFER-002, บางส่วน): ทุกการอัปโหลดและดาวน์โหลดเขียน <code>&lt;name&gt;.myxterm-part</code> ก่อน (สร้างแบบเฉพาะ ไม่ตาม symlink ที่ตำแหน่งนั้น) คงเวลาแก้ไข ตรวจสอบขนาดและวันที่ แล้วจึงย้ายไฟล์เข้าที่: posix-rename เมื่อแทนที่ (หรือใช้วิธีสำรองย้ายชื่อออกก่อนที่คืนไฟล์เก่าหากล้มเหลว พร้อมรายงาน) hard link แบบไม่เขียนทับสำหรับไฟล์ในเครื่องใหม่ แสดงว่าสำเร็จหลังการตรวจสอบเท่านั้น ("ตรวจสอบขนาดแล้ว" หรือเมื่อเปิด SHA-256 ใหม่ในแถบเครื่องมือไฟล์ "ตรวจสอบ SHA-256 แล้ว" โดยเรียกใช้ <code>sha256sum</code>/<code>shasum</code> ผ่านการเชื่อมต่อเดียวกัน) ลบไฟล์บางส่วนเมื่อการถ่ายโอนล้มเหลวหรือยกเลิก
+</li>
+<li>นโยบายไฟล์ขัดแย้ง (XFER-102, บางส่วน): ไม่เขียนทับเป้าหมายที่มีอยู่โดยไม่แจ้ง การ์ดในแถบถ่ายโอนระบุโฮสต์และพาธเต็มพร้อมขนาดและวันที่ทั้งสองฝั่ง และเสนอข้าม เปลี่ยนชื่อ ("name (1).ext") เฉพาะไฟล์ใหม่กว่า และเขียนทับ พร้อม "ใช้กับ N รายการอื่นในชุดนี้" (การวาง 1 ครั้งหรือกล่องอัปโหลด 1 ครั้งนับเป็นหนึ่งชุด)
+</li>
+<li>ตามโฟลเดอร์เทอร์มินัล (SFTP-003, TERM-011, บางส่วน): ปัจจุบันเทอร์มินัลอ่านรายงานไดเรกทอรีทำงาน OSC 7 (ตรวจสอบอย่างเคร่งครัด) แผงไฟล์สามารถตามรายงาน (สวิตช์ ปิดเป็นค่าเริ่มต้น) หรือไปครั้งเดียว ("ไปยังโฟลเดอร์เทอร์มินัล") เฉพาะเมื่อรายงานระบุโฮสต์ที่ผูกอยู่ หลัง ssh ซ้อน แสดง "เทอร์มินัลอยู่บนโฮสต์อื่น" และคงตำแหน่งเดิม สนิปเพ็ต shell: <code>docs/user/OSC7.md</code>
+</li>
+<li>การดำเนินการไฟล์ (SFTP-004, บางส่วน): F2 เปลี่ยนชื่อ (ไม่แทนที่) ลบพร้อมการยืนยันที่ระบุโฮสต์และพาธ (นับโฟลเดอร์ก่อน: "ลบ รวม N รายการ"; Enter ไม่ยืนยัน; สูงสุด 10,000 รายการ; เอา symlink ออกโดยไม่ตาม) สิทธิ์ (⌘I / Ctrl+I: เลขฐานแปดหรือช่องทำเครื่องหมาย) คัดลอกพาธ "เปิดเทอร์มินัลที่นี่" (SFTP-105) เปิดบานหน้าต่างบนการเชื่อมต่อเดียวกันที่เริ่มในโฟลเดอร์ที่เลือกหรือปัจจุบัน (ใส่เครื่องหมายคำพูดกับพาธ ไม่ตีความ)
+</li>
+<li>แท็บ tunnel (Shell &gt; Tunnels, แผงคำสั่ง): forward ในเครื่อง / ระยะไกล / SOCKS ที่บันทึก ผ่านเซสชันที่บันทึกหรือ user@host เริ่ม/หยุด สถานะสด (ทำงาน กำลังเชื่อมต่อใหม่ ล้มเหลวพร้อมเหตุผล) คำเตือนเมื่อขัดแย้ง เปิดในเบราว์เซอร์สำหรับเป้าหมายเว็บ เริ่มอัตโนมัติ (ไม่ใช้กับ PROD) tunnel ทำงานต่อเมื่อปิดแท็บ ตรวจสอบกับ VM ห้องปฏิบัติการ: อ่านแบนเนอร์ผ่าน forward และไม่มี ssh เหลือหลังหยุด
+</li>
+<li>แผงคำสั่ง (⌘⇧P / Ctrl+Shift+P, Shell &gt; Command Palette…): รายการค้นหาแบบคลุมเครือชุดเดียวของทุกคำสั่งและทุกโฮสต์ที่บันทึกหรืออยู่ใน ~/.ssh/config พิมพ์ user@host จะเสนอ "เชื่อมต่อกับ …"; ↑↓ ↩ esc เมนูหลักและแผงคำสั่งใช้รายการคำสั่งเดียวกัน (ทดสอบหน่วย: ID ไม่ซ้ำ ไม่มีแป้นลัด ⌘ นอก macOS) การออกจากแอปถามก่อนเมื่อมีเซสชันทำงาน
+</li>
+<li>การป้องกันการปิด: ปิดแท็บที่ยังมีเซสชันทำงานจะถามก่อน ("N เซสชันที่ทำงานจะถูกตัดการเชื่อมต่อ") PROD ต้องคลิก Enter ไม่ยืนยันที่นั่น คลิกขวาแท็บ: ทำซ้ำแท็บ (SSH ใช้การเชื่อมต่อเดิม) แยกไปทางขวา ปิด ปิดแท็บอื่น ปิดแท็บทางขวา
+</li>
+<li>การแก้ไขเอนจิน SSH:
+<ul>
+<li><strong>การควบคุมการไหล:</strong> ระบบส่งข้อมูลจำกัดไบต์แยกตามช่อง ดังนั้นช่องที่ไม่ได้อ่านหนึ่งช่องจะปิดเฉพาะตัวเอง และไม่ทำให้ shell, keepalive หรือการตัดการเชื่อมต่อค้าง
+</li>
+<li><strong>known_hosts:</strong> รายการที่อ่านไม่ได้ยังคงปักหมุดโฮสต์ของตัวเอง และเอา BOM ออก <code>KnownHosts::add</code> ต่อท้ายเช่นเดียวกับ OpenSSH (ตาม symlink ล็อกไฟล์) และเฉพาะโฮสต์ที่ไม่รู้จัก
+</li>
+<li><strong>ล้างทรัพยากร:</strong> ทำงานได้โดยไม่ต้องมี runtime แวดล้อม และการเชื่อมต่อที่ยกเลิกจะปิดซ็อกเก็ตของตัวเอง
+</li>
+<li><strong>ตัวกลาง:</strong> callback ของผลลัพธ์และข้อความแจ้ง host key ที่ตรวจสอบแล้วในพรอมต์ <code>SkipKey</code> และกฎการอนุญาตส่งข้อมูลลับที่บันทึก
+</li>
+<li><strong>keyboard-interactive:</strong> แก้ไขบัญชีบันทึกการลอง ล้างข้อความเซิร์ฟเวอร์ และจำกัดพรอมต์
+</li>
+<li><strong>การยืนยันตัวตน:</strong> เวลาหมดอายุเอเจนต์และหยุดรอการสัมผัส จำนวนครั้งเสนอ public key เพียงชุดเดียวและการเลือกด้วย fingerprint ลายเซ็น RSA SHA-1 เฉพาะเมื่อเปิดแฟล็กแบบเก่าแยกตามช่วง
+</li>
+<li><strong>สถานะการเชื่อมต่อ:</strong> <code>Connection::closed()</code> และอัลกอริทึมที่ตกลงใช้ใน <code>HopInfo</code>
+</li>
+<li><strong>การทดสอบ:</strong> การทดสอบการถดถอยในโปรเซส 14 รายการและการทดสอบ fixture Docker ใหม่ 1 รายการ
+</li>
+</ul>
+</li>
+<li>แท็บเครื่องมือเครือข่าย (เครื่องมือ &gt; เครื่องมือเครือข่าย, TOOL-001): ping พร้อมแถบ RTT ต่อคำตอบ สรุปและกราฟย่อ ตรวจสอบพอร์ต TCP (สูงสุด 64 พอร์ต ครั้งละ 16 พอร์ต: เปิด ปิด หรือถูกกรอง เป็นการตรวจสอบการเข้าถึง ไม่ใช่ตัวสแกน) ค้นหา DNS A/AAAA ผ่านตัวแปลงชื่อของระบบพร้อมการจับเวลา traceroute (30 ช่วง) Wake-on-LAN (รูปแบบ MAC <code>:</code>/<code>-</code>/Cisco) ทุกการเรียกใช้ต้องสั่งอย่างชัดเจน ยกเลิกได้ และจำกัดเวลาในเธรดของตัวเอง <code>ping</code>/<code>traceroute</code>/<code>tracert</code> ของระบบรับอาร์กิวเมนต์แบบมีโครงสร้าง ไม่ผ่าน shell คัดลอกผลลัพธ์ เป้าหมายเติมไว้ล่วงหน้าจากแท็บ SSH ที่ใช้งานหรือเซสชันที่เลือก ตัวแยกวิเคราะห์ของ Windows/Linux ทดสอบกับเอาต์พุตตัวอย่างเท่านั้น
+</li>
+<li>แถบเครื่องมือคำสั่งในแถบแท็บ (ริบบอนแบบ MobaXterm ที่กะทัดรัด): แยกไปทางขวา แยกลงล่าง เปลี่ยนเลย์เอาต์ อินพุตหลายบาน (ไฮไลต์ขณะเปิด) ค้นหา แผงไฟล์ ข้อมูลประจำตัว แต่ละอันมีคำแนะนำเครื่องมือแสดงแป้นพิมพ์ลัด และเมนูหลัก (☰) แสดงทุกคำสั่งตามส่วนพร้อมแป้นพิมพ์ลัด เป็นเมนูบน Windows/Linux ซึ่ง GPUI ไม่มีแถบเมนูเนทีฟ
+</li>
+<li><strong>เซสชันอนุกรมและ Telnet (SER-001, PROTO-001, บางส่วน)</strong>: ประเภทเซสชันใหม่ในตัวแก้ไข อนุกรม: ป้ายพอร์ตจากการค้นหาตามต้องการ (USB VID:PID และชื่อผลิตภัณฑ์ รีเฟรช; macOS แสดงเฉพาะ <code>/dev/cu.*</code>) ป้าย baud rate 9600–115200 พร้อมกำหนดเอง บิตข้อมูล parity บิตหยุด การควบคุมการไหล (ไม่มี RTS/CTS, XON/XOFF) ค่าที่ตั้งไว้ล่วงหน้าของผู้ผลิต (Cisco, Juniper, Arista, FortiGate: 9600 8N1 พร้อมลิงก์เอกสาร) ความยาว BREAK; ส่ง BREAK ในแถบระบุตัวตน (⌘⌥B / Ctrl+Shift+Alt+B) ข้อผิดพลาดพอร์ตถูกใช้งาน สิทธิ์ (คำแนะนำ <code>dialout</code> บน Linux) และถอดอุปกรณ์ จะจบด้วยสถานะ DISCONNECTED ชัดเจน Telnet: โฮสต์และพอร์ต (23) การเจรจาตัวเลือก (SGA, ECHO, TTYPE, NAWS, BINARY) โดยไม่มีลูป และแถบระบุตัวตน TELNET · ไม่เข้ารหัส เซสชันเทอร์มินัลสามารถทำงานบนสตรีมไบต์ใดก็ได้ (<code>Session::spawn_stream</code>) พร้อมอินพุตที่มีขีดจำกัดและเชื่อมต่อนอกเธรด UI
+</li>
+<li>แท็บข้อมูลประจำตัว (Shell &gt; Credentials): ข้อมูลเข้าสู่ระบบที่มีชื่อเก็บเฉพาะใน macOS Keychain / Windows Credential Manager / Linux Secret Service เพิ่ม เปลี่ยนข้อมูลลับ ลบ (ยืนยัน) จำนวนการใช้งานต่อข้อมูลประจำตัว ข้อมูลลับพิมพ์ในช่องปิดบังซึ่งล้างทันทีหลังใช้และไม่แสดงอีก โหมดตัวอย่างใช้ที่เก็บในหน่วยความจำชั่วคราว
+</li>
+<li>ตัวแก้ไขเซสชัน: ตัวเลือก "ลงชื่อเข้าใช้ด้วย" (คีย์ SSH / เอเจนต์ หรือข้อมูลประจำตัวที่มีชื่อ) ใช้ชื่อเข้าสู่ระบบของข้อมูลประจำตัวเมื่อชื่อผู้ใช้ว่าง การป้อนรหัสผ่านอัตโนมัติรอตัวกลางการลงชื่อเข้าใช้ (DES-005 B4)
+</li>
+<li>เอนจิน SSH tunnel (<code>crates/tunnels</code>, TUN-001, ยังไม่มี UI): tunnel ในเครื่อง ระยะไกล และไดนามิก (SOCKS) พร้อมกลุ่ม เริ่มอัตโนมัติ (ไม่ใช้ PROD เป็นตัวส่งต่อ) และที่เก็บ <code>tunnels.toml</code> ใช้ loopback เป็นค่าเริ่มต้น การ bind กับ LAN ต้องได้รับความยินยอมอย่างชัดเจนและรายงานเป็นความเสี่ยง แจ้งที่อยู่รับฟังที่ซ้ำกัน พอร์ตในเครื่องที่ถูกใช้งานจะล้มเหลวก่อนเริ่ม ("port 8080 on 127.0.0.1 is already in use") เรียกใช้ <code>ssh -N</code> ของระบบด้วยอาร์กิวเมนต์แบบมีโครงสร้าง (ตอนนี้ยืนยันตัวตนด้วยคีย์/เอเจนต์เท่านั้น) เชื่อมต่อใหม่โดยเพิ่มเวลารอแบบมีขีดจำกัด (สูงสุด 60 วินาที) และหยุด ssh พร้อมโปรเซสทั้งกลุ่ม โปรเซสที่เหลือจากการหยุดทำงานจะถูกปิดผ่านซ็อกเก็ตควบคุมส่วนตัวแยกตาม tunnel
+</li>
+<li>มุมมองแยก: แยกไปทางขวา (⌘D) / แยกลงล่าง (⌘⇧D), Alt+Shift+= / Alt+Shift+- บน Windows/Linux; สูงสุด 9 บานหน้าต่างต่อแท็บในคอลัมน์ แถว หรือกริด (เปลี่ยนเลย์เอาต์การแยก) บานถัดไป/ก่อนหน้า (⌘] / ⌘[), คลิกเพื่อโฟกัส, ⌘W ปิดบานที่มีโฟกัส การแยก SSH ใช้การเชื่อมต่อของแท็บเดิม ไม่ต้องเข้าสู่ระบบครั้งที่ 2
+</li>
+<li>อินพุตหลายบาน (MultiExec ของ MobaXterm): พิมพ์ครั้งเดียวลงทุกบานหน้าต่างของแท็บ (⌘⌥I / Ctrl+Shift+I) ขอบสีเหลืองอำพันและป้าย MULTI-INPUT บนแต่ละบานหน้าต่าง แท็บ PROD ต้องสลับครั้งที่ 2
+</li>
+<li>รายการโปรด: เพิ่มใน / เอาออกจากรายการโปรดในเมนูเซสชัน มีกลุ่มรายการโปรดด้านบนของแถบด้านข้างและแท็บโฮสต์
+</li>
+<li>ลากเซสชันที่บันทึกไว้ไปยังโฟลเดอร์ในแถบด้านข้าง (หรือไปที่ SAVED สำหรับระดับบนสุด) เพื่อย้าย
+</li>
+<li>ความปลอดภัย PROD: การแก้ไขตำแหน่งหรือวิธีการเชื่อมต่อของเซสชัน PROD (โฮสต์ ผู้ใช้ พอร์ต jump host คีย์ คำสั่งระยะไกล ข้อมูลประจำตัว เปิด agent forwarding) หรือลดระดับสภาพแวดล้อม จะแสดงการเปลี่ยนแปลงที่แน่นอนและต้องกดบันทึกครั้งที่ 2 (DES-005 M9)
+</li>
+<li>แนวทาง Windows/Linux: แป้นพิมพ์ลัดแอป Ctrl+Shift (⌘ บน macOS), Alt+1…9 สลับแท็บ, Shift+Insert/Ctrl+Insert สำหรับคลิปบอร์ด, shell ในเครื่อง PowerShell และ System32 OpenSSH บน Windows, คำแนะนำแป้นพิมพ์และป้ายที่ตรงกับแพลตฟอร์ม มีการทดสอบแยกวิเคราะห์ทุกแป้นพิมพ์ลัดเพื่อไม่ให้การผูกแป้นผิดทำให้แอปหยุดทำงานเมื่อเริ่ม
+</li>
+<li>ไฟล์ &gt; นำเข้าเซสชัน PuTTY… / นำเข้าเซสชัน SecureCRT… และตัวเลือกแหล่งนำเข้าในแท็บโฮสต์
+</li>
+<li>ตัวแก้ไขเซสชัน (⌘N, Shell &gt; New Session…, "โฮสต์ใหม่", + ในแถบด้านข้าง): SSH หรือ shell ในเครื่อง; การตั้งค่าพื้นฐาน (โฮสต์ ผู้ใช้ พอร์ต ชื่อ สภาพแวดล้อม); SSH ขั้นสูง (ตัวเลือกไฟล์คีย์ คำสั่งระยะไกล keepalive การบีบอัด X11, agent forwarding พร้อมคำเตือน); เครือข่าย (jump host เวลาหมดอายุการเชื่อมต่อ); บุ๊กมาร์ก (โฟลเดอร์พร้อมป้ายโฟลเดอร์ที่มีอยู่ หมายเหตุ รายการโปรด); พรีวิว <code>ssh</code> สดที่คัดลอกได้ การตรวจสอบความถูกต้อง; ⌘↩ บันทึก, ⇧⌘↩ บันทึกและเชื่อมต่อ
+</li>
+<li>การทำงานของเซสชัน: คลิกขวาที่แถวเซสชันหรือการ์ดโฮสต์ Shell &gt; Session Actions… (⇧F10), แก้ไข (⌘E), ทำซ้ำ (⌘D), คัดลอกเป็นคำสั่ง ssh, ลบพร้อมการยืนยันด้วยการคลิกครั้งที่ 2 เมนูโฟลเดอร์: เซสชันใหม่ที่นี่ เปิดทั้งหมด เปลี่ยนชื่อ เอาโฟลเดอร์ออก (เซสชันย้ายขึ้นหนึ่งระดับ)
+</li>
+<li>เซสชัน shell ในเครื่องที่บันทึกพร้อมไดเรกทอรีเริ่มต้น
+</li>
+<li>ช่องข้อความที่ใช้ซ้ำได้ (การเลือก คลิปบอร์ด IME) ดัดแปลงจากตัวอย่างอินพุต GPUI
+</li>
+<li><code>cargo xtask run</code> และโปรไฟล์บิลด์ <code>fast</code> (บิลด์ใหม่ไฟล์เดียว ~2 วินาที); <code>MYXTERM_TRACE_STARTUP=1</code>
+</li>
+<li><strong>ปรับรูปแบบแผงไฟล์ (DES-004 §3.3, SFTP-001)</strong>: ส่วนหัวแสดงการผูก (<code>user@host</code> ด้วยฟอนต์ความกว้างคงที่ แถบและป้ายสภาพแวดล้อม) breadcrumb ที่คลิกได้และยุบส่วนกลาง พร้อมช่องพาธที่แก้ไขได้ (Enter นำทาง Esc คืนค่า <code>~</code> และพาธสัมพัทธ์) แถบเครื่องมือไอคอนพร้อมคำแนะนำ (ขึ้น รีเฟรช โฟลเดอร์ใหม่ อัปโหลด ดาวน์โหลด ไฟล์ซ่อน) รายการแบบ virtualized ขนาด 24 px พร้อมคอลัมน์ชื่อ/ขนาด/แก้ไขที่จัดเรียงได้ (โฟลเดอร์ก่อน) ชื่อมีจุดไข่ปลากลาง ขนาดที่อ่านง่าย เวลาสัมพัทธ์สำหรับต่ำกว่า 7 วัน สิทธิ์ <code>rwxr-xr-x</code> แป้นพิมพ์ (ลูกศร Enter, Backspace/⌘↑ หรือ Alt+↑, F5/⌘R หรือ Ctrl+R, ⌘L/Ctrl+L, ⇧⌘N, ⇧⌘.); บรรทัดกำลังโหลด สถานะว่าง ปฏิเสธสิทธิ์/ข้อผิดพลาด (ลองอีกครั้ง) และตัดการเชื่อมต่อ (เชื่อมต่อใหม่) Windows แสดงสถานะชัดเจน "ต้องใช้เอนจินในตัว (M06)" ลากและวางอัปโหลดลงรายการหรือแถวโฟลเดอร์ แถบถ่ายโอนพร้อมแถบความคืบหน้า ยกเลิก และประวัติ 50 รายการ เอนจิน (<code>crates/files</code>): <code>mkdir</code>, <code>cancel</code> (ไม่เหลือไฟล์บางส่วน) เหตุการณ์ <code>NotADirectory</code> / <code>TransferCancelled</code> / <code>OperationFailed</code> การตรวจจับการตัดการเชื่อมต่อ การเรียกดูพร้อมกันกับคิวถ่ายโอน FIFO ที่มีขีดจำกัด การทดสอบเอนจินใหม่ 6 รายการกับ <code>sftp-server</code> ในเครื่อง (ไม่ต้องใช้ SSH)
+</li>
+<li><strong>CI บิลด์แอปเดสก์ท็อปบน Linux, macOS และ Windows</strong> (โปรไฟล์ <code>fast</code>) และอัปโหลดอาร์ติแฟกต์พรีวิวที่ไม่ได้ลงลายเซ็นเป็นเวลา 7 วัน (ไบนารี Linux, <code>MyXterm.app</code> แบบ zip, <code>myxterm.exe</code>); smoke check การเริ่มด้วย <code>myxterm --version</code>; Linux เปิดแบ็กเอนด์ Wayland + X11 ของ GPUI; <code>release-build.yml</code> (fat LTO เรียกด้วยตนเองหรือเมื่อมีแท็ก); <code>.gitattributes</code> คง LF ใน checkout บน Windows
+</li>
+<li><strong>ปรับปรุงภาพ v0.3</strong>: ปักหมุดแท็บเริ่มต้น <strong>โฮสต์</strong> พร้อมการ์ดโฮสต์ (แถบสภาพแวดล้อม: PROD เส้นทึบ / STG เส้นประ / LAB จุดประ ช่องประเภท <code>user@host › via jump</code> สถานะเปิด) ส่วนโฟลเดอร์พร้อมสรุปสภาพแวดล้อมที่ผสมกัน การค้นหาพร้อมผลลัพธ์แบบรายการเดียว ช่องเริ่มครั้งแรก ไอคอน SVG ต้นฉบับ 28 ตัว ปรับรูปแบบแถบแท็บ (แถบสภาพแวดล้อม ไอคอนประเภท ปุ่มปิดเมื่อชี้) โครงสร้างเซสชันบรรทัดเดียวพร้อมป้ายขอบ คำแนะนำป้ายแป้นพิมพ์ และรายการตัวอย่าง (<code>MYXTERM_DEMO=1</code>)
+</li>
+<li><strong>ตัวแยกวิเคราะห์เซสชัน PuTTY และ SecureCRT</strong> (<code>crates/sessions</code>: <code>putty::parse_reg</code> / <code>parse_unix_dir</code>, <code>securecrt::parse_xml</code> / <code>parse_ini_dir</code>): เซสชัน SSH โฟลเดอร์ ตัวเลือก SSH และ ID คงที่ (นำเข้าซ้ำไม่สร้างผลซ้ำ) มีขีดจำกัดและทดสอบ fuzzing นับรหัสผ่าน SecureCRT ที่บันทึกแต่ไม่อ่าน รายงานการตั้งค่าพร็อกซี/ไฟร์วอลล์ ยังไม่ได้เชื่อมเมนูนำเข้า (SESS-006, SESS-008)
+</li>
+<li><strong>นำเข้าจาก MobaXterm</strong> (ไฟล์ → นำเข้าเซสชัน MobaXterm…, โฮสต์ → นำเข้า): เซสชัน SSH และโฟลเดอร์ นำเข้าซ้ำไม่สร้างผลซ้ำ ไม่อ่านรหัสผ่าน พร้อมแบนเนอร์สรุป
+</li>
+<li>เอนจินแผงไฟล์ทดสอบกับโฮสต์จริง (เลือกเปิด <code>crates/files/tests/lab.rs</code>): ถ่ายโอนไปกลับ 1 MiB ตรงกันทุกไบต์ผ่าน ControlMaster ของเซสชัน
+</li>
+<li><strong>ค้นหาประวัติหน้าจอ (scrollback)</strong> (TERM-006, บางส่วน): แถบค้นหา ⌘F / Ctrl+Shift+F ซ้อนทับมุมบนขวาเทอร์มินัล (ไม่เปลี่ยนขนาดเทอร์มินัล) แบบข้อความทั่วไปหรือ regex สวิตช์ตัวพิมพ์เล็กใหญ่ (⌥C / Alt+C) และสวิตช์ regex (⌥R / Alt+R) จำนวน "3 จาก 41" จำกัดที่ 1000+ Enter / ⇧Enter ไปยังผลลัพธ์เก่ากว่า / ใหม่กว่า Esc กลับสู่เทอร์มินัล ไฮไลต์ผลลัพธ์ทั้งหมดใกล้มุมมอง เน้นผลปัจจุบันและเลื่อนให้มองเห็น <code>Session::search</code> / <code>find</code> / <code>find_step</code> ใน <code>crates/terminal</code>
+</li>
+<li><strong>ชุดสีเทอร์มินัลเริ่มต้น "MyXterm Night"</strong> บนพื้นเทอร์มินัล <code>#101319</code> พร้อมรุ่นสว่างและคอนทราสต์สูง (<code>Palette::dark/light/high_contrast</code>) โดยมีการทดสอบคอนทราสต์ตาม WCAG (ANSI ≥ 4.5:1, ดำสว่าง ≥ 3:1, คอนทราสต์สูง ≥ 7:1) ระยะขอบในเทอร์มินัล 8 px × 6 px จัดแนวกับพิกเซลอุปกรณ์ในทุกสเกล
+</li>
+<li>Windows/Linux: Ctrl+Shift+C / Ctrl+Insert คัดลอก และ Ctrl+Shift+V / Shift+Insert วางในเทอร์มินัล (Ctrl+ตัวอักษรอย่างเดียวส่งให้ shell)
+</li>
+<li><strong>เอนจิน SSH เนทีฟ</strong> <code>crates/ssh</code> (<code>myxterm-ssh</code>, russh 0.65.4, ADR-0004; ยังไม่ได้เชื่อมเข้าแอป): <code>connect(config, broker)</code> พร้อมตรวจสอบ known_hosts ทุกช่วง (แบบข้อความธรรมดา แบบแฮช <code>[host]:port</code>, wildcard; คีย์ที่เปลี่ยน / <code>@revoked</code> / เฉพาะ <code>@cert-authority</code> จะถูกปฏิเสธก่อนข้อมูลประจำตัวใด คีย์ไม่รู้จักถามตัวกลาง; <code>KnownHosts::add</code> แบบอะตอมมิกแยกต่างหาก) ตัวกลางการยืนยันตัวตนที่ไม่ขึ้นกับการขนส่ง (เอเจนต์ → ไฟล์คีย์ → รหัสผ่าน → keyboard-interactive ถามแต่ละอย่างหนึ่งครั้งต่อช่วง ไม่ลองซ้ำอัตโนมัติ) ลำดับ ProxyJump, PTY shell พร้อมปรับขนาด, exec พร้อม argv ที่ใส่เครื่องหมายคำพูด, SFTP พร้อมข้อผิดพลาดระบบย่อยหายโดยไม่ค้าง, forward ในเครื่องเฉพาะ loopback ที่หยุดเมื่อถูกทิ้ง, keepalive การทิ้งจะตัดการเชื่อมต่อทุกช่วง การทดสอบ: 22 หน่วย + การทดสอบเซิร์ฟเวอร์ภายในโปรเซส 17 รายการ การทดสอบการทำงานร่วมกันด้วย fixture Docker 9 รายการ (<code>MYXTERM_SSH_FIXTURES=1</code>) รวม known_hosts ของ OpenSSH ทั้งสองทิศทาง การทดสอบห้องปฏิบัติการแบบเลือกเปิด (<code>MYXTERM_LAB_SSH</code>)
+</li>
+<li><strong>เลย์เอาต์เวิร์กสเตชัน v0.2</strong>: แถบด้านข้างเซสชัน (ในเครื่อง ที่บันทึกพร้อมโฟลเดอร์ซ้อนและป้ายสภาพแวดล้อม นำเข้า <code>~/.ssh/config</code> แบบอ่านอย่างเดียว) ช่องตัวกรองพร้อมแป้นพิมพ์นำทาง ดับเบิลคลิก/Enter เพื่อเชื่อมต่อ จุดสถานะเปิด ⌘B สลับ ⌘Enter ในการเชื่อมต่อด่วนใช้บันทึก; <code>crates/sessions</code> (ที่เก็บ TOML + นำเข้า ssh_config, การทดสอบ 6 รายการ)
+</li>
+<li>เทอร์มินัล: อินพุตข้อความผ่านระบบป้อนข้อมูล macOS (ถูกต้องสำหรับทุกรูปแบบแป้นพิมพ์ dead key การป้อนตามคำบอก; วาดข้อความ IME ก่อนยืนยันที่เคอร์เซอร์) เรนเดอร์อักขระกว้าง (CJK/อีโมจิ) แถบเซสชันสิ้นสุดที่ไม่ซ่อนเอาต์พุตสุดท้าย
+</li>
+<li><strong>แอป macOS v0.1</strong> (<code>apps/desktop</code>, <code>crates/terminal</code>, <code>cargo xtask bundle-macos</code>): หน้าต่าง GPUI แท็บ shell ในเครื่อง สี ประวัติหน้าจอ การเลือกและคัดลอก การป้องกันการวาง (หลายบรรทัด + อักขระซ่อน) การซูม แถบระบุตัวตน แถบสถานะ แท็บเกี่ยวกับ เชื่อมต่อด่วน ⌘K ผ่าน OpenSSH ของระบบ การทดสอบ 42 รายการ
+</li>
+<li>กฎวิศวกรรม แผนเป้าหมาย งบประมาณประสิทธิภาพ ข้อกำหนด UI/UX v1.1 การออกแบบระบบอัปเดต
+</li>
+
+<li>การตรวจสอบสภาพแวดล้อมและสถานะการเข้าถึง (T0.1)
+</li>
+<li>ใบอนุญาต Apache-2.0, NOTICE, README, นโยบายความปลอดภัย คู่มือการมีส่วนร่วม (DCO) จรรยาบรรณ การกำกับดูแล แผนพัฒนา เทมเพลต GitHub (T0.2)
+</li>
+<li>พื้นที่ทำงาน Cargo พร้อม toolchain ที่ปักหมุด (Rust 1.100.0) และ <code>cargo xtask status [--check]</code>; <code>docs/features.toml</code> ที่เครื่องอ่านได้ (102 ฟีเจอร์) และ <code>docs/bugs.toml</code> (REG-001…025); สร้าง <code>docs/PROJECT_STATUS.md</code>; <code>docs/ENGINEERING_RULES.md</code> (T0.3)
+</li>
+</ul>
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/docs/changelog" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/changelog" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/changelog" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/changelog" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/changelog" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/changelog" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/changelog" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/changelog" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/changelog" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/changelog" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/docs/changelog" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/changelog" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/changelog" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

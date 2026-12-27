@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH クライアント内に Tailscale 機器の一覧を表示 | MyXterm</title>
+  <meta name="description" content="SSH で Tailscale ネットワークの機器に接続。コマンド、名前とアドレス、保存済みセッション横に全機器の一覧を表示する方法。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/tailscale-devices-ssh-client">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tailscale-devices-ssh-client">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH クライアント内に Tailscale 機器の一覧を表示 | MyXterm">
+  <meta property="og:description" content="SSH で Tailscale ネットワークの機器に接続。コマンド、名前とアドレス、保存済みセッション横に全機器の一覧を表示する方法。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/tailscale-devices-ssh-client">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH クライアント内に Tailscale 機器の一覧を表示 | MyXterm">
+  <meta name="twitter:description" content="SSH で Tailscale ネットワークの機器に接続。コマンド、名前とアドレス、保存済みセッション横に全機器の一覧を表示する方法。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "Tailscale のデバイス", "item": "https://myxterm.org/ja/articles/tailscale-devices-ssh-client"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Tailscale 機器の一覧から SSH で接続", "description": "SSH で Tailscale ネットワークの機器に接続。コマンド、名前とアドレス、保存済みセッション横に全機器の一覧を表示する方法。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/tailscale-devices-ssh-client", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm に Tailscale API キーは必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。コンピューター上で動作する Tailscale プログラムから一覧を読み取ります。入力するものも保存するものもありません。"}}, {"@type": "Question", "name": "Tailscale SSH と同じですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。Tailscale SSH はサーバー側のサインインを代行する Tailscale の機能です。MyXterm は機器のアドレスに通常の SSH 接続を開き、ホスト鍵を確認します。"}}, {"@type": "Question", "name": "MyXterm は Tailscale の一部ですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。Tailscale Inc. とは関係のない独立したオープンソースプログラムです。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/tailscale-devices-ssh-client" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tailscale-devices-ssh-client" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tailscale-devices-ssh-client" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tailscale-devices-ssh-client" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tailscale-devices-ssh-client" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tailscale-devices-ssh-client" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/tailscale-devices-ssh-client" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tailscale-devices-ssh-client" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/tailscale-devices-ssh-client" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/tailscale-devices-ssh-client" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/tailscale-devices-ssh-client" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/tailscale-devices-ssh-client" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / Tailscale 機器</p>
+      <article class="doc guide">
+      <h1>Tailscale 機器の一覧から SSH で接続</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-27">2026/12/27</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論から言うと。</strong> Tailscale ネットワーク内の SSH サーバーを持つ機器には、通常のホストと同様に <code>ssh admin@web-01</code> で接続できます。MyXterm 1.0.0 では検索ボックスの「Tailscale 機器…」にシステム、アドレス、状態とともにすべてが表示され、クリックで接続できます。MyXterm はこのための鍵を必要とせず、ネットワークの設定を変更しません。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tailscale-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tailscale-dark.webp"><img src="/assets/shots1120/v1-tailscale-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm の Tailscale 機器一覧。各機器の名前、アドレス、システム、状態、接続ボタン。"></picture></a><figcaption>Tailscale ネットワークの機器。デモデータです。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#command">1つのコマンドで確認</a></li><li><a href="#steps">MyXterm で確認</a></li><li><a href="#who">誰の機器か</a></li><li><a href="#missing">一覧が空の場合</a></li><li><a href="#limits">制限</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="command">1つのコマンドで確認</h2>
+      <p>Tailscale はすべての機器に100.64.0.0/10内のアドレスを割り当て <a class="src" href="#s-addr">[1]</a>、MagicDNS が有効なら名前も割り当てます <a class="src" href="#s-dns">[2]</a>。1つ目のコマンドは一覧を表示し <a class="src" href="#s-cli">[3]</a>、2つ目で接続します。</p>
+      <pre data-i18n="skip"><code>tailscale status
+ssh admin@web-01</code></pre>
+
+      <h2 id="steps">MyXterm での手順</h2>
+      <p data-i18n="fact">MyXterm は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）SSH クライアント兼接続マネージャーです。機器一覧はバージョン1.0.0に含まれます <a class="src" href="#s-mx">[4]</a>。</p>
+      <ol data-i18n="fact">
+      <li>手元のコンピューターに Tailscale がインストールされ、有効になっていて、サインインしている必要があります。</li>
+      <li>検索ボックスに「Tailscale」と入力し、<strong>Tailscale 機器…</strong>を選択します。</li>
+      <li>各行には名前、セッションで使うアドレス、システム、機器がオンラインかどうかが表示されます。</li>
+      <li><strong>SSH で接続</strong>を押すとタブが開き、<strong>セッションとして保存…</strong>で機器を保持できます。Windows コンピューターはリモートデスクトップセッションとして保存されます。</li>
+      <li>保存済みの機器には<strong>セッションを開く</strong>ボタンが表示されます。ユーザー名、鍵、環境を使うので、PROD ホストは PROD と表示されたままです。</li>
+      </ol>
+      <p data-i18n="fact">MyXterm は一覧を開くか更新する際、コンピューター上の Tailscale プログラムに問い合わせます。インターネット上の Tailscale サービスには問い合わせません。</p>
+
+      <h2 id="who">誰の機器か？</h2>
+      <p data-i18n="fact">他の人が機器を共有でき、その名前が自分の機器に似ている場合があります。MyXterm はそのような機器を完全な名前と<strong>他のユーザーによる共有</strong>という表示、および所有者とともに示します。ホスト鍵は他の SSH セッションと同様に確認されます。</p>
+
+      <h2 id="missing">一覧が空の場合</h2>
+      <ul data-i18n="fact">
+      <li><strong>Tailscale がオフまたはサインアウトしている。</strong> 有効にして更新を押します。</li>
+      <li><strong>Tailscale が通常と異なる場所にある。</strong> 他のプログラムによるすり替えを避けるため、MyXterm は開発元がインストールする場所でのみプログラムを探します。</li>
+      <li><strong>機器がオフライン。</strong> 一覧には残りますが、接続できません。</li>
+      </ul>
+
+      <h2 id="limits">制限事項</h2>
+      <ul data-i18n="fact">
+      <li>読み取りのみ行います。機器の追加、削除、共有は Tailscale 自体を使ってください。</li>
+      <li>手元のコンピューターがネットワークに参加している必要があります。MyXterm は Tailscale プログラムの代わりにはなりません。</li>
+      <li>macOS の Tailscale で一覧を検証しました。</li>
+      </ul>
+      <p>関連記事：<a href="/ja/docs/guides/manage-many-ssh-sessions">多数のセッションを整理</a>、<a href="/ja/articles/ssh-jump-host-proxyjump">SSH 踏み台ホストの解説</a>、<a href="/ja/articles/wrong-production-server-ssh">誤ったサーバーでコマンドを実行しない方法</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">機能と対応状況</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tdsc-1">
+        <h3 id="faq-tdsc-1">MyXterm に Tailscale API キーは必要ですか？</h3>
+        <p>いいえ。コンピューター上で動作する Tailscale プログラムから一覧を読み取ります。入力するものも保存するものもありません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tdsc-2">
+        <h3 id="faq-tdsc-2">Tailscale SSH と同じですか？</h3>
+        <p>いいえ。Tailscale SSH はサーバー側のサインインを代行する Tailscale の機能です。MyXterm は機器のアドレスに通常の SSH 接続を開き、ホスト鍵を確認します。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tdsc-3">
+        <h3 id="faq-tdsc-3">MyXterm は Tailscale の一部ですか？</h3>
+        <p>いいえ。Tailscale Inc. とは関係のない独立したオープンソースプログラムです。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて2026年12月26日閲覧。例のホストとアドレスにはドキュメント用アドレスと <code>example.com</code> を使用しています。MyXterm に関する情報はバージョン1.0.0の変更履歴、ユーザーガイド、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-addr">Tailscale ドキュメント、アドレス：<a href="https://tailscale.com/docs/concepts/tailscale-ip-addresses">tailscale.com, tailscale-ip-addresses</a></li>
+        <li id="s-dns">Tailscale ドキュメント、MagicDNS：<a href="https://tailscale.com/docs/features/magicdns">tailscale.com, magicdns</a></li>
+        <li id="s-cli">Tailscale ドキュメント、コマンドライン：<a href="https://tailscale.com/docs/reference/tailscale-cli">tailscale.com, tailscale-cli</a></li>
+        <li id="s-mx">MyXterm ユーザーガイド、Tailscale 機器：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TAILSCALE.md">docs/user/TAILSCALE.md</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/termius-securecrt-alternative">Termius、SecureCRT の代替</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/tailscale-devices-ssh-client" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tailscale-devices-ssh-client" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tailscale-devices-ssh-client" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tailscale-devices-ssh-client" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tailscale-devices-ssh-client" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tailscale-devices-ssh-client" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/tailscale-devices-ssh-client" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/tailscale-devices-ssh-client" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tailscale-devices-ssh-client" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/tailscale-devices-ssh-client" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/tailscale-devices-ssh-client" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/tailscale-devices-ssh-client" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/tailscale-devices-ssh-client" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

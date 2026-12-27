@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Trạng thái tính năng theo ID | Tài liệu MyXterm</title>
+  <meta data-i18n="fact" name="description" content="Những gì hiện hoạt động trong MyXterm, kèm số lượng theo trạng thái và danh sách tính năng được theo dõi từ features.toml.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/docs/features">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/features">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/features">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/features">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/features">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/features">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/features">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/features">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/features">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/features">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/features">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/features">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/features">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/features">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/features">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Trạng thái tính năng theo ID | Tài liệu MyXterm">
+  <meta property="og:description" content="Những gì hiện hoạt động trong MyXterm, kèm số lượng theo trạng thái và danh sách tính năng được theo dõi từ features.toml.">
+  <meta property="og:url" content="https://myxterm.org/vi/docs/features">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Trạng thái tính năng theo ID | Tài liệu MyXterm">
+  <meta name="twitter:description" content="Những gì hiện hoạt động trong MyXterm, kèm số lượng theo trạng thái và danh sách tính năng được theo dõi từ features.toml.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tài liệu", "item": "https://myxterm.org/vi/docs/"}, {"@type": "ListItem", "position": 2, "name": "Trạng thái tính năng theo ID", "item": "https://myxterm.org/vi/docs/features"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/" aria-current="true">Tài liệu</a></li>
+          <li><a href="/vi/articles/">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/docs/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/features" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/features" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/docs/features" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/vi/docs/">Tài liệu</a> / Trạng thái tính năng theo ID</p>
+      <details class="docs-mobile"><summary>Menu tài liệu</summary>      <nav class="docs-nav" aria-label="Trang tài liệu trên thiết bị di động"><ul><li><a href="/vi/docs/">Tổng quan</a></li><li><a href="/vi/docs/getting-started">Bắt đầu sử dụng</a></li><li><a href="/vi/docs/guides/">Hướng dẫn</a></li><li><a href="/vi/docs/features" aria-current="page">Trạng thái tính năng theo ID</a></li><li><a href="/vi/docs/roadmap">Lộ trình</a></li><li><a href="/vi/docs/security">Mô hình bảo mật</a></li><li><a href="/vi/docs/contributing">Đóng góp</a></li><li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li></ul></nav></details>
+      <div data-i18n="fact" class="docs-layout">
+      <nav class="docs-nav" aria-label="Trang tài liệu"><ul><li><a href="/vi/docs/">Tổng quan</a></li><li><a href="/vi/docs/getting-started">Bắt đầu sử dụng</a></li><li><a href="/vi/docs/guides/">Hướng dẫn</a></li><li><a href="/vi/docs/features" aria-current="page">Trạng thái tính năng theo ID</a></li><li><a href="/vi/docs/roadmap">Lộ trình</a></li><li><a href="/vi/docs/security">Mô hình bảo mật</a></li><li><a href="/vi/docs/contributing">Đóng góp</a></li><li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li></ul></nav>
+      <article>
+<nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#numbers">Số liệu</a></li><li><a href="#today">Các chức năng hiện hoạt động</a></li><li><a href="#all">Tất cả tính năng được theo dõi</a></li></ul></nav>
+      <h1>Trạng thái tính năng theo ID</h1>
+      
+      <p data-i18n="fact" class="doc-meta">Nguồn: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (số liệu được tạo) và <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (mọi tính năng, kèm tiêu chí chấp nhận), kết xuất tại commit <code class="features-commit">c4cb1774</code>. Kho mã nguồn có thể mới hơn trang này.</p>
+
+      <p data-i18n="fact" class="lede">MyXterm theo dõi mọi tính năng với tiêu chí chấp nhận và trang này có trạng thái từng tính năng theo ID. Để xem tổng quan bằng ngôn ngữ đơn giản, đọc <a href="/vi/features">MyXterm có thể làm gì</a>. Các số liệu được đếm từ <code>features.toml</code> mỗi lần dựng trang web; bảng tính năng bên dưới là ảnh chụp trạng thái tại commit ở trên.</p>
+
+      <h2 id="numbers">Số liệu</h2>
+      <p data-i18n="fact">Đếm từ <code>features.toml</code> mỗi lần dựng trang web. <q>Một phần</q> nghĩa là đã hoạt động nhưng chưa đủ theo đặc tả; <q>đã xác minh</q> nghĩa là đã triển khai và kiểm thử đạt trên mọi nền tảng áp dụng.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Số lượng tính năng theo mức ưu tiên" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Mức ưu tiên</th><th scope="col" class="num">Tổng cộng</th><th scope="col" class="num">Đã lên kế hoạch</th><th scope="col" class="num">Đang thực hiện</th><th scope="col" class="num">Một phần</th><th scope="col" class="num">Đã triển khai</th><th scope="col" class="num">Đã xác minh</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">P0</th><td class="num"><data class="fcount" value="P0">98</data></td><td class="num"><data class="fcount" value="P0:planned">14</data></td><td class="num"><data class="fcount" value="P0:in_progress">3</data></td><td class="num"><data class="fcount" value="P0:partial">76</data></td><td class="num"><data class="fcount" value="P0:implemented">5</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
+            <tr><th scope="row">P1</th><td class="num"><data class="fcount" value="P1">107</data></td><td class="num"><data class="fcount" value="P1:planned">29</data></td><td class="num"><data class="fcount" value="P1:in_progress">5</data></td><td class="num"><data class="fcount" value="P1:partial">46</data></td><td class="num"><data class="fcount" value="P1:implemented">27</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
+            <tr><th scope="row">P2</th><td class="num"><data class="fcount" value="P2">65</data></td><td class="num"><data class="fcount" value="P2:planned">34</data></td><td class="num"><data class="fcount" value="P2:in_progress">5</data></td><td class="num"><data class="fcount" value="P2:partial">18</data></td><td class="num"><data class="fcount" value="P2:implemented">8</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
+            <tr><th scope="row">Tất cả</th><td class="num"><data class="fcount" value="total">270</data></td><td class="num"><data class="fcount" value="planned">77</data></td><td class="num"><data class="fcount" value="in_progress">13</data></td><td class="num"><data class="fcount" value="partial">140</data></td><td class="num"><data class="fcount" value="implemented">40</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact" class="small muted">Yêu cầu chống hồi quy và lỗi (<code>bugs.toml</code>) được đếm trong <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>.</p>
+
+      <h2 id="today">Các chức năng hiện hoạt động</h2>
+      <p data-i18n="fact">Tóm tắt; <a href="/vi/features">tổng quan</a> cho biết vị trí của từng chức năng. Mọi thứ ở đây có trong bản phát hành hiện tại cho macOS, Windows và Linux, trừ khi nêu rõ một hệ thống. <q>Một phần</q> nghĩa là đã hoạt động và vẫn còn phần sẽ được bổ sung theo kế hoạch.</p>
+      <div data-i18n="fact" class="grid">
+        <div class="card"><h3><a href="/vi/features#terminal">Terminal</a></h3><ul>
+          <li>Shell cục bộ, tab, chia khung và tab trong cửa sổ riêng.</li>
+          <li>Tìm kiếm đầu ra, tô sáng bằng từ riêng, chế độ sao chép, thời gian dòng và dòng dài không ngắt.</li>
+          <li>Kiểm tra nội dung dán, lịch sử dán, lịch sử lệnh và gợi ý lệnh (mặc định tắt).</li>
+          <li>Cảnh báo từ tab nền, cài đặt chuông, chỉ quan sát, nhật ký phiên và đầu ra đã lưu.</li>
+          <li>Liên kết do chương trình in ra (OSC 8) hiển thị địa chỉ thật trước khi mở; máy chủ chỉ có thể sao chép vào bảng nhớ tạm (OSC 52) ngay sau khi bạn gõ trong khung đó.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/vi/features#ssh">SSH</a></h3><ul>
+          <li>OpenSSH của hệ thống hoặc bộ máy tích hợp với đăng nhập trong khung.</li>
+          <li>Mật khẩu, keyboard-interactive, mã dùng một lần, khóa (OpenSSH, PEM, PuTTY), chứng chỉ và SSH agent.</li>
+          <li>Máy chủ trung gian, SOCKS5, HTTP CONNECT và lệnh proxy. Proxy lỗi không bao giờ chuyển dự phòng sang kết nối trực tiếp.</li>
+          <li>Chuyển tiếp X11 và máy chủ X thử nghiệm trên Windows (mặc định tắt).</li>
+          <li>Chi tiết kết nối có bước thất bại, kết nối lại trong cùng khung, thuật toán cũ theo từng phiên.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/vi/features#files">Tệp</a></h3><ul>
+          <li>Khung Tệp trên kết nối riêng của tab và Commander hai khung.</li>
+          <li>Truyền qua tệp tạm với kiểm tra SHA-256 (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">đo cùng OpenSSH</a>); tạm dừng, tiếp tục và thử lại.</li>
+          <li>Xem trước, chỉnh sửa trong trình soạn thảo riêng, so sánh hai thư mục, tệp dưới quyền root.</li>
+          <li>FTP và FTPS, lưu trữ S3 (Amazon S3 chưa được xác minh), SCP cho thiết bị không có SFTP, ZMODEM.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/vi/features#desktop">Màn hình từ xa</a></h3><ul>
+          <li>RDP trong tab, với bảng nhớ tạm, âm thanh và thư mục chia sẻ (hai chức năng sau mặc định tắt).</li>
+          <li>VNC trong tab, hiện chưa có bảng nhớ tạm và truyền tệp.</li>
+          <li>Lựa chọn chương trình riêng của hệ thống. Không bao giờ nhận mật khẩu trên dòng lệnh.</li>
+          <li>Trang web thiết bị trong tab, chỉ trên macOS.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/vi/features#sessions">Phiên</a></h3><ul>
+          <li>Thư mục, biểu tượng, môi trường, tìm kiếm đã lưu và không gian làm việc, được thiết kế cho hơn 10,000 phiên (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">chỉ mục đo tại 10,000</a>).</li>
+          <li>Nhập từ MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, RDCMan, tệp <code>.rdp</code>, bảng CSV và <code>~/.ssh/config</code>.</li>
+          <li>Console cổng nối tiếp, Telnet (đánh dấu không mã hóa) và mosh.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/vi/features#watch">Máy chủ và mạng</a></h3><ul>
+          <li>Giám sát máy chủ Linux, container (docker, podman) và phiên tmux, cả <a href="/vi/articles/tmux-windows-as-tabs">mỗi cửa sổ tmux dưới dạng tab</a>.</li>
+          <li>Tunnel, chuyển tiếp theo phiên, ping, traceroute, DNS, kiểm tra cổng, Wake-on-LAN và các cổng đang sử dụng trên máy tính này.</li>
+          <li>Quét mạng, <a href="/vi/articles/packet-capture-remote-server-wireshark">bắt gói</a> cho Wireshark và máy chủ tệp cho thiết bị.</li>
+          <li>Chạy lệnh trên các máy chủ, Nhập nhiều nơi và đoạn lệnh.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/vi/features#safety">An toàn</a></h3><ul>
+          <li>Dải nhận diện trên mỗi khung từ xa; PROD bằng chữ.</li>
+          <li>Khóa máy chủ thay đổi dừng kết nối.</li>
+          <li>Mật khẩu đã lưu chỉ nằm trong kho khóa hệ thống.</li>
+          <li>Chế độ ngoại tuyến và trang liệt kê mọi tệp MyXterm giữ.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/vi/features#look">Giao diện, sao lưu và tác nhân</a></h3><ul>
+          <li>Chủ đề, ảnh nền, phím tắt tùy chỉnh, 8 ngôn ngữ giao diện, kích thước từ 100 đến 200 %.</li>
+          <li>Sao lưu trên máy tính này; đồng bộ qua thư mục của bạn và <a href="/vi/articles/team-folders-shared-ssh-sessions">thư mục nhóm</a> (cả hai mặc định tắt).</li>
+          <li>Tác nhân AI qua MCP: bản xem trước trên macOS và Linux, mặc định tắt, không bao giờ trên máy chủ PROD.</li>
+          <li>Chế độ portable cho <code>.zip</code> Windows và <code>.tar.gz</code> Linux.</li>
+        </ul></div>
+      </div>
+
+      <h2 id="all">Tất cả tính năng được theo dõi</h2>
+      <p data-i18n="fact">Mỗi dòng <code>features.toml</code>, nhóm theo hạng mục. Mức ưu tiên là thứ tự công việc, không phải nội dung bản phát hành: 1.0.0 có tính năng thuộc cả 3 mức và một số P0 vẫn chưa hoàn tất (<a href="/vi/docs/roadmap">các mốc</a>). Tiêu chí chấp nhận và ghi chú từng ID nằm trong tệp nguồn.</p>
+<p class="small muted">Mở một hạng mục để xem tính năng.</p>
+<!-- features:tables:begin -->
+<details class="area" id="area-ai"><summary><h3>ai <span class="muted small">(1: 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục ai" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">AI-001</td><td>Trợ lý AI cục bộ không bắt buộc (mặc định tắt, không có thành phần tương tác khi tắt)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-app"><summary><h3>app <span class="muted small">(31: 7 đã triển khai, 1 đang thực hiện, 16 một phần, 7 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục app" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">APP-001</td><td>Cửa sổ gốc, menu gốc, DPI cao, nhiều màn hình, cửa sổ có thể tách</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-002</td><td>Chủ đề: tối, sáng, hệ thống, tương phản cao; màu nhấn chọn lọc; bảng màu terminal độc lập + nhập</td><td>P0</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">APP-003</td><td>Mật độ Gọn/Thoải mái/Rộng rãi và mức thành phần giao diện Đầy đủ/Gọn/Tập trung</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">APP-004</td><td>Ô lệnh (bảng lệnh + chuyển đến hợp nhất, Cmd+K / Ctrl+Shift+K)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-005</td><td>Thanh trạng thái, trung tâm thông báo, thông báo nổi không chặn</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-006</td><td>Màn hình lần chạy đầu (không cần tài khoản) với chấp thuận cập nhật và đề nghị nhập</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-007</td><td>Cài đặt có tìm kiếm với từ đồng nghĩa, đặt lại, dấu khởi động lại/kết nối lại, trạng thái khóa bởi chính sách</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-008</td><td>Màn hình Giới thiệu (tab công cụ, ghi công nhà phát triển, trình xem giấy phép, sao chép thông tin phiên bản)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-009</td><td>Mô hình bàn phím: terminal giữ các phím Ctrl, lớp Leader, cấu hình sẵn, gán lại phím, xuất hồ sơ</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-011</td><td>Chế độ ngoại tuyến / cách ly mạng hoàn toàn (không gọi mạng) và trang "Dữ liệu của tôi ở đâu?"</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-102</td><td>Trình cài đặt và gói gốc đã ký cho từng hệ điều hành (MSI/MSIX, DMG/pkg, deb/rpm/AppImage/Flatpak) với quyền thư mục cài đặt được siết chặt</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-104</td><td>Tự động sao lưu cấu hình/kho phiên theo phiên bản (N snapshot gần nhất, ghi được xác minh), khôi phục một lần nhấp</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-105</td><td>Mặc định một phiên bản ứng dụng đang chạy (khởi chạy lần hai mở tab trong ứng dụng đang chạy) với tùy chọn nhiều phiên bản đang chạy</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">APP-010</td><td>Cấu hình sẵn không gian làm việc: Tập trung, Máy trạm, Vận hành, Quản lý tệp, Điều tra</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">APP-101</td><td>Chế độ portable: chạy từ thư mục/USB không cần cài đặt hoặc quyền quản trị; cấu hình và dữ liệu cạnh tệp nhị phân</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">APP-103</td><td>Vị trí hồ sơ/dữ liệu có thể cấu hình (cờ CLI, biến môi trường, thư mục portable), kể cả cấu hình chia sẻ chỉ đọc</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">APP-106</td><td>Nhật ký gỡ lỗi ứng dụng theo lựa chọn, có che dữ liệu nhạy cảm, luân phiên tệp và công tắc tắt theo chính sách</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">APP-108</td><td>Trợ giúp tích hợp và trình xem tài liệu ngoại tuyến (không mạng)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-109</td><td>Tích hợp trình quản lý tệp hệ điều hành: 'Mở MyXterm tại đây' và 'Sửa/So sánh bằng MyXterm' (Explorer, Finder Services, Nautilus/Dolphin)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-112</td><td>Gói macOS cho Mac Intel (x86_64), riêng với gói Apple silicon, được ký, công chứng và cập nhật theo kiến trúc</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">APP-113</td><td>Chọn nội dung nút + mở; menu + có các phiên gần đây</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-114</td><td>Cài đặt chiều rộng tab (Gọn / Bình thường / Rộng); chấm PROD trên tab gọn</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-116</td><td>Cài đặt kích thước giao diện, 100-200 % cho toàn bộ cửa sổ, độc lập với tỷ lệ hệ điều hành</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-120</td><td>Cửa sổ toàn màn hình và phím tắt Commander</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">APP-121</td><td>Menu chuột phải trong trường văn bản: Cắt, Sao chép, Dán, Chọn tất cả</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">APP-122</td><td>Chuyển khung chia thành tab riêng và nhập tab vào khung chia của tab khác</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">APP-107</td><td>Hiện diện trong khay hệ thống / thanh menu và phím nóng hiện/ẩn toàn cục; khởi động ẩn</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">APP-110</td><td>Khóa ứng dụng: khóa cửa sổ sau khi không hoạt động hoặc theo yêu cầu, mở khóa bằng xác thực hệ điều hành; phiên vẫn chạy, nội dung được ẩn</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">APP-111</td><td>Bản địa hóa giao diện: chuỗi tách riêng, mặc định tiếng Anh, bản dịch cộng đồng, ngày/số theo locale, thành phần giao diện an toàn cho RTL</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-124</td><td>Lịch sử lệnh riêng theo tab cục bộ (bash; zsh và tcsh với các dòng trong tệp khởi động)</td><td>P2</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">APP-123</td><td>Ảnh nền phía sau terminal (lấp đầy, vừa khung hoặc lặp ô; 3 mức độ)</td><td>P2</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-appliances"><summary><h3>appliances <span class="muted small">(1: 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục appliances" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">APPL-001</td><td>Hồ sơ thiết bị mạng (pager, prompt, chỉ SCP, tô sáng)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-automation"><summary><h3>automation <span class="muted small">(11: 3 đã triển khai, 6 một phần, 2 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục automation" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">AUTO-002</td><td>Chạy trên N máy chủ (xem trước, máy chủ thăm dò, kết quả từng máy với so sánh)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">AUTO-003</td><td>Phát nhập trực tiếp với biện pháp bảo vệ (phát hành sau AUTO-002)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">AUTO-108</td><td>Thành viên phát nhập: công tắc đưa vào/loại ra theo khung, phát qua các tab hoặc tập phiên được chọn, ghi đè "chỉ dán vào khung có tiêu điểm"</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">AUTO-001</td><td>Đoạn lệnh và macro (biến, phát hiện prompt, không ghi thông tin đăng nhập)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">AUTO-110</td><td>Thành viên Nhập nhiều nơi theo khung: bên nhận chỉ thay đổi bằng thao tác (#342 mục 3, phần A1)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">AUTO-111</td><td>Điều khiển Nhập nhiều nơi trong dải nhận diện mỗi khung, nhãn đã dịch, lời trên dải, các dòng bảng lệnh (#342 mục 3, phần A2)</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">AUTO-112</td><td>Mở nhiều phiên trong một tab chia khung, tùy chọn sẵn sàng nhập chung (#342 mục 3, phần B)</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">AUTO-101</td><td>Kích hoạt theo đầu ra: regex trên đầu ra → tô sáng / thông báo / đánh dấu; 'gửi văn bản' theo lựa chọn, không bao giờ trên PROD, không bao giờ là thông tin đăng nhập</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">AUTO-102</td><td>Ô soạn văn bản: công cụ mở rõ ràng để soạn đầu vào nhiều dòng, gửi qua bảo vệ nội dung dán hoặc chạy trên N máy; không bao giờ nằm trong đường xử lý phím gõ</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">AUTO-107</td><td>Script đăng nhập: chờ prompt theo phiên → các bước gửi (telnet, nối tiếp, SSH), tham chiếu kho bảo mật cho bí mật và danh sách bước hiển thị</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">AUTO-106</td><td>Runbook: ghi chú Markdown theo phiên/thư mục với các khối đoạn lệnh có thể chạy (gửi qua bảo vệ nội dung dán hoặc chạy trên N máy, không bao giờ tự chạy)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-containers"><summary><h3>containers <span class="muted small">(2: 2 đang thực hiện)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục containers" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">CONT-001</td><td>Docker và Kubernetes: danh sách thiết bị, log và chuyển tiếp cổng (exec là PROTO-104)</td><td>P2</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">VIRT-001</td><td>Console hypervisor và danh sách thiết bị: Proxmox, Hyper-V, VMware</td><td>P2</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-databases"><summary><h3>databases <span class="muted small">(1: 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục databases" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">DB-001</td><td>Máy khách cơ sở dữ liệu (PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, ClickHouse, MongoDB) qua tunnel SSH</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-editor"><summary><h3>editor <span class="muted small">(4: 4 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục editor" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">EDIT-001</td><td>Trình soạn thảo từ xa tích hợp (cú pháp, mã hóa ký tự, tệp lớn, lưu an toàn)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">EDIT-002</td><td>Chế độ xem khác biệt / so sánh (cấu hình, đầu ra, bảng định tuyến)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">EDIT-101</td><td>Tìm trong tệp trên thư mục cục bộ hoặc từ xa (theo luồng, có thể hủy, regex)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">EDIT-102</td><td>So sánh thư mục/cây (cục bộ⇄từ xa hoặc từ xa⇄từ xa, đệ quy, quy tắc bỏ qua, thao tác sao chép/xóa)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-enterprise"><summary><h3>enterprise <span class="muted small">(10: 1 một phần, 9 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục enterprise" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">POL-001</td><td>Tệp chính sách (khóa mặc định an toàn, tắt tính năng)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">API-101</td><td>Trình khởi chạy CLI: mở phiên/URI/không gian làm việc, tab mới trong ứng dụng đang chạy, chạy đoạn lệnh, thoát khi hoàn tất</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">API-102</td><td>Tạo lệnh CLI / script từ phiên hoặc lượt truyền, ghim dấu vân tay khóa máy chủ, không nhúng bí mật</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">API-001</td><td>CLI / IPC tự động hóa cục bộ (theo người dùng, không lắng nghe mạng)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">PLUG-001</td><td>Hệ thống plugin (dựa trên năng lực, cách ly)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">ENT-001</td><td>Cấu hình quản lý gốc của hệ điều hành (MDM, GPO, /etc)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">ENT-101</td><td>Thương hiệu tổ chức trong triển khai được quản lý: biểu ngữ chào mừng và logo qua chính sách (không dựng lại, không bản trả phí)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">ENT-102</td><td>Bộ triển khai: tạo trình cài đặt/gói portable cấu hình sẵn (MSI, pkg, deb/rpm) với chính sách, phiên liên kết và phần mở rộng từ hồ sơ đã lưu</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">ENT-103</td><td>Đăng nhập một lần (SAML/OIDC) cho tính năng nhóm, qua nhà cung cấp danh tính riêng của tổ chức</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">ENT-104</td><td>Ghi phiên truy cập đặc quyền và xuất kiểm toán cho nhóm (dựa trên REC-001 và nhật ký kiểm toán cục bộ)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-extensibility"><summary><h3>extensibility <span class="muted small">(3: 1 đang thực hiện, 2 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục extensibility" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">HTTP-001</td><td>Máy khách REST / HTTP có yêu cầu đã lưu, qua tunnel và máy chủ trung gian</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">MCP-001</td><td>Máy chủ MCP để công cụ AI cục bộ điều khiển MyXterm (cho phép chủ động, mặc định tắt, chỉ loopback, cấp quyền theo từng năng lực)</td><td>P2</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">IDE-001</td><td>Tích hợp trình soạn thảo: plugin cho IDE phổ biến để mở phiên và tệp MyXterm</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-files"><summary><h3>files <span class="muted small">(20: 2 đang thực hiện, 15 một phần, 3 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục files" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">SFTP-001</td><td>Bộ máy SFTP: kênh riêng, pipeline thích ứng, liệt kê theo luồng có thể hủy</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SFTP-002</td><td>SCP dự phòng cho thiết bị thiếu SFTP</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SFTP-003</td><td>Khung Tệp liên kết với danh tính kết nối; chế độ theo terminal; biểu ngữ chặng trung gian lồng nhau</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SFTP-004</td><td>Thao tác tệp: đường dẫn phân cấp, đường dẫn sửa được, ưa thích/gần đây, chmod/chown, đổi tên trực tiếp, xem trước</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SFTP-006</td><td>Mở bằng trình soạn thảo ngoài với lưu an toàn (phát hiện thay đổi từ xa, bảng xung đột)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SFTP-106</td><td>Khung Tệp: nhiều mục cùng lúc (chọn nhiều kiểu Explorer; tải xuống, xóa và sao chép đường dẫn trên vùng chọn)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SFTP-107</td><td>Khung Tệp: tải thư mục đệ quy và "Tải xuống vào…" thư mục bất kỳ (ghi nhớ theo tab)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">XFER-001</td><td>Hàng đợi truyền: song song, ưu tiên, tạm dừng/tiếp tục, thử lại, giới hạn băng thông, lịch sử</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">XFER-002</td><td>Toàn vẹn truyền tệp: tệp tạm + đổi tên nguyên tử, xác minh SHA-256, chỉ thành công sau xác minh</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">XFER-102</td><td>Chính sách xung đột khi truyền: hỏi / ghi đè / bỏ qua / đổi tên / chỉ tệp mới hơn, áp dụng cho tất cả, có xem trước nội dung sẽ bị thay thế</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SFTP-005</td><td>Chế độ hai khung cục bộ⇄từ xa</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SFTP-108</td><td>Khung Tệp: kéo tệp và thư mục ra Finder / Explorer / màn hình nền để tải xuống</td><td>P1</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">XFER-101</td><td>Truyền ZMODEM/XMODEM/YMODEM trong băng (rz/sz) trong terminal SSH, telnet và nối tiếp</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">XFER-105</td><td>Dán hoặc thả ảnh hay tệp vào terminal: tải lên và chèn đường dẫn</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">XFER-106</td><td>Thư mục có nhiều tệp nhỏ dưới dạng một luồng (tar qua kênh lệnh), từng tệp làm phương án dự phòng</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SFTP-101</td><td>Duyệt đặc quyền: hệ con SFTP nâng quyền sudo (sudo -n sftp-server) với chỉ báo 'đã nâng quyền' nổi bật</td><td>P1</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">SFTP-102</td><td>Lịch sử phiên bản cục bộ của tệp chỉnh sửa từ xa (N lần lưu cuối, khôi phục, so sánh; mã hóa khi lưu)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SFTP-103</td><td>So sánh và đồng bộ thư mục với xem trước chạy thử (một/hai chiều, xóa theo lựa chọn, PROD xác nhận máy chủ+đường dẫn)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">XFER-103</td><td>Chế độ truyền ASCII/văn bản với chuyển đổi ký tự xuống dòng (FTP TYPE A; theo lựa chọn cho SFTP)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SFTP-104</td><td>Gắn SFTP từ xa như ổ đĩa cục bộ (cần macFUSE/WinFsp: chủ sở hữu cho phép cài vào hệ thống)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-incident"><summary><h3>incident <span class="muted small">(1: 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục incident" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">INC-001</td><td>Không gian làm việc điều tra sự cố (dấu trang, dòng thời gian, xuất bằng chứng)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-mobile"><summary><h3>mobile <span class="muted small">(1: 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục mobile" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">MOB-001</td><td>Ứng dụng di động (iOS, Android): phiên, terminal và tệp</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-monitoring"><summary><h3>monitoring <span class="muted small">(1: 1 một phần)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục monitoring" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">MON-001</td><td>Giám sát từ xa (kênh riêng, phát hiện khả năng)</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-protocols"><summary><h3>protocols <span class="muted small">(19: 1 đã triển khai, 2 đang thực hiện, 9 một phần, 7 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục protocols" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">PROTO-001</td><td>Phiên Telnet</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">PROTO-002</td><td>Mosh qua mosh-client bên ngoài</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">PROTO-003</td><td>Phiên RDP nhúng</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">PROTO-104</td><td>Phiên exec container và Kubernetes (docker/podman exec, kubectl exec; chuỗi chặng hiển thị máy chủ › container/namespace)</td><td>P1</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">PROTO-105</td><td>Xử lý hiển thị RDP: độ phân giải động khi đổi kích thước, tỷ lệ DPI, "dùng tất cả màn hình" / màn hình được chọn, toàn màn hình theo từng màn hình</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">PROTO-106</td><td>RD Gateway (MS-TSGU) và RDP qua máy chủ trung gian SSH trong tab</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">PROTO-004</td><td>Phiên VNC nhúng</td><td>P2</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">PROTO-005</td><td>Phát hiện máy chủ X11 và trạng thái (XQuartz, WSLg, VcXsrv, gốc)</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">PROTO-006</td><td>Phiên FTP/FTPS và backend Tệp</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">PROTO-007</td><td>Lưu trữ S3 / tương thích S3 làm backend Tệp</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">PROTO-008</td><td>Phiên web: trang web thiết bị đã lưu được mở trong tab MyXterm (bộ máy web hệ thống, macOS trước)</td><td>P2</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">PROTO-101</td><td>Phiên rlogin/rsh (văn bản thuần cũ; tắt trừ khi bật; cảnh báo PROD; có thể khóa bằng chính sách)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">PROTO-102</td><td>Trình khởi chạy XDMCP dùng máy chủ X hệ thống (Xephyr/XQuartz/VcXsrv -query/-broadcast), không kèm máy chủ X</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">PROTO-103</td><td>Azure Virtual Desktop / xác thực tài khoản web Entra ID cho RDP</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">PROTO-107</td><td>Chuyển hướng thiết bị RDP: thư mục ổ đĩa, phát/thu âm thanh, tệp bảng nhớ tạm (USB về sau nếu có)</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">PROTO-108</td><td>Phiên SPICE và X2Go qua máy khách bên ngoài (đối số có cấu trúc)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">PROTO-109</td><td>Phiên Apple Remote Desktop (ARD) / Screen Sharing trong tab</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">PROTO-110</td><td>WebDAV làm backend Tệp</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">PROTO-111</td><td>Phiên WinRM / PowerShell remoting</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-release"><summary><h3>release <span class="muted small">(2: 2 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục release" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">REL-001</td><td>Bản dựng tái lập, CycloneDX SBOM, hiện vật được ký và chứng thực nguồn gốc bản dựng</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">BENCH-001</td><td>Bộ benchmark công khai, tái lập được và trang kết quả so với công cụ nêu tên (bộ đo độ trễ, vtebench, SFTP qua RTT, bộ nhớ 100 tab, thử tải 24 giờ)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-safety"><summary><h3>safety <span class="muted small">(5: 1 đã triển khai, 2 một phần, 2 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục safety" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">SAFE-001</td><td>Chính sách an toàn môi trường sản xuất (nhãn, dải, mặc định hành vi) với bộ kiểm thử riêng</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SAFE-002</td><td>Khóa nhập liệu / chế độ quan sát</td><td>P0</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SAFE-101</td><td>Phân tích rủi ro khi dán: ký tự tương tự, khoảng trắng độ rộng bằng 0/không ngắt, curl|sh, ghi vào hồ sơ shell, giải nén tới /; xem trước có thể sửa</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SAFE-102</td><td>Nhật ký kiểm toán cục bộ về thao tác ứng dụng (kết nối, quyết định khóa máy chủ, truyền tệp, chính sách, khóa nhập liệu): chỉ nối thêm, chuỗi mã băm, không nội dung terminal</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SAFE-130</td><td>Lớp ADMIN cho shell cục bộ nâng quyền trên Windows (dán nghiêm ngặt, loại khỏi nhập nhiều nơi)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-search"><summary><h3>search <span class="muted small">(1: 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục search" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">SRCH-001</td><td>Tìm kiếm hợp nhất (phiên, ghi chú, nhãn, đoạn lệnh, tunnel, không gian làm việc, nhật ký)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-serial"><summary><h3>serial <span class="muted small">(5: 4 một phần, 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục serial" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">SER-001</td><td>Console cổng nối tiếp: phát hiện, cắm nóng, cài đặt đường truyền, BREAK, cấu hình sẵn theo nhà cung cấp</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SER-101</td><td>Nối tiếp qua named pipe / Unix socket / pty (console VM: Hyper-V, VMware, QEMU, COM ảo)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SER-102</td><td>Chế độ đường nối tiếp và đường modem: chỉnh sửa dòng cục bộ có lịch sử, tốc độ baud tùy chỉnh (không tiêu chuẩn), bật/tắt RTS/DTR thủ công và chỉ báo CTS/DSR/DCD trực tiếp</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SER-103</td><td>Nối tiếp: tab đã ngắt kết nối giải phóng cổng ngay lập tức</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SER-104</td><td>Điều khiển đường nối tiếp lúc mở: DTR/RTS theo phiên (mặc định kích hoạt) và bắt tay RTS/CTS thật trên Windows</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-servers"><summary><h3>servers <span class="muted small">(2: 1 một phần, 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục servers" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">SRV-001</td><td>Máy chủ tích hợp (TFTP, HTTP; loại khác chỉ khi có lý do), mặc định tắt</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SRV-101</td><td>Máy chủ SFTP tạm thời nhúng (chỉ dùng khóa, mặc định loopback, LAN theo lựa chọn, bộ hẹn giờ tự dừng)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sessions"><summary><h3>sessions <span class="muted small">(38: 8 đã triển khai, 1 đang thực hiện, 22 một phần, 7 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục sessions" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">SESS-001</td><td>Kho phiên cho hơn 10k phiên với lọc gần đúng trong bộ nhớ</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-002</td><td>Thư mục có mặc định kế thừa, mục ưa thích, gần đây, nhãn, môi trường, sửa hàng loạt</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-003</td><td>Thư mục TOML liên kết, ghi đè cục bộ, xuất sang cây TOML</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SESS-004</td><td>Kết nối nhanh, trình xử lý URI ssh://, dán để kết nối có thẻ diễn giải</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-005</td><td>Nhập phiên MobaXterm (luồng nổi bật lần chạy đầu)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-006</td><td>Nhập phiên PuTTY</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-007</td><td>Nhập CSV/JSON và sao lưu/khôi phục gốc</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-102</td><td>Mở tất cả phiên của thư mục/nhãn/vùng chọn cùng lúc (xác nhận khi vượt N, kết nối giãn cách)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-104</td><td>Cây phiên hiển thị trạng thái mở/kết nối; nhấp chuyển tới tab hiện có thay vì mở bản trùng</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-106</td><td>Nhân bản tab (dùng lại kết nối đã xác thực khi được phép) và nhân bản phiên đã lưu</td><td>P0</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SESS-111</td><td>Mở phiên RDP/VNC đã nhập trong máy khách hệ thống (mstsc, Windows App, máy khách máy tính) với đối số có cấu trúc, không mật khẩu trên dòng lệnh</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-008</td><td>Nhập bản xuất SecureCRT và Royal TS</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-101</td><td>Loại phiên lệnh/script cục bộ (chương trình + đối số + cwd + env trong tab; mở tệp/thư mục cục bộ với chương trình đã chọn)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SESS-103</td><td>Khởi chạy phiên từ điểm vào hệ điều hành: lối tắt màn hình nền / tệp .desktop / danh sách nhảy Dock &amp; thanh tác vụ, và tệp phiên portable</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-107</td><td>Nhập từ mRemoteNG, SuperPuTTY, PuTTY Connection Manager, Devolutions RDM và Exceed (.xs), giữ cấu trúc thư mục</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-108</td><td>Nguồn phiên liên kết qua HTTPS/SFTP (mặc định chỉ đọc, ghim/ký, cache để ngoại tuyến, tự làm mới có nhãn thay đổi)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SESS-109</td><td>Biến trường phiên (${local_user}, ${session}, ${host}, env) trong tên người dùng, lệnh, đường dẫn nhật ký và thư mục khởi động</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SESS-112</td><td>Tình trạng kết nối trong cây phiên: lần kết nối cuối, kết quả cuối (ok / xác thực lỗi / dừng vì khóa máy chủ / không tới được), kiểm tra khả năng kết nối theo yêu cầu</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-113</td><td>Tìm kiếm đã lưu / thư mục thông minh (nhãn, môi trường, loại, văn bản, tình trạng) trong thanh bên và ô lệnh</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-115</td><td>Công cụ bên ngoài: chạy chương trình cục bộ do người dùng định nghĩa cho phiên chọn với biến ${host}/${port}/${user}/${session} (argv có cấu trúc, không biến bí mật)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-116</td><td>Trường tùy chỉnh theo phiên/thư mục (site, nhãn tài sản, nhà cung cấp, rack…): khóa/giá trị có kiểu, kế thừa từ thư mục, tìm kiếm và dùng làm biến ${field}</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SESS-117</td><td>Mẫu phiên: giao thức + cấu hình sẵn có tên với ${tokens}; phiên mới hoặc tức thời từ mẫu; thêm hàng loạt từ danh sách máy chủ đã dán hoặc dải IP</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-118</td><td>Kết nối với tùy chọn: ghi đè một lần tên người dùng, thông tin đăng nhập, máy chủ trung gian hoặc môi trường cho một kết nối mà không sửa phiên đã lưu</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SESS-119</td><td>Đã xóa gần đây: phiên, thư mục, mẫu và tunnel bị xóa được giữ trong thùng rác cục bộ có giới hạn (N ngày / N mục) với khôi phục một lần nhấp</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">APP-115</td><td>Shell cục bộ đã lưu được liệt kê trong Cục bộ ở thanh bên</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-130</td><td>Cài đặt ẩn nhóm ~/.ssh/config trong cây Phiên</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SESS-131</td><td>Hỏi người đăng nhập: hỏi tên người dùng trước khi kết nối tới máy chủ đã nhập hoặc phiên đã lưu được chọn</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SESS-132</td><td>Mở phiên đã lưu hoặc không gian làm việc từ dòng lệnh; không gian làm việc và số máy chủ gần đây trên trang Máy chủ</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SESS-133</td><td>Nhập phiên Xshell (tệp .xsh và thư mục Sessions)</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SESS-134</td><td>Nhập phiên WindTerm (user.sessions)</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SESS-135</td><td>Nhập từ mRemoteNG, Remmina, Tabby, electerm, tệp .rdp, KiTTY, SuperPuTTY</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SESS-105</td><td>Biểu tượng theo phiên và thư mục (bộ tích hợp + nhập PNG/SVG tùy chỉnh), xuất kèm phiên</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-110</td><td>Thư mục danh sách thiết bị động: thư mục chỉ đọc được tạo theo yêu cầu từ lệnh hoặc tệp (CMDB/NetBox/Ansible), kiểm tra theo schema</td><td>P2</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">SESS-114</td><td>Tác vụ cục bộ trước/sau kết nối theo phiên/thư mục (ví dụ bật/tắt VPN) với đối số có cấu trúc và bước hiển thị trong dòng thời gian chẩn đoán</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SESS-120</td><td>Nhập RDCMan (.rdg), hồ sơ iTerm2 và tệp .rdp / .vnc / .vncloc dưới dạng phiên, giữ nhóm</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-121</td><td>Nhập hồ sơ Windows Terminal (settings.json) và phiên Xshell (.xsh)</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-122</td><td>Thứ tự thủ công của phiên đã lưu trong thư mục: kéo trên hoặc dưới phiên khác, Alt+Up/Down, giữ qua các lần khởi động lại</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SESS-123</td><td>Biểu tượng phiên và thư mục: ký hiệu thiết bị tích hợp cho phiên, ký hiệu địa điểm cho thư mục, giao thức vẫn hiển thị</td><td>P2</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sftp"><summary><h3>sftp <span class="muted small">(2: 1 đã triển khai, 1 một phần)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục sftp" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">SFTP-109</td><td>Cài đặt: thư mục tải xuống và Hỏi nơi lưu từng lượt tải xuống</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SFTP-105</td><td>Mở terminal tại đây: từ thư mục Tệp, mở khung mới trên máy chủ liên kết tại thư mục đó (hoặc cd khung liên kết qua bảo vệ nội dung dán)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-ssh"><summary><h3>ssh <span class="muted small">(30: 1 đã triển khai, 2 đang thực hiện, 19 một phần, 8 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục ssh" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">SSH-001</td><td>Máy trạng thái truyền tải có hủy, hết thời gian chờ, keepalive, IPv4/IPv6</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-002</td><td>Dòng thời gian chẩn đoán kết nối (DNS→TCP→KEX→khóa máy chủ→xác thực→PTY→shell→SFTP)</td><td>P0</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">SSH-003</td><td>Xác thực mật khẩu, keyboard-interactive, MFA/OTP</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-004</td><td>Xác thực khóa công khai: khóa OpenSSH/PEM/PuTTY, khóa mã hóa</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-005</td><td>Hỗ trợ SSH agent (ssh-agent, Pageant, Windows pipe, 1Password/Secretive)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-006</td><td>Chứng chỉ SSH và @cert-authority</td><td>P0</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">SSH-007</td><td>Khóa phần cứng FIDO/sk với trạng thái "chạm vào khóa của bạn"</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SSH-008</td><td>Kho khóa máy chủ (tương thích known_hosts), thẻ lần đầu sử dụng, buộc dừng khi khóa thay đổi</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-009</td><td>Máy chủ trung gian (chuỗi ProxyJump)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-010</td><td>Proxy: SOCKS5, HTTP CONNECT, ProxyCommand (đối số có cấu trúc)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-011</td><td>Nhập cấu hình OpenSSH (Include, ký tự đại diện, IdentityFile), liên kết chỉ đọc</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-012</td><td>Kết nối lại với thời gian chờ tăng dần, xử lý ngủ/thức và thay đổi mạng, trải nghiệm người dùng phản ánh đúng trạng thái</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-013</td><td>Điều phối xác thực: một prompt cho mỗi thông tin đăng nhập trên mỗi kết nối, truyền tải dùng chung</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-014</td><td>Giao diện quản lý khóa, SSH agent và máy chủ đã biết</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-015</td><td>Chủ động cho phép thuật toán cũ theo máy chủ (không bao giờ âm thầm)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-017</td><td>Chuyển tiếp SSH agent với cảnh báo theo máy chủ</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-101</td><td>Lệnh khởi động từ xa / chế độ exec theo phiên với tùy chọn 'giữ phiên mở sau lệnh' và mở rộng biến an toàn</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-106</td><td>Thứ tự ưu tiên thuật toán theo phiên (KEX, khóa máy chủ, cipher, MAC), gồm lai hậu lượng tử (mlkem768x25519-sha256, sntrup761x25519) và 'không quảng bá thuật toán khóa máy chủ đã biết'</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-107</td><td>Tương thích PAM gateway / bastion: tên người dùng kết hợp CyberArk PSMP, Teleport tsh, BeyondTrust; ghi đè trình duyệt 'chỉ SCP' / không SFTP theo phiên</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SSH-016</td><td>Truyền tải dự phòng bằng tiến trình OpenSSH (GSSAPI, phương thức thư viện nhúng thiếu)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SSH-018</td><td>Chuyển tiếp X11 (tin cậy/không tin cậy, Xauthority)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-102</td><td>Công tắc nén SSH theo phiên (zlib@openssh.com)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-103</td><td>Chuyển tiếp locale và môi trường (SendEnv LANG/LC_*, biến môi trường tùy chỉnh) theo phiên</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-104</td><td>SSH agent tích hợp: nạp khóa chọn khi khởi động, nhắc xác nhận mỗi lần dùng, thời hạn, có thể chuyển tiếp; cùng tồn tại với SSH agent hệ điều hành</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SSH-105</td><td>Xác thực SSH bằng thẻ thông minh / PIV / PKCS#11 và kho chứng chỉ hệ điều hành (CAPI/CNG, macOS CryptoTokenKit) với trình quản lý token (liệt kê chứng chỉ, sao chép khóa công khai OpenSSH)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SSH-108</td><td>Liệt kê, mở và khởi động phiên tmux của máy chủ; tab mở lại cùng phiên sau kết nối lại (không bao giờ tự động trên PROD)</td><td>P1</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">SSH-109</td><td>Luân chuyển khóa máy chủ (hostkeys-00@openssh.com): chỉ chấp nhận khóa do máy chủ công bố qua phiên đã được xác minh</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SSH-110</td><td>Xác thực Kerberos/GSSAPI qua thư viện SSH nhúng</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">SSH-111</td><td>Tạo khóa (Ed25519/ECDSA/RSA, cụm mật khẩu vào kho khóa, xuất OpenSSH + PPK) và triển khai khóa công khai lên máy chủ (tương đương ssh-copy-id, chỉ nối thêm, hiển thị dấu vân tay)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">SSH-112</td><td>Chuyển dự phòng máy chủ trung gian: bastion thay thế theo thứ tự cho từng phiên/thư mục, thử lần lượt, xác minh mỗi chặng; dải nhận diện hiển thị bastion thực tế sử dụng</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sync"><summary><h3>sync <span class="muted small">(1: 1 một phần)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục sync" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">SYNC-001</td><td>Đồng bộ tùy chọn, mã hóa đầu cuối phiên và cài đặt trên kho lưu trữ do người dùng chọn (không bao giờ cần tài khoản của chúng tôi)</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-teams"><summary><h3>teams <span class="muted small">(1: 1 một phần)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục teams" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">TEAM-001</td><td>Chia sẻ kết nối nhóm: thư mục phiên chia sẻ mà không chia sẻ bí mật</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-terminal"><summary><h3>terminal <span class="muted small">(55: 16 đã triển khai, 2 đang thực hiện, 26 một phần, 11 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục terminal" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">TERM-001</td><td>Shell cục bộ qua PTY/ConPTY (bash, zsh, fish, sh, PowerShell, cmd, WSL), không tiến trình mồ côi</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-002</td><td>Bộ dựng hình GPU theo dõi vùng thay đổi, điều tiết khung hình, dự phòng dựng hình phần mềm</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-003</td><td>Tab: nhóm, ghim, màu, nhãn, chế độ xem Mở (danh sách dọc), di chuyển giữa các cửa sổ</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-004</td><td>Chia khung lồng nhau với điều hướng và đổi kích thước bằng bàn phím</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-005</td><td>Lịch sử cuộn giới hạn: vòng đệm nóng + tầng lạnh nén, tùy chọn tràn xuống đĩa mã hóa</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-006</td><td>Tìm kiếm lịch sử cuộn (chuỗi thuần/regex) có tô sáng</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-007</td><td>Vùng chọn (từ/dòng/hình chữ nhật), bảng nhớ tạm, OSC 52 mặc định tắt</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-008</td><td>Siêu liên kết OSC 8 có hiển thị URL và xác nhận giao thức</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-009</td><td>Bảo vệ dán nhiều dòng / bracketed paste (luôn bật cho PROD)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-010</td><td>Dấu lệnh (OSC 133) và khối lệnh không bắt buộc; chế độ cổ điển mặc định</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-011</td><td>Theo dõi thư mục làm việc OSC 7</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-012</td><td>Tổ hợp IME/CJK, phím chết, Option làm Meta, AltGr</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-013</td><td>Hỗ trợ trình đọc màn hình cho đầu ra terminal (phạm vi theo quyết định chủ sở hữu)</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-014</td><td>Ghi nhật ký phiên ra đĩa (dấu thời gian, mẫu, luân phiên, lỗi báo rõ)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-015</td><td>Tô sáng từ khóa (bộ quy tắc tích hợp theo nhà cung cấp + tệp quy tắc)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-016</td><td>Cài đặt phím đặc biệt và giả lập terminal (Break, chế độ keypad, backspace, TERM, bộ ký tự)</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-017</td><td>Dải nhận diện trên mọi khung (máy chủ, chặng trung gian, môi trường, mức tin cậy); quy tắc thu gọn cục bộ</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-018</td><td>Gia cố chuỗi escape + fuzz bộ phân tích</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-019</td><td>Phông chữ: monospace đi kèm, chuỗi dự phòng, độ rộng Unicode/emoji, vẽ khung theo thủ tục, ligature theo lựa chọn</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-102</td><td>Nền giả lập tương thích xterm: truecolor/256 màu, chế độ báo cáo chuột, chuyển màn hình thay thế, sự kiện tiêu điểm, kiểu con trỏ, bộ kiểm thử tương thích (vttest/esctest)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-103</td><td>Thu phóng phông chữ theo khung (Ctrl/Cmd +/-/0, Ctrl+con lăn), chú giải cột×hàng trực tiếp khi đổi kích thước, tùy chọn kích thước hàng×cột cố định</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-104</td><td>Điều tiết dán cho thiết bị chậm: độ trễ theo dòng/khối và chế độ chờ echo</td><td>P0</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-105</td><td>Chặn đóng: xác nhận đóng tab/cửa sổ có tiến trình đang chạy hoặc phiên từ xa hoạt động; cờ 'ngăn đóng' theo phiên</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-107</td><td>Tự phát hiện URL, đường dẫn tệp và IP trong đầu ra thuần; Ctrl/Cmd+nhấp mở với xác nhận giao thức</td><td>P0</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">TERM-109</td><td>Xử lý chuông: trực quan/âm thanh/nhãn/thông báo theo phiên, giới hạn tần suất, không bao giờ chiếm tiêu điểm</td><td>P0</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-111</td><td>Tự phát hiện hồ sơ shell cục bộ (bản phân phối WSL, Git-Bash, MSYS2, Cygwin, PowerShell 7/5, cmd, zsh/fish/nushell) với bộ chọn shell mặc định</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-114</td><td>Đầu ra đồng bộ (chế độ DEC 2026) với thời gian chờ an toàn, sự kiện tiêu điểm, bracketed paste hiện đại</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-117</td><td>Chế độ sao chép bàn phím (chọn kiểu vi) và gợi ý trên màn hình để chọn IP, URL, mã băm, đường dẫn (vào bằng Leader)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-120</td><td>Chế độ xem ô: hiển thị N tab/phiên dưới dạng lưới tự động trong một tab (cấu hình sẵn 2 và 4 khung, tối đa 16), điểm vào phát nhập</td><td>P0</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-126</td><td>Cài đặt &gt; Terminal: họ phông chữ, kích thước phông chữ, bảng màu; loại terminal theo từng phiên</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">HL-001</td><td>Trình sửa quy tắc tô sáng từ khóa đồ họa</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-101</td><td>Terminal thả xuống kiểu Quake bằng phím nóng toàn cục (cửa sổ nổi tùy chọn)</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-106</td><td>Lưu/xuất lịch sử cuộn hoặc vùng chọn vào tệp (thuần, ANSI, HTML) và in</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-108</td><td>Ghi đè trực tiếp theo khung (phông chữ, bộ ký tự, màu, tô sáng, chỉ đọc) từ menu ngữ cảnh khung mà không kết nối lại</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-110</td><td>Chính sách tiêu đề tab: tên phiên so với tiêu đề OSC từ xa, khóa tiêu đề, giới hạn tần suất cập nhật</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-113</td><td>Tích hợp chế độ điều khiển tmux: cửa sổ/khung tmux dưới dạng tab và khung chia gốc có nhận diện từng khung</td><td>P1</td><td><span class="st st-in_progress">đang thực hiện</span></td></tr>
+<tr><td class="id">TERM-115</td><td>Giao thức bàn phím kitty (tăng cường dần); gán phím ứng dụng vẫn theo mô hình bàn phím</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-121</td><td>Gõ bảng nhớ tạm dưới dạng phím vào RDP/VNC/terminal (điều tiết, có xem trước và kiểm tra bộ ký tự)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-124</td><td>Sao chép khi chọn và dán bằng nút chuột (kiểu PuTTY), cả hai theo lựa chọn</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-127</td><td>Ctrl+C sao chép vùng chọn và Ctrl+V để dán (kiểu Windows Terminal), cả hai theo lựa chọn, không bao giờ trong PROD</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-125</td><td>Khung lịch sử lệnh: lệnh gõ trong tab, có thể lọc, nhấp đúp để dán (kiểu WindTerm)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-140</td><td>Dấu đầu ra mới trên tab nền</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-142</td><td>Sửa nội dung dán nhiều dòng trên thẻ dán trước khi gửi (kiểu SecureCRT)</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-145</td><td>Báo khi lệnh dài kết thúc hoặc chương trình đang chờ (dấu tab, thông báo hệ thống)</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-147</td><td>Gợi ý lệnh khi nhập, từ lịch sử lệnh riêng của máy chủ và đoạn lệnh</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-146</td><td>Dòng dài không ngắt trong khung, cuộn ngang</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-141</td><td>Con trỏ văn bản (I-beam) trên chữ terminal và menu chuột phải trong khung terminal</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">REC-001</td><td>Ghi và phát lại phiên</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-112</td><td>Trình khởi chạy shell cục bộ nâng quyền (Windows UAC 'Run as administrator'; nhận biết sudo trên macOS/Linux) với trạng thái dải nhận diện riêng biệt</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-116</td><td>Ảnh nội tuyến (sixel / kitty graphics) có giới hạn byte; mặc định tắt cho PROD</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-118</td><td>Lịch sử dán (giới hạn, trong bộ nhớ, loại mục được bảo vệ nội dung dán đánh dấu bí mật, xóa khi khóa/thoát)</td><td>P2</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-122</td><td>Khôi phục lịch sử cuộn theo lựa chọn sau khi khởi động lại ứng dụng (mã hóa khi lưu, theo phiên, không bao giờ mặc định cho PROD)</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TERM-123</td><td>Lề dấu thời gian tùy chọn (thời điểm nhận từng dòng, cục bộ/UTC, chính xác ms) trong chế độ xem terminal, sao chép kèm vùng chọn khi yêu cầu</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TERM-128</td><td>Màu nền terminal theo nhãn môi trường (Tắt / Chỉ sản xuất / Tất cả), tùy chọn Không theo phiên</td><td>P2</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+<tr><td class="id">TERM-143</td><td>Thư mục phông chữ: nạp tệp phông lúc khởi động mà không cài chúng (portable)</td><td>P2</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-toolbox"><summary><h3>toolbox <span class="muted small">(6: 4 một phần, 2 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục toolbox" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">TOOL-001</td><td>Hộp công cụ mạng (ping, traceroute/MTR, DNS, kiểm tra TLS, kiểm tra cổng, tính subnet, WoL…)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TOOL-002</td><td>Trình xem log lớn (mmap, chỉ mục nền, 10 GB)</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TOOL-103</td><td>Chế độ xem cổng lắng nghe và kết nối cục bộ kèm tiến trình sở hữu (giúp xử lý xung đột tunnel)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TOOL-101</td><td>Phát hiện máy chủ LAN và quét cổng TCP (giới hạn tần suất, tra nhà cung cấp địa chỉ MAC, có thể tắt bằng chính sách)</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TOOL-102</td><td>Trình khởi chạy bắt gói (tcpdump/dumpcap/pktmon) vào pcapng, cục bộ và từ xa qua SSH</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TOOL-104</td><td>Trình duyệt mDNS/DNS-SD: phát hiện theo yêu cầu dịch vụ SSH, SFTP, VNC/Screen Sharing và RDP trên liên kết cục bộ, thêm máy chủ tìm được thành phiên</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-transfers"><summary><h3>transfers <span class="muted small">(1: 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục transfers" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">XFER-104</td><td>Truyền trực tiếp giữa hai thiết bị cài MyXterm, mã hóa đầu cuối, không máy chủ chuyển tiếp do chúng tôi vận hành</td><td>P2</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-tunnels"><summary><h3>tunnels <span class="muted small">(5: 1 đã triển khai, 3 một phần, 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục tunnels" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">TUN-001</td><td>Trình quản lý tunnel: cục bộ/từ xa/động, nhóm, tự khởi động, mặc định loopback, phát hiện xung đột</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TUN-002</td><td>Chế độ xem cấu trúc liên kết tunnel</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">TUN-101</td><td>Truyền tải qua máy chủ trung gian cho phiên không phải SSH (telnet, RDP, VNC, TCP thô/nối tiếp qua TCP) thông qua chuyển tiếp loopback tạm thời</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TUN-003</td><td>Chuyển tiếp cổng theo phiên (-L, -R, -D) qua kết nối riêng của phiên</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">TUN-004</td><td>Tunnel độc lập đăng nhập bằng mật khẩu, keyboard-interactive và MFA (bộ máy tích hợp)</td><td>P1</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-update"><summary><h3>update <span class="muted small">(2: 2 một phần)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục update" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">UPD-001</td><td>Kiểm tra cập nhật: chấp thuận, siêu dữ liệu đã ký (hai khóa), máy chủ gương, không theo dõi</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">UPD-002</td><td>Trình cài đặt cập nhật: thay thế khi thoát, snapshot + tự hoàn tác, quay lại trong 14 ngày</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-vault"><summary><h3>vault <span class="muted small">(7: 1 đã triển khai, 5 một phần, 1 đã lên kế hoạch)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục vault" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">VAULT-001</td><td>Lớp trừu tượng kho khóa hệ điều hành (Keychain, Credential Manager/DPAPI, Secret Service/KWallet)</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">VAULT-101</td><td>Thông tin đăng nhập có tên có thể dùng lại, được nhiều phiên tham chiếu (một cập nhật luân chuyển tất cả), giá trị theo từng người dùng với phiên chia sẻ</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">VAULT-102</td><td>Nhà cung cấp bí mật bên ngoài được phân giải lúc kết nối (CLI 1Password, Bitwarden, KeePassXC; đối số có cấu trúc), không bao giờ cache ra đĩa</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">VAULT-002</td><td>Tệp kho bảo mật mã hóa theo lựa chọn thay kho khóa hệ điều hành (không bao giờ văn bản thuần, không bao giờ tự động dự phòng)</td><td>P1</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">VAULT-003</td><td>Khóa kho bảo mật, khóa khi không hoạt động, mở khóa sinh trắc học tùy chọn</td><td>P1</td><td><span class="st st-planned">đã lên kế hoạch</span></td></tr>
+<tr><td class="id">OTP-001</td><td>Mã dùng một lần (TOTP) giữ trong kho khóa hệ điều hành và điền vào thẻ đăng nhập bằng một lần nhấn</td><td>P2</td><td><span class="st st-partial">một phần</span></td></tr>
+<tr><td class="id">VAULT-103</td><td>Nhập mật khẩu MobaXterm đã lưu theo lựa chọn bằng mật khẩu chính của người dùng, trực tiếp vào kho khóa hệ điều hành</td><td>P2</td><td><span class="st st-implemented">đã triển khai</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-workspaces"><summary><h3>workspaces <span class="muted small">(1: 1 một phần)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Tính năng trong hạng mục workspaces" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Tính năng</th><th scope="col">Mức ưu tiên</th><th scope="col">Trạng thái</th></tr></thead>
+<tbody>
+<tr><td class="id">WS-001</td><td>Không gian làm việc: lưu/khôi phục bố cục với tab chưa kết nối, chuyển đổi, mẫu</td><td>P0</td><td><span class="st st-partial">một phần</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<!-- features:tables:end -->
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/docs/features" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/features" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/features" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/features" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/features" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/features" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/features" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/features" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/features" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/docs/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated" data-content="157b0c8507bc">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

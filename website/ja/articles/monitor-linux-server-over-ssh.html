@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>エージェント不要の SSH 経由 Linux サーバー監視 | MyXterm</title>
+  <meta name="description" content="SSH 経由で Linux サーバーの CPU、メモリ、ディスク、ネットワークを top、free、df、ss、/proc で確認し、何もインストールせずに監視する方法。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/monitor-linux-server-over-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/monitor-linux-server-over-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="エージェント不要の SSH 経由 Linux サーバー監視 | MyXterm">
+  <meta property="og:description" content="SSH 経由で Linux サーバーの CPU、メモリ、ディスク、ネットワークを top、free、df、ss、/proc で確認し、何もインストールせずに監視する方法。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/monitor-linux-server-over-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="エージェント不要の SSH 経由 Linux サーバー監視 | MyXterm">
+  <meta name="twitter:description" content="SSH 経由で Linux サーバーの CPU、メモリ、ディスク、ネットワークを top、free、df、ss、/proc で確認し、何もインストールせずに監視する方法。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "SSH 経由でサーバーを監視", "item": "https://myxterm.org/ja/articles/monitor-linux-server-over-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "エージェントをインストールせずに SSH 経由で Linux サーバーを監視", "description": "SSH 経由で Linux サーバーの CPU、メモリ、ディスク、ネットワークを top、free、df、ss、/proc で確認し、何もインストールせずに監視する方法。", "datePublished": "2026-12-26", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/monitor-linux-server-over-ssh", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "リモート Linux サーバーの CPU 使用率を確認するには？", "acceptedAnswer": {"@type": "Answer", "text": "ssh user@host 'top -b -n 1 | head -n 15' を実行して CPU 行を読むか、セッションを開いて top を起動します。id はアイドル時間なので、100から id を引いた値が使用率です。"}}, {"@type": "Question", "name": "free と available のどちらが正しい空きメモリですか？", "acceptedAnswer": {"@type": "Answer", "text": "available です。free はファイルキャッシュを含みませんが、Linux はプログラムが必要とするときにキャッシュを解放します。available がゼロ近くのままでスワップ使用量が増える場合は、メモリが不足しています。"}}, {"@type": "Question", "name": "SSH 経由のサーバー監視に root は必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "CPU、メモリ、ディスク、ネットワークのカウンターは、どのアカウントでも読み取れるので不要です。他のユーザーのどのプログラムがポートや開いたファイルを保持しているかを確認するには root が必要です。"}}, {"@type": "Question", "name": "MyXterm は監視のためサーバーに何かをインストールしますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。既存の SSH 接続経由で読み取り専用のシェルコマンドを1つ、数値が画面に表示されている間だけ実行します。セッションごとに無効にできます。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/monitor-linux-server-over-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/monitor-linux-server-over-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/monitor-linux-server-over-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/monitor-linux-server-over-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/monitor-linux-server-over-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/monitor-linux-server-over-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/monitor-linux-server-over-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/monitor-linux-server-over-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/monitor-linux-server-over-ssh" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/monitor-linux-server-over-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/monitor-linux-server-over-ssh" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/monitor-linux-server-over-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / SSH 経由でサーバーを監視</p>
+      <article class="doc guide">
+      <h1>エージェントをインストールせずに SSH 経由で Linux サーバーを監視</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-26">2026/12/26</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論から言うと。</strong> すぐに確認するにはエージェントは不要です。ほとんどの Linux サーバーには <code>top</code>、<code>free</code>、<code>df</code>、<code>ss</code> があり、いずれも自分で読み取れる <code>/proc</code> を参照します。1回の確認なら <code>ssh</code> 経由で実行し、リアルタイム表示なら SSH クライアントを使います。履歴やアラートには監視システムが必要です。</p>
+      </div>
+
+      <p>サーバーが遅く、シェルに接続できる状況を考えましょう。このページは最初の疑問に答えるコマンド、数値の意味、手元のターミナルでの1行の確認方法を紹介します。続いて MyXterm が同じ数値をセッションの隣に表示する方法と、エージェントが適している場合を説明します。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#commands">どのコマンドで何を確認するか</a></li><li><a href="#oneline">手元のコンピューターから1回確認</a></li><li><a href="#proc">/proc から CPU 使用率を確認</a></li><li><a href="#repeat">繰り返し確認する</a></li><li><a href="#myxterm">MyXterm のリアルタイム数値</a></li><li><a href="#more">さらに必要な場合</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="commands">どのコマンドがどの疑問に答えるか</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">質問</th><th scope="col">コマンド</th><th scope="col">確認する項目</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CPU が高負荷か？</th><td data-label="コマンド"><code>top</code> の後に <kbd>P</kbd></td><td data-label="確認する項目">CPU 行の <code>id</code> 値が0に近いほど高負荷。<code>wa</code> はディスク待機、<code>st</code> は他の仮想マシンに奪われた時間</td></tr>
+            <tr><th scope="row">過負荷か？</th><td data-label="コマンド"><code>uptime</code> と <code>nproc</code></td><td data-label="確認する項目">長時間、ロードが CPU 数を大幅に上回っているか</td></tr>
+            <tr><th scope="row">メモリ不足か？</th><td data-label="コマンド"><code>free -h</code></td><td data-label="確認する項目"><code>free</code> ではなく <code>available</code> <a class="src" href="#s-free">[1]</a></td></tr>
+            <tr><th scope="row">どのプログラムが使っているか？</th><td data-label="コマンド"><code>top</code> の後に <kbd>M</kbd></td><td data-label="確認する項目"><code>RES</code> 列</td></tr>
+            <tr><th scope="row">ディスクがいっぱいか？</th><td data-label="コマンド"><code>df -h</code> と <code>df -i</code></td><td data-label="確認する項目"><code>Use%</code> と、ファイル数については <code>IUse%</code> <a class="src" href="#s-df">[2]</a></td></tr>
+            <tr><th scope="row">何が待ち受けているか？</th><td data-label="コマンド"><code>ss -tulpn</code></td><td data-label="確認する項目">ポートとプログラム。他ユーザーのプログラムの確認には root が必要 <a class="src" href="#s-ss">[3]</a></td></tr>
+            <tr><th scope="row">接続数は？</th><td data-label="コマンド"><code>ss -s</code></td><td data-label="確認する項目">状態別の集計</td></tr>
+            <tr><th scope="row">トラフィック量は？</th><td data-label="コマンド"><code>cat /proc/net/dev</code> を2回</td><td data-label="確認する項目">2回の読み取り値の差 <a class="src" href="#s-net">[4]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Linux は余ったメモリをファイルキャッシュに使うので、正常なサーバーでも <code>free</code> は小さくなります。<code>available</code> 列はスワップなしでプログラムが取得できる残りメモリの推定値です <a class="src" href="#s-free">[1]</a>。ロードアベレージは CPU を待つタスクだけでなくディスクを待つタスクも数えます <a class="src" href="#s-load">[5]</a>。したがって CPU がアイドルでもロードが高ければストレージに問題がある可能性があります。</p>
+
+      <h2 id="oneline">手元のコンピューターから1回確認</h2>
+      <p><code>ssh</code> の後ろにコマンドを指定して、ローカルのターミナルに結果を表示できます。</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'uptime; free -m; df -h -x tmpfs -x devtmpfs; ss -s'</code></pre>
+      <p><code>top</code> は通常画面を描画します。バッチモードではプレーンテキストを出力するため <a class="src" href="#s-top">[6]</a>、ログやスクリプトに適しています。</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'top -b -n 1 | head -n 15'</code></pre>
+      <p>ライブ画面を見るには <code>-t</code> でターミナルを要求します：<code>ssh -t admin@web01.example.com top</code>。</p>
+
+      <h2 id="proc">どの Linux でも /proc から CPU 使用率を確認</h2>
+      <p>小規模なシステムやコンテナーにはこれらのツールがない場合がありますが、カーネル自体のカウンターはいつでもあります。<code>/proc/stat</code> の先頭行は起動後に全 CPU が各状態に費やした時間を合計しています <a class="src" href="#s-stat">[7]</a>。CPU 使用率は2回の読み取り値の差から計算できます。</p>
+      <pre data-i18n="skip"><code>(head -n 1 /proc/stat; sleep 1; head -n 1 /proc/stat) | awk '
+  { for (i = 2; i &lt;= 9; i++) all[NR] += $i; idle[NR] = $5 + $6 }
+  END { printf "CPU %.0f %%\n", 100 * (1 - (idle[2] - idle[1]) / (all[2] - all[1])) }'</code></pre>
+      <p><code>/proc/meminfo</code> にはメモリの <code>MemAvailable</code>、<code>/proc/loadavg</code> には3つのロード値があります。読み取りに root は不要です。</p>
+
+      <h2 id="repeat">毎回ログインせずに繰り返し確認する</h2>
+      <p>数秒ごとに新しい SSH 接続を開くループはサーバーのログインログを埋め、確認自体より多くの CPU を消費します。OpenSSH に1つの接続を再利用させましょう <a class="src" href="#s-sshcfg">[8]</a>。</p>
+      <pre data-i18n="skip"><code>Host web01
+    HostName web01.example.com
+    User admin
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%C
+    ControlPersist 10m</code></pre>
+      <p>最初の <code>ssh web01</code> でサインインし、その後10分間の接続は同じ接続を経由します。サーバー上では <code>watch -n 2 'free -m; df -h /'</code> で繰り返し実行できます。</p>
+
+      <h2 id="myxterm">MyXterm のターミナル横でライブ数値を表示</h2>
+      <p data-i18n="fact">MyXterm は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）SSH クライアント兼接続マネージャーです。以下はすべてバージョン1.0.0に含まれています。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm のセッションツリー下のモニターパネル。手前のタブの Linux ホストの CPU、ロード、メモリ、スワップ、ネットワーク、稼働時間、ディスクを表示します。"></picture></a><figcaption>モニターパネルには手前のタブのホストを表示します。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>パネル。</strong> 表示 › コマンド、モニター、スニペット、続いてモニターを選択します。CPU、ロード、メモリ、スワップ、ネットワーク、稼働時間、ディスク、一覧を開いた場合は負荷の高いプロセスを表示します。</li>
+      <li><strong>エージェントも新規ログインも不要。</strong> サインインすると、読み取り専用のシェルコマンド1つがタブ自体の SSH 接続経由で実行され、2秒ごとに応答します。ホストには何もインストールしません <a class="src" href="#s-mx">[10]</a>。</li>
+      <li><strong>ステータスバーに常時表示。</strong> パネルを閉じても、手前のタブのホストの CPU、メモリ、使用率が最も高いディスク、ネットワークトラフィックを表示します。数値をクリックするとパネルが開きます。タブの切り替え後は、そのホストが応答するまでダッシュが表示され、他のホストの数値が表示されることはありません。</li>
+      <li><strong>既定では静かに動作。</strong> バックグラウンドタブや最小化されたウィンドウは照会しません。<q>停止</q> またはセッション内のスイッチでそのホストのモニターを無効にでき、1つの設定ですべての PROD ホストのモニターを無効にできます。</li>
+      </ul>
+      <p data-i18n="fact"><strong>制限。</strong> ホストは OpenSSH または Dropbear を備えた Linux で、セッションではシステムの <code>ssh</code> ではなく MyXterm の内蔵 SSH エンジンを使用する必要があります。コンテナーのタブではパネルにのみ数値を表示し、それはホストの数値です。Rocky Linux、Debian、Alpine でコマンドを実行し、Windows 11 から Linux ホストへの接続でパネルとステータスバーの数値を確認しました。</p>
+
+      <h2 id="more">ライブビューでは不十分な場合</h2>
+      <p>ライブビューが示すのは今の状態です。昨晩の出来事は分からず、誰かを起こして知らせることもありません。そのためには Node Exporter を使う Prometheus <a class="src" href="#s-node">[9]</a>、Zabbix、Netdata、プロバイダー独自の監視サービスなど、値を記録するシステムを使用します。上記の SSH コマンドはアラートが発生し、原因を調べたいときに役立ちます。</p>
+      <p>複数のホストで同じ確認を行うには<a href="/ja/articles/run-command-on-multiple-servers">複数サーバーで1つのコマンドを実行</a>、多数の保存済みホストの管理には<a href="/ja/docs/guides/manage-many-ssh-sessions">多数の SSH セッションを管理</a>をご覧ください。踏み台の先にホストがあるなら<a href="/ja/articles/ssh-jump-host-proxyjump">踏み台ホスト</a>から始めましょう。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">機能と対応状況</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-1">
+        <h3 id="faq-mlso-1">リモート Linux サーバーの CPU 使用率を確認するには？</h3>
+        <p>ssh user@host 'top -b -n 1 | head -n 15' を実行して CPU 行を読むか、セッションを開いて top を起動します。id はアイドル時間なので、100から id を引いた値が使用率です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-2">
+        <h3 id="faq-mlso-2">free と available のどちらが正しい空きメモリですか？</h3>
+        <p>available です。free はファイルキャッシュを含みませんが、Linux はプログラムが必要とするときにキャッシュを解放します。available がゼロ近くのままでスワップ使用量が増える場合は、メモリが不足しています。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-3">
+        <h3 id="faq-mlso-3">SSH 経由のサーバー監視に root は必要ですか？</h3>
+        <p>CPU、メモリ、ディスク、ネットワークのカウンターは、どのアカウントでも読み取れるので不要です。他のユーザーのどのプログラムがポートや開いたファイルを保持しているかを確認するには root が必要です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-4">
+        <h3 id="faq-mlso-4">MyXterm は監視のためサーバーに何かをインストールしますか？</h3>
+        <p>いいえ。既存の SSH 接続経由で読み取り専用のシェルコマンドを1つ、数値が画面に表示されている間だけ実行します。セッションごとに無効にできます。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて2026年12月26日閲覧。例のホストとアドレスにはドキュメント用アドレスと <code>example.com</code> を使用しています。MyXterm に関する情報はバージョン1.0.0の変更履歴、ユーザーガイド、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-free"><code>free</code> のマニュアルページ：<a href="https://man7.org/linux/man-pages/man1/free.1.html">man7.org/linux/man-pages/man1/free.1.html</a></li>
+        <li id="s-df"><code>df</code> のマニュアルページ：<a href="https://man7.org/linux/man-pages/man1/df.1.html">man7.org/linux/man-pages/man1/df.1.html</a></li>
+        <li id="s-ss"><code>ss</code> のマニュアルページ：<a href="https://man7.org/linux/man-pages/man8/ss.8.html">man7.org/linux/man-pages/man8/ss.8.html</a></li>
+        <li id="s-net"><code>/proc/net/dev</code>：<a href="https://man7.org/linux/man-pages/man5/proc_pid_net.5.html">man7.org/linux/man-pages/man5/proc_pid_net.5.html</a></li>
+        <li id="s-load"><code>/proc/loadavg</code>：<a href="https://man7.org/linux/man-pages/man5/proc_loadavg.5.html">man7.org/linux/man-pages/man5/proc_loadavg.5.html</a></li>
+        <li id="s-top"><code>top</code> のマニュアルページ：<a href="https://man7.org/linux/man-pages/man1/top.1.html">man7.org/linux/man-pages/man1/top.1.html</a></li>
+        <li id="s-stat"><code>/proc/stat</code>：<a href="https://man7.org/linux/man-pages/man5/proc_stat.5.html">man7.org/linux/man-pages/man5/proc_stat.5.html</a></li>
+        <li id="s-sshcfg">OpenSSH、<code>ssh_config</code> のマニュアルページ（<code>ControlMaster</code>、<code>ControlPersist</code>）：<a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-node">Prometheus、Node Exporter で Linux ホストのメトリクスを監視：<a href="https://prometheus.io/docs/guides/node-exporter/">prometheus.io/docs/guides/node-exporter</a></li>
+        <li id="s-mx">MyXterm ユーザーガイド、ホストモニター：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/HOST_MONITOR.md">docs/user/HOST_MONITOR.md</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/termius-securecrt-alternative">Termius、SecureCRT の代替</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/monitor-linux-server-over-ssh" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/monitor-linux-server-over-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/monitor-linux-server-over-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/monitor-linux-server-over-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/monitor-linux-server-over-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/monitor-linux-server-over-ssh" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/monitor-linux-server-over-ssh" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/monitor-linux-server-over-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/monitor-linux-server-over-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/monitor-linux-server-over-ssh" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/monitor-linux-server-over-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/monitor-linux-server-over-ssh" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/monitor-linux-server-over-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH jump host และ ProxyJump คืออะไร | MyXterm</title>
+  <meta name="description" content="ทำความรู้จัก SSH jump host: ssh -J, ProxyJump ใน ~/.ssh/config, scp และ rsync ผ่าน bastion ข้อผิดพลาดทั่วไป และเหตุผลที่ควรเลี่ยง agent forwarding">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH jump host และ ProxyJump คืออะไร | MyXterm">
+  <meta property="og:description" content="ทำความรู้จัก SSH jump host: ssh -J, ProxyJump ใน ~/.ssh/config, scp และ rsync ผ่าน bastion ข้อผิดพลาดทั่วไป และเหตุผลที่ควรเลี่ยง agent forwarding">
+  <meta property="og:url" content="https://myxterm.org/th/articles/ssh-jump-host-proxyjump">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH jump host และ ProxyJump คืออะไร | MyXterm">
+  <meta name="twitter:description" content="ทำความรู้จัก SSH jump host: ssh -J, ProxyJump ใน ~/.ssh/config, scp และ rsync ผ่าน bastion ข้อผิดพลาดทั่วไป และเหตุผลที่ควรเลี่ยง agent forwarding">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "SSH jump host", "item": "https://myxterm.org/th/articles/ssh-jump-host-proxyjump"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SSH jump host และ ProxyJump: -J, ~/.ssh/config และข้อผิดพลาดที่พบ", "description": "ทำความรู้จัก SSH jump host: ssh -J, ProxyJump ใน ~/.ssh/config, scp และ rsync ผ่าน bastion ข้อผิดพลาดทั่วไป และเหตุผลที่ควรเลี่ยง agent forwarding", "datePublished": "2026-12-07", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/ssh-jump-host-proxyjump", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ProxyJump และ ProxyCommand ต่างกันอย่างไร", "acceptedAnswer": {"@type": "Answer", "text": "ทั้งสองส่งการเชื่อมต่อ SSH ของคุณผ่านโฮสต์อื่น ProxyJump ตั้งแต่ OpenSSH 7.3 รับรายการ jump host และจัดการ forwarding ให้ ส่วน ProxyCommand เรียกใช้คำสั่งใดก็ได้ที่คุณกำหนด เช่น ssh -W %h:%p bastion จึงใช้ได้กับรุ่นเก่าและพร็อกซีที่ไม่ใช่ SSH"}}, {"@type": "Question", "name": "private key ของฉันต้องอยู่บน jump host หรือไม่", "acceptedAnswer": {"@type": "Answer", "text": "ไม่ เมื่อใช้ ProxyJump คอมพิวเตอร์ของคุณลงชื่อเข้าใช้ทั้ง jump host และปลายทางเอง คีย์จึงอยู่บนคอมพิวเตอร์ของคุณ ต้องมีเฉพาะ public key ใน authorized_keys ของแต่ละเครื่องที่ลงชื่อเข้าใช้"}}, {"@type": "Question", "name": "jump host สามารถอ่านเซสชันของฉันได้หรือไม่", "acceptedAnswer": {"@type": "Answer", "text": "ไม่ได้ เซสชันไปยังปลายทางเข้ารหัสตั้งแต่คอมพิวเตอร์ของคุณจนถึงปลายทาง โดย jump host เพียงส่งต่อไบต์ แต่ยังเห็นว่าคุณเชื่อมต่อเมื่อใดและไปยังที่อยู่ใด"}}, {"@type": "Question", "name": "จะคัดลอกไฟล์ผ่าน jump host ได้อย่างไร", "acceptedAnswer": {"@type": "Answer", "text": "scp และ sftp รองรับ -J เช่นเดียวกับ ssh และ rsync สามารถใช้ ssh -J เป็น shell ระยะไกลได้ เมื่อมีบรรทัด ProxyJump ใน ~/.ssh/config ทุกเครื่องมือที่เรียกใช้ ssh จะใช้ jump host โดยไม่ต้องเพิ่มตัวเลือก"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/ssh-jump-host-proxyjump" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-jump-host-proxyjump" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-jump-host-proxyjump" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/ssh-jump-host-proxyjump" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/ssh-jump-host-proxyjump" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/ssh-jump-host-proxyjump" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/ssh-jump-host-proxyjump" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าแรก</a> / <a href="/th/articles/">บทความ</a> / SSH jump host</p>
+      <article class="doc guide">
+      <h1>SSH jump host และ ProxyJump: -J, ~/.ssh/config และข้อผิดพลาดที่พบ</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-07">07/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p><strong>คำตอบสั้น ๆ</strong> หากต้องการเข้าถึงเซิร์ฟเวอร์หลัง bastion ให้ใช้ <code>ssh -J user@bastion user@target</code> หรือเพิ่ม <code>ProxyJump bastion</code> ใน <code>~/.ssh/config</code> bastion เพียงส่งต่อไบต์ที่เข้ารหัส คอมพิวเตอร์ของคุณลงชื่อเข้าใช้ทั้งสองเครื่องและตรวจสอบ host key ทั้งสอง ส่วน private key ไม่ออกจากคอมพิวเตอร์ของคุณ อย่าใช้ agent forwarding (<code>-A</code>) เพียงเพื่อเชื่อมต่อผ่าน bastion</p>
+      </div>
+
+      <p>jump host หรือที่เรียกว่า bastion คือเซิร์ฟเวอร์ SSH ที่อนุญาตให้คุณเข้าถึงจากภายนอกเครือข่ายส่วนตัว ส่วนระบบอื่นอยู่หลังเซิร์ฟเวอร์นี้ วิธีเดิมในการเข้าถึงคือลงชื่อเข้าใช้ 2 ครั้ง: SSH ไปยัง bastion แล้ว SSH อีกครั้งจาก shell ของ bastion วิธีนี้ทำงานได้ แต่ต้องมีคีย์หรือเอเจนต์บน bastion และการเชื่อมต่อช่วงที่ 2 เชื่อถือ <code>known_hosts</code> ของ bastion บทความนี้แสดงวิธีสมัยใหม่ด้วย <code>ProxyJump</code> ของ OpenSSH วิธีบันทึก วิธีคัดลอกไฟล์ผ่าน jump host ข้อความผิดพลาดที่มักค้นหา และวิธีที่ MyXterm จัดการ jump host</p>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#j">ssh -J</a></li><li><a href="#config">ProxyJump ใน ~/.ssh/config</a></li><li><a href="#agent">เหตุผลที่ไม่ควรใช้ agent forwarding</a></li><li><a href="#files">scp, sftp และ rsync</a></li><li><a href="#errors">ข้อผิดพลาดและวิธีแก้</a></li><li><a href="#bastion">ฝั่ง bastion</a></li><li><a href="#myxterm">jump host ใน MyXterm</a></li><li><a href="#limits">ข้อจำกัด</a></li><li><a href="#telnet">Telnet ผ่าน jump host</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="j">คำสั่งเดียว: ssh -J</h2>
+      <p>OpenSSH 7.3 เพิ่มตัวเลือก <code>-J</code> <a class="src" href="#s-73">[1]</a> โดยเชื่อมต่อ jump host ก่อน แล้วขอให้เปิดการเชื่อมต่อ TCP ไปยังปลายทาง เป็น forwarding ประเภทเดียวกับ <code>-W</code> เซสชัน SSH ไปยังปลายทางของคุณทำงานภายในการเชื่อมต่อนั้นแบบต้นทางถึงปลายทาง <a class="src" href="#s-ssh">[2]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com ops@10.20.0.15</code></pre>
+      <p>jump host หลายตัวจะแยกด้วยเครื่องหมายจุลภาคและเชื่อมต่อตามลำดับ แต่ละตัวสามารถมีชื่อผู้ใช้และพอร์ตของตัวเอง:</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com,netops@192.0.2.10:2222 ops@10.20.0.15</code></pre>
+      <p>มีผล 2 อย่างจากการทำงานนี้ ชื่อของปลายทางจะถูกแปลงเป็นที่อยู่โดย jump host ตัวสุดท้าย ดังนั้นชื่อที่มีอยู่เฉพาะใน DNS ของเครือข่ายส่วนตัวก็ทำงานได้ และ host key ของปลายทางจะตรวจสอบกับ <code>known_hosts</code> <em>ของคุณเอง</em> ไม่ใช่ของ bastion การเชื่อมต่อครั้งแรกจึงถามถึง fingerprint 2 ค่า</p>
+
+      <h2 id="config">บันทึกใน ~/.ssh/config</h2>
+      <p>การพิมพ์ <code>-J</code> ทุกครั้งไม่สะดวก คีย์เวิร์ด <code>ProxyJump</code> ในไฟล์การกำหนดค่าทำสิ่งเดียวกัน <a class="src" href="#s-config">[3]</a> และสามารถใช้แพตเทิร์นครอบคลุมทั้งเครือข่ายในครั้งเดียว:</p>
+      <pre data-i18n="skip"><code>Host bastion
+    HostName bastion.example.com
+    User admin
+
+Host 10.20.*
+    ProxyJump bastion
+    User ops
+
+Host db1
+    HostName 10.20.0.15</code></pre>
+      <p>ตอนนี้ทั้ง <code>ssh db1</code> และ <code>ssh 10.20.0.40</code> ผ่าน bastion ควรจำกัดขอบเขตแพตเทิร์น เพราะ <code>Host *</code> ที่มีบรรทัด <code>ProxyJump</code> จะส่งการเชื่อมต่อไปยัง bastion ผ่านตัว bastion เองด้วย หากเลี่ยงแพตเทิร์นกว้างไม่ได้ ให้ตั้ง <code>ProxyJump none</code> สำหรับ jump host ในบล็อกก่อนหน้า เพราะค่าที่พบก่อนจะถูกใช้</p>
+      <p>สำหรับ OpenSSH ที่เก่ากว่า 7.3 แนวคิดเดียวกันเขียนเป็น <code>ProxyCommand ssh -W %h:%p bastion</code> รุ่นใหม่กว่ารองรับทั้งสองแบบ โดย <code>ProxyJump</code> สั้นและอ่านง่ายกว่า</p>
+
+      <h2 id="agent">ทำไมไม่ใช้ agent forwarding</h2>
+      <p>วิธีลงชื่อเข้าใช้ 2 ครั้งมักใช้ร่วมกับ <code>ssh -A</code> เพื่อให้ <code>ssh</code> ครั้งที่ 2 บน bastion สามารถใช้คีย์ของคุณได้ คู่มือ OpenSSH เตือนว่าใครก็ตามที่ข้ามสิทธิ์ไฟล์บนโฮสต์นั้นได้ เช่น root สามารถใช้เอเจนต์ของคุณขณะที่เชื่อมต่อ และลงชื่อเข้าใช้ที่ใดก็ตามที่คีย์ของคุณเข้าถึงได้ <a class="src" href="#s-ssh">[2]</a> แม้คัดลอกคีย์ไม่ได้ แต่ก็ไม่จำเป็นต้องคัดลอก bastion เป็นเครื่องที่ผู้คนจำนวนมากสามารถลงชื่อเข้าใช้ได้ เมื่อใช้ <code>ProxyJump</code> ไม่ต้องมีเอเจนต์บน bastion เลย</p>
+
+      <h2 id="files">scp, sftp และ rsync ผ่าน jump host</h2>
+      <p><code>scp</code> และ <code>sftp</code> รองรับ <code>-J</code> เช่นกัน <a class="src" href="#s-scp">[4]</a> และทุกเครื่องมือที่เรียกใช้ <code>ssh</code> เบื้องหลังจะอ่าน <code>ProxyJump</code> จากไฟล์การกำหนดค่า:</p>
+      <pre data-i18n="skip"><code>scp -J admin@bastion.example.com backup.tar.gz ops@10.20.0.15:/tmp/
+sftp -J admin@bastion.example.com ops@10.20.0.15
+rsync -av -e "ssh -J admin@bastion.example.com" ./site/ ops@10.20.0.15:/srv/site/</code></pre>
+      <p>ไฟล์ส่งตรงจากคอมพิวเตอร์ของคุณไปยังปลายทางภายในการเชื่อมต่อที่เข้ารหัส ไม่มีการจัดเก็บสิ่งใดบน bastion ระหว่างทาง</p>
+
+      <h2 id="errors">ข้อความผิดพลาดและความหมาย</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">ข้อความ</th><th scope="col">สาเหตุทั่วไป</th><th scope="col">สิ่งที่ต้องทำ</th></tr></thead>
+          <tbody>
+            <tr><td data-label="ข้อความ"><code>channel 0: open failed: administratively prohibited: open failed</code></td><td data-label="สาเหตุทั่วไป">bastion ไม่อนุญาต TCP forwarding หรือไม่อนุญาตให้ส่งต่อไปยังปลายทางนั้น</td><td data-label="สิ่งที่ต้องทำ">ขอให้เปิด <code>AllowTcpForwarding</code> หรือเพิ่มปลายทางใน <code>PermitOpen</code> บน bastion</td></tr>
+            <tr><td data-label="ข้อความ"><code>stdio forwarding failed</code></td><td data-label="สาเหตุทั่วไป">การปฏิเสธเดียวกันตามที่รายงานสำหรับ <code>-J</code> และ <code>-W</code></td><td data-label="สิ่งที่ต้องทำ">เหมือนข้างต้น เรียกใช้ <code>ssh -v</code> เพื่อดูว่าการเชื่อมต่อช่วงใดปฏิเสธ</td></tr>
+            <tr><td data-label="ข้อความ"><code>Permission denied (publickey)</code> หลัง bastion</td><td data-label="สาเหตุทั่วไป">bastion ยอมรับคีย์ของคุณ แต่ปลายทางไม่ยอมรับ</td><td data-label="สิ่งที่ต้องทำ">เพิ่ม public key ของคุณใน <code>authorized_keys</code> ของปลายทาง ไม่จำเป็นต้องอยู่บน bastion</td></tr>
+            <tr><td data-label="ข้อความ"><code>Could not resolve hostname</code> หรือการเชื่อมต่อไปยังปลายทางหมดเวลา</td><td data-label="สาเหตุทั่วไป">bastion ไม่สามารถแปลงชื่อหรือเข้าถึงชื่อหรือที่อยู่นั้นได้</td><td data-label="สิ่งที่ต้องทำ">ลองใช้ที่อยู่ หรือตรวจสอบชื่อจากฝั่งเครือข่ายของ bastion</td></tr>
+            <tr><td data-label="ข้อความ"><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td data-label="สาเหตุทั่วไป">ปลายทางหรือ bastion ถูกสร้างใหม่ หรือมีสิ่งกีดขวางการเชื่อมต่อ</td><td data-label="สิ่งที่ต้องทำ">หยุดและตรวจสอบ fingerprint ใหม่ผ่านช่องทางอื่นก่อนเอารายการเก่าออก</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="bastion">ฝั่ง bastion</h2>
+      <p>ProxyJump ต้องใช้ TCP forwarding บน bastion ซึ่ง OpenSSH อนุญาตเป็นค่าเริ่มต้น ผู้ดูแลระบบที่ต้องการให้ bastion เป็นเพียงประตูผ่าน สามารถจำกัดขอบเขตได้ <a class="src" href="#s-sshd">[5]</a>:</p>
+      <ul>
+        <li><code>PermitOpen</code> ระบุโฮสต์และพอร์ตที่ forwarding สามารถเข้าถึงได้ จึงไม่สามารถใช้ bastion สแกนทั้งเครือข่าย</li>
+        <li><code>AllowAgentForwarding no</code> และ <code>X11Forwarding no</code> ปิดสิ่งที่ jump host ไม่ต้องใช้</li>
+        <li>บล็อก <code>Match User</code> สามารถกำหนดกฎเหล่านี้ให้กับบัญชีสำหรับ jump host เท่านั้น โดยไม่กระทบผู้ดูแลระบบ</li>
+      </ul>
+      <p>เก็บ log SSH ของ bastion เองไว้ เมื่อใช้ ProxyJump จะเห็นว่าใครเชื่อมต่อและไปยังที่อยู่ภายในใดต่อ</p>
+
+      <h2 id="myxterm">jump host ใน MyXterm</h2>
+      <p data-i18n="fact">MyXterm เป็นตัวจัดการการเชื่อมต่อและเทอร์มินัลฟรี โอเพนซอร์ส (Apache-2.0) สำหรับ macOS, Linux และ Windows <strong><data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน รุ่น macOS ลงลายเซ็นและผ่านการรับรองจาก Apple รุ่น Windows และ Linux ยังไม่ลงลายเซ็นโค้ด</strong></p>
+      <p data-i18n="fact">jump host เป็นการตั้งค่าของเซสชัน SSH ที่บันทึกไว้แต่ละเซสชัน <a class="src" href="#s-mx">[6]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>ช่องเดียว</strong> หน้าเครือข่ายในตัวแก้ไขเซสชันมีช่อง <q>Jump hosts</q> ที่รับลำดับ ProxyJump เช่น <code>admin@bastion.example.com,netops@192.0.2.10:2222</code> มีการตรวจสอบการเชื่อมต่อแต่ละช่วงเมื่อบันทึก</li>
+        <li><strong>ตรวจสอบทุกช่วงการเชื่อมต่อ</strong> บนเอนจิน SSH ในตัว จะตรวจสอบคีย์ของ jump host แต่ละตัวกับที่เก็บเดียวกับปลายทาง คีย์ที่ไม่รู้จักจะแสดงการ์ด fingerprint ของตัวเอง และคีย์ที่เปลี่ยนจะหยุดการเชื่อมต่อ ณ ช่วงนั้น</li>
+        <li><strong>ลงชื่อเข้าใช้แยกกันทุกช่วง</strong> การ์ดรหัสผ่านหรือรหัสจะระบุว่าช่วงใดเป็นผู้ขอ เช่น <q>JUMP 1/2</q> รหัสผ่านที่บันทึกสำหรับ jump host มาจากเซสชันที่บันทึกไว้ของ jump host ตัวนั้นเอง และไม่ส่งรหัสผ่านปลายทางไปยัง jump host</li>
+        <li><strong>มองเห็นเส้นทางการเชื่อมต่อ</strong> แถบระบุตัวตนของบานหน้าต่างแสดงปลายทางตามด้วย <q>via</q> และ jump host ส่วนการยืนยันการปิดจะแสดงชื่อเหล่านั้นด้วย</li>
+        <li><strong>การนำเข้าคงลำดับ jump host ไว้</strong> บรรทัด <code>ProxyJump</code> จาก <code>~/.ssh/config</code> และเกตเวย์ SSH ของ MobaXterm จะกลายเป็นลำดับ jump host ส่วน <code>ProxyCommand</code> เช่น <code>ssh bastion -W %h:%p</code> จะกลายเป็นคำสั่งพร็อกซีของเซสชัน โดยเรียกใช้โดยไม่ผ่าน shell โฮสต์แต่ละตัวจาก <code>~/.ssh/config</code> จะถูกประมวลผลตามแบบที่ <code>ssh</code> ทำ รวมถึงบล็อก <code>Host</code> ที่มี wildcard และบล็อก <code>Match</code> โฮสต์ที่ MyXterm ไม่แน่ใจในเส้นทางจะถูกข้ามและแจ้งชื่อ ไม่ถูกนำเข้าโดยไม่มี jump host ของมัน การตั้งค่าไฟร์วอลล์และ jump host ของ SecureCRT จะระบุในรายงานการนำเข้า แต่ไม่นำไปใช้</li>
+        <li><strong>คัดลอกคำสั่ง SSH</strong> ในเมนูแท็บให้บรรทัด <code>ssh -J …</code> ที่ตรงกัน โดยไม่มีคีย์ พร็อกซี หรือรหัสผ่าน</li>
+        <li><strong>พร็อกซีด้านหน้า</strong> พร็อกซี SOCKS5 หรือ HTTP หรือคำสั่งพร็อกซีสามารถส่งต่อการเชื่อมต่อช่วงแรกของลำดับบนเอนจินในตัว</li>
+      </ul>
+
+      <h2 id="limits">สิ่งที่ MyXterm ยังทำไม่ได้</h2>
+      <ul data-i18n="fact">
+        <li><strong>สิ่งที่ทดสอบแล้ว</strong> การทดสอบอัตโนมัติเชื่อมต่อผ่านระบบทดสอบ 2 ช่วง (bastion และปลายทาง) และลำดับการเชื่อมต่อภายในโปรเซสเดียว ยังไม่ได้ทดสอบลำดับ 3 ช่วง</li>
+        <li><strong>OpenSSH ของระบบ</strong> เมื่อใช้เอนจิน <code>ssh</code> ของระบบ คำขอจาก jump host (host key รหัสผ่าน รหัส) จะแสดงในเทอร์มินัลเช่นเดียวกับ <code>ssh</code> ปกติ เอนจินนั้นไม่สามารถใช้พร็อกซีร่วมกับ jump host ได้ แต่เอนจินในตัวทำได้</li>
+        <li><strong>ยังไม่มี:</strong> มุมมองวิเคราะห์ปัญหาที่ระบุช่วงและขั้นตอนที่เชื่อมต่อล้มเหลว เซสชัน Mosh ใช้ jump host ไม่ได้ เพราะทราฟฟิก UDP ของ mosh ส่งตรงไปที่โฮสต์</li>
+        <li><strong>ยังไม่ได้ตรวจสอบ:</strong> tunnel ผ่าน jump host</li>
+      </ul>
+      <p>สำหรับการจัดระเบียบโฮสต์หลายร้อยตัวหลัง bastion หลายตัว ดู <a href="/th/docs/guides/manage-many-ssh-sessions">การจัดการเซสชัน SSH จำนวนมาก</a> สำหรับการส่งต่อพอร์ต ดู <a href="/th/articles/ssh-tunnel-port-forwarding-mac">SSH tunnel</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/th/download">ดาวน์โหลด MyXterm</a> <a class="btn" href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></p>
+
+      <h2 id="telnet">Telnet ไปยังอุปกรณ์เก่าผ่าน jump host</h2>
+      <p>สวิตช์และคอนโซลเซิร์ฟเวอร์เก่ามักรองรับเฉพาะ Telnet <code>ProxyJump</code> ใช้ในกรณีนี้ไม่ได้ แต่เซิร์ฟเวอร์ SSH ยังสามารถส่งต่อการเชื่อมต่อได้ โดย forward พอร์ตในเครื่อง 1 พอร์ต หรือเรียกใช้ <code>telnet</code> บน jump host โดยตรง:</p>
+      <pre data-i18n="skip"><code>ssh -N -L 2323:sw-old.example.com:23 admin@jump.example.com
+telnet localhost 2323            # in a second terminal
+
+ssh -t admin@jump.example.com telnet sw-old.example.com</code></pre>
+      <p>เข้ารหัสเฉพาะเส้นทางไปยัง jump host จากจุดนั้นถึงอุปกรณ์เป็น Telnet แบบไม่เข้ารหัส และใครก็ตามบนเครือข่ายส่วนนั้นสามารถอ่านได้ รวมถึงรหัสผ่าน</p>
+      <p data-i18n="fact"><strong>ใน MyXterm</strong> ตั้งแต่เวอร์ชัน 1.0.0 ให้แก้ไขเซสชัน Telnet พิมพ์ส่วนหนึ่งของชื่อเซสชันของ jump server ที่ <strong>เชื่อมต่อ</strong> และเลือก <q>via …</q> ไม่มีการเปิดพอร์ตบนคอมพิวเตอร์ และไม่เชื่อมต่อข้ามเซิร์ฟเวอร์นั้น ลงชื่อเข้าใช้ jump server ด้วยคีย์หรือเอเจนต์เท่านั้น ไม่ใช่รหัสผ่าน บน Windows ยังเลือกเซสชัน SSH ที่ใช้ jump host เองไม่ได้ แถบยังคงแสดง TELNET</p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-1">
+        <h3 id="faq-jh-1">ProxyJump และ ProxyCommand ต่างกันอย่างไร</h3>
+        <p>ทั้งสองส่งการเชื่อมต่อ SSH ของคุณผ่านโฮสต์อื่น ProxyJump ตั้งแต่ OpenSSH 7.3 รับรายการ jump host และจัดการ forwarding ให้ ส่วน ProxyCommand เรียกใช้คำสั่งใดก็ได้ที่คุณกำหนด เช่น ssh -W %h:%p bastion จึงใช้ได้กับรุ่นเก่าและพร็อกซีที่ไม่ใช่ SSH</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-2">
+        <h3 id="faq-jh-2">private key ของฉันต้องอยู่บน jump host หรือไม่</h3>
+        <p>ไม่ เมื่อใช้ ProxyJump คอมพิวเตอร์ของคุณลงชื่อเข้าใช้ทั้ง jump host และปลายทางเอง คีย์จึงอยู่บนคอมพิวเตอร์ของคุณ ต้องมีเฉพาะ public key ใน authorized_keys ของแต่ละเครื่องที่ลงชื่อเข้าใช้</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-3">
+        <h3 id="faq-jh-3">jump host สามารถอ่านเซสชันของฉันได้หรือไม่</h3>
+        <p>ไม่ได้ เซสชันไปยังปลายทางเข้ารหัสตั้งแต่คอมพิวเตอร์ของคุณจนถึงปลายทาง โดย jump host เพียงส่งต่อไบต์ แต่ยังเห็นว่าคุณเชื่อมต่อเมื่อใดและไปยังที่อยู่ใด</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-4">
+        <h3 id="faq-jh-4">จะคัดลอกไฟล์ผ่าน jump host ได้อย่างไร</h3>
+        <p>scp และ sftp รองรับ -J เช่นเดียวกับ ssh และ rsync สามารถใช้ ssh -J เป็น shell ระยะไกลได้ เมื่อมีบรรทัด ProxyJump ใน ~/.ssh/config ทุกเครื่องมือที่เรียกใช้ ssh จะใช้ jump host โดยไม่ต้องเพิ่มตัวเลือก</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านทั้งหมดเมื่อ 7 ธันวาคม 2026 ที่อยู่ในตัวอย่างเป็นที่อยู่สำหรับเอกสาร ที่อยู่ส่วนตัว และ <code>example.com</code></p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-73">บันทึกการเผยแพร่ OpenSSH 7.3 (ProxyJump, <code>-J</code>): <a href="https://www.openssh.org/txt/release-7.3">openssh.org/txt/release-7.3</a></li>
+        <li id="s-ssh">OpenSSH, คู่มือ <code>ssh</code> (<code>-J</code>, <code>-W</code>, <code>-A</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-config">OpenSSH, คู่มือ <code>ssh_config</code> (<code>ProxyJump</code>, <code>ProxyCommand</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-scp">OpenSSH, คู่มือ <code>scp</code> และ <code>sftp</code> (<code>-J</code>): <a href="https://man.openbsd.org/scp">man.openbsd.org/scp</a>, <a href="https://man.openbsd.org/sftp">man.openbsd.org/sftp</a></li>
+        <li id="s-sshd">OpenSSH, คู่มือ <code>sshd_config</code> (<code>AllowTcpForwarding</code>, <code>PermitOpen</code>, <code>Match</code>): <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-mx">MyXterm: SSH-009 และ SSH-010 ใน <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> รายการ jump host ใน <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> และ <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/connect.rs">apps/desktop/src/connect.rs</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/ssh-jump-host-proxyjump" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ssh-jump-host-proxyjump" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-jump-host-proxyjump" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/ssh-jump-host-proxyjump" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/ssh-jump-host-proxyjump" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/ssh-jump-host-proxyjump" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/ssh-jump-host-proxyjump" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/ssh-jump-host-proxyjump" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Rust และ Cargo เป็นเครื่องหมายการค้าของ Rust Foundation ส่วน Docker เป็นเครื่องหมายการค้าของ Docker, Inc.</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

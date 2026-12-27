@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ネットワークエンジニア向け SSH、シリアル、Telnet | MyXterm</title>
+  <meta name="description" content="ルーター、スイッチ、ファイアウォール向け：コンソール設定、USB シリアルアダプター、Telnet、旧式 SSH アルゴリズム、先行実行付き一括コマンド、セッションログ、SCP。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/docs/guides/network-engineer-ssh-serial-telnet">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ネットワークエンジニア向け SSH、シリアル、Telnet | MyXterm">
+  <meta property="og:description" content="ルーター、スイッチ、ファイアウォール向け：コンソール設定、USB シリアルアダプター、Telnet、旧式 SSH アルゴリズム、先行実行付き一括コマンド、セッションログ、SCP。">
+  <meta property="og:url" content="https://myxterm.org/ja/docs/guides/network-engineer-ssh-serial-telnet">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ネットワークエンジニア向け SSH、シリアル、Telnet | MyXterm">
+  <meta name="twitter:description" content="ルーター、スイッチ、ファイアウォール向け：コンソール設定、USB シリアルアダプター、Telnet、旧式 SSH アルゴリズム、先行実行付き一括コマンド、セッションログ、SCP。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "ドキュメント", "item": "https://myxterm.org/ja/docs/"}, {"@type": "ListItem", "position": 3, "name": "ガイド", "item": "https://myxterm.org/ja/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "ネットワークエンジニア向け SSH、シリアル、Telnet", "item": "https://myxterm.org/ja/docs/guides/network-engineer-ssh-serial-telnet"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "ネットワークエンジニア向け SSH、シリアル、Telnet：実用的な構成", "description": "ルーター、スイッチ、ファイアウォール向け：コンソール設定、USB シリアルアダプター、Telnet、旧式 SSH アルゴリズム、先行実行付き一括コマンド、セッションログ、SCP。", "datePublished": "2026-12-01", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/docs/guides/network-engineer-ssh-serial-telnet", "image": "https://myxterm.org/assets/crops/highlight-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cisco のコンソールポートにどのターミナル設定を使いますか？", "acceptedAnswer": {"@type": "Answer", "text": "9600 bps、データ 8 ビット、パリティなし、ストップ 1 ビット、フロー制御なしです。よく 9600 8N1 と記載されます。Cisco のトラブルシューティング資料がルーターのコンソール向けに推奨する設定です。"}}, {"@type": "Question", "name": "SSH で no matching key exchange method found と表示されるのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "機器が提示するのは、使用中の OpenSSH が初期状態では有効にしていないアルゴリズムだけです。旧式アルゴリズムをそのホストに限り追加します。たとえば Host ブロックの KexAlgorithms +diffie-hellman-group1-sha1 で、Host * の配下には決して設定しません。"}}, {"@type": "Question", "name": "同じコマンドを多数のスイッチで安全に実行する方法は？", "acceptedAnswer": {"@type": "Answer", "text": "対象一覧を固定し、まず 1 台で先行実行して出力を確認します。その後、小規模に段階を分けて実行し、エラーや予期しない出力があれば停止してください。接続が切れる可能性のある変更には確認付きコミットや予約リロードを使用します。"}}, {"@type": "Question", "name": "SFTP のないスイッチにファイルをコピーする方法は？", "acceptedAnswer": {"@type": "Answer", "text": "機器が対応しているなら SCP を使います。OpenSSH 9.0 以降では -O を追加して scp が旧式プロトコルを使うようにします。TFTP と ZMODEM も選択肢です。転送後にチェックサムを比較してください。"}}, {"@type": "Question", "name": "Telnet は安全に使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "Telnet はパスワードを含むすべてを平文で送信します。隔離された管理ネットワークやローカルの検証環境のみで使用し、できればそのネットワーク内の踏み台ホストを経由してください。他で使用しているパスワードは決して使わないでください。"}}, {"@type": "Question", "name": "シリアルコンソールと Telnet の両方をサポートするターミナルツールは？", "acceptedAnswer": {"@type": "Answer", "text": "PuTTY、SecureCRT、Xshell、WindTerm、MobaXterm、Tabby、electerm はすべてシリアルと Telnet の両方を掲載しています。mRemoteNG は Telnet を掲載していますがシリアルはありません。SecureCRT、Xshell、WindTerm、MobaXterm、mRemoteNG は多数の開いているセッションに 1 つのコマンドを送信する機能も内蔵しています。MyXterm にもシリアルと Telnet がありますが、シリアル対応はまだ実際の USB ハードウェアではテストされていません。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/" aria-current="true">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/docs/guides/network-engineer-ssh-serial-telnet" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/guides/network-engineer-ssh-serial-telnet" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/network-engineer-ssh-serial-telnet" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/network-engineer-ssh-serial-telnet" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/guides/network-engineer-ssh-serial-telnet" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/docs/guides/network-engineer-ssh-serial-telnet" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/docs/guides/network-engineer-ssh-serial-telnet" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/guides/network-engineer-ssh-serial-telnet" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/docs/">ドキュメント</a> / <a href="/ja/docs/guides/">ガイド</a> / ネットワークエンジニア向け SSH、シリアル、Telnet</p>
+      <article class="doc guide">
+      <h1>ネットワークエンジニア向け SSH、シリアル、Telnet：実用的な構成</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-01">2026/12/01</time>・<a href="/ja/docs/guides/">すべてのガイド</a></p>
+      <div class="tldr">
+        <p><strong>要点。</strong> ネットワーク機器はサーバー以上にターミナルに多くの機能を求めます。実際の BREAK を送信できるシリアルコンソール、コンソールサーバーや旧式機器向け Telnet、機器ごとに有効化する旧式 SSH アルゴリズム（全体では有効にしない）、1 台の先行実行から始める複数機器への一括コマンド、必要になる前から有効なセッションログ、SFTP が拒否されたときの SCP です。</p>
+      </div>
+
+      <p>システム管理者の SSH クライアントは、接続先がシェル、SFTP、現代的な OpenSSH を備えた Linux 機器と想定しています。ネットワーク機器はこれらの前提をすべて覆します。復旧中のスイッチにはまだ IP アドレスがなく、支店のファイアウォールは 2012 年の SSH 方式しか使えず、ルーターは SCP を受け入れても SFTP には「subsystem request failed」と返します。さらに、今行おうとしている変更で、入力中のセッションそのものが切断される可能性もあります。</p>
+      <p>そんな日に役立つ構成を、実際に入力するコマンドや設定とともに紹介します。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#serial">シリアルコンソール</a></li><li><a href="#telnet">Telnet 接続</a></li><li><a href="#legacy">旧式 SSH</a></li><li><a href="#pagers">ページャー</a></li><li><a href="#bulk">複数機器への一括コマンド</a></li><li><a href="#logs">セッションログ</a></li><li><a href="#files">ファイル転送</a></li><li><a href="#x11">X11 連携</a></li><li><a href="#tools">各ツールの機能</a></li><li><a href="#checklist">チェックリスト</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="serial">シリアルコンソール：他の手段がないときのケーブル</h2>
+      <p>コンソールポートは購入直後の機器の設定、パスワード復旧、アップグレード失敗後の起動確認に使用します。Cisco のトラブルシューティング資料には、多くの機器に適した設定として 9600 bps、データ 8 ビット、パリティなし、ストップ 1 ビット、フロー制御なしが示されています <a class="src" href="#s-cisco">[1]</a>。略して「9600 8N1」と呼ばれます。文字化けするなら次に 115200 を試します。一部のプラットフォームでは出荷時にこの速度であり、誰かが速度を変更している場合もあります。</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg5-title dg5-desc" viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg5-title">コンソールポートに到達する 2 つの方法</title>
+          <desc id="dg5-desc">直接接続：ノート PC、USB シリアル変換アダプター、ロールオーバーケーブル、機器のコンソールポート。リモート接続：ノート PC が SSH または Telnet でコンソールサーバーに接続し、コンソールサーバーは複数機器へのシリアル回線を備えます。</desc>
+          <defs><marker id="dg5-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="dg-head" x="20" y="28">直接接続</text>
+          <rect class="dg-box" x="20" y="40" width="150" height="60" rx="8"/><text x="95" y="75" text-anchor="middle">ノート PC</text>
+          <rect class="dg-box" x="210" y="40" width="150" height="60" rx="8"/><text x="285" y="66" text-anchor="middle">USB シリアル</text><text class="dg-small" x="285" y="86" text-anchor="middle">アダプター</text>
+          <rect class="dg-box" x="400" y="40" width="130" height="60" rx="8"/><text x="465" y="66" text-anchor="middle">ロールオーバー</text><text class="dg-small" x="465" y="86" text-anchor="middle">ケーブル</text>
+          <rect class="dg-accent" x="570" y="40" width="130" height="60" rx="8"/><text x="635" y="66" text-anchor="middle">コンソール</text><text class="dg-small" x="635" y="86" text-anchor="middle">ポート</text>
+          <line class="dg-line" x1="170" y1="70" x2="206" y2="70" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="360" y1="70" x2="396" y2="70" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="530" y1="70" x2="566" y2="70" marker-end="url(#dg5-ah)"/>
+          <text class="dg-head" x="20" y="146">リモート</text>
+          <rect class="dg-box" x="20" y="158" width="150" height="60" rx="8"/><text x="95" y="193" text-anchor="middle">ノート PC</text>
+          <rect class="dg-box" x="290" y="158" width="170" height="60" rx="8"/><text x="375" y="184" text-anchor="middle">コンソールサーバー</text><text class="dg-small" x="375" y="204" text-anchor="middle">回線ごとに TCP ポート 1 つ</text>
+          <line class="dg-line" x1="170" y1="188" x2="286" y2="188" marker-end="url(#dg5-ah)"/>
+          <text class="dg-small" x="230" y="176" text-anchor="middle">SSH または Telnet</text>
+          <rect class="dg-accent" x="520" y="140" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="160" text-anchor="middle">core-sw-01 コンソール</text>
+          <rect class="dg-accent" x="520" y="176" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="196" text-anchor="middle">fw-edge-01 コンソール</text>
+          <rect class="dg-accent" x="520" y="212" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="232" text-anchor="middle">rtr-wan-01 コンソール</text>
+          <line class="dg-line" x1="460" y1="180" x2="516" y2="155" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="460" y1="188" x2="516" y2="191" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="460" y1="196" x2="516" y2="227" marker-end="url(#dg5-ah)"/>
+        </svg>
+        <figcaption>USB アダプターで直接接続するか、各シリアル回線をネットワークポートに割り当てるコンソールサーバー経由でリモート接続します。</figcaption>
+      </figure>
+      <p>アダプターで多くの時間を浪費しがちです。</p>
+      <ul>
+        <li><strong>macOS：</strong> <code>/dev/tty.usbserial-…</code> ではなく <code>/dev/cu.usbserial-…</code> デバイスを使います。<code>tty.</code> はコンソールポートが送信しないキャリア信号を待つため、セッションが停止したままになります。</li>
+        <li><strong>Linux：</strong> アダプターは通常 <code>/dev/ttyUSB0</code> で、機器に組み込まれた USB コンソールなら <code>/dev/ttyACM0</code> です。「Permission denied」はユーザーが所有グループに所属していないことを意味します。Debian と Ubuntu では <code>dialout</code>、Arch では <code>uucp</code> です。自身を追加した後、サインアウトして再度サインインします。</li>
+        <li><strong>Windows：</strong> COM ポートを使用し、別の USB ポートに差すと番号が変わります。ケーブルが原因だと決める前にデバイスマネージャーを確認してください。</li>
+      </ul>
+      <p>BREAK は見た目以上に重要です。多くのルーターでは起動時の BREAK で ROM モニターに入ることができ、そこでパスワード復旧を開始します。正しい BREAK（文字ではなく回線状態）を送信できないターミナルでは機器に入れなくなります。</p>
+
+      <h2 id="telnet">Telnet は今も存在するので利用範囲を限定する</h2>
+      <p>コンソールサーバー、検証用エミュレーター、同僚の年齢を超える古い機器では Telnet に出会います。Telnet はパスワードを含むすべてを平文で送信します。隔離された管理ネットワークや自身のコンピューター上の検証環境では許容できますが、オフィス LAN 全体を経由する通信では許容できません。</p>
+      <p>実践的なルール：Telnet 専用機器へは直接ではなく管理ネットワークの踏み台ホストを経由する。SSH と間違えないようタブに「暗号化なし」と表示する。他の暗号化された環境で使用するパスワードを Telnet 機器で再利用しない。</p>
+
+      <h2 id="legacy">旧式機器の古い SSH</h2>
+      <p>現代の OpenSSH は旧式機器がまだ必要とするアルゴリズムを無効にします。OpenSSH 8.8（2021 年 9 月 26 日）から SHA-1 を利用した RSA 署名（<code>ssh-rsa</code>）は初期状態で無効になり <a class="src" href="#s-ssh88">[2]</a>、さらに古い鍵交換方式もそれ以前に廃止されました。その結果、ログインプロンプトが表示される前に拒否されます。</p>
+      <pre><code>Unable to negotiate with 192.0.2.50 port 22: no matching key exchange method found.
+Their offer: diffie-hellman-group1-sha1</code></pre>
+      <p>対処はそのホストに限り旧式アルゴリズムを追加することです。<code>+</code> は既定の一覧を置き換えるのではなく末尾に追加するため、現代的なアルゴリズムが引き続き優先されます <a class="src" href="#s-legacy">[3]</a>。</p>
+      <pre><code>Host branch-fw-01
+    HostName 192.0.2.50
+    KexAlgorithms +diffie-hellman-group1-sha1
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedAlgorithms +ssh-rsa</code></pre>
+      <p><code>Host *</code> には設定しないでください。1 台の機器を接続するためにすべての接続の安全性を低下させることになります。OpenSSH 自体が group1 は弱いと明記し、再有効化は機器をアップグレードするまでの一時的な対処としています <a class="src" href="#s-legacy">[3]</a>。必要とする機器の一覧を作成すれば、そのままアップグレード対象リストにもなります。</p>
+
+      <h2 id="pagers">出力を取得する前にページャーをオフにする</h2>
+      <p>ネットワーク CLI は長い出力を <code>--More--</code> でページ分割し、コピー、ログ保存、スクリプト実行を妨げます。セッションのページャーをオフにします。Cisco IOS などでは <code>terminal length 0</code>、Junos では <code>set cli screen-length 0</code>、または Junos の単一コマンドを <code>| no-more</code> にパイプします。サインイン後にコマンドを送信できるターミナルなら、そこにページャー用コマンドを設定します。</p>
+
+      <h2 id="bulk">複数機器への一括コマンド：まず 1 台で先行実行</h2>
+      <p>遅かれ早かれ 40 台のスイッチで同じ設定の確認や変更が必要になります。そのための 2 つのツールはまったく異なり、混同は障害発生の原因となります。</p>
+      <ul>
+        <li><strong>同時入力</strong>はキーストロークを開いている複数のセッションに一度に送信します。類似する 2～3 台の機器への対話型作業で便利です。変更作業には危険です。40 件すべての出力は見えず、入力ミスが全機器に一度に伝わります。</li>
+        <li><strong>N 台のホストで実行</strong>は一覧にある各機器に 1 つのコマンドを送信し、結果を機器別に収集します。小規模から始めることを条件に、変更にはこちらが適しています。</li>
+      </ul>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg6-title dg6-desc" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg6-title">先行実行から始める複数機器への一括実行</title>
+          <desc id="dg6-desc">対象一覧をプレビューし、先行機器 1 台で実行、結果を確認してから数台ずつ、最後に残りの機器へ段階的に実行します。各段階で予期しない出力があれば実行を停止します。</desc>
+          <defs><marker id="dg6-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="90" y="74" text-anchor="middle">プレビュー</text><text class="dg-small" x="90" y="98" text-anchor="middle">対象 40 台、固定済み</text>
+          <rect class="dg-accent" x="200" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="270" y="74" text-anchor="middle">先行実行</text><text class="dg-small" x="270" y="98" text-anchor="middle">1 台</text>
+          <rect class="dg-box" x="380" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="450" y="74" text-anchor="middle">第 2 段階</text><text class="dg-small" x="450" y="98" text-anchor="middle">4 台</text>
+          <rect class="dg-box" x="560" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="630" y="74" text-anchor="middle">第 3 段階</text><text class="dg-small" x="630" y="98" text-anchor="middle">残り 35 台</text>
+          <line class="dg-line" x1="160" y1="80" x2="196" y2="80" marker-end="url(#dg6-ah)"/>
+          <line class="dg-line" x1="340" y1="80" x2="376" y2="80" marker-end="url(#dg6-ah)"/>
+          <line class="dg-line" x1="520" y1="80" x2="556" y2="80" marker-end="url(#dg6-ah)"/>
+          <text class="dg-ok-text" x="360" y="28" text-anchor="middle">結果を読み、続行を押す</text>
+          <line class="dg-warn" x1="270" y1="120" x2="270" y2="186"/>
+          <line class="dg-warn" x1="450" y1="120" x2="450" y2="186"/>
+          <line class="dg-warn" x1="630" y1="120" x2="630" y2="186"/>
+          <rect class="dg-prod" x="200" y="186" width="500" height="44" rx="8"/>
+          <text class="dg-prod-text" x="450" y="214" text-anchor="middle">エラー、タイムアウト、予期しない出力：停止</text>
+        </svg>
+        <figcaption>1 台で実行し、結果を確認してから範囲を広げます。カナリアリリースと同じ考え方を CLI の変更に適用します。</figcaption>
+      </figure>
+      <p>開始前に対象一覧を固定し、途中でインベントリを編集してもコマンドの送信先が変わらないようにします。先行実行の出力は終了ステータスだけでなく自分で確認してください。ネットワーク機器ではコマンドが「成功」しても <code>% Invalid input</code> と出力される場合があります。同一の出力で結果をグループ化すれば、一致する 37 台の中で異なる応答をした 3 台が目立ちます。</p>
+      <p>接続が切れる可能性のある変更には、機器を元に戻す手段を用意します。Junos では <code>commit confirmed 10</code> により、確認しなければ 10 分後に変更がロールバックされます <a class="src" href="#s-junos">[4]</a>。Cisco IOS の従来の方法は変更前に <code>reload in 10</code>、変更後に <code>reload cancel</code> です。代わりにスクリプトを利用するなら Ansible の <code>serial</code> にはバッチサイズの一覧を指定できます。たとえば <code>1</code>、次に <code>"10%"</code>、最後に <code>"100%"</code> です <a class="src" href="#s-ansible">[5]</a>。</p>
+
+      <h2 id="logs">セッションログ：必要になる前にオンにする</h2>
+      <p>変更チケットでは実行した操作と機器の応答を問われます。記憶は証跡になりません。すべてのセッションを後で探しやすい名前、たとえば <code>2026-12-01_ams1-fw-prod-01.log</code> のファイルに記録し、各行にタイムスタンプを付けます。ログ記録では 2 つの問題が発生します。ディスクの容量がなくなると通知なしでログが停止することと、プロンプトで入力したパスワードがファイルに残ることです。ログ機能は前者の場合には明確に失敗を知らせ、後者では機器から受信した内容のみを記録するべきです。</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-highlight-dark.png" aria-label="ウィンドウ全体を表示：リンクダウン、エラー、タイムアウトの行を強調したターミナルログ。"><img src="/assets/crops/highlight-detail.png" width="760" height="250" loading="lazy" decoding="async" alt="強調表示した行を含むターミナル出力：down に変化したインターフェイスは赤、確立した BGP ネイバーは緑、警告は琥珀色、タイムアウトエラーも表示。"></a><figcaption>MyXterm のキーワード強調表示：スクロールするログでエラー、状態変化、警告が目立ちます。架空のデモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="files">機器とのファイル転送</h2>
+      <p>ファームウェアのアップグレードや設定の取得にはファイル転送が必要ですが、ネットワーク機器は転送方法に厳しい制約があります。</p>
+      <div class="table-wrap" role="region" aria-label="ネットワーク機器向けファイル転送方法" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">方式</th><th scope="col">適した用途</th><th scope="col">注意点</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SFTP 転送</th><td data-label="用途">サーバー、多くのファイアウォール、新しい機器</td><td data-label="注意点">多くのスイッチやルーターで SFTP サブシステム自体が動作していません。</td></tr>
+            <tr><th scope="row">SCP</th><td data-label="用途">SSH には対応するが SFTP 非対応の機器</td><td data-label="注意点">OpenSSH 9.0（2022 年 4 月 8 日）から <code>scp</code> は初期状態で SFTP プロトコルを使います。これらの機器が要求する旧式プロトコルには <code>-O</code> を追加してください <a class="src" href="#s-ssh90">[6]</a>。</td></tr>
+            <tr><th scope="row">TFTP</th><td data-label="用途">機器とサーバー間で転送する方法。例：<code>copy running-config tftp:</code></td><td data-label="注意点">認証も暗号化もありません。サーバーは管理ネットワーク上で、転送時にのみ起動してください。</td></tr>
+            <tr><th scope="row">ZMODEM</th><td data-label="用途">シリアルコンソールを含む、すでに開いているセッション経由のファイル転送</td><td data-label="注意点">9600 bps コンソールでは低速で、ターミナルの対応が必要です。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>どの方式でも転送後にチェックサムを比較してください。多くのプラットフォームでチェックサムを表示できます。Cisco では <code>verify /md5 flash:</code> に続けてファイル名を指定するなどです。ファームウェアイメージが数バイト欠けていることでリンクの切断に気付くのは避けたいものです。</p>
+
+      <h2 id="x11">X11 の概要</h2>
+      <p>必要なツールがグラフィカルで、キャプチャビューアーやベンダーの古い管理 GUI のように踏み台機器上にある場合があります。SSH ではこのための X11 フォワーディングが可能です。リモートプログラムによる画面操作を制限する非信頼モード（<code>ssh -X</code>）を、信頼モード（<code>ssh -Y</code>）より優先します。macOS では XQuartz が、Windows では VcXsrv や WSLg などの X サーバーが必要です。</p>
+
+      <h2 id="tools">主要ツールがネットワークエンジニアに提供する機能</h2>
+      <p>ほとんどのネットワークチームにはすでに愛用のツールがあります。最初からあった PuTTY、先輩エンジニアが購入した SecureCRT、Windows であらゆる機能がそろう MobaXterm などです。このガイドで重視した 4 つの点について、各ベンダーの公式ページの記載を紹介します。</p>
+      <p data-i18n="fact" class="small muted"><a href="#sources">出典</a>に別の日付がある場合を除き、2026 年 12 月 2 日に確認しました。ダッシュは確認したページに記載がないことを示し、機能がないことを意味するものではありません。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="主要ターミナルツールのシリアル、Telnet、セッションログ、複数セッションへのコマンドの比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">ツール</th><th scope="col">シリアル</th><th scope="col">Telnet 接続</th><th scope="col">セッションログ</th><th scope="col">複数セッションへの一括コマンド</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/ja/putty-alternative">PuTTY</a></th><td data-label="シリアル">ローカルシリアル回線 <a class="src" href="#s-putty-ch3">[7]</a></td><td data-label="Telnet 接続">対応 <a class="src" href="#s-putty-ch3">[7]</a></td><td data-label="ログ">全セッション出力、印字可能な出力のみ、または SSH パケット。日付、時刻、ホストを含むファイル名（<code>&amp;Y</code>、<code>&amp;D</code>、<code>&amp;T</code>、<code>&amp;H</code>）<a class="src" href="#s-putty-ch4">[8]</a></td><td data-label="複数セッション">-</td></tr>
+            <tr><th scope="row"><a href="/ja/securecrt-alternative">SecureCRT</a></th><td data-label="シリアル">対応 <a class="src" href="#s-crt">[9]</a></td><td data-label="Telnet 接続">Telnet と Telnet/TLS <a class="src" href="#s-crt">[9]</a></td><td data-label="ログ">接続時のログ開始、ホスト、セッション、フォルダー、日付を含むファイル名（<code>%H</code>、<code>%S</code>、<code>%F</code>、<code>%Y</code>）、各行のタイムスタンプ <a class="src" href="#s-crt-log">[10]</a></td><td data-label="複数セッション">Command ウィンドウの Send Commands to All Sessions <a class="src" href="#s-crt-cmd">[11]</a>、Command Manager、ボタンバー、VBScript、JScript、PerlScript または Python のスクリプト <a class="src" href="#s-crt">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/xshell-alternative">Xshell</a></th><td data-label="シリアル">対応 <a class="src" href="#s-xshell">[12]</a></td><td data-label="Telnet 接続">対応 <a class="src" href="#s-xshell">[12]</a></td><td data-label="ログ">自動保存と複数の形式に対応するセッションログ <a class="src" href="#s-xshell">[12]</a></td><td data-label="複数セッション">Compose Pane で複数セッションに行を送信。VB、JScript、Python のスクリプト機能 <a class="src" href="#s-xshell">[12]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/windterm-alternative">WindTerm</a></th><td data-label="シリアル">対応 <a class="src" href="#s-windterm">[13]</a></td><td data-label="Telnet 接続">対応 <a class="src" href="#s-windterm">[13]</a></td><td data-label="ログ">手動・自動セッションログ <a class="src" href="#s-windterm">[13]</a></td><td data-label="複数セッション">Sync Input（同時入力）<a class="src" href="#s-windterm">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/mobaxterm-alternative">MobaXterm</a></th><td data-label="シリアル">シリアルセッション種類 <a class="src" href="#s-moba">[14]</a></td><td data-label="Telnet 接続">対応 <a class="src" href="#s-moba">[14]</a></td><td data-label="ログ">全ターミナルアクティビティをテキストファイルにコピーするオプション <a class="src" href="#s-moba">[14]</a></td><td data-label="複数セッション">MultiExec：すべてのターミナルを表示し、全ターミナルへ一括入力 <a class="src" href="#s-moba">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/tabby-alternative">Tabby</a></th><td data-label="シリアル">統合シリアルターミナル <a class="src" href="#s-tabby">[15]</a></td><td data-label="Telnet 接続">対応 <a class="src" href="#s-tabby">[15]</a></td><td data-label="ログ">save-output プラグイン経由 <a class="src" href="#s-tabby">[15]</a></td><td data-label="複数セッション">quick-cmds プラグイン経由で 1 つまたはすべてのタブに送信 <a class="src" href="#s-tabby">[15]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/mremoteng-alternative">mRemoteNG</a></th><td data-label="シリアル">プロトコル一覧に記載なし <a class="src" href="#s-mremoteng">[16]</a></td><td data-label="Telnet 接続">対応 <a class="src" href="#s-mremoteng">[16]</a></td><td data-label="ログ">-</td><td data-label="複数セッション">Multi SSH ツールバー <a class="src" href="#s-mrem-menu">[17]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/electerm-alternative">electerm</a></th><td data-label="シリアル">対応 <a class="src" href="#s-electerm">[18]</a></td><td data-label="Telnet 接続">対応 <a class="src" href="#s-electerm">[18]</a></td><td data-label="ログ">-</td><td data-label="複数セッション">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">この表の複数セッション向け機能はすべて、上で説明した同時入力型です。入力した内容をすでに開いているセッションへ送信します。確認したページには先行実行や機器別の結果グループ化に関する記載はありません。変更にはスクリプト化（SecureCRT と Xshell はスクリプト機能を内蔵）するか Ansible のようなツールを使います。コンソール経由のファイル転送について WindTerm と Xshell は XModem、YModem、ZModem を掲載しています <a class="src" href="#s-windterm">[13]</a> <a class="src" href="#s-xshell">[12]</a>。Tabby と electerm は Zmodem を掲載しています <a class="src" href="#s-tabby">[15]</a> <a class="src" href="#s-electerm">[18]</a>。</p>
+      <p>Termius、Royal TS、Remote Desktop Manager、Remmina は別の作業（デバイス間同期、チーム共有、リモートデスクトップ）を中心に設計されているため、意図的に除外しています。12 ツールすべての価格と対応 OS は<a href="/ja/alternatives">詳細比較</a>をご覧ください。</p>
+
+      <h2 id="checklist">チェックリストと MyXterm の実装状況</h2>
+      <p data-i18n="fact">MyXterm は macOS、Linux、Windows 向けの無料オープンソース（Apache-2.0）接続マネージャー兼ターミナルです。<strong>現行の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名・公証済みで、Windows と Linux ビルドにはまだコード署名がありません。</strong> シリアル機能は仮想ポートのペアでテスト済みですが、実際の USB ハードウェアではまだテストしていません。また SCP は実際のネットワーク機器ではまだ試していません。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="ネットワークエンジニアのチェックリストと MyXterm の状況" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">作業</th><th scope="col">ツールに必要な機能</th><th scope="col">現在の MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">コンソールアクセス</th><td data-label="必要な機能">回線設定、BREAK、ベンダープリセットを備えるシリアル</td><td data-label="MyXterm">BREAK、DTR、RTS 付きシリアル、Cisco、Juniper、Arista、FortiGate のプリセット、文字が欠落する機器向け低速貼り付け</td></tr>
+            <tr><th scope="row">旧式・検証用機器</th><td data-label="必要な機能">暗号化されていないことを明示する Telnet</td><td data-label="MyXterm">「TELNET · 暗号化なし」の識別バー付き Telnet、SSH サーバー経由も可能</td></tr>
+            <tr><th scope="row">旧式 SSH</th><td data-label="必要な機能">ホストごとの旧式アルゴリズム、無断では有効にしない</td><td data-label="MyXterm">1 回のセッションに限り SHA-1 鍵交換、ssh-rsa、CBC を許可。一度に 1 クラス</td></tr>
+            <tr><th scope="row">一括コマンド</th><td data-label="必要な機能">プレビュー、先行実行、機器別の結果</td><td data-label="MyXterm">1 台で先行実行し、結果をグループ化するホストでのコマンド実行。複数ペインへの同時入力</td></tr>
+            <tr><th scope="row">証跡</th><td data-label="必要な機能">タイムスタンプと名前テンプレート付きログ、明確な失敗通知</td><td data-label="MyXterm">名前テンプレート付きセッションログ、行の時刻、独自の単語の強調表示</td></tr>
+            <tr><th scope="row">ファイル</th><td data-label="必要な機能">SFTP、SCP フォールバック、ZMODEM</td><td data-label="MyXterm">タブの接続を利用する SFTP、SFTP 非対応機器向け SCP、ZMODEM、内蔵 TFTP・HTTP サーバー。XMODEM は非対応</td></tr>
+            <tr><th scope="row">ログイン手順</th><td data-label="必要な機能">ログイン後にページャーのコマンドを送信</td><td data-label="MyXterm">セッション別の開始コマンド、サインイン後に root になる機能。プロンプトを待つスクリプトはなし</td></tr>
+            <tr><th scope="row">GUI ツール</th><td data-label="必要な機能">X11 フォワーディング、初期状態で非信頼モード</td><td data-label="MyXterm">システムの X サーバーへの X11 フォワーディング。Windows 用の実験的 X サーバー、初期状態ではオフ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>まだツールを選んでいるなら、<a href="/ja/articles/what-is-a-connection-manager">接続マネージャーとは何か</a>、<a href="/ja/docs/guides/manage-many-ssh-sessions">大規模インベントリを整理する方法</a>から始めてください。ツール別ページでは現在ネットワークチームが使っている製品と MyXterm を比較しています：<a href="/ja/securecrt-alternative">SecureCRT</a>、<a href="/ja/putty-alternative">PuTTY</a>、<a href="/ja/xshell-alternative">Xshell</a>、<a href="/ja/mobaxterm-alternative">MobaXterm</a>、<a href="/ja/windterm-alternative">WindTerm</a>、<a href="/ja/tabby-alternative">Tabby</a>、<a href="/ja/mremoteng-alternative">mRemoteNG</a>、<a href="/ja/electerm-alternative">electerm</a>。</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-1">
+        <h3 id="faq-network-1">Cisco のコンソールポートにどのターミナル設定を使いますか？</h3>
+        <p>9600 bps、データ 8 ビット、パリティなし、ストップ 1 ビット、フロー制御なしです。よく 9600 8N1 と記載されます。Cisco のトラブルシューティング資料がルーターのコンソール向けに推奨する設定です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-2">
+        <h3 id="faq-network-2">SSH で no matching key exchange method found と表示されるのはなぜですか？</h3>
+        <p>機器が提示するのは、使用中の OpenSSH が初期状態では有効にしていないアルゴリズムだけです。旧式アルゴリズムをそのホストに限り追加します。たとえば Host ブロックの KexAlgorithms +diffie-hellman-group1-sha1 で、Host * の配下には決して設定しません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-3">
+        <h3 id="faq-network-3">同じコマンドを多数のスイッチで安全に実行する方法は？</h3>
+        <p>対象一覧を固定し、まず 1 台で先行実行して出力を確認します。その後、小規模に段階を分けて実行し、エラーや予期しない出力があれば停止してください。接続が切れる可能性のある変更には確認付きコミットや予約リロードを使用します。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-4">
+        <h3 id="faq-network-4">SFTP のないスイッチにファイルをコピーする方法は？</h3>
+        <p>機器が対応しているなら SCP を使います。OpenSSH 9.0 以降では -O を追加して scp が旧式プロトコルを使うようにします。TFTP と ZMODEM も選択肢です。転送後にチェックサムを比較してください。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-5">
+        <h3 id="faq-network-5">Telnet は安全に使えますか？</h3>
+        <p>Telnet はパスワードを含むすべてを平文で送信します。隔離された管理ネットワークやローカルの検証環境のみで使用し、できればそのネットワーク内の踏み台ホストを経由してください。他で使用しているパスワードは決して使わないでください。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-6">
+        <h3 id="faq-network-6">シリアルコンソールと Telnet の両方をサポートするターミナルツールは？</h3>
+        <p>PuTTY、SecureCRT、Xshell、WindTerm、MobaXterm、Tabby、electerm はすべてシリアルと Telnet の両方を掲載しています。mRemoteNG は Telnet を掲載していますがシリアルはありません。SecureCRT、Xshell、WindTerm、MobaXterm、mRemoteNG は多数の開いているセッションに 1 つのコマンドを送信する機能も内蔵しています。MyXterm にもシリアルと Telnet がありますが、シリアル対応はまだ実際の USB ハードウェアではテストされていません。</p>
+      </section>
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">出典 1～6 は 2026 年 12 月 1 日、7～18 は 2026 年 12 月 2 日に確認しました。各社はページを変更することがあります。選択前に出典を確認してください。MyXterm 側の記載はバージョン 1.0.0 のものです。<a href="/ja/docs/features">ID 別の機能状況</a>で各機能の実装状況を確認できます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-cisco">Cisco、コンソール接続に適したターミナルエミュレーター設定のトラブルシューティングと適用：<a href="https://www.cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html">cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html</a></li>
+        <li id="s-ssh88">OpenSSH 8.8 のリリースノート：<a href="https://www.openssh.org/txt/release-8.8">openssh.org/txt/release-8.8</a></li>
+        <li id="s-legacy">OpenSSH、旧式 SSH 実装との OpenSSH の利用：<a href="https://www.openssh.org/legacy.html">openssh.org/legacy.html</a></li>
+        <li id="s-junos">Junos の <code>commit</code> コマンドリファレンス（確認付きコミット）：<a href="https://www.juniper.net/documentation/en_US/junos13.2/topics/reference/command-summary/commit.html">juniper.net/documentation/en_US/junos13.2/topics/reference/command-summary/commit.html</a></li>
+        <li id="s-ansible">Ansible、プレイブックの実行制御（serial によるバッチ処理）：<a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html">docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html</a></li>
+        <li id="s-ssh90">OpenSSH 9.0 のリリースノート（scp が SFTP を利用）：<a href="https://www.openssh.org/txt/release-9.0">openssh.org/txt/release-9.0</a></li>
+        <li id="s-putty-ch3">PuTTY マニュアル、第 3 章（§3.6 シリアル回線、§3.8 Telnet）：<a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html</a></li>
+        <li id="s-putty-ch4">PuTTY マニュアル、§4.2（ログ記録）と §4.2.1（ログファイル名）：<a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+        <li id="s-crt">SecureCRT 製品ページ: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
+        <li id="s-crt-log">VanDyke、SecureCRT でセッションデータを自動的にファイルへ記録する設定方法：<a href="https://www.vandyke.com/support/tips/configure-automated-logging-in-securecrt.html">vandyke.com/support/tips/configure-automated-logging-in-securecrt.html</a></li>
+        <li id="s-crt-cmd">VanDyke、Command ウィンドウを使って複数の SecureCRT セッションにコマンドを送信：<a href="https://www.vandyke.com/support/tips/chatsendcom.html">vandyke.com/support/tips/chatsendcom.html</a></li>
+        <li id="s-xshell">Xshell 機能と仕様: <a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a></li>
+        <li id="s-windterm">WindTerm リポジトリと README: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-moba">MobaXterm のドキュメント（§1.2 セッション種類、§1.3 MultiExec、§3.2.12 ログ記録、§4.2 Telnet）：<a href="https://mobaxterm.mobatek.net/documentation.html">mobaxterm.mobatek.net/documentation.html</a></li>
+        <li id="s-tabby">Tabby リポジトリと README（プラグイン一覧を含む）：<a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-mremoteng">mRemoteNG リポジトリと README: <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a></li>
+        <li id="s-mrem-menu">mRemoteNG のドキュメント、メニューリファレンス（View、Multi SSH Toolbar）：<a href="https://mremoteng.readthedocs.io/en/latest/user_interface/menu_container.html">mremoteng.readthedocs.io/en/latest/user_interface/menu_container.html</a></li>
+        <li id="s-electerm">electerm リポジトリと README: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/docs/guides/network-engineer-ssh-serial-telnet" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/guides/network-engineer-ssh-serial-telnet" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/guides/network-engineer-ssh-serial-telnet" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/guides/network-engineer-ssh-serial-telnet" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/guides/network-engineer-ssh-serial-telnet" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/guides/network-engineer-ssh-serial-telnet" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/docs/guides/network-engineer-ssh-serial-telnet" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/guides/network-engineer-ssh-serial-telnet" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Cisco、Juniper、Junos、Arista、FortiGate、Ansible、PuTTY、SecureCRT、Xshell、WindTerm、Tabby、mRemoteNG、electerm、Termius、Royal TS、Remote Desktop Manager、Remmina は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

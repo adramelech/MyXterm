@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Mac や Windows PC で2台以上のモニターに RDP を表示</title>
+  <meta name="description" content="Mac や Windows PC で1つのリモートデスクトップセッションを2台以上のモニターで利用。手順、スケーリング、取り外し、制限、Microsoft 公式の方法。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Mac や Windows PC で2台以上のモニターに RDP を表示">
+  <meta property="og:description" content="Mac や Windows PC で1つのリモートデスクトップセッションを2台以上のモニターで利用。手順、スケーリング、取り外し、制限、Microsoft 公式の方法。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mac や Windows PC で2台以上のモニターに RDP を表示">
+  <meta name="twitter:description" content="Mac や Windows PC で1つのリモートデスクトップセッションを2台以上のモニターで利用。手順、スケーリング、取り外し、制限、Microsoft 公式の方法。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "複数モニターでの RDP", "item": "https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Mac や Windows で1つの RDP セッションを2台以上のモニターで使う方法", "description": "Mac や Windows PC で1つのリモートデスクトップセッションを2台以上のモニターで利用。手順、スケーリング、取り外し、制限、Microsoft 公式の方法。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac のリモートデスクトップで2台のモニターを使用できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MyXterm で接続済みデスクトップ上部の「モニターを使用」を押すと、Mac の各モニターに全画面ウィンドウを表示します。Microsoft の Windows App も全ディスプレイを利用できます。"}}, {"@type": "Question", "name": "リモートデスクトップ用のモニターを選択できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。セッションを編集して「デスクトップの表示先」を「選択したモニター」に設定し、モニターを選びます。他のモニターは自分のプログラム用に空いたままです。"}}, {"@type": "Question", "name": "ウィンドウを1つ閉じるとどうなりますか？", "acceptedAnswer": {"@type": "Answer", "text": "デスクトップはタブ内に戻ります。接続は維持され、リモートコンピューター上のプログラムは動き続けます。"}}, {"@type": "Question", "name": "モニターごとに解像度や拡大率を変えられますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。リモート側の各モニターには、手元の対応するモニターのサイズと拡大率が適用されます。全体で最大 8192 × 8192 ピクセル、合計約 3500 万ピクセルまでです。"}}, {"@type": "Question", "name": "無料ですか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MyXterm は Apache-2.0 ライセンスの無料のオープンソースソフトウェアです。個人でも業務でも使えます。有料版はありません。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/rdp-multiple-monitors-mac-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rdp-multiple-monitors-mac-windows" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rdp-multiple-monitors-mac-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/rdp-multiple-monitors-mac-windows" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/rdp-multiple-monitors-mac-windows" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / 複数モニターでの RDP</p>
+      <article class="doc guide">
+      <h1>Mac や Windows で1つの RDP セッションを2台以上のモニターで使う方法</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-27">2026/12/27</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>結論から言うと。</strong> MyXterm で Windows コンピューターに接続し、デスクトップ上部のバーの<strong>モニターを使用</strong>を押します。Mac または Windows PC では1つのリモートデスクトップが全モニターに広がり、リモート側の Windows はそれぞれを実際のモニターとして認識します。特定のモニターを選ぶ場合や接続ごとに開く場合は、セッションで<strong>デスクトップの表示先</strong>を設定します。MyXterm は無料オープンソースです。Microsoft の公式プログラムでも可能です。Mac の Windows App、Windows のリモートデスクトップ接続での <code>mstsc /multimon</code> を利用します。</p>
+      </div>
+
+      <p data-i18n="fact">他のプログラムに関する記述は、出典に掲載した2026年12月26日閲覧の公式ページに基づきます。Windows は Microsoft Corporation の商標、Mac と macOS は Apple Inc. の商標です。MyXterm は独立したプロジェクトで、どちらとも関係ありません。</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="Windows Server 2022 の 1 つのデスクトップを 2 つのモニターに表示。左はメモ帳、右はエクスプローラーで、それぞれに MyXterm の識別バーがあり、ゲートウェイ名とコンピューター名が表示されています。"></picture></a><figcaption>Windows 11 PC の 2 つのモニターに、ゲートウェイ経由の Windows Server 2022 を表示。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#kinds">引き伸ばし表示と実際のモニター</a></li><li><a href="#need">必要なもの</a></li><li><a href="#now">手順</a></li><li><a href="#always">接続時に毎回表示</a></li><li><a href="#scaling">スケーリング</a></li><li><a href="#unplug">モニターの取り外し</a></li><li><a href="#limits">制限</a></li><li><a href="#others">Microsoft のプログラム</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="kinds">引き伸ばし表示と実際のモニターの違い</h2>
+      <p>リモートデスクトップを2画面に表示する方法は2つあり、快適なのは一方のみです。</p>
+      <ul>
+        <li><strong>1枚の幅広い画面。</strong> リモートコンピューターは非常に幅の広いモニターが1台あると認識します。最大化したウィンドウは2画面にまたがり、ダイアログはその境界を越えて中央に表示されます。</li>
+        <li><strong>実際のモニター。</strong> リモートコンピューターに各モニターの位置とサイズを通知します。最大化されたウィンドウは1台のモニターを満たし、タスクバーは残りのモニターを認識し、それぞれ独自のスケーリングを持ちます。</li>
+      </ul>
+      <p data-i18n="fact">MyXterm は後者を採用します。Microsoft のリモートデスクトップ接続では前者は <code>/span</code>（同じ解像度のモニターを横に並べる必要あり）、後者は <code>/multimon</code> です <a class="src" href="#s-mstsc">[1]</a>。</p>
+
+      <h2 id="need">必要なもの</h2>
+      <ul data-i18n="fact">
+        <li>2台以上のモニターを備えた Mac または Windows PC。ノート PC の内蔵ディスプレイも含まれます。</li>
+        <li>Windows 8.1、Windows Server 2012 R2 以降のリモートコンピューター。リモートデスクトップ接続を受け付けるエディション（Pro、Enterprise、Education、Server）である必要があり、Home は非対応です <a class="src" href="#s-allow">[2]</a>。</li>
+        <li><a href="/ja/download">ダウンロードページ</a>の MyXterm 1.0。有料版もアカウントもありません。</li>
+      </ul>
+
+      <h2 id="now">今すぐ複数モニターを利用する手順</h2>
+      <ol data-i18n="fact">
+        <li>RDP セッションを開きます。通常通りタブ内で接続します。</li>
+        <li>デスクトップ上部のバーで<strong>モニターを使用</strong>を押します。コンピューターに複数のモニターが接続されていると表示されるボタンです。</li>
+        <li>各モニターにデスクトップの担当部分が全画面で表示されます。上部にセッション名と PROD などの環境ラベルのある細いバーが表示されます。</li>
+        <li>モニターをクリックして入力します。リモートコンピューターの前にいるかのようにモニター間でウィンドウをドラッグできます。</li>
+        <li>作業が終わったら任意のモニターで<strong>1つのウィンドウに戻す</strong>を押します。デスクトップがタブに戻り、プログラムは開いたままです。</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="MyXterm タブ内の Windows Server 2022 デスクトップ。上部のバーに gateway.example.net › anna@app-01.example.net と「モニターを使用」ボタンが表示されます。"></picture></a><figcaption>Windows 11 のタブ内デスクトップ。バーにゲートウェイ › コンピューターと「モニターを使用」ボタンが表示されています。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <p data-i18n="fact">いずれかのウィンドウを閉じても同じ結果になります。切断はしません。その間、デスクトップが何台のモニターに表示されているかをタブに示し、他のプログラムが覆った場合は<strong>モニターウィンドウを表示</strong>ボタンで手前に表示できます。</p>
+
+      <h2 id="always">接続するたびに同じモニターを開く</h2>
+      <ol data-i18n="fact">
+        <li>セッションを右クリックして<strong>セッション編集</strong>を選びます。</li>
+        <li><strong>デスクトップの表示先</strong>で<strong>全モニター</strong>、または<strong>選択したモニター</strong>と希望するモニターを選びます。各モニターのサイズとメインモニターが一覧に表示されます。</li>
+        <li>保存します。これ以降、セッションの接続時にモニターが開きます。</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-monitors-choice-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-monitors-choice-1-0.webp"><img src="/assets/remote/rdp-monitors-choice-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="MyXterm のセッションエディター。「デスクトップの表示先」を「選択したモニター」にし、モニター1とモニター2を選択した状態。"></picture></a><figcaption>「デスクトップの表示先」で2台のモニターを選択。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <p data-i18n="fact">その時点で該当タブを見ている場合のみ、モニターが開きます。他の作業に移った場合は覆いません。準備ができたら<strong>モニターを使用</strong>を押してください。インポートによって有効になることはありません。<code>.rdp</code> ファイルが全モニターを要求していればインポート概要に表示されます。</p>
+      <p data-i18n="fact">モニターの選択は Mac で特に便利です。1画面をメールやターミナルに残し、他を Windows に割り当てられます。Microsoft の Windows App 公式表では macOS に複数モニターが記載されていますが、選択したモニターは他のシステムでのみ記載されています <a class="src" href="#s-winappcmp">[3]</a>。</p>
+
+      <h2 id="scaling">異なるサイズとスケーリング</h2>
+      <p data-i18n="fact">各モニターは独自のサイズとスケールを保持します。200 % の高精細なノート PC ディスプレイと100 % の通常のモニターを並べても、両方で正しいサイズの文字を表示できます。モニターは横、上下、位置をずらして配置できます。MyXterm はシステム設定に従って配置を渡すため、マウスが誤った側に抜ける場合はシステム設定で配置を修正してください。</p>
+      <p data-i18n="fact">上限があります。全モニターを合わせて幅8192ピクセル、高さ8192ピクセル、総計約35百万ピクセル（3,500万）です。4K モニター2台を横に並べると16.6百万ピクセル（1,660万）で上限内に収まります。高精細な画像が大きすぎる場合、MyXterm は解像度を下げます。それでも大きすぎればデスクトップはタブ内に残り、その旨が表示されます。モニター数を減らしてください。</p>
+
+      <h2 id="unplug">モニターを取り外す、またはノート PC を閉じる</h2>
+      <p data-i18n="fact">モニターがなくなると、残ったモニター上でデスクトップが再配置されます。1台になるとタブに戻ります。接続は維持され、開いているプログラムも残ります。デスクに戻ったら再度<strong>モニターを使用</strong>を押します。</p>
+
+      <h2 id="limits">未対応機能</h2>
+      <ul data-i18n="fact">
+        <li><strong>手元のコンピューターが Linux の場合：</strong>1つのリモートデスクトップの複数モニター表示は未対応です。デスクトップはタブ内に残ります。</li>
+        <li><strong>古いリモートコンピューター：</strong>Windows 8.1 と Windows Server 2012 R2 より前では動作しません。MyXterm は10秒以内に検出し、メッセージを表示してデスクトップをタブ内に戻します。</li>
+        <li><strong>すべてのモニターにバーが表示されるため、</strong>リモート側の画面は手元の画面より少し低くなります。どのコンピューターに接続しているか間違えないためのものです。</li>
+        <li><strong>モニターの選択はこのコンピューター固有の設定です。</strong> 同期で他のコンピューターには引き継がれません。</li>
+        <li><strong>システムのプログラムには設定が引き継がれません。</strong> Windows App やリモートデスクトップ接続でセッションを開く場合は、そこでモニターを選んでください。</li>
+      </ul>
+      <p data-i18n="fact">Windows 11 の2台のモニターで、実際のゲートウェイを経由し、Windows Server 2022 をリモートコンピューターとして検証しました。プロトコルのみのテストでは、同じサーバーでメインモニターの上と左側に位置するモニターを含む3台のモニター、150 % のスケーリングも検証しました。Mac のモニターウィンドウは今のところ自動テストのみです。他の Windows バージョンや xrdp は未検証です。</p>
+
+      <h2 id="others">Microsoft のプログラムでの同様の操作</h2>
+      <ul data-i18n="fact">
+        <li><strong>Windows のリモートデスクトップ接続。</strong> <code>mstsc /multimon</code> を起動します。特定のモニターを使うには <code>mstsc /l</code> で番号を一覧表示し、<code>.rdp</code> ファイルに <code>selectedmonitors:s:0,1</code> と <code>use multimon:i:1</code> を指定します <a class="src" href="#s-mstsc">[1]</a> <a class="src" href="#s-rdpprop">[4]</a>。選択するモニターは隣接している必要があります。</li>
+        <li><strong>Mac の Windows App。</strong> App Store で無料提供されており、全ディスプレイを利用できます <a class="src" href="#s-winappcmp">[3]</a>。</li>
+      </ul>
+      <p data-i18n="fact">リモートデスクトップのみ必要なら、両方とも適しています。SSH とファイルも扱うなら MyXterm はすべてを1つのウィンドウにまとめています。見つかった無料オープンソースプログラムで macOS と Windows の両方において独自のウィンドウ内で両機能を SSH、SFTP、VNC と並べて実現するのは MyXterm だけでした。Devolutions の Remote Desktop Manager も2つのシステムで両機能に対応しますが <a class="src" href="#s-rdm">[5]</a>、オープンソースではありません。MobaXterm は Windows のみで両方に対応します <a class="src" href="#s-moba">[6]</a>。2026年12月26日確認の<a href="/ja/articles/rd-gateway-client-mac-windows-linux#compare">出典付き比較表</a>にその他の製品も記載しています。</p>
+      <p data-i18n="fact">コンピューターがゲートウェイの先にありますか？ 複数モニターと併用できます。<a href="/ja/articles/rd-gateway-client-mac-windows-linux">Remote Desktop Gateway 経由の接続方法</a>をご覧ください。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download">MyXterm を無料ダウンロード</a> <a class="btn" href="/ja/articles/free-rdp-client-mac">Mac 向け無料 RDP クライアント</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">Mac のリモートデスクトップで2台のモニターを使用できますか？</h3>
+        <p>はい。MyXterm で接続済みデスクトップ上部の「モニターを使用」を押すと、Mac の各モニターに全画面ウィンドウを表示します。Microsoft の Windows App も全ディスプレイを利用できます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">リモートデスクトップ用のモニターを選択できますか？</h3>
+        <p>はい。セッションを編集して「デスクトップの表示先」を「選択したモニター」に設定し、モニターを選びます。他のモニターは自分のプログラム用に空いたままです。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">ウィンドウを1つ閉じるとどうなりますか？</h3>
+        <p>デスクトップはタブ内に戻ります。接続は維持され、リモートコンピューター上のプログラムは動き続けます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">モニターごとに解像度や拡大率を変えられますか？</h3>
+        <p>はい。リモート側の各モニターには、手元の対応するモニターのサイズと拡大率が適用されます。全体で最大 8192 × 8192 ピクセル、合計約 3500 万ピクセルまでです。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">無料ですか？</h3>
+        <p>はい。MyXterm は Apache-2.0 ライセンスの無料のオープンソースソフトウェアです。個人でも業務でも使えます。有料版はありません。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026年12月26日 に確認しました。MyXterm の機能は <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a> とバージョン 1.0.0 の変更履歴に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-mstsc">Microsoft Learn、mstsc：<a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-allow">Microsoft Learn、リモートデスクトップによる PC へのアクセスの許可: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access</a></li>
+        <li id="s-winappcmp">Microsoft Learn、Windows App のプラットフォーム別機能：<a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-rdpprop">Microsoft Learn、RDP プロパティ：<a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-rdm">Devolutions、複数モニターでの RDP: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a></li>
+        <li id="s-moba">MobaXterm、変更履歴、バージョン 24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/rdp-multiple-monitors-mac-windows" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rdp-multiple-monitors-mac-windows" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/rdp-multiple-monitors-mac-windows" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rdp-multiple-monitors-mac-windows" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/rdp-multiple-monitors-mac-windows" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/rdp-multiple-monitors-mac-windows" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Giải thích máy chủ trung gian SSH và ProxyJump | MyXterm</title>
+  <meta name="description" content="Giải thích máy chủ trung gian SSH: ssh -J, ProxyJump trong ~/.ssh/config, scp và rsync qua bastion, lỗi thường gặp và vì sao tránh chuyển tiếp agent.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Giải thích máy chủ trung gian SSH và ProxyJump | MyXterm">
+  <meta property="og:description" content="Giải thích máy chủ trung gian SSH: ssh -J, ProxyJump trong ~/.ssh/config, scp và rsync qua bastion, lỗi thường gặp và vì sao tránh chuyển tiếp agent.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/ssh-jump-host-proxyjump">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Giải thích máy chủ trung gian SSH và ProxyJump | MyXterm">
+  <meta name="twitter:description" content="Giải thích máy chủ trung gian SSH: ssh -J, ProxyJump trong ~/.ssh/config, scp và rsync qua bastion, lỗi thường gặp và vì sao tránh chuyển tiếp agent.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Máy chủ trung gian SSH", "item": "https://myxterm.org/vi/articles/ssh-jump-host-proxyjump"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Giải thích máy chủ trung gian SSH và ProxyJump: -J, ~/.ssh/config và các lỗi thường gặp", "description": "Giải thích máy chủ trung gian SSH: ssh -J, ProxyJump trong ~/.ssh/config, scp và rsync qua bastion, lỗi thường gặp và vì sao tránh chuyển tiếp agent.", "datePublished": "2026-12-07", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/ssh-jump-host-proxyjump", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ProxyJump khác ProxyCommand thế nào?", "acceptedAnswer": {"@type": "Answer", "text": "Cả hai gửi kết nối SSH của bạn qua máy chủ khác. ProxyJump, từ OpenSSH 7.3, nhận danh sách máy chủ trung gian và thực hiện chuyển tiếp cho bạn. ProxyCommand chạy bất kỳ lệnh bạn cung cấp như ssh -W %h:%p bastion, nên cũng hoạt động với phiên bản cũ hơn và proxy không phải SSH."}}, {"@type": "Question", "name": "Khóa riêng tư của tôi có phải nằm trên máy chủ trung gian không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. Với ProxyJump, máy tính của bạn đăng nhập vào máy chủ trung gian và chính máy đích, nên khóa nằm lại trên máy tính. Chỉ khóa công khai phải nằm trong authorized_keys trên từng máy bạn đăng nhập."}}, {"@type": "Question", "name": "Máy chủ trung gian có thể đọc phiên của tôi không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. Phiên tới đích được mã hóa từ máy tính của bạn đến đích, và máy chủ trung gian chỉ chuyển tiếp byte. Nó biết bạn đã kết nối, thời điểm và địa chỉ đích."}}, {"@type": "Question", "name": "Làm cách nào sao chép tệp qua máy chủ trung gian?", "acceptedAnswer": {"@type": "Answer", "text": "scp và sftp nhận -J giống ssh, và rsync có thể dùng ssh -J làm shell từ xa. Với dòng ProxyJump trong ~/.ssh/config, mọi công cụ chạy ssh đều dùng máy chủ trung gian mà không cần tùy chọn bổ sung."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/ssh-jump-host-proxyjump" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-jump-host-proxyjump" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-jump-host-proxyjump" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/ssh-jump-host-proxyjump" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/ssh-jump-host-proxyjump" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/ssh-jump-host-proxyjump" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/ssh-jump-host-proxyjump" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Máy chủ trung gian SSH</p>
+      <article class="doc guide">
+      <h1>Giải thích máy chủ trung gian SSH và ProxyJump: -J, ~/.ssh/config và các lỗi thường gặp</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-07">07/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p><strong>Trả lời ngắn.</strong> Để truy cập máy chủ nằm sau bastion, dùng <code>ssh -J user@bastion user@target</code>, hoặc đặt <code>ProxyJump bastion</code> trong <code>~/.ssh/config</code>. Bastion chỉ chuyển tiếp byte mã hóa: máy tính của bạn đăng nhập vào cả hai máy, kiểm tra cả hai khóa máy chủ, và khóa riêng tư không bao giờ rời máy tính. Không dùng chuyển tiếp agent (<code>-A</code>) chỉ để đi qua bastion.</p>
+      </div>
+
+      <p>Máy chủ trung gian, còn gọi bastion, là máy chủ SSH duy nhất bạn được phép truy cập từ bên ngoài mạng riêng. Mọi thứ khác nằm phía sau. Cách cũ để đi qua là hai lần đăng nhập: SSH vào bastion rồi SSH lần nữa từ shell của nó. Cách đó hoạt động nhưng cần khóa hoặc agent của bạn trên bastion, và chặng thứ hai tin cậy bất cứ <code>known_hosts</code> nào bastion có. Bài viết này trình bày cách hiện đại với <code>ProxyJump</code> của OpenSSH, cách lưu, cách sao chép tệp qua đó, các thông báo lỗi thường được tìm kiếm và cách MyXterm quản lý máy chủ trung gian.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#j">ssh -J</a></li><li><a href="#config">ProxyJump trong ~/.ssh/config</a></li><li><a href="#agent">Vì sao không chuyển tiếp agent</a></li><li><a href="#files">scp, sftp và rsync</a></li><li><a href="#errors">Lỗi và cách sửa</a></li><li><a href="#bastion">Phía bastion</a></li><li><a href="#myxterm">Máy chủ trung gian trong MyXterm</a></li><li><a href="#limits">Giới hạn</a></li><li><a href="#telnet">Telnet qua máy chủ trung gian</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="j">Một lệnh: ssh -J</h2>
+      <p>OpenSSH 7.3 thêm tùy chọn <code>-J</code> <a class="src" href="#s-73">[1]</a>. Nó kết nối tới máy chủ trung gian trước rồi yêu cầu máy đó mở kết nối TCP tới đích, cùng loại chuyển tiếp như <code>-W</code>. Phiên SSH của bạn tới đích chạy bên trong kết nối đó, từ đầu đến cuối <a class="src" href="#s-ssh">[2]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com ops@10.20.0.15</code></pre>
+      <p>Nhiều máy chủ trung gian phân tách bằng dấu phẩy và truy cập theo thứ tự. Mỗi máy có thể có người dùng và cổng riêng:</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com,netops@192.0.2.10:2222 ops@10.20.0.15</code></pre>
+      <p>Có hai điều suy ra từ cách hoạt động. Tên đích được phân giải bởi máy chủ trung gian cuối cùng, nên tên chỉ tồn tại trong DNS mạng riêng vẫn hoạt động. Và khóa máy chủ đích được kiểm tra theo <code>known_hosts</code> <em>của bạn</em>, không phải của bastion, nên lần kết nối đầu hỏi hai dấu vân tay.</p>
+
+      <h2 id="config">Lưu trong ~/.ssh/config</h2>
+      <p>Gõ <code>-J</code> mỗi lần rất bất tiện. Từ khóa <code>ProxyJump</code> làm tương tự trong tệp cấu hình <a class="src" href="#s-config">[3]</a>, và một mẫu bao phủ cả mạng cùng lúc:</p>
+      <pre data-i18n="skip"><code>Host bastion
+    HostName bastion.example.com
+    User admin
+
+Host 10.20.*
+    ProxyJump bastion
+    User ops
+
+Host db1
+    HostName 10.20.0.15</code></pre>
+      <p>Giờ <code>ssh db1</code> và <code>ssh 10.20.0.40</code> đều đi qua bastion. Giữ mẫu hẹp: <code>Host *</code> có dòng <code>ProxyJump</code> cũng khiến kết nối tới chính bastion đi qua bastion. Nếu không tránh được mẫu rộng, hãy đặt <code>ProxyJump none</code> cho máy chủ trung gian trong khối trước đó, vì giá trị tìm thấy đầu tiên được sử dụng.</p>
+      <p>Với OpenSSH cũ hơn 7.3, cùng ý tưởng được viết bằng <code>ProxyCommand ssh -W %h:%p bastion</code>. Phiên bản mới hơn chấp nhận cả hai. <code>ProxyJump</code> ngắn và dễ đọc hơn.</p>
+
+      <h2 id="agent">Vì sao không chuyển tiếp agent?</h2>
+      <p>Thói quen hai lần đăng nhập thường đi kèm <code>ssh -A</code>, để <code>ssh</code> thứ hai trên bastion dùng khóa của bạn. Hướng dẫn OpenSSH cảnh báo: người có thể vượt qua quyền tệp trên máy chủ đó, chẳng hạn root, có thể dùng agent của bạn khi bạn đang kết nối và đăng nhập mọi nơi mà khóa mở được <a class="src" href="#s-ssh">[2]</a>. Họ không sao chép được khóa, nhưng không cần. Bastion chính là máy mà nhiều người có thể đăng nhập. Với <code>ProxyJump</code>, không cần agent trên bastion.</p>
+
+      <h2 id="files">scp, sftp và rsync qua máy chủ trung gian</h2>
+      <p><code>scp</code> và <code>sftp</code> cũng nhận <code>-J</code> <a class="src" href="#s-scp">[4]</a>, và mọi công cụ chạy <code>ssh</code> ở bên dưới lấy <code>ProxyJump</code> từ tệp cấu hình:</p>
+      <pre data-i18n="skip"><code>scp -J admin@bastion.example.com backup.tar.gz ops@10.20.0.15:/tmp/
+sftp -J admin@bastion.example.com ops@10.20.0.15
+rsync -av -e "ssh -J admin@bastion.example.com" ./site/ ops@10.20.0.15:/srv/site/</code></pre>
+      <p>Tệp đi thẳng từ máy tính của bạn tới đích bên trong kết nối mã hóa. Không có gì được lưu trên bastion khi đi qua.</p>
+
+      <h2 id="errors">Thông báo lỗi và ý nghĩa</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Thông báo</th><th scope="col">Nguyên nhân thường gặp</th><th scope="col">Cần làm gì</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Thông báo"><code>channel 0: open failed: administratively prohibited: open failed</code></td><td data-label="Nguyên nhân thường gặp">Bastion không cho chuyển tiếp TCP, hoặc không cho tới đích đó</td><td data-label="Cần làm gì">Yêu cầu <code>AllowTcpForwarding</code> hoặc thêm đích vào <code>PermitOpen</code> trên bastion</td></tr>
+            <tr><td data-label="Thông báo"><code>stdio forwarding failed</code></td><td data-label="Nguyên nhân thường gặp">Cùng sự từ chối, theo thông báo đối với <code>-J</code> và <code>-W</code></td><td data-label="Cần làm gì">Tương tự ở trên; chạy <code>ssh -v</code> để xem chặng nào từ chối</td></tr>
+            <tr><td data-label="Thông báo"><code>Permission denied (publickey)</code> sau bastion</td><td data-label="Nguyên nhân thường gặp">Khóa của bạn được bastion chấp nhận nhưng đích không chấp nhận</td><td data-label="Cần làm gì">Thêm khóa công khai của bạn vào <code>authorized_keys</code> của đích; không cần đặt nó trên bastion</td></tr>
+            <tr><td data-label="Thông báo"><code>Could not resolve hostname</code> hoặc hết thời gian chờ tại đích</td><td data-label="Nguyên nhân thường gặp">Bastion không phân giải hay truy cập được tên hoặc địa chỉ</td><td data-label="Cần làm gì">Thử địa chỉ hoặc kiểm tra tên từ phía mạng của bastion</td></tr>
+            <tr><td data-label="Thông báo"><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td data-label="Nguyên nhân thường gặp">Đích hoặc bastion đã được dựng lại, hoặc có thứ gì đó ở giữa</td><td data-label="Cần làm gì">Dừng rồi kiểm tra dấu vân tay mới qua kênh khác trước khi xóa mục cũ</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="bastion">Phía bastion</h2>
+      <p>ProxyJump cần chuyển tiếp TCP trên bastion, mà OpenSSH mặc định cho phép. Quản trị viên muốn bastion chỉ là cánh cửa và không có gì hơn có thể thu hẹp quyền <a class="src" href="#s-sshd">[5]</a>:</p>
+      <ul>
+        <li><code>PermitOpen</code> liệt kê các máy chủ và cổng mà chuyển tiếp được phép truy cập, nên bastion không thể bị dùng để quét toàn bộ mạng.</li>
+        <li><code>AllowAgentForwarding no</code> và <code>X11Forwarding no</code> tắt các tính năng mà máy chủ trung gian không cần.</li>
+        <li>Khối <code>Match User</code> có thể áp dụng các quy tắc này cho tài khoản chỉ dùng để đi qua, không ảnh hưởng tới quản trị viên.</li>
+      </ul>
+      <p>Giữ nhật ký SSH riêng của bastion: với ProxyJump, nhật ký cho biết người đã kết nối và địa chỉ nội bộ mà họ đi tiếp tới.</p>
+
+      <h2 id="myxterm">Máy chủ trung gian trong MyXterm</h2>
+      <p data-i18n="fact">MyXterm là trình quản lý kết nối và terminal miễn phí, mã nguồn mở (Apache-2.0) dành cho macOS, Linux và Windows. <strong><data class="rel" value="v1.0.1">v1.0.1</data> là bản phát hành ổn định hiện tại. Các bản dựng macOS đã được ký và công chứng; bản Windows và Linux chưa được ký mã.</strong></p>
+      <p data-i18n="fact">Máy chủ trung gian là thiết lập của từng phiên SSH đã lưu <a class="src" href="#s-mx">[6]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>Một trường.</strong> Trang Mạng trong trình sửa phiên có trường <q>Máy chủ trung gian</q> nhận chuỗi ProxyJump theo thứ tự, ví dụ <code>admin@bastion.example.com,netops@192.0.2.10:2222</code>. Mỗi chặng được kiểm tra khi bạn lưu.</li>
+        <li><strong>Kiểm tra từng chặng.</strong> Trên bộ máy SSH tích hợp, khóa của mỗi máy chủ trung gian được kiểm tra với cùng kho như đích. Khóa chưa biết nhận thẻ dấu vân tay riêng, và khóa thay đổi dừng kết nối tại chặng đó.</li>
+        <li><strong>Mỗi chặng đăng nhập riêng.</strong> Thẻ mật khẩu hoặc mã cho biết chặng nào đang hỏi, ví dụ <q>JUMP 1/2</q>. Mật khẩu đã lưu của máy chủ trung gian đến từ phiên đã lưu của chính nó, và mật khẩu đích không bao giờ được gửi tới máy chủ trung gian.</li>
+        <li><strong>Bạn có thể thấy đường đi.</strong> Dải nhận diện của khung hiển thị đích, theo sau là <q>qua</q> và các máy chủ trung gian; xác nhận đóng cũng ghi tên chúng.</li>
+        <li><strong>Nhập giữ nguyên chuỗi.</strong> Dòng <code>ProxyJump</code> từ <code>~/.ssh/config</code> và gateway SSH MobaXterm trở thành chuỗi máy chủ trung gian; <code>ProxyCommand</code> như <code>ssh bastion -W %h:%p</code> trở thành lệnh proxy của phiên, chạy không qua shell. Mỗi máy chủ từ <code>~/.ssh/config</code> được phân giải giống <code>ssh</code>, kể cả khối <code>Host</code> có ký tự đại diện và khối <code>Match</code>; máy chủ mà MyXterm không chắc đường đi bị bỏ qua và ghi tên, không bao giờ nhập thiếu máy chủ trung gian. Thiết lập tường lửa và máy chủ trung gian của SecureCRT được liệt kê trong báo cáo nhập nhưng không áp dụng.</li>
+        <li><strong>Sao chép lệnh SSH</strong> trong menu tab cung cấp dòng <code>ssh -J …</code> tương ứng, không có khóa, proxy hay mật khẩu.</li>
+        <li><strong>Proxy ở phía trước.</strong> SOCKS5 hoặc HTTP proxy, hoặc lệnh proxy, có thể mang chặng đầu của chuỗi trên bộ máy tích hợp.</li>
+      </ul>
+
+      <h2 id="limits">Những gì MyXterm chưa làm được</h2>
+      <ul data-i18n="fact">
+        <li><strong>Những gì đã thử.</strong> Kiểm thử tự động kết nối qua môi trường hai chặng (bastion và đích) và chuỗi trong cùng tiến trình. Chuỗi ba chặng chưa kiểm thử.</li>
+        <li><strong>OpenSSH hệ thống.</strong> Với bộ máy <code>ssh</code> hệ thống, câu hỏi của máy chủ trung gian (khóa máy chủ, mật khẩu, mã) được hỏi trong terminal như <code>ssh</code> thông thường. Bộ máy đó không kết hợp proxy với máy chủ trung gian được; bộ máy tích hợp thì có.</li>
+        <li><strong>Chưa có:</strong> chế độ xem chẩn đoán nêu chặng và giai đoạn kết nối thất bại. Phiên Mosh không thể dùng máy chủ trung gian vì lưu lượng UDP của mosh đi thẳng tới máy chủ.</li>
+        <li><strong>Chưa xác minh:</strong> tunnel qua máy chủ trung gian.</li>
+      </ul>
+      <p>Để tổ chức hàng trăm máy chủ sau nhiều bastion, xem <a href="/vi/docs/guides/manage-many-ssh-sessions">quản lý nhiều phiên SSH</a>; để chuyển tiếp cổng, xem <a href="/vi/articles/ssh-tunnel-port-forwarding-mac">tunnel SSH</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download">Tải MyXterm</a> <a class="btn" href="/vi/docs/features">Trạng thái tính năng theo ID</a></p>
+
+      <h2 id="telnet">Telnet tới thiết bị cũ qua máy chủ trung gian</h2>
+      <p>Switch cũ và máy chủ console thường chỉ giao tiếp Telnet. <code>ProxyJump</code> không giúp được, nhưng máy chủ SSH vẫn có thể mang kết nối. Hãy chuyển tiếp một cổng cục bộ hoặc chạy <code>telnet</code> trên chính máy chủ trung gian:</p>
+      <pre data-i18n="skip"><code>ssh -N -L 2323:sw-old.example.com:23 admin@jump.example.com
+telnet localhost 2323            # in a second terminal
+
+ssh -t admin@jump.example.com telnet sw-old.example.com</code></pre>
+      <p>Chỉ đường tới máy chủ trung gian được mã hóa. Từ đó tới thiết bị là Telnet dạng rõ, người có mặt ở phần mạng đó có thể đọc được, kể cả mật khẩu.</p>
+      <p data-i18n="fact"><strong>Trong MyXterm,</strong> từ phiên bản 1.0.0, sửa phiên Telnet, gõ một phần tên phiên máy chủ trung gian tại <strong>Kết nối</strong> rồi chọn <q>qua …</q>. Không mở cổng trên máy tính của bạn và không bao giờ kết nối vòng qua máy chủ đó. Chỉ đăng nhập máy chủ trung gian bằng khóa hoặc agent, không bằng mật khẩu. Trên Windows, chưa chọn được phiên SSH mà chính nó dùng máy chủ trung gian. Dải tiếp tục ghi TELNET.</p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-1">
+        <h3 id="faq-jh-1">ProxyJump khác ProxyCommand thế nào?</h3>
+        <p>Cả hai gửi kết nối SSH của bạn qua máy chủ khác. ProxyJump, từ OpenSSH 7.3, nhận danh sách máy chủ trung gian và thực hiện chuyển tiếp cho bạn. ProxyCommand chạy bất kỳ lệnh bạn cung cấp như ssh -W %h:%p bastion, nên cũng hoạt động với phiên bản cũ hơn và proxy không phải SSH.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-2">
+        <h3 id="faq-jh-2">Khóa riêng tư của tôi có phải nằm trên máy chủ trung gian không?</h3>
+        <p>Không. Với ProxyJump, máy tính của bạn đăng nhập vào máy chủ trung gian và chính máy đích, nên khóa nằm lại trên máy tính. Chỉ khóa công khai phải nằm trong authorized_keys trên từng máy bạn đăng nhập.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-3">
+        <h3 id="faq-jh-3">Máy chủ trung gian có thể đọc phiên của tôi không?</h3>
+        <p>Không. Phiên tới đích được mã hóa từ máy tính của bạn đến đích, và máy chủ trung gian chỉ chuyển tiếp byte. Nó biết bạn đã kết nối, thời điểm và địa chỉ đích.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-4">
+        <h3 id="faq-jh-4">Làm cách nào sao chép tệp qua máy chủ trung gian?</h3>
+        <p>scp và sftp nhận -J giống ssh, và rsync có thể dùng ssh -J làm shell từ xa. Với dòng ProxyJump trong ~/.ssh/config, mọi công cụ chạy ssh đều dùng máy chủ trung gian mà không cần tùy chọn bổ sung.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Tất cả đọc ngày 7 tháng 12, 2026. Địa chỉ trong ví dụ là địa chỉ dành cho tài liệu, địa chỉ riêng và <code>example.com</code>.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-73">Ghi chú phát hành OpenSSH 7.3 (ProxyJump, <code>-J</code>): <a href="https://www.openssh.org/txt/release-7.3">openssh.org/txt/release-7.3</a></li>
+        <li id="s-ssh">OpenSSH, trang hướng dẫn <code>ssh</code> (<code>-J</code>, <code>-W</code>, <code>-A</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-config">OpenSSH, trang hướng dẫn <code>ssh_config</code> (<code>ProxyJump</code>, <code>ProxyCommand</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-scp">OpenSSH, trang hướng dẫn <code>scp</code> và <code>sftp</code> (<code>-J</code>): <a href="https://man.openbsd.org/scp">man.openbsd.org/scp</a>, <a href="https://man.openbsd.org/sftp">man.openbsd.org/sftp</a></li>
+        <li id="s-sshd">OpenSSH, trang hướng dẫn <code>sshd_config</code> (<code>AllowTcpForwarding</code>, <code>PermitOpen</code>, <code>Match</code>): <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-mx">MyXterm: SSH-009 và SSH-010 trong <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, các mục máy chủ trung gian trong <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> và <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/connect.rs">apps/desktop/src/connect.rs</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/ssh-jump-host-proxyjump" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ssh-jump-host-proxyjump" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-jump-host-proxyjump" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/ssh-jump-host-proxyjump" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/ssh-jump-host-proxyjump" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/ssh-jump-host-proxyjump" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/ssh-jump-host-proxyjump" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/ssh-jump-host-proxyjump" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Rust và Cargo là nhãn hiệu của Rust Foundation. Docker là nhãn hiệu của Docker, Inc.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

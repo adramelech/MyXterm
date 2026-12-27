@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>เหตุใดรุ่น Windows เปิดไม่ได้บน Windows ใหม่ | MyXterm</title>
+  <meta name="description" content="ไฟล์ดาวน์โหลด Windows ออกด้วย 0xC0000135 บน Windows Server ใหม่ วิธีที่ RUSTFLAGS แทน +crt-static เหตุใด CI ไม่พบ และการตรวจสอบที่เพิ่ม">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/windows-build-did-not-start">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/windows-build-did-not-start">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/windows-build-did-not-start">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="เหตุใดรุ่น Windows เปิดไม่ได้บน Windows ใหม่ | MyXterm">
+  <meta property="og:description" content="ไฟล์ดาวน์โหลด Windows ออกด้วย 0xC0000135 บน Windows Server ใหม่ วิธีที่ RUSTFLAGS แทน +crt-static เหตุใด CI ไม่พบ และการตรวจสอบที่เพิ่ม">
+  <meta property="og:url" content="https://myxterm.org/th/articles/windows-build-did-not-start">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="เหตุใดรุ่น Windows เปิดไม่ได้บน Windows ใหม่ | MyXterm">
+  <meta name="twitter:description" content="ไฟล์ดาวน์โหลด Windows ออกด้วย 0xC0000135 บน Windows Server ใหม่ วิธีที่ RUSTFLAGS แทน +crt-static เหตุใด CI ไม่พบ และการตรวจสอบที่เพิ่ม">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "รุ่น Windows บน Windows ใหม่", "item": "https://myxterm.org/th/articles/windows-build-did-not-start"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "เหตุใดรุ่น Windows ของเราจึงเปิดไม่ได้บน Windows ที่ติดตั้งใหม่", "description": "ไฟล์ดาวน์โหลด Windows ออกด้วย 0xC0000135 บน Windows Server ใหม่ วิธีที่ RUSTFLAGS แทน +crt-static เหตุใด CI ไม่พบ และการตรวจสอบที่เพิ่ม", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/windows-build-did-not-start", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/windows-build-did-not-start" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/windows-build-did-not-start" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/windows-build-did-not-start" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/windows-build-did-not-start" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/windows-build-did-not-start" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/windows-build-did-not-start" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/windows-build-did-not-start" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/windows-build-did-not-start" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/windows-build-did-not-start" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/windows-build-did-not-start" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/windows-build-did-not-start" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/windows-build-did-not-start" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/articles/">บทความ</a> / รุ่น Windows บน Windows ใหม่</p>
+      <article class="doc guide">
+      <h1>เหตุใดรุ่น Windows ของเราจึงเปิดไม่ได้บน Windows ที่ติดตั้งใหม่</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-01">01/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p><strong>สรุปสั้นๆ</strong> ไฟล์ดาวน์โหลด Windows ทุกไฟล์ที่สร้างจาก workflow การเผยแพร่ของเราต้องใช้ <code>VCRUNTIME140.dll</code> ดังนั้นบน Windows ที่ไม่มี Visual C++ redistributable จะออกด้วยรหัส 0xC0000135 ก่อนแสดงอะไร <code>.cargo/config.toml</code> ของเราขอ C runtime แบบสถิต แต่ workflow การเผยแพร่ตั้ง <code>RUSTFLAGS</code> ทำให้ Cargo ละเว้นแฟล็กในไฟล์กำหนดค่า CI ไม่พบเพราะเครื่องสร้างติดตั้ง redistributable ไว้แล้ว เซิร์ฟเวอร์ใน lab ที่ไม่มี runtime พบปัญหาเมื่อ 30 พฤศจิกายน 2026</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#symptom">อาการ</a></li><li><a href="#cause">สาเหตุ</a></li><li><a href="#ci">เหตุใด CI ผ่าน</a></li><li><a href="#fix">วิธีแก้</a></li><li><a href="#after">หลังแก้ไข</a></li><li><a href="#lessons">สิ่งที่เราเปลี่ยนในวิธีทดสอบ</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="symptom">อาการ</h2>
+      <p>เมื่อ 30 พฤศจิกายน 2026 เราตั้งค่า OpenSSH Server บนเครื่องเสมือน Windows Server 2022 (build 20348) ใน lab เพื่อเรียกใช้การตรวจสอบ Windows จาก Mac ผ่าน SSH สิ่งแรกที่เรียกใช้คือ zip แบบพกพาจากรุ่นล่าสุด <code>myxterm.exe --version</code> ไม่แสดงอะไรและออกด้วยรหัส 0xC0000135 รวมถึง <code>--self-check</code> ด้วย</p>
+      <p>0xC0000135 คือ <code>STATUS_DLL_NOT_FOUND</code>: Windows โหลด DLL ที่โปรแกรม import ไม่ได้ โปรแกรมจึงไม่ถึงบรรทัดแรก ตาราง import ของ <code>myxterm.exe</code> ระบุ <code>VCRUNTIME140.dll</code> ซึ่งเป็น Microsoft C runtime ที่มากับ Visual C++ redistributable Windows Server ใหม่ไม่มีสิ่งนี้ ทั้ง zip, MSI และแพ็กเกจ Store ส่งมอบ exe เดียวกัน จึงได้รับผลกระทบทั้ง 3 แบบ</p>
+      <p class="small muted">PowerShell แสดงรหัสออกนั้นเป็น <code>-1073741515</code>: 32 บิตเดิมที่อ่านเป็นจำนวนเต็มแบบมีเครื่องหมาย</p>
+
+      <h2 id="cause">สาเหตุ: ตัวแปรสภาพแวดล้อมหนึ่งตัว</h2>
+      <p>โปรแกรม Rust ที่สร้างสำหรับ Windows ด้วยชุดเครื่องมือ MSVC จะลิงก์ C runtime แบบไดนามิกหากไม่ระบุ <code>+crt-static</code> <a class="src" href="#s-rust-crt">[3]</a> เราได้ระบุไว้ใน <code>.cargo/config.toml</code>:</p>
+      <pre data-i18n="skip"><code>[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]</code></pre>
+      <p>Workflow การเผยแพร่ตั้ง <code>RUSTFLAGS: -D warnings</code> สำหรับทุกงาน เพื่อให้คำเตือนทำให้การสร้างล้มเหลว Cargo รับแฟล็กคอมไพเลอร์เพิ่มเติมจากแหล่งเดียวเท่านั้น หากตั้ง <code>RUSTFLAGS</code> จะไม่รวม <code>rustflags</code> จากไฟล์กำหนดค่าเข้ามา แต่ละเว้นไปเลย <a class="src" href="#s-cargo-config">[4]</a> รุ่นเผยแพร่ของเราจึงคอมไพล์ด้วย <code>-D warnings</code> เท่านั้น และลิงก์ C runtime แบบ DLL</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgw-title dgw-desc" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgw-title">แฟล็ก C runtime แบบสถิตหายไปตรงไหน</title>
+          <desc id="dgw-desc">Cargo ใช้ RUSTFLAGS จาก workflow และละเว้น rustflags ใน .cargo/config.toml ทำให้ exe import VCRUNTIME140.dll เปิดได้บนเครื่องสร้างที่มี Visual C++ redistributable แต่เปิดไม่ได้บน Windows ใหม่</desc>
+          <defs><marker id="dgw-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="20" width="320" height="64" rx="8"/>
+          <text class="dg-mono" x="36" y="46" data-i18n="skip">.cargo/config.toml</text>
+          <text class="dg-small" x="36" y="70">ขอ +crt-static: ถูกละเว้น</text>
+          <rect class="dg-accent" x="380" y="20" width="320" height="64" rx="8"/>
+          <text class="dg-mono" x="396" y="46" data-i18n="skip">RUSTFLAGS="-D warnings"</text>
+          <text class="dg-small" x="396" y="70">ตั้งโดย workflow การเผยแพร่: ถูกใช้</text>
+          <line class="dg-line" x1="540" y1="84" x2="400" y2="122" marker-end="url(#dgw-ah)"/>
+          <line class="dg-dash" x1="180" y1="84" x2="320" y2="122"/>
+          <rect class="dg-box" x="200" y="124" width="320" height="56" rx="8"/>
+          <text class="dg-mono" x="216" y="148" data-i18n="skip">myxterm.exe</text>
+          <text class="dg-small" x="216" y="170">import VCRUNTIME140.dll</text>
+          <line class="dg-line" x1="300" y1="180" x2="190" y2="220" marker-end="url(#dgw-ah)"/>
+          <line class="dg-line" x1="420" y1="180" x2="530" y2="220" marker-end="url(#dgw-ah)"/>
+          <rect class="dg-ok" x="20" y="222" width="320" height="60" rx="8"/>
+          <text class="dg-ok-text" x="36" y="248">เครื่องสร้าง: เปิดได้</text>
+          <text class="dg-small" x="36" y="270">ติดตั้ง redistributable ไว้แล้ว</text>
+          <rect class="dg-prod" x="380" y="222" width="320" height="60" rx="8"/>
+          <text class="dg-prod-text" x="396" y="248">Windows ใหม่: 0xC0000135</text>
+          <text class="dg-small" x="396" y="270">ไม่มี VCRUNTIME140.dll ในระบบ</text>
+        </svg>
+        <figcaption>แฟล็กในไฟล์กำหนดค่าแพ้ตัวแปรสภาพแวดล้อม และมีเพียงเครื่องที่ไม่มี runtime ที่ตรวจพบ</figcaption>
+      </figure>
+      <p>เรารู้จักกับดักนี้ 2 วันก่อนหน้านั้นเมื่อ 28 พฤศจิกายน การเปิดครั้งแรกบนเซิร์ฟเวอร์ lab เดิมล้มเหลวด้วย <q>VCRUNTIME140.dll was not found</q> การแก้ครั้งนั้น (commit <a href="https://github.com/adramelech/MyXterm/commit/ae3070e">ae3070e</a>) ใส่แฟล็กในไฟล์กำหนดค่า workflow CI หลัก และ <code>RUSTFLAGS</code> ของ workflow การเผยแพร่ และให้ CI หลักล้มเหลวหาก exe ยัง import DLL วันเดียวกัน การเขียน workflow การเผยแพร่ใหม่ที่เพิ่มแพ็กเกจ .deb, .rpm, AppImage, .dmg และ .msi (commit <a href="https://github.com/adramelech/MyXterm/commit/503740a">503740a</a>) แทนบรรทัด <code>RUSTFLAGS</code> ด้วย <code>-D warnings</code> อย่างเดียว Workflow การเผยแพร่ไม่มีการตรวจ import จึงไม่มีสิ่งใดล้มเหลว</p>
+
+      <h2 id="ci">เหตุใด CI ผ่าน</h2>
+      <p>Workflow การเผยแพร่ได้เปิด exe จริง: หลังสร้างเรียกใช้ <code>myxterm.exe --version</code> บน runner Windows ผ่านเพราะ runner Windows ที่ให้บริการมี Visual C++ redistributable ติดตั้งไว้แล้ว การทดสอบเปิดบนเครื่องที่มี runtime ครบทั้งหมดแทบไม่พิสูจน์อะไรเกี่ยวกับเครื่องที่ไม่มีเลย</p>
+
+      <h2 id="fix">วิธีแก้</h2>
+      <p>Pull request #48 ที่ผสานเมื่อ 30 พฤศจิกายน 2026 <a class="src" href="#s-pr48">[1]</a> เปลี่ยน 2 อย่างใน <code>release-build.yml</code>:</p>
+      <ul>
+        <li>การสร้างรุ่น Windows เพิ่มแฟล็กใน <code>RUSTFLAGS</code> โดยตรง ข้าง <code>-D warnings</code></li>
+        <li>ขั้นตอนจัดแพ็กเกจล้มเหลวหาก <code>myxterm.exe</code> หรือโปรแกรมช่วย RDP ยังกล่าวถึง <code>VCRUNTIME140.dll</code> ไม่ต้องเรียกใช้ exe ดังนั้น runtime ที่ติดตั้งบน runner ซ่อนปัญหาไม่ได้</li>
+      </ul>
+      <pre data-i18n="skip"><code>if [[ "$RUNNER_OS" == Windows ]]; then
+  export RUSTFLAGS="$RUSTFLAGS -C target-feature=+crt-static"
+fi
+...
+for exe in target/release/myxterm.exe target/release/myxterm-rdp-engine.exe; do
+  if [ -f "$exe" ] &amp;&amp; grep -a -i -q 'vcruntime140\.dll' "$exe"; then
+    echo "::error::$exe imports VCRUNTIME140.dll: it would not start on a clean Windows"; exit 1
+  fi
+done</code></pre>
+      <p>ค้นหาชื่อ DLL ในไบนารีเป็นวิธีหยาบๆ แต่เป็นการตรวจแบบเดียวกับ CI หลักที่ใช้อยู่แล้ว ไม่ต้องใช้เครื่องมือเพิ่มบน runner และล้มเหลวในทางที่ถูกต้อง: การแจ้งเตือนผิดหยุดการเผยแพร่ การพลาดตรวจไม่สามารถหลุดไปเงียบๆ</p>
+
+      <h2 id="after">หลังแก้ไข</h2>
+      <p>เราเรียกใช้รุ่นจาก pull request บนเซิร์ฟเวอร์ lab เดิม <a class="src" href="#s-lab">[2]</a>:</p>
+      <ul>
+        <li><code>--version</code> ออกด้วยรหัส 0</li>
+        <li><code>--self-check</code> ผ่าน 7 จาก 7 รายการในเซสชันเดสก์ท็อปที่ลงชื่อเข้าใช้ รวมถึงเปิดโปรแกรมช่วย RDP และเก็บ อ่านกลับ และลบรายการทดสอบใน Credential Manager</li>
+        <li>เมื่อเข้าสู่ระบบด้วยคีย์ SSH การตรวจ Credential Manager ล้มเหลวด้วย <code>ERROR_NO_SUCH_LOGON_SESSION</code> Windows ไม่ให้ห้องนิรภัยข้อมูลประจำตัวกับการเข้าสู่ระบบผ่านเครือข่ายด้วยคีย์ MyXterm จึงปฏิเสธการเก็บข้อมูลลับที่นั่นและไม่ใช้ไฟล์เป็นทางเลือกสำรอง นี่คือพฤติกรรมที่ตั้งใจไว้ และตอนนี้เรารู้แล้วว่ามันแสดงออกอย่างไร</li>
+      </ul>
+
+      <h2 id="lessons">สิ่งที่เราเปลี่ยนในวิธีทดสอบ</h2>
+      <ul>
+        <li><strong>เครื่องติดตั้งใหม่เป็นส่วนหนึ่งของการตั้งค่าทดสอบ</strong> เซิร์ฟเวอร์ Windows ใน lab ไม่มี Visual C++ redistributable และเราคงไว้เช่นนั้นเพื่อการตรวจสอบนี้โดยเฉพาะ</li>
+        <li><strong>การแก้ไขต้องมีการทดสอบในจุดที่เผยแพร่บั๊ก</strong> การแก้เมื่อ 28 พฤศจิกายน เพิ่มการตรวจ import ใน CI หลักเท่านั้น ไฟล์ดาวน์โหลดมาจาก workflow การเผยแพร่ บั๊กจึงหลุดผ่านตรงนั้น ตอนนี้ทั้งคู่ตรวจแล้ว</li>
+        <li><strong>ตรวจสอบอาร์ติแฟกต์ ไม่ใช่ runner</strong> การตรวจ import ดูสิ่งที่เราส่งมอบ การเปิดบนเครื่องสร้างเป็นการทดสอบพื้นฐาน ไม่ใช่หลักฐานยืนยัน</li>
+        <li><strong>การตั้งค่าที่ถูกแทนที่ได้ต้องมีการทดสอบ</strong> แฟล็กในไฟล์กำหนดค่าที่ตัวแปรสภาพแวดล้อมแทนที่ได้โดยไม่แจ้ง ต้องตรวจสอบผลลัพธ์ ไม่ใช่เพียงเขียนหมายเหตุข้างแฟล็ก</li>
+      </ul>
+      <p>บั๊กอยู่ในไฟล์ดาวน์โหลด Windows ทุกไฟล์จาก workflow การเผยแพร่ก่อนแก้ หากคุณเคยลองแล้วเปิดไม่ได้ ทุกรุ่นที่สร้างหลังจากนั้นมีการแก้ไขแล้ว อยู่ใน <a href="/th/download-windows">หน้าดาวน์โหลด Windows</a></p>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านเมื่อ 1 ธันวาคม 2026 Pull request, commit และ log ห้องทดสอบอยู่ใน repository ของ MyXterm</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pr48">Pull request #48, <q>รุ่น Windows ไม่ต้องใช้ Visual C++ runtime อีกครั้ง</q>: <a href="https://github.com/adramelech/MyXterm/pull/48">github.com/adramelech/MyXterm/pull/48</a>, commit <a href="https://github.com/adramelech/MyXterm/commit/c3cc388">c3cc388</a></li>
+        <li id="s-lab">log ห้องทดสอบเมื่อ 30 พฤศจิกายน 2026 ส่วนที่ 1: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
+        <li id="s-rust-crt">คู่มืออ้างอิง Rust, C runtime แบบสถิตและไดนามิก: <a href="https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes">doc.rust-lang.org/reference/linkage.html</a></li>
+        <li id="s-cargo-config">Cargo Book หัวข้อการกำหนดค่า <code>build.rustflags</code>: <a href="https://doc.rust-lang.org/cargo/reference/config.html#buildrustflags">doc.rust-lang.org/cargo/reference/config.html</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-01">01/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/windows-build-did-not-start" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/windows-build-did-not-start" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/windows-build-did-not-start" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/windows-build-did-not-start" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/windows-build-did-not-start" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/windows-build-did-not-start" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/windows-build-did-not-start" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/windows-build-did-not-start" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/windows-build-did-not-start" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/windows-build-did-not-start" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/windows-build-did-not-start" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/windows-build-did-not-start" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/windows-build-did-not-start" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Microsoft, Windows, Windows Server, Visual C++ และ PowerShell เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Rust และ Cargo เป็นเครื่องหมายการค้าของ Rust Foundation</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-01">01/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

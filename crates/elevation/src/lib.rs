@@ -21,7 +21,8 @@
 //! Step 3 (the separate administrator window, ADR-0015 decision B) adds three modules: [`folder`] (whether a
 //! program's folder can be changed by non-administrators), [`shells`] (the fixed shell list and where Windows keeps
 //! them), [`launch`] (the consent-prompt launch and the elevated program's first calls) and [`env`] (the clean
-//! environment the elevated program builds for its shell).
+//! environment the elevated program builds for its shell). [`running`] tells the update helper whether a program still
+//! runs.
 //!
 //! This crate exists so that the `unsafe` these OS calls need lives in a few small reviewed modules and the rest of
 //! the app stays `#![forbid(unsafe_code)]` (the same arrangement as `myxterm-title-bar`).
@@ -31,6 +32,7 @@
 pub mod env;
 pub mod folder;
 pub mod launch;
+pub mod running;
 pub mod shells;
 
 use std::sync::OnceLock;

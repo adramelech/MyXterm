@@ -291,6 +291,9 @@ week.
   A geometric "M" on the app's graphite colour; replace it when the owner picks a brand mark (`docs/design/logo/`).
 - `scripts/website/crops.py` also writes `assets/og-card-1-0.png`: the top of `v1-workstation-dark.png` at native scale
   with a plain margin up to 1200 × 630.
+- The video on the home page: one for each language. `scripts/website/video.py` holds the YouTube ids, lengths, titles
+  and descriptions and fills the `i18n:video` region of `index.html`; covers are `assets/video/overview-1-0-<lang>.webp`
+  (1120 × 630); `assets/video.js` puts the player in place of the cover. A new language needs a row and a cover there.
 - No picture on the site may show a real login, host name or address. Look at every capture before it goes in.
 
 ## Editing pages
@@ -433,10 +436,11 @@ Every page of the site exists in every published language: the English pages are
 `scripts/website/i18n.py` writes `website/<lang>/` from them and the catalog `website/i18n/<lang>.toml` (keyed by a
 hash of each English text segment), and `news.py` writes each language's posts, posts block and feed from the
 translated drafts in `scripts/website/news/<lang>/`. `news.py build` runs both, so Cloudflare builds the translated
-pages too, and `news.py check` / `i18n.py check` fail when the committed files differ. Nine languages are published: German (`/de/`), Spanish (`/es/`), French (`/fr/`), Brazilian Portuguese (`/pt-br/`,
+pages too, and `news.py check` / `i18n.py check` fail when the committed files differ. Twelve languages are published: German (`/de/`), Spanish (`/es/`), French (`/fr/`), Brazilian Portuguese (`/pt-br/`,
 hreflang `pt-BR`), Russian (`/ru/`) and Ukrainian (`/uk/`), indexable on the site owner's approval of 2026-11-28, and
 Simplified Chinese (`/zh-cn/`, hreflang `zh-CN`), Hebrew (`/he/`) and Arabic (`/ar/`, both right to left), indexable on
-the owner's approval of 2026-12-18 (see "Adding a language"); no native reviewer is listed for any of them yet. Only `llms*.txt`, the commit lists of the development log and the app's own UI stay
+the owner's approval of 2026-12-18 (see "Adding a language"), and Japanese (`/ja/`), Thai (`/th/`) and Vietnamese
+(`/vi/`) on his approval of 2026-12-27 (the program has no menus in these three yet: `ENGLISH_UI` in `coming.py`); no native reviewer is listed for any of them yet. Only `llms*.txt`, the commit lists of the development log and the app's own UI stay
 English.
 
 ```bash
@@ -617,7 +621,8 @@ When a page's content changes, update its "Last updated" date (and `dateModified
 ## Privacy and security
 
 - No third-party fonts. Cross-origin requests: Google Tag Manager and Google Analytics (see "Analytics") and the
-  browser's call to `api.github.com` on `/download` and `/releases` (both explained on `/privacy`).
+  browser's call to `api.github.com` on `/download` and `/releases` (both explained on `/privacy`). YouTube's player
+  (`youtube-nocookie.com`, the only host in `frame-src`) loads on the home page after a click on the video's cover.
 - `_headers` sets a CSP of `default-src 'none'` with `self` for scripts, styles, images and fonts,
   `www.googletagmanager.com` for scripts, Google Analytics hosts for beacons and `api.github.com`, plus `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: no-referrer`.
   No inline scripts or styles (the JSON-LD blocks are non-executable data).

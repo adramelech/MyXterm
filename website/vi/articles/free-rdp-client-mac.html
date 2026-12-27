@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Phần mềm RDP miễn phí cho Mac, gateway và nhiều màn hình</title>
+  <meta name="description" content="So sánh RDP miễn phí cho Mac: Windows App, FreeRDP, Royal TSX và MyXterm, với Remote Desktop Gateway và nhiều màn hình, cạnh các tab SSH.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/free-rdp-client-mac">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/free-rdp-client-mac">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Phần mềm RDP miễn phí cho Mac, gateway và nhiều màn hình">
+  <meta property="og:description" content="So sánh RDP miễn phí cho Mac: Windows App, FreeRDP, Royal TSX và MyXterm, với Remote Desktop Gateway và nhiều màn hình, cạnh các tab SSH.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/free-rdp-client-mac">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Phần mềm RDP miễn phí cho Mac, gateway và nhiều màn hình">
+  <meta name="twitter:description" content="So sánh RDP miễn phí cho Mac: Windows App, FreeRDP, Royal TSX và MyXterm, với Remote Desktop Gateway và nhiều màn hình, cạnh các tab SSH.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Phần mềm RDP miễn phí cho Mac", "item": "https://myxterm.org/vi/articles/free-rdp-client-mac"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Phần mềm RDP miễn phí cho Mac: Windows App, FreeRDP và RDP cạnh phiên SSH", "description": "So sánh RDP miễn phí cho Mac: Windows App, FreeRDP, Royal TSX và MyXterm, với Remote Desktop Gateway và nhiều màn hình, cạnh các tab SSH.", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Điều gì đã xảy ra với Microsoft Remote Desktop cho Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Nó được đổi tên. Ghi chú phát hành Microsoft cho biết từ phiên bản 11.0.0, công bố ngày 19 tháng 9, 2024, ứng dụng Remote Desktop cho macOS mang tên Windows App."}}, {"@type": "Question", "name": "Windows App cho Mac có miễn phí không?", "acceptedAnswer": {"@type": "Answer", "text": "Có, App Store liệt kê là miễn phí. Kết nối PC từ xa không cần đăng nhập; Azure Virtual Desktop, Windows 365 và Dev Box cần tài khoản công việc hoặc trường học."}}, {"@type": "Question", "name": "Có phần mềm RDP mã nguồn mở cho Mac không?", "acceptedAnswer": {"@type": "Answer", "text": "FreeRDP, theo giấy phép Apache, cài bằng Homebrew và chạy từ dòng lệnh. MyXterm, theo Apache-2.0, có tab RDP tích hợp dựa trên thư viện IronRDP mã nguồn mở."}}, {"@type": "Question", "name": "MyXterm có hỗ trợ Remote Desktop Gateway hay Azure Virtual Desktop không?", "acceptedAnswer": {"@type": "Answer", "text": "Remote Desktop Gateway: có, từ phiên bản 1.0.0, nếu gateway nhận tên người dùng và mật khẩu. Azure Virtual Desktop: không; dùng Windows App cho dịch vụ đó."}}, {"@type": "Question", "name": "MyXterm có thể hiển thị một desktop từ xa trên hai màn hình Mac không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Nhấn “Dùng các màn hình” trên desktop đã kết nối hoặc chọn màn hình trong phiên. Mỗi màn hình có một cửa sổ toàn màn hình, và đóng một cửa sổ sẽ đưa desktop trở lại tab."}}, {"@type": "Question", "name": "Tab RDP của MyXterm có hỗ trợ NLA và bảng nhớ tạm không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Xác thực cấp độ mạng được dùng bất cứ khi nào máy chủ cung cấp, và có thể sao chép văn bản cùng tệp hai chiều. Cả hai đã được kiểm tra thủ công từ Mac đến Windows Server 2022."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/free-rdp-client-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/free-rdp-client-mac" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/free-rdp-client-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/free-rdp-client-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/free-rdp-client-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/free-rdp-client-mac" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/free-rdp-client-mac" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/free-rdp-client-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/free-rdp-client-mac" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/free-rdp-client-mac" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/free-rdp-client-mac" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/free-rdp-client-mac" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Phần mềm RDP miễn phí cho Mac</p>
+      <article class="doc guide">
+      <h1>Phần mềm RDP miễn phí cho Mac: Windows App, FreeRDP và RDP cạnh phiên SSH</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-04">04/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Trả lời ngắn.</strong> Phần mềm RDP miễn phí cho Mac của Microsoft là Windows App, tên mới của Microsoft Remote Desktop cho Mac. Có trên Mac App Store và là công cụ cần dùng cho Azure Virtual Desktop và Windows 365. FreeRDP là lựa chọn dòng lệnh miễn phí, mã nguồn mở. MyXterm, cũng miễn phí và mã nguồn mở, mở RDP trong tab cạnh terminal SSH. Kết nối qua Remote Desktop Gateway, lấp đầy nhiều màn hình, có bảng nhớ tạm và nếu bạn bật, âm thanh cùng thư mục chia sẻ. Không có Azure Virtual Desktop. Kiểm tra ngày 26 tháng 12, 2026; MyXterm tính theo phiên bản 1.0.0.</p>
+      </div>
+
+      <p data-i18n="fact">Thông tin về sản phẩm khác đến từ trang nhà cung cấp, liệt kê trong Nguồn. Windows là nhãn hiệu của Microsoft Corporation. MyXterm là dự án độc lập và không liên kết với Microsoft hoặc bất kỳ sản phẩm nào khác được nêu tại đây.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#windows-app">Windows App là gì</a></li><li><a href="#free">Phần mềm RDP miễn phí cho Mac</a></li><li><a href="#works">Tab RDP của MyXterm: những gì hoạt động</a></li><li><a href="#not">Những gì không làm được</a></li><li><a href="#start">Mở phiên RDP</a></li><li><a href="#which">Nên dùng công cụ nào</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="windows-app">Windows App của Microsoft dành cho Mac là gì</h2>
+      <p data-i18n="fact">Microsoft mô tả Windows App là ứng dụng kết nối bạn tới Azure Virtual Desktop, Windows 365 Cloud PC, Microsoft Dev Box, Remote Desktop Services và PC từ xa; trên macOS hỗ trợ cả năm <a class="src" href="#s-ms">[1]</a>. Nó thay Microsoft Remote Desktop cho Mac: ghi chú phát hành Microsoft cho biết từ phiên bản 11.0.0, công bố ngày 19 tháng 9, 2024, ứng dụng Remote Desktop cho macOS mang tên Windows App <a class="src" href="#s-ms-new">[2]</a>. Theo cùng các trang và danh sách App Store <a class="src" href="#s-ms-store">[3]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>Giá:</strong> miễn phí trên Mac App Store.</li>
+        <li><strong>Đăng nhập:</strong> không cần để kết nối PC từ xa. Dịch vụ đám mây cần tài khoản công việc hoặc trường học; tài khoản Microsoft cá nhân không thể đăng nhập.</li>
+        <li><strong>Các tính năng Microsoft liệt kê:</strong> kết nối qua Remote Desktop Gateway, nhiều màn hình, độ phân giải và tỷ lệ hiển thị động, chuyển hướng thư mục, bảng nhớ tạm, âm thanh, microphone, camera, thiết bị lưu trữ và máy in.</li>
+      </ul>
+      <p>Với hầu hết người tìm lựa chọn thay thế Microsoft Remote Desktop Mac vì ứng dụng cũ biến mất, câu trả lời đơn giản là ứng dụng đã đổi tên. Phần còn lại của trang dành cho người muốn thứ khác: mã nguồn mở, không App Store, hoặc desktop nằm ngay trong công cụ họ đã dùng cho SSH.</p>
+
+      <h2 id="free">Phần mềm RDP miễn phí cho Mac</h2>
+      <ul data-i18n="fact">
+        <li><strong>Windows App.</strong> Miễn phí, của Microsoft, mã nguồn đóng, có danh sách tính năng rộng nhất ở trên <a class="src" href="#s-ms">[1]</a> <a class="src" href="#s-ms-store">[3]</a>.</li>
+        <li><strong>FreeRDP.</strong> Một triển khai miễn phí của Remote Desktop Protocol theo giấy phép Apache <a class="src" href="#s-freerdp">[4]</a>. Trên Mac, cách thông thường để cài là Homebrew: <code>brew install freerdp</code>, phiên bản 3.35.0 có bản dựng sẵn cho Apple silicon tại thời điểm kiểm tra <a class="src" href="#s-brew">[5]</a>. Khởi chạy từ dòng lệnh.</li>
+        <li><strong>Royal TSX.</strong> RDP dựa trên FreeRDP, hỗ trợ gateway, cạnh VNC, SSH và nhiều giao thức khác. Bản miễn phí mở hai kết nối cùng lúc và một tài liệu; giấy phép Single User bắt đầu từ €65 <a class="src" href="#s-royal">[6]</a>.</li>
+        <li><strong>electerm.</strong> Terminal và trình quản lý tệp miễn phí, mã nguồn mở (MIT), README liệt kê RDP và VNC trong các loại phiên <a class="src" href="#s-electerm">[7]</a>.</li>
+        <li><strong>MyXterm.</strong> Miễn phí và mã nguồn mở (Apache-2.0); RDP mở trong tab của phần mềm SSH. Chi tiết bên dưới.</li>
+      </ul>
+
+      <h2 id="works">Tab RDP của MyXterm: những gì hoạt động</h2>
+      <p data-i18n="fact">MyXterm là phần mềm SSH và trình quản lý kết nối của chúng tôi. Phiên RDP lưu trong cùng thanh bên với máy chủ SSH và mở trong tab; không cần ứng dụng khác. Bản phát hành ổn định mới nhất là <data class="rel" value="v1.0.1">v1.0.1</data>; các bản macOS đã được ký và công chứng. Mỗi mục dưới đây đều có trong nhật ký thay đổi <a class="src" href="#s-mx-log">[9]</a> hoặc bản ghi tính năng <a class="src" href="#s-mx-feat">[8]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>Xác thực cấp độ mạng (NLA).</strong> Sử dụng bất cứ khi nào máy chủ cung cấp. Tùy chọn riêng mỗi phiên từ chối máy chủ không có NLA. Lần đầu một máy chủ cho bạn đăng nhập qua TLS không có NLA, như xrdp, tab hỏi trước. Không bao giờ dùng Standard RDP Security cũ.</li>
+        <li><strong>Kiểm tra chứng chỉ.</strong> Chứng chỉ máy chủ được kiểm tra dựa trên kho tin cậy của hệ thống hoặc pin lưu theo máy chủ và cổng. Chứng chỉ đã thay đổi làm dừng hẳn. Chỉ hỏi mật khẩu sau kiểm tra đó.</li>
+        <li><strong>Mật khẩu.</strong> Nhập trong tab hoặc dùng thông tin xác thực đã lưu. "Ghi nhớ mật khẩu này trong kho khóa" mặc định tắt và chỉ lưu mật khẩu vào macOS Keychain sau khi đăng nhập NLA thành công.</li>
+        <li><strong>Bảng nhớ tạm, văn bản.</strong> Hai chiều. <kbd>⌘C</kbd>, <kbd>⌘X</kbd> và <kbd>⌘V</kbd> có tác dụng như Ctrl+C, Ctrl+X và Ctrl+V ở máy từ xa. Văn bản mà máy từ xa tự sao chép không thay thế bảng nhớ tạm của bạn; thay vào đó tab cung cấp "Sao chép văn bản từ xa".</li>
+        <li><strong>Bảng nhớ tạm, tệp.</strong> Hai chiều, trừ máy chủ gắn nhãn PROD. Bản sao nhỏ từ máy từ xa vào bảng nhớ tạm; với bản sao lớn hơn, tab cung cấp "Lưu tệp từ xa".</li>
+        <li><strong>Hiển thị.</strong> Desktop từ xa theo kích thước tab khi máy chủ hỗ trợ, nếu không sẽ được co giãn cho vừa khung. Trên màn hình được co giãn hoặc Retina, bạn chọn giữa hình sắc nét và chữ lớn hơn trên máy chủ cũ.</li>
+        <li><strong>Remote Desktop Gateway.</strong> Đánh dấu <q>Qua Remote Desktop Gateway</q> trong phiên. Một lần đăng nhập cho gateway và máy tính, hoặc một lần cho mỗi bên. Cần gateway nhận tên người dùng và mật khẩu: <a href="/vi/articles/rd-gateway-client-mac-windows-linux">hướng dẫn từng bước, với các lỗi thường gặp</a>.</li>
+        <li><strong>Nhiều màn hình.</strong> <q>Dùng các màn hình</q> phía trên desktop tạo cửa sổ toàn màn hình cho mọi màn hình Mac hoặc những màn hình bạn chọn. Windows nhận các màn hình thực, mỗi màn hình có tỷ lệ riêng: <a href="/vi/articles/rdp-multiple-monitors-mac-windows">hướng dẫn từng bước</a>.</li>
+        <li><strong>Âm thanh.</strong> Tắt cho đến khi đánh dấu <q>Phát âm thanh từ máy tính từ xa</q> trong phiên. Dải điều khiển khi đó hiển thị nút Tắt tiếng. Microphone của bạn không bao giờ được cung cấp cho máy từ xa.</li>
+        <li><strong>Thư mục dùng chung.</strong> Tắt cho đến khi thêm thư mục Mac của bạn vào phiên. Máy từ xa hiển thị nó như ổ đĩa, chỉ đọc trừ khi đánh dấu <q>Cho phép thay đổi</q>. Tab hỏi trước lần chia sẻ đầu tiên, và Dừng trên dải điều khiển kết thúc ngay.</li>
+        <li><strong>Kết nối lại khi vẫn đang kết nối.</strong> Một nút đưa về thẻ đăng nhập, hữu ích khi màn hình khóa Windows không nhận mật khẩu dán. Chương trình trên máy từ xa vẫn chạy.</li>
+        <li><strong>Bàn phím.</strong> Nhấp để chuyển bàn phím sang tab, <kbd>⌘;</kbd> để lấy lại. Ctrl+Alt+Del và Ngắt kết nối là các nút trên dải phía trên desktop.</li>
+        <li><strong>Dải nhận diện.</strong> Máy chủ, môi trường và trạng thái NLA của phiên luôn hiện trên màn hình. Máy chủ gắn nhãn PROD cần nhấn lần thứ hai trước khi mở.</li>
+      </ul>
+      <p data-i18n="fact">Cách kiểm thử: thủ công từ Mac tới Windows Server 2022 qua NLA: đăng nhập, tin cậy chứng chỉ, desktop, chuột và phím, đổi kích thước, bảng nhớ tạm văn bản và tệp hai chiều với SHA-256 giống nhau <a class="src" href="#s-mx-feat">[8]</a> <a class="src" href="#s-mx-clip">[10]</a> <a class="src" href="#s-mx-lab">[11]</a>, và tự động với xrdp trên Linux. Âm thanh và thư mục dùng chung đã thử từ Mac với một máy tính thật, Windows 10 phiên bản 1809 <a class="src" href="#s-mx-log">[9]</a>: sao chép 200 MB hai chiều đến đầy đủ, và âm thanh được kiểm tra qua nhật ký trình phát phía từ xa, không phải nghe trực tiếp. Các bản Windows khác chưa kiểm thử hai tính năng này. Gateway đã thử từ Mac với một Windows Server 2022. Nhiều màn hình đã thử trên Windows 11 với hai màn hình; trên Mac đến nay chỉ có kiểm thử tự động.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows-1-0.png"><img src="/assets/remote/rdp-windows-1-0.png" width="1434" height="952" loading="lazy" decoding="async" alt="Màn hình nền Windows 11 qua Remote Desktop trong tab MyXterm trên Mac, với MyXterm cho Windows chạy bên trong."></a><figcaption>Tab RDP của MyXterm trên Mac, kết nối tới máy lab Windows 11. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+
+      <h2 id="not">Những gì tab RDP MyXterm không làm được</h2>
+      <ul data-i18n="fact">
+        <li><strong>Remote Desktop Gateway đòi nhiều hơn mật khẩu:</strong> Microsoft Entra ID, yếu tố thứ hai, smart card hoặc Kerberos tại gateway không hoạt động.</li>
+        <li><strong>Azure Virtual Desktop và đăng nhập Microsoft Entra:</strong> chưa xây dựng, Windows 365 và Microsoft Dev Box cũng vậy. Dùng Windows App cho các dịch vụ này.</li>
+        <li><strong>Máy in, camera, microphone và smart card:</strong> không chuyển hướng.</li>
+        <li><strong>Đồ họa H.264:</strong> chưa xây dựng. Tab dùng pipeline đồ họa RDP không có H.264, hoặc các cập nhật bitmap cũ hơn.</li>
+        <li><strong>RDP qua tunnel SSH trong tab:</strong> chưa xây dựng. Phiên đặt đi qua phiên SSH đã lưu mở trong ứng dụng RDP hệ thống.</li>
+        <li><strong>Tự kết nối lại sau khi bị rớt:</strong> chưa xây dựng.</li>
+      </ul>
+      <p data-i18n="fact">Nếu cần bất kỳ mục nào trong số này, hãy đặt Cài đặt › Màn hình từ xa › Phần mềm RDP thành "Ứng dụng hệ thống", hoặc theo từng phiên "Mở trong", và MyXterm chuyển phiên cho Windows App trong khi giữ nó trong cùng thanh bên. Không ghi mật khẩu vào tệp nó chuyển đi.</p>
+
+      <h2 id="start">Mở phiên RDP trong MyXterm trên Mac</h2>
+      <ol data-i18n="fact">
+        <li>Cài MyXterm từ <a href="/vi/download-macos">trang tải Mac</a>.</li>
+        <li>Nhấn <kbd>⌘K</kbd> rồi gõ địa chỉ như <code>rdp://admin@192.0.2.10</code> để kết nối một lần, hoặc tạo phiên loại RDP với máy chủ, cổng và tên người dùng để giữ trong thanh bên.</li>
+        <li>Khi tiếp xúc lần đầu, đọc thẻ chứng chỉ và tin cậy chứng chỉ nếu đó là máy chủ bạn mong đợi.</li>
+        <li>Nhập mật khẩu trong tab. Nhấp desktop để làm việc trong đó; <kbd>⌘;</kbd> đưa bàn phím về MyXterm.</li>
+      </ol>
+
+      <h2 id="which">Nên dùng phần mềm RDP miễn phí nào cho Mac?</h2>
+      <ul data-i18n="fact">
+        <li><strong>Azure Virtual Desktop, Windows 365, Dev Box, máy in hoặc gateway với Microsoft Entra ID:</strong> Windows App.</li>
+        <li><strong>Mã nguồn mở và có thể viết script từ shell:</strong> FreeRDP.</li>
+        <li><strong>Chủ yếu RDP và VNC, có tài liệu chia sẻ trong nhóm:</strong> Royal TSX; bản miễn phí mở hai kết nối cùng lúc.</li>
+        <li><strong>Desktop Windows và SSH trong cùng cửa sổ, cùng danh sách máy chủ, cả qua gateway hay trên nhiều màn hình:</strong> MyXterm.</li>
+      </ul>
+      <p data-i18n="fact">Thêm về SSH: <a href="/vi/ssh-client-mac-linux">Phần mềm SSH cho Mac và Linux</a>, và <a href="/vi/articles/vnc-client-mac-windows-linux">phần mềm VNC miễn phí</a> cùng <a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh lựa chọn thay thế</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download-macos">Tải MyXterm cho Mac</a> <a class="btn" href="/vi/docs/features">Những gì hiện hoạt động</a></p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-1">
+        <h3 id="faq-rd-1">Điều gì đã xảy ra với Microsoft Remote Desktop cho Mac?</h3>
+        <p>Nó được đổi tên. Ghi chú phát hành Microsoft cho biết từ phiên bản 11.0.0, công bố ngày 19 tháng 9, 2024, ứng dụng Remote Desktop cho macOS mang tên Windows App.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-2">
+        <h3 id="faq-rd-2">Windows App cho Mac có miễn phí không?</h3>
+        <p>Có, App Store liệt kê là miễn phí. Kết nối PC từ xa không cần đăng nhập; Azure Virtual Desktop, Windows 365 và Dev Box cần tài khoản công việc hoặc trường học.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-3">
+        <h3 id="faq-rd-3">Có phần mềm RDP mã nguồn mở cho Mac không?</h3>
+        <p>FreeRDP, theo giấy phép Apache, cài bằng Homebrew và chạy từ dòng lệnh. MyXterm, theo Apache-2.0, có tab RDP tích hợp dựa trên thư viện IronRDP mã nguồn mở.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-4">
+        <h3 id="faq-rd-4">MyXterm có hỗ trợ Remote Desktop Gateway hay Azure Virtual Desktop không?</h3>
+        <p>Remote Desktop Gateway: có, từ phiên bản 1.0.0, nếu gateway nhận tên người dùng và mật khẩu. Azure Virtual Desktop: không; dùng Windows App cho dịch vụ đó.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-6">
+        <h3 id="faq-rd-6">MyXterm có thể hiển thị một desktop từ xa trên hai màn hình Mac không?</h3>
+        <p>Có. Nhấn “Dùng các màn hình” trên desktop đã kết nối hoặc chọn màn hình trong phiên. Mỗi màn hình có một cửa sổ toàn màn hình, và đóng một cửa sổ sẽ đưa desktop trở lại tab.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-5">
+        <h3 id="faq-rd-5">Tab RDP của MyXterm có hỗ trợ NLA và bảng nhớ tạm không?</h3>
+        <p>Có. Xác thực cấp độ mạng được dùng bất cứ khi nào máy chủ cung cấp, và có thể sao chép văn bản cùng tệp hai chiều. Cả hai đã được kiểm tra thủ công từ Mac đến Windows Server 2022.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Trang nhà cung cấp đọc ngày 26 tháng 12, 2026. Nhà cung cấp thay đổi trang và giá; các trang liên kết tại đây mới là nguồn quyết định. Tính năng MyXterm lấy từ <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">danh sách tính năng</a> và nhật ký thay đổi phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ms">Microsoft Learn, "Windows App là gì?": <a href="https://learn.microsoft.com/en-us/windows-app/overview">learn.microsoft.com/en-us/windows-app/overview</a></li>
+        <li id="s-ms-new">Microsoft Learn, "Tính năng mới trong Windows App", macOS: <a href="https://learn.microsoft.com/en-us/windows-app/whats-new?tabs=macos">learn.microsoft.com/en-us/windows-app/whats-new</a></li>
+        <li id="s-ms-store">Windows App trên Mac App Store: <a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com/us/app/windows-app/id1295203466</a></li>
+        <li id="s-freerdp">FreeRDP: <a href="https://www.freerdp.com/">freerdp.com</a></li>
+        <li id="s-brew">Formula freerdp trên Homebrew: <a href="https://formulae.brew.sh/formula/freerdp">formulae.brew.sh/formula/freerdp</a></li>
+        <li id="s-royal">Royal TSX cho macOS, tính năng và phiên bản: <a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a></li>
+        <li id="s-electerm">README của electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-mx-feat">Danh sách tính năng MyXterm, PROTO-003 và PROTO-103 đến PROTO-107: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>; bản ghi thiết kế: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/adr/ADR-0009-rdp-engine.md">ADR-0009</a></li>
+        <li id="s-mx-log">Nhật ký thay đổi MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+        <li id="s-mx-clip">Kiểm thử bảng nhớ tạm RDP trực tiếp của MyXterm, 29 tháng 11, 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md">docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md</a></li>
+        <li id="s-mx-lab">Nhật ký lab MyXterm, 30 tháng 11, 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/free-rdp-client-mac" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/free-rdp-client-mac" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/free-rdp-client-mac" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/free-rdp-client-mac" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/free-rdp-client-mac" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/free-rdp-client-mac" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/free-rdp-client-mac" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/free-rdp-client-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/free-rdp-client-mac" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/free-rdp-client-mac" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/free-rdp-client-mac" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/free-rdp-client-mac" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/free-rdp-client-mac" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

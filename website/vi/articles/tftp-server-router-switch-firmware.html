@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Máy chủ TFTP cho firmware router, switch | MyXterm</title>
+  <meta name="description" content="Nạp firmware vào router hoặc switch qua TFTP hoặc HTTP từ máy Mac, Windows hay Linux: lệnh, cổng, tường lửa và tổng kiểm cuối.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Máy chủ TFTP cho firmware router, switch | MyXterm">
+  <meta property="og:description" content="Nạp firmware vào router hoặc switch qua TFTP hoặc HTTP từ máy Mac, Windows hay Linux: lệnh, cổng, tường lửa và tổng kiểm cuối.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/tftp-server-router-switch-firmware">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Máy chủ TFTP cho firmware router, switch | MyXterm">
+  <meta name="twitter:description" content="Nạp firmware vào router hoặc switch qua TFTP hoặc HTTP từ máy Mac, Windows hay Linux: lệnh, cổng, tường lửa và tổng kiểm cuối.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Máy chủ TFTP cho firmware", "item": "https://myxterm.org/vi/articles/tftp-server-router-switch-firmware"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Cách nạp firmware vào router hoặc switch bằng máy chủ TFTP trên máy tính của bạn", "description": "Nạp firmware vào router hoặc switch qua TFTP hoặc HTTP từ máy Mac, Windows hay Linux: lệnh, cổng, tường lửa và tổng kiểm cuối.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/tftp-server-router-switch-firmware", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "TFTP có an toàn không?", "acceptedAnswer": {"@type": "Answer", "text": "Chỉ trên mạng bạn kiểm soát. TFTP không đăng nhập và không mã hóa, nên bất kỳ người nào truy cập máy chủ đều đọc tệp của nó. Chạy cho một lượt chuyển trên mạng quản trị rồi dừng."}}, {"@type": "Question", "name": "TFTP có sao chép tệp lớn hơn 32 MB được không?", "acceptedAnswer": {"@type": "Answer", "text": "Có, nếu cả hai bên dùng khối lớn hơn hoặc cho số khối quay lại từ đầu. Giao thức gốc đếm khối 512 byte bằng 16 bit, dừng ở 32 MB. Máy chủ MyXterm hỗ trợ khối lớn hơn."}}, {"@type": "Question", "name": "Máy chủ TFTP có cần quyền quản trị viên không?", "acceptedAnswer": {"@type": "Answer", "text": "Trên Linux cần đối với cổng 69 vì hệ thống dành cổng thấp cho quản trị viên. Trên macOS và Windows, MyXterm chạy nó với quyền người dùng thường; Windows hỏi một lần về tường lửa."}}, {"@type": "Question", "name": "Có thể nạp firmware không cần máy chủ TFTP không?", "acceptedAnswer": {"@type": "Answer", "text": "Thường là có. Nhiều thiết bị cũng chấp nhận HTTP hoặc SCP. HTTP cần một cổng, còn SCP dùng kết nối SSH bạn đã có."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/tftp-server-router-switch-firmware" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/tftp-server-router-switch-firmware" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">FAQ</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Máy chủ TFTP cho firmware</p>
+      <article class="doc guide">
+      <h1>Cách nạp firmware vào router hoặc switch bằng máy chủ TFTP trên máy tính của bạn</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-27">27/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p><strong>Trả lời ngắn.</strong> Đặt ảnh firmware vào thư mục riêng, phục vụ thư mục trên địa chỉ thiết bị truy cập được, để thiết bị lấy ảnh, so sánh tổng kiểm rồi dừng máy chủ. Dùng HTTP thay TFTP khi thiết bị cung cấp cả hai: chỉ cần một cổng và qua tường lửa dễ hơn. MyXterm 1.0.0 tích hợp cả hai máy chủ trên macOS, Windows và Linux.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-dark.webp"><img src="/assets/shots1120/v1-file-server-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Máy chủ tệp MyXterm: thư mục có firmware được phục vụ qua TFTP và HTTP, với danh sách lượt chuyển."></picture></a><figcaption>Máy chủ tệp đang hoạt động. Dữ liệu minh họa. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#which">TFTP, HTTP hoặc SCP</a></li><li><a href="#steps">Hướng dẫn từng bước</a></li><li><a href="#check">Kiểm tra ảnh firmware</a></li><li><a href="#save">Lưu cấu hình</a></li><li><a href="#trouble">Khi thiết bị không tìm thấy máy chủ</a></li><li><a href="#limits">Giới hạn</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="which">TFTP, HTTP hay SCP: nên sử dụng loại nào</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Giao thức</th><th scope="col">Cổng</th><th scope="col">Bảo vệ</th><th scope="col">Phù hợp cho</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SCP hoặc SFTP</th><td data-label="Cổng">TCP 22</td><td data-label="Bảo vệ">Đăng nhập và mã hóa SSH</td><td data-label="Phù hợp cho">Mọi thiết bị có hỗ trợ; không cần chạy máy chủ trên máy tính bạn</td></tr>
+            <tr><th scope="row">HTTP</th><td data-label="Cổng">Một cổng TCP, ví dụ 8080</td><td data-label="Bảo vệ">Không có</td><td data-label="Phù hợp cho">Ảnh firmware lớn, có tường lửa hoặc NAT ở giữa</td></tr>
+            <tr><th scope="row">TFTP</th><td data-label="Cổng">UDP 69 cho yêu cầu, cổng khác cho dữ liệu <a class="src" href="#s-tftp">[1]</a></td><td data-label="Bảo vệ">Không có: không đăng nhập và không kiểm soát truy cập <a class="src" href="#s-tftp">[1]</a></td><td data-label="Phù hợp cho">Bootloader, điện thoại và thiết bị cũ không biết giao thức khác</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>TFTP chậm do thiết kế: gửi 512 byte rồi chờ trả lời <a class="src" href="#s-tftp">[1]</a>. Khối lớn hơn <a class="src" href="#s-blk">[2]</a> và nhiều khối trên mỗi phản hồi <a class="src" href="#s-win">[3]</a> xuất hiện sau đó, và cả hai bên phải hỗ trợ. Máy chủ MyXterm có hỗ trợ.</p>
+
+      <h2 id="steps">Phục vụ ảnh firmware từ MyXterm, từng bước</h2>
+      <p data-i18n="fact">MyXterm là phần mềm SSH và trình quản lý kết nối miễn phí, mã nguồn mở (Apache-2.0). Máy chủ tệp là một phần trong phiên bản 1.0.0 <a class="src" href="#s-mx">[4]</a>.</p>
+      <ol data-i18n="fact">
+      <li>Đặt ảnh firmware vào thư mục không chứa gì khác. Mọi người truy cập được máy chủ đều có thể đọc thư mục đó.</li>
+      <li>Mở <strong>Công cụ mạng</strong>, <strong>Máy chủ tệp</strong> và chọn thư mục. Toàn bộ ổ đĩa và thư mục home của bạn sẽ bị từ chối.</li>
+      <li>Chọn địa chỉ mà thiết bị có thể truy cập. Lựa chọn đầu tiên, <strong>Chỉ máy tính này</strong>, không phục vụ thiết bị khác.</li>
+      <li>Chọn TFTP, HTTP hoặc cả hai rồi nhấn <strong>Bắt đầu</strong>. Thanh trạng thái hiển thị SERVING trong suốt thời gian máy chủ chạy.</li>
+      <li>Gõ lệnh sao chép trên thiết bị. Trang hiển thị địa chỉ cần dùng.</li>
+      <li>Nhấn <strong>Dừng</strong> khi sao chép xong. Nếu quên, máy chủ tự kết thúc sau một giờ.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-setup-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-setup-dark.webp"><img src="/assets/shots1120/v1-file-server-setup-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Biểu mẫu máy chủ tệp trước khi Bắt đầu: thư mục, địa chỉ, giao thức, tải lên và thời gian tự kết thúc."></picture></a><figcaption>Trước khi bắt đầu: thư mục, địa chỉ và thời gian. Dữ liệu minh họa. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+      <p>Trên switch Cisco IOS, lệnh là một trong hai lệnh sau; hãng khác có cú pháp riêng:</p>
+      <pre data-i18n="skip"><code>copy tftp://192.0.2.17/c2960.bin flash:
+copy http://192.0.2.17:8080/c2960.bin flash:</code></pre>
+      <p data-i18n="fact">Dưới các nút, MyXterm liệt kê mọi lượt chuyển cùng địa chỉ thiết bị, tiến độ và lý do yêu cầu bị từ chối. Phiên SSH hoặc serial đến cùng switch vẫn mở trong tab kế bên.</p>
+
+      <h2 id="check">Kiểm tra ảnh firmware trước khi khởi động lại thiết bị</h2>
+      <p>Ảnh firmware hỏng có thể khiến switch không còn hệ điều hành. So sánh tổng kiểm bản sao với tổng kiểm do nhà sản xuất công bố:</p>
+      <pre data-i18n="skip"><code># on the switch (Cisco IOS)
+verify /md5 flash:c2960.bin
+
+# on your computer
+md5 c2960.bin                            # macOS
+md5sum c2960.bin                         # Linux
+Get-FileHash c2960.bin -Algorithm MD5    # Windows PowerShell</code></pre>
+
+      <h2 id="save">Lưu cấu hình về máy tính của bạn</h2>
+      <p data-i18n="fact">Cùng trang đó có thể nhận tệp từ thiết bị, chỉ qua TFTP. Bật <strong>Thiết bị cũng có thể gửi tệp đến đây (TFTP)</strong>, nhấn Bắt đầu và gõ trên switch:</p>
+      <pre data-i18n="skip"><code>copy running-config tftp://192.0.2.17/sw-31.cfg</code></pre>
+      <p data-i18n="fact">Tệp đã tồn tại chỉ được thay thế nếu bạn cũng cho phép, và lượt tải lên bị gián đoạn không để lại gì. Cấu hình chứa mật khẩu hoặc hash của chúng và truyền dạng rõ, nên thực hiện trên mạng quản trị hoặc dùng SCP.</p>
+
+      <h2 id="trouble">Khi thiết bị không tìm thấy máy chủ</h2>
+      <ul data-i18n="fact">
+      <li><strong>Sai địa chỉ.</strong> Trước tiên ping địa chỉ máy tính từ thiết bị. Máy tính có Wi-Fi và cáp có hai địa chỉ.</li>
+      <li><strong>Tường lửa hoặc NAT ở giữa.</strong> TFTP trả lời từ cổng mới, và nhiều tường lửa loại bỏ gói đó. HTTP đi qua được.</li>
+      <li><strong>Windows</strong> hỏi một lần liệu MyXterm có được nhận kết nối từ mạng không. Không đồng ý thì không có gì đến.</li>
+      <li><strong>macOS</strong> cần cho phép trong System Settings, Privacy &amp; Security, Local Network.</li>
+      <li><strong>Linux</strong> dành cổng 69 cho quản trị viên. Dùng cổng 6969 nếu có thể chỉ định cổng trên thiết bị. Nếu không, nhờ quản trị viên chuyển tiếp cổng 69 đến lần khởi động lại tiếp theo:</li>
+      </ul>
+      <pre data-i18n="skip"><code>sudo iptables -t nat -A PREROUTING -p udp -d 192.0.2.17 --dport 69 -j DNAT --to 192.0.2.17:6969</code></pre>
+      <p>Cùng dòng với <code>-D</code> thay vì <code>-A</code> sẽ hoàn tác.</p>
+
+      <h2 id="limits">Giới hạn</h2>
+      <ul data-i18n="fact">
+      <li>Được thiết kế cho một lượt chuyển, không phải hoạt động cả năm. Với điện thoại tải hệ thống từ máy chủ mỗi lần khởi động, hãy thiết lập dịch vụ trên máy Linux.</li>
+      <li>Nó trả lời địa chỉ riêng và mạng của địa chỉ đã chọn, hoặc danh sách bạn viết. Yêu cầu từ internet không được trả lời.</li>
+      <li>Đã kiểm thử với tftp-hpa, BusyBox, curl, wget và lệnh tftp của macOS, chưa thử với switch thật. Nhận tệp chỉ có kiểm thử tự động. Nếu thiết bị của bạn hoạt động khác, hãy <a href="https://github.com/adramelech/MyXterm/issues">mở issue</a>.</li>
+      </ul>
+      <p>Liên quan: <a href="/vi/docs/guides/network-engineer-ssh-serial-telnet">SSH, serial và Telnet cho kỹ sư mạng</a>, <a href="/vi/articles/cisco-console-mac-usb-serial">console Cisco từ Mac</a> và <a href="/vi/articles/ssh-no-matching-host-key-type-ssh-rsa">switch cũ chỉ cung cấp ssh-rsa</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download">Tải MyXterm</a> <a class="btn" href="/vi/docs/features">Tính năng và trạng thái</a></p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-1">
+        <h3 id="faq-tsrf-1">TFTP có an toàn không?</h3>
+        <p>Chỉ trên mạng bạn kiểm soát. TFTP không đăng nhập và không mã hóa, nên bất kỳ người nào truy cập máy chủ đều đọc tệp của nó. Chạy cho một lượt chuyển trên mạng quản trị rồi dừng.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-2">
+        <h3 id="faq-tsrf-2">TFTP có sao chép tệp lớn hơn 32 MB được không?</h3>
+        <p>Có, nếu cả hai bên dùng khối lớn hơn hoặc cho số khối quay lại từ đầu. Giao thức gốc đếm khối 512 byte bằng 16 bit, dừng ở 32 MB. Máy chủ MyXterm hỗ trợ khối lớn hơn.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-3">
+        <h3 id="faq-tsrf-3">Máy chủ TFTP có cần quyền quản trị viên không?</h3>
+        <p>Trên Linux cần đối với cổng 69 vì hệ thống dành cổng thấp cho quản trị viên. Trên macOS và Windows, MyXterm chạy nó với quyền người dùng thường; Windows hỏi một lần về tường lửa.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-4">
+        <h3 id="faq-tsrf-4">Có thể nạp firmware không cần máy chủ TFTP không?</h3>
+        <p>Thường là có. Nhiều thiết bị cũng chấp nhận HTTP hoặc SCP. HTTP cần một cổng, còn SCP dùng kết nối SSH bạn đã có.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Tất cả đọc ngày 26 tháng 12, 2026. Máy chủ và địa chỉ trong ví dụ là địa chỉ dành cho tài liệu và <code>example.com</code>. Dữ kiện MyXterm lấy từ nhật ký thay đổi, hướng dẫn người dùng và <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> của phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tftp">RFC 1350, giao thức TFTP: <a href="https://www.rfc-editor.org/rfc/rfc1350">rfc-editor.org/rfc/rfc1350</a></li>
+        <li id="s-blk">RFC 2348, tùy chọn kích thước khối TFTP: <a href="https://www.rfc-editor.org/rfc/rfc2348">rfc-editor.org/rfc/rfc2348</a></li>
+        <li id="s-win">RFC 7440, tùy chọn Windowsize của TFTP: <a href="https://www.rfc-editor.org/rfc/rfc7440">rfc-editor.org/rfc/rfc7440</a></li>
+        <li id="s-mx">Hướng dẫn người dùng MyXterm, máy chủ tệp: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FILE_SERVER.md">docs/user/FILE_SERVER.md</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/termius-securecrt-alternative">Phần mềm thay thế Termius, SecureCRT</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/tftp-server-router-switch-firmware" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/tftp-server-router-switch-firmware" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/tftp-server-router-switch-firmware" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

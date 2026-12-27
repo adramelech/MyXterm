@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Thay thế Tabby: SSH gốc, mã nguồn mở | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="Tabby và MyXterm đều là phần mềm SSH mã nguồn mở cho Mac, Linux và Windows. Khác biệt: ứng dụng gốc so với Electron, kho khóa, SFTP và plugin.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/tabby-alternative">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/tabby-alternative">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/tabby-alternative">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/tabby-alternative">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/tabby-alternative">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/tabby-alternative">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/tabby-alternative">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/tabby-alternative">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/tabby-alternative">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/tabby-alternative">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/tabby-alternative">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/tabby-alternative">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/tabby-alternative">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/tabby-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/tabby-alternative">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Thay thế Tabby: SSH gốc, mã nguồn mở | MyXterm">
+  <meta property="og:description" content="Tabby và MyXterm đều là phần mềm SSH mã nguồn mở cho Mac, Linux và Windows. Khác biệt: ứng dụng gốc so với Electron, kho khóa, SFTP và plugin.">
+  <meta property="og:url" content="https://myxterm.org/vi/tabby-alternative">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Thay thế Tabby: SSH gốc, mã nguồn mở | MyXterm">
+  <meta name="twitter:description" content="Tabby và MyXterm đều là phần mềm SSH mã nguồn mở cho Mac, Linux và Windows. Khác biệt: ứng dụng gốc so với Electron, kho khóa, SFTP và plugin.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Phần mềm thay thế", "item": "https://myxterm.org/vi/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Thay thế Tabby", "item": "https://myxterm.org/vi/tabby-alternative"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Tabby và MyXterm khác nhau thế nào?", "acceptedAnswer": {"@type": "Answer", "text": "Cả hai đều là phần mềm SSH miễn phí, mã nguồn mở cho macOS, Windows và Linux. Tabby là terminal hoàn thiện dựa trên plugin, xây dựng bằng Electron. MyXterm là ứng dụng gốc viết bằng Rust, tập trung vào danh sách phiên lớn, SFTP gắn với kết nối, đánh dấu môi trường sản xuất và bí mật trong kho khóa hệ điều hành."}}, {"@type": "Question", "name": "MyXterm có nhẹ hơn Tabby không?", "acceptedAnswer": {"@type": "Answer", "text": "Chúng tôi chưa khẳng định điều đó. MyXterm là ứng dụng Rust gốc với ngân sách hiệu năng, nhưng chưa có benchmark công bố để so sánh với Tabby. Đã lên kế hoạch cho bộ benchmark có thể tái lập."}}, {"@type": "Question", "name": "MyXterm có plugin như Tabby không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. MyXterm không có plugin. Hệ thống plugin nằm trong lộ trình, chưa có ngày."}}, {"@type": "Question", "name": "MyXterm có nhập được kết nối Tabby không?", "acceptedAnswer": {"@type": "Answer", "text": "Có: hồ sơ SSH và Telnet cùng nhóm, máy chủ trung gian và tệp khóa, từ config.yaml của Tabby. Không thể đọc tệp cấu hình mã hóa và mật khẩu không được nhập."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/">Bài viết</a></li>
+          <li><a href="/vi/alternatives" aria-current="true">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/tabby-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/tabby-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/tabby-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/tabby-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/tabby-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/tabby-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/tabby-alternative" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/tabby-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/tabby-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/tabby-alternative" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/tabby-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/tabby-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/alternatives">Phần mềm thay thế</a> / Thay thế Tabby</p>
+      <h1>Phần mềm thay thế Tabby: phần mềm SSH gốc, mã nguồn mở</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 là một chương trình miễn phí, mã nguồn mở (Apache-2.0) cho macOS, Windows và Linux: SSH, SFTP, FTP và S3, RDP và VNC, Telnet và cổng nối tiếp, tunnel, container, tmux và giám sát máy chủ trong các tab của một cửa sổ. Không có bản trả phí và không cần tài khoản. Tabby cũng miễn phí và mã nguồn mở (MIT); chạy trên Electron và mở rộng bằng plugin, còn MyXterm là ứng dụng gốc viết bằng Rust với chức năng tích hợp. <a class="src" href="#s-tabby">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> là bản phát hành ổn định hiện tại. Bản dựng macOS đã được ký và công chứng; bản dựng Windows và Linux chưa được ký mã.</strong></span> <span>Bản phát hành được kiểm thử trên macOS (Apple silicon), Windows 11 và Ubuntu Linux</span> <span><a href="/vi/docs/changelog#v1.0.0-limitations">Giới hạn đã biết</a></span></p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#glance">Tổng quan</a></li><li><a href="#differs">Những gì MyXterm cung cấp</a></li><li><a href="#move">Chuyển máy chủ của bạn</a></li><li><a href="#behind">Những gì Tabby có mà MyXterm thiếu</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="glance">Tổng quan Tabby và MyXterm</h2>
+      <p data-i18n="fact">Cột Tabby: kho GitHub, README và bản phát hành, đọc ngày 28 tháng 11, 2026.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="So sánh Tabby và MyXterm" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Hạng mục</th><th scope="col">Tabby (theo kho mã nguồn)</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Giấy phép</th><td data-label="Tabby">MIT <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Apache-2.0</td></tr>
+            <tr><th scope="row">Được xây dựng bằng</th><td data-label="Tabby">Electron (liệt kê trong <code>package.json</code>) <a class="src" href="#s-tabby-pkg">[2]</a></td><td data-label="MyXterm">Rust, với giao diện gốc dựng trên GPU</td></tr>
+            <tr><th scope="row">Trạng thái phát hành</th><td data-label="Tabby">v1.0.238, phát hành ngày 7 tháng 10, 2026 <a class="src" href="#s-tabby-rel">[3]</a></td><td data-label="MyXterm">Bản phát hành ổn định <data class="rel" value="v1.0.1">v1.0.1</data></td></tr>
+            <tr><th scope="row">SSH</th><td data-label="Tabby">Máy khách SSH2 với trình quản lý kết nối; X11 và chuyển tiếp cổng; máy chủ trung gian tự động; chuyển tiếp SSH agent kể cả Pageant; script đăng nhập <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">SSH-2 với chuỗi máy chủ trung gian, proxy SOCKS5 và HTTP, khóa, chứng chỉ, ssh-agent và mã dùng một lần; chuyển tiếp cục bộ, từ xa và SOCKS; chuyển tiếp X11; lệnh khởi động theo phiên</td></tr>
+            <tr><th scope="row">Bí mật</th><td data-label="Tabby">Container mã hóa tích hợp cho bí mật và cấu hình SSH <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Chỉ kho khóa hệ điều hành, không có tệp dự phòng</td></tr>
+            <tr><th scope="row">Tệp</th><td data-label="Tabby">Truyền Zmodem từ và tới phiên SSH <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Khung SFTP và Commander hai khung trên kết nối của tab, có tạm dừng, tiếp tục và xem trước; FTP, FTPS và S3; ZMODEM</td></tr>
+            <tr><th scope="row">Cổng nối tiếp và Telnet</th><td data-label="Tabby">Terminal nối tiếp tích hợp; máy khách Telnet <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Cổng nối tiếp với cấu hình sẵn theo nhà cung cấp, BREAK, DTR và RTS; Telnet, cả qua máy chủ SSH</td></tr>
+            <tr><th scope="row">Mở rộng</th><td data-label="Tabby">Plugin và chủ đề cài từ Settings; portable trên Windows; có cả ứng dụng web <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Không có plugin. Chủ đề, bảng màu và ảnh nền được tích hợp; chế độ portable; không có ứng dụng web</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="differs">Những gì MyXterm cung cấp</h2>
+      <ul data-i18n="fact">
+        <li><strong>Ứng dụng gốc, không phải môi trường runtime web.</strong> README của Tabby cho biết nó không nhẹ và gợi ý terminal khác nếu RAM quan trọng <a class="src" href="#s-tabby">[1]</a>. MyXterm được viết bằng Rust với giao diện dựng trên GPU và ngân sách hiệu năng. Chúng tôi không công bố so sánh tốc độ hay bộ nhớ cho đến khi có bộ benchmark tái lập được (đã lên kế hoạch).</li>
+        <li><strong>Bí mật trong kho khóa hệ điều hành</strong> thay vì container do ứng dụng quản lý: macOS Keychain, Windows Credential Manager hoặc Linux Secret Service.</li>
+        <li><strong>Trình quản lý kết nối cho danh sách lớn.</strong> Cây phiên có thư mục, nhãn môi trường và mục ưa thích, thiết kế cho hơn 10,000 phiên đã lưu, với nhập từ MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm và các chương trình khác, bảng CSV và <code>~/.ssh/config</code>.</li>
+        <li><strong>SFTP gắn với kết nối.</strong> Khung Tệp dùng lại kết nối của chính tab SSH và không thể chuyển sang máy chủ khác; lượt truyền được xác minh bằng SHA-256.</li>
+        <li><strong>Đánh dấu môi trường sản xuất.</strong> Dải nhận diện không thể ẩn, PROD bằng chữ, bảo vệ nội dung dán hỏi trên PROD trước mọi lần dán có ngắt dòng và buộc dừng khi khóa máy chủ thay đổi.</li>
+        <li><strong>Màn hình từ xa trong cùng cây.</strong> RDP và VNC trong tab hoặc trong chương trình hệ thống. RDP hoạt động qua Remote Desktop Gateway và trên nhiều màn hình với macOS và Windows; có bảng nhớ tạm, âm thanh và thư mục chia sẻ khi bật; VNC chưa có bảng nhớ tạm hay truyền tệp.</li>
+      </ul>
+
+      <h2 id="move">Chuyển máy chủ từ Tabby</h2>
+      <ol data-i18n="fact">
+        <li>Trong MyXterm chọn Máy chủ, Nhập, Các chương trình khác… rồi chọn <code>config.yaml</code> của Tabby: trong <code>%APPDATA%\tabby</code> trên Windows, <code>~/.config/tabby</code> trên Linux, <code>~/Library/Application Support/tabby</code> trên Mac. MyXterm nhận biết chương trình tạo tệp dựa vào nội dung.</li>
+        <li>Hồ sơ SSH và Telnet được nhập cùng nhóm, máy chủ trung gian, tệp khóa, chuyển tiếp SSH agent và X11.</li>
+        <li>Hồ sơ cổng nối tiếp và cục bộ, mặc định của nhóm và hồ sơ, proxy, script và chuyển tiếp không được nhập. Khi bật <q>Encrypt config file</q>, không thể đọc gì: trước tiên tắt trong Tabby tại Settings, Vault.</li>
+        <li>Mật khẩu và khóa riêng không được đọc; bản tóm tắt cho biết số mật khẩu có trong tệp. Nhập chúng một lần trong MyXterm và chúng sẽ vào kho khóa hệ thống.</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">Trình nhập được viết dựa trên định dạng công bố và được thử bằng tệp tạo cho kiểm thử, không phải tệp do chính chương trình tạo. Nếu có gì không được nhập, vui lòng mở issue và không nêu tên máy chủ.</p>
+
+      <h2 id="behind">Những gì Tabby có mà MyXterm thiếu</h2>
+      <ul data-i18n="fact">
+        <li>Plugin và bộ sưu tập chủ đề do người khác tạo.</li>
+        <li>Script đăng nhập chờ prompt. Phiên MyXterm có thể chạy lệnh hoặc chuyển thành root sau khi đăng nhập.</li>
+        <li>Ứng dụng web.</li>
+        <li><strong>Thông tin dự án.</strong> Có bản phát hành ổn định từ tháng 12, 2026. Bản dựng Windows và Linux chưa được ký mã, và chưa có kiểm toán bảo mật từ bên thứ ba.</li>
+      </ul>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-1">
+        <h3 id="faq-tabby-1">Tabby và MyXterm khác nhau thế nào?</h3>
+        <p>Cả hai đều là phần mềm SSH miễn phí, mã nguồn mở cho macOS, Windows và Linux. Tabby là terminal hoàn thiện dựa trên plugin, xây dựng bằng Electron. MyXterm là ứng dụng gốc viết bằng Rust, tập trung vào danh sách phiên lớn, SFTP gắn với kết nối, đánh dấu môi trường sản xuất và bí mật trong kho khóa hệ điều hành.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-2">
+        <h3 id="faq-tabby-2">MyXterm có nhẹ hơn Tabby không?</h3>
+        <p>Chúng tôi chưa khẳng định điều đó. MyXterm là ứng dụng Rust gốc với ngân sách hiệu năng, nhưng chưa có benchmark công bố để so sánh với Tabby. Đã lên kế hoạch cho bộ benchmark có thể tái lập.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-3">
+        <h3 id="faq-tabby-3">MyXterm có plugin như Tabby không?</h3>
+        <p>Không. MyXterm không có plugin. Hệ thống plugin nằm trong lộ trình, chưa có ngày.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-4">
+        <h3 id="faq-tabby-4">MyXterm có nhập được kết nối Tabby không?</h3>
+        <p>Có: hồ sơ SSH và Telnet cùng nhóm, máy chủ trung gian và tệp khóa, từ <code>config.yaml</code> của Tabby. Không thể đọc tệp cấu hình mã hóa và mật khẩu không được nhập.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Tất cả được đọc ngày 28 tháng 11, 2026. Nhà cung cấp thay đổi trang, giá và giấy phép; kiểm tra nguồn trước khi quyết định. Phần MyXterm mô tả phiên bản 1.0.0. <a href="/vi/docs/features">Trạng thái tính năng theo ID</a> cho biết mức độ hoàn thành từng chức năng.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tabby">Kho mã nguồn và README Tabby: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-tabby-pkg">Tabby <code>package.json</code> (phần phụ thuộc Electron): <a href="https://github.com/Eugeny/tabby/blob/master/package.json">github.com/Eugeny/tabby/blob/master/package.json</a></li>
+        <li id="s-tabby-rel">Bản phát hành Tabby: <a href="https://github.com/Eugeny/tabby/releases">github.com/Eugeny/tabby/releases</a></li>
+      </ol>
+
+      <h2 id="more">Xem thêm</h2>
+      <ul data-i18n="fact">
+        <li><a href="/vi/alternatives">So sánh tất cả phần mềm thay thế</a>, và <a href="/vi/mobaxterm-alternative">so sánh đầy đủ với MobaXterm</a></li>
+        <li>Tải phần mềm SSH miễn phí cho <a href="/vi/download-windows">Windows</a>, <a href="/vi/download-macos">Mac</a> và <a href="/vi/download-linux">Linux</a>, hoặc <a href="/vi/download">tất cả bản tải xuống</a></li>
+        <li><a href="/vi/docs/features">Trạng thái tính năng theo ID</a> và <a href="/vi/docs/security">mô hình bảo mật</a></li>
+        <li><a href="/vi/termius-alternative">Phần mềm thay thế Termius</a>, một phần mềm SSH đa nền tảng khác</li>
+      </ul>
+      <p data-i18n="fact" class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/tabby-alternative" hreflang="en" lang="en">English</a></li><li><a href="/ar/tabby-alternative" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/tabby-alternative" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/tabby-alternative" hreflang="es" lang="es">Español</a></li><li><a href="/fr/tabby-alternative" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/tabby-alternative" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/tabby-alternative" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/tabby-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/tabby-alternative" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/tabby-alternative" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/tabby-alternative" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/tabby-alternative" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/tabby-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Tabby là nhãn hiệu của chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hay tài trợ bởi họ. Chỉ nêu tên để mô tả khả năng tương thích và khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

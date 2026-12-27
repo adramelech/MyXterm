@@ -38,7 +38,11 @@ feature-depth = 1
 # Defaults: every vulnerability fails, and so do unmaintained/unsound/yanked
 # notices for crates in the graph. Add an `ignore` entry only together with an
 # ADR or a tracking issue that explains why, and give it a review date.
-ignore = []
+ignore = [
+    # zbus 5.x only: it arrives through GPUI on Linux, has no fixed release, and a local program of the same user can at
+    # most cut the desktop integration off from D-Bus. zbus 6.x (our keychain access) must stay >= 6.9.0. Review 2027-01-31.
+    { id = "RUSTSEC-2026-0724", reason = "zbus 5.x through GPUI, no fixed 5.x yet: issue #500, review by 2027-01-31" },
+]
 # Vulnerabilities and unsound/yanked notices still fail for every crate. "Unmaintained" fails only for our
 # direct dependencies: the transitive ones (chrono, ttf-parser, zbus_names, zvariant*) all arrive through GPUI
 # (ADR-0002) and are tracked upstream; review when GPUI is re-pinned. Maintainer decision.

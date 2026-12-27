@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>2026 年のターミナルエミュレーターと SSH クライアント | MyXterm</title>
+  <meta name="description" content="2026 年末の高速 GPU ターミナル、SSH クライアント、オールインワン、AI ターミナルの強みと弱み、主な動向、MyXterm の位置づけ。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/terminals-and-ssh-clients-2026">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/terminals-and-ssh-clients-2026">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/terminals-and-ssh-clients-2026">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="2026 年のターミナルエミュレーターと SSH クライアント | MyXterm">
+  <meta property="og:description" content="2026 年末の高速 GPU ターミナル、SSH クライアント、オールインワン、AI ターミナルの強みと弱み、主な動向、MyXterm の位置づけ。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/terminals-and-ssh-clients-2026">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2026 年のターミナルエミュレーターと SSH クライアント | MyXterm">
+  <meta name="twitter:description" content="2026 年末の高速 GPU ターミナル、SSH クライアント、オールインワン、AI ターミナルの強みと弱み、主な動向、MyXterm の位置づけ。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "2026 年のターミナルと SSH クライアント", "item": "https://myxterm.org/ja/articles/terminals-and-ssh-clients-2026"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "2026 年末のターミナルと SSH クライアント：各製品の得意分野", "description": "2026 年末の高速 GPU ターミナル、SSH クライアント、オールインワン、AI ターミナルの強みと弱み、主な動向、MyXterm の位置づけ。", "datePublished": "2026-12-02", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/terminals-and-ssh-clients-2026", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "2026 年に描画速度が一番高いターミナルエミュレーターはどれですか？", "acceptedAnswer": {"@type": "Answer", "text": "正直に言えば 1 つには決められません。Ghostty、kitty、Alacritty、WezTerm はすべて GPU で描画し、通常はシェルやネットワークがボトルネックになるほど高速です。対応 OS と機能で選びましょう。Ghostty と kitty は Windows では動作せず、Alacritty にはタブがなく、WezTerm は最近のタグ付きリリースがありません。"}}, {"@type": "Question", "name": "すでに Ghostty や Windows Terminal を使っていても SSH クライアントは必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "数十台のホストなら不要です。OpenSSH とよく整備された ~/.ssh/config で十分です。SFTP、シリアル、Telnet、RDP も必要になり、本番環境を画面上で識別したい、同僚とインベントリを共有したいというときに接続マネージャーが役立ち始めます。"}}, {"@type": "Question", "name": "Mac、Windows、Linux 向けに SFTP とシリアルを備えた無料 SSH クライアントはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。Tabby と electerm は無料で MIT ライセンスの成熟した製品です。WindTerm は無料で部分的オープンソース、MyXterm は無料オープンソース（Apache-2.0）です。"}}, {"@type": "Question", "name": "AI ターミナルはターミナル出力をクラウドに送信しますか？", "acceptedAnswer": {"@type": "Answer", "text": "ツールと設定によります。Warp のエージェントは有料プランまたは独自のモデルキーを使い、Wave は独自のキーやローカルモデルで動作し、iTerm2 は AI を別の任意プラグインに収めています。本番ホストで AI を使う前に、どのプロバイダーがテキストを受信するか確認してください。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/terminals-and-ssh-clients-2026" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/terminals-and-ssh-clients-2026" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/terminals-and-ssh-clients-2026" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/terminals-and-ssh-clients-2026" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/terminals-and-ssh-clients-2026" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/terminals-and-ssh-clients-2026" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/terminals-and-ssh-clients-2026" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/terminals-and-ssh-clients-2026" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/terminals-and-ssh-clients-2026" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/terminals-and-ssh-clients-2026" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/terminals-and-ssh-clients-2026" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/terminals-and-ssh-clients-2026" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / 2026 年のターミナルと SSH クライアント</p>
+      <article class="doc guide">
+      <h1>2026 年末のターミナルと SSH クライアント：各製品の得意分野</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-02">2026/12/02</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>要点。</strong> ターミナルエミュレーターと SSH クライアントは現在 4 つのグループに分かれます。高速 GPU ターミナル（Ghostty、kitty、Alacritty、WezTerm、Windows Terminal）はテキストを優れた品質で描画しますが、ホスト管理は <code>~/.ssh/config</code> に任せます。接続マネージャー（SecureCRT、Termius、Royal TS、PuTTY）はインベントリを把握します。オールインワンのワークステーション（MobaXterm、Tabby、electerm、WindTerm）はターミナル、セッション、ファイル転送を 1 つのウィンドウにまとめます。AI ターミナル（Warp、Wave）はエージェントを中心に構成されています。4 つすべてで優れるツールはなく、多くの人が 2 つを使います。</p>
+      </div>
+
+      <p>本記事のために 2026 年 12 月 2 日に約 20 ツールのリリースノート、セキュリティ勧告、価格ページを確認しました。私たちもこの種のツールを開発しているため MyXterm の項目はその点を踏まえてお読みください。他のツールについてはすべて各社の公式ページにリンクしています。</p>
+      <p>この 1 年の要点：耐量子鍵交換が既定になり、Linux デスクトップの Wayland への移行が進み、よく知られた 2 つのターミナルでコードの所有者や閲覧可能範囲が変わり、人気の Electron クライアント 1 つで重大なセキュリティ勧告が相次ぎました。その一方で午前 2 時に多くの人が頼るのはいまだに最も古いツールです。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#map">4 種類のツール</a></li><li><a href="#gpu">高速ターミナル</a></li><li><a href="#managers">SSH クライアントとマネージャー</a></li><li><a href="#workstations">オールインワンのワークステーション</a></li><li><a href="#agents">AI ターミナル</a></li><li><a href="#table">比較表</a></li><li><a href="#timeline">2025～2026 年のタイムライン</a></li><li><a href="#trends">トレンド</a></li><li><a href="#myxterm">MyXterm の位置づけ</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="map">4 種類のツールと、2 つを併用する理由</h2>
+      <p>ほぼすべての製品を 2 つの質問で分類できます。ホストについてどれだけ把握しているか。そしてテキストの描画以外に何ができるか。ターミナルエミュレーターの最初の答えは「何も把握しない」で、接続マネージャーは「すべて」です。記事「<a href="/ja/articles/what-is-a-connection-manager">接続マネージャーとは？</a>」でこの層について詳しく説明しています。</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="tm1-title tm1-desc" viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">
+          <title id="tm1-title">4 種類のターミナル・SSH ツール</title>
+          <desc id="tm1-desc">2×2 のマップ。横軸はホストについて把握する情報量、縦軸はテキスト描画以外の機能の量です。左下：Ghostty、kitty、Alacritty、WezTerm、iTerm2、Windows Terminal などの高速ターミナルエミュレーター。右下：PuTTY、SecureCRT、Termius、Royal TS、Remote Desktop Manager などの SSH クライアントと接続マネージャー。右上：MobaXterm、Tabby、electerm、WindTerm、MyXterm などのオールインワンワークステーション。左上：Warp、Wave などの AI・アカウントベースのターミナル。</desc>
+          <defs><marker id="tm1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="50" y="16" width="320" height="170" rx="8"/>
+          <text class="dg-head" x="68" y="44">AI・アカウントベースのターミナル</text>
+          <text class="dg-mono" x="68" y="72" data-i18n="skip">Warp · Wave</text>
+          <text class="dg-small" x="68" y="104">エージェント、コマンドブロック、ノートブック</text>
+          <text class="dg-small" x="68" y="126">クラウド機能にはアカウントまたは鍵が必要</text>
+          <rect class="dg-accent" x="386" y="16" width="320" height="170" rx="8"/>
+          <text class="dg-head" x="404" y="44">オールインワンワークステーション</text>
+          <text class="dg-mono" x="404" y="72" data-i18n="skip">MobaXterm · Tabby · electerm</text>
+          <text class="dg-mono" x="404" y="92" data-i18n="skip">WindTerm · MyXterm</text>
+          <text class="dg-small" x="404" y="122">ターミナル、保存済みセッション、SFTP、シリアルを</text>
+          <text class="dg-small" x="404" y="144">1 つのウィンドウに</text>
+          <rect class="dg-box" x="50" y="202" width="320" height="170" rx="8"/>
+          <text class="dg-head" x="68" y="230">高速ターミナルエミュレーター</text>
+          <text class="dg-mono" x="68" y="258" data-i18n="skip">Ghostty · kitty · Alacritty · WezTerm</text>
+          <text class="dg-mono" x="68" y="278" data-i18n="skip">iTerm2 · Windows Terminal · Ptyxis</text>
+          <text class="dg-small" x="68" y="308">高速にテキストを描画。ホストは</text>
+          <text class="dg-small" x="68" y="330">シェルと ~/.ssh/config で管理</text>
+          <rect class="dg-box" x="386" y="202" width="320" height="170" rx="8"/>
+          <text class="dg-head" x="404" y="230">SSH クライアントと接続マネージャー</text>
+          <text class="dg-mono" x="404" y="258" data-i18n="skip">PuTTY · SecureCRT · Termius</text>
+          <text class="dg-mono" x="404" y="278" data-i18n="skip">Royal TS · RDM · mRemoteNG · Xshell</text>
+          <text class="dg-small" x="404" y="308">インベントリ、資格情報、プロトコル。</text>
+          <text class="dg-small" x="404" y="330">ターミナルはその一部</text>
+          <line class="dg-line" x1="50" y1="398" x2="706" y2="398" marker-end="url(#tm1-ah)"/>
+          <text class="dg-small" x="378" y="414" text-anchor="middle">ホストに関する情報量が多い</text>
+          <line class="dg-line" x1="30" y1="372" x2="30" y2="20" marker-end="url(#tm1-ah)"/>
+          <text class="dg-small" x="22" y="196" text-anchor="middle" transform="rotate(-90 22 196)">テキスト描画以外の機能が多い</text>
+        </svg>
+        <figcaption>ツールの位置づけ。境界は曖昧です。Termius には AI 自動補完があり、iTerm2 には AI プラグインがあり、Windows Terminal は SSH プロファイルを作成できます。</figcaption>
+      </figure>
+      <p>話を聞いた多くの人はローカル作業用の高速ターミナルと、一群の機器を管理するマネージャーやワークステーションを併用しています。2 つのインベントリが食い違うと問題が始まります。</p>
+
+      <h2 id="gpu">高速ターミナル：テキスト描画に優れ、ホスト管理は別</h2>
+      <p>最も活発な分野です。<strong>Ghostty</strong> は 2025 年 9 月に 1.2（149 人のコントリビューター、コマンドパレット、FreeBSD）、2026 年 3 月にスクロールバック検索とネイティブスクロールバーを備えた 1.3、2026 年 10 月に 1.4 をリリースしました。1.4 は非アクティブなスクロールバックを圧縮し、テキストの多い履歴のメモリ使用量を 70～90% 削減するとしています <a class="src" href="#s-ghostty">[1]</a>。2025 年 12 月にプロジェクトは Hack Club の財政支援の下に移行し、MIT ライセンスは変わっていません <a class="src" href="#s-ghostty-np">[2]</a>。同じ 1.4 のノートは Windows 版のロードマップを撤回し、GTK ビルドは Ubuntu 24.04 LTS にはない GTK 4.18 が必要になりました <a class="src" href="#s-ghostty">[1]</a>。</p>
+      <p><strong>kitty</strong>（GPL-3.0）はリリースのペースが速く、2026 年 11 月 23 日に 0.51.1 が公開され、バイナリは macOS と Linux のみ向けです <a class="src" href="#s-gh">[3]</a> <a class="src" href="#s-kitty">[4]</a>。<strong>Alacritty</strong>（0.17.0、2026 年 4 月）は Linux、BSD、macOS、Windows で動作し、タブと分割を意図的に省いています <a class="src" href="#s-gh">[3]</a>。<strong>WezTerm</strong> は 3 OS 向けの Rust 製ターミナル兼マルチプレクサーですが、最後のタグ付きリリースは 2024 年 2 月です。開発はナイトリービルドで継続し、README では余暇のプロジェクトとしています <a class="src" href="#s-gh">[3]</a>。</p>
+      <p>主要 OS の既定値も改善されました。<strong>Windows Terminal</strong> 1.25 は 2026 年 10 月に安定版となり、設定検索、kitty キーボードプロトコル、スクロールバックを含めるか選べるウィンドウの永続化が追加されました <a class="src" href="#s-wt">[5]</a>。プレビュー 1.24 はすでに <code>ssh_config</code> からの SSH プロファイル生成を開始していました <a class="src" href="#s-wt124">[6]</a>。Ubuntu 25.10 は GNOME Terminal を GPU アクセラレーション対応の Ptyxis に置き換え、GNOME X11 セッションを廃止しました <a class="src" href="#s-ubuntu">[7]</a>。<strong>iTerm2</strong> 3.7（2026 年 9 月）はタブグループ、iOS コンパニオンアプリ、AI コーディングエージェント連携を追加しました <a class="src" href="#s-iterm">[8]</a>。</p>
+      <ul>
+        <li><strong>得意分野：</strong> 低遅延、Unicode とフォント描画、モダンなプロトコル（kitty のグラフィックスとキーボード）、設定ファイルによるスクリプト化、低い導入コスト。すべて無料です。</li>
+        <li><strong>注意点：</strong> ホストのインベントリ、資格情報処理、SFTP ブラウザー、シリアルポートがありません。対応 OS の不足も重要で、Ghostty と kitty は Windows 非対応、iTerm2 は macOS のみ、Windows Terminal は Windows のみです。</li>
+      </ul>
+
+      <h2 id="managers">SSH クライアントと接続マネージャー：多数の管理対象を把握</h2>
+      <p>ネットワーク・Windows チームが標準とするツールは変化が遅いですが、それも選ばれる理由の 1 つです。<strong>PuTTY</strong> 0.83（2025 年 2 月）は ML-KEM 耐量子鍵交換を追加し、0.84（2026 年 5 月）は RSA 鍵交換でリモートから誘発できる二重解放と軽微な問題 2 件を修正しました <a class="src" href="#s-putty">[9]</a>。<strong>SecureCRT</strong> 9.7（2025 年 12 月）はスナップショット（セッションセットとレイアウトの保存）と Cisco enable パスワード向けのユーザー名なし資格情報を追加しました <a class="src" href="#s-crt">[10]</a>。<strong>Termius</strong> にはローカル保管庫と AI 自動補完を備えた無料の Starter プランがあり、デバイス間同期は年払いで月額 $10 の Pro からです <a class="src" href="#s-termius">[11]</a>。</p>
+      <p>Royal TS、Remote Desktop Manager、mRemoteNG、Xshell もこのグループに含まれ、対応 OS と価格は<a href="/ja/alternatives">比較ページ</a>に記載しています。保守状況の注意点として、mRemoteNG の GitHub で安定版とされる最後のリリースは 2019 年で、2026 年のビルドはプレリリースとして公開されています <a class="src" href="#s-gh">[3]</a>。</p>
+      <ul>
+        <li><strong>得意分野：</strong> 数千のセッション、資格情報、踏み台ホスト、スクリプト化、ネットワーク機器向けのシリアルと Telnet、ベンダーサポート。</li>
+        <li><strong>注意点：</strong> 利用席ごとの価格、複数 OS を利用するチームでの Windows 専用ツール、ベンダークラウド上の同期・チーム機能。</li>
+      </ul>
+
+      <h2 id="workstations">オールインワンワークステーション：1 つのウィンドウですべて</h2>
+      <p><strong>MobaXterm</strong> は今も Windows での基準です。バージョン 26.5（2026 年 9 月）は RDP 用の WebAuthn リダイレクトと展開前の同梱ツール改変検査を追加し、26.6（2026 年 10 月）では新しい 64 ビット RDP エンジンが登場しました <a class="src" href="#s-moba">[12]</a>。無料の Home 版はセッションとトンネルに制限があり、Professional 版はユーザー単位の有料版です <a class="src" href="#s-moba">[12]</a>。</p>
+      <p data-i18n="fact"><strong>Tabby</strong>（MIT、Electron）は人気のクロスプラットフォームクライアントで、2026 年 10 月に v1.0.238 を提供しました。2026 年 5 月に重大な勧告 1 件と深刻度の高い勧告数件を公開しました。<code>tabby://</code> リンクでコマンドが実行され、表示された出力で ZMODEM が起動し、ドロップしたファイル名でシェルコマンドが注入される問題で、1.0.232 から 1.0.234 で修正されました。7 月には Windows SFTP のパストラバーサル問題も続きました <a class="src" href="#s-tabby">[13]</a>。<strong>electerm</strong>（MIT）はほぼ毎週リリースを行い、2026 年 12 月 1 日は 6.0.6 でした <a class="src" href="#s-gh">[3]</a>。<strong>WindTerm</strong> は無料で部分的オープンソースですが、最新リリース 2.7.0 は 2025 年 3 月です <a class="src" href="#s-gh">[3]</a>。</p>
+      <ul>
+        <li><strong>得意分野：</strong> SSH、SFTP、シリアル、Telnet、1～2 件のリモートデスクトップをアプリ切替なしで利用する日々の混在作業。<a href="/ja/docs/guides/network-engineer-ssh-serial-telnet">ネットワークエンジニア向けガイド</a>で具体的な作業を紹介しています。</li>
+        <li><strong>注意点：</strong> 機能は攻撃対象領域です。URL ハンドラー、リンク処理、ドラッグ＆ドロップ、ファイル転送プロトコルはすべてリモートホストが制御するデータを処理します。Electron アプリにはブラウザーエンジンのメモリ消費や起動コストもあります。</li>
+      </ul>
+
+      <h2 id="agents">AI ターミナル：エージェントが主役、ターミナルは補助</h2>
+      <p data-i18n="fact"><strong>Warp</strong> は 2026 年 4 月 28 日にクライアントを AGPL-3.0、UI フレームワークを MIT でオープンソース化しました <a class="src" href="#s-warp-oss">[14]</a> <a class="src" href="#s-itsfoss">[15]</a>。2024 年 11 月からログインなしでも動作します <a class="src" href="#s-warp-login">[16]</a>。現在はエージェント中心の価格設定です。Free プランには月間エージェント利用枠がなく、独自のモデルキーを利用でき、有料プランは月額 $20 からで年払いでは安くなります <a class="src" href="#s-warp-price">[17]</a>。<strong>Wave</strong>（Apache-2.0）はアカウント不要で、独自の API キーやローカルモデルを利用し、AI はユーザーの承認のもとターミナル出力の参照やファイル編集が可能です <a class="src" href="#s-wave">[18]</a>。</p>
+      <p>興味深いのは AI を製品の中心とするか、任意の機能とするかの違いです。iTerm2 は AI を別のプラグインに置き、ターミナルデータが誤ってネットワーク経由で送信されないようにします <a class="src" href="#s-iterm-plugin">[19]</a>。すべての人が支援を求めているわけではありません。electerm のユーザーは「How to turn OFF the “Get AI suggestions” pop-up」という Issue を投稿しました <a class="src" href="#s-electerm-issue">[22]</a>。</p>
+      <ul>
+        <li><strong>得意分野：</strong> エラー説明、コマンド作成、開発マシン上での複数ステップのタスク実行。</li>
+        <li><strong>注意点：</strong> 出力の送信先。本番ホストではスクロールバックにアドレス、ユーザー名、時には機密情報が含まれます。どのプロバイダーがそれを参照できるか、機能を完全にオフにできるか確認してください。</li>
+      </ul>
+
+      <h2 id="table">ツールの横並び比較</h2>
+      <p data-i18n="fact">バージョン、ライセンス、価格は<a href="#sources">出典</a>の日付の公開情報です。個別比較ページがあるツールの価格はそのページから記載しています。「得意分野」と「注意点」は私たちの解釈です。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="ターミナルエミュレーターと SSH クライアントの比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">ツール</th><th scope="col">種類</th><th scope="col">動作環境</th><th scope="col">ライセンスと価格</th><th scope="col">得意分野</th><th scope="col">注意点</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ghostty</th><td data-label="種類">ターミナル</td><td data-label="動作環境">macOS、Linux、FreeBSD</td><td data-label="ライセンス">無料、MIT</td><td data-label="得意分野">ネイティブな操作感、速度、kitty グラフィックス</td><td data-label="注意点">Windows アプリの予定なし。Linux では新しい GTK が必要</td></tr>
+            <tr><th scope="row">kitty</th><td data-label="種類">ターミナル</td><td data-label="動作環境">macOS、Linux</td><td data-label="ライセンス">無料、GPL-3.0</td><td data-label="得意分野">グラフィックス・キーボードプロトコル、スクリプト化</td><td data-label="注意点">Windows 非対応</td></tr>
+            <tr><th scope="row">Alacritty</th><td data-label="種類">ターミナル</td><td data-label="動作環境">Windows、macOS、Linux、BSD</td><td data-label="ライセンス">無料、Apache-2.0</td><td data-label="得意分野">シンプルかつ高速</td><td data-label="注意点">設計上タブや分割なし</td></tr>
+            <tr><th scope="row">WezTerm</th><td data-label="種類">ターミナル兼マルチプレクサー</td><td data-label="動作環境">Windows、macOS、Linux</td><td data-label="ライセンス">無料、MIT</td><td data-label="得意分野">Lua による設定、内蔵多重化</td><td data-label="注意点">2024 年 2 月以降タグ付きリリースなし</td></tr>
+            <tr><th scope="row">Windows Terminal</th><td data-label="種類">ターミナル</td><td data-label="動作環境">Windows</td><td data-label="ライセンス">無料、MIT</td><td data-label="得意分野">Windows の既定、PowerShell と WSL</td><td data-label="注意点">プロファイルでありインベントリではない</td></tr>
+            <tr><th scope="row">iTerm2</th><td data-label="種類">ターミナル</td><td data-label="動作環境">macOS</td><td data-label="ライセンス">無料、GPL-2.0</td><td data-label="得意分野">tmux 連携、macOS の高度な機能</td><td data-label="注意点">Mac のみ</td></tr>
+            <tr><th scope="row"><a href="/ja/putty-alternative">PuTTY</a></th><td data-label="種類">SSH クライアント</td><td data-label="動作環境">Windows、Unix</td><td data-label="ライセンス">無料、MIT</td><td data-label="得意分野">小規模、実績あり、シリアルと Telnet</td><td data-label="注意点">タブなし、パスワード保存なし</td></tr>
+            <tr><th scope="row"><a href="/ja/securecrt-alternative">SecureCRT</a></th><td data-label="種類">接続マネージャー</td><td data-label="動作環境">Windows、macOS、Linux</td><td data-label="ライセンス">有料、$119 から</td><td data-label="得意分野">ネットワーク機器でのスクリプト化、サポート</td><td data-label="注意点">ユーザー単位の価格</td></tr>
+            <tr><th scope="row"><a href="/ja/termius-alternative">Termius</a></th><td data-label="種類">SSH クライアント</td><td data-label="動作環境">デスクトップとモバイル</td><td data-label="ライセンス">無料 Starter、Pro は月額 $10</td><td data-label="得意分野">スマートフォンとノート PC で同じホストを利用</td><td data-label="注意点">同期とチーム保管庫は有料、ベンダークラウド内</td></tr>
+            <tr><th scope="row"><a href="/ja/mobaxterm-alternative">MobaXterm</a></th><td data-label="種類">ワークステーション</td><td data-label="動作環境">Windows</td><td data-label="ライセンス">制限付き無料 Home、有料 Professional</td><td data-label="得意分野">X11 サーバー、RDP、SFTP、ツールを一元化</td><td data-label="注意点">Windows のみ、Home 版に制限</td></tr>
+            <tr><th scope="row"><a href="/ja/tabby-alternative">Tabby</a></th><td data-label="種類">ワークステーション</td><td data-label="動作環境">Windows、macOS、Linux、Web</td><td data-label="ライセンス">無料、MIT</td><td data-label="得意分野">プラグイン、テーマ、シリアル</td><td data-label="注意点">Electron の重さ、2026 年の勧告（更新が必要）</td></tr>
+            <tr><th scope="row"><a href="/ja/electerm-alternative">electerm</a></th><td data-label="種類">ワークステーション</td><td data-label="動作環境">Windows、macOS、Linux、モバイル</td><td data-label="ライセンス">無料、MIT</td><td data-label="得意分野">多くのプロトコル、頻繁なリリース</td><td data-label="注意点">Electron の重さ</td></tr>
+            <tr><th scope="row"><a href="/ja/windterm-alternative">WindTerm</a></th><td data-label="種類">ワークステーション</td><td data-label="動作環境">Windows、macOS、Linux</td><td data-label="ライセンス">無料、部分的オープンソース</td><td data-label="得意分野">ネイティブの速度、企業利用も無料</td><td data-label="注意点">2025 年 3 月以降リリースなし</td></tr>
+            <tr><th scope="row">Warp</th><td data-label="種類">AI ターミナル</td><td data-label="動作環境">macOS、Windows、Linux に対応 <a class="src" href="#s-warp-docs">[23]</a></td><td data-label="ライセンス">AGPL-3.0 クライアント、有料エージェントプラン</td><td data-label="得意分野">エージェントとコマンドブロック</td><td data-label="注意点">エージェント機能は有料サービスまたは独自のキーで動作</td></tr>
+            <tr><th scope="row">Wave</th><td data-label="種類">AI ターミナル</td><td data-label="動作環境">macOS、Windows、Linux</td><td data-label="ライセンス">無料、Apache-2.0</td><td data-label="得意分野">独自キーまたはローカルモデルによる AI</td><td data-label="注意点">大規模 SSH インベントリ向けの設計ではない</td></tr>
+            <tr><th scope="row">MyXterm</th><td data-label="種類">ワークステーション</td><td data-label="動作環境">macOS、Windows、Linux</td><td data-label="ライセンス">無料、Apache-2.0、アカウント不要</td><td data-label="得意分野">大規模 SSH インベントリ、本番環境の識別</td><td data-label="注意点">新しいプロジェクト、Windows と Linux のビルドはコード未署名</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Royal TS、Remote Desktop Manager、Xshell、mRemoteNG、Remmina は<a href="/ja/alternatives">代替ソフトページ</a>で価格とともに比較しています。</p>
+
+      <h2 id="timeline">2025 年と 2026 年に起きたこと</h2>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="tm2-title tm2-desc" viewBox="0 0 720 500" xmlns="http://www.w3.org/2000/svg">
+          <title id="tm2-title">ターミナルと SSH の出来事のタイムライン、2025～2026 年</title>
+          <desc id="tm2-desc">2025 年 2 月から 2026 年 10 月：PuTTY 0.83 が耐量子鍵交換を追加、OpenSSH 10.0 がこれを既定に、Microsoft が Store の Remote Desktop アプリを廃止、Ghostty 1.2、Ubuntu 25.10 が Ptyxis と Wayland 専用に移行、Ghostty が非営利スポンサーの下に移行、SecureCRT 9.7、Ghostty 1.3、Warp がクライアントを公開、Tabby のセキュリティ勧告、PuTTY 0.84 のセキュリティ修正、iTerm2 3.7、Windows Terminal 1.25、MobaXterm 26.6 の新 RDP エンジン、Ghostty 1.4 が Windows 版の計画を撤回。</desc>
+          <line class="dg-line" x1="130" y1="20" x2="130" y2="484"/>
+          <text class="dg-head" x="20" y="26">2025 年</text>
+          <circle class="dg-ok" cx="130" cy="42" r="5"/><text class="dg-mono" x="118" y="46" text-anchor="end" data-i18n="skip">Feb</text><text x="146" y="46">PuTTY 0.83 が ML-KEM 耐量子鍵交換を追加</text>
+          <circle class="dg-ok" cx="130" cy="70" r="5"/><text class="dg-mono" x="118" y="74" text-anchor="end" data-i18n="skip">Apr</text><text x="146" y="74">OpenSSH 10.0：ハイブリッド耐量子方式が既定となり、DSA を削除</text>
+          <circle class="dg-warn" cx="130" cy="98" r="5"/><text class="dg-mono" x="118" y="102" text-anchor="end" data-i18n="skip">May</text><text x="146" y="102">Microsoft が Store の Remote Desktop アプリを廃止</text>
+          <circle class="dg-ok" cx="130" cy="126" r="5"/><text class="dg-mono" x="118" y="130" text-anchor="end" data-i18n="skip">Sep</text><text x="146" y="130">Ghostty 1.2：コマンドパレット、FreeBSD</text>
+          <circle class="dg-ok" cx="130" cy="154" r="5"/><text class="dg-mono" x="118" y="158" text-anchor="end" data-i18n="skip">Oct</text><text x="146" y="158">Ubuntu 25.10：Ptyxis が既定、GNOME X11 セッションなし</text>
+          <circle class="dg-ok" cx="130" cy="182" r="5"/><text class="dg-mono" x="118" y="186" text-anchor="end" data-i18n="skip">Oct</text><text x="146" y="186">OpenSSH 10.1 が非耐量子鍵交換に警告</text>
+          <circle class="dg-ok" cx="130" cy="210" r="5"/><text class="dg-mono" x="118" y="214" text-anchor="end" data-i18n="skip">Dec</text><text x="146" y="214">Ghostty が非営利の財政支援団体の下に移行</text>
+          <circle class="dg-ok" cx="130" cy="238" r="5"/><text class="dg-mono" x="118" y="242" text-anchor="end" data-i18n="skip">Dec</text><text x="146" y="242">SecureCRT 9.7：セッションとレイアウトのスナップショット</text>
+          <text class="dg-head" x="20" y="276">2026 年</text>
+          <circle class="dg-ok" cx="130" cy="292" r="5"/><text class="dg-mono" x="118" y="296" text-anchor="end" data-i18n="skip">Mar</text><text x="146" y="296">Ghostty 1.3：スクロールバック検索</text>
+          <circle class="dg-ok" cx="130" cy="320" r="5"/><text class="dg-mono" x="118" y="324" text-anchor="end" data-i18n="skip">Apr</text><text x="146" y="324">Warp が AGPL-3.0 でクライアントを公開</text>
+          <circle class="dg-warn" cx="130" cy="348" r="5"/><text class="dg-mono" x="118" y="352" text-anchor="end" data-i18n="skip">May</text><text x="146" y="352">Tabby：重大な勧告 1 件と深刻度の高い勧告数件</text>
+          <circle class="dg-warn" cx="130" cy="376" r="5"/><text class="dg-mono" x="118" y="380" text-anchor="end" data-i18n="skip">May</text><text x="146" y="380">PuTTY 0.84 が RSA 鍵交換の二重解放を修正</text>
+          <circle class="dg-ok" cx="130" cy="404" r="5"/><text class="dg-mono" x="118" y="408" text-anchor="end" data-i18n="skip">Sep</text><text x="146" y="408">iTerm2 3.7：タブグループ、iOS コンパニオンアプリ</text>
+          <circle class="dg-ok" cx="130" cy="432" r="5"/><text class="dg-mono" x="118" y="436" text-anchor="end" data-i18n="skip">Oct</text><text x="146" y="436">Windows Terminal 1.25 安定版、MobaXterm 26.6 の RDP エンジン</text>
+          <circle class="dg-warn" cx="130" cy="460" r="5"/><text class="dg-mono" x="118" y="464" text-anchor="end" data-i18n="skip">Oct</text><text x="146" y="464">Ghostty 1.4 が Windows のロードマップを撤回</text>
+        </svg>
+        <figcaption>破線の円はセキュリティ修正や廃止されたもの、実線の円は新機能を示します。日付は各プロジェクト自身のノートに基づいています。</figcaption>
+      </figure>
+
+      <h2 id="trends">知っておきたい 5 つのトレンド</h2>
+      <ol>
+        <li><strong>耐量子鍵交換が標準になりました。</strong> OpenSSH 10.0（2025 年 4 月）は初期状態で <code>mlkem768x25519-sha256</code> を使い DSA を削除しました。10.1 は接続が非耐量子鍵交換へフォールバックすると警告します <a class="src" href="#s-openssh">[20]</a>。クライアントや旧式スイッチがこれをネゴシエートできない場合、この警告が表示されるようになります。</li>
+        <li><strong>速度はネイティブコード、対応範囲は Electron が優勢です。</strong> Ghostty（Zig）、Alacritty と WezTerm（Rust）、Warp の Rust クライアントが速度の基準を設定しています。Tabby と electerm は Electron の利点を示しています。すべてのプラットフォームで 1 つのコードベース、プラグイン、Web 版を提供できる一方、メモリ消費と攻撃対象領域は拡大します。</li>
+        <li><strong>ターミナルの機能は安全性にも直結します。</strong> Tabby の 2026 年の勧告は SSH 自体ではなく、URL ハンドラー、リンクを開く機能、ドラッグ＆ドロップ、ZMODEM に由来しています <a class="src" href="#s-tabby">[13]</a>。リモートの出力を操作につなげる機能には確認が必要です。</li>
+        <li><strong>コードの所有者が再び重要になっています。</strong> Ghostty は将来の突然の方針転換を防ぐため非営利スポンサーを選びました <a class="src" href="#s-ghostty-np">[2]</a>。Warp は逆の方向で、クライアントを公開し、クラウドエージェントを有料化しました。どちらも正当なモデルです。選択するモデルを理解しましょう。</li>
+        <li><strong>Linux では Wayland が既定です。</strong> Ubuntu 25.10 は GNOME を X11 セッションなしで提供し <a class="src" href="#s-ubuntu">[7]</a>、PuTTY 0.84 は Wayland 対応の改善を掲載しています <a class="src" href="#s-putty">[9]</a>。グローバルホットキーやドロップダウンウィンドウを X11 の手法に依存するツールは別の方法が必要です。</li>
+      </ol>
+      <p>Windows についてもう 1 つ。Microsoft は 2025 年 5 月 27 日に Store の「Remote Desktop」アプリを Windows App に移行し、自分の PC に接続するユーザーには当面 <code>mstsc</code> を利用するよう案内しました <a class="src" href="#s-msrdp">[21]</a>。RDP を起動する接続マネージャーは利用可能なクライアントを把握する必要があります。</p>
+
+      <h2 id="myxterm">MyXterm の位置づけ</h2>
+      <p data-i18n="fact">MyXterm は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）SSH クライアント兼接続マネージャーで、アカウントもテレメトリーもありません。<strong>現行の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名・公証済みで、Windows と Linux ビルドはまだコード未署名です。</strong></p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="ウィンドウ全体を表示：MyXterm のホストページ。フォルダー別のホストカードと PROD、STG タグ。"><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="MyXterm のホストページ：保存済みセッションをカードで表示し、それぞれにユーザー、アドレス、PROD または STG タグを表示。"></a><figcaption>MyXterm のホストページは保存済みセッションをフォルダー別に分類し、環境を文字で表示します。架空のデモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+      <p>ワークステーションの領域に属し、数百～数千ホストを利用するだけでなくネイティブな操作感のターミナルも求める人向けです。現在利用できる機能は次のとおりです。それぞれ一部実装済みです。</p>
+      <ul data-i18n="fact">
+        <li>10,000 件以上を想定した高速検索付きセッションツリー。<code>~/.ssh/config</code>、MobaXterm、PuTTY、SecureCRT からのインポート。</li>
+        <li>変更されたホスト鍵は強制停止の条件。パスワードは OS のキーチェーンへ。</li>
+        <li>ターミナルの横の SFTP、シリアル、Telnet、mosh、複数セッションへの同時入力。</li>
+        <li>RDP は初期状態で内蔵タブに開き、VNC もタブで開きます。</li>
+      </ul>
+      <p data-i18n="fact">未対応の部分：変更領域追跡を備えた GPU レンダラーは未完成なので、純粋な描画速度では上記の高速ターミナルが先行しています。モバイルアプリもプラグインシステムもありません。バージョン 1.0.0 ではセッション・設定のバックアップとパスワードなしのセッション CSV エクスポートを追加しています。初期状態でオフの任意のローカル AI アシスタントは <span class="st st-planned">計画中</span> <span class="id">AI-001</span> です。</p>
+      <p>MyXterm を試すには<a href="/ja/download">ダウンロード</a>するか、<a href="/ja/docs/guides/manage-many-ssh-sessions">数百の SSH セッションを管理する方法</a>、または <a href="/ja/mobaxterm-alternative">MobaXterm</a>、<a href="/ja/termius-alternative">Termius</a>、<a href="/ja/securecrt-alternative">SecureCRT</a>、<a href="/ja/tabby-alternative">Tabby</a> との比較をご覧ください。</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tm-1">
+        <h3 id="faq-tm-1">2026 年に描画速度が一番高いターミナルエミュレーターはどれですか？</h3>
+        <p>正直に言えば 1 つには決められません。Ghostty、kitty、Alacritty、WezTerm はすべて GPU で描画し、通常はシェルやネットワークがボトルネックになるほど高速です。対応 OS と機能で選びましょう。Ghostty と kitty は Windows では動作せず、Alacritty にはタブがなく、WezTerm は最近のタグ付きリリースがありません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tm-2">
+        <h3 id="faq-tm-2">すでに Ghostty や Windows Terminal を使っていても SSH クライアントは必要ですか？</h3>
+        <p>数十台のホストなら不要です。OpenSSH とよく整備された <code>~/.ssh/config</code> で十分です。SFTP、シリアル、Telnet、RDP も必要になり、本番環境を画面上で識別したい、同僚とインベントリを共有したいというときに接続マネージャーが役立ち始めます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tm-3">
+        <h3 id="faq-tm-3">Mac、Windows、Linux 向けに SFTP とシリアルを備えた無料 SSH クライアントはありますか？</h3>
+        <p>はい。Tabby と electerm は無料で MIT ライセンスの成熟した製品です。WindTerm は無料で部分的オープンソース、MyXterm は無料オープンソース（Apache-2.0）です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tm-4">
+        <h3 id="faq-tm-4">AI ターミナルはターミナル出力をクラウドに送信しますか？</h3>
+        <p>ツールと設定によります。Warp のエージェントは有料プランまたは独自のモデルキーを使い、Wave は独自のキーやローカルモデルで動作し、iTerm2 は AI を別の任意プラグインに収めています。本番ホストで AI を使う前に、どのプロバイダーがテキストを受信するか確認してください。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべての出典は 2026 年 12 月 2 日に確認しました。プロジェクトはページ、価格、ライセンスを変更することがあります。選択前に出典を確認してください。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ghostty">Ghostty のリリースノート 1.2.0、1.3.0、1.4.0：<a href="https://ghostty.org/docs/install/release-notes/1-2-0">ghostty.org/docs/install/release-notes/1-2-0</a>、<a href="https://ghostty.org/docs/install/release-notes/1-3-0">1-3-0</a>、<a href="https://ghostty.org/docs/install/release-notes/1-4-0">1-4-0</a></li>
+        <li id="s-ghostty-np">Mitchell Hashimoto、「Ghostty is now non-profit」、2025 年 12 月 3 日：<a href="https://mitchellh.com/writing/ghostty-non-profit">mitchellh.com/writing/ghostty-non-profit</a></li>
+        <li id="s-gh">kitty、Alacritty、WezTerm、electerm、WindTerm、mRemoteNG の GitHub リポジトリ、ライセンス、リリース：<a href="https://github.com/kovidgoyal/kitty/releases">kovidgoyal/kitty</a>、<a href="https://github.com/alacritty/alacritty">alacritty/alacritty</a>、<a href="https://github.com/wezterm/wezterm">wezterm/wezterm</a>、<a href="https://github.com/electerm/electerm/releases">electerm/electerm</a>、<a href="https://github.com/kingToolbox/WindTerm/releases">kingToolbox/WindTerm</a>、<a href="https://github.com/mRemoteNG/mRemoteNG/releases">mRemoteNG/mRemoteNG</a></li>
+        <li id="s-kitty">kitty、バイナリのインストール：<a href="https://sw.kovidgoyal.net/kitty/binary/">sw.kovidgoyal.net/kitty/binary</a></li>
+        <li id="s-wt">Windows Terminal 1.25 のリリースノート：<a href="https://github.com/microsoft/terminal/releases/tag/v1.25.2733.0">github.com/microsoft/terminal/releases/tag/v1.25.2733.0</a></li>
+        <li id="s-wt124">Windows Terminal Preview 1.24 リリース、2025 年 8 月 26 日：<a href="https://devblogs.microsoft.com/commandline/windows-terminal-preview-1-24-release/">devblogs.microsoft.com/commandline/windows-terminal-preview-1-24-release</a></li>
+        <li id="s-ubuntu">OMG! Ubuntu、Ubuntu 25.10 の新機能：<a href="https://www.omgubuntu.co.uk/2025/10/ubuntu-25-10-new-features">omgubuntu.co.uk/2025/10/ubuntu-25-10-new-features</a></li>
+        <li id="s-iterm">iTerm2 のニュース：<a href="https://iterm2.com/news.html">iterm2.com/news.html</a></li>
+        <li id="s-putty">PuTTY の変更履歴（0.83、0.84）：<a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/changes.html">chiark.greenend.org.uk/~sgtatham/putty/changes.html</a></li>
+        <li id="s-crt">VanDyke Software、SecureCRT 9.7 のプレスリリース、2025 年 12 月 9 日：<a href="https://www.vandyke.com/aboutus/news/pressreleases/securecrt/securecrt97.html">vandyke.com/aboutus/news/pressreleases/securecrt/securecrt97.html</a></li>
+        <li id="s-termius">Termius 価格: <a href="https://termius.com/pricing">termius.com/pricing</a></li>
+        <li id="s-moba">MobaXterm Home Edition のダウンロードページと変更履歴：<a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a>、エディション：<a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
+        <li id="s-tabby">Tabby のセキュリティ勧告：<a href="https://github.com/Eugeny/tabby/security/advisories">github.com/Eugeny/tabby/security/advisories</a>、リリース：<a href="https://github.com/Eugeny/tabby/releases">github.com/Eugeny/tabby/releases</a></li>
+        <li id="s-warp-oss">Warp、「Warp is now open-source」、2026 年 4 月 28 日：<a href="https://www.warp.dev/blog/warp-is-now-open-source">warp.dev/blog/warp-is-now-open-source</a></li>
+        <li id="s-itsfoss">It's FOSS、Warp のライセンスについて：<a href="https://itsfoss.com/news/warp-goes-open-source/">itsfoss.com/news/warp-goes-open-source</a></li>
+        <li id="s-warp-login">Warp、「Lifting the login requirement」、2024 年 11 月 22 日：<a href="https://www.warp.dev/blog/lifting-login-requirement">warp.dev/blog/lifting-login-requirement</a></li>
+        <li id="s-warp-price">Warp の価格：<a href="https://www.warp.dev/pricing">warp.dev/pricing</a></li>
+        <li id="s-wave">Wave Terminal リポジトリと README：<a href="https://github.com/wavetermdev/waveterm">github.com/wavetermdev/waveterm</a></li>
+        <li id="s-iterm-plugin" data-i18n="skip">iTerm2, the optional plugin page: <a href="https://iterm2.com/ai-plugin.html">iterm2.com</a></li>
+        <li id="s-openssh">OpenSSH のリリースノート（10.0、10.1）：<a href="https://www.openssh.org/releasenotes.html">openssh.org/releasenotes.html</a></li>
+        <li id="s-msrdp">Microsoft「Windows 用 Remote Desktop アプリを Windows App に置き換え」：<a href="https://techcommunity.microsoft.com/blog/windows-itpro-blog/windows-app-to-replace-remote-desktop-app-for-windows/4390893">techcommunity.microsoft.com/blog/windows-itpro-blog/windows-app-to-replace-remote-desktop-app-for-windows/4390893</a></li>
+        <li id="s-electerm-issue">electerm Issue 3832、2025 年 3 月 9 日作成：<a href="https://github.com/electerm/electerm/issues/3832">github.com/electerm/electerm/issues/3832</a></li>
+        <li id="s-warp-docs">Warp のインストールとシステム要件：<a href="https://docs.warp.dev/getting-started/readme/installation-and-setup">docs.warp.dev/getting-started/readme/installation-and-setup</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/terminals-and-ssh-clients-2026" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/terminals-and-ssh-clients-2026" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/terminals-and-ssh-clients-2026" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/terminals-and-ssh-clients-2026" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/terminals-and-ssh-clients-2026" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/terminals-and-ssh-clients-2026" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/terminals-and-ssh-clients-2026" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/terminals-and-ssh-clients-2026" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/terminals-and-ssh-clients-2026" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/terminals-and-ssh-clients-2026" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/terminals-and-ssh-clients-2026" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/terminals-and-ssh-clients-2026" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/terminals-and-ssh-clients-2026" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Ghostty、kitty、Alacritty、WezTerm、iTerm2、Windows Terminal、Ptyxis、Warp、Wave、PuTTY、SecureCRT、Termius、MobaXterm、Tabby、electerm、WindTerm、Royal TS、Remote Desktop Manager、mRemoteNG、Xshell、Remmina、Ubuntu は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

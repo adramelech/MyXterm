@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ゲートウェイとマルチモニター対応の Mac 向け無料 RDP クライアント</title>
+  <meta name="description" content="Mac 向け無料 RDP クライアントを比較：Windows App、FreeRDP、Royal TSX、MyXterm。Remote Desktop Gateway、複数モニター、SSH タブ横の RDP。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/free-rdp-client-mac">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/free-rdp-client-mac">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/free-rdp-client-mac">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ゲートウェイとマルチモニター対応の Mac 向け無料 RDP クライアント">
+  <meta property="og:description" content="Mac 向け無料 RDP クライアントを比較：Windows App、FreeRDP、Royal TSX、MyXterm。Remote Desktop Gateway、複数モニター、SSH タブ横の RDP。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/free-rdp-client-mac">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ゲートウェイとマルチモニター対応の Mac 向け無料 RDP クライアント">
+  <meta name="twitter:description" content="Mac 向け無料 RDP クライアントを比較：Windows App、FreeRDP、Royal TSX、MyXterm。Remote Desktop Gateway、複数モニター、SSH タブ横の RDP。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "Mac 向け無料 RDP クライアント", "item": "https://myxterm.org/ja/articles/free-rdp-client-mac"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Mac 向け無料 RDP クライアント：Windows App、FreeRDP、SSH セッション横の RDP", "description": "Mac 向け無料 RDP クライアントを比較：Windows App、FreeRDP、Royal TSX、MyXterm。Remote Desktop Gateway、複数モニター、SSH タブ横の RDP。", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Microsoft Remote Desktop for Mac はどうなった？", "acceptedAnswer": {"@type": "Answer", "text": "名称が変わりました。Microsoft のリリースノートでは2024年9月19日公開のバージョン11.0.0以降、macOS の Remote Desktop アプリが Windows App という名称になったと記載されています。"}}, {"@type": "Question", "name": "Mac 版 Windows App は無料ですか？", "acceptedAnswer": {"@type": "Answer", "text": "はい、App Store には無料と記載されています。リモート PC への接続にはサインイン不要ですが、Azure Virtual Desktop、Windows 365、Dev Box には職場または学校のアカウントが必要です。"}}, {"@type": "Question", "name": "Mac 向けのオープンソース RDP クライアントはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "Apache ライセンスの FreeRDP は Homebrew でインストールし、コマンドラインから実行できます。Apache-2.0 の MyXterm はオープンソースの IronRDP ライブラリに基づく RDP タブを内蔵しています。"}}, {"@type": "Question", "name": "MyXterm は Remote Desktop Gateway や Azure Virtual Desktop に対応していますか？", "acceptedAnswer": {"@type": "Answer", "text": "Remote Desktop Gateway：はい。バージョン1.0.0から、ユーザー名とパスワードを受け付けるゲートウェイに対応します。Azure Virtual Desktop：いいえ。Windows App を使ってください。"}}, {"@type": "Question", "name": "MyXterm は Mac の2台のモニターに1つのリモートデスクトップを表示できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。接続したデスクトップ上部の「モニターを使用」を押すか、セッション内でモニターを選びます。それぞれ全画面ウィンドウで表示され、1つを閉じるとデスクトップがタブに戻ります。"}}, {"@type": "Question", "name": "MyXterm の RDP タブは NLA とクリップボードに対応していますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。サーバーが提供する場合は必ずネットワークレベル認証を使用し、テキストとファイルを双方向にコピーできます。両方を Mac から Windows Server 2022 に接続して手動で確認しました。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/free-rdp-client-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/free-rdp-client-mac" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/free-rdp-client-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/free-rdp-client-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/free-rdp-client-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/free-rdp-client-mac" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/free-rdp-client-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/free-rdp-client-mac" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/free-rdp-client-mac" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/free-rdp-client-mac" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/free-rdp-client-mac" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/free-rdp-client-mac" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / Mac 向け無料 RDP クライアント</p>
+      <article class="doc guide">
+      <h1>Mac 向け無料 RDP クライアント：Windows App、FreeRDP、SSH セッション横の RDP</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-04">2026/12/04</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>結論から言うと。</strong> Microsoft の Mac 向け無料 RDP クライアントは Windows App で、Microsoft Remote Desktop for Mac の新しい名称です。Mac App Store で入手でき、Azure Virtual Desktop と Windows 365 に使用するアプリです。FreeRDP は無料オープンソースのコマンドラインの選択肢です。同じく無料オープンソースの MyXterm は SSH ターミナルの隣に RDP をタブで開きます。Remote Desktop Gateway 経由で接続し、複数モニター全体に表示でき、クリップボードと、有効にすればサウンドと共有フォルダーにも対応します。Azure Virtual Desktop はありません。2026年12月26日確認。MyXterm はバージョン1.0.0時点です。</p>
+      </div>
+
+      <p data-i18n="fact">他の製品に関する記述は、出典に掲載したベンダーのページに基づきます。Windows は Microsoft Corporation の商標です。MyXterm は独立したプロジェクトで、Microsoft やここで挙げた他の製品とは関係ありません。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#windows-app">Windows App とは</a></li><li><a href="#free">Mac 向け無料 RDP クライアント</a></li><li><a href="#works">MyXterm の RDP タブ：対応機能</a></li><li><a href="#not">未対応機能</a></li><li><a href="#start">RDP セッションを開く</a></li><li><a href="#which">どれを使うべきか</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="windows-app">Microsoft の Mac 版 Windows App とは</h2>
+      <p data-i18n="fact">Microsoft は Windows App を Azure Virtual Desktop、Windows 365 Cloud PC、Microsoft Dev Box、リモートデスクトップサービス、リモート PC に接続するアプリと説明しており、macOS では5つすべてに対応します <a class="src" href="#s-ms">[1]</a>。Microsoft Remote Desktop for Mac に代わるもので、Microsoft のリリースノートによれば、2024年9月19日公開のバージョン11.0.0以降、macOS 版 Remote Desktop アプリの名称は Windows App です <a class="src" href="#s-ms-new">[2]</a>。同じページと App Store の掲載情報 <a class="src" href="#s-ms-store">[3]</a> によると、次の通りです。</p>
+      <ul data-i18n="fact">
+        <li><strong>価格：</strong>Mac App Store で無料。</li>
+        <li><strong>サインイン：</strong>リモート PC への接続には不要です。クラウドサービスには職場または学校のアカウントが必要で、個人用 Microsoft アカウントではサインインできません。</li>
+        <li><strong>Microsoft が記載する機能：</strong>Remote Desktop Gateway 経由の接続、複数モニター、動的なディスプレイ解像度とスケーリング、フォルダー、クリップボード、オーディオ、マイク、カメラ、ストレージデバイス、プリンターのリダイレクト。</li>
+      </ul>
+      <p>旧アプリが見つからず、Mac 版 Microsoft Remote Desktop の代替を探した多くの人にとって、答えは単に名称変更されたアプリです。このページの残りはオープンソース、App Store 不要、あるいは既に利用する SSH ツールの中にデスクトップを表示するなど、別の選択肢を探す人向けです。</p>
+
+      <h2 id="free">Mac 向け無料 RDP クライアント</h2>
+      <ul data-i18n="fact">
+        <li><strong>Windows App。</strong> Microsoft 製で無料、クローズドソース。上記の機能一覧が最も広範です <a class="src" href="#s-ms">[1]</a> <a class="src" href="#s-ms-store">[3]</a>。</li>
+        <li><strong>FreeRDP。</strong> Apache ライセンス下の無料のリモートデスクトッププロトコル実装です <a class="src" href="#s-freerdp">[4]</a>。Mac では通常 Homebrew から <code>brew install freerdp</code> で入手します。確認時はバージョン3.35.0で、Apple silicon 用のビルド済みパッケージがありました <a class="src" href="#s-brew">[5]</a>。コマンドラインから起動します。</li>
+        <li><strong>Royal TSX。</strong> FreeRDP ベースの RDP にゲートウェイ対応を加え、VNC、SSH なども利用できます。無料版は同時に2接続と1文書を開けます。Single User ライセンスは €65 からです <a class="src" href="#s-royal">[6]</a>。</li>
+        <li><strong>electerm。</strong> 無料オープンソース（MIT）のターミナル兼ファイルマネージャーで、README にはセッションタイプに RDP と VNC が記載されています <a class="src" href="#s-electerm">[7]</a>。</li>
+        <li><strong>MyXterm。</strong> 無料オープンソース（Apache-2.0）で、SSH クライアントのタブに RDP を開きます。詳細は以下の通りです。</li>
+      </ul>
+
+      <h2 id="works">MyXterm の RDP タブ：対応機能</h2>
+      <p data-i18n="fact">MyXterm は当プロジェクトの SSH クライアント兼接続マネージャーです。RDP セッションは SSH ホストと同じサイドバーに保存され、タブに開きます。他のアプリは不要です。最新の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> で、macOS ビルドは署名と公証済みです。以下の各項目は変更履歴 <a class="src" href="#s-mx-log">[9]</a> または機能記録 <a class="src" href="#s-mx-feat">[8]</a> に記載されています。</p>
+      <ul data-i18n="fact">
+        <li><strong>ネットワークレベル認証（NLA）。</strong> サーバーが提供する場合は必ず使用します。セッションごとのオプションで NLA 非対応サーバーを拒否できます。xrdp のように NLA なしの TLS でホストに初回サインインする場合、タブは事前に確認します。旧式の Standard RDP Security は使用しません。</li>
+        <li><strong>証明書の確認。</strong> サーバー証明書はシステムの信頼ストアまたはホストとポートごとに保持したピンと照合します。証明書が変更されていたら完全に停止します。この確認後にのみパスワードを求めます。</li>
+        <li><strong>パスワード。</strong> タブで入力するか、保存済み資格情報を使います。「このパスワードをキーチェーンに記憶」は既定で無効で、NLA サインインに成功した後にのみ macOS キーチェーンに保存します。</li>
+        <li><strong>テキストのクリップボード。</strong> 双方向に対応。<kbd>⌘C</kbd>、<kbd>⌘X</kbd>、<kbd>⌘V</kbd> はリモート側で Ctrl+C、Ctrl+X、Ctrl+V として動作します。リモート側が自動的にコピーしたテキストは手元のクリップボードを置き換えず、タブに「リモートテキストをコピー」が表示されます。</li>
+        <li><strong>ファイルのクリップボード。</strong> PROD と表示されたホストを除き双方向に対応。リモートから小さなファイルをコピーするとクリップボードに入り、大きなものでは「リモートファイルを保存」がタブに表示されます。</li>
+        <li><strong>ディスプレイ。</strong> サーバーが対応する場合はリモートデスクトップがタブのサイズに追従し、非対応の場合は収まるように拡大縮小します。スケーリングされたディスプレイや Retina ディスプレイでは、鮮明な画像と古いサーバー上の大きな文字のどちらかを選べます。</li>
+        <li><strong>Remote Desktop Gateway。</strong> セッションの <q>Remote Desktop Gateway 経由</q> をチェックします。ゲートウェイとコンピューターで共通のサインイン、または個別のサインインが可能です。ユーザー名とパスワードを受け付けるゲートウェイが必要です。<a href="/ja/articles/rd-gateway-client-mac-windows-linux">よくあるエラーを含む手順</a>をご覧ください。</li>
+        <li><strong>複数モニター。</strong> デスクトップの上にある <q>モニターを使用</q> で、Mac の全モニターまたは選択したモニターに全画面ウィンドウを表示します。Windows からはそれぞれ独自のスケールを持つ実際のモニターとして認識されます。<a href="/ja/articles/rdp-multiple-monitors-mac-windows">手順はこちら</a>。</li>
+        <li><strong>サウンド。</strong> セッションで <q>リモートコンピューターのサウンドを再生</q> をチェックするまでは無効です。有効にするとバーにミュートボタンが表示されます。マイクは提供されません。</li>
+        <li><strong>共有フォルダー。</strong> セッションに Mac 上のフォルダーを追加するまでは無効です。リモートコンピューターではドライブとして表示され、<q>変更を許可</q> をチェックしない限り読み取り専用です。初回共有前にはタブが確認し、バーの停止ボタンですぐに終了します。</li>
+        <li><strong>接続中の再接続。</strong> ボタンでサインインカードに戻れます。ロックされた Windows 画面が貼り付けたパスワードを受け付けない場合に役立ちます。リモートコンピューター上のプログラムは動き続けます。</li>
+        <li><strong>キーボード。</strong> クリックでタブにキーボードを渡し、<kbd>⌘;</kbd> で取り戻します。デスクトップ上部のバーに Ctrl+Alt+Del と切断のボタンがあります。</li>
+        <li><strong>識別バー。</strong> ホスト、環境、セッションが NLA を使っているかどうかを常時表示します。PROD と表示されたホストを開くには2回目の操作が必要です。</li>
+      </ul>
+      <p data-i18n="fact">テスト方法：Mac から Windows Server 2022 への NLA 接続を手動で検証し、サインイン、証明書の信頼、デスクトップ、マウスとキー入力、サイズ変更、双方向のテキストおよびファイルのクリップボード、SHA-256 の一致を確認しました <a class="src" href="#s-mx-feat">[8]</a> <a class="src" href="#s-mx-clip">[10]</a> <a class="src" href="#s-mx-lab">[11]</a>。Linux の xrdp には自動テストも実施しています。サウンドと共有フォルダーは Mac から実機1台（Windows 10 バージョン1809）で試しました <a class="src" href="#s-mx-log">[9]</a>。双方向200 MB のコピーは完全に到着し、サウンドは耳ではなくリモートプレーヤーのログで確認しました。この2機能の他の Windows バージョンは未検証です。ゲートウェイは Mac から Windows Server 2022 1台への接続を試しました。複数モニターは Windows 11 上の2台のモニターで試しましたが、Mac では今のところ自動テストのみです。</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows-1-0.png"><img src="/assets/remote/rdp-windows-1-0.png" width="1434" height="952" loading="lazy" decoding="async" alt="Mac 上の MyXterm タブにリモートデスクトップ経由の Windows 11 デスクトップを表示し、その内部で Windows 版 MyXterm を実行しています。"></a><figcaption>Mac 上の MyXterm RDP タブで Windows 11 ラボマシンに接続した様子。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="not">MyXterm の RDP タブの未対応機能</h2>
+      <ul data-i18n="fact">
+        <li><strong>パスワード以外を要求する Remote Desktop Gateway：</strong>ゲートウェイでの Microsoft Entra ID、第2要素、スマートカード、Kerberos は利用できません。</li>
+        <li><strong>Azure Virtual Desktop と Microsoft Entra サインイン：</strong>未実装です。Windows 365 と Microsoft Dev Box も未実装なので、これらには Windows App をお使いください。</li>
+        <li><strong>プリンター、カメラ、マイク、スマートカード：</strong>リダイレクトに非対応。</li>
+        <li><strong>H.264 グラフィックス：</strong>未実装。タブは H.264 なしの RDP グラフィックスパイプライン、または旧式のビットマップ更新を使用します。</li>
+        <li><strong>タブ内での SSH トンネル経由の RDP：</strong>未実装。保存済み SSH セッション経由に設定したセッションは代わりにシステムの RDP アプリで開きます。</li>
+        <li><strong>切断後の自動再接続：</strong>未実装。</li>
+      </ul>
+      <p data-i18n="fact">これらの機能が必要なら、設定 › リモートデスクトップ › RDP クライアントを「システムアプリ」にするか、セッションごとの「開くアプリ」を指定します。MyXterm は同じサイドバーにセッションを保持しつつ Windows App に渡します。渡されるファイルにパスワードは書き込まれません。</p>
+
+      <h2 id="start">Mac の MyXterm で RDP セッションを開く</h2>
+      <ol data-i18n="fact">
+        <li><a href="/ja/download-macos">Mac 版ダウンロードページ</a>から MyXterm をインストールします。</li>
+        <li><kbd>⌘K</kbd> を押して <code>rdp://admin@192.0.2.10</code> のようなアドレスを入力すると一時接続できます。サイドバーに保持するには、ホスト、ポート、ユーザー名を指定した RDP タイプのセッションを作成します。</li>
+        <li>初回接続時には証明書カードを読み、想定したサーバーである場合のみ証明書を信頼します。</li>
+        <li>タブでパスワードを入力します。デスクトップをクリックすると操作でき、<kbd>⌘;</kbd> でキーボードを MyXterm に戻します。</li>
+      </ol>
+
+      <h2 id="which">Mac 向け無料 RDP クライアントの選び方</h2>
+      <ul data-i18n="fact">
+        <li><strong>Azure Virtual Desktop、Windows 365、Dev Box、プリンター、Microsoft Entra ID を使うゲートウェイ：</strong>Windows App。</li>
+        <li><strong>オープンソースでシェルからスクリプト化：</strong>FreeRDP。</li>
+        <li><strong>主に RDP と VNC でチーム内で文書共有：</strong>Royal TSX。無料版では同時に2接続を開けます。</li>
+        <li><strong>ゲートウェイの先や複数モニターも含め、Windows デスクトップと SSH を1つのウィンドウとホスト一覧で管理：</strong>MyXterm。</li>
+      </ul>
+      <p data-i18n="fact">SSH 側については <a href="/ja/ssh-client-mac-linux">Mac と Linux 向け SSH クライアント</a>、さらに<a href="/ja/articles/vnc-client-mac-windows-linux">無料 VNC クライアント</a>、<a href="/ja/articles/mobaxterm-for-mac">Mac 向け MobaXterm 代替比較</a>をご覧ください。</p>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download-macos">Mac 版 MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">現在の対応機能</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-1">
+        <h3 id="faq-rd-1">Microsoft Remote Desktop for Mac はどうなった？</h3>
+        <p>名称が変わりました。Microsoft のリリースノートでは2024年9月19日公開のバージョン11.0.0以降、macOS の Remote Desktop アプリが Windows App という名称になったと記載されています。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-2">
+        <h3 id="faq-rd-2">Mac 版 Windows App は無料ですか？</h3>
+        <p>はい、App Store には無料と記載されています。リモート PC への接続にはサインイン不要ですが、Azure Virtual Desktop、Windows 365、Dev Box には職場または学校のアカウントが必要です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-3">
+        <h3 id="faq-rd-3">Mac 向けのオープンソース RDP クライアントはありますか？</h3>
+        <p>Apache ライセンスの FreeRDP は Homebrew でインストールし、コマンドラインから実行できます。Apache-2.0 の MyXterm はオープンソースの IronRDP ライブラリに基づく RDP タブを内蔵しています。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-4">
+        <h3 id="faq-rd-4">MyXterm は Remote Desktop Gateway や Azure Virtual Desktop に対応していますか？</h3>
+        <p>Remote Desktop Gateway：はい。バージョン1.0.0から、ユーザー名とパスワードを受け付けるゲートウェイに対応します。Azure Virtual Desktop：いいえ。Windows App を使ってください。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-6">
+        <h3 id="faq-rd-6">MyXterm は Mac の2台のモニターに1つのリモートデスクトップを表示できますか？</h3>
+        <p>はい。接続したデスクトップ上部の「モニターを使用」を押すか、セッション内でモニターを選びます。それぞれ全画面ウィンドウで表示され、1つを閉じるとデスクトップがタブに戻ります。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rd-5">
+        <h3 id="faq-rd-5">MyXterm の RDP タブは NLA とクリップボードに対応していますか？</h3>
+        <p>はい。サーバーが提供する場合は必ずネットワークレベル認証を使用し、テキストとファイルを双方向にコピーできます。両方を Mac から Windows Server 2022 に接続して手動で確認しました。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">ベンダーのページは2026年12月26日閲覧。ベンダーはページや価格を変更することがあるため、ここでリンクしたページが基準です。MyXterm の機能はバージョン1.0.0の<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">機能一覧</a>と変更履歴に基づきます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ms">Microsoft Learn、「Windows App とは？」：<a href="https://learn.microsoft.com/en-us/windows-app/overview">learn.microsoft.com/en-us/windows-app/overview</a></li>
+        <li id="s-ms-new">Microsoft Learn、Windows App の新機能、macOS：<a href="https://learn.microsoft.com/en-us/windows-app/whats-new?tabs=macos">learn.microsoft.com/en-us/windows-app/whats-new</a></li>
+        <li id="s-ms-store">Mac App Store の Windows App：<a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com/us/app/windows-app/id1295203466</a></li>
+        <li id="s-freerdp">FreeRDP：<a href="https://www.freerdp.com/">freerdp.com</a></li>
+        <li id="s-brew">Homebrew の freerdp フォーミュラ：<a href="https://formulae.brew.sh/formula/freerdp">formulae.brew.sh/formula/freerdp</a></li>
+        <li id="s-royal">macOS 用 Royal TSX、機能とエディション：<a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a></li>
+        <li id="s-electerm">electerm README：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-mx-feat">MyXterm 機能一覧、PROTO-003、PROTO-103 から PROTO-107：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>。設計記録：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/adr/ADR-0009-rdp-engine.md">ADR-0009</a></li>
+        <li id="s-mx-log">MyXterm の変更履歴：<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+        <li id="s-mx-clip">MyXterm RDP クリップボードのライブテスト、2026年11月29日：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md">docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md</a></li>
+        <li id="s-mx-lab">MyXterm ラボ記録、2026年11月30日：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/free-rdp-client-mac" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/free-rdp-client-mac" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/free-rdp-client-mac" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/free-rdp-client-mac" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/free-rdp-client-mac" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/free-rdp-client-mac" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/free-rdp-client-mac" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/free-rdp-client-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/free-rdp-client-mac" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/free-rdp-client-mac" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/free-rdp-client-mac" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/free-rdp-client-mac" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/free-rdp-client-mac" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden、KeePassXC は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

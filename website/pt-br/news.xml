@@ -89,7 +89,6 @@
 &lt;h3 id=&quot;correções&quot;&gt;Correções&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;macOS e Linux: fechar uma aba enquanto o shell dela ainda estava iniciando podia travar o programa inteiro.&lt;/li&gt;
-&lt;li&gt;Windows portátil: a atualização de dentro do programa o fechava e não mudava nada (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;como-ele-se-compara&quot;&gt;Como ele se compara&lt;/h2&gt;
 &lt;ul&gt;
@@ -99,7 +98,7 @@
 &lt;h2 id=&quot;como-atualizar-da-0-1-x&quot;&gt;Como atualizar da 0.1.x&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;Baixe a 1.0.0 na &lt;a href=&quot;https://myxterm.org/pt-br/download&quot;&gt;página de download&lt;/a&gt;, ou atualize com Homebrew, Scoop ou Chocolatey. A Microsoft Store pode demorar alguns dias a mais.&lt;/li&gt;
-&lt;li&gt;Cópia portátil no Windows: a atualização de dentro do programa deve funcionar agora, mas nenhuma atualização real foi testada. Se nada acontecer, baixe a 1.0.0 você mesmo.&lt;/li&gt;
+&lt;li&gt;Cópia portátil no Windows: a atualização de dentro do programa não funciona na 1.0.0. A &lt;a href=&quot;https://myxterm.org/pt-br/news/myxterm-1-0-1&quot;&gt;1.0.1&lt;/a&gt; corrige isso.&lt;/li&gt;
 &lt;li&gt;Suas sessões e configurações continuam. Depois que a 1.0.0 salvar suas sessões, a 0.1.5 pode não conseguir lê-las.&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;Tínhamos anunciado este release como 0.1.6. Não existe uma 0.1.6.&lt;/p&gt;
@@ -194,6 +193,37 @@
 &lt;li&gt;Vários monitores funcionam no macOS e no Windows, não no Linux. Experimentamos no Windows 11, com dois monitores por esse gateway; no macOS, eles só têm testes automatizados. O computador remoto precisa ter Windows 8.1, Windows Server 2012 R2 ou posterior.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;O MyXterm 1.0.0 está na &lt;a href=&quot;https://myxterm.org/pt-br/download&quot;&gt;página de download&lt;/a&gt;. O seu gateway se comporta de outro jeito? Escreva no &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; ou &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;abra uma issue&lt;/a&gt; com o texto em Detalhes, sem nomes nem endereços. Em geral corrigimos em horas ou dias.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0.1: cópias portáteis no Windows já se atualizam</title>
+    <id>tag:myxterm.org,2026-12-27:pt-br/news/myxterm-1-0-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news/myxterm-1-0-1"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>O MyXterm 1.0.1 corrige a atualização de uma cópia portátil no Windows de dentro do programa. Quem precisa, como atualizar e o que foi testado.</summary>
+    <content type="html">&lt;p&gt;Saiu o MyXterm 1.0.1, no mesmo dia da 1.0.0. O motivo principal é uma falha: uma &lt;strong&gt;cópia portátil no Windows&lt;/strong&gt; não conseguia se atualizar de dentro do programa (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;o-que-estava-errado&quot;&gt;O que estava errado&lt;/h2&gt;
+&lt;p&gt;Você iniciava a atualização, o MyXterm fechava e a versão antiga voltava. O atualizador coloca primeiro os arquivos novos em uma pasta de trabalho e depois os põe no lugar. Ele esvaziava essa pasta antes de cada arquivo, em vez de uma única vez. Assim só sobrava o último, e a atualização parava.&lt;/p&gt;
+&lt;p&gt;Nada se perdeu. O programa continuava na versão antiga, e as sessões e configurações não eram tocadas. Na 1.0.0 escrevemos que isso estava corrigido, mas não tínhamos testado com uma atualização real. Fizemos isso no dia do lançamento e encontramos a falha.&lt;/p&gt;
+&lt;h2 id=&quot;você-precisa-dela&quot;&gt;Você precisa dela?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Sim&lt;/strong&gt;, se você usa o &lt;code&gt;.zip&lt;/code&gt; portátil no Windows.&lt;/li&gt;
+&lt;li&gt;O &lt;code&gt;.msi&lt;/code&gt;, a versão da Microsoft Store, o Scoop, o macOS e o Linux não têm essa falha.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;como-atualizar&quot;&gt;Como atualizar&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Escolha &lt;strong&gt;Ajuda &amp;gt; Verificar atualizações&lt;/strong&gt;. Funciona a partir da 0.1.3, porque quem faz a instalação já é a versão nova.&lt;/li&gt;
+&lt;li&gt;Ou baixe o &lt;code&gt;.zip&lt;/code&gt; na &lt;a href=&quot;https://myxterm.org/pt-br/download&quot;&gt;página de download&lt;/a&gt; e descompacte por cima dos arquivos antigos. Deixe a pasta &lt;code&gt;data&lt;/code&gt; onde está: suas sessões ficam nela.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;também-na-1-0-1&quot;&gt;Também na 1.0.1&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Uma atualização interrompida, por exemplo por falta de energia, é desfeita na próxima inicialização.&lt;/li&gt;
+&lt;li&gt;Uma cópia sem o arquivo &lt;code&gt;MyXterm.portable&lt;/code&gt; continua assim e, por isso, encontra suas sessões.&lt;/li&gt;
+&lt;li&gt;As pastas de equipe recusam uma sessão cujos jump hosts escondam tabulações ou quebras de linha.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;o-que-foi-testado&quot;&gt;O que foi testado&lt;/h2&gt;
+&lt;p&gt;No Windows 11, com uma conta de usuário comum e os pacotes reais, atualizamos cópias da 0.1.3, da 0.1.5 e da 1.0.0. Todos os arquivos eram novos, os dados ficaram intactos, e a versão antiga foi guardada para o caminho de volta. Pen drives com FAT ou exFAT não foram testados. A lista completa está nas &lt;a href=&quot;https://myxterm.org/pt-br/docs/changelog#v1.0.1&quot;&gt;notas de versão&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Obrigado a todos que relatam falhas como esta. A atualização para no seu computador? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Abra uma issue&lt;/a&gt; ou escreva em &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. Normalmente corrigimos em horas ou dias.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>O MyXterm está na Microsoft Store</title>

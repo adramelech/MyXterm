@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>数百の SSH・RDP セッションを管理する方法 | MyXterm</title>
+  <meta name="description" content="名前、フォルダー、環境タグ、ssh_config Include、踏み台、ホスト鍵と機密情報：1,000 ホストでも使える SSH・RDP インベントリの構成。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/docs/guides/manage-many-ssh-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/guides/manage-many-ssh-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/guides/manage-many-ssh-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="数百の SSH・RDP セッションを管理する方法 | MyXterm">
+  <meta property="og:description" content="名前、フォルダー、環境タグ、ssh_config Include、踏み台、ホスト鍵と機密情報：1,000 ホストでも使える SSH・RDP インベントリの構成。">
+  <meta property="og:url" content="https://myxterm.org/ja/docs/guides/manage-many-ssh-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="数百の SSH・RDP セッションを管理する方法 | MyXterm">
+  <meta name="twitter:description" content="名前、フォルダー、環境タグ、ssh_config Include、踏み台、ホスト鍵と機密情報：1,000 ホストでも使える SSH・RDP インベントリの構成。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "ドキュメント", "item": "https://myxterm.org/ja/docs/"}, {"@type": "ListItem", "position": 3, "name": "ガイド", "item": "https://myxterm.org/ja/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "数百の SSH・RDP セッションを管理", "item": "https://myxterm.org/ja/docs/guides/manage-many-ssh-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "数百の SSH・RDP セッションを見失わずに管理する方法", "description": "名前、フォルダー、環境タグ、ssh_config Include、踏み台、ホスト鍵と機密情報：1,000 ホストでも使える SSH・RDP インベントリの構成。", "datePublished": "2026-12-01", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/docs/guides/manage-many-ssh-sessions", "image": "https://myxterm.org/assets/crops/editor-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "数百の SSH 接続を整理する方法は？", "acceptedAnswer": {"@type": "Answer", "text": "正本となるインベントリを 1 つ選び、拠点、役割、環境、番号でホストに名前を付けます。場所はフォルダー、環境はタグで管理し、踏み台ホストと資格情報はセッションまたはフォルダーごとの設定にします。"}}, {"@type": "Question", "name": "~/.ssh/config と GUI 接続マネージャーのどちらを使うべきですか？", "acceptedAnswer": {"@type": "Answer", "text": "すべてのホストが SSH で、チームがテキストとして変更をレビューするなら ~/.ssh/config を使いましょう。一覧に RDP、VNC、シリアル、Telnet が含まれる場合や、検索、環境の識別、インポートが必要なら接続マネージャーを使います。設定ファイルを正本としてインポートするチームも多くあります。"}}, {"@type": "Question", "name": "踏み台ホスト経由で接続する方法は？", "acceptedAnswer": {"@type": "Answer", "text": "ProxyJump を利用します。コマンドラインの ssh -J user@bastion user@target、または ~/.ssh/config 内の ProxyJump 行です。ノート PC が両方のホスト鍵を確認し、秘密鍵を踏み台へコピーする必要はありません。"}}, {"@type": "Question", "name": "SSH でリモートホストの識別情報が変更されたと表示されたらどうすればよいですか？", "acceptedAnswer": {"@type": "Answer", "text": "停止し、コンソールやホストを再構築した人への確認など、別の方法で新しいフィンガープリントを確認します。その後に限り ssh-keygen -R で古い項目を削除して再接続します。"}}, {"@type": "Question", "name": "SSH のパスワードはどこに保管するべきですか？", "acceptedAnswer": {"@type": "Answer", "text": "セッション一覧には保管しません。可能ならエージェントと鍵を使い、パスワードは OS のキーチェーンまたはパスワードマネージャーに保管し、必要なセッションから名前で参照します。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/" aria-current="true">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/docs/guides/manage-many-ssh-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/guides/manage-many-ssh-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/guides/manage-many-ssh-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/manage-many-ssh-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/manage-many-ssh-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/guides/manage-many-ssh-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/guides/manage-many-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/manage-many-ssh-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/docs/guides/manage-many-ssh-sessions" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/docs/guides/manage-many-ssh-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/guides/manage-many-ssh-sessions" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/guides/manage-many-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/docs/">ドキュメント</a> / <a href="/ja/docs/guides/">ガイド</a> / 数百の SSH・RDP セッション管理</p>
+      <article class="doc guide">
+      <h1>数百の SSH・RDP セッションを見失わずに管理する方法</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-01">2026/12/01</time>・<a href="/ja/docs/guides/">すべてのガイド</a></p>
+      <div class="tldr">
+        <p><strong>要点。</strong> ホストの正本となる情報源を 1 つにします。名前の一部で検索できる命名にし、ホストが<em>どこにあるか</em>をフォルダーで、<em>どの環境か</em>をタグで管理します。踏み台ホストは習慣ではなく設定として明記します。インベントリにパスワードを含めず、ホスト鍵の変更は停止の合図として扱ってください。</p>
+      </div>
+
+      <p>最初から 600 件のセッション一覧を設計する人はいません。少しずつ増えるものです。<code>~/.ssh/config</code> に数台のホスト、その後 2019 年に誰かがエクスポートした PuTTY セッションのフォルダー、Windows 用の RDP ファイル、さらに名前の半分が別の言語になっている同僚の MobaXterm エクスポート。追加時にはそれぞれに理由がありました。</p>
+      <p>このガイドは、ツールを問わず、その山を 1,000 ホストになっても使える形に整理するためのものです。例では誰でも使える OpenSSH を利用します。GUI の接続マネージャーでも同じルールが当てはまります。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#truth">単一の正本</a></li><li><a href="#names">名前</a></li><li><a href="#folders">フォルダーとタグ</a></li><li><a href="#include">ssh_config の分割</a></li><li><a href="#jump">踏み台ホスト</a></li><li><a href="#hostkeys">ホスト鍵</a></li><li><a href="#secrets">機密情報</a></li><li><a href="#prod">本番環境の識別</a></li><li><a href="#layout">長く使える構成</a></li><li><a href="#tools">主要ツールの仕組み</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="truth">正本を 1 つに絞る</h2>
+      <p>最悪なのは整理されていない一覧ではありません。きれいに整理されているのに内容が異なる 2 つの一覧です。誰かがファイアウォールを新しい管理アドレスに移し、スプレッドシートを更新したものの SSH 設定を忘れ、次の人が今では別の機器に割り当てられた旧アドレスに接続してしまいます。</p>
+      <p>どのインベントリを正本とするか決め、他はすべてそのコピーにします。</p>
+      <ul>
+        <li><strong>テキスト優先。</strong> <code>~/.ssh/config</code>（または設定断片のリポジトリ）を正本とし、GUI ツールはそこからインポートします。すでに git で変更をレビューしている SSH 専用チーム向けです。</li>
+        <li><strong>マネージャー優先。</strong> 接続マネージャーを正本とし、ファイルが必要な場合にエクスポートします。<code>ssh_config</code> では記述できない RDP、VNC、シリアル、Telnet を含む一覧に適しています。</li>
+        <li><strong>自動生成。</strong> クラウド規模になるとホストを手入力する人はいません。スクリプトが CMDB またはクラウド API からインベントリを生成し、人間は上書き設定のみを追加します。</li>
+      </ul>
+      <p>どの方式を選んでも、ファイルの先頭かチーム Wiki に 1 行で明記します。「ホストの情報源は X。編集はそこで行う。」</p>
+
+      <h2 id="names">検索で見つかるようホストに名前を付ける</h2>
+      <p>数百件を超えると一覧を参照するより検索入力が中心になります。名前もそれに合わせましょう。大半のチームで使えるパターンは<em>拠点、役割、環境、番号</em>です。</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg3-title dg3-desc" viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg3-title">ホスト名の構成</title>
+          <desc id="dg3-desc">ams1-fw-prod-01 という名前を 4 つに分割：拠点 ams1、役割 fw、環境 prod、番号 01。どの部分を入力してもホストを見つけられます。</desc>
+          <text class="dg-big" x="360" y="62" text-anchor="middle" data-i18n="skip">ams1-fw-prod-01</text>
+          <line class="dg-line" x1="209" y1="84" x2="287" y2="84"/>
+          <line class="dg-line" x1="311" y1="84" x2="348" y2="84"/>
+          <line class="dg-prod" x1="373" y1="84" x2="450" y2="84"/>
+          <line class="dg-line" x1="475" y1="84" x2="511" y2="84"/>
+          <text class="dg-head" x="248" y="116" text-anchor="middle">サイト</text>
+          <text class="dg-small" x="248" y="138" text-anchor="middle">データセンターまたは都市</text>
+          <text class="dg-head" x="330" y="116" text-anchor="middle">役割</text>
+          <text class="dg-small" x="330" y="160" text-anchor="middle">fw、sw、db、web</text>
+          <text class="dg-prod-text" x="412" y="116" text-anchor="middle">環境</text>
+          <text class="dg-small" x="412" y="138" text-anchor="middle">prod、stg、lab</text>
+          <text class="dg-head" x="493" y="116" text-anchor="middle">番号</text>
+          <text class="dg-small" x="493" y="160" text-anchor="middle">2 桁</text>
+          <text class="dg-small" x="360" y="196" text-anchor="middle">「ams1 fw」「prod-01」「fw prod」の入力で見つけられます。「new-firewall-2」では有用な情報を得られません。</text>
+        </svg>
+        <figcaption>検索に使う要素で構成した名前。環境は名前とタグの両方に含まれます。</figcaption>
+      </figure>
+      <p>後で議論にならないためのルールをいくつか紹介します。</p>
+      <ul>
+        <li>小文字とハイフンを使い、空白は入れない。どのツール、シェル、ファイル名でも使えます。</li>
+        <li>2 桁の番号にする（<code>1</code> ではなく <code>01</code>）。そうすれば <code>02</code> が <code>10</code> より前に並びます。</li>
+        <li>「new」「old」「test2」や人名は使わない。1 年もすると実態と合わなくなります。</li>
+        <li>実際の DNS 名やアドレスはホスト欄に、わかりやすい名前は名前欄に入れます。名前に 2 つの役割を負わせないようにします。</li>
+        <li>セッション名に資格情報やアカウント名を含めないでください。名前はスクリーンショット、ログ、ウィンドウタイトルに表示されます。</li>
+      </ul>
+
+      <h2 id="folders">フォルダーで場所、タグで属性を管理</h2>
+      <p>フォルダーは単一の階層なので、役割を 1 つに絞ります。大半のチームでは<em>場所</em>です。顧客、次に拠点、必要ならネットワークゾーンという順です。環境はこれらを横断する属性です。同じ拠点には本番機器と検証機器が並ぶため、環境はフォルダー階層ではなくタグ（PROD、STG、LAB）にします。</p>
+      <p>フォルダーは 3 階層で十分です。4 階層目が必要なら名前に情報が足りていません。毎日利用する 20 台のホストにはお気に入りや最近の一覧を使い、上部に置くためにツリーを並べ替えるのはやめましょう。</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="ウィンドウ全体を表示：MyXterm のホストページ。保存済みセッションがカードとして表示され、それぞれにユーザー、アドレス、PROD または STG タグがあります。"><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="MyXterm のホストページ：保存済みセッションをカードで表示し、それぞれにユーザー、アドレス、PROD または STG タグを表示。"></a><figcaption>MyXterm のホストページで拠点ごとのフォルダーと環境タグを利用。架空のデモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="include">Include で長い ssh_config を分割する</h2>
+      <p>OpenSSH は 2016 年 8 月 1 日にリリースされたバージョン 7.3 から <code>Include</code> で他のファイルを読み込めます <a class="src" href="#s-ssh73">[1]</a>。相対パスの起点は <code>~/.ssh</code> で、glob パターンも使えます <a class="src" href="#s-sshconfig">[2]</a>。拠点やチームごとにファイルを分けると差分が小さくなります。</p>
+      <pre><code># ~/.ssh/config
+Include config.d/*.conf
+
+# Defaults go last: for each option, ssh uses the first value it finds.
+Host *
+    ServerAliveInterval 30
+    IdentitiesOnly yes</code></pre>
+      <pre><code># ~/.ssh/config.d/20-ams1.conf
+Host ams1-*
+    User admin
+    ProxyJump ams1-bastion</code></pre>
+      <p>2 つの注意点があります。<code>Include</code> は <code>Host</code> ブロックの外、ファイルの先頭に置きます。ブロック内では取り込んだファイルはそのブロックにしか適用されません。<code>Host *</code> は末尾に置きます。OpenSSH は各オプションで見つかった<em>最初の</em>値を採用するため、先頭の包括的な設定が下の個別設定すべてに無断で優先してしまいます <a class="src" href="#s-sshconfig">[2]</a>。ファイルに番号を付けて（<code>10-bastions.conf</code>、<code>20-ams1.conf</code>）順序を明示します。</p>
+
+      <h2 id="jump">踏み台ホストをセッション設定の一部にする</h2>
+      <p>ホストに到達するのに「まず踏み台に SSH して、もう一度 SSH する」という手順が必要なら、その知識は誰かの手癖に頼っています。代わりにセッションへ記述します。OpenSSH の <code>ProxyJump</code> も 7.3 から利用でき、1 つ以上の踏み台ホストをカンマで区切って順番に経由します <a class="src" href="#s-sshconfig">[2]</a>。</p>
+      <pre><code>ssh -J ops@ams1-bastion admin@ams1-fw-prod-01</code></pre>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg4-title dg4-desc" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg4-title">踏み台ホスト経由の接続</title>
+          <desc id="dg4-desc">ノート PC が踏み台に接続し、その中を通じて対象への接続が行われます。各機器のホスト鍵は個別に確認されます。秘密鍵はノート PC に留まります。</desc>
+          <defs><marker id="dg4-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="40" width="180" height="96" rx="8"/>
+          <text class="dg-head" x="110" y="76" text-anchor="middle">自分のノート PC</text>
+          <text class="dg-small" x="110" y="102" text-anchor="middle">鍵はここに保持</text>
+          <text class="dg-small" x="110" y="122" text-anchor="middle">（エージェントまたは鍵ファイル）</text>
+          <rect class="dg-box" x="270" y="40" width="180" height="96" rx="8"/>
+          <text class="dg-head" x="360" y="76" text-anchor="middle">踏み台ホスト</text>
+          <text class="dg-mono" x="360" y="102" text-anchor="middle" data-i18n="skip">ams1-bastion</text>
+          <text class="dg-mono" x="360" y="122" text-anchor="middle" data-i18n="skip">203.0.113.10</text>
+          <rect class="dg-box" x="520" y="40" width="180" height="96" rx="8"/>
+          <rect class="dg-prod" x="520" y="40" width="180" height="96" rx="8"/>
+          <text class="dg-head" x="610" y="76" text-anchor="middle">接続先</text>
+          <text class="dg-mono" x="610" y="102" text-anchor="middle" data-i18n="skip">ams1-fw-prod-01</text>
+          <text class="dg-prod-text" x="610" y="122" text-anchor="middle">PROD</text>
+          <line class="dg-line" x1="200" y1="76" x2="266" y2="76" marker-end="url(#dg4-ah)"/>
+          <line class="dg-line" x1="450" y1="76" x2="516" y2="76" marker-end="url(#dg4-ah)"/>
+          <path class="dg-dash" d="M110,136 C110,210 610,210 610,140" marker-end="url(#dg4-ah)"/>
+          <text class="dg-ok-text" x="360" y="28" text-anchor="middle">ホスト鍵 1 を確認済み</text>
+          <text class="dg-small" x="360" y="176" text-anchor="middle">内部 SSH セッション、エンドツーエンド</text>
+          <text class="dg-small" x="360" y="240" text-anchor="middle">2 番目の SSH セッションは最初のセッションの内部で動作します。ホスト鍵 2 を確認するのは踏み台ではなくノート PC です。</text>
+          <text class="dg-ok-text" x="610" y="28" text-anchor="middle">ホスト鍵 2 を確認済み</text>
+        </svg>
+        <figcaption>ProxyJump では踏み台はバイトを転送するのみです。ノート PC が両方の機器で認証し、両方のホスト鍵を確認します。</figcaption>
+      </figure>
+      <p>これは踏み台に SSH してから再度 <code>ssh</code> を入力するより、3 つの理由で優れています。秘密鍵を踏み台に置く必要がないこと、ノート PC が対象のホスト鍵を直接確認すること、対象名が踏み台側で名前解決されるため内部 DNS 名が使えることです。エージェントフォワーディング（<code>-A</code>）は 2 段目の接続向けの古い方式で、接続中に踏み台の root 権限を持つ人が自分のエージェントを使用できてしまいます。必要な場合のみ使用してください。</p>
+
+      <h2 id="hostkeys">ホスト鍵の変更を停止の合図として扱う</h2>
+      <p>遅かれ早かれ、次の表示に遭遇します。</p>
+      <pre><code>@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@</code></pre>
+      <p>反射的に <code>ssh-keygen -R hostname</code> を実行して再接続しがちです。多くの場合は平凡な原因です。機器を再インストールしたか、新しい VM に同じアドレスを割り当てたなどです。しかし、この「多くの場合」が問題です。古い鍵を削除する前に、コンソール、ハイパーバイザー、再構築した同僚など、別の方法で新しいフィンガープリントを確認してください。ホスト上では <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> で表示できます。</p>
+      <p>OpenSSH では <code>StrictHostKeyChecking accept-new</code> が自動化向けの妥当な設定です。新しい鍵は保存しますが、変更された鍵は引き続き拒否します <a class="src" href="#s-sshconfig">[2]</a>。<code>StrictHostKeyChecking no</code> は変更された鍵も通すため、本番環境に関わる構成では使用しないでください。</p>
+
+      <h2 id="secrets">機密情報はインベントリに含めない</h2>
+      <p>インベントリはそのままチケットに貼り付けても問題のないものにしましょう。つまり、どのような形式でもパスワードは入れません。可能ならエージェントと鍵を使います。パスワードが必要なら OS のキーチェーンやパスワードマネージャーに保管し、セッションから参照します。</p>
+      <p>共有アカウントには複数セッションから参照できる名前付き資格情報を使い、パスワード更新を 300 回の編集ではなく 1 回にします。Microsoft の Remote Desktop Connection Manager は長年、資格情報プロファイルでこれを実現しています <a class="src" href="#s-rdcman">[3]</a>。利用しているツールにも同様の仕組みがないか確認してください。</p>
+
+      <h2 id="prod">見落とさないよう本番環境を識別する</h2>
+      <p>典型的なミスは特別なものではありません。朝に 12 タブを開き、午後にはステージングだと思っていたタブに再起動コマンドを入力します。赤いタブは役に立ちますが、色覚特性がある場合、スクリーンショットがグレースケールの場合、赤いタブが 6 つある場合は十分ではありません。</p>
+      <ul>
+        <li>目に入る場所、つまりタブタイトル、プロンプト、ウィンドウタイトルに環境を文字で表示します。</li>
+        <li>本番環境への貼り付けでは、少なくとも複数行貼り付けで事前確認を求めるようにします。</li>
+        <li>作業を終えた本番環境のタブは閉じます。放置した PROD タブは時限式の罠のようなものです。</li>
+      </ul>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/editor-dark.png" aria-label="ウィンドウ全体を表示：PROD 環境を選択したセッションエディターとリアルタイム SSH コマンドプレビュー。"><img src="/assets/crops/editor-detail.png" width="680" height="700" loading="lazy" decoding="async" alt="MyXterm の web-eu-01 用セッションエディター：SSH タブ、ホスト 192.0.2.11、ユーザー deploy、SSH 鍵またはエージェントでのサインイン、環境 PROD、下部の SSH コマンドプレビュー。"></a><figcaption>環境はセッションのフィールドで、エディターに同等の ssh コマンドが表示されます。架空のデモデータ。<span class="view-hint">ウィンドウ全体を表示</span></figcaption></figure>
+
+      <h2 id="layout">1,000 ホストでも使える構成</h2>
+      <div class="table-wrap" role="region" aria-label="推奨するインベントリ構成" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">項目</th><th scope="col">推奨</th><th scope="col">例</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">正本</th><td data-label="推奨">インベントリの正本は 1 つ。他はすべてそこから生成・インポート</td><td data-label="例">「ホスト情報は CMDB のエクスポートから取得。編集は CMDB で」</td></tr>
+            <tr><th scope="row">名前</th><td data-label="推奨">拠点、役割、環境、番号。小文字とハイフン</td><td data-label="例"><code>fra2-db-stg-03</code></td></tr>
+            <tr><th scope="row">フォルダー</th><td data-label="推奨">場所のみ、最大 3 階層</td><td data-label="例">顧客 A / FRA2 / DMZ</td></tr>
+            <tr><th scope="row">環境</th><td data-label="推奨">フォルダーではなく文字で表示するタグ</td><td data-label="例">PROD、STG、LAB</td></tr>
+            <tr><th scope="row">踏み台ホスト</th><td data-label="推奨">セッションやフォルダーの設定とし、手動の 2 段目接続はしない</td><td data-label="例"><code>ProxyJump ams1-bastion</code></td></tr>
+            <tr><th scope="row">資格情報</th><td data-label="推奨">鍵とエージェントを優先。パスワードはキーチェーンに保管し、名前で参照</td><td data-label="例">140 セッションから利用する「lab-admin」</td></tr>
+            <tr><th scope="row">ホスト鍵</th><td data-label="推奨">鍵が変わったら接続を停止し、新しいフィンガープリントを帯域外で確認</td><td data-label="例"><code>StrictHostKeyChecking accept-new</code></td></tr>
+            <tr><th scope="row">整理</th><td data-label="推奨">四半期に一度、誰も接続しなかった項目を削除</td><td data-label="例">廃止した VM、古い検証環境の範囲</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="tools">主要ツールによるフォルダー管理、インポート、パスワードの扱い</h2>
+      <p>上記のルールはどのツールでも使えますが、ツールによって簡単なものと面倒なものがあります。1,000 ホストを登録する前に、一覧の整理方法、ホストの入出力、パスワードの保管場所という 3 点をチェックしてください。各ベンダーの公式ページには次のように記載されています。</p>
+      <p data-i18n="fact" class="small muted"><a href="#sources">出典</a>の日付に確認しました。ダッシュは確認したページに記載がないことを示し、機能がないことを意味するものではありません。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="SSH クライアントと接続マネージャーによるセッション整理、ホストのインポート、パスワード保存の比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">ツール</th><th scope="col">一覧の整理</th><th scope="col">ホストの入出力</th><th scope="col">パスワードと資格情報</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/ja/putty-alternative">PuTTY</a></th><td data-label="整理方法">Windows のレジストリまたは Unix の <code>~/.putty</code> にセッションを保存 <a class="src" href="#s-putty-faq">[4]</a>。多数の保存済みセッションの扱いを改善する機能は要望一覧にあります <a class="src" href="#s-putty-wish">[5]</a></td><td data-label="入出力">Windows ではセッションは 1 つのレジストリキーの配下に保存され <a class="src" href="#s-putty-ch4">[6]</a>、<code>reg export</code> でファイルに保存できます</td><td data-label="パスワード">パスワードは意図的に記憶しません <a class="src" href="#s-putty-faq">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/mobaxterm-alternative">MobaXterm</a></th><td data-label="整理方法">フォルダー内のセッション。無料 Home 版は最大 12 件まで <a class="src" href="#s-moba">[7]</a></td><td data-label="入出力"><code>.mxtsessions</code> エクスポートまたは <code>MobaXterm.ini</code> に保存（MyXterm のインポーターが読み込む形式）</td><td data-label="パスワード">保存済みパスワードをマスターパスワードで保護 <a class="src" href="#s-moba">[7]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/securecrt-alternative">SecureCRT</a></th><td data-label="整理方法">フォルダー内のセッション。<code>Config</code> フォルダー内でセッションごとに 1 ファイル</td><td data-label="入出力">設定の XML エクスポート（MyXterm のインポーターが読み込む形式）</td><td data-label="パスワード">-</td></tr>
+            <tr><th scope="row"><a href="/ja/xshell-alternative">Xshell</a></th><td data-label="整理方法">Sessions ダイアログのフォルダーとツリービュー <a class="src" href="#s-xshell">[8]</a></td><td data-label="入出力">セッションのインポートとエクスポート <a class="src" href="#s-xshell">[8]</a></td><td data-label="パスワード">鍵のインポート・エクスポートを備える鍵ウィザードと Xagent エージェント <a class="src" href="#s-xshell">[8]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/termius-alternative">Termius</a></th><td data-label="整理方法">-</td><td data-label="入出力">Pro プランではモバイルとデスクトップ間で同期 <a class="src" href="#s-termius">[9]</a></td><td data-label="パスワード">無料プランのローカル保管庫、Pro の個人用クラウド保管庫、Team と Business のチーム保管庫。エンドツーエンド暗号化と説明されています <a class="src" href="#s-termius">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/royal-ts-alternative">Royal TS / TSX</a></th><td data-label="整理方法">フォルダー付きドキュメント、Windows・macOS・モバイルの各アプリ間で相互利用可能 <a class="src" href="#s-royal">[10]</a></td><td data-label="入出力">ネットワーク共有、クラウドストレージ、Royal Server 経由で個人の資格情報なしに接続一覧を共有 <a class="src" href="#s-royal">[10]</a></td><td data-label="パスワード">内蔵資格情報、フォルダーからの継承、LastPass と KeePass の連携 <a class="src" href="#s-royal">[10]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/remote-desktop-manager-alternative">Remote Desktop Manager</a></th><td data-label="整理方法">チーム向けのアクセス制御付き接続共有 <a class="src" href="#s-rdm">[11]</a></td><td data-label="入出力">-</td><td data-label="パスワード">内蔵パスワード管理、KeePass、Bitwarden、1Password、Keeper など <a class="src" href="#s-rdm">[11]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/mremoteng-alternative">mRemoteNG</a></th><td data-label="整理方法">-</td><td data-label="入出力">独自の XML・CSV ファイル、Active Directory、nmap ポートスキャンからのインポート。XML・CSV へのエクスポート <a class="src" href="#s-mrem-import">[12]</a></td><td data-label="パスワード">既知の問題ページによると、SSH は同梱の PuTTY を起動するコマンドラインでパスワードを渡します <a class="src" href="#s-mrem-issues">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/tabby-alternative">Tabby</a></th><td data-label="整理方法">踏み台ホストを自動処理する SSH 接続マネージャー <a class="src" href="#s-tabby">[14]</a></td><td data-label="入出力">-</td><td data-label="パスワード">SSH の機密情報と設定の統合暗号化コンテナー <a class="src" href="#s-tabby">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/ja/windterm-alternative">WindTerm</a></th><td data-label="整理方法">-</td><td data-label="入出力">README にインポーターの記載なし <a class="src" href="#s-windterm">[15]</a></td><td data-label="パスワード">-</td></tr>
+            <tr><th scope="row"><a href="/ja/electerm-alternative">electerm</a></th><td data-label="整理方法">ブックマーク <a class="src" href="#s-electerm">[16]</a></td><td data-label="入出力">ブックマークと設定を GitHub または Gitee の非公開 gist、WebDAV、独自サーバー、electerm cloud に同期 <a class="src" href="#s-electerm">[16]</a></td><td data-label="パスワード">-</td></tr>
+            <tr><th scope="row"><a href="/ja/remmina-alternative">Remmina</a></th><td data-label="整理方法">Linux 上の RDP、VNC、SPICE、X2Go、SSH 接続プロファイル <a class="src" href="#s-remmina">[17]</a></td><td data-label="入出力">-</td><td data-label="パスワード">-</td></tr>
+            <tr><th scope="row">Remote Desktop Connection Manager</th><td data-label="整理方法">Windows サーバーのグループ、RDP のみ <a class="src" href="#s-rdcman">[3]</a></td><td data-label="入出力">-</td><td data-label="パスワード">多数のサーバーで共有する資格情報プロファイル。保存済みパスワードは Windows の資格情報または証明書で暗号化 <a class="src" href="#s-rdcman">[3]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">注目すべきパターンは 2 つです。チーム向けツール（Royal TS、Remote Desktop Manager、Termius の有料プラン）はインベントリをサーバーや共有ファイルに置いて「単一の正本」の問題を解決し、個人向けツールはユーザーに任せます。また、機密情報の扱いは明確に分かれます。保存しないもの（PuTTY）、独自の暗号化ストアに保存するもの、パスワードマネージャーに任せるものです。どれを使っていても、インベントリ移行にパスワードが含まれるか確認してください。通常は含めるべきではありません。対応 OS、価格、ライセンスについては<a href="/ja/alternatives">詳細比較</a>をご覧ください。</p>
+
+      <h2 id="myxterm">MyXterm での扱い</h2>
+      <p data-i18n="fact">MyXterm は macOS、Linux、Windows 向けの無料オープンソース（Apache-2.0）接続マネージャー兼ターミナルです。<strong>現行の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名・公証済みで、Windows と Linux ビルドにはまだコード署名がありません。</strong> 上記の考え方に対応する現行機能は次のとおりです。</p>
+      <ul data-i18n="fact">
+        <li>フォルダー、お気に入り、アイコン、環境ラベル、保存済み検索付きのセッションツリー。順序は手動設定できます。フォルダーの既定値はまだありません。</li>
+        <li><code>~/.ssh/config</code> のインポートは ssh と同じようにホストごとに解決します。接続経路を確実に読み取れないホストは除外して名前を表示し、踏み台なしでインポートすることはありません。MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm など、および CSV テーブルからのインポート。</li>
+        <li>各ホップのホスト鍵を確認する踏み台ホストチェーン。ホスト鍵の変更は強制停止の条件です。</li>
+        <li>複数セッションが共有する名前付き資格情報を OS のキーチェーンに保存。</li>
+        <li>すべてのペインに識別バーがあり、PROD で改行を含む貼り付けの前に確認する貼り付けガード。</li>
+        <li>ツリーに最終接続日と結果を表示し、不要になった項目を見つけられます。</li>
+        <li>エクスポート形式が公開されていない Royal TS と Remote Desktop Manager 向けインポーターはありません。CSV テーブル経由でホストを移行します。<q>多数のセッションを追加…</q>で貼り付けた一覧や <code>10.0.0.1-20</code> のような範囲からセッションを作成できます。</li>
+      </ul>
+      <p>接続マネージャーの基本については「<a href="/ja/articles/what-is-a-connection-manager">接続マネージャーとは？</a>」をご覧ください。ネットワーク機器には特有の課題があります：<a href="/ja/docs/guides/network-engineer-ssh-serial-telnet">シリアル、Telnet、一括コマンド</a>。</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-1">
+        <h3 id="faq-manage-1">数百の SSH 接続を整理する方法は？</h3>
+        <p>正本となるインベントリを 1 つ選び、拠点、役割、環境、番号でホストに名前を付けます。場所はフォルダー、環境はタグで管理し、踏み台ホストと資格情報はセッションまたはフォルダーごとの設定にします。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-2">
+        <h3 id="faq-manage-2">~/.ssh/config と GUI 接続マネージャーのどちらを使うべきですか？</h3>
+        <p>すべてのホストが SSH で、チームがテキストとして変更をレビューするなら ~/.ssh/config を使いましょう。一覧に RDP、VNC、シリアル、Telnet が含まれる場合や、検索、環境の識別、インポートが必要なら接続マネージャーを使います。設定ファイルを正本としてインポートするチームも多くあります。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-3">
+        <h3 id="faq-manage-3">踏み台ホスト経由で接続する方法は？</h3>
+        <p>ProxyJump を利用します。コマンドラインの ssh -J user@bastion user@target、または ~/.ssh/config 内の ProxyJump 行です。ノート PC が両方のホスト鍵を確認し、秘密鍵を踏み台へコピーする必要はありません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-4">
+        <h3 id="faq-manage-4">SSH でリモートホストの識別情報が変更されたと表示されたらどうすればよいですか？</h3>
+        <p>停止し、コンソールやホストを再構築した人への確認など、別の方法で新しいフィンガープリントを確認します。その後に限り ssh-keygen -R で古い項目を削除して再接続します。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-5">
+        <h3 id="faq-manage-5">SSH のパスワードはどこに保管するべきですか？</h3>
+        <p>セッション一覧には保管しません。可能ならエージェントと鍵を使い、パスワードは OS のキーチェーンまたはパスワードマネージャーに保管し、必要なセッションから名前で参照します。</p>
+      </section>
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">出典 1～3 は 2026 年 12 月 1 日、その他は各記載の日付に確認しました。MyXterm 側の記載はバージョン 1.0.0 のものです。<a href="/ja/docs/features">ID 別の機能状況</a>で各機能の実装状況を確認できます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ssh73">OpenSSH 7.3 のリリースノート（Include、ProxyJump）：<a href="https://www.openssh.org/txt/release-7.3">openssh.org/txt/release-7.3</a></li>
+        <li id="s-sshconfig">OpenSSH <code>ssh_config(5)</code>：<a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-rdcman">Microsoft Sysinternals の Remote Desktop Connection Manager：<a href="https://learn.microsoft.com/en-us/sysinternals/downloads/rdcman">learn.microsoft.com/en-us/sysinternals/downloads/rdcman</a></li>
+        <li id="s-putty-faq">PuTTY FAQ、A.2.2（パスワード）と A.5.2（保存場所）、2026 年 11 月 28 日確認：<a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
+        <li id="s-putty-wish">PuTTY の要望一覧（many-sessions）、2026 年 11 月 28 日確認：<a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/wishlist/">chiark.greenend.org.uk/~sgtatham/putty/wishlist</a></li>
+        <li id="s-putty-ch4">PuTTY マニュアル、§4.1.2（レジストリ内の保存済みセッション）、2026 年 11 月 28 日確認：<a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+        <li id="s-moba">MobaXterm のダウンロードとエディション、2026 年 11 月 27 日確認：<a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
+        <li id="s-xshell">Xshell の機能と仕様、2026 年 11 月 28 日確認：<a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a></li>
+        <li id="s-termius">Termius のホーム・価格ページ、2026 年 11 月 28 日確認：<a href="https://termius.com/">termius.com</a>、<a href="https://termius.com/pricing">termius.com/pricing</a></li>
+        <li id="s-royal">Windows 用 Royal TS の機能とエディション、2026 年 11 月 28 日確認：<a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a></li>
+        <li id="s-rdm">Remote Desktop Manager の製品ページ、2026 年 11 月 28 日確認：<a href="https://devolutions.net/remote-desktop-manager/">devolutions.net/remote-desktop-manager</a></li>
+        <li id="s-mrem-import">mRemoteNG のドキュメント、インポートとエクスポート、2026 年 12 月 1 日確認：<a href="https://mremoteng.readthedocs.io/en/latest/user_interface/import_export.html">mremoteng.readthedocs.io/en/latest/user_interface/import_export.html</a></li>
+        <li id="s-mrem-issues">mRemoteNG のドキュメント、既知の問題、2026 年 12 月 1 日確認：<a href="https://mremoteng.readthedocs.io/en/latest/known_issues.html">mremoteng.readthedocs.io/en/latest/known_issues.html</a></li>
+        <li id="s-tabby">Tabby リポジトリと README、2026 年 12 月 2 日確認：<a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-windterm">WindTerm リポジトリと README、2026 年 12 月 2 日確認：<a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-electerm">electerm リポジトリと README、2026 年 12 月 1 日確認：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-remmina">Remmina リポジトリと README、2026 年 12 月 1 日確認：<a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a></li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/docs/guides/manage-many-ssh-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/guides/manage-many-ssh-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/guides/manage-many-ssh-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/guides/manage-many-ssh-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/guides/manage-many-ssh-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/guides/manage-many-ssh-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/guides/manage-many-ssh-sessions" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/docs/guides/manage-many-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/guides/manage-many-ssh-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/guides/manage-many-ssh-sessions" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/docs/guides/manage-many-ssh-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/guides/manage-many-ssh-sessions" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/guides/manage-many-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>PuTTY、Termius、Tabby、SecureCRT、Xshell、Royal TS、Remote Desktop Manager、mRemoteNG、Remmina、WindTerm、electerm、Windows Terminal は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

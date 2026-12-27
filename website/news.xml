@@ -89,7 +89,6 @@
 &lt;h3 id=&quot;fixed&quot;&gt;Fixed&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;macOS and Linux: closing a tab while its shell was still starting could freeze the whole program.&lt;/li&gt;
-&lt;li&gt;Windows portable: the update from inside the program closed it and changed nothing (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;how-it-compares&quot;&gt;How it compares&lt;/h2&gt;
 &lt;ul&gt;
@@ -99,7 +98,7 @@
 &lt;h2 id=&quot;how-to-update-from-0-1-x&quot;&gt;How to update from 0.1.x&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;Take 1.0.0 from the &lt;a href=&quot;https://myxterm.org/download&quot;&gt;download page&lt;/a&gt;, or update with Homebrew, Scoop or Chocolatey. The Microsoft Store can take some days longer.&lt;/li&gt;
-&lt;li&gt;Portable copy on Windows: the update from inside the program should work now, but no real update was tried. If nothing happens, download 1.0.0 yourself.&lt;/li&gt;
+&lt;li&gt;Portable copy on Windows: the update from inside the program doesn&#x27;t work in 1.0.0. &lt;a href=&quot;https://myxterm.org/news/myxterm-1-0-1&quot;&gt;1.0.1&lt;/a&gt; repairs it.&lt;/li&gt;
 &lt;li&gt;Your sessions and settings stay. After 1.0.0 has saved your sessions, 0.1.5 may not be able to read them.&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;We had announced this release as 0.1.6. There is no 0.1.6.&lt;/p&gt;
@@ -194,6 +193,37 @@
 &lt;li&gt;Several monitors work on macOS and Windows, not on Linux. We tried them on Windows 11, with two monitors through that gateway; on macOS they have automated tests only. The remote computer must be Windows 8.1, Windows Server 2012 R2 or later.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;MyXterm 1.0.0 is on the &lt;a href=&quot;https://myxterm.org/download&quot;&gt;download page&lt;/a&gt;. Your gateway behaves differently? Write in &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; or &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;open an issue&lt;/a&gt; with the text under Details, without names and addresses. We usually fix in hours to days.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0.1: portable copies on Windows can update themselves</title>
+    <id>tag:myxterm.org,2026-12-27:news/myxterm-1-0-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/news/myxterm-1-0-1"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0.1 repairs the update of a portable copy on Windows from inside the program. Who needs it, how to update, and what was tested.</summary>
+    <content type="html">&lt;p&gt;MyXterm 1.0.1 is out, one release after 1.0.0 on the same day. It is mainly for one fault: a &lt;strong&gt;portable copy on Windows&lt;/strong&gt; could not update itself from inside the program (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;what-was-wrong&quot;&gt;What was wrong&lt;/h2&gt;
+&lt;p&gt;You pressed update, MyXterm closed, and the old version came back. The updater puts the new files into a work folder first and then swaps them in. It emptied that folder before every file instead of once, so only the last file was left, and the update stopped.&lt;/p&gt;
+&lt;p&gt;Nothing was lost. The program stayed at the old version, and sessions and settings weren&#x27;t touched. We had written in 1.0.0 that this was repaired, but we had not tried it with a real update. We found it on the day of the release, when we did.&lt;/p&gt;
+&lt;h2 id=&quot;do-you-need-it&quot;&gt;Do you need it?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Yes&lt;/strong&gt;, if you use the portable &lt;code&gt;.zip&lt;/code&gt; on Windows.&lt;/li&gt;
+&lt;li&gt;The &lt;code&gt;.msi&lt;/code&gt;, the Microsoft Store version, Scoop, macOS and Linux don&#x27;t have this fault.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;how-to-update&quot;&gt;How to update&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Choose &lt;strong&gt;Help &amp;gt; Check for updates&lt;/strong&gt;. This works from 0.1.3 and later, because the new version does the installing.&lt;/li&gt;
+&lt;li&gt;Or take the &lt;code&gt;.zip&lt;/code&gt; from the &lt;a href=&quot;https://myxterm.org/download&quot;&gt;download page&lt;/a&gt; and unpack it over the old files. Leave the &lt;code&gt;data&lt;/code&gt; folder where it is: your sessions are in it.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;also-in-1-0-1&quot;&gt;Also in 1.0.1&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;An update that is cut off, for example by a power loss, is undone at the next start.&lt;/li&gt;
+&lt;li&gt;A copy without the &lt;code&gt;MyXterm.portable&lt;/code&gt; file stays that way, so it finds its sessions.&lt;/li&gt;
+&lt;li&gt;Team folders refuse a session whose jump hosts hide tabs or line breaks.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;what-was-tested&quot;&gt;What was tested&lt;/h2&gt;
+&lt;p&gt;On Windows 11, with an ordinary user account and the real packages, we updated copies of 0.1.3, 0.1.5 and 1.0.0. All files were new, the data was untouched, and the old version was kept for the way back. USB sticks with FAT or exFAT were not tried. The full list is in the &lt;a href=&quot;https://myxterm.org/docs/changelog#v1.0.1&quot;&gt;release notes&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Thank you to everybody who reports faults like this one. Does the update stop on your computer? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Open an issue&lt;/a&gt; or write in &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. We usually fix in hours to days.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>MyXterm is in the Microsoft Store</title>

@@ -366,6 +366,17 @@ pages = ["index"]
 src = '''Session tree, SSH terminal and Files panel in one window, with the server's CPU, memory, disk and network at the bottom. The pictures on this page show invented hosts and test machines. <span class="view-hint">View full window</span>'''
 tgt = '''Arborescence des sessions, terminal SSH et panneau Files dans une seule fenêtre, avec le processeur, la mémoire, le disque et le réseau du serveur en bas. Les images de cette page montrent des hôtes fictifs et des machines de test. <span class="view-hint">Voir toute la fenêtre</span>'''
 
+[segments.0b3ba967e040]
+pages = ["index"]
+src = "See everything in one video"
+tgt = "Tout voir en une vidéo"
+
+[segments.bb3d0b2e208a]
+pages = ["index"]
+fact = true
+src = '''SSH, files, remote desktops, tmux, containers, Proxmox and network tools, shown in the running program. The player is YouTube's and loads only when you press play (<a href="/privacy#site">privacy</a>).'''
+tgt = '''SSH, fichiers, bureaux à distance, tmux, conteneurs, Proxmox et outils réseau, montrés dans le programme en marche. Le lecteur est celui de YouTube et ne se charge que lorsque vous lancez la lecture (<a href="/privacy#site">confidentialité</a>).'''
+
 [segments.577acc96aaab]
 pages = ["index"]
 fact = true
@@ -7683,11 +7694,11 @@ pages = ["faq"]
 src = '''<a href="/download">Download</a> · <a href="/mobaxterm-alternative">MyXterm vs MobaXterm</a> · <a href="/docs/security">Security model</a>'''
 tgt = '''<a href="/download">Télécharger</a> · <a href="/mobaxterm-alternative">MyXterm ou MobaXterm</a> · <a href="/docs/security">Modèle de sécurité</a>'''
 
-[segments.393d948c4772]
+[segments.9c3865c6eba9]
 pages = ["faq"]
 fact = true
-src = "Yes. MyXterm 1.0 is the stable release and complete for daily work on macOS, Windows and Linux; v1.0.0 came out on 27 December 2026. Every change to the program is tested in CI on the three systems, with about 4,900 automated tests (4,600 on Windows). The main functions were tried by hand on macOS, Windows 11 and Linux, and most of what is new on Windows 11. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. No third-party security audit has been done. What MyXterm can do lists every function, and the release notes list the known limitations."
-tgt = "Oui. MyXterm 1.0 est la version stable, complète pour le travail quotidien sur macOS, Windows et Linux ; v1.0.0 est sortie le 27 décembre 2026. Chaque modification du programme est testée en CI sur les trois systèmes, avec environ 4 900 tests automatisés (4 600 sous Windows). Les fonctions principales ont été essayées à la main sous macOS, Windows 11 et Linux, et la plupart des nouveautés sous Windows 11. Les builds macOS sont signés et notarisés ; les builds Windows et Linux ne sont pas encore signés, donc Windows SmartScreen affiche un avertissement. Aucun audit de sécurité tiers n’a été réalisé. Ce que MyXterm sait faire liste toutes les fonctions, et les notes de version listent les limites connues."
+src = "Yes. MyXterm 1.0 is the stable release and complete for daily work on macOS, Windows and Linux. Every change to the program is tested in CI on the three systems, with about 4,900 automated tests (4,600 on Windows). The main functions were tried by hand on macOS, Windows 11 and Linux, and most of what is new on Windows 11. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. No third-party security audit has been done. What MyXterm can do lists every function, and the release notes list the known limitations."
+tgt = "Oui. MyXterm 1.0 est la version stable, complète pour le travail quotidien sur macOS, Windows et Linux. Chaque modification du programme est testée en CI sur les trois systèmes, avec environ 4 900 tests automatisés (4 600 sous Windows). Les fonctions principales ont été essayées à la main sous macOS, Windows 11 et Linux, et la plupart des nouveautés sous Windows 11. Les builds macOS sont signés et notarisés ; les builds Windows et Linux ne sont pas encore signés, donc Windows SmartScreen affiche un avertissement. Aucun audit de sécurité tiers n’a été réalisé. Ce que MyXterm sait faire liste toutes les fonctions, et les notes de version listent les limites connues."
 
 [segments.84dd0a51a832]
 pages = ["faq"]
@@ -8294,11 +8305,17 @@ fact = true
 src = '''<strong>Proxmox:</strong> <a href="/articles/proxmox-client-mac-windows-linux">the virtual machines and containers of a server</a>: state, start, shut down, and a session to one'''
 tgt = '''<strong>Proxmox :</strong> <a href="/articles/proxmox-client-mac-windows-linux">les machines virtuelles et les conteneurs d’un serveur</a> : état, démarrer, éteindre, et une session vers l’un d’eux'''
 
-[segments.c2cfc23ecb90]
+[segments.263cf9b6745a]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>Fixes:</strong> updates of portable copies on Windows (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>), Alt shortcuts in nano and emacs (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>), jump hosts that sign in with their own key (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), closing a pane in a dense split (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>), Cyrillic names from MobaXterm (<a href="https://github.com/adramelech/MyXterm/issues/431">#431</a>), TurboVNC servers without a certificate (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>)'''
-tgt = '''<strong>Corrections :</strong> mises à jour des copies portables sous Windows (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>), raccourcis Alt dans nano et emacs (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>), hôtes de rebond qui s’authentifient avec leur propre clé (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), fermeture d’un volet dans une division dense (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>), noms en cyrillique depuis MobaXterm (<a href="https://github.com/adramelech/MyXterm/issues/431">#431</a>), serveurs TurboVNC sans certificat (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>)'''
+src = '''<strong>Fixes:</strong> Alt shortcuts in nano and emacs (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>), jump hosts that sign in with their own key (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), closing a pane in a dense split (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>), Cyrillic names from MobaXterm (<a href="https://github.com/adramelech/MyXterm/issues/431">#431</a>), TurboVNC servers without a certificate (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>)'''
+tgt = '''<strong>Corrections :</strong> raccourcis Alt dans nano et emacs (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>), hôtes de rebond qui s’authentifient avec leur propre clé (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), fermeture d’un volet dans une division dense (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>), noms en cyrillique depuis MobaXterm (<a href="https://github.com/adramelech/MyXterm/issues/431">#431</a>), serveurs TurboVNC sans certificat (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>)'''
+
+[segments.6ab4366f9b7a]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Since 1.0.1:</strong> the update of a portable copy on Windows from inside the program (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>)'''
+tgt = '''<strong>Depuis la 1.0.1 :</strong> la mise à jour d’une copie portable sous Windows depuis le programme (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>)'''
 
 [segments.504de322c9ef]
 pages = ["roadmap"]
@@ -8871,17 +8888,23 @@ pages = ["privacy"]
 src = "This website"
 tgt = "Ce site"
 
-[segments.29ed20aef168]
+[segments.71819403c91d]
 pages = ["privacy"]
 fact = true
-src = '''<strong>What comes from other sites.</strong> Every page, stylesheet, image and script is served from <code>myxterm.org</code> itself, except Google's scripts (see <a href="#analytics">Google Analytics</a>), Cloudflare's analytics script and the GitHub release list (below).'''
-tgt = '''<strong>Ce qui vient d’autres sites.</strong> Chaque page, feuille de style, image et script est servi depuis <code>myxterm.org</code> même, sauf les scripts de Google (voir <a href="#analytics">Google Analytics</a>), le script d’analyse de Cloudflare et la liste des versions de GitHub (voir plus bas).'''
+src = '''<strong>What comes from other sites.</strong> Every page, stylesheet, image and script is served from <code>myxterm.org</code> itself, except Google's scripts (see <a href="#analytics">Google Analytics</a>), Cloudflare's analytics script and the GitHub release list (below). The player of the home page's video comes from YouTube, and only if you press play (below).'''
+tgt = '''<strong>Ce qui vient d’autres sites.</strong> Chaque page, feuille de style, image et script est servi depuis <code>myxterm.org</code> même, sauf les scripts de Google (voir <a href="#analytics">Google Analytics</a>), le script d’analyse de Cloudflare et la liste des versions de GitHub (voir plus bas). Le lecteur de la vidéo de la page d’accueil vient de YouTube, et seulement si vous lancez la lecture (voir plus bas).'''
 
-[segments.327cf26e36cf]
+[segments.ff8ec969d41e]
 pages = ["privacy"]
 fact = true
-src = '''<strong>Apart from Google Tag Manager, Google Analytics and Cloudflare Web Analytics, the only third-party request</strong> is made by your browser on the <a href="/download">download</a> page, the download pages for <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> and <a href="/download-linux">Linux</a>, and the <a href="/releases">releases</a> page: it asks <code>api.github.com</code> for the public list of MyXterm releases. GitHub receives that request like any other (your IP address and browser details); no cookies and no referrer are sent with it. GitHub's handling of it is covered by the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.'''
-tgt = '''<strong>En dehors de Google Tag Manager, de Google Analytics et de Cloudflare Web Analytics, la seule requête vers un tiers</strong> est faite par votre navigateur sur la page de <a href="/download">téléchargement</a>, les pages de téléchargement pour <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> et <a href="/download-linux">Linux</a>, et la page des <a href="/releases">versions</a> : il demande à <code>api.github.com</code> la liste publique des versions de MyXterm. GitHub reçoit cette requête comme n’importe quelle autre (votre adresse IP et les informations de votre navigateur) ; aucun cookie ni référent n’est envoyé avec elle. Son traitement par GitHub relève de la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a>.'''
+src = '''<strong>Apart from Google Tag Manager, Google Analytics and Cloudflare Web Analytics, the only third-party request without a click of yours</strong> is made by your browser on the <a href="/download">download</a> page, the download pages for <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> and <a href="/download-linux">Linux</a>, and the <a href="/releases">releases</a> page: it asks <code>api.github.com</code> for the public list of MyXterm releases. GitHub receives that request like any other (your IP address and browser details); no cookies and no referrer are sent with it. GitHub's handling of it is covered by the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.'''
+tgt = '''<strong>En dehors de Google Tag Manager, de Google Analytics et de Cloudflare Web Analytics, la seule requête vers un tiers sans clic de votre part</strong> est faite par votre navigateur sur la page de <a href="/download">téléchargement</a>, les pages de téléchargement pour <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> et <a href="/download-linux">Linux</a>, et la page des <a href="/releases">versions</a> : il demande à <code>api.github.com</code> la liste publique des versions de MyXterm. GitHub reçoit cette requête comme n’importe quelle autre (votre adresse IP et les informations de votre navigateur) ; aucun cookie ni référent n’est envoyé avec elle. Son traitement par GitHub relève de la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a>.'''
+
+[segments.64c947d222dd]
+pages = ["privacy"]
+fact = true
+src = '''<strong>The video on the home page</strong> is a picture from <code>myxterm.org</code> until you press play. Only then does your browser load YouTube's player from <code>youtube-nocookie.com</code>. From that moment YouTube receives your IP address, your browser details and the name of this site, and may store data in your browser. The <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to it.'''
+tgt = '''<strong>La vidéo de la page d’accueil</strong> est une image servie par <code>myxterm.org</code> tant que vous ne lancez pas la lecture. C’est seulement à ce moment que votre navigateur charge le lecteur de YouTube depuis <code>youtube-nocookie.com</code>. YouTube reçoit alors votre adresse IP, les informations de votre navigateur et le nom de ce site, et peut enregistrer des données dans votre navigateur. Les <a href="https://policies.google.com/privacy">règles de confidentialité de Google</a> s’appliquent.'''
 
 [segments.0fe3335b7e90]
 pages = ["privacy"]
@@ -21651,6 +21674,12 @@ fact = true
 src = '''<a href="#unreleased">Unreleased (preview builds)</a>'''
 tgt = '''<a href="#unreleased">Non publié (préversions)</a>'''
 
+[segments.dc8c7c3b6a55]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#v1.0.1">1.0.1, <time/></a>'''
+tgt = '''<a href="#v1.0.1">1.0.1, <time/></a>'''
+
 [segments.147892e25be3]
 pages = ["docs/changelog"]
 fact = true
@@ -21735,6 +21764,72 @@ fact = true
 src = '''Changes merged after the newest release below are listed under Unreleased in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Until the next release they are only in the preview builds on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
 tgt = '''Les modifications fusionnées après la version la plus récente ci-dessous sont listées sous Unreleased dans <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Jusqu’à la prochaine version, elles ne se trouvent que dans les préversions sur <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
 
+[segments.d51e6ec94058]
+pages = ["docs/changelog"]
+fact = true
+src = "1.0.1"
+tgt = "1.0.1"
+
+[segments.b72abf77689e]
+pages = ["docs/changelog"]
+fact = true
+src = '''<time/> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v1.0.1">GitHub release v1.0.1</a> · <a href="/news/myxterm-1-0-1">News post</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Full entries</a>'''
+tgt = '''<time/> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v1.0.1">Version GitHub v1.0.1</a> · <a href="/news/myxterm-1-0-1">Article d’actualité</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Entrées complètes</a>'''
+
+[segments.231365912b08]
+pages = ["docs/changelog"]
+fact = true
+src = "A small release, mainly for one fault: a portable copy on Windows could not update itself from inside the program."
+tgt = "Une petite version, surtout pour un défaut : une copie portable sous Windows ne pouvait pas se mettre à jour depuis le programme."
+
+[segments.a3c71b90162b]
+pages = ["docs/changelog"]
+fact = true
+src = "Known limitations"
+tgt = "Limites connues"
+
+[segments.4b93818a310f]
+pages = ["docs/changelog"]
+fact = true
+src = '''The known limitations of <a href="#v1.0.0-limitations">1.0.0</a> still apply, except the one about the update of a portable copy.'''
+tgt = '''Les limites connues de la <a href="#v1.0.0-limitations">1.0.0</a> s’appliquent toujours, sauf celle sur la mise à jour d’une copie portable.'''
+
+[segments.2cdcb210a490]
+pages = ["docs/changelog"]
+fact = true
+src = "An update on a FAT or exFAT stick or from a read-only folder was not tried."
+tgt = "Une mise à jour sur une clé USB en FAT ou exFAT, ou depuis un dossier en lecture seule, n’a pas été essayée."
+
+[segments.1246fc93bca0]
+pages = ["docs/changelog"]
+fact = true
+src = "Fixed"
+tgt = "Corrections"
+
+[segments.8e6897b45cca]
+pages = ["docs/changelog"]
+fact = true
+src = '''Windows portable: the update from inside the program closed it and changed nothing (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>).'''
+tgt = '''Windows portable : la mise à jour depuis le programme le fermait et ne changeait rien (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>).'''
+
+[segments.d6891a495c94]
+pages = ["docs/changelog"]
+fact = true
+src = "Windows portable: an update that is cut off half way, for example by a power loss, is undone at the next start."
+tgt = "Windows portable : une mise à jour interrompue, par exemple par une coupure de courant, est annulée au démarrage suivant."
+
+[segments.39dd7891e55a]
+pages = ["docs/changelog"]
+fact = true
+src = "Windows portable: a copy that runs without the <code>MyXterm.portable</code> file stays that way after an update, so it finds its sessions."
+tgt = "Windows portable : une copie sans le fichier <code>MyXterm.portable</code> reste ainsi après une mise à jour, et retrouve donc ses sessions."
+
+[segments.1aaa7db9bfd7]
+pages = ["docs/changelog"]
+fact = true
+src = "Team folders: a session whose jump hosts have hidden tabs or line breaks around them is refused."
+tgt = "Dossiers d’équipe : une session dont les hôtes de rebond cachent des tabulations ou des sauts de ligne est refusée."
+
 [segments.92521fc3cbd9]
 pages = ["docs/changelog"]
 fact = true
@@ -21752,12 +21847,6 @@ pages = ["docs/changelog"]
 fact = true
 src = '''We had announced this release as 0.1.6. It adds a host monitor, containers and tmux sessions, snippets, one-time codes and certificates for SSH, a transfer queue, FTP and S3, a gateway, several monitors, sound and shared folders for Remote Desktop, imports from nine more programs, backups and sync. This page has the main points; <a href="/features">what MyXterm can do</a> describes the program as a whole.'''
 tgt = '''Nous avions annoncé cette version comme 0.1.6. Elle ajoute un moniteur d’hôte, les conteneurs et les sessions tmux, les snippets, les codes à usage unique et les certificats pour SSH, une file de transferts, FTP et S3, une passerelle, plusieurs écrans, le son et les dossiers partagés pour le Bureau à distance, des imports depuis neuf programmes supplémentaires, les sauvegardes et la synchronisation. Cette page en donne les points principaux ; <a href="/features">ce que MyXterm sait faire</a> décrit le programme dans son ensemble.'''
-
-[segments.a3c71b90162b]
-pages = ["docs/changelog"]
-fact = true
-src = "Known limitations"
-tgt = "Limites connues"
 
 [segments.5373edc4a999]
 pages = ["docs/changelog"]
@@ -21777,11 +21866,11 @@ fact = true
 src = "<strong>X server for Windows:</strong> experimental, off by default. A program on the server can see your screen, so use it only with servers you trust. Tried on Windows 11 and Windows 10 (1809) from the .zip with xterm, xeyes and xclock, not with large programs or several screens, and not from the Microsoft Store version with a real session."
 tgt = "<strong>Serveur X pour Windows :</strong> expérimental, désactivé par défaut. Un programme du serveur peut voir votre écran : utilisez-le donc uniquement avec des serveurs de confiance. Essayé sous Windows 11 et Windows 10 (1809) depuis le .zip avec xterm, xeyes et xclock, pas avec de gros programmes ni plusieurs écrans, et pas depuis la version Microsoft Store avec une vraie session."
 
-[segments.56cb6e92e9cb]
+[segments.8ca4215158eb]
 pages = ["docs/changelog"]
 fact = true
-src = "<strong>Update of a portable copy on Windows:</strong> it should work from inside the program, also from 0.1.3 and 0.1.5. That has automated tests and was not tried in a real update. If nothing happens, download 1.0.0 yourself."
-tgt = "<strong>Mise à jour d’une copie portable sous Windows :</strong> elle devrait fonctionner depuis le programme, aussi depuis les 0.1.3 et 0.1.5. Cela a des tests automatisés et n’a pas été essayé dans une vraie mise à jour. S’il ne se passe rien, téléchargez la 1.0.0 vous-même."
+src = '''<strong>Update of a portable copy on Windows:</strong> it doesn't work from inside the program in 1.0.0 (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>). <a href="#v1.0.1">1.0.1</a> repairs it, also for copies of 0.1.3 and later.'''
+tgt = '''<strong>Mise à jour d’une copie portable sous Windows :</strong> elle ne fonctionne pas depuis le programme dans la 1.0.0 (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>). La <a href="#v1.0.1">1.0.1</a> la répare, aussi pour les copies à partir de la 0.1.3.'''
 
 [segments.5393ea993380]
 pages = ["docs/changelog"]
@@ -22119,23 +22208,11 @@ fact = true
 src = '''A host typed without a user name asks for the name before anything connects (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>).'''
 tgt = '''Un hôte saisi sans nom d’utilisateur demande ce nom avant que quoi que ce soit ne se connecte (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>).'''
 
-[segments.1246fc93bca0]
-pages = ["docs/changelog"]
-fact = true
-src = "Fixed"
-tgt = "Corrections"
-
 [segments.642a31a535f7]
 pages = ["docs/changelog"]
 fact = true
 src = "macOS and Linux: closing a tab while its shell was still starting could freeze the whole program (BUG-262)."
 tgt = "macOS et Linux : fermer un onglet alors que son shell démarrait encore pouvait figer tout le programme (BUG-262)."
-
-[segments.8e6897b45cca]
-pages = ["docs/changelog"]
-fact = true
-src = '''Windows portable: the update from inside the program closed it and changed nothing (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>).'''
-tgt = '''Windows portable : la mise à jour depuis le programme le fermait et ne changeait rien (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>).'''
 
 [segments.58b99ecdd43f]
 pages = ["docs/changelog"]

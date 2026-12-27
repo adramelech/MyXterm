@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Mac の SSH ポート転送: GUI でトンネル管理 | MyXterm</title>
+  <meta name="description" content="Mac の SSH ポート転送: -L、-R、-D の例、~/.ssh/config、バインドアドレスの注意点と MyXterm の無料 SSH トンネル GUI。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/ssh-tunnel-port-forwarding-mac">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ssh-tunnel-port-forwarding-mac">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-tunnel-port-forwarding-mac">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Mac の SSH ポート転送: GUI でトンネル管理 | MyXterm">
+  <meta property="og:description" content="Mac の SSH ポート転送: -L、-R、-D の例、~/.ssh/config、バインドアドレスの注意点と MyXterm の無料 SSH トンネル GUI。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/ssh-tunnel-port-forwarding-mac">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mac の SSH ポート転送: GUI でトンネル管理 | MyXterm">
+  <meta name="twitter:description" content="Mac の SSH ポート転送: -L、-R、-D の例、~/.ssh/config、バインドアドレスの注意点と MyXterm の無料 SSH トンネル GUI。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "Mac の SSH トンネル", "item": "https://myxterm.org/ja/articles/ssh-tunnel-port-forwarding-mac"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Mac でコマンドラインを使わずに SSH トンネルとポート転送を管理", "description": "Mac の SSH ポート転送: -L、-R、-D の例、~/.ssh/config、バインドアドレスの注意点と MyXterm の無料 SSH トンネル GUI。", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/ssh-tunnel-port-forwarding-mac", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac で SSH トンネル用の GUI はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "macOS 自体にはありません。組み込みの方法は ssh コマンドまたは ~/.ssh/config です。無料・オープンソースの MyXterm はトンネルタブを備え、ローカル、リモート、SOCKS 転送を保存してボタンで開始・停止できます。"}}, {"@type": "Question", "name": "ssh -L、-R、-D の違いは何ですか？", "acceptedAnswer": {"@type": "Answer", "text": "-L は自分のコンピューターで待ち受け、SSH サーバーからアクセスできる接続先に接続を転送します。-R は SSH サーバーで待ち受け、自分のコンピューターからアクセスできる接続先へ転送します。-D は自分のコンピューターで SOCKS プロキシとして待ち受け、各プログラムが独自の接続先を選びます。"}}, {"@type": "Question", "name": "他のコンピューターから転送ポートに接続できないのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "転送ポートは既定でループバックアドレスで待ち受けるため、同じマシン上のプログラムだけが使用できます。これは安全な既定値です。ネットワークアドレスでの待ち受けには明示的なバインドアドレスまたは GatewayPorts オプションが必要で、トンネルの先にあるものをそのネットワークに公開します。"}}, {"@type": "Question", "name": "SSH トンネルの切断を防ぐには？", "acceptedAnswer": {"@type": "Answer", "text": "ServerAliveInterval を設定すると ssh が切断を認識し、ExitOnForwardFailure を設定すると転送なしの状態で動作し続けずに終了します。ssh 自体には再接続機能がないため、トンネルマネージャーや小さなスクリプトで再起動する必要があります。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="true">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/ssh-tunnel-port-forwarding-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-tunnel-port-forwarding-mac" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-tunnel-port-forwarding-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-tunnel-port-forwarding-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-tunnel-port-forwarding-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-tunnel-port-forwarding-mac" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ssh-tunnel-port-forwarding-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-tunnel-port-forwarding-mac" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/ssh-tunnel-port-forwarding-mac" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/ssh-tunnel-port-forwarding-mac" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/ssh-tunnel-port-forwarding-mac" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/ssh-tunnel-port-forwarding-mac" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/articles/">記事</a> / Mac の SSH トンネル</p>
+      <article class="doc guide">
+      <h1>Mac でコマンドラインを使わずに SSH トンネルとポート転送を管理</h1>
+      <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-04">2026/12/04</time>・<a href="/ja/articles/">すべての記事</a></p>
+      <div class="tldr">
+        <p><strong>結論。</strong>SSH ポート転送には 3 種類あります。<code>-L</code> はリモートポートを Mac へ持ってきて、<code>-R</code> は Mac のポートをサーバー側に提供し、<code>-D</code> は接続を SOCKS プロキシにします。どれも <code>~/.ssh/config</code> に保存するか、開始と停止のボタンでトンネル一覧を管理するアプリで使えます。3 種類とも、別の指定をしない限りループバックアドレスで待ち受けます。このままにしておきましょう。</p>
+      </div>
+
+      <p>Mac の SSH トンネルはターミナルの 1 行で済みますが、5 本必要になり、動作中のものを覚え、ポート 8080 を保持している余分な <code>ssh</code> プロセスを探すようになると話は別です。この記事では 3 種類の転送を簡単な例で説明し、保存方法、意図以上に公開してしまうミス、MyXterm のトンネルタブでコマンドラインなしに管理する方法を紹介します。</p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#local">ローカル: -L</a></li><li><a href="#remote">リモート: -R</a></li><li><a href="#dynamic">SOCKS: -D</a></li><li><a href="#config">~/.ssh/config に保存する</a></li><li><a href="#pitfalls">注意点</a></li><li><a href="#myxterm">MyXterm のトンネル</a></li><li><a href="#limits">制限</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="local">ローカル転送 (-L): Mac 上のリモートポート</h2>
+      <p>SSH で接続できる踏み台ホストの奥に、直接アクセスできない Web コンソールがあるとします。ローカル転送ではそのコンソールを手元のマシンで開けるようになります <a class="src" href="#s-ssh">[1]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -N -L 8080:192.0.2.20:80 admin@bastion.example.com</code></pre>
+      <p>これでブラウザーの <code>http://127.0.0.1:8080</code> に <code>192.0.2.20</code> のページが表示されます。<code>-N</code> は <code>ssh</code> にリモートコマンドを実行しないよう指示します。転送のみを扱う接続ではこの指定が適しています。</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgt-title dgt-desc" viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgt-title">SSH ローカルポート転送</title>
+          <desc id="dgt-desc">Mac のブラウザーがループバックアドレスのポート 8080 に接続します。SSH が接続を暗号化して SSH サーバーへ運び、SSH サーバーが自身のネットワーク上の接続先に通常の接続を開きます。</desc>
+          <defs><marker id="dgt-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-accent" x="20" y="40" width="190" height="72" rx="8"/>
+          <text class="dg-head" x="36" y="68">手元の Mac</text>
+          <text class="dg-mono" x="36" y="92" data-i18n="skip">127.0.0.1:8080</text>
+          <line class="dg-line" x1="210" y1="76" x2="273" y2="76" marker-end="url(#dgt-ah)"/>
+          <rect class="dg-box" x="275" y="40" width="190" height="72" rx="8"/>
+          <text class="dg-head" x="291" y="68">SSH サーバー</text>
+          <text class="dg-mono" x="291" y="92" data-i18n="skip">bastion.example.com</text>
+          <line class="dg-dash" x1="465" y1="76" x2="528" y2="76" marker-end="url(#dgt-ah)"/>
+          <rect class="dg-box" x="530" y="40" width="170" height="72" rx="8"/>
+          <text class="dg-head" x="546" y="68">接続先</text>
+          <text class="dg-mono" x="546" y="92" data-i18n="skip">192.0.2.20:80</text>
+          <text class="dg-small" x="20" y="146">SSH 内で暗号化</text>
+          <text class="dg-small" x="440" y="146">SSH では暗号化されない</text>
+          <text class="dg-small" x="20" y="170">接続先アドレスを名前解決するのは Mac ではなく SSH サーバーです。</text>
+        </svg>
+        <figcaption>ローカル転送: Mac が待ち受け、SSH サーバーが接続先へ接続します。</figcaption>
+      </figure>
+      <p>最初のポートの後のアドレスはリモート側で名前解決されます。<code>-L 5432:localhost:5432</code> は Mac のポートではなく <q>SSH サーバー自身のポート 5432</q> を意味します。</p>
+
+      <h2 id="remote">リモート転送 (-R): サーバー側から Mac のポートへ</h2>
+      <p>逆方向です。サーバー側の何かが、ポート 3000 の開発用 Web サーバーなど、Mac 上のサービスにアクセスする必要があるとします <a class="src" href="#s-ssh">[1]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -N -R 9000:127.0.0.1:3000 admin@bastion.example.com</code></pre>
+      <p>踏み台ホストのポート 9000 が Mac のポート 3000 につながります。既定ではサーバーがそのポートを自身のループバックインターフェイスにのみバインドするため、踏み台ホスト自身のプログラムだけが使用できます。</p>
+
+      <h2 id="dynamic">ダイナミック転送 (-D): SOCKS プロキシ</h2>
+      <p>同じサーバーの奥に多数の接続先がある場合は、個々に転送を追加する必要はありません。ダイナミック転送は <code>ssh</code> を SOCKS サーバーとして動作させ、SOCKS4 と SOCKS5 に対応します <a class="src" href="#s-ssh">[1]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -N -D 1080 admin@bastion.example.com</code></pre>
+      <p>ブラウザーの SOCKS プロキシ設定を <code>127.0.0.1</code>、ポート 1080 に指定すると、読み込むページはすべて踏み台ホスト経由になります。普段のブラウジングまで同じ経路を使わないよう、別のブラウザープロファイルを使ってください。</p>
+
+      <h2 id="config">~/.ssh/config に保存する</h2>
+      <p>各オプションには <code>~/.ssh/config</code> で使えるキーワードがあるので <a class="src" href="#s-ssh-config">[2]</a>、トンネルに名前を付けられます。</p>
+      <pre data-i18n="skip"><code>Host intranet-web
+    HostName bastion.example.com
+    User admin
+    LocalForward 8080 192.0.2.20:80
+    ExitOnForwardFailure yes
+    ServerAliveInterval 30
+
+# RemoteForward 9000 127.0.0.1:3000
+# DynamicForward 1080</code></pre>
+      <p><code>ssh -N intranet-web</code> で開始し、Ctrl-C で停止します。<code>-f</code> を指定するとバックグラウンドで動作し、それ以降はプロセスとして管理します。探し出す、動作中か確認する、終了するといった手間をトンネルマネージャーが解消します。</p>
+
+      <h2 id="pitfalls">よくある注意点</h2>
+      <ul>
+        <li><strong>バインドアドレス。</strong>転送では先頭に待ち受けアドレスを指定できます。<code>-L 0.0.0.0:8080:192.0.2.20:80</code> または <code>-g</code> オプションは、他のマシンからポートへの接続を許可します <a class="src" href="#s-ssh">[1]</a>。オフィスやカフェのネットワークでは近くにいる誰もがイントラネットのページにアクセスできる状態になります。アドレスを省略するか <code>127.0.0.1</code> を指定してください。</li>
+        <li><strong>GatewayPorts。</strong>リモート転送ではサーバーが決定します。<code>-R</code> のバインドアドレスはサーバーの <code>GatewayPorts</code> オプションが許可する場合にのみ機能し、既定値は no です <a class="src" href="#s-sshd-config">[3]</a>。全員に対して有効にするよう依頼する前によく考えてください。</li>
+        <li><strong>Address already in use。</strong>別のプロセス、多くは以前の <code>ssh</code> がローカルポートを保持しています。<code>ExitOnForwardFailure yes</code> がなければ、<code>ssh</code> が転送なしで接続したままとなり、ブラウザーにはエラーが表示されます。</li>
+        <li><strong>1024 未満のポート。</strong>特権ポートを転送できるのはスーパーユーザーだけです <a class="src" href="#s-ssh">[1]</a>。443 の代わりに 8443 で待ち受けてください。</li>
+        <li><strong>サーバーが拒否する。</strong>サーバー設定の <code>AllowTcpForwarding</code> と <code>PermitOpen</code> で転送を禁止したり、接続先を制限したりできます <a class="src" href="#s-sshd-config">[3]</a>。</li>
+        <li><strong>最後のホップは暗号化されない。</strong>SSH が保護するのはサーバーまでの経路です。サーバーから接続先までの通信は、アプリケーション自身の送信方式によります。</li>
+        <li><strong>スリープ。</strong>ノート PC がスリープすると接続が切れます。<code>ServerAliveInterval</code> があれば <code>ssh</code> は切断を認識しますが、自ら再接続することはありません。</li>
+      </ul>
+
+      <h2 id="myxterm">コマンドラインなしでトンネルを管理: MyXterm</h2>
+      <p data-i18n="fact">MyXterm は macOS、Linux、Windows 向けの無料オープンソース（Apache-2.0）接続マネージャー兼ターミナルです。<strong>現行の安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS ビルドは署名・公証済みで、Windows と Linux ビルドにはまだコード署名がありません。</strong></p>
+      <p data-i18n="fact">トンネルタブ (コマンドバーのトンネルボタン、またはコマンドパレット) は保存済み転送の一覧です <a class="src" href="#s-mx-tun">[4]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>3 種類に共通のフォーム。</strong>名前、タイプ (<q>ローカル → リモート</q>、<q>リモート → ローカル</q>、<q>SOCKS プロキシ</q>)、待ち受けポート、接続先。</li>
+        <li><strong>SSH サーバーは必ず選択する。</strong>環境が表示された保存済み SSH セッションを検索するか、<code>user@host</code> を入力します。何も事前選択されていないので、トンネルが誤って本番ホストを経由することはありません。</li>
+        <li><strong>開始と停止、状態の表示。</strong>各行には停止中、開始中、稼働中、または失敗とその理由が表示されます。切れたトンネルは最大 60 秒まで待ち時間を増やしながら再接続します。タブを閉じてもトンネルは動作し続け、MyXterm の終了時に停止します。</li>
+        <li><strong>既定はループバック。</strong>フォームにバインドアドレスはなく、アプリで作成したトンネルは <code>127.0.0.1</code> で待ち受けます。トンネルのエントリで別のアドレスを明示的に許可しない限り、エンジンは拒否します。</li>
+        <li><strong>競合を早期に検出。</strong>同じポート上の 2 つのトンネルは一覧に警告が表示されます。使用中のポートも開始前に検出し、<q>port 8080 on 127.0.0.1 is already in use</q> など、ポートを特定するメッセージを表示します。</li>
+        <li><strong>開く。</strong>一般的な Web ポートへのローカル転送が稼働していれば、ブラウザーで開くボタンが表示されます。</li>
+        <li><strong>アプリとともに開始。</strong>MyXterm の起動時にトンネルを開始できます。PROD セッションを経由するトンネルでは行いません。</li>
+      </ul>
+      <p data-i18n="fact">フォームの裏側では MyXterm がシステムの OpenSSH クライアントを <code>-N</code>、<code>ExitOnForwardFailure</code>、30 秒のキープアライブで実行し、各値を別個の引数として渡し、シェルを経由しません。トンネルを停止すると、その <code>ssh</code> と起動したすべてのプロセスを停止し、クラッシュ時は次回 MyXterm を起動した際に残ったプロセスを終了します。</p>
+
+      <h2 id="limits">MyXterm のトンネルがまだできないこと</h2>
+      <ul data-i18n="fact">
+        <li><strong>パスワードは内蔵エンジンが必要。</strong>システムの OpenSSH でトンネルを使用すると、鍵またはエージェントでのみサインインし、ホスト鍵が既に信頼されている必要があります。「トンネルを編集 › サインイン方法」で MyXterm 自身の SSH エンジンを選択すると、パスワードまたはワンタイムコードを入力できます。</li>
+        <li><strong>テスト済みの内容。</strong>自動テストでは <code>ssh</code> の代用品と、閉じたループバックポートに対する実際の <code>ssh</code> を使っています。実サーバーでもローカル転送を試し、サービスがトンネル経由で応答し、停止後に <code>ssh</code> プロセスが残らないことを確認しました。</li>
+        <li><strong>未検証:</strong> IPv6、踏み台ホスト経由のトンネル、スリープと復帰後の動作、開始と停止を長時間繰り返すテスト。</li>
+        <li><strong>まだフォームにないもの:</strong> トンネルグループ。セッションとともに保存した転送ではネットワークアドレスで待ち受けできます。トポロジービューは <span class="st st-planned">計画中</span> <span class="id">TUN-002</span> です。</li>
+        <li><strong>PuTTY の転送はインポートされない。</strong>PuTTY インポーターはセッションのポート転送を報告しますが、それをトンネルとして作成しません。<a href="/ja/articles/move-putty-sessions-to-mac-linux">PuTTY セッションの移行</a> を参照してください。</li>
+      </ul>
+      <p class="actions"><a class="btn btn-primary" href="/ja/download-macos">Mac 版 MyXterm をダウンロード</a> <a class="btn" href="/ja/docs/features">ID 別の機能ステータス</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-st-1">
+        <h3 id="faq-st-1">Mac で SSH トンネル用の GUI はありますか？</h3>
+        <p>macOS 自体にはありません。組み込みの方法は ssh コマンドまたは ~/.ssh/config です。無料・オープンソースの MyXterm はトンネルタブを備え、ローカル、リモート、SOCKS 転送を保存してボタンで開始・停止できます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-st-2">
+        <h3 id="faq-st-2">ssh -L、-R、-D の違いは何ですか？</h3>
+        <p>-L は自分のコンピューターで待ち受け、SSH サーバーからアクセスできる接続先に接続を転送します。-R は SSH サーバーで待ち受け、自分のコンピューターからアクセスできる接続先へ転送します。-D は自分のコンピューターで SOCKS プロキシとして待ち受け、各プログラムが独自の接続先を選びます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-st-3">
+        <h3 id="faq-st-3">他のコンピューターから転送ポートに接続できないのはなぜですか？</h3>
+        <p>転送ポートは既定でループバックアドレスで待ち受けるため、同じマシン上のプログラムだけが使用できます。これは安全な既定値です。ネットワークアドレスでの待ち受けには明示的なバインドアドレスまたは GatewayPorts オプションが必要で、トンネルの先にあるものをそのネットワークに公開します。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-st-4">
+        <h3 id="faq-st-4">SSH トンネルの切断を防ぐには？</h3>
+        <p>ServerAliveInterval を設定すると ssh が切断を認識し、ExitOnForwardFailure を設定すると転送なしの状態で動作し続けずに終了します。ssh 自体には再接続機能がないため、トンネルマネージャーや小さなスクリプトで再起動する必要があります。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026年12月4日 に確認しました。例のアドレスは文書用アドレス (RFC 5737) と <code>example.com</code> です。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ssh">OpenSSH、<code>ssh</code> マニュアルページ (<code>-L</code>、<code>-R</code>、<code>-D</code>、<code>-N</code>、<code>-g</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-ssh-config">OpenSSH、<code>ssh_config</code> マニュアルページ (<code>LocalForward</code>、<code>RemoteForward</code>、<code>DynamicForward</code>、<code>ExitOnForwardFailure</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-sshd-config">OpenSSH、<code>sshd_config</code> マニュアルページ (<code>GatewayPorts</code>、<code>AllowTcpForwarding</code>、<code>PermitOpen</code>): <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-mx-tun">MyXterm のトンネル: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/tunnels/src/lib.rs">crates/tunnels/src/lib.rs</a>、<a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/tunnels_view.rs">apps/desktop/src/tunnels_view.rs</a>、<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> のトンネルの項目、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> の TUN-001</li>
+      </ol>
+      <p class="updated">最終更新 <time datetime="2026-12-05">2026/12/05</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/ssh-tunnel-port-forwarding-mac" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ssh-tunnel-port-forwarding-mac" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ssh-tunnel-port-forwarding-mac" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-tunnel-port-forwarding-mac" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-tunnel-port-forwarding-mac" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-tunnel-port-forwarding-mac" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/ssh-tunnel-port-forwarding-mac" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/ssh-tunnel-port-forwarding-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-tunnel-port-forwarding-mac" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/ssh-tunnel-port-forwarding-mac" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/ssh-tunnel-port-forwarding-mac" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/ssh-tunnel-port-forwarding-mac" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/ssh-tunnel-port-forwarding-mac" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Rust と Cargo は Rust Foundation の商標です。Docker は Docker, Inc. の商標です。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-05">2026/12/05</time></p>
+    </div>
+  </footer>
+</body>
+</html>

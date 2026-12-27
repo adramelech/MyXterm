@@ -6945,3 +6945,15 @@ severity = "high"
 status = "fixed"
 # Root cause: boot::prepare and go_back emptied the shared work folder before every file instead of once.
 notes = "Only installs of several files in one folder were affected. Test: an_update_of_many_files_in_one_folder_installs_all_and_can_go_back. Issue #435."
+
+[[bug]]
+id = "BUG-289"
+title = "Windows: the update helper doesn't notice that MyXterm still runs"
+source = "Hand test of 1.0.1-rc.2 on Windows 11 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "0.1.0 to 1.0.0"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the helper opened the program file for reading without sharing; Windows allows that for a running program.
+notes = "The files were replaced and a second MyXterm was started while the old one was still open. Now the processes are looked up. Test: running::a_program_is_running_until_its_process_ends (Windows)."

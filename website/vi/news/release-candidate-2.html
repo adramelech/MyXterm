@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm 0.1.0-rc.2: nhãn môi trường riêng và đổi mật khẩu · Tin tức MyXterm</title>
+  <meta name="description" content="RC2 thêm nhãn môi trường tùy chỉnh, Đổi và Quên mật khẩu đã lưu, bảo vệ dán PROD chặt hơn và sửa RDP. macOS có chữ ký, công chứng.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="Tin tức MyXterm" href="/vi/news.xml">
+  <link rel="canonical" href="https://myxterm.org/vi/news/release-candidate-2">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/release-candidate-2">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/news/release-candidate-2">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/release-candidate-2">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/release-candidate-2">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/release-candidate-2">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/news/release-candidate-2">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/news/release-candidate-2">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/release-candidate-2">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/release-candidate-2">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/news/release-candidate-2">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/release-candidate-2">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/news/release-candidate-2">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/news/release-candidate-2">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/release-candidate-2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MyXterm 0.1.0-rc.2: nhãn môi trường riêng và đổi mật khẩu">
+  <meta property="og:description" content="RC2 thêm nhãn môi trường tùy chỉnh, Đổi và Quên mật khẩu đã lưu, bảo vệ dán PROD chặt hơn và sửa RDP. macOS có chữ ký, công chứng.">
+  <meta property="og:url" content="https://myxterm.org/vi/news/release-candidate-2">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm 0.1.0-rc.2: nhãn môi trường riêng và đổi mật khẩu">
+  <meta name="twitter:description" content="RC2 thêm nhãn môi trường tùy chỉnh, Đổi và Quên mật khẩu đã lưu, bảo vệ dán PROD chặt hơn và sửa RDP. macOS có chữ ký, công chứng.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "MyXterm 0.1.0-rc.2: nhãn môi trường riêng và đổi mật khẩu", "description": "RC2 thêm nhãn môi trường tùy chỉnh, Đổi và Quên mật khẩu đã lưu, bảo vệ dán PROD chặt hơn và sửa RDP. macOS có chữ ký, công chứng.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "url": "https://myxterm.org/vi/news/release-candidate-2", "mainEntityOfPage": "https://myxterm.org/vi/news/release-candidate-2", "inLanguage": "vi", "image": "https://myxterm.org/assets/og-card-1-0.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tin tức", "item": "https://myxterm.org/vi/news"}, {"@type": "ListItem", "position": 2, "name": "MyXterm 0.1.0-rc.2: nhãn môi trường riêng và đổi mật khẩu", "item": "https://myxterm.org/vi/news/release-candidate-2"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news" aria-current="page">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/news/release-candidate-2" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/news/release-candidate-2" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/news/release-candidate-2" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/release-candidate-2" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/release-candidate-2" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news/release-candidate-2" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/news/release-candidate-2" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/news/release-candidate-2" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/release-candidate-2" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/news/release-candidate-2" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/news/release-candidate-2" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/news/release-candidate-2" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/news">Tin tức</a> / MyXterm 0.1.0-rc.2: nhãn môi trường riêng và đổi mật khẩu</p>
+      <article class="doc post">
+<h1>MyXterm 0.1.0-rc.2: nhãn môi trường riêng và đổi mật khẩu</h1>
+<p class="doc-meta">Đã phát hành <time datetime="2026-12-04">4 tháng 12, 2026</time> · <a href="/vi/news.xml">Nguồn cấp Atom</a></p>
+<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2">MyXterm v0.1.0-rc.2</a> công bố trên GitHub ngày 4 tháng 12, 2026, vài giây trước RC3. Đây là RC1 (<a href="/vi/news/release-candidate-1">tin tức</a>) cộng mọi thứ đã merge ngày 3 tháng 12, bài <a href="/vi/news/since-rc1-labels-and-password-changes">Từ RC1</a> mô tả chi tiết. Đây vẫn là bản phát hành sớm: chưa có bản ổn định. Nếu cài hôm nay, lấy <a href="/vi/news/release-candidate-3">RC3</a>, bản sửa các vấn đề đã biết dưới đây.</p>
+<h2 id="tải-xuống-và-kiểm-tra">Tải xuống và kiểm tra</h2>
+<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2">Trang phát hành</a> có <code>.dmg</code> và <code>.zip</code> cho Mac Apple silicon, <code>.msi</code> và <code>.zip</code> portable cho Windows x64, <code>.deb</code>, <code>.rpm</code>, AppImage và <code>.tar.gz</code> cho Linux x64. Ứng dụng Mac được ký bằng Developer ID của chúng tôi và Apple công chứng. Tệp Windows và Linux chưa ký mã, nên Windows SmartScreen cảnh báo trước lần khởi chạy đầu. Kiểm tra từng tệp với <code>SHA256SUMS</code>, chẳng hạn bằng <code>shasum -a 256 -c SHA256SUMS --ignore-missing</code>; <a href="/vi/articles/is-myxterm-safe-to-install">cách kiểm tra tệp tải xuống</a>.</p>
+<h2 id="bổ-sung">Bổ sung</h2>
+<h3 id="nhãn-môi-trường-riêng">Nhãn môi trường riêng</h3>
+<p>Các nhóm đặt tên môi trường khác nhau: DEV, QA, UAT, tên khách hàng. <strong>Cài đặt → Máy chủ → Nhãn môi trường</strong> nay nhận nhãn riêng của bạn, mỗi nhãn có màu và công tắc <strong>như production</strong>. Nhãn như production nhận mọi biện pháp bảo vệ PROD: bảo vệ thao tác dán, không tự kết nối lại và dải PROD, nên mạng đang hoạt động của khách hàng được bảo vệ như production của bạn (<a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>). Cách đánh dấu PROD hoạt động nằm trong <a href="/vi/docs/security">mô hình bảo mật</a>.</p>
+<h3 id="đổi-và-quên-mật-khẩu-đã-lưu">Đổi và Quên mật khẩu đã lưu</h3>
+<p>Mật khẩu được thay định kỳ. <strong>Đổi mật khẩu…</strong> và <strong>Quên mật khẩu</strong> trong trình sửa phiên cập nhật hoặc xóa mật khẩu trong kho khóa hệ điều hành mà không xóa phiên (<a href="https://github.com/adramelech/MyXterm/pull/101">#101</a>).</p>
+<h3 id="option-làm-meta-và-alt-làm-meta">Option làm Meta và Alt làm Meta</h3>
+<p>Cho Emacs và di chuyển theo từ trong shell: phím Option trái, phải hoặc cả hai trên macOS, Alt trên Windows và Linux; mặc định tắt (<a href="https://github.com/adramelech/MyXterm/pull/106">#106</a>).</p>
+<h2 id="đã-sửa">Đã sửa</h2>
+<ul>
+<li><strong>Bảo vệ thao tác dán PROD:</strong> một lệnh kết thúc bằng xuống dòng từng chạy ngay trên PROD. Nay mọi thao tác dán có xuống dòng đều hỏi trước (<a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>).</li>
+<li><strong>Ghi nhớ mật khẩu này</strong> hoạt động sau khi nhập sai (<a href="https://github.com/adramelech/MyXterm/pull/101">#101</a>).</li>
+<li><strong>RDP:</strong> không có desktop đen sau đổi kích thước (<a href="https://github.com/adramelech/MyXterm/pull/97">#97</a>), tệp lớn qua bảng nhớ tạm đến kèm tiến trình (<a href="https://github.com/adramelech/MyXterm/pull/103">#103</a>), và tên người dùng có khoảng trắng hoạt động (<a href="https://github.com/adramelech/MyXterm/pull/117">#117</a>).</li>
+<li><strong>Shift+F10</strong> đến chương trình terminal (<a href="https://github.com/adramelech/MyXterm/pull/106">#106</a>).</li>
+</ul>
+<h2 id="cải-thiện">Cải thiện</h2>
+<ul>
+<li><strong>Cmd+nhấp</strong> địa chỉ web thuần hỏi trước khi mở; <strong>Enter</strong> mở máy chủ duy nhất còn trong bộ lọc, trừ khi là PROD; <strong>Di chuyển tab sang trái</strong> và <strong>phải</strong> trong menu Window macOS (<a href="https://github.com/adramelech/MyXterm/pull/106">#106</a>).</li>
+<li>Cửa sổ Giới thiệu hiển thị biểu tượng mới (<a href="https://github.com/adramelech/MyXterm/pull/110">#110</a>).</li>
+</ul>
+<h2 id="vấn-đề-đã-biết-đã-sửa-trong-rc3">Vấn đề đã biết, đã sửa trong RC3</h2>
+<ul>
+<li>Đóng tab shell cục bộ có thể bỏ qua câu hỏi khi chương trình đang chạy trong một số shell (<a href="https://github.com/adramelech/MyXterm/pull/122">#122</a>).</li>
+<li>Trên PROD, một lần nhấn Kết nối lại đã kết nối lại sau khi mất kết nối (<a href="https://github.com/adramelech/MyXterm/pull/124">#124</a>).</li>
+<li>Trong phiên mới, Tab bỏ qua trường tên người dùng và cổng (<a href="https://github.com/adramelech/MyXterm/pull/128">#128</a>).</li>
+</ul>
+<h2 id="chưa-kiểm-thử">Chưa kiểm thử</h2>
+<ul>
+<li>RC1 và RC2 được thử thủ công trên macOS; các lần đó phát hiện vấn đề trên. Trên Windows, CI cài và khởi chạy tệp; RC2 chưa được thử thủ công ở đó.</li>
+<li>Gói Linux RC2 thủ công trên desktop.</li>
+<li>Tệp bảng nhớ tạm RDP lớn với máy chủ Windows.</li>
+<li>Thông báo cập nhật từ RC1 lên RC2.</li>
+</ul>
+<p>Câu hỏi hay vấn đề? Cho chúng tôi biết trong <a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận GitHub</a>.</p>
+<nav class="post-nav" aria-label="Thêm tin tức"><a href="/vi/news/since-rc1-labels-and-password-changes" rel="prev">Cũ hơn: Từ RC1: nhãn môi trường riêng, đổi mật khẩu và thêm bản sửa</a> <a href="/vi/news/release-candidate-3" rel="next">Mới hơn: MyXterm 0.1.0-rc.3: kết nối lại PROD an toàn hơn và sửa phiên chỉ bằng bàn phím</a> <a href="/vi/news">Tất cả tin tức</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/news/release-candidate-2" hreflang="en" lang="en">English</a></li><li><a href="/ar/news/release-candidate-2" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/news/release-candidate-2" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/release-candidate-2" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/release-candidate-2" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/release-candidate-2" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/news/release-candidate-2" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/news/release-candidate-2" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/release-candidate-2" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/news/release-candidate-2" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/news/release-candidate-2" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/news/release-candidate-2" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/news/release-candidate-2" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-04">04/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

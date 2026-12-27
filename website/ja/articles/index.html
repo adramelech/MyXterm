@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>記事：MyXterm のエンジニアリングノート</title>
+  <meta name="description" content="無料 SSH クライアント兼接続マネージャー MyXterm の開発ノート：調査したバグ、テスト方法、設計上の判断。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/articles/">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="記事：MyXterm のエンジニアリングノート">
+  <meta property="og:description" content="無料 SSH クライアント兼接続マネージャー MyXterm の開発ノート：調査したバグ、テスト方法、設計上の判断。">
+  <meta property="og:url" content="https://myxterm.org/ja/articles/">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="記事：MyXterm のエンジニアリングノート">
+  <meta name="twitter:description" content="無料 SSH クライアント兼接続マネージャー MyXterm の開発ノート：調査したバグ、テスト方法、設計上の判断。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm の記事" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}]}</script>
+<script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Blog", "name": "MyXterm articles", "url": "https://myxterm.org/ja/articles/", "description": "MyXterm の開発ノート：バグ、テスト、設計上の判断。", "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "blogPost": [{"@type": "BlogPosting", "headline": "コンピューター上の TFTP サーバーでルーターやスイッチにファームウェアを転送する方法", "url": "https://myxterm.org/ja/articles/tftp-server-router-switch-firmware", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "ネットワーク内の機器と開いているポートを見つける方法", "url": "https://myxterm.org/ja/articles/find-devices-open-ports-network", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "一覧から Tailscale デバイスへ SSH 接続する", "url": "https://myxterm.org/ja/articles/tailscale-devices-ssh-client", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "自分のコンピューターに kubectl がなくても Kubernetes ポッドのシェルを開く", "url": "https://myxterm.org/ja/articles/kubernetes-pod-shell-without-kubectl", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "Mac、Windows、Linux 向けの無料 Proxmox クライアントを SSH セッションの横で利用", "url": "https://myxterm.org/ja/articles/proxmox-client-mac-windows-linux", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "Windows、macOS、Linux で tmux ウィンドウをネイティブタブとして利用", "url": "https://myxterm.org/ja/articles/tmux-windows-as-tabs", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "パスワードを共有せず SSH セッションをチームで共有する", "url": "https://myxterm.org/ja/articles/team-folders-shared-ssh-sessions", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "リモートサーバーでパケットをキャプチャし、自分のコンピューターの Wireshark で解析する", "url": "https://myxterm.org/ja/articles/packet-capture-remote-server-wireshark", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "Mac、Windows、Linux から無料クライアントでリモートデスクトップゲートウェイ経由の接続", "url": "https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "Mac または Windows で 1 つの RDP セッションを 2 台以上のモニターに表示する方法", "url": "https://myxterm.org/ja/articles/rdp-multiple-monitors-mac-windows", "datePublished": "2026-12-27"}, {"@type": "BlogPosting", "headline": "パスワードや鍵を渡さず AI コーディングエージェントにサーバーへのアクセスを許可する", "url": "https://myxterm.org/ja/articles/ai-coding-agent-ssh-access-mcp", "datePublished": "2026-12-26"}, {"@type": "BlogPosting", "headline": "SSH セッションと同じウィンドウで FTP、FTPS、S3 ストレージを使う", "url": "https://myxterm.org/ja/articles/ftp-s3-client-with-ssh", "datePublished": "2026-12-26"}, {"@type": "BlogPosting", "headline": "SSH ターミナルに背景画像を設定し、サーバーごとに異なる画像を使う", "url": "https://myxterm.org/ja/articles/terminal-background-image-ssh", "datePublished": "2026-12-26"}, {"@type": "BlogPosting", "headline": "エージェントをインストールせず SSH 経由で Linux サーバーを監視する", "url": "https://myxterm.org/ja/articles/monitor-linux-server-over-ssh", "datePublished": "2026-12-26"}, {"@type": "BlogPosting", "headline": "Windows での X11 フォワーディング：X サーバー、設定、リモート側から見えるもの", "url": "https://myxterm.org/ja/articles/x-server-windows-x11-forwarding", "datePublished": "2026-12-26"}, {"@type": "BlogPosting", "headline": "mRemoteNG、RDCMan、Remmina、Tabby のセッションを Mac または Linux に移行", "url": "https://myxterm.org/ja/articles/move-mremoteng-rdcman-remmina-sessions", "datePublished": "2026-12-26"}, {"@type": "BlogPosting", "headline": "Mac、Windows、Linux 向け無料 VNC クライアントと SSH 経由の VNC", "url": "https://myxterm.org/ja/articles/vnc-client-mac-windows-linux", "datePublished": "2026-12-26"}, {"@type": "BlogPosting", "headline": "SecureCRT セッションをエクスポートして別の SSH クライアントへ移行する方法", "url": "https://myxterm.org/ja/articles/move-securecrt-sessions", "datePublished": "2026-12-23"}, {"@type": "BlogPosting", "headline": "7 つの SSH クライアントを比較：MobaXterm、Termius、SecureCRT、Tabby、WindTerm、NyaTerm、MyXterm", "url": "https://myxterm.org/ja/articles/ssh-clients-compared", "datePublished": "2026-12-21"}, {"@type": "BlogPosting", "headline": "SSH ターミナルの隣の SFTP：ファイル用サイドパネルと安全な使い方", "url": "https://myxterm.org/ja/articles/sftp-side-panel-ssh-terminal", "datePublished": "2026-12-21"}, {"@type": "BlogPosting", "headline": "SSH クライアントはパスワードをどこに保存するべきか？ OS キーチェーンが保護するものとしないもの", "url": "https://myxterm.org/ja/articles/store-ssh-passwords-os-keychain", "datePublished": "2026-12-16"}, {"@type": "BlogPosting", "headline": "SecureCRT の無料ライセンスはある？ 評価版、GitHub のキー、無料の選択肢", "url": "https://myxterm.org/ja/articles/securecrt-free-license", "datePublished": "2026-12-14"}, {"@type": "BlogPosting", "headline": "MobaXterm Professional ライセンスキー：仕組みと不正キーを使わない理由", "url": "https://myxterm.org/ja/articles/mobaxterm-professional-license-key", "datePublished": "2026-12-14"}, {"@type": "BlogPosting", "headline": "Windows 用 MobaXterm の代替：乗り換え前の確認事項", "url": "https://myxterm.org/ja/articles/mobaxterm-alternative-windows", "datePublished": "2026-12-14"}, {"@type": "BlogPosting", "headline": "誤った本番サーバーでコマンドを実行しない方法：有効な習慣と設定", "url": "https://myxterm.org/ja/articles/wrong-production-server-ssh", "datePublished": "2026-12-14"}, {"@type": "BlogPosting", "headline": "SSH の踏み台ホストと ProxyJump：-J、~/.ssh/config、よくあるエラー", "url": "https://myxterm.org/ja/articles/ssh-jump-host-proxyjump", "datePublished": "2026-12-07"}, {"@type": "BlogPosting", "headline": "Mac で MyXterm をセットアップ：インストール、初回セッション、SSH、キーチェーン、Homebrew", "url": "https://myxterm.org/ja/articles/myxterm-on-macos", "datePublished": "2026-12-06"}, {"@type": "BlogPosting", "headline": "Linux で MyXterm をセットアップ：インストール、初回セッション、キーリング、シリアルポート", "url": "https://myxterm.org/ja/articles/myxterm-on-linux", "datePublished": "2026-12-06"}, {"@type": "BlogPosting", "headline": "Windows で MyXterm をセットアップ：インストール、初回セッション、WSL、RDP、COM ポート", "url": "https://myxterm.org/ja/articles/myxterm-on-windows", "datePublished": "2026-12-06"}, {"@type": "BlogPosting", "headline": "「no matching host key type found. Their offer: ssh-rsa」：macOS 26 で旧式ネットワーク機器への SSH を修正する", "url": "https://myxterm.org/ja/articles/ssh-no-matching-host-key-type-ssh-rsa", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "「WARNING: connection is not using a post-quantum key exchange algorithm」：意味と対処方法", "url": "https://myxterm.org/ja/articles/openssh-post-quantum-key-exchange-warning", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "2026 年の PuTTY 代替と、偽の PuTTY をダウンロードしないための方法", "url": "https://myxterm.org/ja/articles/putty-alternatives-fake-putty-downloads", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "macOS 26 Tahoe の X11 フォワーディング：XQuartz の問題とリモートウィンドウの表示方法", "url": "https://myxterm.org/ja/articles/x11-forwarding-macos-26-xquartz", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "Mac から Cisco コンソールに接続：USB シリアルケーブル、設定、無料ターミナル", "url": "https://myxterm.org/ja/articles/cisco-console-mac-usb-serial", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "複数のサーバーやスイッチで同じコマンドを安全に一括実行", "url": "https://myxterm.org/ja/articles/run-command-on-multiple-servers", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "PuTTY のセッションを Mac または Linux に移行", "url": "https://myxterm.org/ja/articles/move-putty-sessions-to-mac-linux", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "Mac でコマンドラインを使わず SSH トンネルとポートフォワーディングを利用する", "url": "https://myxterm.org/ja/articles/ssh-tunnel-port-forwarding-mac", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "Mac 用 MobaXterm は存在しない。代替を比較", "url": "https://myxterm.org/ja/articles/mobaxterm-for-mac", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "MobaXterm のセッションと保存済みパスワードを Mac または Linux に移行する方法", "url": "https://myxterm.org/ja/articles/move-mobaxterm-sessions-to-mac-linux", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "アカウントやサブスクリプション不要の Termius 代替：Mac、Windows、Linux でローカル優先の SSH", "url": "https://myxterm.org/ja/articles/termius-without-account-or-subscription", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "Mac 用無料 RDP クライアント：Windows App、FreeRDP、SSH セッションの横の RDP", "url": "https://myxterm.org/ja/articles/free-rdp-client-mac", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "ネットワークエンジニア向け無料 SecureCRT 代替", "url": "https://myxterm.org/ja/articles/securecrt-alternatives-network-engineers", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "MobaXterm は業務利用でも無料？ Home と Professional の違い", "url": "https://myxterm.org/ja/articles/is-mobaxterm-free-for-work", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "タブと SFTP を備えた Windows 用無料 SSH クライアント（2026 年）", "url": "https://myxterm.org/ja/articles/free-ssh-client-windows", "datePublished": "2026-12-04"}, {"@type": "BlogPosting", "headline": "なぜ私たちの SSH エンジンは問題のないサーバーとの接続を切断していたのか", "url": "https://myxterm.org/ja/articles/ssh-flow-control", "datePublished": "2026-12-03"}, {"@type": "BlogPosting", "headline": "MyXterm は安全にインストールできる？ macOS での署名・公証、Windows での Microsoft Store", "url": "https://myxterm.org/ja/articles/is-myxterm-safe-to-install", "datePublished": "2026-12-03"}, {"@type": "BlogPosting", "headline": "無料 SSH 接続マネージャー：選ぶための確認事項と 12 ツール比較", "url": "https://myxterm.org/ja/articles/free-ssh-connection-manager", "datePublished": "2026-12-02"}, {"@type": "BlogPosting", "headline": "2026 年末のターミナルと SSH クライアント：各製品が得意とすること", "url": "https://myxterm.org/ja/articles/terminals-and-ssh-clients-2026", "datePublished": "2026-12-02"}, {"@type": "BlogPosting", "headline": "「MyXterm.app は壊れています」：macOS が実際に確認すること", "url": "https://myxterm.org/ja/articles/macos-app-is-damaged", "datePublished": "2026-12-01"}, {"@type": "BlogPosting", "headline": "クリーンな Windows で私たちの Windows ビルドが起動しなかった理由", "url": "https://myxterm.org/ja/articles/windows-build-did-not-start", "datePublished": "2026-12-01"}, {"@type": "BlogPosting", "headline": "接続マネージャーとは？ SSH、RDP、シリアルセッションを一元管理", "url": "https://myxterm.org/ja/articles/what-is-a-connection-manager", "datePublished": "2026-12-01"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/" aria-current="page">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/articles/" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/">ホーム</a> / 記事</p>
+      <article class="doc guide">
+      <h1>記事</h1>
+      <p class="lede">MyXterm の開発ノート：調査したバグ、テスト方法、設計上の判断とその理由。新しい順に掲載しています。リリース情報は<a href="/ja/news">ニュース</a>、手順を追った使い方は<a href="/ja/docs/guides/">ガイド</a>をご覧ください。</p>
+      <ul class="guide-list">
+        <li><h2><a href="/ja/articles/tftp-server-router-switch-firmware">コンピューター上の TFTP サーバーでルーターやスイッチにファームウェアを転送する方法</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>使用するプロトコル、MyXterm の手順、スイッチのコマンド、チェックサム、設定保存、機器でサーバーが見つからない場合の確認事項。</p></li>
+        <li><h2><a href="/ja/articles/find-devices-open-ports-network">ネットワーク内の機器と開いているポートを見つける方法</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>Nmap コマンド、クリックで SSH、RDP、Web ページを開ける同等の一覧、ハードウェアアドレスからわかること、機器が見つからない理由。</p></li>
+        <li><h2><a href="/ja/articles/tailscale-devices-ssh-client">一覧から Tailscale デバイスへ SSH 接続する</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>コマンド、名前とアドレス、保存済みセッションの横に表示する全機器一覧、他の人から共有されたデバイスの見分け方。</p></li>
+        <li><h2><a href="/ja/articles/kubernetes-pod-shell-without-kubectl">自分のコンピューターに kubectl がなくても Kubernetes ポッドのシェルを開く</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>踏み台ホストの kubectl が適することが多い理由、シェルとログ用の SSH コマンド、ボタン付き一覧での同等操作、誤ったクラスターを避ける方法。</p></li>
+        <li><h2><a href="/ja/articles/proxmox-client-mac-windows-linux">Mac、Windows、Linux 向けの無料 Proxmox クライアントを SSH セッションの横で利用</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>少ない権限の API トークン、証明書、各ボタンの動作、機器にアドレスが表示されない理由、Web ページに残る機能。</p></li>
+        <li><h2><a href="/ja/articles/tmux-windows-as-tabs">Windows、macOS、Linux で tmux ウィンドウをネイティブタブとして利用</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>切断後も SSH セッションを維持する方法、tmux -CC の仕組み、MyXterm での手順と対応機能の表、制限。</p></li>
+        <li><h2><a href="/ja/articles/team-folders-shared-ssh-sessions">パスワードを共有せず SSH セッションをチームで共有する</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>git 内の ssh 設定、または MyXterm のチームフォルダー。共有されるものと決して共有されないもの、アドレス変更時の動作、制限。</p></li>
+        <li><h2><a href="/ja/articles/packet-capture-remote-server-wireshark">リモートサーバーでパケットをキャプチャし、自分のコンピューターの Wireshark で解析する</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>SSH 経由の tcpdump から Wireshark へ、sshdump、MyXterm での手順、サーバーで必要な権限、制限。</p></li>
+        <li><h2><a href="/ja/articles/rd-gateway-client-mac-windows-linux">Mac、Windows、Linux から無料クライアントでリモートデスクトップゲートウェイ経由の接続</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>ゲートウェイとは、管理者に確認すべき情報、MyXterm での手順、.rdp ファイルのインポート、一般的なエラーの意味、ゲートウェイと複数モニター対応プログラムの比較表。</p></li>
+        <li><h2><a href="/ja/articles/rdp-multiple-monitors-mac-windows">Mac または Windows で 1 つの RDP セッションを 2 台以上のモニターに表示する方法</a></h2><p class="guide-meta"><time datetime="2026-12-27">2026/12/27</time></p><p>1 つの幅広画面と実際の複数モニターの違い、今回と毎回の接続で使う手順、異なるスケーリング、モニターを外したときの動作、制限、Microsoft のプログラムでの手順。</p></li>
+        <li><h2><a href="/ja/articles/ai-coding-agent-ssh-access-mcp">パスワードや鍵を渡さず AI コーディングエージェントにサーバーへのアクセスを許可する</a></h2><p class="guide-meta"><time datetime="2026-12-26">2026/12/26</time></p><p>エージェントがユーザーとして ssh を実行した場合の到達範囲、読み取り専用作業向けの制限付きアカウントと鍵、MyXterm の MCP サーバー。接続とコマンドごとに承認し、エージェントはパスワードや鍵を参照しません。</p></li>
+        <li><h2><a href="/ja/articles/ftp-s3-client-with-ssh">SSH セッションと同じウィンドウで FTP、FTPS、S3 ストレージを使う</a></h2><p class="guide-meta"><time datetime="2026-12-26">2026/12/26</time></p><p>システム管理者向けに SFTP、FTPS、FTP、S3 を比較。各方式をテストするコマンド、アップロード失敗時の問題、MyXterm で FTP サーバーと S3 バケットをタブで開く方法。</p></li>
+        <li><h2><a href="/ja/articles/terminal-background-image-ssh">SSH ターミナルに背景画像を設定し、サーバーごとに異なる画像を使う</a></h2><p class="guide-meta"><time datetime="2026-12-26">2026/12/26</time></p><p>iTerm2、Windows Terminal、kitty、MyXterm の設定、サーバー別の画像、文字を読みにくくしない濃さ、本番環境では画像を使わない理由。</p></li>
+        <li><h2><a href="/ja/articles/monitor-linux-server-over-ssh">エージェントをインストールせず SSH 経由で Linux サーバーを監視する</a></h2><p class="guide-meta"><time datetime="2026-12-26">2026/12/26</time></p><p>CPU、メモリ、ディスク、ネットワークについてどのコマンドで何を確認できるか、自分のコンピューターから実行する 1 行のチェック、ターミナル横のリアルタイム数値、本格的な監視が必要な場合。</p></li>
+        <li><h2><a href="/ja/articles/x-server-windows-x11-forwarding">Windows での X11 フォワーディング：X サーバー、設定、リモート側から見えるもの</a></h2><p class="guide-meta"><time datetime="2026-12-26">2026/12/26</time></p><p>Windows 用 X サーバーの種類と状況、ssh と PuTTY での X11 フォワーディング手順、サーバー上のプログラムに画面の何が見えるか、MyXterm 独自の実験的 X サーバー。</p></li>
+        <li><h2><a href="/ja/articles/move-mremoteng-rdcman-remmina-sessions">mRemoteNG、RDCMan、Remmina、Tabby のセッションを Mac または Linux に移行</a></h2><p class="guide-meta"><time datetime="2026-12-26">2026/12/26</time></p><p>mRemoteNG、Remote Desktop Connection Manager、Remmina、Tabby の接続保存場所、エクスポート方法、mRemoteNG のファイルを ~/.ssh/config に変換するスクリプト、MyXterm のインポーターの対象範囲。</p></li>
+        <li><h2><a href="/ja/articles/vnc-client-mac-windows-linux">Mac、Windows、Linux 向け無料 VNC クライアントと SSH 経由の VNC</a></h2><p class="guide-meta"><time datetime="2026-12-26">2026/12/26</time></p><p>各 OS の無料 VNC ビューアー、VNC パスワードの保護が弱い理由、SSH サーバー経由で VNC を転送する ssh -L コマンド、MyXterm の VNC タブと制限。</p></li>
+        <li><h2><a href="/ja/articles/move-securecrt-sessions">SecureCRT セッションをエクスポートして別の SSH クライアントへ移行する方法</a></h2><p class="guide-meta"><time datetime="2026-12-23">2026/12/23</time></p><p>SecureCRT セッションを XML にエクスポートするか Config フォルダーをコピーし、短いスクリプトで ~/.ssh/config に変換する、または MyXterm にインポートする方法。移行されない項目も紹介。</p></li>
+        <li><h2><a href="/ja/articles/ssh-clients-compared">7 つの SSH クライアントを比較：MobaXterm、Termius、SecureCRT、Tabby、WindTerm、NyaTerm、MyXterm</a></h2><p class="guide-meta"><time datetime="2026-12-21">2026/12/21</time></p><p>MobaXterm、Termius、SecureCRT、Tabby、WindTerm、NyaTerm、MyXterm を横並びで比較：価格、対応 OS、プロトコル、パスワード、同期。すべての主張に出典と日付を明記。</p></li>
+        <li><h2><a href="/ja/articles/sftp-side-panel-ssh-terminal">SSH ターミナルの隣の SFTP：ファイル用サイドパネルと安全な使い方</a></h2><p class="guide-meta"><time datetime="2026-12-21">2026/12/21</time></p><p>2 回目のログインなしで SSH セッションの横にファイルを表示、編集、コピー。SFTP サイドパネルの仕組み、効率化できる作業、確認すべき項目。</p></li>
+        <li><h2><a href="/ja/articles/store-ssh-passwords-os-keychain">SSH クライアントはパスワードをどこに保存するべきか？ OS キーチェーンが保護するものとしないもの</a></h2><p class="guide-meta"><time datetime="2026-12-16">2026/12/16</time></p><p>SSH クライアントの保存済みパスワードの場所、平文ファイルのリスク、macOS キーチェーン、Windows 資格情報マネージャー、Linux キーリングの比較。</p></li>
+        <li><h2><a href="/ja/articles/securecrt-free-license">SecureCRT の無料ライセンスはある？ 評価版、GitHub のキー、無料の選択肢</a></h2><p class="guide-meta"><time datetime="2026-12-14">2026/12/14</time></p><p>VanDyke の 30 日間の評価版とライセンス価格、GitHub 上の SecureCRT のキーやキー生成プログラムがライセンスではない理由、本物のオープンソースプロジェクトの見分け方、GitHub から入手できる無料クライアント。</p></li>
+        <li><h2><a href="/ja/articles/mobaxterm-professional-license-key">MobaXterm Professional ライセンスキー：仕組みと不正キーを使わない理由</a></h2><p class="guide-meta"><time datetime="2026-12-14">2026/12/14</time></p><p>Home と Professional、キーで解除される範囲、Mobatek からの提供方法、ユーザー単位のライセンスと 1 年間のアップデート、不正キーやキー生成プログラムのリスク。</p></li>
+        <li><h2><a href="/ja/articles/mobaxterm-alternative-windows">Windows 用 MobaXterm の代替：乗り換え前の確認事項</a></h2><p class="guide-meta"><time datetime="2026-12-14">2026/12/14</time></p><p>MobaXterm の機能と Windows 上での各機能の由来、代替のチェックリスト、一般的な候補、現在の Windows 版 MyXterm の対応・未対応機能。</p></li>
+        <li><h2><a href="/ja/articles/wrong-production-server-ssh">誤った本番サーバーでコマンドを実行しない方法：有効な習慣と設定</a></h2><p class="guide-meta"><time datetime="2026-12-14">2026/12/14</time></p><p>ホスト名入りプロンプト、文字での本番環境マーク、貼り付けと複数ウィンドウのリスク、危険なコマンドに対する習慣、MyXterm の対策。</p></li>
+        <li><h2><a href="/ja/articles/ssh-jump-host-proxyjump">SSH の踏み台ホストと ProxyJump：-J、~/.ssh/config、よくあるエラー</a></h2><p class="guide-meta"><time datetime="2026-12-07">2026/12/07</time></p><p>踏み台ホストとは、ssh -J と ~/.ssh/config の ProxyJump、エージェントフォワーディングが適さない理由、踏み台経由の scp、sftp、rsync、エラーと解決方法、MyXterm による多段踏み台の処理。</p></li>
+        <li><h2><a href="/ja/articles/myxterm-on-macos">Mac で MyXterm をセットアップ：インストール、初回セッション、SSH、キーチェーン、Homebrew</a></h2><p class="guide-meta"><time datetime="2026-12-06">2026/12/06</time></p><p>Mac 用無料 SSH・SFTP クライアント MyXterm のインストールとセットアップ：Homebrew または公証済み .dmg、初回起動、~/.ssh/config、キーチェーン、既知の制限。</p></li>
+        <li><h2><a href="/ja/articles/myxterm-on-linux">Linux で MyXterm をセットアップ：インストール、初回セッション、キーリング、シリアルポート</a></h2><p class="guide-meta"><time datetime="2026-12-06">2026/12/06</time></p><p>MobaXterm は Windows 専用。MyXterm は SFTP ブラウザー付きの Linux 用無料 SSH クライアント：.deb、.rpm、AppImage、Wayland、キーリング、シリアル、既知の制限。</p></li>
+        <li><h2><a href="/ja/articles/myxterm-on-windows">Windows で MyXterm をセットアップ：インストール、初回セッション、WSL、RDP、COM ポート</a></h2><p class="guide-meta"><time datetime="2026-12-06">2026/12/06</time></p><p>MyXterm は SFTP ブラウザー付きの Windows 10・11 用無料 SSH クライアント：MSI、zip、Scoop、PowerShell・WSL タブ、RDP、COM ポート、既知の制限。</p></li>
+        <li><h2><a href="/ja/articles/ssh-no-matching-host-key-type-ssh-rsa">「no matching host key type found. Their offer: ssh-rsa」：macOS 26 で旧式ネットワーク機器への SSH を修正する</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>ssh-rsa、旧式鍵交換方式、CBC 暗号のホスト別 ssh_config 行、Host * で設定してはいけない理由、OpenSSH 10 での DSA 専用機器の選択肢、MyXterm の 2 つの SSH エンジンの動作。</p></li>
+        <li><h2><a href="/ja/articles/openssh-post-quantum-key-exchange-warning">「WARNING: connection is not using a post-quantum key exchange algorithm」：意味と対処方法</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>OpenSSH の警告のわかりやすい意味、サーバー側の修正、1 ホストだけの WarnWeakCrypto、Mac で従来型鍵交換を使っても警告されない理由、MyXterm の各エンジンの対応範囲。</p></li>
+        <li><h2><a href="/ja/articles/putty-alternatives-fake-putty-downloads">2026 年の PuTTY 代替と、偽の PuTTY をダウンロードしないための方法</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>2024～2026 年のトロイの木馬入り PuTTY インストーラーを配布した検索広告、正規 PuTTY の入手先と検証方法、各代替の公式ダウンロード先、MyXterm 自身のダウンロードの安全性評価。</p></li>
+        <li><h2><a href="/ja/articles/x11-forwarding-macos-26-xquartz">macOS 26 Tahoe の X11 フォワーディング：XQuartz の問題とリモートウィンドウの表示方法</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>XQuartz の黒いウィンドウと OpenGL エラーを修正した macOS 26 アップデート、設定手順、ssh -X と ssh -Y、一般的な DISPLAY・xauth 問題の表、Mac 版 MyXterm の X11 フォワーディング対応・未対応範囲。</p></li>
+        <li><h2><a href="/ja/articles/cisco-console-mac-usb-serial">Mac から Cisco コンソールに接続：USB シリアルケーブル、設定、無料ターミナル</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>macOS でドライバーが必要なコンソールケーブル、ポートの探し方、9600 8N1 設定、パスワード復旧用 BREAK、screen でのログ記録、MyXterm のシリアルタブの機能と未検証範囲。</p></li>
+        <li><h2><a href="/ja/articles/run-command-on-multiple-servers">複数のサーバーやスイッチで同じコマンドを安全に一括実行</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>pssh、Ansible のアドホックコマンド、tmux synchronize-panes、ClusterSSH、1 コマンドが 40 ホストに送信されたときの問題、先行実行の手順、MyXterm のホストでコマンド実行と同時入力の本番環境保護。</p></li>
+        <li><h2><a href="/ja/articles/move-putty-sessions-to-mac-linux">PuTTY のセッションを Mac または Linux に移行</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>PuTTY セッションの保存場所、reg export でのエクスポート、~/.ssh/config への書き換え、.ppk 鍵の変換、MyXterm の PuTTY インポーターでの移行対象。</p></li>
+        <li><h2><a href="/ja/articles/ssh-tunnel-port-forwarding-mac">Mac でコマンドラインを使わず SSH トンネルとポートフォワーディングを利用する</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>ローカル、リモート、SOCKS フォワーディングの基本例、~/.ssh/config へのトンネル保存、バインドアドレスと GatewayPorts の注意点、MyXterm のトンネルタブ（初期値ループバック、テスト済み範囲）。</p></li>
+        <li><h2><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm は存在しない。代替を比較</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>MobaXterm は Windows 専用。セッション一覧、SFTP パネル、トンネル、X11、RDP、VNC、シリアルコンソールに対応する Mac アプリ、MyXterm の長所と未対応機能。</p></li>
+        <li><h2><a href="/ja/articles/move-mobaxterm-sessions-to-mac-linux">MobaXterm のセッションと保存済みパスワードを Mac または Linux に移行する方法</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>MobaXterm.ini の保存場所、Windows でのセッションエクスポート、macOS または Linux の MyXterm へのインポート方法、移行対象の詳細とパスワードの扱い。</p></li>
+        <li><h2><a href="/ja/articles/termius-without-account-or-subscription">アカウントやサブスクリプション不要の Termius 代替：Mac、Windows、Linux でローカル優先の SSH</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>Termius がアカウントと無料プランについて説明している内容、SSH クライアントでのローカル優先の意味、アカウントも有料プランもない MyXterm の位置づけ、同期やスマートフォンアプリが必要な場合の選択肢。</p></li>
+        <li><h2><a href="/ja/articles/free-rdp-client-mac">Mac 用無料 RDP クライアント：Windows App、FreeRDP、SSH セッションの横の RDP</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>Microsoft Windows App の Mac 版とは、Mac 用無料 RDP クライアント、MyXterm の内蔵 RDP タブの対応機能（ゲートウェイ、複数モニター、NLA、クリップボード）と未対応機能（Azure Virtual Desktop、プリンター）。</p></li>
+        <li><h2><a href="/ja/articles/securecrt-alternatives-network-engineers">ネットワークエンジニア向け無料 SecureCRT 代替</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>ネットワークエンジニアの SecureCRT の用途、費用、シリアル、Telnet、ログ、複数機器へのコマンドに対応する無料ツール、MyXterm の未対応機能。</p></li>
+        <li><h2><a href="/ja/articles/is-mobaxterm-free-for-work">MobaXterm は業務利用でも無料？ Home と Professional の違い</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>Mobatek の Home ライセンスで認められる業務利用、Home の制限、Professional 版の追加機能と費用、エディションの区別がない無料の選択肢。</p></li>
+        <li><h2><a href="/ja/articles/free-ssh-client-windows">タブと SFTP を備えた Windows 用無料 SSH クライアント（2026 年）</a></h2><p class="guide-meta"><time datetime="2026-12-04">2026/12/04</time></p><p>Windows の SSH クライアントで重視すべき点：タブ、SFTP パネル、シリアル、RDP、パスワード保存先、業務利用も無料のクライアント。</p></li>
+        <li><h2><a href="/ja/articles/ssh-flow-control">なぜ私たちの SSH エンジンは問題のないサーバーとの接続を切断していたのか</a></h2><p class="guide-meta"><time datetime="2026-12-03">2026/12/03</time></p><p>一時停止中のタブが問題のないサーバーとの SSH チャネルを失うことがありました。ウィンドウが早く開き直された理由、現在採用するライブラリのパッチ、そのコストとテスト。</p></li>
+        <li><h2><a href="/ja/articles/is-myxterm-safe-to-install">MyXterm は安全にインストールできる？ macOS での署名・公証、Windows での Microsoft Store</a></h2><p class="guide-meta"><time datetime="2026-12-03">2026/12/03</time></p><p>コード署名と公証が証明すること、spctl と codesign での MyXterm 検証方法、SmartScreen が未署名 Windows ファイルに警告する理由と Store による解決、Homebrew、SHA256SUMS。</p></li>
+        <li><h2><a href="/ja/articles/free-ssh-connection-manager">無料 SSH 接続マネージャー：選ぶための確認事項と 12 ツール比較</a></h2><p class="guide-meta"><time datetime="2026-12-02">2026/12/02</time></p><p>SSH 接続マネージャーで確認する 9 つの点、MyXterm の対応方法、12 ツールの出典付き比較表（価格、対応 OS、オープンソース、SFTP、RDP と VNC、同期、アカウント）。</p></li>
+        <li><h2><a href="/ja/articles/terminals-and-ssh-clients-2026">2026 年末のターミナルと SSH クライアント：各製品が得意とすること</a></h2><p class="guide-meta"><time datetime="2026-12-02">2026/12/02</time></p><p>高速 GPU ターミナル、SSH クライアント、オールインワンのワークステーション、AI ターミナル：各製品の得意分野、短所、2025 年と 2026 年の出来事、MyXterm の位置づけ。</p></li>
+        <li><h2><a href="/ja/articles/macos-app-is-damaged">「MyXterm.app は壊れています」：macOS が実際に確認すること</a></h2><p class="guide-meta"><time datetime="2026-12-01">2026/12/01</time></p><p>バイトが一切変わっていないのに macOS が壊れていると判断したダウンロード。シールされていないバンドルリソース、隔離されたアプリを Gatekeeper が確認する仕組み、修正、なぜ公証が本質的な解決方法か。</p></li>
+        <li><h2><a href="/ja/articles/windows-build-did-not-start">クリーンな Windows で私たちの Windows ビルドが起動しなかった理由</a></h2><p class="guide-meta"><time datetime="2026-12-01">2026/12/01</time></p><p>新規 Windows Server での終了コード 0xC0000135。1 つの環境変数が静的 C ランタイムの設定を無効にした経緯、CI が成功し続けた理由、追加したインポート検査。</p></li>
+        <li><h2><a href="/ja/articles/what-is-a-connection-manager">接続マネージャーとは？ SSH、RDP、シリアルセッションを一元管理</a></h2><p class="guide-meta"><time datetime="2026-12-01">2026/12/01</time></p><p>ターミナル、プロトコルクライアント、接続マネージャーの違い、マネージャーが保存すべきものと機密情報の保存場所、6 種類のツール、選ぶ前のチェックリスト。</p></li>
+      </ul>
+      <p>新着記事は <a href="/articles.xml">Atom フィード</a>でも配信します。</p>
+      <p class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/articles/">記事</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/articles/" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/articles/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

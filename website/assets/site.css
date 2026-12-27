@@ -891,12 +891,18 @@ table.stack.stack-4 thead th:nth-child(4) { width: 36%; }
   .mobile-menu nav a { display: block; padding: 9px 12px; min-height: 44px; text-decoration: none; color: var(--text); }
 }
 
-/* ---------- other scripts and right-to-left languages (zh-CN, he, ar) ----------
+/* ---------- other scripts and right-to-left languages (zh-CN, ja, th, vi, he, ar) ----------
    Rules above use logical properties (margin-inline-*, inset-inline-*, text-align: start/end), so <html dir="rtl">
    mirrors the layout by itself. Everything below applies only to those languages; LTR pages are not touched.
    No web fonts (CSP font-src 'self', nothing shipped): each language lists the system fonts that cover its script. */
 html:lang(zh) {
   --font-ui: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
+}
+html:lang(ja) {
+  --font-ui: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", "Source Han Sans", "IPAPGothic", sans-serif;
+}
+html:lang(th) {
+  --font-ui: system-ui, -apple-system, "Segoe UI", "Thonburi", "Leelawadee UI", "Leelawadee", "Noto Sans Thai", "Loma", "Tahoma", sans-serif;
 }
 html:lang(he) {
   --font-ui: system-ui, -apple-system, "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", "Arial", "Tahoma", sans-serif;
@@ -904,11 +910,12 @@ html:lang(he) {
 html:lang(ar) {
   --font-ui: system-ui, -apple-system, "Segoe UI", "Geeza Pro", "SF Arabic", "Noto Sans Arabic", "Noto Naskh Arabic", "Tahoma", "Arial", sans-serif;
 }
-html:lang(zh) body { line-height: 1.7; }
-/* Italic is not used for emphasis in CJK, Hebrew or Arabic text. */
-html:lang(zh) :is(em, i, cite, dfn), html:lang(he) :is(em, i, cite, dfn), html:lang(ar) :is(em, i, cite, dfn) { font-style: normal; }
-/* Letter-spacing breaks the joining of Arabic letters (and spaces out Hebrew and CJK for no gain). */
-html:lang(ar) *, html:lang(he) *, html:lang(zh) * { letter-spacing: normal !important; }
+html:lang(zh) body, html:lang(ja) body, html:lang(th) body { line-height: 1.7; }
+/* Italic is not used for emphasis in CJK, Thai, Hebrew or Arabic text. */
+html:lang(zh) :is(em, i, cite, dfn), html:lang(ja) :is(em, i, cite, dfn), html:lang(th) :is(em, i, cite, dfn), html:lang(he) :is(em, i, cite, dfn), html:lang(ar) :is(em, i, cite, dfn) { font-style: normal; }
+/* Letter-spacing breaks the joining of Arabic letters (and spaces out Hebrew and CJK for no gain) and
+   moves the marks above and below Thai letters. */
+html:lang(ja) *, html:lang(th) *, html:lang(ar) *, html:lang(he) *, html:lang(zh) * { letter-spacing: normal !important; }
 
 /* Right-to-left pages. Code, commands, paths, key names, versions and identifiers are LTR islands: they keep their
    own direction and are isolated from the surrounding Arabic or Hebrew so numbers and punctuation do not jump. */
@@ -961,3 +968,15 @@ html:lang(ar) *, html:lang(he) *, html:lang(zh) * { letter-spacing: normal !impo
 .theme-pair .detail-frame img { width: 100%; max-width: 100%; height: auto; }
 @media (max-width: 760px) { .theme-grid.theme-pair { grid-template-columns: minmax(0,1fr); } }
 @media (min-width: 960px) { .feature-row:nth-child(odd):not(.feature-row-text) { grid-template-columns: minmax(0, 1fr) minmax(0, 330px); } }
+
+/* The overview video on the home page: a cover until it is pressed, then YouTube's player (assets/video.js). */
+.overview .section-intro { margin-bottom: 24px; }
+.video { max-width: 60rem; }
+.video-cover, .video-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: var(--r-lg); background: #0E0F12; }
+.video-cover { position: relative; overflow: hidden; }
+.video-cover img { display: block; width: 100%; height: 100%; }
+.video-play { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 50%; background: #4A63E0; color: #FFFFFF; box-shadow: 0 0 0 6px rgba(14, 15, 18, .55); }
+.video-cover:hover .video-play { background: #3B5BDB; }
+.video-cover:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.video-time { position: absolute; left: 0; right: 0; bottom: 4%; width: max-content; margin: 0 auto; padding: 2px 8px; border-radius: var(--r-sm); background: rgba(14, 15, 18, .88); color: #FFFFFF; font: 600 .875rem/1.5 var(--font-mono); }
+@media (max-width: 480px) { .video-play { width: 56px; height: 56px; } }

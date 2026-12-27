@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Chuyển tiếp X11 trên Windows: chọn máy chủ X | MyXterm</title>
+  <meta name="description" content="Hiển thị chương trình Linux từ máy chủ SSH trên Windows: VcXsrv, X410, Xming, WSLg và máy chủ X thử nghiệm MyXterm, thiết lập và rủi ro.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Chuyển tiếp X11 trên Windows: chọn máy chủ X | MyXterm">
+  <meta property="og:description" content="Hiển thị chương trình Linux từ máy chủ SSH trên Windows: VcXsrv, X410, Xming, WSLg và máy chủ X thử nghiệm MyXterm, thiết lập và rủi ro.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/x-server-windows-x11-forwarding">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Chuyển tiếp X11 trên Windows: chọn máy chủ X | MyXterm">
+  <meta name="twitter:description" content="Hiển thị chương trình Linux từ máy chủ SSH trên Windows: VcXsrv, X410, Xming, WSLg và máy chủ X thử nghiệm MyXterm, thiết lập và rủi ro.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Chuyển tiếp X11 trên Windows", "item": "https://myxterm.org/vi/articles/x-server-windows-x11-forwarding"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Chuyển tiếp X11 trên Windows: máy chủ X, thiết lập và những gì đầu từ xa có thể thấy", "description": "Hiển thị chương trình Linux từ máy chủ SSH trên Windows: VcXsrv, X410, Xming, WSLg và máy chủ X thử nghiệm MyXterm, thiết lập và rủi ro.", "datePublished": "2026-12-26", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/x-server-windows-x11-forwarding", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Windows có máy chủ X không?", "acceptedAnswer": {"@type": "Answer", "text": "Không có cho phiên SSH thông thường. WSL 2 mang một máy chủ X với WSLg, nhưng chỉ chương trình Linux trong WSL dùng được. Với ssh của PowerShell, PuTTY hoặc MyXterm, bạn cần VcXsrv, X410, Xming hoặc phần mềm có máy chủ X riêng."}}, {"@type": "Question", "name": "\"Can't open display\" nghĩa là gì?", "acceptedAnswer": {"@type": "Answer", "text": "Chương trình trên máy chủ không tìm thấy màn hình X. Kiểm tra máy chủ X đang chạy trên PC, DISPLAY đã được đặt trước khi chạy ssh, bạn đã dùng -X hoặc -Y và máy chủ cho phép chuyển tiếp X11, có xauth."}}, {"@type": "Question", "name": "Chuyển tiếp X11 qua SSH có được mã hóa không?", "acceptedAnswer": {"@type": "Answer", "text": "Có, giữa PC và máy chủ. Mã hóa không giới hạn việc chương trình từ xa có thể làm với màn hình của bạn, do đó máy chủ phải là nơi bạn tin cậy."}}, {"@type": "Question", "name": "Tôi nên dùng ssh -X hay ssh -Y trên Windows?", "acceptedAnswer": {"@type": "Answer", "text": "-X thận trọng hơn, nhưng cần máy chủ X có phần mở rộng SECURITY và xauth trên PC. X410 chỉ hoạt động với -Y. Chỉ dùng -Y cho máy chủ mà bạn cũng tin cậy khi giao bàn phím."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/x-server-windows-x11-forwarding" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/x-server-windows-x11-forwarding" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/x-server-windows-x11-forwarding" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/x-server-windows-x11-forwarding" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/x-server-windows-x11-forwarding" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/x-server-windows-x11-forwarding" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">FAQ</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Chuyển tiếp X11 trên Windows</p>
+      <article class="doc guide">
+      <h1>Chuyển tiếp X11 trên Windows: máy chủ X, thiết lập và những gì đầu từ xa có thể thấy</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-26">26/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p><strong>Trả lời ngắn.</strong> Để thấy chương trình đồ họa của máy chủ trên Windows, cần máy chủ X trên PC và chuyển tiếp X11 trong phần mềm SSH. VcXsrv miễn phí, X410 trả phí và được nhà cung cấp bảo trì, WSLg đáp ứng chương trình Linux bạn chạy trong WSL, còn MyXterm 1.0.0 có máy chủ X thử nghiệm tắt mặc định. Dù chọn gì, chương trình trên máy chủ có thể thấy và điều khiển cửa sổ X của bạn, nên chỉ chuyển tiếp X11 từ máy chủ bạn tin cậy.</p>
+      </div>
+
+      <p>Trong X11, máy chủ là phần có màn hình, vì vậy chạy trên PC của bạn, còn chương trình từ xa là máy khách của nó. SSH mang lưu lượng giữa hai bên. Trang này so sánh các máy chủ X, thiết lập một máy chủ và giải thích bạn cho phép những gì khi bật nó.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#servers">Máy chủ X cho Windows</a></li><li><a href="#setup">Thiết lập với ssh hoặc PuTTY</a></li><li><a href="#see">Máy chủ có thể thấy gì</a></li><li><a href="#wsl">WSLg</a></li><li><a href="#myxterm">Máy chủ X của MyXterm</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="servers">So sánh máy chủ X cho Windows</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Máy chủ X</th><th scope="col">Giá</th><th scope="col">Trạng thái ngày 26 tháng 12, 2026</th><th scope="col">Phù hợp cho</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">VcXsrv <a class="src" href="#s-vcx">[1]</a></th><td data-label="Giá">Miễn phí, mã nguồn mở</td><td data-label="Trạng thái ngày 26 tháng 12, 2026">Bản phát hành mới nhất 21.1.16.1 ngày 10 tháng 3, 2025</td><td data-label="Phù hợp cho">Máy chủ X miễn phí cho mọi phần mềm SSH</td></tr>
+            <tr><th scope="row">X410 <a class="src" href="#s-x410">[2]</a></th><td data-label="Giá">Trả phí; qua Microsoft Store hoặc độc lập</td><td data-label="Trạng thái ngày 26 tháng 12, 2026">Phiên bản 5 công bố tháng 6 năm 2026</td><td data-label="Phù hợp cho">Sử dụng hằng ngày, màn hình độ phân giải cao, hỗ trợ từ nhà cung cấp</td></tr>
+            <tr><th scope="row">Xming <a class="src" href="#s-xming">[3]</a></th><td data-label="Giá">Từ £10 cho một năm bản phát hành hiện tại, sử dụng cá nhân; bản miễn phí từ tháng 5 năm 2007</td><td data-label="Trạng thái ngày 26 tháng 12, 2026">Bản phát hành trên trang web 7.7.1.34 ngày 6 tháng 12, 2026</td><td data-label="Phù hợp cho">Người đã sử dụng với PuTTY</td></tr>
+            <tr><th scope="row">WSLg <a class="src" href="#s-wslg">[4]</a></th><td data-label="Giá">Một phần của WSL 2</td><td data-label="Trạng thái ngày 26 tháng 12, 2026">Windows 11 hoặc Windows 10 build 19044 trở lên <a class="src" href="#s-wslgui">[5]</a></td><td data-label="Phù hợp cho">Chương trình Linux chạy trong WSL</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[6]</a></th><td data-label="Giá">Một phần của chương trình</td><td data-label="Trạng thái ngày 26 tháng 12, 2026">Tích hợp sẵn</td><td data-label="Phù hợp cho">X11 không cần thiết lập, nếu bạn vốn dùng MobaXterm</td></tr>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[12]</a></th><td data-label="Giá">Miễn phí, mã nguồn mở</td><td data-label="Trạng thái ngày 26 tháng 12, 2026">Thử nghiệm, mặc định tắt</td><td data-label="Phù hợp cho">Thử với các máy chủ bạn tin cậy</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Nếu công việc của bạn phụ thuộc vào X11 hằng ngày, hiện tại X410 hoặc MobaXterm là lựa chọn phù hợp hơn. Máy chủ X của riêng MyXterm còn thử nghiệm; đã thử trên Windows 11 và Windows 10 với xterm, xeyes và xclock, chưa thử với chương trình lớn.</p>
+
+      <h2 id="setup">Thiết lập: máy chủ X, phía máy chủ và phần mềm khách</h2>
+      <ol>
+      <li><strong>Trên máy chủ</strong>, <code>sshd_config</code> cần <code>X11Forwarding yes</code> (mặc định OpenSSH là <code>no</code> <a class="src" href="#s-sshd">[7]</a>) và phải cài chương trình <code>xauth</code>. Nạp lại <code>sshd</code> sau thay đổi.</li>
+      <li><strong>Trên PC</strong>, khởi chạy máy chủ X. Trong XLaunch của VcXsrv chọn <q>Multiple windows</q>, display số 0 và <q>Start no client</q>. Không đánh dấu <q>Disable access control</q> và không cho Windows Defender Firewall mở chương trình ra mạng.</li>
+      <li><strong>Trong PowerShell</strong>, cho <code>ssh</code> biết máy chủ X đang lắng nghe ở đâu rồi kết nối:</li>
+      </ol>
+      <pre data-i18n="skip"><code>$env:DISPLAY = "127.0.0.1:0.0"
+ssh -Y admin@build01.example.com</code></pre>
+      <p>Trong phiên đó, <code>echo $DISPLAY</code> sẽ in giá trị như <code>localhost:10.0</code>. Đừng tự đặt nó tại đó. Sau đó khởi chạy chương trình nhỏ như <code>xclock</code>.</p>
+      <p><strong>PuTTY:</strong> đánh dấu <q>Enable X11 forwarding</q> trong Connection › SSH › X11 trước khi mở phiên <a class="src" href="#s-putty">[8]</a>.</p>
+      <p><strong>Cửa sổ bị chậm?</strong> OpenSSH 9.5 thêm cơ chế bảo vệ ẩn thời điểm gõ phím, và nhà cung cấp X410 báo nó làm cửa sổ chuyển tiếp bị trễ. Với một máy chủ tin cậy, bạn có thể tắt bằng <code>-o ObscureKeystrokeTiming=no</code> <a class="src" href="#s-x410ssh">[9]</a>.</p>
+
+      <h2 id="see">Chương trình trên máy chủ có thể thấy và làm gì</h2>
+      <p>X11 được thiết kế cho các chương trình tin cậy lẫn nhau. Hướng dẫn OpenSSH nói rằng bất kỳ người nào có thể vượt qua quyền tệp trên máy chủ, chẳng hạn root, đều có thể truy cập màn hình qua kết nối chuyển tiếp và có thể quan sát phím bạn gõ <a class="src" href="#s-ssh">[10]</a>.</p>
+      <ul>
+      <li><strong>Không tin cậy, <code>ssh -X</code>:</strong> chương trình từ xa bị giới hạn bởi phần mở rộng X SECURITY, và quyền truy cập kết thúc sau 20 phút <a class="src" href="#s-sshcfg">[11]</a>. Nhà cung cấp X410 cho biết <code>-X</code> không dùng được với X410 <a class="src" href="#s-x410ssh">[9]</a>.</li>
+      <li><strong>Tin cậy, <code>ssh -Y</code>:</strong> chương trình từ xa có toàn quyền truy cập màn hình <a class="src" href="#s-sshcfg">[11]</a>. Chúng có thể đọc nội dung nhập trong các cửa sổ X khác và gửi đầu vào tới chúng.</li>
+      </ul>
+      <p>Vì vậy hãy giữ chuyển tiếp X11 theo từng máy chủ, không bao giờ đặt dưới <code>Host *</code> và không bao giờ dùng trên máy chủ có người lạ quản trị.</p>
+
+      <h2 id="wsl">WSLg: khi dùng nó là đủ</h2>
+      <p>WSLg hiển thị chương trình Linux chạy trong WSL 2 dưới dạng cửa sổ Windows, không cần cài máy chủ X <a class="src" href="#s-wslg">[4]</a>. Nó đặt <code>DISPLAY</code> bên trong bản phân phối Linux, nên <code>ssh -X</code> gõ trong shell WSL có màn hình để chuyển tiếp tới. MyXterm cho Windows không truy cập được máy chủ X của WSLg.</p>
+
+      <h2 id="myxterm">Máy chủ X riêng của MyXterm (thử nghiệm)</h2>
+      <p data-i18n="fact">MyXterm là phần mềm SSH và trình quản lý kết nối miễn phí, mã nguồn mở (Apache-2.0) cho macOS, Windows và Linux. Mọi thứ bên dưới có trong phiên bản 1.0.0.</p>
+      <p data-i18n="fact">MyXterm cho Windows hoạt động với máy chủ X bạn đã chạy trên <code>localhost:0</code>. Từ phiên bản 1.0.0, nó cũng có thể khởi chạy máy chủ riêng <a class="src" href="#s-mx">[12]</a>:</p>
+      <ul data-i18n="fact">
+      <li><strong>Tắt cho đến khi bạn bật</strong> cho một phiên: Sửa phiên › Nâng cao › Chuyển tiếp X11 › <q>Máy chủ X riêng của MyXterm (thử nghiệm)</q>. Cần bộ máy SSH của MyXterm.</li>
+      <li><strong>Trong .zip, .msi và bản Microsoft Store.</strong></li>
+      <li><strong>Những gì bạn cho phép:</strong> chương trình trên máy chủ từ xa có thể thấy màn hình máy tính này. Nó có thể mở cửa sổ không tiêu đề che màn hình và trông như đăng nhập Windows, rồi nhận nội dung bạn gõ tại đó. Nếu màn hình đăng nhập xuất hiện mà bạn không khóa PC, hãy nhấn Ctrl+Alt+Del trước: chỉ Windows phản hồi tổ hợp này.</li>
+      <li><strong>Những gì được cách ly:</strong> máy chủ X chạy dưới dạng chương trình riêng mà Windows ngăn truy cập tệp, bảng nhớ tạm, registry và mạng của bạn. Điều đó không bảo vệ màn hình, và tệp trên ổ FAT và exFAT không có cơ chế bảo vệ này.</li>
+      <li><strong>PROD hỏi mỗi lần,</strong> và sau khi tự động kết nối lại, máy chủ X vẫn tắt cho đến khi bạn kết nối lại thủ công.</li>
+      <li><strong>Chưa có:</strong> âm thanh, bảng nhớ tạm, 3D (OpenGL) và bố cục bàn phím ngoài Mỹ, Anh, Đức và Pháp.</li>
+      </ul>
+      <p data-i18n="fact"><strong>Đã thử</strong> trên Windows 11 và Windows 10 (1809) từ <code>.zip</code>, với xterm, xeyes và xclock. <strong>Chưa thử:</strong> chương trình lớn, nhiều màn hình, bản cài từ <code>.msi</code>, bản Microsoft Store với phiên thật, và VcXsrv, X410 hoặc Xming cùng MyXterm. Trên Mac cần XQuartz: <a href="/vi/articles/x11-forwarding-macos-26-xquartz">Chuyển tiếp X11 trên macOS 26</a>. Với phần còn lại của MyXterm trên Windows, xem <a href="/vi/articles/myxterm-on-windows">hướng dẫn thiết lập</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download">Tải MyXterm</a> <a class="btn" href="/vi/docs/features">Tính năng và trạng thái</a></p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-1">
+        <h3 id="faq-xswx-1">Windows có máy chủ X không?</h3>
+        <p>Không có cho phiên SSH thông thường. WSL 2 mang một máy chủ X với WSLg, nhưng chỉ chương trình Linux trong WSL dùng được. Với ssh của PowerShell, PuTTY hoặc MyXterm, bạn cần VcXsrv, X410, Xming hoặc phần mềm có máy chủ X riêng.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-2">
+        <h3 id="faq-xswx-2">"Can't open display" nghĩa là gì?</h3>
+        <p>Chương trình trên máy chủ không tìm thấy màn hình X. Kiểm tra máy chủ X đang chạy trên PC, DISPLAY đã được đặt trước khi chạy ssh, bạn đã dùng -X hoặc -Y và máy chủ cho phép chuyển tiếp X11, có xauth.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-3">
+        <h3 id="faq-xswx-3">Chuyển tiếp X11 qua SSH có được mã hóa không?</h3>
+        <p>Có, giữa PC và máy chủ. Mã hóa không giới hạn việc chương trình từ xa có thể làm với màn hình của bạn, do đó máy chủ phải là nơi bạn tin cậy.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-4">
+        <h3 id="faq-xswx-4">Tôi nên dùng ssh -X hay ssh -Y trên Windows?</h3>
+        <p>-X thận trọng hơn, nhưng cần máy chủ X có phần mở rộng SECURITY và xauth trên PC. X410 chỉ hoạt động với -Y. Chỉ dùng -Y cho máy chủ mà bạn cũng tin cậy khi giao bàn phím.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Tất cả đọc ngày 26 tháng 12, 2026. Máy chủ và địa chỉ trong ví dụ là địa chỉ dành cho tài liệu và <code>example.com</code>. Dữ kiện MyXterm lấy từ nhật ký thay đổi, hướng dẫn người dùng và <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> của phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-vcx">Bản phát hành VcXsrv: <a href="https://github.com/marchaesen/vcxsrv/releases">github.com/marchaesen/vcxsrv/releases</a></li>
+        <li id="s-x410">Trang chủ và tin tức X410: <a href="https://x410.dev/">x410.dev</a></li>
+        <li id="s-xming">Xming, bản phát hành và quyên góp: <a href="http://www.straightrunning.com/XmingNotes/">straightrunning.com/XmingNotes</a></li>
+        <li id="s-wslg">README của WSLg: <a href="https://github.com/microsoft/wslg">github.com/microsoft/wslg</a></li>
+        <li id="s-wslgui">Microsoft Learn, ứng dụng GUI Linux trên WSL: <a href="https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps">learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps</a></li>
+        <li id="s-moba">Tính năng MobaXterm: <a href="https://mobaxterm.mobatek.net/features.html">mobaxterm.mobatek.net/features.html</a></li>
+        <li id="s-sshd">OpenSSH, trang hướng dẫn <code>sshd_config</code>: <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-putty">Hướng dẫn PuTTY, chuyển tiếp X11: <a href="https://the.earth.li/~sgtatham/putty/0.83/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/0.83/htmldoc/Chapter3.html</a></li>
+        <li id="s-x410ssh">Hướng dẫn thực hành X410, chuyển tiếp X11 với <code>ssh</code> tích hợp Windows: <a href="https://x410.dev/cookbook/built-in-ssh-x11-forwarding-in-powershell-or-windows-command-prompt/">x410.dev/cookbook</a></li>
+        <li id="s-ssh">OpenSSH, trang hướng dẫn <code>ssh</code> (<code>-X</code>, <code>-Y</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-sshcfg">OpenSSH, trang hướng dẫn <code>ssh_config</code> (<code>ForwardX11Trusted</code>, <code>ForwardX11Timeout</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx">Hướng dẫn người dùng MyXterm, chuyển tiếp X11: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md">docs/user/X11_FORWARDING.md</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/termius-securecrt-alternative">Phần mềm thay thế Termius, SecureCRT</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/x-server-windows-x11-forwarding" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/x-server-windows-x11-forwarding" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/x-server-windows-x11-forwarding" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/x-server-windows-x11-forwarding" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/x-server-windows-x11-forwarding" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/x-server-windows-x11-forwarding" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/x-server-windows-x11-forwarding" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

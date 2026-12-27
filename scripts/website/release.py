@@ -19,7 +19,7 @@ Standard library only.
 """
 import re
 
-RELEASE = "v1.0.0"
+RELEASE = "v1.0.1"
 RELEASE_DATE = "2026-12-27"  # the day RELEASE was published; llms.txt and the JSON-LD "datePublished"
 
 _REL = re.compile(r'<data class="rel" value="[^"]*">[^<]*</data>')

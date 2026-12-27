@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>コントリビューション | MyXterm ドキュメント</title>
+  <meta data-i18n="fact" name="description" content="MyXterm への貢献方法: 基本ルール、DCO サインオフ、作業手順、ライセンス。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/docs/contributing">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/contributing">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/contributing">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/contributing">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/contributing">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/contributing">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/contributing">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/contributing">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/contributing">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/contributing">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/contributing">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/contributing">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/contributing">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/contributing">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/contributing">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="コントリビューション | MyXterm ドキュメント">
+  <meta property="og:description" content="MyXterm への貢献方法: 基本ルール、DCO サインオフ、作業手順、ライセンス。">
+  <meta property="og:url" content="https://myxterm.org/ja/docs/contributing">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="コントリビューション | MyXterm ドキュメント">
+  <meta name="twitter:description" content="MyXterm への貢献方法: 基本ルール、DCO サインオフ、作業手順、ライセンス。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ドキュメント", "item": "https://myxterm.org/ja/docs/"}, {"@type": "ListItem", "position": 2, "name": "コントリビューション", "item": "https://myxterm.org/ja/docs/contributing"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/" aria-current="true">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/docs/contributing" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/contributing" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/contributing" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/contributing" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/contributing" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/contributing" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/contributing" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/contributing" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/docs/contributing" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/docs/contributing" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/contributing" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/contributing" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/docs/">ドキュメント</a> / コントリビューション</p>
+      <details class="docs-mobile"><summary>ドキュメントメニュー</summary>      <nav class="docs-nav" aria-label="モバイル用ドキュメントページ"><ul><li><a href="/ja/docs/">概要</a></li><li><a href="/ja/docs/getting-started">はじめに</a></li><li><a href="/ja/docs/guides/">ガイド</a></li><li><a href="/ja/docs/features">ID 別の機能ステータス</a></li><li><a href="/ja/docs/roadmap">ロードマップ</a></li><li><a href="/ja/docs/security">セキュリティモデル</a></li><li><a href="/ja/docs/contributing" aria-current="page">コントリビューション</a></li><li><a href="/ja/docs/changelog">リリースノート</a></li></ul></nav></details>
+      <div class="docs-layout">
+      <nav class="docs-nav" aria-label="ドキュメントページ"><ul><li><a href="/ja/docs/">概要</a></li><li><a href="/ja/docs/getting-started">はじめに</a></li><li><a href="/ja/docs/guides/">ガイド</a></li><li><a href="/ja/docs/features">ID 別の機能ステータス</a></li><li><a href="/ja/docs/roadmap">ロードマップ</a></li><li><a href="/ja/docs/security">セキュリティモデル</a></li><li><a href="/ja/docs/contributing" aria-current="page">コントリビューション</a></li><li><a href="/ja/docs/changelog">リリースノート</a></li></ul></nav>
+      <article class="doc">
+      <h1>MyXterm への貢献</h1>
+      
+      <p class="doc-meta">出典: コミット <code>6fb53aa</code> 時点の <a href="https://github.com/adramelech/MyXterm/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>。<a href="https://github.com/adramelech/MyXterm/blob/main/CODE_OF_CONDUCT.md">行動規範</a> と <a href="https://github.com/adramelech/MyXterm/blob/main/GOVERNANCE.md">ガバナンス</a> も参照してください。</p>
+      <p>ご関心をお寄せいただきありがとうございます！ MyXterm の最新安定版は <data class="rel" value="v1.0.1">v1.0.1</data> です。macOS で開発されており、Windows と Linux のパッケージは CI でビルド、検証しています。現時点で最も有益なのは、バグ報告、実際のインフラ業務の作業手順、Windows と Linux でのテスト、<code>docs/</code> の設計ドキュメントのレビューです。<a href="https://github.com/adramelech/MyXterm/issues">Issue トラッカー</a> から始めてください。</p>
+
+      <h2 id="rules">基本ルール</h2>
+      <ul>
+        <li><strong>ずっと無料。</strong> コントリビューションで有料機能、ライセンスチェック、必須アカウント、広告、テレメトリーを追加してはいけません。</li>
+        <li><strong>セキュリティと速度を最優先。</strong> プロジェクトのエンジニアリングガイド (エンジニアリング憲章)、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">docs/performance/PERFORMANCE_BUDGET.md</a>、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> を確認してください。</li>
+        <li><strong>実データを使わない。</strong> Issue、テスト、フィクスチャー、スクリーンショットに実際のホスト名、IP アドレス、資格情報、鍵、顧客の出力を含めないでください。合成データを使ってください。</li>
+        <li><strong>誠実さ。</strong> 実際に試していないプラットフォーム、テスト、ベンチマークの結果を主張してはいけません。</li>
+      </ul>
+
+      <h2 id="dco">開発者原産地証明 (Developer Certificate of Origin、DCO)</h2>
+      <p>CLA ではなく <a href="https://developercertificate.org/">DCO</a> を採用しています。すべてのコミットにサインオフしてください。</p>
+<pre><code>git commit -s -m "feat(ssh): host-key store [SSH-004]"</code></pre>
+      <p>これにより <code>Signed-off-by: Your Name &lt;you@example.com&gt;</code> が追加され、その成果を Apache-2.0 ライセンスで提出する権利があることを証明します。</p>
+
+      <h2 id="workflow">作業手順</h2>
+      <ol>
+        <li>Issue を作成するか既存の Issue を選びます。大きな変更は最初に設計を議論してください。</li>
+        <li><code>main</code> からブランチを作成: <code>feature/…</code>、<code>fix/…</code>、<code>perf/…</code>、<code>security/…</code>、<code>docs/…</code>。</li>
+        <li>Conventional Commits を使い、ID がある場合は記載: <code>fix(terminal): prevent resize race [REG-005]</code>。</li>
+        <li>テンプレートを使ってプルリクエストを開いてください。UI の変更には合成データを使った変更前後のスクリーンショット (ダーク、ライト、小画面) が必要です。</li>
+        <li>CI は macOS、Windows、Linux すべてで合格する必要があります。パフォーマンスとビジュアルリグレッションのゲートが追加されたらそれらも含まれます。CI を通過させるためにテストを無効化することはありません。</li>
+      </ol>
+
+      <h2 id="building">ビルド</h2>
+      <p><a href="/ja/docs/getting-started">はじめに</a> を参照してください。概要: Rust 1.100 を準備して <code>cargo run -p myxterm-desktop</code> を実行。コミット前には毎回 <code>./scripts/gate.sh</code> を実行してください。</p>
+
+      <h2 id="translations">Web サイトの翻訳とレビュー</h2>
+      <p>この Web サイトの翻訳ページは <code>/&lt;lang&gt;/</code> 以下にあります。アプリのインターフェースも翻訳されていますが、Issue トラッカーは英語です (ロシア語の Issue も受け付けます)。翻訳もコードと同じようにレビューします。</p>
+      <ul>
+        <li><strong>場所:</strong> 言語ごとに 1 つのカタログ <code>website/i18n/&lt;lang&gt;.toml</code> と、その言語の用語集 (<code>website/i18n/glossary.&lt;lang&gt;.md</code>)、キーワードガイド (<code>website/i18n/&lt;lang&gt;-keywords.md</code>) があります。<code>website/&lt;lang&gt;/</code> のページは生成されるため、手で編集してはいけません。</li>
+        <li><strong>翻訳対象:</strong> 公開されるすべての言語の全ページ。通常のページ、このドキュメント、ニュースページ、各ニュース記事 (記事は <code>scripts/website/news/&lt;lang&gt;/</code> の Markdown 下書きで、英語の各下書きに対応するものを同日に公開)。<strong>翻訳対象外:</strong> <code>llms.txt</code>、開発ログのコミット一覧、アプリ UI、スクリーンショット (代替テキストとキャプションは翻訳)。製品名、プロトコル名、アプリ UI 名は英語のままとし、用語集に記載されています。</li>
+        <li><strong>方法:</strong> <code>tgt</code> だけを変更します。翻訳には <code>src</code> のタグのみを同一のまま (同じ <code>href</code>、<code>class</code>、<code>datetime</code>) それぞれ 1 回使えます。<code>&lt;code&gt;</code> のテキストは変更しません。それ以外はエスケープ済みテキストとして表示され、チェックに失敗します。その後 <code>python3 scripts/website/i18n.py check</code> と <code>python3 scripts/website/news.py build</code> を実行し、カタログを再生成されたページと一緒にコミットします。</li>
+        <li><strong>古くなった翻訳のチェック:</strong> 英語が変更されると <code>python3 scripts/website/i18n.py extract</code> が新しいテキストに <code>stale_since</code> 付きのエントリーを作成します (以前の翻訳は <code>old_src</code> とともに出発点として保存)。<code>tgt</code> を更新してその 2 行を削除するまでは、英語で表示されます。ページ内の英語の単語が 15&nbsp;% を超えると注記を表示し、40&nbsp;% を超えるとページを非公開にします (URL は英語版にリダイレクト)。<code>fact = true</code> の項目 (リリースとプラットフォームの状態、セキュリティ、プライバシー、価格、比較) は一切古くなってはならず、古いとビルドに失敗します。14 日以上古い項目があると CI に失敗します。</li>
+        <li><strong>比較ページ:</strong> すべての主張を英語版と一致させ、同じ出典と日付を使用し、商標に関する免責事項は全文翻訳します。MyXterm を比較対象製品の無料版、新版、別版、クローンと呼んではいけません。避けるべき表現は用語集にあります。</li>
+        <li><strong>レビュー:</strong> ネイティブ話者がカタログまたは生成ページを読んでプルリクエストにコメントするか、カタログに対してプルリクエストを送ります。レビュー担当者は希望に応じて氏名またはハンドル名で、その言語のページと変更履歴にクレジットされます。検索エンジンにインデックスされるのは、少なくとも 1 人のネイティブ話者がカタログを承認した後、またはサイト所有者が公開を承認した後です。ネイティブのレビュー担当者が記載されるまでは、レビュー済みと主張せず、その旨をページに表示して協力を呼びかけます。</li>
+        <li>翻訳も他のコントリビューションと同様です。すべてのコミットにサインオフしてください (DCO、<code>git commit -s</code>)。</li>
+      </ul>
+
+      <h2 id="licensing">コントリビューションのライセンス</h2>
+      <p>貢献することで、コントリビューションが <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache License 2.0</a> に基づくことに同意したものとします。新しい依存関係は Apache-2.0 と互換性のあるライセンスを持つ必要があります (<code>cargo-deny</code> で確認)。コピーレフトのコンポーネントは独立した外部プログラムとしてのみ利用できます。</p>
+
+      <h2 id="security">セキュリティ上の問題</h2>
+      <p>公開 Issue ではなく非公開で報告してください。<a href="/ja/docs/security#report">脆弱性の報告</a> を参照してください。</p>
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/docs/contributing" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/contributing" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/contributing" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/contributing" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/contributing" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/contributing" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/contributing" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/docs/contributing" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/contributing" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/contributing" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/docs/contributing" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/contributing" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/contributing" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

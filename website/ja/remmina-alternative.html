@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Mac・Linux・Windows の SSH 向け Remmina 代替 | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="Remmina は Linux の無料リモートデスクトップクライアント。MyXterm は Linux、Mac、Windows の無料 SSH クライアント兼接続マネージャーです。用途の違いを紹介します。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/remmina-alternative">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/remmina-alternative">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/remmina-alternative">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/remmina-alternative">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/remmina-alternative">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/remmina-alternative">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/remmina-alternative">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/remmina-alternative">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/remmina-alternative">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/remmina-alternative">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/remmina-alternative">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/remmina-alternative">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/remmina-alternative">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/remmina-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/remmina-alternative">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Mac・Linux・Windows の SSH 向け Remmina 代替 | MyXterm">
+  <meta property="og:description" content="Remmina は Linux の無料リモートデスクトップクライアント。MyXterm は Linux、Mac、Windows の無料 SSH クライアント兼接続マネージャーです。用途の違いを紹介します。">
+  <meta property="og:url" content="https://myxterm.org/ja/remmina-alternative">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mac・Linux・Windows の SSH 向け Remmina 代替 | MyXterm">
+  <meta name="twitter:description" content="Remmina は Linux の無料リモートデスクトップクライアント。MyXterm は Linux、Mac、Windows の無料 SSH クライアント兼接続マネージャーです。用途の違いを紹介します。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "代替ソフトウェア", "item": "https://myxterm.org/ja/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Remmina の代替", "item": "https://myxterm.org/ja/remmina-alternative"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "A Remmina alternative for SSH work, on Linux, Mac and Windows", "description": "Remmina は Linux の無料リモートデスクトップクライアント。MyXterm は Linux、Mac、Windows の無料 SSH クライアント兼接続マネージャーです。用途の違いを紹介します。", "url": "https://myxterm.org/ja/remmina-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-27", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/ja/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Windows や Mac 用の Remmina はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "Remmina のインストールガイドには Linux ディストリビューション、Flatpak、Snap、FreeBSD ビルドが記載されていますが、Windows や macOS はありません。MyXterm は 3 つの OS で動作し、SSH、SFTP、シリアル、RDP、VNC セッションを開けます。"}}, {"@type": "Question", "name": "MyXterm は Remmina の代わりになりますか？", "acceptedAnswer": {"@type": "Answer", "text": "SSH、SFTP、シリアル、Telnet に特化しているのが MyXterm です。RDP と VNC もタブで開けますが、SPICE など本ページ記載の機能が必要なら Remmina を使い続ける理由になります。"}}, {"@type": "Question", "name": "MyXterm は Remmina のプロファイルをインポートできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。~/.local/share/remmina から SSH、SFTP、RDP、VNC のプロファイルをグループごと移行できます。RDP プロファイルのリモートデスクトップゲートウェイも移行されますが、パスワードとトンネルは移行されません。"}}, {"@type": "Question", "name": "MyXterm は無料ですか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MyXterm は Apache-2.0 の無料オープンソースで、エディションは 1 つ、アカウントは不要です。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives" aria-current="true">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/remmina-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/remmina-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/remmina-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/remmina-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/remmina-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/remmina-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/remmina-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/remmina-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/remmina-alternative" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/remmina-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/remmina-alternative" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/remmina-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/alternatives">代替ソフト</a> / Remmina の代替</p>
+      <h1>Linux、Mac、Windows で SSH 作業に使える Remmina の代替</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）プログラムです。SSH、SFTP、FTP、S3、RDP、VNC、Telnet、シリアル、トンネル、コンテナー、tmux、ホストモニターを 1 つのウィンドウのタブにまとめています。有料版やアカウントはありません。Remmina は Linux 向けの無料コピーレフト（GPLv2+）リモートデスクトップクライアントですが、MyXterm は 3 つの OS でターミナル、ファイル、リモートデスクトップを 1 つにまとめます。<a class="src" href="#s-remmina">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版です。macOS ビルドは署名済み・公証済み、Windows と Linux のビルドはまだコード署名されていません。</strong></span> <span>macOS (Apple silicon)、Windows 11、Ubuntu Linux でリリースを検証済み</span> <span><a href="/ja/docs/changelog#v1.0.0-limitations">既知の制限事項</a></span></p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#glance">概要</a></li><li><a href="#differs">MyXterm が提供する機能</a></li><li><a href="#move">セッションの移行</a></li><li><a href="#behind">Remmina にあり MyXterm にない機能</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="glance">Remmina と MyXterm の概要</h2>
+      <p data-i18n="fact">Remmina の欄は GitLab リポジトリ、README、リリース、公式サイトに基づきます（2026 年 12 月 1 日確認）。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Remmina と MyXterm の比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">項目</th><th scope="col">Remmina（リポジトリと公式サイトによる）</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ライセンスと価格</th><td data-label="Remmina に対応">無料、GPLv2+ <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">無料、Apache-2.0、単一エディション、アカウント不要</td></tr>
+            <tr><th scope="row">動作環境</th><td data-label="Remmina に対応">Linux：インストールガイドには Flatpak、Snap、多数のディストリビューションのパッケージ、FreeBSD のソースビルドが記載されています。Windows と macOS は記載されていません <a class="src" href="#s-remmina-install">[2]</a></td><td data-label="MyXterm">macOS、Windows、Linux (デスクトップのみ)</td></tr>
+            <tr><th scope="row">リリース状況</th><td data-label="Remmina に対応">v1.4.44（2026 年 11 月 12 日リリース）<a class="src" href="#s-remmina-rel">[3]</a></td><td data-label="MyXterm">安定版 <data class="rel" value="v1.0.1">v1.0.1</data>、署名済みは macOS のみ</td></tr>
+            <tr><th scope="row">プロトコル</th><td data-label="Remmina に対応">RDP、VNC、SPICE、X2Go、SSH、WWW（HTTP）、EXEC に対応 <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">SSH、SFTP、Telnet、シリアル、mosh、FTP、FTPS、S3。SPICE と X2Go には非対応</td></tr>
+            <tr><th scope="row">リモートデスクトップ</th><td data-label="Remmina に対応">アプリ内で RDP、VNC、SPICE <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">RDP と VNC はタブまたは OS のプログラムで開きます。RDP はリモートデスクトップゲートウェイ経由に対応し、macOS と Windows では複数モニターも利用できます。クリップボードのほか、有効にすると音声と共有フォルダーも利用できます。VNC はまだクリップボードやファイル転送に非対応です。Linux で使うプログラムは Remmina または FreeRDP です</td></tr>
+            <tr><th scope="row">ターミナルでの作業</th><td data-label="Remmina に対応">SSH は複数あるプロトコルプラグインの 1 つ</td><td data-label="MyXterm">タブ、分割ペイン、独立ウィンドウに移せるタブ、数千ホスト用のセッションツリー、踏み台ホストの多段接続、複数ペインへの同時入力</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="differs">MyXterm が提供する機能</h2>
+      <ul data-i18n="fact">
+        <li><strong>ターミナル作業に特化。</strong> タブと分割ペイン、フォルダー・お気に入り・環境タグ付きセッションツリー、数千件の保存済みホストを対象とする高速検索。</li>
+        <li><strong>OpenSSH 方式の SSH。</strong> システムの OpenSSH を <code>~/.ssh/config</code>、鍵、エージェントとともに利用するか、known_hosts の確認、多段の踏み台ホスト、ホスト鍵変更時の強制停止を備えた内蔵エンジンを利用できます。</li>
+        <li><strong>ターミナルの隣にファイル。</strong> ファイルパネルは SSH タブの接続そのものを使ってホスト内を参照し、転送時には SHA-256 で照合します。</li>
+        <li>ネットワーク機器や不安定な接続向けの <strong>シリアル、Telnet、mosh</strong> を SSH と同じツリーで管理できます。</li>
+        <li><strong>Mac と Windows でも同じアプリ。</strong> Remmina のインストールガイドは Linux と FreeBSD のみを対象としています <a class="src" href="#s-remmina-install">[2]</a>。MyXterm は 3 つの OS で共通のセッションツリーを維持します。</li>
+        <li><strong>Remmina と MyXterm の連携。</strong> リモートデスクトップに OS のプログラムを選択すると、Remmina がインストール済みなら Remmina で、なければ FreeRDP で RDP セッションを開きます。パスワードがコマンドラインに現れることはありません。</li>
+      </ul>
+
+      <h2 id="move">Remmina からのセッション移行</h2>
+      <ol data-i18n="fact">
+        <li>MyXterm で「ホスト」→「インポート」→「その他のプログラム…」を選び、フォルダー <code>~/.local/share/remmina</code> または単一の <code>.remmina</code> ファイルを指定します。MyXterm は内容から作成元を判別します。</li>
+        <li>グループと、SSH、SFTP（SSH として）、RDP、VNC のプロファイルを移行できます。サーバー、ポート、ユーザー、ドメイン、鍵のパス、RDP プロファイルのリモートデスクトップゲートウェイも含まれます。</li>
+        <li>SSH トンネル、共有フォルダー、コマンドは移行されません。トンネルの終点がサーバー自体であるプロファイルは全体が除外されます。</li>
+        <li>パスワードと秘密鍵は読み込みません。概要には保存されていたパスワードの件数を表示します。MyXterm で一度入力すれば、システムのキーチェーンに保存されます。</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">インポート機能は公開された形式に基づいて作成し、テスト用のファイルで検証しています。実際のプログラムが作成したファイルでは未検証です。移行できない項目がある場合は、ホスト名を記載せず Issue を作成してください。</p>
+
+      <h2 id="behind">Remmina にあり MyXterm にない機能</h2>
+      <ul data-i18n="fact">
+        <li>SPICE と X2Go に対応。</li>
+        <li>Linux で 1 つのリモートデスクトップを複数モニターに表示 <a class="src" href="#s-remmina-log">[4]</a>、および VNC のクリップボード。Linux の MyXterm は RDP を Remmina に引き渡せますが、ゲートウェイ経由の接続はタブで開きます。</li>
+        <li>多くのディストリビューションのリポジトリへの収録。MyXterm は x64 と 64 ビット ARM 向け .deb、.rpm、AppImage、.tar.gz を提供し、AUR にコミュニティパッケージがあります。</li>
+        <li><strong>プロジェクトの現状。</strong> 安定版は 2026 年 12 月から公開しています。Windows と Linux のビルドはまだコード署名されておらず、第三者によるセキュリティ監査も実施されていません。</li>
+      </ul>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-remmina-1">
+        <h3 id="faq-remmina-1">Windows や Mac 用の Remmina はありますか？</h3>
+        <p>Remmina のインストールガイドには Linux ディストリビューション、Flatpak、Snap、FreeBSD ビルドが記載されていますが、Windows や macOS はありません。MyXterm は 3 つの OS で動作し、SSH、SFTP、シリアル、RDP、VNC セッションを開けます。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-remmina-2">
+        <h3 id="faq-remmina-2">MyXterm は Remmina の代わりになりますか？</h3>
+        <p>SSH、SFTP、シリアル、Telnet に特化しているのが MyXterm です。RDP と VNC もタブで開けますが、SPICE など本ページ記載の機能が必要なら Remmina を使い続ける理由になります。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-remmina-3">
+        <h3 id="faq-remmina-3">MyXterm は Remmina のプロファイルをインポートできますか？</h3>
+        <p>はい。<code>~/.local/share/remmina</code> から SSH、SFTP、RDP、VNC のプロファイルをグループごと移行できます。RDP プロファイルのリモートデスクトップゲートウェイも移行されますが、パスワードとトンネルは移行されません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-remmina-4">
+        <h3 id="faq-remmina-4">MyXterm は無料ですか？</h3>
+        <p>はい。MyXterm は Apache-2.0 の無料オープンソースで、エディションは 1 つ、アカウントは不要です。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">別の日付を明記していないものはすべて 2026 年 12 月 1 日に確認しました。各社はページ、価格、ライセンスを変更することがあります。選択前に出典を確認してください。MyXterm 側の記載はバージョン 1.0.0 のものです。<a href="/ja/docs/features">ID 別の機能状況</a>で各機能の実装状況を確認できます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-remmina">Remmina リポジトリと README: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a></li>
+        <li id="s-remmina-install">Remmina のインストール方法: <a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina/</a></li>
+        <li id="s-remmina-rel">Remmina のリリース：<a href="https://gitlab.com/Remmina/Remmina/-/releases">gitlab.com/Remmina/Remmina/-/releases</a></li>
+        <li id="s-remmina-log">Remmina の変更履歴：<a href="https://gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md">gitlab.com/Remmina/Remmina, CHANGELOG.md</a>（2026 年 12 月 26 日確認）</li>
+      </ol>
+
+      <h2 id="more">関連情報</h2>
+      <ul data-i18n="fact">
+        <li><a href="/ja/alternatives">すべての代替製品の比較</a> と、<a href="/ja/mobaxterm-alternative">MobaXterm の詳細比較</a></li>
+        <li><a href="/ja/download-windows">Windows</a>、<a href="/ja/download-macos">Mac</a>、<a href="/ja/download-linux">Linux</a> 用無料 SSH クライアントをダウンロード、または <a href="/ja/download">すべてのダウンロード</a></li>
+        <li><a href="/ja/docs/features">ID 別の機能ステータス</a> と <a href="/ja/docs/security">セキュリティモデル</a></li>
+        <li>記事「<a href="/ja/articles/what-is-a-connection-manager">接続マネージャーとは</a>」とガイド「<a href="/ja/docs/guides/network-engineer-ssh-serial-telnet">ネットワークエンジニア向けシリアルと Telnet</a>」</li>
+        <li><a href="/ja/mremoteng-alternative">mRemoteNG の代替</a>、Windows 向け RDP・SSH マネージャー</li>
+      </ul>
+      <p data-i18n="fact" class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/remmina-alternative" hreflang="en" lang="en">English</a></li><li><a href="/ar/remmina-alternative" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/remmina-alternative" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/remmina-alternative" hreflang="es" lang="es">Español</a></li><li><a href="/fr/remmina-alternative" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/remmina-alternative" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/remmina-alternative" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/remmina-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/remmina-alternative" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/remmina-alternative" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/remmina-alternative" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/remmina-alternative" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/remmina-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Remmina と FreeRDP は各所有者の商標です。MyXterm はいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

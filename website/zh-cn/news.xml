@@ -89,7 +89,6 @@
 &lt;h3 id=&quot;修复&quot;&gt;修复&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;macOS 和 Linux：在 Shell 仍在启动时关闭标签页，可能导致整个程序卡死。&lt;/li&gt;
-&lt;li&gt;Windows 便携版：程序内的更新会关闭程序，却什么都没有改变（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;）。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;与其他程序对比&quot;&gt;与其他程序对比&lt;/h2&gt;
 &lt;ul&gt;
@@ -99,7 +98,7 @@
 &lt;h2 id=&quot;如何从-0-1-x-更新&quot;&gt;如何从 0.1.x 更新&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;从&lt;a href=&quot;https://myxterm.org/zh-cn/download&quot;&gt;下载页面&lt;/a&gt;获取 1.0.0，或用 Homebrew、Scoop 或 Chocolatey 更新。Microsoft Store 可能要晚几天。&lt;/li&gt;
-&lt;li&gt;Windows 便携版：程序内更新现在应该可以工作，但没有尝试过真实的更新。如果什么都没有发生，请自行下载 1.0.0。&lt;/li&gt;
+&lt;li&gt;Windows 便携版：在 1.0.0 中，程序内更新无法使用。&lt;a href=&quot;https://myxterm.org/zh-cn/news/myxterm-1-0-1&quot;&gt;1.0.1&lt;/a&gt; 已修复。&lt;/li&gt;
 &lt;li&gt;你的会话和设置会保留。1.0.0 保存过你的会话之后，0.1.5 可能无法读取它们。&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;我们曾预告这个版本为 0.1.6。没有 0.1.6 这个版本。&lt;/p&gt;
@@ -194,6 +193,37 @@
 &lt;li&gt;多显示器支持 macOS 和 Windows，不支持 Linux。我们在 Windows 11 上通过该网关用两台显示器试过；在 macOS 上只有自动化测试。远程计算机须为 Windows 8.1、Windows Server 2012 R2 或更高版本。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;MyXterm 1.0.0 可在&lt;a href=&quot;https://myxterm.org/zh-cn/download&quot;&gt;下载页面&lt;/a&gt;获取。你的网关表现不一样？请在 &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; 中留言，或&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;提交 issue&lt;/a&gt;，附上“详细信息”中的文字，去掉名称和地址。我们通常在几小时到几天内修复。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0.1：Windows 便携版可以自行更新了</title>
+    <id>tag:myxterm.org,2026-12-27:zh-cn/news/myxterm-1-0-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news/myxterm-1-0-1"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0.1 修复了 Windows 便携版在程序内更新的问题。谁需要它、如何更新，以及我们测试了什么。</summary>
+    <content type="html">&lt;p&gt;MyXterm 1.0.1 已发布，与 1.0.0 在同一天。它主要针对一个问题：&lt;strong&gt;Windows 便携版&lt;/strong&gt;无法在程序内更新自己（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;）。&lt;/p&gt;
+&lt;h2 id=&quot;问题出在哪里&quot;&gt;问题出在哪里&lt;/h2&gt;
+&lt;p&gt;你点了更新，MyXterm 关闭，回来的却还是旧版本。更新程序会先把新文件放进一个工作文件夹，再逐个替换。它本该只清空一次这个文件夹，却在处理每个文件之前都清空一次，结果只剩下最后一个文件，更新随即中止。&lt;/p&gt;
+&lt;p&gt;没有丢失任何东西。程序停留在旧版本，会话和设置都没有被改动。我们在 1.0.0 的说明里写过这个问题已经修复，但当时没有用真实的更新试过。发布当天我们试了，也就发现了它。&lt;/p&gt;
+&lt;h2 id=&quot;你需要它吗&quot;&gt;你需要它吗？&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;需要&lt;/strong&gt;，如果你在 Windows 上使用便携版 &lt;code&gt;.zip&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;.msi&lt;/code&gt;、Microsoft Store 版本、Scoop、macOS 和 Linux 都没有这个问题。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;如何更新&quot;&gt;如何更新&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;选择&lt;strong&gt;帮助 &amp;gt; 检查更新&lt;/strong&gt;。0.1.3 及更高版本都可以这样更新，因为负责安装的已经是新版本。&lt;/li&gt;
+&lt;li&gt;或者从&lt;a href=&quot;https://myxterm.org/zh-cn/download&quot;&gt;下载页面&lt;/a&gt;获取 &lt;code&gt;.zip&lt;/code&gt;，解压并覆盖旧文件。请保留 &lt;code&gt;data&lt;/code&gt; 文件夹：你的会话就在里面。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;1-0-1-中还有&quot;&gt;1.0.1 中还有&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;中途被打断的更新（例如断电）会在下次启动时撤销。&lt;/li&gt;
+&lt;li&gt;没有 &lt;code&gt;MyXterm.portable&lt;/code&gt; 文件的副本会保持原样，因此能找到自己的会话。&lt;/li&gt;
+&lt;li&gt;如果会话的跳板机里藏有制表符或换行符，团队文件夹会拒绝它。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;测试了什么&quot;&gt;测试了什么&lt;/h2&gt;
+&lt;p&gt;在 Windows 11 上，我们用普通用户账户和真实的安装包更新了 0.1.3、0.1.5 和 1.0.0 的副本。所有文件都换成了新的，数据没有变化，旧版本也保留了下来，可以退回。没有试过 FAT 或 exFAT 格式的 U 盘。完整列表见&lt;a href=&quot;https://myxterm.org/zh-cn/docs/changelog#v1.0.1&quot;&gt;版本说明&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;感谢每一位报告这类问题的人。你的电脑上更新会中止吗？请&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;提交 issue&lt;/a&gt;，或在 &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; 中留言。我们通常在几小时到几天内修复。&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>MyXterm 已上架 Microsoft Store</title>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>リリース | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="公開 GitHub Releases API からリアルタイムに取得する MyXterm の全リリースとプレビュービルド。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/releases">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/releases">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/releases">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/releases">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/releases">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/releases">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/releases">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/releases">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/releases">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/releases">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/releases">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/releases">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/releases">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/releases">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/releases">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="リリース | MyXterm">
+  <meta property="og:description" content="公開 GitHub Releases API からリアルタイムに取得する MyXterm の全リリースとプレビュービルド。">
+  <meta property="og:url" content="https://myxterm.org/ja/releases">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="リリース | MyXterm">
+  <meta name="twitter:description" content="公開 GitHub Releases API からリアルタイムに取得する MyXterm の全リリースとプレビュービルド。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/json" id="ui-strings">{"download": "ダウンロード", "download_aria": "{name} をダウンロード", "preview_plate": "PREVIEW", "candidate_plate": "RC", "candidate_note": "リリース候補 (プレリリース): このファイルを含む安定版はまだありません", "sha256": "SHA-256 {hash}", "check_failed": "GitHub を確認できませんでした。", "open_releases": "GitHub Releases を開く", "not_released": "未リリース", "see_build": "ソースからのビルドを参照", "card_error": "GitHub のファイルを確認できませんでした。{link}", "card_empty": "未リリース。{link}", "card_empty_formats": "未リリース。公開時の形式: {formats}。{link}", "build_from_source": "ソースからビルド", "card_missing": "未公開: {list}。", "nothing_published": "GitHub Releases にはまだ何も公開されていません。", "use_build": "{link} をご利用ください。", "build_from_source_lower": "ソースからビルド", "latest_release": "最新リリース: {name}", "release_meta": "({tag}, {date})", "no_stable": "安定版はまだありません。", "newest_candidate": "最新のリリース候補: {name}", "preview_newest": "最新のプレビュービルド (未検証、正式リリースではありません): {name}", "preview_none": "現在、GitHub Releases にプレビュービルドはありません。", "release_notes": "リリースノート", "release_fallback": "リリース", "rate_limited": "ご利用のネットワークからの GitHub API リクエストが上限に達しました。数分後に再試行してください。", "api_error": "GitHub がエラーを返しました ({status})。", "load_failed": "リリース一覧を読み込めませんでした (オフライン、またはネットワークでブロックされています)。", "no_fetch": "このブラウザーではリリース一覧を読み込めません。{link}", "list_build_meantime": "それまでは {link} をご利用ください。", "entries_one": "GitHub Releases の {n} 件を新しい順に表示。PREVIEW と表示された項目は正式リリースではなく、テストビルドです。", "entries_few": "GitHub Releases の {n} 件を新しい順に表示。PREVIEW と表示された項目は正式リリースではなく、テストビルドです。", "entries_many": "GitHub Releases の {n} 件を新しい順に表示。PREVIEW と表示された項目は正式リリースではなく、テストビルドです。", "entries_other": "GitHub Releases の {n} 件を新しい順に表示。PREVIEW と表示された項目は正式リリースではなく、テストビルドです。", "release_title_fallback": "リリース", "no_files": "添付ファイルはありません。", "size_units": "B KB MB GB", "decimal_separator": ".", "date": "{y}/{m}/{d}", "analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/releases" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/releases" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/releases" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/releases" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/releases" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/releases" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/releases" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/releases" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/releases" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/releases" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/releases" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/releases" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <h1>リリース</h1>
+      
+      <p data-i18n="fact" class="lede">この一覧はページ読み込み時に公開 <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> API からリアルタイムに取得します。トークンや Cookie は使わず、ブラウザーが <code>api.github.com</code> に直接問い合わせます。</p>
+      <p>各バージョンの変更点：<a href="/ja/docs/changelog">リリースノート</a>。</p>
+      <p id="release-status" class="strip" role="status" aria-live="polite"><span>GitHub からリリースを読み込み中…</span></p>
+      <noscript><p class="callout">このページでリリース一覧を読み込むには JavaScript が必要です。無効の場合は <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> をご覧ください。</p></noscript>
+      <div id="release-list"></div>
+      <p class="small muted"><a href="/ja/download#build">ソースからのビルド</a>も可能です。<a href="/ja/news">開発ログ</a>では、まだリリースに含まれていないものも含め、マージ済みの変更をすべて掲載しています。</p>
+      <script src="/assets/releases.js" defer></script>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/releases" hreflang="en" lang="en">English</a></li><li><a href="/ar/releases" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/releases" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/releases" hreflang="es" lang="es">Español</a></li><li><a href="/fr/releases" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/releases" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/releases" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/releases" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/releases" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/releases" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/releases" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/releases" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/releases" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

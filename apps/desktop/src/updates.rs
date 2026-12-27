@@ -1893,17 +1893,8 @@ fn run_helper(
             Some(&why),
         );
     }
-    if !wait_exited(&job.wait_for) {
-        return helper_failed(
-            &l,
-            3,
-            // l10n: not-ui the reason is written into the update notice file, English in every language
-            "MyXterm was still running a minute after it quit, so nothing was changed",
-            None,
-        );
-    }
-    // From here the app has exited and the job is this install's: whatever happens, the user asked for a restart,
-    // so the copy that is in place afterwards (new, or the old one put back) is started.
+    // From here the job is this install's: whatever happens, the user asked for a restart, so the copy that is in place
+    // afterwards (new, or the old one) is started. That holds too when a second MyXterm of this copy stays open.
     let finish = |code: i32| -> i32 {
         if job.relaunch {
             // l10n: not-ui helper log line, English in every language
@@ -1915,6 +1906,15 @@ fn run_helper(
         }
         code
     };
+    if !wait_exited(&job.wait_for) {
+        return finish(helper_failed(
+            &l,
+            3,
+            // l10n: not-ui the reason is written into the update notice file, English in every language
+            "MyXterm was still running a minute after it quit, so nothing was changed",
+            None,
+        ));
+    }
     // The data folder is derived, not taken from the job: `job_matches` proved they are the same folder.
     let Some(data) = updates.parent().map(Path::to_path_buf) else {
         return 2;
@@ -2214,22 +2214,10 @@ fn mark_rolled_back(l: &Layout, version: &str) {
     let _ = state::save(&l.state(), &st);
 }
 
-#[cfg(windows)]
-fn exited(exe: &Path) -> bool {
-    use std::os::windows::fs::OpenOptionsExt;
-    // A running image is open for reading by the loader; opening it with no sharing at all fails until it exits
-    // (read access, so this also works for a Program Files install the user can't write).
-    std::fs::OpenOptions::new()
-        .read(true)
-        .share_mode(0)
-        .open(exe)
-        .is_ok()
-}
-
+/// No process runs from the file `exe` any more (BUG-289: the file alone doesn't tell).
 #[cfg_attr(not(windows), allow(dead_code))] // the helper side runs on Windows only (main.rs)
-#[cfg(not(windows))]
-fn exited(_exe: &Path) -> bool {
-    true
+fn exited(exe: &Path) -> bool {
+    !myxterm_elevation::running::is_running(exe)
 }
 
 #[cfg(test)]

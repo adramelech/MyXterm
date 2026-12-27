@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Xuất phiên SecureCRT sang ssh config hoặc MyXterm</title>
+  <meta name="description" content="Xuất phiên SecureCRT ra XML hoặc sao chép thư mục Config, chuyển sang ~/.ssh/config bằng tập lệnh hoặc nhập vào MyXterm. Các mục không được chuyển.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/move-securecrt-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-securecrt-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Xuất phiên SecureCRT sang ssh config hoặc MyXterm">
+  <meta property="og:description" content="Xuất phiên SecureCRT ra XML hoặc sao chép thư mục Config, chuyển sang ~/.ssh/config bằng tập lệnh hoặc nhập vào MyXterm. Các mục không được chuyển.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/move-securecrt-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Xuất phiên SecureCRT sang ssh config hoặc MyXterm">
+  <meta name="twitter:description" content="Xuất phiên SecureCRT ra XML hoặc sao chép thư mục Config, chuyển sang ~/.ssh/config bằng tập lệnh hoặc nhập vào MyXterm. Các mục không được chuyển.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Chuyển phiên SecureCRT", "item": "https://myxterm.org/vi/articles/move-securecrt-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Cách xuất phiên SecureCRT và chuyển sang phần mềm SSH khác", "description": "Xuất phiên SecureCRT ra XML hoặc sao chép thư mục Config, chuyển sang ~/.ssh/config bằng tập lệnh hoặc nhập vào MyXterm. Các mục không được chuyển.", "datePublished": "2026-12-23", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/move-securecrt-sessions", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "SecureCRT lưu phiên ở đâu?", "acceptedAnswer": {"@type": "Answer", "text": "Trong các tệp .ini, mỗi phiên một tệp, nằm trong thư mục con Sessions của thư mục cấu hình. Options, Global Options, Configuration Paths hiển thị vị trí thư mục trên máy tính của bạn."}}, {"@type": "Question", "name": "Làm cách nào để xuất phiên SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Trong SecureCRT 7.3 trở lên, chọn Export Settings trong menu Tools và lưu tệp XML. Bạn cũng có thể đóng SecureCRT rồi sao chép thư mục Config."}}, {"@type": "Question", "name": "Mật khẩu đã lưu có được xuất không?", "acceptedAnswer": {"@type": "Answer", "text": "Có thể: VanDyke cho biết bản sao lưu kèm dữ liệu cấu hình cá nhân chứa tên người dùng, mật khẩu và thông tin đăng nhập. MyXterm không bao giờ đọc chúng, nên bạn cần nhập lại từng mật khẩu."}}, {"@type": "Question", "name": "Có thể chuyển phiên SecureCRT thành tệp cấu hình OpenSSH không?", "acceptedAnswer": {"@type": "Answer", "text": "Có, đối với phiên SSH2. Tên máy chủ, cổng và tên người dùng ánh xạ trực tiếp tới HostName, Port và User. Khóa và máy chủ trung gian cần được kiểm tra thủ công."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/move-securecrt-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-securecrt-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-securecrt-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-securecrt-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-securecrt-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-securecrt-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/move-securecrt-sessions" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/move-securecrt-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-securecrt-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/move-securecrt-sessions" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/move-securecrt-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/move-securecrt-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Chuyển phiên SecureCRT</p>
+      <article class="doc guide">
+      <h1>Cách xuất phiên SecureCRT và chuyển sang phần mềm SSH khác</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-23">23/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p><strong>Tóm tắt.</strong> Trong SecureCRT 7.3 trở lên, chọn Tools, Export Settings và lưu tệp XML hoặc sao chép thư mục <code>Config</code>, chứa một tệp <code>.ini</code> cho mỗi phiên. Sau đó chuyển các phiên SSH2 thành các khối <code>~/.ssh/config</code> bằng tập lệnh bên dưới hoặc nhập vào phần mềm đọc được tệp SecureCRT. Máy chủ, cổng, người dùng và thư mục được chuyển nguyên vẹn. Mật khẩu, khóa và máy chủ trung gian cần được chú ý riêng.</p>
+      </div>
+
+      <p>Danh sách phiên SecureCRT thường là bản kiểm kê đầy đủ duy nhất của một mạng: nhiều năm bổ sung switch, router và máy chủ, sắp xếp vào thư mục. Nếu vẫn dùng SecureCRT và chỉ đổi máy tính, hãy dùng lệnh Import Settings của nó trên máy mới <a class="src" href="#s-vd-backup">[1]</a> là xong. Bài viết này dành cho trường hợp khác: bạn muốn dùng cùng danh sách trong OpenSSH hoặc phần mềm khác.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#where">SecureCRT lưu phiên ở đâu</a></li><li><a href="#export">Xuất phiên</a></li><li><a href="#config">Chuyển sang ~/.ssh/config</a></li><li><a href="#left">Những gì không được chuyển</a></li><li><a href="#myxterm">Nhập vào MyXterm</a></li><li><a href="#check">Kiểm tra kết quả</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="where">SecureCRT lưu phiên ở đâu</h2>
+      <p>Mỗi phiên là tệp văn bản đuôi <code>.ini</code>, nằm trong thư mục con <code>Sessions</code> của thư mục cấu hình <a class="src" href="#s-vd-faq">[2]</a>. Các thư mục trong danh sách phiên tương ứng với thư mục trên ổ đĩa. Để tìm vị trí trên máy tính của bạn, mở Options, Global Options và xem Configuration Paths <a class="src" href="#s-vd-faq">[2]</a>. Các dòng quan trọng có dạng sau:</p>
+      <pre data-i18n="skip"><code>S:"Protocol Name"=SSH2
+S:"Hostname"=192.0.2.10
+S:"Username"=netops
+D:"[SSH2] Port"=00000016</code></pre>
+      <p>Các số ở dạng thập lục phân: <code>00000016</code> là cổng 22. Hai loại tệp không phải phiên: <code>Default.ini</code> chứa cài đặt mặc định, còn <code>__FolderData__.ini</code> mô tả thư mục.</p>
+
+      <h2 id="export">Xuất phiên SecureCRT</h2>
+      <ul>
+        <li><strong>Dưới dạng XML.</strong> Chọn Export Settings trong menu Tools và đặt tên tệp. Lệnh này có từ phiên bản 7.3 trở lên trên Windows, macOS và Linux <a class="src" href="#s-vd-backup">[1]</a>.</li>
+        <li><strong>Dưới dạng thư mục.</strong> Đóng SecureCRT và sao chép toàn bộ thư mục <code>Config</code>. Cách này cũng dùng được khi bạn chỉ có bản sao lưu ổ đĩa.</li>
+      </ul>
+      <p><strong>Chú ý dữ liệu cá nhân.</strong> SecureCRT có thể lưu tên người dùng, mật khẩu và thông tin đăng nhập trong thư mục dữ liệu cá nhân riêng. Khi xuất, tùy chọn Include Personal Configuration Data sẽ thêm chúng vào tệp XML <a class="src" href="#s-vd-backup">[1]</a>. Giữ tùy chọn tắt trừ khi cần tên người dùng; khi tắt, có thể có phiên không chứa tên người dùng. Dù thế nào, tệp này cũng là bản đồ mạng của bạn: hãy chuyển qua kênh tin cậy và xóa các bản sao sau đó.</p>
+
+      <h2 id="config">Chuyển phiên thành ~/.ssh/config</h2>
+      <p>Đối với OpenSSH, mỗi phiên SSH2 trở thành một khối <code>Host</code> <a class="src" href="#s-ssh-config">[3]</a>. Tập lệnh shell này đọc bản sao thư mục <code>Config</code> trên macOS hoặc Linux và ghi tệp có tên <code>securecrt-hosts</code>. Nó không thay đổi gì trong thư mục:</p>
+      <pre data-i18n="skip"><code>cd Config    # your copy of the SecureCRT Config folder
+find Sessions -name '*.ini' ! -name '__FolderData__.ini' ! -name 'Default.ini' |
+while IFS= read -r f; do
+  get() { LC_ALL=C sed -n "s/^[SD]:\"$1\"=//p" "$f" | tr -d '\r' | head -n 1; }
+  [ "$(get 'Protocol Name')" = SSH2 ] || continue
+  name=${f#Sessions/}; name=${name%.ini}
+  port=$(get '\[SSH2\] Port'); user=$(get Username)
+  printf 'Host %s\n' "$(printf %s "$name" | tr '/ ' '--')"
+  printf '    HostName %s\n    Port %d\n' "$(get Hostname)" "0x${port:-16}"
+  [ -z "$user" ] || printf '    User %s\n' "$user"
+done &gt; ../securecrt-hosts</code></pre>
+      <p>Phiên <code>core sw1</code> trong thư mục <code>Site A</code> trở thành <code>Host Site-A-core-sw1</code>. Đọc kỹ tệp, chuyển vào <code>~/.ssh/</code> rồi thêm <code>Include securecrt-hosts</code> ở đầu <code>~/.ssh/config</code>. Sau đó <code>ssh -G Site-A-core-sw1</code> sẽ in cài đặt mà <code>ssh</code> sử dụng, không cần kết nối.</p>
+      <p>Chúng tôi chạy tập lệnh trong sh, bash và zsh trên Mac với tệp mẫu nhỏ, không phải bản xuất thực tế. Với danh sách dài, hướng dẫn <a href="/vi/docs/guides/manage-many-ssh-sessions">quản lý nhiều phiên SSH</a> chỉ cách chia cấu hình theo địa điểm.</p>
+
+      <h2 id="left">Những gì không được chuyển</h2>
+      <ul>
+        <li><strong>Mật khẩu.</strong> SecureCRT lưu chúng dưới dạng mã hóa. Đừng tìm công cụ giải mã: hãy nhập lại từng mật khẩu hoặc nhân dịp chuyển đổi để dùng khóa.</li>
+        <li><strong>Khóa riêng.</strong> Một phiên chỉ giữ đường dẫn tệp khóa. Sao chép khóa riêng và đặt <code>IdentityFile</code> hoặc chọn khóa trong phần mềm mới.</li>
+        <li><strong>Máy chủ trung gian.</strong> Phiên đi qua máy khác chỉ định nó trong cài đặt Firewall. Trong OpenSSH, tương đương là <code>ProxyJump</code>; xem <a href="/vi/articles/ssh-jump-host-proxyjump">giải thích về máy chủ trung gian SSH và ProxyJump</a>.</li>
+        <li><strong>Phiên Telnet và serial.</strong> <code>~/.ssh/config</code> không có chỗ cho chúng. Liệt kê trước khi ngừng dùng máy tính cũ và tạo lại trong phần mềm mới. Trình nhập MyXterm chuyển được các phiên Telnet.</li>
+        <li><strong>Khóa máy chủ.</strong> Phần mềm mới hỏi về mỗi máy chủ một lần. So sánh dấu vân tay với giá trị thiết bị báo thay vì chấp nhận một cách mù quáng.</li>
+        <li><strong>Tập lệnh, thanh nút và cài đặt ghi nhật ký.</strong> Các mục này thuộc SecureCRT và không có định dạng chung.</li>
+      </ul>
+
+      <h2 id="myxterm">Nhập phiên SecureCRT vào MyXterm</h2>
+      <p data-i18n="fact">MyXterm là trình quản lý kết nối và terminal miễn phí, mã nguồn mở (Apache-2.0) dành cho macOS, Linux và Windows. <strong><data class="rel" value="v1.0.1">v1.0.1</data> là bản phát hành ổn định hiện tại. Các bản dựng macOS đã được ký và công chứng; bản Windows và Linux chưa được ký mã.</strong></p>
+      <p data-i18n="fact">MyXterm đọc cả hai dạng, bản xuất XML và thư mục <code>Config</code>. Chạy <q>Nhập từ SecureCRT…</q> (bảng lệnh hoặc mục Nhập trên trang Máy chủ), rồi <q>Chọn tệp…</q> cho XML hoặc <q>Chọn thư mục…</q> cho thư mục <a class="src" href="#s-mx-crt">[4]</a>.</p>
+      <ul data-i18n="fact">
+        <li><strong>Được nhập:</strong> các phiên SSH2 và Telnet cùng thư mục, tên, máy chủ, cổng và người dùng. Bản tóm tắt xuất hiện trước, với nút Nhập và Hủy; nhập lại cùng phiên không tạo bản trùng lặp.</li>
+        <li><strong>Được báo cáo nhưng không áp dụng:</strong> cài đặt firewall (máy chủ trung gian) và đường dẫn khóa riêng. Thiết lập lại trong phiên.</li>
+        <li><strong>Được bỏ qua và đếm:</strong> phiên serial, RLogin, raw và SSH1. MyXterm có phiên serial riêng, nhưng bạn cần tạo thủ công.</li>
+        <li><strong>Tệp không đọc được:</strong> một tệp hay thư mục con không đọc được sẽ không còn làm dừng quá trình nhập. Bản tóm tắt nêu tên kèm lý do và các phiên khác vẫn được nhập.</li>
+        <li><strong>Không bao giờ đọc:</strong> mật khẩu. Bản tóm tắt cho biết bao nhiêu phiên có mật khẩu để bạn biết cần nhập lại ở đâu.</li>
+      </ul>
+      <p data-i18n="fact"><strong>Chưa kiểm thử thực tế.</strong> Trình nhập được kiểm thử bằng tệp mẫu do chúng tôi viết, gồm tệp hỏng và độc hại, chứ chưa thử bản xuất SecureCRT thực tế quy mô lớn. Nếu có mục không được chuyển, vui lòng <a href="https://github.com/adramelech/MyXterm/issues">mở issue</a> mà không cung cấp tên máy chủ; chúng tôi cố gắng sửa lỗi nhập nhanh chóng.</p>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download">Tải MyXterm</a> <a class="btn" href="/vi/securecrt-alternative">So sánh SecureCRT và MyXterm</a></p>
+
+      <h2 id="check">Kiểm tra kết quả trước khi xóa bất cứ thứ gì</h2>
+      <ol>
+        <li>So sánh số lượng: phiên SSH2 trong SecureCRT với các mục trong danh sách mới, cộng các phiên đã biết bị bỏ qua.</li>
+        <li>Mở một phiên từ mỗi thư mục, gồm một phiên có cổng không chuẩn và một phiên qua máy chủ trung gian.</li>
+        <li>Đánh dấu máy chủ production trước ngày làm việc đầu tiên, khi bạn vẫn nhớ rõ chúng. <a href="/vi/articles/wrong-production-server-ssh">Tránh chạy lệnh trên nhầm máy chủ production</a> giải thích lý do.</li>
+        <li>Giữ thư mục <code>Config</code> cũ trong bản sao lưu mã hóa trong vài tuần, sau đó xóa cùng bản xuất.</li>
+      </ol>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-1">
+        <h3 id="faq-sm-1">SecureCRT lưu phiên ở đâu?</h3>
+        <p>Trong các tệp .ini, mỗi phiên một tệp, nằm trong thư mục con Sessions của thư mục cấu hình. Options, Global Options, Configuration Paths hiển thị vị trí thư mục trên máy tính của bạn.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-2">
+        <h3 id="faq-sm-2">Làm cách nào để xuất phiên SecureCRT?</h3>
+        <p>Trong SecureCRT 7.3 trở lên, chọn Export Settings trong menu Tools và lưu tệp XML. Bạn cũng có thể đóng SecureCRT rồi sao chép thư mục Config.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-3">
+        <h3 id="faq-sm-3">Mật khẩu đã lưu có được xuất không?</h3>
+        <p>Có thể: VanDyke cho biết bản sao lưu kèm dữ liệu cấu hình cá nhân chứa tên người dùng, mật khẩu và thông tin đăng nhập. MyXterm không bao giờ đọc chúng, nên bạn cần nhập lại từng mật khẩu.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-4">
+        <h3 id="faq-sm-4">Có thể chuyển phiên SecureCRT thành tệp cấu hình OpenSSH không?</h3>
+        <p>Có, đối với phiên SSH2. Tên máy chủ, cổng và tên người dùng ánh xạ trực tiếp tới HostName, Port và User. Khóa và máy chủ trung gian cần được kiểm tra thủ công.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Tất cả được đọc ngày 23 tháng 12, 2026. Tính năng MyXterm được mô tả theo phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-vd-backup">VanDyke, sao lưu và khôi phục cài đặt (phiên bản 7.3 trở lên): <a href="https://www.vandyke.com/support/tips/backupsessions.html">vandyke.com/support/tips/backupsessions.html</a></li>
+        <li id="s-vd-faq">VanDyke, câu hỏi thường gặp SecureCRT (thư mục cấu hình, tệp phiên): <a href="https://www.vandyke.com/products/securecrt/faq/index.html">vandyke.com/products/securecrt/faq</a></li>
+        <li id="s-ssh-config">OpenSSH, trang hướng dẫn <code>ssh_config</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx-crt">Trình nhập SecureCRT của MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/securecrt.rs">crates/sessions/src/securecrt.rs</a>, hộp thoại trong <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/import_view.rs">import_view.rs</a>, và SESS-008 trong <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/move-securecrt-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-securecrt-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-securecrt-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-securecrt-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-securecrt-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-securecrt-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/move-securecrt-sessions" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/move-securecrt-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-securecrt-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/move-securecrt-sessions" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/move-securecrt-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/move-securecrt-sessions" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/move-securecrt-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, SecureFX, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

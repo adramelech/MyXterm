@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Hai bộ máy SSH và thẻ khóa máy chủ · Tin tức MyXterm</title>
+  <meta name="description" content="MyXterm dùng OpenSSH hệ thống hoặc bộ máy tích hợp. Cách chọn, những gì bộ máy tích hợp kiểm tra và cách đăng nhập trong khung.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="Tin tức MyXterm" href="/vi/news.xml">
+  <link rel="canonical" href="https://myxterm.org/vi/news/two-ssh-engines">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/two-ssh-engines">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/news/two-ssh-engines">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/two-ssh-engines">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/two-ssh-engines">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/two-ssh-engines">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/news/two-ssh-engines">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/news/two-ssh-engines">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/two-ssh-engines">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/two-ssh-engines">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/news/two-ssh-engines">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/two-ssh-engines">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/news/two-ssh-engines">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/news/two-ssh-engines">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/two-ssh-engines">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Hai bộ máy SSH và thẻ khóa máy chủ">
+  <meta property="og:description" content="MyXterm dùng OpenSSH hệ thống hoặc bộ máy tích hợp. Cách chọn, những gì bộ máy tích hợp kiểm tra và cách đăng nhập trong khung.">
+  <meta property="og:url" content="https://myxterm.org/vi/news/two-ssh-engines">
+  <meta property="og:image" content="https://myxterm.org/assets/crops/editor-detail.png">
+  <meta property="og:image:width" content="680">
+  <meta property="og:image:height" content="700">
+  <meta property="og:image:alt" content="Trình sửa phiên với PROD được chọn, các trường SSH và xem trước lệnh.">
+  <meta property="article:published_time" content="2026-12-14">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hai bộ máy SSH và thẻ khóa máy chủ">
+  <meta name="twitter:description" content="MyXterm dùng OpenSSH hệ thống hoặc bộ máy tích hợp. Cách chọn, những gì bộ máy tích hợp kiểm tra và cách đăng nhập trong khung.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/crops/editor-detail.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Hai bộ máy SSH và thẻ khóa máy chủ", "description": "MyXterm dùng OpenSSH hệ thống hoặc bộ máy tích hợp. Cách chọn, những gì bộ máy tích hợp kiểm tra và cách đăng nhập trong khung.", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://myxterm.org/vi/news/two-ssh-engines", "mainEntityOfPage": "https://myxterm.org/vi/news/two-ssh-engines", "inLanguage": "vi", "image": "https://myxterm.org/assets/crops/editor-detail.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tin tức", "item": "https://myxterm.org/vi/news"}, {"@type": "ListItem", "position": 2, "name": "Hai bộ máy SSH và thẻ khóa máy chủ", "item": "https://myxterm.org/vi/news/two-ssh-engines"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news" aria-current="page">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/news/two-ssh-engines" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/news/two-ssh-engines" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/news/two-ssh-engines" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/two-ssh-engines" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/two-ssh-engines" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news/two-ssh-engines" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/news/two-ssh-engines" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/news/two-ssh-engines" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/two-ssh-engines" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/news/two-ssh-engines" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/news/two-ssh-engines" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/news/two-ssh-engines" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/news">Tin tức</a> / Hai bộ máy SSH và thẻ khóa máy chủ</p>
+      <article class="doc post">
+<h1>Hai bộ máy SSH và thẻ khóa máy chủ</h1>
+<p class="doc-meta">Đã phát hành <time datetime="2026-12-14">14 tháng 12, 2026</time> · <a href="/vi/news.xml">Nguồn cấp Atom</a></p>
+<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/editor-dark.png" aria-label="Mở ảnh kích thước đầy đủ: Trình sửa phiên với PROD được chọn, các trường SSH và xem trước lệnh."><img src="/assets/crops/editor-detail.png" width="680" height="700" decoding="async" alt="Trình sửa phiên với PROD được chọn, các trường SSH và xem trước lệnh."></a><figcaption>Trình sửa phiên. Dữ liệu minh họa giả lập.</figcaption></figure>
+<p>MyXterm có hai cách tạo kết nối SSH và bạn chọn một cách theo từng phiên. Cả hai được bổ sung ngày 27 tháng 11, 2026.</p>
+<h2 id="openssh-hệ-thống">OpenSSH hệ thống</h2>
+<p>Mặc định trên macOS và Linux, tab SSH chạy <code>ssh</code> của bạn. <code>~/.ssh/config</code>, tác nhân và known_hosts hoạt động giống như trong mọi terminal khác. MyXterm khởi chạy với socket điều khiển, nên các khung chia, tab nhân bản và khung Tệp dùng cùng kết nối và bạn đăng nhập một lần.</p>
+<h2 id="bộ-máy-tích-hợp">Bộ máy tích hợp</h2>
+<p>Bộ máy thứ hai là của MyXterm, xây dựng trên thư viện Rust russh (<a href="https://github.com/adramelech/MyXterm/commit/0201703">0201703</a>). Lý do lựa chọn nằm trong <a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/adr/ADR-0004-native-ssh-russh.md">ADR-0004</a>. Bật bằng hộp kiểm "Bộ máy SSH tích hợp" dưới SSH nâng cao trong trình sửa phiên (<a href="https://github.com/adramelech/MyXterm/commit/c206ae0">c206ae0</a>). Đây là mặc định trên Windows, nơi OpenSSH đi kèm không thể chia sẻ một kết nối giữa các khung.</p>
+<p>Bộ máy làm gì:</p>
+<ul>
+<li><strong>Kiểm tra known_hosts trên mỗi chặng</strong> của chuỗi máy chủ trung gian: mục thuần và băm, <code>[host]:port</code>, ký tự đại diện và <code>@revoked</code>. Khóa thay đổi, bị thu hồi hoặc không đọc được sẽ dừng ngay. Hiển thị cả hai dấu vân tay, nút duy nhất là Ngắt kết nối và không gửi gì tới máy chủ đó.</li>
+<li><strong>Broker xác thực</strong> thử tác nhân, rồi tệp khóa, rồi mật khẩu, sau đó xác thực tương tác bàn phím, chỉ dùng phương thức máy chủ đề nghị. Mỗi dấu nhắc hỏi một lần mỗi chặng và mật khẩu sai không bao giờ tự gửi lại.</li>
+<li><strong>Máy chủ trung gian</strong> (chuỗi ProxyJump), shell PTY có đổi kích thước, exec, SFTP và chuyển tiếp cục bộ.</li>
+</ul>
+<p>Các tùy chọn chưa hỗ trợ (X11, chuyển tiếp tác nhân và lệnh từ xa) bị từ chối trong trình sửa thay vì âm thầm bỏ qua.</p>
+<h2 id="đăng-nhập-trong-khung">Đăng nhập trong khung</h2>
+<p>Với bộ máy tích hợp, mỗi câu hỏi xuất hiện dưới dạng thẻ trong chính khung đã hỏi, không bao giờ trong cửa sổ riêng (<a href="https://github.com/adramelech/MyXterm/commit/fef3cb5">fef3cb5</a>, <a href="https://github.com/adramelech/MyXterm/commit/c767083">c767083</a>). Khung hiển thị tiến trình: đang kết nối, xác minh khóa máy chủ, đăng nhập, mở shell.</p>
+<p>Thẻ khóa máy chủ hiển thị dấu vân tay và chặng tương ứng, với Tin cậy và lưu, Tin cậy một lần và Hủy. Trên phiên production không có Enter mặc định. Thẻ mật khẩu và cụm mật khẩu dùng trường che ký tự được xóa sau khi dùng. Văn bản xác thực tương tác bàn phím được đóng khung là "từ máy chủ, chưa xác minh".</p>
+<p>Thẻ trong tab nền chờ tại đó và đánh dấu trên tab. Không bao giờ lấy tiêu điểm khỏi tab bạn đang nhập. Mọi nội dung nhập vào terminal trước khi shell mở đều bị bỏ, không gửi sau.</p>
+<h2 id="kiểm-thử">Kiểm thử</h2>
+<p>Bộ máy đi kèm 22 kiểm thử đơn vị, 17 kiểm thử với máy chủ SSH trong tiến trình và 9 kiểm thử với máy chủ thử nghiệm Docker. Bao gồm tệp known_hosts được OpenSSH đọc và ghi theo cả hai chiều. Kết quả với máy chủ công khai sẽ có bài riêng sau.</p>
+<p>Tính đến 28 tháng 11, 2026, bộ máy tích hợp được đánh dấu một phần trong <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> (SSH-001, SSH-013). Chưa có kết nối lại tự động và khóa máy chủ dựa trên chứng chỉ.</p>
+<nav class="post-nav" aria-label="Thêm tin tức"><a href="/vi/news/myxterm-0-1-3" rel="prev">Cũ hơn: MyXterm 0.1.3: thanh tiêu đề Windows 10 1809, phông và màu riêng</a> <a href="/vi/news/windows-mobaxterm-securecrt-guides" rel="next">Mới hơn: 3 hướng dẫn mới: MobaXterm trên Windows, khóa MobaXterm và giấy phép SecureCRT</a> <a href="/vi/news">Tất cả tin tức</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/news/two-ssh-engines" hreflang="en" lang="en">English</a></li><li><a href="/ar/news/two-ssh-engines" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/news/two-ssh-engines" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/two-ssh-engines" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/two-ssh-engines" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/two-ssh-engines" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/news/two-ssh-engines" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/news/two-ssh-engines" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/two-ssh-engines" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/news/two-ssh-engines" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/news/two-ssh-engines" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/news/two-ssh-engines" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/news/two-ssh-engines" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-14">14/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

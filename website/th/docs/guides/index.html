@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>คู่มือ SSH, RDP และตัวจัดการการเชื่อมต่อ | MyXterm</title>
+  <meta name="description" content="คู่มือปฏิบัติ: จัดระเบียบเซสชัน SSH และ RDP, ssh_config Include, jump host, คอนโซลอนุกรม และ Telnet สำหรับผู้ดูแลระบบและวิศวกรเครือข่าย">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/docs/guides/">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/guides/">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/guides/">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/guides/">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/guides/">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/guides/">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/guides/">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/guides/">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/guides/">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/guides/">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/guides/">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/guides/">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/guides/">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/guides/">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/guides/">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="คู่มือ SSH, RDP และตัวจัดการการเชื่อมต่อ | MyXterm">
+  <meta property="og:description" content="คู่มือปฏิบัติ: จัดระเบียบเซสชัน SSH และ RDP, ssh_config Include, jump host, คอนโซลอนุกรม และ Telnet สำหรับผู้ดูแลระบบและวิศวกรเครือข่าย">
+  <meta property="og:url" content="https://myxterm.org/th/docs/guides/">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="คู่มือ SSH, RDP และตัวจัดการการเชื่อมต่อ | MyXterm">
+  <meta name="twitter:description" content="คู่มือปฏิบัติ: จัดระเบียบเซสชัน SSH และ RDP, ssh_config Include, jump host, คอนโซลอนุกรม และ Telnet สำหรับผู้ดูแลระบบและวิศวกรเครือข่าย">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "เอกสาร", "item": "https://myxterm.org/th/docs/"}, {"@type": "ListItem", "position": 3, "name": "คู่มือ", "item": "https://myxterm.org/th/docs/guides/"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/" aria-current="true">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/docs/guides/" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/guides/" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/guides/" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/guides/" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/guides/" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/guides/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/guides/" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/guides/" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/guides/" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/docs/">เอกสาร</a> / คู่มือ</p>
+      <article class="doc guide">
+      <h1>คู่มือ</h1>
+      <p class="lede">คู่มือปฏิบัติสำหรับงาน SSH, RDP และพอร์ตอนุกรม พร้อมขั้นตอนและคำสั่ง สำหรับผู้ที่จัดการเครื่องจำนวนมาก ใช้ได้ไม่ว่าคุณใช้เครื่องมือใด เมื่อกล่าวถึง MyXterm จะระบุสถานะปัจจุบัน อ่านพื้นฐานอย่างเช่น <a href="/th/articles/what-is-a-connection-manager">ตัวจัดการการเชื่อมต่อคืออะไร</a> ได้ใน <a href="/th/articles/">บทความ</a></p>
+      <ul class="guide-list">
+        <li><h2><a href="/th/docs/guides/manage-many-ssh-sessions">วิธีจัดการเซสชัน SSH และ RDP หลายร้อยรายการโดยไม่สับสน</a></h2><p>แหล่งข้อมูลหลักเพียงแห่งเดียว ชื่อที่ค้นหาง่าย โฟลเดอร์และแท็กสภาพแวดล้อม การแยก <code>ssh_config</code> ด้วย <code>Include</code> jump host, host key ที่เปลี่ยน และการทำเครื่องหมาย production</p></li>
+        <li><h2><a href="/th/docs/guides/network-engineer-ssh-serial-telnet">SSH พอร์ตอนุกรม และ Telnet สำหรับวิศวกรเครือข่าย: การตั้งค่าที่ใช้งานได้จริง</a></h2><p>การตั้งค่าคอนโซลและอะแดปเตอร์ USB-serial, Telnet, อัลกอริทึม SSH รุ่นเก่า คำสั่งแบบกลุ่มโดยทดสอบกับโฮสต์นำร่องก่อน log เซสชัน และถ่ายโอนไฟล์ด้วย SCP, TFTP หรือ ZMODEM</p></li>
+      </ul>
+      <p>เปรียบเทียบผลิตภัณฑ์เฉพาะได้ใน <a href="/th/alternatives">หน้าเปรียบเทียบ</a> หนึ่งหน้าต่อเครื่องมือ เช่น <a href="/th/mobaxterm-alternative">MobaXterm</a>, <a href="/th/securecrt-alternative">SecureCRT</a>, <a href="/th/mremoteng-alternative">mRemoteNG</a> และ <a href="/th/remmina-alternative">Remmina</a> สิ่งที่ MyXterm ทำได้ในปัจจุบันแยกตามฟีเจอร์อยู่ใน <a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></p>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/docs/guides/" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/guides/" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/guides/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/guides/" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/guides/" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/guides/" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/guides/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/guides/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/guides/" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/guides/" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/docs/guides/" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/guides/" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/guides/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>SecureCRT, mRemoteNG และ Remmina เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านั้น กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

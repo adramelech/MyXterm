@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ความปลอดภัยของ production: รู้ว่าคุณอยู่บนโฮสต์ใด · ข่าว MyXterm</title>
+  <meta name="description" content="วิธีที่ MyXterm ทำเครื่องหมาย production: แถบระบุตัวตนทุกบานหน้าต่าง ข้อความ PROD คำแนะนำเชื่อมต่อกับ PROD และการยืนยันที่กด Enter อย่างเดียวไม่ได้">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="ข่าว MyXterm" href="/th/news.xml">
+  <link rel="canonical" href="https://myxterm.org/th/news/production-safety">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/production-safety">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/news/production-safety">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/production-safety">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/production-safety">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/production-safety">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/news/production-safety">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/news/production-safety">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/production-safety">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/production-safety">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/news/production-safety">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/production-safety">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/news/production-safety">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/news/production-safety">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/production-safety">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ความปลอดภัยของ production: รู้ว่าคุณอยู่บนโฮสต์ใด">
+  <meta property="og:description" content="วิธีที่ MyXterm ทำเครื่องหมาย production: แถบระบุตัวตนทุกบานหน้าต่าง ข้อความ PROD คำแนะนำเชื่อมต่อกับ PROD และการยืนยันที่กด Enter อย่างเดียวไม่ได้">
+  <meta property="og:url" content="https://myxterm.org/th/news/production-safety">
+  <meta property="og:image" content="https://myxterm.org/assets/crops/hosts-detail.png">
+  <meta property="og:image:width" content="720">
+  <meta property="og:image:height" content="300">
+  <meta property="og:image:alt" content="หน้าโฮสต์ MyXterm แสดงเซสชันที่บันทึกเป็นการ์ด แต่ละการ์ดมีผู้ใช้ ที่อยู่ และป้าย PROD หรือ STG">
+  <meta property="article:published_time" content="2026-12-07">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ความปลอดภัยของ production: รู้ว่าคุณอยู่บนโฮสต์ใด">
+  <meta name="twitter:description" content="วิธีที่ MyXterm ทำเครื่องหมาย production: แถบระบุตัวตนทุกบานหน้าต่าง ข้อความ PROD คำแนะนำเชื่อมต่อกับ PROD และการยืนยันที่กด Enter อย่างเดียวไม่ได้">
+  <meta name="twitter:image" content="https://myxterm.org/assets/crops/hosts-detail.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ความปลอดภัยของ production: รู้ว่าคุณอยู่บนโฮสต์ใด", "description": "วิธีที่ MyXterm ทำเครื่องหมาย production: แถบระบุตัวตนทุกบานหน้าต่าง ข้อความ PROD คำแนะนำเชื่อมต่อกับ PROD และการยืนยันที่กด Enter อย่างเดียวไม่ได้", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "url": "https://myxterm.org/th/news/production-safety", "mainEntityOfPage": "https://myxterm.org/th/news/production-safety", "inLanguage": "th", "image": "https://myxterm.org/assets/crops/hosts-detail.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ข่าว", "item": "https://myxterm.org/th/news"}, {"@type": "ListItem", "position": 2, "name": "ความปลอดภัยของ production: รู้ว่าคุณอยู่บนโฮสต์ใด", "item": "https://myxterm.org/th/news/production-safety"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news" aria-current="page">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/news/production-safety" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/news/production-safety" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/news/production-safety" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/production-safety" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/production-safety" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news/production-safety" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/news/production-safety" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/news/production-safety" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/production-safety" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/production-safety" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/news/production-safety" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/news/production-safety" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/news">ข่าว</a> / ความปลอดภัยของ production: รู้ว่าคุณอยู่บนโฮสต์ใด</p>
+      <article class="doc post">
+<h1>ความปลอดภัยของ production: รู้ว่าคุณอยู่บนโฮสต์ใด</h1>
+<p class="doc-meta">เผยแพร่ <time datetime="2026-12-07">7 ธันวาคม 2026</time> · <a href="/th/news.xml">ฟีด Atom</a></p>
+<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="เปิดภาพขนาดเต็ม: หน้าโฮสต์ MyXterm แสดงเซสชันที่บันทึกเป็นการ์ด แต่ละการ์ดมีผู้ใช้ ที่อยู่ และป้าย PROD หรือ STG"><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="หน้าโฮสต์ MyXterm แสดงเซสชันที่บันทึกเป็นการ์ด แต่ละการ์ดมีผู้ใช้ ที่อยู่ และป้าย PROD หรือ STG"></a><figcaption>การ์ดโฮสต์ที่ทำเครื่องหมาย PROD และ STG ข้อมูลสาธิตที่สร้างขึ้น</figcaption></figure>
+<p>อุบัติเหตุในเทอร์มินัลส่วนใหญ่ไม่ได้แปลกอะไร แค่มีคนพิมพ์คำสั่งที่ถูกต้องในหน้าต่างที่ผิด MyXterm ถือว่า “นี่คือโฮสต์ไหน และเป็น production หรือไม่?” เป็นคำถามที่ส่วนติดต่อผู้ใช้ต้องตอบได้ทุกที่โดยไม่อาศัยสีอย่างเดียว สิ่งที่อธิบายต่อไปส่วนใหญ่มาเมื่อ 27 และ 28 พฤศจิกายน 2026</p>
+<h2 id="แถบระบ-ต-วตน">แถบระบุตัวตน</h2>
+<p>ทุกบานหน้าต่างเทอร์มินัลมีแถบระบุตัวตนที่ไม่สามารถซ่อนได้ ตั้งแต่ 28 พฤศจิกายน จะขึ้นต้นด้วยป้ายสภาพแวดล้อมแบบระบายสี (PROD, STG, LAB หรือป้ายของคุณเอง) และแถบสีของสภาพแวดล้อมนั้น ตามด้วยโฮสต์และ hop (<a href="https://github.com/adramelech/MyXterm/commit/c281596">c281596</a>) ตั้งแต่ 3 ธันวาคม คุณกำหนดป้ายพร้อมสีของตัวเองได้ และป้ายที่ทำเครื่องหมายว่าเสมือน production จะใช้มาตรการป้องกัน PROD ทุกอย่าง (<a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>) ในแท็บแบบแยก แต่ละบานหน้าต่างมีแถบของตัวเอง แท็บจะแสดงสภาพแวดล้อมที่เข้มงวดที่สุดในบรรดาบานหน้าต่าง ดังนั้นแท็บที่มีบานหน้าต่าง production เพียงบานเดียวจะแสดงเป็น production</p>
+<p>เซสชัน Telnet มีป้ายคำเตือนว่าการเชื่อมต่อไม่ได้เข้ารหัส</p>
+<h2 id="การเล-อกไม-ใช-การเช-อมต-อ">การเลือกไม่ใช่การเชื่อมต่อ</h2>
+<ul>
+<li>บนหน้าโฮสต์ คลิกครั้งเดียวเพื่อเลือกการ์ด ดับเบิลคลิกหรือ Enter เพื่อเชื่อมต่อ (<a href="https://github.com/adramelech/MyXterm/commit/8b14f13">8b14f13</a>)</li>
+<li>การเลือกโฮสต์ production จะแสดงตัวตนในแถบสถานะพร้อมคำแนะนำสีแดงเป็นข้อความ <strong>↩ เชื่อมต่อกับ PROD</strong> (<a href="https://github.com/adramelech/MyXterm/commit/8cda239">8cda239</a>)</li>
+<li>แผงคำสั่งเลือกโฮสต์ที่บันทึกไว้ล่วงหน้าเฉพาะเมื่อตัวกรองเหลือเพียง 1 รายการ และไม่เลือกโฮสต์ production เด็ดขาด ส่วนท้ายแสดง “เชื่อมต่อกับ PROD” เมื่อ Enter จะทำเช่นนั้น (<a href="https://github.com/adramelech/MyXterm/commit/326babf">326babf</a>, <a href="https://github.com/adramelech/MyXterm/commit/b5bf93a">b5bf93a</a>, <a href="https://github.com/adramelech/MyXterm/pull/106">#106</a>)</li>
+</ul>
+<h2 id="การย-นย-นท-enter-อย-างเด-ยวผ-านไม-ได">การยืนยันที่ Enter อย่างเดียวผ่านไม่ได้</h2>
+<p>บน production การ์ดยืนยันไม่มีค่าเริ่มต้นสำหรับ Enter ดังนั้นการกด Enter ตามความเคยชินจะไม่เกิดอะไรขึ้น Tab เข้าถึงทุกปุ่ม และ Enter กดเฉพาะปุ่มที่มีโฟกัส (<a href="https://github.com/adramelech/MyXterm/pull/104">#104</a>) การ์ดส่วนใหญ่ยังต้องกดปุ่มที่มีความเสี่ยงเป็นครั้งที่ 2 กฎนี้ครอบคลุม:</p>
+<ul>
+<li>การปิดแท็บหรือบานหน้าต่างที่มีเซสชันทำงานอยู่ (<a href="https://github.com/adramelech/MyXterm/commit/258fce5">258fce5</a>)</li>
+<li>เขียนทับ ลบ และเปลี่ยนสิทธิ์ในแผงไฟล์ (<a href="https://github.com/adramelech/MyXterm/commit/7ffb76b">7ffb76b</a>)</li>
+<li>คัดลอก ย้าย และลบใน Commander แบบ 2 แผง (<a href="https://github.com/adramelech/MyXterm/commit/f6e63d2">f6e63d2</a>)</li>
+<li>เชื่อมต่อบานหน้าต่าง production ที่การเชื่อมต่อหลุดใหม่: Enter ไม่มีผล และต้องกด R หรือเชื่อมต่อใหม่ 2 ครั้ง (<a href="https://github.com/adramelech/MyXterm/commit/bcb06b5">bcb06b5</a>, <a href="https://github.com/adramelech/MyXterm/pull/104">#104</a>, <a href="https://github.com/adramelech/MyXterm/pull/124">#124</a>)</li>
+<li>เชื่อถือ host key ใหม่บนเซสชัน production (<a href="https://github.com/adramelech/MyXterm/commit/fef3cb5">fef3cb5</a>)</li>
+<li>เปิดเซสชัน RDP หรือ VNC ที่ทำเครื่องหมาย PROD (<a href="https://github.com/adramelech/MyXterm/commit/5c7f4b9">5c7f4b9</a>)</li>
+<li>วางลงในบานหน้าต่าง production: การวางที่มีตัวแบ่งบรรทัดจะถามก่อนเสมอ เพราะตัวแบ่งบรรทัดจะเรียกใช้คำสั่ง (<a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>)</li>
+</ul>
+<p>บางการดำเนินการไม่รวม production โดยค่าเริ่มต้น multi-input (พิมพ์ในทุกบานหน้าต่างของแท็บพร้อมกัน) ข้ามบานหน้าต่าง PROD จนกว่าคุณจะรวมไว้ด้วยการคลิกครั้งที่ 2 โดยตั้งใจ (<a href="https://github.com/adramelech/MyXterm/commit/cd56c0b">cd56c0b</a>) tunnel ไม่เลือกโฮสต์ที่ใช้เป็นทางผ่านให้คุณเอง และไม่เริ่มอัตโนมัติผ่านโฮสต์ PROD (<a href="https://github.com/adramelech/MyXterm/commit/737b696">737b696</a>, <a href="https://github.com/adramelech/MyXterm/commit/387de43">387de43</a>) “เปิดทั้งหมด” บนโฟลเดอร์จะถามก่อนเมื่อโฟลเดอร์มีเซสชัน production (<a href="https://github.com/adramelech/MyXterm/commit/4b07f1b">4b07f1b</a>)</p>
+<p>การแก้ไขบางอย่างของเซสชัน production จะแสดงการเปลี่ยนแปลงอย่างแม่นยำและต้องกดบันทึกครั้งที่ 2 ได้แก่ เปลี่ยนตำแหน่งที่เชื่อมต่อ (โฮสต์ ผู้ใช้ พอร์ต jump host คีย์ หรือข้อมูลประจำตัว) เปิด agent forwarding หรือลดระดับสภาพแวดล้อม (<a href="https://github.com/adramelech/MyXterm/commit/b4ff64b">b4ff64b</a>)</p>
+<h2 id="ข-อกำหนดอย-ท-ไหน">ข้อกำหนดอยู่ที่ไหน</h2>
+<p>กฎมาจากส่วนความปลอดภัย production ในข้อกำหนด UI (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC.md</a>) ที่ทุกคุณสมบัติต้องปฏิบัติตาม ณ 28 พฤศจิกายน 2026 ยังไม่มีไฟล์นโยบายที่สามารถบังคับ เช่น การบันทึก log บนบานหน้าต่าง production เรื่องนี้อยู่ในแผน</p>
+<nav class="post-nav" aria-label="ข่าวเพิ่มเติม"><a href="/th/news/myxterm-0-1-1-terminal-scrollbar" rel="prev">เก่ากว่า: MyXterm 0.1.1: แถบเลื่อนสำหรับเทอร์มินัล</a> <a href="/th/news/windows-what-works" rel="next">ใหม่กว่า: โปรแกรม SSH ฟรีสำหรับ Windows: MyXterm 0.1.0</a> <a href="/th/news">ข่าวทั้งหมด</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/news/production-safety" hreflang="en" lang="en">English</a></li><li><a href="/ar/news/production-safety" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/news/production-safety" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/production-safety" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/production-safety" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/production-safety" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/news/production-safety" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/news/production-safety" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/production-safety" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/news/production-safety" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/news/production-safety" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/news/production-safety" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/news/production-safety" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-07">07/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

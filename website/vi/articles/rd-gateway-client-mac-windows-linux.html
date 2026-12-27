@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RD Gateway trên Mac, Windows, Linux: RDP miễn phí</title>
+  <meta name="description" content="Cách kết nối qua Remote Desktop Gateway từ Mac, Windows hay Linux với phần mềm miễn phí: cần hỏi gì, các bước, nhập .rdp và lỗi thường gặp.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="RD Gateway trên Mac, Windows, Linux: RDP miễn phí">
+  <meta property="og:description" content="Cách kết nối qua Remote Desktop Gateway từ Mac, Windows hay Linux với phần mềm miễn phí: cần hỏi gì, các bước, nhập .rdp và lỗi thường gặp.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/rd-gateway-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RD Gateway trên Mac, Windows, Linux: RDP miễn phí">
+  <meta name="twitter:description" content="Cách kết nối qua Remote Desktop Gateway từ Mac, Windows hay Linux với phần mềm miễn phí: cần hỏi gì, các bước, nhập .rdp và lỗi thường gặp.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "Remote Desktop Gateway", "item": "https://myxterm.org/vi/articles/rd-gateway-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Kết nối qua Remote Desktop Gateway từ Mac, Windows hoặc Linux bằng phần mềm miễn phí", "description": "Cách kết nối qua Remote Desktop Gateway từ Mac, Windows hay Linux với phần mềm miễn phí: cần hỏi gì, các bước, nhập .rdp và lỗi thường gặp.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/rd-gateway-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Có phần mềm RDP miễn phí hỗ trợ RD Gateway cho Mac không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Windows App của Microsoft miễn phí và kết nối qua gateway. MyXterm miễn phí và mã nguồn mở, thực hiện trong tab cạnh các phiên SSH và hoạt động với gateway nhận tên người dùng cùng mật khẩu."}}, {"@type": "Question", "name": "Tôi có cần VPN với Remote Desktop Gateway không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. Đó là mục đích của gateway: chuyển tiếp kết nối mã hóa của bạn vào một máy tính trong mạng. Dù vậy một số công ty vẫn dùng cả hai."}}, {"@type": "Question", "name": "RD Gateway dùng cổng nào?", "acceptedAnswer": {"@type": "Answer", "text": "TCP 443, giống trang web HTTPS, trừ khi quản trị viên chọn cổng khác. Gateway cũng có thể dùng UDP 3391. MyXterm chỉ dùng cổng TCP."}}, {"@type": "Question", "name": "Tôi có thể dùng cùng mật khẩu cho gateway và máy tính không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. “Đăng nhập vào gateway bằng cùng người dùng như trên máy tính” gửi một thông tin đăng nhập tới cả hai, mỗi nơi sau khi kiểm tra chứng chỉ riêng. Tắt nếu gateway có thông tin đăng nhập riêng."}}, {"@type": "Question", "name": "MyXterm có hoạt động với MFA hoặc Microsoft Entra ID tại gateway không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. Đăng nhập bằng tên người dùng và mật khẩu (NTLM). Dùng ứng dụng Microsoft cho gateway yêu cầu mã, trang web, smart card hoặc Kerberos."}}, {"@type": "Question", "name": "RD Gateway và máy chủ trung gian SSH khác nhau thế nào?", "acceptedAnswer": {"@type": "Answer", "text": "Cả hai cho phép truy cập máy tính trong mạng qua một máy chủ. Gateway là máy chủ Windows chỉ chuyển tiếp Remote Desktop. Máy chủ trung gian là bất kỳ máy chủ SSH nào. Trong MyXterm, phiên sử dụng một trong hai."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/rd-gateway-client-mac-windows-linux" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/rd-gateway-client-mac-windows-linux" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / Remote Desktop Gateway</p>
+      <article class="doc guide">
+      <h1>Kết nối qua Remote Desktop Gateway từ Mac, Windows hoặc Linux bằng phần mềm miễn phí</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-27">27/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Trả lời ngắn.</strong> Remote Desktop Gateway cho phép truy cập máy Windows trong mạng công ty qua cổng 443 mà không cần VPN. MyXterm kết nối qua gateway trong tab trên macOS, Windows và Linux, miễn phí và mã nguồn mở: sửa phiên RDP, đánh dấu <strong>Qua Remote Desktop Gateway</strong>, nhập địa chỉ gateway và đăng nhập. Tệp <code>.rdp</code> từ quản trị viên điền sẵn các thông tin này. Hoạt động với tên người dùng và mật khẩu. Nếu gateway yêu cầu Microsoft Entra ID, yếu tố thứ hai hoặc smart card, hãy dùng ứng dụng của Microsoft.</p>
+      </div>
+
+      <p data-i18n="fact">Trang này dành cho người được yêu cầu “kết nối qua gateway” và người vận hành gateway. Thông tin về chương trình khác đến từ trang của chính chương trình đó, liệt kê trong Nguồn và đọc ngày 26 tháng 12, 2026. Windows và Windows Server là nhãn hiệu của Microsoft Corporation. MyXterm là dự án độc lập, không liên kết với Microsoft hoặc bất kỳ sản phẩm nào khác được nêu ở đây.</p>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#what">Gateway là gì</a></li><li><a href="#ask">Cần hỏi gì</a></li><li><a href="#setup">Hướng dẫn từng bước</a></li><li><a href="#import">Nhập tệp .rdp</a></li><li><a href="#errors">Lỗi thường gặp</a></li><li><a href="#passwords">Mật khẩu của bạn đi đâu</a></li><li><a href="#limits">Giới hạn</a></li><li><a href="#compare">Phần mềm nào có hỗ trợ</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="what">Remote Desktop Gateway là gì</h2>
+      <p data-i18n="fact">Đây là một vai trò của Windows Server, viết tắt RD Gateway. Gateway nằm ở rìa mạng, nhận kết nối mã hóa từ bên ngoài rồi chuyển tiếp tới máy tính bên trong, nên không cần VPN cho desktop từ xa <a class="src" href="#s-msrole">[1]</a>. Nó lắng nghe trên cổng TCP 443, cổng của mọi trang web HTTPS <a class="src" href="#s-msroles">[2]</a>. Vì vậy nó thường hoạt động từ khách sạn và mạng khách, nơi cổng 3389 của chính Remote Desktop bị đóng.</p>
+      <p>Có hai máy tính tham gia, và việc phân biệt chúng sẽ hữu ích:</p>
+      <ul>
+        <li><strong>Gateway</strong> có tên công khai, chẳng hạn <code>gateway.example.com</code>. Máy tính của bạn chỉ kết nối vào máy này.</li>
+        <li><strong>Máy tính</strong> bạn muốn làm việc có tên bên trong mạng công ty, chẳng hạn <code>pc-0231</code>. Gateway phân giải tên đó; máy tính của bạn không thể và cũng không cần phải làm vậy.</li>
+      </ul>
+      <p>Mỗi máy có chứng chỉ riêng, và cả hai đều kiểm tra danh tính của bạn. Thường cả hai nhận cùng tên người dùng và mật khẩu, nhưng không phải luôn vậy.</p>
+
+      <h2 id="ask">Cần hỏi quản trị viên những gì</h2>
+      <p>Năm câu hỏi ngắn giúp tránh phần lớn rắc rối. Tệp <code>.rdp</code> trả lời ba câu đầu tiên.</p>
+      <ol>
+        <li><strong>Địa chỉ gateway,</strong> và cổng nếu không phải 443.</li>
+        <li><strong>Tên máy tính của bạn,</strong> chính xác theo cách gateway biết.</li>
+        <li><strong>Tên người dùng, viết đầy đủ:</strong> <code>COMPANY\anna</code> hoặc <code>anna@company.example</code>. Cũng hỏi gateway có cần tên khác với máy tính không.</li>
+        <li><strong>Cách gateway xác thực người dùng.</strong> Với tên người dùng và mật khẩu, MyXterm hoạt động. Nếu cần Microsoft Entra ID, mã từ điện thoại, smart card hoặc Kerberos thì không.</li>
+        <li><strong>Chứng chỉ gateway có phải chứng chỉ công khai không.</strong> Microsoft khuyến nghị dùng chứng chỉ công khai <a class="src" href="#s-msrole">[1]</a>. Nếu là chứng chỉ riêng của công ty, hãy hỏi dấu vân tay để đối chiếu.</li>
+      </ol>
+      <p>Tài khoản của bạn cũng phải được cấp quyền hai lần: dùng gateway và truy cập đúng máy tính đó qua gateway. Nếu là người mới, hãy yêu cầu cả hai.</p>
+
+      <h2 id="setup">Kết nối từng bước bằng MyXterm</h2>
+      <p>Các bước giống nhau trên Mac, Windows và Linux.</p>
+      <ol data-i18n="fact">
+        <li>Cài MyXterm từ <a href="/vi/download">trang tải xuống</a>. Không có tài khoản hay phiên bản trả phí.</li>
+        <li>Tạo phiên loại RDP. Nhập <strong>máy tính phía sau gateway</strong> làm máy chủ, không phải gateway. Nếu đã có phiên, nhấp chuột phải và chọn <strong>Sửa phiên</strong>.</li>
+        <li>Đánh dấu <strong>Qua Remote Desktop Gateway</strong> và nhập địa chỉ gateway. Cổng là 443 trừ khi bạn thay đổi.</li>
+        <li>Để <strong>Đăng nhập vào gateway bằng cùng người dùng như trên máy tính</strong> bật nếu một thông tin đăng nhập dùng được cho cả hai. Tắt nếu gateway có thông tin đăng nhập riêng; bạn có thể nhập tên người dùng đó ngay tại đây.</li>
+        <li>Lưu và mở phiên. Tab hiển thị chứng chỉ gateway nếu máy tính của bạn chưa biết nó. So sánh dấu vân tay trước khi tin cậy.</li>
+        <li>Nhập mật khẩu trong tab. Nếu có hai lần đăng nhập, gateway hỏi trước.</li>
+        <li>Một số gateway hiển thị thông báo của công ty. Đọc rồi nhấn <strong>Chấp nhận và tiếp tục</strong>.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-fields-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-fields-1-0.webp"><img src="/assets/remote/rdp-gateway-fields-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="Trình sửa phiên MyXterm: “Qua Remote Desktop Gateway” được đánh dấu, gateway gateway.example.net trên cổng 443 và tên người dùng riêng được điền."></picture></a><figcaption>Gateway trong phiên RDP, ở đây có thông tin đăng nhập riêng. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-two-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-two-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-two-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="Thẻ đăng nhập trong tab MyXterm: tên người dùng và mật khẩu cho gateway trước, sau đó cho máy tính."></picture></a><figcaption>Hai lần đăng nhập: gateway hỏi trước, máy tính hỏi sau. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+      <p data-i18n="fact">Desktop sau đó mở trong tab cạnh các phiên SSH. Dải phía trên luôn ghi đường đi: gateway › máy tính. Phiên đi qua gateway hoặc tunnel SSH, không đồng thời cả hai. Nếu có nhiều màn hình, desktop <a href="/vi/articles/rdp-multiple-monitors-mac-windows">có thể lấp đầy chúng</a>.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="Desktop Windows Server 2022 trong tab MyXterm; dải phía trên ghi gateway.example.net › anna@app-01.example.net và có nút Dùng các màn hình."></picture></a><figcaption>Desktop trong tab trên Windows 11: dải ghi gateway › máy tính và có nút Dùng các màn hình. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+      <h2 id="import">Nhập tệp .rdp hoặc phiên từ chương trình khác</h2>
+      <p data-i18n="fact">Chọn <strong>Máy chủ</strong>, <strong>Nhập</strong>, <strong>Chương trình khác…</strong> rồi chọn tệp hoặc thư mục tệp <code>.rdp</code>. MyXterm lấy tên, máy tính, cổng, người dùng và gateway, hiển thị bản tóm tắt trước khi lưu. Cùng menu đọc gateway của Remote Desktop Connection Manager (<code>.rdg</code>), mRemoteNG và Remmina. Mật khẩu trong các tệp này không bao giờ được chuyển sang. Xem thêm <a href="/vi/articles/move-mremoteng-rdcman-remmina-sessions">chuyển phiên từ mRemoteNG, RDCMan và Remmina</a>.</p>
+
+      <h2 id="errors">Lỗi thường gặp và ý nghĩa</h2>
+      <p data-i18n="fact">Khi đường qua gateway thất bại, MyXterm nêu tên gateway chứ không phải máy tính, và đưa lý do trong <strong>Chi tiết</strong>. Đây là các mã của chính gateway.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Lỗi Remote Desktop Gateway" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Bạn thấy gì</th><th scope="col">Ý nghĩa</th><th scope="col">Cần làm gì</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Gateway từ chối tên người dùng hoặc mật khẩu</th><td data-label="Ý nghĩa">Gateway từ chối; máy tính chưa được hỏi. Tài khoản bị vô hiệu hóa cũng nhận kết quả tương tự</td><td data-label="Cần làm gì">Kiểm tra cách viết tên người dùng. Tài khoản của chính máy chủ gateway là <code>GATEWAY\user</code> hoặc chỉ <code>user</code>; <code>user@GATEWAY</code> không hoạt động</td></tr>
+            <tr><th scope="row">Chính sách kết nối, <code>0x800759DB</code></th><td data-label="Ý nghĩa">Mật khẩu đúng nhưng người dùng này không có quyền dùng gateway</td><td data-label="Cần làm gì">Yêu cầu được thêm vào nhóm có quyền</td></tr>
+            <tr><th scope="row">Chính sách tài nguyên, <code>0x800759DA</code></th><td data-label="Ý nghĩa">Bạn được dùng gateway nhưng không dùng được cho máy tính hoặc cổng này</td><td data-label="Cần làm gì">Kiểm tra tên máy tính rồi yêu cầu quyền truy cập</td></tr>
+            <tr><th scope="row">Gateway không truy cập được máy tính, <code>0x800759DD</code></th><td data-label="Ý nghĩa">Máy đang tắt hoặc gateway không biết tên. Trong thử nghiệm của chúng tôi, phản hồi này mất khoảng 20 giây</td><td data-label="Cần làm gì">Thử tên đầy đủ; nhờ người bật máy tính</td></tr>
+            <tr><th scope="row">Có thể NTLM đã bị tắt tại đó</th><td data-label="Ý nghĩa">Gateway yêu cầu Kerberos mà MyXterm không có</td><td data-label="Cần làm gì">Mở phiên trong ứng dụng của hệ thống</td></tr>
+            <tr><th scope="row">Gateway trả lời không có WebSocket</th><td data-label="Ý nghĩa">Chỉ các phương thức kết nối cũ được mở tại đó; MyXterm chỉ giao tiếp qua WebSocket</td><td data-label="Cần làm gì">Làm tương tự hoặc hỏi quản trị viên về WebSocket</td></tr>
+            <tr><th scope="row">Gateway đóng kết nối lúc đăng nhập</th><td data-label="Ý nghĩa">Thường do proxy trước gateway mở lớp mã hóa. Đăng nhập gắn với chứng chỉ gateway nên phát hiện điều đó</td><td data-label="Cần làm gì">Thông tin cho quản trị viên: phép kiểm tra có tên <code>EnforceChannelBinding</code></td></tr>
+            <tr><th scope="row">Chứng chỉ đã thay đổi</th><td data-label="Ý nghĩa">MyXterm dừng trước khi gửi bất cứ thứ gì. Có thể là chứng chỉ mới hoặc có người ở giữa bạn và gateway</td><td data-label="Cần làm gì">Hỏi quản trị viên dấu vân tay mới trước khi tiếp tục</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Gateway cũng có thể cấm bảng nhớ tạm hoặc thư mục dùng chung, kết thúc phiên sau vài phút không có đầu vào hoặc giới hạn thời lượng phiên. MyXterm thông báo trong dải phía trên desktop, nên bạn không cần tìm lỗi phía mình. Sau giới hạn thời gian, <strong>Kết nối lại</strong> đăng nhập lần nữa; các chương trình của bạn thường vẫn mở.</p>
+
+      <h2 id="passwords">Mật khẩu của bạn đi đâu</h2>
+      <ul data-i18n="fact">
+        <li>Mỗi mật khẩu chỉ được gửi sau khi chứng chỉ của nơi nhận được kiểm tra: gateway trước, rồi máy tính.</li>
+        <li>Nếu một thông tin đăng nhập phục vụ cả hai, thẻ đăng nhập nêu tên cả hai nơi trước khi bạn nhập.</li>
+        <li>Mật khẩu đã lưu chỉ được dùng cho gateway nếu được lưu dành cho gateway đó. Nếu đổi phiên sang gateway khác, MyXterm sẽ hỏi lại.</li>
+        <li>Gateway nhận phản hồi được tính toán từ mật khẩu (NTLM), không nhận mật khẩu. Người vận hành gateway giả vẫn có thể thử đoán mật khẩu từ phản hồi đó. Vì vậy hãy đối chiếu dấu vân tay chưa biết và dùng mật khẩu dài.</li>
+      </ul>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-one-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-one-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-one-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="Thẻ đăng nhập trong tab MyXterm cho một lần đăng nhập; những dòng đầu nói tên người dùng và mật khẩu đi tới gateway, sau đó tới máy tính."></picture></a><figcaption>Một lần đăng nhập cho cả hai: thẻ nói mật khẩu đi đâu. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+      <h2 id="limits">Những gì không hoạt động và những gì đã thử</h2>
+      <p data-i18n="fact">MyXterm không dùng được gateway chỉ hỗ trợ Kerberos, cần smart card hay chứng chỉ máy khách, Microsoft Entra ID, yếu tố thứ hai hay trang web đăng nhập, hoặc kết nối không có WebSocket. Cũng không đi qua được proxy trên đường tới gateway. Các phiên đó có thể mở trong ứng dụng riêng của hệ thống trên Mac hoặc Windows, và MyXterm chuyển thông tin gateway sang đó. Remmina và FreeRDP không nhận thông tin gateway từ MyXterm.</p>
+      <p data-i18n="fact">Chúng tôi đã thử từ Mac với một gateway thật, Windows Server 2022 có thiết lập mặc định và tài khoản riêng, đồng thời cũng là máy tính phía sau gateway: đăng nhập, phiên mười phút, kết nối lại, mật khẩu sai, chứng chỉ thay đổi và những gì chính sách từ chối hoặc giới hạn. Từ Windows 11, chúng tôi mở desktop Windows Server 2022 qua gateway thật, trong tab và trên hai màn hình. Tài khoản domain, phiên bản Windows khác, nhóm gateway và gateway sau proxy chưa kiểm thử, cũng như kết nối từ Linux. Nếu không hoạt động, hãy <a href="https://github.com/adramelech/MyXterm/issues">mở issue</a> với nội dung trong Chi tiết đã bỏ tên và địa chỉ.</p>
+
+      <h2 id="compare">Chương trình nào có gateway và nhiều màn hình</h2>
+      <p data-i18n="fact">Chúng tôi tìm cả hai tính năng trong một chương trình. MyXterm là chương trình miễn phí, mã nguồn mở duy nhất chúng tôi tìm thấy tự thực hiện cả hai, trong cửa sổ riêng, trên macOS và Windows, cạnh SSH, SFTP và VNC. “Không tìm thấy” nghĩa là chúng tôi không tìm được thông tin trên trang riêng hoặc trong mã nguồn công khai của chương trình vào ngày 26 tháng 12, 2026. Chúng tôi chưa thử các chương trình khác.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Các chương trình có Remote Desktop Gateway và nhiều màn hình" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Chương trình</th><th scope="col">Remote Desktop Gateway</th><th scope="col">Nhiều màn hình</th><th scope="col">Chạy trên</th><th scope="col">Giá và giấy phép</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[3]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Có, trên macOS và Windows</td><td data-label="Chạy trên">macOS, Windows, Linux</td><td data-label="Giá và giấy phép">Miễn phí, mã nguồn mở (Apache-2.0)</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[4]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Có</td><td data-label="Chạy trên">Windows</td><td data-label="Giá và giấy phép">Bản Home miễn phí có giới hạn, Professional trả phí; mã nguồn đóng</td></tr>
+            <tr><th scope="row">Royal TS, Royal TSX <a class="src" href="#s-royalwin">[5]</a> <a class="src" href="#s-royalmac">[6]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Có</td><td data-label="Chạy trên">Windows (TS), macOS (TSX)</td><td data-label="Giá và giấy phép">Bản miễn phí có giới hạn, giấy phép trả phí; mã nguồn đóng</td></tr>
+            <tr><th scope="row">Remote Desktop Manager <a class="src" href="#s-rdm">[7]</a> <a class="src" href="#s-rdmmon">[8]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Có</td><td data-label="Chạy trên">Windows, macOS, Linux</td><td data-label="Giá và giấy phép">Bản miễn phí cho một người, bản Team trả phí; mã nguồn đóng</td></tr>
+            <tr><th scope="row">Windows App trên Mac <a class="src" href="#s-winapp">[9]</a> <a class="src" href="#s-winappcmp">[10]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Có, tất cả màn hình; không chọn riêng từng màn hình</td><td data-label="Chạy trên">macOS</td><td data-label="Giá và giấy phép">Miễn phí, mã nguồn đóng; chỉ màn hình từ xa</td></tr>
+            <tr><th scope="row">Remote Desktop Connection, mstsc <a class="src" href="#s-mstsc">[11]</a> <a class="src" href="#s-rdpprop">[12]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Có</td><td data-label="Chạy trên">Windows</td><td data-label="Giá và giấy phép">Một phần của Windows; chỉ màn hình từ xa</td></tr>
+            <tr><th scope="row">Remmina <a class="src" href="#s-remmina">[13]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Có</td><td data-label="Chạy trên">Linux</td><td data-label="Giá và giấy phép">Miễn phí, mã nguồn mở (GPL); còn có SSH, SFTP và VNC</td></tr>
+            <tr><th scope="row">FreeRDP <a class="src" href="#s-freerdp">[14]</a></th><td data-label="Remote Desktop Gateway">Có, là tùy chọn</td><td data-label="Nhiều màn hình">Có, là tùy chọn</td><td data-label="Chạy trên">macOS, Windows, Linux</td><td data-label="Giá và giấy phép">Miễn phí, mã nguồn mở (Apache-2.0); dòng lệnh, chỉ RDP</td></tr>
+            <tr><th scope="row">Jump Desktop <a class="src" href="#s-jump">[15]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Có</td><td data-label="Chạy trên">macOS, Windows, iOS</td><td data-label="Giá và giấy phép">Trả phí, mã nguồn đóng</td></tr>
+            <tr><th scope="row">1Remote <a class="src" href="#s-oneremote">[16]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Có</td><td data-label="Chạy trên">Windows</td><td data-label="Giá và giấy phép">Miễn phí, mã nguồn mở (GPL-3.0); còn có SSH, SFTP và VNC</td></tr>
+            <tr><th scope="row">Submarine <a class="src" href="#s-submarine">[17]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Trong chương trình RDP của hệ thống</td><td data-label="Chạy trên">Windows, macOS, Linux</td><td data-label="Giá và giấy phép">Miễn phí, mã nguồn mở (MIT); còn có SSH, SFTP và VNC</td></tr>
+            <tr><th scope="row">XAXA Terminal <a class="src" href="#s-xaxa">[18]</a></th><td data-label="Remote Desktop Gateway">Trên Linux; trên Windows qua FreeRDP riêng; không có trong bản tải Mac</td><td data-label="Nhiều màn hình">Có</td><td data-label="Chạy trên">Windows, macOS, Linux</td><td data-label="Giá và giấy phép">Miễn phí, mã nguồn mở (MIT); còn có SSH, SFTP và VNC</td></tr>
+            <tr><th scope="row">mRemoteNG <a class="src" href="#s-mremoteng">[19]</a></th><td data-label="Remote Desktop Gateway">Có</td><td data-label="Nhiều màn hình">Không tìm thấy</td><td data-label="Chạy trên">Windows</td><td data-label="Giá và giấy phép">Miễn phí, mã nguồn mở (GPL-2.0); còn có SSH và VNC</td></tr>
+            <tr><th scope="row">electerm, NyaTerm <a class="src" href="#s-electerm">[20]</a> <a class="src" href="#s-nyaterm">[21]</a></th><td data-label="Remote Desktop Gateway">Không tìm thấy</td><td data-label="Nhiều màn hình">Không tìm thấy</td><td data-label="Chạy trên">macOS, Windows, Linux</td><td data-label="Giá và giấy phép">Miễn phí, mã nguồn mở; còn có SSH, SFTP và VNC</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="Một màn hình nền Windows Server 2022 trên hai màn hình: Notepad bên trái, File Explorer bên phải, mỗi màn hình bên dưới dải nhận diện gateway và máy tính của MyXterm."></picture></a><figcaption>Windows Server 2022 qua gateway, trên hai màn hình của máy Windows 11. <span class="view-hint">Xem toàn bộ cửa sổ</span></figcaption></figure>
+      <p data-i18n="fact">Nếu chỉ cần màn hình từ xa và không cần gì khác, chương trình hệ thống đủ đáp ứng: Windows App trên Mac, Remote Desktop Connection trên Windows, Remmina trên Linux. MyXterm dành cho người muốn desktop Windows trong cùng cửa sổ và cùng danh sách với các phiên SSH và tệp. Termius, Tabby và WindTerm không có ở đây vì chúng tôi không thấy RDP trên trang của họ. Với SecureCRT và Xshell, chúng tôi thấy RDP trên Windows nhưng không có gateway hay nhiều màn hình.</p>
+      <p class="actions"><a class="btn btn-primary" href="/vi/download">Tải MyXterm miễn phí</a> <a class="btn" href="/vi/features#desktop">Màn hình từ xa trong MyXterm</a></p>
+
+      <h2 id="faq">Câu hỏi thường gặp</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">Có phần mềm RDP miễn phí hỗ trợ RD Gateway cho Mac không?</h3>
+        <p>Có. Windows App của Microsoft miễn phí và kết nối qua gateway. MyXterm miễn phí và mã nguồn mở, thực hiện trong tab cạnh các phiên SSH và hoạt động với gateway nhận tên người dùng cùng mật khẩu.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">Tôi có cần VPN với Remote Desktop Gateway không?</h3>
+        <p>Không. Đó là mục đích của gateway: chuyển tiếp kết nối mã hóa của bạn vào một máy tính trong mạng. Dù vậy một số công ty vẫn dùng cả hai.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">RD Gateway dùng cổng nào?</h3>
+        <p>TCP 443, giống trang web HTTPS, trừ khi quản trị viên chọn cổng khác. Gateway cũng có thể dùng UDP 3391. MyXterm chỉ dùng cổng TCP.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">Tôi có thể dùng cùng mật khẩu cho gateway và máy tính không?</h3>
+        <p>Có. “Đăng nhập vào gateway bằng cùng người dùng như trên máy tính” gửi một thông tin đăng nhập tới cả hai, mỗi nơi sau khi kiểm tra chứng chỉ riêng. Tắt nếu gateway có thông tin đăng nhập riêng.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">MyXterm có hoạt động với MFA hoặc Microsoft Entra ID tại gateway không?</h3>
+        <p>Không. Đăng nhập bằng tên người dùng và mật khẩu (NTLM). Dùng ứng dụng Microsoft cho gateway yêu cầu mã, trang web, smart card hoặc Kerberos.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-6">
+        <h3 id="faq-6">RD Gateway và máy chủ trung gian SSH khác nhau thế nào?</h3>
+        <p>Cả hai cho phép truy cập máy tính trong mạng qua một máy chủ. Gateway là máy chủ Windows chỉ chuyển tiếp Remote Desktop. Máy chủ trung gian là bất kỳ máy chủ SSH nào. Trong MyXterm, phiên sử dụng một trong hai.</p>
+      </section>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Tất cả được đọc ngày 26 tháng 12, 2026. Nhà cung cấp thay đổi trang và giá; các trang liên kết tại đây mới là nguồn quyết định. Nếu mô tả sai hoặc thiếu chương trình, hãy <a href="https://github.com/adramelech/MyXterm/issues">cho chúng tôi biết</a> để sửa. Phần MyXterm mô tả phiên bản 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-msrole">Microsoft Learn, "Triển khai vai trò Remote Desktop Gateway": <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role</a></li>
+        <li id="s-msroles">Microsoft Learn, "Vai trò Remote Desktop Services" (cổng): <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles</a></li>
+        <li id="s-mx">MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_GATEWAY.md">docs/user/RDP_GATEWAY.md</a>, <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a></li>
+        <li id="s-moba">MobaXterm, nhật ký thay đổi, phiên bản 7.2 và 24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+        <li id="s-royalwin">Royal TS cho Windows, mọi tính năng: <a href="https://www.royalapps.com/ts/win/features-all">royalapps.com/ts/win/features-all</a></li>
+        <li id="s-royalmac">Royal TSX cho macOS, mọi tính năng: <a href="https://www.royalapps.com/ts/mac/features-all">royalapps.com/ts/mac/features-all</a></li>
+        <li id="s-rdm">Devolutions, thiết lập mục RDP: <a href="https://docs.devolutions.net/rdm/knowledge-base/knowledge-base-articles/entry-settings/rdp-microsoft-remote-desktop">docs.devolutions.net</a></li>
+        <li id="s-rdmmon">Devolutions, RDP trên nhiều màn hình: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a>; trên macOS: <a href="https://devolutions.net/remote-desktop-manager/release-notes/mac/">ghi chú phát hành</a></li>
+        <li id="s-winapp">Windows App trên Mac App Store: <a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com/us/app/windows-app/id1295203466</a></li>
+        <li id="s-winappcmp">Microsoft Learn, tính năng Windows App theo nền tảng: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-mstsc">!Microsoft Learn, mstsc: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-rdpprop">Microsoft Learn, thuộc tính RDP: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-remmina">Remmina, nhật ký thay đổi: <a href="https://gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md">gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md</a></li>
+        <li id="s-freerdp">FreeRDP: <a href="https://github.com/FreeRDP/FreeRDP">github.com/FreeRDP/FreeRDP</a></li>
+        <li id="s-jump">Jump Desktop trên Mac App Store: <a href="https://apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863">apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863</a></li>
+        <li id="s-oneremote">1Remote: <a href="https://github.com/1Remote/1Remote">github.com/1Remote/1Remote</a></li>
+        <li id="s-submarine">Submarine: <a href="https://github.com/SinaXhpm/Submarine">github.com/SinaXhpm/Submarine</a></li>
+        <li id="s-xaxa">XAXA Terminal, README và nhật ký thay đổi: <a href="https://github.com/kilicberkay/XAXA-Terminal">github.com/kilicberkay/XAXA-Terminal</a></li>
+        <li id="s-mremoteng">Tài liệu mRemoteNG, RDP: <a href="https://github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst">github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst</a></li>
+        <li id="s-electerm">electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-nyaterm">NyaTerm: <a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/rd-gateway-client-mac-windows-linux" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/rd-gateway-client-mac-windows-linux" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/rd-gateway-client-mac-windows-linux" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden và KeePassXC là nhãn hiệu của các chủ sở hữu tương ứng; MyXterm không liên kết với, được chứng thực hoặc tài trợ bởi họ. Các tên này chỉ được nêu để mô tả khả năng tương thích và sự khác biệt.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

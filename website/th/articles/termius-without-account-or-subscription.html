@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Termius แบบไม่มีบัญชีหรือสมัครสมาชิก | MyXterm</title>
+  <meta name="description" content="สิ่งที่ Termius ระบุเกี่ยวกับบัญชีและแผนฟรี พร้อมโปรแกรม SSH ฟรี โอเพนซอร์สสำหรับ Mac, Windows และ Linux ที่ไม่ต้องมีบัญชี">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/articles/termius-without-account-or-subscription">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/termius-without-account-or-subscription">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/termius-without-account-or-subscription">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Termius แบบไม่มีบัญชีหรือสมัครสมาชิก | MyXterm">
+  <meta property="og:description" content="สิ่งที่ Termius ระบุเกี่ยวกับบัญชีและแผนฟรี พร้อมโปรแกรม SSH ฟรี โอเพนซอร์สสำหรับ Mac, Windows และ Linux ที่ไม่ต้องมีบัญชี">
+  <meta property="og:url" content="https://myxterm.org/th/articles/termius-without-account-or-subscription">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Termius แบบไม่มีบัญชีหรือสมัครสมาชิก | MyXterm">
+  <meta name="twitter:description" content="สิ่งที่ Termius ระบุเกี่ยวกับบัญชีและแผนฟรี พร้อมโปรแกรม SSH ฟรี โอเพนซอร์สสำหรับ Mac, Windows และ Linux ที่ไม่ต้องมีบัญชี">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="บทความ MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "บทความ", "item": "https://myxterm.org/th/articles/"}, {"@type": "ListItem", "position": 3, "name": "Termius แบบไม่มีบัญชีหรือสมัครสมาชิก", "item": "https://myxterm.org/th/articles/termius-without-account-or-subscription"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Termius แบบไม่มีบัญชีหรือสมัครสมาชิก: SSH ที่เน้นในเครื่องบน Mac, Windows และ Linux", "description": "สิ่งที่ Termius ระบุเกี่ยวกับบัญชีและแผนฟรี พร้อมโปรแกรม SSH ฟรี โอเพนซอร์สสำหรับ Mac, Windows และ Linux ที่ไม่ต้องมีบัญชี", "datePublished": "2026-12-04", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/th/"}, "mainEntityOfPage": "https://myxterm.org/th/articles/termius-without-account-or-subscription", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ใช้ Termius แบบไม่มีบัญชีได้หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ได้ ตาม FAQ ของ Termius คุณออกจากระบบและใช้ในเครื่องได้ การติดตั้งใหม่จะถามให้ลงชื่อเข้าใช้หรือสร้างบัญชีก่อน"}}, {"@type": "Question", "name": "Termius ฟรีโดยไม่สมัครสมาชิกหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "แผน Starter ฟรี รวมถึงใช้เชิงพาณิชย์ และระบุห้องนิรภัยในเครื่อง SSH, SFTP และ port forwarding การซิงค์ระหว่างอุปกรณ์และห้องนิรภัยคลาวด์อยู่ใน Pro ที่ $10 ต่อเดือน"}}, {"@type": "Question", "name": "มีตัวเลือกฟรี โอเพนซอร์สใช้แทน Termius หรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "มีหลายตัว MyXterm (Apache-2.0) เป็นโปรแกรม SSH เดสก์ท็อปที่ไม่มีบัญชีหรือระดับเสียเงิน electerm และ Tabby ใช้สัญญาอนุญาต MIT และ Termix (Apache-2.0) โฮสต์เอง เฉพาะ electerm และ Termix ที่ระบุแอปโทรศัพท์"}}, {"@type": "Question", "name": "MyXterm ซิงค์โฮสต์ระหว่างคอมพิวเตอร์ของฉันหรือไม่?", "acceptedAnswer": {"@type": "Answer", "text": "ได้ ตั้งแต่รุ่น 1.0.0 ผ่านโฟลเดอร์ที่คุณเลือก เช่น iCloud Drive, OneDrive, Dropbox หรือ Syncthing ปิดตามค่าเริ่มต้นและเข้ารหัสด้วย passphrase รหัสผ่าน คีย์ และ port forward คงอยู่บนแต่ละเครื่อง"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/">เอกสาร</a></li>
+          <li><a href="/th/articles/" aria-current="true">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/articles/termius-without-account-or-subscription" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/termius-without-account-or-subscription" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/termius-without-account-or-subscription" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/termius-without-account-or-subscription" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/termius-without-account-or-subscription" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/termius-without-account-or-subscription" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/termius-without-account-or-subscription" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/termius-without-account-or-subscription" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/termius-without-account-or-subscription" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/termius-without-account-or-subscription" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/articles/termius-without-account-or-subscription" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/articles/termius-without-account-or-subscription" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p class="breadcrumbs"><a href="/th/">หน้าหลัก</a> / <a href="/th/articles/">บทความ</a> / Termius แบบไม่มีบัญชีหรือสมัครสมาชิก</p>
+      <article class="doc guide">
+      <h1>Termius แบบไม่มีบัญชีหรือสมัครสมาชิก: SSH ที่เน้นในเครื่องบน Mac, Windows และ Linux</h1>
+      <p class="guide-meta">โดย Pavel Stegnii · เผยแพร่ <time datetime="2026-12-04">04/12/2026</time> · <a href="/th/articles/">บทความทั้งหมด</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>คำตอบสั้นๆ</strong> คุณใช้ Termius โดยไม่มีบัญชีได้ แต่ไม่ใช่จากหน้าจอแรก FAQ ของ Termius เองระบุว่าการติดตั้งใหม่จะถามให้ลงชื่อเข้าใช้หรือสร้างบัญชี จากนั้นออกจากระบบแล้วใช้แอปในเครื่องได้ แผน Starter ฟรีมีห้องนิรภัยในเครื่อง SSH, SFTP และ port forwarding การซิงค์และห้องนิรภัยคลาวด์เริ่มจาก Pro ที่ $10 ต่อเดือน ชำระรายปี หากต้องการตัวเลือกฟรี โอเพนซอร์สใช้แทน Termius สำหรับเดสก์ท็อปโดยไม่มีบัญชีตลอดการใช้งาน MyXterm เป็นตัวเลือกหนึ่ง ซิงค์เซสชันผ่านโฟลเดอร์ที่คุณเลือกได้และไม่มีแอปมือถือ ตรวจบนหน้า Termius เมื่อ 26 ธันวาคม 2026</p>
+      </div>
+
+      <p data-i18n="fact">หน้านี้รายงานสิ่งที่ Termius เผยแพร่ พร้อมลิงก์ ไม่ใช่บทวิจารณ์ Termius เป็นเครื่องหมายการค้าของเจ้าของ MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Termius หรือผลิตภัณฑ์อื่นที่ระบุที่นี่</p>
+
+      <nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#account">Termius และบัญชี</a></li><li><a href="#plans">แผนฟรีและเสียเงิน</a></li><li><a href="#local">Local-first หมายถึงอะไร</a></li><li><a href="#myxterm">MyXterm แบบไม่มีบัญชี</a></li><li><a href="#folder-sync">ซิงค์โดยไม่มีบัญชี</a></li><li><a href="#sync">หากต้องการซิงค์หรือใช้โทรศัพท์</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li><li><a href="#sources">แหล่งข้อมูล</a></li></ul></nav>
+
+      <h2 id="account">ใช้ Termius แบบไม่มีบัญชีได้หรือไม่?</h2>
+      <p data-i18n="fact">Termius ตอบคำถามนี้ในศูนย์ช่วยเหลือ <a class="src" href="#s-t-faq">[1]</a> โดยสรุป:</p>
+      <ul data-i18n="fact">
+        <li>การสร้างบัญชีเป็นส่วนหนึ่งของ Termius ตั้งแต่เริ่ม บางรุ่นให้ผู้ใช้ข้ามได้</li>
+        <li>การติดตั้งใหม่ให้ลงชื่อเข้าใช้ด้วยบัญชีเดิมหรือสร้างบัญชีใหม่</li>
+        <li>บัญชีใหม่เริ่มทดลองฟีเจอร์ Pro, Team และ Business ซึ่งไม่ได้มีทั้งหมดในแผนฟรี</li>
+        <li>คุณใช้ Termius โดยไม่มีบัญชีได้: ออกจากระบบและแอปจะทำงานในเครื่อง</li>
+        <li>การเข้ารหัสและซิงค์ข้อมูลกับห้องนิรภัยคลาวด์ต้องมีทั้งบัญชีและการสมัครสมาชิก</li>
+      </ul>
+      <p>ดังนั้นเส้นทางใช้ Termius แบบไม่มีบัญชีคือ: ติดตั้ง สมัครหรือลงชื่อเข้าใช้หนึ่งครั้ง แล้วออกจากระบบ หากบริษัทห้ามสร้างบัญชีกับบริการภายนอกสำหรับเครื่องมือผู้ดูแลระบบ ขั้นแรกคือสิ่งที่ต้องตรวจสอบกับผู้รับผิดชอบนโยบาย</p>
+
+      <h2 id="plans">อะไรฟรีใน Termius และอะไรต้องสมัครสมาชิก</h2>
+      <p data-i18n="fact">จากหน้าราคาของ Termius <a class="src" href="#s-t-price">[2]</a> ราคาเปลี่ยนได้ ตรวจแหล่งที่มา</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="แผน Termius และสิ่งที่แต่ละแผนระบุ" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">แพ็กเกจ</th><th scope="col">ราคา</th><th scope="col">สิ่งที่หน้าราคาระบุ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Starter</th><td>ฟรี รวมถึงใช้เชิงพาณิชย์</td><td>ห้องนิรภัยในเครื่อง SSH และ SFTP เติมคำอัตโนมัติ port forwarding</td></tr>
+            <tr><th scope="row">Pro</th><td>$10 ต่อเดือน</td><td>Starter พร้อมห้องนิรภัยคลาวด์ส่วนตัว ซิงค์ระหว่างมือถือกับเดสก์ท็อป log เซสชัน ระบบอัตโนมัติด้วยสนิปเพ็ต</td></tr>
+            <tr><th scope="row">Team</th><td>$20 ต่อผู้ใช้ต่อเดือน เรียกเก็บรายปี</td><td>Pro พร้อมห้องนิรภัยทีมหนึ่งห้อง การทำงานร่วมกันแบบเรียลไทม์ log เซสชันที่แชร์</td></tr>
+            <tr><th scope="row">Business</th><td>$30 ต่อผู้ใช้ต่อเดือน เรียกเก็บรายปี</td><td>Team พร้อมห้องนิรภัยทีมหลายห้องและควบคุมการเข้าถึงห้องนิรภัย</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Termius ทำงานบน Mac, Windows, Linux, iOS และ Android <a class="src" href="#s-t-home">[3]</a> หากแผน Starter ฟรีครอบคลุมความต้องการของคุณและการลงชื่อเข้าใช้ครั้งเดียวไม่เป็นปัญหา Termius แบบไม่มีการสมัครสมาชิกเป็นผลิตภัณฑ์ที่พร้อมใช้จริงในวันนี้</p>
+
+      <h2 id="local">"Local-first" หมายถึงอะไรสำหรับโปรแกรม SSH</h2>
+      <p>คำนี้มักถูกใช้แบบกว้างๆ ต่อไปนี้คือสิ่งที่ควรตรวจในไคลเอนต์ใดก็ตามก่อนใส่รายการโฮสต์เข้าไป:</p>
+      <ul>
+        <li><strong>ทำงานได้โดยไม่ต้องลงชื่อเข้าใช้เลยหรือไม่?</strong> ไม่ใช่แค่หลังออกจากระบบ</li>
+        <li><strong>รายการโฮสต์อยู่ที่ไหน?</strong> ไฟล์บนดิสก์ที่สำรองได้ หรือเซิร์ฟเวอร์ของผู้ผลิต</li>
+        <li><strong>รหัสผ่านและ passphrase ของคีย์อยู่ที่ไหน?</strong> พวงกุญแจของระบบปฏิบัติการ ไฟล์ของแอปเอง หรือห้องนิรภัยคลาวด์</li>
+        <li><strong>แอปส่งอะไรกลับไป?</strong> Telemetry รายงานแอปขัดข้อง การตรวจอัปเดต</li>
+        <li><strong>อ่านโค้ดได้หรือไม่?</strong> โอเพนซอร์สช่วยให้คุณตรวจคำตอบข้างต้นเองได้</li>
+      </ul>
+
+      <h2 id="myxterm">MyXterm: โปรแกรม SSH ไม่มีบัญชีหรือระดับเสียเงิน</h2>
+      <p data-i18n="fact">MyXterm เป็นโปรแกรม SSH และตัวจัดการการเชื่อมต่อฟรี โอเพนซอร์ส (Apache-2.0) ของเรา สำหรับ macOS, Windows และ Linux เทียบกับรายการข้างต้น:</p>
+      <ul data-i18n="fact">
+        <li><strong>ไม่มีบัญชี</strong> ไม่ต้องสมัคร ไม่ต้องเข้าสู่ระบบ และไม่มีเซิร์ฟเวอร์ MyXterm คุณดาวน์โหลดและเชื่อมต่อได้เลย</li>
+        <li><strong>รายการโฮสต์อยู่บนดิสก์ของคุณ</strong> เซสชันที่บันทึกอยู่ในไฟล์ในเครื่อง</li>
+        <li><strong>ข้อมูลลับอยู่ในพวงกุญแจของ OS</strong> macOS Keychain, Windows Credential Manager หรือ Linux Secret Service</li>
+        <li><strong>ไม่มี telemetry</strong> แอปเชื่อมต่อเฉพาะที่คุณระบุ การตรวจรุ่นใหม่เปิดตามค่าเริ่มต้น ไม่ส่งตัวระบุ และปิดได้เองหรือปิดพร้อมการเชื่อมต่ออื่นด้วยโหมดออฟไลน์</li>
+        <li><strong>ไม่มีการสมัครสมาชิกและไม่ล็อกฟีเจอร์</strong> รุ่นเดียว ฟรีสำหรับบริษัทด้วย</li>
+      </ul>
+      <p data-i18n="fact">สิ่งที่ได้ในรุ่นเดียวนั้น: SSH ในแท็บและบานหน้าต่างแยก แผงไฟล์ผ่าน SFTP บนการเชื่อมต่อของแท็บเอง tunnel ที่บันทึก jump host สนิปเพ็ต คอนโซลอนุกรม Telnet และ RDP กับ VNC ในแท็บ</p>
+      <p data-i18n="fact">สิ่งที่คุณไม่ได้:</p>
+      <ul data-i18n="fact">
+        <li><strong>ห้องนิรภัยคลาวด์</strong> ไม่มี ซิงค์ผ่านโฟลเดอร์ของคุณและไม่รวมรหัสผ่านกับคีย์ ดู <a href="#folder-sync">ด้านล่าง</a></li>
+        <li><strong>แอปมือถือ</strong> ไม่มี และไม่ได้วางแผนไว้</li>
+        <li><strong>ห้องนิรภัยทีมที่แชร์</strong> ไม่มี</li>
+        <li><strong>เติมคำอัตโนมัติแบบ Termius</strong> MyXterm แนะนำคำสั่งที่คุณเคยเรียกใช้บนโฮสต์นั้นได้ ปิดตามค่าเริ่มต้น ไม่มีรายการคำสั่งที่โปรแกรมรู้เอง</li>
+        <li><strong>ตัวนำเข้า Termius</strong> ไม่มี MyXterm อ่านโฮสต์ใน <code>~/.ssh/config</code> และตาราง CSV</li>
+        <li><strong>ประวัติการใช้งานที่ยาวนาน</strong> รุ่นเสถียรล่าสุดของ MyXterm คือ <data class="rel" value="v1.0.1">v1.0.1</data> รุ่น macOS ลงลายเซ็นและผ่านการรับรองจาก Apple ไฟล์ดาวน์โหลด Windows และ Linux ยังไม่ลงลายเซ็นโค้ด มีรุ่น Microsoft Store ที่ลงลายเซ็นโดย Microsoft <a class="src" href="#s-mx-store">[7]</a></li>
+      </ul>
+      <p data-i18n="fact">ตารางเปรียบเทียบกับ Termius และวิธีย้ายโฮสต์ของคุณอยู่ในหน้า <a href="/th/termius-alternative">ตัวเลือกใช้แทน Termius</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/th/download">ดาวน์โหลด MyXterm</a> <a class="btn" href="/th/termius-alternative">เปรียบเทียบตัวเลือกใช้แทน Termius</a></p>
+      <p>ราคาแต่ละแผนของ Termius และสิ่งที่ MyXterm ครอบคลุมโดยไม่สมัครสมาชิก: <a href="/th/termius-pro-free">Termius ฟรีหรือไม่?</a></p>
+
+      <h2 id="folder-sync">ซิงค์เซสชัน SSH ระหว่างคอมพิวเตอร์โดยไม่มีบัญชี</h2>
+      <p>มี 3 วิธีให้คอมพิวเตอร์ทุกเครื่องมีโฮสต์ชุดเดียวกัน โดยไม่ต้องใช้คลาวด์ของผู้ผลิต:</p>
+      <ul>
+        <li><strong>เก็บ <code>~/.ssh/config</code> ใน git</strong> ย้ายโฮสต์ไปยังไฟล์แยก เก็บใน repository ส่วนตัว แล้วเพิ่ม <code>Include</code> ด้านบนของไฟล์กำหนดค่า OpenSSH ทุกตัวอ่านได้ ห้าม commit private key</li>
+        <li><strong>วางไฟล์ในโฟลเดอร์คลาวด์</strong> ที่คุณใช้อยู่ งานน้อยกว่า git แต่คอมพิวเตอร์สองเครื่องที่แก้ไขพร้อมกันจะทิ้งสำเนาขัดแย้งไว้</li>
+        <li><strong>ใช้ไคลเอนต์ที่ซิงค์ผ่านโฟลเดอร์</strong> ไคลเอนต์ต้องระบุว่าซิงค์อะไรและจะเกิดอะไรขึ้นเมื่อคอมพิวเตอร์สองเครื่องมีข้อมูลไม่ตรงกัน</li>
+      </ul>
+      <pre data-i18n="skip"><code># first line of ~/.ssh/config
+Include ~/dotfiles/ssh/hosts.conf</code></pre>
+      <p data-i18n="fact"><strong>การซิงค์ผ่านโฟลเดอร์ของ MyXterm</strong> มากับรุ่น 1.0.0 และปิดตามค่าเริ่มต้น (การตั้งค่า › ซิงค์) <a class="src" href="#s-mx-sync">[8]</a> คุณเลือกโฟลเดอร์ที่ iCloud Drive, OneDrive, Dropbox, Syncthing หรือทรัพยากรแชร์เครือข่ายส่งต่อ MyXterm เขียนไฟล์ที่เข้ารหัสลงไปด้วย passphrase ที่สร้างให้ ไม่มีเซิร์ฟเวอร์ของเรา</p>
+      <ul data-i18n="fact">
+        <li><strong>สิ่งที่ซิงค์:</strong> เซสชันพร้อมโฟลเดอร์ โฮสต์ พอร์ต ผู้ใช้ jump host สภาพแวดล้อม และบันทึก รวมถึงโฟลเดอร์ ป้ายสภาพแวดล้อม และสนิปเพ็ต</li>
+        <li><strong>สิ่งที่ไม่ซิงค์เด็ดขาด:</strong> รหัสผ่าน private key รหัสใช้ครั้งเดียว known_hosts, port forward, คำสั่งเริ่มต้น shell ในเครื่อง เซสชันพอร์ตอนุกรม tunnel และการตั้งค่า เซสชันที่มาถึงถามรหัสผ่านหนึ่งครั้ง</li>
+        <li><strong>รอการตัดสินใจของคุณ:</strong> การเปลี่ยนแปลงที่จะส่งเซสชันไปยังอีกโฮสต์หรือเอาการป้องกัน PROD ออก แสดงเก่าและใหม่ข้างกันและไม่ใช้จนกว่าคุณตัดสินใจ</li>
+        <li><strong>ข้อจำกัด:</strong> ทดสอบกับโฟลเดอร์ทั่วไป ไม่ใช่แอปคลาวด์จริง และยังไม่บน Windows หรือ Linux ไม่มีในโหมดพกพา และ Linux ต้องมีพวงกุญแจ Secret Service</li>
+      </ul>
+
+      <h2 id="sync">หากต้องการซิงค์หรือ SSH บนโทรศัพท์</h2>
+      <p data-i18n="fact">สำหรับ SSH บนโทรศัพท์หรือรหัสผ่านที่ย้ายไปกับโฮสต์ MyXterm ไม่ใช่เครื่องมือที่เหมาะ เครื่องมือต่อไปนี้มีสิ่งที่ MyXterm ขาดตามคำอธิบายของตัวเอง:</p>
+      <ul data-i18n="fact">
+        <li><strong>Termius Pro</strong> ซิงค์ระหว่างมือถือและเดสก์ท็อป และห้องนิรภัยคลาวด์ส่วนตัว พร้อมแอป iOS และ Android <a class="src" href="#s-t-price">[2]</a> <a class="src" href="#s-t-home">[3]</a></li>
+        <li><strong>electerm</strong> ฟรีและโอเพนซอร์ส (MIT) สำหรับ Linux, Mac, Windows, Android และ iOS README ระบุซิงค์บุ๊กมาร์กไปยัง gist ลับของ GitHub หรือ Gitee, WebDAV เซิร์ฟเวอร์กำหนดเอง หรือ electerm cloud <a class="src" href="#s-electerm">[4]</a></li>
+        <li><strong>Termix</strong> โอเพนซอร์ส (Apache-2.0) และโฮสต์เอง: คุณเรียกใช้เซิร์ฟเวอร์ใน Docker แล้วเข้าถึงผ่านเบราว์เซอร์ แอปเดสก์ท็อป หรือแอป iOS และ Android บัญชีอยู่บนเซิร์ฟเวอร์ของคุณเอง <a class="src" href="#s-termix">[5]</a></li>
+        <li><strong>Dotfile ของคุณเอง</strong> โฮสต์ใน <code>~/.ssh/config</code> ที่ซิงค์ด้วยเครื่องมือที่คุณเชื่อถืออยู่แล้ว ทำงานกับ OpenSSH, MyXterm และไคลเอนต์อื่นส่วนใหญ่ README ของ Tabby ไคลเอนต์ฟรีอีกตัว ระบุเว็บแอปที่คุณโฮสต์เองได้ <a class="src" href="#s-tabby">[6]</a></li>
+      </ul>
+      <p>เราไม่ได้ทดสอบการซิงค์ของ electerm หรือ Termix จึงเปรียบเทียบไม่ได้ว่าทำงานดีเพียงใด</p>
+
+      <h2 id="faq">คำถามที่พบบ่อย</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tw-1">
+        <h3 id="faq-tw-1">ใช้ Termius แบบไม่มีบัญชีได้หรือไม่?</h3>
+        <p>ได้ ตาม FAQ ของ Termius คุณออกจากระบบและใช้ในเครื่องได้ การติดตั้งใหม่จะถามให้ลงชื่อเข้าใช้หรือสร้างบัญชีก่อน</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tw-2">
+        <h3 id="faq-tw-2">Termius ฟรีโดยไม่สมัครสมาชิกหรือไม่?</h3>
+        <p>แผน Starter ฟรี รวมถึงใช้เชิงพาณิชย์ และระบุห้องนิรภัยในเครื่อง SSH, SFTP และ port forwarding การซิงค์ระหว่างอุปกรณ์และห้องนิรภัยคลาวด์อยู่ใน Pro ที่ $10 ต่อเดือน</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tw-3">
+        <h3 id="faq-tw-3">มีตัวเลือกฟรี โอเพนซอร์สใช้แทน Termius หรือไม่?</h3>
+        <p>มีหลายตัว MyXterm (Apache-2.0) เป็นโปรแกรม SSH เดสก์ท็อปที่ไม่มีบัญชีหรือระดับเสียเงิน electerm และ Tabby ใช้สัญญาอนุญาต MIT และ Termix (Apache-2.0) โฮสต์เอง เฉพาะ electerm และ Termix ที่ระบุแอปโทรศัพท์</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tw-4">
+        <h3 id="faq-tw-4">MyXterm ซิงค์โฮสต์ระหว่างคอมพิวเตอร์ของฉันหรือไม่?</h3>
+        <p>ได้ ตั้งแต่รุ่น 1.0.0 ผ่านโฟลเดอร์ที่คุณเลือก เช่น iCloud Drive, OneDrive, Dropbox หรือ Syncthing ปิดตามค่าเริ่มต้นและเข้ารหัสด้วย passphrase รหัสผ่าน คีย์ และ port forward คงอยู่บนแต่ละเครื่อง</p>
+      </section>
+
+      <h2 id="sources">แหล่งข้อมูล</h2>
+      <p data-i18n="fact" class="small muted">อ่านหน้า Termius และ README ของ electerm เมื่อ 26 ธันวาคม 2026 ส่วนอื่นเมื่อ 4 ธันวาคม 2026 ผู้ผลิตเปลี่ยนหน้าเว็บ ราคา และสัญญาอนุญาตได้ ให้ยึดหน้าที่ลิงก์ไว้ สิ่งที่ MyXterm ทำได้ตามรุ่น 1.0.0</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-t-faq">ศูนย์ช่วยเหลือ Termius "เหตุใดต้องสร้างบัญชี?": <a href="https://docs.termius.com/help-center/faq/why-am-i-required-to-create-an-account">docs.termius.com/help-center/faq/why-am-i-required-to-create-an-account</a></li>
+        <li id="s-t-price">ราคา Termius: <a href="https://termius.com/pricing">termius.com/pricing</a></li>
+        <li id="s-t-home">หน้าแรก Termius: <a href="https://termius.com/">termius.com</a></li>
+        <li id="s-electerm">README ของ electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-termix">README ของ Termix: <a href="https://github.com/Termix-SSH/Termix">github.com/Termix-SSH/Termix</a></li>
+        <li id="s-tabby">README ของ Tabby: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-mx-store">MyXterm ใน Microsoft Store: <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">apps.microsoft.com/detail/9P17PJMVCL8P</a></li>
+        <li id="s-mx-sync">คู่มือผู้ใช้ MyXterm การซิงค์: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/SYNC.md">docs/user/SYNC.md</a></li>
+      </ol>
+      <p class="updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/articles/">บทความ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/articles/termius-without-account-or-subscription" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/termius-without-account-or-subscription" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/termius-without-account-or-subscription" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/termius-without-account-or-subscription" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/termius-without-account-or-subscription" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/termius-without-account-or-subscription" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/termius-without-account-or-subscription" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/termius-without-account-or-subscription" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/termius-without-account-or-subscription" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/termius-without-account-or-subscription" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/articles/termius-without-account-or-subscription" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/termius-without-account-or-subscription" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/articles/termius-without-account-or-subscription" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden และ KeePassXC เป็นเครื่องหมายการค้าของเจ้าของ MyXterm ไม่มีความเกี่ยวข้อง ไม่ได้รับการรับรองหรือสนับสนุนจากเจ้าของเหล่านี้ กล่าวถึงเพื่ออธิบายความเข้ากันได้และความแตกต่างเท่านั้น</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

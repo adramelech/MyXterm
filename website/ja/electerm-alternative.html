@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Electerm の代替：ネイティブ SSH・SFTP クライアント | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="electerm と MyXterm はどちらも無料のオープンソース SSH・SFTP クライアントです。ネイティブアプリと Electron、キーチェーン、同期、AI、対応 OS の違いを比較します。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ja/electerm-alternative">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/electerm-alternative">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/electerm-alternative">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/electerm-alternative">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/electerm-alternative">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/electerm-alternative">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/electerm-alternative">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/electerm-alternative">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/electerm-alternative">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/electerm-alternative">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/electerm-alternative">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/electerm-alternative">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/electerm-alternative">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/electerm-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/electerm-alternative">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Electerm の代替：ネイティブ SSH・SFTP クライアント | MyXterm">
+  <meta property="og:description" content="electerm と MyXterm はどちらも無料のオープンソース SSH・SFTP クライアントです。ネイティブアプリと Electron、キーチェーン、同期、AI、対応 OS の違いを比較します。">
+  <meta property="og:url" content="https://myxterm.org/ja/electerm-alternative">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上の MyXterm: セッションツリー、SSH ターミナル、ファイルパネル (SFTP) が 1 つのウィンドウに。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Electerm の代替：ネイティブ SSH・SFTP クライアント | MyXterm">
+  <meta name="twitter:description" content="electerm と MyXterm はどちらも無料のオープンソース SSH・SFTP クライアントです。ネイティブアプリと Electron、キーチェーン、同期、AI、対応 OS の違いを比較します。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "代替ソフトウェア", "item": "https://myxterm.org/ja/alternatives"}, {"@type": "ListItem", "position": 3, "name": "electerm の代替", "item": "https://myxterm.org/ja/electerm-alternative"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "An electerm alternative: a native, open-source SSH client", "description": "electerm と MyXterm はどちらも無料のオープンソース SSH・SFTP クライアントです。ネイティブアプリと Electron、キーチェーン、同期、AI、対応 OS の違いを比較します。", "url": "https://myxterm.org/ja/electerm-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-27", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/ja/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "electerm と MyXterm の違いは何ですか？", "acceptedAnswer": {"@type": "Answer", "text": "どちらも FTP、RDP、VNC を備えた無料オープンソース SSH・SFTP クライアントです。electerm は Electron アプリで、Spice、モバイル OS、AI アシスタントにも対応します。MyXterm は Rust 製のネイティブアプリで、大規模セッション一覧、SSH 接続に連動する SFTP、本番環境の識別、機密情報の OS キーチェーン保存に重点を置いています。"}}, {"@type": "Question", "name": "MyXterm は Electron で作られていますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。MyXterm は Rust で実装され、GPU 描画のネイティブインターフェイスを採用しています。公開ベンチマークで裏付けられるまで、electerm より軽い、速いとは主張しません。"}}, {"@type": "Question", "name": "MyXterm は electerm のようにセッションを同期できますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。セッション、フォルダー、ラベル、スニペットを暗号化し、自分のクラウドアプリやファイル共有で運ぶフォルダーを通じてコンピューター間で同期できます。パスワードは同期されず、アカウントも不要です。"}}, {"@type": "Question", "name": "MyXterm は electerm のブックマークをインポートできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。electerm のブックマークエクスポートで作成した JSON ファイルから、SSH、Telnet、RDP、VNC、シリアル、Web のブックマークをグループごと移行できます。ファイル内のパスワードと鍵は移行されません。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives" aria-current="true">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/electerm-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/electerm-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/electerm-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/electerm-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/electerm-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/electerm-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/electerm-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/electerm-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/electerm-alternative" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/electerm-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/electerm-alternative" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/electerm-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.1 のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/ja/">ホーム</a> / <a href="/ja/alternatives">代替ソフト</a> / electerm の代替</p>
+      <h1>electerm の代替：ネイティブのオープンソース SSH クライアント</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 は macOS、Windows、Linux 向けの無料オープンソース（Apache-2.0）プログラムです。SSH、SFTP、FTP、S3、RDP、VNC、Telnet、シリアル、トンネル、コンテナー、tmux、ホストモニターを 1 つのウィンドウのタブにまとめています。有料版やアカウントはありません。electerm も無料のオープンソース（MIT）で、Electron 上で動作します。MyXterm は Rust 製のネイティブアプリです。<a class="src" href="#s-electerm">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <span><strong><data class="rel" value="v1.0.1">v1.0.1</data> は現在の安定版です。macOS ビルドは署名済み・公証済み、Windows と Linux のビルドはまだコード署名されていません。</strong></span> <span>macOS (Apple silicon)、Windows 11、Ubuntu Linux でリリースを検証済み</span> <span><a href="/ja/docs/changelog#v1.0.0-limitations">既知の制限事項</a></span></p>
+
+      <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#glance">概要</a></li><li><a href="#differs">MyXterm が提供する機能</a></li><li><a href="#move">セッションの移行</a></li><li><a href="#behind">electerm にあり MyXterm にない機能</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">出典</a></li></ul></nav>
+
+      <h2 id="glance">electerm と MyXterm の概要</h2>
+      <p data-i18n="fact">electerm の欄は GitHub リポジトリ、README、<code>package.json</code>、リリースに基づきます（2026 年 12 月 1 日確認）。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="electerm と MyXterm の比較" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">項目</th><th scope="col">electerm（リポジトリによる）</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ライセンスと価格</th><td data-label="electerm">無料、MIT <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">無料、Apache-2.0、単一エディション、アカウント不要</td></tr>
+            <tr><th scope="row">開発技術</th><td data-label="electerm">Electron（<code>package.json</code> に記載）<a class="src" href="#s-electerm-pkg">[2]</a></td><td data-label="MyXterm">Rust、GPU 描画のネイティブインターフェイス</td></tr>
+            <tr><th scope="row">動作環境</th><td data-label="electerm">Windows 7 以降、macOS 10.15 以降、複数アーキテクチャの Linux、Android、iOS、HarmonyOS <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">macOS、Windows、Linux (デスクトップのみ)</td></tr>
+            <tr><th scope="row">リリース状況</th><td data-label="electerm">v6.8.6（2026 年 12 月 22 日公開）<a class="src" href="#s-electerm-rel">[3]</a></td><td data-label="MyXterm">安定版 <data class="rel" value="v1.0.1">v1.0.1</data>、署名済みは macOS のみ</td></tr>
+            <tr><th scope="row">プロトコル</th><td data-label="electerm">SSH、SFTP、FTP、Telnet、シリアル、RDP、VNC、Spice に対応 <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">SSH、SFTP、シリアル、Telnet、mosh、FTP、FTPS、S3。RDP と VNC はタブまたは OS のプログラムで開きます。RDP はリモートデスクトップゲートウェイ経由に対応し、macOS と Windows では複数モニターも利用できます。クリップボードのほか、有効にした場合は音声と共有フォルダーも利用できます。VNC はまだクリップボードやファイル転送には非対応です</td></tr>
+            <tr><th scope="row">同期</th><td data-label="electerm">ブックマークと設定を GitHub または Gitee の非公開 gist、WebDAV、独自サーバー、electerm cloud に同期 <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">指定フォルダー経由でセッション、フォルダー、ラベル、スニペットを暗号化して同期（初期状態ではオフ）。パスワードは対象外</td></tr>
+            <tr><th scope="row">AI 機能</th><td data-label="electerm">コマンドやスクリプトを提案する AI アシスタント。ターミナル操作を実行するエージェントモードも搭載 <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">内蔵していません。macOS と Linux では外部コーディングエージェントが MCP 経由でコマンド実行を要求でき、コマンドごとにユーザーが承認します。プレビュー機能で、初期状態ではオフ</td></tr>
+            <tr><th scope="row">インバンド転送</th><td data-label="electerm">Zmodem（rz、sz）と Trzsz <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">ZMODEM</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="differs">MyXterm が提供する機能</h2>
+      <ul data-i18n="fact">
+        <li data-status-of="BENCH-001=planned"><strong>Web ランタイムではなくネイティブアプリ。</strong> MyXterm は Rust で実装され、GPU による画面描画とパフォーマンス予算を備えています。再現可能なベンチマーク一式ができるまで、速度やメモリの比較は公開しません。</li>
+        <li><strong>機密情報は OS のキーチェーンに保存：</strong> macOS のキーチェーン、Windows 資格情報マネージャー、Linux Secret Service を使用し、同期サービスには保存しません。</li>
+        <li><strong>初期状態では AI もクラウドもなし。</strong> MyXterm のどの機能もセッションやターミナル出力を外部に送信しません。</li>
+        <li><strong>何かを送信する前にホスト鍵を確認。</strong> 初回接続時のカードにフィンガープリントが表示されます。ホスト鍵が変わった場合は、パスワードや鍵を提示する前に接続を停止し、両方のフィンガープリントを表示します。</li>
+        <li><strong>大量のホスト管理に対応する接続マネージャー。</strong> 10,000 件を超える保存済みセッションを想定した、フォルダー、環境ラベル、お気に入り付きのセッションツリー。MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm など、CSV ファイル、<code>~/.ssh/config</code> からインポートできます。</li>
+        <li><strong>本番環境の識別。</strong> 非表示にできない識別バー、文字での PROD 表示、PROD で改行を含む貼り付けを行う前に確認を求める貼り付けガード。</li>
+      </ul>
+
+      <h2 id="move">electerm からのセッション移行</h2>
+      <ol data-i18n="fact">
+        <li>electerm でブックマークを JSON ファイルにエクスポートします。</li>
+        <li>MyXterm で「ホスト」→「インポート」→「その他のプログラム…」を選び、そのファイルを指定します。MyXterm は内容から作成元を判別します。</li>
+        <li>グループと、SSH（踏み台ホストを含む）、Telnet、RDP、VNC、シリアル、Web のブックマークを移行できます。</li>
+        <li>FTP、SPICE、ローカルのブックマーク、ファイル内に保存された鍵、プロキシ、トンネル、コマンドは移行されません。パスワードや秘密鍵は読み込まれず、概要にはパスワードの件数が表示されます。MyXterm でパスワードを一度入力すれば OS のキーチェーンに保存されます。</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">インポート機能は公開された形式に基づいて作成し、テスト用のファイルで検証しています。実際のプログラムが作成したファイルでは未検証です。移行できない項目がある場合は、ホスト名を記載せず Issue を作成してください。</p>
+
+      <h2 id="behind">electerm にあり MyXterm にない機能</h2>
+      <ul data-i18n="fact">
+        <li>SPICE セッションと VNC のクリップボード。</li>
+        <li>スマートフォンとタブレット向けアプリ。</li>
+        <li>ターミナル内の AI アシスタント。MyXterm では外部コーディングエージェントが実行を要求し、ユーザーがコマンドごとに承認します（macOS、Linux）。</li>
+        <li><strong>プロジェクトの現状。</strong> 安定版は 2026 年 12 月から公開しています。Windows と Linux のビルドはまだコード署名されておらず、第三者によるセキュリティ監査も実施されていません。</li>
+      </ul>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-1">
+        <h3 id="faq-electerm-1">electerm と MyXterm の違いは何ですか？</h3>
+        <p>どちらも FTP、RDP、VNC を備えた無料オープンソース SSH・SFTP クライアントです。electerm は Electron アプリで、Spice、モバイル OS、AI アシスタントにも対応します。MyXterm は Rust 製のネイティブアプリで、大規模セッション一覧、SSH 接続に連動する SFTP、本番環境の識別、機密情報の OS キーチェーン保存に重点を置いています。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-2">
+        <h3 id="faq-electerm-2">MyXterm は Electron で作られていますか？</h3>
+        <p>いいえ。MyXterm は Rust で実装され、GPU 描画のネイティブインターフェイスを採用しています。公開ベンチマークで裏付けられるまで、electerm より軽い、速いとは主張しません。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-3">
+        <h3 id="faq-electerm-3">MyXterm は electerm のようにセッションを同期できますか？</h3>
+        <p>はい。セッション、フォルダー、ラベル、スニペットを暗号化し、自分のクラウドアプリやファイル共有で運ぶフォルダーを通じてコンピューター間で同期できます。パスワードは同期されず、アカウントも不要です。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-4">
+        <h3 id="faq-electerm-4">MyXterm は electerm のブックマークをインポートできますか？</h3>
+        <p>はい。electerm のブックマークエクスポートで作成した JSON ファイルから、SSH、Telnet、RDP、VNC、シリアル、Web のブックマークをグループごと移行できます。ファイル内のパスワードと鍵は移行されません。</p>
+      </section>
+
+      <h2 id="sources">出典</h2>
+      <p data-i18n="fact" class="small muted">すべて 2026 年 12 月 1 日に確認しました。各社はページ、価格、ライセンスを変更することがあります。選択前に出典を確認してください。MyXterm 側の記載はバージョン 1.0.0 のものです。<a href="/ja/docs/features">ID 別の機能状況</a>で各機能の実装状況を確認できます。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-electerm">electerm リポジトリと README: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-electerm-pkg">electerm の <code>package.json</code>（Electron 依存関係）：<a href="https://github.com/electerm/electerm/blob/master/package.json">github.com/electerm/electerm/blob/master/package.json</a></li>
+        <li id="s-electerm-rel">electerm のリリース：<a href="https://github.com/electerm/electerm/releases">github.com/electerm/electerm/releases</a></li>
+      </ol>
+
+      <h2 id="more">関連情報</h2>
+      <ul data-i18n="fact">
+        <li><a href="/ja/alternatives">すべての代替製品の比較</a> と、<a href="/ja/mobaxterm-alternative">MobaXterm の詳細比較</a></li>
+        <li><a href="/ja/download-windows">Windows</a>、<a href="/ja/download-macos">Mac</a>、<a href="/ja/download-linux">Linux</a> 用無料 SSH クライアントをダウンロード、または <a href="/ja/download">すべてのダウンロード</a></li>
+        <li><a href="/ja/docs/features">ID 別の機能ステータス</a> と <a href="/ja/docs/security">セキュリティモデル</a></li>
+        <li>記事「<a href="/ja/articles/what-is-a-connection-manager">接続マネージャーとは</a>」とガイド「<a href="/ja/docs/guides/manage-many-ssh-sessions">数百の SSH・RDP セッションを管理する</a>」</li>
+        <li>Electron ベースの別の SSH クライアント「<a href="/ja/tabby-alternative">Tabby の代替</a>」と「<a href="/ja/windterm-alternative">WindTerm の代替</a>」</li>
+      </ul>
+      <p data-i18n="fact" class="updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/electerm-alternative" hreflang="en" lang="en">English</a></li><li><a href="/ar/electerm-alternative" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/electerm-alternative" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/electerm-alternative" hreflang="es" lang="es">Español</a></li><li><a href="/fr/electerm-alternative" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/electerm-alternative" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/electerm-alternative" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/electerm-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/electerm-alternative" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/electerm-alternative" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/electerm-alternative" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/electerm-alternative" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/electerm-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>electerm、Electron、Tabby、WindTerm は各所有者の商標です。MyXterm はこれらのいずれとも提携しておらず、推奨や後援も受けていません。互換性や違いの説明のためにのみ名称を使用しています。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

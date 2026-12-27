@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>สถานะฟีเจอร์ตาม ID | เอกสาร MyXterm</title>
+  <meta data-i18n="fact" name="description" content="สิ่งที่ใช้งานได้ใน MyXterm ปัจจุบัน พร้อมยอดรวมตามสถานะและรายการฟีเจอร์ที่ติดตามจาก features.toml">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/th/docs/features">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/docs/features">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/docs/features">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/docs/features">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/docs/features">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/docs/features">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/docs/features">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/docs/features">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/docs/features">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/docs/features">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/docs/features">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/docs/features">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/docs/features">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/docs/features">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/docs/features">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="สถานะฟีเจอร์ตาม ID | เอกสาร MyXterm">
+  <meta property="og:description" content="สิ่งที่ใช้งานได้ใน MyXterm ปัจจุบัน พร้อมยอดรวมตามสถานะและรายการฟีเจอร์ที่ติดตามจาก features.toml">
+  <meta property="og:url" content="https://myxterm.org/th/docs/features">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm บน Mac: แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ (SFTP) ในหน้าต่างเดียว">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="สถานะฟีเจอร์ตาม ID | เอกสาร MyXterm">
+  <meta name="twitter:description" content="สิ่งที่ใช้งานได้ใน MyXterm ปัจจุบัน พร้อมยอดรวมตามสถานะและรายการฟีเจอร์ที่ติดตามจาก features.toml">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "เอกสาร", "item": "https://myxterm.org/th/docs/"}, {"@type": "ListItem", "position": 2, "name": "สถานะฟีเจอร์ตาม ID", "item": "https://myxterm.org/th/docs/features"}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/th/">MyXterm</a>
+      <nav class="site-nav" aria-label="หลัก">
+        <ul>
+          <li><a href="/th/features">ฟีเจอร์</a></li>
+          <li><a href="/th/docs/" aria-current="true">เอกสาร</a></li>
+          <li><a href="/th/articles/">บทความ</a></li>
+          <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+          <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+          <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+          <li><a href="/th/news">ข่าว</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="ภาษา: ไทย TH"><span class="lang-name" lang="th">ไทย</span><span class="lang-code" aria-hidden="true">TH</span></summary><nav aria-label="ภาษา"><a class="lang-link" href="/docs/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/features" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/docs/features" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/docs/features" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/docs/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/th/download">ดาวน์โหลด</a>
+      <details class="mobile-menu"><summary>เมนู</summary><nav aria-label="เมนูหลักบนมือถือ"><a href="/th/features">ฟีเจอร์</a><a href="/th/docs/">เอกสาร</a><a href="/th/articles/">บทความ</a><a href="/th/alternatives">เปรียบเทียบ</a><a href="/th/faq">คำถามที่พบบ่อย</a><a href="/th/roadmap">แผนการพัฒนา</a><a href="/th/news">ข่าว</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="ธีม: ตามระบบ" title="ธีม: ตามระบบ" data-label-light="ธีม: สว่าง" data-label-dark="ธีม: มืด"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">เมนูและปุ่มใน MyXterm 1.0.1 แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย</p><!-- coming:end -->
+      <p class="i18n-note" role="note">ตัวติดตามประเด็น (Issue Tracker) บน GitHub ใช้ภาษาอังกฤษ เราอ่าน Issues ภาษาอังกฤษ (หรือภาษารัสเซียก็ได้)</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/th/docs/">เอกสาร</a> / สถานะฟีเจอร์ตาม ID</p>
+      <details class="docs-mobile"><summary>เมนูเอกสาร</summary>      <nav class="docs-nav" aria-label="หน้าเอกสารบนมือถือ"><ul><li><a href="/th/docs/">ภาพรวม</a></li><li><a href="/th/docs/getting-started">เริ่มต้นใช้งาน</a></li><li><a href="/th/docs/guides/">คู่มือ</a></li><li><a href="/th/docs/features" aria-current="page">สถานะฟีเจอร์ตาม ID</a></li><li><a href="/th/docs/roadmap">แผนการพัฒนา</a></li><li><a href="/th/docs/security">รูปแบบการรักษาความปลอดภัย</a></li><li><a href="/th/docs/contributing">การร่วมพัฒนา</a></li><li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li></ul></nav></details>
+      <div data-i18n="fact" class="docs-layout">
+      <nav class="docs-nav" aria-label="หน้าเอกสาร"><ul><li><a href="/th/docs/">ภาพรวม</a></li><li><a href="/th/docs/getting-started">เริ่มต้นใช้งาน</a></li><li><a href="/th/docs/guides/">คู่มือ</a></li><li><a href="/th/docs/features" aria-current="page">สถานะฟีเจอร์ตาม ID</a></li><li><a href="/th/docs/roadmap">แผนการพัฒนา</a></li><li><a href="/th/docs/security">รูปแบบการรักษาความปลอดภัย</a></li><li><a href="/th/docs/contributing">การร่วมพัฒนา</a></li><li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li></ul></nav>
+      <article>
+<nav class="on-this-page" aria-label="ในหน้านี้"><strong>ในหน้านี้</strong><ul><li><a href="#numbers">ตัวเลข</a></li><li><a href="#today">สิ่งที่ใช้งานได้ในปัจจุบัน</a></li><li><a href="#all">ฟีเจอร์ที่ติดตามทั้งหมด</a></li></ul></nav>
+      <h1>สถานะฟีเจอร์ตาม ID</h1>
+      
+      <p data-i18n="fact" class="doc-meta">แหล่งข้อมูล: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (ตัวเลขที่สร้างขึ้น) และ <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (ทุกฟีเจอร์พร้อมเกณฑ์การยอมรับ) เรนเดอร์ ณ คอมมิต <code class="features-commit">c4cb1774</code> ที่เก็บโค้ดอาจมีข้อมูลที่ใหม่กว่าหน้านี้</p>
+
+      <p data-i18n="fact" class="lede">MyXterm ติดตามทุกฟีเจอร์พร้อมเกณฑ์การยอมรับ และหน้านี้มีสถานะของแต่ละรายการตาม ID หากต้องการดูภาพรวมที่อธิบายอย่างเข้าใจง่าย อ่าน <a href="/th/features">ความสามารถของ MyXterm</a> ตัวเลขนับจาก <code>features.toml</code> ทุกครั้งที่สร้างเว็บไซต์ ส่วนตารางฟีเจอร์ด้านล่างเป็นภาพรวม ณ คอมมิตด้านบน</p>
+
+      <h2 id="numbers">ตัวเลข</h2>
+      <p data-i18n="fact">นับจาก <code>features.toml</code> ทุกครั้งที่สร้างเว็บไซต์ <q>บางส่วน</q> หมายถึงใช้งานได้ แต่ยังไม่ครบตามข้อมูลจำเพาะ <q>ยืนยันแล้ว</q> หมายถึงพัฒนาแล้วและผ่านการทดสอบบนทุกแพลตฟอร์มที่เกี่ยวข้อง</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="จำนวนฟีเจอร์ตามระดับ" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">ระดับ</th><th scope="col" class="num">รวม</th><th scope="col" class="num">อยู่ในแผน</th><th scope="col" class="num">กำลังดำเนินการ</th><th scope="col" class="num">บางส่วน</th><th scope="col" class="num">พัฒนาแล้ว</th><th scope="col" class="num">ยืนยันแล้ว</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">P0</th><td class="num"><data class="fcount" value="P0">98</data></td><td class="num"><data class="fcount" value="P0:planned">14</data></td><td class="num"><data class="fcount" value="P0:in_progress">3</data></td><td class="num"><data class="fcount" value="P0:partial">76</data></td><td class="num"><data class="fcount" value="P0:implemented">5</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
+            <tr><th scope="row">P1</th><td class="num"><data class="fcount" value="P1">107</data></td><td class="num"><data class="fcount" value="P1:planned">29</data></td><td class="num"><data class="fcount" value="P1:in_progress">5</data></td><td class="num"><data class="fcount" value="P1:partial">46</data></td><td class="num"><data class="fcount" value="P1:implemented">27</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
+            <tr><th scope="row">P2</th><td class="num"><data class="fcount" value="P2">65</data></td><td class="num"><data class="fcount" value="P2:planned">34</data></td><td class="num"><data class="fcount" value="P2:in_progress">5</data></td><td class="num"><data class="fcount" value="P2:partial">18</data></td><td class="num"><data class="fcount" value="P2:implemented">8</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
+            <tr><th scope="row">ทั้งหมด</th><td class="num"><data class="fcount" value="total">270</data></td><td class="num"><data class="fcount" value="planned">77</data></td><td class="num"><data class="fcount" value="in_progress">13</data></td><td class="num"><data class="fcount" value="partial">140</data></td><td class="num"><data class="fcount" value="implemented">40</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact" class="small muted">ข้อกำหนดการทดสอบการถดถอยและข้อบกพร่อง (<code>bugs.toml</code>) นับไว้ใน <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a></p>
+
+      <h2 id="today">สิ่งที่ใช้งานได้ในปัจจุบัน</h2>
+      <p data-i18n="fact">สรุป: <a href="/th/features">ภาพรวมฟีเจอร์</a> ระบุตำแหน่งของแต่ละฟีเจอร์ ทุกอย่างในที่นี้มีในรุ่นปัจจุบันสำหรับ macOS, Windows และ Linux เว้นแต่ระบุระบบเดียว <q>บางส่วน</q> หมายถึงใช้งานได้ แต่ยังมีบางอย่างตามแผนที่ยังไม่เสร็จ</p>
+      <div data-i18n="fact" class="grid">
+        <div class="card"><h3><a href="/th/features#terminal">เทอร์มินัล</a></h3><ul>
+          <li>shell ในเครื่อง แท็บ การแยกบานหน้าต่าง และแท็บในหน้าต่างของตัวเอง</li>
+          <li>ค้นหาในเอาต์พุต ไฮไลต์ด้วยคำที่กำหนดเอง โหมดคัดลอก เวลาของแต่ละบรรทัด และบรรทัดยาวที่ไม่ตัดบรรทัด</li>
+          <li>ตรวจสอบการวาง ประวัติการวาง ประวัติคำสั่ง และคำแนะนำคำสั่ง (ปิดไว้ตามค่าเริ่มต้น)</li>
+          <li>การแจ้งเตือนจากแท็บเบื้องหลัง การตั้งค่ากระดิ่ง ดูอย่างเดียว log ของเซสชัน และเอาต์พุตที่บันทึกไว้</li>
+          <li>ลิงก์ที่โปรแกรมพิมพ์ (OSC 8) แสดงที่อยู่จริงก่อนเปิดสิ่งใด เซิร์ฟเวอร์สามารถคัดลอกไปยังคลิปบอร์ดของคุณ (OSC 52) เฉพาะทันทีหลังคุณพิมพ์ในบานหน้าต่างนั้น</li>
+        </ul></div>
+        <div class="card"><h3><a href="/th/features#ssh">SSH</a></h3><ul>
+          <li>OpenSSH ของระบบหรือเอนจินในตัวพร้อมลงชื่อเข้าใช้ภายในบานหน้าต่าง</li>
+          <li>รหัสผ่าน keyboard-interactive รหัสใช้ครั้งเดียว คีย์ (OpenSSH, PEM, PuTTY) ใบรับรอง และเอเจนต์</li>
+          <li>jump host, SOCKS5, HTTP CONNECT และคำสั่งพร็อกซี พร็อกซีที่ล้มเหลวจะไม่ย้อนกลับไปใช้การเชื่อมต่อโดยตรง</li>
+          <li>X11 forwarding และ X server แบบทดลองบน Windows (ปิดไว้ตามค่าเริ่มต้น)</li>
+          <li>รายละเอียดการเชื่อมต่อพร้อมขั้นตอนที่ล้มเหลว เชื่อมต่อใหม่ในบานหน้าต่างเดิม และอัลกอริทึมเก่าแยกตามเซสชัน</li>
+        </ul></div>
+        <div class="card"><h3><a href="/th/features#files">ไฟล์</a></h3><ul>
+          <li>แผงไฟล์บนการเชื่อมต่อของแท็บเองและ Commander แบบสองแผง</li>
+          <li>ถ่ายโอนผ่านไฟล์ชั่วคราวพร้อมตรวจสอบ SHA-256 (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">วัดเปรียบเทียบกับ OpenSSH</a>) พัก ทำต่อ และลองอีกครั้ง</li>
+          <li>ดูตัวอย่าง แก้ไขในตัวแก้ไขของคุณเอง เปรียบเทียบสองโฟลเดอร์ และไฟล์ในฐานะ root</li>
+          <li>FTP และ FTPS, พื้นที่เก็บข้อมูล S3 (ยังไม่ได้ยืนยัน Amazon S3 โดยตรง), SCP สำหรับอุปกรณ์ที่ไม่มี SFTP และ ZMODEM</li>
+        </ul></div>
+        <div class="card"><h3><a href="/th/features#desktop">เดสก์ท็อประยะไกล</a></h3><ul>
+          <li>RDP ในแท็บ พร้อมคลิปบอร์ด เสียง และโฟลเดอร์ที่แชร์ (สองอย่างหลังปิดไว้ตามค่าเริ่มต้น)</li>
+          <li>VNC ในแท็บ ยังไม่มีคลิปบอร์ดและการถ่ายโอนไฟล์</li>
+          <li>เลือกใช้โปรแกรมของระบบได้ โปรแกรมเหล่านั้นจะไม่ได้รับรหัสผ่านบนบรรทัดคำสั่งโดยเด็ดขาด</li>
+          <li>หน้าเว็บของอุปกรณ์ในแท็บ เฉพาะบน macOS</li>
+        </ul></div>
+        <div class="card"><h3><a href="/th/features#sessions">เซสชัน</a></h3><ul>
+          <li>โฟลเดอร์ ไอคอน สภาพแวดล้อม การค้นหาที่บันทึกไว้ และพื้นที่ทำงาน ออกแบบมาสำหรับ 10,000+ เซสชัน (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">วัดประสิทธิภาพดัชนีที่ 10,000 รายการ</a>)</li>
+          <li>นำเข้าจาก MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, RDCMan, ไฟล์ <code>.rdp</code>, ตาราง CSV และ <code>~/.ssh/config</code></li>
+          <li>คอนโซลพอร์ตอนุกรม Telnet (มีป้ายระบุว่าไม่เข้ารหัส) และ mosh</li>
+        </ul></div>
+        <div class="card"><h3><a href="/th/features#watch">เซิร์ฟเวอร์และเครือข่าย</a></h3><ul>
+          <li>การตรวจสอบโฮสต์ Linux, คอนเทนเนอร์ (docker, podman) และเซสชัน tmux รวมถึง <a href="/th/articles/tmux-windows-as-tabs">เปิดทุกหน้าต่าง tmux เป็นแท็บ</a></li>
+          <li>Tunnel, forward แยกตามเซสชัน, ping, traceroute, DNS, ตรวจสอบพอร์ต, Wake-on-LAN และพอร์ตที่กำลังใช้งานบนคอมพิวเตอร์เครื่องนี้</li>
+          <li>สแกนเครือข่าย <a href="/th/articles/packet-capture-remote-server-wireshark">การดักจับแพ็กเก็ต</a> สำหรับ Wireshark และเซิร์ฟเวอร์ไฟล์สำหรับอุปกรณ์</li>
+          <li>เรียกใช้คำสั่งบนหลายโฮสต์ multi-input และสนิปเพ็ต</li>
+        </ul></div>
+        <div class="card"><h3><a href="/th/features#safety">ความปลอดภัย</a></h3><ul>
+          <li>แถบระบุตัวตนบนทุกบานหน้าต่างระยะไกล ป้าย PROD เป็นข้อความ</li>
+          <li>host key ที่เปลี่ยนจะหยุดการเชื่อมต่อ</li>
+          <li>รหัสผ่านที่บันทึกไว้เก็บเฉพาะในพวงกุญแจ (Keychain) ของระบบ</li>
+          <li>โหมดออฟไลน์ และหน้าที่แสดงรายการทุกไฟล์ที่ MyXterm เก็บไว้</li>
+        </ul></div>
+        <div class="card"><h3><a href="/th/features#look">รูปลักษณ์ การสำรองข้อมูล และเอเจนต์</a></h3><ul>
+          <li>ธีม ภาพพื้นหลัง แป้นพิมพ์ลัดของคุณเอง อินเทอร์เฟซ 8 ภาษา ขนาด 100–200%</li>
+          <li>สำรองข้อมูลบนเครื่องนี้ ซิงค์ผ่านโฟลเดอร์ของคุณและ <a href="/th/articles/team-folders-shared-ssh-sessions">โฟลเดอร์ของทีม</a> (ทั้งคู่ปิดตามค่าเริ่มต้น)</li>
+          <li>เอเจนต์ AI ผ่าน MCP: รุ่นทดลองบน macOS และ Linux ปิดตามค่าเริ่มต้น ไม่ใช้กับโฮสต์ PROD</li>
+          <li>โหมดพกพาสำหรับ <code>.zip</code> ของ Windows และ <code>.tar.gz</code> ของ Linux</li>
+        </ul></div>
+      </div>
+
+      <h2 id="all">ฟีเจอร์ทั้งหมดที่ติดตาม</h2>
+      <p data-i18n="fact">ทุกรายการใน <code>features.toml</code> จัดกลุ่มตามหมวดหมู่ ระดับต่างๆ เป็นลำดับการทำงาน ไม่ใช่เนื้อหาของแต่ละรุ่น: 1.0.0 มีฟีเจอร์จากทั้ง 3 ระดับ ขณะที่ P0 บางรายการยังไม่เสร็จ (<a href="/th/docs/roadmap">เป้าหมายตามช่วงงาน</a>) เกณฑ์การยอมรับและหมายเหตุของแต่ละ ID อยู่ในไฟล์ต้นฉบับ</p>
+<p class="small muted">เปิดหมวดหมู่เพื่อดูฟีเจอร์</p>
+<!-- features:tables:begin -->
+<details class="area" id="area-ai"><summary><h3>AI <span class="muted small">(1: วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด ai" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">AI-001</td><td>ผู้ช่วย AI ในเครื่องแบบเลือกใช้ได้ (ปิดตามค่าเริ่มต้นและไม่แสดงเครื่องมือเมื่อปิด)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-app"><summary><h3>แอป <span class="muted small">(31: ทำแล้ว 7, กำลังทำ 1, ทำบางส่วน 16, วางแผนไว้ 7)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด app" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">APP-001</td><td>หน้าต่างและเมนูแบบเนทีฟ รองรับ DPI สูง หลายจอภาพ และหน้าต่างที่แยกออกได้</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-002</td><td>ธีม: มืด สว่าง ตามระบบ คอนทราสต์สูง ชุดสีเน้นที่คัดสรร ชุดสีเทอร์มินัลแยกต่างหากและการนำเข้า</td><td>P0</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">APP-003</td><td>ความหนาแน่นแบบกะทัดรัด/สบายตา/โปร่ง และระดับองค์ประกอบ UI แบบเต็ม/กะทัดรัด/โฟกัส</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">APP-004</td><td>กล่องคำสั่ง (รวมแผงคำสั่งและ Go-to, Cmd+K / Ctrl+Shift+K)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-005</td><td>แถบสถานะ ศูนย์การแจ้งเตือน และข้อความแจ้งเตือนสั้นที่ไม่ขัดจังหวะการทำงาน</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-006</td><td>หน้าจอเริ่มใช้งานครั้งแรก (ไม่ต้องมีบัญชี) พร้อมขอความยินยอมในการอัปเดตและเสนอการนำเข้า</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-007</td><td>การตั้งค่าที่ค้นหาด้วยคำพ้องได้ รีเซ็ตได้ มีตัวระบุว่าต้องเริ่มใหม่หรือเชื่อมต่อใหม่ และสถานะการล็อกด้วยนโยบาย</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-008</td><td>หน้าจอเกี่ยวกับ (แท็บเครื่องมือ เครดิตนักพัฒนา ตัวแสดงสัญญาอนุญาต คัดลอกข้อมูลรุ่น)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-009</td><td>รูปแบบแป้นพิมพ์: เทอร์มินัลควบคุมปุ่ม Ctrl, ชั้น Leader, ค่าที่ตั้งไว้ล่วงหน้า การกำหนดปุ่มใหม่ และส่งออกโปรไฟล์</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-011</td><td>โหมดออฟไลน์ / แยกจากเครือข่าย (ไม่มีการเรียกผ่านเครือข่าย) และหน้า "ข้อมูลของฉันอยู่ที่ไหน?"</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-102</td><td>ตัวติดตั้งและแพ็กเกจเนทีฟที่ลงลายเซ็นสำหรับแต่ละ OS (MSI/MSIX, DMG/pkg, deb/rpm/AppImage/Flatpak) พร้อมการจำกัดสิทธิ์ในไดเรกทอรีติดตั้ง</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-104</td><td>สำรองข้อมูลการกำหนดค่าและที่เก็บเซสชันอัตโนมัติแบบมีรุ่น (สแนปช็อต N ล่าสุด ตรวจสอบการเขียนแล้ว) กู้คืนได้ในคลิกเดียว</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-105</td><td>อินสแตนซ์เดียวตามค่าเริ่มต้น (การเปิดครั้งที่ 2 จะสร้างแท็บในอินสแตนซ์ที่ทำงานอยู่) พร้อมตัวเลือกหลายอินสแตนซ์</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">APP-010</td><td>รูปแบบพื้นที่ทำงานที่ตั้งไว้ล่วงหน้า: โฟกัส เวิร์กสเตชัน ปฏิบัติการ จัดการไฟล์ สืบสวน</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">APP-101</td><td>โหมดพกพา: เรียกใช้จากโฟลเดอร์/แฟลชไดรฟ์ USB โดยไม่ต้องติดตั้งหรือมีสิทธิ์ผู้ดูแลระบบ เก็บการกำหนดค่าและข้อมูลข้างไฟล์โปรแกรม</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">APP-103</td><td>กำหนดตำแหน่งโปรไฟล์/ข้อมูลได้ (แฟล็ก CLI, ตัวแปรสภาพแวดล้อม, ไดเรกทอรีแบบพกพา) รวมถึงการกำหนดค่าที่แชร์แบบอ่านอย่างเดียว</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">APP-106</td><td>log การดีบักแอปแบบเลือกใช้ได้ พร้อมปกปิดข้อมูล การหมุนเวียนไฟล์ และสวิตช์ปิดด้วยนโยบาย</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">APP-108</td><td>ระบบช่วยเหลือและตัวแสดงเอกสารในตัวแบบออฟไลน์ (ไม่ใช้เครือข่าย)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-109</td><td>ผสานกับตัวจัดการไฟล์ของ OS: 'เปิด MyXterm ที่นี่' และ 'แก้ไข/เปรียบเทียบด้วย MyXterm' (Explorer, Finder Services, Nautilus/Dolphin)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-112</td><td>แพ็กเกจ macOS สำหรับ Mac ที่ใช้ Intel (x86_64) แยกจาก Apple silicon ลงลายเซ็น รับรองโดย Apple และอัปเดตตามสถาปัตยกรรม</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">APP-113</td><td>เลือกสิ่งที่จะเปิดเมื่อกดปุ่ม + เมนู + มีเซสชันล่าสุด</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-114</td><td>การตั้งค่าความกว้างแท็บ (กะทัดรัด / ปกติ / กว้าง) จุด PROD บนแท็บกะทัดรัด</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-116</td><td>การตั้งค่าขนาดอินเทอร์เฟซ 100–200% สำหรับทั้งหน้าต่าง แยกจากมาตราส่วนของ OS</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-120</td><td>หน้าต่างเต็มจอและแป้นพิมพ์ลัดของ Commander</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">APP-121</td><td>เมนูคลิกขวาในช่องข้อความ: ตัด คัดลอก วาง เลือกทั้งหมด</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">APP-122</td><td>ย้ายบานหน้าต่างที่แยกไว้ไปยังแท็บของมันเอง และรวมแท็บเข้าเป็นบานหน้าต่างแยกของอีกแท็บ</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">APP-107</td><td>ไอคอนในถาดระบบ/แถบเมนูและแป้นพิมพ์ลัดส่วนกลางสำหรับแสดง/ซ่อน เริ่มแบบซ่อน</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">APP-110</td><td>ล็อกแอป: ล็อกหน้าต่างเมื่อไม่ได้ใช้งานหรือเมื่อสั่ง ปลดล็อกด้วยการยืนยันตัวตนของ OS เซสชันทำงานต่อแต่ซ่อนเนื้อหา</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">APP-111</td><td>การแปล UI: แยกสตริงภายนอก ภาษาอังกฤษเป็นค่าเริ่มต้น ชุมชนแปล วันที่/ตัวเลขตามภาษา UI รองรับการเขียนขวาไปซ้าย</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-124</td><td>ประวัติคำสั่งแยกตามแท็บในเครื่อง (bash; zsh และ tcsh โดยเพิ่มบรรทัดในไฟล์เริ่มต้น)</td><td>P2</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">APP-123</td><td>ภาพพื้นหลังใต้เทอร์มินัล (เต็มพื้นที่ พอดี หรือปูซ้ำ ความเข้ม 3 ระดับ)</td><td>P2</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-appliances"><summary><h3>อุปกรณ์ <span class="muted small">(1: วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด appliances" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">APPL-001</td><td>โปรไฟล์อุปกรณ์เครือข่าย (pager, prompt, SCP อย่างเดียว, การเน้นข้อความ)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-automation"><summary><h3>ระบบอัตโนมัติ <span class="muted small">(11: ทำแล้ว 3, ทำบางส่วน 6, วางแผนไว้ 2)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด automation" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">AUTO-002</td><td>เรียกใช้บน N โฮสต์ (ตัวอย่าง ทดสอบกับโฮสต์นำร่อง ผลลัพธ์แยกตามโฮสต์พร้อม diff)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">AUTO-003</td><td>กระจายอินพุตแบบสดพร้อมมาตรการป้องกัน (เผยแพร่หลัง AUTO-002)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">AUTO-108</td><td>การเข้าร่วมกระจายอินพุต: สลับรวม/ยกเว้นแยกตามบานหน้าต่าง กระจายไปยังหลายแท็บหรือเซสชันที่เลือก และตัวเลือกให้วางเฉพาะบานหน้าต่างที่โฟกัส</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">AUTO-001</td><td>สนิปเพ็ตและมาโคร (ตัวแปร การตรวจจับ prompt ไม่บันทึกข้อมูลประจำตัว)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">AUTO-110</td><td>การเข้าร่วมอินพุตหลายปลายทางต่อบานหน้าต่าง: เปลี่ยนผู้รับเฉพาะเมื่อมีการกระทำ (#342 รายการ 3 ส่วน A1)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">AUTO-111</td><td>การควบคุมอินพุตหลายปลายทางบนแถบระบุตัวตนของแต่ละบานหน้าต่าง ป้ายที่แปลแล้ว ข้อความบนแถบ รายการในแผงคำสั่ง (#342 รายการ 3 ส่วน A2)</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">AUTO-112</td><td>เปิดหลายเซสชันในแท็บเดียวที่แบ่งบานหน้าต่าง โดยเลือกให้พร้อมรับอินพุตร่วมกันได้ (#342 รายการ 3 ส่วน B)</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">AUTO-101</td><td>ทริกเกอร์เอาต์พุต: regex บนเอาต์พุต → เน้น/แจ้งเตือน/ทำเครื่องหมาย การส่งข้อความต้องเลือกเปิด ไม่ใช้กับ PROD หรือข้อมูลประจำตัว</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">AUTO-102</td><td>กล่องเขียนคำสั่ง: เครื่องมือที่เปิดโดยเฉพาะสำหรับร่างอินพุตหลายบรรทัด ส่งผ่านการป้องกันการวางหรือ Run-on-N ไม่อยู่ในเส้นทางการกดแป้น</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">AUTO-107</td><td>สคริปต์เข้าสู่ระบบ: รอ prompt → ส่งตามขั้นตอนของแต่ละเซสชัน (telnet, serial, SSH) พร้อมอ้างอิงข้อมูลลับในห้องนิรภัยและแสดงรายการขั้นตอน</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">AUTO-106</td><td>Runbook: บันทึก Markdown ต่อเซสชัน/โฟลเดอร์ พร้อมบล็อกสนิปเพ็ตที่เรียกใช้ได้ (ส่งผ่านการป้องกันการวางหรือ Run-on-N ไม่เรียกใช้อัตโนมัติ)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-containers"><summary><h3>คอนเทนเนอร์ <span class="muted small">(2: กำลังทำ 2)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด containers" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">CONT-001</td><td>Docker และ Kubernetes: รายการทรัพยากร log และ port forwarding (exec คือ PROTO-104)</td><td>P2</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">VIRT-001</td><td>คอนโซลและรายการทรัพยากรของไฮเปอร์ไวเซอร์: Proxmox, Hyper-V, VMware</td><td>P2</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-databases"><summary><h3>ฐานข้อมูล <span class="muted small">(1: วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด databases" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">DB-001</td><td>ไคลเอนต์ฐานข้อมูล (PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, ClickHouse, MongoDB) ผ่าน SSH tunnel</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-editor"><summary><h3>ตัวแก้ไข <span class="muted small">(4: วางแผนไว้ 4)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด editor" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">EDIT-001</td><td>ตัวแก้ไขไฟล์ระยะไกลในตัว (ไวยากรณ์ การเข้ารหัสอักขระ ไฟล์ขนาดใหญ่ บันทึกอย่างปลอดภัย)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">EDIT-002</td><td>มุมมอง diff / เปรียบเทียบ (การกำหนดค่า เอาต์พุต ตารางเส้นทาง)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">EDIT-101</td><td>ค้นหาในไฟล์ทั่วทั้งโฟลเดอร์ในเครื่องหรือระยะไกล (สตรีม ยกเลิกได้ regex)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">EDIT-102</td><td>เปรียบเทียบโฟลเดอร์/โครงสร้างต้นไม้ (ในเครื่อง⇄ระยะไกล หรือระยะไกล⇄ระยะไกล แบบเรียกซ้ำ กฎละเว้น การคัดลอก/ลบ)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-enterprise"><summary><h3>องค์กร <span class="muted small">(10: ทำบางส่วน 1, วางแผนไว้ 9)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด enterprise" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">POL-001</td><td>ไฟล์นโยบาย (ล็อกค่าเริ่มต้นด้านความปลอดภัย ปิดฟีเจอร์ได้)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">API-101</td><td>ตัวเรียกใช้ CLI: เปิดเซสชัน/URI/พื้นที่ทำงาน แท็บใหม่ในอินสแตนซ์ที่ทำงานอยู่ เรียกใช้สนิปเพ็ต ออกเมื่อเสร็จ</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">API-102</td><td>สร้างคำสั่ง CLI / สคริปต์จากเซสชันหรือการถ่ายโอน ตรึง fingerprint ของ host key ไม่ฝังข้อมูลลับ</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">API-001</td><td>CLI / IPC ระบบอัตโนมัติในเครื่อง (แยกตามผู้ใช้ ไม่มีตัวรับฟังเครือข่าย)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">PLUG-001</td><td>ระบบปลั๊กอิน (อิงความสามารถ แยกออกจากกัน)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">ENT-001</td><td>การกำหนดค่าแบบมีการจัดการของ OS โดยตรง (MDM, GPO, /etc)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">ENT-101</td><td>แบรนด์ขององค์กรในการปรับใช้งานแบบมีการจัดการ: แบนเนอร์ต้อนรับและโลโก้ผ่านนโยบาย (ไม่ต้องสร้างโปรแกรมใหม่หรือใช้รุ่นเสียเงิน)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">ENT-102</td><td>ชุดปรับใช้งาน: สร้างตัวติดตั้ง/ชุดพกพาที่กำหนดค่าไว้ (MSI, pkg, deb/rpm) พร้อมนโยบาย เซสชันที่เชื่อมโยง และส่วนขยายจากโปรไฟล์ที่บันทึกไว้</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">ENT-103</td><td>การลงชื่อเข้าใช้ครั้งเดียว (SAML/OIDC) สำหรับฟีเจอร์ของทีม ผ่านผู้ให้บริการตัวตนขององค์กรเอง</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">ENT-104</td><td>บันทึกเซสชันการเข้าถึงแบบมีสิทธิ์สูงและส่งออกข้อมูลตรวจสอบสำหรับทีม (ต่อยอดจาก REC-001 และ audit log ในเครื่อง)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-extensibility"><summary><h3>การขยายความสามารถ <span class="muted small">(3: กำลังทำ 1, วางแผนไว้ 2)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด extensibility" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">HTTP-001</td><td>ไคลเอนต์ REST / HTTP พร้อมคำขอที่บันทึกไว้ ผ่าน tunnel และ jump host</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">MCP-001</td><td>เซิร์ฟเวอร์ MCP ให้เครื่องมือ AI ในเครื่องควบคุม MyXterm (เลือกเปิดได้ ปิดตามค่าเริ่มต้น เฉพาะ loopback ให้สิทธิ์แยกตามความสามารถ)</td><td>P2</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">IDE-001</td><td>ผสานกับตัวแก้ไข: ปลั๊กอินสำหรับ IDE ที่ใช้ทั่วไปเพื่อเปิดเซสชันและไฟล์ใน MyXterm</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-files"><summary><h3>ไฟล์ <span class="muted small">(20: กำลังทำ 2, ทำบางส่วน 15, วางแผนไว้ 3)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด files" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">SFTP-001</td><td>เอนจิน SFTP: ช่องทางแยกต่างหาก ปรับการส่งคำสั่งแบบ pipelining ได้ รายการแบบสตรีมที่ยกเลิกได้</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SFTP-002</td><td>ใช้ SCP สำรองสำหรับอุปกรณ์ที่ไม่มี SFTP</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SFTP-003</td><td>แผงไฟล์ผูกกับตัวตนการเชื่อมต่อ โหมดติดตามเทอร์มินัล แบนเนอร์เมื่อมี hop ซ้อนกัน</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SFTP-004</td><td>การจัดการไฟล์: แถบพาธ พาธที่แก้ไขได้ รายการโปรด/ล่าสุด chmod/chown เปลี่ยนชื่อในรายการ ดูตัวอย่าง</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SFTP-006</td><td>เปิดด้วยตัวแก้ไขภายนอกพร้อมการบันทึกอย่างปลอดภัย (ตรวจจับการเปลี่ยนแปลงระยะไกล หน้าต่างข้อขัดแย้ง)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SFTP-106</td><td>แผงไฟล์: หลายรายการพร้อมกัน (เลือกหลายรายการแบบ Explorer ดาวน์โหลด ลบ และคัดลอกพาธของรายการที่เลือก)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SFTP-107</td><td>แผงไฟล์: ดาวน์โหลดโฟลเดอร์แบบเรียกซ้ำและ "ดาวน์โหลดไปยัง…" โฟลเดอร์ใดก็ได้ (จำแยกตามแท็บ)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">XFER-001</td><td>คิวการถ่ายโอน: การทำงานพร้อมกัน ลำดับความสำคัญ หยุดชั่วคราว/ทำต่อ ลองอีกครั้ง จำกัดแบนด์วิดท์ ประวัติ</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">XFER-002</td><td>ความสมบูรณ์ของการถ่ายโอน: ไฟล์ชั่วคราวและเปลี่ยนชื่อแบบอะตอม ตรวจสอบ SHA-256 สำเร็จเมื่อผ่านการตรวจสอบเท่านั้น</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">XFER-102</td><td>นโยบายข้อขัดแย้งการถ่ายโอน: ถาม / เขียนทับ / ข้าม / เปลี่ยนชื่อ / เฉพาะที่ใหม่กว่า ใช้กับทั้งหมด พร้อมตัวอย่างสิ่งที่จะถูกแทนที่</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SFTP-005</td><td>โหมดสองบานหน้าต่างในเครื่อง⇄ระยะไกล</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SFTP-108</td><td>แผงไฟล์: ลากไฟล์และโฟลเดอร์ไปยัง Finder / Explorer / เดสก์ท็อปเพื่อดาวน์โหลด</td><td>P1</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">XFER-101</td><td>การถ่ายโอน ZMODEM/XMODEM/YMODEM ในช่องทางเดียวกัน (rz/sz) ในเทอร์มินัล SSH, telnet และพอร์ตอนุกรม</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">XFER-105</td><td>วางหรือลากรูปภาพหรือไฟล์ลงในเทอร์มินัล: อัปโหลดแล้วแทรกพาธ</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">XFER-106</td><td>ส่งโฟลเดอร์ที่มีไฟล์ขนาดเล็กจำนวนมากเป็นสตรีมเดียว (tar ผ่านช่องทางคำสั่ง) หากไม่ได้ให้ส่งทีละไฟล์</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SFTP-101</td><td>เรียกดูแบบมีสิทธิ์สูง: ระบบย่อย SFTP ที่ยกระดับด้วย sudo (sudo -n sftp-server) พร้อมตัวระบุสิทธิ์สูงที่เด่นชัด</td><td>P1</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">SFTP-102</td><td>ประวัติรุ่นในเครื่องของไฟล์ระยะไกลที่แก้ไข (การบันทึก N ครั้งล่าสุด กู้คืน diff เข้ารหัสขณะจัดเก็บ)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SFTP-103</td><td>เปรียบเทียบและซิงค์ไดเรกทอรี พร้อมตัวอย่างจำลอง (ทางเดียว/สองทาง เลือกเปิดการลบ PROD ยืนยันโฮสต์และพาธ)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">XFER-103</td><td>โหมดถ่ายโอน ASCII/ข้อความ พร้อมแปลงตัวจบบรรทัด (FTP TYPE A; ต้องเลือกเปิดสำหรับ SFTP)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SFTP-104</td><td>เมานต์ SFTP ระยะไกลเป็นไดรฟ์ในเครื่อง (ต้องมี macFUSE/WinFsp: เจ้าของต้องอนุมัติการติดตั้งระดับระบบ)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-incident"><summary><h3>เหตุการณ์ผิดปกติ <span class="muted small">(1: วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด incident" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">INC-001</td><td>พื้นที่ทำงานสืบสวนเหตุการณ์ (บุ๊กมาร์ก ไทม์ไลน์ ส่งออกหลักฐาน)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-mobile"><summary><h3>มือถือ <span class="muted small">(1: วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด mobile" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">MOB-001</td><td>แอปมือถือ (iOS, Android): เซสชัน เทอร์มินัล และไฟล์</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-monitoring"><summary><h3>การตรวจสอบ <span class="muted small">(1: ทำบางส่วน 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด monitoring" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">MON-001</td><td>การตรวจสอบระยะไกล (ช่องทางแยกต่างหาก ตรวจหาความสามารถ)</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-protocols"><summary><h3>โปรโตคอล <span class="muted small">(19: ทำแล้ว 1, กำลังทำ 2, ทำบางส่วน 9, วางแผนไว้ 7)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด protocols" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">PROTO-001</td><td>เซสชัน Telnet</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">PROTO-002</td><td>Mosh ผ่าน mosh-client ภายนอก</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">PROTO-003</td><td>เซสชัน RDP ในตัว</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">PROTO-104</td><td>เซสชัน exec ในคอนเทนเนอร์และ Kubernetes (docker/podman exec, kubectl exec; ลำดับ hop แสดงโฮสต์ › คอนเทนเนอร์/namespace)</td><td>P1</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">PROTO-105</td><td>การจัดการจอภาพ RDP: ความละเอียดแบบไดนามิกเมื่อปรับขนาด การปรับขนาด DPI ใช้ทุกจอภาพ/จอภาพที่เลือก เต็มจอแยกตามจอภาพ</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">PROTO-106</td><td>RD Gateway (MS-TSGU) และ RDP ผ่าน SSH jump ในแท็บ</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">PROTO-004</td><td>เซสชัน VNC ในตัว</td><td>P2</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">PROTO-005</td><td>การตรวจจับและสถานะเซิร์ฟเวอร์ X11 (XQuartz, WSLg, VcXsrv, เนทีฟ)</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">PROTO-006</td><td>เซสชัน FTP/FTPS และส่วนหลังของแผงไฟล์</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">PROTO-007</td><td>ที่เก็บข้อมูล S3 / แบบเข้ากันได้กับ S3 เป็นส่วนหลังของแผงไฟล์</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">PROTO-008</td><td>เซสชันเว็บ: เปิดหน้าเว็บอุปกรณ์ที่บันทึกไว้ในแท็บ MyXterm (เอนจินเว็บของระบบ เริ่มจาก macOS)</td><td>P2</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">PROTO-101</td><td>เซสชัน rlogin/rsh (รุ่นเก่า ข้อความไม่เข้ารหัส ปิดจนกว่าจะเปิดเอง คำเตือน PROD ล็อกด้วยนโยบายได้)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">PROTO-102</td><td>ตัวเรียกใช้ XDMCP ผ่านเซิร์ฟเวอร์ X ของระบบ (Xephyr/XQuartz/VcXsrv -query/-broadcast) ไม่รวมเซิร์ฟเวอร์ X มาให้</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">PROTO-103</td><td>การยืนยันตัวตนบัญชีเว็บ Azure Virtual Desktop / Entra ID สำหรับ RDP</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">PROTO-107</td><td>การเปลี่ยนเส้นทางอุปกรณ์ RDP: โฟลเดอร์ไดรฟ์ เล่น/บันทึกเสียง ไฟล์ในคลิปบอร์ด (USB ในภายหลังหากทำ)</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">PROTO-108</td><td>เซสชัน SPICE และ X2Go ผ่านไคลเอนต์ภายนอก (อาร์กิวเมนต์แบบมีโครงสร้าง)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">PROTO-109</td><td>เซสชัน Apple Remote Desktop (ARD) / Screen Sharing ในแท็บ</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">PROTO-110</td><td>WebDAV เป็นส่วนหลังของแผงไฟล์</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">PROTO-111</td><td>เซสชัน WinRM / PowerShell remoting</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-release"><summary><h3>การเผยแพร่ <span class="muted small">(2: วางแผนไว้ 2)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด release" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">REL-001</td><td>การสร้างโปรแกรมให้ผลซ้ำได้ CycloneDX SBOM อาร์ติแฟกต์ที่ลงลายเซ็นและการรับรองที่มาของการสร้าง</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">BENCH-001</td><td>ชุดทดสอบประสิทธิภาพสาธารณะที่ทำซ้ำได้และหน้าผลลัพธ์เทียบกับเครื่องมือที่ระบุชื่อ (ชุดวัดความหน่วง vtebench SFTP ผ่าน RTT หน่วยความจำ 100 แท็บ ทดสอบต่อเนื่อง 24 ชม.)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-safety"><summary><h3>ความปลอดภัย <span class="muted small">(5: ทำแล้ว 1, ทำบางส่วน 2, วางแผนไว้ 2)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด safety" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">SAFE-001</td><td>นโยบายความปลอดภัยของ production (แท็ก แถบ ค่าเริ่มต้นของพฤติกรรม) พร้อมชุดทดสอบเฉพาะ</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SAFE-002</td><td>ล็อกอินพุต / โหมดสังเกตการณ์</td><td>P0</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SAFE-101</td><td>วิเคราะห์ความเสี่ยงในการวาง: อักขระหน้าตาเหมือนกัน ช่องว่างความกว้างศูนย์/ไม่ตัดบรรทัด curl|sh เขียนลงโปรไฟล์ shell แตกไฟล์ไปยัง / พร้อมตัวอย่างที่แก้ไขได้</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SAFE-102</td><td>audit log ในเครื่องของการกระทำในแอป (เชื่อมต่อ การตัดสินใจเกี่ยวกับ host key การถ่ายโอน นโยบาย ล็อกอินพุต): เพิ่มได้อย่างเดียว เชื่อมด้วยแฮช ไม่มีเนื้อหาเทอร์มินัล</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SAFE-130</td><td>คลาส ADMIN สำหรับ shell ในเครื่องที่มีสิทธิ์สูงบน Windows (กฎการวางเข้มงวด ไม่รวมในการส่งอินพุตหลายปลายทาง)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-search"><summary><h3>การค้นหา <span class="muted small">(1: วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด search" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">SRCH-001</td><td>การค้นหาแบบรวม (เซสชัน บันทึก แท็ก สนิปเพ็ต tunnel พื้นที่ทำงาน log)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-serial"><summary><h3>พอร์ตอนุกรม <span class="muted small">(5: ทำบางส่วน 4, วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด serial" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">SER-001</td><td>คอนโซลอนุกรม: ตรวจหา เชื่อมต่ออุปกรณ์ขณะทำงาน ตั้งค่าสายสัญญาณ BREAK ค่าที่ตั้งไว้ตามผู้ผลิต</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SER-101</td><td>พอร์ตอนุกรมผ่าน named pipe / Unix socket / pty (คอนโซล VM: Hyper-V, VMware, QEMU, COM เสมือน)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SER-102</td><td>โหมดบรรทัดอนุกรมและสายสัญญาณโมเด็ม: แก้ไขบรรทัดในเครื่องพร้อมประวัติ baud rate กำหนดเอง (ไม่มาตรฐาน) สลับ RTS/DTR ด้วยตนเองและแสดง CTS/DSR/DCD แบบสด</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SER-103</td><td>พอร์ตอนุกรม: แท็บที่ตัดการเชื่อมต่อจะปล่อยพอร์ตทันที</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SER-104</td><td>ควบคุมสายสัญญาณอนุกรมเมื่อเปิด: DTR/RTS แยกตามเซสชัน (ส่งสัญญาณตามค่าเริ่มต้น) และการจับมือ RTS/CTS จริงบน Windows</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-servers"><summary><h3>เซิร์ฟเวอร์ <span class="muted small">(2: ทำบางส่วน 1, วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด servers" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">SRV-001</td><td>เซิร์ฟเวอร์ในตัว (TFTP, HTTP; อื่นๆ เมื่อมีเหตุผลรองรับเท่านั้น) ปิดตามค่าเริ่มต้น</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SRV-101</td><td>เซิร์ฟเวอร์ SFTP ชั่วคราวในตัว (เฉพาะคีย์ ค่าเริ่มต้น loopback เปิด LAN ได้ ตั้งเวลาหยุดอัตโนมัติ)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sessions"><summary><h3>เซสชัน <span class="muted small">(38: ทำแล้ว 8, กำลังทำ 1, ทำบางส่วน 22, วางแผนไว้ 7)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด sessions" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">SESS-001</td><td>ที่เก็บเซสชัน 10k+ รายการ พร้อมตัวกรองแบบคลุมเครือในหน่วยความจำ</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-002</td><td>โฟลเดอร์ที่สืบทอดค่าเริ่มต้น รายการโปรด/ล่าสุด แท็ก สภาพแวดล้อม แก้ไขเป็นกลุ่ม</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-003</td><td>โฟลเดอร์ TOML ที่เชื่อมโยง ค่าแทนที่ในเครื่อง ส่งออกเป็นโครงสร้างต้นไม้ TOML</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SESS-004</td><td>เชื่อมต่อด่วน ตัวจัดการ URI ssh:// วางเพื่อเชื่อมต่อพร้อมการ์ดแสดงค่าที่ตีความ</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-005</td><td>นำเข้าเซสชัน MobaXterm (ขั้นตอนหลักเมื่อเริ่มใช้งานครั้งแรก)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-006</td><td>นำเข้าเซสชัน PuTTY</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-007</td><td>นำเข้า CSV/JSON และสำรอง/กู้คืนแบบเนทีฟ</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-102</td><td>เปิดทุกเซสชันในโฟลเดอร์/แท็ก/รายการที่เลือกพร้อมกัน (ยืนยันเมื่อเกิน N ทยอยเชื่อมต่อ)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-104</td><td>โครงสร้างต้นไม้เซสชันแสดงสถานะเปิด/เชื่อมต่อแล้ว คลิกเพื่อไปยังแท็บที่มีอยู่แทนการเปิดซ้ำ</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-106</td><td>ทำซ้ำแท็บ (ใช้การขนส่งข้อมูลที่ยืนยันตัวตนแล้วซ้ำเมื่ออนุญาต) และโคลนเซสชันที่บันทึกไว้</td><td>P0</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SESS-111</td><td>เปิดเซสชัน RDP/VNC ที่นำเข้าในไคลเอนต์ของระบบ (mstsc, Windows App, ไคลเอนต์เดสก์ท็อป) ด้วยอาร์กิวเมนต์แบบมีโครงสร้าง ไม่มีรหัสผ่านบนบรรทัดคำสั่ง</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-008</td><td>นำเข้าไฟล์ส่งออกจาก SecureCRT และ Royal TS</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-101</td><td>ประเภทเซสชันคำสั่ง/สคริปต์ในเครื่อง (โปรแกรม + args + cwd + env ในแท็บ เปิดไฟล์/โฟลเดอร์ในเครื่องด้วยโปรแกรมที่เลือก)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SESS-103</td><td>เรียกใช้เซสชันจากจุดเข้าถึงของ OS: ทางลัดบนเดสก์ท็อป / ไฟล์ .desktop / Dock &amp; jump list ของทาสก์บาร์ และไฟล์เซสชันแบบพกพา</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-107</td><td>นำเข้าจาก mRemoteNG, SuperPuTTY, PuTTY Connection Manager, Devolutions RDM และ Exceed (.xs) โดยคงโครงสร้างโฟลเดอร์</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-108</td><td>แหล่งเซสชันที่เชื่อมโยงผ่าน HTTPS/SFTP (อ่านอย่างเดียวตามค่าเริ่มต้น ตรึง/ลงลายเซ็น แคชเพื่อออฟไลน์ รีเฟรชอัตโนมัติพร้อมป้ายแจ้งการเปลี่ยนแปลง)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SESS-109</td><td>ตัวแปรช่องข้อมูลเซสชัน (${local_user}, ${session}, ${host}, env) ในชื่อผู้ใช้ คำสั่ง พาธ log และโฟลเดอร์เริ่มต้น</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SESS-112</td><td>สถานะการเชื่อมต่อในโครงสร้างต้นไม้เซสชัน: เชื่อมต่อล่าสุด ผลล่าสุด (สำเร็จ / ยืนยันตัวตนล้มเหลว / หยุดด้วย host key / ติดต่อไม่ได้) ตรวจสอบการเข้าถึงตามคำขอ</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-113</td><td>การค้นหาที่บันทึกไว้ / โฟลเดอร์อัจฉริยะ (แท็ก สภาพแวดล้อม ชนิด ข้อความ สถานะ) ในแถบด้านข้างและกล่องคำสั่ง</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-115</td><td>เครื่องมือภายนอก: เรียกใช้โปรแกรมในเครื่องที่ผู้ใช้กำหนดสำหรับเซสชันที่เลือก พร้อมตัวแปร ${host}/${port}/${user}/${session} (argv แบบมีโครงสร้าง ไม่มีตัวแปรข้อมูลลับ)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-116</td><td>ช่องข้อมูลกำหนดเองแยกตามเซสชัน/โฟลเดอร์ (ไซต์ แท็กสินทรัพย์ ผู้ผลิต แร็ก…): คีย์/ค่าที่ระบุชนิด สืบทอดจากโฟลเดอร์ ค้นหาได้ ใช้เป็นตัวแปร ${field}</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SESS-117</td><td>แม่แบบเซสชัน: ชุดโปรโตคอลและการตั้งค่าที่ตั้งชื่อพร้อม ${tokens} สร้างเซสชันใหม่หรือเฉพาะกิจจากแม่แบบ เพิ่มเป็นกลุ่มจากรายการโฮสต์ที่วางหรือช่วง IP</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-118</td><td>เชื่อมต่อพร้อมตัวเลือก: แทนที่ชื่อผู้ใช้ ข้อมูลประจำตัว jump host หรือสภาพแวดล้อมสำหรับการเชื่อมต่อหนึ่งครั้ง โดยไม่แก้ไขเซสชันที่บันทึกไว้</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SESS-119</td><td>ลบล่าสุด: เซสชัน โฟลเดอร์ แม่แบบ และ tunnel ที่ลบแล้วอยู่ในถังขยะในเครื่องแบบจำกัด (N วัน / N รายการ) กู้คืนในคลิกเดียว</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">APP-115</td><td>แสดง shell ในเครื่องที่บันทึกไว้ใต้หมวดในเครื่องในแถบด้านข้าง</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-130</td><td>การตั้งค่าให้ซ่อนกลุ่ม ~/.ssh/config ในโครงสร้างต้นไม้เซสชัน</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SESS-131</td><td>ถามว่าใครลงชื่อเข้าใช้: ถามชื่อผู้ใช้ก่อนเชื่อมต่อโฮสต์ที่พิมพ์หรือเซสชันที่บันทึกไว้ที่เลือก</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SESS-132</td><td>เปิดเซสชันหรือพื้นที่ทำงานที่บันทึกไว้จากบรรทัดคำสั่ง พื้นที่ทำงานและจำนวนโฮสต์ล่าสุดในหน้าโฮสต์</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SESS-133</td><td>นำเข้าเซสชัน Xshell (ไฟล์ .xsh และโฟลเดอร์ Sessions)</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SESS-134</td><td>นำเข้าเซสชัน WindTerm (user.sessions)</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SESS-135</td><td>นำเข้าจาก mRemoteNG, Remmina, Tabby, electerm, ไฟล์ .rdp, KiTTY, SuperPuTTY</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SESS-105</td><td>ไอคอนแยกตามเซสชันและโฟลเดอร์ (ชุดในตัวและนำเข้า PNG/SVG กำหนดเอง) ส่งออกพร้อมเซสชัน</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-110</td><td>โฟลเดอร์รายการทรัพยากรแบบไดนามิก: โฟลเดอร์อ่านอย่างเดียวที่สร้างตามคำขอจากคำสั่งหรือไฟล์ (CMDB/NetBox/Ansible) ตรวจสอบตาม schema</td><td>P2</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">SESS-114</td><td>งานในเครื่องก่อน/หลังเชื่อมต่อแยกตามเซสชัน/โฟลเดอร์ (เช่น เปิด/ปิด VPN) พร้อมอาร์กิวเมนต์แบบมีโครงสร้าง และขั้นตอนที่มองเห็นได้ในไทม์ไลน์การวินิจฉัย</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SESS-120</td><td>นำเข้า RDCMan (.rdg), โปรไฟล์ iTerm2 และไฟล์ .rdp / .vnc / .vncloc เป็นเซสชัน โดยคงกลุ่มไว้</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-121</td><td>นำเข้าโปรไฟล์ Windows Terminal (settings.json) และเซสชัน Xshell (.xsh)</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-122</td><td>จัดลำดับเซสชันที่บันทึกในโฟลเดอร์ด้วยตนเอง: ลากขึ้นเหนือหรือใต้เซสชันอื่น กด Alt+Up/Down คงไว้หลังเริ่มใหม่</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SESS-123</td><td>ไอคอนเซสชันและโฟลเดอร์: สัญลักษณ์อุปกรณ์ในตัวสำหรับเซสชัน สัญลักษณ์สถานที่สำหรับโฟลเดอร์ ยังคงแสดงโปรโตคอล</td><td>P2</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sftp"><summary><h3>SFTP <span class="muted small">(2: ทำแล้ว 1, ทำบางส่วน 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด sftp" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">SFTP-109</td><td>การตั้งค่า: โฟลเดอร์ดาวน์โหลด และถามตำแหน่งบันทึกสำหรับแต่ละการดาวน์โหลด</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SFTP-105</td><td>เปิดเทอร์มินัลที่นี่: จากโฟลเดอร์ในแผงไฟล์ เปิดบานหน้าต่างใหม่บนโฮสต์ที่ผูกไว้ในไดเรกทอรีนั้น (หรือ cd ในบานหน้าต่างที่ผูกไว้ผ่านการป้องกันการวาง)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-ssh"><summary><h3>SSH <span class="muted small">(30: ทำแล้ว 1, กำลังทำ 2, ทำบางส่วน 19, วางแผนไว้ 8)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด ssh" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">SSH-001</td><td>เครื่องสถานะการขนส่งข้อมูลพร้อมการยกเลิก การหมดเวลา keepalive, IPv4/IPv6</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-002</td><td>ไทม์ไลน์การวินิจฉัยการเชื่อมต่อ (DNS→TCP→KEX→host key→auth→PTY→shell→SFTP)</td><td>P0</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">SSH-003</td><td>การยืนยันตัวตนด้วยรหัสผ่าน keyboard-interactive และ MFA/OTP</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-004</td><td>การยืนยันตัวตนด้วย public key: คีย์ OpenSSH/PEM/PuTTY และคีย์ที่เข้ารหัส</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-005</td><td>รองรับ SSH agent (ssh-agent, Pageant, Windows pipe, 1Password/Secretive)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-006</td><td>ใบรับรอง SSH และ @cert-authority</td><td>P0</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">SSH-007</td><td>ฮาร์ดแวร์คีย์ FIDO/sk พร้อมสถานะ "แตะคีย์ของคุณ"</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SSH-008</td><td>ที่เก็บ host key (รองรับ known_hosts) การ์ดเมื่อใช้ครั้งแรก หยุดทันทีเมื่อคีย์เปลี่ยน</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-009</td><td>Jump host (ลำดับ ProxyJump)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-010</td><td>พร็อกซี: SOCKS5, HTTP CONNECT, ProxyCommand (อาร์กิวเมนต์แบบมีโครงสร้าง)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-011</td><td>นำเข้าการกำหนดค่า OpenSSH (Include, wildcard, IdentityFile) เชื่อมโยงแบบอ่านอย่างเดียว</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-012</td><td>เชื่อมต่อใหม่โดยเพิ่มเวลารอ จัดการพัก/ปลุกและการเปลี่ยนเครือข่าย แสดงสถานะตามจริง</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-013</td><td>ตัวกลางยืนยันตัวตน: ถามข้อมูลประจำตัวแต่ละรายการเพียงครั้งเดียวต่อการเชื่อมต่อ ใช้การขนส่งข้อมูลร่วมกัน</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-014</td><td>UI จัดการคีย์ agent และ known_hosts</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-015</td><td>เลือกเปิดอัลกอริทึมรุ่นเก่าแยกตามโฮสต์ (ไม่เปิดโดยไม่แจ้ง)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-017</td><td>Agent forwarding พร้อมคำเตือนแยกตามโฮสต์</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-101</td><td>คำสั่งเริ่มต้นระยะไกล / โหมด exec แยกตามเซสชัน พร้อมตัวเลือก 'ให้เซสชันเปิดอยู่หลังจบคำสั่ง' และขยายตัวแปรอย่างปลอดภัย</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-106</td><td>จัดลำดับอัลกอริทึมที่ต้องการแยกตามเซสชัน (KEX, host key, cipher, MAC) รวมถึงแบบผสมหลังยุคควอนตัม (mlkem768x25519-sha256, sntrup761x25519) และ 'ไม่ประกาศอัลกอริทึม host key ที่รู้จัก'</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-107</td><td>รองรับ PAM gateway / bastion: ชื่อผู้ใช้ผสม CyberArk PSMP, Teleport tsh, BeyondTrust ตัวเลือกแทนที่ตัวเรียกดูแบบ 'เฉพาะ SCP' / ไม่มี SFTP แยกตามเซสชัน</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SSH-016</td><td>ใช้โปรเซส OpenSSH สำหรับการขนส่งข้อมูลสำรอง (GSSAPI และวิธีที่ไลบรารีในตัวไม่มี)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SSH-018</td><td>X11 forwarding (เชื่อถือ/ไม่เชื่อถือ, Xauthority)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-102</td><td>สลับการบีบอัด SSH แยกตามเซสชัน (zlib@openssh.com)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-103</td><td>ส่งต่อ locale และสภาพแวดล้อม (SendEnv LANG/LC_*, ตัวแปรสภาพแวดล้อมกำหนดเอง) แยกตามเซสชัน</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-104</td><td>Key agent ในตัว: โหลดคีย์ที่เลือกเมื่อเริ่มต้น ถามยืนยันแต่ละครั้งที่ใช้ กำหนดอายุ ส่งต่อได้ ทำงานร่วมกับ agent ของ OS</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SSH-105</td><td>การยืนยันตัวตน SSH ด้วย smart card / PIV / PKCS#11 และที่เก็บใบรับรองของ OS (CAPI/CNG, macOS CryptoTokenKit) พร้อมตัวจัดการโทเคน (แสดงใบรับรอง คัดลอก public key OpenSSH)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SSH-108</td><td>แสดงรายการ เปิด และเริ่มเซสชัน tmux ของโฮสต์ แท็บเปิดเซสชันเดิมอีกครั้งหลังเชื่อมต่อใหม่ (ไม่อัตโนมัติใน PROD)</td><td>P1</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">SSH-109</td><td>หมุนเวียน host key (hostkeys-00@openssh.com): ยอมรับคีย์ที่เซิร์ฟเวอร์ประกาศผ่านเซสชันที่ตรวจสอบแล้วเท่านั้น</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SSH-110</td><td>การยืนยันตัวตน Kerberos/GSSAPI ผ่านไลบรารี SSH ในตัว</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">SSH-111</td><td>สร้างคีย์ (Ed25519/ECDSA/RSA, passphrase ในพวงกุญแจ Keychain, ส่งออก OpenSSH + PPK) และปรับใช้ public key บนโฮสต์ (เทียบเท่า ssh-copy-id เพิ่มต่อท้ายเท่านั้น แสดง fingerprint)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">SSH-112</td><td>การสลับ jump host เมื่อขัดข้อง: bastion ทางเลือกแบบเรียงลำดับแยกตามเซสชัน/โฟลเดอร์ ทดลองตามลำดับ ตรวจสอบแต่ละ hop แถบระบุตัวตนแสดง bastion ที่ใช้จริง</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sync"><summary><h3>ซิงค์ <span class="muted small">(1: ทำบางส่วน 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด sync" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">SYNC-001</td><td>ซิงค์เซสชันและการตั้งค่าแบบเลือกใช้ได้ด้วยการเข้ารหัสจากต้นทางถึงปลายทางบนที่เก็บข้อมูลที่ผู้ใช้เลือก (ไม่ใช่บัญชีของเรา)</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-teams"><summary><h3>ทีม <span class="muted small">(1: ทำบางส่วน 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด teams" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">TEAM-001</td><td>แชร์การเชื่อมต่อในทีม: โฟลเดอร์เซสชันที่แชร์โดยไม่แชร์ข้อมูลลับ</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-terminal"><summary><h3>เทอร์มินัล <span class="muted small">(55: ทำแล้ว 16, กำลังทำ 2, ทำบางส่วน 26, วางแผนไว้ 11)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด terminal" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">TERM-001</td><td>Shell ในเครื่องผ่าน PTY/ConPTY (bash, zsh, fish, sh, PowerShell, cmd, WSL) ไม่มีโปรเซสกำพร้า</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-002</td><td>ตัวเรนเดอร์ GPU พร้อมติดตามพื้นที่ที่เปลี่ยนแปลง ควบคุมจังหวะเฟรม สำรองด้วยการเรนเดอร์ซอฟต์แวร์</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-003</td><td>แท็บ: กลุ่ม ปักหมุด สี ป้าย มุมมองเปิดอยู่ (รายการแนวตั้ง) ย้ายระหว่างหน้าต่าง</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-004</td><td>แยกบานหน้าต่างแบบซ้อนกัน พร้อมนำทางและปรับขนาดด้วยแป้นพิมพ์</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-005</td><td>ประวัติหน้าจอ (scrollback) แบบจำกัด: บัฟเฟอร์วงแหวนข้อมูลล่าสุด + ชั้นข้อมูลเก่าที่บีบอัด เลือกให้เขียนส่วนเกินแบบเข้ารหัสลงดิสก์ได้</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-006</td><td>ค้นหาประวัติหน้าจอ (scrollback) (ข้อความธรรมดา/regex) พร้อมเน้นผลลัพธ์</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-007</td><td>เลือก (คำ/บรรทัด/สี่เหลี่ยม) คลิปบอร์ด OSC 52 ปิดตามค่าเริ่มต้น</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-008</td><td>ไฮเปอร์ลิงก์ OSC 8 พร้อมแสดง URL และยืนยัน scheme</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-009</td><td>การป้องกันการวางหลายบรรทัด / bracketed paste (เปิดตลอดสำหรับ PROD)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-010</td><td>เครื่องหมายคำสั่ง (OSC 133) และบล็อกคำสั่งแบบเลือกเปิด โหมดคลาสสิกตามค่าเริ่มต้น</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-011</td><td>ติดตามไดเรกทอรีทำงานด้วย OSC 7</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-012</td><td>การประกอบอักขระ IME/CJK, dead key, Option เป็น Meta, AltGr</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-013</td><td>รองรับโปรแกรมอ่านหน้าจอสำหรับเอาต์พุตเทอร์มินัล (ขอบเขตตามการตัดสินใจของเจ้าของ)</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-014</td><td>เขียน log เซสชันลงดิสก์ (ตราประทับเวลา แม่แบบ หมุนเวียนไฟล์ แจ้งความล้มเหลวชัดเจน)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-015</td><td>เน้นคำสำคัญ (ชุดกฎตามผู้ผลิตในตัวและไฟล์กฎ)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-016</td><td>ปุ่มพิเศษและการตั้งค่าจำลองเทอร์มินัล (Break, โหมดแป้นตัวเลข, backspace, TERM, ชุดอักขระ)</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-017</td><td>แถบระบุตัวตนบนทุกบานหน้าต่าง (โฮสต์ hop สภาพแวดล้อม ความมั่นใจ) กฎการย่อสำหรับในเครื่อง</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-018</td><td>เพิ่มความมั่นคงของ escape sequence และทดสอบ parser ด้วย fuzzing</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-019</td><td>ฟอนต์: monospace ที่ให้มาด้วย ลำดับฟอนต์สำรอง ความกว้าง Unicode/emoji วาดกรอบด้วยโปรแกรม เลือกเปิด ligature ได้</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-102</td><td>พื้นฐานการจำลองที่เข้ากันได้กับ xterm: truecolor/256 สี โหมดรายงานเมาส์ สลับหน้าจอสำรอง เหตุการณ์โฟกัส รูปแบบเคอร์เซอร์ ชุดทดสอบความสอดคล้อง (vttest/esctest)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-103</td><td>ซูมฟอนต์แยกตามบานหน้าต่าง (Ctrl/Cmd +/-/0, Ctrl+หมุนล้อ) คำแนะนำลอยแสดงคอลัมน์×แถวแบบสดขณะปรับขนาด เลือกตรึงเรขาคณิตแถว×คอลัมน์ได้</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-104</td><td>ควบคุมจังหวะการวางสำหรับอุปกรณ์ช้า: หน่วงเวลาต่อบรรทัด/ต่อช่วงข้อมูล และโหมดรอ echo</td><td>P0</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-105</td><td>การป้องกันการปิด: ยืนยันก่อนปิดแท็บ/หน้าต่างที่มีโปรเซสกำลังทำงานหรือเซสชันระยะไกลเชื่อมต่ออยู่ แฟล็ก 'ป้องกันการปิด' แยกตามเซสชัน</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-107</td><td>ตรวจหา URL พาธไฟล์ และ IP ในเอาต์พุตข้อความธรรมดาอัตโนมัติ Ctrl/Cmd+คลิกเพื่อเปิดหลังยืนยัน scheme</td><td>P0</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">TERM-109</td><td>จัดการเสียงเตือน: ภาพ/เสียง/ป้าย/การแจ้งเตือนแยกตามเซสชัน จำกัดอัตรา ไม่แย่งโฟกัส</td><td>P0</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-111</td><td>ตรวจหาโปรไฟล์ shell ในเครื่องอัตโนมัติ (ดิสโทร WSL, Git-Bash, MSYS2, Cygwin, PowerShell 7/5, cmd, zsh/fish/nushell) พร้อมเลือก shell เริ่มต้น</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-114</td><td>เอาต์พุตที่ซิงค์ (DEC mode 2026) พร้อมเวลาหมดอายุเพื่อความปลอดภัย เหตุการณ์โฟกัส bracketed paste รุ่นใหม่</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-117</td><td>โหมดคัดลอกด้วยแป้นพิมพ์ (เลือกแบบ vi) และคำแนะนำบนจอเพื่อเลือก IP, URL, แฮช, พาธ (เข้าโหมดผ่าน Leader)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-120</td><td>มุมมองแบบไทล์: แสดง N แท็บ/เซสชันเป็นกริดอัตโนมัติในแท็บเดียว (รูปแบบ 2 และ 4 บานหน้าต่าง สูงสุด 16) จุดเริ่มต้นการกระจายอินพุต</td><td>P0</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-126</td><td>การตั้งค่า &gt; เทอร์มินัล: ตระกูลฟอนต์ ขนาดฟอนต์ ชุดสี ประเภทเทอร์มินัลแยกตามเซสชัน</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">HL-001</td><td>ตัวแก้ไขกฎการเน้นคำสำคัญแบบกราฟิก</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-101</td><td>เทอร์มินัลแบบเลื่อนลงสไตล์ Quake ด้วยแป้นพิมพ์ลัดส่วนกลาง (เลือกใช้หน้าต่างลอยได้)</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-106</td><td>บันทึก/ส่งออกประวัติหน้าจอ (scrollback) หรือส่วนที่เลือกเป็นไฟล์ (ข้อความธรรมดา ANSI HTML) และพิมพ์ออกมา</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-108</td><td>แทนค่าตามบานหน้าต่างแบบสด (ฟอนต์ ชุดอักขระ สี การเน้น อ่านอย่างเดียว) จากเมนูบริบทของบานหน้าต่างโดยไม่เชื่อมต่อใหม่</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-110</td><td>นโยบายชื่อแท็บ: ชื่อเซสชันเทียบกับชื่อจาก OSC ระยะไกล ล็อกชื่อ จำกัดอัตราการอัปเดตชื่อ</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-113</td><td>ผสาน tmux control mode: หน้าต่าง/บานหน้าต่าง tmux เป็นแท็บและบานหน้าต่างแยกแบบเนทีฟ พร้อมตัวตนแยกตามบานหน้าต่าง</td><td>P1</td><td><span class="st st-in_progress">กำลังทำ</span></td></tr>
+<tr><td class="id">TERM-115</td><td>โปรโตคอลแป้นพิมพ์ kitty (เสริมความสามารถตามที่รองรับ) การผูกปุ่มของแอปยังคงตามรูปแบบแป้นพิมพ์</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-121</td><td>พิมพ์คลิปบอร์ดเป็นการกดแป้นใน RDP/VNC/เทอร์มินัล (กำหนดจังหวะ พร้อมตัวอย่างและตรวจสอบชุดอักขระ)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-124</td><td>คัดลอกเมื่อเลือกและวางด้วยปุ่มเมาส์ (สไตล์ PuTTY) ทั้งคู่ต้องเลือกเปิด</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-127</td><td>Ctrl+C คัดลอกส่วนที่เลือกและ Ctrl+V วาง (สไตล์ Windows Terminal) ทั้งคู่ต้องเลือกเปิด ไม่ใช้ใน PROD</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-125</td><td>แผงประวัติคำสั่ง: คำสั่งที่พิมพ์ในแท็บ กรองได้ ดับเบิลคลิกเพื่อวาง (สไตล์ WindTerm)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-140</td><td>เครื่องหมายเอาต์พุตใหม่บนแท็บเบื้องหลัง</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-142</td><td>แก้ไขข้อความที่จะวางหลายบรรทัดบนการ์ดการวางก่อนส่ง (สไตล์ SecureCRT)</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-145</td><td>แจ้งเมื่อคำสั่งที่ใช้เวลานานจบหรือโปรแกรมกำลังรอ (เครื่องหมายบนแท็บ การแจ้งเตือนระบบ)</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-147</td><td>แนะนำคำสั่งขณะพิมพ์จากประวัติคำสั่งและสนิปเพ็ตของโฮสต์เอง</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-146</td><td>บรรทัดยาวในบานหน้าต่างโดยไม่ตัดบรรทัด เลื่อนแนวนอน</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-141</td><td>ตัวชี้แบบข้อความ (I-beam) เหนือข้อความเทอร์มินัล และเมนูคลิกขวาในบานหน้าต่างเทอร์มินัล</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">REC-001</td><td>การบันทึกเซสชันและเล่นซ้ำ</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-112</td><td>ตัวเรียกใช้ shell ในเครื่องแบบมีสิทธิ์สูง (Windows UAC 'Run as administrator'; รองรับ sudo บน macOS/Linux) พร้อมสถานะแถบระบุตัวตนที่แยกชัดเจน</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-116</td><td>รูปภาพในบรรทัด (sixel / kitty graphics) พร้อมจำกัดจำนวนไบต์ ปิดสำหรับ PROD ตามค่าเริ่มต้น</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-118</td><td>ประวัติการวาง (แบบจำกัด อยู่ในหน่วยความจำ ยกเว้นรายการที่ระบบป้องกันการวางระบุเป็นข้อมูลลับ ล้างเมื่อล็อก/ออก)</td><td>P2</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-122</td><td>เลือกเปิดการกู้คืนประวัติหน้าจอ (scrollback) หลังเริ่มแอปใหม่ (เข้ารหัสขณะจัดเก็บ แยกตามเซสชัน ไม่เป็นค่าเริ่มต้นใน PROD)</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TERM-123</td><td>ขอบแสดงตราประทับเวลาแบบเลือกใช้ (เวลารับแยกตามบรรทัด ในเครื่อง/UTC ความละเอียด ms) ในมุมมองเทอร์มินัล คัดลอกพร้อมส่วนที่เลือกตามคำขอ</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TERM-128</td><td>ย้อมสีพื้นหลังเทอร์มินัลตามป้ายสภาพแวดล้อม (ปิด / เฉพาะ Production / ทั้งหมด) ตั้งค่าไม่มีได้แยกตามเซสชัน</td><td>P2</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+<tr><td class="id">TERM-143</td><td>โฟลเดอร์ Fonts: โหลดไฟล์ฟอนต์เมื่อเริ่มต้นโดยไม่ต้องติดตั้ง (พกพาได้)</td><td>P2</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-toolbox"><summary><h3>กล่องเครื่องมือ <span class="muted small">(6: ทำบางส่วน 4, วางแผนไว้ 2)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด toolbox" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">TOOL-001</td><td>กล่องเครื่องมือเครือข่าย (ping, traceroute/MTR, DNS, ตรวจสอบ TLS, ทดสอบพอร์ต, คำนวณ subnet, WoL…)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TOOL-002</td><td>ตัวแสดง log ขนาดใหญ่ (mmap, ทำดัชนีเบื้องหลัง, 10 GB)</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TOOL-103</td><td>มุมมองพอร์ตที่รับฟังในเครื่องและการเชื่อมต่อพร้อมโปรเซสเจ้าของ (ช่วยแก้ปัญหา tunnel ขัดแย้งกัน)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TOOL-101</td><td>ค้นหาโฮสต์ใน LAN และสแกนพอร์ต TCP (จำกัดอัตรา ค้นหาผู้ผลิตจาก MAC ปิดผ่านนโยบายได้)</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TOOL-102</td><td>ตัวเรียกใช้การดักจับแพ็กเก็ต (tcpdump/dumpcap/pktmon) เป็น pcapng ในเครื่องและระยะไกลผ่าน SSH</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TOOL-104</td><td>ตัวเรียกดู mDNS/DNS-SD: ค้นหาบริการ SSH, SFTP, VNC/Screen Sharing และ RDP บนลิงก์ในเครื่องตามคำขอ เพิ่มโฮสต์ที่พบเป็นเซสชัน</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-transfers"><summary><h3>การถ่ายโอน <span class="muted small">(1: วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด transfers" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">XFER-104</td><td>ถ่ายโอนโดยตรงระหว่างอุปกรณ์ที่ติดตั้ง MyXterm 2 เครื่อง เข้ารหัสจากต้นทางถึงปลายทาง ไม่มีตัวส่งต่อที่เราดำเนินการ</td><td>P2</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-tunnels"><summary><h3>Tunnel <span class="muted small">(5: ทำแล้ว 1, ทำบางส่วน 3, วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด tunnels" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">TUN-001</td><td>ตัวจัดการ tunnel: ในเครื่อง/ระยะไกล/ไดนามิก กลุ่ม เริ่มอัตโนมัติ loopback เป็นค่าเริ่มต้น ตรวจหาข้อขัดแย้ง</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TUN-002</td><td>มุมมองโทโพโลยี tunnel</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">TUN-101</td><td>การขนส่งข้อมูลผ่าน jump host สำหรับเซสชันที่ไม่ใช่ SSH (telnet, RDP, VNC, TCP ดิบ/serial-over-TCP) ผ่าน forward แบบ loopback ชั่วคราว</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TUN-003</td><td>Port forward แยกตามเซสชัน (-L, -R, -D) ผ่านการเชื่อมต่อของเซสชันเอง</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">TUN-004</td><td>Tunnel แบบสแตนด์อโลนลงชื่อเข้าใช้ด้วยรหัสผ่าน keyboard-interactive และ MFA (เอนจินในตัว)</td><td>P1</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-update"><summary><h3>อัปเดต <span class="muted small">(2: ทำบางส่วน 2)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด update" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">UPD-001</td><td>ตัวตรวจสอบอัปเดต: ความยินยอม เมทาดาทาที่ลงลายเซ็น (2 คีย์) มิเรอร์ ไม่ติดตาม</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">UPD-002</td><td>ตัวติดตั้งอัปเดต: สลับเมื่อออก สแนปช็อต + ย้อนกลับอัตโนมัติ ย้อนรุ่นได้ภายใน 14 วัน</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-vault"><summary><h3>ห้องนิรภัย <span class="muted small">(7: ทำแล้ว 1, ทำบางส่วน 5, วางแผนไว้ 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด vault" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">VAULT-001</td><td>ชั้นนามธรรมของพวงกุญแจใน OS (Keychain, Credential Manager/DPAPI, Secret Service/KWallet)</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">VAULT-101</td><td>ข้อมูลประจำตัวที่ตั้งชื่อและใช้ซ้ำได้ให้หลายเซสชันอ้างอิง (อัปเดตครั้งเดียวเปลี่ยนทั้งหมด) ค่าต่อผู้ใช้สำหรับเซสชันที่แชร์</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">VAULT-102</td><td>รับข้อมูลลับจากผู้ให้บริการภายนอกเมื่อเชื่อมต่อ (CLI ของ 1Password, Bitwarden, KeePassXC; อาร์กิวเมนต์แบบมีโครงสร้าง) ไม่แคชลงดิสก์</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">VAULT-002</td><td>ไฟล์ห้องนิรภัยที่เข้ารหัสแบบเลือกใช้ได้แทนพวงกุญแจของ OS (ไม่ใช้ข้อความธรรมดา ไม่เป็นทางเลือกสำรองอัตโนมัติ)</td><td>P1</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">VAULT-003</td><td>ล็อกห้องนิรภัย ล็อกเมื่อไม่ได้ใช้งาน เลือกปลดล็อกด้วยข้อมูลชีวมิติได้</td><td>P1</td><td><span class="st st-planned">วางแผนไว้</span></td></tr>
+<tr><td class="id">OTP-001</td><td>รหัสใช้ครั้งเดียว (TOTP) เก็บในพวงกุญแจของ OS และกรอกในการ์ดลงชื่อเข้าใช้ด้วยการกดครั้งเดียว</td><td>P2</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+<tr><td class="id">VAULT-103</td><td>เลือกนำเข้ารหัสผ่านที่บันทึกใน MobaXterm ด้วยรหัสผ่านหลักของผู้ใช้ไปยังพวงกุญแจของ OS โดยตรง</td><td>P2</td><td><span class="st st-implemented">ทำแล้ว</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-workspaces"><summary><h3>พื้นที่ทำงาน <span class="muted small">(1: ทำบางส่วน 1)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ฟีเจอร์ในหมวด workspaces" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">ฟีเจอร์</th><th scope="col">ระดับ</th><th scope="col">สถานะ</th></tr></thead>
+<tbody>
+<tr><td class="id">WS-001</td><td>พื้นที่ทำงาน: บันทึก/กู้คืนเลย์เอาต์พร้อมแท็บที่ยังไม่เชื่อมต่อ สลับ แม่แบบ</td><td>P0</td><td><span class="st st-partial">ทำบางส่วน</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<!-- features:tables:end -->
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>ฟรีและโอเพนซอร์สตลอดไป ไม่มีบัญชี ไม่มีการส่งข้อมูลวัดผล</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="เว็บไซต์">
+          <h2 class="footer-h">เว็บไซต์</h2>
+          <ul>
+            <li><a href="/th/download">ดาวน์โหลด</a></li>
+            <li><a href="/th/features">ฟีเจอร์</a></li>
+            <li><a href="/th/docs/">เอกสาร</a></li>
+            <li><a href="/th/alternatives">เปรียบเทียบ</a></li>
+            <li><a href="/th/free">ฟรีตลอดไป</a></li>
+            <li><a href="/th/mobaxterm-alternative">โปรแกรมใช้แทน MobaXterm</a></li>
+            <li><a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></li>
+            <li><a href="/th/docs/guides/">คู่มือ</a></li>
+            <li><a href="/th/faq">คำถามที่พบบ่อย</a></li>
+            <li><a href="/th/news">ข่าว</a></li>
+            <li><a href="/th/docs/changelog">บันทึกการออกรุ่น</a></li>
+            <li><a href="/th/roadmap">แผนการพัฒนา</a></li>
+            <li><a href="/th/docs/security">ความปลอดภัย</a></li>
+            <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">ที่เก็บซอร์สโค้ด</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">การสนทนา</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">รุ่นเผยแพร่</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">นโยบายความปลอดภัย</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="ภาษา">
+          <h2 class="footer-h">ภาษา</h2>
+          <ul><li><a href="/docs/features" hreflang="en" lang="en">English</a></li><li><a href="/ar/docs/features" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/docs/features" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/features" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/features" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/features" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/docs/features" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/docs/features" hreflang="th" lang="th" aria-current="true">ไทย</a></li><li><a href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/docs/features" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/docs/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">คำแปลนี้ยังไม่ได้รับการตรวจสอบโดยเจ้าของภาษา ช่วยปรับปรุงคำแปลบน GitHub ได้: <a href="/th/docs/contributing#translations">วิธีช่วยแปล</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
+      <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
+      <p class="updated footer-updated" data-content="157b0c8507bc">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

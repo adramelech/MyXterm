@@ -94,6 +94,7 @@ WORDS_RELEASE = (1000, 1400)  # kind: release
 WORDS_RELEASE_TRANSLATED = (800, 1800)
 KINDS = ("weekly", "announcement", "release")
 WORDS_TRANSLATED = (200, 700)  # a translation may be shorter or longer than its English draft; Spanish and French run long
+WORDS_BY_SYLLABLE = {"vi": 1.3}  # Vietnamese writes a space after every syllable: the same post counts more words
 
 # Page strings of a post page, the posts block and the feed, in English. Translations: [language.strings] news_*
 # keys of website/i18n/<lang>.toml.
@@ -1183,6 +1184,7 @@ def translation_problems(lang, posts):
             problems.append(f"{where}: code spans or blocks differ from {en.path.name}")
         n = word_count(t.body)
         low, high = WORDS_RELEASE_TRANSLATED if en.kind == "release" else WORDS_TRANSLATED
+        high = round(high * WORDS_BY_SYLLABLE.get(lang.code, 1))
         if not low <= n <= high:
             problems.append(f"{where}: {n} words (want {low}-{high})")
         if en.kind == "release" and md_questions(t.body) != md_questions(en.body):

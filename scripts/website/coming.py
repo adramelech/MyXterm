@@ -4,6 +4,9 @@ NEXT = (version, day) shows it; NEXT = None (the usual state) builds the pages w
 without the notice and written with it, so it never reaches the translation catalogs. While NEXT is set,
 release.RELEASE stays the version people can download, and the news post of the coming release leads to its
 release notes. Standard library only.
+
+ENGLISH_UI says, on the pages of a language the program doesn't speak yet, that the menus named there are in English in
+the program. Take a language out when the release people can download has it.
 """
 import datetime
 import re
@@ -23,11 +26,20 @@ TEXT = {
     "uk": "Випуск MyXterm {next} заплановано на {day}. Ці сторінки вже описують його. До того можна завантажити {now}: у ній є ще не все, про що тут написано.",
     "zh-CN": "MyXterm {next} 计划于 {day} 发布。本站页面已按该版本撰写。在此之前可下载 {now}，其中尚不包含此处介绍的全部功能。",
     "he": "MyXterm {next} מתוכננת ל־{day}. הדפים כאן כבר מתארים אותה. עד אז אפשר להוריד את {now}, שעדיין אין בה את כל מה שמוצג כאן.",
+    "ja": "MyXterm {next} は {day} に公開予定です。このサイトの各ページはすでにそのバージョンを説明しています。それまでは {now} をダウンロードできますが、ここで紹介する機能のすべてはまだ含まれていません。",
+    "th": "MyXterm {next} มีกำหนดออกในวันที่ {day} หน้าเหล่านี้อธิบายรุ่นนั้นแล้ว ก่อนถึงวันนั้นคุณดาวน์โหลด {now} ได้ ซึ่งยังไม่มีทุกอย่างที่แสดงไว้ที่นี่",
+    "vi": "MyXterm {next} dự kiến ra mắt ngày {day}. Các trang này đã mô tả phiên bản đó. Trong lúc chờ, bạn có thể tải {now}, bản này chưa có đủ mọi thứ được giới thiệu ở đây.",
     "ar": "من المقرر إصدار MyXterm {next} في {day}. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل {now}، وهو لا يحتوي بعد على كل ما يظهر هنا.",
 }
 MONTH12 = {"en": "{d} December {y}", "de": "{d}. Dezember {y}", "es": "{d} de diciembre de {y}", "fr": "{d} décembre {y}",
            "pt-BR": "{d} de dezembro de {y}", "ru": "{d} декабря {y} года", "uk": "{d} грудня {y} року",
-           "zh-CN": "{y} 年 12 月 {d} 日", "he": "{d} בדצמבר {y}", "ar": "{d} ديسمبر {y}"}
+           "zh-CN": "{y} 年 12 月 {d} 日", "he": "{d} בדצמבר {y}", "ar": "{d} ديسمبر {y}",
+           "ja": "{y}年12月{d}日", "th": "{d} ธันวาคม {y}", "vi": "{d} tháng 12, {y}"}
+ENGLISH_UI = {
+    "ja": "MyXterm {now} のメニューとボタンは英語で表示されます。このページでは分かりやすいように日本語の名称で書いています。",
+    "th": "เมนูและปุ่มใน MyXterm {now} แสดงเป็นภาษาอังกฤษ หน้านี้ใช้ชื่อภาษาไทยเพื่อให้อ่านเข้าใจง่าย",
+    "vi": "Menu và nút trong MyXterm {now} hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.",
+}
 
 
 def strip(page):
@@ -37,12 +49,17 @@ def strip(page):
 def add(page, code, now):
     """The page (without a notice) with the notice in language `code`; `now` = the version to download today."""
     if not NEXT:
-        return page
+        text = ENGLISH_UI.get(code)
+        return _put(page, text.format(now=now.removeprefix("v"))) if text else page
     version, day = NEXT
     d = datetime.date.fromisoformat(day)
     if d.month != 12:
         raise ValueError("coming.py knows the word for December only: add the month of NEXT")
     text = TEXT[code].format(next=version, day=MONTH12[code].format(d=d.day, y=d.year), now=now.removeprefix("v"))
+    return _put(page, text)
+
+
+def _put(page, text):
     block = f'\n      <!-- coming:begin --><p class="i18n-note" role="note">{text}</p><!-- coming:end -->'
     return _START.sub(lambda m: m.group(0) + block, page, count=1)
 

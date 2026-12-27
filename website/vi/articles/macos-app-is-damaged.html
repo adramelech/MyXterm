@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>"MyXterm.app is damaged": macOS kiểm tra gì | MyXterm</title>
+  <meta name="description" content="Vì sao macOS báo ứng dụng hỏng: gói chưa niêm phong chỉ có chữ ký của linker, Gatekeeper kiểm tra gì, cách sửa và vai trò của công chứng.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/vi/articles/macos-app-is-damaged">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/macos-app-is-damaged">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/macos-app-is-damaged">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content=""MyXterm.app is damaged": what macOS checks | MyXterm">
+  <meta property="og:description" content="Vì sao macOS báo ứng dụng hỏng: gói chưa niêm phong chỉ có chữ ký của linker, Gatekeeper kiểm tra gì, cách sửa và vai trò của công chứng.">
+  <meta property="og:url" content="https://myxterm.org/vi/articles/macos-app-is-damaged">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm trên Mac: cây phiên, terminal SSH và khung Tệp (SFTP) trong một cửa sổ.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content=""MyXterm.app is damaged": what macOS checks | MyXterm">
+  <meta name="twitter:description" content="Vì sao macOS báo ứng dụng hỏng: gói chưa niêm phong chỉ có chữ ký của linker, Gatekeeper kiểm tra gì, cách sửa và vai trò của công chứng.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Bài viết về MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://myxterm.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Bài viết", "item": "https://myxterm.org/vi/articles/"}, {"@type": "ListItem", "position": 3, "name": "!\"MyXterm.app is damaged\"", "item": "https://myxterm.org/vi/articles/macos-app-is-damaged"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "\"MyXterm.app is damaged\": macOS thực sự kiểm tra gì", "description": "Vì sao macOS báo ứng dụng hỏng: gói chưa niêm phong chỉ có chữ ký của linker, Gatekeeper kiểm tra gì, cách sửa và vai trò của công chứng.", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/vi/"}, "mainEntityOfPage": "https://myxterm.org/vi/articles/macos-app-is-damaged", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics đang bật trong trình duyệt này.", "analytics_off": "Bạn đã từ chối: Google Analytics đã tắt trong trình duyệt này.", "analytics_gpc": "Trình duyệt của bạn gửi Global Privacy Control, nên Google Analytics đã tắt.", "analytics_opt_out": "Từ chối phân tích", "analytics_opt_in": "Bật lại phân tích"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/vi/">MyXterm</a>
+      <nav class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="/vi/features">Tính năng</a></li>
+          <li><a href="/vi/docs/">Tài liệu</a></li>
+          <li><a href="/vi/articles/" aria-current="true">Bài viết</a></li>
+          <li><a href="/vi/alternatives">So sánh</a></li>
+          <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/vi/roadmap">Lộ trình</a></li>
+          <li><a href="/vi/news">Tin tức</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Ngôn ngữ: Tiếng Việt VI"><span class="lang-name" lang="vi">Tiếng Việt</span><span class="lang-code" aria-hidden="true">VI</span></summary><nav aria-label="Ngôn ngữ"><a class="lang-link" href="/articles/macos-app-is-damaged" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/macos-app-is-damaged" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/macos-app-is-damaged" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/macos-app-is-damaged" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/macos-app-is-damaged" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/macos-app-is-damaged" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ja/articles/macos-app-is-damaged" hreflang="ja" lang="ja">日本語</a><a class="lang-link" href="/pt-br/articles/macos-app-is-damaged" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/macos-app-is-damaged" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/articles/macos-app-is-damaged" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/articles/macos-app-is-damaged" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/macos-app-is-damaged" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/vi/download">Tải xuống</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu chính trên thiết bị di động"><a href="/vi/features">Tính năng</a><a href="/vi/docs/">Tài liệu</a><a href="/vi/articles/">Bài viết</a><a href="/vi/alternatives">So sánh</a><a href="/vi/faq">Câu hỏi thường gặp</a><a href="/vi/roadmap">Lộ trình</a><a href="/vi/news">Tin tức</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Chủ đề: hệ thống" title="Chủ đề: hệ thống" data-label-light="Chủ đề: sáng" data-label-dark="Chủ đề: tối"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Menu và nút trong MyXterm 1.0.1 hiển thị bằng tiếng Anh. Trang này dùng tên tiếng Việt cho dễ đọc.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Trình theo dõi lỗi trên GitHub dùng tiếng Anh. Chúng tôi đọc issue bằng tiếng Anh (tiếng Nga cũng được).</p>
+      <p class="breadcrumbs"><a href="/vi/">Trang chủ</a> / <a href="/vi/articles/">Bài viết</a> / "MyXterm.app is damaged"</p>
+      <article class="doc guide">
+      <h1>"MyXterm.app is damaged": macOS thực sự kiểm tra gì</h1>
+      <p class="guide-meta">Tác giả Pavel Stegnii · Xuất bản <time datetime="2026-12-01">01/12/2026</time> · <a href="/vi/articles/">Tất cả bài viết</a></p>
+      <div class="tldr">
+        <p><strong>Tóm tắt.</strong> Không có gì trong bản tải bị hỏng. Gói ứng dụng chỉ mang chữ ký mà linker đặt vào tệp thực thi, còn tài nguyên của gói chưa bao giờ được niêm phong. <code>codesign</code> gọi đó là chữ ký không hợp lệ, và đối với tệp tải từ internet macOS gọi là <q>damaged</q>, không có cách nào để vẫn mở ứng dụng. Pull request #54 ký gói đúng cách (ad hoc) và khiến quá trình dựng thất bại nếu chữ ký không xác minh được. Giải pháp thực sự là chữ ký Developer ID và công chứng, cần tài khoản nhà phát triển Apple trả phí mà chúng tôi chưa có.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="Trên trang này"><strong>Trên trang này</strong><ul><li><a href="#symptom">Triệu chứng</a></li><li><a href="#bundle">Chữ ký gói bao phủ những gì</a></li><li><a href="#check">macOS kiểm tra gì ở lần mở đầu tiên</a></li><li><a href="#fix">Cách sửa</a></li><li><a href="#notarize">Vì sao công chứng là giải pháp thực sự</a></li><li><a href="#sources">Nguồn</a></li></ul></nav>
+
+      <h2 id="symptom">Triệu chứng</h2>
+      <p>Ngày 30 tháng 11, 2026, bản xem trước macOS tải từ trang này về một máy Mac thứ hai không mở được. macOS thông báo:</p>
+      <blockquote><p>"MyXterm.app" bị hỏng và không thể mở. Bạn nên chuyển ứng dụng vào Thùng rác.</p></blockquote>
+      <p>Không có nút Open Anyway, kể cả trong Privacy &amp; Security. Trên máy Mac dùng để dựng ứng dụng, chính ứng dụng đó mở bình thường. Sự khác biệt này là manh mối đầu tiên: máy Mac dựng ứng dụng chưa bao giờ xem đó là bản tải xuống.</p>
+
+      <h2 id="bundle">Chữ ký gói bao phủ những gì</h2>
+      <p>Ứng dụng macOS là một thư mục. Tệp thực thi nằm trong <code>Contents/MacOS</code>, bên cạnh <code>Info.plist</code>, tài nguyên và trong trường hợp của chúng tôi là một chương trình trợ giúp RDP. Gói đã ký cũng có <code>Contents/_CodeSignature/CodeResources</code>: danh sách mọi tệp khác cùng giá trị hash, được niêm phong bằng chữ ký.</p>
+      <p>Trên Apple silicon, linker gắn chữ ký ad hoc vào mọi tệp thực thi nó tạo, vì mã arm64 phải được ký mới chạy được <a class="src" href="#s-apple-dist">[3]</a>. Script dựng của chúng tôi sao chép tệp thực thi đó vào gói rồi dừng. Chữ ký của tệp thực thi yêu cầu gói bao quanh phải có tài nguyên đã niêm phong, nhưng gói lại không có.</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgm-title dgm-desc" viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgm-title">Gói ứng dụng trước và sau khi sửa</title>
+          <desc id="dgm-desc">Trước: chỉ tệp thực thi chính mang chữ ký ad hoc của linker, chương trình trợ giúp chưa ký và không có tệp CodeResources, nên tài nguyên không được niêm phong. Sau: ký chương trình trợ giúp trước, rồi ký gói, tạo CodeResources và niêm phong từng tệp.</desc>
+          <rect class="dg-prod" x="20" y="16" width="330" height="248" rx="8"/>
+          <text class="dg-prod-text" x="36" y="44">Trước</text>
+          <text class="dg-mono" x="36" y="80" data-i18n="skip">MyXterm.app/Contents/</text>
+          <text class="dg-mono" x="52" y="106" data-i18n="skip">Info.plist</text>
+          <text class="dg-mono" x="52" y="132" data-i18n="skip">MacOS/myxterm</text>
+          <text class="dg-small" x="52" y="150">chỉ có chữ ký ad hoc của linker</text>
+          <text class="dg-mono" x="52" y="178" data-i18n="skip">MacOS/myxterm-rdp-engine</text>
+          <text class="dg-small" x="52" y="196">chưa được chúng tôi ký</text>
+          <text class="dg-mono" x="52" y="224" data-i18n="skip">_CodeSignature/</text>
+          <text class="dg-small" x="52" y="242">thiếu: tài nguyên chưa niêm phong</text>
+          <rect class="dg-ok" x="370" y="16" width="330" height="248" rx="8"/>
+          <text class="dg-ok-text" x="386" y="44">Sau pull request #54</text>
+          <text class="dg-mono" x="386" y="80" data-i18n="skip">MyXterm.app/Contents/</text>
+          <text class="dg-mono" x="402" y="106" data-i18n="skip">Info.plist</text>
+          <text class="dg-mono" x="402" y="132" data-i18n="skip">MacOS/myxterm</text>
+          <text class="dg-small" x="402" y="150">ký cùng gói</text>
+          <text class="dg-mono" x="402" y="178" data-i18n="skip">MacOS/myxterm-rdp-engine</text>
+          <text class="dg-small" x="402" y="196">ký trước, ad hoc</text>
+          <text class="dg-mono" x="402" y="224" data-i18n="skip">_CodeSignature/CodeResources</text>
+          <text class="dg-small" x="402" y="242">mỗi tệp niêm phong bằng hash</text>
+        </svg>
+        <figcaption>Cùng các tệp đó, nhưng ký đúng thứ tự. Ad hoc nghĩa là ký không có chứng chỉ: chứng minh các tệp nguyên vẹn, không cho biết người đã tạo chúng.</figcaption>
+      </figure>
+      <p><code>codesign</code> báo lỗi rất rõ. Đây là thông báo về gói từ bản dựng CI <a class="src" href="#s-pr54">[1]</a>:</p>
+      <pre data-i18n="skip"><code>$ codesign --verify --deep --strict --verbose=2 MyXterm.app
+MyXterm.app: code has no resources but signature indicates they must be present</code></pre>
+
+      <h2 id="check">macOS kiểm tra gì ở lần mở đầu tiên</h2>
+      <p>Trình duyệt đánh dấu mỗi tệp tải xuống bằng thuộc tính mở rộng <code>com.apple.quarantine</code>. Lần đầu mở ứng dụng bị cách ly, Gatekeeper kiểm tra chữ ký và xem Apple đã công chứng hay chưa <a class="src" href="#s-apple-gk">[4]</a>. Các ứng dụng dựng trên máy Mac của bạn không bao giờ nhận thuộc tính này, nên ứng dụng mở được trên máy Mac dùng để dựng.</p>
+      <p>Với ứng dụng nguyên vẹn nhưng chưa công chứng, Gatekeeper báo không xác minh được nhà phát triển, và Privacy &amp; Security cung cấp Open Anyway. Với ứng dụng có chữ ký không xác minh được, Gatekeeper báo ứng dụng bị hỏng và không cung cấp lựa chọn nào. Gói của chúng tôi thuộc nhóm thứ hai: không phải vì byte nào đã thay đổi, mà vì chữ ký mô tả các tệp mà nó không niêm phong.</p>
+
+      <h2 id="fix">Cách sửa</h2>
+      <p>Pull request #54, hợp nhất ngày 30 tháng 11, 2026 <a class="src" href="#s-pr54">[1]</a>, thay đổi <code>cargo xtask bundle-macos</code>, bước lắp ráp <code>MyXterm.app</code>:</p>
+      <ol>
+        <li>Ký ad hoc chương trình trợ giúp RDP.</li>
+        <li>Ký ad hoc gói, thao tác này ký tệp thực thi chính và ghi <code>CodeResources</code>. Ký mã lồng bên trong trước, rồi gói chứa nó, theo khuyến nghị của Apple, thay vì <code>--deep</code> <a class="src" href="#s-apple-dist">[3]</a>.</li>
+        <li>Chạy <code>codesign --verify --deep --strict</code> và cho quá trình dựng thất bại nếu không vượt qua.</li>
+      </ol>
+      <p>Trên ứng dụng dựng bởi CI, sau khi ký, <code>codesign --verify</code> báo gói <q>valid on disk</q> và <q>satisfies its Designated Requirement</q>, với tài nguyên niêm phong bao phủ 4 tệp. <code>spctl</code>, công cụ truy vấn Gatekeeper, vẫn từ chối. Đó là kết quả dự kiến: ứng dụng chưa được công chứng.</p>
+      <p>Sau đó, bản tải xuống sẽ nhận cảnh báo thông thường <q>can't be verified</q> và tùy chọn Open Anyway trong Privacy &amp; Security, như mô tả tại <a href="/vi/download-macos">trang tải macOS</a>. Chúng tôi chưa tận mắt thấy hộp thoại đó với bản tải mới; cho đến lúc đó hãy coi đây là dự kiến, chưa xác nhận.</p>
+
+      <h2 id="notarize">Vì sao công chứng là giải pháp thực sự</h2>
+      <p>Chữ ký ad hoc chứng minh các tệp không thay đổi sau khi ký. Nó không cho biết người đã ký. Chữ ký Developer ID gắn ứng dụng với nhà phát triển được Apple xác minh, và công chứng bổ sung kiểm tra tự động của Apple đối với ứng dụng đã tải lên; Gatekeeper sau đó mở ứng dụng sau câu hỏi thông thường <q>downloaded from the internet</q> <a class="src" href="#s-apple-notary">[5]</a>. Cả hai đều cần tư cách thành viên Apple Developer Program có phí, nên đây là quyết định của chủ dự án. Cho đến lúc đó, bản dựng macOS được ký ad hoc và ghi rõ điều này.</p>
+
+      <h2 id="sources">Nguồn</h2>
+      <p data-i18n="fact" class="small muted">Đọc ngày 1 tháng 12, 2026. Các pull request, commit và nhật ký lab nằm trong kho mã MyXterm.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pr54">Pull request #54, <q>Bản tải ứng dụng macOS không còn bị báo hỏng</q>: <a href="https://github.com/adramelech/MyXterm/pull/54">github.com/adramelech/MyXterm/pull/54</a>, commit <a href="https://github.com/adramelech/MyXterm/commit/256a984">256a984</a></li>
+        <li id="s-changelog">Nhật ký thay đổi MyXterm, mục tải xuống macOS: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+        <li id="s-apple-dist">Tài liệu Apple Developer, tạo mã ký để phân phối trên macOS: <a href="https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac">developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac</a></li>
+        <li id="s-apple-gk">Apple Platform Security, Gatekeeper và bảo vệ runtime trên macOS: <a href="https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web">support.apple.com/guide/security/sec5599b66df</a></li>
+        <li id="s-apple-notary">Tài liệu Apple Developer, công chứng phần mềm macOS trước khi phân phối: <a href="https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution">developer.apple.com/documentation/security/notarizing-macos-software-before-distribution</a></li>
+      </ol>
+      <p class="updated">Cập nhật lần cuối <time datetime="2026-12-01">01/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Mãi mãi miễn phí và mã nguồn mở. Không có tài khoản. Không thu thập dữ liệu đo từ xa.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Trang web">
+          <h2 class="footer-h">Trang web</h2>
+          <ul>
+            <li><a href="/vi/download">Tải xuống</a></li>
+            <li><a href="/vi/features">Tính năng</a></li>
+            <li><a href="/vi/docs/">Tài liệu</a></li>
+            <li><a href="/vi/alternatives">So sánh</a></li>
+            <li><a href="/vi/free">Miễn phí mãi mãi</a></li>
+            <li><a href="/vi/mobaxterm-alternative">Phần mềm thay thế MobaXterm</a></li>
+            <li><a href="/vi/articles/mobaxterm-for-mac">MobaXterm cho Mac: so sánh các phần mềm thay thế</a></li>
+            <li><a href="/vi/docs/guides/">Hướng dẫn</a></li>
+            <li><a href="/vi/articles/">Bài viết</a></li>
+            <li><a href="/vi/faq">Câu hỏi thường gặp</a></li>
+            <li><a href="/vi/news">Tin tức</a></li>
+            <li><a href="/vi/docs/changelog">Ghi chú phát hành</a></li>
+            <li><a href="/vi/roadmap">Lộ trình</a></li>
+            <li><a href="/vi/docs/security">Bảo mật</a></li>
+            <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Kho mã nguồn</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Thảo luận</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Ngôn ngữ">
+          <h2 class="footer-h">Ngôn ngữ</h2>
+          <ul><li><a href="/articles/macos-app-is-damaged" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/macos-app-is-damaged" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/macos-app-is-damaged" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/macos-app-is-damaged" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/macos-app-is-damaged" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/macos-app-is-damaged" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/articles/macos-app-is-damaged" hreflang="ja" lang="ja">日本語</a></li><li><a href="/pt-br/articles/macos-app-is-damaged" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/macos-app-is-damaged" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/articles/macos-app-is-damaged" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/articles/macos-app-is-damaged" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/articles/macos-app-is-damaged" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/zh-cn/articles/macos-app-is-damaged" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Bản dịch này chưa được người bản ngữ kiểm tra. Hãy giúp cải thiện bản dịch trên GitHub: <a href="/vi/docs/contributing#translations">Cách giúp dịch</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
+      <p>Apple, macOS, Gatekeeper và Xcode là nhãn hiệu của Apple Inc.</p>
+      <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-01">01/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>
