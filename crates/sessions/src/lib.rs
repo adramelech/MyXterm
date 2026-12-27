@@ -1930,8 +1930,9 @@ pub enum Op {
         sign_in: Option<FolderSignIn>,
     },
     /// The person agreed that these sessions take what was offered ([`Store::offer`], [`Store::offers`]). Refused as a
-    /// whole when anything of it has changed since it was shown.
-    Agree(Vec<Offer>),
+    /// whole when anything of it has changed since it was shown, or when a PROD session is in it and `prod` doesn't say that
+    /// the person chose it by name.
+    Agree { offers: Vec<Offer>, prod: bool },
     /// Several operations as one: one write and one undo (a multi-selection move). If any part is refused,
     /// nothing changes.
     Batch(Vec<Op>),
@@ -2115,6 +2116,12 @@ impl Store {
     /// Adds a session (a fresh id is assigned) and saves. Returns the id. A copy of a team's session is the person's own;
     /// of one that must ask before it connects there is no copy, or the copy would connect without the question (TEAM-001).
     pub fn add(&mut self, mut entry: Entry) -> Result<String, Error> {
+        // SESS-002: only a copy of the session as it is now has an agreement ([`Store::duplicate`]).
+        entry.agreed = None;
+        self.add_as_is(entry)
+    }
+
+    fn add_as_is(&mut self, mut entry: Entry) -> Result<String, Error> {
         self.writable()?;
         if entry.team.take().is_some_and(|m| m.ask != Ask::No) {
             let why = "Open this session of the team once before you copy it.";
@@ -2232,6 +2239,8 @@ impl Store {
         let Some(slot) = self.entries.iter_mut().find(|e| e.id == entry.id) else {
             return Ok(false);
         };
+        // SESS-002: `entry` may be a copy from before the agreement ended or was given (review R2, M1).
+        entry.agreed.clone_from(&slot.agreed);
         let old = std::mem::replace(
             slot,
             Entry {
@@ -2261,6 +2270,7 @@ impl Store {
             if let Some(mut e) = new.remove(&slot.id) {
                 web_host_from_url(&mut e);
                 e.origin = Origin::Saved;
+                e.agreed = slot.agreed.take();
                 *slot = e;
                 n += 1;
             }
@@ -2336,7 +2346,7 @@ impl Store {
             return Ok(None);
         };
         e.name = format!("{} (copy)", e.name);
-        self.add(e).map(Some)
+        self.add_as_is(e).map(Some)
     }
 
     /// The icon set on the folder at `path` (issue #343), if it is one this build draws.
@@ -2883,7 +2893,10 @@ impl Store {
                 self.sign_ins.sort_by(|a, b| a.0.cmp(&b.0));
                 true
             }
-            Op::Agree(offers) => {
+            Op::Agree { offers, prod } => {
+                if !prod && offers.iter().any(|o| o.prod) {
+                    return invalid("A PROD session has to be chosen by name.");
+                }
                 self.sign_ins.sort_by(|a, b| a.0.cmp(&b.0));
                 let tree = folder_sign_in::Tree::new(&self.entries, &self.sign_ins);
                 let mut new = std::collections::HashMap::new();
@@ -2939,14 +2952,19 @@ impl Store {
             &mut folders,
             &entries,
         );
+        // A folder of an old name made since then has sessions that never had its sign-in (as in `restore_in_memory`).
+        let mut back = undo.sign_ins.clone();
+        back.retain(|(p, _)| {
+            folder_sign_in::exists(p, &undo.after.1, &undo.after.0)
+                || !folder_sign_in::exists(p, &self.folders, &self.entries)
+        });
         let sign_ins = folder_sign_in::merge(
-            &undo.after.3,
-            &undo.sign_ins,
-            &self.sign_ins,
-            |p| {
-                folder_sign_in::exists(p, &undo.after.1, &undo.after.0)
-                    && !folder_sign_in::exists(p, &self.folders, &self.entries)
-            },
+            [&undo.after.3, &back, &self.sign_ins],
+            [
+                (&undo.after.1, &undo.after.0),
+                (&undo.folders, &undo.entries),
+                (&self.folders, &self.entries),
+            ],
             &mut folders,
             &entries,
         )
@@ -3042,13 +3060,12 @@ impl Store {
                     let looks =
                         merge_looks(&self.base.2, &self.looks, t_looks, &mut folders, &entries);
                     let sign_ins = folder_sign_in::merge(
-                        &self.base.3,
-                        &self.sign_ins,
-                        t_sign_ins,
-                        |p| {
-                            folder_sign_in::exists(p, &self.base.1, &self.base.0)
-                                && !folder_sign_in::exists(p, t_folders, t_entries)
-                        },
+                        [&self.base.3, &self.sign_ins, t_sign_ins],
+                        [
+                            (&self.base.1, &self.base.0),
+                            (&self.folders, &self.entries),
+                            (t_folders, t_entries),
+                        ],
                         &mut folders,
                         &entries,
                     )

@@ -334,8 +334,10 @@ pub(crate) fn resolve<'a>(
     sign_ins: &[(Vec<String>, FolderSignIn)],
     by_id: impl Fn(&str) -> Option<&'a Entry>,
 ) -> Resolved {
+    // "Ask each time" is stronger than a login of its own.
+    let asks = e.kind == Kind::Ssh && e.ssh.ask_sign_in;
     let mut out = Resolved {
-        credential: e.credential.clone(),
+        credential: e.credential.clone().filter(|_| !asks),
         remote_command: e.ssh.remote_command.clone(),
         ..Resolved::default()
     };
@@ -523,17 +525,17 @@ pub(crate) fn exists(p: &[String], folders: &[Vec<String>], entries: &[Entry]) -
     (folders.iter().chain(entries.iter().map(|e| &e.folder))).any(|f| f.starts_with(p))
 }
 
-/// Three-way merge, one value per folder. `gone`: the folder was in the common base and isn't in `theirs`. `Err`: the
-/// folders whose setting was changed on both sides, or changed here and gone there. The setting itself makes a record for
-/// a folder that only its sessions named, so without `gone` it would bring the old name back, empty and with a login.
+/// Three-way merge of base, ours and theirs, one value per folder. `trees` are the folders and sessions of the same three.
+/// `Err`: the folders whose setting was changed on both sides, or changed on one and gone on the other. The setting itself
+/// makes a record for a folder that only its sessions named, so it would otherwise bring the old name back, empty and with
+/// a login.
 pub(crate) fn merge(
-    base: &SignIns,
-    ours: &SignIns,
-    theirs: &SignIns,
-    gone: impl Fn(&[String]) -> bool,
+    [base, ours, theirs]: [&SignIns; 3],
+    trees: [(&[Vec<String>], &[Entry]); 3],
     folders: &mut Vec<Vec<String>>,
     entries: &[Entry],
 ) -> Result<SignIns, Vec<Vec<String>>> {
+    let there = |i: usize, p: &[String]| exists(p, trees[i].0, trees[i].1);
     let paths: std::collections::BTreeSet<&Vec<String>> = [base, ours, theirs]
         .into_iter()
         .flatten()
@@ -551,7 +553,13 @@ pub(crate) fn merge(
             continue;
         };
         let Some(value) = value else { continue };
-        if o != b && o != t && gone(p) {
+        // Where the value comes from, and the side that may have lost the folder.
+        let lost = match (o == b, t == b) {
+            (false, true) => !there(2, p),
+            (true, false) => !there(1, p),
+            _ => false,
+        };
+        if lost && there(0, p) {
             clash.push(p.clone());
             continue;
         }

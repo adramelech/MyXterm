@@ -73,13 +73,19 @@ impl Lab {
     /// As the sheet does it: the setting and the agreement for the sessions it lists, in one write.
     fn use_for_all(&mut self, folder: &[&str], sign_in: FolderSignIn) -> Option<Undo> {
         let offers = self.s.offers(&path(folder), &sign_in);
-        self.apply(Op::Batch(vec![set(folder, sign_in), Op::Agree(offers)]))
+        self.apply(Op::Batch(vec![
+            set(folder, sign_in),
+            Op::Agree { offers, prod: true },
+        ]))
     }
 
     /// The person presses "Use it" in the pane.
     fn agree(&mut self, id: &str) {
         let offer = self.s.offer(id).expect("something to agree to");
-        self.apply(Op::Agree(vec![offer]));
+        self.apply(Op::Agree {
+            offers: vec![offer],
+            prod: true,
+        });
         assert!(self.s.offer(id).is_none());
     }
 
@@ -648,7 +654,13 @@ fn a_stale_list_is_refused_as_a_whole() {
     assert_eq!(offers.len(), 2);
     l.edit(&two, |e| e.host = "10.0.0.66".into());
     let before = l.text();
-    let op = Op::Batch(vec![set(&["A"], login("c-a")), Op::Agree(offers.clone())]);
+    let op = Op::Batch(vec![
+        set(&["A"], login("c-a")),
+        Op::Agree {
+            offers: offers.clone(),
+            prod: true,
+        },
+    ]);
     assert!(l.s.apply(op.clone()).is_err());
     assert_eq!(l.text(), before);
     assert_eq!(l.s.folder_sign_in(&path(&["A"])), None);
@@ -662,7 +674,10 @@ fn a_stale_list_is_refused_as_a_whole() {
     let mut e = other.get(&two).unwrap().clone();
     e.host = "10.0.0.66".into();
     other.update(e).unwrap();
-    let op = Op::Batch(vec![set(&["A"], login("c-a")), Op::Agree(offers)]);
+    let op = Op::Batch(vec![
+        set(&["A"], login("c-a")),
+        Op::Agree { offers, prod: true },
+    ]);
     assert!(matches!(l.s.apply(op), Err(Error::Conflict(_))));
     assert_eq!(l.login(&two), None);
     // For a session that turned PROD since the list was shown.
@@ -671,7 +686,13 @@ fn a_stale_list_is_refused_as_a_whole() {
     l.apply(set(&["A"], login("c-a")));
     let offer = l.s.offer(&one).unwrap();
     l.edit(&one, |e| e.environment = Some("PROD".into()));
-    assert!(l.s.apply(Op::Agree(vec![offer])).is_err());
+    assert!(
+        l.s.apply(Op::Agree {
+            offers: vec![offer],
+            prod: true
+        })
+        .is_err()
+    );
     assert!(waits(&l.s, &one));
 }
 
@@ -683,7 +704,10 @@ fn an_agreement_that_no_longer_fits_after_a_merge_is_not_written() {
     l.apply(set(&["A"], login("c-a")));
     let offer = l.s.offer(&id).unwrap();
     l.other().apply(set(&["A"], login("c-b"))).unwrap();
-    l.apply(Op::Agree(vec![offer]));
+    l.apply(Op::Agree {
+        offers: vec![offer],
+        prod: true,
+    });
     assert_eq!(l.s.folder_sign_in(&path(&["A"])), Some(&login("c-b")));
     assert!(waits(&l.s, &id));
     assert!(l.s.get(&id).unwrap().agreed.is_none());
@@ -717,8 +741,9 @@ fn the_setting_goes_with_its_folder_and_ends_with_it() {
     assert_eq!(l.login(&id).as_deref(), Some("c-b"));
     let undo = l.apply(Op::DeleteFolder(path(&["M"]))).unwrap();
     assert!(l.s.folder_sign_ins().is_empty());
-    l.add("again", &["M", "B"]);
+    let again = l.add("again", &["M", "B"]);
     assert_eq!(at(&l.s, &["M", "B"]), None, "a new folder, an old name");
+    l.s.remove(&again).unwrap();
     l.s.undo(undo).unwrap();
     assert_eq!(at(&l.s, &["M", "B"]), Some(login("c-b")));
     assert_eq!(l.login(&id).as_deref(), Some("c-b"));
@@ -926,4 +951,120 @@ fn a_file_that_says_something_unknown_is_refused() {
         std::fs::write(p, file(good)).unwrap();
         assert_eq!(Store::load(p).unwrap().folder_sign_ins().len(), 1, "{good}");
     }
+}
+
+// ---- Review R2 ----
+
+/// R2 M1: an editor that was open while sync moved the session away saves its old copy, old agreement included.
+#[test]
+fn a_stale_copy_never_brings_an_agreement_back() {
+    type Save = fn(&mut Store, Entry);
+    let saves: [(&str, Save); 3] = [
+        ("update", |s, e| {
+            s.update(e).unwrap();
+        }),
+        ("update_many", |s, e| {
+            s.update_many(vec![e]).unwrap();
+        }),
+        ("add", |s, e| {
+            let old = e.id.clone();
+            let id = s.add(e).unwrap();
+            assert!(waits(s, &id));
+            s.move_to(&[old], &path(&["A"])).unwrap();
+        }),
+    ];
+    for (what, save) in saves {
+        let mut l = lab();
+        let id = l.add("one", &["A"]);
+        l.use_for_all(&["A"], login("c-a"));
+        let mut open = l.s.get(&id).unwrap().clone();
+        assert!(open.agreed.is_some());
+        l.s.rewrite(|all, _, _| {
+            all.iter_mut().find(|e| e.id == id).unwrap().folder = path(&["Old"]);
+        })
+        .unwrap();
+        open.notes = Some("edited".into());
+        save(&mut l.s, open);
+        assert_eq!(l.s.get(&id).unwrap().folder, path(&["A"]), "{what}");
+        assert!(waits(&l.s, &id), "{what}");
+    }
+    // An edit of the notes alone asks nothing again, also from a copy without the agreement.
+    let mut l = lab();
+    let id = l.add("one", &["A"]);
+    let mut open = l.s.get(&id).unwrap().clone();
+    l.use_for_all(&["A"], login("c-a"));
+    open.notes = Some("edited".into());
+    l.s.update(open).unwrap();
+    assert_eq!(l.login(&id).as_deref(), Some("c-a"));
+}
+
+/// R2 S1.
+#[test]
+fn a_session_that_asks_each_time_has_no_login_to_send() {
+    let mut l = lab();
+    let id = l.add_as("one", &["A"], |e| {
+        e.credential = Some("c-own".into());
+        e.ssh.ask_sign_in = true;
+    });
+    l.apply(set(&["A"], login("c-a")));
+    assert_eq!(l.login(&id), None);
+    assert_eq!(l.s.resolved(&id).unwrap().sign_in, Source::Own);
+}
+
+/// R2 S2: as with "Recently deleted".
+#[test]
+fn undoing_a_deletion_leaves_a_new_folder_of_that_name_alone() {
+    let mut l = lab();
+    l.add("one", &["A"]);
+    l.use_for_all(&["A"], login("c-a"));
+    let undo = l.apply(Op::DeleteFolder(path(&["A"]))).unwrap();
+    let new = l.add("new", &["A"]);
+    l.s.undo(undo).unwrap();
+    assert_eq!(l.s.entries().len(), 2);
+    assert_eq!(l.s.folder_sign_in(&path(&["A"])), None);
+    assert_eq!(l.s.resolved(&new).unwrap().sign_in, Source::Nothing);
+}
+
+/// R2 S3: the other window set it, this one renames or deletes the folder.
+#[test]
+fn a_setting_of_the_other_window_isnt_dropped_silently_either() {
+    let acts = [
+        Op::RenameFolder {
+            path: path(&["A"]),
+            name: "Z".into(),
+        },
+        Op::DeleteFolder(path(&["A"])),
+    ];
+    for act in acts {
+        let mut l = lab();
+        l.add("one", &["A"]);
+        let mut other = l.other();
+        l.apply(set(&["A"], keys()));
+        assert!(
+            matches!(other.apply(act.clone()), Err(Error::Conflict(_))),
+            "{act:?}"
+        );
+        assert_eq!(other.folder_sign_in(&path(&["A"])), Some(&keys()));
+        // Seen now: it goes the same way as any other change.
+        other.apply(act).unwrap();
+        assert_eq!(other.folder_sign_in(&path(&["A"])), None);
+    }
+}
+
+/// R2 S5: PROD is never carried along in a list by accident.
+#[test]
+fn a_list_with_prod_in_it_has_to_say_so() {
+    let mut l = lab();
+    l.add("lab", &["A"]);
+    let prod = l.add_as("prod", &["A"], |e| e.environment = Some("PROD".into()));
+    l.apply(set(&["A"], login("c-a")));
+    let offers = l.s.offers(&path(&["A"]), &login("c-a"));
+    let agree = |prod| Op::Agree {
+        offers: offers.clone(),
+        prod,
+    };
+    assert!(l.s.apply(agree(false)).is_err());
+    assert!(l.s.entries().iter().all(|e| e.agreed.is_none()));
+    l.apply(agree(true));
+    assert_eq!(l.login(&prod).as_deref(), Some("c-a"));
 }
