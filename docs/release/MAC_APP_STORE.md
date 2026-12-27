@@ -95,9 +95,9 @@ GitHub > Actions > *mac-app-store* > Run workflow.
 - With a version (`1.0.0`) and "upload": the same, then signed, checked by Apple and sent to App Store Connect. After some
   minutes it is under TestFlight there. **Handing it to App Review is always a separate click of yours in App Store Connect.**
 
-The check on macOS 27 needs a machine that GitHub has few of; it can wait for hours, and the package waits with it. If it takes
-too long, cancel the run and start it again with "Don't wait for the check on macOS 27". The run then says "macOS 27: not
-verified", and so must the notes of that build.
+The check on macOS 27 needs a machine that GitHub has few of: on 27 December it got one after half an hour, on the second try. It can
+wait for hours, and the package waits with it. If it takes too long, cancel the run and start it again with "Don't wait for the check on
+macOS 27". The run then says "macOS 27: not verified", and so must the notes of that build.
 
 Each upload then waits under TestFlight with "Missing Compliance" until the encryption question (section 6) is answered there. An
 upload that went through can't be repeated by running only its last job again: Apple takes a build number once. Start a new run.
@@ -277,7 +277,8 @@ again.
 - **Both editions in Applications** have the same name, `MyXterm.app`. To be tried once: which one stays, and what the page has to say.
 - **Local Network**: macOS asked nothing in the hand test, whose servers were reached through a router. A server in the same network
   still has to be tried, once with the answer No.
-- **macOS 27**: the workflow runs the self-check on GitHub's image `xcode-27` (macOS 27.0.1). No machine has taken the job yet: **not verified**.
+- **macOS 27**: the workflow runs the self-check on GitHub's image `xcode-27` (macOS 27.0.1). It passed there on 2026-12-27, with the scan for
+  private names (run 52176484847, commit 806360fd2). Nobody has used the app on macOS 27 by hand.
 - **"Data Not Collected"**: only after a network capture of the finished build.
 - **The page on the site** is written, not published and not read by a native speaker. **The demo server** doesn't exist yet.
 - **AI agent bridge**: not in the build. The socket problem that stopped it is solved, the bridge itself is not tried in the sandbox.
