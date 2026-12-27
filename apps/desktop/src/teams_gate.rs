@@ -137,7 +137,7 @@ mod tests {
     fn identity(team: bool) -> Identity {
         let mut t = crate::connect::parse("ssh db1").expect("target");
         t.team = team;
-        t.options.engine = myxterm_sessions::Engine::System;
+        t.options.engine = Some(myxterm_sessions::Engine::System);
         t.options.forwards = vec![myxterm_sessions::SessionForward {
             kind: myxterm_sessions::ForwardKind::Dynamic,
             bind: "127.0.0.1".into(),

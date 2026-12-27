@@ -15469,7 +15469,7 @@ mod tests {
         ] {
             let mut e = e.clone();
             // Only the built-in engine signs in at a proxy.
-            e.ssh.engine = myxterm_sessions::Engine::Builtin;
+            e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
             e.ssh.proxy = Some(proxy(kind));
             assert!(moved_from(&e, &target), "{kind:?}");
             let through = target_of(&e).expect("target");
@@ -15563,7 +15563,7 @@ mod tests {
     #[test]
     fn an_invalid_proxy_session_never_opens_directly() {
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = myxterm_sessions::Engine::System;
+        e.ssh.engine = Some(myxterm_sessions::Engine::System);
         let bad_proxy = |e: &mut Entry| {
             e.ssh.proxy = Some(myxterm_sessions::Proxy {
                 kind: myxterm_sessions::ProxyKind::Socks5,
@@ -22831,7 +22831,7 @@ mod forward_controls_ui_tests {
                 environment: Some(env.into()),
                 ..Entry::default()
             };
-            e.ssh.engine = myxterm_sessions::Engine::Builtin;
+            e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
             e.ssh.forwards = vec![lan_rule()];
             store.add(e).expect("add")
         };
@@ -22867,7 +22867,7 @@ mod forward_controls_ui_tests {
             port: Some(22),
             ..Default::default()
         };
-        t.options.engine = myxterm_sessions::Engine::Builtin;
+        t.options.engine = Some(myxterm_sessions::Engine::Builtin);
         let view = TerminalView::open_stream(spec, Identity::Ssh(t), cx).expect("view");
         let (control, probe) = ForwardControl::probe(5);
         view.update(cx, |v, _| {

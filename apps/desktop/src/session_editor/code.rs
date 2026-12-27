@@ -423,7 +423,7 @@ mod tests {
     fn a_code_is_bound_to_what_is_shown_child(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let mut e = myxterm_sessions::entry("gate", "gate.example", Some("ops"), None);
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         let (ed, cx) = cx.add_window_view(|window, cx| {
             SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
         });

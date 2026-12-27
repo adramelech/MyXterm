@@ -938,7 +938,7 @@ impl TunnelsView {
                     .hover(|s| s.bg(c(color::HOVER)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         let engine = this.sessions.iter().find(|e| e.id == id).map(|e| {
-                            match e.ssh.engine.here() {
+                            match e.ssh.engine() {
                                 myxterm_sessions::Engine::Builtin => Engine::Builtin,
                                 myxterm_sessions::Engine::System => Engine::System,
                             }
@@ -1127,7 +1127,7 @@ impl TunnelsView {
             .session
             .as_deref()
             .and_then(|id| self.sessions.iter().find(|e| e.id == id))
-            .is_some_and(|e| e.ssh.engine.here() == myxterm_sessions::Engine::System);
+            .is_some_and(|e| e.ssh.engine() == myxterm_sessions::Engine::System);
         if f.engine == Engine::Builtin && system_session {
             d = d.child(row(
                 "",

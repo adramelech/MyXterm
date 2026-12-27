@@ -11308,7 +11308,7 @@ mod type_ahead_tests {
                 let Identity::Ssh(target) = &mut t.identity else {
                     panic!("ssh")
                 };
-                target.options.engine = myxterm_sessions::Engine::Builtin;
+                target.options.engine = Some(myxterm_sessions::Engine::Builtin);
                 cx.notify();
             });
             assert_eq!(drawn(cx), [true, false], "connecting");

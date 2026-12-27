@@ -583,7 +583,7 @@ fn a_reconnect_stays_in_the_container() {
         &Identity::Ssh(again.clone()),
         &Identity::Ssh(inside.clone())
     ));
-    again.options.engine = myxterm_sessions::Engine::Builtin;
+    again.options.engine = Some(myxterm_sessions::Engine::Builtin);
     let command = again.builtin(Some("me")).expect("target").command;
     assert_eq!(command, Some(nginx(What::Shell).command()));
     // A tmux tab stays in its tmux session (SSH-108).

@@ -572,7 +572,7 @@ mod tests {
             environment: environment.map(str::to_string),
             ..Entry::default()
         };
-        e.ssh.engine = myxterm_sessions::Engine::Builtin;
+        e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
         e.ssh.ask_sign_in = true;
         ws.update(cx, |ws, _| {
             ws.store.as_mut().expect("store").add(e).expect("add")

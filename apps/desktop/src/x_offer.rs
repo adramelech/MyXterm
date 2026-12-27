@@ -236,7 +236,7 @@ mod tests {
                 let Identity::Ssh(s) = &mut t.identity else {
                     panic!("ssh")
                 };
-                s.options.engine = myxterm_sessions::Engine::System;
+                s.options.engine = Some(myxterm_sessions::Engine::System);
                 s.options.x11 = x11;
                 t.look_for_x_server(cx);
             });

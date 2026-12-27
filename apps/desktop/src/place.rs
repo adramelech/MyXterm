@@ -110,7 +110,7 @@ impl<'a> Via<'a> {
 pub(crate) fn of(e: &Entry) -> String {
     let port = e.port.or(match e.kind {
         // The system's ssh takes the port from ~/.ssh/config then.
-        Kind::Ssh if e.ssh.engine == Engine::System => None,
+        Kind::Ssh if e.ssh.engine() == Engine::System => None,
         Kind::Mosh => None,
         Kind::Ssh => Some(22),
         Kind::Rdp => Some(myxterm_sessions::RDP_PORT),
@@ -236,7 +236,7 @@ mod tests {
         // Only the system's ssh reads another port from ~/.ssh/config.
         for (engine, same) in [(Engine::Builtin, true), (Engine::System, false)] {
             let mut e = e.clone();
-            e.ssh.engine = engine;
+            e.ssh.engine = Some(engine);
             let without = of(&e);
             e.port = Some(22);
             assert_eq!(of(&e) == without, same, "{engine:?}");

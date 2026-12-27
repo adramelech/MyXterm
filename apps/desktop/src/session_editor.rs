@@ -2113,7 +2113,7 @@ impl SessionEditor {
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
             no_monitor: base.ssh.no_monitor,
-            engine: base.ssh.engine.here(),
+            engine: base.ssh.engine(),
             legacy: base.ssh.legacy,
             files_auto: base.files_auto,
             favorite: base.favorite,
@@ -2817,7 +2817,7 @@ impl SessionEditor {
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
                 e.ssh.ask_sign_in = self.ask_sign_in;
                 e.ssh.no_monitor = self.no_monitor;
-                e.ssh.engine = e.ssh.engine.saved_as(self.engine);
+                e.ssh.choose_engine(self.engine);
                 e.ssh.legacy = self.legacy;
                 e.files_auto = self.files_auto;
                 e.ssh.certificate_file = none_if_empty(self.text(&self.certificate, cx));
@@ -9857,7 +9857,7 @@ mod env_custom_ui_tests {
     /// keeps its engine: a shared folder brings it back there. A choice made in the form is saved.
     #[gpui::test]
     fn saving_a_session_keeps_the_engine_it_came_with(cx: &mut TestAppContext) {
-        for saved in [Engine::System, Engine::Builtin] {
+        for saved in [None, Some(Engine::System), Some(Engine::Builtin)] {
             let mut e = myxterm_sessions::entry("web", "192.0.2.10", Some("ops"), None);
             e.ssh.engine = saved;
             let (ed, cx) = cx.add_window_view(|window, cx| {
@@ -9867,12 +9867,12 @@ mod env_custom_ui_tests {
                 |cx: &mut VisualTestContext| cx.update(|_, cx| ed.read(cx).build(cx)).expect("ok");
             assert_eq!(build(cx).ssh.engine, saved);
             if !crate::edition::STORE {
-                let other = match saved {
+                let other = match e.ssh.engine() {
                     Engine::System => Engine::Builtin,
                     Engine::Builtin => Engine::System,
                 };
                 ed.update(cx, |e, _| e.engine = other);
-                assert_eq!(build(cx).ssh.engine, other);
+                assert_eq!(build(cx).ssh.engine, Some(other));
             }
         }
     }
@@ -9884,7 +9884,7 @@ mod env_custom_ui_tests {
         use myxterm_sessions::OwnXServer::{Full, Limited};
         let mut e = myxterm_sessions::entry("web", "192.0.2.10", Some("ops"), None);
         (e.ssh.x11, e.ssh.x11_trusted) = (true, true);
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         let (ed, cx) = cx.add_window_view(|window, cx| {
             SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
         });

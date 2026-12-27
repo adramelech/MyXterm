@@ -801,11 +801,11 @@ mod tests {
             ..Default::default()
         };
         // Explicit either way: the platform default differs (built-in on Windows).
-        t.options.engine = if builtin {
+        t.options.engine = Some(if builtin {
             Engine::Builtin
         } else {
             Engine::System
-        };
+        });
         t
     }
 
@@ -819,7 +819,7 @@ mod tests {
             kind,
             ..Default::default()
         };
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         e
     }
 
@@ -1117,7 +1117,7 @@ mod tests {
             other => panic!("expected a built-in-engine relaunch, got {other:?}"),
         }
         let mut e = entry(Kind::Ssh, "db1.example");
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         let saved = plan(
             &current,
             Some("s-1"),

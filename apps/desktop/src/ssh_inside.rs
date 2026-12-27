@@ -76,7 +76,7 @@ mod tests {
             ..Entry::default()
         };
         // Whatever the session asks for: there is one engine here.
-        v.ssh.engine = myxterm_sessions::Engine::System;
+        v.ssh.engine = Some(myxterm_sessions::Engine::System);
         let way = made(&v, &[]).expect("a way");
         let mut child = open(&way, "[::1]", 5900).expect("started");
         let mut said = String::new();

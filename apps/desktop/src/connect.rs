@@ -1432,7 +1432,7 @@ impl SshTarget {
     }
 
     pub fn is_builtin(&self) -> bool {
-        self.options.engine.here() == myxterm_sessions::Engine::Builtin
+        self.options.engine() == myxterm_sessions::Engine::Builtin
     }
 
     /// The built-in engine's view of this target: explicit hops, keys and known_hosts; no `~/.ssh/config`.
@@ -2020,7 +2020,7 @@ mod tests {
     fn system_engine_proxy_is_one_proxycommand_of_safe_words() {
         use myxterm_sessions::{Engine, ProxyKind};
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         e.ssh.proxy = Some(proxy(ProxyKind::Socks5));
         let t = from_entry(&e).expect("valid");
         let v = t.proxy_option().unwrap().unwrap();
@@ -2118,7 +2118,7 @@ mod tests {
             "%h:%p %r 100%%",
         ];
         let mut e = myxterm_sessions::entry("db", "db.example", Some(r"CORP\ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         e.ssh.proxy_command = std::iter::once("/usr/bin/prog")
             .chain(hostile)
             .map(String::from)
@@ -2185,7 +2185,7 @@ mod tests {
     fn system_engine_never_lets_a_jump_host_replace_the_proxy() {
         use myxterm_sessions::{Engine, ProxyKind};
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         e.ssh.proxy = Some(proxy(ProxyKind::Socks5));
         let t = from_entry(&e).expect("valid");
         if let Some(g) = ssh_g(&t.command().args) {
@@ -2212,7 +2212,7 @@ mod tests {
         .unwrap();
         raw.jump = Some("bastion.example".into());
         raw.options.proxy = Some(proxy(ProxyKind::Http));
-        raw.options.engine = Engine::System;
+        raw.options.engine = Some(Engine::System);
         let args = raw.command().args;
         assert!(!args.iter().any(|a| a == "-J"), "{args:?}");
         assert!(
@@ -2234,7 +2234,7 @@ mod tests {
     fn the_built_in_engine_carries_a_proxy_and_jump_hosts() {
         use myxterm_sessions::{Engine, ProxyKind};
         let mut b = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        b.ssh.engine = Engine::Builtin;
+        b.ssh.engine = Some(Engine::Builtin);
         b.jump = Some("ops@bastion.example".into());
         b.ssh.proxy = Some(proxy(ProxyKind::Socks5));
         assert!(
@@ -2255,7 +2255,7 @@ mod tests {
     fn variables_go_to_both_engines() {
         use myxterm_sessions::Engine;
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         let plain = from_entry(&e).unwrap();
         assert!(!plain.command().args.iter().any(|a| a.starts_with("SetEnv")));
         e.ssh.env = vec!["LANG=de_DE.UTF-8".into(), "A=x y".into()];
@@ -2272,11 +2272,11 @@ mod tests {
             assert_ne!(path(&plain.command().args), path(&args));
         }
         for bad in ["A=a\"b", "A=a\\b", "A=%h", "A=${HOME}"] {
-            e.ssh.engine = Engine::System;
+            e.ssh.engine = Some(Engine::System);
             e.ssh.env = vec![bad.into()];
             // The system client's limits; the App Store edition never uses that one.
             assert_eq!(from_entry(&e).is_err(), !crate::edition::STORE, "{bad}");
-            e.ssh.engine = Engine::Builtin;
+            e.ssh.engine = Some(Engine::Builtin);
             let b = from_entry(&e).unwrap().builtin(Some("me")).unwrap();
             assert_eq!(b.env, [("A".to_string(), bad[2..].to_string())]);
         }
@@ -2298,7 +2298,7 @@ mod tests {
                 .expect("control path")
         };
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         let direct = path(&from_entry(&e).unwrap());
         assert!(direct.ends_with("/%C"), "{direct}");
         e.ssh.proxy = Some(proxy(ProxyKind::Socks5));
@@ -2354,7 +2354,7 @@ mod tests {
     fn builtin_engine_maps_the_proxy() {
         use myxterm_sessions::{Engine, ProxyKind};
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         e.ssh.proxy = Some(proxy(ProxyKind::Http));
         let b = from_entry(&e).unwrap().builtin(Some("me")).unwrap();
         match &b.proxy {

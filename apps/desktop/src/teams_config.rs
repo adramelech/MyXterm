@@ -72,7 +72,7 @@ fn ask(ssh: &str, host: &str, config: Option<&str>, until: Instant) -> Option<Re
 fn names(e: &Entry) -> Vec<String> {
     let mut out = Vec::new();
     let reads = match e.kind {
-        Kind::Ssh => e.ssh.engine.here() == Engine::System,
+        Kind::Ssh => e.ssh.engine() == Engine::System,
         // The App Store edition has no Mosh and starts no ssh.
         Kind::Mosh => !crate::edition::STORE,
         Kind::Telnet
@@ -243,7 +243,7 @@ mod tests {
             name: "db".into(),
             host: host.into(),
             ssh: myxterm_sessions::SshOptions {
-                engine: Engine::System,
+                engine: Some(Engine::System),
                 ..Default::default()
             },
             ..Entry::default()
@@ -353,7 +353,7 @@ mod tests {
         assert!(names(&rdp).is_empty());
         // The built-in engine reads no config.
         let mut own = session("db1");
-        own.ssh.engine = Engine::Builtin;
+        own.ssh.engine = Some(Engine::Builtin);
         assert!(names(&own).is_empty());
         // The App Store edition has only that one, whatever the session says.
         assert_eq!(names(&session("db1")).is_empty(), crate::edition::STORE);

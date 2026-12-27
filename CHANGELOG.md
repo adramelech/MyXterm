@@ -16,6 +16,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
+- The SSH engine chosen for a session (MyXterm's own or the system's) stays in the sessions file also where it is the default of this computer. Before, a file taken from Windows to a Mac or back could lose that choice.
 - SSH to very old servers with an RSA key: with "SHA-1 signatures with my RSA key (ssh-rsa)" switched on, a server that doesn't say which signatures it accepts (OpenSSH before 7.2) now gets the SHA-1 signature. Before, the switch had no effect there and the key was refused. Without the switch nothing changes, and the message now names it (BUG-310, issue #501).
 - Windows: when MyXterm runs as administrator, which is always so with User Account Control off, the Updates page no longer shows an install button that does nothing. It says why and offers the download in the browser (BUG-311, issue #502).
 - Keyboard, found and fixed by @bolausson (#489): after the notifications list is closed, typing goes to the terminal in front again, also when the list was opened from the command box or its pane has ended. Locking a pane ("Watch only") while a text is being composed keeps the text, and the same key unlocks. Esc held a moment too long at the end of copy mode is no longer sent to the program.
