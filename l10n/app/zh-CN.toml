@@ -2791,6 +2791,11 @@ src = "Find in scrollback"
 tgt = "在回滚缓冲区中查找"
 draft = "machine"
 
+[msg.175e89a3c9336f08]
+src = "On PROD: {hosts}."
+tgt = "PROD 主机：{hosts}。"
+draft = "machine"
+
 [msg.175fb553af3a8419]
 src = "{target} closed the connection at once"
 tgt = "{target} 立即关闭了连接"
@@ -24037,6 +24042,11 @@ src = "Split down"
 tgt = "向下拆分"
 draft = "machine"
 
+[msg.c326e52e1758b60c]
+src = "Nothing is running there any more."
+tgt = "其中已没有任何内容在运行。"
+draft = "machine"
+
 [msg.c32833fd80b4e663]
 src = "Don't show this again for {address}"
 tgt = "不再为 {address} 显示"
@@ -26419,6 +26429,11 @@ draft = "machine"
 [msg.d4d827b86f64fddc]
 src = "This pod is gone. Look at the list again."
 tgt = "该 Pod 已不存在，请重新查看列表。"
+draft = "machine"
+
+[msg.d4d82b5f9a1990aa]
+src = "Closing stops {stops}."
+tgt = "关闭将停止：{stops}。"
 draft = "machine"
 
 [msg.d4dccb484039cdbe]

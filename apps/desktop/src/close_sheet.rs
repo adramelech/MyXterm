@@ -227,6 +227,8 @@ pub(crate) struct Sharing {
     pub transfers: usize,
     /// File operations in flight (delete, move, permissions …): they stop part-way.
     pub operations: usize,
+    /// The PROD hosts some of the transfers and operations run on (closing and quitting only).
+    pub prod: Vec<String>,
     /// Running tunnels (only quitting stops them: they never stop with a tab; BUG-064).
     pub tunnels: usize,
     /// AI agent requests waiting for a decision (MCP-001 step 3e): quitting withdraws them.
@@ -451,26 +453,68 @@ pub(crate) fn also(mut s: Sheet, work: &Sharing) -> Sheet {
             sentences(&s.tail, &also)
         };
     }
+    name_prod(s, work)
+}
+
+/// The PROD hosts of `work` are named, also where the list has only live sessions or none (UI_SPEC §5).
+fn name_prod(mut s: Sheet, work: &Sharing) -> Sheet {
+    let mut hosts = work.prod.clone();
+    hosts.sort();
+    hosts.dedup();
+    if hosts.is_empty() {
+        return s;
+    }
+    s.prod = true;
+    let on = tr!(safety, "On PROD: {hosts}.", hosts = and_list(hosts));
+    s.tail = if s.tail.is_empty() {
+        on
+    } else {
+        sentences(&s.tail, &on)
+    };
     s
 }
 
 /// The Quit confirmation: [`sheet_with_runs`] plus what else quitting stops, the running tunnels, transfers and file
 /// operations (BUG-064: they stopped without a question when nothing else was live). `work` alone makes Quit ask.
 pub(crate) fn quit_sheet(live: &[LivePane], runs: usize, work: &Sharing) -> Sheet {
-    let stops = work.phrase();
     if live.is_empty() && runs == 0 {
-        return Sheet {
-            title: tr!(safety, "Quit MyXterm?").to_owned(),
-            body: tr!(safety, "Quitting stops {stops}.", stops = stops),
-            hosts: Vec::new(),
-            more: 0,
-            tail: String::new(),
-            prod: false,
-            admin: 0,
-            original: None,
-        };
+        let body = tr!(safety, "Quitting stops {stops}.", stops = work.phrase());
+        return plain(tr!(safety, "Quit MyXterm?").to_owned(), body, work);
     }
     also(sheet_with_runs(&Scope::Quit, live, runs), work)
+}
+
+/// The question before closing `scope`: what is live in it (`live`, `runs`), and what its Files still do (`work`).
+pub(crate) fn sheet_with_work(
+    scope: &Scope,
+    live: &[LivePane],
+    runs: usize,
+    work: &Sharing,
+) -> Sheet {
+    if live.is_empty() && runs == 0 {
+        let body = tr!(safety, "Closing stops {stops}.", stops = work.phrase());
+        return plain(title_of(Verb::Close, scope), body, work);
+    }
+    also(sheet_with_runs(scope, live, runs), work)
+}
+
+/// A sheet without a list of sessions. The question stays open when the last of `work` has ended meanwhile.
+fn plain(title: String, body: String, work: &Sharing) -> Sheet {
+    let s = Sheet {
+        title,
+        body: if work.is_empty() {
+            tr!(safety, "Nothing is running there any more.").to_owned()
+        } else {
+            body
+        },
+        hosts: Vec::new(),
+        more: 0,
+        tail: String::new(),
+        prod: false,
+        admin: 0,
+        original: None,
+    };
+    name_prod(s, work)
 }
 
 /// Builds the confirmation for closing `scope`, which holds the live panes `live` (at least one; a close with
@@ -952,6 +996,32 @@ mod tests {
         assert!(disconnect_asks(&two, &none));
     }
 
+    /// The work of the Files is named beside what is live, and PROD shows on the sheet.
+    #[test]
+    fn running_transfers_are_named_in_every_question() {
+        let work = Sharing {
+            transfers: 1,
+            prod: vec!["ops@web1".into(), "ops@web1".into(), "ops@web2".into()],
+            ..Sharing::default()
+        };
+        let named = "On PROD: ops@web1 and ops@web2.";
+        let live = [ssh("db", "pg@db", None, None)];
+        let alone = sheet_with_work(&Scope::Tab("db".into()), &[], 0, &work);
+        assert!(alone.body.contains("1 transfer in progress"), "{alone:?}");
+        for s in [
+            sheet_with_work(&Scope::Tabs(2), &live, 0, &work),
+            quit_sheet(&live, 0, &work),
+        ] {
+            assert!(s.tail.contains("1 transfer in progress"), "{s:?}");
+            assert!(s.prod && s.tail.ends_with(named), "{s:?}");
+        }
+        assert!(alone.prod && alone.tail == named);
+        let none = Sharing::default();
+        let s = sheet_with_work(&Scope::Tabs(2), &live, 0, &none);
+        assert!(!s.prod && !s.tail.contains("transfer"));
+        assert!(!quit_sheet(&[], 0, &none).body.contains("stops"));
+    }
+
     #[test]
     fn disconnect_sheet_names_hosts_and_exactly_what_stops() {
         let sharing = Sharing {
@@ -962,6 +1032,7 @@ mod tests {
             tunnels: 0,
             agents_waiting: 0,
             agents_running: 0,
+            prod: Vec::new(),
         };
         let s = disconnect_sheet("db", &[ssh("db", "pg@db", None, Some("prod"))], &sharing);
         assert_eq!(s.title, "Disconnect \u{201c}db\u{201d} (PROD)?");

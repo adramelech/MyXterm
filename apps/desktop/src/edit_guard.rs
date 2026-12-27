@@ -194,6 +194,63 @@ impl Workspace {
             .collect()
     }
 
+    /// Transfers and file operations that closing `tabs` (only the pane `pane` of one) would cut off.
+    pub(super) fn closing_work(
+        &self,
+        tabs: &[usize],
+        pane: Option<&Entity<TerminalView>>,
+        cx: &App,
+    ) -> crate::close_sheet::Sharing {
+        let mut work = crate::close_sheet::Sharing::default();
+        // What a file server hands out right now (SRV-001).
+        for i in tabs.iter().filter(|_| pane.is_none()) {
+            if let Some(Tab::NetTools(v)) = self.tabs.get(*i) {
+                work.transfers += v.read(cx).handing_out(cx);
+            }
+        }
+        // The terminal panes on connection `c` that close, or that stay.
+        let on = |c: &Entity<FileConn>, closes: bool| -> Vec<&Pane> {
+            let mut out = Vec::new();
+            for (i, t) in self.tabs.iter().enumerate() {
+                let Tab::Terminal(t) = t else { continue };
+                let goes = |p: &Pane| tabs.contains(&i) && pane.is_none_or(|v| &p.view == v);
+                let here = t.panes.iter().filter(|p| conns_in(p, cx).contains(c));
+                out.extend(here.filter(|p| goes(p) == closes));
+            }
+            out
+        };
+        for c in self.file_conns_of(tabs, pane, cx) {
+            // A pane that stays keeps the connection; a Commander tab over it doesn't.
+            if !on(&c, false).is_empty() {
+                continue;
+            }
+            if on(&c, true).iter().any(|p| !p.view.read(cx).exited()) {
+                let stays = |i: &usize| pane.is_some() || !tabs.contains(i);
+                for (_, t) in self.tabs.iter().enumerate().filter(|(i, _)| stays(i)) {
+                    if let Tab::Commander(v) = t
+                        && v.read(cx).connection() == &c
+                    {
+                        work.commanders.push(v.read(cx).title());
+                    }
+                }
+            }
+            let c = c.read(cx);
+            // A files-only tab's own connection is counted by itself (`files_work_of`): other words say what becomes of it.
+            if c.login().is_some() {
+                continue;
+            }
+            // An upload that waits for "replace it in place?" is not among the active ones.
+            let transfers = c.transfers.active.len() + c.in_place.len();
+            let operations = c.ops_in_flight();
+            work.transfers += transfers;
+            work.operations += operations;
+            if c.is_prod() && transfers + operations > 0 {
+                work.prod.push(c.label.clone());
+            }
+        }
+        work
+    }
+
     /// Before a quit, a tab close or a pane close: when the connections it ends hold changed copies, the card asks
     /// and this returns `true` (the caller stops; the card goes on with `then`). After the card's own "keep" or
     /// "discard" the same request runs again and passes.
@@ -1116,10 +1173,14 @@ mod tests {
                 ("workspaces_view.rs", 1)
             ]
         );
-        // CloseRequested, close_now for the sheet's pane; request_close_pane.
+        // CloseRequested; the sheet's pane; request_close_pane.
         assert_eq!(
             calls(".close_pane_of("),
-            [("workspace.rs", 2), ("pane_split.rs", 1)]
+            [
+                ("workspace.rs", 1),
+                ("tab_menu_view.rs", 1),
+                ("pane_split.rs", 1)
+            ]
         );
         assert_eq!(calls("self.close("), [("workspace.rs", 1)], "close_pane_of");
         // The rest moves a pane or a tab: nothing ends.

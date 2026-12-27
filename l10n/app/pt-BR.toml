@@ -2863,6 +2863,11 @@ src = "Find in scrollback"
 tgt = "Localizar no histórico de rolagem"
 draft = "machine"
 
+[msg.175e89a3c9336f08]
+src = "On PROD: {hosts}."
+tgt = "Em PROD: {hosts}."
+draft = "machine"
+
 [msg.175fb553af3a8419]
 src = "{target} closed the connection at once"
 tgt = "{target} fechou a conexão imediatamente"
@@ -24519,6 +24524,11 @@ src = "Split down"
 tgt = "Dividir para baixo"
 draft = "machine"
 
+[msg.c326e52e1758b60c]
+src = "Nothing is running there any more."
+tgt = "Não há mais nada em execução ali."
+draft = "machine"
+
 [msg.c32833fd80b4e663]
 src = "Don't show this again for {address}"
 tgt = "Não mostrar novamente para {address}"
@@ -26951,6 +26961,11 @@ draft = "machine"
 [msg.d4d827b86f64fddc]
 src = "This pod is gone. Look at the list again."
 tgt = "Este pod não existe mais. Veja a lista de novo."
+draft = "machine"
+
+[msg.d4d82b5f9a1990aa]
+src = "Closing stops {stops}."
+tgt = "Fechar interrompe: {stops}."
 draft = "machine"
 
 [msg.d4dccb484039cdbe]
