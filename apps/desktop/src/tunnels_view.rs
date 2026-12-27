@@ -14,6 +14,7 @@
 
 use crate::assets::icon;
 use crate::auth_card::{AuthEvent, AuthPane};
+use crate::select_text::{SelectText, list_text, page_text};
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::workspace::{Workspace, env_plate, keycap, plate};
@@ -109,6 +110,12 @@ impl Focusable for TunnelsView {
         self.focus.clone()
     }
 }
+
+/// The page's texts that can be selected: its head, the list with its messages, the form and its "Through SSH" row.
+const PAGE: &str = "tunnels";
+const LIST: &str = "tunnels-list";
+const FORM: &str = "tunnels-form";
+const VIA: &str = "tunnels-via";
 
 fn open_store() -> Result<TunnelStore, String> {
     let path = if std::env::var_os("MYXTERM_DEMO").is_some() {
@@ -879,14 +886,18 @@ impl TunnelsView {
                 .items_center()
                 .gap_2()
                 .child(icon("server", 14.0, color::TEXT_SECONDARY))
-                .child(div().text_color(c(color::TEXT)).child(e.name.clone()))
+                .child(
+                    div()
+                        .text_color(c(color::TEXT))
+                        .child(page_text(VIA, e.name.clone())),
+                )
                 .children(e.environment.as_deref().map(|env| env_plate(env, true)))
                 .child(
                     div()
                         .font_family(theme::MONO_FONT)
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(e.label()),
+                        .child(page_text(VIA, e.label())),
                 )
                 .child(
                     Self::chip("via-change", false, tr!(ctx = "tunnel carrier", "Change"))
@@ -997,8 +1008,11 @@ impl TunnelsView {
                 div()
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::TEXT_TERTIARY))
-                    .child(tr!(
-                        "No saved SSH session matches. Type user@host to use a server directly."
+                    .child(page_text(
+                        VIA,
+                        tr!(
+                            "No saved SSH session matches. Type user@host to use a server directly."
+                        ),
                     )),
             );
         }
@@ -1010,7 +1024,7 @@ impl TunnelsView {
     }
 
     fn form_view(&self, f: &Form, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let row = |label: &'static str, control: gpui::AnyElement| {
+        let row = |label: SelectText, control: gpui::AnyElement| {
             div()
                 .flex()
                 .items_center()
@@ -1058,27 +1072,30 @@ impl TunnelsView {
                     .text_size(px(14.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c(color::TEXT))
-                    .child(if f.editing.is_some() {
-                        tr!(ctx = "tunnel form title", "Edit tunnel")
-                    } else {
-                        tr!(ctx = "tunnel form title", "New tunnel")
-                    }),
+                    .child(page_text(
+                        FORM,
+                        if f.editing.is_some() {
+                            tr!(ctx = "tunnel form title", "Edit tunnel")
+                        } else {
+                            tr!(ctx = "tunnel form title", "New tunnel")
+                        },
+                    )),
             )
             .child(row(
-                tr!(ctx = "tunnel form", "Name"),
+                page_text(FORM, tr!(ctx = "tunnel form", "Name")),
                 f.name.clone().into_any_element(),
             ))
             .child(row(
-                tr!(ctx = "tunnel form", "Type"),
+                page_text(FORM, tr!(ctx = "tunnel form", "Type")),
                 kinds.into_any_element(),
             ))
             .child(row(
-                tr!("Listen port"),
+                page_text(FORM, tr!("Listen port")),
                 div().w(px(110.0)).child(f.port.clone()).into_any_element(),
             ));
         if f.kind != Kind::Dynamic {
             d = d.child(row(
-                tr!(ctx = "tunnel form", "Target"),
+                page_text(FORM, tr!(ctx = "tunnel form", "Target")),
                 div()
                     .flex()
                     .gap_2()
@@ -1087,10 +1104,13 @@ impl TunnelsView {
                     .into_any_element(),
             ));
         }
-        d = d.child(row(tr!("Through SSH"), carriers.into_any_element()));
+        d = d.child(row(
+            page_text(FORM, tr!("Through SSH")),
+            carriers.into_any_element(),
+        ));
         if f.other {
             d = d.child(row(
-                tr!("SSH server"),
+                page_text(FORM, tr!("SSH server")),
                 f.destination.clone().into_any_element(),
             ));
         }
@@ -1119,7 +1139,7 @@ impl TunnelsView {
         }
         if !crate::edition::STORE {
             d = d.child(row(
-                tr!(ctx = "tunnel form", "Sign in with"),
+                page_text(FORM, tr!(ctx = "tunnel form", "Sign in with")),
                 engines.into_any_element(),
             ));
         }
@@ -1130,30 +1150,30 @@ impl TunnelsView {
             .is_some_and(|e| e.ssh.engine() == myxterm_sessions::Engine::System);
         if f.engine == Engine::Builtin && system_session {
             d = d.child(row(
-                "",
+page_text(FORM, ""),
                 div()
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::WARN))
-                    .child(tr!(
+                    .child(page_text(FORM, tr!(
                         "This session uses system OpenSSH. The built-in engine doesn't read ~/.ssh/config: a host alias, ProxyJump or IdentityAgent set only there isn't used, and the host's key is checked against MyXterm's known hosts."
-                    ))
+                    )))
                     .into_any_element(),
             ));
         }
         if f.engine == Engine::Builtin && f.session.is_none() {
             d = d.child(row(
-                "",
+page_text(FORM, ""),
                 div()
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::TEXT_TERTIARY))
-                    .child(tr!(
+                    .child(page_text(FORM, tr!(
                         "Without a saved session a password can't be remembered: automatic starts and reconnects then wait for you to sign in."
-                    ))
+                    )))
                     .into_any_element(),
             ));
         }
         d.child(row(
-            "",
+            page_text(FORM, ""),
             div()
                 .id("t-autostart")
                 .flex()
@@ -1192,7 +1212,7 @@ impl TunnelsView {
                 .into_any_element(),
         ))
         .when_some(f.error.clone(), |d, e| {
-            d.child(div().text_color(c(color::ERROR)).child(e))
+            d.child(div().text_color(c(color::ERROR)).child(page_text(FORM, e)))
         })
         .child(
             div()
@@ -1257,7 +1277,7 @@ impl Render for TunnelsView {
                     .rounded(px(6.0))
                     .bg(c(color::SURFACE))
                     .text_color(c(color::TEXT_SECONDARY))
-                    .child(n.clone()),
+                    .child(page_text(LIST, n.clone())),
             );
         }
         if let Some(f) = &self.form {
@@ -1265,9 +1285,12 @@ impl Render for TunnelsView {
         }
         match &self.store {
             Err(e) => {
-                body = body.child(div().text_color(c(color::WARN)).child(tr!(
-                    "Saved tunnels couldn't be read: {e}. The file was left untouched.",
-                    e = e
+                body = body.child(div().text_color(c(color::WARN)).child(page_text(
+                    LIST,
+                    tr!(
+                        "Saved tunnels couldn't be read: {e}. The file was left untouched.",
+                        e = e
+                    ),
                 )))
             }
             Ok(store) if store.tunnels().is_empty() && self.form.is_none() => {
@@ -1282,7 +1305,7 @@ impl Render for TunnelsView {
             }
             Ok(store) => {
                 let clashes = conflicts(store.tunnels());
-                for cl in &clashes {
+                for (i, cl) in clashes.iter().enumerate() {
                     body = body.child(
                         div()
                             .px_3()
@@ -1290,7 +1313,7 @@ impl Render for TunnelsView {
                             .rounded(px(6.0))
                             .bg(c(color::SURFACE))
                             .text_color(c(color::WARN))
-                            .child(tr!("Conflict: {cl}", cl = cl)),
+                            .child(list_text(LIST, i, tr!("Conflict: {cl}", cl = cl))),
                     );
                 }
                 let front = self.front(cx);
@@ -1302,6 +1325,7 @@ impl Render for TunnelsView {
                     .border_color(c(color::SEPARATOR))
                     .overflow_hidden();
                 for (i, t) in store.tunnels().iter().enumerate() {
+                    let row = clashes.len() + i;
                     let state = self.states.get(&t.id).cloned().unwrap_or(State::Stopped);
                     let active = state.is_active();
                     let carrier = match &t.via {
@@ -1365,18 +1389,18 @@ impl Render for TunnelsView {
                                             .child(
                                                 div()
                                                     .text_color(c(color::TEXT))
-                                                    .child(t.name.clone()),
+                                                    .child(list_text(LIST, row, t.name.clone())),
                                             )
                                             .child(
                                                 div()
                                                     .font_family(theme::MONO_FONT)
                                                     .text_size(px(size::CAPTION))
                                                     .text_color(c(color::TEXT_TERTIARY))
-                                                    .child(tr!(
+                                                    .child(list_text(LIST, row, tr!(
                                                         "{summary} · via {carrier}",
                                                         summary = t.summary(),
                                                         carrier = carrier
-                                                    )),
+                                                    ))),
                                             )
                                             .when(moved, |d| {
                                                 d.child(
@@ -1476,10 +1500,10 @@ impl Render for TunnelsView {
                                             .pl_1()
                                             .text_size(px(size::CAPTION))
                                             .text_color(c(color::TEXT_SECONDARY))
-                                            .child(tr!(
+                                            .child(list_text(LIST, row, tr!(
                                                 "Sign-in for tunnel \u{201c}{name}\u{201d}",
                                                 name = t.name.as_str()
-                                            )),
+                                            ))),
                                     )
                                     .child(pane)
                                 } else {
@@ -1488,9 +1512,9 @@ impl Render for TunnelsView {
                                             .pl_1()
                                             .text_size(px(size::CAPTION))
                                             .text_color(c(color::TEXT_SECONDARY))
-                                            .child(tr!(
+                                            .child(list_text(LIST, row, tr!(
                                                 "Waiting to ask for sign-in: another tunnel is asking first."
-                                            )),
+                                            ))),
                                     )
                                 }
                             })
@@ -1515,7 +1539,7 @@ impl Render for TunnelsView {
                                         .pl_1()
                                         .text_size(px(size::CAPTION))
                                         .text_color(c(color::ERROR))
-                                        .child(r),
+                                        .child(list_text(LIST, row, r)),
                                 )
                             })
                             .when_some(
@@ -1534,7 +1558,7 @@ impl Render for TunnelsView {
                                             .overflow_hidden()
                                             .whitespace_nowrap()
                                             .text_ellipsis()
-                                            .child(l),
+                                            .child(list_text(LIST, row, l)),
                                     )
                                 },
                             ),
@@ -1586,13 +1610,13 @@ impl Render for TunnelsView {
                                             .text_size(px(20.0))
                                             .font_weight(FontWeight::SEMIBOLD)
                                             .text_color(c(color::TEXT))
-                                            .child(tr!(ctx = "tunnels page", "Tunnels")),
+                                            .child(page_text(PAGE, tr!(ctx = "tunnels page", "Tunnels"))),
                                     )
                                     .child(
                                         div()
                                             .text_size(px(size::UI_SECONDARY))
                                             .text_color(c(color::TEXT_TERTIARY))
-                                            .child(tr!("SSH port forwarding. Tunnels keep running when this tab is closed; they stop when MyXterm quits.")),
+                                            .child(page_text(PAGE, tr!("SSH port forwarding. Tunnels keep running when this tab is closed; they stop when MyXterm quits."))),
                                     ),
                             )
                             .when(
@@ -1892,5 +1916,38 @@ mod ui_tests {
         cx.run_until_parked();
         let kept = cx.update(|window, cx| field.focus_handle(cx).is_focused(window));
         assert!(kept, "a card never takes focus from a field");
+    }
+
+    /// Name, address and error of a tunnel can be marked and copied.
+    #[gpui::test]
+    fn a_tunnel_can_be_selected_and_copied(cx: &mut TestAppContext) {
+        use crate::select_text::testing::mark_and_copy;
+        cx.update(crate::select_text::init);
+        let (v, cx) = view(cx);
+        cx.simulate_resize(gpui::size(px(1000.0), px(900.0)));
+        let via = Via::Ssh(myxterm_tunnels::SshVia {
+            destination: "ops@bastion.example".into(),
+            ..Default::default()
+        });
+        let t = Tunnel::new("web console", Kind::Dynamic, 1080, via);
+        let line = format!("{} \u{b7} via ops@bastion.example", t.summary());
+        v.update(cx, |v, cx| {
+            let id = v.store.as_mut().expect("store").add(t).expect("saved");
+            let state = State::Failed {
+                reason: "exit 255".into(),
+                attempt: 1,
+                retry_in: None,
+            };
+            v.states.insert(id.clone(), state);
+            v.last_log.insert(id, "connection refused".into());
+            cx.notify();
+        });
+        assert_eq!(mark_and_copy(&line, cx), line);
+        assert_eq!(
+            mark_and_copy("connection refused", cx),
+            "connection refused"
+        );
+        let dir = std::env::temp_dir().join(format!("myxterm-tunnels-ui-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

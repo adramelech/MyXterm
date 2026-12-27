@@ -13,6 +13,7 @@
 
 use crate::assets::icon;
 use crate::secure_input::{Again, SecureInput};
+use crate::select_text::{SelectText, list_text, page_text};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{c, color, size};
 use crate::workspace::{Workspace, plate};
@@ -29,6 +30,15 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
+
+/// The page's texts that can be selected: the head of the page and each section or card for itself.
+const PAGE: &str = "keys";
+const FILES: &str = "keys-files";
+const AGENT: &str = "keys-agent";
+const HOSTS: &str = "keys-hosts";
+const FORM: &str = "keys-form";
+const REMOVE: &str = "keys-remove";
+const DEPLOY: &str = "keys-deploy";
 
 /// Height of one known-hosts row and of the virtualized list box.
 const ROW_H: f32 = 40.0;
@@ -1008,42 +1018,42 @@ impl KeysView {
                     .text_size(px(14.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c(color::TEXT))
-                    .child(tr!(
+                    .child(page_text(DEPLOY, tr!(
                         "Deploy the public key \u{201c}{name}\u{201d}",
                         name = d.key_name
-                    )),
+                    ))),
             )
-            .child(div().text_color(c(color::TEXT_SECONDARY)).child(format!(
+            .child(div().text_color(c(color::TEXT_SECONDARY)).child(page_text(DEPLOY, format!(
                 "{} · {}",
                 d.info.kind, d.info.sha256
-            )))
-            .child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(safety, "This exact line is appended to ~/.ssh/authorized_keys on the host (nothing else in the file changes; a key that is already there is left alone):")))
+            ))))
+            .child(div().text_color(c(color::TEXT_SECONDARY)).child(page_text(DEPLOY, tr!(safety, "This exact line is appended to ~/.ssh/authorized_keys on the host (nothing else in the file changes; a key that is already there is left alone):"))))
             .child(
                 div()
                     .font_family(crate::theme::MONO_FONT)
                     .text_size(px(size::CAPTION))
                     .text_color(c(color::TEXT_TERTIARY))
-                    .child(d.line.clone()),
+                    .child(page_text(DEPLOY, d.line.clone())),
             )
             .map(|el| {
                 if d.targets.is_empty() {
                     el.child(Self::message(
-                        tr!("Open an SSH tab to the host first (built-in SSH engine): the key is sent over that tab's connection, with no second sign-in. Tabs that use the system ssh are not supported yet."),
+                        page_text(DEPLOY, tr!("Open an SSH tab to the host first (built-in SSH engine): the key is sent over that tab's connection, with no second sign-in. Tabs that use the system ssh are not supported yet.")),
                         color::TEXT_SECONDARY,
                     ))
                 } else {
-                    el.child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!("Send it over the connection of:")))
+                    el.child(div().text_color(c(color::TEXT_SECONDARY)).child(page_text(DEPLOY, tr!("Send it over the connection of:"))))
                         .child(targets)
                 }
             })
-            .when_some(account, |el, (t, col)| el.child(div().text_color(c(col)).child(t)))
+            .when_some(account, |el, (t, col)| el.child(div().text_color(c(col)).child(page_text(DEPLOY, t))))
             .child(
                 div()
                     .text_size(px(size::CAPTION))
                     .text_color(c(color::TEXT_TERTIARY))
-                    .child(tr!("Needs a POSIX sh on the host: network devices and Windows servers are not supported.")),
+                    .child(page_text(DEPLOY, tr!("Needs a POSIX sh on the host: network devices and Windows servers are not supported."))),
             )
-            .when_some(d.error.clone(), |el, e| el.child(div().text_color(c(color::ERROR)).child(e)))
+            .when_some(d.error.clone(), |el, e| el.child(div().text_color(c(color::ERROR)).child(page_text(DEPLOY, e))))
             .child(
                 div()
                     .flex()
@@ -1077,7 +1087,7 @@ impl KeysView {
 
     // ---- rendering -----------------------------------------------------------------------------------------------
 
-    fn section_title(text: &'static str, sub: impl Into<gpui::SharedString>) -> gpui::Div {
+    fn section_title(text: SelectText, sub: SelectText) -> gpui::Div {
         div()
             .flex()
             .flex_col()
@@ -1092,7 +1102,7 @@ impl KeysView {
                 div()
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::TEXT_TERTIARY))
-                    .child(sub.into()),
+                    .child(sub),
             )
     }
 
@@ -1106,14 +1116,14 @@ impl KeysView {
             .overflow_hidden()
     }
 
-    fn message(text: impl Into<gpui::SharedString>, col: u32) -> gpui::Div {
+    fn message(text: SelectText, col: u32) -> gpui::Div {
         div()
             .px_3()
             .py_2()
             .rounded(px(6.0))
             .bg(c(color::SURFACE))
             .text_color(c(col))
-            .child(text.into())
+            .child(text)
     }
 
     fn key_row(&self, i: usize, e: &KeyFileEntry, cx: &mut Context<Self>) -> gpui::AnyElement {
@@ -1252,14 +1262,18 @@ impl KeysView {
                             .flex_wrap()
                             .items_center()
                             .gap_2()
-                            .child(div().text_color(c(color::TEXT)).child(e.name.clone()))
+                            .child(div().text_color(c(color::TEXT)).child(list_text(
+                                FILES,
+                                i,
+                                e.name.clone(),
+                            )))
                             .children(tags),
                     )
                     .child(
                         div()
                             .text_size(px(size::CAPTION))
                             .text_color(c(color::TEXT_SECONDARY))
-                            .child(line1),
+                            .child(list_text(FILES, i, line1)),
                     )
                     .when(!line2.is_empty(), |d| {
                         d.child(
@@ -1267,7 +1281,7 @@ impl KeysView {
                                 .font_family(crate::theme::MONO_FONT)
                                 .text_size(px(size::CAPTION))
                                 .text_color(c(color::TEXT_TERTIARY))
-                                .child(line2),
+                                .child(list_text(FILES, i, line2)),
                         )
                     })
                     .when_some(cert_line, |d, (t, expired)| {
@@ -1279,14 +1293,14 @@ impl KeysView {
                                 } else {
                                     color::TEXT_TERTIARY
                                 }))
-                                .child(t),
+                                .child(list_text(FILES, i, t)),
                         )
                     })
-                    .children(e.problems.iter().map(|p| {
+                    .children(e.problems.iter().enumerate().map(|(n, p)| {
                         div()
                             .text_size(px(size::CAPTION))
                             .text_color(c(color::WARN))
-                            .child(p.clone())
+                            .child(list_text(FILES, i, p.clone()).nth(n))
                     })),
             )
             .when_some(deployable, |d, (name, info)| {
@@ -1326,10 +1340,13 @@ impl KeysView {
                 .items_center()
                 .gap_3()
                 .child(div().flex_1().min_w_0().child(Self::section_title(
-                    tr!(ctx = "keys section", "Keys"),
-                    tr!(
-                        "Key files in {dir}. Private keys are never shown or copied.",
-                        dir = dir
+                    page_text(FILES, tr!(ctx = "keys section", "Keys")),
+                    page_text(
+                        FILES,
+                        tr!(
+                            "Key files in {dir}. Private keys are never shown or copied.",
+                            dir = dir
+                        ),
                     ),
                 )))
                 .child(
@@ -1344,15 +1361,15 @@ impl KeysView {
         );
         s = match &self.keys {
             Load::Loading => s.child(Self::message(
-                tr!("Reading key files…"),
+                page_text(FILES, tr!("Reading key files…")),
                 color::TEXT_SECONDARY,
             )),
             Load::Failed(e) => s.child(Self::message(
-                tr!("Couldn't read {dir}: {e}", dir = dir, e = e),
+                page_text(FILES, tr!("Couldn't read {dir}: {e}", dir = dir, e = e)),
                 color::WARN,
             )),
             Load::Ready(scan) if scan.entries.is_empty() => s.child(Self::message(
-                tr!("No SSH keys yet. Generate one (G); it is written to ~/.ssh with the usual name."),
+                page_text(FILES, tr!("No SSH keys yet. Generate one (G); it is written to ~/.ssh with the usual name.")),
                 color::TEXT_SECONDARY,
             )),
             Load::Ready(scan) => {
@@ -1362,11 +1379,11 @@ impl KeysView {
                 }
                 s.child(list).when(scan.truncated, |d| {
                     d.child(Self::message(
-                        tr!(
+                        list_text(FILES, scan.entries.len(), tr!(
                             "Only the first {n} files of {dir} were looked at.",
                             n = keys::MAX_SCAN_ENTRIES,
                             dir = dir
-                        ),
+                        )),
                         color::WARN,
                     ))
                 })
@@ -1386,8 +1403,8 @@ impl KeysView {
                 .items_center()
                 .gap_3()
                 .child(div().flex_1().min_w_0().child(Self::section_title(
-                    tr!(ctx = "keys section", "Agent"),
-                    tr!("Keys held by your SSH agent (SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window."),
+                    page_text(AGENT, tr!(ctx = "keys section", "Agent")),
+                    page_text(AGENT, tr!("Keys held by your SSH agent (SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window.")),
                 )))
                 .child(
                     Workspace::button("agent-ask", "plug", label, false)
@@ -1397,19 +1414,25 @@ impl KeysView {
         s = match &self.agent {
             AgentState::NotAsked => s,
             AgentState::Asking => s.child(Self::message(
-                tr!("Asking the agent…"),
+                page_text(AGENT, tr!("Asking the agent…")),
                 color::TEXT_SECONDARY,
             )),
             AgentState::Done(Err(e)) => s.child(Self::message(
-                tr!("The agent didn't answer: {e}", e = e),
+                page_text(AGENT, tr!("The agent didn't answer: {e}", e = e)),
                 color::WARN,
             )),
             AgentState::Done(Ok(None)) => s.child(Self::message(
-                tr!("No agent is running (SSH_AUTH_SOCK is not set or nothing answers)."),
+                page_text(
+                    AGENT,
+                    tr!("No agent is running (SSH_AUTH_SOCK is not set or nothing answers)."),
+                ),
                 color::TEXT_SECONDARY,
             )),
             AgentState::Done(Ok(Some(l))) if l.identities.is_empty() => s.child(Self::message(
-                tr!("The agent ({agent}) holds no keys.", agent = l.agent),
+                page_text(
+                    AGENT,
+                    tr!("The agent ({agent}) holds no keys.", agent = l.agent),
+                ),
                 color::TEXT_SECONDARY,
             )),
             AgentState::Done(Ok(Some(l))) => {
@@ -1429,10 +1452,14 @@ impl KeysView {
                                     .flex()
                                     .items_center()
                                     .gap_2()
-                                    .child(div().text_color(c(color::TEXT)).child(format!(
-                                        "{}{}",
-                                        k.info.kind,
-                                        k.info.bits.map(bits_suffix).unwrap_or_default()
+                                    .child(div().text_color(c(color::TEXT)).child(list_text(
+                                        AGENT,
+                                        i,
+                                        format!(
+                                            "{}{}",
+                                            k.info.kind,
+                                            k.info.bits.map(bits_suffix).unwrap_or_default()
+                                        ),
                                     )))
                                     .when(k.certificate, |d| {
                                         d.child(plate(
@@ -1445,7 +1472,7 @@ impl KeysView {
                                         div()
                                             .text_size(px(size::CAPTION))
                                             .text_color(c(color::TEXT_SECONDARY))
-                                            .child(k.info.comment.clone()),
+                                            .child(list_text(AGENT, i, k.info.comment.clone())),
                                     ),
                             )
                             .child(
@@ -1453,20 +1480,24 @@ impl KeysView {
                                     .font_family(crate::theme::MONO_FONT)
                                     .text_size(px(size::CAPTION))
                                     .text_color(c(color::TEXT_TERTIARY))
-                                    .child(k.info.sha256.clone()),
+                                    .child(list_text(AGENT, i, k.info.sha256.clone())),
                             ),
                     );
                 }
                 s.child(Self::message(
-                    tr!("{agent} answered.", agent = l.agent),
+                    page_text(AGENT, tr!("{agent} answered.", agent = l.agent)),
                     color::TEXT_SECONDARY,
                 ))
                 .child(list)
                 .when(l.truncated, |d| {
                     d.child(Self::message(
-                        tr!(
-                            "Only the first {n} keys are listed.",
-                            n = keys::MAX_AGENT_IDENTITIES
+                        list_text(
+                            AGENT,
+                            l.identities.len(),
+                            tr!(
+                                "Only the first {n} keys are listed.",
+                                n = keys::MAX_AGENT_IDENTITIES
+                            ),
                         ),
                         color::WARN,
                     ))
@@ -1533,7 +1564,7 @@ impl KeysView {
                                                         color::TEXT
                                                     },
                                                 ))
-                                                .child(hosts_label(&l.hosts)),
+                                                .child(list_text(HOSTS, r, hosts_label(&l.hosts))),
                                         ),
                                 )
                                 .child(
@@ -1542,11 +1573,15 @@ impl KeysView {
                                         .font_family(crate::theme::MONO_FONT)
                                         .text_size(px(size::CAPTION))
                                         .text_color(c(color::TEXT_TERTIARY))
-                                        .child(tr!(
-                                            "line {line} \u{b7} {alg} \u{b7} {fp}",
-                                            line = l.line,
-                                            alg = alg,
-                                            fp = fp
+                                        .child(list_text(
+                                            HOSTS,
+                                            r,
+                                            tr!(
+                                                "line {line} \u{b7} {alg} \u{b7} {fp}",
+                                                line = l.line,
+                                                alg = alg,
+                                                fp = fp
+                                            ),
                                         )),
                                 ),
                         )
@@ -1578,7 +1613,7 @@ impl KeysView {
                                         .flex_none()
                                         .text_size(px(size::CAPTION))
                                         .text_color(c(color::TEXT_TERTIARY))
-                                        .child(reason),
+                                        .child(list_text(HOSTS, r, reason)),
                                 )
                             }
                         })
@@ -1600,8 +1635,8 @@ impl KeysView {
                 .items_center()
                 .gap_3()
                 .child(div().flex_1().min_w_0().child(Self::section_title(
-                    tr!(ctx = "keys section", "Known hosts"),
-                    tr!(safety, "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use \u{201c}Replace key\u{2026}\u{201d} on that connection's card.", path = path),
+                    page_text(HOSTS, tr!(ctx = "keys section", "Known hosts")),
+                    page_text(HOSTS, tr!(safety, "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use \u{201c}Replace key\u{2026}\u{201d} on that connection's card.", path = path)),
                 )))
                 .child(
                     Workspace::button("kh-reload", "refresh", tr!(ctx = "keys section", "Reload"), false)
@@ -1611,10 +1646,10 @@ impl KeysView {
         // The input draws its own box: one more around it made a box in a box (BUG-212).
         s = s.child(self.filter.clone());
         s = match &self.hosts {
-            Load::Loading => s.child(Self::message(tr!("Reading known_hosts…"), color::TEXT_SECONDARY)),
-            Load::Failed(e) => s.child(Self::message(tr!("Couldn't read {path}: {e}", path = path, e = e), color::WARN)),
+            Load::Loading => s.child(Self::message(page_text(HOSTS, tr!("Reading known_hosts…")), color::TEXT_SECONDARY)),
+            Load::Failed(e) => s.child(Self::message(page_text(HOSTS, tr!("Couldn't read {path}: {e}", path = path, e = e)), color::WARN)),
             Load::Ready(f) if f.lines.is_empty() => s.child(Self::message(
-                tr!("No known hosts yet. A host is added when you choose \u{201c}Trust and save\u{201d} on its first connection."),
+                page_text(HOSTS, tr!("No known hosts yet. A host is added when you choose \u{201c}Trust and save\u{201d} on its first connection.")),
                 color::TEXT_SECONDARY,
             )),
             Load::Ready(f) => {
@@ -1650,7 +1685,7 @@ impl KeysView {
                                 .flex_1()
                                 .text_size(px(size::CAPTION))
                                 .text_color(c(color::TEXT_TERTIARY))
-                                .child(count),
+                                .child(page_text(HOSTS, count)),
                         )
                         .when_some(host_action, |d, (h, p, lines)| {
                             let name = myxterm_ssh::lookup_name(&h, p);
@@ -1669,7 +1704,7 @@ impl KeysView {
                         }),
                 );
                 if self.shown.is_empty() {
-                    s.child(Self::message(tr!("Nothing matches the filter."), color::TEXT_SECONDARY))
+                    s.child(Self::message(page_text(HOSTS, tr!("Nothing matches the filter.")), color::TEXT_SECONDARY))
                 } else {
                     let rows = self.shown.len();
                     s.child(
@@ -1691,7 +1726,7 @@ impl KeysView {
     }
 
     fn form_view(&self, f: &GenForm, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let row = |label: &'static str, control: gpui::AnyElement| {
+        let row = |label: SelectText, control: gpui::AnyElement| {
             div()
                 .flex()
                 .items_center()
@@ -1795,26 +1830,38 @@ impl KeysView {
                     .text_size(px(14.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c(color::TEXT))
-                    .child(tr!("Generate an SSH key")),
+                    .child(page_text(FORM, tr!("Generate an SSH key"))),
             )
-            .child(row(tr!(ctx = "key form", "Type"), types.into_any_element()))
-            .child(row(tr!(ctx = "key form", "File name"), input(&f.name)))
-            .child(row(tr!(ctx = "key form", "Comment"), input(&f.comment)))
-            .child(row(tr!("Protection"), pass_mode.into_any_element()));
+            .child(row(
+                page_text(FORM, tr!(ctx = "key form", "Type")),
+                types.into_any_element(),
+            ))
+            .child(row(
+                page_text(FORM, tr!(ctx = "key form", "File name")),
+                input(&f.name),
+            ))
+            .child(row(
+                page_text(FORM, tr!(ctx = "key form", "Comment")),
+                input(&f.comment),
+            ))
+            .child(row(
+                page_text(FORM, tr!("Protection")),
+                pass_mode.into_any_element(),
+            ));
         if !no_pass {
             d = d
                 // Secret fields draw their own box (and their keyboard-layout / Caps Lock hint under it).
                 .child(row(
-                    tr!(ctx = "key form", "Passphrase"),
+                    page_text(FORM, tr!(ctx = "key form", "Passphrase")),
                     f.pass.clone().into_any_element(),
                 ))
                 .child(row(
-                    tr!(ctx = "key form", "Again"),
+                    page_text(FORM, tr!(ctx = "key form", "Again")),
                     f.again.clone().into_any_element(),
                 ));
         } else {
             d = d.child(Self::message(
-                tr!("Anyone who gets a copy of the key file can use it. Prefer a passphrase, or keep the key in your agent."),
+                page_text(FORM, tr!("Anyone who gets a copy of the key file can use it. Prefer a passphrase, or keep the key in your agent.")),
                 color::WARN,
             ));
         }
@@ -1822,10 +1869,14 @@ impl KeysView {
             div()
                 .text_size(px(size::CAPTION))
                 .text_color(c(color::TEXT_TERTIARY))
-                .child(tr!("OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet.")),
+                .child(page_text(FORM, tr!("OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet."))),
         );
         if let Some(e) = &f.error {
-            d = d.child(div().text_color(c(color::ERROR)).child(e.clone()));
+            d = d.child(
+                div()
+                    .text_color(c(color::ERROR))
+                    .child(page_text(FORM, e.clone())),
+            );
         }
         d.child(
             div()
@@ -1859,7 +1910,7 @@ impl KeysView {
 
     fn card_view(&self, card: &RemoveCard, cx: &mut Context<Self>) -> gpui::AnyElement {
         let mut lines = div().flex().flex_col().gap_1();
-        for l in &card.lines {
+        for (i, l) in card.lines.iter().enumerate() {
             let (alg, fp) = match &l.key {
                 Ok((a, f)) => (a.clone(), f.clone()),
                 Err(e) => (tr!(ctx = "key deploy", "unreadable key").into(), e.clone()),
@@ -1869,12 +1920,16 @@ impl KeysView {
                     .font_family(crate::theme::MONO_FONT)
                     .text_size(px(size::CAPTION))
                     .text_color(c(color::TEXT_SECONDARY))
-                    .child(tr!(
-                        "line {line}: {hosts} \u{b7} {alg} {fp}",
-                        line = l.line,
-                        hosts = hosts_label(&l.hosts),
-                        alg = alg,
-                        fp = fp
+                    .child(list_text(
+                        REMOVE,
+                        i,
+                        tr!(
+                            "line {line}: {hosts} \u{b7} {alg} {fp}",
+                            line = l.line,
+                            hosts = hosts_label(&l.hosts),
+                            alg = alg,
+                            fp = fp
+                        ),
                     )),
             );
         }
@@ -1935,9 +1990,13 @@ impl KeysView {
                     .text_size(px(14.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c(color::TEXT))
-                    .child(title),
+                    .child(page_text(REMOVE, title)),
             )
-            .child(div().text_color(c(color::TEXT)).child(body))
+            .child(
+                div()
+                    .text_color(c(color::TEXT))
+                    .child(page_text(REMOVE, body)),
+            )
             .child(lines)
             .when_some(card.typed.clone(), |d, typed| {
                 d.child(
@@ -1948,7 +2007,11 @@ impl KeysView {
                 .child(typed)
             })
             .when(!error.is_empty(), |d| {
-                d.child(div().text_color(c(color::ERROR)).child(error.clone()))
+                d.child(div().text_color(c(color::ERROR)).child(list_text(
+                    REMOVE,
+                    card.lines.len(),
+                    error.clone(),
+                )))
             })
             .when_some(original, |d, (otitle, obody, oprompt, oerror)| {
                 d.child(crate::lang::original_block(
@@ -2008,13 +2071,13 @@ impl Render for KeysView {
                             .text_size(px(20.0))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(c(color::TEXT))
-                            .child(tr!("SSH keys")),
+                            .child(page_text(PAGE, tr!("SSH keys"))),
                     )
                     .child(
                         div()
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::TEXT_TERTIARY))
-                            .child(tr!("Your key files, your agent's keys and the hosts you trust. Shortcuts on this page: G generate, A ask the agent, F filter hosts.")),
+                            .child(page_text(PAGE, tr!("Your key files, your agent's keys and the hosts you trust. Shortcuts on this page: G generate, A ask the agent, F filter hosts."))),
                     ),
             )
             .when(self.form.is_none(), |d| {
@@ -2026,7 +2089,7 @@ impl Render for KeysView {
         let mut body = div().flex().flex_col().gap_5();
         if let Some((ok, n)) = &self.notice {
             body = body.child(Self::message(
-                n.clone(),
+                page_text(PAGE, n.clone()),
                 if *ok { color::OK } else { color::ERROR },
             ));
         }
@@ -2207,6 +2270,38 @@ mod tests {
             assert!(form.contains(&format!(".track_focus(&f.stop_handle({stop}, cx))")));
         }
         assert!(form.contains(".track_focus(&f.stop_handle(stop, cx))"));
+    }
+
+    #[test]
+    fn a_fingerprint_can_be_selected_and_copied() {
+        crate::workspace::hosts_ui_tests::in_profile("keys_view::tests::fingerprint_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_fingerprint_can_be_selected_and_copied"]
+    fn fingerprint_child(cx: &mut gpui::TestAppContext) {
+        use crate::select_text::testing::mark_and_copy;
+        let dir = myxterm_ssh::default_ssh_dir().expect("home");
+        std::fs::create_dir_all(&dir).expect("ssh folder");
+        let key =
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ4LUdkLbTZ+YXQOa2cmBl8LbzcAMd2F0Hw7hXO0CGAS";
+        std::fs::write(dir.join("id_ed25519.pub"), format!("{key} ops\n")).expect("key");
+        // Beside the keys, or in the app's own folder (portable, App Store edition).
+        let hosts = known_hosts_path().expect("home");
+        std::fs::create_dir_all(hosts.parent().expect("folder")).expect("its folder");
+        std::fs::write(hosts, format!("web1.example {key}\n")).expect("hosts");
+        cx.update(crate::select_text::init);
+        let (view, cx) =
+            cx.add_window_view(|_, cx| KeysView::new(std::rc::Rc::new(|_| Vec::new()), cx));
+        cx.simulate_resize(gpui::size(px(1000.0), px(1600.0)));
+        cx.run_until_parked();
+        let info = view.read_with(cx, |v, _| match &v.keys {
+            Load::Ready(s) => s.entries[0].key.clone().expect("a public key"),
+            _ => panic!("the keys are read"),
+        });
+        let line = format!("{}   {}", info.sha256, info.md5);
+        assert_eq!(mark_and_copy(&line, cx), line);
+        assert_eq!(mark_and_copy("web1.example", cx), "web1.example");
     }
 }
 

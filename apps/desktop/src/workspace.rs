@@ -9475,7 +9475,7 @@ pub(crate) fn hop_chain_in(label: &str, jump: Option<&str>, host_col: u32) -> gp
 }
 
 /// [`hop_chain_in`] with its texts, numbered from 0, drawn by `piece`.
-fn hop_chain_of(
+pub(crate) fn hop_chain_of(
     label: &str,
     jump: Option<&str>,
     host_col: u32,

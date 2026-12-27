@@ -559,6 +559,15 @@ pub fn list_text(
 }
 
 impl SelectText {
+    /// Of the texts that one [`list_text`] draws in the same row, this is number `n` (counted from 0, below 10,000).
+    pub fn nth(self, n: usize) -> Self {
+        let link = self.link;
+        SelectText {
+            link,
+            ..select_text(self.region, self.at + n.min(9_999), self.text)
+        }
+    }
+
     /// The text of a link: the pointer stays the link's. Its click asks [`in_use`] first: a drag isn't a click.
     pub fn link(mut self) -> Self {
         self.link = true;
@@ -908,7 +917,8 @@ mod tests {
     fn a_lists_texts_come_row_by_row_after_the_pages() {
         let row = |i| {
             let name = list_text("r", i, "name");
-            [name.at, list_text("r", i, "note").at]
+            let notes = [0, 1].map(|n| list_text("r", i, "note").nth(n).at);
+            [name.at, notes[0], notes[1]]
         };
         let all = [&[page_text("r", "title").at], &row(0)[..], &row(1)[..]].concat();
         assert!(all.is_sorted_by(|a, b| a < b), "{all:?}");
