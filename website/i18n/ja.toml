@@ -7861,6 +7861,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "報告されたバグの修正は新機能に優先します。その後、次の機能を予定しています。いずれも時期は未定です。"
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>Windows で WSL なしに使える Unix ツールと Mosh</strong> <span class="st st-planned">計画中</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>：MyXterm に付属し、grep、sed、awk、ssh-keygen などが入ったローカルシェルと、ほかに何もインストールせずに使える Mosh セッション'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -8005,6 +8011,12 @@ fact = true
 src = "Remote desktop"
 tgt = "リモートデスクトップ"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''保存した SSH セッションを経由する RDP と VNC のタブ（トンネルを手動で開始する必要なし） <span class="st st-planned">計画中</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
@@ -8017,11 +8029,65 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''RDP の追加機能: マイクとプリンター (音声と共有フォルダーは 1.0.0 で対応) <span class="st st-partial">一部対応</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "タブとターミナル"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''タブのグループ、固定タブ、縦に並ぶタブ一覧 <span class="st st-planned">計画中</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''セッションが正常に終了したらタブを自動で閉じる（既定ではオフ） <span class="st st-planned">計画中</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''コマンドを出力と一緒にコピー <span class="st st-planned">計画中</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen：ホストのセッションを一覧表示して開く <span class="st st-planned">計画中</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''ヘブライ語とアラビア語の右から左への表示 <span class="st st-planned">計画中</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''ブラウザーでのサインインをサーバー上のコマンドに戻す <span class="st st-planned">計画中</span> <span class="id">SSH-113</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "追加のプロトコルとファイル転送"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''Commander で F3 で表示、F4 で編集 <span class="st st-planned">計画中</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''Commander で 2 台のサーバーを並べて表示 <span class="st st-planned">計画中</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]

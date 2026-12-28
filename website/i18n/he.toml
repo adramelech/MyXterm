@@ -7884,6 +7884,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "באגים שאנשים מדווחים עליהם קודמים לפונקציות חדשות. אחרי כן אנחנו מתכננים את אלה. לאף אחד מהם אין תאריך."
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>כלי Unix ו-Mosh ב-Windows, בלי WSL</strong> <span class="st st-planned">מתוכנן</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: מעטפת מקומית עם grep, sed, awk, ssh-keygen ועוד שמגיעה עם MyXterm, וחיבורי Mosh בלי להתקין שום דבר נוסף'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -8028,6 +8034,12 @@ fact = true
 src = "Remote desktop"
 tgt = "שולחן עבודה מרוחק"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''לשוניות RDP ו-VNC דרך חיבור SSH שמור, בלי להפעיל מנהרה ידנית <span class="st st-planned">מתוכנן</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
@@ -8040,11 +8052,65 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''עוד ב־RDP: המיקרופון שלכם ומדפסות (צליל ותיקיות משותפות נמצאים ב־1.0.0) <span class="st st-partial">חלקי</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "לשוניות ומסוף"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''קבוצות לשוניות, לשוניות מוצמדות ורשימת לשוניות אנכית <span class="st st-planned">מתוכנן</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''סגירה אוטומטית של לשונית כשהחיבור מסתיים כרגיל; כבוי כברירת מחדל <span class="st st-planned">מתוכנן</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''העתקת פקודה יחד עם הפלט שלה <span class="st st-planned">מתוכנן</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen: הצגת החיבורים של מארח ופתיחת אחד מהם <span class="st st-planned">מתוכנן</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''טקסט בעברית ובערבית מימין לשמאל <span class="st st-planned">מתוכנן</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''החזרת כניסה שנעשתה בדפדפן אל פקודה בשרת <span class="st st-planned">מתוכנן</span> <span class="id">SSH-113</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "פרוטוקולים נוספים והעברת קבצים"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''צפייה בקבצים ועריכתם ב-Commander עם F3 ו-F4 <span class="st st-planned">מתוכנן</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''שני שרתים זה לצד זה ב-Commander <span class="st st-planned">מתוכנן</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]

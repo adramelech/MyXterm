@@ -7883,6 +7883,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "Los errores que comunican los usuarios van antes que las funciones nuevas. Después está previsto lo siguiente. Nada de esto tiene fecha."
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>Herramientas Unix y Mosh en Windows, sin WSL</strong> <span class="st st-planned">previsto</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: una shell local con grep, sed, awk, ssh-keygen y más que viene con MyXterm, y sesiones Mosh sin instalar nada más'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -8027,6 +8033,12 @@ fact = true
 src = "Remote desktop"
 tgt = "Escritorio remoto"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''Pestañas RDP y VNC a través de una sesión SSH guardada, sin iniciar un túnel a mano <span class="st st-planned">previsto</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
@@ -8039,11 +8051,65 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''Más para RDP: el micrófono y las impresoras (el sonido y las carpetas compartidas están en la 1.0.0) <span class="st st-partial">parcial</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "Pestañas y terminal"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''Grupos de pestañas, pestañas fijadas y una lista vertical de pestañas <span class="st st-planned">previsto</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''Cerrar una pestaña por sí sola cuando su sesión termina con normalidad; desactivado por defecto <span class="st st-planned">previsto</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''Copiar un comando junto con su salida <span class="st st-planned">previsto</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen: ver las sesiones de un host y abrir una <span class="st st-planned">previsto</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''Texto en hebreo y árabe de derecha a izquierda <span class="st st-planned">previsto</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''Devolver un inicio de sesión en el navegador a un comando en el servidor <span class="st st-planned">previsto</span> <span class="id">SSH-113</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "Más protocolos y transferencia de archivos"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''Ver y editar archivos en Commander con F3 y F4 <span class="st st-planned">previsto</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''Dos servidores lado a lado en Commander <span class="st st-planned">previsto</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]

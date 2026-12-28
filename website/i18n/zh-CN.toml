@@ -7838,6 +7838,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "大家报告的缺陷优先于新功能。之后我们计划做这些，均没有日期。"
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>Windows 上的 Unix 工具和 Mosh，无需 WSL</strong> <span class="st st-planned">计划中</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>：随 MyXterm 一起提供的本地 shell，带有 grep、sed、awk、ssh-keygen 等工具；Mosh 会话也不需要再安装别的程序'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -7982,6 +7988,12 @@ fact = true
 src = "Remote desktop"
 tgt = "远程桌面"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''通过已保存的 SSH 会话打开 RDP 和 VNC 标签页，无需手动启动隧道 <span class="st st-planned">计划中</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
@@ -7994,11 +8006,65 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''RDP 的更多功能：麦克风和打印机（声音和共享文件夹已在 1.0.0 中） <span class="st st-partial">部分完成</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "标签页和终端"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''标签页分组、固定标签页和纵向标签页列表 <span class="st st-planned">计划中</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''会话正常结束后自动关闭标签页，默认关闭此功能 <span class="st st-planned">计划中</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''把命令和它的输出一起复制 <span class="st st-planned">计划中</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen：列出主机上的会话并打开其中一个 <span class="st st-planned">计划中</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''希伯来语和阿拉伯语文本从右到左显示 <span class="st st-planned">计划中</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''把浏览器中的登录结果交回服务器上的命令 <span class="st st-planned">计划中</span> <span class="id">SSH-113</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "更多协议和文件传输"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''在 Commander 中用 F3 查看、用 F4 编辑文件 <span class="st st-planned">计划中</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''在 Commander 中并排打开两台服务器 <span class="st st-planned">计划中</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
