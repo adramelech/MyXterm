@@ -641,7 +641,13 @@ impl Session {
                 if let Some(ref mut enc) = self.common.encrypted {
                     // MyXterm: in consumer-driven mode only WindowCredit returns window
                     let received = if self.common.config.consumer_window_adjust {
-                        enc.consume_window(channel_num, data.len(), target)
+                        let received = enc.consume_window(channel_num, data.len());
+                        if enc.window_overrun(channel_num)
+                            && let Some(chan) = self.channels.get(&channel_num)
+                        {
+                            chan.set_overrun();
+                        }
+                        received
                     } else {
                         enc.data_received(channel_num, &data, target, read)?
                     };
@@ -682,7 +688,13 @@ impl Session {
                 if let Some(ref mut enc) = self.common.encrypted {
                     // MyXterm: in consumer-driven mode only WindowCredit returns window
                     let received = if self.common.config.consumer_window_adjust {
-                        enc.consume_window(channel_num, data.len(), target)
+                        let received = enc.consume_window(channel_num, data.len());
+                        if enc.window_overrun(channel_num)
+                            && let Some(chan) = self.channels.get(&channel_num)
+                        {
+                            chan.set_overrun();
+                        }
+                        received
                     } else {
                         enc.data_received(channel_num, &data, target, read)?
                     };

@@ -1,3 +1,4 @@
+// Modified by the MyXterm project, 2026-12: consumer-driven window adjustment (WindowCredit); see MYXTERM_PATCH.md.
 //! The queue between a session and the [`super::ChannelReadHalf`] of one of
 //! its channels.
 //!
@@ -8,6 +9,7 @@
 //! packets cost the peer no window and are not queued
 
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::task::{Context, Poll, Waker};
 
@@ -110,7 +112,8 @@ impl State {
     }
 }
 
-struct Shared(Mutex<State>);
+/// MyXterm: the flag is set once the peer has sent more than its window
+struct Shared(Mutex<State>, AtomicBool);
 
 impl Shared {
     fn lock(&self) -> MutexGuard<'_, State> {
@@ -135,14 +138,15 @@ pub struct QueueReceiver(Arc<Shared>);
 
 /// A queue with `capacity` slots. See the module documentation
 pub fn queue(capacity: usize) -> (QueueSender, QueueReceiver) {
-    let shared = Arc::new(Shared(Mutex::new(State {
+    let state = State {
         entries: VecDeque::new(),
         capacity: capacity.max(1),
         sender_gone: false,
         receiver_closed: false,
         sender_waker: None,
         receiver_waker: None,
-    })));
+    };
+    let shared = Arc::new(Shared(Mutex::new(state), AtomicBool::new(false)));
     (QueueSender(shared.clone()), QueueReceiver(shared))
 }
 
@@ -193,6 +197,11 @@ impl QueueSender {
         Ok(())
     }
 
+    /// MyXterm: the peer went beyond its window. Set before the packet that did is queued, never taken back
+    pub(crate) fn set_overrun(&self) {
+        self.0.1.store(true, Ordering::Release);
+    }
+
     pub fn is_closed(&self) -> bool {
         self.0.lock().receiver_closed
     }
@@ -228,6 +237,11 @@ impl QueueReceiver {
 
     pub async fn recv(&mut self) -> Option<ChannelMsg> {
         std::future::poll_fn(|cx| self.poll_recv(cx)).await
+    }
+
+    /// MyXterm: see [`QueueSender::set_overrun`]
+    pub(crate) fn overrun(&self) -> bool {
+        self.0.1.load(Ordering::Acquire)
     }
 
     pub fn is_empty(&self) -> bool {

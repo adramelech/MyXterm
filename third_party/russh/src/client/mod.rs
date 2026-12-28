@@ -2883,6 +2883,90 @@ mod tests {
         Nothing,
     }
 
+    /// MyXterm: a peer that goes beyond its window, while credits for what it sent come in: the reader is told, gets the
+    /// data up to that packet and none after it.
+    #[tokio::test]
+    async fn an_overrun_channel_is_named_and_gets_no_more_data() {
+        const WINDOW: u32 = 1024;
+        let (mut session, _sender, _replies) = keyboard_interactive_session();
+        let config = Arc::get_mut(&mut session.common.config).unwrap();
+        config.consumer_window_adjust = true;
+        config.window_size = WINDOW;
+        let id = crate::ChannelId(7);
+        let enc = session.common.encrypted.as_mut().unwrap();
+        enc.state = EncryptedState::Authenticated;
+        enc.channels.insert(
+            id,
+            crate::ChannelParams {
+                recipient_channel: 7,
+                sender_channel: id,
+                recipient_window_size: WINDOW,
+                sender_window_size: WINDOW,
+                unread: 0,
+                recipient_maximum_packet_size: 32768,
+                sender_maximum_packet_size: 32768,
+                confirmed: true,
+                wants_reply: false,
+                pending_data: VecDeque::new(),
+                pending_eof: false,
+                pending_close: false,
+                session: true,
+            },
+        );
+        let (channel, reference) = crate::Channel::<Msg>::new(
+            id,
+            session.inbound_channel_sender.clone(),
+            32768,
+            WINDOW,
+            8,
+            session.reads_sender.clone(),
+            true,
+        );
+        session.channels.insert(id, reference);
+        let (mut read, _write) = channel.split();
+        let packet = |fill: u8, len: u32, extended: bool| {
+            let mut p = vec![if extended {
+                msg::CHANNEL_EXTENDED_DATA
+            } else {
+                msg::CHANNEL_DATA
+            }];
+            7u32.encode(&mut p).unwrap();
+            if extended {
+                1u32.encode(&mut p).unwrap();
+            }
+            vec![fill; len as usize].as_slice().encode(&mut p).unwrap();
+            p
+        };
+
+        session
+            .process_packet(&mut TestHandler, &packet(b'a', WINDOW, false))
+            .await
+            .unwrap();
+        assert!(!read.window_overrun());
+        session
+            .process_packet(&mut TestHandler, &packet(b'b', 1, true))
+            .await
+            .unwrap();
+        assert!(read.window_overrun());
+        // The credit for the first packet comes too late to go on
+        let enc = session.common.encrypted.as_mut().unwrap();
+        assert_eq!(enc.credit_window(id, WINDOW, WINDOW).unwrap(), 0);
+        for extended in [false, true] {
+            session
+                .process_packet(&mut TestHandler, &packet(b'c', 1, extended))
+                .await
+                .unwrap();
+        }
+        assert!(
+            matches!(read.wait().await, Some(crate::ChannelMsg::Data { data }) if data.len() == 1024)
+        );
+        assert!(
+            matches!(read.wait().await, Some(crate::ChannelMsg::ExtendedData { data, .. }) if data[..] == *b"b")
+        );
+        session.channels.remove(&id);
+        assert!(read.wait().await.is_none(), "nothing after the overrun");
+    }
+
     const REKEY_DATA: &[u8] = b"written while the rekey runs";
 
     /// A rekey in progress on an authenticated session with one open channel
@@ -3506,7 +3590,8 @@ pub struct Config {
     /// ever holds up the session, and still pause the peer when its own consumer is behind. It must credit the payload
     /// length of **every** `Data` and `ExtendedData` message it receives, including ones it discards; what it doesn't
     /// credit stays out of the window for good. Data beyond the window is not dropped silently: the packet that
-    /// crosses it is delivered, so the application can see the violation, and what follows it is dropped. russh's own
+    /// crosses it is delivered and [`crate::ChannelReadHalf::window_overrun`] is true from then on; all data after it is
+    /// dropped and no more window is granted, whatever is credited. The application should close the channel. russh's own
     /// readers ([`crate::Channel::make_reader`], [`crate::Channel::into_stream`],
     /// [`crate::ChannelReadHalf::make_reader`]) do **not** credit: they stall after one window.
     pub consumer_window_adjust: bool,

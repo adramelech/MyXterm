@@ -218,6 +218,13 @@ impl ChannelReadHalf {
         }
     }
 
+    /// MyXterm: whether the peer has sent more than its window ([`crate::client::Config::consumer_window_adjust`]).
+    /// True at the latest when the packet that crossed the window is received. That packet is the last data of the
+    /// channel: everything after it is dropped, and no credit returns any window.
+    pub fn window_overrun(&self) -> bool {
+        self.receiver.overrun()
+    }
+
     /// Awaits an incoming [`ChannelMsg`], this method returns [`None`] if the channel has been closed.
     pub async fn wait(&mut self) -> Option<ChannelMsg> {
         std::future::poll_fn(|cx| self.poll_recv(cx)).await

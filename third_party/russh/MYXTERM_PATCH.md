@@ -36,8 +36,9 @@ With the new `client::Config::consumer_window_adjust = true`, reading and return
   `Encrypted::credit_window`: one `WINDOW_ADJUST` per credit, so that window plus outstanding data is always exactly
   `Config::window_size`. As upstream, credits wait while a key exchange runs.
 - `CHANNEL_DATA` / `CHANNEL_EXTENDED_DATA` go through `Encrypted::consume_window`: the window is debited and nothing is
-  sent. The packet with which a peer goes beyond its window is delivered, so that the application can see the violation;
-  what follows it is dropped until enough is credited. (Upstream drops the first one too, silently.)
+  sent. The packet with which a peer goes beyond its window is delivered and marks the channel for good:
+  `ChannelReadHalf::window_overrun()` is true, everything after that packet is dropped and no credit grants window, so the
+  data can't go on with a hole. (Upstream drops such a packet and goes on, silently.)
 - A credit for an unknown or unconfirmed channel, or of zero bytes, is a no-op, never an error. Channel numbers are given
   out in turn from 32 bits, so a late credit can't meet a new channel under its old number in practice.
 - A credit for more than is outstanding (only possible with wrong accounting in the application) is cut, logged and
@@ -48,7 +49,7 @@ Known limits, documented on the flag: russh's own readers (`make_reader`, `into_
 credit, so with the flag on they stall after one window; the application must credit every `Data`/`ExtendedData`
 byte it receives, including ones it discards.
 
-Files: `src/channels/mod.rs` (`WindowCredit`, the flag on the read half), `src/client/mod.rs` (config flag, `Handle`,
+Files: `src/channels/mod.rs` (`WindowCredit`, the flag on the read half), `src/channels/queue.rs` (the overrun mark), `src/client/mod.rs` (config flag, `Handle`,
 the `select!` arm), `src/client/encrypted.rs` (debit on data), `src/session.rs` (`consume_window`, `credit_window`, unit
 tests), `src/lib_inner.rs` (export, counter), `src/server/encrypted.rs` and `src/server/session.rs` (one argument each).
 

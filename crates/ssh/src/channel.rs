@@ -576,7 +576,9 @@ fn pump_with(
             if n > 0 {
                 received += n as u64;
                 let credited = sh2.flow.credited.load(Ordering::Acquire);
-                if received.saturating_sub(credited) > window {
+                // russh knows best: it compares with the window the server really had. The count here can miss an overrun
+                // when a credit is counted before this packet is looked at. After it russh drops all data (RUSSH_0_67_R1 S1).
+                if read.window_overrun() || received.saturating_sub(credited) > window {
                     reason = Some(ChannelCloseReason::WindowViolation {
                         window: u32::try_from(window).unwrap_or(u32::MAX),
                     });

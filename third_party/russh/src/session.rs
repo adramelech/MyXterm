@@ -286,6 +286,10 @@ impl<C> CommonSession<C> {
 /// A read-paced receive window is refilled once this fraction of it is free
 const READ_REFILL_STEP: u32 = 16;
 
+/// MyXterm: [`ChannelParams::unread`] of a channel whose peer went beyond its window (consumer-driven mode). No honest
+/// value: that is at most the window, which is far smaller.
+const WINDOW_OVERRUN: u32 = u32::MAX;
+
 /// The outcome of [`Encrypted::data_received`] for incoming channel data
 pub(crate) enum DataReceived {
     /// The peer had no window for the data. It must not be passed on
@@ -454,29 +458,45 @@ impl Encrypted {
 
     /// MyXterm: consumer-driven mode. Takes `len` payload bytes from the receive window and sends nothing; only
     /// [`Self::credit_window`] returns them, so `sender_window_size + unread == target` for a peer that keeps to its
-    /// window. The packet of a peer that doesn't is still delivered, for the application to see the violation; what
-    /// comes after it, while more than `target` is outstanding, is dropped.
+    /// window. The packet that goes beyond it is still delivered, for the application to see the violation. The channel
+    /// is then overrun for good ([`Self::window_overrun`]): everything after that packet is dropped, also after a
+    /// credit, so the data ends at one point and never goes on with a hole.
     pub(crate) fn consume_window(
         &mut self,
         channel: ChannelId,
         len: usize,
-        target: u32,
     ) -> DataReceived {
         let Some(channel) = self.channels.get_mut(&channel) else {
             return DataReceived::Dropped;
         };
-        if channel.unread > target {
+        if channel.unread == WINDOW_OVERRUN {
             return DataReceived::Dropped;
         }
         let len = u32::try_from(len).unwrap_or(u32::MAX);
-        channel.sender_window_size = channel.sender_window_size.saturating_sub(len);
+        if len > channel.sender_window_size {
+            warn!(
+                "channel {}: the peer sent {len} bytes with a window of {}",
+                channel.sender_channel, channel.sender_window_size
+            );
+            channel.sender_window_size = 0;
+            channel.unread = WINDOW_OVERRUN;
+            return DataReceived::Accepted;
+        }
+        channel.sender_window_size -= len;
         channel.unread = channel.unread.saturating_add(len);
         DataReceived::Accepted
     }
 
+    /// MyXterm: the peer went beyond its window on this channel ([`Self::consume_window`]).
+    pub(crate) fn window_overrun(&self, channel: ChannelId) -> bool {
+        self.channels
+            .get(&channel)
+            .is_some_and(|c| c.unread == WINDOW_OVERRUN)
+    }
+
     /// MyXterm: the application has finished with `bytes` of channel data. Returns that window to the peer with one
-    /// `CHANNEL_WINDOW_ADJUST`, never above `target`, and the bytes granted. Does nothing for an unknown or
-    /// unconfirmed channel and for zero. A channel whose close waits behind pending data is still open, so it is
+    /// `CHANNEL_WINDOW_ADJUST`, never above `target`, and the bytes granted. Does nothing for an unknown,
+    /// unconfirmed or overrun channel and for zero. A channel whose close waits behind pending data is still open, so it is
     /// credited. A credit for more than was outstanding is cut, counted in [`crate::window_credit_clamped_bytes`] and
     /// logged.
     pub(crate) fn credit_window(
@@ -488,7 +508,7 @@ impl Encrypted {
         let Some(channel) = self.channels.get_mut(&channel) else {
             return Ok(0);
         };
-        if !channel.confirmed {
+        if !channel.confirmed || channel.unread == WINDOW_OVERRUN {
             return Ok(0);
         }
         let cut = bytes.saturating_sub(channel.unread);
@@ -1222,7 +1242,7 @@ mod tests {
         let mut enc = test_encrypted();
         enc.channels.insert(id, test_ready_channel(id, 77));
         assert!(matches!(
-            enc.consume_window(id, 1000, 1024),
+            enc.consume_window(id, 1000),
             DataReceived::Accepted
         ));
         assert_eq!(enc.channels[&id].sender_window_size, 24);
@@ -1240,7 +1260,7 @@ mod tests {
         let mut enc = test_encrypted();
         enc.channels.insert(id, test_ready_channel(id, 78));
         let before = crate::window_credit_clamped_bytes();
-        enc.consume_window(id, 100, 1024);
+        enc.consume_window(id, 100);
         assert_eq!(enc.credit_window(id, 300, 1024).unwrap(), 100);
         assert_eq!(enc.channels[&id].sender_window_size, 1024);
         assert!(crate::window_credit_clamped_bytes() >= before + 200);
@@ -1249,30 +1269,33 @@ mod tests {
         assert_eq!(adjusts(&enc.write), vec![(78, 100)]);
     }
 
-    /// A peer that ignores its window: the application gets the packet that crosses it and nothing after it, and a
-    /// credit re-opens the window only for what is no longer outstanding.
+    /// A peer that ignores its window: the application gets the packet that crosses it and nothing after it, also when
+    /// credits for all of it come in between: no window is granted and the data can't go on with a hole.
     #[test]
-    fn consumer_mode_delivers_one_packet_beyond_the_window() {
+    fn consumer_mode_ends_the_data_at_the_packet_beyond_the_window() {
         let id = ChannelId(32);
         let mut enc = test_encrypted();
         enc.channels.insert(id, test_ready_channel(id, 79));
         assert!(matches!(
-            enc.consume_window(id, 1024, 1024),
+            enc.consume_window(id, 1024),
             DataReceived::Accepted
         ));
+        assert!(!enc.window_overrun(id), "exactly the window is fine");
         assert!(matches!(
-            enc.consume_window(id, 1, 1024),
+            enc.consume_window(id, 1),
             DataReceived::Accepted
         ));
+        assert!(enc.window_overrun(id));
+        for credit in [1, 256, 1024] {
+            assert!(matches!(
+                enc.consume_window(id, 1),
+                DataReceived::Dropped
+            ));
+            assert_eq!(enc.credit_window(id, credit, 1024).unwrap(), 0);
+        }
         assert_eq!(enc.channels[&id].sender_window_size, 0);
-        assert!(matches!(
-            enc.consume_window(id, 1, 1024),
-            DataReceived::Dropped
-        ));
-        assert_eq!(enc.channels[&id].unread, 1025);
-        assert_eq!(enc.credit_window(id, 1, 1024).unwrap(), 0);
-        assert_eq!(enc.credit_window(id, 10, 1024).unwrap(), 10);
-        assert_eq!(adjusts(&enc.write), vec![(79, 10)]);
+        assert!(enc.window_overrun(id));
+        assert!(adjusts(&enc.write).is_empty(), "no window after an overrun");
     }
 
     #[test]
@@ -1316,13 +1339,19 @@ mod tests {
             // What the peer may still send: initial window + adjusts - sent.
             let mut peer_window = u64::from(target);
             let mut owed = 0u32; // delivered, not yet credited
+            let mut overrun = false;
             for _ in 0..500 {
                 let r = next();
                 if r % 2 == 0 {
-                    let len = (r >> 8) as usize % 1500;
+                    let len = match r % 64 {
+                        0 => (r >> 8) as usize % 1500,
+                        _ => (r >> 8) as usize % (peer_window as usize + 1),
+                    };
                     let delivered =
-                        matches!(enc.consume_window(id, len, target), DataReceived::Accepted);
-                    assert_eq!(delivered, owed <= target);
+                        matches!(enc.consume_window(id, len), DataReceived::Accepted);
+                    assert_eq!(delivered, !overrun);
+                    // Mostly a peer that keeps to its window; the first packet beyond it ends the data.
+                    overrun |= len as u64 > peer_window;
                     peer_window = peer_window.saturating_sub(len as u64);
                     if delivered {
                         owed += len as u32;
@@ -1340,8 +1369,9 @@ mod tests {
                     let sent: u32 = adjusts(&enc.write).iter().map(|a| a.1).sum();
                     assert_eq!(sent, granted);
                 }
+                assert_eq!(enc.window_overrun(id), overrun);
                 let w = enc.channels[&id].sender_window_size;
-                assert_eq!(w, target.saturating_sub(owed));
+                assert_eq!(w, if overrun { 0 } else { target - owed });
                 assert_eq!(u64::from(w), peer_window);
             }
         }
