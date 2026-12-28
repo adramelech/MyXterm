@@ -3,7 +3,7 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 
 --- a/os/handed.c
 +++ b/os/handed.c
-@@ -0,0 +1,452 @@
+@@ -0,0 +1,469 @@
 +/* handed.c : MyXterm: this server takes its clients from the program that started it and never listens (Unix version).
 +   Standard input is one end of an unnamed pair of Unix sockets, and the only descriptor we keep. First comes the start
 +   block with one descriptor (SCM_RIGHTS), MyXterm's own connection, which draws the windows; then the compiled keymap;
@@ -190,6 +190,24 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +   refused, because X.Org gives up at many places without them: we end instead, and say why. */
 +static _Atomic size_t held;
 +
++/* What the kernel says we use: the pages somebody wrote to. The count is of pieces handed out, written to or not. */
++static size_t
++Footprint(void)
++{
++    task_vm_info_data_t i;
++    mach_msg_type_number_t n = TASK_VM_INFO_COUNT;
++
++    return task_info(mach_task_self(), TASK_VM_INFO, (task_info_t) &i, &n) == KERN_SUCCESS ? i.phys_footprint : SIZE_MAX;
++}
++
++static void
++TooLarge(size_t more, size_t used)
++{
++    dprintf(2, "myxterm-xserver: too much memory: %zu MB counted, %zu more bytes asked for, %zu MB in use\n",
++            atomic_load(&held) >> 20, more, used >> 20);
++    _exit(TOO_LARGE);
++}
++
 +static Bool
 +MayHold(size_t more)
 +{
@@ -198,7 +216,7 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +    if (more >= HANDED_LARGE)
 +        return more <= HANDED_MEMORY && now <= HANDED_MEMORY - more;
 +    if (now + more > HANDED_USED)
-+        Refuse("the programs hold too much memory", TOO_LARGE);
++        TooLarge(more, Footprint());
 +    return TRUE;
 +}
 +
@@ -368,14 +386,13 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +{
 +    static CARD32 last;
 +    CARD32 now = GetTimeInMillis();
-+    task_vm_info_data_t i;
-+    mach_msg_type_number_t n = TASK_VM_INFO_COUNT;
++    size_t used;
 +
 +    if (now - last < HANDED_LOOK)
 +        return;
 +    last = now;
-+    if (task_info(mach_task_self(), TASK_VM_INFO, (task_info_t) &i, &n) != KERN_SUCCESS || i.phys_footprint > HANDED_USED)
-+        Refuse("the programs used too much memory", TOO_LARGE);
++    if ((used = Footprint()) > HANDED_USED)
++        TooLarge(0, used);
 +}
 +
 +/* The keys, the buttons and what they mean are MyXterm's. XTEST is hidden from the others, but with these requests a program

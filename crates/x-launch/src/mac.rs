@@ -47,7 +47,9 @@ const PROFILE: &str = include_str!("mac.sb");
 const EXIT_NO_CAGE: i32 = 4;
 /// Its word that the programs used more than [`MEMORY`], or all that macOS still gives it.
 const EXIT_TOO_LARGE: i32 = 5;
-const NO_CAGE: &str = "MyXterm's X server found that macOS doesn't keep it away from your files, so it ended itself. Remote windows can't open; the terminal goes on.";
+const NO_CAGE: &str = "MyXterm's X server found that macOS doesn't keep it away from your files, so it ended itself. This can be so on other versions of macOS than 15 and 26, where it was tried. Remote windows can't open; the terminal goes on.";
+/// Translated programs need what the cage refuses.
+pub(crate) const TRANSLATED: &str = "MyXterm's X server doesn't run in the Intel version of MyXterm on a Mac with Apple silicon, so remote windows can't open. Use MyXterm for Apple silicon.";
 const TOO_LARGE: &str = "MyXterm's X server used up the memory it may have (512 MB) and was ended. Its windows are closed; the terminal goes on. Reconnect the tab to use X11 again.";
 /// A server that uses more is ended. A screen of 5120x2880 takes 60 MB, the pictures of large programs some hundred.
 pub const MEMORY: u64 = 512 << 20;
@@ -229,6 +231,10 @@ pub(crate) fn one_runs() -> bool {
 fn look_at_all() {
     let all: Vec<_> = lock(&RUNNING).iter().filter_map(Weak::upgrade).collect();
     all.iter().for_each(|s| s.look());
+}
+
+pub(crate) fn translated() -> bool {
+    memory::translated()
 }
 
 /// What a process of ours uses, as `look` sees it, for tests.

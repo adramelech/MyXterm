@@ -101,6 +101,10 @@ python3 -I "$HERE/sum.py" "$OUT/myxterm-xserver" > "$OUT/SUM"
 if nm -u "$W/build/server/myxterm-xserver" | grep -E '^_(malloc|calloc|realloc|reallocf|free|valloc|posix_memalign|aligned_alloc|strdup|strndup|v?asprintf|getline|getdelim|getwline|open_memstream|realpath|getcwd|scandir|malloc_zone_(memalign|valloc|batch_malloc)|vm_allocate|mach_vm_(allocate|map))(\$.*)?$'; then
   echo "memory that handed.c doesn't count"; exit 1
 fi
+# mmap hands out memory too. Two sources may name it: this one maps only files that programs share, which are not built in,
+# and this one belongs to a part of libX11 that isn't linked. A third stops the build.
+maps=$(find "$W/build" -name '*.o' | while read -r o; do nm -u "$o" 2>/dev/null | grep -Eq '^_mmap(\$.*)?$' && basename "$o"; done | sort | tr '\n' ' ' || true)
+[ "$maps" = "imLcIm.o os_busfault.c.o " ] || { echo "mmap in other files than the reviewed ones: $maps"; exit 1; }
 # What is in it: nothing but the system's C library and zlib may be linked, and no window or network framework.
 otool -L "$OUT/myxterm-xserver" | sed 1d | awk '{print $1}' | sort > "$OUT/LINKED.txt"
 printf '/usr/lib/libSystem.B.dylib\n/usr/lib/libz.1.dylib\n' | diff - "$OUT/LINKED.txt"

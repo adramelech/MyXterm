@@ -193,6 +193,10 @@ impl Launcher for Cage {
         if !self.installed() {
             return Err(MISSING.into());
         }
+        #[cfg(all(target_os = "macos", feature = "mac"))]
+        if mac::translated() {
+            return Err(mac::TRANSLATED.into());
+        }
         (self.may_start)(myxterm_x_server::SERVER_BUILD)
     }
 
@@ -441,7 +445,7 @@ mod tests {
                 print(on_windows).as_str(),
                 print(on_mac).as_str()
             ),
-            (1, "f126b3c4ff81a656", "4cef6ce1eda0278c")
+            (1, "f126b3c4ff81a656", "341e9099c2333721")
         );
     }
 

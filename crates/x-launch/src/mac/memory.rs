@@ -16,6 +16,23 @@ pub(super) fn used(pid: i32) -> Option<u64> {
     (r == 0).then(|| unsafe { info.assume_init() }.ri_phys_footprint)
 }
 
+/// Whether this is the Intel MyXterm on Apple silicon.
+pub(super) fn translated() -> bool {
+    let (mut yes, mut size) = (0 as c_int, size_of::<c_int>());
+    // SAFETY: the name ends with a zero, and the system writes at most `size` bytes into an integer of that size.
+    let r = unsafe {
+        libc::sysctlbyname(
+            c"sysctl.proc_translated".as_ptr(),
+            (&raw mut yes).cast(),
+            &raw mut size,
+            std::ptr::null_mut(),
+            0,
+        )
+    };
+    // An Intel Mac doesn't know the name.
+    r == 0 && yes == 1
+}
+
 /// What the server may have open: 64 programs and a few of its own. Set before the cage starts, so also for a server that
 /// doesn't do as it should; it can't be raised again.
 pub(super) const OPEN: u64 = 96;
