@@ -355,6 +355,17 @@ pages = ["index"]
 src = '''Session tree, SSH terminal and Files panel in one window, with the server's CPU, memory, disk and network at the bottom. The pictures on this page show invented hosts and test machines. <span class="view-hint">View full window</span>'''
 tgt = '''Cây phiên, terminal SSH và khung Tệp trong một cửa sổ, với CPU, bộ nhớ, đĩa và mạng của máy chủ ở phía dưới. Hình ảnh trên trang minh họa các máy chủ giả lập và máy thử nghiệm. <span class="view-hint">Xem toàn bộ cửa sổ</span>'''
 
+[segments.0b3ba967e040]
+pages = ["index"]
+src = "See everything in one video"
+tgt = "Xem tất cả trong một video"
+
+[segments.bb3d0b2e208a]
+pages = ["index"]
+fact = true
+src = '''SSH, files, remote desktops, tmux, containers, Proxmox and network tools, shown in the running program. The player is YouTube's and loads only when you press play (<a href="/privacy#site">privacy</a>).'''
+tgt = '''SSH, tệp, màn hình từ xa, tmux, container, Proxmox và công cụ mạng, được trình bày ngay trong chương trình đang chạy. Trình phát là của YouTube và chỉ tải khi bạn bấm phát (<a href="/privacy#site">quyền riêng tư</a>).'''
+
 [segments.577acc96aaab]
 pages = ["index"]
 fact = true
@@ -8866,17 +8877,23 @@ pages = ["privacy"]
 src = "This website"
 tgt = "Trang web này"
 
-[segments.29ed20aef168]
+[segments.71819403c91d]
 pages = ["privacy"]
 fact = true
-src = '''<strong>What comes from other sites.</strong> Every page, stylesheet, image and script is served from <code>myxterm.org</code> itself, except Google's scripts (see <a href="#analytics">Google Analytics</a>), Cloudflare's analytics script and the GitHub release list (below).'''
-tgt = '''<strong>Những gì đến từ trang khác.</strong> Mọi trang, stylesheet, ảnh và script đều được phục vụ từ chính <code>myxterm.org</code>, trừ script của Google (xem <a href="#analytics">Google Analytics</a>), script phân tích của Cloudflare và danh sách bản phát hành GitHub (bên dưới).'''
+src = '''<strong>What comes from other sites.</strong> Every page, stylesheet, image and script is served from <code>myxterm.org</code> itself, except Google's scripts (see <a href="#analytics">Google Analytics</a>), Cloudflare's analytics script and the GitHub release list (below). The player of the home page's video comes from YouTube, and only if you press play (below).'''
+tgt = '''<strong>Những gì đến từ trang khác.</strong> Mọi trang, stylesheet, ảnh và script đều được phục vụ từ chính <code>myxterm.org</code>, trừ script của Google (xem <a href="#analytics">Google Analytics</a>), script phân tích của Cloudflare và danh sách bản phát hành GitHub (bên dưới). Trình phát video trên trang chủ đến từ YouTube, và chỉ khi bạn bấm phát (bên dưới).'''
 
-[segments.327cf26e36cf]
+[segments.ff8ec969d41e]
 pages = ["privacy"]
 fact = true
-src = '''<strong>Apart from Google Tag Manager, Google Analytics and Cloudflare Web Analytics, the only third-party request</strong> is made by your browser on the <a href="/download">download</a> page, the download pages for <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> and <a href="/download-linux">Linux</a>, and the <a href="/releases">releases</a> page: it asks <code>api.github.com</code> for the public list of MyXterm releases. GitHub receives that request like any other (your IP address and browser details); no cookies and no referrer are sent with it. GitHub's handling of it is covered by the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.'''
-tgt = '''<strong>Ngoài Google Tag Manager, Google Analytics và Cloudflare Web Analytics, yêu cầu duy nhất tới bên thứ ba</strong> được trình duyệt tạo trên trang <a href="/download">tải xuống</a>, trang tải xuống cho <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> và <a href="/download-linux">Linux</a>, và trang <a href="/releases">bản phát hành</a>: truy vấn <code>api.github.com</code> để lấy danh sách công khai các bản phát hành MyXterm. GitHub nhận yêu cầu đó như mọi yêu cầu khác (địa chỉ IP và chi tiết trình duyệt của bạn); không gửi kèm cookie hoặc referrer. Việc GitHub xử lý yêu cầu tuân theo <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">tuyên bố quyền riêng tư GitHub</a>.'''
+src = '''<strong>Apart from Google Tag Manager, Google Analytics and Cloudflare Web Analytics, the only third-party request without a click of yours</strong> is made by your browser on the <a href="/download">download</a> page, the download pages for <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> and <a href="/download-linux">Linux</a>, and the <a href="/releases">releases</a> page: it asks <code>api.github.com</code> for the public list of MyXterm releases. GitHub receives that request like any other (your IP address and browser details); no cookies and no referrer are sent with it. GitHub's handling of it is covered by the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.'''
+tgt = '''<strong>Ngoài Google Tag Manager, Google Analytics và Cloudflare Web Analytics, yêu cầu duy nhất tới bên thứ ba mà bạn không cần bấm gì</strong> được trình duyệt tạo trên trang <a href="/download">tải xuống</a>, trang tải xuống cho <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> và <a href="/download-linux">Linux</a>, và trang <a href="/releases">bản phát hành</a>: truy vấn <code>api.github.com</code> để lấy danh sách công khai các bản phát hành MyXterm. GitHub nhận yêu cầu đó như mọi yêu cầu khác (địa chỉ IP và chi tiết trình duyệt của bạn); không gửi kèm cookie hoặc referrer. Việc GitHub xử lý yêu cầu tuân theo <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">tuyên bố quyền riêng tư GitHub</a>.'''
+
+[segments.64c947d222dd]
+pages = ["privacy"]
+fact = true
+src = '''<strong>The video on the home page</strong> is a picture from <code>myxterm.org</code> until you press play. Only then does your browser load YouTube's player from <code>youtube-nocookie.com</code>. From that moment YouTube receives your IP address, your browser details and the name of this site, and may store data in your browser. The <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to it.'''
+tgt = '''<strong>Video trên trang chủ</strong> chỉ là một ảnh từ <code>myxterm.org</code> cho đến khi bạn bấm phát. Chỉ khi đó trình duyệt mới tải trình phát của YouTube từ <code>youtube-nocookie.com</code>. Từ lúc đó YouTube nhận địa chỉ IP, chi tiết trình duyệt của bạn và tên trang này, và có thể lưu dữ liệu trong trình duyệt của bạn. <a href="https://policies.google.com/privacy">Chính sách quyền riêng tư của Google</a> được áp dụng.'''
 
 [segments.0fe3335b7e90]
 pages = ["privacy"]

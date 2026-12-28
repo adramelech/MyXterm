@@ -968,3 +968,15 @@ html:lang(ja) *, html:lang(th) *, html:lang(ar) *, html:lang(he) *, html:lang(zh
 .theme-pair .detail-frame img { width: 100%; max-width: 100%; height: auto; }
 @media (max-width: 760px) { .theme-grid.theme-pair { grid-template-columns: minmax(0,1fr); } }
 @media (min-width: 960px) { .feature-row:nth-child(odd):not(.feature-row-text) { grid-template-columns: minmax(0, 1fr) minmax(0, 330px); } }
+
+/* The overview video on the home page: a cover until it is pressed, then YouTube's player (assets/video.js). */
+.overview .section-intro { margin-bottom: 24px; }
+.video { max-width: 60rem; }
+.video-cover, .video-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: var(--r-lg); background: #0E0F12; }
+.video-cover { position: relative; overflow: hidden; }
+.video-cover img { display: block; width: 100%; height: 100%; }
+.video-play { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 50%; background: #4A63E0; color: #FFFFFF; box-shadow: 0 0 0 6px rgba(14, 15, 18, .55); }
+.video-cover:hover .video-play { background: #3B5BDB; }
+.video-cover:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.video-time { position: absolute; left: 0; right: 0; bottom: 4%; width: max-content; margin: 0 auto; padding: 2px 8px; border-radius: var(--r-sm); background: rgba(14, 15, 18, .88); color: #FFFFFF; font: 600 .875rem/1.5 var(--font-mono); }
+@media (max-width: 480px) { .video-play { width: 56px; height: 56px; } }

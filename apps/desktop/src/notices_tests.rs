@@ -102,3 +102,60 @@ fn a_sheet_in_a_small_window_scrolls(cx: &mut gpui::TestAppContext) {
     let last = cx.debug_bounds("last").expect("drawn");
     assert!(last.bottom() <= buttons.top(), "{last:?}");
 }
+
+/// Opened with its button or from the command box, the list gives the keyboard back to the terminal when it closes.
+#[test]
+fn a_closed_list_gives_the_keyboard_to_the_terminal() {
+    hosts_ui_tests::in_profile("workspace::notices::tests::keyboard_back_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a profile of its own"]
+fn keyboard_back_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    cx.update(crate::bindings);
+    cx.update(crate::text_input::bind_keys);
+    let (ws, cx) = hosts_ui_tests::open(cx, 1);
+    ws.update_in(cx, |ws, window, cx| ws.open_local(window, cx));
+    cx.run_until_parked();
+    let in_terminal = |cx: &mut gpui::VisualTestContext| {
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            let ws = ws.read(cx);
+            match ws.tabs.get(ws.active_in(window)) {
+                Some(Tab::Terminal(t)) => t.pane().view.focus_handle(cx).is_focused(window),
+                _ => false,
+            }
+        })
+    };
+    assert!(in_terminal(cx));
+    for by_button in [true, false] {
+        if by_button {
+            ws.update(cx, |ws, cx| {
+                ws.toasts.clear();
+                ws.push_toast("Saved a".into(), cx)
+            });
+            cx.run_until_parked();
+            let button = cx.debug_bounds("notices-button").expect("the button");
+            cx.simulate_click(button.center(), Modifiers::default());
+        } else {
+            let open = if cfg!(target_os = "macos") {
+                "cmd-k"
+            } else {
+                "ctrl-shift-k"
+            };
+            cx.simulate_keystrokes(open);
+            cx.simulate_input("notifications");
+            cx.simulate_keystrokes("enter");
+        }
+        cx.run_until_parked();
+        assert!(ws.read_with(cx, |ws, _| ws.sheet.is_some()), "{by_button}");
+        // Its cross: a key would need its release first.
+        ws.update_in(cx, |ws, window, cx| {
+            let sheet = ws.sheet.as_ref().expect("open").view.clone();
+            let sheet = sheet.downcast::<NoticesSheet>().expect("the list");
+            window.defer(cx, move |_, cx| sheet.update(cx, |_, cx| cx.emit(Closed)));
+        });
+        assert!(in_terminal(cx), "by its button: {by_button}");
+    }
+}

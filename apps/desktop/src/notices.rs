@@ -451,8 +451,9 @@ impl Workspace {
         window.focus(focus, cx);
         let sub = self.hub_subscribe(&view, cx, |ws, _, _: &Closed, window, cx| {
             match ws.sheet.take().and_then(|n| n.back) {
-                Some(f) => window.focus(&f, cx),
-                None => ws.refocus_active(window, cx),
+                // Not to the command box it was opened from, nor to a pane that ended meanwhile.
+                Some(f) if f.is_rendered(window) => window.focus(&f, cx),
+                _ => ws.refocus_active(window, cx),
             }
             cx.notify();
         });
@@ -579,6 +580,8 @@ impl Workspace {
                 .cursor_pointer()
                 .hover(|s| s.bg(c(color::HOVER)))
                 .tooltip(crate::files_panel::tip(name, &[]))
+                // The keyboard stays where the list gives it back to.
+                .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
                 .on_click(cx.listener(|ws, _, window, cx| ws.open_notices(window, cx)))
                 .child(icon(
                     if unseen == 0 { "list" } else { "warning" },

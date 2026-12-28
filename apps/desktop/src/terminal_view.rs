@@ -3756,7 +3756,8 @@ impl TerminalView {
             // Focus is in a child (the find bar): its keys must never reach the PTY.
             return;
         }
-        if self.held_key.drops(ev.is_held, std::time::Instant::now()) {
+        let held = crate::held_key::held(ev, cx);
+        if self.held_key.drops(held, std::time::Instant::now()) {
             cx.stop_propagation();
             return;
         }

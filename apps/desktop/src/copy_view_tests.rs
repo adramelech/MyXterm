@@ -125,3 +125,20 @@ fn find_moves_the_cursor_and_a_new_session_starts_without_it(cx: &mut TestAppCon
     assert!(!term.read_with(cx, |t, _| t.copy_mode()));
     assert_eq!(sent(&wire), "");
 }
+
+/// Esc ends copy mode; held a moment longer it isn't for the program. The next press is.
+#[gpui::test]
+fn the_rest_of_the_key_that_ends_copy_mode_is_not_sent(cx: &mut TestAppContext) {
+    let (term, wire, _feed, cx) = pane_fed(cx, b"$ ");
+    settle(cx);
+    sent(&wire);
+    cx.dispatch_action(CopyMode);
+    assert!(term.read_with(cx, |t, _| t.copy_mode()));
+    crate::held_key::hold("escape", true, cx);
+    settle(cx);
+    assert!(!term.read_with(cx, |t, _| t.copy_mode()));
+    assert_eq!(sent(&wire), "");
+    cx.simulate_keystrokes("escape");
+    settle(cx);
+    assert_eq!(sent(&wire), "\u{1b}");
+}

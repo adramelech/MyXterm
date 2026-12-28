@@ -6854,3 +6854,27 @@ severity = "high"
 status = "fixed"
 # Root cause: the helper opened the program file for reading without sharing; Windows allows that for a running program.
 notes = "The files were replaced and a second MyXterm was started while the old one was still open. Now the processes are looked up. Test: running::a_program_is_running_until_its_process_ends (Windows)."
+
+[[bug]]
+id = "BUG-310"
+title = "SSH: the switch for SHA-1 RSA signatures has no effect on servers that list no signature algorithms"
+source = "Issue #501 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "0.1.0 to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: without server-sig-algs the client always signed with SHA-256, also with the switch on.
+notes = "Servers before OpenSSH 7.2. Tests: a_server_without_a_signature_list_gets_sha1_only_with_the_switch; lab_old_openssh_takes_the_rsa_key_only_with_the_switch (opt-in, against OpenSSH 6.8)."
+
+[[bug]]
+id = "BUG-311"
+title = "Windows: the update button does nothing when MyXterm runs as administrator"
+source = "Issue #502 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "1.0.0 to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the page asked for the install method without the elevation check that the download itself makes.
+notes = "With User Account Control off MyXterm always runs elevated. Now the reason and a browser download are shown. Test: an_elevated_myxterm_offers_the_file_instead_of_a_dead_button."

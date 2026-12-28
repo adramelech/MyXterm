@@ -14,6 +14,12 @@ MyXterm 1.0 is the stable release, complete for daily work. It opens SSH, SFTP, 
 
 [Other systems and versions](https://myxterm.org/download) · [What MyXterm can do](https://myxterm.org/features)
 
+### See everything in one video
+
+SSH, files, remote desktops, tmux, containers, Proxmox and network tools, shown in the running program. The player is YouTube's and loads only when you press play ([privacy](https://myxterm.org/privacy#site)).
+
+[6:00](https://www.youtube.com/watch?v=7qKGsB2wcsg)
+
 ### New in 1.0
 
 - [Remote Desktop Gateway](https://myxterm.org/articles/rd-gateway-client-mac-windows-linux) Windows desktops inside a company network, without a VPN

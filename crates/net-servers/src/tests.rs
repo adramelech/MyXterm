@@ -597,6 +597,10 @@ fn reg_273_only_the_clients_that_were_meant() {
     let clients: Vec<_> = (0..=MAX_PER_CLIENT)
         .map(|_| {
             let mut c = Client::new(up.tftp, 0);
+            // An answer must come, however busy the computer is.
+            c.sock
+                .set_read_timeout(Some(Duration::from_secs(9)))
+                .expect("time-out");
             c.send(&request(1, "f", "octet", &[]));
             c.hear().expect("an answer")
         })

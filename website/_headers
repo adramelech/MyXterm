@@ -4,12 +4,13 @@
 # tag (www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G) and the Google Analytics script that assets/analytics.js loads
 # (gtag.js, beacons to *.google-analytics.com / *.analytics.google.com) unless the visitor opted out or sends GPC.
 # The dataLayer setup of Google's inline snippet is in assets/consent-default.js. GTM "Custom HTML" tags and the
-# <noscript><iframe> fallback are blocked by this policy on purpose (no 'unsafe-inline', no 'unsafe-eval', no frames).
+# <noscript><iframe> fallback are blocked by this policy on purpose (no 'unsafe-inline', no 'unsafe-eval'). The only frame
+# allowed is YouTube's player, which assets/video.js adds to the home page after a click on the video's cover.
 # JSON-LD blocks (<script type="application/ld+json">) and the UI strings of translated pages
 # (<script type="application/json" id="ui-strings">) are data, not executed; no inline scripts are allowed.
 
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://api.github.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://api.github.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://cloudflareinsights.com; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
@@ -29,6 +30,9 @@
   Cache-Control: no-cache
 
 /assets/lightbox.js
+  Cache-Control: no-cache
+
+/assets/video.js
   Cache-Control: no-cache
 
 /assets/analytics.js
@@ -55,6 +59,9 @@
   Cache-Control: public, max-age=604800
 
 /assets/badges/*
+  Cache-Control: public, max-age=604800
+
+/assets/video/*
   Cache-Control: public, max-age=604800
 
 /assets/news/*

@@ -22,6 +22,7 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import news  # noqa: E402
 import release  # noqa: E402
+import video  # noqa: E402
 from news_test import check_html  # noqa: E402
 
 TODAY = datetime.datetime.now(datetime.timezone.utc).date()
@@ -745,6 +746,26 @@ class RealSite(unittest.TestCase):
         for key, s in catalog["segments"].items():
             m = i18n.banned_match(s.get("tgt", ""))
             self.assertTrue(m is None or i18n.says_so(s["src"], m.group(0)), f"{key}: {m and m.group(0)}")
+
+
+class Video(unittest.TestCase):
+    """The home page of every published language plays the video in that language."""
+
+    def test_every_language_has_its_own_video_and_cover(self):
+        codes = ["en"] + [l.code for l in i18n.languages()]
+        self.assertEqual(set(codes), set(video.VIDEOS))
+        self.assertEqual(len({v[0] for v in video.VIDEOS.values()}), len(codes))
+        for code in codes:
+            home = ROOT / "website" / ("" if code == "en" else code.lower()) / "index.html"
+            page = home.read_text(encoding="utf-8")
+            with self.subTest(code):
+                self.assertEqual(page.count(video.block(code)), 1)
+                self.assertTrue((ROOT / "website" / video.COVER.format(code=code.lower()).lstrip("/")).is_file())
+
+    def test_no_player_before_a_click(self):
+        self.assertNotIn("<iframe", video.block("en"))
+        headers = (ROOT / "website" / "_headers").read_text(encoding="utf-8")
+        self.assertIn("frame-src https://www.youtube-nocookie.com;", headers)
 
 
 class ReleaseTest(unittest.TestCase):

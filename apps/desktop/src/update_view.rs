@@ -263,9 +263,13 @@ impl Workspace {
             }
             let policy = self.upd.policy.clone();
             let Some(permit) = myxterm_update::schedule::download_permit(self.upd.env()) else {
+                self.upd.phase = Phase::Failed(tr!("couldn't start the download").into());
+                cx.notify();
                 return;
             };
             let Some(staging) = self.upd.staging(&found.version().to_string()) else {
+                self.upd.phase = Phase::Failed(tr!("couldn't start the download").into());
+                cx.notify();
                 return;
             };
             self.upd.refresh_kind();
@@ -273,6 +277,7 @@ impl Workspace {
             // An elevated MyXterm downloads nothing it could not install (M2: the helper never runs elevated).
             let method = crate::updates::method_when(found.method(&kind), self.upd.elevated);
             if !method.downloads() {
+                cx.notify(); // the page says why
                 return;
             }
             let total = found.target().map_or(0, |t| t.size);
@@ -325,6 +330,7 @@ impl Workspace {
                 });
             if spawned.is_err() {
                 self.upd.phase = Phase::Failed(tr!("couldn't start the download").into());
+                cx.notify();
                 return;
             }
             self.upd_job = Some(cx.spawn(async move |ws, cx| {
@@ -1182,7 +1188,8 @@ impl Workspace {
     ) -> gpui::AnyElement {
         let r = &f.verified.release;
         let u = &self.upd;
-        let method = f.method(&u.kind);
+        // The same answer as `updates_download` gives, so no button is shown that would do nothing (BUG-311).
+        let method = crate::updates::method_when(f.method(&u.kind), u.elevated);
         let mut actions = div().flex().flex_wrap().items_center().gap_2();
         if failed_here {
             let v = r.version.to_string();
@@ -1262,28 +1269,28 @@ impl Workspace {
                             )),
                         );
                 }
-                if myxterm_update::target::offers_browser_download(&u.kind)
-                    && let Ok((url, _)) = f.download_url(&u.policy)
-                {
-                    let s = url.to_string();
-                    actions = actions.child(
-                        Self::button_kind(
-                            "upd-open-download",
-                            "",
-                            tr!("Download in the browser"),
-                            ButtonKind::Secondary,
-                        )
-                        .tooltip(crate::files_panel::tip(
-                            crate::offline::own_link_tip(&s),
-                            &[],
-                        ))
-                        .on_click(cx.listener(move |_, _, _, cx| crate::offline::open_own(&s, cx))),
-                    );
-                }
             }
             Method::Managed(why) | Method::Blocked(why) => {
                 actions = actions.child(div().text_color(c(color::TEXT_SECONDARY)).child(*why));
             }
+        }
+        if crate::updates::offers_browser(&u.kind, &f.method(&u.kind), u.elevated)
+            && let Ok((url, _)) = f.download_url(&u.policy)
+        {
+            let s = url.to_string();
+            actions = actions.child(
+                Self::button_kind(
+                    "upd-open-download",
+                    "",
+                    tr!("Download in the browser"),
+                    ButtonKind::Secondary,
+                )
+                .tooltip(crate::files_panel::tip(
+                    crate::offline::own_link_tip(&s),
+                    &[],
+                ))
+                .on_click(cx.listener(move |_, _, _, cx| crate::offline::open_own(&s, cx))),
+            );
         }
         actions
             .child(

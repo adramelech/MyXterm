@@ -68,6 +68,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import coming  # noqa: E402
 import generated  # noqa: E402
 import release  # noqa: E402
+import video  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / "website"
@@ -1485,6 +1486,7 @@ def render_page(template, ctx, langs, share):
         "lang-header": header_switch(items, lang.code, lang.s("language_label") or None),
         "lang-footer": footer_switch(items, lang.code, lang.s("language_label") or EN["strings"]["language_label"],
                                      credits_html(lang)),
+        "video": video.block(lang.code),
     }
     for a, b, name in template.regions:
         if name in blocks:
@@ -1621,7 +1623,8 @@ def make_plan(site=None, catalogs=None, overrides=None, today=None):
         items = switcher_items(pid, "en", langs, rendered)
         blocks = {"alternates": alternates_html(cluster(pid, langs, rendered)),
                   "lang-header": header_switch(items, "en"),
-                  "lang-footer": footer_switch(items, "en", EN["strings"]["language_label"])}
+                  "lang-footer": footer_switch(items, "en", EN["strings"]["language_label"]),
+                  "video": video.block("en")}
         new = set_markers(t.src, blocks)
         if names:
             files[site / TEMPLATES[pid][1]] = coming.add(new, "en", release.RELEASE)

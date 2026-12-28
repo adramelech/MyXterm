@@ -291,6 +291,9 @@ week.
   A geometric "M" on the app's graphite colour; replace it when the owner picks a brand mark (`docs/design/logo/`).
 - `scripts/website/crops.py` also writes `assets/og-card-1-0.png`: the top of `v1-workstation-dark.png` at native scale
   with a plain margin up to 1200 × 630.
+- The video on the home page: one for each language. `scripts/website/video.py` holds the YouTube ids, lengths, titles
+  and descriptions and fills the `i18n:video` region of `index.html`; covers are `assets/video/overview-1-0-<lang>.webp`
+  (1120 × 630); `assets/video.js` puts the player in place of the cover. A new language needs a row and a cover there.
 - No picture on the site may show a real login, host name or address. Look at every capture before it goes in.
 
 ## Editing pages
@@ -618,7 +621,8 @@ When a page's content changes, update its "Last updated" date (and `dateModified
 ## Privacy and security
 
 - No third-party fonts. Cross-origin requests: Google Tag Manager and Google Analytics (see "Analytics") and the
-  browser's call to `api.github.com` on `/download` and `/releases` (both explained on `/privacy`).
+  browser's call to `api.github.com` on `/download` and `/releases` (both explained on `/privacy`). YouTube's player
+  (`youtube-nocookie.com`, the only host in `frame-src`) loads on the home page after a click on the video's cover.
 - `_headers` sets a CSP of `default-src 'none'` with `self` for scripts, styles, images and fonts,
   `www.googletagmanager.com` for scripts, Google Analytics hosts for beacons and `api.github.com`, plus `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: no-referrer`.
   No inline scripts or styles (the JSON-LD blocks are non-executable data).

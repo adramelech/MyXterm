@@ -363,6 +363,17 @@ pages = ["index"]
 src = '''Session tree, SSH terminal and Files panel in one window, with the server's CPU, memory, disk and network at the bottom. The pictures on this page show invented hosts and test machines. <span class="view-hint">View full window</span>'''
 tgt = '''Дерево сессий, SSH-терминал и панель Files в одном окне, внизу CPU, память, диск и сеть сервера. На картинках этой страницы вымышленные хосты и тестовые машины. <span class="view-hint">Открыть окно целиком</span>'''
 
+[segments.0b3ba967e040]
+pages = ["index"]
+src = "See everything in one video"
+tgt = "Всё в одном видео"
+
+[segments.bb3d0b2e208a]
+pages = ["index"]
+fact = true
+src = '''SSH, files, remote desktops, tmux, containers, Proxmox and network tools, shown in the running program. The player is YouTube's and loads only when you press play (<a href="/privacy#site">privacy</a>).'''
+tgt = '''SSH, файлы, удалённые рабочие столы, tmux, контейнеры, Proxmox и сетевые инструменты в работающей программе. Плеер принадлежит YouTube и загружается, только когда вы нажмёте на воспроизведение (<a href="/privacy#site">конфиденциальность</a>).'''
+
 [segments.577acc96aaab]
 pages = ["index"]
 fact = true
@@ -8874,17 +8885,23 @@ pages = ["privacy"]
 src = "This website"
 tgt = "Этот сайт"
 
-[segments.29ed20aef168]
+[segments.71819403c91d]
 pages = ["privacy"]
 fact = true
-src = '''<strong>What comes from other sites.</strong> Every page, stylesheet, image and script is served from <code>myxterm.org</code> itself, except Google's scripts (see <a href="#analytics">Google Analytics</a>), Cloudflare's analytics script and the GitHub release list (below).'''
-tgt = '''<strong>Что загружается с других сайтов.</strong> Все страницы, стили, изображения и скрипты отдаются с самого <code>myxterm.org</code>, кроме скриптов Google (см. <a href="#analytics">Google Analytics</a>), скрипта аналитики Cloudflare и списка релизов GitHub (см. ниже).'''
+src = '''<strong>What comes from other sites.</strong> Every page, stylesheet, image and script is served from <code>myxterm.org</code> itself, except Google's scripts (see <a href="#analytics">Google Analytics</a>), Cloudflare's analytics script and the GitHub release list (below). The player of the home page's video comes from YouTube, and only if you press play (below).'''
+tgt = '''<strong>Что загружается с других сайтов.</strong> Все страницы, стили, изображения и скрипты отдаются с самого <code>myxterm.org</code>, кроме скриптов Google (см. <a href="#analytics">Google Analytics</a>), скрипта аналитики Cloudflare и списка релизов GitHub (см. ниже). Плеер видео на главной странице загружается с YouTube, и только если вы нажмёте на воспроизведение (см. ниже).'''
 
-[segments.327cf26e36cf]
+[segments.ff8ec969d41e]
 pages = ["privacy"]
 fact = true
-src = '''<strong>Apart from Google Tag Manager, Google Analytics and Cloudflare Web Analytics, the only third-party request</strong> is made by your browser on the <a href="/download">download</a> page, the download pages for <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> and <a href="/download-linux">Linux</a>, and the <a href="/releases">releases</a> page: it asks <code>api.github.com</code> for the public list of MyXterm releases. GitHub receives that request like any other (your IP address and browser details); no cookies and no referrer are sent with it. GitHub's handling of it is covered by the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.'''
-tgt = '''<strong>Кроме Google Tag Manager, Google Analytics и Cloudflare Web Analytics, единственный запрос к третьей стороне</strong> делает ваш браузер на <a href="/download">странице загрузки</a>, на страницах загрузки для <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> и <a href="/download-linux">Linux</a> и на <a href="/releases">странице релизов</a>: он запрашивает у <code>api.github.com</code> открытый список релизов MyXterm. GitHub получает этот запрос как любой другой (ваш IP-адрес и сведения о браузере); cookie и referrer с ним не отправляются. Как GitHub обрабатывает такой запрос, описано в его <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">заявлении о конфиденциальности</a>.'''
+src = '''<strong>Apart from Google Tag Manager, Google Analytics and Cloudflare Web Analytics, the only third-party request without a click of yours</strong> is made by your browser on the <a href="/download">download</a> page, the download pages for <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> and <a href="/download-linux">Linux</a>, and the <a href="/releases">releases</a> page: it asks <code>api.github.com</code> for the public list of MyXterm releases. GitHub receives that request like any other (your IP address and browser details); no cookies and no referrer are sent with it. GitHub's handling of it is covered by the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.'''
+tgt = '''<strong>Кроме Google Tag Manager, Google Analytics и Cloudflare Web Analytics, единственный запрос к третьей стороне без вашего нажатия</strong> делает ваш браузер на <a href="/download">странице загрузки</a>, на страницах загрузки для <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> и <a href="/download-linux">Linux</a> и на <a href="/releases">странице релизов</a>: он запрашивает у <code>api.github.com</code> открытый список релизов MyXterm. GitHub получает этот запрос как любой другой (ваш IP-адрес и сведения о браузере); cookie и referrer с ним не отправляются. Как GitHub обрабатывает такой запрос, описано в его <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">заявлении о конфиденциальности</a>.'''
+
+[segments.64c947d222dd]
+pages = ["privacy"]
+fact = true
+src = '''<strong>The video on the home page</strong> is a picture from <code>myxterm.org</code> until you press play. Only then does your browser load YouTube's player from <code>youtube-nocookie.com</code>. From that moment YouTube receives your IP address, your browser details and the name of this site, and may store data in your browser. The <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to it.'''
+tgt = '''<strong>Видео на главной странице</strong> остаётся картинкой с <code>myxterm.org</code>, пока вы не нажмёте на воспроизведение. Только тогда браузер загружает плеер YouTube с <code>youtube-nocookie.com</code>. С этого момента YouTube получает ваш IP-адрес, сведения о браузере и имя этого сайта и может сохранять данные в вашем браузере. Действует <a href="https://policies.google.com/privacy">политика конфиденциальности Google</a>.'''
 
 [segments.0fe3335b7e90]
 pages = ["privacy"]

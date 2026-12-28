@@ -97,8 +97,45 @@ mod tests {
         assert_eq!(r, 0, "{}", std::io::Error::last_os_error());
     }
 
-    /// Writes 4 KiB at a time while there is room, to somebody who doesn't read.
-    fn taken(limit: Option<u32>) -> usize {
+    unsafe extern "C" {
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
+        fn getsockopt(
+            fd: c_int,
+            level: c_int,
+            name: c_int,
+            value: *mut c_void,
+            len: *mut u32,
+        ) -> c_int;
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+        fn ioctl(fd: c_int, request: std::ffi::c_ulong, ...) -> c_int;
+    }
+
+    /// Bytes in our send buffer: what the other side hasn't taken yet.
+    fn waiting(s: &TcpStream) -> usize {
+        let mut n: c_int = 0;
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
+        let r = {
+            let mut len = size_of::<c_int>() as u32;
+            // SAFETY: borrowed descriptor; the value (SOL_SOCKET, SO_NWRITE) is one writable `int` of the stated size.
+            unsafe {
+                getsockopt(
+                    s.as_raw_fd(),
+                    0xffff,
+                    0x1024,
+                    (&raw mut n).cast(),
+                    &raw mut len,
+                )
+            }
+        };
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+        // SAFETY: borrowed descriptor; SIOCOUTQ writes one `int`.
+        let r = unsafe { ioctl(s.as_raw_fd(), 0x5411, &raw mut n) };
+        assert_eq!(r, 0, "{}", std::io::Error::last_os_error());
+        usize::try_from(n).unwrap()
+    }
+
+    /// Writes 4 KiB at a time while there is room, to somebody who doesn't read. Returns what then waits with us.
+    fn left_waiting(limit: Option<u32>) -> usize {
         let l = TcpListener::bind("127.0.0.1:0").unwrap();
         fixed_receive_buffer(&l);
         let mut s = TcpStream::connect(l.local_addr().unwrap()).unwrap();
@@ -107,23 +144,35 @@ mod tests {
         if let Some(n) = limit {
             limit_unsent(&s, n).unwrap();
         }
-        let mut sent = 0;
-        while sent < 64 << 20 && has_room(&s) {
+        // Full means that it stays full: a moment later the other side may have taken some more.
+        let (mut sent, mut quiet) = (0, 0);
+        while sent < 64 << 20 && quiet < 20 {
+            if !has_room(&s) {
+                quiet += 1;
+                std::thread::sleep(std::time::Duration::from_millis(5));
+                continue;
+            }
+            quiet = 0;
             match s.write(&[0; 4096]) {
                 Ok(n) => sent += n,
-                Err(_) => break,
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
+                Err(e) => panic!("{e}"),
             }
         }
-        sent
+        waiting(&s)
     }
 
-    /// Both fill the other side's buffer; only the unlimited one also fills ours.
+    /// Asked of the socket itself. How much went out in all differs from run to run by more than the limit is.
     #[test]
     fn a_full_line_leaves_little_unsent() {
-        let (free, limited) = (taken(None), taken(Some(8 << 10)));
+        let (free, limited) = (left_waiting(None), left_waiting(Some(8 << 10)));
         println!("limited {limited}, without a limit {free}");
         assert!(
-            limited + (32 << 10) < free,
+            limited <= 32 << 10,
+            "limited {limited}, without a limit {free}"
+        );
+        assert!(
+            free > 2 * limited,
             "limited {limited}, without a limit {free}"
         );
     }
