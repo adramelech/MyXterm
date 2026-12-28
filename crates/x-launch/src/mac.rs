@@ -231,6 +231,12 @@ fn look_at_all() {
     all.iter().for_each(|s| s.look());
 }
 
+/// What a process of ours uses, as `look` sees it, for tests.
+#[cfg(feature = "lab")]
+pub fn memory_of(pid: i32) -> Option<u64> {
+    memory::used(pid)
+}
+
 /// The system's word, for a test: only an administrator can make it say so.
 #[cfg(feature = "lab")]
 pub fn memory_is_short() {

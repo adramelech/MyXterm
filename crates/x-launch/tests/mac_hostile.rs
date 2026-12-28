@@ -13,6 +13,7 @@ use std::os::fd::AsRawFd as _;
 use std::os::unix::fs::PermissionsExt as _;
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 use x11rb::connection::{Connection, RequestConnection as _};
@@ -503,6 +504,7 @@ fn large_pictures_get_an_error_and_the_server_lives() {
     let lab = Lab::new(Mode::Limited);
     let c = lab.program();
     let root = c.setup().roots[0].root;
+    let watched = Watched::new();
     let mut made = 0;
     let failed = loop {
         let p = c.generate_id().unwrap();
@@ -513,6 +515,7 @@ fn large_pictures_get_an_error_and_the_server_lives() {
     };
     println!("{made} pictures of 64 MB, then {failed:?}");
     assert!(made < 10);
+    watched.print("full of pictures");
     window(&c);
     lab.key_arrives(&c);
     lab.alive();
@@ -524,7 +527,7 @@ fn a_program_that_fills_memory_in_small_pieces_ends_the_server_with_a_reason() {
     let lab = Lab::new(Mode::Limited);
     let c = lab.program();
     let w = window(&c);
-    let pid = running();
+    let watched = Watched::new();
     let (mut sent, mut refused, t) = (0u64, 0, Instant::now());
     // It draws nothing, so nobody outside hears of it. An error isn't the end: before that a full server refuses some.
     let mut n = 0u32;
@@ -548,19 +551,65 @@ fn a_program_that_fills_memory_in_small_pieces_ends_the_server_with_a_reason() {
         }
         assert!(sent < 700 << 20, "no limit");
     };
-    let process = || run("/bin/ps", &["-o", "stat=,vsz=,rss=", "-p", &pid]);
     println!(
-        "its connection ended after {} MB, {refused} refused, {:?}: {last:?}; the server then: {:?}",
+        "its connection ended after {} MB, {refused} refused, {:?}: {last:?}",
         sent >> 20,
         t.elapsed(),
-        process()
     );
-    let t = Instant::now();
-    while !process().is_empty() && t.elapsed() < Duration::from_secs(30) {
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    println!("the process {pid} after {:?}: {:?}", t.elapsed(), process());
+    watched.ends();
+    // The server's own count is checked with every piece, so it can't get far above it between two looks.
+    assert!(watched.most.load(Ordering::Relaxed) < 600 << 20);
     lab.says("512 MB");
+}
+
+/// Pieces of one size, most of them given back, and then the next larger size: the gaps can't be used again, so the server
+/// holds more than it counts. How much more is what a program can win between two looks.
+#[test]
+#[ignore = "uses 600 MB for a moment"]
+fn a_program_that_leaves_gaps_in_memory_is_ended_too() {
+    let lab = Lab::new(Mode::Limited);
+    let c = lab.program();
+    let watched = Watched::new();
+    // A window's properties are a list that is searched from its start, so many windows with few each.
+    let atoms: Vec<_> = (0..100)
+        .map(|n| c.intern_atom(false, format!("G{n}").as_bytes()).unwrap())
+        .collect();
+    let atoms: Vec<_> = atoms.into_iter().map(|a| a.reply().unwrap().atom).collect();
+    let windows: Vec<_> = (0..2_000).map(|_| window(&c)).collect();
+    let places: Vec<_> = windows
+        .iter()
+        .flat_map(|&w| atoms.iter().map(move |&a| (w, a)))
+        .collect();
+    let t = Instant::now();
+    let fill = || -> Result<(), ReplyError> {
+        for size in [
+            500usize, 1_100, 2_300, 5_000, 11_000, 24_000, 50_000, 110_000, 230_000,
+        ] {
+            let bytes = vec![size as u8; size];
+            let these = &places[..places.len().min((400 << 20) / size)];
+            for &(w, a) in these {
+                c.change_property8(PropMode::REPLACE, w, a, AtomEnum::STRING, &bytes)?;
+            }
+            c.get_input_focus()?.reply()?;
+            watched.print(&format!("with {} pieces of {size}", these.len()));
+            for (n, &(w, a)) in these.iter().enumerate() {
+                if n % 16 != 0 {
+                    c.delete_property(w, a)?;
+                }
+            }
+            c.get_input_focus()?.reply()?;
+        }
+        Ok(())
+    };
+    let end = fill();
+    println!("{:?}: {end:?}", t.elapsed());
+    if end.is_err() {
+        watched.ends();
+        lab.says("512 MB");
+    } else {
+        lab.alive();
+    }
+    assert!(watched.most.load(Ordering::Relaxed) < 600 << 20);
 }
 
 /// A server that somebody took over wouldn't count its own memory.
@@ -616,6 +665,64 @@ fn ended_when(look: impl Fn(&myxterm_x_launch::mac::Viewer) + Send + Sync + 'sta
 fn run(p: &str, a: &[&str]) -> String {
     let out = std::process::Command::new(p).args(a).output().unwrap();
     String::from_utf8(out.stdout).unwrap()
+}
+
+/// What the server uses now, and the most it used while this lives, seen from outside every millisecond.
+struct Watched {
+    pid: String,
+    most: Arc<AtomicU64>,
+    _over: mpsc::Sender<()>,
+}
+
+impl Watched {
+    fn new() -> Self {
+        let (pid, most) = (running(), Arc::new(AtomicU64::new(0)));
+        let (over, wait) = mpsc::channel();
+        let (n, to) = (pid.parse().unwrap(), most.clone());
+        std::thread::spawn(move || {
+            while wait.recv_timeout(Duration::from_millis(1))
+                == Err(mpsc::RecvTimeoutError::Timeout)
+            {
+                to.fetch_max(
+                    myxterm_x_launch::mac::memory_of(n).unwrap_or(0),
+                    Ordering::Relaxed,
+                );
+            }
+        });
+        let me = Self {
+            pid,
+            most,
+            _over: over,
+        };
+        println!(
+            "macOS {}",
+            run("/usr/bin/sw_vers", &["-productVersion"]).trim()
+        );
+        me.print("at the start");
+        me
+    }
+
+    fn process(&self) -> String {
+        run("/bin/ps", &["-o", "stat=,vsz=,rss=", "-p", &self.pid])
+    }
+
+    fn print(&self, when: &str) {
+        let used = myxterm_x_launch::mac::memory_of(self.pid.parse().unwrap()).map(|n| n >> 10);
+        let most = self.most.load(Ordering::Relaxed) >> 20;
+        println!(
+            "the server {when}: footprint {used:?} KB, most {most} MB, state, virtual and resident KB: {:?}",
+            self.process().trim()
+        );
+    }
+
+    /// Waits until the process is gone.
+    fn ends(&self) {
+        let t = Instant::now();
+        while !self.process().is_empty() && t.elapsed() < Duration::from_secs(30) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        self.print(&format!("{:?} after its connection", t.elapsed()));
+    }
 }
 
 /// The number of the only server.

@@ -97,6 +97,10 @@ strip -x -o "$OUT/myxterm-xserver" "$W/build/server/myxterm-xserver"
 # without that. SUM is what MyXterm is built with (MYXTERM_X_SERVER_SHA256); it doesn't change with the signature.
 codesign -f -s - -o runtime -i org.myxterm.xserver "$OUT/myxterm-xserver"
 python3 -I "$HERE/sum.py" "$OUT/myxterm-xserver" > "$OUT/SUM"
+# handed.c counts the memory, so nothing may come past it: neither the system's functions nor others that hand out pieces.
+if nm -u "$W/build/server/myxterm-xserver" | grep -E '^_(malloc|calloc|realloc|reallocf|free|valloc|posix_memalign|aligned_alloc|strdup|strndup|v?asprintf|getline|getdelim|getwline|open_memstream|realpath|getcwd|scandir|malloc_zone_(memalign|valloc|batch_malloc)|vm_allocate|mach_vm_(allocate|map))(\$.*)?$'; then
+  echo "memory that handed.c doesn't count"; exit 1
+fi
 # What is in it: nothing but the system's C library and zlib may be linked, and no window or network framework.
 otool -L "$OUT/myxterm-xserver" | sed 1d | awk '{print $1}' | sort > "$OUT/LINKED.txt"
 printf '/usr/lib/libSystem.B.dylib\n/usr/lib/libz.1.dylib\n' | diff - "$OUT/LINKED.txt"
