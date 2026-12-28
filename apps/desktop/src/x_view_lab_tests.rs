@@ -10,10 +10,13 @@
 use super::picture_tests::{open_headless, shoot};
 use super::*;
 use gpui::{HeadlessAppContext, PlatformInput, WindowHandle};
+use myxterm_sshterm::own_x::XServerSeat;
+use myxterm_sshterm::{Connected, Note, NoteAction, NoteLevel, Request, UiBroker};
 use myxterm_x_launch::Cage;
-use myxterm_x_server::{Cookie, Mark, Mode, Own, Pane};
+use myxterm_x_server::{Ask, Cookie, Mark, Mode, Own, Pane as Says};
 use std::path::Path;
 use std::process::{Child, Command};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -98,6 +101,33 @@ fn remote_windows_open_type_paste_copy_and_close() {
         getrandom::fill(&mut c[..]).expect("random");
         c
     };
+    // The terminal of the connection, on PROD: its notes come the way they do from a real one.
+    let target = crate::connect::parse("ops@web01").expect("target");
+    let hop = myxterm_sshterm::Hop::new("web01", 22, "ops");
+    let (broker, _) = UiBroker::new(&myxterm_sshterm::Target::new(hop, vec![]), None, None);
+    let (tell, told) = tokio::sync::mpsc::channel(8);
+    let shell = w.update(&mut cx, |ws, window, cx| {
+        // A stream that never opens: nothing is dialled.
+        let spec = myxterm_terminal::StreamSpec {
+            connecting: None,
+            connect: Box::new(|| {
+                loop {
+                    std::thread::park();
+                }
+            }),
+        };
+        let v =
+            TerminalView::open_engine(spec, Identity::Ssh(target), told, true, cx).expect("a view");
+        v.update(cx, |v, _| v.signed_in_for_picture());
+        let pane = ws.wire_pane(v.clone(), None, window, cx);
+        let tab = TermTab::new(next_tab_uid(cx), vec![pane], 0, Layout::Columns);
+        let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+        ws.activate(i, window, cx);
+        v
+    });
+    let shell = shell.expect("workspace");
+    let (cards, offers) = (Arc::new(AtomicUsize::new(0)), tell.clone());
+    let shown_cards = cards.clone();
     let said: Arc<Mutex<Vec<String>>> = Arc::default();
     let to = said.clone();
     let own = Own::new(
@@ -105,11 +135,27 @@ fn remote_windows_open_type_paste_copy_and_close() {
         Mark::new("web01", true),
         cookie(),
         Arc::new(cage),
-        Pane {
-            ask: None,
+        Says {
+            ask: Some(Ask {
+                card: Box::new(move || {
+                    shown_cards.fetch_add(1, Ordering::SeqCst);
+                    Box::pin(async { true })
+                }),
+                offer: Box::new(move |text| {
+                    let (level, action) = (NoteLevel::Info, Some(NoteAction::StartXServer));
+                    let note = Note {
+                        level,
+                        text,
+                        action,
+                    };
+                    offers.try_send(Request::Note(note)).expect("the pane");
+                }),
+            }),
             say: Box::new(move |t| to.lock().expect("said").push(t)),
         },
     );
+    let seat = XServerSeat::new(&own, &broker);
+    shell.update(&mut cx, |v, cx| v.x_server_is(seat.clone(), cx));
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
@@ -145,20 +191,38 @@ fn remote_windows_open_type_paste_copy_and_close() {
         )
     };
 
-    // It connects and has no window, as what a sign-in may start: the server runs and there is no tab.
-    let asked = Command::new(format!("{bin}/xdpyinfo"))
-        .env("DISPLAY", &at)
-        .env("XAUTHORITY", &auth)
-        .stdout(std::process::Stdio::null())
-        .status();
-    assert!(asked.expect("xdpyinfo").success());
-    let still = Instant::now() + Duration::from_millis(500);
-    until(&mut cx, "half a second", |_| Instant::now() > still);
+    let asks = || {
+        let asked = Command::new(format!("{bin}/xdpyinfo"))
+            .env("DISPLAY", &at)
+            .env("XAUTHORITY", &auth)
+            .stdout(std::process::Stdio::null())
+            .status();
+        asked.expect("xdpyinfo").success()
+    };
+    let half_a_second = |cx: &mut HeadlessAppContext| {
+        let still = Instant::now() + Duration::from_millis(500);
+        until(cx, "half a second", |_| Instant::now() > still);
+    };
+    // What a sign-in starts by itself: refused, one line, no question and no server.
+    assert!(!asks() && !asks());
+    half_a_second(&mut cx);
+    shoot(&mut cx, w, "x-before-the-first-key");
+    assert!(!seat.is_running() && cards.load(Ordering::SeqCst) == 0);
+    // The person types into the open shell. The same program now brings the question, and the server runs without a window and so without a tab.
+    tell.try_send(Request::Connected(Connected { hops: vec![] }))
+        .expect("the pane");
+    cx.run_until_parked();
+    assert!(!asks(), "an open shell alone isn't the person");
+    keys(&mut cx, w, "x");
+    assert!(asks());
+    assert!(seat.is_running() && cards.load(Ordering::SeqCst) == 1);
+    half_a_second(&mut cx);
+    shoot(&mut cx, w, "x-runs-without-a-window");
     let tabs = |ws: &Workspace| ws.tabs.iter().any(|t| matches!(t, Tab::Remote(_)));
     assert!(!cx.update(|cx| tabs(w.read(cx).expect("workspace"))));
 
-    let shell = ["-u8", "-T", "log of web01", "-e", "/bin/cat"];
-    let mut term = run("xterm", &shell);
+    let how = ["-u8", "-T", "log of web01", "-e", "/bin/cat"];
+    let mut term = run("xterm", &how);
     let _clock = run("xclock", &["-geometry", "160x160-20+20"]);
     let mut tab = None;
     until(&mut cx, "a tab with two windows", |cx| {
