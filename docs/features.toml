@@ -4288,6 +4288,20 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "APP-117"
+name = "Session list setting (Roomy / Compact): lower rows in the sidebar"
+area = "app"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User request, 2026-12-24"
+acceptance = '''
+1. Settings > Appearance > Session list: Roomy (default, 28 px a row) or Compact (24 px); applies at once and survives a restart. [all]
+2. Clicks, drag and drop, renaming, Page Up/Down and menus hit the row they are drawn at in both. [all]
+'''
+notes = "For the sidebar only; densities for the whole app are APP-003. All rows of the tree share one height (uniform_list), read from the setting; the Hosts page and the pickers keep theirs. Tests: workspace a_compact_session_list_has_lower_rows, sidebar_tree compact_rows_are_hit_where_they_are_drawn."
+
+[[feature]]
 id = "SAFE-130"
 name = "ADMIN class for elevated local shells on Windows (strict paste, left out of multi-input)"
 area = "safety"

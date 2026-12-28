@@ -92,6 +92,21 @@ fn is_default<T: Default + PartialEq>(v: &T) -> bool {
     *v == T::default()
 }
 
+/// How close the rows of the session list in the sidebar are (APP-117).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum SessionList {
+    /// 28 px a row.
+    #[default]
+    Roomy,
+    /// 24 px a row, the least a pointer target may measure (UI_SPEC §9, §18).
+    Compact,
+}
+
+impl SessionList {
+    pub const ALL: [SessionList; 2] = [SessionList::Roomy, SessionList::Compact];
+}
+
 fn is_builtin_vnc(c: &VncClient) -> bool {
     *c == VncClient::Builtin
 }
@@ -575,6 +590,9 @@ pub struct Settings {
     /// "Tab width" (issue #358). Normal by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_width: TabWidth,
+    /// "Session list" (APP-117): roomy by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub session_list: SessionList,
     /// "Tab title" (TERM-110). The session's name by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_title: myxterm_sessions::terminal::TabTitle,
@@ -929,6 +947,7 @@ impl Default for Settings {
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
+            session_list: SessionList::Roomy,
             tab_title: Default::default(),
             elevated_note_shown: false,
             agents_enabled: false,

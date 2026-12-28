@@ -85,6 +85,14 @@ fn tab_width_labels() -> [&'static str; crate::app_settings::TabWidth::ALL.len()
     ]
 }
 
+/// The "Session list" choices, in [`crate::app_settings::SessionList::ALL`] order (checked when compiling).
+fn session_list_labels() -> [&'static str; crate::app_settings::SessionList::ALL.len()] {
+    [
+        tr!(ctx = "session list", "Roomy"),
+        tr!(ctx = "session list", "Compact"),
+    ]
+}
+
 /// The least width of a setting's name and help beside its control (B45); narrower, the control goes under them.
 pub(super) const SETTING_TEXT_MIN: f32 = 240.0;
 
@@ -186,7 +194,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 82] = [
+pub(crate) const SETTINGS: [SettingDef; 83] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -254,6 +262,22 @@ pub(crate) const SETTINGS: [SettingDef; 82] = [
             tr!(
                 ctx = "setting search words",
                 "toolbar text, icons only, captions"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "session_list",
+        section: "Appearance", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Session list").into()),
+        help: Msg(|| {
+            tr!("How close the rows in the sidebar are. Compact shows more sessions at once.")
+                .into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
             )
         }),
         needs: Needs::Now,
@@ -1733,6 +1757,7 @@ impl Workspace {
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
             "tab_width" => self.tab_width != d.tab_width,
+            "session_list" => self.session_list != d.session_list,
             "tab_title" => self.title_from != d.tab_title,
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
@@ -1899,6 +1924,7 @@ impl Workspace {
                 self.plus_session = d.plus_session;
             }
             "tab_width" => self.tab_width = d.tab_width,
+            "session_list" => self.session_list = d.session_list,
             "tab_title" => self.title_from = d.tab_title,
             "log_sessions" => self.log_settings.enabled = d.logging.enabled,
             "log_folder" | "log_template" => {
@@ -2902,6 +2928,24 @@ impl Workspace {
                 .plus_opens_control(locked.is_none(), cx)
                 .into_any_element(),
             "vnc_viewer" => self.vnc_viewer_control(locked.is_none(), cx),
+            "session_list" => {
+                use crate::app_settings::SessionList;
+                let choice = SessionList::ALL
+                    .iter()
+                    .position(|l| *l == self.session_list)
+                    .unwrap_or(0);
+                self.segments(
+                    "set-session-list",
+                    &session_list_labels(),
+                    choice,
+                    locked.is_none(),
+                    cx,
+                    |ws, i| {
+                        ws.session_list = SessionList::ALL.get(i).copied().unwrap_or_default();
+                    },
+                )
+                .into_any_element()
+            }
             "tab_width" => {
                 use crate::app_settings::TabWidth;
                 let choice = TabWidth::ALL
@@ -3929,12 +3973,13 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 82] = [
+const SETTING_RESET_IDS: [&str; 83] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
     "reset-pin",
     "reset-labels",
+    "reset-session-list",
     "reset-ui-font",
     "reset-monitor-bar",
     "reset-term-font",
