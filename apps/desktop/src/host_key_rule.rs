@@ -24,6 +24,8 @@ pub(crate) fn always_types(setting: bool, locked: bool) -> bool {
 pub(crate) struct HostKeyRule {
     /// Host (lower case) and SSH port of every PROD session's target and jumps. `None`: not known.
     prod: Option<HashSet<(String, u16)>>,
+    /// The same for the servers PROD sessions check a certificate of: desktops, gateways, file servers.
+    certificates: HashSet<(String, u16)>,
     always: bool,
 }
 
@@ -45,6 +47,23 @@ fn ssh_hosts(e: &Entry, out: &mut HashSet<(String, u16)>) {
     }
 }
 
+/// Where `e` checks a certificate: the server itself, and the Remote Desktop gateway in front of it.
+fn certificate_hosts(e: &Entry, out: &mut HashSet<(String, u16)>) {
+    let port = match e.kind {
+        Kind::Rdp => myxterm_sessions::RDP_PORT,
+        Kind::Vnc => 5900,
+        Kind::Ftp => 21,
+        Kind::S3 | Kind::Web => 443,
+        Kind::Ssh | Kind::Mosh | Kind::Local | Kind::Serial | Kind::Telnet => return,
+    };
+    if !e.host.trim().is_empty() {
+        out.insert(at(&e.host, e.port.unwrap_or(port)));
+    }
+    if let Some(g) = &e.desktop.gateway {
+        out.insert(at(&g.host, g.port.unwrap_or(443)));
+    }
+}
+
 impl HostKeyRule {
     /// The rule for `sessions` (`None`: they couldn't be read, so every host counts as PROD).
     pub fn new(sessions: Option<&[&Entry]>, always: bool) -> HostKeyRule {
@@ -61,7 +80,19 @@ impl HostKeyRule {
             }
             out
         });
-        HostKeyRule { prod, always }
+        let mut certificates = HashSet::new();
+        for e in sessions
+            .iter()
+            .flat_map(|s| s.iter())
+            .filter(|e| e.is_prod())
+        {
+            certificate_hosts(e, &mut certificates);
+        }
+        HostKeyRule {
+            prod,
+            certificates,
+            always,
+        }
     }
 
     pub fn of(cx: &App) -> HostKeyRule {
@@ -78,6 +109,16 @@ impl HostKeyRule {
     /// Whether the fingerprint is typed to replace the key of `host:port`.
     pub fn types(&self, host: &str, port: u16) -> bool {
         self.always || self.is_prod(host, port)
+    }
+
+    /// A PROD session checks the certificate of `host:port`.
+    pub fn is_prod_certificate(&self, host: &str, port: u16) -> bool {
+        self.prod.is_none() || self.certificates.contains(&at(host, port))
+    }
+
+    /// Whether the end of the fingerprint is typed to replace the trusted certificate of `host:port`.
+    pub fn types_certificate(&self, host: &str, port: u16) -> bool {
+        self.always || self.is_prod_certificate(host, port)
     }
 
     /// Whether the fingerprint is typed to remove `lines` (M6): one is for a PROD host, or has a wildcard or a negation

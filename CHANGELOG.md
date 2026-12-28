@@ -12,6 +12,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Right-click menu in password fields (APP-121)**: a right click, Shift+F10 or the Menu key opens a menu with **Paste**, in every password, passphrase and secret field. It pastes as ⌘V / Ctrl+V does: the first line only. There is no Copy or Cut: a password never leaves the field that way.
 - **Fold groups in the session list (SESS-137)**: a click on Local, Favorites or `~/.ssh/config` folds the group away; its count stays, a filter still finds its sessions, and the next start remembers it.
 - **⌘H hides MyXterm on macOS (APP-125)**, and ⌥⌘H hides the other apps, also while a terminal or a remote desktop has the keyboard. The app menu has Hide MyXterm, Hide Others and Show All. Connections go on; a click on the Dock icon brings the windows back.
+- **Replace a changed certificate (RDP, RD Gateway)**: when a computer shows another certificate than the one you trusted, which Windows does by itself about every six months, the card now has "Replace certificate…". It shows both fingerprints and asks once more; for PROD it asks for the end of the new fingerprint. Before, a line had to be removed from `cert_pins.txt` by hand.
 
 ### Changed
 
@@ -23,8 +24,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
-- Terminal colours: text on a coloured background is readable in every colour scheme, light and dark, for example in Midnight Commander, htop and dialogs. The dark schemes have a deep blue, red and magenta as backgrounds, and where two colours still leave too little contrast, the text gets lighter or darker, only as far as needed. Colours you set yourself stay as backgrounds too (BUG-319).
-- Windows: the session editor says as soon as Mosh is picked that Mosh isn't available there, not only at Connect, and a key file with a Windows path no longer stops the session from being saved (BUG-320).
+- Terminal colours: text on a coloured background is readable in every colour scheme, light and dark, for example in Midnight Commander, htop and dialogs. The dark schemes have a deep blue, red and magenta as backgrounds, and where two colours still leave too little contrast, the text gets lighter or darker, only as far as needed. Colours you set yourself stay as backgrounds too (BUG-321).
+- Windows: the session editor says as soon as Mosh is picked that Mosh isn't available there, not only at Connect, and a key file with a Windows path no longer stops the session from being saved (BUG-322).
 - macOS, RDP and VNC: ⌘H, ⌘M and ⌘` no longer open the Start menu of the remote Windows (BUG-316).
 - The file preview shows a tall picture as a whole. Before, only its upper part was visible (BUG-317, issue #517).
 - SSH accounts made only for files, where the server closes the terminal at once ("This service allows sftp connections only."): with MyXterm's own SSH engine such an account gave no files at all, and Reconnect only repeated it. The tab now says that the account seems to have no terminal and offers "Open files". After a normal `exit` nothing changes (BUG-313).

@@ -51,7 +51,17 @@ those files are never taken over.
 ## Certificates
 
 The gateway's certificate is checked like that of any website. If your computer doesn't trust it, the tab shows its
-fingerprint and asks. If a certificate you trusted changes, MyXterm stops.
+fingerprint and asks. If a certificate you trusted changes, MyXterm stops and shows the old and the new one.
+
+This is common with Remote Desktop: Windows makes the computer's certificate itself and renews it about every six months.
+**Replace certificate…** on that card trusts the new one, after a second step. For PROD, that step asks for the end of the
+new fingerprint. Compare it first. In PowerShell as administrator on the computer you connect to:
+
+```powershell
+Get-ChildItem 'Cert:\LocalMachine\Remote Desktop' | ForEach-Object { $_.GetCertHashString('SHA256') }
+```
+
+Then press Connect again. No password is sent before that.
 
 What you trust about a computer behind a gateway counts for that gateway only, because two networks can each have a
 computer of the same name. The same goes for the agreement about [shared folders](RDP_FOLDERS.md).

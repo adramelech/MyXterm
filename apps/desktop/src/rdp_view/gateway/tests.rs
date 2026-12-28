@@ -309,13 +309,7 @@ fn trust_is_kept_for_the_pair_child(cx: &mut TestAppContext) {
     assert!(handed(&tab, cx).is_empty());
     view(&tab, cx, |v, cx| {
         v.trust(cx);
-        assert!(matches!(
-            v.phase,
-            Phase::Changed {
-                whose: Whose::Gateway,
-                ..
-            }
-        ));
+        assert!(matches!(v.phase, Phase::Changed { .. }));
     });
     assert_eq!(pins(cx), Ok((Some([2; 32]), Some([1; 32]))));
 }

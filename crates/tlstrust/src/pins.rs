@@ -38,6 +38,16 @@ pub enum Lookup {
     Damaged { line: usize },
 }
 
+/// What became of [`PinStore::replace_seen`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Swap {
+    Replaced,
+    /// The new certificate was the trusted one already; nothing was written.
+    AlreadyThis,
+    /// Something else is pinned now, or nothing any more; nothing was written.
+    Another,
+}
+
 /// A line that didn't parse, kept as it was.
 #[derive(Debug, Clone)]
 struct Damage {
@@ -214,7 +224,7 @@ impl PinStore {
 
     /// First-use trust: pins `pin` for exactly `scope host:port` and saves the file, **only if nothing is pinned
     /// there yet** (re-read from disk first, so another window's pin counts). An existing pin is never replaced here:
-    /// a changed certificate stays a hard stop that only [`PinStore::replace`] (an explicit, separate user action)
+    /// a changed certificate stays a hard stop that only [`PinStore::replace_seen`] (an explicit, separate user action)
     /// can change. `Ok(false)`: something is already pinned (the same certificate or another one).
     pub fn insert_new(
         &mut self,
@@ -236,21 +246,29 @@ impl PinStore {
         Ok(true)
     }
 
-    /// Replaces whatever is pinned for `scope host:port` (an explicit "replace the trusted certificate" action,
-    /// never the first-use card), a damaged line naming this host included.
-    pub fn replace(
+    /// The user's explicit "replace the trusted certificate" (never the first-use card): pins `new` for exactly
+    /// `scope host:port`, **only while `seen` is still what is pinned there** (re-read from disk first), so nothing the
+    /// user wasn't shown is ever overwritten. A damaged line that may have been this host's refuses.
+    pub fn replace_seen(
         &mut self,
         scope: &str,
         host: &str,
         port: u16,
-        pin: CertPin,
-    ) -> std::io::Result<()> {
+        seen: CertPin,
+        new: CertPin,
+    ) -> std::io::Result<Swap> {
         let k = key(scope, host, port)
             .ok_or_else(|| std::io::Error::other("a pin needs a plain host name"))?;
         self.reload()?;
-        self.damaged.retain(|d| d.key.as_ref() != Some(&k));
-        self.pins.insert(k, pin.0);
-        self.save()
+        self.refuse_damaged(&k)?;
+        match self.pins.get(&k) {
+            Some(have) if *have == new.0 => return Ok(Swap::AlreadyThis),
+            Some(have) if *have == seen.0 => {}
+            _ => return Ok(Swap::Another),
+        }
+        self.pins.insert(k, new.0);
+        self.save()?;
+        Ok(Swap::Replaced)
     }
 
     /// Forgets `scope host:port`: its pin and any damaged line naming it.
@@ -378,7 +396,24 @@ mod tests {
             Some(CertPin([1; 32]))
         );
         // Only the explicit replace changes it.
-        a.replace("rdp", "h", 3389, CertPin([2; 32])).unwrap();
+        let pin = |n: u8| CertPin([n; 32]);
+        assert_eq!(
+            a.replace_seen("rdp", "h", 3389, pin(1), pin(2)).unwrap(),
+            Swap::Replaced
+        );
+        // Never over one the user wasn't shown, or where nothing is pinned (any more).
+        assert_eq!(
+            b.replace_seen("rdp", "h", 3389, pin(1), pin(3)).unwrap(),
+            Swap::Another
+        );
+        assert_eq!(
+            b.replace_seen("rdp", "h", 3389, pin(1), pin(2)).unwrap(),
+            Swap::AlreadyThis
+        );
+        assert_eq!(
+            b.replace_seen("rdp", "h", 3390, pin(1), pin(2)).unwrap(),
+            Swap::Another
+        );
         assert_eq!(
             PinStore::open(&p).unwrap().get("rdp", "h", 3389),
             Some(CertPin([2; 32]))
@@ -538,9 +573,14 @@ mod tests {
             s.lookup("rdp", "b.example.test", 3389),
             Lookup::Pinned(CertPin([3; 32]))
         );
-        // The explicit replace settles it.
-        s.replace("rdp", "a.example.test", 3389, CertPin([2; 32]))
-            .unwrap();
+        // The user's replace compares with what is recorded, and that can't be read: only forgetting the host settles it.
+        let pin = CertPin([2; 32]);
+        assert!(
+            s.replace_seen("rdp", "a.example.test", 3389, pin, pin)
+                .is_err()
+        );
+        s.remove("rdp", "a.example.test", 3389).unwrap();
+        assert!(s.insert_new("rdp", "a.example.test", 3389, pin).unwrap());
         assert_eq!(
             PinStore::open(&p)
                 .unwrap()

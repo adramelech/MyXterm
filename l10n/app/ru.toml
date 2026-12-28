@@ -1892,6 +1892,11 @@ src = "{tab} to Close, then {enter} · {esc} cancels"
 tgt = "{tab} — к кнопке «Закрыть», затем {enter} · {esc} — отмена"
 draft = "machine"
 
+[msg.0f86166675376b2c]
+src = "Windows renews its own Remote Desktop certificate about every six months, so this can be normal. It can also be someone between you and the computer. Compare the fingerprint with the one on that computer before you replace it."
+tgt = "Windows сама обновляет сертификат удалённого рабочего стола примерно раз в полгода, так что это может быть нормально. Но это может быть и кто-то между вами и компьютером. Прежде чем заменять, сравните отпечаток с тем, что на самом компьютере."
+draft = "machine"
+
 [msg.0f8a3d4a4d499564]
 ctx = "a virtual machine"
 src = "unknown"
@@ -2376,6 +2381,11 @@ src = "The selection changed on the server, so nothing was deleted. Check the li
 tgt = "Выделение изменилось на сервере, поэтому ничего не удалено. Проверьте список и выделите снова."
 draft = "machine"
 
+[msg.13e2b89bd41cc37d]
+src = "The certificate wasn't replaced: {why}"
+tgt = "Сертификат не заменён: {why}"
+draft = "machine"
+
 [msg.13e620384a5960f4]
 src = "Each download from this tab asks where to save it (Settings › Files). Click to choose one folder for this tab instead"
 tgt = "Каждая загрузка из этой вкладки спрашивает, куда сохранить (Настройки › Файлы). Нажмите, чтобы выбрать одну папку для этой вкладки"
@@ -2775,6 +2785,11 @@ draft = "machine"
 [msg.167eeb2cc86b3aea]
 src = "Serial port *"
 tgt = "Последовательный порт *"
+draft = "machine"
+
+[msg.168ddde577df4208]
+src = "Read the card first: the certificate can be replaced 5 seconds after the warning appeared."
+tgt = "Сначала прочитайте карточку: заменить сертификат можно через 5 секунд после появления предупреждения."
 draft = "machine"
 
 [msg.16a59354f91f2224]
@@ -12370,6 +12385,11 @@ src = "login name (optional)"
 tgt = "имя для входа (необязательно)"
 draft = "machine"
 
+[msg.62597912a38fb8b7]
+src = "Type the characters {expected} from the presented fingerprint."
+tgt = "Введите символы {expected} из предъявленного отпечатка."
+draft = "machine"
+
 [msg.625990bd9fe99a49]
 ctx = "settings section"
 src = "AI agents"
@@ -18397,6 +18417,11 @@ tgt_few = "Отключить «{name}» и ещё {n} хоста ({env})?"
 tgt_many = "Отключить «{name}» и ещё {n} хостов ({env})?"
 draft = "machine"
 
+[msg.946bce9125ce55b9]
+src = "Tick the box first, if you know why the certificate changed."
+tgt = "Сначала поставьте галочку, если знаете, почему сертификат изменился."
+draft = "machine"
+
 [msg.948b1f48869ac2bb]
 src = "Both folders have to be open to compare them."
 tgt = "Чтобы сравнить папки, нужно открыть обе."
@@ -19612,6 +19637,12 @@ src = "the clipboard tool failed"
 tgt = "сбой средства работы с буфером обмена"
 draft = "machine"
 
+[msg.9d93d023eac62bd5]
+ctx = "card title"
+src = "Replace the trusted certificate?"
+tgt = "Заменить доверенный сертификат?"
+draft = "machine"
+
 [msg.9d9925a71de7a553]
 src_one = "Open {n} with shared input"
 src_other = "Open {n} with shared input"
@@ -19889,6 +19920,12 @@ src = "Delete"
 tgt = "Удалить"
 draft = "machine"
 
+[msg.a00eb46f93e392fd]
+ctx = "changed certificate card"
+src = "Replace certificate"
+tgt = "Заменить сертификат"
+draft = "machine"
+
 [msg.a01d1468beb6a8b8]
 src_one = "{n} session here would be guarded less."
 src_other = "{n} sessions here would be guarded less."
@@ -20032,6 +20069,11 @@ src = "Select a file to preview"
 tgt = "Выберите файл для просмотра"
 draft = "machine"
 
+[msg.a1176c1a809506a2]
+src = "Read the card first: the certificate can be replaced 5 seconds after this step is shown."
+tgt = "Сначала прочитайте карточку: заменить сертификат можно через 5 секунд после показа этого шага."
+draft = "machine"
+
 [msg.a12c89d7e98e1b67]
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
 tgt = "Папки загрузок из настроек, {dir}, нет; ничего не скачано. Выберите другую в Настройки › Файлы или используйте «Скачать в…»"
@@ -20101,6 +20143,11 @@ draft = "machine"
 [msg.a1c41b2a4b1eec3c]
 src = "Telnet is unencrypted: everything you type, passwords included, crosses the network in clear text. Use SSH where the device supports it."
 tgt = "Telnet не шифруется: всё, что вы вводите, включая пароли, идёт по сети открытым текстом. Используйте SSH там, где устройство это поддерживает."
+draft = "machine"
+
+[msg.a1ccc772e4925381]
+src = "A server gets a new certificate from time to time, so this can be normal. It can also be someone between you and the server. Compare the fingerprint with the one its administrator sees before you replace it."
+tgt = "Сервер время от времени получает новый сертификат, так что это может быть нормально. Но это может быть и кто-то между вами и сервером. Прежде чем заменять, сравните отпечаток с тем, что видит администратор сервера."
 draft = "machine"
 
 [msg.a1d92c655574ab1b]
@@ -21999,6 +22046,11 @@ draft = "machine"
 [msg.b021ec5b71494ee5]
 src = "not a host name or address"
 tgt = "это не имя хоста и не адрес"
+draft = "machine"
+
+[msg.b03726bad4249043]
+src = "MyXterm will trust the presented certificate for {address} from now on, and no longer the old one. Go on only if you know why it changed, or its administrator confirmed the presented fingerprint."
+tgt = "С этого момента MyXterm будет доверять предъявленному сертификату для {address}, а не старому. Продолжайте, только если знаете, почему он изменился, или если администратор подтвердил предъявленный отпечаток."
 draft = "machine"
 
 [msg.b03f43f560863b0a]
@@ -26663,6 +26715,12 @@ src = "Light"
 tgt = "Светлая"
 draft = "machine"
 
+[msg.d3d07ae4e8856123]
+ctx = "changed certificate card"
+src = "Replace certificate…"
+tgt = "Заменить сертификат…"
+draft = "machine"
+
 [msg.d3d2f098bec6ce25]
 src = "Save as a session…"
 tgt = "Сохранить как сессию…"
@@ -27313,6 +27371,11 @@ src = "Vendor values follow each vendor's console documentation."
 tgt = "Значения производителей соответствуют документации по консоли каждого производителя."
 draft = "machine"
 
+[msg.d8dde8e3dc807510]
+src = "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
+tgt = "Ничего не заменено: для этого хоста теперь записан другой сертификат. Вернитесь и подключитесь снова, чтобы проверить его."
+draft = "machine"
+
 [msg.d908c9c0d671c7de]
 src = "The new list was signed by somebody who isn't on the list you have."
 tgt = "Новый список подписал кто-то, кого нет в вашем списке."
@@ -27839,6 +27902,11 @@ draft = "machine"
 ctx = "about row"
 src = "Contact"
 tgt = "Контакт"
+draft = "machine"
+
+[msg.dd3bd6216123ba90]
+src = "I know why this certificate changed"
+tgt = "Я знаю, почему этот сертификат изменился"
 draft = "machine"
 
 [msg.dd42a50ed778039f]
@@ -31733,11 +31801,6 @@ draft = "machine"
 [msg.fa14bc8174b01b12]
 src = "It said: {text}"
 tgt = "Он ответил: {text}"
-draft = "machine"
-
-[msg.fa1ad2f4a5a61e9a]
-src = "Back"
-tgt = "Назад"
 draft = "machine"
 
 [msg.fa24a3b25a6b5a88]

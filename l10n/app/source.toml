@@ -1845,6 +1845,11 @@ kind = "safety"
 src = "{tab} to Close, then {enter} · {esc} cancels"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.0f86166675376b2c]
+kind = "safety"
+src = "Windows renews its own Remote Desktop certificate about every six months, so this can be normal. It can also be someone between you and the computer. Compare the fingerprint with the one on that computer before you replace it."
+files = ["apps/desktop/src/cert_replace.rs"]
+
 [msg.0f8a3d4a4d499564]
 kind = "plain"
 ctx = "a virtual machine"
@@ -2315,6 +2320,11 @@ kind = "safety"
 src = "The selection changed on the server, so nothing was deleted. Check the list and select again."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.13e2b89bd41cc37d]
+kind = "safety"
+src = "The certificate wasn't replaced: {why}"
+files = ["apps/desktop/src/cert_replace.rs"]
+
 [msg.13e620384a5960f4]
 kind = "plain"
 src = "Each download from this tab asks where to save it (Settings › Files). Click to choose one folder for this tab instead"
@@ -2709,6 +2719,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "Serial port *"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.168ddde577df4208]
+kind = "safety"
+src = "Read the card first: the certificate can be replaced 5 seconds after the warning appeared."
+files = ["apps/desktop/src/cert_replace.rs"]
 
 [msg.16a59354f91f2224]
 kind = "plain"
@@ -4427,7 +4442,7 @@ files = ["apps/desktop/src/cmd_history.rs"]
 kind = "safety"
 ctx = "card title"
 src = "Certificate changed"
-files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/cert_replace.rs", "apps/desktop/src/ftp_card.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.24160a82a3e711d6]
 kind = "plain"
@@ -5252,7 +5267,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.2a9fc4fff1d30081]
 kind = "safety"
 src = "Type {expected} (the end of the presented fingerprint) to confirm:"
-files = ["apps/desktop/src/auth_card/replace.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/cert_replace.rs"]
 
 [msg.2abaa47ee4095dac]
 kind = "plain"
@@ -5565,7 +5580,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.2d1f528e298e739c]
 kind = "plain"
 src = "Trusted:   {fingerprint}"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/cert_replace.rs"]
 
 [msg.2d29b85377fab85c]
 kind = "plain"
@@ -8182,7 +8197,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 ctx = "changed certificate card"
 src = "Back"
-files = ["apps/desktop/src/ftp_card.rs"]
+files = ["apps/desktop/src/cert_replace.rs", "apps/desktop/src/ftp_card.rs"]
 
 [msg.430e757323a6dc7a]
 kind = "plain"
@@ -12131,6 +12146,11 @@ files = ["apps/desktop/src/commander_queue.rs"]
 kind = "plain"
 src = "login name (optional)"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.62597912a38fb8b7]
+kind = "safety"
+src = "Type the characters {expected} from the presented fingerprint."
+files = ["apps/desktop/src/cert_replace.rs"]
 
 [msg.625990bd9fe99a49]
 kind = "plain"
@@ -18053,6 +18073,11 @@ src_one = "Disconnect “{name}” and {n} other host ({env})?"
 src_other = "Disconnect “{name}” and {n} other hosts ({env})?"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.946bce9125ce55b9]
+kind = "safety"
+src = "Tick the box first, if you know why the certificate changed."
+files = ["apps/desktop/src/cert_replace.rs"]
+
 [msg.948b1f48869ac2bb]
 kind = "plain"
 src = "Both folders have to be open to compare them."
@@ -19250,6 +19275,12 @@ kind = "plain"
 src = "the clipboard tool failed"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.9d93d023eac62bd5]
+kind = "safety"
+ctx = "card title"
+src = "Replace the trusted certificate?"
+files = ["apps/desktop/src/cert_replace.rs"]
+
 [msg.9d9925a71de7a553]
 kind = "plain"
 src_one = "Open {n} with shared input"
@@ -19519,6 +19550,12 @@ ctx = "delete sheet"
 src = "Delete"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.a00eb46f93e392fd]
+kind = "button"
+ctx = "changed certificate card"
+src = "Replace certificate"
+files = ["apps/desktop/src/cert_replace.rs"]
+
 [msg.a01d1468beb6a8b8]
 kind = "safety"
 src_one = "{n} session here would be guarded less."
@@ -19660,6 +19697,11 @@ kind = "plain"
 src = "Select a file to preview"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.a1176c1a809506a2]
+kind = "safety"
+src = "Read the card first: the certificate can be replaced 5 seconds after this step is shown."
+files = ["apps/desktop/src/cert_replace.rs"]
+
 [msg.a12c89d7e98e1b67]
 kind = "plain"
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
@@ -19730,6 +19772,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Telnet is unencrypted: everything you type, passwords included, crosses the network in clear text. Use SSH where the device supports it."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a1ccc772e4925381]
+kind = "safety"
+src = "A server gets a new certificate from time to time, so this can be normal. It can also be someone between you and the server. Compare the fingerprint with the one its administrator sees before you replace it."
+files = ["apps/desktop/src/cert_replace.rs"]
 
 [msg.a1d92c655574ab1b]
 kind = "button"
@@ -20744,7 +20791,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.a9b5a1f38bcd3c80]
 kind = "safety"
 src = "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again."
-files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.a9ba54540b26f87d]
 kind = "plain"
@@ -21578,6 +21625,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "not a host name or address"
 files = ["apps/desktop/src/add_many.rs"]
+
+[msg.b03726bad4249043]
+kind = "safety"
+src = "MyXterm will trust the presented certificate for {address} from now on, and no longer the old one. Go on only if you know why it changed, or its administrator confirmed the presented fingerprint."
+files = ["apps/desktop/src/cert_replace.rs"]
 
 [msg.b03f43f560863b0a]
 kind = "plain"
@@ -26156,6 +26208,12 @@ ctx = "colour scheme kind"
 src = "Light"
 files = ["apps/desktop/src/term_settings.rs"]
 
+[msg.d3d07ae4e8856123]
+kind = "button"
+ctx = "changed certificate card"
+src = "Replace certificate…"
+files = ["apps/desktop/src/cert_replace.rs"]
+
 [msg.d3d2f098bec6ce25]
 kind = "plain"
 src = "Save as a session…"
@@ -26794,6 +26852,11 @@ kind = "plain"
 src = "Vendor values follow each vendor's console documentation."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.d8dde8e3dc807510]
+kind = "safety"
+src = "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
+files = ["apps/desktop/src/cert_replace.rs"]
+
 [msg.d908c9c0d671c7de]
 kind = "safety"
 src = "The new list was signed by somebody who isn't on the list you have."
@@ -27307,6 +27370,11 @@ kind = "plain"
 ctx = "about row"
 src = "Contact"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.dd3bd6216123ba90]
+kind = "safety"
+src = "I know why this certificate changed"
+files = ["apps/desktop/src/cert_replace.rs"]
 
 [msg.dd42a50ed778039f]
 kind = "plain"
@@ -30218,7 +30286,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.f34b316a2da0a913]
 kind = "plain"
 src = "type the characters shown"
-files = ["apps/desktop/src/auth_card/authority.rs", "apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/keys_view.rs"]
+files = ["apps/desktop/src/auth_card/authority.rs", "apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/cert_replace.rs", "apps/desktop/src/keys_view.rs"]
 
 [msg.f36c6c9523e1f924]
 kind = "plain"
@@ -31117,11 +31185,6 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "It said: {text}"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
-
-[msg.fa1ad2f4a5a61e9a]
-kind = "button"
-src = "Back"
-files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.fa24a3b25a6b5a88]
 kind = "plain"
