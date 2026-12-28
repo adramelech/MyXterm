@@ -524,26 +524,43 @@ fn a_program_that_fills_memory_in_small_pieces_ends_the_server_with_a_reason() {
     let lab = Lab::new(Mode::Limited);
     let c = lab.program();
     let w = window(&c);
-    let (mut sent, t) = (0u64, Instant::now());
-    // It draws nothing, so nobody outside hears of it.
-    for n in 0..100_000u32 {
-        let atom = c.intern_atom(false, format!("A{n}").as_bytes()).unwrap();
-        let Ok(atom) = atom.reply() else { break };
-        let set = c.change_property8(
-            PropMode::REPLACE,
-            w,
-            atom.atom,
-            AtomEnum::STRING,
-            &[n as u8; 60_000],
-        );
-        if set.map(|s| s.check()).is_err() {
-            break;
+    let pid = running();
+    let (mut sent, mut refused, t) = (0u64, 0, Instant::now());
+    // It draws nothing, so nobody outside hears of it. An error isn't the end: before that a full server refuses some.
+    let mut n = 0u32;
+    let last = loop {
+        n += 1;
+        let one = || -> Result<(), ReplyError> {
+            let atom = c.intern_atom(false, format!("A{n}").as_bytes())?.reply()?;
+            let bytes = [n as u8; 60_000];
+            c.change_property8(PropMode::REPLACE, w, atom.atom, AtomEnum::STRING, &bytes)?
+                .check()
+        };
+        match one() {
+            Ok(()) => sent += 60_000,
+            Err(ReplyError::X11Error(e)) if refused < 20_000 => {
+                if refused == 0 {
+                    println!("first refused after {} MB: {e:?}", sent >> 20);
+                }
+                refused += 1;
+            }
+            Err(e) => break e,
         }
-        sent += 60_000;
+        assert!(sent < 700 << 20, "no limit");
+    };
+    let process = || run("/bin/ps", &["-o", "stat=,vsz=,rss=", "-p", &pid]);
+    println!(
+        "its connection ended after {} MB, {refused} refused, {:?}: {last:?}; the server then: {:?}",
+        sent >> 20,
+        t.elapsed(),
+        process()
+    );
+    let t = Instant::now();
+    while !process().is_empty() && t.elapsed() < Duration::from_secs(30) {
+        std::thread::sleep(Duration::from_millis(5));
     }
-    println!("ended after {} MB, {:?}", sent >> 20, t.elapsed());
-    assert!(sent < 700 << 20);
-    lab.says("more than 512 MB");
+    println!("the process {pid} after {:?}: {:?}", t.elapsed(), process());
+    lab.says("512 MB");
 }
 
 /// A server that somebody took over wouldn't count its own memory.
@@ -593,7 +610,7 @@ fn ended_when(look: impl Fn(&myxterm_x_launch::mac::Viewer) + Send + Sync + 'sta
     let after = wait.recv_timeout(Duration::from_secs(30)).unwrap();
     println!("ended after {after:?}");
     assert!(after < Duration::from_secs(20), "the loop's own end");
-    lab.says("more than 512 MB");
+    lab.says("512 MB");
 }
 
 fn run(p: &str, a: &[&str]) -> String {

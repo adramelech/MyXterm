@@ -3,7 +3,7 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 
 --- a/os/handed.c
 +++ b/os/handed.c
-@@ -0,0 +1,356 @@
+@@ -0,0 +1,363 @@
 +/* handed.c : MyXterm: this server takes its clients from the program that started it and never listens (Unix version).
 +   Standard input is one end of an unnamed pair of Unix sockets, and the only descriptor we keep. First comes the start
 +   block with one descriptor (SCM_RIGHTS), MyXterm's own connection, which draws the windows; then the compiled keymap;
@@ -48,6 +48,7 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +#define HANDED_LOOK 20          /* milliseconds between two looks at it */
 +#define HANDED_OPEN 96          /* descriptors: 64 programs, three of our own, the standard ones, and some to spare */
 +#define HANDED_MEMORY (448 << 20)       /* what we may still ask for in large pieces */
++#define HANDED_PIECE (1 << 20)          /* must always be left: X.Org gives up without some hundred KB when a program goes */
 +
 +/* From libSystem, without a public header: is this process in a sandbox, and the kernel's flags of its signature. */
 +extern int sandbox_check(pid_t pid, const char *operation, int type, ...);
@@ -179,8 +180,9 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +    }
 +}
 +
-+/* A program that wants too much gets BadAlloc. Small pieces don't count here (macOS has set their addresses aside before
-+   we start), so LookAtMemory counts them, and MyXterm looks at us from outside as well. */
++/* A program that wants too much gets BadAlloc. Small pieces don't count here where macOS has set their addresses aside before
++   we start (macOS 26 does, macOS 15 on Intel does not), so LookAtMemory counts them, and MyXterm looks at us from outside as
++   well. */
 +static void
 +LimitMemory(void)
 +{
@@ -266,7 +268,8 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +    }
 +}
 +
-+/* Called before every wait, so between two programs' turns and never while nothing happens. */
++/* Called before every wait, so between two programs' turns and never while nothing happens. When not even a small piece is
++   left, every program would get errors from now on and nobody would know why. So we end then too, with the same reason. */
 +static void
 +LookAtMemory(void *data, void *timeout)
 +{
@@ -274,12 +277,16 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +    CARD32 now = GetTimeInMillis();
 +    task_vm_info_data_t i;
 +    mach_msg_type_number_t n = TASK_VM_INFO_COUNT;
++    void *volatile piece;       /* or the compiler leaves both calls out */
 +
 +    if (now - last < HANDED_LOOK)
 +        return;
 +    last = now;
 +    if (task_info(mach_task_self(), TASK_VM_INFO, (task_info_t) &i, &n) != KERN_SUCCESS || i.phys_footprint > HANDED_USED)
 +        Refuse("the programs used too much memory", TOO_LARGE);
++    if (!(piece = malloc(HANDED_PIECE)))
++        Refuse("the programs left no memory", TOO_LARGE);
++    free(piece);
 +}
 +
 +/* The keys, the buttons and what they mean are MyXterm's. XTEST is hidden from the others, but with these requests a program

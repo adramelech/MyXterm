@@ -441,7 +441,7 @@ mod tests {
                 print(on_windows).as_str(),
                 print(on_mac).as_str()
             ),
-            (1, "f126b3c4ff81a656", "b7250637e2cd6554")
+            (1, "f126b3c4ff81a656", "9529d207f8a4fab9")
         );
     }
 

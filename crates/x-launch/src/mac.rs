@@ -45,10 +45,10 @@ const TIME: Duration = Duration::from_secs(3);
 const PROFILE: &str = include_str!("mac.sb");
 /// The server's word that it isn't caged as it should be.
 const EXIT_NO_CAGE: i32 = 4;
-/// Its word that the programs used more than [`MEMORY`].
+/// Its word that the programs used more than [`MEMORY`], or all that macOS still gives it.
 const EXIT_TOO_LARGE: i32 = 5;
 const NO_CAGE: &str = "MyXterm's X server found that macOS doesn't keep it away from your files, so it ended itself. Remote windows can't open; the terminal goes on.";
-const TOO_LARGE: &str = "MyXterm's X server used more than 512 MB of memory and was ended. Its windows are closed; the terminal goes on. Reconnect the tab to use X11 again.";
+const TOO_LARGE: &str = "MyXterm's X server used up the memory it may have (512 MB) and was ended. Its windows are closed; the terminal goes on. Reconnect the tab to use X11 again.";
 /// A server that uses more is ended. A screen of 5120x2880 takes 60 MB, the pictures of large programs some hundred.
 pub const MEMORY: u64 = 512 << 20;
 /// Between two looks at it while the server draws.
@@ -300,7 +300,7 @@ fn run(
     // From here on every way out ends the process.
     let guard = End(&server);
     let (tell, gone) = oneshot::channel();
-    watch(server.clone(), tell)?;
+    watch(server.clone(), tell, cage.log)?;
     // The file is started by its name, and macOS lets it be replaced while it is open. This finds a replacement that was
     // there at the start, before the server gets anything; a program of the user's own could also change MyXterm itself.
     let what = |m: std::fs::Metadata| (m.dev(), m.ino(), m.size(), m.mtime(), m.mtime_nsec());
@@ -401,7 +401,11 @@ impl Drop for End<'_> {
 }
 
 /// Waits for the end of the process and reaps it under the lock, so that nobody signals a number that is free again.
-fn watch(server: Arc<Server>, tell: oneshot::Sender<Option<String>>) -> io::Result<()> {
+fn watch(
+    server: Arc<Server>,
+    tell: oneshot::Sender<Option<String>>,
+    log: fn(&str),
+) -> io::Result<()> {
     let pid = lock(&server.child)
         .as_ref()
         .and_then(|c| Pid::from_raw(c.id() as i32));
@@ -413,7 +417,9 @@ fn watch(server: Arc<Server>, tell: oneshot::Sender<Option<String>>) -> io::Resu
                 while let Err(rustix::io::Errno::INTR) = waitid(WaitId::Pid(pid), how) {}
             }
             let child = lock(&server.child).take();
-            let code = child.and_then(|mut c| c.wait().ok()).and_then(|s| s.code());
+            let end = child.and_then(|mut c| c.wait().ok());
+            log(&end.map_or("no end seen".into(), |s| format!("the process ended: {s}")));
+            let code = end.and_then(|s| s.code());
             let _ = server.control.shutdown(Shutdown::Both);
             let why = match code {
                 Some(EXIT_NO_CAGE) => Some(NO_CAGE),
