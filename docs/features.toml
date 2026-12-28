@@ -3944,6 +3944,149 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "MON-002"
+name = "Monitoring board: many hosts on one page, with history"
+area = "monitoring"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Built on the collectors of MON-001. Loads start with the page and stop with it: nothing is polled in the background unasked."
+acceptance = '''
+1. Hosts of a folder stand side by side with processor, memory, disk and network, and the last hours as a line. [all]
+2. A host that stops answering is marked and never holds up the others. [all]
+'''
+
+[[feature]]
+id = "MON-003"
+name = "Processes of a host: list, sort, end or renice one"
+area = "monitoring"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Structured arguments only; PROD asks with the host and the name of the process."
+acceptance = '''
+1. The processes of an SSH host are listed and sorted; ending one asks first and names host, process and number. [all]
+'''
+
+[[feature]]
+id = "MON-004"
+name = "Graphics cards of a host: load, memory and temperature (NVIDIA)"
+area = "monitoring"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "nvidia-smi over the monitor channel of MON-001; shown only where the host has it."
+acceptance = '''
+1. A host with NVIDIA cards shows each card with load, memory and temperature; other hosts show nothing. [all]
+'''
+
+[[feature]]
+id = "CONT-002"
+name = "Docker images, volumes, networks and Compose projects"
+area = "containers"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Beside the containers of CONT-001. Everything that deletes asks first and names the host."
+acceptance = '''
+1. Images, volumes, networks and Compose projects of an SSH host are listed; a project can be started and stopped. [all]
+'''
+
+[[feature]]
+id = "SYNC-002"
+name = "Sync through WebDAV or S3 storage, without a folder on this computer"
+area = "sessions"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Same encrypted data and rules as SYNC-001: the storage sees only encrypted files. Security review before release."
+acceptance = '''
+1. Two computers sync through a WebDAV server or an S3 bucket the user chooses; the storage never sees a session in clear text. [all]
+'''
+
+[[feature]]
+id = "SFTP-113"
+name = "Preview of PDF and Markdown files"
+area = "sftp"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Remote files are untrusted: the PDF reader runs with limits and outside the main program."
+acceptance = '''
+1. F3 opens a PDF page by page and a Markdown file as formatted text; a broken file gives a message, not a crash. [all]
+'''
+
+[[feature]]
+id = "PROTO-114"
+name = "VNC: shared clipboard, real size and zoom"
+area = "protocols"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2; user requests (Habr)"
+notes = "Today only typing the clipboard as keys. The clipboard follows the choice of the session, off for PROD."
+acceptance = '''
+1. Text copied on one side can be pasted on the other when the session allows it. [all]
+2. The picture can be shown at its real size, moved and zoomed. [all]
+'''
+
+[[feature]]
+id = "PROTO-115"
+name = "Eternal Terminal sessions"
+area = "protocols"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "For hosts that run etserver already. Own client or a separate program, decided together with PROTO-112."
+acceptance = '''
+1. A session opens to a host with etserver and survives a change of network. [all]
+'''
+
+[[feature]]
+id = "OTP-002"
+name = "One-time codes: add by a QR code, and counter-based codes"
+area = "vault"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Extends OTP-001. The picture is read on this computer and not kept."
+acceptance = '''
+1. A picture with a QR code sets up the code of a host. [all]
+2. Counter-based codes (HOTP, RFC 4226) work like the time-based ones. [all]
+'''
+
+[[feature]]
+id = "TERM-151"
+name = "Open an address in the terminal text as a new session"
+area = "terminal"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Only by a press with the modifier key, and always through the quick connection card: remote text never connects by itself."
+acceptance = '''
+1. An IP address or host:port in the text offers SSH, Telnet, web page and ping. [all]
+'''
+
+[[feature]]
 id = "CONT-001"
 name = "Docker and Kubernetes: inventory, logs and port forwarding (exec is PROTO-104)"
 area = "containers"

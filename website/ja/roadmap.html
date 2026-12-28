@@ -92,11 +92,11 @@
         <h3 id="numbers">数字で見る機能ステータス</h3>
         <p>すべての機能は <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> に受け入れ基準とともに記録しています。これらの数字はサイトのビルドごとにそのファイルから集計されます。</p>
         <dl class="facts">
-          <dt>追跡対象機能</dt><dd><data class="fcount" value="total">285</data></dd>
-          <dt>実装済み</dt><dd><data class="fcount" value="implemented">43</data></dd>
+          <dt>追跡対象機能</dt><dd><data class="fcount" value="total">297</data></dd>
+          <dt>実装済み</dt><dd><data class="fcount" value="implemented">45</data></dd>
           <dt>一部対応</dt><dd><data class="fcount" value="partial">141</data> (動作しますが、仕様のすべてが実装されたわけではありません)</dd>
           <dt>作業中</dt><dd><data class="fcount" value="in_progress">13</data></dd>
-          <dt>計画中</dt><dd><data class="fcount" value="planned">88</data></dd>
+          <dt>計画中</dt><dd><data class="fcount" value="planned">98</data></dd>
           <dt>検証済み</dt><dd><data class="fcount" value="verified">0</data> (実装済みで、機能の対象となるすべてのシステムでテスト合格)</dd>
         </dl>
         <p><a href="/ja/docs/features">ID 別の機能ステータス</a></p>
@@ -138,12 +138,14 @@
         <ul>
           <li>FIDO2 セキュリティキー <span class="st st-planned">計画中</span> <span class="id">SSH-007</span> とスマートカード <span class="st st-planned">計画中</span> <span class="id">SSH-105</span></li>
           <li>組み込み SSH エンジンの Kerberos 対応 <span class="st st-planned">計画中</span> <span class="id">SSH-110</span></li>
+          <li>QR コードからのワンタイムコード登録と、カウンター方式のコード <span class="st st-planned">計画中</span> <span class="id">OTP-002</span></li>
           <li>キーチェーンのほかに選択できるパスワード用暗号化ファイル <span class="st st-partial">一部対応</span> <span class="id">VAULT-002</span></li>
         </ul>
         <h3>リモートデスクトップ</h3>
         <ul>
           <li>保存した SSH セッションを経由する RDP と VNC のタブ（トンネルを手動で開始する必要なし） <span class="st st-planned">計画中</span> <span class="id">PROTO-113</span></li>
           <li>Apple Remote Desktop (画面共有) セッション <span class="st st-planned">計画中</span> <span class="id">PROTO-109</span></li>
+          <li>VNC：クリップボード共有、実寸表示、ズーム <span class="st st-planned">計画中</span> <span class="id">PROTO-114</span></li>
           <li>RDP の追加機能: マイクとプリンター (音声と共有フォルダーは 1.0.0 で対応) <span class="st st-partial">一部対応</span> <span class="id">PROTO-107</span></li>
         </ul>
         <h3>タブとターミナル</h3>
@@ -154,6 +156,9 @@
           <li>GNU Screen：ホストのセッションを一覧表示して開く <span class="st st-planned">計画中</span> <span class="id">TERM-149</span></li>
           <li>ヘブライ語とアラビア語の右から左への表示 <span class="st st-planned">計画中</span> <span class="id">TERM-150</span></li>
           <li>ブラウザーでのサインインをサーバー上のコマンドに戻す <span class="st st-planned">計画中</span> <span class="id">SSH-113</span></li>
+          <li>ターミナル内のアドレスを新しいセッションとして開く <span class="st st-planned">計画中</span> <span class="id">TERM-151</span></li>
+          <li>システムトレイまたはメニューバーのアイコンと、ウィンドウの表示・非表示を切り替えるショートカット <span class="st st-planned">計画中</span> <span class="id">APP-107</span></li>
+          <li>セッションとフォルダーのメモ（メモ内のコマンドを実行可能） <span class="st st-planned">計画中</span> <span class="id">AUTO-106</span></li>
         </ul>
         <h3>追加のプロトコルとファイル転送</h3>
         <ul>
@@ -162,10 +167,14 @@
           <li>SFTP 非対応機器のフォールバックだけでなく、通常の選択肢として SCP を提供 <span class="st st-partial">一部対応</span> <span class="id">SFTP-002</span></li>
           <li>WebDAV 対応 <span class="st st-planned">計画中</span> <span class="id">PROTO-110</span></li>
           <li>WinRM (PowerShell リモート処理) <span class="st st-planned">計画中</span> <span class="id">PROTO-111</span></li>
+          <li>Eternal Terminal セッション <span class="st st-planned">計画中</span> <span class="id">PROTO-115</span></li>
+          <li>PDF と Markdown ファイルのプレビュー <span class="st st-planned">計画中</span> <span class="id">SFTP-113</span></li>
+          <li>WebDAV または S3 ストレージ経由の同期 <span class="st st-planned">計画中</span> <span class="id">SYNC-002</span></li>
         </ul>
         <h3>コンテナーと仮想化</h3>
         <ul>
           <li>Hyper-V と VMware <span class="st st-in_progress">開発中</span> <span class="id">VIRT-001</span></li>
+          <li>Docker のイメージ、ボリューム、ネットワークと Compose プロジェクト <span class="st st-planned">計画中</span> <span class="id">CONT-002</span></li>
         </ul>
         <h3>データベース</h3>
         <ul>
@@ -175,6 +184,9 @@
         <ul>
           <li>追加のネットワークツール: MTR、TLS インスペクション、サブネット計算、DNS レコード (ping、traceroute、DNS 検索、ポートチェック、Wake-on-LAN は対応済み) <span class="st st-partial">一部対応</span> <span class="id">TOOL-001</span></li>
           <li>組み込みエディターと差分ビュー <span class="st st-planned">計画中</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
+          <li>監視ボード：多数のホストを履歴付きで1ページに表示 <span class="st st-planned">計画中</span> <span class="id">MON-002</span></li>
+          <li>ホストのプロセス：一覧、並べ替え、終了、優先度の変更 <span class="st st-planned">計画中</span> <span class="id">MON-003</span></li>
+          <li>ホストのグラフィックカード：負荷、メモリ、温度（NVIDIA） <span class="st st-planned">計画中</span> <span class="id">MON-004</span></li>
         </ul>
         <h3>拡張性</h3>
         <ul>
@@ -404,7 +416,7 @@
       <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
       <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
-      <p class="updated footer-updated" data-content="a647a9674446">最終更新 <time datetime="2026-12-28">2026/12/28</time></p>
+      <p class="updated footer-updated" data-content="326887813890">最終更新 <time datetime="2026-12-28">2026/12/28</time></p>
     </div>
   </footer>
 </body>
