@@ -4096,6 +4096,11 @@ ctx = "import result"
 src = "{counts} {tail}"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.21b8830fd1ebc8ab]
+kind = "plain"
+src = "Show Files"
+files = ["apps/desktop/src/side_handle.rs"]
+
 [msg.21bdd9936fcbb461]
 kind = "safety"
 src = "Legacy algorithms on: {what}"
@@ -5370,6 +5375,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Data bits"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.2bc5cf57d0f259c1]
+kind = "plain"
+src = "Show Sessions"
+files = ["apps/desktop/src/side_handle.rs"]
 
 [msg.2be5b8d715e630e5]
 kind = "plain"
@@ -7097,6 +7107,11 @@ kind = "plain"
 src = "Only the first {n} files of {dir} were looked at."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.3a661a72575df8be]
+kind = "plain"
+src = "Hide Sessions"
+files = ["apps/desktop/src/side_handle.rs"]
+
 [msg.3a78cadcecec7621]
 kind = "plain"
 src = """Couldn't open "{name}": {m}"""
@@ -8550,7 +8565,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.4686812e98b82464]
 kind = "plain"
 src = "Drag to resize · double-click for the default width"
-files = ["apps/desktop/src/sidebar_size.rs"]
+files = ["apps/desktop/src/side_handle.rs"]
 
 [msg.468821b9a50fe956]
 kind = "safety"
@@ -22611,6 +22626,11 @@ kind = "plain"
 src = "Nothing starts it again: it is gone for good, its logs too."
 files = ["apps/desktop/src/kube_view.rs"]
 
+[msg.b91b00d2f6c74e76]
+kind = "plain"
+src = "Widen the Files panel"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.b91b5ee1e9f4d90a]
 kind = "plain"
 ctx = "palette search words"
@@ -24231,6 +24251,11 @@ ctx = "agent card"
 src = "Approve and allow again…"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.c599bee6eca6f5b8]
+kind = "plain"
+src = "Narrow the Files panel"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.c59dc66c57abf5a8]
 kind = "plain"
 ctx = "toast action"
@@ -25682,6 +25707,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "no home directory"
 files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/tunnels_view.rs"]
+
+[msg.d0d5214afd588316]
+kind = "plain"
+src = "Hide Files"
+files = ["apps/desktop/src/side_handle.rs"]
 
 [msg.d0d9c96237b9a9c8]
 kind = "plain"

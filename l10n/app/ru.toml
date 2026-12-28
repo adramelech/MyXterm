@@ -4175,6 +4175,11 @@ src = "{counts} {tail}"
 tgt = "{counts} {tail}"
 draft = "machine"
 
+[msg.21b8830fd1ebc8ab]
+src = "Show Files"
+tgt = "Показать «Файлы»"
+draft = "machine"
+
 [msg.21bdd9936fcbb461]
 src = "Legacy algorithms on: {what}"
 tgt = "Устаревшие алгоритмы включены: {what}"
@@ -5478,6 +5483,11 @@ draft = "machine"
 [msg.2bc244bbeccac8d3]
 src = "Data bits"
 tgt = "Биты данных"
+draft = "machine"
+
+[msg.2bc5cf57d0f259c1]
+src = "Show Sessions"
+tgt = "Показать «Сессии»"
 draft = "machine"
 
 [msg.2be5b8d715e630e5]
@@ -7235,6 +7245,11 @@ draft = "machine"
 [msg.3a5fd3502273f9c9]
 src = "Only the first {n} files of {dir} were looked at."
 tgt = "Просмотрены только первые {n} файлов в {dir}."
+draft = "machine"
+
+[msg.3a661a72575df8be]
+src = "Hide Sessions"
+tgt = "Скрыть «Сессии»"
 draft = "machine"
 
 [msg.3a78cadcecec7621]
@@ -23043,6 +23058,11 @@ src = "Nothing starts it again: it is gone for good, its logs too."
 tgt = "Никто не запустит его снова: он исчезнет навсегда вместе с журналами."
 draft = "machine"
 
+[msg.b91b00d2f6c74e76]
+src = "Widen the Files panel"
+tgt = "Расширить панель «Файлы»"
+draft = "machine"
+
 [msg.b91b5ee1e9f4d90a]
 ctx = "palette search words"
 src = "clone second session same host"
@@ -24700,6 +24720,11 @@ src = "Approve and allow again…"
 tgt = "Одобрить и разрешить повтор…"
 draft = "machine"
 
+[msg.c599bee6eca6f5b8]
+src = "Narrow the Files panel"
+tgt = "Сузить панель «Файлы»"
+draft = "machine"
+
 [msg.c59dc66c57abf5a8]
 ctx = "toast action"
 src = "Details"
@@ -26178,6 +26203,11 @@ draft = "machine"
 [msg.d0d49a770a17858a]
 src = "no home directory"
 tgt = "нет домашней папки"
+draft = "machine"
+
+[msg.d0d5214afd588316]
+src = "Hide Files"
+tgt = "Скрыть «Файлы»"
 draft = "machine"
 
 [msg.d0d9c96237b9a9c8]

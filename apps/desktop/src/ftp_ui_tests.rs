@@ -666,7 +666,9 @@ fn certificate(cx: &mut TestAppContext, p: Proto) {
         (Some(720.0), true),
         (None, false),
     ] {
-        ui.ws.update(ui.cx, |ws, cx| ws.set_sidebar_width(w, cx));
+        ui.ws.update(ui.cx, |ws, cx| {
+            ws.set_side_width(side_handle::Panel::Sessions, w, cx)
+        });
         ui.cx.run_until_parked();
         let drawn = v.read_with(ui.cx, |v, _| v.drawn_narrow_for_test());
         assert_eq!(drawn, narrow, "{w:?}");

@@ -4192,6 +4192,11 @@ src = "{counts} {tail}"
 tgt = "{counts} {tail}"
 draft = "machine"
 
+[msg.21b8830fd1ebc8ab]
+src = "Show Files"
+tgt = "Afficher Fichiers"
+draft = "machine"
+
 [msg.21bdd9936fcbb461]
 src = "Legacy algorithms on: {what}"
 tgt = "Algorithmes hérités activés : {what}"
@@ -5496,6 +5501,11 @@ draft = "machine"
 [msg.2bc244bbeccac8d3]
 src = "Data bits"
 tgt = "Bits de données"
+draft = "machine"
+
+[msg.2bc5cf57d0f259c1]
+src = "Show Sessions"
+tgt = "Afficher Sessions"
 draft = "machine"
 
 [msg.2be5b8d715e630e5]
@@ -7253,6 +7263,11 @@ draft = "machine"
 [msg.3a5fd3502273f9c9]
 src = "Only the first {n} files of {dir} were looked at."
 tgt = "Seuls les {n} premiers fichiers de {dir} ont été examinés."
+draft = "machine"
+
+[msg.3a661a72575df8be]
+src = "Hide Sessions"
+tgt = "Masquer Sessions"
 draft = "machine"
 
 [msg.3a78cadcecec7621]
@@ -23061,6 +23076,11 @@ src = "Nothing starts it again: it is gone for good, its logs too."
 tgt = "Rien ne le relance : il disparaît pour de bon, ses journaux aussi."
 draft = "machine"
 
+[msg.b91b00d2f6c74e76]
+src = "Widen the Files panel"
+tgt = "Élargir le panneau Fichiers"
+draft = "machine"
+
 [msg.b91b5ee1e9f4d90a]
 ctx = "palette search words"
 src = "clone second session same host"
@@ -24718,6 +24738,11 @@ src = "Approve and allow again…"
 tgt = "Approuver et autoriser à nouveau…"
 draft = "machine"
 
+[msg.c599bee6eca6f5b8]
+src = "Narrow the Files panel"
+tgt = "Rétrécir le panneau Fichiers"
+draft = "machine"
+
 [msg.c59dc66c57abf5a8]
 ctx = "toast action"
 src = "Details"
@@ -26196,6 +26221,11 @@ draft = "machine"
 [msg.d0d49a770a17858a]
 src = "no home directory"
 tgt = "pas de dossier personnel"
+draft = "machine"
+
+[msg.d0d5214afd588316]
+src = "Hide Files"
+tgt = "Masquer Fichiers"
 draft = "machine"
 
 [msg.d0d9c96237b9a9c8]
