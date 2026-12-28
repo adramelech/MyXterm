@@ -866,6 +866,8 @@ pub(crate) struct FileConn {
     pub label: String,
     /// The bound session's environment (`prod`, `staging` …).
     pub environment: Option<String>,
+    /// That of the edited session, which leads elsewhere: the next connection is to there, and takes it (`ftp_conn`).
+    next_environment: Option<Option<String>>,
     client: Option<Rc<Files>>,
     pub conn: Conn,
     /// SFTP was up at least once (a later loss keeps the dock open to show it: files_auto).
@@ -971,6 +973,7 @@ impl FileConn {
             root: None,
             label,
             environment,
+            next_environment: None,
             client: None,
             conn: Conn::Starting,
             ever_ready: false,
@@ -1017,6 +1020,7 @@ impl FileConn {
             root: None,
             label: label.into(),
             environment,
+            next_environment: None,
             client: None,
             ever_ready: conn == Conn::Ready,
             conn,

@@ -1727,8 +1727,16 @@ mod ui_tests {
                     }
                 }),
             };
-            let identity = Identity::Local {
-                shell: "cmd".into(),
+            // Where its session leads: an edit there counts both ways.
+            let identity = match session.as_deref().and_then(|id| ws.entry_by_id(id)) {
+                Some(e) => Identity::Telnet {
+                    host: e.host.clone(),
+                    port: e.port.expect("a port"),
+                    via: None,
+                },
+                None => Identity::Local {
+                    shell: "cmd".into(),
+                },
             };
             let view = TerminalView::open_stream(spec, identity, cx).expect("view");
             let pane = ws.wire_pane(view.clone(), session, window, cx);

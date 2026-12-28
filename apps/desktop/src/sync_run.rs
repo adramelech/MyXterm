@@ -819,16 +819,20 @@ impl Workspace {
     }
 
     /// The entry an open tab follows: the saved one, or, when another computer sent the session elsewhere, the one it was
-    /// opened with. Its name and its environment always follow, so PROD guards rise at once.
+    /// opened with. Its name follows, and its environment too, so PROD guards rise at once; but nothing said about another
+    /// place takes PROD off ([`tab_place::keeps_prod`]).
     pub(super) fn tab_entry(&self, view: gpui::EntityId, id: &str) -> Option<Entry> {
         let now = self.entry_by_id(id);
         let Some(b) = self.syncs.bound.get(&view).filter(|b| b.session == id) else {
             return now.cloned();
         };
         let (now, then) = (now?, b.entry.as_ref()?);
+        let keeps = tab_place::keeps_prod(then.is_prod(), || {
+            crate::place::of(now) == crate::place::of(then)
+        });
         Some(Entry {
             name: now.name.clone(),
-            environment: now.environment.clone(),
+            environment: if keeps { then } else { now }.environment.clone(),
             ..then.clone()
         })
     }

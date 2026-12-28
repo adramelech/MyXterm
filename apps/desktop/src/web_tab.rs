@@ -23,7 +23,7 @@ use crate::remote_view::chrome::{self, strip_button};
 use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
-use crate::workspace::{ButtonKind, Workspace};
+use crate::workspace::{ButtonKind, Workspace, keeps_prod};
 use futures::StreamExt as _;
 use gpui::{
     App, ClipboardItem, Context, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent,
@@ -276,6 +276,8 @@ pub(crate) struct WebTab {
     env: Option<String>,
     prod: bool,
     url: Result<WebUrl, String>,
+    /// The edited session, which leads to another page than the loaded one: the next page is its.
+    edited: Option<Box<Entry>>,
     pub(crate) page: Page,
     focus: FocusHandle,
     handles: Handles,
@@ -345,6 +347,7 @@ impl WebTab {
             env: env_of(e),
             prod: e.is_prod(),
             url,
+            edited: None,
             page: if supported {
                 Page::Cold
             } else {
@@ -375,11 +378,15 @@ impl WebTab {
     }
 
     /// The session was edited: name, class and user follow; the address too while no page is loaded (a loaded page
-    /// keeps the origin it was opened for until it is loaded again).
+    /// keeps the origin it was opened for until it is loaded again). A loaded PROD page stays PROD when the session leads
+    /// to another one ([`keeps_prod`]).
     pub(crate) fn rebind(&mut self, e: &Entry, cx: &mut Context<Self>) {
         self.name = clean_text(&e.name, 80);
-        self.env = env_of(e);
-        self.prod = e.is_prod();
+        if !keeps_prod(self.prod, || self.leads_there(e)) {
+            self.env = env_of(e);
+            self.prod = e.is_prod();
+        }
+        self.edited = (!self.leads_there(e)).then(|| Box::new(e.clone()));
         self.user = e
             .user
             .clone()
@@ -587,6 +594,9 @@ impl WebTab {
             return;
         }
         self.page = Page::Cold;
+        if let Some(e) = self.edited.take() {
+            self.rebind(&e, cx);
+        }
         self.cards.clear();
         self.state = PageState::default();
         self.title.clear();

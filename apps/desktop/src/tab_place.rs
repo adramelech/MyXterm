@@ -1,14 +1,76 @@
 //! Whether an open tab is still where its saved session leads. A session edited to lead elsewhere isn't open in its old tab:
 //! that one is another machine (GHSA-46cm-f6wh-mw2h, BUG-314). Every lookup that brings a session's tab to the front, or
-//! says that it is open, asks here.
+//! says that it is open, asks here. So does every tab that takes over the safety of its edited session ([`keeps_prod`]).
 
 use super::*;
 
+/// BUG-315: whether an open tab keeps the safety it has, whatever its saved session says now. `prod`: the tab is PROD;
+/// `here`: whether it is where the session leads. A PROD tab that stayed at the old place is still on the PROD machine: an
+/// edit of the session, which is about another place now, only ever adds PROD to it. The tab takes the session's safety
+/// again when it connects to where the session leads. At the same place an edit counts at once, both ways.
+pub(crate) fn keeps_prod(prod: bool, here: impl FnOnce() -> bool) -> bool {
+    prod && !here()
+}
+
 impl Workspace {
+    /// What pane `p` enforces: its saved session's state as it is now, unless [`keeps_prod`]. Asked at every keystroke of
+    /// multi-input and in every frame, so the places are compared only when the two differ.
+    pub(super) fn pane_safety(&self, p: &Pane, cx: &App) -> Safety {
+        if p.prod_cluster {
+            return Safety {
+                prod: true,
+                env: Some("prod".into()),
+            };
+        }
+        let Some(id) = p.session.as_deref() else {
+            return Safety::default();
+        };
+        let own = {
+            let v = p.view.read(cx);
+            Safety {
+                prod: v.link().prod(),
+                env: v.environment().map(str::to_string),
+            }
+        };
+        let entry = self.entry_by_id(id);
+        let next = own.now(entry.map(|e| self.guarded(e)).as_deref());
+        match (next, entry) {
+            (Some(_), Some(e)) if keeps_prod(own.prod, || self.pane_leads_to(p, e, cx)) => own,
+            (next, _) => next.unwrap_or(own),
+        }
+    }
+
+    /// The safety of a new pane at `at` for saved session `session`. A copy of a tab that stayed at the old place (a
+    /// split, a duplicate) is on the same PROD machine as that one.
+    pub(super) fn first_safety(&self, session: Option<&str>, at: &Identity, cx: &App) -> Safety {
+        let Some(e) = session.and_then(|id| self.entry_by_id(id)) else {
+            return Safety::default();
+        };
+        let now = Safety::of(&self.guarded(e));
+        if now.prod || self.leads_to(at, e) {
+            return now;
+        }
+        (self.tabs.iter())
+            .filter_map(|t| match t {
+                Tab::Terminal(t) => Some(&t.panes),
+                _ => None,
+            })
+            .flatten()
+            .filter(|p| p.session.as_deref() == session && !p.prod_cluster)
+            .map(|p| self.pane_safety(p, cx))
+            .find(|s| s.prod)
+            .unwrap_or(now)
+    }
+
     /// Whether pane `p` of a terminal tab is where session `e` leads.
     pub(super) fn pane_leads_to(&self, p: &Pane, e: &Entry, cx: &App) -> bool {
+        self.leads_to(p.view.read(cx).identity(), e)
+    }
+
+    /// Whether session `e` leads to `at`.
+    fn leads_to(&self, at: &Identity, e: &Entry) -> bool {
         use crate::terminal_view::is_device_of;
-        match p.view.read(cx).identity() {
+        match at {
             Identity::Ssh(t) => still_leads_to(e, t),
             // The SSH session it goes through may lead to another server by now.
             at @ Identity::Telnet { via: Some(v), .. } => {

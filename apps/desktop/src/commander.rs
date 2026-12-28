@@ -926,15 +926,13 @@ impl CommanderView {
 
     /// The saved session was edited: its environment applies at once (a session that became PROD is PROD here before
     /// anything else happens); where it connects, from the next connection on, and so does its name when it leads
-    /// elsewhere now (BUG-314).
+    /// elsewhere now (BUG-314). From then on, too, a PROD tab is no longer PROD, if the session isn't (BUG-315).
     pub(crate) fn rebind_own(&mut self, e: &myxterm_sessions::Entry, cx: &mut Context<Self>) {
         let Some(f) = self.login.as_mut() else { return };
         f.moved = Some(Box::new(e.clone()));
         let target = Target::of(e);
         self.fc.update(cx, |c, cx| {
-            if c.environment != e.environment {
-                c.set_environment(e.environment.clone(), cx);
-            }
+            c.follow_environment(e, cx);
             // An edit that left no valid host keeps the old target; opening it again says why.
             if let Ok(t) = target {
                 c.set_login_target(t, cx);
@@ -944,13 +942,14 @@ impl CommanderView {
         cx.notify();
     }
 
-    /// Takes the name of the edited session, once this tab is where the session leads.
-    fn follow_name(&mut self, cx: &App) {
+    /// Takes the name and the environment of the edited session, once this tab is where the session leads.
+    fn follow_name(&mut self, cx: &mut Context<Self>) {
         let fc = self.fc.read(cx);
         if let Some(f) = self.login.as_mut()
             && let Some(e) = f.moved.take_if(|e| fc.login_is_at(e))
         {
             f.name = e.name;
+            self.fc.update(cx, |c, cx| c.take_environment(cx));
         }
     }
 
@@ -1027,6 +1026,7 @@ impl CommanderView {
     // ---- Connection ----
 
     fn sync_state(&mut self, cx: &mut Context<Self>) {
+        self.follow_name(cx);
         let (conn, home, env, label) = {
             let f = self.fc.read(cx);
             (
@@ -1037,7 +1037,6 @@ impl CommanderView {
             )
         };
         self.label = label; // an FTP session's login name is known only after the sign-in
-        self.follow_name(cx);
         let was_ready = self.conn == Conn::Ready;
         self.conn = conn;
         self.home = home.clone();

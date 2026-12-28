@@ -128,6 +128,94 @@ fn port(e: &mut Entry) {
     e.port = Some(2323);
 }
 
+/// What says that tab `ti` is PROD, and what doesn't: its own state (paste guard, second presses), the strips, the
+/// question before it is closed and multi-input.
+fn guards(
+    ws: &Entity<Workspace>,
+    ti: usize,
+    cx: &mut VisualTestContext,
+) -> Vec<(&'static str, bool)> {
+    let prod = |env: Option<&str>| myxterm_sessions::is_prod_tag(env);
+    ws.read_with(cx, |ws, cx| {
+        let t = &ws.tabs[ti];
+        let mut all = vec![("the tab strip", prod(ws.tab_env(t, cx).as_deref()))];
+        match t {
+            Tab::Terminal(t) => {
+                let p = t.pane();
+                let v = p.view.read(cx);
+                all.extend([
+                    ("the paste guard", v.link().prod()),
+                    ("the identity strip", prod(v.environment())),
+                    ("multi-input", ws.pane_guard(p, cx) == Guard::Prod),
+                    ("the close question", ws.live_panes(ti, cx).1),
+                    ("its command history", ws.history_source(&p.view, cx).2),
+                ]);
+            }
+            Tab::Rdp(v) => all.push(("the tab", v.read(cx).is_prod())),
+            Tab::Vnc(v) => all.push(("the tab", v.read(cx).is_prod())),
+            Tab::Web(v) => {
+                all.push(("the tab", v.read(cx).is_prod()));
+                all.push(("the close question", ws.live_panes(ti, cx).1));
+            }
+            _ => panic!("another kind of tab"),
+        }
+        all
+    })
+}
+
+/// BUG-315: PROD tab `ti` of session `e` follows an edit at the same place both ways. After each of `edits`, which lead
+/// elsewhere, it is still at the PROD place: nothing takes PROD off it, and a session that becomes PROD puts it on. Adds
+/// what is wrong to `wrong`.
+fn stays_prod(
+    ws: &Entity<Workspace>,
+    ti: usize,
+    e: &Entry,
+    edits: &[Edit],
+    wrong: &mut Vec<String>,
+    cx: &mut VisualTestContext,
+) {
+    let with = |e: &Entry, env: Option<&str>| Entry {
+        environment: env.map(str::to_string),
+        ..e.clone()
+    };
+    let mut expect = |what: &str, want: bool, cx: &mut VisualTestContext| {
+        for (guard, prod) in guards(ws, ti, cx) {
+            if prod != want {
+                wrong.push(format!("{:?}, {what}: {guard} says {prod}", e.kind));
+            }
+        }
+    };
+    save(ws, &with(e, Some("prod")), cx);
+    expect("PROD", true, cx);
+    save(ws, &with(e, Some("lab")), cx);
+    expect("the same place, now lab", false, cx);
+    for (what, edit) in edits {
+        for env in [None, Some("lab")] {
+            save(ws, &with(e, Some("prod")), cx);
+            let mut moved = with(e, env);
+            edit(&mut moved);
+            save(ws, &moved, cx);
+            expect(&format!("another {what}, {env:?}"), true, cx);
+            moved.notes = Some("edited again".into());
+            save(ws, &moved, cx);
+            expect(&format!("another {what}, {env:?}, twice"), true, cx);
+        }
+        save(ws, &with(e, None), cx);
+        expect(&format!("back from another {what}"), false, cx);
+        let mut moved = with(e, Some("prod"));
+        edit(&mut moved);
+        save(ws, &moved, cx);
+        expect(&format!("another {what} that is PROD"), true, cx);
+        save(ws, &with(e, None), cx);
+    }
+    save(ws, e, cx);
+}
+
+/// The tab opened last.
+fn last(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> usize {
+    ws.read_with(cx, |ws, _| ws.tabs.len() - 1)
+}
+
 macro_rules! in_child {
     ($(#[$doc:meta])* $test:ident, $child:ident) => {
         $(#[$doc])*
@@ -155,13 +243,10 @@ fn terminals_child(cx: &mut TestAppContext) {
         via,
     };
     terminal(&ws, &telnet.id, at(None), cx);
-    only_where_it_leads(
-        &ws,
-        &telnet,
-        &[("host", &host), ("port", &port)],
-        &mut wrong,
-        cx,
-    );
+    let edits: [Edit; 2] = [("host", &host), ("port", &port)];
+    only_where_it_leads(&ws, &telnet, &edits, &mut wrong, cx);
+    let ti = last(&ws, cx);
+    stays_prod(&ws, ti, &telnet, &edits, &mut wrong, cx);
 
     let serial = add(&ws, session(Kind::Serial), cx);
     let identity = Identity::Serial {
@@ -172,6 +257,8 @@ fn terminals_child(cx: &mut TestAppContext) {
     terminal(&ws, &serial.id, identity, cx);
     let other = |e: &mut Entry| e.serial.port = "/dev/cu.usbserial-2".into();
     only_where_it_leads(&ws, &serial, &[("port", &other)], &mut wrong, cx);
+    let ti = last(&ws, cx);
+    stays_prod(&ws, ti, &serial, &[("port", &other)], &mut wrong, cx);
 
     let mosh = add(&ws, session(Kind::Mosh), cx);
     let identity = Identity::Mosh {
@@ -182,6 +269,22 @@ fn terminals_child(cx: &mut TestAppContext) {
     let user = |e: &mut Entry| e.user = Some("root".into());
     let edits: [Edit; 3] = [("host", &host), ("port", &port), ("user", &user)];
     only_where_it_leads(&ws, &mosh, &edits, &mut wrong, cx);
+    let ti = last(&ws, cx);
+    stays_prod(&ws, ti, &mosh, &edits, &mut wrong, cx);
+
+    let ssh = add(&ws, session(Kind::Ssh), cx);
+    let target = target_of(&ssh).expect("a target");
+    terminal(&ws, &ssh.id, Identity::Ssh(target), cx);
+    let jump = |e: &mut Entry| e.jump = Some("192.0.2.1".into());
+    let edits: [Edit; 4] = [
+        ("host", &host),
+        ("port", &port),
+        ("user", &user),
+        ("jump host", &jump),
+    ];
+    only_where_it_leads(&ws, &ssh, &edits, &mut wrong, cx);
+    let ti = last(&ws, cx);
+    stays_prod(&ws, ti, &ssh, &edits, &mut wrong, cx);
 
     let local = add(&ws, session(Kind::Local), cx);
     let shell = Identity::Local { shell: "sh".into() };
@@ -197,16 +300,20 @@ fn terminals_child(cx: &mut TestAppContext) {
     let via = ws.read_with(cx, |ws, _| ws.telnet_via(&inside).expect("a way"));
     terminal(&ws, &inside.id, at(via), cx);
     let direct = |e: &mut Entry| e.desktop.tunnel_via = None;
-    only_where_it_leads(
-        &ws,
-        &inside,
-        &[("host", &host), ("direct", &direct)],
-        &mut wrong,
-        cx,
-    );
+    let edits: [Edit; 2] = [("host", &host), ("direct", &direct)];
+    only_where_it_leads(&ws, &inside, &edits, &mut wrong, cx);
+    let ti = last(&ws, cx);
+    stays_prod(&ws, ti, &inside, &edits, &mut wrong, cx);
+    // PROD by the SSH session it goes through, which then leads to another server that isn't.
+    let mut prod_gate = gate.clone();
+    prod_gate.environment = Some("prod".into());
+    save(&ws, &prod_gate, cx);
     let mut elsewhere = gate.clone();
     host(&mut elsewhere);
     save(&ws, &elsewhere, cx);
+    for (guard, _) in guards(&ws, ti, cx).into_iter().filter(|(_, prod)| !prod) {
+        wrong.push(format!("Telnet, its PROD server moved: {guard} says false"));
+    }
     for way in found(&ws, &inside, cx) {
         wrong.push(format!("Telnet, through another server: {way}"));
     }
@@ -240,6 +347,8 @@ fn desktops_child(cx: &mut TestAppContext) {
         ("tunnel", &tunnel),
     ];
     only_where_it_leads(&ws, &rdp, &edits, &mut wrong, cx);
+    let ti = last(&ws, cx);
+    stays_prod(&ws, ti, &rdp, &edits, &mut wrong, cx);
 
     let mut vnc = session(Kind::Vnc);
     // Dials nothing by itself.
@@ -254,7 +363,42 @@ fn desktops_child(cx: &mut TestAppContext) {
     // How it finds the tab that Enter goes to: `vnc_view`'s own tests.
     let edits: [Edit; 3] = [("host", &host), ("port", &port), ("tunnel", &tunnel)];
     only_where_it_leads(&ws, &vnc, &edits, &mut wrong, cx);
+    let ti = last(&ws, cx);
+    stays_prod(&ws, ti, &vnc, &edits, &mut wrong, cx);
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+in_child!(
+    /// A split or a duplicate of a tab that stayed at the old PROD host is on that host, and is PROD like it.
+    a_copy_of_a_tab_at_the_old_place_is_prod_too,
+    copies_child
+);
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn copies_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    let mut e = session(Kind::Ssh);
+    e.environment = Some("prod".into());
+    let e = add(&ws, e, cx);
+    let old = Identity::Ssh(target_of(&e).expect("a target"));
+    let mut moved = e.clone();
+    host(&mut moved);
+    moved.environment = Some("lab".into());
+    let new = Identity::Ssh(target_of(&moved).expect("a target"));
+    let first = |at: &Identity, cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, cx| ws.first_safety(Some(&e.id), at, cx).prod)
+    };
+    assert!(first(&old, cx));
+    terminal(&ws, &e.id, old.clone(), cx);
+    let bind = |ws: &mut Workspace, cx: &mut Context<Workspace>| ws.rebind_open(cx);
+    ws.update(cx, bind);
+    save(&ws, &moved, cx);
+    assert!(first(&old, cx) && !first(&new, cx));
+    // With no such tab nothing says that it was PROD.
+    let ti = last(&ws, cx);
+    ws.update_in(cx, |ws, window, cx| ws.close(ti, window, cx));
+    assert!(!first(&old, cx));
 }
 
 in_child!(an_edited_web_session_is_not_open_in_its_old_tab, web_child);
@@ -282,6 +426,8 @@ fn web_child(cx: &mut TestAppContext) {
     let plain = |e: &mut Entry| e.web.url = "http://192.0.2.10/device/1".into();
     let edits: [Edit; 3] = [("host", &other), ("path", &path), ("scheme", &plain)];
     only_where_it_leads(&ws, &web, &edits, &mut wrong, cx);
+    let ti = last(&ws, cx);
+    stays_prod(&ws, ti, &web, &edits, &mut wrong, cx);
     assert!(wrong.is_empty(), "{wrong:#?}");
 
     let mut moved = web.clone();
@@ -291,10 +437,24 @@ fn web_child(cx: &mut TestAppContext) {
     assert_ne!(new, old, "the old server's page under the new name");
     assert!(new.read_with(cx, |t, _| t.is_live()));
     assert_eq!(go(&ws, &moved, cx), new);
-    // An unloaded page is the session's again: it loads the address the session has.
+    // An unloaded page is the session's again: it loads the address the session has, by the rules of that one.
+    let prod = |e: &Entry| Entry {
+        environment: Some("prod".into()),
+        ..e.clone()
+    };
+    save(&ws, &prod(&web), cx);
+    save(&ws, &moved, cx);
     ws.update(cx, |ws, cx| {
+        assert!(old.read(cx).is_prod() && !old.read(cx).leads_there(&moved));
+        assert!(!new.read(cx).is_prod(), "it is where the session leads");
         old.update(cx, |t, cx| t.unload(cx));
-        ws.rebind_open(cx);
         assert!(ws.is_open(&moved.id, cx));
+        assert!(!old.read(cx).is_prod());
+    });
+    ws.update_in(cx, |_, window, cx| {
+        old.update(cx, |t, cx| {
+            t.start(window, cx);
+            assert!(t.is_live() && t.leads_there(&moved));
+        });
     });
 }

@@ -467,8 +467,8 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let session = self.session_of_pane(view).flatten();
-        let env = self.session_env(session.as_deref());
+        // What the pane itself enforces.
+        let env = view.read(cx).environment().map(str::to_string);
         let Identity::Ssh(target) = view.read(cx).identity() else {
             return;
         };

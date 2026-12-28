@@ -524,7 +524,7 @@ impl Workspace {
         !self.confirm_close
             && view.read(cx).tmux().is_none()
             && !self.tabs.iter().any(|t| {
-                matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| &p.view == view && self.pane_is_prod(p)))
+                matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| &p.view == view && self.pane_is_prod(p, cx)))
             })
     }
 

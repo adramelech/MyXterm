@@ -985,7 +985,7 @@ impl Workspace {
             Some(j) => tr!("{target} via {jump}", target = target.label(), jump = j),
             None => target.label(),
         };
-        let env = self.session_env(pane.session.as_deref());
+        let env = self.pane_env(pane, cx);
         let win = self.strips[self.strip_in(window)].win;
         self.drop_floating_elsewhere(win, cx);
         let panel = cx.new(|cx| Panel::new(host, env, view.clone(), link, cx));

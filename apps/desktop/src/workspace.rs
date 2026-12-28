@@ -146,6 +146,7 @@ mod kube_view;
 mod ssh_files;
 #[path = "tab_place.rs"]
 mod tab_place;
+pub(crate) use tab_place::keeps_prod;
 // Each of the lists on it can be left out of a build.
 #[allow(dead_code)]
 #[path = "list_sheet.rs"]
@@ -3625,10 +3626,12 @@ impl Workspace {
         let prod_cluster = (view.read(cx).identity().container())
             .and_then(|p| p.pod())
             .is_some_and(|p| p.prod);
-        let prod = prod_cluster || self.session_is_prod(session.as_deref());
-        let env = match prod_cluster {
-            true => Some("prod".into()),
-            false => self.session_env(session.as_deref()),
+        let Safety { prod, env } = match prod_cluster {
+            true => Safety {
+                prod: true,
+                env: Some("prod".into()),
+            },
+            false => self.first_safety(session.as_deref(), view.read(cx).identity(), cx),
         };
         let colours = self.session_colours(session.as_deref());
         let options = self.session_options(session.as_deref());
@@ -3826,18 +3829,14 @@ impl Workspace {
             )
     }
 
-    /// Whether pane `p` is PROD: its saved session's environment as it is now.
-    fn pane_is_prod(&self, p: &Pane) -> bool {
-        p.prod_cluster || self.session_is_prod(p.session.as_deref())
+    /// Whether pane `p` is PROD now ([`Self::pane_safety`]).
+    fn pane_is_prod(&self, p: &Pane, cx: &App) -> bool {
+        self.pane_safety(p, cx).prod
     }
 
     /// The environment of pane `p`: its saved session's, or PROD for a pod of a production cluster.
-    fn pane_env(&self, p: &Pane) -> Option<String> {
-        if p.prod_cluster {
-            Some("prod".into())
-        } else {
-            self.session_env(p.session.as_deref())
-        }
+    fn pane_env(&self, p: &Pane, cx: &App) -> Option<String> {
+        self.pane_safety(p, cx).env
     }
 
     /// Whether pane `p` is an elevated local shell (issue #360): its own token says so, read when it started.
@@ -3848,7 +3847,7 @@ impl Workspace {
     /// Pane `p`'s multi-input class now: PROD or ADMIN panes are excluded until the user includes them (UI_SPEC §5,
     /// issue #360).
     fn pane_guard(&self, p: &Pane, cx: &App) -> Guard {
-        Guard::of(self.pane_is_prod(p), self.pane_is_admin(p, cx))
+        Guard::of(self.pane_is_prod(p, cx), self.pane_is_admin(p, cx))
     }
 
     /// Whether pane `p` of tab `t` receives multi-input now: the tab's multi-input is on, the pane is a member and it
@@ -4478,7 +4477,7 @@ impl Workspace {
         };
         LivePane {
             remote,
-            env: self.pane_env(p),
+            env: self.pane_env(p, cx),
             admin: self.pane_is_admin(p, cx),
         }
     }
@@ -5483,7 +5482,7 @@ impl Workspace {
         };
         let (ti, pi) = (self.tabs.iter().enumerate()).find_map(|(i, t)| Some((i, at(t)?)))?;
         let env = match &self.tabs[ti] {
-            Tab::Terminal(t) => self.session_env(t.panes[pi].session.as_deref()),
+            Tab::Terminal(t) => self.pane_env(&t.panes[pi], cx),
             _ => None,
         };
         let Identity::Ssh(target) = view.read(cx).identity().clone() else {
@@ -5524,7 +5523,7 @@ impl Workspace {
                 .panes
                 .iter()
                 .find(|p| &p.view == view)
-                .and_then(|p| self.session_env(p.session.as_deref())),
+                .and_then(|p| self.pane_env(p, cx)),
             _ => None,
         };
         let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) else {
@@ -5843,7 +5842,7 @@ impl Workspace {
                     .iter()
                     .filter(|p| !p.view.read(cx).exited())
                     .collect();
-                let prod = live.iter().any(|p| self.pane_is_prod(p));
+                let prod = live.iter().any(|p| self.pane_is_prod(p, cx));
                 (live.len(), prod)
             }
             Some(Tab::Rdp(v)) => {
@@ -6406,7 +6405,7 @@ impl Workspace {
                 if target.container.is_some() {
                     continue;
                 }
-                let env = self.session_env(p.session.as_deref());
+                let env = self.pane_env(p, cx);
                 out.push(crate::keys_view::DeployTarget {
                     label: format!("{} \u{2014} {}", target.label(), view.title()),
                     prod: crate::close_sheet::is_prod(env.as_deref()),
@@ -6666,8 +6665,9 @@ impl Workspace {
     fn ended_panes(&self, key: u64, id: &str, cx: &App) -> Dropped {
         let mut found = Dropped::default();
         if let Some(Tab::Terminal(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) {
+            let entry = self.entry_by_id(id);
             for p in &t.panes {
-                if p.is_session(id, cx) && p.view.read(cx).link().is_down() {
+                if self.shows_session(p, id, entry, cx) && p.view.read(cx).link().is_down() {
                     self.sort_dropped(p, &mut found, cx);
                 }
             }
@@ -6896,7 +6896,7 @@ impl Workspace {
     /// carries PROD in the tab bar (PREMIUM_R3 T2). The status bar keeps the focused pane's (where keys go).
     fn tab_env(&self, tab: &Tab, cx: &App) -> Option<String> {
         match tab {
-            Tab::Terminal(t) => most_severe_env(t.panes.iter().map(|p| self.pane_env(p))),
+            Tab::Terminal(t) => most_severe_env(t.panes.iter().map(|p| self.pane_env(p, cx))),
             Tab::Commander(v) => v.read(cx).environment(),
             Tab::Preview(v) => v.read(cx).environment(),
             Tab::Rdp(v) => v.read(cx).environment(),
@@ -7129,14 +7129,14 @@ impl Workspace {
     /// A split tab's tooltip: every pane with its environment, the focused one marked.
     fn tab_tooltip(&self, t: &TermTab, cx: &App) -> String {
         let prod: SmallVec<[bool; MAX_PANES]> =
-            t.panes.iter().map(|p| self.pane_is_prod(p)).collect();
+            t.panes.iter().map(|p| self.pane_is_prod(p, cx)).collect();
         // PROD panes first (§2.6, Fable MI-B S8); each keeps its pane number.
         prod_first(&prod)
             .into_iter()
             .map(|i| {
                 let p = &t.panes[i];
                 let env = self
-                    .pane_env(p)
+                    .pane_env(p, cx)
                     .map(|e| format!(" · {}", e.to_uppercase()))
                     .unwrap_or_default();
                 let what = p.view.read(cx).identity().default_title();
@@ -8111,7 +8111,7 @@ impl Workspace {
                     door = Some(t.pane().view.entity_id());
                 }
                 let (cols, rows) = v.grid_size();
-                let focused_env = self.pane_env(t.pane());
+                let focused_env = self.pane_env(t.pane(), cx);
                 match v.identity() {
                     Identity::Local { shell } => {
                         // ENV_COLOUR_R1 §5.2: no LOCAL plate here; the identity strip already says it. ADMIN is
@@ -11504,7 +11504,7 @@ impl Workspace {
             cx.notify();
             return;
         }
-        let prod = self.session_is_prod(session.as_deref());
+        let prod = self.pane_is_prod(t.pane(), cx);
         let forced = crate::session_log::LogPolicy::current().forces(prod);
         self.start_pane_log(&view, session.as_deref(), forced, cx);
     }
@@ -13215,7 +13215,7 @@ impl Workspace {
                     Some(Why::Prod) => (
                         not_receiving_plate(Some(
                             &self
-                                .pane_env(p)
+                                .pane_env(p, cx)
                                 .map(|e| env_label(&e))
                                 .unwrap_or_else(|| "PROD".into()), // l10n: not-ui the PROD plate's word
                         )),
@@ -14406,20 +14406,10 @@ impl Workspace {
                         let Some(id) = p.session.as_deref().filter(|_| !p.prod_cluster) else {
                             continue;
                         };
-                        let bound = {
-                            let v = p.view.read(cx);
-                            Safety {
-                                prod: v.link().prod(),
-                                env: v.environment().map(str::to_string),
-                            }
-                        };
-                        let entry = self.entry_by_id(id).map(|e| self.guarded(e));
-                        if let Some(next) = bound.now(entry.as_deref()) {
-                            let saved = self.saved_password_for(
-                                Some(id),
-                                p.view.read(cx).identity(),
-                                next.prod,
-                            );
+                        let next = self.pane_safety(p, cx);
+                        let v = p.view.read(cx);
+                        if (v.link().prod(), v.environment()) != (next.prod, next.env.as_deref()) {
+                            let saved = self.saved_password_for(Some(id), v.identity(), next.prod);
                             panes.push((
                                 p.view.clone(),
                                 p.conn.clone(),
@@ -14430,7 +14420,6 @@ impl Workspace {
                             ));
                         } else {
                             // The session's device or login may be another one now, with the same PROD state.
-                            let v = p.view.read(cx);
                             let saved =
                                 self.saved_password_for(Some(id), v.identity(), v.link().prod());
                             if v.saved_password() != saved.as_ref() {
@@ -14818,7 +14807,7 @@ impl Workspace {
         let saved = (p.session.as_deref())
             .and_then(|id| self.entry_by_id(id))
             .and_then(|e| e.ssh.remote_command.as_deref());
-        if self.pane_is_prod(p) || v.link().prod() {
+        if self.pane_is_prod(p, cx) || v.link().prod() {
             found.prod += 1;
         } else if container || command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
             found.startup += 1;
@@ -15154,7 +15143,7 @@ mod tests {
         assert!(sync.contains("self.rebind_open(cx);"));
         let rebind = body("rebind_open");
         for part in [
-            "bound.now(entry.as_deref())",
+            "self.pane_safety(p, cx)",
             "v.rebind_safety(next.prod, next.env, cx);",
             "v.set_saved_password(saved);",
             "f.set_environment(env, cx)",
@@ -15166,7 +15155,11 @@ mod tests {
             assert!(rebind.contains(part), "{part}");
         }
         // Multi-input asks the saved session itself at every keystroke, so it never had a copy to go stale.
-        assert!(body("pane_is_prod").contains("self.session_is_prod("));
+        assert!(body("pane_is_prod").contains("self.pane_safety(p, cx)"));
+        let place = include_str!("tab_place.rs");
+        let safety = &place[place.find("fn pane_safety(").expect("pane_safety")..];
+        let safety = &safety[..safety.find("\n    }\n").expect("end")];
+        assert!(safety.contains("self.entry_by_id(id)") && safety.contains("own.now("));
         assert!(body("session_is_prod").contains("self.session_env("));
         assert!(body("session_env").contains("self.entry_by_id(id)"));
     }
@@ -15742,8 +15735,8 @@ mod tests {
             "Files must not use the tab's aggregate environment"
         );
         assert!(
-            body.contains("session_env(p.session"),
-            "Files use the matching pane's own session"
+            body.contains("self.pane_env(p, cx)"),
+            "Files use the matching pane's own environment"
         );
     }
 
@@ -20666,9 +20659,9 @@ mod multi_input_ui_tests {
                             }
                         }),
                     };
-                    let identity = Identity::Local {
-                        shell: "cmd".into(),
-                    };
+                    // Where its session leads: an edit there counts both ways.
+                    let e = ws.entry_by_id(id).expect("saved");
+                    let identity = Identity::Ssh(target_of(e).expect("a target"));
                     let view = TerminalView::open_stream(spec, identity, cx).expect("view");
                     ws.wire_pane(view, Some(id.clone()), window, cx)
                 })

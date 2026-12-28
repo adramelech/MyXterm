@@ -7008,12 +7008,13 @@ notes = "Shown by tests first, for FTP, FTPS and S3 (http and https): Enter, a s
 
 [[bug]]
 id = "BUG-315"
-title = "Terminal, RDP, VNC and web tabs take the new name of a session that was edited to lead elsewhere while they are still connected to the old place"
-source = "Found while fixing BUG-314, 2026-12-28"
+title = "Tabs that are still connected to the old place of a session that was edited to lead elsewhere lose PROD with that edit, and terminal, RDP, VNC and web tabs take its new name"
+source = "Found while fixing BUG-314, 2026-12-28; the PROD half: Fable review R2 of files-only SSH, S1 and S2"
 report_date = "2026-12-28"
 affected_version = "up to 1.0.1"
 verification = "confirmed"
-severity = "low"
+severity = "medium"
 status = "open"
-# Root cause: pane_title reads the saved session's name now; RdpView, VncView and WebTab take it in set_entry and rebind.
-notes = "The identity strip shows the real address, and opening the session no longer goes to such a tab (BUG-314). FTP, S3 and files-only SSH tabs keep their old name. For the others it needs a decision: SYNC_FOLDER.md (M13) and the tests of RDP, VNC and sync say that the name follows at once, and a terminal tab doesn't keep the name it was opened under."
+# Root cause: every open tab took the environment of its saved session as it is now, also when the session leads to another
+# place since; pane_title reads the session's name now, and RdpView, VncView and WebTab take it in set_entry and rebind.
+notes = "PROD half: fixed 2026-12-28. A PROD session on host A edited to lead to host B without PROD took the guards off the tab that was still on A: paste, multi-input, the close question, deletes and the red strip. One rule now for all kinds (keeps_prod in tab_place.rs): where a tab isn't where its session leads, an edit only adds PROD; the tab takes the session's safety again when it connects to the session's place. At the same place an edit counts at once, both ways. Failing tests first, for files-only SSH, FTP, S3, SSH, Telnet (also through an SSH session), serial, Mosh, RDP, VNC and web. A split or a duplicate of such a tab is PROD like it. Name half: open. The identity strip shows the real address, and opening the session no longer goes to such a tab (BUG-314). FTP, S3 and files-only SSH tabs keep their old name. For the others it needs a decision: SYNC_FOLDER.md (M13) and the tests of RDP, VNC and sync say that the name follows at once, and a terminal tab doesn't keep the name it was opened under."

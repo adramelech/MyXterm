@@ -655,6 +655,67 @@ fn moved_child(cx: &mut TestAppContext) {
 }
 
 in_child!(
+    /// Review R2 S1: the files of a PROD host stay PROD when their session is edited to lead to a host that isn't. A
+    /// session that becomes PROD guards at once wherever it leads, and an edit at the same place counts both ways.
+    #[cfg_attr(windows, ignore = "not verified on Windows: no sftp-server there")]
+    a_moved_session_never_takes_prod_off_its_old_hosts_files,
+    moved_prod_child
+);
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn moved_prod_child(cx: &mut TestAppContext) {
+    let (Some(a), Some(b)) = (files_account(), files_account()) else {
+        return;
+    };
+    known(&a);
+    known(&b);
+    let mut ui = ui(cx);
+    let e = ui.add(session(&a, true, Some("prod")));
+    ui.open(&e);
+    let old = ui.files_tab(&e);
+    let pane = ui.pane(&old);
+    ui.sign_in(&pane, &a);
+    ui.listed(&old);
+    let is = |ui: &mut Ui, v: &Entity<CommanderView>, prod: bool, when: &str| {
+        let pane = ui.pane(v);
+        v.read_with(ui.cx, |v, cx| {
+            assert_eq!(v.is_prod(), prod, "{when}");
+            assert_eq!(v.asks_on_close(cx), prod, "{when}: the close question");
+            assert_eq!(v.connection().read(cx).is_prod(), prod, "{when}: deletes");
+            assert_eq!(pane.read(cx).link().prod(), prod, "{when}: Reconnect");
+        });
+        let env = ui
+            .ws
+            .read_with(ui.cx, |ws, cx| ws.tab_env(&Tab::Commander(v.clone()), cx));
+        assert_eq!(env.as_deref() == Some("prod"), prod, "{when}: the strip");
+    };
+    is(&mut ui, &old, true, "PROD");
+    let lab = |e: &Entry| Entry {
+        environment: Some("lab".into()),
+        ..e.clone()
+    };
+    ui.save(&lab(&e));
+    is(&mut ui, &old, false, "the same host, now lab");
+    ui.save(&e);
+    is(&mut ui, &old, true, "and back");
+
+    let moved = ui.moved(&lab(&e), &b);
+    is(&mut ui, &old, true, "the session leads elsewhere");
+    ui.not_its_tab(&old, &moved);
+    ui.open(&moved);
+    let new = ui.files_tab(&moved);
+    let pane = ui.pane(&new);
+    ui.sign_in(&pane, &b);
+    ui.listed(&new);
+    is(&mut ui, &new, false, "the new host's files");
+    ui.save(&e);
+    is(&mut ui, &new, true, "a session that becomes PROD");
+    ui.save(&lab(&e));
+    is(&mut ui, &old, false, "leads there again, and is lab");
+}
+
+in_child!(
     /// The same for "Open files only" of a session that opens a terminal.
     #[cfg_attr(windows, ignore = "not verified on Windows: no sftp-server there")]
     open_files_only_never_shows_the_old_hosts_files,

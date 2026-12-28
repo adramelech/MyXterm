@@ -394,14 +394,14 @@ impl Workspace {
                 }
             };
             let entry = self.entry_by_id(id);
+            // Its new name is the new place's: the tab keeps the one it was opened with, and its PROD guards.
+            let here = entry.filter(|e| c.leads_there(e, cx));
+            let keeps = tab_place::keeps_prod(bound.prod, || here.is_some());
             next.push((
                 v.clone(),
                 pane,
-                bound.now(entry),
-                // Its new name is the new place's: the tab keeps the one it was opened with.
-                entry
-                    .filter(|e| c.leads_there(e, cx))
-                    .map(|e| e.name.clone()),
+                bound.now(entry.filter(|_| !keeps)),
+                here.map(|e| e.name.clone()),
                 self.session_colours(Some(id)),
                 self.session_options(Some(id)),
             ));

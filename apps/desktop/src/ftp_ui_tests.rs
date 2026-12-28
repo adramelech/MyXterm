@@ -2549,6 +2549,85 @@ both!(
 );
 
 both!(
+    a_moved_session_never_takes_prod_off_its_old_servers_files,
+    moved_prod_child,
+    s3_moved_prod_child,
+    moved_prod
+);
+
+/// Review R2 S1: a tab that is still at the PROD server its session was edited away from stays PROD, until its next
+/// connection, which is to where the session leads. A session that becomes PROD guards at once wherever it leads, and an
+/// edit at the same place counts both ways.
+fn moved_prod(cx: &mut TestAppContext, p: Proto) {
+    let (a, b) = (Server::plain(p), Server::plain(p));
+    a.put("old/a.txt", b"a");
+    let mut ui = ui(cx);
+    let e = ui.add(a.session("files", Some("prod")));
+    let v = ui.open(&e);
+    ui.click("login-plain-yes");
+    ui.click("login-plain-yes");
+    ui.type_password(p.secret());
+    ui.ready(&v);
+    let is = |ui: &mut Ui, prod: bool, when: &str| {
+        ui.ws.read_with(ui.cx, |ws, cx| {
+            let t = v.read(cx);
+            assert_eq!(t.is_prod(), prod, "{when}");
+            assert_eq!(t.asks_on_close(cx), prod, "{when}: the close question");
+            let c = t.connection().read(cx);
+            assert_eq!(c.is_prod(), prod, "{when}: deletes");
+            let env = ws.tab_env(&Tab::Commander(v.clone()), cx);
+            assert_eq!(env.as_deref() == Some("prod"), prod, "{when}: the strip");
+        });
+    };
+    let lab = |e: &Entry| Entry {
+        environment: Some("lab".into()),
+        ..e.clone()
+    };
+    is(&mut ui, true, "PROD");
+    ui.save(&lab(&e));
+    is(&mut ui, false, "the same server, now lab");
+    ui.save(&e);
+    is(&mut ui, true, "and back");
+    for (what, moved) in elsewhere(&e) {
+        for env in [None, Some("lab")] {
+            let moved = Entry {
+                environment: env.map(str::to_string),
+                ..moved.clone()
+            };
+            ui.save(&moved);
+            is(&mut ui, true, &format!("another {what}, {env:?}"));
+            ui.save(&moved);
+            is(&mut ui, true, &format!("another {what}, {env:?}, twice"));
+            ui.save(&e);
+        }
+        ui.save(&lab(&e));
+        ui.save(&moved);
+        is(&mut ui, true, &format!("another {what} that is PROD"));
+        ui.save(&lab(&e));
+        is(&mut ui, false, &format!("back from another {what}"));
+        ui.save(&e);
+    }
+
+    // Connecting anew: the question before an unencrypted connection is the one of a server that isn't PROD.
+    let moved = Entry {
+        id: e.id.clone(),
+        ..b.session("elsewhere", Some("lab"))
+    };
+    ui.save(&moved);
+    is(&mut ui, true, "until it connects anew");
+    let logins = a.logins();
+    ui.connect(&v);
+    ui.cx.run_until_parked();
+    v.read_with(ui.cx, |v, _| assert!(!v.is_prod(), "asks for the new one"));
+    ui.click("login-plain-yes");
+    ui.type_password(p.secret());
+    ui.ready(&v);
+    is(&mut ui, false, "at the new server");
+    assert_eq!(v.read_with(ui.cx, |v, _| v.title()), "elsewhere");
+    assert_eq!(a.logins(), logins, "nothing went to the old server");
+}
+
+both!(
     /// The same for FTPS and for S3 over https.
     an_edited_session_never_shows_its_old_servers_files_with_tls,
     tls_elsewhere_child,
