@@ -3738,6 +3738,11 @@ src = "Unsaved host"
 tgt = "未保存的主机"
 draft = "machine"
 
+[msg.1eefcc9497826e11]
+src = "Choose a folder"
+tgt = "选择文件夹"
+draft = "machine"
+
 [msg.1ef444a0f7790fc4]
 src = "Type the user name and password."
 tgt = "请输入用户名和密码。"
@@ -7014,6 +7019,12 @@ draft = "machine"
 [msg.397e74feedce695f]
 src = "Tell me when it appears"
 tgt = "出现时通知我"
+draft = "machine"
+
+[msg.399aa441adc9c335]
+ctx = "list name"
+src = "Login"
+tgt = "凭据"
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -11862,6 +11873,11 @@ draft = "machine"
 [msg.601376608c3e5645]
 src = "{host} uses HTTP: the login travels unencrypted."
 tgt = "{host} 使用 HTTP：登录信息以未加密方式传输。"
+draft = "machine"
+
+[msg.6020e03f1425dbc4]
+src = "(not a saved login)"
+tgt = "（不是已保存的凭据）"
 draft = "machine"
 
 [msg.602730a00fbbe836]
@@ -19995,6 +20011,11 @@ src = "also selected as {names}"
 tgt = "同时被选为 {names}"
 draft = "machine"
 
+[msg.a40abbf0170a5916]
+src = "No folder"
+tgt = "无文件夹"
+draft = "machine"
+
 [msg.a4219133af202074]
 ctx = "sync: this computer adds"
 src = "trusted X11"
@@ -23080,6 +23101,12 @@ draft = "machine"
 [msg.bc3aa7205017a07d]
 src = "nothing moved, trying again ({n} of {of})"
 tgt = "无数据传输，正在重试（{n}/{of}）"
+draft = "machine"
+
+[msg.bc4ad9770e6a867c]
+ctx = "list name"
+src = "Folder"
+tgt = "文件夹"
 draft = "machine"
 
 [msg.bc5efe42ef302173]

@@ -3822,6 +3822,11 @@ src = "Unsaved host"
 tgt = "Host sin guardar"
 draft = "machine"
 
+[msg.1eefcc9497826e11]
+src = "Choose a folder"
+tgt = "Elegir una carpeta"
+draft = "machine"
+
 [msg.1ef444a0f7790fc4]
 src = "Type the user name and password."
 tgt = "Escriba el nombre de usuario y la contraseña."
@@ -7166,6 +7171,12 @@ draft = "machine"
 [msg.397e74feedce695f]
 src = "Tell me when it appears"
 tgt = "Avisarme cuando aparezca"
+draft = "machine"
+
+[msg.399aa441adc9c335]
+ctx = "list name"
+src = "Login"
+tgt = "Credencial"
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -12106,6 +12117,11 @@ draft = "machine"
 [msg.601376608c3e5645]
 src = "{host} uses HTTP: the login travels unencrypted."
 tgt = "{host} usa HTTP: el inicio de sesión viaja sin cifrar."
+draft = "machine"
+
+[msg.6020e03f1425dbc4]
+src = "(not a saved login)"
+tgt = "(no es una credencial guardada)"
 draft = "machine"
 
 [msg.602730a00fbbe836]
@@ -20389,6 +20405,11 @@ src = "also selected as {names}"
 tgt = "también seleccionado como {names}"
 draft = "machine"
 
+[msg.a40abbf0170a5916]
+src = "No folder"
+tgt = "Sin carpeta"
+draft = "machine"
+
 [msg.a4219133af202074]
 ctx = "sync: this computer adds"
 src = "trusted X11"
@@ -23544,6 +23565,12 @@ draft = "machine"
 [msg.bc3aa7205017a07d]
 src = "nothing moved, trying again ({n} of {of})"
 tgt = "sin avance, se reintenta ({n} de {of})"
+draft = "machine"
+
+[msg.bc4ad9770e6a867c]
+ctx = "list name"
+src = "Folder"
+tgt = "Carpeta"
 draft = "machine"
 
 [msg.bc5efe42ef302173]

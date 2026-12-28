@@ -408,6 +408,25 @@ impl Workspace {
         }
     }
 
+    /// Where a new session goes: the highlighted folder, or the one of the highlighted session.
+    pub(super) fn highlighted_folder(&self) -> Vec<String> {
+        if let Some(id) = self.selected.as_deref() {
+            let session = self.store.as_ref().and_then(|s| s.get(id));
+            return session.map(|e| e.folder.clone()).unwrap_or_default();
+        }
+        match &self.tree.cursor {
+            Some(Key::Folder(path)) => path.clone(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Expands the folder at `path`, so that what is in it can be seen.
+    pub(super) fn show_folder(&mut self, path: &[String]) {
+        for n in 1..=path.len() {
+            self.set_collapsed(&path[..n], false);
+        }
+    }
+
     /// Moves the cursor (and the shared session selection) to `key`.
     pub(super) fn set_cursor(&mut self, key: Option<Key>) {
         self.selected = match &key {
