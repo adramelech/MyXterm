@@ -1519,11 +1519,6 @@ src_other = "{n} approved in the last 5 minutes"
 tgt_other = "过去 5 分钟内已批准 {n} 条"
 draft = "machine"
 
-[msg.0c32627a7f010b68]
-src = "Hide Others"
-tgt = "隐藏其他"
-draft = "machine"
-
 [msg.0c3e56dd93a63ee8]
 ctx = "setting search words"
 src = "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
@@ -5117,6 +5112,12 @@ draft = "machine"
 [msg.297d2503f41a4519]
 src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
 tgt = "MyXterm 用于校验的主机密钥，来自 {path}。连接时，已更改的密钥一律会被拒绝。要接受新密钥，请在该连接的卡片上使用“替换密钥…”。"
+draft = "machine"
+
+[msg.297e56ec400313b7]
+ctx = "app menu"
+src = "Hide MyXterm"
+tgt = "隐藏 MyXterm"
 draft = "machine"
 
 [msg.2983586dd778b5d3]
@@ -16719,6 +16720,12 @@ src = "A backup of your settings is made first. Nothing was written so far."
 tgt = "会先备份您的设置。到目前为止尚未写入任何内容。"
 draft = "machine"
 
+[msg.8836e003fdc39eae]
+ctx = "app menu"
+src = "Hide Others"
+tgt = "隐藏其他"
+draft = "machine"
+
 [msg.8839d4b128dd0c12]
 src = "Stop sending multi-input to this pane"
 tgt = "停止向此窗格发送同步输入"
@@ -26782,11 +26789,6 @@ draft = "machine"
 [msg.d8aaf2c9814e0bfe]
 src = "Vendor values follow each vendor's console documentation."
 tgt = "厂商数值请参考各厂商的控制台文档。"
-draft = "machine"
-
-[msg.d8d8402ae0043435]
-src = "Hide MyXterm"
-tgt = "隐藏 MyXterm"
 draft = "machine"
 
 [msg.d908c9c0d671c7de]

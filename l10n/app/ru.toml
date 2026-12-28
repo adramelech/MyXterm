@@ -1549,11 +1549,6 @@ tgt_few = "{n} одобрены за последние 5 минут"
 tgt_many = "{n} одобрено за последние 5 минут"
 draft = "machine"
 
-[msg.0c32627a7f010b68]
-src = "Hide Others"
-tgt = "Скрыть остальные"
-draft = "machine"
-
 [msg.0c3e56dd93a63ee8]
 ctx = "setting search words"
 src = "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
@@ -5215,6 +5210,12 @@ draft = "machine"
 [msg.297d2503f41a4519]
 src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
 tgt = "Ключи хостов, с которыми сверяется MyXterm, из {path}. Изменённый ключ при подключении всегда отклоняется. Чтобы принять новый ключ, нажмите «Заменить ключ…» на карточке этого подключения."
+draft = "machine"
+
+[msg.297e56ec400313b7]
+ctx = "app menu"
+src = "Hide MyXterm"
+tgt = "Скрыть MyXterm"
 draft = "machine"
 
 [msg.2983586dd778b5d3]
@@ -17045,6 +17046,12 @@ src = "A backup of your settings is made first. Nothing was written so far."
 tgt = "Сначала создаётся резервная копия ваших настроек. Пока ничего не записано."
 draft = "machine"
 
+[msg.8836e003fdc39eae]
+ctx = "app menu"
+src = "Hide Others"
+tgt = "Скрыть остальные"
+draft = "machine"
+
 [msg.8839d4b128dd0c12]
 src = "Stop sending multi-input to this pane"
 tgt = "Больше не отправлять групповой ввод в эту панель"
@@ -27304,11 +27311,6 @@ draft = "machine"
 [msg.d8aaf2c9814e0bfe]
 src = "Vendor values follow each vendor's console documentation."
 tgt = "Значения производителей соответствуют документации по консоли каждого производителя."
-draft = "machine"
-
-[msg.d8d8402ae0043435]
-src = "Hide MyXterm"
-tgt = "Скрыть MyXterm"
 draft = "machine"
 
 [msg.d908c9c0d671c7de]

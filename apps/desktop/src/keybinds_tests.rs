@@ -62,6 +62,8 @@ ctrl-shift-space CopyMode Terminal
 cmd-alt-b SendBreak Terminal
 cmd-alt-p SendSavedPassword Terminal
 cmd-m Minimize
+cmd-h HideApp
+cmd-alt-h HideOthers
 cmd-alt-n MoveTabToNewWindow
 cmd-ctrl-left ResizePaneLeft Terminal
 cmd-ctrl-right ResizePaneRight Terminal

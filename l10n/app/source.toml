@@ -1510,11 +1510,6 @@ src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
-[msg.0c32627a7f010b68]
-kind = "plain"
-src = "Hide Others"
-files = ["apps/desktop/src/main.rs"]
-
 [msg.0c3e56dd93a63ee8]
 kind = "plain"
 ctx = "setting search words"
@@ -5111,6 +5106,12 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "safety"
 src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.297e56ec400313b7]
+kind = "plain"
+ctx = "app menu"
+src = "Hide MyXterm"
+files = ["apps/desktop/src/keybinds.rs", "apps/desktop/src/main.rs"]
 
 [msg.2983586dd778b5d3]
 kind = "plain"
@@ -16718,6 +16719,12 @@ kind = "plain"
 src = "A backup of your settings is made first. Nothing was written so far."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.8836e003fdc39eae]
+kind = "plain"
+ctx = "app menu"
+src = "Hide Others"
+files = ["apps/desktop/src/keybinds.rs", "apps/desktop/src/main.rs"]
+
 [msg.8839d4b128dd0c12]
 kind = "safety"
 src = "Stop sending multi-input to this pane"
@@ -26786,11 +26793,6 @@ files = ["apps/desktop/src/kube_view.rs"]
 kind = "plain"
 src = "Vendor values follow each vendor's console documentation."
 files = ["apps/desktop/src/session_editor.rs"]
-
-[msg.d8d8402ae0043435]
-kind = "plain"
-src = "Hide MyXterm"
-files = ["apps/desktop/src/main.rs"]
 
 [msg.d908c9c0d671c7de]
 kind = "safety"

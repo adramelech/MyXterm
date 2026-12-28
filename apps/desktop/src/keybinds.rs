@@ -308,9 +308,11 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("tree-paste", "", ["cmd-v"], ["ctrl-v"], TreePaste, TREE),
     ];
     if mac {
-        // XQuartz and Minimize are macOS's.
+        // XQuartz, Minimize and Hide are macOS's.
         v.push(def!("start-xquartz", "a-xquartz", [], [], StartXQuartz));
         v.push(def!("minimize", "", ["cmd-m"], [], Minimize));
+        v.push(def!("hide-app", "", ["cmd-h"], [], HideApp));
+        v.push(def!("hide-others", "", ["cmd-alt-h"], [], HideOthers));
     }
     if store {
         // No local terminal here: the chord for a new tab asks where to connect.
@@ -359,6 +361,8 @@ pub(crate) fn extra(id: &str) -> Option<(&'static str, String)> {
             palette::VIEW,
             tr!(ctx = "keyboard shortcuts", "Minimize").into(),
         ),
+        "hide-app" => (palette::VIEW, tr!(ctx = "app menu", "Hide MyXterm").into()),
+        "hide-others" => (palette::VIEW, tr!(ctx = "app menu", "Hide Others").into()),
         "tab-1" => (palette::PANE, tab(1)),
         "tab-2" => (palette::PANE, tab(2)),
         "tab-3" => (palette::PANE, tab(3)),

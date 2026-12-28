@@ -24,7 +24,7 @@ page reminds you.
 | A letter, digit or sign alone or with Shift; ⌥ with one on macOS | They type something. |
 | Ctrl + a letter, Alt + a key, Esc, Tab, arrows, F1 to F12 alone (F11 is free on Windows and Linux) | The shell, vim, tmux, nano or a network device needs them. |
 | Ctrl+Alt + a key, on Windows and Linux | On many keyboards this is AltGr, which types characters. |
-| Alt+Shift, Alt+Tab, Alt+F4, Ctrl+Shift+U, Ctrl+Shift+Esc and the Windows key; on macOS ⌘Tab, ⌘Space, ⌘H, ⌘M, ⌘` and the screenshot keys | The system uses them; they may never reach MyXterm. |
+| Alt+Shift, Alt+Tab, Alt+F4, Ctrl+Shift+U, Ctrl+Shift+Esc and the Windows key; on macOS ⌘Tab, ⌘Space, ⌘H, ⌘M, ⌘` and the screenshot keys | The system uses them; they may never reach MyXterm. ⌘H hides MyXterm, ⌥⌘H hides the other apps and ⌘M minimizes the window, as in every Mac app. |
 | Some keys of MyXterm's own forms and file lists, for example Ctrl+Enter, or ⌘A and ⌘R | They would stop working there. |
 
 So on Windows and Linux use Ctrl+Shift + a key or Ctrl + a function key; on macOS use ⌘, with ⇧, ⌥ or ⌃ if you like. Some
