@@ -19,23 +19,22 @@
 //! bounded ([`WINDOWS`], [`TITLE`], [`CLIP`], the framebuffer's own limits) and taken together before it costs anything.
 //!
 //! **Clipboard.** Nothing moves by itself: [`View::paste`] and [`copy()`] are called on a key press in the tab.
+//!
+//! **Where.** Only the macOS app uses it. It is built on Linux too, where its tests with a stand-in server run. On Windows,
+//! where the remote windows are windows of the system, the crate is empty.
+#![cfg(unix)]
 
-#[cfg(unix)]
 mod copy;
-#[cfg(unix)]
 mod guard;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod hostile_tests;
 mod keys;
 mod place;
-#[cfg(unix)]
 mod view;
 
-#[cfg(unix)]
 pub use copy::copy;
 pub use myxterm_remote_display::Framebuffer;
 pub use place::{Hints, place};
-#[cfg(unix)]
 pub use view::{Notice, View};
 
 /// Windows shown at most. More of them wait until one has gone.
@@ -48,7 +47,6 @@ pub const MAX: (u16, u16) = (5120, 2880);
 pub const MIN: (u16, u16) = (320, 200);
 
 /// Pixels of one answer of the server: 4 MB.
-#[cfg(unix)]
 pub(crate) const BAND: u32 = 1 << 20;
 /// Bytes of text that one paste or one copy moves at most.
 pub const CLIP: usize = 1 << 20;
