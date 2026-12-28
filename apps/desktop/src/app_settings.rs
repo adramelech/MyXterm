@@ -447,6 +447,9 @@ pub struct Settings {
     /// the program (ESC 1 … ESC 9).
     #[serde(default = "yes")]
     pub alt_digits_switch_tabs: bool,
+    /// "Shift+arrow keys switch tabs and scroll" (SESS-126). Off by default: some programs use these keys.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub shift_arrows: bool,
     /// "Confirm closing live sessions" (TERM-105, issue #227). On by default. Off: a tab or split pane whose live
     /// sessions are all non-PROD closes without the close sheet. PROD sessions, a running Run on hosts and quitting
     /// still ask (UI_SPEC §5).
@@ -909,6 +912,7 @@ impl Default for Settings {
             prod_right_paste: false,
             ctrl_page_switches_tabs: true,
             alt_digits_switch_tabs: true,
+            shift_arrows: false,
             confirm_close_live: true,
             click_goes_to_tab: true,
             ctrl_c_copies: false,

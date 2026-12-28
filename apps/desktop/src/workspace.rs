@@ -1287,6 +1287,8 @@ pub struct Workspace {
     ctrl_page_tabs: bool,
     /// "Alt+1 to Alt+9 switch tabs" (issue #463), on by default.
     alt_digit_tabs: bool,
+    /// "Shift+arrow keys switch tabs and scroll" (SESS-126).
+    shift_arrows: bool,
     /// "Confirm closing live sessions" (issue #227), on by default. Off: non-PROD live sessions close without the
     /// close sheet (see [`Self::close_asks`]).
     confirm_close: bool,
@@ -1922,6 +1924,10 @@ impl Workspace {
                     crate::remote_desktop::set_vnc_viewer(&settings.vnc_viewer);
                 }
                 None
+            },
+            shift_arrows: {
+                crate::terminal_view::set_shift_arrows(settings.shift_arrows);
+                settings.shift_arrows
             },
             ctrl_page_tabs: {
                 crate::terminal_view::set_ctrl_page_tabs(settings.ctrl_page_switches_tabs);
@@ -5332,6 +5338,22 @@ impl Workspace {
         self.save_settings();
         crate::interface_size::apply(self.ui_scale, cx);
         cx.notify();
+    }
+
+    /// The key context of the root of strip `s`'s window: `Workspace`, plus [`crate::SPLIT_TAB`] while the tab it shows is
+    /// split (only then are Alt+[ and Alt+] the app's, issue #463), plus [`crate::keybinds::SHIFT_ARROWS`] with
+    /// "Shift+arrow keys switch tabs and scroll" on; not in the main window while its session form is open, which has them.
+    pub(super) fn key_context(&self, s: usize) -> gpui::KeyContext {
+        let mut kc = gpui::KeyContext::default();
+        kc.add("Workspace"); // l10n: not-ui key context name
+        if matches!(self.tabs.get(self.active_of(s)), Some(Tab::Terminal(t)) if t.panes.len() > 1) {
+            kc.add(crate::SPLIT_TAB);
+        }
+        let form = s == MAIN_STRIP && self.editor.is_some();
+        if self.shift_arrows && !form {
+            kc.add(crate::keybinds::SHIFT_ARROWS);
+        }
+        kc
     }
 
     fn refocus_active(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -9055,17 +9077,6 @@ impl Workspace {
     }
 }
 
-/// A window's root key context: `Workspace`, plus [`crate::SPLIT_TAB`] while the tab it shows is split (only then are
-/// Alt+[ and Alt+] the app's, issue #463).
-fn workspace_key_context(shown: Option<&Tab>) -> gpui::KeyContext {
-    let mut kc = gpui::KeyContext::default();
-    kc.add("Workspace"); // l10n: not-ui key context name
-    if matches!(shown, Some(Tab::Terminal(t)) if t.panes.len() > 1) {
-        kc.add(crate::SPLIT_TAB);
-    }
-    kc
-}
-
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Issue #342: a detached window draws its own strip; a window that draws none (being closed) draws nothing.
@@ -9231,7 +9242,7 @@ impl Render for Workspace {
             .font_features(theme::no_ligatures())
             .track_focus(&self.focus)
             .capture_key_up(|_, _, cx| crate::select_text::key_up(cx))
-            .key_context(workspace_key_context(self.tabs.get(self.active_in(window))));
+            .key_context(self.key_context(MAIN_STRIP));
         crate::select_text::root(Some(&self.focus), window, cx);
         Self::bind_actions(root, cx)
             .children(bar)
@@ -11653,6 +11664,7 @@ impl Workspace {
             prod_right_paste: self.prod_right_paste,
             ctrl_page_switches_tabs: self.ctrl_page_tabs,
             alt_digits_switch_tabs: self.alt_digit_tabs,
+            shift_arrows: self.shift_arrows,
             confirm_close_live: self.confirm_close,
             click_goes_to_tab: self.click_goes_to_tab,
             ctrl_c_copies: self.ctrl_c_copies,
@@ -19749,6 +19761,117 @@ mod settings_scroll_ui_tests {
             missed.join("\n")
         );
         assert!(checked.len() >= 20, "{checked:?}");
+    }
+}
+
+/// SESS-126: Shift+Left and Shift+Right switch tabs if chosen, never in a text field.
+#[cfg(test)]
+mod shift_arrow_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::TestAppContext;
+
+    #[test]
+    fn shift_arrows_act_when_chosen() {
+        in_profile("workspace::shift_arrow_ui_tests::shift_arrows");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by shift_arrows_act_when_chosen"]
+    fn shift_arrows(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        // As at the start of the program: the app's keys, then those of text fields.
+        cx.update(crate::bindings);
+        cx.update(crate::text_input::bind_keys);
+        let (ws, cx) = open(cx, 1);
+        ws.update_in(cx, |ws, window, cx| {
+            ws.open_credentials(window, cx);
+            ws.open_keys(window, cx);
+        });
+        cx.run_until_parked();
+        let press = |keys: &str, cx: &mut gpui::VisualTestContext| {
+            cx.simulate_keystrokes(keys);
+            cx.run_until_parked();
+            ws.update_in(cx, |ws, window, _| ws.active_in(window))
+        };
+        let last = ws.read_with(cx, |ws, _| ws.tabs.len()) - 1;
+        ws.update_in(cx, |ws, window, cx| ws.activate(last, window, cx));
+        assert_eq!(press("shift-left", cx), last, "off by default");
+        ws.update(cx, |ws, cx| ws.set_shift_arrows(true, cx));
+        cx.run_until_parked();
+        assert_eq!(press("shift-left", cx), last - 1);
+        assert_eq!(press("shift-right", cx), last);
+        // The Hosts page has a search field: there the keys select text.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.activate(0, window, cx);
+            window.focus(&ws.filter_focus, cx);
+        });
+        cx.run_until_parked();
+        assert_eq!(press("shift-right", cx), 0, "a text field");
+        // The session form has them, whatever is focused in it.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.activate(last, window, cx);
+            ws.open_editor(None, Vec::new(), window, cx);
+            window.focus(&ws.focus, cx);
+        });
+        cx.run_until_parked();
+        assert_eq!(press("shift-left", cx), last, "the form is open");
+        // It is the main window's: a window of its own keeps the keys.
+        ws.read_with(cx, |ws, _| {
+            let has = |s| ws.key_context(s).contains(crate::keybinds::SHIFT_ARROWS);
+            assert_eq!((has(MAIN_STRIP), has(MAIN_STRIP + 1)), (false, true));
+        });
+        ws.update(cx, |ws, cx| {
+            ws.editor = None;
+            cx.notify();
+        });
+        // Nor in a field that does nothing with these keys: a password field, the search in a terminal.
+        // And the session list moves long names with them.
+        // A web page has its own fields, and copy mode its own keys.
+        for name in [
+            "TextInput",
+            "SecureInput",
+            "FindBar",
+            "SessionTree",
+            "WebTab",
+            "Terminal copy_mode",
+        ] {
+            let keys = crate::key_bindings();
+            let mut map = gpui::Keymap::default();
+            map.add_bindings(keys);
+            let inner = gpui::KeyContext::parse(name).expect("context");
+            let root = ws.read_with(cx, |ws, _| ws.key_context(MAIN_STRIP));
+            let stroke = gpui::Keystroke::parse("shift-right").expect("key");
+            let (hits, _) = map.bindings_for_input(&[stroke], &[root, inner]);
+            assert!(hits.is_empty(), "{name}");
+        }
+        // A terminal in copy mode has every key for itself.
+        let terminal = ws.update_in(cx, |ws, window, cx| {
+            let pane = super::admin_ui_tests::local_pane(ws, false, window, cx);
+            let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(TermTab::single(pane, cx)));
+            ws.activate(i, window, cx);
+            i
+        });
+        cx.run_until_parked();
+        cx.dispatch_action(crate::CopyMode);
+        assert_eq!(press("shift-left", cx), terminal, "copy mode");
+        cx.simulate_keystrokes("escape");
+        assert_eq!(press("shift-left", cx), terminal - 1, "and after it");
+        // The next start has it, and Reset takes it back.
+        let next = cx.update(|_, app| {
+            app.open_window(gpui::WindowOptions::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+            .expect("a second one")
+        });
+        cx.run_until_parked();
+        let on = cx.update(|_, app| next.update(app, |ws, _, _| ws.shift_arrows));
+        assert!(on.expect("open"));
+        ws.update_in(cx, |ws, window, cx| {
+            ws.reset_setting("shift_arrows", window, cx);
+            ws.activate(last, window, cx);
+        });
+        assert_eq!(press("shift-left", cx), last, "off again");
     }
 }
 

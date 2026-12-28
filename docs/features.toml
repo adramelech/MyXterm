@@ -4450,6 +4450,20 @@ acceptance = '''
 notes = "Tests: session_tree folded_groups_show_only_their_header, sidebar_tree groups_fold_and_stay_folded."
 
 [[feature]]
+id = "SESS-126"
+name = "Setting: Shift+arrow keys switch tabs and scroll the terminal"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User request, 2026-12-24"
+acceptance = '''
+1. Off (default), the keys go to the program in the terminal. On, Shift+Left and Shift+Right go to the previous and next tab from every tab, terminals included, and Shift+Up and Shift+Down scroll the terminal by a line (on the alternate screen they go to the program). [all]
+2. In a text field, a web page, copy mode, the session list and the window whose session editor is open they do what they always did. [all]
+'''
+notes = "A key context of the window's root (keybinds.rs). A remote desktop that has the keyboard still gets the keys, as with Ctrl+Tab. Tests: workspace shift_arrows_act_when_chosen, terminal_view scroll_key."
+
+[[feature]]
 id = "SESS-136"
 name = "A handle on the inner edge of the session list and of the Files panel: drag, snap closed, arrow; the Files panel's width is the user's"
 area = "sessions"

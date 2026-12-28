@@ -194,7 +194,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 83] = [
+pub(crate) const SETTINGS: [SettingDef; 84] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -697,6 +697,21 @@ pub(crate) const SETTINGS: [SettingDef; 83] = [
             tr!(
                 ctx = "setting search words",
                 "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "shift_arrows",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Shift+arrow keys switch tabs and scroll").into()),
+        help: Msg(|| {
+            tr!("As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "arrow keys, cursor keys, tabs, next tab, previous tab, scroll, line, xshell, shortcut, keyboard"
             )
         }),
         needs: Needs::Now,
@@ -1729,6 +1744,7 @@ impl Workspace {
             "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
             "ctrl_page_tabs" => self.ctrl_page_tabs != d.ctrl_page_switches_tabs,
             "alt_digit_tabs" => self.alt_digit_tabs != d.alt_digits_switch_tabs,
+            "shift_arrows" => self.shift_arrows != d.shift_arrows,
             "confirm_close" => self.confirm_close != d.confirm_close_live,
             "click_goes_to_tab" => self.click_goes_to_tab != d.click_goes_to_tab,
             "ctrl_c_copies" => self.ctrl_c_copies != d.ctrl_c_copies,
@@ -1784,6 +1800,14 @@ impl Workspace {
             "terminal_image" => self.term_look.picture != crate::term_picture::Choice::default(),
             _ => false,
         }
+    }
+
+    pub(super) fn set_shift_arrows(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.shift_arrows = on;
+        crate::terminal_view::set_shift_arrows(on);
+        self.save_settings();
+        // The key context of every window.
+        cx.refresh_windows();
     }
 
     pub(super) fn reset_setting(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -1842,6 +1866,7 @@ impl Workspace {
                 crate::terminal_view::set_ctrl_page_tabs(self.ctrl_page_tabs);
                 window.refresh();
             }
+            "shift_arrows" => self.set_shift_arrows(d.shift_arrows, cx),
             "alt_digit_tabs" => {
                 self.alt_digit_tabs = d.alt_digits_switch_tabs;
                 crate::terminal_view::set_alt_digit_tabs(self.alt_digit_tabs);
@@ -2413,6 +2438,15 @@ impl Workspace {
                         w.refresh();
                         cx.notify();
                     },
+                )
+                .into_any_element(),
+            "shift_arrows" => self
+                .switch(
+                    "set-shift-arrows",
+                    self.shift_arrows,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| ws.set_shift_arrows(!ws.shift_arrows, cx),
                 )
                 .into_any_element(),
             "alt_digit_tabs" => self
@@ -3973,7 +4007,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 83] = [
+const SETTING_RESET_IDS: [&str; 84] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4007,6 +4041,7 @@ const SETTING_RESET_IDS: [&str; 83] = [
     "reset-prod-right-paste",
     "reset-ctrl-page-tabs",
     "reset-alt-digit-tabs",
+    "reset-shift-arrows",
     "reset-confirm-close",
     "reset-ctrl-c-copies",
     "reset-ctrl-v-pastes",
