@@ -1121,6 +1121,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Start XQuartz (X11)"),
             StartXQuartz
         ),
+        p!(
+            "a-x-server",
+            TOOLS,
+            "monitor",
+            tr!("Start MyXterm's X server"),
+            StartXServer
+        ),
         c!("a-settings", TOOLS, "gear", tr!("Settings…"), OpenSettings),
         // WS-001 (WORKSPACES_R1 Q8): Tools has room; the rest is palette only.
         c!(
@@ -1235,6 +1242,9 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
     // XQuartz exists on macOS only: a greyed row elsewhere tells nobody anything.
     if !crate::platform::IS_MAC {
         v.retain(|c| c.id != "a-xquartz");
+    }
+    if !crate::own_x::HERE {
+        v.retain(|c| c.id != "a-x-server");
     }
     v.retain(|c| crate::edition::has_command(store, c.id));
     if store {

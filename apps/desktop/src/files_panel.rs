@@ -2855,6 +2855,16 @@ impl Render for Tip {
     }
 }
 
+impl Tip {
+    /// For a text that is made when it is shown.
+    pub(crate) fn new(text: String) -> Tip {
+        Tip {
+            text: text.into(),
+            keys: &[],
+        }
+    }
+}
+
 pub(crate) fn tip(
     text: impl Into<SharedString>,
     keys: &'static [&'static str],

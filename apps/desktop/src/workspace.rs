@@ -11719,6 +11719,9 @@ impl Workspace {
             }
             "a-xquartz" if !crate::platform::IS_MAC => Some(tr!("XQuartz is for macOS")),
             "a-xquartz" if term.is_none() => Some(tr!("Needs a terminal tab")),
+            "a-x-server" if term.is_none_or(|t| t.pane().view.read(cx).x_seat().is_none()) => {
+                Some(tr!("Not on in this pane"))
+            }
             "a-layout" | "a-size-eq" | "a-next" | "a-prev" | "a-multi"
                 if term.is_none_or(|t| t.panes.len() < 2) =>
             {

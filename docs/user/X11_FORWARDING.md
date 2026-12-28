@@ -5,7 +5,8 @@ Turn on **X11 forwarding** in a session's Advanced settings to open graphical pr
 
 ## What you need
 
-- **A local X server.** macOS: [XQuartz](https://www.xquartz.org), or [MyXterm's own](X11_FORWARDING.md#myxterms-own-x-server-macos-experimental). Right after installing it, start XQuartz once (the
+- **A local X server.** macOS: [XQuartz](https://www.xquartz.org), or
+  [MyXterm's own](X11_FORWARDING.md#myxterms-own-x-server-macos-experimental) where the app has it. Right after installing it, start XQuartz once (the
   pane offers **Start XQuartz**, also in the palette) and reconnect, or log out and back in.
   Windows: VcXsrv, X410 or another X server listening on `localhost:0`. Linux: your desktop session already has one
   (Xorg, or XWayland under Wayland); inside WSL, WSLg. A native Windows MyXterm can't reach WSLg's X server.
@@ -80,17 +81,23 @@ therefore doesn't start when MyXterm or its data folder is on such a drive, and 
 don't need, or format them with NTFS.
 
 - **Limited** (the default): the remote programs get only the basic functions of the X server, so a hostile one has less
-  to attack; new windows can open for 20 minutes after you connect. **Full mode** asks first; some programs need it. In
+  to attack; new programs can connect for 20 minutes after you connect, and one that connected in time can open windows
+  later. **Full mode** asks first; some programs need it. In
   both modes the programs of one connection can see each other's windows and what is typed there; those of another
   connection can't, because each has its own X server.
-- It starts when the first remote program connects and ends with the connection. Each connection has its own.
+- It starts when the first remote program connects and ends with the connection. Each connection has its own. While it runs,
+  the strip above the terminal shows **X11**, also when no window is open; its tooltip counts the programs that are connected.
 - Every window title begins with the server's name and `[X11]`, on a PROD session also with `PROD`. A program that wants
   the full screen gets a maximised window with that title. **Windows without a frame have none of this.** Menus and
   tooltips are such windows, but a program can make one of any size, up to the whole screen, and nothing in it shows that
   it comes from the server. A program can also move a window so that its title lies outside the screen.
-- A **PROD** session asks in the tab, on every connection, before the X server starts. Some servers start an X program at
-  every sign-in: Rocky Linux with the package `dbus-x11` runs `dbus-launch`, which never has a window. The question then
-  comes right after you connect, and the shell waits for your answer. After a no, reconnect the tab to be asked again.
+- A **PROD** session asks in the tab, on every connection, before the X server starts, when the first remote program asks for
+  it. Until you have typed or pasted something into that terminal yourself, remote programs are refused without a question,
+  because some servers start one at every sign-in: Rocky Linux with the package `dbus-x11` runs `dbus-launch`, which never has
+  a window. Snippets and what other panes or an agent send don't count, nor what you type before the shell is there. One line
+  says so once, with the button **Start the X server** (also in the palette). The same line comes after a no: MyXterm doesn't
+  ask again by itself. So on PROD the X programs that the sign-in itself starts don't open, and neither does a session whose
+  remote command is an X program: open a terminal and start it there.
 - A tab that is marked PROD while it is open loses the X server; the next connection asks.
 - After an automatic reconnect it stays off, PROD or not, because nobody may be there. The tab says so and has a
   **Reconnect** button: that ends the connection and makes it again by hand.
@@ -116,8 +123,8 @@ German and French are not there.
 ## MyXterm's own X server (macOS, experimental)
 
 Instead of XQuartz, a session can use an X server that belongs to MyXterm. It is **off** until you switch it on for that
-session, in the same place as on Windows. The option is there only when the server program is inside the app: versions up
-to 1.0.1 and the Mac App Store version don't have it.
+session, in the same place as on Windows. The option is there only when the server program is inside the app. No published
+version has it yet, and the Mac App Store version doesn't get it.
 
 The remote windows are not windows of the Mac. They are drawn together in one tab, which opens in the background with the
 first remote window and closes nothing when you leave it.
@@ -140,13 +147,15 @@ first remote window and closes nothing when you leave it.
 - One server per connection, started when the first remote program connects. When the connection ends it ends. After an
   automatic reconnect X11 stays off, because nobody may be there: the tab says so, and remote programs say that `DISPLAY`
   is not set. **Reconnect** in that line switches it on again.
-- PROD sessions ask on every connection, and as on Windows (above) sometimes right after you connect.
+- PROD sessions ask on every connection, and not before you typed something: the same rule as on Windows (above).
+- **X11** in the strip above the terminal says that the server runs, also while no window is open and so no tab is there. As on
+  Windows, in Limited mode new programs can connect for 20 minutes; one that connected in time can open windows later.
 - Closing the tab asks first when remote windows are open, because it closes those programs.
 - It takes no connection from this Mac or the network, and it can't open your files, the network, the screen, the camera or
   other programs. If the program file is gone or was changed, the session connects without X11 and says so in one line.
 
 **A limit that macOS does not let us close.** MyXterm's X server runs in a cage: it cannot open your files, the network, the
-screen or other programs, and its own memory is limited to 512 MB. macOS has no limit for memory that the system itself holds
+screen or other programs, and it ends itself when remote programs make it hold more than 512 MB. macOS has no limit for memory that the system itself holds
 on a program's behalf. If a remote program finds a fault in the X server and takes it over, it can use that to fill the Mac's
 memory. The Mac then becomes slow and may stop responding, up to the point where only a forced restart helps, and a forced
 restart loses unsaved work in other programs. It gains no access to anything by this. Closing the tab or quitting MyXterm ends
@@ -159,11 +168,16 @@ Limited mode a program's bell stays silent. Not there: sound, 3D (OpenGL), input
 remote program, and fonts of the X server beyond a small one with Western letters. Programs with their own fonts (GTK, Qt) show
 every script; old ones may need an option for it, `xterm` for example `-fa Monospace`.
 
+The server itself is also tested on macOS 15, on Apple silicon and on Intel. macOS 11 to 14: not verified. If it finds there that
+the system can't lock it up as it must, it doesn't run, and the tab says so. The Intel version of MyXterm on a Mac with Apple
+silicon has no X server; use the version for Apple silicon.
+
 ## Untrusted or trusted
 
 - **Untrusted (default)**: remote programs are limited by the X SECURITY extension: they can't read other windows,
-  your keystrokes or the screen. Some programs (OpenGL, some toolkits, clipboard managers) only work trusted. New X
-  windows can open for 20 minutes after you connect; reconnect the tab to renew. If `xauth` isn't available, X11 is
+  your keystrokes or the screen. Some programs (OpenGL, some toolkits, clipboard managers) only work trusted. New
+  programs can connect for 20 minutes after you connect, and one that connected in time can open windows later;
+  reconnect the tab to renew. If `xauth` isn't available, X11 is
   **not** forwarded (never silently trusted).
 - **Trusted**: remote programs get the same access to your display as local ones. Use it only for hosts you trust.
   Turning it on for a PROD session asks for a second Save.

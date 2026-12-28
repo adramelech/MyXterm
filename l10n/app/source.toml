@@ -702,7 +702,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.0561880ba07851df]
 kind = "button"
 src = "Start the X server"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/terminal_view.rs"]
 
 [msg.0567ffd613a97e78]
 kind = "safety"
@@ -4396,6 +4396,11 @@ kind = "plain"
 src = "disconnected by you"
 files = ["apps/desktop/src/reconnect.rs"]
 
+[msg.23d6acb3f4e87304]
+kind = "plain"
+src = "Start MyXterm's X server"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.23da9da9d617e9c7]
 kind = "plain"
 src = "the flow control drives it"
@@ -7541,6 +7546,12 @@ kind = "plain"
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.3e4034ff777ef058]
+kind = "plain"
+src_one = "MyXterm's X server runs for this connection. {n} remote program is connected."
+src_other = "MyXterm's X server runs for this connection. {n} remote programs are connected."
+files = ["apps/desktop/src/x_seat.rs"]
+
 [msg.3e600c377276dd0d]
 kind = "safety"
 src_one = "{n} of them is a shell running with administrator rights ({admin})."
@@ -9509,11 +9520,6 @@ ctx = "network tools"
 src = "Start"
 files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs"]
 
-[msg.4cc38b9f61fda133]
-kind = "safety"
-src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode."
-files = ["apps/desktop/src/auth_card.rs"]
-
 [msg.4cca47de1e1b496c]
 kind = "plain"
 src = "{size}/s"
@@ -9776,11 +9782,6 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 files = ["apps/desktop/src/auth_card/replace.rs"]
-
-[msg.4ece01c0aa1619a4]
-kind = "safety"
-src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Full mode."
-files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.4edaee55433f67af]
 kind = "plain"
@@ -11611,11 +11612,6 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "The list of people was changed."
 files = ["apps/desktop/src/teams_page.rs"]
-
-[msg.5e009dea74fb3fe9]
-kind = "plain"
-src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
-files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.5e1025f418bb7f21]
 kind = "button"
@@ -18589,6 +18585,11 @@ src_one = "Quit with {n} edited file not uploaded?"
 src_other = "Quit with {n} edited files not uploaded?"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.98ddbcef94ffdf63]
+kind = "safety"
+src = "A program on {host} asks for this computer's X display. MyXterm's own X server (experimental) would start in Limited mode, and remote programs could then open windows."
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.98f04b84fbc160c9]
 kind = "plain"
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
@@ -19418,6 +19419,11 @@ files = ["apps/desktop/src/agents_file.rs"]
 kind = "plain"
 src = "External tools"
 files = ["apps/desktop/src/external_tools.rs"]
+
+[msg.9f96dcd5512cda2d]
+kind = "plain"
+src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new programs can connect for 20 minutes. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.9f99df73da100cf6]
 kind = "plain"
@@ -28973,6 +28979,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "PROD: Tab to Connect, then ↩. Nothing connects by itself."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.e9d032e9d6d892d8]
+kind = "safety"
+src = "A program on {host} asks for this computer's X display. MyXterm's own X server (experimental) would start in Full mode, and remote programs could then open windows."
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.e9d6d14cf5c47ce6]
 kind = "plain"

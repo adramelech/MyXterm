@@ -6,12 +6,10 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
-### Added
-
-- **macOS: an X server of its own (SSH-018), experimental and off by default.** A session can show remote X11 programs without XQuartz: the server comes with MyXterm, starts for that session only, and its windows are drawn in a MyXterm tab. It can't open your files, the network or the screen. Read what it can't protect from in the [user guide](docs/user/X11_FORWARDING.md) before you switch it on. The Mac App Store version doesn't have it.
-
 ### Changed
 
+- **MyXterm's own X server on PROD sessions (Windows, SSH-018)**: until you typed or pasted something into the terminal yourself, remote programs that ask for the X display are refused without a question; one line says so and has **Start the X server**. Some servers start such a program at every sign-in, and the question then came each time and held up the shell. A no can now be taken back with the same button or from the palette, without a reconnect. On PROD, X programs that the server's sign-in starts by itself no longer open.
+- While MyXterm's own X server runs, the strip above the terminal shows **X11**, also when no window is open.
 - Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.
 
 ### Security

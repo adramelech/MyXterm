@@ -14,7 +14,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
 /// Whether this build has a launcher for the server at all.
-const HERE: bool = cfg!(any(
+pub(crate) const HERE: bool = cfg!(any(
     windows,
     all(target_os = "macos", feature = "mac-x-server")
 ));

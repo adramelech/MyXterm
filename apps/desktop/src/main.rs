@@ -257,6 +257,7 @@ actions!(
         SendSavedPassword,
         DismissPaneNotes,
         StartXQuartz,
+        StartXServer,
         OpenNetTools,
         OpenSshKeys,
         RunOnHosts,

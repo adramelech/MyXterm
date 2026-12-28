@@ -4484,6 +4484,11 @@ src = "disconnected by you"
 tgt = "отключено вами"
 draft = "machine"
 
+[msg.23d6acb3f4e87304]
+src = "Start MyXterm's X server"
+tgt = "Запустить X-сервер MyXterm"
+draft = "machine"
+
 [msg.23da9da9d617e9c7]
 src = "the flow control drives it"
 tgt = "ею управляет контроль потока"
@@ -7687,6 +7692,14 @@ draft = "machine"
 [msg.3e285d73e4b69abd]
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
 tgt = "папка для изменяемых копий — это ссылка; MyXterm не переходит по ней (удалите ссылку и повторите)"
+draft = "machine"
+
+[msg.3e4034ff777ef058]
+src_one = "MyXterm's X server runs for this connection. {n} remote program is connected."
+src_other = "MyXterm's X server runs for this connection. {n} remote programs are connected."
+tgt_one = "X-сервер MyXterm работает для этого подключения. Подключена {n} удалённая программа."
+tgt_few = "X-сервер MyXterm работает для этого подключения. Подключены {n} удалённые программы."
+tgt_many = "X-сервер MyXterm работает для этого подключения. Подключено {n} удалённых программ."
 draft = "machine"
 
 [msg.3e600c377276dd0d]
@@ -18939,6 +18952,11 @@ tgt_few = "Выйти, не отправив {n} изменённых файла
 tgt_many = "Выйти, не отправив {n} изменённых файлов?"
 draft = "machine"
 
+[msg.98ddbcef94ffdf63]
+src = "A program on {host} asks for this computer's X display. MyXterm's own X server (experimental) would start in Limited mode, and remote programs could then open windows."
+tgt = "Программа на {host} запрашивает X-дисплей этого компьютера. Запустится собственный X-сервер MyXterm (экспериментальный) в режиме «Ограниченный», и удалённые программы смогут открывать окна."
+draft = "machine"
+
 [msg.98f04b84fbc160c9]
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "«{name}» — недопустимое имя папки (без «/», «.» и «..»)"
@@ -19779,6 +19797,11 @@ draft = "machine"
 [msg.9f80af7e52cf2a39]
 src = "External tools"
 tgt = "Свои программы"
+draft = "machine"
+
+[msg.9f96dcd5512cda2d]
+src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new programs can connect for 20 minutes. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
+tgt = "Выключено = ограниченный: удалённым программам доступны только основные функции X-сервера, поэтому возможностей для атаки меньше, а новые программы могут подключаться в течение 20 минут. Некоторым программам нужен полный режим. В обоих режимах программы одного подключения видят окна друг друга и то, что в них вводится."
 draft = "machine"
 
 [msg.9f99df73da100cf6]
@@ -29540,6 +29563,11 @@ draft = "machine"
 [msg.e9cc825ef9bedc78]
 src = "PROD: Tab to Connect, then ↩. Nothing connects by itself."
 tgt = "PROD: Tab — к «Подключиться», затем ↩. Сам ничего не подключается."
+draft = "machine"
+
+[msg.e9d032e9d6d892d8]
+src = "A program on {host} asks for this computer's X display. MyXterm's own X server (experimental) would start in Full mode, and remote programs could then open windows."
+tgt = "Программа на {host} запрашивает X-дисплей этого компьютера. Запустится собственный X-сервер MyXterm (экспериментальный) в режиме «Полный», и удалённые программы смогут открывать окна."
 draft = "machine"
 
 [msg.e9d6d14cf5c47ce6]

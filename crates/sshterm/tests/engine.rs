@@ -82,6 +82,8 @@ struct PaneLog {
     actions: Arc<Mutex<Vec<myxterm_sshterm::NoteAction>>>,
     failures: Arc<Mutex<Vec<Failure>>>,
     connected: Arc<Mutex<usize>>,
+    /// The latest `Request::XServer`.
+    x_seat: Arc<Mutex<Option<myxterm_sshterm::own_x::XServerSeat>>>,
     /// The rows of the latest `Request::Forwards`.
     forwards: Arc<Mutex<Vec<myxterm_sshterm::ForwardStatus>>>,
     /// The latest `Request::Forwards` whole, and how many said "ended".
@@ -168,6 +170,7 @@ fn pane(
                     l.actions.lock().unwrap().extend(n.action);
                     l.notes.lock().unwrap().push(n.text)
                 }
+                Request::XServer(seat) => *l.x_seat.lock().unwrap() = Some(seat),
                 Request::Failed(f) => l.failures.lock().unwrap().push(f),
                 Request::Connected(_) => *l.connected.lock().unwrap() += 1,
                 Request::Forwards(f) => {
@@ -4104,8 +4107,7 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
             .map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap())
             .collect();
         let handle = server.handles.lock().unwrap().last().cloned().unwrap();
-        // The second window finds the connection's X server over: nothing more is started, asked or said.
-        for _ in 0..2 {
+        let program = || {
             myxterm_sshterm::runtime().unwrap().block_on(async {
                 use tokio::io::{AsyncReadExt, AsyncWriteExt};
                 let ch = handle.channel_open_x11("127.0.0.1", 40000).await.unwrap();
@@ -4122,7 +4124,26 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
                     .expect("the channel is closed")
                     .unwrap();
             });
+        };
+        let seat = log.x_seat.lock().unwrap().clone().expect("a seat");
+        if c.prod {
+            // What a sign-in script starts, before anybody typed: refused with one line and no card.
+            program();
+            program();
+            let early = |n: &String| n.contains("before you typed anything");
+            wait_for("the line", || log.notes().iter().any(early));
+            assert_eq!(log.notes().iter().filter(|n| early(n)).count(), 1);
+            assert_eq!(
+                *log.actions.lock().unwrap(),
+                [myxterm_sshterm::NoteAction::StartXServer]
+            );
+            assert!(log.cards().is_empty() && launcher.started.lock().unwrap().is_empty());
         }
+        seat.person_typed();
+        // The second window finds no X server: nothing more is started, asked or said.
+        program();
+        program();
+        assert!(!seat.is_running());
         let said = |what: &str| log.notes().iter().filter(|n| n.contains(what)).count();
         wait_for(c.says, || said(c.says) == 1);
         let started: Vec<_> = launcher.started.lock().unwrap().clone();
@@ -4133,6 +4154,18 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
         if let Some(card) = c.card {
             assert!(cards[0].starts_with(card), "{cards:?}");
         }
+        // The line's button asks again after a no, and never after a failure.
+        let refused = c.prod && !c.yes;
+        if refused {
+            seat.start();
+            wait_for("the card again", || log.cards().len() == 2);
+            wait_for("the line again", || said(c.says) == 2);
+        }
+        let last = log.actions.lock().unwrap().last().copied();
+        assert_eq!(
+            last,
+            c.prod.then_some(myxterm_sshterm::NoteAction::StartXServer)
+        );
     }
 
     // Not installed: said when connecting, the shell opens, the server isn't asked for X11.

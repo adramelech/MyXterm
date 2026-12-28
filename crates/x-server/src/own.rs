@@ -2,12 +2,17 @@
 //! never twice, and ended with the connection.
 //!
 //! ```text
-//! first hand_in → may it? (PROD: asked in the tab) → launch (platform layer) → first answer on the control connection
+//! first hand_in → may it? (PROD: [`Ask`]) → launch (platform layer) → first answer on the control connection
 //!   → our own login proves the mode → running
 //! ```
 //!
-//! Any failure on that way ends the server, says one line in the tab and is final: a hostile remote program could
-//! otherwise try as often as it likes. Reconnecting the tab makes a new [`Own`].
+//! **PROD.** Before the person's first own key in the terminal ([`Own::person_typed`]) a program is refused without a
+//! question: some systems start an X program at every sign-in, and a question that nobody caused is soon answered with yes
+//! out of habit. After it the first program brings up the card. Neither refusal is final, but only the person takes it
+//! back ([`Own::start_by_hand`], the button of the line in the tab): no program ever brings up a second card.
+//!
+//! Any failure to start ends the server, says one line in the tab and is final: a hostile remote program could otherwise
+//! try as often as it likes. Reconnecting the tab makes a new [`Own`].
 
 use crate::{
     Control, Cookie, Gate, HandInError, Mark, Mode, Near, Outcome, SOCKET_INFO, Server, Socket,
@@ -19,7 +24,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex as StdMutex, PoisonError, Weak};
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
-use tokio::sync::{Mutex, Semaphore, SemaphorePermit, oneshot};
+use tokio::sync::{Mutex, Semaphore, SemaphorePermit, oneshot, watch};
 use tokio::time::timeout;
 
 /// From the start of the program to its proven mode, each of the two waits.
@@ -30,6 +35,11 @@ pub const ASK_TIME: Duration = Duration::from_secs(5 * 60);
 pub const SERVERS: usize = 8;
 
 const STOPPED: &str = "MyXterm's X server stopped and its windows are closed; the terminal goes on. Reconnect the tab to use X11 again.";
+
+const OVER: &str = "the connection ended";
+/// The two lines with a button, both only in PROD.
+const EARLY: &str = "A program of the sign-in asked for this computer's X display before you typed anything. On PROD it was refused.";
+const NOT_STARTED: &str = "MyXterm's X server wasn't started, so remote windows can't open.";
 
 static RUNNING: Semaphore = Semaphore::const_new(SERVERS);
 
@@ -88,18 +98,40 @@ pub trait Launcher: Send + Sync {
 
 pub type Answer = Pin<Box<dyn Future<Output = bool> + Send>>;
 
+/// PROD: the start needs a person.
+pub struct Ask {
+    /// The card in the tab.
+    pub card: Box<dyn Fn() -> Answer + Send + Sync>,
+    /// One line for the tab with a button that calls [`Own::start_by_hand`].
+    pub offer: Box<dyn Fn(String) + Send + Sync>,
+}
+
 /// Where an [`Own`] asks and speaks.
 pub struct Pane {
-    /// PROD: asks in the tab before the start. `None`: no question.
-    pub ask: Option<Box<dyn Fn() -> Answer + Send + Sync>>,
+    /// `None`: no question, the first program starts the server.
+    pub ask: Option<Ask>,
     /// One line for the tab.
     pub say: Box<dyn Fn(String) + Send + Sync>,
 }
 
 enum State {
     Idle,
+    /// The person said no, or nobody answered. Only the person changes that.
+    No,
     Running(Live),
     Over,
+}
+
+/// Why there is no server.
+enum Stop {
+    No,
+    Failed(String),
+}
+
+impl From<String> for Stop {
+    fn from(why: String) -> Stop {
+        Stop::Failed(why)
+    }
 }
 
 struct Live {
@@ -121,6 +153,11 @@ pub struct Own {
     /// For [`Own::end`], which can't wait for `state`.
     process: StdMutex<Option<Held>>,
     over: AtomicBool,
+    /// The person used the terminal of this connection.
+    typed: AtomicBool,
+    /// [`EARLY`] was said.
+    early: AtomicBool,
+    running: watch::Sender<bool>,
 }
 
 impl Own {
@@ -142,6 +179,9 @@ impl Own {
             state: Mutex::new(State::Idle),
             process: StdMutex::new(None),
             over: AtomicBool::new(false),
+            typed: AtomicBool::new(false),
+            early: AtomicBool::new(false),
+            running: watch::Sender::new(false),
         });
         let mut all = ALL.lock().unwrap_or_else(PoisonError::into_inner);
         all.retain(|o| o.strong_count() > 0);
@@ -163,6 +203,44 @@ impl Own {
         crate::serve(client, remote, &one, &self.gate).await
     }
 
+    /// Whether the start needs the person's yes.
+    pub fn asks(&self) -> bool {
+        self.pane.ask.is_some()
+    }
+
+    /// A key or a paste of the person went into the terminal of this connection. Not for a snippet, input that came from
+    /// another pane, a start-up command or an agent. No consent: that is the card.
+    pub fn person_typed(&self) {
+        self.typed.store(true, Ordering::SeqCst);
+    }
+
+    /// Whether [`Own::person_typed`] was called.
+    pub fn has_typed(&self) -> bool {
+        self.typed.load(Ordering::SeqCst)
+    }
+
+    /// The button of [`Ask::offer`]: the card once more, and with a yes the server starts now. True: it runs now. While a
+    /// card is up or the server starts, nothing.
+    pub async fn start_by_hand(self: &Arc<Self>) -> bool {
+        let Ok(mut state) = self.state.try_lock() else {
+            return false;
+        };
+        if matches!(*state, State::Idle | State::No) && !self.over.load(Ordering::SeqCst) {
+            *state = self.begin().await;
+        }
+        matches!(*state, State::Running(_)) && !self.over.load(Ordering::SeqCst)
+    }
+
+    /// Whether the server runs, as it changes.
+    pub fn running(&self) -> watch::Receiver<bool> {
+        self.running.subscribe()
+    }
+
+    /// The remote programs that are connected.
+    pub fn programs(&self) -> usize {
+        self.gate.count().1
+    }
+
     /// Ends the server and starts no other one. For the end of the connection; may come at any moment.
     pub fn end(&self) {
         self.over.store(true, Ordering::SeqCst);
@@ -174,6 +252,7 @@ impl Own {
         if let Some((p, _place)) = p {
             p.end();
         }
+        self.running.send_replace(false);
     }
 
     /// As [`Own::end`], for a reason the person should read. Said once.
@@ -186,14 +265,19 @@ impl Own {
 
     async fn hand_in(self: &Arc<Self>, socket: Socket) -> Result<(), HandInError> {
         let mut state = self.state.lock().await;
+        if self.over.load(Ordering::SeqCst) {
+            *state = State::Over;
+        }
         if matches!(*state, State::Idle) {
-            *state = match self.start().await {
-                Ok(live) => State::Running(live),
-                Err(why) => {
-                    self.fail(&why);
-                    State::Over
+            if let Some(ask) = &self.pane.ask
+                && !self.has_typed()
+            {
+                if !self.early.swap(true, Ordering::SeqCst) {
+                    (ask.offer)(EARLY.into());
                 }
-            };
+                return Err(HandInError::Gone);
+            }
+            *state = self.begin().await;
         }
         if self.over.load(Ordering::SeqCst) {
             *state = State::Over;
@@ -208,28 +292,43 @@ impl Own {
         live.control.send(&record).await
     }
 
-    async fn start(self: &Arc<Self>) -> Result<Live, String> {
-        const OVER: &str = "the connection ended";
+    /// Asks where that is needed, and starts.
+    async fn begin(self: &Arc<Self>) -> State {
+        match self.start().await {
+            Ok(live) => State::Running(live),
+            Err(Stop::Failed(why)) => {
+                self.fail(&why);
+                State::Over
+            }
+            Err(Stop::No) => {
+                if let Some(ask) = &self.pane.ask
+                    && !self.over.load(Ordering::SeqCst)
+                {
+                    (ask.offer)(NOT_STARTED.into());
+                }
+                State::No
+            }
+        }
+    }
+
+    async fn start(self: &Arc<Self>) -> Result<Live, Stop> {
         let place = RUNNING.try_acquire().map_err(|_| {
             format!(
                 "{SERVERS} X servers of MyXterm are running already, so this connection gets none."
             )
         })?;
         if self.over.load(Ordering::SeqCst) {
-            return Err(OVER.into());
+            return Err(OVER.to_string().into());
         }
         if let Some(ask) = &self.pane.ask
-            && !timeout(ASK_TIME, ask()).await.unwrap_or(false)
+            && !timeout(ASK_TIME, (ask.card)()).await.unwrap_or(false)
         {
-            return Err(
-                "MyXterm's X server wasn't started, so remote windows can't open. Reconnect the tab to be asked again."
-                    .into(),
-            );
+            return Err(Stop::No);
         }
         // The question may have taken a minute.
         let over = |own: &Own| own.over.load(Ordering::SeqCst).then(|| OVER.to_string());
         if let Some(over) = over(self) {
-            return Err(over);
+            return Err(over.into());
         }
         let io = |e: io::Error| format!("MyXterm's X server can't be started: {e}.");
         let (control, theirs) = crate::checked_pair().await.map_err(io)?;
@@ -239,7 +338,7 @@ impl Own {
             ends.push((inner.into_std().map_err(io)?, outer));
         }
         let (Some((i1, o1)), Some((i0, o0))) = (ends.pop(), ends.pop()) else {
-            return Err(OVER.into());
+            return Err(OVER.to_string().into());
         };
         let l = Launch {
             mode: self.mode,
@@ -267,7 +366,7 @@ impl Own {
             Some((process.clone(), place));
         // `end` sets the flag before it looks for the process, so one of the two sees the other.
         if self.over.load(Ordering::SeqCst) {
-            return Err(OVER.into());
+            return Err(OVER.to_string().into());
         }
         let mut control = Control::new(control);
         let failed = tokio::select! {
@@ -275,13 +374,19 @@ impl Own {
             r = &mut gone => Some(r.ok().flatten()),
         };
         if let Some(why) = failed {
-            return Err(why.unwrap_or_else(|| {
+            let why = why.unwrap_or_else(|| {
                 "MyXterm's X server didn't start as it should and was ended, so remote windows can't open."
                     .into()
-            }));
+            });
+            return Err(why.into());
         }
         drop(l); // our copies of its sockets
         guard.keep();
+        // `end` sets the flag before it says "not running", so whichever comes last here, that is said last.
+        self.running.send_replace(true);
+        if self.over.load(Ordering::SeqCst) {
+            self.running.send_replace(false);
+        }
         let own: Weak<Own> = Arc::downgrade(self);
         tokio::spawn(async move {
             let why = gone.await.ok().flatten();

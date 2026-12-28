@@ -302,6 +302,9 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("tree-cut", "", ["cmd-x"], ["ctrl-x"], TreeCut, TREE),
         def!("tree-paste", "", ["cmd-v"], ["ctrl-v"], TreePaste, TREE),
     ];
+    if crate::own_x::HERE {
+        v.push(def!("start-x-server", "a-x-server", [], [], StartXServer));
+    }
     if mac {
         // XQuartz and Minimize are macOS's.
         v.push(def!("start-xquartz", "a-xquartz", [], [], StartXQuartz));

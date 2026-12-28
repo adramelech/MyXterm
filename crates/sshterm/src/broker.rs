@@ -384,7 +384,7 @@ pub enum Ask {
         hop: HopLabel,
         question: myxterm_files::root::SudoQuestion,
     },
-    /// PROD: "a program on `hop` wants to open a window: start MyXterm's X server?" (SSH-018). Answered with
+    /// PROD: "a program on `hop` asks for the X display: start MyXterm's X server?" (SSH-018). Answered with
     /// [`Reply::Confirm`]; asked at most once per connection.
     StartXServer {
         hop: HopLabel,
@@ -556,6 +556,9 @@ pub enum NoteAction {
     GetXServer,
     /// The tab reconnected by itself and left something out that needs a person: connect it again by hand.
     Reconnect,
+    /// PROD: MyXterm's own X server wasn't started (SSH-018): bring up its card
+    /// ([`crate::own_x::XServerSeat::start`]).
+    StartXServer,
 }
 
 /// A non-blocking line for the pane (dismissible). Never contains a secret.
@@ -723,6 +726,8 @@ pub enum Request {
         text: Unverified,
     },
     Note(Note),
+    /// This attempt uses MyXterm's own X server (SSH-018): the pane tells it that the person typed, and shows that it runs.
+    XServer(crate::own_x::XServerSeat),
     /// Nobody waits for the card with this broker's last sudo question any more ([`Ask::Sudo`]: sudo gave up, or Files
     /// was closed): a card that isn't live leaves the pane.
     CardGone,
@@ -1035,6 +1040,10 @@ impl UiBroker {
             text: text.into(),
             action,
         }));
+    }
+
+    pub(crate) fn x_server(&self, seat: crate::own_x::XServerSeat) {
+        self.send(Request::XServer(seat));
     }
 
     pub fn progress(&self, hop: HopLabel, step: Step) {
