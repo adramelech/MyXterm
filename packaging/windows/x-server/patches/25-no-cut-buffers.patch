@@ -1,0 +1,25 @@
+For: xorg-server-26.1.0
+Marking text in xterm ended it in limited mode: it also writes the old cut buffers, which an untrusted program may not.
+
+--- a/dix/property.c
++++ b/dix/property.c
+@@ -50,6 +50,7 @@
+ 
+ #include <X11/X.h>
+ #include <X11/Xproto.h>
++#include <X11/Xatom.h>
+ #include "windowstr.h"
+ #include "propertyst.h"
+ #include "dixstruct.h"
+@@ -231,6 +232,11 @@
+     REQUEST_FIXED_SIZE(xChangePropertyReq, totalSize);
+ 
+     err = dixLookupWindow(&pWin, stuff->window, client, DixSetPropAccess);
++    /* MyXterm: xterm and others copy marked text into these old buffers of the root window as well. An untrusted program may
++       not, and the error would end it. So nothing is written and nothing is said. */
++    if (err == BadAccess && stuff->window == screenInfo.screens[0]->root->drawable.id &&
++        stuff->property >= XA_CUT_BUFFER0 && stuff->property <= XA_CUT_BUFFER7)
++        return Success;
+     if (err != Success)
+         return err;
+     if (!ValidAtom(stuff->property)) {
