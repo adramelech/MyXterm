@@ -155,6 +155,42 @@ impl FileConn {
         self.login.as_ref()
     }
 
+    /// Whether saved session `e` leads to where this connection is ([`SignIn::is_at`]). One that never came about shows
+    /// nothing of any place: its next attempt goes where the session leads.
+    pub(crate) fn login_is_at(&self, e: &myxterm_sessions::Entry) -> bool {
+        let Some(l) = &self.login else { return true };
+        let Ok(now) = Target::of(e) else { return false };
+        let waits = match &self.conn {
+            Conn::Asking(a) => matches!(**a, Ask::Connect { .. }),
+            Conn::Unavailable(_) => true,
+            _ => false,
+        };
+        waits && !l.ended_by_itself() || l.is_at(&now)
+    }
+
+    /// The environment of this connection's session `e` as it was edited. A PROD connection to where the session no longer
+    /// leads keeps its own ([`crate::workspace::keeps_prod`]) until the next one, which is to the session's place.
+    pub(crate) fn follow_environment(
+        &mut self,
+        e: &myxterm_sessions::Entry,
+        cx: &mut Context<Self>,
+    ) {
+        if crate::workspace::keeps_prod(self.is_prod(), || self.login_is_at(e)) {
+            // An edit that left no place to connect to: the next connection isn't to the session's either.
+            self.next_environment = Target::of(e).is_ok().then(|| e.environment.clone());
+        } else {
+            self.next_environment = None;
+            self.set_environment(e.environment.clone(), cx);
+        }
+    }
+
+    /// The connection is where the session leads again.
+    pub(crate) fn take_environment(&mut self, cx: &mut Context<Self>) {
+        if let Some(env) = self.next_environment.take() {
+            self.set_environment(env, cx);
+        }
+    }
+
     /// [`SignIn::not_assigned`].
     pub(crate) fn login_not_assigned(&mut self, new: &str, real: Option<String>) {
         if let Some(l) = &mut self.login {
@@ -256,6 +292,10 @@ impl FileConn {
     /// The user asked to connect (opened the session, pressed Connect or Reconnect).
     pub(crate) fn login_connect(&mut self, cx: &mut Context<Self>) {
         self.reset(tr!("the connection ended"));
+        // Before the first question of the new place. The attempt's own events tell the views.
+        if let Some(env) = self.next_environment.take() {
+            self.environment = env;
+        }
         self.login_do(|l, prod| Some(l.begin(prod)), cx);
     }
 

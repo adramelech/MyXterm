@@ -291,7 +291,7 @@ impl Workspace {
                     Some(j) => tr!("{target} via {jump}", target = target.label(), jump = j),
                     None => target.label(),
                 };
-                Some((label, self.pane_is_prod(pane)))
+                Some((label, self.pane_is_prod(pane, cx)))
             }
             _ => None,
         }
@@ -405,7 +405,7 @@ impl Workspace {
         });
         let broadcast = term.is_some_and(|t| t.broadcast == crate::multi_input::Broadcast::On);
         let focused_label = term.map(|t| t.pane().view.read(cx).title().to_string());
-        let focused_prod = term.is_some_and(|t| self.pane_is_prod(t.pane()));
+        let focused_prod = term.is_some_and(|t| self.pane_is_prod(t.pane(), cx));
 
         let mut row = div()
             .id(if overlay {

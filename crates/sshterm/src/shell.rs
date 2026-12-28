@@ -18,9 +18,9 @@ use myxterm_ssh::{
 use myxterm_terminal::end::{EndKind, ended};
 use myxterm_terminal::{Size, Stream, StreamControl, StreamSpec};
 use std::io::{self, ErrorKind, Read, Write};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::runtime::Handle;
 use tokio::sync::watch;
 
@@ -100,6 +100,7 @@ pub fn stream_spec_linked(
                 match shell {
                     Ok(s) => Ok((conn, s, runs_command, withheld)),
                     Err(e) => {
+                        note_refused(&b, &conn, runs_command, &e);
                         b.failed(&e);
                         Err(io::Error::other(open_failed(runs_command, &e)))
                     }
@@ -164,8 +165,16 @@ fn into_stream(
         link.clone(),
         shells.clone(),
     ));
-    link.set_up_counted(&conn, rt.clone(), shells, withheld, Some(broker), timeline);
+    link.set_up_counted(
+        &conn,
+        rt.clone(),
+        shells,
+        withheld,
+        Some(broker.clone()),
+        timeline,
+    );
     drop(conn); // the control holds this tab's strong reference
+    let sent = Arc::new(AtomicBool::new(false));
     Stream {
         reader: Box::new(ShellRead {
             rx: reader,
@@ -175,10 +184,14 @@ fn into_stream(
             cur: Bytes::new(),
             exit: None,
             command,
+            broker,
+            opened: Instant::now(),
+            sent: sent.clone(),
         }),
         writer: Box::new(ShellWrite {
             tx: writer,
             rt: rt.clone(),
+            sent,
         }),
         control: ctl,
         banner: Some(banner),
@@ -319,6 +332,7 @@ pub fn stream_spec_shared(
                 }
                 Some(Err(e)) => {
                     unreserve(&shells);
+                    note_refused(&broker, &conn, runs_command, &e);
                     drop(conn);
                     broker.failed(&e);
                     return Err(io::Error::other(open_failed(runs_command, &e)));
@@ -442,6 +456,35 @@ fn open_failed(command: bool, e: &myxterm_ssh::Error) -> String {
     }
 }
 
+/// A login shell that the server ends sooner than this, with nothing sent to it, was never a terminal for this account
+/// (BUG-313): `internal-sftp` and `nologin` answer at once and read nothing. Who leaves with `exit` or Ctrl+D has typed;
+/// the time keeps out shells that a server ends later for a reason of its own (idle, a slow login script).
+const SHELL_GONE_WITHIN: Duration = Duration::from_secs(5);
+
+/// Whether a shell that the server ended was never a terminal. `sent`: something was sent to it.
+fn never_a_terminal(command: bool, sent: bool, after: Duration) -> bool {
+    !command && !sent && after < SHELL_GONE_WITHIN
+}
+
+/// Says that the account has no terminal, and offers its files. It opens nothing, and the connection ends as always.
+fn note_no_terminal(b: &UiBroker) {
+    b.note_with(
+        NoteLevel::Info,
+        "This account seems to have no terminal. Its files may still open.",
+        Some(NoteAction::OpenFiles),
+    );
+}
+
+/// [`note_no_terminal`], when the server refused the login shell or its PTY on a connection that is still there.
+fn note_refused(b: &UiBroker, conn: &Connection, command: bool, e: &myxterm_ssh::Error) {
+    if !command
+        && matches!(e, myxterm_ssh::Error::RequestRefused(_))
+        && conn.transport_end().is_none()
+    {
+        note_no_terminal(b);
+    }
+}
+
 /// How the remote side ended, from its exit status.
 fn exit_reason(command: bool, status: u32) -> String {
     match (command, status) {
@@ -501,7 +544,7 @@ async fn open_shell(
 }
 
 /// "Connected to db (ssh-ed25519 SHA256:…, known host); signed in with publickey." Our text, from verified data.
-fn connected_line(conn: &Connection) -> String {
+pub(crate) fn connected_line(conn: &Connection) -> String {
     let Some(t) = conn.hops().last() else {
         return "Connected.".into();
     };
@@ -542,7 +585,7 @@ struct Ctl {
     /// Shells on this connection, across its tabs. This tab's slot was reserved before its channel opened
     /// ([`reserve`]) and is released once, on close or drop.
     shells: Arc<AtomicUsize>,
-    released: std::sync::atomic::AtomicBool,
+    released: AtomicBool,
 }
 
 impl Ctl {
@@ -562,7 +605,7 @@ impl Ctl {
             read_timeout: Mutex::new(None),
             link,
             shells,
-            released: std::sync::atomic::AtomicBool::new(false),
+            released: AtomicBool::new(false),
         }
     }
 
@@ -585,10 +628,10 @@ fn reserve(shells: &AtomicUsize, max: usize) -> bool {
 }
 
 /// Ends the link if connecting never completes.
-struct EndOnDrop(Option<EngineLink>);
+pub(crate) struct EndOnDrop(pub(crate) Option<EngineLink>);
 
 impl EndOnDrop {
-    fn disarm(mut self) {
+    pub(crate) fn disarm(mut self) {
         self.0 = None;
     }
 }
@@ -609,6 +652,13 @@ impl Drop for Ctl {
 }
 
 impl Ctl {
+    /// Whether the connection is still there (this tab holds it and its transport hasn't ended).
+    fn connected(&self) -> bool {
+        (self.conn.lock().unwrap_or_else(|p| p.into_inner()))
+            .as_ref()
+            .is_some_and(|c| c.transport_end().is_none())
+    }
+
     /// Why and how the transport ended, after the shell channel ended with no exit status and no EOF or CLOSE from
     /// the server (issue #327, Fable M8 and code review S10): the transport's end is what ended the channel, and it
     /// may be reported a moment later, so this waits up to [`TRANSPORT_END_WAIT`]. `None`: no end arrived in time;
@@ -623,12 +673,16 @@ impl Ctl {
             .rt
             .block_on(async { tokio::time::timeout(TRANSPORT_END_WAIT, fut).await })
             .ok()?;
-        let kind = match conn.transport_end() {
-            Some(TransportEnd::Lost) => EndKind::Lost,
-            Some(TransportEnd::ByServer) => EndKind::ClosedByPeer,
-            Some(TransportEnd::Other) | None => EndKind::Unknown,
-        };
-        Some((reason, kind))
+        Some((reason, end_kind(&conn)))
+    }
+}
+
+/// How the transport of `conn`, which has ended, ended.
+pub(crate) fn end_kind(conn: &Connection) -> EndKind {
+    match conn.transport_end() {
+        Some(TransportEnd::Lost) => EndKind::Lost,
+        Some(TransportEnd::ByServer) => EndKind::ClosedByPeer,
+        Some(TransportEnd::Other) | None => EndKind::Unknown,
     }
 }
 
@@ -670,9 +724,25 @@ struct ShellRead {
     ctl: Arc<Ctl>,
     close: watch::Receiver<bool>,
     cur: Bytes,
-    exit: Option<String>,
+    /// How the remote side ended, and whether it ended by itself (an exit status, not a signal).
+    exit: Option<(String, bool)>,
     /// The session's remote command runs instead of the login shell: the exit reason names it.
     command: bool,
+    broker: Arc<UiBroker>,
+    opened: Instant,
+    /// Something was sent to the shell: typed, pasted, or an answer of the terminal.
+    sent: Arc<AtomicBool>,
+}
+
+impl ShellRead {
+    /// The server ended the shell by itself: when that looks like an account with no terminal, the pane says so. What
+    /// the server printed doesn't count: it is in any language, and it is the server's word.
+    fn server_ended(&self) {
+        let sent = self.sent.load(Ordering::Acquire);
+        if never_a_terminal(self.command, sent, self.opened.elapsed()) && self.ctl.connected() {
+            note_no_terminal(&self.broker);
+        }
+    }
 }
 
 impl Read for ShellRead {
@@ -707,11 +777,11 @@ impl Read for ShellRead {
                 Got::TimedOut => return Err(ErrorKind::TimedOut.into()),
                 Got::Event(Some(ChannelEvent::Data(d) | ChannelEvent::Stderr(d))) => self.cur = d,
                 Got::Event(Some(ChannelEvent::ExitStatus(s))) => {
-                    self.exit = Some(exit_reason(self.command, s));
+                    self.exit = Some((exit_reason(self.command, s), true));
                 }
                 Got::Event(Some(ChannelEvent::ExitSignal { signal, .. })) => {
                     let what = if self.command { "command" } else { "shell" };
-                    self.exit = Some(format!("the remote {what} was killed by {signal}"));
+                    self.exit = Some((format!("the remote {what} was killed by {signal}"), false));
                 }
                 Got::Event(Some(ChannelEvent::Eof)) => {}
                 Got::Event(None) => {
@@ -724,13 +794,17 @@ impl Read for ShellRead {
                         // A limit of ours closed the channel: not the server, not the network.
                         return Err(ended(EndKind::Failed, format!("shell: {why}")));
                     }
-                    if let Some(e) = self.exit.take() {
+                    if let Some((e, by_itself)) = self.exit.take() {
+                        if by_itself {
+                            self.server_ended();
+                        }
                         return Err(ended(EndKind::Exited, e));
                     }
                     // Fable code review 2: the server sent EOF or CLOSE, so it ended the shell (`exit` on a device that
                     // sends no exit status, its idle timeout), even if it then closed the socket with no disconnect
                     // message. Never "lost".
                     if self.rx.peer_ended() {
+                        self.server_ended();
                         return Err(ended(EndKind::ClosedByPeer, "closed by the remote end"));
                     }
                     return Err(match self.ctl.transport_end() {
@@ -749,10 +823,13 @@ impl Read for ShellRead {
 struct ShellWrite {
     tx: Arc<ChannelWriter>,
     rt: Handle,
+    sent: Arc<AtomicBool>,
 }
 
 impl Write for ShellWrite {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        // Before it goes out: the shell may end on it at once.
+        self.sent.store(true, Ordering::Release);
         let tx = self.tx.clone();
         self.rt
             .block_on(async move { tx.write(buf).await })
@@ -762,6 +839,21 @@ impl Write for ShellWrite {
 
     fn flush(&mut self) -> io::Result<()> {
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod no_terminal_tests {
+    use super::*;
+
+    #[test]
+    fn only_an_untouched_login_shell_that_ends_at_once() {
+        let s = Duration::from_secs;
+        assert!(never_a_terminal(false, false, s(0)));
+        assert!(never_a_terminal(false, false, s(4)));
+        assert!(!never_a_terminal(false, false, s(5)));
+        assert!(!never_a_terminal(false, true, s(0)), "typed: a person left");
+        assert!(!never_a_terminal(true, false, s(0)), "a remote command");
     }
 }
 

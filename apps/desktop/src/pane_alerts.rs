@@ -299,7 +299,7 @@ impl Workspace {
             .and_then(|id| self.entry_by_id(id))
             .map(|e| e.name.clone())
             .unwrap_or_else(|| pane.view.read(cx).identity().default_title());
-        let prod = self.pane_is_prod(pane);
+        let prod = self.pane_is_prod(pane, cx);
         if !self.alerts.limiter.allow(id, Instant::now()) {
             return;
         }

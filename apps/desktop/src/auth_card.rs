@@ -2596,6 +2596,14 @@ mod ui_tests {
     const KEY: &str =
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIM8/1OxuVJfoJwfOegTJmVYKog1p11Ojnp0PmCJDhdF";
 
+    impl AuthPane {
+        /// The broker asks `card` now.
+        pub(crate) fn ask_for_test(&mut self, card: Card, cx: &mut Context<Self>) {
+            self.handle(Request::Card(card), cx);
+            cx.notify();
+        }
+    }
+
     /// The terminal view's part: holds the card pane over a focusable terminal.
     struct Term {
         pane: Entity<AuthPane>,

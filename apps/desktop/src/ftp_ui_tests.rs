@@ -286,7 +286,7 @@ impl Ui<'_> {
         let e = e.clone();
         let view = self.ws.update_in(self.cx, |ws, window, cx| {
             ws.open_entry(&e, false, window, cx);
-            let i = ws.files_tab_of(&e.id).expect("a files tab");
+            let i = ws.files_tab_of(&e, cx).expect("a files tab");
             match &ws.tabs[i] {
                 Tab::Commander(v) => v.clone(),
                 _ => unreachable!(),
@@ -599,7 +599,7 @@ fn plain_prod(cx: &mut TestAppContext, p: Proto) {
         // Not connected: closes at once. Connected: names its host first (UI_SPEC §5), idle or not.
         let asks = |ui: &mut Ui| {
             ui.ws.read_with(ui.cx, |ws, cx| {
-                let i = ws.files_tab_of(&e.id).unwrap();
+                let i = ws.files_tab_of(&e, cx).unwrap();
                 (ws.close_asks(&[i], cx), ws.close_sheet_text(&[i], cx))
             })
         };
@@ -888,7 +888,7 @@ fn close(cx: &mut TestAppContext, p: Proto) {
     ui.ready(&v);
     ui.ws.update(ui.cx, |ws, cx| {
         ws.confirm_close = false;
-        let i = ws.files_tab_of(&e.id).unwrap();
+        let i = ws.files_tab_of(&e, cx).unwrap();
         assert!(!ws.close_asks(&[i], cx), "idle: closes at once");
     });
     let big = mock.path("big.bin");
@@ -906,10 +906,10 @@ fn close(cx: &mut TestAppContext, p: Proto) {
     });
     ui.wait(&v, "running", |c| !c.transfers.active.is_empty());
     ui.ws.update_in(ui.cx, |ws, window, cx| {
-        let i = ws.files_tab_of(&e.id).unwrap();
+        let i = ws.files_tab_of(&e, cx).unwrap();
         assert!(ws.close_asks(&[i], cx));
         ws.request_close(vec![i], window, cx);
-        assert!(ws.pending_close.is_some() && ws.files_tab_of(&e.id).is_some());
+        assert!(ws.pending_close.is_some() && ws.files_tab_of(&e, cx).is_some());
         let s = ws.close_sheet_text(&[i], cx);
         assert!(s.tail.contains("stops part-way"), "{s:?}");
         assert_eq!(s.tail.matches("transfer").count(), 1, "named once: {s:?}");
@@ -949,7 +949,7 @@ fn focus(cx: &mut TestAppContext, p: Proto) {
         .update_in(ui.cx, |ws, window, cx| ws.open_many(&ids, window, cx));
     ui.cx.run_until_parked();
     let (o, saved) = ui.ws.read_with(ui.cx, |ws, cx| {
-        let i = ws.files_tab_of(&other.id).expect("a tab");
+        let i = ws.files_tab_of(&other, cx).expect("a tab");
         let Tab::Commander(o) = &ws.tabs[i] else {
             unreachable!()
         };
@@ -1001,7 +1001,8 @@ fn becomes_prod(cx: &mut TestAppContext, p: Proto) {
     });
     ui.cx.run_until_parked();
     v.read_with(ui.cx, |v, cx| {
-        assert!(v.is_prod() && v.title() == "renamed");
+        assert!(v.is_prod());
+        assert_eq!(v.title(), "files", "the new name is the new place's");
         assert_eq!(v.connection().read(cx).conn, Conn::Ready, "still connected");
         assert_eq!(v.label(), mock.label());
     });
@@ -1011,6 +1012,7 @@ fn becomes_prod(cx: &mut TestAppContext, p: Proto) {
         let c = v.connection().read(cx);
         assert_eq!(c.login_ask(), Some(&Ask::Plain), "PROD: asked again");
         assert_eq!(c.login().unwrap().target().host_port().1, 1);
+        assert_eq!(v.title(), "renamed");
     });
 }
 
@@ -2186,7 +2188,7 @@ fn s3_left_child(cx: &mut TestAppContext) {
     });
     assert!(ui.login(&v, |l| l.leftovers().all()[0].by_itself));
     ui.ws.update(ui.cx, |ws, cx| {
-        let i = ws.files_tab_of(&e.id).unwrap();
+        let i = ws.files_tab_of(&e, cx).unwrap();
         assert!(ws.close_asks(&[i], cx));
         for quit in [false, true] {
             ws.pending_quit = quit;
@@ -2429,4 +2431,329 @@ fn s3_stored_child(cx: &mut TestAppContext) {
     );
     assert!(ui.drawn("cmd-login-card") && !ui.login(&v, SignIn::holds_login));
     assert_eq!(mock.sent().len(), sent);
+}
+
+impl Ui<'_> {
+    /// Saves the edited session, as the editor does.
+    fn save(&mut self, e: &Entry) {
+        self.ws.update(self.cx, |ws, cx| {
+            (ws.store.as_mut().expect("store").update(e.clone())).expect("saved");
+            ws.rebind_open(cx);
+            ws.tabs_changed(cx);
+        });
+        self.cx.run_until_parked();
+    }
+
+    /// Opens the session as Enter does; the files tab in front then.
+    fn enter(&mut self, e: &Entry) -> Entity<CommanderView> {
+        self.ws.update_in(self.cx, |ws, window, cx| {
+            ws.open_entry(e, false, window, cx)
+        });
+        self.cx.run_until_parked();
+        self.ws
+            .read_with(self.cx, |ws, _| match &ws.tabs[ws.active_of(MAIN_STRIP)] {
+                Tab::Commander(v) => v.clone(),
+                _ => panic!("no files tab in front"),
+            })
+    }
+
+    /// Answers what a session of `mock` asks first, and signs in.
+    fn sign_in(&mut self, v: &Entity<CommanderView>, mock: &Server) {
+        let tls = match mock {
+            Server::Ftp(_) => false,
+            Server::Ftps(..) => true,
+            Server::S3(m, _) => m.opts.tls.is_some(),
+        };
+        if !tls {
+            self.click("login-plain-yes");
+        }
+        self.wait(v, "the password card", is_password);
+        self.type_password(mock.proto().secret());
+        if tls {
+            self.wait(v, "the certificate card", |c| {
+                matches!(c.login_ask(), Some(Ask::Certificate { .. }))
+            });
+            self.click("login-cert-trust");
+        }
+        self.ready(v);
+    }
+
+    /// Every lookup that brings the tab of session `e` to the front, or says that it is open: whether it finds `v`.
+    fn finds(&mut self, v: &Entity<CommanderView>, e: &Entry) -> [(&'static str, bool); 5] {
+        let id = &e.id;
+        self.ws.read_with(self.cx, |ws, cx| {
+            let is_v = |i: usize| matches!(&ws.tabs[i], Tab::Commander(of) if of == v);
+            let click = ws.tab_to_show(id, cx).is_some_and(|(i, _)| is_v(i));
+            [
+                ("Enter", ws.files_tab_of(e, cx).is_some_and(is_v)),
+                ("a single click", click),
+                ("the mark in the tree", ws.is_open(id, cx)),
+                ("the question of a team's session", ws.is_open_live(id, cx)),
+                (
+                    "Open all",
+                    ws.already_open(id, cx) != crate::cold::AlreadyOpen::No,
+                ),
+            ]
+        })
+    }
+}
+
+/// One detail of `e` changed at a time, each of them leading to other files.
+fn elsewhere(e: &Entry) -> Vec<(&'static str, Entry)> {
+    let with = |what, f: &dyn Fn(&mut Entry)| {
+        let mut e = e.clone();
+        e.name = "elsewhere".into();
+        f(&mut e);
+        (what, e)
+    };
+    let mut all = vec![
+        with("host", &|e| e.host = "files.example".into()),
+        with("port", &|e| e.port = Some(1)),
+        with("user", &|e| e.user = Some("somebody-else".into())),
+        with("kind", &|e| e.kind = Kind::Ssh),
+    ];
+    if e.kind == Kind::S3 {
+        all.extend([
+            with("region", &|e| e.s3.region = "eu-west-1".into()),
+            with("bucket", &|e| e.s3.bucket = Some("other".into())),
+            with("no bucket", &|e| e.s3.bucket = None),
+            with("security", &|e| {
+                e.s3.security = match e.s3.security {
+                    S3Security::Plain => S3Security::Https,
+                    S3Security::Https => S3Security::Plain,
+                }
+            }),
+        ]);
+    } else {
+        all.extend([
+            with("mode", &|e| {
+                e.ftp.mode = match e.ftp.mode {
+                    FtpMode::Plain => FtpMode::ExplicitTls,
+                    _ => FtpMode::Plain,
+                }
+            }),
+            with("anonymous", &|e| {
+                e.ftp.anonymous = true;
+                e.user = None;
+            }),
+        ]);
+    }
+    all
+}
+
+both!(
+    an_edited_session_never_shows_its_old_servers_files,
+    elsewhere_child,
+    s3_elsewhere_child,
+    moved_plain
+);
+
+both!(
+    a_moved_session_never_takes_prod_off_its_old_servers_files,
+    moved_prod_child,
+    s3_moved_prod_child,
+    moved_prod
+);
+
+/// Review R2 S1: a tab that is still at the PROD server its session was edited away from stays PROD, until its next
+/// connection, which is to where the session leads. A session that becomes PROD guards at once wherever it leads, and an
+/// edit at the same place counts both ways.
+fn moved_prod(cx: &mut TestAppContext, p: Proto) {
+    let (a, b) = (Server::plain(p), Server::plain(p));
+    a.put("old/a.txt", b"a");
+    let mut ui = ui(cx);
+    let e = ui.add(a.session("files", Some("prod")));
+    let v = ui.open(&e);
+    ui.click("login-plain-yes");
+    ui.click("login-plain-yes");
+    ui.type_password(p.secret());
+    ui.ready(&v);
+    let is = |ui: &mut Ui, prod: bool, when: &str| {
+        ui.ws.read_with(ui.cx, |ws, cx| {
+            let t = v.read(cx);
+            assert_eq!(t.is_prod(), prod, "{when}");
+            assert_eq!(t.asks_on_close(cx), prod, "{when}: the close question");
+            let c = t.connection().read(cx);
+            assert_eq!(c.is_prod(), prod, "{when}: deletes");
+            let env = ws.tab_env(&Tab::Commander(v.clone()), cx);
+            assert_eq!(env.as_deref() == Some("prod"), prod, "{when}: the strip");
+        });
+    };
+    let lab = |e: &Entry| Entry {
+        environment: Some("lab".into()),
+        ..e.clone()
+    };
+    is(&mut ui, true, "PROD");
+    ui.save(&lab(&e));
+    is(&mut ui, false, "the same server, now lab");
+    ui.save(&e);
+    is(&mut ui, true, "and back");
+    for (what, moved) in elsewhere(&e) {
+        for env in [None, Some("lab")] {
+            let moved = Entry {
+                environment: env.map(str::to_string),
+                ..moved.clone()
+            };
+            ui.save(&moved);
+            is(&mut ui, true, &format!("another {what}, {env:?}"));
+            ui.save(&moved);
+            is(&mut ui, true, &format!("another {what}, {env:?}, twice"));
+            ui.save(&e);
+        }
+        ui.save(&lab(&e));
+        ui.save(&moved);
+        is(&mut ui, true, &format!("another {what} that is PROD"));
+        ui.save(&lab(&e));
+        is(&mut ui, false, &format!("back from another {what}"));
+        ui.save(&e);
+    }
+
+    // Connecting anew: the question before an unencrypted connection is the one of a server that isn't PROD.
+    let moved = Entry {
+        id: e.id.clone(),
+        ..b.session("elsewhere", Some("lab"))
+    };
+    ui.save(&moved);
+    is(&mut ui, true, "until it connects anew");
+    let logins = a.logins();
+    ui.connect(&v);
+    ui.cx.run_until_parked();
+    v.read_with(ui.cx, |v, _| assert!(!v.is_prod(), "asks for the new one"));
+    ui.click("login-plain-yes");
+    ui.type_password(p.secret());
+    ui.ready(&v);
+    is(&mut ui, false, "at the new server");
+    assert_eq!(v.read_with(ui.cx, |v, _| v.title()), "elsewhere");
+    assert_eq!(a.logins(), logins, "nothing went to the old server");
+}
+
+both!(
+    /// The same for FTPS and for S3 over https.
+    an_edited_session_never_shows_its_old_servers_files_with_tls,
+    tls_elsewhere_child,
+    s3_tls_elsewhere_child,
+    moved_tls
+);
+
+fn moved_plain(cx: &mut TestAppContext, p: Proto) {
+    leads_elsewhere(cx, &Server::plain(p), &Server::plain(p));
+}
+
+fn moved_tls(cx: &mut TestAppContext, p: Proto) {
+    leads_elsewhere(cx, &Server::tls(p), &Server::tls(p));
+}
+
+/// BUG-314: a session edited to lead elsewhere isn't open in the tab that shows its old server's files, whichever way it
+/// is opened, and that tab keeps its name. What doesn't change where it leads changes neither.
+fn leads_elsewhere(cx: &mut TestAppContext, a: &Server, b: &Server) {
+    a.put("old.txt", b"old");
+    b.put("new.txt", b"new");
+    let mut ui = ui(cx);
+    let e = ui.add(a.session("files", None));
+    let old = ui.enter(&e);
+    ui.sign_in(&old, a);
+    ui.listed(&old, "old.txt");
+
+    let mut same = e.clone();
+    same.name = "renamed".into();
+    same.notes = Some("the archive".into());
+    same.environment = Some("lab".into());
+    same.favorite = true;
+    if e.kind == Kind::S3 {
+        same.s3.folder = Some("pub".into());
+    } else {
+        same.ftp.folder = Some("/pub".into());
+    }
+    ui.save(&same);
+    assert!(ui.finds(&old, &e).iter().all(|(_, found)| *found));
+    assert_eq!(ui.enter(&same), old);
+    assert_eq!(old.read_with(ui.cx, |v, _| v.title()), "renamed");
+    ui.save(&e);
+
+    let mut wrong = Vec::new();
+    for (what, moved) in elsewhere(&e) {
+        ui.save(&moved);
+        wrong.extend(
+            (ui.finds(&old, &moved).into_iter())
+                .filter(|(_, found)| *found)
+                .map(|(way, _)| format!("{what}: {way}")),
+        );
+        let title = old.read_with(ui.cx, |v, _| v.title());
+        if title != "files" {
+            wrong.push(format!("{what}: the tab is called {title}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    ui.save(&e);
+    assert!(ui.finds(&old, &e).iter().all(|(_, found)| *found));
+
+    let logins = a.logins();
+    let moved = Entry {
+        id: e.id.clone(),
+        ..b.session("elsewhere", None)
+    };
+    ui.save(&moved);
+    let new = ui.enter(&moved);
+    assert_ne!(new, old, "the old server's files under the new name");
+    ui.sign_in(&new, b);
+    ui.listed(&new, "new.txt");
+    assert_eq!(a.logins(), logins, "nothing went to the old server");
+    assert_eq!(ui.conn(&old), Conn::Ready, "and that tab goes on");
+    ui.ws.read_with(ui.cx, |ws, cx| {
+        assert_eq!(ws.tabs.len(), 3, "Hosts and both");
+        assert_eq!(new.read(cx).title(), "elsewhere");
+        assert_eq!(old.read(cx).title(), "files");
+    });
+    assert!(ui.finds(&new, &moved).iter().all(|(_, found)| *found));
+    assert_eq!(ui.enter(&moved), new);
+    // Its next connection is to where the session leads now, and so is its name from then on.
+    ui.connect(&old);
+    ui.cx.run_until_parked();
+    old.read_with(ui.cx, |v, cx| {
+        let target = v.connection().read(cx).login().expect("a login").target();
+        assert_eq!(target.host_port().1, b.port());
+        assert_eq!(v.title(), "elsewhere");
+    });
+}
+
+both!(
+    a_tab_that_never_connected_follows_its_session,
+    follows_child,
+    s3_follows_child,
+    follows
+);
+
+/// Nothing of the old place is in the tab: a mistyped address is corrected and opened again in the same tab.
+fn follows(cx: &mut TestAppContext, p: Proto) {
+    let mock = Server::plain(p);
+    mock.put("a.txt", b"a");
+    let mut ui = ui(cx);
+    let right = mock.session("files", None);
+    // Nobody listens there any more.
+    let gone = std::net::TcpListener::bind("127.0.0.1:0").expect("a port");
+    let port = gone.local_addr().expect("an address").port();
+    drop(gone);
+    let wrong = ui.add(Entry {
+        port: Some(port),
+        ..right.clone()
+    });
+    let v = ui.enter(&wrong);
+    ui.click("login-plain-yes");
+    ui.wait(&v, "the password card", is_password);
+    ui.type_password(p.secret());
+    ui.wait(&v, "failed", |c| matches!(c.conn, Conn::Unavailable(_)));
+    let right = Entry {
+        id: wrong.id.clone(),
+        name: "corrected".into(),
+        ..right
+    };
+    ui.save(&right);
+    assert!(ui.finds(&v, &right).iter().all(|(_, found)| *found));
+    assert_eq!(ui.enter(&right), v);
+    ui.sign_in(&v, &mock);
+    ui.listed(&v, "a.txt");
+    ui.ws.read_with(ui.cx, |ws, cx| {
+        assert_eq!(ws.tabs.len(), 2);
+        assert_eq!(v.read(cx).title(), "corrected");
+    });
 }

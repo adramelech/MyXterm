@@ -11,3 +11,10 @@ slow-timeout = { period = "60s", terminate-after = 10 }
 [[profile.default.overrides]]
 filter = 'package(myxterm-x-launch)'
 slow-timeout = { period = "30s", terminate-after = 4 }
+
+# Without an sftp-server on the machine these end well and have shown nothing: their output says so, and is always printed.
+# (Windows never has one: they are ignored there and count as skipped.)
+[[profile.default.overrides]]
+platform = 'cfg(target_os = "linux")'
+filter = 'package(myxterm-desktop) & test(/^workspace::ssh_files::/) | package(myxterm-sshterm) & binary(files) & test(/files_only|a_normal_end_offers|without_a_terminal/)'
+success-output = "final"

@@ -676,6 +676,12 @@ src = "The others don't have your ssh config. Write the way into the session as 
 tgt = "其他人没有您的 ssh 配置。请将该路径作为跳板机写入会话，然后再发布。"
 draft = "machine"
 
+[msg.052d05f9fe2d78d1]
+ctx = "session field"
+src = "Open as"
+tgt = "打开为"
+draft = "machine"
+
 [msg.05484649a6a17e1a]
 ctx = "palette search words"
 src = "tailnet vpn network machines"
@@ -729,6 +735,12 @@ draft = "machine"
 src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it."
 src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
 tgt_other = "未保留：{n} 个使用跳板机或密钥文件的未保存连接。要保留，请将其保存为会话。"
+draft = "machine"
+
+[msg.059b3d13ce6ba236]
+src_one = "{n} opens files only: it gets a tab that waits for Connect."
+src_other = "{n} open files only: each gets a tab that waits for Connect."
+tgt_other = "{n} 个仅打开文件：各有一个等待“连接”的标签页。"
 draft = "machine"
 
 [msg.059bcc539d41a6db]
@@ -1505,11 +1517,6 @@ draft = "machine"
 src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
 tgt_other = "过去 5 分钟内已批准 {n} 条"
-draft = "machine"
-
-[msg.0c32627a7f010b68]
-src = "Hide Others"
-tgt = "隐藏其他"
 draft = "machine"
 
 [msg.0c3e56dd93a63ee8]
@@ -4434,6 +4441,11 @@ src = "last try {time}: stopped at the server's key"
 tgt = "上次尝试 {time}：在服务器密钥处停止"
 draft = "machine"
 
+[msg.241e889612aa2a85]
+src = "this tab has no files to open"
+tgt = "此标签页没有可打开的文件"
+draft = "machine"
+
 [msg.2426981ee0068d04]
 src_one = "Delete {n} item in all"
 src_other = "Delete {n} items in all"
@@ -5100,6 +5112,12 @@ draft = "machine"
 [msg.297d2503f41a4519]
 src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
 tgt = "MyXterm 用于校验的主机密钥，来自 {path}。连接时，已更改的密钥一律会被拒绝。要接受新密钥，请在该连接的卡片上使用“替换密钥…”。"
+draft = "machine"
+
+[msg.297e56ec400313b7]
+ctx = "app menu"
+src = "Hide MyXterm"
+tgt = "隐藏 MyXterm"
 draft = "machine"
 
 [msg.2983586dd778b5d3]
@@ -7855,6 +7873,12 @@ src = "The session changed while this was open. Check it again."
 tgt = "此窗口打开期间会话已更改。请重新检查。"
 draft = "machine"
 
+[msg.40915ef8b954ead0]
+ctx = "session editor"
+src = "Open as"
+tgt = "打开为"
+draft = "machine"
+
 [msg.409d89d1befd77f9]
 ctx = "key tag"
 src = "NO PASSPHRASE"
@@ -8387,6 +8411,11 @@ src = "Check now"
 tgt = "立即检查"
 draft = "machine"
 
+[msg.4516fb03d6d33915]
+src = "This account seems to have no terminal. Its files may still open."
+tgt = "此账户似乎没有终端，但其文件也许仍可打开。"
+draft = "machine"
+
 [msg.451940ae424c36d0]
 ctx = "session icon"
 src = "Firewall"
@@ -8688,6 +8717,12 @@ draft = "machine"
 [msg.4737c0b2a6f8b3f4]
 src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
 tgt = "服务器不接受此用户名使用空密码。该账户可能有密码，或者用户名有误。请重新连接并输入。"
+draft = "machine"
+
+[msg.4744264ab234c107]
+ctx = "session editor"
+src = "Files only"
+tgt = "仅文件"
 draft = "machine"
 
 [msg.4744e395f6e967fb]
@@ -9573,6 +9608,13 @@ draft = "machine"
 [msg.4d4d8c4143a4ef1f]
 src = "No differences in the items shown."
 tgt = "显示的项目没有差异。"
+draft = "machine"
+
+[msg.4d5209eba50c0632]
+ctx = "restore bar"
+src_one = "{n} opening files only"
+src_other = "{n} opening files only"
+tgt_other = "{n} 个仅打开文件"
 draft = "machine"
 
 [msg.4d635c70bdc085d9]
@@ -11930,6 +11972,11 @@ draft = "machine"
 [msg.60e0d000f5af7c13]
 src = "The terminal is on a different host"
 tgt = "终端位于另一台主机"
+draft = "machine"
+
+[msg.60f6b205c2c0e50a]
+src = "Open files"
+tgt = "打开文件"
 draft = "machine"
 
 [msg.610457fb92f8f0a3]
@@ -16671,6 +16718,12 @@ draft = "machine"
 [msg.8830e7bfff9d52aa]
 src = "A backup of your settings is made first. Nothing was written so far."
 tgt = "会先备份您的设置。到目前为止尚未写入任何内容。"
+draft = "machine"
+
+[msg.8836e003fdc39eae]
+ctx = "app menu"
+src = "Hide Others"
+tgt = "隐藏其他"
 draft = "machine"
 
 [msg.8839d4b128dd0c12]
@@ -22552,6 +22605,11 @@ src = "{keys} belongs to the program in the terminal: shells and editors need it
 tgt = "{keys} 属于终端中的程序：Shell 和编辑器需要它。"
 draft = "machine"
 
+[msg.b896d1ff8e7d2f6b]
+src = "The session was changed and leads somewhere else now: open its files from the session tree."
+tgt = "会话已被修改，现在指向别处：请从会话树中打开其文件。"
+draft = "machine"
+
 [msg.b89d8e193a413f10]
 src = "Not opened: {names} (the address isn't valid; edit the session)."
 tgt = "未打开：{names}（地址无效；请编辑会话）。"
@@ -22816,6 +22874,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Power (UPS, PDU)"
 tgt = "电源（UPS、PDU）"
+draft = "machine"
+
+[msg.bb0b253314870ec8]
+src = "Uses the sign-in of this tab; it doesn't ask again"
+tgt = "使用此标签页的登录，不会再次询问"
 draft = "machine"
 
 [msg.bb0daf11d72bab0c]
@@ -23761,6 +23824,11 @@ src = "The servers couldn't start: {m}"
 tgt = "服务器无法启动：{m}"
 draft = "machine"
 
+[msg.c21125bef1cdca12]
+src = "opening files without a terminal needs the built-in SSH engine here: turn it on in the session's Advanced SSH"
+tgt = "在此系统上，不带终端打开文件需要内置 SSH 引擎：请在会话的高级 SSH 中启用"
+draft = "machine"
+
 [msg.c22813fae2a7f00e]
 src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
 tgt = "该消息超出 MyXterm 的显示长度，因此无法在此接受。请改用系统应用打开该会话。"
@@ -24382,6 +24450,11 @@ draft = "machine"
 [msg.c6c877b80e91485c]
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
 tgt = "“从不”只停止自动开始：窗格 › 开始或停止记录日志 仍然可用，并使用下方的设置。"
+draft = "machine"
+
+[msg.c6ca2d00729019a5]
+src = "Opening the files…"
+tgt = "正在打开文件…"
 draft = "machine"
 
 [msg.c6d8de59e633fdeb]
@@ -25556,6 +25629,11 @@ src = "Folder"
 tgt = "文件夹"
 draft = "machine"
 
+[msg.d00fbdb2438adacd]
+src = "This session opens files only, in a Commander tab of its own, never in a terminal pane: open it from the tree"
+tgt = "此会话仅打开文件，在独立的 Commander 标签页中打开，不会在终端窗格中打开：请从会话树中打开"
+draft = "machine"
+
 [msg.d01e17a5e72bb4c8]
 src = "High contrast never tints the background."
 tgt = "高对比度下从不为背景着色。"
@@ -26309,11 +26387,6 @@ src = "Give the team and yourself a name."
 tgt = "请填写团队名称和您的姓名。"
 draft = "machine"
 
-[msg.d540937f5fe665eb]
-src = "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
-tgt = "FTP 和 S3 会话在自己的 Commander 标签页中打开，从不在终端窗格中打开：请从树中打开"
-draft = "machine"
-
 [msg.d546c0d481f8799b]
 src = "Choose a folder first."
 tgt = "请先选择文件夹。"
@@ -26716,11 +26789,6 @@ draft = "machine"
 [msg.d8aaf2c9814e0bfe]
 src = "Vendor values follow each vendor's console documentation."
 tgt = "厂商数值请参考各厂商的控制台文档。"
-draft = "machine"
-
-[msg.d8d8402ae0043435]
-src = "Hide MyXterm"
-tgt = "隐藏 MyXterm"
 draft = "machine"
 
 [msg.d908c9c0d671c7de]
@@ -27582,6 +27650,11 @@ src = "Memory: {used} of {total} used"
 tgt = "内存：已用 {used}，共 {total}"
 draft = "machine"
 
+[msg.e0092cd54cf5942a]
+src = "Its files open in the Commander, without a terminal: for accounts that may only transfer files. The startup command and forwarded ports aren't used."
+tgt = "文件在 Commander 中打开，不带终端：适用于只能传输文件的账户。不使用启动命令和端口转发。"
+draft = "machine"
+
 [msg.e00cf86e8652872a]
 src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
@@ -27955,6 +28028,12 @@ src = "Your ssh config changes {name}: it leads to {host}."
 tgt = "您的 ssh 配置更改了 {name}：它指向 {host}。"
 draft = "machine"
 
+[msg.e2e549aae6e30210]
+ctx = "session editor"
+src = "Terminal"
+tgt = "终端"
+draft = "machine"
+
 [msg.e2e64a82dd59d6fa]
 src = "Nothing is sent until you press Start."
 tgt = "在您点击“启动”之前，不会发送任何内容。"
@@ -28316,6 +28395,12 @@ draft = "machine"
 [msg.e59d74cd9e944e70]
 src = "Its extended attributes can't all be kept."
 tgt = "其扩展属性无法全部保留。"
+draft = "machine"
+
+[msg.e59f60916b4ef705]
+ctx = "session menu"
+src = "Open files only"
+tgt = "仅打开文件"
 draft = "machine"
 
 [msg.e59fcbaefcd4e323]
@@ -31681,6 +31766,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Stop"
 tgt = "停止"
+draft = "machine"
+
+[msg.ff52c46be71f07b9]
+src = "Select a saved SSH session first"
+tgt = "请先选择一个已保存的 SSH 会话"
 draft = "machine"
 
 [msg.ff539b44ce28f502]

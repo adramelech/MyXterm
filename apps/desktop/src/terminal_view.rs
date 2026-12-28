@@ -521,6 +521,8 @@ pub enum TerminalEvent {
     TakenBack,
     /// "Reconnect" on a note of a live pane: end this connection and make it again, as its menu and bar would.
     ReconnectLive,
+    /// "Open files" on the note that the account has no terminal (BUG-313): its files, on a connection of their own.
+    OpenFiles,
     /// "Duplicate as new tab" on the reconnect bar.
     DuplicateRequested,
     /// "Edit session…" on the failure card.
@@ -1164,6 +1166,11 @@ pub(crate) fn prod_ctrl_note(paste: bool) -> StripNote {
 const MAX_NOTES: usize = 4;
 
 /// Adds a note: an identical one isn't repeated, and the oldest goes beyond [`MAX_NOTES`].
+/// The engine's words for it, in the language of the app.
+fn no_terminal_text() -> &'static str {
+    myxterm_l10n::tr!("This account seems to have no terminal. Its files may still open.")
+}
+
 fn push_note(notes: &mut Vec<Note>, n: Note) {
     if notes.contains(&n) {
         return;
@@ -1734,6 +1741,9 @@ impl TerminalView {
             AuthEvent::Note(n) => {
                 // The card once per session; later tabs of it get the plain note.
                 let mut n = n.clone();
+                if n.action == Some(NoteAction::OpenFiles) {
+                    n.text = no_terminal_text().into();
+                }
                 if n.action == Some(NoteAction::GetXServer) {
                     n.action = None;
                     if this.offer_x_server(cx) {
@@ -2300,7 +2310,13 @@ impl TerminalView {
         if matches!(self.auto, crate::auto_reconnect::Auto::Waiting { .. }) {
             v.push(self.stop_focus.clone());
         }
-        v.extend(self.bar_focus.iter().cloned());
+        // A files-only tab has no "Duplicate".
+        let skip = self.carries_files().then_some(1);
+        v.extend(
+            (self.bar_focus.iter().enumerate())
+                .filter(|(i, _)| Some(*i) != skip)
+                .map(|(_, h)| h.clone()),
+        );
         if self.failed_step().is_some() {
             v.push(self.details_focus.clone());
         }
@@ -2392,7 +2408,7 @@ impl TerminalView {
         cx: &mut Context<Self>,
     ) -> Press {
         let now = std::time::Instant::now();
-        let bar_key = matches!(key, "r" | "n" | "enter");
+        let bar_key = matches!(key, "r" | "enter") || (key == "n" && !self.carries_files());
         let armed = self.link.armed().is_some();
         let admitted = !held && bar_key && self.bar_guard.admits(now, armed);
         self.bar_guard.typed(now);
@@ -2406,6 +2422,9 @@ impl TerminalView {
         }
         if !bar_key {
             self.link.disarm();
+        }
+        if key == "n" && !bar_key {
+            return Press::Ignored;
         }
         let p = self.link.key_with(key, shift);
         self.apply_press(p, cx);
@@ -2998,6 +3017,14 @@ impl TerminalView {
         self.drop_for_test(cx);
     }
 
+    /// Tests: a question of the sign-in comes up in the pane now.
+    #[cfg(test)]
+    pub(crate) fn ask_for_test(&mut self, card: myxterm_sshterm::Card, cx: &mut Context<Self>) {
+        let auth = self.auth.clone().expect("an SSH pane");
+        auth.update(cx, |a, cx| a.ask_for_test(card, cx));
+        cx.notify();
+    }
+
     /// Tests: the connection drops as it does when the transport fails ("Connection lost"), without a real one.
     #[cfg(test)]
     pub(crate) fn drop_for_test(&mut self, cx: &mut Context<Self>) {
@@ -3010,6 +3037,17 @@ impl TerminalView {
 
     pub fn exited(&self) -> bool {
         self.exited
+    }
+
+    /// This is the sign-in and the connection of a files-only tab, drawn inside it (SFTP-110): no pane of a split, and
+    /// there is no terminal to copy or to send files to.
+    pub(crate) fn carries_files(&self) -> bool {
+        matches!(&self.identity, Identity::Ssh(t) if t.files.is_some())
+    }
+
+    /// What its notes say, for the files-only tab that hides it once the files are there.
+    pub(crate) fn note_texts(&self) -> Vec<String> {
+        self.notes.iter().map(|n| n.text.clone()).collect()
     }
 
     /// Whether this pane is ADMIN (issue #360): a local shell whose own token was elevated (or unreadable) when it
@@ -5392,6 +5430,10 @@ impl TerminalView {
             cx.emit(TerminalEvent::ReconnectLive);
             return;
         }
+        if n.action == Some(NoteAction::OpenFiles) {
+            cx.emit(TerminalEvent::OpenFiles);
+            return;
+        }
         let Some(NoteAction::StartXQuartz) = n.action else {
             return;
         };
@@ -5495,6 +5537,19 @@ impl TerminalView {
                                 "note-reconnect",
                                 myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
                             ))
+                            .flex_none()
+                            .on_click(cx.listener(
+                                move |this, _, window, cx| this.note_action(i, window, cx),
+                            )),
+                        )
+                    })
+                    .when(n.action == Some(NoteAction::OpenFiles), |d| {
+                        d.child(
+                            crate::workspace::focusable_flat(Self::strip_button(
+                                "note-open-files",
+                                myxterm_l10n::tr!("Open files"),
+                            ))
+                            .debug_selector(|| "note-open-files".into())
                             .flex_none()
                             .on_click(cx.listener(
                                 move |this, _, window, cx| this.note_action(i, window, cx),
@@ -6309,7 +6364,7 @@ impl TerminalView {
             (legacy, lan)
         };
         // A serial port can only be open once: no split buttons on a serial pane.
-        let can_split = !matches!(self.identity, Identity::Serial { .. });
+        let can_split = !matches!(self.identity, Identity::Serial { .. }) && !self.carries_files();
         div()
             .flex()
             .flex_col()
@@ -6733,7 +6788,7 @@ impl TerminalView {
                                 ),
                         )
                     })
-                    .when(fit.close, |d| {
+                    .when(fit.close && !self.carries_files(), |d| {
                         d.child(
                             div()
                                 .flex()
@@ -8011,14 +8066,16 @@ impl TerminalView {
                 &self.bar_focus[0],
                 cx,
             ))
-            .child(button(
-                "rc-duplicate",
-                myxterm_l10n::tr!("Duplicate as new tab"),
-                "N",
-                Ask::Duplicate,
-                &self.bar_focus[1],
-                cx,
-            ))
+            .children((!self.carries_files()).then(|| {
+                button(
+                    "rc-duplicate",
+                    myxterm_l10n::tr!("Duplicate as new tab"),
+                    "N",
+                    Ask::Duplicate,
+                    &self.bar_focus[1],
+                    cx,
+                )
+            }))
             .child(button(
                 "rc-close",
                 myxterm_l10n::tr!(ctx = "reconnect bar", "Close"),

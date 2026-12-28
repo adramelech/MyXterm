@@ -106,6 +106,7 @@ const ELSEWHERE: &[(&str, usize, &str)] = &[
     ("crates/zmodem/src/sink.rs", 1, "macOS only"),
     ("apps/desktop/src/rdp_files.rs", 2, "macOS only"),
     ("apps/desktop/src/about.rs", 1, "macOS only"),
+    ("apps/desktop/src/connect.rs", 1, "macOS, Linux (ssh -V)"),
     ("apps/desktop/src/shell_idle.rs", 1, "macOS only"),
     (
         "apps/desktop/src/platform.rs",

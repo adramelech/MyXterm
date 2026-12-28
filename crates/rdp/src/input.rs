@@ -274,6 +274,9 @@ pub struct Keyboard {
     /// Shift, Ctrl and Alt keys pressed while it was held ([`RAW_MODS`]): the platform doesn't know of them, also after
     /// the Windows key is up again.
     raw_mods: u8,
+    /// The Cmd key held now was used on this computer (Cmd+H, Cmd+Tab): the remote hears no more of it until it is
+    /// pressed again ([`Self::kept_here`]).
+    here: bool,
 }
 
 impl Keyboard {
@@ -315,10 +318,26 @@ impl Keyboard {
 
     /// The local modifiers changed (GPUI `ModifiersChangedEvent`).
     pub fn modifiers_changed(&mut self, m: Mods) -> Vec<Command> {
-        let m = self.with_raw(m);
+        let mut m = self.with_raw(m);
+        if m.platform {
+            m.platform = !self.here;
+        } else {
+            self.here = false;
+        }
         self.local = m;
         let mut out = Vec::new();
         self.sync(m, &mut out);
+        out
+    }
+
+    /// A shortcut of this computer was pressed, or the keyboard came here with Cmd already held: the remote must not take
+    /// Cmd's release for a lone press, which opens the Start menu (APP-125). A chord that follows still brings it back.
+    pub fn kept_here(&mut self) -> Vec<Command> {
+        let mut out = Vec::new();
+        self.here = true;
+        self.mask_win(&mut out);
+        self.local.platform = false;
+        Self::set(&mut out, &mut self.remote.platform, false, LWIN);
         out
     }
 
@@ -963,6 +982,33 @@ mod tests {
             keys(&k.key_down("right", None, shift)),
             vec![(0xE04D, true), (0xE04D, false)]
         );
+    }
+
+    /// BUG-316: Cmd+H and Cmd+M belong to this Mac. The Cmd let go after them opened the Start menu over there.
+    #[test]
+    fn a_shortcut_of_this_computer_is_no_lone_windows_key() {
+        let mut k = Keyboard::new();
+        let cmd = Mods {
+            platform: true,
+            ..Mods::default()
+        };
+        let quiet = [(LCTRL, true), (LCTRL, false), (LWIN, false)];
+        assert_eq!(keys(&k.modifiers_changed(cmd)), [(LWIN, true)]);
+        assert_eq!(keys(&k.kept_here()), quiet);
+        // Still held: nothing of it goes there, nor its release.
+        assert!(keys(&k.modifiers_changed(cmd)).is_empty());
+        assert!(keys(&k.modifiers_changed(Mods::default())).is_empty());
+        // The next lone press is the remote's again.
+        assert_eq!(keys(&k.modifiers_changed(cmd)), [(LWIN, true)]);
+        assert_eq!(keys(&k.modifiers_changed(Mods::default())), [(LWIN, false)]);
+        // The keyboard came here with Cmd held (Cmd+Tab): a chord still works, a release alone says nothing.
+        assert!(keys(&k.kept_here()).is_empty());
+        assert!(keys(&k.modifiers_changed(cmd)).is_empty());
+        let out = keys(&k.key_down("r", Some("r"), cmd));
+        assert_eq!(out.first(), Some(&(LWIN, true)));
+        assert!(out.len() >= 3, "{out:?}");
+        k.modifiers_changed(Mods::default());
+        assert!(keys(&k.release_all()).is_empty(), "nothing is left held");
     }
 
     #[test]

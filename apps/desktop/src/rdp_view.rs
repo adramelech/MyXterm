@@ -35,6 +35,7 @@ use crate::rdp_files::{Download, Next, Offer, OfferedFile, Sending};
 use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
+use crate::workspace::keeps_prod;
 use gpui::{
     App, Bounds, ClickEvent, Context, CursorStyle, ElementInputHandler, EntityInputHandler,
     EventEmitter, FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
@@ -1244,6 +1245,8 @@ pub struct Endpoint {
     pub user: String,
     /// The gateway on the way, and whether it gets the computer's password too.
     pub gateway: Option<(String, bool)>,
+    /// The SSH session on the way, by id.
+    pub tunnel: Option<String>,
 }
 
 impl Endpoint {
@@ -1258,6 +1261,7 @@ impl Endpoint {
             port: entry.port.unwrap_or(RDP_PORT),
             user: entry.user.as_deref().unwrap_or("").trim().to_lowercase(),
             gateway: (entry.desktop.gateway.as_ref()).map(|g| (g.address(), g.same_user)),
+            tunnel: entry.desktop.tunnel_via.clone(),
         }
     }
 }
@@ -1570,9 +1574,12 @@ impl RdpView {
     }
 
     /// The saved session was edited. The name and the environment follow at once; all else from the next attempt on,
-    /// so the settings of a running connection are the ones it was made with.
+    /// so the settings of a running connection are the ones it was made with. Neither does the environment of a session
+    /// that leads elsewhere take PROD off a running one ([`keeps_prod`]).
     pub fn set_entry(&mut self, entry: &Entry, cx: &mut Context<Self>) {
-        self.set_environment(entry.environment.clone(), cx);
+        if !keeps_prod(self.prod, || self.leads_there(Some(entry))) {
+            self.set_environment(entry.environment.clone(), cx);
+        }
         if self.entry.name != entry.name {
             self.entry.name = entry.name.clone();
             cx.notify();
@@ -1595,6 +1602,7 @@ impl RdpView {
         let Some(entry) = self.edited.take() else {
             return;
         };
+        self.set_environment(entry.environment.clone(), cx);
         let endpoint = Endpoint::of(&entry);
         if endpoint != self.endpoint {
             // What was typed for one computer or person is never sent to another.
@@ -1919,6 +1927,8 @@ impl RdpView {
             return true;
         }
         if os_reserved(k) {
+            let out = self.keyboard.kept_here();
+            self.send(&out);
             return false;
         }
         // Text goes through the OS text-input system: it knows the real characters, GPUI's keystroke may not
@@ -2682,6 +2692,9 @@ impl RdpView {
             self.captured = true;
             self.withdraw_after_copy = false;
             self.keyboard.begin_capture();
+            if cfg!(target_os = "macos") && window.modifiers().platform {
+                let _ = self.keyboard.kept_here(); // Cmd+Tab brought you here: that Cmd isn't the remote's.
+            }
             // The remote starts from what is held now (BUG-118).
             let out = self.keyboard.modifiers_changed(mods(&window.modifiers()));
             self.send(&out);
@@ -7319,6 +7332,36 @@ mod pane_ui_tests {
                 e.desktop.legacy_graphics = true;
                 v.set_entry(&e, cx);
                 assert!(v.legacy_graphics && !v.password.read(cx).is_empty());
+            });
+        });
+    }
+
+    /// BUG-315: a session edited to lead elsewhere took PROD off the tab that was still on the PROD computer. The new
+    /// computer is asked for without it.
+    #[gpui::test]
+    fn a_session_that_leads_elsewhere_takes_no_prod_off_a_running_connection(
+        cx: &mut TestAppContext,
+    ) {
+        let (rdp, _, cx) = connected(cx);
+        let mut e = cx.update(|_, cx| rdp.read(cx).entry.clone());
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, cx| {
+                for (env, prod) in [("prod", true), ("lab", false), ("prod", true)] {
+                    e.environment = Some(env.into());
+                    v.set_entry(&e, cx);
+                    assert_eq!(v.is_prod(), prod, "the same computer");
+                }
+                e.environment = Some("lab".into());
+                e.host = "192.0.2.99".into();
+                for _ in 0..2 {
+                    v.set_entry(&e, cx);
+                    assert!(v.is_prod());
+                    assert_eq!(v.environment().as_deref(), Some("prod"));
+                }
+                v.reconnect(cx);
+                assert_eq!(v.address(), "192.0.2.99:3389");
+                assert!(!v.is_prod());
+                assert_eq!(v.environment().as_deref(), Some("lab"));
             });
         });
     }
