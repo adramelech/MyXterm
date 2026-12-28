@@ -104,6 +104,7 @@ TEMPLATES = {
     "windterm-alternative": ("windterm-alternative", "windterm-alternative.html"),
     "electerm-alternative": ("electerm-alternative", "electerm-alternative.html"),
     "free": ("free", "free.html"),
+    "mac-app-store-edition": ("mac-app-store-edition", "mac-app-store-edition.html"),
     "mobaxterm-license-key": ("mobaxterm-license-key", "mobaxterm-license-key.html"),
     "securecrt-license-key": ("securecrt-license-key", "securecrt-license-key.html"),
     "xshell-license-key": ("xshell-license-key", "xshell-license-key.html"),
