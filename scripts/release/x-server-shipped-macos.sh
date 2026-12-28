@@ -7,10 +7,12 @@ dmg=${1:?usage: x-server-shipped-macos.sh <package.dmg> <arch>} arch=${2:?arm64 
 here=$(cd "$(dirname "$0")" && pwd)
 [[ "$(uname -m)" == "$arch" ]] || { echo "::error::the $arch package on a $(uname -m) runner"; exit 1; }
 work=$(mktemp -d)
+trap 'hdiutil detach -quiet "$work/dmg" 2> /dev/null || true; rm -rf "$work"' EXIT
 hdiutil attach -nobrowse -readonly -mountpoint "$work/dmg" "$dmg" > /dev/null
 ditto "$work/dmg/MyXterm.app" "$work/MyXterm.app"
 hdiutil detach "$work/dmg" > /dev/null
 app=$work/MyXterm.app
+: > "$work/MyXterm.portable"   # by hand on a Mac of one's own: its test files stay out of the real profile
 codesign --verify --deep --strict "$app"
 codesign -dvv "$app/Contents/MacOS/myxterm-xserver" 2>&1 | grep -E '^(Identifier|Authority|Signature|TeamIdentifier|CodeDirectory)' || true
 "$here/x-server-pair-macos.sh" "$app" "$arch"
