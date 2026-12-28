@@ -57,6 +57,8 @@ pub enum Note {
     PinsDamaged { line: usize },
     /// Another certificate is pinned already: never replaced from here.
     AlreadyPinned,
+    /// The user replaced the trusted certificate on the card that compared the two.
+    PinReplaced,
     /// `None`: there is no data folder.
     PinNotSaved { error: Option<String> },
     /// Nobody answered for a long time, so what was typed was wiped.
@@ -662,6 +664,13 @@ impl SignIn {
         self.worked = false;
         self.bucket = Some((name, false));
         Some(self.step(prod))
+    }
+
+    /// Whether the open question is a changed certificate that may be replaced: the session's own server, where the user
+    /// decides about certificates. S3 can be sent on to another host, which has no pin of its own.
+    pub fn can_replace(&self) -> bool {
+        matches!(&self.asked, Some(Ask::Changed { host, .. })
+            if self.target.can_pin() && host.eq_ignore_ascii_case(&self.target.host_port().0))
     }
 
     /// "Trust": pins the certificate the user read, and goes on. An existing pin is never replaced from here, nor is a
@@ -1554,6 +1563,35 @@ mod tests {
                 s.stopped(changed(&e)),
                 Step::Ask(Ask::Changed { before: true, .. })
             ));
+        }
+    }
+
+    /// Only the session's own server has a pin to replace, and only where the user decides about certificates.
+    #[test]
+    fn only_the_sessions_own_certificate_can_be_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        for e in entries() {
+            let mut s = signin(&e, dir.path());
+            s.begin(false);
+            s.typed(typed(), false);
+            assert!(!s.can_replace());
+            s.stopped(changed(&e));
+            assert!(s.can_replace());
+            s.cancel(Some(Note::PinReplaced));
+            assert!(!s.can_replace());
+        }
+        let [_, mut e] = entries();
+        for addressing in [S3Addressing::Path, S3Addressing::VirtualHost] {
+            e.s3.addressing = addressing;
+            let mut s = signin(&e, dir.path());
+            s.begin(false);
+            s.typed(typed(), false);
+            s.stopped(Stop::S3(S3Stop::CertificateChanged {
+                host: "other.example".into(),
+                pinned: [1; 32],
+                presented: info(),
+            }));
+            assert!(!s.can_replace());
         }
     }
 

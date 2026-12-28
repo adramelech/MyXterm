@@ -24,7 +24,7 @@ pub(crate) fn always_types(setting: bool, locked: bool) -> bool {
 pub(crate) struct HostKeyRule {
     /// Host (lower case) and SSH port of every PROD session's target and jumps. `None`: not known.
     prod: Option<HashSet<(String, u16)>>,
-    /// The same for the certificates of PROD desktops and the gateways in front of them.
+    /// The same for the certificates of PROD desktops, the gateways in front of them, and file servers.
     certificates: HashSet<(String, u16)>,
     always: bool,
 }
@@ -47,10 +47,25 @@ fn ssh_hosts(e: &Entry, out: &mut HashSet<(String, u16)>) {
     }
 }
 
-/// Where `e` checks a certificate: the server itself, and the Remote Desktop gateway in front of it.
+/// Where the certificate of `e` is pinned: the server itself, and the Remote Desktop gateway in front of it.
 fn certificate_hosts(e: &Entry, out: &mut HashSet<(String, u16)>) {
-    if e.kind != Kind::Rdp {
-        return;
+    match e.kind {
+        Kind::Rdp => {}
+        // The pin's own host and port, as the sign-in makes them.
+        Kind::Ftp | Kind::S3 => {
+            if let Ok(t) = myxterm_file_login::Target::of(e) {
+                let (host, port) = t.host_port();
+                out.insert(at(&host, port));
+            }
+            return;
+        }
+        Kind::Ssh
+        | Kind::Mosh
+        | Kind::Local
+        | Kind::Serial
+        | Kind::Telnet
+        | Kind::Vnc
+        | Kind::Web => return,
     }
     if !e.host.trim().is_empty() {
         out.insert(at(&e.host, e.port.unwrap_or(myxterm_sessions::RDP_PORT)));
@@ -212,6 +227,24 @@ mod tests {
             ("win1.lab.example", 22, false),
         ] {
             assert_eq!(rule.types(host, port), typed, "{host}:{port}");
+        }
+    }
+
+    /// A PROD file server is found under the host and port its certificate is pinned with.
+    #[test]
+    fn the_certificate_of_a_prod_file_server_is_prod() {
+        let mut ftp = session("a", "Files.lab.example", Some("prod"));
+        ftp.kind = Kind::Ftp;
+        let mut s3 = session("b", "s3.lab.example", Some("prod"));
+        s3.kind = Kind::S3;
+        s3.s3.service = myxterm_sessions::s3::S3Service::Custom;
+        s3.s3.region = "us-east-1".into();
+        s3.port = Some(9000);
+        let rule = HostKeyRule::new(Some(&[&ftp, &s3]), false);
+        for e in [&ftp, &s3] {
+            let (host, port) = myxterm_file_login::Target::of(e).unwrap().host_port();
+            assert!(rule.types_certificate(&host, port), "{host}:{port}");
+            assert!(!rule.types_certificate(&host, 1), "{host}");
         }
     }
 

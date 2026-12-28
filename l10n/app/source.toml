@@ -30326,7 +30326,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.f30f5eef9eb9ca88]
 kind = "safety"
 src = "The new certificate of {address} is trusted now. Press Connect."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
 
 [msg.f311962a4a46faae]
 kind = "plain"
