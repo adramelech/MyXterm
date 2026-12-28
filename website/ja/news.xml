@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-ja</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ja/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news"/>
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0.1 の次へ: 非常に古いサーバーでの RSA 鍵と、短くなるセッション一覧</title>
+    <id>tag:myxterm.org,2026-12-28:ja/news/after-1-0-1-old-servers-session-list</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ja/news/after-1-0-1-old-servers-session-list"/>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>MyXterm 1.0.1 の次のバージョンに向けた変更: OpenSSH 7.2 より古いサーバーでの RSA 鍵、セッション一覧のグループの折りたたみ、5 件の修正。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; の公開から 1 日後、次のバージョンに向けた最初の変更を取り込みました。その多くは、ご連絡くださった皆さまの声から生まれたものです。まだリリースには含まれておらず、最新版は引き続き 1.0.1 です。&lt;/p&gt;
+&lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;セッション一覧のグループを折りたためます。&lt;/strong&gt; サイドバーで「ローカル」「お気に入り」または &lt;code&gt;~/.ssh/config&lt;/code&gt; をクリックすると、そのグループが折りたたまれます。&lt;code&gt;~/.ssh/config&lt;/code&gt; が長い場合でも、自分のフォルダーがすぐ目に入ります。セッションの数は表示されたままで、フィルターは折りたたんだ中も検索し、次回の起動時にも状態が保たれます。コマンドパレットからも同じ操作ができます。見えないセッションは選択されなくなるため、Delete で誤って削除することはありません。作者は @bolausson さんです (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/508&quot;&gt;#508&lt;/a&gt;)。&lt;/p&gt;
+&lt;h2 id=&quot;修正&quot;&gt;修正&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;非常に古い SSH サーバーでの RSA 鍵&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/501&quot;&gt;#501&lt;/a&gt;)。OpenSSH 7.2 より前のサーバーは、どの署名を受け入れるかを伝えません。その場合、RSA 鍵での SHA-1 署名 (ssh-rsa) を許可していても、MyXterm の内蔵 SSH エンジンは SHA-256 で署名し、古いサーバーに鍵を拒否されていました。今後はこの設定が有効に働きます。SHA-1 は弱いため、既定ではオフで、セッションごとに設定します。鍵が拒否されたときは、メッセージがこの設定の名前を示します。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;押しても何も起きない更新ボタン&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/502&quot;&gt;#502&lt;/a&gt;)。Windows では、管理者として実行中の MyXterm は更新をインストールしません。ユーザーアカウント制御がオフの場合は、常にこの状態になります。更新ページがその理由を示し、ブラウザーでのダウンロードを案内するようになりました。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;キーボードの不具合 3 件&lt;/strong&gt;。@bolausson さんが発見し、修正しました (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/489&quot;&gt;#489&lt;/a&gt;)。通知の一覧を閉じると、入力が再びターミナルに届きます。「表示のみ」にしても「テキストを作成…」に書いた内容が残り、同じキーでペインのロックを解除できます。コピーモードの終了時に Esc を長く押しすぎても、プログラムには送られません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;改善&quot;&gt;改善&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;ネットワークスキャン&lt;/strong&gt;は、ARP テーブル (コンピューターが持つローカルネットワークの機器の一覧) を読み取れない場合、応答のない機器に ping で確認します。以前はそうした機器が結果から漏れていました。&lt;/p&gt;
+&lt;h2 id=&quot;未検証の項目&quot;&gt;未検証の項目&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;グループの折りたたみを手作業で試したのは Windows 11 だけです。Linux には自動テストがあり、macOS では試していません。&lt;/li&gt;
+&lt;li&gt;RSA の修正は実際の OpenSSH 6.8 で試しましたが、古いスイッチやルーターでは試していません。&lt;/li&gt;
+&lt;li&gt;更新ページ、ネットワークスキャン、キーボードについては、報告できる手作業での検証がまだありません。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;次のバージョンまでの対処&quot;&gt;次のバージョンまでの対処&lt;/h2&gt;
+&lt;p&gt;古いサーバーに RSA 鍵を拒否されていますか？ セッションを編集し、SSH の詳細設定で内蔵 SSH エンジンをオフにしてください。システムの OpenSSH が接続を行います。エラーがホスト鍵に関するものなら、&lt;a href=&quot;https://myxterm.org/ja/articles/ssh-no-matching-host-key-type-ssh-rsa&quot;&gt;「no matching host key type found」の記事&lt;/a&gt;に必要な設定行があります。&lt;/p&gt;
+&lt;p&gt;更新ボタンが反応しない場合は、&lt;a href=&quot;https://myxterm.org/ja/download&quot;&gt;ダウンロードページ&lt;/a&gt;から 1.0.1 を入手してください。最新のコードによるプレビュービルドは &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt; にあります。試用のためのもので、本番ホストには使わないでください。&lt;/p&gt;
+&lt;p&gt;MyXterm で接続できない古い機器をお持ちですか？ &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Issue を作成&lt;/a&gt;するか、&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; に投稿してください。通常は数時間から数日で修正します。&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0、安定版の新機能</title>
     <id>tag:myxterm.org,2026-12-27:ja/news/myxterm-1-0-0</id>

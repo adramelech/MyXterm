@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-zh-CN</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/zh-cn/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news"/>
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0.1 之后：老旧服务器上的 RSA 密钥，更短的会话列表</title>
+    <id>tag:myxterm.org,2026-12-28:zh-cn/news/after-1-0-1-old-servers-session-list</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news/after-1-0-1-old-servers-session-list"/>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>已为 MyXterm 1.0.1 之后的版本合并：RSA 密钥可用于早于 OpenSSH 7.2 的 SSH 服务器，会话列表的分组可以折叠，另有五处修复。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/zh-cn/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; 发布一天后，下一个版本的首批改动已经合并，其中大部分来自给我们写信的用户。它们还没有进入正式版本：目前最新的仍是 1.0.1。&lt;/p&gt;
+&lt;h2 id=&quot;新增&quot;&gt;新增&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;折叠会话列表的分组。&lt;/strong&gt; 在侧边栏点击“本地”、“收藏”或 &lt;code&gt;~/.ssh/config&lt;/code&gt;，该分组就会折叠。如果 &lt;code&gt;~/.ssh/config&lt;/code&gt; 很长，你自己的文件夹又能一眼看到了。会话数量仍然显示，筛选时也能找到折叠起来的会话，下次启动时会保持原样。命令面板中也有同样的命令：“折叠或展开…”。看不见的会话不再处于选中状态，因此按 Delete 不会误删它。作者：@bolausson（&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/508&quot;&gt;#508&lt;/a&gt;）。&lt;/p&gt;
+&lt;h2 id=&quot;修复&quot;&gt;修复&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;老旧 SSH 服务器上的 RSA 密钥&lt;/strong&gt;（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/501&quot;&gt;#501&lt;/a&gt;）。OpenSSH 7.2 之前的服务器不会说明自己接受哪些签名。这时 MyXterm 自己的 SSH 引擎会使用 SHA-256 签名，即使已经打开“使用我的 RSA 密钥的 SHA-1 签名（ssh-rsa）”也一样，于是旧服务器拒绝了密钥。现在这个开关在这种情况下也会生效。由于 SHA-1 强度较弱，它默认关闭，并且按会话设置。密钥被拒绝时，提示信息会指出这个开关。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;点了没有反应的更新按钮&lt;/strong&gt;（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/502&quot;&gt;#502&lt;/a&gt;）。在 Windows 上，MyXterm 以管理员身份运行时不会安装更新；如果关闭了用户账户控制，它就始终以管理员身份运行。现在“更新”页面会说明原因，并提供在浏览器中下载的选项。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;三个键盘问题&lt;/strong&gt;，由 @bolausson 发现并修复（&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/489&quot;&gt;#489&lt;/a&gt;）。关闭通知列表后，输入的内容会重新进入终端。“仅查看”会保留你在“撰写文本…”中写好的内容，再按同一个快捷键即可解锁窗格。退出复制模式时 Esc 按得过久，也不会再传给程序。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;改进&quot;&gt;改进&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;网络扫描&lt;/strong&gt;在无法读取 ARP 表（电脑保存的本地网络设备列表）时，会用 ping 询问没有响应的设备。以前这些设备会被漏掉。&lt;/p&gt;
+&lt;h2 id=&quot;尚未测试&quot;&gt;尚未测试&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;折叠分组只在 Windows 11 上手动试过。Linux 上有自动化测试，macOS 上没有试过。&lt;/li&gt;
+&lt;li&gt;RSA 的修复用真实的 OpenSSH 6.8 试过，没有用老旧的交换机或路由器试过。&lt;/li&gt;
+&lt;li&gt;更新页面、网络扫描和键盘方面的修复，目前还没有手动测试结果可以报告。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;在下一个版本之前&quot;&gt;在下一个版本之前&lt;/h2&gt;
+&lt;p&gt;老旧服务器现在就拒绝你的 RSA 密钥？请编辑会话，在“高级 SSH”中关闭内置 SSH 引擎，这样会由系统的 OpenSSH 建立连接。如果错误与主机密钥有关，请看我们关于&lt;a href=&quot;https://myxterm.org/zh-cn/articles/ssh-no-matching-host-key-type-ssh-rsa&quot;&gt;“no matching host key type found”&lt;/a&gt;的文章，里面有需要的配置行。&lt;/p&gt;
+&lt;p&gt;如果更新按钮没有反应，请从&lt;a href=&quot;https://myxterm.org/zh-cn/download&quot;&gt;下载页面&lt;/a&gt;获取 1.0.1。包含最新代码的预览版在 &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt; 上，仅供试用，不要用于生产主机。&lt;/p&gt;
+&lt;p&gt;你有 MyXterm 连不上的老设备吗？请&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;提交 issue&lt;/a&gt;，或在 &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; 中留言。我们通常在几小时到几天内修复。&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0 稳定版：新内容</title>
     <id>tag:myxterm.org,2026-12-27:zh-cn/news/myxterm-1-0-0</id>

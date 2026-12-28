@@ -665,6 +665,28 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Sessions sidebar"),
             ToggleSidebar
         ),
+        // The keyboard's way to a click on the header of a group in the sidebar.
+        p!(
+            "a-fold-local",
+            VIEW,
+            "sidebar",
+            tr!("Fold or unfold Local"),
+            FoldLocal
+        ),
+        p!(
+            "a-fold-favorites",
+            VIEW,
+            "sidebar",
+            tr!("Fold or unfold Favorites"),
+            FoldFavorites
+        ),
+        p!(
+            "a-fold-ssh-config",
+            VIEW,
+            "sidebar",
+            tr!("Fold or unfold ~/.ssh/config"),
+            FoldSshConfig
+        ),
         // Issue #448: the keyboard's way to what dragging the sidebar's edge does.
         p!(
             "a-sidebar-wider",

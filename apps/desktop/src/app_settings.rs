@@ -378,6 +378,9 @@ pub struct Settings {
     /// The Kubernetes contexts marked as production (CONT-001); one whose name says so needs no mark.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prod_clusters: Vec<String>,
+    /// Groups of the Sessions tree whose rows are folded away ([`crate::session_tree::Group::fold_id`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub folded_groups: Vec<String>,
     /// "Lock arrangement" (SESSION_TREE_R1 §2.3): no drag, cut/paste, rename or delete in the Sessions tree.
     #[serde(default)]
     pub lock_arrangement: bool,
@@ -866,6 +869,7 @@ impl Default for Settings {
             collapsed_folders: None,
             saved_searches: Vec::new(),
             prod_clusters: Vec::new(),
+            folded_groups: Vec::new(),
             lock_arrangement: false,
             show_ssh_config: true,
             rdp_client: RdpClient::Builtin,

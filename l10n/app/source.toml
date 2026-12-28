@@ -11226,6 +11226,11 @@ src_one = "Deletes the {n} copy with your changes; this can't be undone"
 src_other = "Deletes the {n} copies with your changes; this can't be undone"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.5a32f0d2f5a0bb1e]
+kind = "plain"
+src = "Fold or unfold Local"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.5a4da00f4b9808e8]
 kind = "plain"
 ctx = "reconnect bar"
@@ -11733,6 +11738,11 @@ files = ["apps/desktop/src/teams_words.rs"]
 kind = "safety"
 src = "Press again: {discard}"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.5f7ccbf1d988c69b]
+kind = "plain"
+src = "Fold or unfold ~/.ssh/config"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.5f7d2948512e3643]
 kind = "safety"
@@ -20630,6 +20640,11 @@ kind = "plain"
 ctx = "file dialog"
 src = "Use this image"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/term_settings.rs"]
+
+[msg.a8bc56e6dbdd7ae4]
+kind = "plain"
+src = "Fold or unfold Favorites"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a8d3b20e80ef67d5]
 kind = "plain"

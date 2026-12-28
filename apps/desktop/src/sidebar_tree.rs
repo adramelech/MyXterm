@@ -235,6 +235,8 @@ pub(super) struct TreeState {
     pub locked: bool,
     /// The `~/.ssh/config` group is in the tree (Settings → Hosts, issue #342).
     pub show_ssh_config: bool,
+    /// Groups of which only the header shows ([`Group::fold_id`]).
+    pub folded: Vec<String>,
 }
 
 impl TreeState {
@@ -280,6 +282,7 @@ impl TreeState {
             icon_pick: None,
             locked: settings.lock_arrangement,
             show_ssh_config: settings.show_ssh_config,
+            folded: settings.folded_groups.clone(),
         }
     }
 
@@ -369,6 +372,7 @@ impl Workspace {
                     new_folder_in: rows_key.4.as_deref(),
                     heading_of: rows_key.6.as_deref(),
                     ssh_config: self.tree.show_ssh_config,
+                    folded: &self.tree.folded,
                 },
             );
             self.tree.rows_of = Some(rows_key);
@@ -520,6 +524,36 @@ impl Workspace {
         self.tree.collapsed_gen += 1;
         self.tree.collapsed_saved = true;
         self.save_settings();
+    }
+
+    /// Folds the rows of group `g` away, or shows them again (a click on its header).
+    pub(super) fn fold_group(&mut self, g: Group, cx: &mut Context<Self>) {
+        let Some(id) = g.fold_id() else { return };
+        self.refresh_tree();
+        let shown = |r: &Row| matches!(r, Row::Group(x, _) if *x == g);
+        // By command: nothing is folded that nobody sees.
+        if self.filters() || !self.tree.rows.iter().any(shown) {
+            return;
+        }
+        let seen = self.cursor_visible();
+        let before = self.tree.folded.len();
+        self.tree.folded.retain(|f| f != id);
+        if self.tree.folded.len() == before {
+            self.tree.folded.push(id.to_string());
+        }
+        self.tree.collapsed_gen += 1;
+        // A row that is folded away isn't selected any more: Delete, F2 and Enter would act on what nobody sees.
+        self.tree.sel.clear();
+        if seen && !self.cursor_visible() {
+            self.set_cursor(None);
+        }
+        self.save_settings();
+        cx.notify();
+    }
+
+    /// Whether the filter field narrows the tree (`kind:` alone doesn't yet).
+    fn filters(&self) -> bool {
+        !Query::parse(&self.filter).is_empty()
     }
 
     fn toggle_folder(&mut self, path: &[String], subtree: bool, cx: &mut Context<Self>) {
@@ -1445,8 +1479,19 @@ impl Workspace {
                 .as_ref()
                 .and_then(DropTarget::highlight)
                 .is_some_and(<[String]>::is_empty);
+        // A filter shows its matches in a folded group, too: nothing to fold then.
+        let folds = g.fold_id().filter(|_| !self.filters());
+        let folded = folds.is_some_and(|id| self.tree.folded.iter().any(|f| f == id));
         div()
             .id(("group-row", i))
+            .debug_selector(move || format!("group-row-{}", g.fold_id().unwrap_or("saved")))
+            .when(folds.is_some(), |d| {
+                d.role(gpui::Role::Button)
+                    .aria_expanded(!folded)
+                    .cursor_pointer()
+                    .hover(|s| s.text_color(c(color::TEXT)))
+                    .on_click(cx.listener(move |ws, _, _, cx| ws.fold_group(g, cx)))
+            })
             .when(target, |d| {
                 d.bg(c(color::SELECTED))
                     .border_1()
@@ -1464,6 +1509,15 @@ impl Workspace {
             .text_size(px(size::TAG))
             .font_weight(FontWeight::MEDIUM)
             .text_color(c(color::TEXT_SECONDARY))
+            // The labels stay in one column: "Saved" has the space, without the arrow.
+            .child(div().size(px(12.0)).flex_none().when(folds.is_some(), |d| {
+                let arrow = if folded {
+                    "chevron-right"
+                } else {
+                    "chevron-down"
+                };
+                d.child(icon(arrow, 12.0, color::TEXT_TERTIARY))
+            }))
             .child(label)
             .when(g == Group::SshConfig, |d| {
                 d.child(icon("lock", 12.0, color::TEXT_TERTIARY))
@@ -4913,6 +4967,112 @@ mod folder_order_ui_tests {
             ws.refresh_tree();
             ws.row_of(&Key::Folder(vec![name.to_string()])).expect(name)
         })
+    }
+
+    #[test]
+    fn groups_fold_and_stay_folded() {
+        in_profile("workspace::sidebar_tree::folder_order_ui_tests::groups_fold_child");
+    }
+
+    /// A click on the header of ~/.ssh/config folds its hosts away, and the next start has it folded. What is
+    /// folded away isn't selected any more.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by groups_fold_and_stay_folded"]
+    fn groups_fold_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 1);
+        ws.update(cx, |ws, cx| {
+            ws.imported = (0..3)
+                .map(|i| Entry {
+                    id: format!("ssh:h{i}"),
+                    name: format!("h{i}"),
+                    host: "192.0.2.1".into(),
+                    ..Entry::default()
+                })
+                .collect();
+            ws.tree.imported_gen += 1;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        // Header shown, hosts shown.
+        let state = |cx: &mut VisualTestContext| {
+            ws.update(cx, |ws, _| {
+                ws.refresh_tree();
+                let n = |f: fn(&Row) -> bool| ws.tree.rows.iter().filter(|r| f(r)).count();
+                (
+                    n(|r| matches!(r, Row::Group(Group::SshConfig, 3))),
+                    n(|r| matches!(r, Row::SshConfig { .. })),
+                )
+            })
+        };
+        let saved = || crate::app_settings::load().0;
+        let click = |cx: &mut VisualTestContext| {
+            let b = cx.debug_bounds("group-row-ssh-config").expect("the header");
+            cx.simulate_click(b.center(), Modifiers::none());
+            cx.run_until_parked();
+        };
+        assert_eq!(state(cx), (1, 3));
+        click(cx);
+        assert_eq!(state(cx), (1, 0), "folded");
+        assert_eq!(saved().folded_groups, ["ssh-config"]);
+        ws.update(cx, |ws, cx| ws.set_filter("h1".into(), cx));
+        cx.run_until_parked();
+        let hits = ws.update(cx, |ws, _| {
+            ws.refresh_tree();
+            let hosts = ws
+                .tree
+                .rows
+                .iter()
+                .filter(|r| matches!(r, Row::SshConfig { .. }));
+            hosts.count()
+        });
+        assert_eq!(hits, 1, "found all the same");
+        ws.update(cx, |ws, cx| ws.set_filter(String::new(), cx));
+        cx.run_until_parked();
+        click(cx);
+        assert_eq!(state(cx), (1, 3), "unfolded");
+        cx.dispatch_action(crate::FoldSshConfig);
+        cx.run_until_parked();
+        assert_eq!(state(cx), (1, 0), "by command");
+        let next = cx.update(|_, cx| TreeState::new(&saved(), cx));
+        assert_eq!(next.folded, ["ssh-config"], "at the next start");
+
+        // Each command folds its own group, and only one that is shown.
+        cx.dispatch_action(crate::FoldFavorites);
+        cx.run_until_parked();
+        assert_eq!(saved().folded_groups, ["ssh-config"], "no favorites yet");
+        let id = ws.update(cx, |ws, cx| {
+            let id = ws.saved_entries()[0].id.clone();
+            ws.toggle_favorite(&id, cx);
+            ws.refresh_tree();
+            ws.set_cursor(Some(Key::Favorite(id.clone())));
+            assert!(ws.cursor_visible());
+            id
+        });
+        cx.dispatch_action(crate::FoldFavorites);
+        cx.run_until_parked();
+        assert_eq!(saved().folded_groups, ["ssh-config", "favorites"]);
+        let selected = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| (ws.selected.clone(), ws.tree.cursor.clone()))
+        };
+        assert_eq!(
+            selected(cx),
+            (None, None),
+            "a favorite that was folded away"
+        );
+        ws.update(cx, |ws, _| ws.set_cursor(Some(Key::Session(id.clone()))));
+        cx.dispatch_action(crate::FoldLocal);
+        cx.run_until_parked();
+        // The Mac App Store edition has no local terminals, so no such group.
+        let local: &[&str] = if crate::edition::STORE {
+            &[]
+        } else {
+            &["local"]
+        };
+        assert_eq!(
+            saved().folded_groups,
+            [&["ssh-config", "favorites"], local].concat()
+        );
+        assert_eq!(selected(cx).0, Some(id), "one that is still shown");
     }
 
     /// Drags folder `from` onto folder `onto`, to `part` of its height.

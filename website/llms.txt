@@ -234,6 +234,7 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bi
 
 ## News
 
+- [After MyXterm 1.0.1: RSA keys on very old servers, a shorter session list](https://myxterm.org/news/after-1-0-1-old-servers-session-list) (2026-12-28): Merged for the version after MyXterm 1.0.1: RSA keys work on SSH servers older than OpenSSH 7.2, groups of the session list fold, and five fixes.
 - [tmux windows as tabs in MyXterm 1.0](https://myxterm.org/news/tmux-windows-as-tabs) (2026-12-27): MyXterm 1.0 opens every window of a tmux session in a tab of its own, with native scrolling and no prefix key, on macOS, Windows and Linux.
 - [Remote Desktop Gateway and several monitors in MyXterm 1.0](https://myxterm.org/news/rd-gateway-and-several-monitors) (2026-12-27): MyXterm 1.0 reaches Windows desktops through a Remote Desktop Gateway and spreads one of them over all your monitors, free and open source.
 - [MyXterm 1.0.1: portable copies on Windows can update themselves](https://myxterm.org/news/myxterm-1-0-1) (2026-12-27): MyXterm 1.0.1 repairs the update of a portable copy on Windows from inside the program. Who needs it, how to update, and what was tested.
