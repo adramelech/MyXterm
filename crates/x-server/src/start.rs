@@ -11,7 +11,7 @@ const MAGIC: u32 = 0x3358_484d; // "MHX3"
 /// The build of the server program that belongs to this code. The program has the same number compiled in and ends with
 /// code 3 when the block names another one, so an old program file can't be started under a new number. The off-switch
 /// in the signed update data names builds. Raise it with every new program file that is given to users.
-pub const SERVER_BUILD: u32 = 1;
+pub const SERVER_BUILD: u32 = 2;
 /// The exit code of a program that got a start block for another build.
 pub const EXIT_OTHER_BUILD: u32 = 3;
 /// The block without the keymap that follows it.

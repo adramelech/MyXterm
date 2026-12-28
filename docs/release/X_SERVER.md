@@ -115,3 +115,7 @@ day: X.Org announces security fixes on xorg-announce@lists.x.org and at https://
    `a_changed_server_gets_a_new_number` fails until the fingerprint beside it is new as well.
 4. For a flaw in released versions, raise the number in `packaging/windows/x-server-stop`: the next signed update data
    then stops them everywhere, without waiting for people to update.
+5. **Before a release, let Microsoft look at the finished `myxterm-xserver.exe`.** Every release build makes a new file (see "How
+   it is made"), and a judgement holds for one file only. Defender took the file of 1.0.0 and 1.0.1 for `Trojan:Win32/Wacatac.B!ml`;
+   Microsoft answered on 2026-12-28 that it isn't malware and removed the detection. Scan the new file on Windows with current
+   definitions and send it to https://www.microsoft.com/en-us/wdsi/filesubmission as its developer.
