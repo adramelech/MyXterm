@@ -57,6 +57,8 @@ pub struct ServerOpts {
     /// Serve the `sftp` subsystem with this local `sftp-server` binary (default: the subsystem is refused, like a
     /// switch or router).
     pub sftp_server: Option<PathBuf>,
+    /// Send at most this many bytes per second of `sftp`, so that a transfer can be cut off on any machine.
+    pub sftp_bytes_per_second: Option<u64>,
     /// Run exec requests with the local `/bin/sh -c` (stdin and exit status forwarded) instead of the canned reply.
     pub exec_shell: bool,
     /// HOME for `exec_shell` commands (default: inherited). Tests that write under `~` set a temporary folder.
@@ -268,6 +270,24 @@ impl Drop for TestServer {
         if let Some(t) = self.thread.take() {
             let _ = t.join();
         }
+    }
+}
+
+/// `tokio::io::copy` with at most `pace` bytes per second.
+async fn copy_at(
+    pace: u64,
+    from: &mut (impl tokio::io::AsyncRead + Unpin),
+    to: &mut (impl tokio::io::AsyncWrite + Unpin),
+) -> std::io::Result<()> {
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    let mut buf = vec![0; 64 << 10];
+    loop {
+        let n = from.read(&mut buf).await?;
+        if n == 0 {
+            return Ok(());
+        }
+        to.write_all(&buf[..n]).await?;
+        tokio::time::sleep(std::time::Duration::from_secs_f64(n as f64 / pace as f64)).await;
     }
 }
 
@@ -765,13 +785,17 @@ impl server::Handler for Handler {
                 }
                 session.channel_success(channel)?;
                 let handle = session.handle();
+                let pace = self.opts.sftp_bytes_per_second;
                 tokio::spawn(async move {
                     let (mut out, mut inp) =
                         (child.stdout.take().unwrap(), child.stdin.take().unwrap());
                     let (mut rd, mut wr) = tokio::io::split(ch.into_stream());
                     let up = tokio::io::copy(&mut rd, &mut inp);
                     let down = async {
-                        let _ = tokio::io::copy(&mut out, &mut wr).await;
+                        let _ = match pace {
+                            Some(pace) => copy_at(pace, &mut out, &mut wr).await,
+                            None => tokio::io::copy(&mut out, &mut wr).await.map(drop),
+                        };
                         // sftp-server ended (or was killed): close the channel like sshd does.
                         drop(wr);
                         let _ = handle.close(channel).await;

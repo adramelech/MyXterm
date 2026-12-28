@@ -836,7 +836,8 @@ fn work_on(
     server: &TestServer,
     start: fn(&EngineLink) -> (Files, Receiver<Event>),
 ) -> Vec<Verified> {
-    const BIG: usize = 48 << 20;
+    // A second or more at the server's pace; progress is told five times a second.
+    const BIG: usize = 16 << 20;
     let work = tempfile::tempdir().unwrap();
     let at = work.path().canonicalize().unwrap();
     for d in ["from", "to", "home"] {
@@ -922,7 +923,17 @@ fn files_only_runs_no_command_on_the_server() {
     let Some(sftp) = sftp_or_skipped() else {
         return;
     };
-    let server = server(Some(sftp));
+    let server = TestServer::start(
+        3,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some(PW.into()),
+            sftp_server: Some(sftp),
+            sftp_bytes_per_second: Some(16 << 20),
+            exec_shell: true,
+            ..Default::default()
+        },
+    );
     for v in work_on(&server, files_only_on) {
         let Verified::Size {
             checksum_unavailable: Some(why),
