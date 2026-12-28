@@ -7883,6 +7883,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "Os bugs que as pessoas relatam vêm antes de funções novas. Depois disso, planejamos estas. Nenhuma tem data."
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>Ferramentas Unix e Mosh no Windows, sem WSL</strong> <span class="st st-planned">planejado</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: um shell local com grep, sed, awk, ssh-keygen e mais, que vem com o MyXterm, e sessões Mosh sem mais nada para instalar'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -8027,6 +8033,12 @@ fact = true
 src = "Remote desktop"
 tgt = "Área de trabalho remota"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''Abas RDP e VNC por uma sessão SSH salva, sem iniciar um túnel à mão <span class="st st-planned">planejado</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
@@ -8039,11 +8051,65 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''Mais para o RDP: o seu microfone e impressoras (som e pastas compartilhadas estão na 1.0.0) <span class="st st-partial">parcial</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "Abas e terminal"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''Grupos de abas, abas fixadas e uma lista vertical de abas <span class="st st-planned">planejado</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''Fechar uma aba sozinha quando a sessão termina normalmente; desligado por padrão <span class="st st-planned">planejado</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''Copiar um comando junto com a saída dele <span class="st st-planned">planejado</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen: listar as sessões de um host e abrir uma <span class="st st-planned">planejado</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''Texto em hebraico e árabe da direita para a esquerda <span class="st st-planned">planejado</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''Devolver um login feito no navegador a um comando no servidor <span class="st st-planned">planejado</span> <span class="id">SSH-113</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "Mais protocolos e transferência de arquivos"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''Ver e editar arquivos no Commander com F3 e F4 <span class="st st-planned">planejado</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''Dois servidores lado a lado no Commander <span class="st st-planned">planejado</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]

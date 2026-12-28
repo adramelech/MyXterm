@@ -3748,6 +3748,170 @@ source = "ROADMAP.md (2026-12-07)"
 notes = "Planned, no date. HTTPS by default; credentials only from the OS keychain or the opt-in vault."
 
 [[feature]]
+id = "PROTO-112"
+name = "Mosh that comes with MyXterm: a Mosh session opens on Windows without WSL, and on macOS and Linux without installing mosh"
+area = "protocols"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "Owner 2026-12-28; user request (Pikabu)"
+notes = "Replaces the hint of PROTO-002 on Windows. The client is a separate program beside MyXterm, or our own code; licence and sources go with it (GPL parts never linked in). To decide by a prototype and an ADR: a Rust or Go client that speaks Mosh's protocol, or a build of the original."
+acceptance = '''
+1. On Windows a Mosh session opens in a tab with nothing else installed; the server only needs mosh-server. [Windows]
+2. It keeps running through a change of network and through sleep; checked against the original mosh-server. [all]
+3. The first sign-in uses MyXterm's own SSH engine: same host-key check, same sign-in card, and any key path Windows allows. [all]
+4. The program that is started is the one that came with MyXterm, checked by its SHA-256. [all]
+'''
+
+[[feature]]
+id = "TOOL-105"
+name = "Unix tools on Windows: a local shell with grep, sed, awk, find, tar, ssh-keygen and more, without WSL"
+area = "toolbox"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "Owner 2026-12-28; user requests (Pikabu); MobaXterm local terminal"
+notes = "Amends the earlier decision not to ship a Unix userland. No Cygwin: native Windows builds under permissive licences first, GPL tools only as separate programs with licence and sources. Tools lie in a folder of their own and are added to PATH of that shell only, never of the system. To decide: which set, which shell, size, antivirus check before a release."
+acceptance = '''
+1. 'Unix shell' is in the list of local shells on Windows and opens with nothing else installed. [Windows]
+2. grep, sed, awk, find, xargs, tar, diff, less, ssh, scp and ssh-keygen work in it, with pipes, UTF-8 and Windows paths. [Windows]
+3. The system's PATH and other shells stay as they were. [Windows]
+4. Every tool is listed with version, licence and source; the files are checked by SHA-256. [Windows]
+'''
+
+[[feature]]
+id = "PROTO-113"
+name = "RDP and VNC tabs through a saved SSH session (jump host), with no tunnel to start by hand"
+area = "protocols"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "GitHub issue #521"
+notes = "Today an RDP session with an SSH session in front opens in the system client. Built-in SSH engine only; the stream goes straight to the tab, no local port."
+acceptance = '''
+1. An RDP session that names an SSH session opens in a tab through it; the identity strip shows both. [all]
+2. The SSH sign-in, one-time codes included, is asked on a card in that tab; no local port is opened. [all]
+3. The same for VNC. [all]
+'''
+
+[[feature]]
+id = "SFTP-111"
+name = "View (F3) and edit (F4) in Commander"
+area = "files"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "Found in testing 2026-12-28"
+notes = "The Files panel has both; accounts that may only use SFTP open in Commander, so they have no editor today."
+acceptance = '''
+1. F3 shows and F4 edits the selected file on either side, with the limits and checks of the Files panel. [all]
+'''
+
+[[feature]]
+id = "SFTP-112"
+name = "Two servers side by side: a different host in each half of Commander, files copied between them"
+area = "files"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "docs/research 2026-12-25; WinSCP tracker #365"
+notes = "The bytes pass through this computer; nothing is written to its disk."
+acceptance = '''
+1. Each half can hold this computer or any saved host; the identity of each half is always in sight. [all]
+2. Copying from host to host has progress, cancel and the same overwrite questions. [all]
+'''
+
+[[feature]]
+id = "APP-126"
+name = "Tab groups, pinned tabs and a vertical list of tabs"
+area = "app"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "docs/research 2026-12-25; GitHub discussion #464"
+notes = "Kitty, iTerm2 and Warp have them. A pinned tab opens at start and stays in front."
+acceptance = '''
+1. Tabs can be pinned and put into named groups that fold; a workspace keeps both. [all]
+2. The tabs can stand as a list at the side. [all]
+'''
+
+[[feature]]
+id = "SESS-138"
+name = "Close a tab by itself when its session ends normally (setting, off by default)"
+area = "sessions"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "GitHub discussion #464"
+notes = "Never after an error or a lost connection, so that the message stays readable."
+acceptance = '''
+1. With the setting on, a tab whose shell ended with exit closes; one that failed or was cut off stays. [all]
+'''
+
+[[feature]]
+id = "TERM-148"
+name = "Copy a command together with its output"
+area = "terminal"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "docs/research 2026-12-25 (OxideTerm)"
+notes = "Needs shell marks (OSC 133), like the copy of the last output today."
+acceptance = '''
+1. One menu entry copies the command line and what it printed. [all]
+'''
+
+[[feature]]
+id = "TERM-149"
+name = "GNU Screen: list the sessions of a host and open one in a tab"
+area = "terminal"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "User request (Lemmy)"
+notes = "Screen has no control mode, so its windows stay inside one tab, unlike tmux."
+acceptance = '''
+1. The screen sessions of a host are listed and one opens in a tab; after a reconnect the tab opens the same one again, never by itself for PROD. [all]
+'''
+
+[[feature]]
+id = "TERM-150"
+name = "Text from right to left in the terminal (Hebrew, Arabic)"
+area = "terminal"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "docs/research 2026-12-25 (Oryxis; Ghostty #1442)"
+notes = "Display only; the bytes and the cursor logic of programs stay untouched."
+acceptance = '''
+1. Hebrew and Arabic lines are readable, with numbers and Latin words in place; selecting and copying gives the original order. [all]
+'''
+
+[[feature]]
+id = "SSH-113"
+name = "Bring a sign-in in the browser back to a command on the server (aws sso login and the like)"
+area = "ssh"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "docs/research 2026-12-25 (Oryxis)"
+notes = "A one-time forward of the port that the command waits on, offered, never set up without a press."
+acceptance = '''
+1. When a program on the host waits for a browser on a local port, MyXterm offers to forward that port and closes it afterwards. [all]
+'''
+
+[[feature]]
 id = "CONT-001"
 name = "Docker and Kubernetes: inventory, logs and port forwarding (exec is PROTO-104)"
 area = "containers"

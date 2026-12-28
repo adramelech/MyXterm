@@ -7882,6 +7882,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "Ошибки, о которых сообщают люди, идут раньше новых функций. После этого мы планируем следующее. Ни у одного пункта нет срока."
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>Утилиты Unix и Mosh в Windows без WSL</strong> <span class="st st-planned">в планах</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: локальная оболочка с grep, sed, awk, ssh-keygen и другими утилитами, которая идёт вместе с MyXterm, и сессии Mosh, для которых больше ничего не нужно ставить'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -8026,6 +8032,12 @@ fact = true
 src = "Remote desktop"
 tgt = "Удалённый рабочий стол"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''Вкладки RDP и VNC через сохранённую SSH-сессию, без туннеля, который надо запускать вручную <span class="st st-planned">в планах</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
@@ -8038,11 +8050,65 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''Больше для RDP: ваш микрофон и принтеры (звук и общие папки есть в 1.0.0) <span class="st st-partial">частично</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "Вкладки и терминал"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''Группы вкладок, закреплённые вкладки и вертикальный список вкладок <span class="st st-planned">в планах</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''Вкладка закрывается сама, когда сессия завершилась нормально; по умолчанию выключено <span class="st st-planned">в планах</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''Копирование команды вместе с её выводом <span class="st st-planned">в планах</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen: список сессий хоста и открытие любой из них <span class="st st-planned">в планах</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''Текст на иврите и арабском справа налево <span class="st st-planned">в планах</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''Вход в браузере возвращается к команде на сервере <span class="st st-planned">в планах</span> <span class="id">SSH-113</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "Другие протоколы и передача файлов"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''Просмотр и правка файлов в Commander клавишами F3 и F4 <span class="st st-planned">в планах</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''Два сервера рядом в Commander <span class="st st-planned">в планах</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
