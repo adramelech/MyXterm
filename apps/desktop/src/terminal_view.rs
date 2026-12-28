@@ -5291,6 +5291,21 @@ impl TerminalView {
         (h > 0.0).then_some((f32::from(b.origin.y) + SB_INSET, h))
     }
 
+    /// The scrollbar's thumb in window px while the pointer is on the bar or drags it.
+    pub(crate) fn thumb_in_use(&self) -> Option<Bounds<Pixels>> {
+        if self.session.alt_screen() || !(self.sb.hover || self.sb.drag.is_some()) {
+            return None;
+        }
+        let (offset, history) = self.session.scroll_position();
+        let (b, (top, track)) = self.bounds.zip(self.sb_track())?;
+        let rows = self.session.size().rows;
+        let (t, h) = thumb_geometry(history, rows, offset, track, SB_MIN_THUMB)?;
+        Some(Bounds::new(
+            point(b.right() - px(SB_HIT), px(top + t)),
+            gsize(px(SB_HIT), px(h)),
+        ))
+    }
+
     /// The pointer is in the scrollbar's strip at the pane's right edge.
     fn sb_near(&self, pos: Point<Pixels>) -> bool {
         self.bounds.is_some_and(|b| {
@@ -5353,6 +5368,14 @@ impl TerminalView {
     #[cfg(test)]
     pub(crate) fn test_bounds(&self) -> Option<Bounds<Pixels>> {
         self.bounds
+    }
+
+    /// Tests elsewhere (the workspace): where the cells are, the size of one, and how many columns there are.
+    #[cfg(test)]
+    pub(crate) fn grid_for_test(&self) -> (Bounds<Pixels>, Pixels, u16) {
+        let b = self.bounds.expect("laid out");
+        let at = Bounds::new(b.origin + point(self.pad.0, self.pad.1), b.size);
+        (at, self.cell.0, self.session.size().cols)
     }
 
     /// Tests elsewhere (the workspace): (scrollback offset, the thumb's centre in window px, a drag is held).
@@ -7729,11 +7752,17 @@ impl Render for TerminalView {
                                         },
                                     );
                                     let e = sb_entity.clone();
-                                    window.on_mouse_event(move |_: &MouseUpEvent, phase, _, cx| {
-                                        if phase == gpui::DispatchPhase::Bubble {
-                                            e.update(cx, |v, cx| v.sb_release(cx));
-                                        }
-                                    });
+                                    window.on_mouse_event(
+                                        move |ev: &MouseUpEvent, phase, _, cx| {
+                                            if phase == gpui::DispatchPhase::Bubble {
+                                                e.update(cx, |v, cx| {
+                                                    v.sb_release(cx);
+                                                    // Still on the bar: it is until the next move says otherwise.
+                                                    v.sb_set_hover(v.sb_near(ev.position), cx);
+                                                });
+                                            }
+                                        },
+                                    );
                                 }
                             },
                         )
@@ -10603,7 +10632,7 @@ mod strip_ui_tests {
     ) -> (Entity<TerminalView>, &'a mut VisualTestContext) {
         // The workspace's columns at this width: sidebar 30 % up to 260 px, Files dock 45 % up to 380 px.
         let left = (width * 0.3).clamp(200.0, 260.0);
-        let right = crate::files_auto::dock_width(width, true);
+        let right = crate::files_auto::dock_width(width, None);
         prod_ssh_pane_in(cx, who, width, left, right)
     }
 

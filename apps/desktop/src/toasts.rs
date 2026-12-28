@@ -509,11 +509,11 @@ impl Workspace {
     /// How far the main window's toasts stay from its right edge: beside a sidebar on the right, not over the rows
     /// that were just moved (review SIDEBAR_448 S6), as long as the window is wide enough for both.
     pub(crate) fn toast_room(&self, window: &gpui::Window) -> f32 {
-        if !(self.sidebar_open && self.sidebar_right) {
+        if !self.sidebar_right {
             return 0.0;
         }
         let free = f32::from(window.viewport_size().width) - TOAST_W - 2.0 * 16.0;
-        self.sidebar_w(window).min(free).max(0.0)
+        self.sidebar_space(window).min(free).max(0.0)
     }
 
     /// The toast stack of one window. `main`: the main window's stack ([`Self::toast_room`] from the right edge), the

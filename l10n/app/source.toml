@@ -64,6 +64,12 @@ kind = "plain"
 src = "100% = one CPU"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.00c2915055fadd7d]
+kind = "plain"
+ctx = "menu title"
+src = "Theme"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.00c416469430187a]
 kind = "plain"
 src_one = "{n} grant"
@@ -1243,11 +1249,6 @@ kind = "plain"
 ctx = "commander"
 src = "Disconnected"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/ftp_card.rs"]
-
-[msg.09e2c0a8ab543e6e]
-kind = "plain"
-src = "Other programs…"
-files = ["apps/desktop/src/workspace.rs"]
 
 [msg.09e75ebae4543f37]
 kind = "plain"
@@ -3729,6 +3730,11 @@ ctx = "saved pane title"
 src = "Unsaved host"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.1eefcc9497826e11]
+kind = "plain"
+src = "Choose a folder"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.1ef444a0f7790fc4]
 kind = "plain"
 src = "Type the user name and password."
@@ -4102,6 +4108,11 @@ kind = "plain"
 ctx = "import result"
 src = "{counts} {tail}"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.21b8830fd1ebc8ab]
+kind = "plain"
+src = "Show Files"
+files = ["apps/desktop/src/side_handle.rs"]
 
 [msg.21bdd9936fcbb461]
 kind = "safety"
@@ -5165,7 +5176,7 @@ files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/update_view.rs"]
 kind = "plain"
 ctx = "theme menu"
 src = "Light"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.2a05e1e32688aeae]
 kind = "plain"
@@ -5388,6 +5399,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Data bits"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.2bc5cf57d0f259c1]
+kind = "plain"
+src = "Show Sessions"
+files = ["apps/desktop/src/side_handle.rs"]
 
 [msg.2be5b8d715e630e5]
 kind = "plain"
@@ -7010,6 +7026,12 @@ kind = "plain"
 src = "Tell me when it appears"
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.399aa441adc9c335]
+kind = "plain"
+ctx = "list name"
+src = "Login"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.39a8460eb6f2e76d]
 kind = "plain"
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
@@ -7114,6 +7136,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Only the first {n} files of {dir} were looked at."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.3a661a72575df8be]
+kind = "plain"
+src = "Hide Sessions"
+files = ["apps/desktop/src/side_handle.rs"]
 
 [msg.3a78cadcecec7621]
 kind = "plain"
@@ -8579,7 +8606,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.4686812e98b82464]
 kind = "plain"
 src = "Drag to resize · double-click for the default width"
-files = ["apps/desktop/src/sidebar_size.rs"]
+files = ["apps/desktop/src/side_handle.rs"]
 
 [msg.468821b9a50fe956]
 kind = "safety"
@@ -10460,6 +10487,12 @@ kind = "plain"
 src = "Can't change the icon: {why}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.5487b525a135e483]
+kind = "plain"
+ctx = "menu title"
+src = "Import from"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.548e2a30830297b8]
 kind = "plain"
 src = "Sessions sidebar"
@@ -11857,6 +11890,11 @@ files = ["apps/desktop/src/import_view.rs"]
 [msg.601376608c3e5645]
 kind = "plain"
 src = "{host} uses HTTP: the login travels unencrypted."
+files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.6020e03f1425dbc4]
+kind = "plain"
+src = "(not a saved login)"
 files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.602730a00fbbe836]
@@ -14435,6 +14473,12 @@ kind = "plain"
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.75a9de220b530b75]
+kind = "plain"
+ctx = "import source"
+src = "CSV table…"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
 [msg.75b065d6257555d0]
 kind = "plain"
 src = "No disks to show."
@@ -15712,7 +15756,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 ctx = "theme"
 src = "System"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.7f84c7494310eb30]
 kind = "plain"
@@ -19997,6 +20041,11 @@ kind = "plain"
 src = "also selected as {names}"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.a40abbf0170a5916]
+kind = "plain"
+src = "No folder"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.a4219133af202074]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -21851,6 +21900,12 @@ kind = "safety"
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.b26ac6978153afc2]
+kind = "plain"
+ctx = "import source"
+src = "Other programs…"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
 [msg.b2864a047d3a0484]
 kind = "plain"
 src = "Bucket in the host name"
@@ -22669,6 +22724,11 @@ kind = "plain"
 src = "Nothing starts it again: it is gone for good, its logs too."
 files = ["apps/desktop/src/kube_view.rs"]
 
+[msg.b91b00d2f6c74e76]
+kind = "plain"
+src = "Widen the Files panel"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.b91b5ee1e9f4d90a]
 kind = "plain"
 ctx = "palette search words"
@@ -23083,6 +23143,12 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "nothing moved, trying again ({n} of {of})"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.bc4ad9770e6a867c]
+kind = "plain"
+ctx = "list name"
+src = "Folder"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.bc5efe42ef302173]
 kind = "safety"
@@ -24299,6 +24365,11 @@ ctx = "agent card"
 src = "Approve and allow again…"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.c599bee6eca6f5b8]
+kind = "plain"
+src = "Narrow the Files panel"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.c59dc66c57abf5a8]
 kind = "plain"
 ctx = "toast action"
@@ -24693,7 +24764,7 @@ files = ["apps/desktop/src/settings_restart.rs"]
 kind = "plain"
 ctx = "setting value"
 src = "High contrast"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.c887e4cdc1d5445c]
 kind = "button"
@@ -25761,6 +25832,11 @@ kind = "plain"
 src = "no home directory"
 files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/tunnels_view.rs"]
 
+[msg.d0d5214afd588316]
+kind = "plain"
+src = "Hide Files"
+files = ["apps/desktop/src/side_handle.rs"]
+
 [msg.d0d9c96237b9a9c8]
 kind = "plain"
 src = "Remote screen, in a MyXterm tab or the system VNC viewer."
@@ -26446,7 +26522,7 @@ files = ["apps/desktop/src/teams_disk.rs"]
 kind = "plain"
 ctx = "theme menu"
 src = "Dark"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.d5e4d3fffef32cec]
 kind = "plain"
@@ -30173,11 +30249,6 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 kind = "plain"
 src = "{keys} does something in most programs, and none of them would get it any more."
 files = ["apps/desktop/src/drop_terminal.rs"]
-
-[msg.f308051e3d276389]
-kind = "plain"
-src = "CSV table…"
-files = ["apps/desktop/src/workspace.rs"]
 
 [msg.f30ef2e1a56f715b]
 kind = "plain"

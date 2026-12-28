@@ -190,6 +190,8 @@ actions!(
         FoldSshConfig,
         WidenSidebar,
         NarrowSidebar,
+        WidenFiles,
+        NarrowFiles,
         SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,
@@ -428,18 +430,25 @@ pub(crate) fn set_menu_checks(on: Vec<&'static str>, cx: &mut App) {
 
 /// One menu of the macOS menu bar, in the same groups as the menu drawn in the window.
 fn menu_items(name: &str, on: &[&str]) -> Vec<MenuItem> {
+    let row = |label: &'static str, c: &palette::Cmd| MenuItem::Action {
+        name: label.into(),
+        action: (c.action)(),
+        os_action: None,
+        checked: on.contains(&c.id),
+        disabled: false,
+    };
     let mut rows = palette::menu_rows(name);
     // These two are in the app menu on macOS.
     rows.retain(|c| !["a-about", "a-check-updates"].contains(&c.id));
     let lines = palette::group_lines(&rows);
     (rows.iter().zip(lines))
         .flat_map(|(c, line)| {
-            let item = MenuItem::Action {
-                name: c.label.into(),
-                action: (c.action)(),
-                os_action: None,
-                checked: on.contains(&c.id),
-                disabled: false,
+            let item = if c.side.is_some() {
+                let side = palette::side_rows(name).into_iter();
+                let side = side.map(|c| row(c.side.unwrap_or(c.label), &c));
+                MenuItem::submenu(Menu::new(palette::side_title(name)).items(side))
+            } else {
+                row(c.label, c)
             };
             line.then(MenuItem::separator).into_iter().chain([item])
         })
