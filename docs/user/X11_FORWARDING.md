@@ -5,7 +5,7 @@ Turn on **X11 forwarding** in a session's Advanced settings to open graphical pr
 
 ## What you need
 
-- **A local X server.** macOS: [XQuartz](https://www.xquartz.org), or [MyXterm's own](#myxterms-own-x-server-macos-experimental). Right after installing it, start XQuartz once (the
+- **A local X server.** macOS: [XQuartz](https://www.xquartz.org), or [MyXterm's own](X11_FORWARDING.md#myxterms-own-x-server-macos-experimental). Right after installing it, start XQuartz once (the
   pane offers **Start XQuartz**, also in the palette) and reconnect, or log out and back in.
   Windows: VcXsrv, X410 or another X server listening on `localhost:0`. Linux: your desktop session already has one
   (Xorg, or XWayland under Wayland); inside WSL, WSLg. A native Windows MyXterm can't reach WSLg's X server.
