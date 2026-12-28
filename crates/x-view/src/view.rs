@@ -124,6 +124,8 @@ struct Shared {
     shown: AtomicBool,
     frame_told: AtomicBool,
     windows_told: AtomicBool,
+    /// A program has had a window on the screen.
+    used: AtomicBool,
     /// A byte is on its way through `wake`.
     woken: AtomicBool,
     wake: UnixStream,
@@ -185,6 +187,7 @@ impl View {
             shown: AtomicBool::new(true),
             frame_told: AtomicBool::new(false),
             windows_told: AtomicBool::new(false),
+            used: AtomicBool::new(false),
             woken: AtomicBool::new(false),
             wake,
             tell,
@@ -215,6 +218,13 @@ impl View {
     pub fn windows(&self) -> Vec<WindowInfo> {
         self.shared.windows_told.store(false, Ordering::SeqCst);
         lock(&self.shared.list).clone()
+    }
+
+    /// Whether a program has had a window on the screen: one of [`View::windows`], or one that no window manager is asked
+    /// about, as a splash screen. [`Notice::Windows`] tells of the first. Many programs only connect, and never have one.
+    pub fn used(&self) -> bool {
+        self.shared.windows_told.store(false, Ordering::SeqCst);
+        self.shared.used.load(Ordering::SeqCst)
     }
 
     fn send(&self, d: Do) -> bool {
@@ -448,6 +458,7 @@ impl Work {
                 Ok(Event::MapRequest(e)) if e.parent == root && e.window != root => {
                     about(&mut news, e.window).map = true;
                 }
+                Ok(Event::MapNotify(e)) if e.event == root && e.override_redirect => self.used(),
                 Ok(Event::ConfigureRequest(e)) if e.parent == root && e.window != root => {
                     let n = about(&mut news, e.window);
                     n.wants = Some(match n.wants.take() {
@@ -505,8 +516,17 @@ impl Work {
         Ok(())
     }
 
+    fn used(&self) {
+        if !self.shared.used.swap(true, Ordering::SeqCst) {
+            self.shared.say(&self.shared.windows_told, Notice::Windows);
+        }
+    }
+
     /// The tab's copy of the list.
     fn publish(&self) {
+        if !self.windows.is_empty() {
+            self.shared.used.store(true, Ordering::SeqCst);
+        }
         let front = self.windows.last().map(|w| w.id);
         let mut out: Vec<_> = self
             .windows

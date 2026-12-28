@@ -233,6 +233,40 @@ fn a_right_server_shows_its_window_and_its_picture() {
     assert_eq!(v.with_framebuffer(|f| (f.width(), f.height())), (500, 350));
 }
 
+/// `dbus-launch` in a login script connects and has no window; a splash screen asks no window manager.
+#[test]
+fn only_a_window_on_the_screen_counts_as_use() {
+    let map_notify = |f: &mut Fake, forged: u8, own: u32| {
+        let window = 0x40_0001;
+        let e = f.event(19 | forged, &[(4, ROOT), (8, window), (12, own)]);
+        f.s.write_all(&e).unwrap();
+        f.settle();
+    };
+    let (go, gone) = channel();
+    let (v, n) = with(move |mut f| {
+        f.settle();
+        map_notify(&mut f, 0x80, 1);
+        map_notify(&mut f, 0, 0);
+        let _ = gone.recv();
+        map_notify(&mut f, 0, 1);
+        while f.one() {}
+    });
+    let first = n.recv_timeout(Duration::from_millis(500));
+    assert!(!matches!(first, Ok(Notice::Windows)), "a forged event");
+    assert!(!v.used());
+    go.send(()).unwrap();
+    wait_for(&n, Notice::Windows, SOON);
+    assert!(v.used());
+    assert!(v.windows().is_empty(), "it is in no list");
+
+    let (v, n) = with(|mut f| {
+        f.map(0x40_0001, 0);
+        while f.one() {}
+    });
+    wait_for(&n, Notice::Windows, SOON);
+    assert!(v.used());
+}
+
 #[test]
 fn a_server_that_stops_answering_holds_nobody_up() {
     let (v, n) = with(|mut f| {

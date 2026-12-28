@@ -2,8 +2,8 @@
 //! `mac-x-server`). The picture, the keys and the mouse go as in the VNC tab (`remote_view`, `myxterm_vnc::input`); what is
 //! behind them is `myxterm_x_view`, our own connection to the caged X server of one SSH connection.
 //!
-//! The tab opens by itself in the background when the first remote program starts, because that is what the person started in
-//! the terminal; the keyboard stays where it is. It takes the keyboard on a click, as every remote desktop does.
+//! The tab opens by itself in the background with the first remote window, because that is what the person started in the
+//! terminal; the keyboard stays where it is. It takes the keyboard on a click, as every remote desktop does.
 
 use crate::page_scroll::PageScroll;
 use crate::paste_guard::{self, PasteCheck, Preview};
@@ -51,6 +51,20 @@ pub struct Opened {
     prod: bool,
     full: bool,
     clip: Clip,
+}
+
+impl Opened {
+    /// Waits until there is something to look at. A sign-in alone can start the server: some systems run a program there
+    /// that connects and never has a window (`dbus-launch` on Rocky Linux). `None`: the server ended before that.
+    pub async fn first_window(mut self) -> Option<Opened> {
+        self.view.set_shown(false);
+        while !self.view.used() {
+            if self.notices.next().await? == Notice::Ended {
+                return None;
+            }
+        }
+        Some(self)
+    }
 }
 
 /// What a tab knows of its server from the start.

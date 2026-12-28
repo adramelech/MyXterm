@@ -145,6 +145,18 @@ fn remote_windows_open_type_paste_copy_and_close() {
         )
     };
 
+    // It connects and has no window, as what a sign-in may start: the server runs and there is no tab.
+    let asked = Command::new(format!("{bin}/xdpyinfo"))
+        .env("DISPLAY", &at)
+        .env("XAUTHORITY", &auth)
+        .stdout(std::process::Stdio::null())
+        .status();
+    assert!(asked.expect("xdpyinfo").success());
+    let still = Instant::now() + Duration::from_millis(500);
+    until(&mut cx, "half a second", |_| Instant::now() > still);
+    let tabs = |ws: &Workspace| ws.tabs.iter().any(|t| matches!(t, Tab::Remote(_)));
+    assert!(!cx.update(|cx| tabs(w.read(cx).expect("workspace"))));
+
     let shell = ["-u8", "-T", "log of web01", "-e", "/bin/cat"];
     let mut term = run("xterm", &shell);
     let _clock = run("xclock", &["-geometry", "160x160-20+20"]);
@@ -179,7 +191,7 @@ fn remote_windows_open_type_paste_copy_and_close() {
         tab.read(cx).title() == "web01 \u{00b7} \u{201c}log of web01\u{201d}"
     });
     assert!(state(&mut cx).1, "a click takes the keyboard");
-    for c in ["h", "e", "l", "l", "o", "\u{43f}", "\u{440}", "\u{438}"] {
+    for c in ["h", "e", "l", "l", "o", "\u{43f}", "\u{440}", "\u{451}"] {
         let k = gpui::Keystroke {
             key: c.into(),
             key_char: Some(c.into()),
@@ -213,7 +225,7 @@ fn remote_windows_open_type_paste_copy_and_close() {
         copied = c.unwrap_or_default();
         !copied.contains('\n')
     });
-    assert_eq!(copied, "hello\u{43f}\u{440}\u{438}");
+    assert_eq!(copied, "hello\u{43f}\u{440}\u{451}");
     shoot(&mut cx, w, "x-tab-copied");
 
     // The programs end, the server stays, and then the connection ends.

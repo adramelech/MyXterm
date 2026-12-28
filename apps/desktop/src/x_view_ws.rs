@@ -7,17 +7,21 @@ use futures::StreamExt as _;
 use gpui::{Context, Window, prelude::*};
 
 impl Workspace {
-    /// From now on a new server opens a tab here.
+    /// From now on a new server opens a tab here, once a program has a window.
     pub(super) fn take_remote_windows(&mut self, cx: &mut Context<Self>) {
         let mut new = crate::x_view::opened();
         cx.spawn(async move |ws, cx| {
             while let Some(o) = new.next().await {
-                let done = ws.update(cx, |ws, cx| {
-                    ws.in_main(cx, |ws, window, cx| ws.open_remote_windows(o, window, cx));
-                });
-                if done.is_err() {
-                    return;
-                }
+                // Each on its own: one without a window must not hold up the next.
+                let ws = ws.clone();
+                cx.spawn(async move |cx| {
+                    if let Some(o) = o.first_window().await {
+                        let _ = ws.update(cx, |ws, cx| {
+                            ws.in_main(cx, |ws, window, cx| ws.open_remote_windows(o, window, cx));
+                        });
+                    }
+                })
+                .detach();
             }
         })
         .detach();

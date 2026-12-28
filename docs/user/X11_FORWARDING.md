@@ -83,12 +83,14 @@ don't need, or format them with NTFS.
   to attack; new windows can open for 20 minutes after you connect. **Full mode** asks first; some programs need it. In
   both modes the programs of one connection can see each other's windows and what is typed there; those of another
   connection can't, because each has its own X server.
-- It starts when the first remote program opens a window and ends with the connection. Each connection has its own.
+- It starts when the first remote program connects and ends with the connection. Each connection has its own.
 - Every window title begins with the server's name and `[X11]`, on a PROD session also with `PROD`. A program that wants
   the full screen gets a maximised window with that title. **Windows without a frame have none of this.** Menus and
   tooltips are such windows, but a program can make one of any size, up to the whole screen, and nothing in it shows that
   it comes from the server. A program can also move a window so that its title lies outside the screen.
-- A **PROD** session asks in the tab, on every connection, before the X server starts.
+- A **PROD** session asks in the tab, on every connection, before the X server starts. Some servers start an X program at
+  every sign-in: Rocky Linux with the package `dbus-x11` runs `dbus-launch`, which never has a window. The question then
+  comes right after you connect, and the shell waits for your answer. After a no, reconnect the tab to be asked again.
 - A tab that is marked PROD while it is open loses the X server; the next connection asks.
 - After an automatic reconnect it stays off, PROD or not, because nobody may be there. The tab says so and has a
   **Reconnect** button: that ends the connection and makes it again by hand.
@@ -117,8 +119,8 @@ Instead of XQuartz, a session can use an X server that belongs to MyXterm. It is
 session, in the same place as on Windows. The option is there only when the server program is inside the app: versions up
 to 1.0.1 and the Mac App Store version don't have it.
 
-The remote windows are not windows of the Mac. They are drawn together in one tab, which opens in the background when the
-first program starts and closes nothing when you leave it.
+The remote windows are not windows of the Mac. They are drawn together in one tab, which opens in the background with the
+first remote window and closes nothing when you leave it.
 
 > Remote programs are drawn in a tab of MyXterm. They can't see this Mac's screen or files, and your clipboard only when
 > you paste in that tab. Every program of this connection can see what you type into any other of them, also a sudo
@@ -135,8 +137,10 @@ first program starts and closes nothing when you leave it.
   believed. Pasted into a terminal of MyXterm, it goes through the same card as any other text.
 - **Limited** (the default) and **Full mode** mean the same as on Windows. In our test programs with GTK needed about 50 ms
   from a key to the picture in Limited and about 5 ms in Full; xterm about 3 ms in both.
-- One server per connection, started when the first remote program opens a window. When the connection ends it ends, also
-  after an automatic reconnect: reconnect the tab by hand to use X11 again. PROD sessions ask on every connection.
+- One server per connection, started when the first remote program connects. When the connection ends it ends. After an
+  automatic reconnect X11 stays off, because nobody may be there: the tab says so, and remote programs say that `DISPLAY`
+  is not set. **Reconnect** in that line switches it on again.
+- PROD sessions ask on every connection, and as on Windows (above) sometimes right after you connect.
 - Closing the tab asks first when remote windows are open, because it closes those programs.
 - It takes no connection from this Mac or the network, and it can't open your files, the network, the screen, the camera or
   other programs. If the program file is gone or was changed, the session connects without X11 and says so in one line.
