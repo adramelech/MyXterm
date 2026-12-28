@@ -1183,6 +1183,23 @@ acceptance = '''
 4. Empty: downloads go to the system Downloads folder (~/Загрузки on Russian Linux). [linux]
 '''
 [[feature]]
+id = "SFTP-110"
+name = "SSH sessions that open files only: no PTY, no shell, the Commander directly"
+area = "sftp"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "both"
+source = "Test of accounts for files only, 2026-12-28 (BUG-313)"
+notes = "2026-12-28: \"Open as: Terminal / Files only\" in the editor of an SSH session (ssh.files_only, written only when set), \"Open files only\" once from the session menu and the palette. Both engines; the sign-in is the terminal pane's own, shown in the Commander's right side. Design: docs/design/SSH_FILES_ONLY.md. Tests: workspace::ssh_files::tests (in-process server), files_only_asks_for_no_pty_and_no_shell, files_only_stops_at_a_changed_host_key, for_files_keeps_the_way_and_drops_the_terminal. Not verified: Windows and Linux by hand; SCP mode in such a tab by hand; no independent review yet."
+acceptance = '''
+1. A session set to Files only opens the Commander; the server gets no pty-req, shell or exec request. [all]
+2. A changed host key stops it before any password is asked for. [all]
+3. On PROD, Reconnect takes two presses and closing the tab asks. [all]
+4. A sessions file without the setting loads unchanged and opens terminals. [all]
+'''
+
+[[feature]]
 id = "SFTP-108"
 name = "Files dock: drag files and folders out to Finder / Explorer / the desktop to download them"
 area = "files"

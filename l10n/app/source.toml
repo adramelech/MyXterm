@@ -667,6 +667,12 @@ kind = "plain"
 src = "The others don't have your ssh config. Write the way into the session as a jump host, then publish it."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.052d05f9fe2d78d1]
+kind = "plain"
+ctx = "session field"
+src = "Open as"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.05484649a6a17e1a]
 kind = "plain"
 ctx = "palette search words"
@@ -720,6 +726,12 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it."
 src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.059b3d13ce6ba236]
+kind = "plain"
+src_one = "{n} opens files only: it gets a tab that waits for Connect."
+src_other = "{n} open files only: each gets a tab that waits for Connect."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.059bcc539d41a6db]
@@ -4427,6 +4439,11 @@ kind = "plain"
 src = "last try {time}: stopped at the server's key"
 files = ["apps/desktop/src/last_view.rs"]
 
+[msg.241e889612aa2a85]
+kind = "plain"
+src = "this tab has no files to open"
+files = ["apps/desktop/src/ssh_files.rs"]
+
 [msg.2426981ee0068d04]
 kind = "plain"
 src_one = "Delete {n} item in all"
@@ -7849,6 +7866,12 @@ kind = "plain"
 src = "The session changed while this was open. Check it again."
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.40915ef8b954ead0]
+kind = "plain"
+ctx = "session editor"
+src = "Open as"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.409d89d1befd77f9]
 kind = "plain"
 ctx = "key tag"
@@ -8683,6 +8706,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.4744264ab234c107]
+kind = "plain"
+ctx = "session editor"
+src = "Files only"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.4744e395f6e967fb]
 kind = "plain"
@@ -9568,6 +9597,13 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "No differences in the items shown."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.4d5209eba50c0632]
+kind = "plain"
+ctx = "restore bar"
+src_one = "{n} opening files only"
+src_other = "{n} opening files only"
+files = ["apps/desktop/src/cold.rs"]
 
 [msg.4d635c70bdc085d9]
 kind = "plain"
@@ -22805,6 +22841,11 @@ ctx = "session icon"
 src = "Power (UPS, PDU)"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.bb0b253314870ec8]
+kind = "plain"
+src = "Uses the sign-in of this tab; it doesn't ask again"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.bb0daf11d72bab0c]
 kind = "plain"
 src = "Windows doesn't let your user capture packets: Npcap was installed for administrators only. Install it again without that choice."
@@ -23749,6 +23790,11 @@ kind = "plain"
 src = "The servers couldn't start: {m}"
 files = ["apps/desktop/src/nettools_serve.rs"]
 
+[msg.c21125bef1cdca12]
+kind = "plain"
+src = "opening files without a terminal needs the built-in SSH engine here: turn it on in the session's Advanced SSH"
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.c22813fae2a7f00e]
 kind = "plain"
 src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
@@ -24371,6 +24417,11 @@ files = ["apps/desktop/src/data_page.rs"]
 kind = "plain"
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.c6ca2d00729019a5]
+kind = "plain"
+src = "Opening the files…"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.c6d8de59e633fdeb]
 kind = "plain"
@@ -25544,6 +25595,11 @@ ctx = "session field"
 src = "Folder"
 files = ["apps/desktop/src/sync_page.rs", "apps/desktop/src/teams_words.rs"]
 
+[msg.d00fbdb2438adacd]
+kind = "plain"
+src = "This session opens files only, in a Commander tab of its own, never in a terminal pane: open it from the tree"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.d01e17a5e72bb4c8]
 kind = "plain"
 src = "High contrast never tints the background."
@@ -26296,11 +26352,6 @@ files = ["apps/desktop/src/data_page.rs"]
 kind = "plain"
 src = "Give the team and yourself a name."
 files = ["apps/desktop/src/teams_page.rs"]
-
-[msg.d540937f5fe665eb]
-kind = "plain"
-src = "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
-files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.d546c0d481f8799b]
 kind = "plain"
@@ -27570,6 +27621,11 @@ kind = "plain"
 src = "Memory: {used} of {total} used"
 files = ["apps/desktop/src/status_monitor.rs"]
 
+[msg.e0092cd54cf5942a]
+kind = "plain"
+src = "Its files open in the Commander, without a terminal: for accounts that may only transfer files. The startup command and forwarded ports aren't used."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.e00cf86e8652872a]
 kind = "plain"
 src_one = "Opened “{name}”: {n} tab added, not connected."
@@ -27600,7 +27656,7 @@ files = ["apps/desktop/src/containers_view.rs"]
 [msg.e02c4e15a73980fa]
 kind = "safety"
 src = '"{name}" is PROD: open it again, or press R in the pane, to reconnect.'
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/ssh_files.rs"]
 
 [msg.e02cf65af8ef3830]
 kind = "plain"
@@ -27942,6 +27998,12 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "safety"
 src = "Your ssh config changes {name}: it leads to {host}."
 files = ["apps/desktop/src/teams_config.rs"]
+
+[msg.e2e549aae6e30210]
+kind = "plain"
+ctx = "session editor"
+src = "Terminal"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.e2e64a82dd59d6fa]
 kind = "plain"
@@ -28305,6 +28367,12 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Its extended attributes can't all be kept."
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.e59f60916b4ef705]
+kind = "plain"
+ctx = "session menu"
+src = "Open files only"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.e59fcbaefcd4e323]
 kind = "plain"
@@ -31672,6 +31740,11 @@ kind = "plain"
 ctx = "reconnect bar"
 src = "Stop"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.ff52c46be71f07b9]
+kind = "plain"
+src = "Select a saved SSH session first"
+files = ["apps/desktop/src/ssh_files.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.ff539b44ce28f502]
 kind = "plain"

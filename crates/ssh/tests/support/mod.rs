@@ -93,6 +93,17 @@ pub struct ServerOpts {
     pub second_host_key: Option<PrivateKey>,
     /// End the connection instead of answering a password.
     pub hang_up_on_password: bool,
+    /// What an account made for files gets for a shell; exec requests go the same way.
+    pub no_shell: Option<NoShell>,
+}
+
+/// How a server turns a shell away.
+#[derive(Clone)]
+pub enum NoShell {
+    /// The request is refused.
+    Refused,
+    /// The request is taken, `text` is printed and the channel ends with exit status 1 (`internal-sftp`, `nologin`).
+    Ends(&'static str),
 }
 
 /// Byte `i` of the `pattern` stream: varied enough that a lost, repeated or reordered chunk shows.
@@ -293,6 +304,24 @@ impl Handler {
             instructions: Cow::Borrowed("answer the server"),
             prompts: Cow::Owned(vec![(Cow::Owned(text.clone()), echo); n]),
         }
+    }
+}
+
+impl Handler {
+    /// [`ServerOpts::no_shell`] for one shell or exec request; `true`: the request is answered.
+    fn turned_away(&self, channel: ChannelId, session: &mut Session) -> Result<bool, russh::Error> {
+        match &self.opts.no_shell {
+            None => return Ok(false),
+            Some(NoShell::Refused) => session.channel_failure(channel)?,
+            Some(NoShell::Ends(text)) => {
+                session.channel_success(channel)?;
+                session.data(channel, text.as_bytes().to_vec())?;
+                session.exit_status_request(channel, 1)?;
+                session.eof(channel)?;
+                session.close(channel)?;
+            }
+        }
+        Ok(true)
     }
 }
 
@@ -584,6 +613,9 @@ impl server::Handler for Handler {
             .lock()
             .unwrap()
             .push((session.handle(), channel));
+        if self.turned_away(channel, session)? {
+            return Ok(());
+        }
         // Echoed by `data` below; a kept Channel would only queue a copy nobody reads.
         self.channels.remove(&channel);
         session.channel_success(channel)?;
@@ -631,6 +663,9 @@ impl server::Handler for Handler {
     ) -> Result<(), Self::Error> {
         let cmd = String::from_utf8_lossy(data).into_owned();
         self.log(format!("exec:{cmd}"));
+        if self.turned_away(channel, session)? {
+            return Ok(());
+        }
         if let Some(args) = cmd.strip_prefix("pattern ")
             && let Some(ch) = self.channels.remove(&channel)
         {

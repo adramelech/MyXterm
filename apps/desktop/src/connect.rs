@@ -22,6 +22,25 @@ pub struct SshTarget {
     /// Its session came from a team folder (TEAM-001): what the user's ssh config turns on for this name was never meant
     /// for a host that somebody else chose ([`Self::team_options`]).
     pub team: bool,
+    /// The connection carries files only (SFTP-110): no terminal, no shell, nothing of the session that needs one. The
+    /// value is this connection's own mark: it never shares one with a terminal tab, or with another files tab. Set only
+    /// by [`Self::for_files`], never saved: what a tab is stays, whatever its session is set to meanwhile.
+    pub files: Option<String>,
+}
+
+/// A new mark for one files-only connection ([`SshTarget::files`]).
+fn files_mark() -> String {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let since = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
+    format!(
+        "{} {} {}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed),
+        since.as_nanos()
+    )
 }
 
 /// A container tab's end of the way: "nginx", "nginx · logs".
@@ -77,6 +96,10 @@ impl SshTarget {
     /// This target was made anew from its saved session: it stays in the container, or the tmux session, that
     /// `current` is in.
     pub(crate) fn stay_in(&mut self, current: &SshTarget) {
+        if current.files.is_some() {
+            *self = self.for_files();
+            return;
+        }
         let command = current.options.remote_command.as_deref();
         if current.container.is_some() {
             self.container = current.container.clone();
@@ -84,6 +107,34 @@ impl SshTarget {
         } else if command.and_then(myxterm_tmux::target_of).is_some() {
             self.options.remote_command = command.map(str::to_string);
         }
+    }
+
+    /// This target for a new connection that carries files only (SFTP-110): who, where, the way there and how to sign in
+    /// stay; what only a terminal needs, or gives the server something of this computer, is left out.
+    pub(crate) fn for_files(&self) -> SshTarget {
+        let mut t = self.clone();
+        t.files = Some(files_mark());
+        t.container = None;
+        t.term = None;
+        let o = &mut t.options;
+        o.remote_command = None;
+        o.forwards.clear();
+        o.agent_forwarding = false;
+        o.x11 = false;
+        o.x11_trusted = false;
+        o.x11_own = None;
+        t
+    }
+
+    /// Whether a files-only connection can work here: the system's ssh hands its connection on through a control socket.
+    pub(crate) fn can_carry_files(&self) -> Result<(), String> {
+        if self.is_builtin() || control_dir().is_some() {
+            return Ok(());
+        }
+        Err(tr!(
+            "opening files without a terminal needs the built-in SSH engine here: turn it on in the session's Advanced SSH"
+        )
+        .into())
     }
 
     /// `user@host:port` for display (identity strip, tab title).
@@ -163,6 +214,11 @@ impl SshTarget {
                         self.port.unwrap_or(22)
                     ))
                 )
+            };
+            // SFTP-110: a files-only connection is nobody else's.
+            let name = match &self.files {
+                Some(mark) => format!("s{}", route_tag(&format!("files\0{mark}\0{name}"))),
+                None => name,
             };
             args.extend([
                 "-o".to_string(),
@@ -410,7 +466,22 @@ impl SshTarget {
             args.extend(["-o".to_string(), "ExitOnForwardFailure=no".to_string()]);
             args.extend(forwards.iter().cloned());
         }
-        if control_dir().is_some() {
+        if self.files.is_some() {
+            // No session at all, whatever the user's ssh config sets for this host: ssh signs in and holds the
+            // connection for the files, until its tab closes.
+            args.extend(["-N".to_string(), "-T".to_string()]);
+            for o in [
+                "RemoteCommand=none",
+                "RequestTTY=no",
+                CLEAR_FORWARDS,
+                "ForwardAgent=no",
+                "ForwardX11=no",
+                "ControlMaster=yes",
+                "ControlPersist=no",
+            ] {
+                args.extend(["-o".to_string(), o.to_string()]);
+            }
+        } else if control_dir().is_some() {
             args.extend([
                 "-o".into(),
                 "ControlMaster=auto".into(),
@@ -1115,6 +1186,7 @@ pub(crate) fn checked(e: &Entry) -> Result<SshTarget, String> {
             .map(|t| (t != myxterm_sessions::DEFAULT_TERM).then(|| t.to_string()))?,
         container: None,
         team: e.team.is_some(),
+        files: None,
     };
     if !t.is_builtin() {
         // ssh's own quoting differs between its versions, and newer ones fill in % and ${…} here.
@@ -1540,6 +1612,68 @@ mod tests {
         let n = args.len();
         assert_eq!(&args[n - 4..n - 1], ["-O", "exit", "--"]);
         assert!(args[n - 1].ends_with("db1"));
+    }
+
+    /// SFTP-110: files only is the same way to the same host, with nothing a terminal would do there.
+    #[test]
+    fn for_files_keeps_the_way_and_drops_the_terminal() {
+        let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
+        e.jump = Some("gw.example".into());
+        e.ssh.engine = Some(myxterm_sessions::Engine::System);
+        e.ssh.remote_command = Some("reboot".into());
+        e.ssh.agent_forwarding = true;
+        e.ssh.x11 = true;
+        e.ssh.forwards = myxterm_sessions::parse_forward_lines("L 8080 localhost:80").unwrap();
+        let t = from_entry(&e).unwrap();
+        let f = t.for_files();
+        assert_eq!(
+            (&f.host, &f.user, f.port, &f.jump),
+            (&t.host, &t.user, t.port, &t.jump)
+        );
+        assert!(f.options.remote_command.is_none() && f.options.forwards.is_empty());
+        assert!(!f.options.agent_forwarding && !f.options.x11);
+        assert!(t.files.is_none() && f.files.is_some());
+        assert_ne!(f.files, t.for_files().files, "a connection of its own");
+
+        // A reconnect stays without a terminal, on another socket, whatever the session says.
+        let mut again = from_entry(&e).unwrap();
+        again.stay_in(&f);
+        assert!(again.files.is_some() && again.files != f.files);
+        assert!(again.options.remote_command.is_none());
+        let mut terminal = f.clone();
+        terminal.stay_in(&t);
+        if f.is_builtin() || control_dir().is_none() {
+            assert_eq!(f.can_carry_files().is_ok(), f.is_builtin());
+            return;
+        }
+        assert!(f.can_carry_files().is_ok());
+        let args = f.command().args;
+        let has = |a: &str| args.iter().any(|x| x == a);
+        for a in [
+            "-N",
+            "-T",
+            "RemoteCommand=none",
+            "RequestTTY=no",
+            "ClearAllForwardings=yes",
+            "ForwardAgent=no",
+            "ForwardX11=no",
+            "ControlMaster=yes",
+            "ControlPersist=no",
+        ] {
+            assert!(has(a), "{a}: {args:?}");
+        }
+        assert!(
+            !args
+                .iter()
+                .any(|a| a.contains("reboot") || a.contains("8080"))
+        );
+        assert_ne!(f.control_key(), t.control_key());
+        let path = |t: &SshTarget| {
+            let args = t.command().args;
+            args.into_iter().find(|a| a.starts_with("ControlPath="))
+        };
+        assert_ne!(path(&f), path(&t));
+        assert_ne!(path(&f), path(&again));
     }
 
     /// F-SEC-5: a planted symlink is refused without changing the mode of what it points to; a new directory is 0700;

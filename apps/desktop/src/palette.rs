@@ -300,6 +300,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Edit selected session…"),
             EditSession
         ),
+        p!(
+            "a-files-only",
+            SESSION,
+            "folder",
+            tr!(ctx = "session menu", "Open files only"),
+            OpenFilesOnly
+        ),
         // #342 item 3 (MULTI_HOST_SPLIT.md §3a): the tree's selection as one split tab.
         p!(
             "a-open-split",

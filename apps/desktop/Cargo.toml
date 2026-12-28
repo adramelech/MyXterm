@@ -182,7 +182,10 @@ gpui_macos = { git = "https://github.com/zed-industries/zed", rev = "46375fbf645
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]
 # The made-up host of the monitor's tests: an in-memory byte stream.
-tokio = { version = "1.47", features = ["io-util", "rt", "net", "time", "sync", "macros"] }
+tokio = { version = "1.47", features = ["io-util", "rt", "rt-multi-thread", "net", "time", "sync", "macros", "process"] }
+# The in-process SSH server of crates/ssh (tests/support/mod.rs), included by path: files-only SSH tabs (SFTP-110).
+russh = "0.65.4"
+bytes = "1.7"
 # The loopback FTP and FTPS servers of the FTP session tests (PROTO-006): the mocks of crates/ftp and crates/files.
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }

@@ -142,6 +142,8 @@ mod folder_menu;
 mod ftp_open;
 #[path = "kube_view.rs"]
 mod kube_view;
+#[path = "ssh_files.rs"]
+mod ssh_files;
 // Each of the lists on it can be left out of a build.
 #[allow(dead_code)]
 #[path = "list_sheet.rs"]
@@ -945,6 +947,9 @@ pub struct Workspace {
     web_ids: std::collections::HashMap<gpui::EntityId, String>,
     /// The saved session of each FTP or S3 tab (a Commander with a connection of its own).
     files_ids: std::collections::HashMap<gpui::EntityId, String>,
+    /// Files-only SSH tabs (SFTP-110): the connection behind each. Those opened that way once aren't in `files_ids`: they
+    /// don't count as the session's tab.
+    ssh_files: std::collections::HashMap<gpui::EntityId, ssh_files::Carrier>,
     /// The pending close is a quit (⌘Q / Ctrl+Shift+Q with live sessions).
     pending_quit: bool,
     /// Settings > Backups, and the restore it prepares.
@@ -1530,6 +1535,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
             term: None,
             container: None,
             team: false,
+            files: None,
         })
     })
 }
@@ -1668,6 +1674,7 @@ impl Workspace {
             vnc_ids: std::collections::HashMap::new(),
             web_ids: std::collections::HashMap::new(),
             files_ids: std::collections::HashMap::new(),
+            ssh_files: std::collections::HashMap::new(),
             palette: None,
             // Saved since issue #212 item 4.
             home_list: settings.home_list,
@@ -2224,6 +2231,11 @@ impl Workspace {
             self.open_files_session(entry, window, cx);
             return;
         }
+        // SFTP-110: "Open as: Files only". The session's one files tab.
+        if entry.opens_files() {
+            self.open_ssh_files(entry, window, cx);
+            return;
+        }
         if !force_new && let Some((i, pi)) = self.open_pane_of(&entry.id, cx) {
             // An open session is focused, never duplicated (UI_SPEC §3); Shift+double-click opens another. A dropped
             // one is also reconnected in place (issue #327): opening it is asking for it, as the Reconnect bar does,
@@ -2239,10 +2251,9 @@ impl Workspace {
             self.sync_opening(&entry.id, cx);
         }
         if !force_new
-            && let Some(i) = self
-                .tabs
-                .iter()
-                .position(|t| matches!(t, Tab::Cold(c) if c.has_session(&entry.id)))
+            && let Some(i) = self.tabs.iter().position(
+                |t| matches!(t, Tab::Cold(c) if c.has_session(&entry.id) && !c.files_once),
+            )
         {
             // R1 N1: opening that one session is consent for that host: its cold tab connects in place.
             self.activate(i, window, cx);
@@ -2422,18 +2433,9 @@ impl Workspace {
         let Some(view) = t.panes.get(pi).map(|p| p.view.clone()) else {
             return;
         };
-        if !view.read(cx).link().is_down() {
-            return;
+        if view.read(cx).link().is_down() {
+            self.press_reconnect(&view, name, cx);
         }
-        let p = view.update(cx, |v, cx| v.press(crate::reconnect::Ask::Reconnect, cx));
-        if matches!(p, crate::reconnect::Press::Armed(_)) {
-            self.banner = Some(tr!(
-                safety,
-                "\"{name}\" is PROD: open it again, or press R in the pane, to reconnect.",
-                name = name
-            ));
-        }
-        cx.notify();
     }
 
     /// Reads the keychain records a session's sign-in plan needs (on the vault thread), then opens it with `open`. A
@@ -2950,16 +2952,32 @@ impl Workspace {
 
     fn ssh_pane_inner(
         &mut self,
-        mut target: SshTarget,
+        target: SshTarget,
         session: Option<String>,
         share: Option<myxterm_sshterm::SharedConnection>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> std::io::Result<Pane> {
-        let entry = session
-            .as_deref()
-            .and_then(|id| self.entry_by_id(id))
-            .cloned();
+        let (view, link) = self.ssh_view(target, session.as_deref(), share, cx)?;
+        let mut pane = self.wire_pane(view, session, window, cx);
+        if let Some(link) = link {
+            pane.link = Some(link.clone());
+            let auto = self.session_files_auto(pane.session.as_deref());
+            self.auto_files(&pane.view, Some(link), auto, window, cx);
+        }
+        Ok(pane)
+    }
+
+    /// Starts the connection to `target` and makes the view it signs in through. The one place for both engines, for a
+    /// terminal and for files only: which saved login may be used is decided here.
+    pub(super) fn ssh_view(
+        &mut self,
+        mut target: SshTarget,
+        session: Option<&str>,
+        share: Option<myxterm_sshterm::SharedConnection>,
+        cx: &mut Context<Self>,
+    ) -> std::io::Result<(Entity<TerminalView>, Option<myxterm_sshterm::EngineLink>)> {
+        let entry = session.and_then(|id| self.entry_by_id(id)).cloned();
         let prod = entry
             .as_ref()
             .and_then(|e| e.environment.as_deref())
@@ -3012,10 +3030,10 @@ impl Workspace {
             if moved {
                 add_moved_note(&view, cx);
             }
-            return Ok(self.wire_pane(view, session, window, cx));
+            return Ok((view, None));
         }
         let sessions = self.jump_sessions(target.jump.as_deref());
-        let tmux = self.tmux_opening(&target, session.clone(), cx);
+        let tmux = self.tmux_opening(&target, session.map(str::to_owned), cx);
         let opened = match share {
             Some(shared) => crate::ssh_tab::open_duplicate(
                 &target,
@@ -3037,11 +3055,7 @@ impl Workspace {
         if moved {
             add_moved_note(&view, cx);
         }
-        let mut pane = self.wire_pane(view, session, window, cx);
-        pane.link = Some(link.clone());
-        let auto = self.session_files_auto(pane.session.as_deref());
-        self.auto_files(&pane.view, Some(link), auto, window, cx);
-        Ok(pane)
+        Ok((view, Some(link)))
     }
 
     /// Whether an RDP session opens in a MyXterm tab (see [`rdp_opens_in_tab`]).
@@ -6056,6 +6070,7 @@ impl Workspace {
         self.web_live.remove(key);
         self.web_ids.retain(|id, _| id.as_u64() != key);
         self.files_ids.retain(|id, _| id.as_u64() != key);
+        self.ssh_files.retain(|id, _| id.as_u64() != key);
         self.tab_names.remove(&key);
         self.tab_bounds.borrow_mut().remove(&key);
         if self.renaming.as_ref().is_some_and(|r| r.key == key) {
@@ -6585,6 +6600,10 @@ impl Workspace {
         let open = self.sync_open_tabs();
         open.iter().any(|(view, of)| {
             of == id
+                // Its files are open and it opens a terminal, or the other way round: that is another connection.
+                && !self.entry_by_id(id).is_some_and(|e| {
+                    e.kind == Kind::Ssh && self.is_ssh_files(*view) != e.opens_files()
+                })
                 && !self.tabs.iter().any(
                     |t| matches!(t, Tab::Web(v) if v.entity_id() == *view && !v.read(cx).is_live()),
                 )
@@ -7428,6 +7447,11 @@ impl Workspace {
                     // MCP-001: an agent tab with requests waiting carries the WAITING plate.
                     #[cfg(feature = "agents")]
                     Tab::Agent(v) => (1, false, v.read(cx).waiting() > 0, false),
+                    // SFTP-110: the sign-in of a files-only tab, as of a terminal.
+                    Tab::Commander(v) => match v.read(cx).carrier().map(|p| p.read(cx)) {
+                        Some(p) => (1, p.exited(), p.needs_attention(cx), false),
+                        None => (1, false, false, false),
+                    },
                     _ => (1, false, false, false),
                 };
                 let env = self.tab_env(tab, cx);
@@ -8903,6 +8927,10 @@ impl Workspace {
                 if let Some(id) = ws.selected.clone().filter(|id| id != "local") {
                     ws.open_editor(Some(id), Vec::new(), window, cx)
                 }
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenFilesOnly, window, cx| {
+                let id = ws.selected.clone().unwrap_or_default();
+                ws.open_files_only(&id, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &DuplicateSession, _, cx| {
                 if let Some(id) = ws.selected.clone() {
@@ -11698,6 +11726,9 @@ impl Workspace {
             {
                 Some(tr!("Select a saved session first"))
             }
+            "a-files-only" if !self.selected_has_files() => {
+                Some(tr!("Select a saved SSH session first"))
+            }
             // APP_REVIEW_R1 #11: Files needs a focused SSH pane; an open panel can still be closed.
             "a-files" if self.focused_ssh_target(s, cx).is_none() && !self.dock_visible(s, cx) => {
                 Some(command_bar::files_needs_ssh())
@@ -12408,7 +12439,8 @@ impl Workspace {
                 }
                 let web = e.kind == Kind::Web;
                 // One tab per session: "Connect in a new tab" isn't offered.
-                let one_tab = web || e.kind.files_only();
+                let one_tab = web || e.opens_files();
+                let files_only = (e.kind == Kind::Ssh && !e.opens_files()).then(|| id.clone());
                 items = items
                     .child(
                         sidebar_tree::with_access_key(
@@ -12445,6 +12477,25 @@ impl Workspace {
                                 move |ws, _, window, cx| {
                                     ws.menu = None;
                                     ws.open_entry(&e2, true, window, cx);
+                                },
+                            )),
+                        )
+                    })
+                    .when_some(files_only, |d, id| {
+                        d.child(
+                            sidebar_tree::with_access_key(
+                                Self::menu_item(
+                                    "m-files-only",
+                                    "",
+                                    tr!(ctx = "session menu", "Open files only").into(),
+                                    false,
+                                ),
+                                "l",
+                            )
+                            .on_click(cx.listener(
+                                move |ws, _, window, cx| {
+                                    ws.menu = None;
+                                    ws.open_files_only(&id, window, cx);
                                 },
                             )),
                         )
@@ -13712,7 +13763,7 @@ impl Workspace {
                             self.selected = Some(id.clone());
                             self.open_editor(Some(id), Vec::new(), window, cx);
                         }
-                        ("a-dup" | "a-actions", Some(id)) => {
+                        ("a-dup" | "a-actions" | "a-files-only", Some(id)) => {
                             self.selected = Some(id);
                             window.dispatch_action((c.action)(), cx);
                         }
@@ -14420,7 +14471,7 @@ impl Workspace {
                         webs.push((v.clone(), e));
                     }
                 }
-                Tab::Commander(v) => {
+                Tab::Commander(v) if !self.ssh_files.contains_key(&v.entity_id()) => {
                     if let Some(e) = self
                         .files_ids
                         .get(&v.entity_id())
@@ -14497,6 +14548,7 @@ impl Workspace {
         for (view, entry) in files {
             view.update(cx, |v, cx| v.rebind_own(&entry, cx));
         }
+        self.sync_ssh_files(cx);
         // A pane that became PROD leaves multi-input at once; one that stopped being PROD doesn't join by it.
         self.refresh_all_members(cx);
     }
@@ -14560,21 +14612,29 @@ impl Workspace {
             _ => Vec::new(),
         };
         // Issue #335: the pane keeps (or takes) its session's forwards only as the owner.
-        let forwards = self.forward_plan(req.session.as_deref(), entry.as_ref(), Some(view), cx);
+        // A files-only connection carries none.
+        let forwards = match view.read(cx).carries_files() {
+            true => Default::default(),
+            false => self.forward_plan(req.session.as_deref(), entry.as_ref(), Some(view), cx),
+        };
         let run = forwards.run.clone();
         let planned = crate::reconnect::plan(
             &current,
             req.session.as_deref(),
             entry.as_ref(),
             |e| {
-                target_of(e).map(|mut t| {
+                target_of(e).map(|mut t| -> Result<SshTarget, String> {
                     if let Identity::Ssh(c) = &current {
                         crate::who::keep_name(e, c, &mut t);
                         t.stay_in(c);
                     }
                     t.options.forwards = run.clone();
-                    t
-                })
+                    if t.files.is_some() {
+                        // The session's engine may be another one now.
+                        t.can_carry_files()?;
+                    }
+                    Ok(t)
+                })?
             },
             || local_command(None),
             &entry
@@ -14616,7 +14676,11 @@ impl Workspace {
         if !view.read(cx).exited() {
             self.forwards_started(view, req.session.as_deref(), forwards, cx);
         }
-        if let Some(link) = new_link {
+        if view.read(cx).carries_files() {
+            if !view.read(cx).exited() {
+                self.rebind_ssh_files(view, new_link, cx);
+            }
+        } else if let Some(link) = new_link {
             self.rebind_files(view, link, cx);
         } else if !view.read(cx).exited() {
             // A system-ssh pane the user disconnected: its Files start again on the new connection.
@@ -15493,7 +15557,7 @@ mod tests {
         }
         // Both ways to open the pane take the entry without its login.
         let src = include_str!("workspace.rs");
-        let pane = &src[src.find("fn ssh_pane_inner").expect("fn")..];
+        let pane = &src[src.find("fn ssh_view").expect("fn")..];
         let pane = &pane[..pane.find("\n    }\n").expect("end")];
         assert!(!pane.contains("system_sign_in(&target, entry"));
         assert!(

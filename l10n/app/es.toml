@@ -694,6 +694,12 @@ src = "The others don't have your ssh config. Write the way into the session as 
 tgt = "Los demás no tienen su configuración de SSH. Escriba el camino en la sesión como host de salto y después publíquela."
 draft = "machine"
 
+[msg.052d05f9fe2d78d1]
+ctx = "session field"
+src = "Open as"
+tgt = "Abrir como"
+draft = "machine"
+
 [msg.05484649a6a17e1a]
 ctx = "palette search words"
 src = "tailnet vpn network machines"
@@ -751,6 +757,14 @@ src_other = "Not kept: {n} unsaved connections with a jump host or key file. Sav
 tgt_one = "No se conservó: {n} conexión sin guardar con host de salto o archivo de clave. Guárdela como sesión para conservarla."
 tgt_many = "No se conservaron: {n} conexiones sin guardar con host de salto o archivo de clave. Guárdelas como sesiones para conservarlas."
 tgt_other = "No se conservaron: {n} conexiones sin guardar con host de salto o archivo de clave. Guárdelas como sesiones para conservarlas."
+draft = "machine"
+
+[msg.059b3d13ce6ba236]
+src_one = "{n} opens files only: it gets a tab that waits for Connect."
+src_other = "{n} open files only: each gets a tab that waits for Connect."
+tgt_one = "{n} solo abre archivos: recibe una pestaña que espera a «Conectar»."
+tgt_many = "{n} solo abren archivos: cada una recibe una pestaña que espera a «Conectar»."
+tgt_other = "{n} solo abren archivos: cada una recibe una pestaña que espera a «Conectar»."
 draft = "machine"
 
 [msg.059bcc539d41a6db]
@@ -4532,6 +4546,11 @@ src = "last try {time}: stopped at the server's key"
 tgt = "último intento {time}: detenido en la clave del servidor"
 draft = "machine"
 
+[msg.241e889612aa2a85]
+src = "this tab has no files to open"
+tgt = "esta pestaña no tiene archivos que abrir"
+draft = "machine"
+
 [msg.2426981ee0068d04]
 src_one = "Delete {n} item in all"
 src_other = "Delete {n} items in all"
@@ -8027,6 +8046,12 @@ src = "The session changed while this was open. Check it again."
 tgt = "La sesión cambió mientras esto estaba abierto. Revísala de nuevo."
 draft = "machine"
 
+[msg.40915ef8b954ead0]
+ctx = "session editor"
+src = "Open as"
+tgt = "Abrir como"
+draft = "machine"
+
 [msg.409d89d1befd77f9]
 ctx = "key tag"
 src = "NO PASSPHRASE"
@@ -8878,6 +8903,12 @@ draft = "machine"
 [msg.4737c0b2a6f8b3f4]
 src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
 tgt = "El servidor no aceptó una contraseña en blanco para este nombre de usuario. Puede que la cuenta tenga contraseña o que el nombre sea incorrecto. Vuelva a conectarse y escríbalos."
+draft = "machine"
+
+[msg.4744264ab234c107]
+ctx = "session editor"
+src = "Files only"
+tgt = "Solo archivos"
 draft = "machine"
 
 [msg.4744e395f6e967fb]
@@ -9773,6 +9804,15 @@ draft = "machine"
 [msg.4d4d8c4143a4ef1f]
 src = "No differences in the items shown."
 tgt = "No hay diferencias en los elementos mostrados."
+draft = "machine"
+
+[msg.4d5209eba50c0632]
+ctx = "restore bar"
+src_one = "{n} opening files only"
+src_other = "{n} opening files only"
+tgt_one = "{n} que solo abre archivos"
+tgt_many = "{n} que solo abren archivos"
+tgt_other = "{n} que solo abren archivos"
 draft = "machine"
 
 [msg.4d635c70bdc085d9]
@@ -23259,6 +23299,11 @@ src = "Power (UPS, PDU)"
 tgt = "Energía (SAI, PDU)"
 draft = "machine"
 
+[msg.bb0b253314870ec8]
+src = "Uses the sign-in of this tab; it doesn't ask again"
+tgt = "Usa el inicio de sesión de esta pestaña; no vuelve a preguntar"
+draft = "machine"
+
 [msg.bb0daf11d72bab0c]
 src = "Windows doesn't let your user capture packets: Npcap was installed for administrators only. Install it again without that choice."
 tgt = "Windows no deja que su usuario capture paquetes: Npcap se instaló solo para administradores. Instálelo de nuevo sin esa opción."
@@ -24224,6 +24269,11 @@ src = "The servers couldn't start: {m}"
 tgt = "No se pudieron iniciar los servidores: {m}"
 draft = "machine"
 
+[msg.c21125bef1cdca12]
+src = "opening files without a terminal needs the built-in SSH engine here: turn it on in the session's Advanced SSH"
+tgt = "abrir archivos sin terminal requiere aquí el motor SSH integrado: actívalo en el SSH avanzado de la sesión"
+draft = "machine"
+
 [msg.c22813fae2a7f00e]
 src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
 tgt = "El mensaje es más largo de lo que MyXterm muestra, por lo que no se puede aceptar aquí. Abra la sesión en la aplicación del sistema."
@@ -24863,6 +24913,11 @@ draft = "machine"
 [msg.c6c877b80e91485c]
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
 tgt = "Nunca solo detiene el inicio automático: Panel › Iniciar o detener el registro sigue funcionando y usa la configuración de abajo."
+draft = "machine"
+
+[msg.c6ca2d00729019a5]
+src = "Opening the files…"
+tgt = "Abriendo los archivos…"
 draft = "machine"
 
 [msg.c6d8de59e633fdeb]
@@ -26055,6 +26110,11 @@ src = "Folder"
 tgt = "Carpeta"
 draft = "machine"
 
+[msg.d00fbdb2438adacd]
+src = "This session opens files only, in a Commander tab of its own, never in a terminal pane: open it from the tree"
+tgt = "Esta sesión solo abre archivos, en su propia pestaña de Commander y nunca en un panel de terminal: ábrela desde el árbol"
+draft = "machine"
+
 [msg.d01e17a5e72bb4c8]
 src = "High contrast never tints the background."
 tgt = "Con contraste alto el fondo nunca se tiñe."
@@ -26822,11 +26882,6 @@ draft = "machine"
 [msg.d53d8a741519027a]
 src = "Give the team and yourself a name."
 tgt = "Ponga un nombre al equipo y escriba el suyo."
-draft = "machine"
-
-[msg.d540937f5fe665eb]
-src = "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
-tgt = "Las sesiones FTP y S3 se abren en su propia pestaña Commander, nunca en un panel de terminal: ábrala desde el árbol"
 draft = "machine"
 
 [msg.d546c0d481f8799b]
@@ -28125,6 +28180,11 @@ src = "Memory: {used} of {total} used"
 tgt = "Memoria: {used} de {total} en uso"
 draft = "machine"
 
+[msg.e0092cd54cf5942a]
+src = "Its files open in the Commander, without a terminal: for accounts that may only transfer files. The startup command and forwarded ports aren't used."
+tgt = "Sus archivos se abren en el Commander, sin terminal: para cuentas que solo pueden transferir archivos. El comando de inicio y los puertos reenviados no se usan."
+draft = "machine"
+
 [msg.e00cf86e8652872a]
 src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
@@ -28506,6 +28566,12 @@ src = "Your ssh config changes {name}: it leads to {host}."
 tgt = "Su configuración de SSH cambia {name}: lleva a {host}."
 draft = "machine"
 
+[msg.e2e549aae6e30210]
+ctx = "session editor"
+src = "Terminal"
+tgt = "Terminal"
+draft = "machine"
+
 [msg.e2e64a82dd59d6fa]
 src = "Nothing is sent until you press Start."
 tgt = "No se envía nada hasta que pulse Iniciar."
@@ -28879,6 +28945,12 @@ draft = "machine"
 [msg.e59d74cd9e944e70]
 src = "Its extended attributes can't all be kept."
 tgt = "No se pueden conservar todos sus atributos extendidos."
+draft = "machine"
+
+[msg.e59f60916b4ef705]
+ctx = "session menu"
+src = "Open files only"
+tgt = "Abrir solo los archivos"
 draft = "machine"
 
 [msg.e59fcbaefcd4e323]
@@ -32310,6 +32382,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Stop"
 tgt = "Detener"
+draft = "machine"
+
+[msg.ff52c46be71f07b9]
+src = "Select a saved SSH session first"
+tgt = "Selecciona primero una sesión SSH guardada"
 draft = "machine"
 
 [msg.ff539b44ce28f502]

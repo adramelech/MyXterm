@@ -783,7 +783,14 @@ impl Workspace {
 
     /// Every open tab or pane of a saved session.
     pub(super) fn sync_open_tabs(&self) -> Vec<(gpui::EntityId, String)> {
-        let mut out = Vec::new();
+        // SFTP-110: the pane behind a files-only SSH tab is what reconnects.
+        let mut out: Vec<(gpui::EntityId, String)> = (self.tabs.iter())
+            .filter_map(|t| match t {
+                Tab::Commander(v) => self.ssh_files.get(&v.entity_id()),
+                _ => None,
+            })
+            .filter_map(|c| Some((c.pane.entity_id(), c.session.clone()?)))
+            .collect();
         let mut add = |view: gpui::EntityId, ids: &HashMap<gpui::EntityId, String>| {
             if let Some(id) = ids.get(&view) {
                 out.push((view, id.clone()));
@@ -794,7 +801,9 @@ impl Workspace {
                 Tab::Rdp(v) => add(v.entity_id(), &self.rdp_ids),
                 Tab::Vnc(v) => add(v.entity_id(), &self.vnc_ids),
                 Tab::Web(v) => add(v.entity_id(), &self.web_ids),
-                Tab::Commander(v) => add(v.entity_id(), &self.files_ids),
+                Tab::Commander(v) if !self.ssh_files.contains_key(&v.entity_id()) => {
+                    add(v.entity_id(), &self.files_ids)
+                }
                 _ => {}
             }
         }

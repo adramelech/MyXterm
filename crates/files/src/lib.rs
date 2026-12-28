@@ -1506,6 +1506,32 @@ enum FtpStart {
     SignIn(FtpLogin),
 }
 
+/// What the reasons say where a terminal shares the connection; nobody needs it where there is none.
+const TERMINAL_KEEPS: &str = "; the terminal keeps working";
+
+impl Event {
+    /// The same for a connection that carries files only: its reasons don't speak of a terminal.
+    fn with_no_terminal(self) -> Event {
+        let words = |reason: String| {
+            reason
+                .replace(TERMINAL_KEEPS, "")
+                .replace("the terminal's SSH connection", "the SSH connection")
+        };
+        match self {
+            Event::Unavailable { reason } => Event::Unavailable {
+                reason: words(reason),
+            },
+            Event::NoSftp { reason } => Event::NoSftp {
+                reason: words(reason),
+            },
+            Event::ScpMode { reason } => Event::ScpMode {
+                reason: words(reason),
+            },
+            e => e,
+        }
+    }
+}
+
 /// How the worker reaches the server.
 enum Transport {
     /// Through the terminal's OpenSSH master connection (system ssh tabs).
@@ -1533,6 +1559,8 @@ struct Options {
     hardlink: bool,
     /// Many small files of a folder as one `tar` stream where the server can ([`batch`]).
     tar: bool,
+    /// Ask the server's `hostname` once, to match the terminal's folder reports. Off where there is no terminal.
+    host_name: bool,
     #[cfg(test)]
     fail: Fail,
 }
@@ -1561,12 +1589,22 @@ thread_local! {
     static WINDOWS_NAMES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+impl Options {
+    fn files_only() -> Options {
+        Options {
+            host_name: false,
+            ..Options::default()
+        }
+    }
+}
+
 impl Default for Options {
     fn default() -> Options {
         Options {
             posix_rename: true,
             hardlink: true,
             tar: true,
+            host_name: true,
             #[cfg(test)]
             fail: Fail::default(),
         }
@@ -1758,6 +1796,34 @@ impl Files {
             label.into(),
             Options::default(),
             notify,
+        )
+    }
+
+    /// [`Files::start`] over a connection made for files only (SFTP-110): nothing is run there that only a terminal needs.
+    pub fn start_files_only(
+        remote: Remote,
+        notify: impl Fn(Event) + Send + Sync + 'static,
+    ) -> Files {
+        let label = remote.label.clone();
+        Files::spawn(
+            Transport::Ssh(remote),
+            label,
+            Options::files_only(),
+            move |e| notify(e.with_no_terminal()),
+        )
+    }
+
+    /// [`Files::start_on`] over a connection made for files only.
+    pub fn start_files_only_on(
+        channels: Arc<dyn Channels>,
+        label: impl Into<String>,
+        notify: impl Fn(Event) + Send + Sync + 'static,
+    ) -> Files {
+        Files::spawn(
+            Transport::Channels(channels),
+            label.into(),
+            Options::files_only(),
+            move |e| notify(e.with_no_terminal()),
         )
     }
 
@@ -2291,7 +2357,7 @@ impl Link {
             },
             Link::Stream { closed, eof } => tokio::select! {
                 reason = closed => format!("the SSH connection ended ({reason})"),
-                _ = eof => "the SFTP channel closed; the terminal keeps working".to_string(),
+                _ = eof => format!("the SFTP channel closed{TERMINAL_KEEPS}"),
             },
             Link::Told { lost } => lost.await,
             Link::Never => std::future::pending().await,
@@ -2633,9 +2699,7 @@ async fn open_transport(
                 Err(OpenError::NoSftp(reason)) => Err(Unopened::NoSftp(reason)),
                 Err(OpenError::Failed(reason)) => {
                     notify(Event::Unavailable {
-                        reason: format!(
-                            "couldn't open SFTP ({reason}); the terminal keeps working"
-                        ),
+                        reason: format!("couldn't open SFTP ({reason}){TERMINAL_KEEPS}"),
                     });
                     Err(Unopened::Reported)
                 }
@@ -2710,11 +2774,11 @@ async fn worker(
     {
         Ok(Ok(s)) => Ok(s),
         Ok(Err(e)) => Err(format!(
-            "this server doesn't offer SFTP ({e}); the terminal keeps working"
+            "this server doesn't offer SFTP ({e}){TERMINAL_KEEPS}"
         )),
-        Err(_) => Err(
-            "SFTP didn't answer within 5 s (no SFTP subsystem?); the terminal keeps working".into(),
-        ),
+        Err(_) => Err(format!(
+            "SFTP didn't answer within 5 s (no SFTP subsystem?){TERMINAL_KEEPS}"
+        )),
     };
     let heard = slot.1.clone();
     let sftp = match failed {
@@ -2746,7 +2810,11 @@ async fn worker(
         notify,
         control,
         &mut link,
-        Commands::WithHostname(&transport),
+        if options.host_name {
+            Commands::WithHostname(&transport)
+        } else {
+            Commands::Run(&transport)
+        },
     )
     .await;
     fs.close().await;

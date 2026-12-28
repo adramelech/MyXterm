@@ -106,6 +106,8 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("new-local-terminal", "a-local", ["cmd-t"], ["ctrl-shift-t"], NewTab),
         def!("go-to-hosts", "a-hosts", ["cmd-shift-h"], ["ctrl-shift-h"], ShowHosts),
         def!("edit-session", "a-edit", ["cmd-e"], ["ctrl-shift-e"], EditSession),
+        // SFTP-110: the selected SSH session's files, this one time without a terminal.
+        def!("open-files-only", "a-files-only", [], [], OpenFilesOnly),
         def!("open-selected-in-split", "a-open-split", [], [], OpenSelectionSplit),
         def!("open-selected-shared-input", "a-open-shared", [], [], OpenSelectionShared),
         def!("duplicate-session", "a-dup", [], [], DuplicateSession),

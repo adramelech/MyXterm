@@ -32,6 +32,8 @@ use crate::terminal_view::TerminalView;
 use crate::text_input::InputEvent;
 use crate::theme::{self, c, color, size};
 use crate::workspace::{env_plate, keycap, plate};
+#[path = "ssh_carrier.rs"]
+mod carrier;
 #[path = "ftp_card.rs"]
 mod login_card;
 #[path = "commander_queue.rs"]
@@ -539,6 +541,8 @@ pub(crate) struct CommanderView {
     source_title: String,
     /// The cards of an FTP or S3 session (with `source` `None`).
     login: Option<login_card::LoginCards>,
+    /// The SSH connection of a files-only tab (with `source` `None`), SFTP-110.
+    carrier: Option<carrier::Carrier>,
     /// The "write it in place?" question shown (its transfer) and its keyboard state (R1 B6).
     place_keys: (Option<u64>, CardKeys),
     local: Panel,
@@ -679,6 +683,7 @@ impl CommanderView {
             source,
             source_title,
             login,
+            carrier: None,
             place_keys: (None, CardKeys::default()),
             local: Panel::new(cx),
             remote: Panel::new(cx),
@@ -872,9 +877,10 @@ impl CommanderView {
 
     /// The title of the tab: "Commander · user@host"; a files-only session's name.
     pub(crate) fn title(&self) -> String {
-        match &self.login {
-            Some(f) => f.name.clone(),
-            None => format!("Commander · {}", self.label),
+        match (&self.login, self.carrier_name()) {
+            (Some(f), _) => f.name.clone(),
+            (None, Some(name)) => name.to_owned(),
+            (None, None) => format!("Commander · {}", self.label),
         }
     }
 
@@ -887,10 +893,15 @@ impl CommanderView {
         })
     }
 
+    /// Its connection ends with this tab: FTP, S3, or SSH for files only.
+    fn owns_connection(&self) -> bool {
+        self.login.is_some() || self.carrier.is_some()
+    }
+
     /// Transfers and file operations that closing this tab would stop, for a Commander with its own connection (one
     /// over an SSH tab's connection leaves them running in that tab).
     pub(crate) fn work_lost_on_close(&self, cx: &App) -> usize {
-        if self.login.is_none() {
+        if !self.owns_connection() {
             return 0;
         }
         let c = self.fc.read(cx);
@@ -909,7 +920,8 @@ impl CommanderView {
     pub(crate) fn asks_on_close(&self, cx: &App) -> bool {
         self.work_lost_on_close(cx) > 0
             || self.leftover_names(cx).1 > 0
-            || self.login.is_some() && self.conn == Conn::Ready && self.is_prod()
+            || self.is_prod()
+                && (self.login.is_some() && self.conn == Conn::Ready || self.carrier_up(cx))
     }
 
     /// The saved session was edited: its name and environment apply at once (a session that became PROD is PROD here
@@ -937,7 +949,7 @@ impl CommanderView {
     /// What has the keyboard when `side` is the active one: its list, or the card in its place.
     fn side_focus(&self, side: Side, cx: &App) -> FocusHandle {
         (side == Side::Remote)
-            .then(|| self.login_focus(cx))
+            .then(|| self.login_focus(cx).or_else(|| self.carrier_focus(cx)))
             .flatten()
             .unwrap_or_else(|| self.panel(side).focus.clone())
     }
@@ -1012,6 +1024,7 @@ impl CommanderView {
         self.conn = conn;
         self.home = home.clone();
         self.environment = env;
+        self.carrier_state(cx);
         if self.conn == Conn::Ready && !was_ready && self.login.is_some() {
             // What the sign-in had to say stays on screen.
             let notice = self.notice.take();
@@ -2494,6 +2507,10 @@ impl CommanderView {
         let hc = !theme::tints();
         let alive = self.source_alive();
         let transport = self.transport(cx);
+        let (kind, lost) = match self.carrier {
+            Some(_) => self.carrier_plates(cx),
+            None => ("SFTP", self.conn != Conn::Ready),
+        };
         let mut row = div()
             .id(("cmd-header", side as usize))
             .relative()
@@ -2575,8 +2592,8 @@ impl CommanderView {
                 .when_some(self.environment.as_deref(), |d, env| {
                     d.child(env_plate(env, true))
                 })
-                .child(plate("SFTP".into(), color::TEXT_TERTIARY, false))
-                .when(self.conn != Conn::Ready, |d| {
+                .child(plate(kind.into(), color::TEXT_TERTIARY, false))
+                .when(lost, |d| {
                     d.child(plate("DISCONNECTED".into(), color::WARN, false))
                 })
                 .child(div().flex_1().min_w_0())
@@ -2589,7 +2606,9 @@ impl CommanderView {
                         .text_ellipsis()
                         .text_size(px(size::CAPTION))
                         .text_color(c(color::TEXT_TERTIARY))
-                        .child(if alive {
+                        .child(if self.carrier.is_some() {
+                            String::new()
+                        } else if alive {
                             tr!("via tab {title}", title = self.source_title)
                         } else {
                             tr!("its tab was closed").to_string()
@@ -3018,6 +3037,9 @@ impl CommanderView {
         if side == Side::Remote {
             match &self.conn {
                 Conn::Ready => {}
+                Conn::Starting | Conn::Waiting if self.carrier.is_some() => {
+                    return message("server", tr!("Opening the files…").into(), Vec::new());
+                }
                 Conn::Starting | Conn::Waiting => {
                     return message(
                         "server",
@@ -3072,7 +3094,15 @@ impl CommanderView {
                                         crate::workspace::ButtonKind::Secondary,
                                     )
                                     .tooltip(tip(
-                                        tr!("Reuses the terminal's sign-in; it never asks again"),
+                                        if self.carrier.is_some() {
+                                            tr!(
+                                                "Uses the sign-in of this tab; it doesn't ask again"
+                                            )
+                                        } else {
+                                            tr!(
+                                                "Reuses the terminal's sign-in; it never asks again"
+                                            )
+                                        },
                                         &[],
                                     ))
                                     .on_click(cx.listener(
@@ -3260,7 +3290,7 @@ impl CommanderView {
             && p.list.captions.is_none();
         let path = p.list.path.clone();
         let card = (side == Side::Remote)
-            .then(|| self.login_body(cx))
+            .then(|| self.login_body(cx).or_else(|| self.carrier_body(cx)))
             .flatten();
         if let Some(card) = card {
             // Not inside the list area: its keys (F5, letters, Tab) are not the card's.
@@ -4303,6 +4333,7 @@ impl Render for CommanderView {
         self.sync_conflict(&tm, window, cx);
         self.sync_place(window, cx);
         self.sync_login(window, cx);
+        self.sync_carrier(window, cx);
         self.sync_queue(window, cx);
         let width = self.width.get();
         let narrow = width < NARROW_W;

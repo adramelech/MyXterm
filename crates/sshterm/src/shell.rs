@@ -501,7 +501,7 @@ async fn open_shell(
 }
 
 /// "Connected to db (ssh-ed25519 SHA256:…, known host); signed in with publickey." Our text, from verified data.
-fn connected_line(conn: &Connection) -> String {
+pub(crate) fn connected_line(conn: &Connection) -> String {
     let Some(t) = conn.hops().last() else {
         return "Connected.".into();
     };
@@ -585,10 +585,10 @@ fn reserve(shells: &AtomicUsize, max: usize) -> bool {
 }
 
 /// Ends the link if connecting never completes.
-struct EndOnDrop(Option<EngineLink>);
+pub(crate) struct EndOnDrop(pub(crate) Option<EngineLink>);
 
 impl EndOnDrop {
-    fn disarm(mut self) {
+    pub(crate) fn disarm(mut self) {
         self.0 = None;
     }
 }
@@ -623,12 +623,16 @@ impl Ctl {
             .rt
             .block_on(async { tokio::time::timeout(TRANSPORT_END_WAIT, fut).await })
             .ok()?;
-        let kind = match conn.transport_end() {
-            Some(TransportEnd::Lost) => EndKind::Lost,
-            Some(TransportEnd::ByServer) => EndKind::ClosedByPeer,
-            Some(TransportEnd::Other) | None => EndKind::Unknown,
-        };
-        Some((reason, kind))
+        Some((reason, end_kind(&conn)))
+    }
+}
+
+/// How the transport of `conn`, which has ended, ended.
+pub(crate) fn end_kind(conn: &Connection) -> EndKind {
+    match conn.transport_end() {
+        Some(TransportEnd::Lost) => EndKind::Lost,
+        Some(TransportEnd::ByServer) => EndKind::ClosedByPeer,
+        Some(TransportEnd::Other) | None => EndKind::Unknown,
     }
 }
 

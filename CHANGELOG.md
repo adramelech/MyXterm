@@ -6,6 +6,10 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Added
+
+- SSH sessions can open files only: "Open as: Files only" in the session editor opens the two-panel Commander directly and never asks the server for a terminal, for accounts that may only transfer files. "Open files only" in a session's right-click menu and in the command palette does it once. Host-key check, sign-in, jump hosts, proxy and PROD rules are those of a terminal session (SFTP-110).
+
 ### Changed
 
 - Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.

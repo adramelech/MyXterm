@@ -53,6 +53,8 @@ pub(super) struct ColdTab {
     pub moves: std::collections::HashMap<String, Result<gpui::EntityId, pane_move::Refusal>>,
     /// Issue #465: a user name to ask for before the tab connects.
     pub ask: Box<who_view::Asking>,
+    /// "Open files only" of the one session in it (SFTP-110): this one time its files open instead of a terminal.
+    pub files_once: bool,
     /// The records of the panes' saved logins were asked for: it connects with what is known now.
     pub logins_read: bool,
 }
@@ -299,10 +301,19 @@ fn web_no_tab() -> &'static str {
     tr!("A web session opens in its own web tab, never in a terminal pane: open it from the tree")
 }
 
-/// Why an FTP or S3 session has no terminal pane (PROTO-006, PROTO-007).
+/// Why a session that opens files only has no terminal pane: FTP, S3, or SSH set so (PROTO-006, PROTO-007, SFTP-110).
 fn files_no_pane() -> &'static str {
     tr!(
-        "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
+        "This session opens files only, in a Commander tab of its own, never in a terminal pane: open it from the tree"
+    )
+}
+
+/// SSH sessions that open files only, in the question before several open at once.
+fn files_only_line(n: usize) -> String {
+    trn!(
+        n = n,
+        one = "{n} opens files only: it gets a tab that waits for Connect.",
+        other = "{n} open files only: each gets a tab that waits for Connect."
     )
 }
 
@@ -665,13 +676,19 @@ impl Workspace {
                     team: e.is_some_and(|e| connect::team_settled(e).is_err()),
                     unsaved: false,
                     system_client: e.is_some_and(|e| self.desktop_leaves_app(e)),
+                    // Of the whole tab ([`Self::cold_exclusion`]).
+                    files: false,
                 }
             }
         }
     }
 
     pub(super) fn cold_exclusion(&self, t: &ColdTab) -> Option<Exclusion> {
-        let facts: Vec<PaneFacts> = t.saved.panes.iter().map(|p| self.pane_facts(p)).collect();
+        let mut facts: Vec<PaneFacts> =
+            (t.saved.panes.iter()).map(|p| self.pane_facts(p)).collect();
+        if let [f] = facts.as_mut_slice() {
+            f.files = self.opens_files(t);
+        }
         cold::exclusion(&facts)
     }
 
@@ -719,6 +736,7 @@ impl Workspace {
             ready_asked: false,
             ready_queued: false,
             logins_read: false,
+            files_once: false,
             moves: std::collections::HashMap::new(),
             ask: Default::default(),
             ready_focus: cx.focus_handle(),
@@ -1115,6 +1133,9 @@ impl Workspace {
         if let Some(why) = crate::edition::refusal(crate::edition::STORE, e) {
             return Err(crate::edition::see_more(why));
         }
+        if e.opens_files() {
+            return Err(files_no_pane().to_owned());
+        }
         let session = Some(e.id.clone());
         match e.kind {
             Kind::Local => {
@@ -1330,7 +1351,18 @@ impl Workspace {
             .panes
             .iter()
             .zip(&takes)
-            .map(|(p, take)| take.is_none().then(|| self.plan_pane(p)))
+            .map(|(p, take)| {
+                take.is_none().then(|| {
+                    let plan = self.plan_pane(p)?;
+                    match &plan {
+                        // It has no place in a split.
+                        Plan::Entry(e) if saved.panes.len() > 1 && e.opens_files() => {
+                            Err(files_no_pane().to_owned())
+                        }
+                        _ => Ok(plan),
+                    }
+                })
+            })
             .collect();
         if plans.iter().flatten().any(Result::is_err) {
             if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
@@ -1399,6 +1431,21 @@ impl Workspace {
         };
         if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
             t.ask.names.clear();
+        }
+        // SFTP-110: its files, without a terminal.
+        let files = matches!(self.tabs.get(i), Some(Tab::Cold(t)) if self.opens_files(t));
+        if files && matches!(plans.as_slice(), [Some(Ok(_))]) {
+            let focus = cold::keyboard_follows(trigger, self.is_shown(i), had_focus);
+            for plan in plans.into_iter().flatten().flatten() {
+                if let Err(why) = self.files_into_cold(i, plan, focus, window, cx) {
+                    if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
+                        t.errors = vec![Some(why)];
+                    }
+                    cx.notify();
+                    return false;
+                }
+            }
+            return true;
         }
         // In saved order: a pane made here, or the pane that moves here (taken once every new one exists).
         let mut slots: Vec<Result<Pane, gpui::EntityId>> = Vec::new();
@@ -1758,6 +1805,10 @@ impl Workspace {
             .iter()
             .filter(|id| self.entry_by_id(id).is_some_and(|e| e.kind.files_only()))
             .count();
+        let ssh_files = (ids.iter())
+            .filter_map(|id| self.entry_by_id(id))
+            .filter(|e| e.kind == Kind::Ssh && e.opens_files())
+            .count();
         // Built inside the sheet's closure: the PROD line is safety text (a draft shows with its original).
         let cold_mode = self.open_many_cold;
         let lines = || {
@@ -1783,6 +1834,9 @@ impl Workspace {
                     one = "{n} is an FTP or S3 session: it gets a tab that waits for Connect.",
                     other = "{n} are FTP or S3 sessions: each gets a tab that waits for Connect."
                 ));
+            }
+            if ssh_files > 0 {
+                lines.push(files_only_line(ssh_files));
             }
             lines.push(from.clone());
             lines
@@ -1951,6 +2005,8 @@ impl Workspace {
         let plan = os::plan(&ids, |id| match self.entry_by_id(id) {
             None => What::Missing,
             Some(e) if matches!(e.kind, Kind::Rdp | Kind::Vnc) => What::Desktop,
+            // SFTP-110: a tab of its own, like a remote desktop.
+            Some(e) if e.kind == Kind::Ssh && e.opens_files() => What::Desktop,
             Some(_) => What::Terminal,
         });
         let (terminals, desktops, missing) = match plan {
@@ -1999,9 +2055,16 @@ impl Workspace {
                 },
             })
             .collect();
+        let files = (desktops.iter())
+            .filter_map(|id| self.entry_by_id(id))
+            .filter(|e| e.kind == Kind::Ssh)
+            .count();
         self.ask_modal(
             || {
-                let s = os::sheet(shared, &hosts, desktops.len(), missing, already);
+                let mut s = os::sheet(shared, &hosts, desktops.len() - files, missing, already);
+                if files > 0 {
+                    s.lines.push(files_only_line(files));
+                }
                 sidebar_tree::Confirm {
                     title: s.title,
                     lines: s.lines,

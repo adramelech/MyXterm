@@ -2300,7 +2300,13 @@ impl TerminalView {
         if matches!(self.auto, crate::auto_reconnect::Auto::Waiting { .. }) {
             v.push(self.stop_focus.clone());
         }
-        v.extend(self.bar_focus.iter().cloned());
+        // A files-only tab has no "Duplicate".
+        let skip = self.carries_files().then_some(1);
+        v.extend(
+            (self.bar_focus.iter().enumerate())
+                .filter(|(i, _)| Some(*i) != skip)
+                .map(|(_, h)| h.clone()),
+        );
         if self.failed_step().is_some() {
             v.push(self.details_focus.clone());
         }
@@ -2392,7 +2398,7 @@ impl TerminalView {
         cx: &mut Context<Self>,
     ) -> Press {
         let now = std::time::Instant::now();
-        let bar_key = matches!(key, "r" | "n" | "enter");
+        let bar_key = matches!(key, "r" | "enter") || (key == "n" && !self.carries_files());
         let armed = self.link.armed().is_some();
         let admitted = !held && bar_key && self.bar_guard.admits(now, armed);
         self.bar_guard.typed(now);
@@ -2406,6 +2412,9 @@ impl TerminalView {
         }
         if !bar_key {
             self.link.disarm();
+        }
+        if key == "n" && !bar_key {
+            return Press::Ignored;
         }
         let p = self.link.key_with(key, shift);
         self.apply_press(p, cx);
@@ -3010,6 +3019,17 @@ impl TerminalView {
 
     pub fn exited(&self) -> bool {
         self.exited
+    }
+
+    /// This is the sign-in and the connection of a files-only tab, drawn inside it (SFTP-110): no pane of a split, and
+    /// there is no terminal to copy or to send files to.
+    pub(crate) fn carries_files(&self) -> bool {
+        matches!(&self.identity, Identity::Ssh(t) if t.files.is_some())
+    }
+
+    /// What its notes say, for the files-only tab that hides it once the files are there.
+    pub(crate) fn note_texts(&self) -> Vec<String> {
+        self.notes.iter().map(|n| n.text.clone()).collect()
     }
 
     /// Whether this pane is ADMIN (issue #360): a local shell whose own token was elevated (or unreadable) when it
@@ -6309,7 +6329,7 @@ impl TerminalView {
             (legacy, lan)
         };
         // A serial port can only be open once: no split buttons on a serial pane.
-        let can_split = !matches!(self.identity, Identity::Serial { .. });
+        let can_split = !matches!(self.identity, Identity::Serial { .. }) && !self.carries_files();
         div()
             .flex()
             .flex_col()
@@ -6733,7 +6753,7 @@ impl TerminalView {
                                 ),
                         )
                     })
-                    .when(fit.close, |d| {
+                    .when(fit.close && !self.carries_files(), |d| {
                         d.child(
                             div()
                                 .flex()
@@ -8011,14 +8031,16 @@ impl TerminalView {
                 &self.bar_focus[0],
                 cx,
             ))
-            .child(button(
-                "rc-duplicate",
-                myxterm_l10n::tr!("Duplicate as new tab"),
-                "N",
-                Ask::Duplicate,
-                &self.bar_focus[1],
-                cx,
-            ))
+            .children((!self.carries_files()).then(|| {
+                button(
+                    "rc-duplicate",
+                    myxterm_l10n::tr!("Duplicate as new tab"),
+                    "N",
+                    Ask::Duplicate,
+                    &self.bar_focus[1],
+                    cx,
+                )
+            }))
             .child(button(
                 "rc-close",
                 myxterm_l10n::tr!(ctx = "reconnect bar", "Close"),

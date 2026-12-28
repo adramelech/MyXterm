@@ -27,6 +27,20 @@ server's administrator sees before you trust it. It is remembered for exactly th
 presents another one, MyXterm stops and shows both; to accept the new one, remove the old line from `cert_pins.txt`
 (the card names the file and the line).
 
+## SSH accounts for files only
+
+Some SSH servers have accounts that may only transfer files: they answer a terminal with a line like "This service allows
+sftp connections only." and hang up. Make a normal **SSH** session for them and set **Open as** to **Files only** in the
+session editor. Opening it shows the same two panels, over SFTP (single files over SCP where the server has no SFTP), and the
+server is never asked for a terminal.
+
+- For once, without changing the session: right-click it > **Open files only**, or the command of that name in the command
+  palette. This signs in on a connection of its own, also when the session's terminal is open.
+- The host's key, the password, one-time codes, jump hosts and the proxy are asked for and checked as for a terminal, in the
+  right-hand panel. On PROD, Reconnect and closing the tab ask as they do there.
+- The session's startup command, forwarded ports, agent and X11 forwarding aren't used in such a tab.
+- With the system's OpenSSH on Windows this isn't possible; use the built-in engine there (it is the default).
+
 ## What is different from SFTP
 
 - **One connection.** While a transfer runs, opening a folder waits for it; the panel says so.

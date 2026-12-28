@@ -1,0 +1,66 @@
+# SSH sessions that open files only (SFTP-110)
+
+Many servers and devices have accounts made only to fetch files. The server signs them in, answers a request for a
+terminal with one line ("This service allows sftp connections only.") or with an exit status of 1, and closes that channel.
+Up to 1.0.1 MyXterm always asked for a terminal first, so with the built-in engine such an account gave no files at all.
+
+## What the person sees
+
+- **Open as: Terminal / Files only** in the session editor of an SSH session. "Files only" opens the two-panel Commander tab
+  directly, as FTP and S3 sessions do. The default stays Terminal; older sessions files don't change.
+- **Open files only** in the session's right-click menu and in the command palette: the same, this one time.
+
+## How a files-only tab is made
+
+The connection of a files-only tab belongs to a terminal pane (`TerminalView`) that the Commander tab holds and only that tab
+shows (`ssh_carrier.rs`: the "carrier"). While it signs in, and after its connection ended, the pane is in place of the remote
+file list; in between the list is there. The pane never shows a terminal, because nothing asks for one:
+
+- **Built-in engine**: `stream_spec_files` signs in like `stream_spec_linked`, opens no session channel, and waits until the
+  tab closes or the connection ends. The Files worker opens its `sftp` channel on that connection.
+- **System's OpenSSH**: `ssh -N -T` as a ControlMaster with a socket of its own; `RemoteCommand`, forwards, agent and X11 are
+  switched off on the command line whatever `~/.ssh/config` says. Files go over `ssh -s sftp` through the master, as today.
+  Without a private folder for the socket (Windows) this engine can't carry files, and the tab says to use the built-in one.
+- **SCP**: where there is no SFTP subsystem, the tab shows the same SCP form as the Files panel.
+- `Files::start_files_only` doesn't ask the server for its host name: that would be a command.
+
+Why a pane: every question of an SSH sign-in is asked there today, for both engines. The host's key (new, changed, revoked),
+passwords, one-time codes, key passphrases, jump hosts, the proxy, the second press for PROD and the reconnect bar are the
+**same code** as for a terminal, not a copy that could differ.
+
+Every files-only tab begins as a tab that isn't connected yet (`ColdTab`) and goes through `connect_cold`: the team's question
+about a new or moved address, "Ask for credentials on connect", the read of saved logins and the App Store edition's limits
+are therefore in front of it like in front of any other tab. `SshTarget::for_files` then takes the startup command, forwards,
+agent, X11 and container out of the target.
+
+A files-only tab always has a connection of its own; it isn't shared with a terminal tab of the same session. "Open files only"
+beside an open terminal signs in once more. (Files **over** the terminal's connection exist already: the Files panel and "Open in
+Commander".)
+
+### Decisions with a trade-off
+
+| Decision | Alternative | Why |
+| --- | --- | --- |
+| The sign-in pane inside the Commander tab | A terminal tab in a special mode that shows files | The tab would need the special mode in every feature of terminal tabs (split, multi-input, logs, duplicate) |
+| | The cards of FTP/S3 (`crates/file-login`) | Its steps know passwords and TLS certificates, not SSH's host keys, jump hosts, prompts of the server and `ssh` in a terminal. A second SSH sign-in would be a second place for security faults |
+| One-time tabs aren't the session's tab: not saved in a workspace, not restored, not "already open" | Count them | A workspace would bring them back as terminals; and a click on the session has to open its terminal |
+| Opened in bulk, a files-only session waits for its Connect | Let it join the queue | The same as FTP and S3 today. The queue's rules for a failed sign-in look at terminal panes |
+| No automatic reconnect | As for terminals | A lost connection stops transfers; the person decides when they go on. The reconnect bar is there |
+| Forwards, startup command, agent and X11 off | Keep the forwards | "Files only" would open ports nobody sees in a tab without a terminal |
+
+## What a reviewer should attack
+
+1. **A way around a question.** Every opening should pass `connect_cold`: menu, palette, tree, a second click
+   on an open tab whose connection is down. Is there one that reaches `ssh_view` without the team's question or the PROD rule?
+2. **PROD.** A session marked PROD while its files-only tab is open: do renames, deletes and uploads ask at once, and does Reconnect
+   arm first (`sync_ssh_files`, `press_reconnect`)?
+3. **A session edited meanwhile.** Reconnect of a files-only tab whose session now leads elsewhere, or whose jump host changed:
+   does it go where a terminal's would, and never with the login of the old place (`stay_in`, `moved_from`)?
+4. **No shell, really.** Any channel other than `sftp` (or SCP's `exec`) on such a connection: host name, monitor, agent forwarding, X11,
+   forwards from `~/.ssh/config`.
+5. **The end of the connection.** Tab closed while signing in, while a key question is open, during a transfer; the app quits; the
+   network goes. Does an `ssh` master, a socket or a thread remain?
+6. **The system engine's socket.** Its name is unique per tab and lies in the private folder. Can a files-only tab reuse the master of
+   another tab, or leave its own behind?
+7. **Keyboard focus.** The list takes the pane's place when the sign-in is done. Can that take keys meant for another tab or for the
+   password field?

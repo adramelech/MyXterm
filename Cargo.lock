@@ -4147,6 +4147,7 @@ version = "0.1.0"
 name = "myxterm-desktop"
 version = "0.1.0"
 dependencies = [
+ "bytes",
  "embed-resource",
  "futures",
  "gethostname",
@@ -4227,6 +4228,7 @@ dependencies = [
  "proptest",
  "raw-window-handle",
  "rcgen",
+ "russh",
  "rustls",
  "serde",
  "serde_json",

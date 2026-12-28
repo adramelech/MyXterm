@@ -717,3 +717,153 @@ exec "$@"
         }
     }
 }
+
+// ---- Files only (SFTP-110): a connection with no terminal ----
+
+/// A server account made for files: a shell or a command gets `no_shell`, `sftp` works.
+fn files_account(no_shell: support::NoShell) -> Option<TestServer> {
+    let Some(sftp) = sftp_server() else {
+        eprintln!("no sftp-server on this machine; skipped");
+        return None;
+    };
+    Some(TestServer::start(
+        3,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some(PW.into()),
+            sftp_server: Some(sftp),
+            no_shell: Some(no_shell),
+            ..Default::default()
+        },
+    ))
+}
+
+/// What only a terminal needs: a PTY, a shell, a command, X11, a forward.
+fn asked_for_a_terminal(server: &TestServer) -> Vec<String> {
+    (server.events().into_iter())
+        .filter(|e| {
+            ["pty:", "shell", "exec:", "x11", "resize:", "tcpip"]
+                .iter()
+                .any(|p| e.starts_with(p))
+        })
+        .collect()
+}
+
+fn files_only_target(server: &TestServer, dir: &Path) -> Target {
+    let mut t = Target::new(
+        Hop::new("127.0.0.1", server.port(), "alice"),
+        vec![known_hosts(dir, server)],
+    );
+    t.agent = AgentSource::Disabled;
+    t.timeout = Some(Duration::from_secs(10));
+    t
+}
+
+fn open_files_only(server: &TestServer) -> Tab {
+    let dir = tempfile::tempdir().unwrap();
+    let mut t = files_only_target(server, dir.path());
+    // Even if somebody leaves them set: nothing but the connection is made of a target here.
+    t.command = Some("reboot".into());
+    t.x11 = Some(myxterm_ssh::X11Mode::Trusted);
+    let (broker, rx) = UiBroker::new(&t, None, None);
+    pane(rx);
+    let link = EngineLink::default();
+    let spec = myxterm_sshterm::stream_spec_files(&t, broker, link.clone());
+    let session = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+    Tab {
+        session,
+        link,
+        _dir: dir,
+    }
+}
+
+fn files_only_on(link: &EngineLink) -> (Files, Receiver<Event>) {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let files = Files::start_files_only_on(Arc::new(link.clone()), "alice@127.0.0.1", move |e| {
+        let _ = tx.send(e);
+    });
+    (files, rx)
+}
+
+#[test]
+fn files_only_asks_for_no_pty_and_no_shell() {
+    for no_shell in [
+        support::NoShell::Refused,
+        support::NoShell::Ends("This service allows sftp connections only.\r\n"),
+    ] {
+        let Some(server) = files_account(no_shell) else {
+            return;
+        };
+        let mut tab = open_files_only(&server);
+        let (files, rx) = files_only_on(&tab.link);
+        assert!(matches!(next(&rx), Event::Ready { .. }));
+        let work = tempfile::tempdir().unwrap();
+        std::fs::write(work.path().join("report.txt"), b"numbers").unwrap();
+        let dir = work.path().canonicalize().unwrap().display().to_string();
+        files.list(dir, 1);
+        match next(&rx) {
+            Event::Listing { entries, .. } => assert_eq!(entries[0].name, "report.txt"),
+            other => panic!("expected the listing, got {other:?}"),
+        }
+        // Typing and resizing reach nobody.
+        tab.session.write(b"id\r".to_vec());
+        tab.session.resize(Size { cols: 90, ..SIZE });
+        std::thread::sleep(Duration::from_millis(200));
+        assert_eq!(asked_for_a_terminal(&server), Vec::<String>::new());
+        assert_eq!(server.count("subsystem:sftp"), 1);
+        assert_eq!(server.count("auth:password:alice:ok"), 1);
+        assert!(tab.link.is_up());
+    }
+}
+
+#[test]
+fn closing_a_files_only_tab_ends_its_connection() {
+    let Some(server) = files_account(support::NoShell::Refused) else {
+        return;
+    };
+    let tab = open_files_only(&server);
+    let (_files, rx) = files_only_on(&tab.link);
+    assert!(matches!(next(&rx), Event::Ready { .. }));
+    let link = tab.link.clone();
+    drop(tab);
+    assert!(matches!(next(&rx), Event::Unavailable { .. }));
+    assert!(!link.is_up());
+}
+
+#[test]
+fn a_files_only_tab_says_when_its_connection_ends() {
+    let Some(server) = files_account(support::NoShell::Refused) else {
+        return;
+    };
+    let tab = open_files_only(&server);
+    let (_files, rx) = files_only_on(&tab.link);
+    assert!(matches!(next(&rx), Event::Ready { .. }));
+    drop(server);
+    wait_for("the end", || tab.session.exit_reason().is_some());
+    assert!(matches!(next(&rx), Event::Unavailable { .. }));
+    assert!(!tab.link.is_up());
+}
+
+/// No way around the host key check: the changed key stops the sign-in before a password is asked for.
+#[test]
+fn files_only_stops_at_a_changed_host_key() {
+    let Some(server) = files_account(support::NoShell::Refused) else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let t = files_only_target(&server, dir.path());
+    let other = support::host_key_of(&support::ed25519(77));
+    std::fs::write(
+        dir.path().join("known_hosts"),
+        format!("[127.0.0.1]:{} {}\n", server.port(), other.to_openssh()),
+    )
+    .unwrap();
+    let (broker, rx) = UiBroker::new(&t, None, None);
+    pane(rx);
+    let link = EngineLink::default();
+    let spec = myxterm_sshterm::stream_spec_files(&t, broker, link.clone());
+    let session = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+    wait_for("the refusal", || session.exit_reason().is_some());
+    assert!(!link.is_up());
+    assert_eq!(server.count("auth:"), 0, "{:?}", server.events());
+}

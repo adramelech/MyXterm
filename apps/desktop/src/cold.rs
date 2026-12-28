@@ -35,6 +35,8 @@ pub(crate) enum Exclusion {
     Missing,
     /// A pane is PROD: PROD never connects in bulk.
     Prod,
+    /// Its session opens files only, in a tab of its own kind (SFTP-110): like an FTP session, on its own Connect.
+    Files,
     /// A pane runs a command on connect (`RemoteCommand`): never run without consent (M07 T7.3, R1 M2).
     StartupCommand,
     /// A pane's session asks who signs in on every connect (issue #465): a card in a background tab would only hold a
@@ -60,6 +62,12 @@ impl Exclusion {
                 other = "{n} missing a session"
             ),
             Exclusion::Prod => format!("{n} PROD"),
+            Exclusion::Files => trn!(
+                ctx = "restore bar",
+                n = n,
+                one = "{n} opening files only",
+                other = "{n} opening files only"
+            ),
             Exclusion::StartupCommand => trn!(
                 ctx = "restore bar",
                 n = n,
@@ -100,6 +108,8 @@ pub(crate) struct PaneFacts {
     pub missing: bool,
     pub prod: bool,
     pub startup_command: bool,
+    /// It opens files and no terminal.
+    pub files: bool,
     /// Its session asks who signs in on every connect.
     pub asks: bool,
     /// Its session has a question of a team folder open.
@@ -115,6 +125,8 @@ pub(crate) fn exclusion(panes: &[PaneFacts]) -> Option<Exclusion> {
         Some(Exclusion::Missing)
     } else if panes.iter().any(|p| p.prod) {
         Some(Exclusion::Prod)
+    } else if panes.iter().any(|p| p.files) {
+        Some(Exclusion::Files)
     } else if panes.iter().any(|p| p.startup_command) {
         Some(Exclusion::StartupCommand)
     } else if panes.iter().any(|p| p.team) {
@@ -767,6 +779,7 @@ mod tests {
         PaneFacts {
             prod,
             startup_command: cmd,
+            files: false,
             asks: false,
             unsaved,
             missing,
@@ -879,6 +892,7 @@ mod tests {
             Exclusion::StartupCommand,
             Exclusion::Unsaved,
             Exclusion::Missing,
+            Exclusion::Files,
         ] {
             assert!(!may_start(Trigger::Queue, false, Some(e)), "{e:?}");
         }

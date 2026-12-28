@@ -107,6 +107,17 @@ pub(crate) enum Source {
     Own,
 }
 
+impl Source {
+    /// The connection of the tab that shows `target`: its built-in engine's `link`, or the system ssh's master.
+    fn of(target: &SshTarget, link: Option<&myxterm_sshterm::EngineLink>) -> Option<Source> {
+        if target.is_builtin() {
+            link.map(|l| Source::Engine(std::sync::Arc::new(l.clone())))
+        } else {
+            target.files_remote().map(Source::System)
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Transfer {
     pub id: u64,
@@ -891,6 +902,8 @@ pub(crate) struct FileConn {
     /// Changes whenever the engine is replaced or lost (connect, reconnect, disconnect, unavailable): a drag out
     /// started before writes nothing after (SFTP-108, design §4.1).
     epoch: u64,
+    /// The SSH connection was made for these files only: there is no terminal beside them (SFTP-110).
+    pub files_only: bool,
     /// See [`FileConn::write_guard`].
     write_guard: Option<bool>,
     /// Renames that copy the file on the server (S3), so they can take long and be stopped. Oldest first.
@@ -936,12 +949,9 @@ impl FileConn {
         environment: Option<String>,
         cx: &mut Context<Self>,
     ) -> FileConn {
-        let source = if target.is_builtin() {
-            (link.clone()).map(|l| Source::Engine(std::sync::Arc::new(l)))
-        } else {
-            target.files_remote().map(Source::System)
-        };
+        let source = Source::of(target, link.as_ref());
         let mut c = FileConn::blank(source, target.label(), environment, cx);
+        c.files_only = target.files.is_some();
         c.link = link.filter(|_| target.is_builtin());
         c.connect(cx);
         c
@@ -979,6 +989,7 @@ impl FileConn {
             download_dir: None,
             run: 0,
             epoch: 0,
+            files_only: false,
             write_guard: None,
             renames: Vec::new(),
             adopts: false,
@@ -1024,6 +1035,7 @@ impl FileConn {
             download_dir: None,
             run: 0,
             epoch: 0,
+            files_only: false,
             write_guard: None,
             renames: Vec::new(),
             adopts: false,
@@ -1038,6 +1050,24 @@ impl FileConn {
     #[cfg(test)]
     pub(crate) fn has_ops(&self) -> bool {
         !self.ops.is_empty()
+    }
+
+    /// A files-only tab made its SSH connection anew: these files are on that one from now on.
+    pub(crate) fn rebind_to(
+        &mut self,
+        target: &SshTarget,
+        link: Option<myxterm_sshterm::EngineLink>,
+        cx: &mut Context<Self>,
+    ) {
+        self.source = Source::of(target, link.as_ref());
+        self.link = link.filter(|_| target.is_builtin());
+        self.label = target.label();
+        self.connect(cx);
+    }
+
+    /// The built-in engine's connection under these files; `None` with the system's ssh, which doesn't say.
+    pub(crate) fn link(&self) -> Option<&myxterm_sshterm::EngineLink> {
+        self.link.as_ref()
     }
 
     /// The pane's built-in-engine connection was replaced (reconnect): SFTP moves to the new one.
@@ -1154,9 +1184,14 @@ impl FileConn {
             return;
         };
         let label = self.label.clone();
+        let files_only = self.files_only;
         self.run(
             |notify| match source {
+                Source::System(remote) if files_only => Files::start_files_only(remote, notify),
                 Source::System(remote) => Files::start(remote, notify),
+                Source::Engine(channels) if files_only => {
+                    Files::start_files_only_on(channels, label, notify)
+                }
                 Source::Engine(channels) => Files::start_on(channels, label, notify),
                 Source::Own => unreachable!("a connection of its own has its own steps"),
             },

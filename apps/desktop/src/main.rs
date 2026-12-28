@@ -255,6 +255,7 @@ actions!(
         OpenSshKeys,
         RunOnHosts,
         OpenCommander,
+        OpenFilesOnly,
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
