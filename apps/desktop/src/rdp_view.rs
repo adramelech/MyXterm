@@ -3781,7 +3781,7 @@ impl RdpView {
         };
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub(crate) fn certificate_changed_for_picture(
         &mut self,
         confirm: bool,
