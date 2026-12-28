@@ -1,4 +1,3 @@
-// Modified by the MyXterm project, 2026-12: consumer-driven window adjustment (WindowCredit); see MYXTERM_PATCH.md.
 use std::convert::TryFrom;
 use std::fmt::{Debug, Display, Formatter};
 use std::future::{Future, Pending};
@@ -61,18 +60,7 @@ macro_rules! push_packet {
 }
 
 mod channels;
-
-/// MyXterm: total receive-window credit cut by the clamp in consumer-driven mode, process-wide. Stays zero when the
-/// application's accounting is right; tests assert that.
-pub(crate) static WINDOW_CREDIT_CLAMPED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-
-/// MyXterm: see [`WINDOW_CREDIT_CLAMPED`].
-pub fn window_credit_clamped_bytes() -> u64 {
-    WINDOW_CREDIT_CLAMPED.load(std::sync::atomic::Ordering::Relaxed)
-}
-pub use channels::{
-    Channel, ChannelMsg, ChannelReadHalf, ChannelStream, ChannelWriteHalf, WindowCredit,
-};
+pub use channels::{Channel, ChannelMsg, ChannelReadHalf, ChannelStream, ChannelWriteHalf};
 
 mod parsing;
 mod session;
@@ -480,7 +468,9 @@ impl ChannelId {
 impl Decode for ChannelId {
     type Error = ssh_encoding::Error;
 
-    fn decode(reader: &mut impl ssh_encoding::Reader) -> Result<Self, Self::Error> {
+    fn decode(
+        reader: &mut ssh_encoding::Decoder<impl ssh_encoding::Reader>,
+    ) -> Result<Self, Self::Error> {
         Ok(Self(u32::decode(reader)?))
     }
 }
@@ -514,12 +504,17 @@ pub(crate) struct ChannelParams {
     sender_channel: ChannelId,
     recipient_window_size: u32,
     sender_window_size: u32,
+    /// Received data queued to the [`Channel`] and not read yet. Its window is
+    /// returned to the peer once it is read
+    unread: u32,
     recipient_maximum_packet_size: u32,
     sender_maximum_packet_size: u32,
     /// Has the other side confirmed the channel?
     pub confirmed: bool,
     #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     wants_reply: bool,
+    /// The peer opened this channel with type `session`
+    session: bool,
     /// (buffer, extended stream #, data offset in buffer)
     pending_data: std::collections::VecDeque<(bytes::Bytes, Option<u32>, usize)>,
     pending_eof: bool,

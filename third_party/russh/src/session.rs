@@ -1,4 +1,3 @@
-// Modified by the MyXterm project, 2026-12: consumer-driven window adjustment (WindowCredit); see MYXTERM_PATCH.md.
 // Copyright 2016 Pierre-Étienne Meunier
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,7 +21,7 @@ use std::time::Duration;
 
 use byteorder::{BigEndian, ByteOrder};
 use bytes::Bytes;
-use log::{debug, trace, warn};
+use log::{debug, trace};
 use ssh_encoding::Encode;
 use tokio::sync::oneshot;
 
@@ -150,6 +149,14 @@ impl<C> CommonSession<C> {
             .is_some_and(|channel| channel.confirmed)
     }
 
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    pub(crate) fn is_session_channel(&self, channel: ChannelId) -> bool {
+        self.encrypted
+            .as_ref()
+            .and_then(|enc| enc.channels.get(&channel))
+            .is_some_and(|channel| channel.session)
+    }
+
     /// `CHANNEL_OPEN_CONFIRMATION` and `CHANNEL_OPEN_FAILURE` are only valid
     /// as the reply to a local open that is still waiting for one. Channels
     /// opened by the peer are inserted already confirmed, so they never match.
@@ -275,6 +282,18 @@ impl<C> CommonSession<C> {
     }
 }
 
+/// A read-paced receive window is refilled once this fraction of it is free
+const READ_REFILL_STEP: u32 = 16;
+
+/// The outcome of [`Encrypted::data_received`] for incoming channel data
+pub(crate) enum DataReceived {
+    /// The peer had no window for the data. It must not be passed on
+    Dropped,
+    Accepted,
+    /// The data was accepted and the window was refilled
+    WindowAdjusted,
+}
+
 impl Encrypted {
     pub fn byte(&mut self, channel: ChannelId, msg: u8) -> Result<(), crate::Error> {
         if let Some(channel) = self.channels.get(&channel) {
@@ -309,54 +328,6 @@ impl Encrypted {
         self.byte(channel, msg::CHANNEL_CLOSE)?;
         self.channels.remove(&channel);
         Ok(())
-    }
-
-    /// MyXterm: consumer-driven mode. Debits the receive window for `len` payload bytes and sends nothing; the
-    /// window grows again only through [`Self::credit_window`]. Data beyond the window (a peer that ignores flow
-    /// control) leaves the window at zero; the application detects and handles that (it counts bytes itself).
-    pub(crate) fn consume_window(&mut self, channel: ChannelId, len: usize) {
-        if let Some(channel) = self.channels.get_mut(&channel) {
-            let len = u32::try_from(len).unwrap_or(u32::MAX);
-            channel.sender_window_size = channel.sender_window_size.saturating_sub(len);
-        }
-    }
-
-    /// MyXterm: returns `bytes` of receive window to the peer with one `CHANNEL_WINDOW_ADJUST`, clamped so the window
-    /// never exceeds `target`. A no-op (never an error) for an unknown or unconfirmed channel and for zero. A channel
-    /// whose close waits behind pending data is still open, so it is credited.
-    /// Returns the bytes granted. With honest accounting the clamp never cuts: a credit refers to bytes debited on
-    /// receipt. A cut is counted in [`crate::window_credit_clamped_bytes`] and logged.
-    pub(crate) fn credit_window(
-        &mut self,
-        channel: ChannelId,
-        bytes: u32,
-        target: u32,
-    ) -> Result<u32, crate::Error> {
-        let Some(channel) = self.channels.get_mut(&channel) else {
-            return Ok(0);
-        };
-        if !channel.confirmed {
-            return Ok(0);
-        }
-        let grant = bytes.min(target.saturating_sub(channel.sender_window_size));
-        if grant < bytes {
-            let cut = bytes - grant;
-            crate::WINDOW_CREDIT_CLAMPED.fetch_add(u64::from(cut), std::sync::atomic::Ordering::Relaxed);
-            warn!(
-                "window credit for channel {} clamped by {cut} bytes (window {}, target {target})",
-                channel.sender_channel, channel.sender_window_size
-            );
-        }
-        if grant == 0 {
-            return Ok(0);
-        }
-        push_packet!(self.write, {
-            self.write.push(msg::CHANNEL_WINDOW_ADJUST);
-            channel.recipient_channel.encode(&mut self.write)?;
-            grant.encode(&mut self.write)?;
-        });
-        channel.sender_window_size += grant;
-        Ok(grant)
     }
 
     pub fn sender_window_size(&self, channel: ChannelId) -> usize {
@@ -394,6 +365,86 @@ impl Encrypted {
                     (target - channel.sender_window_size).encode(&mut self.write)?;
                 });
                 channel.sender_window_size = target;
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// The sum of the receive windows of all channels
+    pub(crate) fn receive_window_total(&self) -> u64 {
+        self.channels
+            .values()
+            .map(|c| u64::from(c.sender_window_size))
+            .sum()
+    }
+
+    /// Receive window accounting for incoming channel data. `read` means that
+    /// somebody reads the [`crate::Channel`]. The window is then refilled as
+    /// they read and not as data arrives
+    pub(crate) fn data_received(
+        &mut self,
+        channel: ChannelId,
+        data: &[u8],
+        target: u32,
+        read: bool,
+    ) -> Result<DataReceived, crate::Error> {
+        if !read {
+            return Ok(if self.adjust_window_size(channel, data, target)? {
+                DataReceived::WindowAdjusted
+            } else {
+                DataReceived::Accepted
+            });
+        }
+        if !self.data_queued(channel, data.len()) {
+            debug!(
+                "channel {channel:?}: dropping {} bytes of data beyond the receive window",
+                data.len()
+            );
+            return Ok(DataReceived::Dropped);
+        }
+        Ok(DataReceived::Accepted)
+    }
+
+    /// Receive window accounting for data queued to a [`crate::Channel`]
+    /// that is being read. [`Self::data_read`] returns the window.
+    /// `false` means that the peer had no window for the data and it must be
+    /// dropped. Only the window bounds how much data gets queued.
+    /// https://tools.ietf.org/html/rfc4254#section-5.2
+    #[must_use]
+    fn data_queued(&mut self, channel: ChannelId, len: usize) -> bool {
+        let Some(channel) = self.channels.get_mut(&channel) else {
+            return false;
+        };
+        if len as u64 > u64::from(channel.sender_window_size) {
+            return false;
+        }
+        channel.sender_window_size -= len as u32;
+        channel.unread = channel.unread.saturating_add(len as u32);
+        true
+    }
+
+    /// `Some(bytes)` of queued channel data were read. `None` means that nobody
+    /// reads the channel any more. Refills the window up to `target - unread`.
+    /// Queued data counts against the target. Waiting for half of the target
+    /// like [`Self::adjust_window_size`] would leave the peer with no window
+    /// while the reader catches up. The refill steps are smaller
+    pub(crate) fn data_read(
+        &mut self,
+        channel: ChannelId,
+        bytes: Option<u32>,
+        target: u32,
+    ) -> Result<bool, crate::Error> {
+        if let Some(channel) = self.channels.get_mut(&channel) {
+            channel.unread = bytes.map_or(0, |bytes| channel.unread.saturating_sub(bytes));
+            let held = channel.sender_window_size.saturating_add(channel.unread);
+            if target.saturating_sub(held) > (target / READ_REFILL_STEP).max(1) {
+                push_packet!(self.write, {
+                    self.write.push(msg::CHANNEL_WINDOW_ADJUST);
+                    channel.recipient_channel.encode(&mut self.write)?;
+                    (target - held).encode(&mut self.write)?;
+                });
+                channel.sender_window_size += target - held;
                 return Ok(true);
             }
         }
@@ -840,11 +891,13 @@ impl Encrypted {
                     recipient_channel: 0,
                     sender_channel: ChannelId(self.last_channel_id.0),
                     sender_window_size: window_size,
+                    unread: 0,
                     recipient_window_size: 0,
                     sender_maximum_packet_size: maxpacket,
                     recipient_maximum_packet_size: 0,
                     confirmed: false,
                     wants_reply: false,
+                    session: false,
                     pending_data: std::collections::VecDeque::new(),
                     pending_eof: false,
                     pending_close: false,
@@ -970,10 +1023,12 @@ mod tests {
             sender_channel,
             recipient_window_size: 1024,
             sender_window_size: 1024,
+            unread: 0,
             recipient_maximum_packet_size: 1024,
             sender_maximum_packet_size: 1024,
             confirmed: true,
             wants_reply: false,
+            session: false,
             pending_data: VecDeque::from([(Bytes::from_static(b"hello"), None, 0)]),
             pending_eof,
             pending_close,
@@ -1024,14 +1079,57 @@ mod tests {
             sender_channel,
             recipient_window_size: window_size,
             sender_window_size: 1024,
+            unread: 0,
             recipient_maximum_packet_size: 1024,
             sender_maximum_packet_size: 1024,
             confirmed: true,
             wants_reply: false,
+            session: false,
             pending_data: VecDeque::from([(Bytes::from_static(b"hello"), None, 0)]),
             pending_eof,
             pending_close,
         }
+    }
+
+    // read-paced receive window
+
+    #[test]
+    fn receive_window_returns_as_queued_data_is_read() {
+        let id = ChannelId(10);
+        let mut enc = test_encrypted();
+        enc.channels.insert(id, test_ready_channel(id, 42));
+        let window = |enc: &Encrypted| {
+            let channel = &enc.channels[&id];
+            (channel.sender_window_size, channel.unread)
+        };
+
+        // Queued data takes the window and gives nothing back
+        assert!(enc.data_queued(id, 1024));
+        assert_eq!(window(&enc), (0, 1024));
+        assert!(enc.write.is_empty());
+
+        // The peer has no window left for more
+        assert!(!enc.data_queued(id, 1));
+        assert_eq!(window(&enc), (0, 1024));
+
+        // Too little has been read to be worth an adjust
+        assert!(!enc.data_read(id, Some(64), 1024).unwrap());
+        assert_eq!(window(&enc), (0, 960));
+        assert!(enc.data_read(id, Some(1), 1024).unwrap());
+        assert_eq!(window(&enc), (65, 959));
+        assert_eq!(packet_types(&enc.write), vec![msg::CHANNEL_WINDOW_ADJUST]);
+
+        // A stale or duplicate report can not grant more than the target
+        assert!(enc.data_read(id, Some(u32::MAX), 1024).unwrap());
+        assert_eq!(window(&enc), (1024, 0));
+
+        // The reader is gone: everything still queued counts as read
+        assert!(enc.data_queued(id, 513));
+        assert!(enc.data_read(id, None, 1024).unwrap());
+        assert_eq!(window(&enc), (1024, 0));
+
+        // Closed channels are ignored
+        assert!(!enc.data_read(ChannelId(11), Some(1), 1024).unwrap());
     }
 
     // flush_pending (single-channel path)
@@ -1623,133 +1721,5 @@ mod tests {
         assert_eq!(channel.pending_data.back().unwrap().0.as_ref(), b"new");
         assert!(encrypted.write.is_empty());
         assert!(writer.buffer().buffer.is_empty());
-    }
-
-    // MyXterm: consumer-driven window (consume_window / credit_window).
-
-    fn adjusts(buf: &[u8]) -> Vec<(u32, u32)> {
-        let mut out = Vec::new();
-        let mut cursor = 0;
-        while cursor < buf.len() {
-            let len = BigEndian::read_u32(&buf[cursor..cursor + 4]) as usize;
-            let body = &buf[cursor + 4..cursor + 4 + len];
-            if body[0] == msg::CHANNEL_WINDOW_ADJUST {
-                out.push((
-                    BigEndian::read_u32(&body[1..5]),
-                    BigEndian::read_u32(&body[5..9]),
-                ));
-            }
-            cursor += 4 + len;
-        }
-        out
-    }
-
-    #[test]
-    fn consumer_mode_debits_without_sending_and_credits_exactly() {
-        let id = ChannelId(30);
-        let mut enc = test_encrypted();
-        enc.channels.insert(id, test_ready_channel(id, 77));
-        enc.consume_window(id, 1000);
-        assert_eq!(enc.channels[&id].sender_window_size, 24);
-        assert!(enc.write.is_empty(), "no WINDOW_ADJUST on receipt");
-        assert_eq!(enc.credit_window(id, 600, 1024).unwrap(), 600);
-        assert_eq!(enc.channels[&id].sender_window_size, 624);
-        assert_eq!(adjusts(&enc.write), vec![(77, 600)]);
-    }
-
-    #[test]
-    fn consumer_mode_clamps_to_target_and_sends_no_zero_adjust() {
-        let id = ChannelId(31);
-        let mut enc = test_encrypted();
-        enc.channels.insert(id, test_ready_channel(id, 78));
-        let before = crate::window_credit_clamped_bytes();
-        enc.consume_window(id, 100);
-        assert_eq!(enc.credit_window(id, 300, 1024).unwrap(), 100);
-        assert_eq!(enc.channels[&id].sender_window_size, 1024);
-        assert!(crate::window_credit_clamped_bytes() >= before + 200);
-        assert_eq!(enc.credit_window(id, 5, 1024).unwrap(), 0);
-        assert_eq!(enc.credit_window(id, 0, 1024).unwrap(), 0);
-        assert_eq!(adjusts(&enc.write), vec![(78, 100)]);
-    }
-
-    #[test]
-    fn consumer_mode_overrun_leaves_the_window_at_zero() {
-        let id = ChannelId(32);
-        let mut enc = test_encrypted();
-        enc.channels.insert(id, test_ready_channel(id, 79));
-        enc.consume_window(id, 5000);
-        assert_eq!(enc.channels[&id].sender_window_size, 0);
-    }
-
-    #[test]
-    fn consumer_mode_credit_is_a_no_op_for_unknown_or_unconfirmed_channels() {
-        let mut enc = test_encrypted();
-        assert_eq!(enc.credit_window(ChannelId(99), 10, 1024).unwrap(), 0);
-        let a = ChannelId(33);
-        let mut unconfirmed = test_ready_channel(a, 80);
-        unconfirmed.confirmed = false;
-        unconfirmed.sender_window_size = 0;
-        enc.channels.insert(a, unconfirmed);
-        assert_eq!(enc.credit_window(a, 10, 1024).unwrap(), 0);
-        assert!(enc.write.is_empty());
-        // A close queued behind pending data: the channel is still open and gets its credit.
-        let b = ChannelId(34);
-        let mut closing = test_ready_channel(b, 81);
-        closing.pending_close = true;
-        closing.sender_window_size = 0;
-        enc.channels.insert(b, closing);
-        assert_eq!(enc.credit_window(b, 10, 1024).unwrap(), 10);
-    }
-
-    /// Random interleavings of data (within and beyond the window) and credits never push the window above target,
-    /// and with honest credits (never more than was debited) the peer's view equals ours.
-    #[test]
-    fn consumer_mode_random_interleavings_stay_within_target() {
-        let id = ChannelId(35);
-        let target = 1024u32;
-        let mut seed = 0x2545_f491_4f6c_dd1du64;
-        let mut next = move || {
-            seed ^= seed << 13;
-            seed ^= seed >> 7;
-            seed ^= seed << 17;
-            seed
-        };
-        for _ in 0..200 {
-            let mut enc = test_encrypted();
-            enc.channels.insert(id, test_ready_channel(id, 82));
-            // What the peer may still send: initial window + adjusts - sent.
-            let mut peer_window = u64::from(target);
-            let mut owed = 0u32; // debited, not yet credited
-            for _ in 0..500 {
-                let r = next();
-                if r % 2 == 0 {
-                    let len = (r >> 8) as usize % 1500;
-                    let honest = (len as u64) <= peer_window;
-                    enc.consume_window(id, len);
-                    if honest {
-                        peer_window -= len as u64;
-                        owed += len as u32;
-                    } else {
-                        peer_window = 0;
-                        owed = target - enc.channels[&id].sender_window_size;
-                    }
-                } else {
-                    let ask = if r % 3 == 0 {
-                        (r >> 8) as u32 % 3000
-                    } else {
-                        ((r >> 8) as u32 % (owed + 1)).min(owed)
-                    };
-                    enc.write.clear();
-                    let granted = enc.credit_window(id, ask, target).unwrap();
-                    owed = owed.saturating_sub(granted);
-                    peer_window += u64::from(granted);
-                    let sent: u32 = adjusts(&enc.write).iter().map(|a| a.1).sum();
-                    assert_eq!(sent, granted);
-                }
-                let w = enc.channels[&id].sender_window_size;
-                assert!(w <= target);
-                assert_eq!(u64::from(w), peer_window);
-            }
-        }
     }
 }

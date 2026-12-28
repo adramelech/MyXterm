@@ -1,10 +1,9 @@
-// Modified by the MyXterm project, 2026-12: consumer-driven window adjustment (WindowCredit); see MYXTERM_PATCH.md.
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::task::{Context, Poll, ready};
 
 use bytes::Bytes;
 use tokio::io::{AsyncRead, AsyncWrite};
-use tokio::sync::mpsc::{Receiver, Sender};
+use tokio::sync::mpsc::{Sender, UnboundedSender};
 use tokio::sync::{Mutex, Notify};
 
 use crate::{ChannelId, ChannelOpenFailure, Error, Pty, Sig};
@@ -13,6 +12,9 @@ pub mod io;
 
 mod channel_ref;
 pub use channel_ref::ChannelRef;
+
+mod queue;
+pub(crate) use queue::{QueueReceiver, queue};
 
 mod channel_stream;
 pub use channel_stream::ChannelStream;
@@ -119,26 +121,14 @@ pub enum ChannelMsg {
 pub(crate) struct WindowSizeRef {
     value: Arc<Mutex<u32>>,
     notifier: Arc<Notify>,
-    /// MyXterm: receive-window credit returned by the consumer (see [`WindowCredit`]). Travels with this ref because
-    /// the ref already reaches every place a channel handle is built.
-    pub(crate) credit: WindowCredit,
 }
 
 impl WindowSizeRef {
     pub(crate) fn new(initial: u32) -> Self {
-        Self::with_credit_wake(initial, None)
-    }
-
-    /// `wake`: the client session's credit notifier. `None` (server channels, tests) gives a credit nobody sweeps.
-    pub(crate) fn with_credit_wake(initial: u32, wake: Option<Arc<Notify>>) -> Self {
         let notifier = Arc::new(Notify::new());
         Self {
             value: Arc::new(Mutex::new(initial)),
             notifier,
-            credit: WindowCredit {
-                pending: Arc::new(AtomicU64::new(0)),
-                wake: wake.unwrap_or_default(),
-            },
         }
     }
 
@@ -154,44 +144,31 @@ impl WindowSizeRef {
     }
 }
 
-/// MyXterm: hands receive-window credit back to a client session that runs with
-/// [`crate::client::Config::consumer_window_adjust`].
-///
-/// In that mode russh no longer re-opens a channel's window when data arrives. The application calls
-/// [`WindowCredit::consumed`] with the number of payload bytes of `Data`/`ExtendedData` it has finished with
-/// (consumed, or dropped), and the session sends `SSH_MSG_CHANNEL_WINDOW_ADJUST` for them, never above the configured
-/// window. The call is synchronous and never blocks: it adds to a per-channel counter and wakes the session loop, which
-/// sweeps all channels. Credits for a channel that is closed (or not yet confirmed) are dropped; a stale handle of a
-/// closed channel cannot credit a later channel that reuses its id (each channel has its own counter).
-/// On a server channel, or with the flag off, it has no effect.
-#[derive(Clone, Debug)]
-pub struct WindowCredit {
-    pending: Arc<AtomicU64>,
-    wake: Arc<Notify>,
-}
-
-impl WindowCredit {
-    /// Returns `bytes` of receive window to the peer (batched by the caller; every call wakes the session once).
-    pub fn consumed(&self, bytes: usize) {
-        if bytes == 0 {
-            return;
-        }
-        // u64: cannot wrap in practice; the session clamps to the window anyway.
-        self.pending.fetch_add(bytes as u64, Ordering::AcqRel);
-        self.wake.notify_one();
-    }
-
-    /// Takes the credit collected so far (session loop).
-    pub(crate) fn take(&self) -> u32 {
-        u32::try_from(self.pending.swap(0, Ordering::AcqRel)).unwrap_or(u32::MAX)
-    }
-}
-
 /// A handle to the reading part of a session channel.
 ///
 /// Allows you to read from a channel without borrowing the session
 pub struct ChannelReadHalf {
-    pub(crate) receiver: Receiver<ChannelMsg>,
+    pub(crate) receiver: QueueReceiver,
+    pub(crate) id: ChannelId,
+    pub(crate) reads: UnboundedSender<ReadEvent>,
+    /// Bytes read and not reported to the session yet
+    pub(crate) unreported: u32,
+}
+
+/// Reads are reported to the session in batches of this size, or sooner when
+/// the queue runs empty. Reading must not wake the session for every packet
+const READ_REPORT_BATCH: u32 = 128 * 1024;
+
+/// `Some(bytes)` of channel data were taken out of a [`ChannelReadHalf`].
+/// `None` means that the read half is gone. The session returns receive window
+/// to the peer as data is read. A channel that nobody reads stalls its peer
+/// and no other channel
+pub(crate) type ReadEvent = (ChannelId, Option<u32>);
+
+impl Drop for ChannelReadHalf {
+    fn drop(&mut self) {
+        let _ = self.reads.send((self.id, None));
+    }
 }
 
 impl std::fmt::Debug for ChannelReadHalf {
@@ -203,7 +180,21 @@ impl std::fmt::Debug for ChannelReadHalf {
 impl ChannelReadHalf {
     /// Awaits an incoming [`ChannelMsg`], this method returns [`None`] if the channel has been closed.
     pub async fn wait(&mut self) -> Option<ChannelMsg> {
-        self.receiver.recv().await
+        std::future::poll_fn(|cx| self.poll_recv(cx)).await
+    }
+
+    pub(crate) fn poll_recv(&mut self, cx: &mut Context<'_>) -> Poll<Option<ChannelMsg>> {
+        let msg = ready!(self.receiver.poll_recv(cx));
+        if let Some(ChannelMsg::Data { data } | ChannelMsg::ExtendedData { data, .. }) = &msg {
+            self.unreported = self.unreported.saturating_add(data.len() as u32);
+        }
+        if self.unreported > 0
+            && (self.unreported >= READ_REPORT_BATCH || self.receiver.is_empty())
+        {
+            let _ = self.reads.send((self.id, Some(self.unreported)));
+            self.unreported = 0;
+        }
+        Poll::Ready(msg)
     }
 
     /// Make a reader for the [`Channel`] to receive [`ChannelMsg::Data`]
@@ -243,11 +234,6 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> ChannelWriteHalf<
     pub async fn writable_packet_size(&self) -> usize {
         self.max_packet_size
             .min(*self.window_size.value.lock().await) as usize
-    }
-
-    /// MyXterm: the receive-window credit handle of this channel (see [`WindowCredit`]).
-    pub fn window_credit(&self) -> WindowCredit {
-        self.window_size.credit.clone()
     }
 
     pub fn id(&self) -> ChannelId {
@@ -519,11 +505,16 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
         max_packet_size: u32,
         window_size: u32,
         channel_buffer_size: usize,
-        credit_wake: Option<Arc<Notify>>,
+        reads: UnboundedSender<ReadEvent>,
     ) -> (Self, ChannelRef) {
-        let (tx, rx) = tokio::sync::mpsc::channel(channel_buffer_size);
-        let window_size = WindowSizeRef::with_credit_wake(window_size, credit_wake);
-        let read_half = ChannelReadHalf { receiver: rx };
+        let (tx, rx) = queue(channel_buffer_size);
+        let window_size = WindowSizeRef::new(window_size);
+        let read_half = ChannelReadHalf {
+            receiver: rx,
+            id,
+            reads,
+            unreported: 0,
+        };
         let write_half = ChannelWriteHalf {
             id,
             sender,
@@ -551,12 +542,6 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
 
     pub fn id(&self) -> ChannelId {
         self.write_half.id()
-    }
-
-    /// MyXterm: the receive-window credit handle of this channel (see [`WindowCredit`]), also before a split, for
-    /// messages read with [`Channel::wait`] and not kept.
-    pub fn window_credit(&self) -> WindowCredit {
-        self.write_half.window_credit()
     }
 
     /// Split this [`Channel`] into a [`ChannelReadHalf`] and a [`ChannelWriteHalf`], which can be
@@ -890,7 +875,14 @@ mod tests {
     async fn channel_data_bytes_forwards_to_write_half() {
         let (sender, mut receiver) = mpsc::channel(8);
         let (channel, _reference) =
-            Channel::<(ChannelId, ChannelMsg)>::new(ChannelId(9), sender, 1024, 1024, 8, None);
+            Channel::<(ChannelId, ChannelMsg)>::new(
+                ChannelId(9),
+                sender,
+                1024,
+                1024,
+                8,
+                tokio::sync::mpsc::unbounded_channel().0,
+            );
 
         channel.data_bytes(Bytes::from_static(b"channel")).await.unwrap();
 
