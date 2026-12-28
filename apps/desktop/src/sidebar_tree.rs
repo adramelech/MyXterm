@@ -5062,7 +5062,16 @@ mod folder_order_ui_tests {
         ws.update(cx, |ws, _| ws.set_cursor(Some(Key::Session(id.clone()))));
         cx.dispatch_action(crate::FoldLocal);
         cx.run_until_parked();
-        assert_eq!(saved().folded_groups, ["ssh-config", "favorites", "local"]);
+        // The Mac App Store edition has no local terminals, so no such group.
+        let local: &[&str] = if crate::edition::STORE {
+            &[]
+        } else {
+            &["local"]
+        };
+        assert_eq!(
+            saved().folded_groups,
+            [&["ssh-config", "favorites"], local].concat()
+        );
         assert_eq!(selected(cx).0, Some(id), "one that is still shown");
     }
 
