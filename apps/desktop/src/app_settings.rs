@@ -22,6 +22,7 @@ pub enum ThemeChoice {
     Dark,
     Light,
     HighContrast,
+    Graphite,
 }
 
 /// Which program opens RDP sessions left on "As in Settings".
@@ -244,14 +245,18 @@ pub enum TerminalScheme {
     NightHc,
     Slate,
     Sand,
+    Graphite,
+    GraphiteBlack,
 }
 
 impl TerminalScheme {
-    pub const ALL: [TerminalScheme; 6] = [
+    pub const ALL: [TerminalScheme; 8] = [
         TerminalScheme::Auto,
         TerminalScheme::Night,
         TerminalScheme::Day,
         TerminalScheme::NightHc,
+        TerminalScheme::Graphite,
+        TerminalScheme::GraphiteBlack,
         TerminalScheme::Slate,
         TerminalScheme::Sand,
     ];
@@ -266,6 +271,8 @@ impl TerminalScheme {
             TerminalScheme::NightHc => Some(S::NightHc),
             TerminalScheme::Slate => Some(S::Slate),
             TerminalScheme::Sand => Some(S::Sand),
+            TerminalScheme::Graphite => Some(S::Graphite),
+            TerminalScheme::GraphiteBlack => Some(S::GraphiteBlack),
         }
     }
 }

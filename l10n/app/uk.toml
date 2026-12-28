@@ -2208,6 +2208,12 @@ src = "Files and folders"
 tgt = "Файли й теки"
 draft = "machine"
 
+[msg.122f44856b8797d2]
+ctx = "setting search words"
+src = "color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
+tgt = "колір, кольори, темна, світла, режим, вигляд, тема, високий контраст, ніч, графіт, графітова, сіра, приглушена, м’яка, color, dark, light, theme, graphite, gray"
+draft = "machine"
+
 [msg.12367f123bd49785]
 ctx = "palette search words"
 src = "k8s kubectl cluster containers"
@@ -2659,12 +2665,6 @@ draft = "machine"
 [msg.158a18a5b7b015ee]
 src = '"{label}" comes from a password manager, not used in runs yet'
 tgt = "«{label}» походить із менеджера паролів; у запусках поки не використовується"
-draft = "machine"
-
-[msg.158e71c27d7dff00]
-ctx = "setting search words"
-src = "color, colour, dark, light, mode, appearance, high contrast, night"
-tgt = "колір, кольори, темна, світла, режим, вигляд, високий контраст, ніч, color, dark, light"
 draft = "machine"
 
 [msg.1593dcf41b6bb667]
@@ -17808,6 +17808,11 @@ src = "The server's certificate is for another host: {names}."
 tgt = "Сертифікат сервера видано іншому хосту: {names}."
 draft = "machine"
 
+[msg.8d868c8cb989bf84]
+src = "Theme: follow system, dark, graphite, light, high contrast"
+tgt = "Тема: як у системі, темна, графітова, світла, високий контраст"
+draft = "machine"
+
 [msg.8dbe66cee7edef24]
 src = "What changes in {path}:"
 tgt = "Що зміниться в {path}:"
@@ -20409,11 +20414,6 @@ src = "recent, number, count, home page, hide, last used"
 tgt = "нещодавні, кількість, число, головна сторінка, приховати, останні"
 draft = "machine"
 
-[msg.a259411ac35a3a4c]
-src = "Theme: follow system, dark, light, high contrast"
-tgt = "Тема: як у системі, темна, світла, високий контраст"
-draft = "machine"
-
 [msg.a269a030cbf817de]
 ctx = "card title"
 src = "Disconnected"
@@ -22891,6 +22891,11 @@ draft = "machine"
 [msg.b505930522058d81]
 src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
 tgt = "Сервер відхилив збережений пароль ({reason}). Він не надсилатиметься знову, доки ви не оновите його в розділі «Облікові дані»."
+draft = "machine"
+
+[msg.b50ae0cd67683daf]
+src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
+tgt = "Як у системі або завжди темна, графітова (м’якші сірі тони), світла чи з високим контрастом."
 draft = "machine"
 
 [msg.b50e14a354124499]
@@ -25419,11 +25424,6 @@ draft = "machine"
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "У {path} немає міток."
-draft = "machine"
-
-[msg.c85a0cc9353cd679]
-src = "Follow the system, or always dark, light or high contrast."
-tgt = "Як у системі або завжди темна, світла чи з високим контрастом."
 draft = "machine"
 
 [msg.c85e8f69cd79881f]
@@ -30233,6 +30233,12 @@ src = "Session actions…"
 tgt = "Дії сеансу…"
 draft = "machine"
 
+[msg.ebe3b26148b60526]
+ctx = "theme"
+src = "Graphite"
+tgt = "Графітова"
+draft = "machine"
+
 [msg.ebe421b70a5a3c81]
 ctx = "session field"
 src = "Background colour"
@@ -31110,6 +31116,11 @@ draft = "machine"
 [msg.f2d3155c1919cedb]
 src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
 tgt = "Що робить звуковий сигнал програми: позначка на вкладці, поки вона у фоні; ще й рамка панелі, що світиться секунду, якщо панель видно; або ще й звук системи. Не частіше ніж раз на секунду, хоч би скільки програма сигналила; вкладка та фокус клавіатури ніколи не змінюються. Сеанс може мати власний вибір: Редагування сеансу > Термінал."
+draft = "machine"
+
+[msg.f2de70511ea5fae4]
+src = "Theme: graphite"
+tgt = "Тема: графітова"
 draft = "machine"
 
 [msg.f2e866caa87b54fe]

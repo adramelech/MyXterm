@@ -337,7 +337,12 @@ mod tests {
     #[test]
     fn glyphs_hold_3_to_1_on_every_plane() {
         use crate::theme::{Theme, color, resolve};
-        for t in [Theme::Dark, Theme::Light, Theme::HighContrast] {
+        for t in [
+            Theme::Dark,
+            Theme::Light,
+            Theme::HighContrast,
+            Theme::Graphite,
+        ] {
             for (glyph, planes) in [
                 (
                     color::TEXT_TERTIARY,

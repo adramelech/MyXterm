@@ -2141,6 +2141,12 @@ kind = "plain"
 src = "Files and folders"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.122f44856b8797d2]
+kind = "plain"
+ctx = "setting search words"
+src = "color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.12367f123bd49785]
 kind = "plain"
 ctx = "palette search words"
@@ -2583,12 +2589,6 @@ files = ["apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/workspaces_view.r
 kind = "plain"
 src = '"{label}" comes from a password manager, not used in runs yet'
 files = ["apps/desktop/src/run_on.rs"]
-
-[msg.158e71c27d7dff00]
-kind = "plain"
-ctx = "setting search words"
-src = "color, colour, dark, light, mode, appearance, high contrast, night"
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.1593dcf41b6bb667]
 kind = "plain"
@@ -17458,6 +17458,11 @@ kind = "safety"
 src = "The server's certificate is for another host: {names}."
 files = ["apps/desktop/src/auth_card/authority.rs"]
 
+[msg.8d868c8cb989bf84]
+kind = "plain"
+src = "Theme: follow system, dark, graphite, light, high contrast"
+files = ["apps/desktop/src/command_bar.rs"]
+
 [msg.8dbe66cee7edef24]
 kind = "safety"
 src = "What changes in {path}:"
@@ -20017,11 +20022,6 @@ ctx = "setting search words"
 src = "recent, number, count, home page, hide, last used"
 files = ["apps/desktop/src/settings_page.rs"]
 
-[msg.a259411ac35a3a4c]
-kind = "plain"
-src = "Theme: follow system, dark, light, high contrast"
-files = ["apps/desktop/src/command_bar.rs"]
-
 [msg.a269a030cbf817de]
 kind = "plain"
 ctx = "card title"
@@ -22444,6 +22444,11 @@ files = ["apps/desktop/src/web_session.rs", "apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.b50ae0cd67683daf]
+kind = "plain"
+src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.b50e14a354124499]
 kind = "safety"
@@ -24921,11 +24926,6 @@ files = ["apps/desktop/src/kube_view.rs"]
 kind = "plain"
 src = "{path} has no labels."
 files = ["apps/desktop/src/env_labels_page.rs"]
-
-[msg.c85a0cc9353cd679]
-kind = "plain"
-src = "Follow the system, or always dark, light or high contrast."
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.c85e8f69cd79881f]
 kind = "safety"
@@ -29632,6 +29632,12 @@ kind = "plain"
 src = "Session actions…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.ebe3b26148b60526]
+kind = "plain"
+ctx = "theme"
+src = "Graphite"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs", "apps/desktop/src/workspace.rs"]
+
 [msg.ebe421b70a5a3c81]
 kind = "plain"
 ctx = "session field"
@@ -30500,6 +30506,11 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "plain"
 src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f2de70511ea5fae4]
+kind = "plain"
+src = "Theme: graphite"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.f2e866caa87b54fe]
 kind = "plain"

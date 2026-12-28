@@ -949,6 +949,7 @@ mod tests {
         assert_ne!(field_fill(Theme::Light), color::APP);
         assert_eq!(field_fill(Theme::Dark), color::APP);
         assert_eq!(field_fill(Theme::HighContrast), color::APP);
+        assert_eq!(field_fill(Theme::Graphite), color::APP);
         // And SecureInput draws that box (not a fill of its own).
         let src = include_str!("secure_input.rs");
         let start = src.find("impl Render for SecureInput").unwrap();

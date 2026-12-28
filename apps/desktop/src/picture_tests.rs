@@ -5,8 +5,8 @@
 //! MYXTERM_PICTURES=/some/folder cargo nextest run -p myxterm-desktop --features agents \
 //!     --run-ignored only -E 'test(picture_tests::draw)'
 //! ```
-//! `MYXTERM_PICTURE_LANG=de`, `MYXTERM_PICTURE_THEME=dark` (or `light`, `contrast`), `MYXTERM_PICTURE_SIZE=800x500`,
-//! `MYXTERM_PICTURE_ONLY=kube,proxmox`: only those whose names begin so.
+//! `MYXTERM_PICTURE_LANG=de`, `MYXTERM_PICTURE_THEME=dark` (or `graphite`, `light`, `contrast`),
+//! `MYXTERM_PICTURE_SIZE=800x500`, `MYXTERM_PICTURE_ONLY=kube,proxmox`: only those whose names begin so.
 
 use super::*;
 use gpui::HeadlessAppContext;
@@ -438,6 +438,7 @@ pub(super) fn open_headless() -> (HeadlessAppContext, gpui::WindowHandle<Workspa
     let look = var("MYXTERM_PICTURE_THEME").map(|t| match t.as_str() {
         "light" => theme::Theme::Light,
         "dark" => theme::Theme::Dark,
+        "graphite" => theme::Theme::Graphite,
         _ => theme::Theme::HighContrast,
     });
     let mut cx = HeadlessAppContext::with_platform(
