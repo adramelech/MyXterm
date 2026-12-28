@@ -52,7 +52,7 @@ use std::rc::Rc;
 use zeroize::{Zeroize, Zeroizing};
 
 /// The field's key context while its menu is open: the menu's keys win over the field's and the form's.
-const CONTEXT_WITH_MENU: &str = "SecureInput TextInputMenu";
+const CONTEXT_WITH_MENU: &str = "SecureInput TextInputMenu"; // l10n: not-ui key context
 
 /// The secret bytes of a field. Plain data, so its wiping is unit-tested without a window.
 pub struct SecretBuf {
