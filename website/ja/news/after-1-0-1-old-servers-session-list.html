@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm 1.0.1 の次へ: 非常に古いサーバーでの RSA 鍵と、短くなるセッション一覧 · MyXterm ニュース</title>
+  <meta name="description" content="MyXterm 1.0.1 の次のバージョンに向けた変更: OpenSSH 7.2 より古いサーバーでの RSA 鍵、セッション一覧のグループの折りたたみ、5 件の修正。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm ニュース" href="/ja/news.xml">
+  <link rel="canonical" href="https://myxterm.org/ja/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="ja" href="https://myxterm.org/ja/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="th" href="https://myxterm.org/th/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="vi" href="https://myxterm.org/vi/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/news/after-1-0-1-old-servers-session-list">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/after-1-0-1-old-servers-session-list">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MyXterm 1.0.1 の次へ: 非常に古いサーバーでの RSA 鍵と、短くなるセッション一覧">
+  <meta property="og:description" content="MyXterm 1.0.1 の次のバージョンに向けた変更: OpenSSH 7.2 より古いサーバーでの RSA 鍵、セッション一覧のグループの折りたたみ、5 件の修正。">
+  <meta property="og:url" content="https://myxterm.org/ja/news/after-1-0-1-old-servers-session-list">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta property="article:published_time" content="2026-12-28">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm 1.0.1 の次へ: 非常に古いサーバーでの RSA 鍵と、短くなるセッション一覧">
+  <meta name="twitter:description" content="MyXterm 1.0.1 の次のバージョンに向けた変更: OpenSSH 7.2 より古いサーバーでの RSA 鍵、セッション一覧のグループの折りたたみ、5 件の修正。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "MyXterm 1.0.1 の次へ: 非常に古いサーバーでの RSA 鍵と、短くなるセッション一覧", "description": "MyXterm 1.0.1 の次のバージョンに向けた変更: OpenSSH 7.2 より古いサーバーでの RSA 鍵、セッション一覧のグループの折りたたみ、5 件の修正。", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "url": "https://myxterm.org/ja/news/after-1-0-1-old-servers-session-list", "mainEntityOfPage": "https://myxterm.org/ja/news/after-1-0-1-old-servers-session-list", "inLanguage": "ja", "image": "https://myxterm.org/assets/og-card-1-0.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ニュース", "item": "https://myxterm.org/ja/news"}, {"@type": "ListItem", "position": 2, "name": "MyXterm 1.0.1 の次へ: 非常に古いサーバーでの RSA 鍵と、短くなるセッション一覧", "item": "https://myxterm.org/ja/news/after-1-0-1-old-servers-session-list"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ja/">MyXterm</a>
+      <nav class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="/ja/features">機能</a></li>
+          <li><a href="/ja/docs/">ドキュメント</a></li>
+          <li><a href="/ja/articles/">記事</a></li>
+          <li><a href="/ja/alternatives">比較</a></li>
+          <li><a href="/ja/faq">FAQ</a></li>
+          <li><a href="/ja/roadmap">ロードマップ</a></li>
+          <li><a href="/ja/news" aria-current="page">ニュース</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="言語: 日本語 JA"><span class="lang-name" lang="ja">日本語</span><span class="lang-code" aria-hidden="true">JA</span></summary><nav aria-label="言語"><a class="lang-link" href="/news/after-1-0-1-old-servers-session-list" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/news/after-1-0-1-old-servers-session-list" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/news/after-1-0-1-old-servers-session-list" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/after-1-0-1-old-servers-session-list" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/after-1-0-1-old-servers-session-list" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news/after-1-0-1-old-servers-session-list" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/news/after-1-0-1-old-servers-session-list" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/after-1-0-1-old-servers-session-list" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/th/news/after-1-0-1-old-servers-session-list" hreflang="th" lang="th">ไทย</a><a class="lang-link" href="/uk/news/after-1-0-1-old-servers-session-list" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/vi/news/after-1-0-1-old-servers-session-list" hreflang="vi" lang="vi">Tiếng Việt</a><a class="lang-link" href="/zh-cn/news/after-1-0-1-old-servers-session-list" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ja/download">ダウンロード</a>
+      <details class="mobile-menu"><summary>メニュー</summary><nav aria-label="モバイル用メインメニュー"><a href="/ja/features">機能</a><a href="/ja/docs/">ドキュメント</a><a href="/ja/articles/">記事</a><a href="/ja/alternatives">比較</a><a href="/ja/faq">FAQ</a><a href="/ja/roadmap">ロードマップ</a><a href="/ja/news">ニュース</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="テーマ: システム" title="テーマ: システム" data-label-light="テーマ: ライト" data-label-dark="テーマ: ダーク"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub の Issue トラッカーは英語です。Issue は英語で受け付けます（ロシア語でも可）。</p>
+      <p class="breadcrumbs"><a href="/ja/news">ニュース</a> / MyXterm 1.0.1 の次へ: 非常に古いサーバーでの RSA 鍵と、短くなるセッション一覧</p>
+      <article class="doc post">
+<h1>MyXterm 1.0.1 の次へ: 非常に古いサーバーでの RSA 鍵と、短くなるセッション一覧</h1>
+<p class="doc-meta">公開日 <time datetime="2026-12-28">2026年12月28日</time> · <a href="/ja/news.xml">Atom フィード</a></p>
+<p><a href="/ja/news/myxterm-1-0-1">MyXterm 1.0.1</a> の公開から 1 日後、次のバージョンに向けた最初の変更を取り込みました。その多くは、ご連絡くださった皆さまの声から生まれたものです。まだリリースには含まれておらず、最新版は引き続き 1.0.1 です。</p>
+<h2 id="追加">追加</h2>
+<p><strong>セッション一覧のグループを折りたためます。</strong> サイドバーで「ローカル」「お気に入り」または <code>~/.ssh/config</code> をクリックすると、そのグループが折りたたまれます。<code>~/.ssh/config</code> が長い場合でも、自分のフォルダーがすぐ目に入ります。セッションの数は表示されたままで、フィルターは折りたたんだ中も検索し、次回の起動時にも状態が保たれます。コマンドパレットからも同じ操作ができます。見えないセッションは選択されなくなるため、Delete で誤って削除することはありません。作者は @bolausson さんです (<a href="https://github.com/adramelech/MyXterm/pull/508">#508</a>)。</p>
+<h2 id="修正">修正</h2>
+<ul>
+<li><strong>非常に古い SSH サーバーでの RSA 鍵</strong> (<a href="https://github.com/adramelech/MyXterm/issues/501">#501</a>)。OpenSSH 7.2 より前のサーバーは、どの署名を受け入れるかを伝えません。その場合、RSA 鍵での SHA-1 署名 (ssh-rsa) を許可していても、MyXterm の内蔵 SSH エンジンは SHA-256 で署名し、古いサーバーに鍵を拒否されていました。今後はこの設定が有効に働きます。SHA-1 は弱いため、既定ではオフで、セッションごとに設定します。鍵が拒否されたときは、メッセージがこの設定の名前を示します。</li>
+<li><strong>押しても何も起きない更新ボタン</strong> (<a href="https://github.com/adramelech/MyXterm/issues/502">#502</a>)。Windows では、管理者として実行中の MyXterm は更新をインストールしません。ユーザーアカウント制御がオフの場合は、常にこの状態になります。更新ページがその理由を示し、ブラウザーでのダウンロードを案内するようになりました。</li>
+<li><strong>キーボードの不具合 3 件</strong>。@bolausson さんが発見し、修正しました (<a href="https://github.com/adramelech/MyXterm/discussions/489">#489</a>)。通知の一覧を閉じると、入力が再びターミナルに届きます。「表示のみ」にしても「テキストを作成…」に書いた内容が残り、同じキーでペインのロックを解除できます。コピーモードの終了時に Esc を長く押しすぎても、プログラムには送られません。</li>
+</ul>
+<h2 id="改善">改善</h2>
+<p><strong>ネットワークスキャン</strong>は、ARP テーブル (コンピューターが持つローカルネットワークの機器の一覧) を読み取れない場合、応答のない機器に ping で確認します。以前はそうした機器が結果から漏れていました。</p>
+<h2 id="未検証の項目">未検証の項目</h2>
+<ul>
+<li>グループの折りたたみを手作業で試したのは Windows 11 だけです。Linux には自動テストがあり、macOS では試していません。</li>
+<li>RSA の修正は実際の OpenSSH 6.8 で試しましたが、古いスイッチやルーターでは試していません。</li>
+<li>更新ページ、ネットワークスキャン、キーボードについては、報告できる手作業での検証がまだありません。</li>
+</ul>
+<h2 id="次のバージョンまでの対処">次のバージョンまでの対処</h2>
+<p>古いサーバーに RSA 鍵を拒否されていますか？ セッションを編集し、SSH の詳細設定で内蔵 SSH エンジンをオフにしてください。システムの OpenSSH が接続を行います。エラーがホスト鍵に関するものなら、<a href="/ja/articles/ssh-no-matching-host-key-type-ssh-rsa">「no matching host key type found」の記事</a>に必要な設定行があります。</p>
+<p>更新ボタンが反応しない場合は、<a href="/ja/download">ダウンロードページ</a>から 1.0.1 を入手してください。最新のコードによるプレビュービルドは <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> にあります。試用のためのもので、本番ホストには使わないでください。</p>
+<p>MyXterm で接続できない古い機器をお持ちですか？ <a href="https://github.com/adramelech/MyXterm/issues">Issue を作成</a>するか、<a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> に投稿してください。通常は数時間から数日で修正します。</p>
+<nav class="post-nav" aria-label="その他のニュース"><a href="/ja/news/myxterm-1-0-0" rel="prev">以前の記事: MyXterm 1.0、安定版の新機能</a> <a href="/ja/news">すべてのニュース</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>いつまでも無料でオープンソース。アカウント不要。テレメトリーなし。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="サイト">
+          <h2 class="footer-h">サイト</h2>
+          <ul>
+            <li><a href="/ja/download">ダウンロード</a></li>
+            <li><a href="/ja/features">機能</a></li>
+            <li><a href="/ja/docs/">ドキュメント</a></li>
+            <li><a href="/ja/alternatives">比較</a></li>
+            <li><a href="/ja/free">永続的に無料</a></li>
+            <li><a href="/ja/mobaxterm-alternative">MobaXterm 代替</a></li>
+            <li><a href="/ja/articles/mobaxterm-for-mac">Mac 用 MobaXterm 代替の比較</a></li>
+            <li><a href="/ja/docs/guides/">ガイド</a></li>
+            <li><a href="/ja/faq">FAQ</a></li>
+            <li><a href="/ja/news">ニュース</a></li>
+            <li><a href="/ja/docs/changelog">リリースノート</a></li>
+            <li><a href="/ja/roadmap">ロードマップ</a></li>
+            <li><a href="/ja/docs/security">セキュリティ</a></li>
+            <li><a href="/ja/privacy">プライバシー</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">リポジトリ</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issue</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">ディスカッション</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">リリース</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">セキュリティポリシー</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="言語">
+          <h2 class="footer-h">言語</h2>
+          <ul><li><a href="/news/after-1-0-1-old-servers-session-list" hreflang="en" lang="en">English</a></li><li><a href="/ar/news/after-1-0-1-old-servers-session-list" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/news/after-1-0-1-old-servers-session-list" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/after-1-0-1-old-servers-session-list" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/after-1-0-1-old-servers-session-list" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/after-1-0-1-old-servers-session-list" hreflang="he" lang="he">עברית</a></li><li><a href="/ja/news/after-1-0-1-old-servers-session-list" hreflang="ja" lang="ja" aria-current="true">日本語</a></li><li><a href="/pt-br/news/after-1-0-1-old-servers-session-list" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/after-1-0-1-old-servers-session-list" hreflang="ru" lang="ru">Русский</a></li><li><a href="/th/news/after-1-0-1-old-servers-session-list" hreflang="th" lang="th">ไทย</a></li><li><a href="/uk/news/after-1-0-1-old-servers-session-list" hreflang="uk" lang="uk">Українська</a></li><li><a href="/vi/news/after-1-0-1-old-servers-session-list" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="/zh-cn/news/after-1-0-1-old-servers-session-list" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">この翻訳はまだネイティブスピーカーによる確認を受けていません。GitHub で翻訳の改善にご協力ください: <a href="/ja/docs/contributing#translations">翻訳への協力方法</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
+      <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-28">2026/12/28</time></p>
+    </div>
+  </footer>
+</body>
+</html>
