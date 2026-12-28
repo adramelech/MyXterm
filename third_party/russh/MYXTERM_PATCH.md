@@ -1,14 +1,14 @@
-# russh 0.65.4, vendored and patched by MyXterm
+# russh 0.67.1, vendored and patched by MyXterm
 
-This directory is **russh 0.65.4** (Apache-2.0, <https://github.com/Eugeny/russh>, published from upstream commit
-`4977b1afba8802137ac93f3e2c8bf916c35f437c`) with one MyXterm patch. It is used through `[patch.crates-io]` in the root
+This directory is **russh 0.67.1** (Apache-2.0, <https://github.com/Eugeny/russh>, published from upstream commit
+`44cdd087752f990b02e32ed6558c39050d3bc715`) with one MyXterm patch. It is used through `[patch.crates-io]` in the root
 `Cargo.toml`. Decision and exit plan: `docs/architecture/adr/ADR-0004-native-ssh-russh.md` point 5.
 
 ## What is here, and how to check it
 
 | file | origin |
 |---|---|
-| everything except the three below | `russh-0.65.4.crate` from crates.io, unmodified, then `myxterm.patch` applied |
+| everything except the three below | `russh-0.67.1.crate` from crates.io, unmodified, then `myxterm.patch` applied |
 | `LICENSE.txt` | upstream `LICENSE.txt` at the commit above (the crate tarball ships none; Apache-2.0 section 4(a)) |
 | `myxterm.patch` | the complete MyXterm change, as a unified diff against the published crate |
 | `MYXTERM_PATCH.md` | this file |
@@ -21,45 +21,39 @@ integration tests against this copy (doctests excluded: one reads `../files/`, w
 
 ## The patch: consumer-driven window adjustment (client only, off by default)
 
-Problem (MyXterm F-COR-1, upstream issue <https://github.com/Eugeny/russh/issues/829> describes the same mechanism on
-the server side): russh re-opens a channel's receive window as soon as data **arrives**, then hands the data to a
-bounded per-channel queue. An application that reads slower than the peer sends must either let that queue fill (and
-then the session loop waits in `send().await`, freezing every channel, keepalives and disconnect) or buffer without
-bound. MyXterm used to buffer up to a cap and close the channel, which cut an honest fast server (a shell at 16 MiB,
-X11 at 4 MiB).
+Since 0.66 russh returns a channel's receive window as its messages are taken out of the `Channel`
+(`src/channels/queue.rs`, `Encrypted::data_received` / `data_read`). That bounds the memory of a channel nobody reads, but
+its queue has a fixed number of slots for messages, and the session waits when one is needed and none is free: control
+messages between the data (WINDOW_ADJUST, EOF, exit status) then let one unread channel hold up all the others. An
+application that always drains the channel to avoid that has "read" everything and so returned all the window. Reasons and
+alternatives: `docs/design/RUSSH_0_67.md`.
 
-Change: with the new `client::Config::consumer_window_adjust = true`:
+With the new `client::Config::consumer_window_adjust = true`, reading and returning window are two things:
 
-- On `CHANNEL_DATA` / `CHANNEL_EXTENDED_DATA` the window is only debited (`Encrypted::consume_window`); no
-  `WINDOW_ADJUST` is sent on receipt.
-- The application returns window with `WindowCredit::consumed(bytes)` (handle from `Channel::window_credit()` or
-  `ChannelWriteHalf::window_credit()`): synchronous, never blocks, never allocates. It adds to a per-channel atomic
-  counter and wakes one session-level `Notify`.
-- The client session loop has one extra `select!` arm on that `Notify`. It sweeps all channels' counters and writes one
-  `WINDOW_ADJUST` per channel with credit (`Encrypted::credit_window`), clamped so the window never exceeds
-  `Config::window_size`. The arm is not gated on key exchange or pending data: the message goes into `enc.write`,
-  which `Encrypted::flush` already holds back during a key exchange.
-- A credit for an unknown or unconfirmed channel, or of zero bytes, is a no-op, never an error. Each channel
-  has its own counter, so a stale handle of a closed channel cannot credit a later channel that reuses its id.
-- A clamp that cuts a credit (only possible with wrong accounting in the application) is logged and counted in
-  `russh::window_credit_clamped_bytes()`; MyXterm's tests assert it stays zero.
-- With the flag off (the default) nothing changes. Server channels get a credit handle that nobody sweeps (no effect).
+- Taking a message out of a `Channel`, or dropping it, returns nothing (`ChannelReadHalf::consumer_window`).
+- `WindowCredit::consumed(bytes)` does (handle from `Channel::window_credit()`): synchronous, never waits. It uses
+  russh's own queue of read reports, and the session's own `select!` arm for it, which then calls
+  `Encrypted::credit_window`: one `WINDOW_ADJUST` per credit, so that window plus outstanding data is always exactly
+  `Config::window_size`. As upstream, credits wait while a key exchange runs.
+- `CHANNEL_DATA` / `CHANNEL_EXTENDED_DATA` go through `Encrypted::consume_window`: the window is debited and nothing is
+  sent. The packet with which a peer goes beyond its window is delivered, so that the application can see the violation;
+  what follows it is dropped until enough is credited. (Upstream drops the first one too, silently.)
+- A credit for an unknown or unconfirmed channel, or of zero bytes, is a no-op, never an error. Channel numbers are given
+  out in turn from 32 bits, so a late credit can't meet a new channel under its old number in practice.
+- A credit for more than is outstanding (only possible with wrong accounting in the application) is cut, logged and
+  counted in `russh::window_credit_clamped_bytes()`; MyXterm's tests assert it stays zero.
+- With the flag off (the default) nothing changes. Server channels never have it.
 
 Known limits, documented on the flag: russh's own readers (`make_reader`, `into_stream`, a bare `wait()` loop) do not
 credit, so with the flag on they stall after one window; the application must credit every `Data`/`ExtendedData`
-byte it receives, including ones it discards. Pre-existing upstream behaviour left as is: `Error::Pending` during a
-client-initiated rekey counts in-flight packet bytes against `2 x window_size` (FLOW_CONTROL_R1 S8).
+byte it receives, including ones it discards.
 
-Files: `src/channels/mod.rs` (`WindowCredit`, carried in `WindowSizeRef`), `src/channels/channel_ref.rs`,
-`src/client/mod.rs` (flag, `Session::credit_wake`, `Handle`, sweep arm), `src/client/encrypted.rs` (debit on data;
-credit wake for server-opened channels), `src/session.rs` (`consume_window`, `credit_window`, unit tests),
-`src/lib_inner.rs` (export, clamp counter), `src/server/encrypted.rs` (one argument). About 340 changed lines including
-tests and comments.
+Files: `src/channels/mod.rs` (`WindowCredit`, the flag on the read half), `src/client/mod.rs` (config flag, `Handle`,
+the `select!` arm), `src/client/encrypted.rs` (debit on data), `src/session.rs` (`consume_window`, `credit_window`, unit
+tests), `src/lib_inner.rs` (export, counter), `src/server/encrypted.rs` and `src/server/session.rs` (one argument each).
 
-Upstream: related proposals exist but none is merged as of 2026-12-02: <https://github.com/Eugeny/russh/pull/831>
-(server-side opt-in "grant on consume", open), <https://github.com/Eugeny/russh/pull/730> (gate WINDOW_ADJUST on
-consumption, closed unmerged), issue #829 (open). Nothing was filed from this project; proposing this patch upstream
-(and a public fork, if wanted) is the owner's decision.
+Upstream: issue <https://github.com/Eugeny/russh/issues/829> (the server side of the same problem). Nothing was filed from
+this project; proposing this patch upstream is the owner's decision.
 
 ## Second, small change: `Handle::server_sig_algs()`
 
@@ -79,4 +73,4 @@ method now uses it and behaves as before. File: `src/client/mod.rs`.
 
 Policy (ADR-0004): re-vendor within 14 days of any upstream security release (an advisory against the vendored version
 fails the `security` workflow, also weekly, through `scripts/vendor/russh-advisories.sh`); drop the copy when upstream
-ships an equivalent client-side mechanism.
+can drain a channel without returning its window (0.67's own mechanism can't, see above).

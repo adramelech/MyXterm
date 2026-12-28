@@ -1,3 +1,4 @@
+// Modified by the MyXterm project, 2026-12: consumer-driven window adjustment (WindowCredit); see MYXTERM_PATCH.md.
 use std::sync::Arc;
 use std::task::{Context, Poll, ready};
 
@@ -153,6 +154,35 @@ pub struct ChannelReadHalf {
     pub(crate) reads: UnboundedSender<ReadEvent>,
     /// Bytes read and not reported to the session yet
     pub(crate) unreported: u32,
+    /// MyXterm: [`crate::client::Config::consumer_window_adjust`]. Reading (or dropping this half) reports nothing;
+    /// only [`WindowCredit::consumed`] does.
+    pub(crate) consumer_window: bool,
+}
+
+/// MyXterm: hands receive window back to a client session that runs with
+/// [`crate::client::Config::consumer_window_adjust`].
+///
+/// In that mode taking a message out of the channel returns no window. The application calls
+/// [`WindowCredit::consumed`] with the number of payload bytes of `Data`/`ExtendedData` it has finished with (used, or
+/// discarded), and the session sends `SSH_MSG_CHANNEL_WINDOW_ADJUST` for them, never above the configured window. The
+/// call is synchronous and never waits. A credit for a channel that is closed does nothing. On a server channel, or
+/// with the flag off, it has no effect.
+#[derive(Clone, Debug)]
+pub struct WindowCredit {
+    id: ChannelId,
+    /// `None` outside consumer-driven mode, where reading itself returns the window.
+    reads: Option<UnboundedSender<ReadEvent>>,
+}
+
+impl WindowCredit {
+    /// Returns `bytes` of receive window to the peer. Every call sends one adjustment, so the caller batches.
+    pub fn consumed(&self, bytes: usize) {
+        if let Some(reads) = &self.reads
+            && bytes > 0
+        {
+            let _ = reads.send((self.id, Some(u32::try_from(bytes).unwrap_or(u32::MAX))));
+        }
+    }
 }
 
 /// Reads are reported to the session in batches of this size, or sooner when
@@ -167,7 +197,9 @@ pub(crate) type ReadEvent = (ChannelId, Option<u32>);
 
 impl Drop for ChannelReadHalf {
     fn drop(&mut self) {
-        let _ = self.reads.send((self.id, None));
+        if !self.consumer_window {
+            let _ = self.reads.send((self.id, None));
+        }
     }
 }
 
@@ -178,6 +210,14 @@ impl std::fmt::Debug for ChannelReadHalf {
 }
 
 impl ChannelReadHalf {
+    /// MyXterm: the receive-window credit handle of this channel (see [`WindowCredit`]).
+    pub fn window_credit(&self) -> WindowCredit {
+        WindowCredit {
+            id: self.id,
+            reads: self.consumer_window.then(|| self.reads.clone()),
+        }
+    }
+
     /// Awaits an incoming [`ChannelMsg`], this method returns [`None`] if the channel has been closed.
     pub async fn wait(&mut self) -> Option<ChannelMsg> {
         std::future::poll_fn(|cx| self.poll_recv(cx)).await
@@ -185,6 +225,9 @@ impl ChannelReadHalf {
 
     pub(crate) fn poll_recv(&mut self, cx: &mut Context<'_>) -> Poll<Option<ChannelMsg>> {
         let msg = ready!(self.receiver.poll_recv(cx));
+        if self.consumer_window {
+            return Poll::Ready(msg);
+        }
         if let Some(ChannelMsg::Data { data } | ChannelMsg::ExtendedData { data, .. }) = &msg {
             self.unreported = self.unreported.saturating_add(data.len() as u32);
         }
@@ -506,6 +549,7 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
         window_size: u32,
         channel_buffer_size: usize,
         reads: UnboundedSender<ReadEvent>,
+        consumer_window: bool,
     ) -> (Self, ChannelRef) {
         let (tx, rx) = queue(channel_buffer_size);
         let window_size = WindowSizeRef::new(window_size);
@@ -514,6 +558,7 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
             id,
             reads,
             unreported: 0,
+            consumer_window,
         };
         let write_half = ChannelWriteHalf {
             id,
@@ -542,6 +587,11 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
 
     pub fn id(&self) -> ChannelId {
         self.write_half.id()
+    }
+
+    /// MyXterm: the receive-window credit handle of this channel (see [`WindowCredit`]).
+    pub fn window_credit(&self) -> WindowCredit {
+        self.read_half.window_credit()
     }
 
     /// Split this [`Channel`] into a [`ChannelReadHalf`] and a [`ChannelWriteHalf`], which can be
@@ -871,6 +921,47 @@ mod tests {
         assert!(receiver.try_recv().is_err());
     }
 
+    /// MyXterm: in consumer-driven mode neither reading nor dropping the channel returns window, only the credit does;
+    /// with the flag off the credit does nothing (reading reports already).
+    #[tokio::test]
+    async fn only_the_credit_reports_reads_in_consumer_mode() {
+        for consumer_window in [true, false] {
+            let (sender, _receiver) = mpsc::channel(8);
+            let (reads, mut reported) = mpsc::unbounded_channel();
+            let (mut channel, reference) = Channel::<(ChannelId, ChannelMsg)>::new(
+                ChannelId(9),
+                sender,
+                1024,
+                1024,
+                8,
+                reads,
+                consumer_window,
+            );
+            let data = Bytes::from_static(b"abc");
+            reference.send(ChannelMsg::Data { data }).await.unwrap();
+            assert!(matches!(
+                channel.wait().await,
+                Some(ChannelMsg::Data { .. })
+            ));
+            let credit = channel.window_credit();
+            if !consumer_window {
+                assert_eq!(reported.try_recv(), Ok((ChannelId(9), Some(3))));
+            }
+            assert!(reported.try_recv().is_err());
+            credit.consumed(0);
+            credit.consumed(3);
+            if consumer_window {
+                assert_eq!(reported.try_recv(), Ok((ChannelId(9), Some(3))));
+            }
+            assert!(reported.try_recv().is_err());
+            drop(channel);
+            if !consumer_window {
+                assert_eq!(reported.try_recv(), Ok((ChannelId(9), None)));
+            }
+            assert!(reported.try_recv().is_err());
+        }
+    }
+
     #[tokio::test]
     async fn channel_data_bytes_forwards_to_write_half() {
         let (sender, mut receiver) = mpsc::channel(8);
@@ -882,6 +973,7 @@ mod tests {
                 1024,
                 8,
                 tokio::sync::mpsc::unbounded_channel().0,
+                false,
             );
 
         channel.data_bytes(Bytes::from_static(b"channel")).await.unwrap();

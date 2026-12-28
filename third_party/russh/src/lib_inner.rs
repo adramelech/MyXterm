@@ -1,3 +1,4 @@
+// Modified by the MyXterm project, 2026-12: consumer-driven window adjustment (WindowCredit); see MYXTERM_PATCH.md.
 use std::convert::TryFrom;
 use std::fmt::{Debug, Display, Formatter};
 use std::future::{Future, Pending};
@@ -60,7 +61,19 @@ macro_rules! push_packet {
 }
 
 mod channels;
-pub use channels::{Channel, ChannelMsg, ChannelReadHalf, ChannelStream, ChannelWriteHalf};
+pub use channels::{
+    Channel, ChannelMsg, ChannelReadHalf, ChannelStream, ChannelWriteHalf, WindowCredit,
+};
+
+/// MyXterm: receive-window credit for more bytes than were outstanding, process-wide (consumer-driven mode). Stays
+/// zero when the application's accounting is right; tests assert that.
+pub(crate) static WINDOW_CREDIT_CLAMPED: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+
+/// MyXterm: see `client::Config::consumer_window_adjust`. Bytes credited beyond what was received.
+pub fn window_credit_clamped_bytes() -> u64 {
+    WINDOW_CREDIT_CLAMPED.load(std::sync::atomic::Ordering::Relaxed)
+}
 
 mod parsing;
 mod session;

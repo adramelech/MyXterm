@@ -1,3 +1,4 @@
+// Modified by the MyXterm project, 2026-12: consumer-driven window adjustment (WindowCredit); see MYXTERM_PATCH.md.
 // Copyright 2016 Pierre-Étienne Meunier
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -332,6 +333,8 @@ pub struct Handle<H: Handler> {
     join: russh_util::runtime::JoinHandle<Result<(), H::Error>>,
     channel_buffer_size: usize,
     reads: UnboundedSender<crate::channels::ReadEvent>,
+    /// MyXterm: [`Config::consumer_window_adjust`]
+    consumer_window: bool,
     agent_session_binding: Option<crate::keys::agent::AgentSessionBinding>,
 }
 
@@ -823,6 +826,7 @@ impl<H: Handler> Handle<H> {
                             id,
                             reads: self.reads.clone(),
                             unreported: 0,
+                            consumer_window: self.consumer_window,
                         },
                     });
                 }
@@ -871,20 +875,7 @@ impl<H: Handler> Handle<H> {
     /// If this method returns `None` once, then for most SSH servers
     /// you can assume that it will return `None` every time.
     pub async fn best_supported_rsa_hash(&self) -> Result<Option<Option<HashAlg>>, Error> {
-        // Wait for the extension info from the server
-        #[cfg(not(target_arch = "wasm32"))]
-        self.await_extension_info("server-sig-algs".into()).await?;
-
-        let (sender, receiver) = oneshot::channel();
-
-        self.sender
-            .send(Msg::GetServerSigAlgs {
-                reply_channel: sender,
-            })
-            .await
-            .map_err(|_| crate::Error::SendError)?;
-
-        if let Some(ssa) = receiver.await.map_err(|_| Error::Inconsistent)? {
+        if let Some(ssa) = self.server_sig_algs().await? {
             let possible_algs = [
                 Some(ssh_key::HashAlg::Sha512),
                 Some(ssh_key::HashAlg::Sha256),
@@ -898,6 +889,25 @@ impl<H: Handler> Handle<H> {
         }
 
         Ok(None)
+    }
+
+    /// The signature algorithms in the server's `server-sig-algs`, or `None` when it sent no list. Waits as
+    /// [`Self::best_supported_rsa_hash`] does, which can't tell "no list" from "a list without RSA".
+    pub async fn server_sig_algs(&self) -> Result<Option<Vec<Algorithm>>, Error> {
+        // Wait for the extension info from the server
+        #[cfg(not(target_arch = "wasm32"))]
+        self.await_extension_info("server-sig-algs".into()).await?;
+
+        let (sender, receiver) = oneshot::channel();
+
+        self.sender
+            .send(Msg::GetServerSigAlgs {
+                reply_channel: sender,
+            })
+            .await
+            .map_err(|_| crate::Error::SendError)?;
+
+        receiver.await.map_err(|_| Error::Inconsistent)
     }
 
     /// Request a session channel (the most basic type of
@@ -1322,6 +1332,7 @@ where
     );
     session.begin_rekey()?;
     let reads = session.reads_sender.clone();
+    let consumer_window = session.common.config.consumer_window_adjust;
     let (kex_done_signal, kex_done_signal_rx) = oneshot::channel();
     let join = russh_util::runtime::spawn(session.run(stream, handler, Some(kex_done_signal)));
 
@@ -1342,6 +1353,7 @@ where
         join,
         channel_buffer_size,
         reads,
+        consumer_window,
         agent_session_binding,
     })
 }
@@ -1568,7 +1580,12 @@ impl Session {
                 }
                 Some((channel, bytes)) = self.reads_receiver.recv(), if !self.kex.active() => {
                     let target = self.common.config.window_size;
-                    if let Some(ref mut enc) = self.common.encrypted
+                    if self.common.config.consumer_window_adjust {
+                        // MyXterm: a credit from WindowCredit
+                        if let (Some(enc), Some(bytes)) = (self.common.encrypted.as_mut(), bytes) {
+                            enc.credit_window(channel, bytes, target)?;
+                        }
+                    } else if let Some(ref mut enc) = self.common.encrypted
                         && enc.data_read(channel, bytes, target)?
                     {
                         let window = handler.adjust_window(channel, self.target_window_size);
@@ -2588,6 +2605,7 @@ mod tests {
             join: russh_util::runtime::spawn(async { Ok(()) }),
             channel_buffer_size: 8,
             reads: session.reads_sender.clone(),
+            consumer_window: false,
             agent_session_binding: None,
         };
 
@@ -3480,6 +3498,18 @@ pub struct Config {
     /// Buffer size for each channel (a number of unprocessed messages to store before propagating backpressure to the TCP stream).
     /// Consecutive data counts as a single message. It is bounded by `window_size`
     pub channel_buffer_size: usize,
+    /// MyXterm: consumer-driven flow control (RFC 4254 section 5.2). Off by default: a channel's window is then
+    /// returned as its messages are taken out of [`crate::Channel`].
+    ///
+    /// When on, the window of **every** channel of this session is returned only by [`crate::WindowCredit::consumed`]
+    /// (from [`crate::Channel::window_credit`]). An application can then always drain the channel, so that no channel
+    /// ever holds up the session, and still pause the peer when its own consumer is behind. It must credit the payload
+    /// length of **every** `Data` and `ExtendedData` message it receives, including ones it discards; what it doesn't
+    /// credit stays out of the window for good. Data beyond the window is not dropped silently: the packet that
+    /// crosses it is delivered, so the application can see the violation, and what follows it is dropped. russh's own
+    /// readers ([`crate::Channel::make_reader`], [`crate::Channel::into_stream`],
+    /// [`crate::ChannelReadHalf::make_reader`]) do **not** credit: they stall after one window.
+    pub consumer_window_adjust: bool,
     /// Maximum number of open channels on a connection. Channel opens that
     /// the handler has not answered yet count too. Opens over the limit are
     /// refused with `SSH_OPEN_RESOURCE_SHORTAGE`
@@ -3513,6 +3543,7 @@ impl Default for Config {
             window_size: 2097152,
             maximum_packet_size: 32768,
             channel_buffer_size: 100,
+            consumer_window_adjust: false,
             max_channels: 1024,
             preferred: Default::default(),
             inactivity_timeout: None,

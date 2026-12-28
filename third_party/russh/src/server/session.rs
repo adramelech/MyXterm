@@ -1,3 +1,4 @@
+// Modified by the MyXterm project, 2026-12: consumer-driven window adjustment (WindowCredit); see MYXTERM_PATCH.md.
 use std::collections::{HashMap, VecDeque};
 use std::io::ErrorKind;
 use std::sync::Arc;
@@ -425,6 +426,7 @@ impl Handle {
                             id,
                             reads: self.reads.clone(),
                             unreported: 0,
+                            consumer_window: false,
                         },
                     });
                 }

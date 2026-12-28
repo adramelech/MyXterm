@@ -1,3 +1,4 @@
+// Modified by the MyXterm project, 2026-12: consumer-driven window adjustment (WindowCredit); see MYXTERM_PATCH.md.
 // Copyright 2016 Pierre-Étienne Meunier
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -638,7 +639,13 @@ impl Session {
                     .get(&channel_num)
                     .is_some_and(|chan| !chan.is_closed());
                 if let Some(ref mut enc) = self.common.encrypted {
-                    match enc.data_received(channel_num, &data, target, read)? {
+                    // MyXterm: in consumer-driven mode only WindowCredit returns window
+                    let received = if self.common.config.consumer_window_adjust {
+                        enc.consume_window(channel_num, data.len(), target)
+                    } else {
+                        enc.data_received(channel_num, &data, target, read)?
+                    };
+                    match received {
                         DataReceived::Dropped => return Ok(()),
                         DataReceived::Accepted => {}
                         DataReceived::WindowAdjusted => {
@@ -673,7 +680,13 @@ impl Session {
                     .get(&channel_num)
                     .is_some_and(|chan| !chan.is_closed());
                 if let Some(ref mut enc) = self.common.encrypted {
-                    match enc.data_received(channel_num, &data, target, read)? {
+                    // MyXterm: in consumer-driven mode only WindowCredit returns window
+                    let received = if self.common.config.consumer_window_adjust {
+                        enc.consume_window(channel_num, data.len(), target)
+                    } else {
+                        enc.data_received(channel_num, &data, target, read)?
+                    };
+                    match received {
                         DataReceived::Dropped => return Ok(()),
                         DataReceived::Accepted => {}
                         DataReceived::WindowAdjusted => {
@@ -942,6 +955,7 @@ impl Session {
                     channel_params.recipient_window_size,
                     self.common.config.channel_buffer_size,
                     self.reads_sender.clone(),
+                    self.common.config.consumer_window_adjust,
                 );
 
                 let pending = crate::PendingChannelOpen {
