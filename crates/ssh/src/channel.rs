@@ -2,9 +2,10 @@
 //! by forwards and jump hops.
 //!
 //! **Flow control (F-COR-1, ADR-0004 point 5, FLOW_CONTROL_R1).** The connection runs russh with
-//! `consumer_window_adjust` (our vendored patch): russh no longer re-opens a channel's window when data arrives. Every
-//! channel here has a *pump* task that always drains russh's per-channel queue into an engine queue, so the transport
-//! never waits on a consumer; the window is re-opened only when **our consumer takes** the data (or when we discard it),
+//! `consumer_window_adjust` (our vendored patch): russh doesn't re-open a channel's window when data is taken out of its
+//! per-channel queue. Every channel here has a *pump* task that always drains that queue into an engine queue, so the
+//! transport never waits on a consumer (russh's queue has a fixed number of message slots, docs/design/RUSSH_0_67.md);
+//! the window is re-opened only when **our consumer takes** the data (or when we discard it),
 //! in batches of a quarter window, through [`russh::WindowCredit`]. So an honest peer can never have more than one
 //! window ([`WINDOW`]) queued here: a fast server with a slow consumer is paused by the protocol, nothing is closed.
 //!
@@ -15,7 +16,7 @@
 //!   peer cannot reach (small data events are coalesced, and the cap is at least two windows).
 //! - **X11 pre-authentication limit**: an X client that sends more than 64 KiB before its cookie is checked.
 //!
-//! Invariants: the pump never awaits a credit (crediting is a synchronous counter update in russh), and never awaits
+//! Invariants: the pump never awaits a credit (crediting is a synchronous message to russh's session), and never awaits
 //! its consumer. Bytes are credited when the consumer takes them, when the pump drops them (stderr types we don't
 //! deliver, a reader that is gone), and when a reader is dropped with data still queued (FLOW_CONTROL_R1 M1). No
 //! timers: the liveness argument is that uncredited consumed bytes stay below the quarter-window threshold, so the peer
@@ -228,7 +229,7 @@ impl Pending {
 }
 
 /// Returns window to the peer for bytes the consumer is finished with, batched at a quarter window. Synchronous, never
-/// blocks, never allocates: russh adds to a counter and wakes its session loop.
+/// blocks: russh puts it on its session's queue, in blocks of 32 entries that tokio reuses.
 struct Flow {
     credit: Sink,
     threshold: u64,

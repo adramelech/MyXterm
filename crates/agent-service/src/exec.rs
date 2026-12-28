@@ -208,6 +208,7 @@ fn connect_failure(e: &SshError, unanswered: Option<ErrorCode>) -> ExecOutcome {
         | SshError::HostKeyRevoked { .. }
         | SshError::HostKeyUnsupported { .. }
         | SshError::HostCertificateUnreadable { .. }
+        | SshError::HostCertificateWrongType { .. }
         | SshError::HostKeyUnverifiable { .. }
         | SshError::HostKeyNotAccepted { .. }
         | SshError::KnownHosts { .. } => ErrorCode::HostKeyMismatch,

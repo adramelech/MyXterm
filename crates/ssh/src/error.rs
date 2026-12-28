@@ -80,6 +80,13 @@ pub enum Error {
     )]
     HostCertificateUnreadable { hop: Box<HopLabel>, reason: String },
 
+    /// The server presented a user's certificate as its host certificate. russh refuses it by itself, before anybody is
+    /// asked (GHSA-x27v-4rm5-89m6).
+    #[error(
+        "{hop}: the certificate the server presented isn't one for hosts, so it proves nothing about this server. Not connecting."
+    )]
+    HostCertificateWrongType { hop: Box<HopLabel> },
+
     /// A known_hosts entry for this host can't be read (unsupported key type, broken line), so the presented key can't be
     /// compared with it. Treated like Changed: the host is pinned, this is not a first use.
     #[error(
@@ -231,6 +238,7 @@ impl Error {
             | Error::HostKeyRevoked { .. }
             | Error::HostKeyUnsupported { .. }
             | Error::HostCertificateUnreadable { .. }
+            | Error::HostCertificateWrongType { .. }
             | Error::HostKeyUnverifiable { .. }
             | Error::HostKeyNotAccepted { .. } => ErrorKind::HostKey,
             Error::Cancelled { .. } | Error::AgentWaiting { .. } => ErrorKind::Cancelled,

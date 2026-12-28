@@ -13,6 +13,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ### Security
 
 - Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
+- The built-in SSH engine is updated to russh 0.67.1. When the encryption keys are renewed in a running connection, the server must now show the same host key as at the start; otherwise the connection ends and says why (GHSA-2g9f-8rqf-xc75, BUG-319). The other weaknesses fixed there didn't reach MyXterm. The offered algorithms are the same as before.
 
 ### Added
 

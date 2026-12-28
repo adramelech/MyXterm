@@ -76,6 +76,8 @@ pub struct ServerOpts {
     pub pattern: bool,
     /// Re-key after this many bytes in either direction (server side), to test rekeys during a flood.
     pub rekey_bytes: Option<usize>,
+    /// The window the server gives the client (default: russh's 2 MiB). A small one makes it send many WINDOW_ADJUSTs.
+    pub window: Option<u32>,
     /// Honour `tcpip-forward` (remote forwards, issue #335) on 127.0.0.1; off = refuse like `AllowTcpForwarding no`.
     pub remote_forward: bool,
     /// Refuse session channels beyond this many open at once on one connection (sshd `MaxSessions`, SESS-106).
@@ -93,6 +95,22 @@ pub struct ServerOpts {
     pub second_host_key: Option<PrivateKey>,
     /// End the connection instead of answering a password.
     pub hang_up_on_password: bool,
+    /// Host keys and certificates to change to while a client is connected: `exec next host key` takes the next one,
+    /// and the key exchange after it presents it. One connection at a time.
+    pub next_host_keys: Vec<(PrivateKey, Vec<Certificate>)>,
+}
+
+/// Gives a running server another host key. russh has no way to do that, and a client has to be told apart from one that
+/// never looks.
+fn change_host_key(config: &Arc<server::Config>, key: PrivateKey, certificates: Vec<Certificate>) {
+    let config = Arc::as_ptr(config).cast_mut();
+    // SAFETY: called from the handler of the server's only connection, in its session task, which holds no reference
+    // into the config across a handler call (it passes `&mut Session`, the owner of its `Arc`). Nothing else reads the
+    // config meanwhile: the accept loop only clones the `Arc`, and does so for a new connection.
+    unsafe {
+        (*config).keys = vec![key];
+        (*config).certificates = certificates;
+    }
 }
 
 /// Byte `i` of the `pattern` stream: varied enough that a lost, repeated or reordered chunk shows.
@@ -164,15 +182,13 @@ impl TestServer {
                     .await
                     .unwrap();
                 addr_tx.send(listener.local_addr().unwrap()).unwrap();
-                let mut config = server::Config {
-                    methods: MethodSet::from(&opts.methods[..]),
-                    auth_rejection_time: Duration::from_millis(1),
-                    auth_rejection_time_initial: Some(Duration::ZERO),
-                    max_auth_attempts: 20,
-                    keys: std::iter::once(key).chain(opts.second_host_key.clone()).collect(),
-                    certificates: opts.host_certificates.clone(),
-                    ..Default::default()
-                };
+                let mut config = server::Config::default();
+                config.methods = MethodSet::from(&opts.methods[..]);
+                config.auth_rejection_time = Duration::from_millis(1);
+                config.auth_rejection_time_initial = Some(Duration::ZERO);
+                config.max_auth_attempts = 20;
+                config.keys = std::iter::once(key).chain(opts.second_host_key.clone()).collect();
+                config.certificates = opts.host_certificates.clone();
                 if opts.sha1_rsa_only {
                     config.preferred.key = Cow::Owned(vec![
                         russh::keys::Algorithm::Ed25519,
@@ -194,6 +210,9 @@ impl TestServer {
                 if let Some(b) = opts.rekey_bytes {
                     config.limits = russh::Limits::new(b, b, Duration::from_secs(3600));
                 }
+                if let Some(w) = opts.window {
+                    config.window_size = w;
+                }
                 let config = Arc::new(config);
                 let mut stop_rx = stop_rx;
                 loop {
@@ -201,7 +220,7 @@ impl TestServer {
                         _ = &mut stop_rx => break,
                         acc = listener.accept() => {
                             let Ok((sock, _)) = acc else { continue };
-                            let handler = Handler { opts: opts.clone(), log: log2.clone(), kbd_round: 0, kbd_empty_pending: false, sessions: Default::default(), channels: Default::default(), pids: pids2.clone(), handles: handles2.clone(), shells: shells2.clone(), sent: sent2.clone(), adjusts: adjusts2.clone() };
+                            let handler = Handler { config: config.clone(), opts: opts.clone(), log: log2.clone(), kbd_round: 0, kbd_empty_pending: false, sessions: Default::default(), channels: Default::default(), pids: pids2.clone(), handles: handles2.clone(), shells: shells2.clone(), sent: sent2.clone(), adjusts: adjusts2.clone() };
                             let config = config.clone();
                             let log3 = log2.clone();
                             tokio::spawn(async move {
@@ -259,6 +278,7 @@ impl Drop for TestServer {
 }
 
 struct Handler {
+    config: Arc<server::Config>,
     opts: ServerOpts,
     log: Log,
     kbd_round: usize,
@@ -678,6 +698,10 @@ impl server::Handler for Handler {
             session.data(channel, Bytes::from_static(b"restarted\n"))?;
             session.exit_status_request(channel, 0)?;
             return Ok(());
+        }
+        if cmd == "next host key" {
+            let (key, certificates) = self.opts.next_host_keys.remove(0);
+            change_host_key(&self.config, key, certificates);
         }
         if cmd == "hang" {
             // Never answers: no output, no exit status, no close.

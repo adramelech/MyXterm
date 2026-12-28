@@ -314,6 +314,7 @@ impl Error {
             Error::HostKeyRevoked { .. } => Reason::HostKeyRevoked,
             Error::HostKeyUnsupported { .. }
             | Error::HostCertificateUnreadable { .. }
+            | Error::HostCertificateWrongType { .. }
             | Error::HostKeyUnverifiable { .. } => Reason::HostKeyUnverifiable,
             Error::HostKeyNotAccepted { .. } => Reason::HostKeyNotAccepted,
             Error::Cancelled { .. } => Reason::Cancelled,

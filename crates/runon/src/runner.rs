@@ -290,6 +290,7 @@ fn classify(e: &SshError, note: Option<String>) -> HostState {
         | SshError::HostKeyRevoked { .. }
         | SshError::HostKeyUnsupported { .. }
         | SshError::HostCertificateUnreadable { .. }
+        | SshError::HostCertificateWrongType { .. }
         | SshError::HostKeyUnverifiable { .. } => Failure::HostKey(e.to_string()),
         SshError::HostKeyNotAccepted { .. } => {
             Failure::HostKey(note.unwrap_or_else(|| e.to_string()))

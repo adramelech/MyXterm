@@ -205,6 +205,50 @@ async fn paused_consumer_keeps_the_channel_and_resumes_byte_exact() {
     no_clamp();
 }
 
+/// Control messages between the data (here a WINDOW_ADJUST every few packets, because the client uploads on the channel
+/// whose output nobody reads) are no data and have no window of their own: hundreds of them must not hold up the
+/// session either. russh's own queue has a slot for each and makes the session wait when they run out
+/// (docs/design/RUSSH_0_67.md), which is why the engine always drains it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn control_messages_to_a_paused_consumer_do_not_stall_the_session() {
+    let (server, conn, _d) = setup_with(52, |o| o.window = Some(8 * 1024), |_| {}).await;
+    let mut beside = conn.open_shell(Pty::new("xterm", 80, 24)).await.unwrap();
+    let paused = conn.open_shell(Pty::new("xterm", 80, 24)).await.unwrap();
+    let (mut rd, wr) = paused.split();
+    let total = W / 2; // the echo fits the window: only the messages between can stall anything
+    let upload = tokio::spawn(async move {
+        let mut at = 0u64;
+        while at < total {
+            let block: Vec<u8> = (at..at + 512).map(pattern_byte).collect();
+            wr.write(&block).await.unwrap();
+            at += 512;
+        }
+        wr
+    });
+    let t = Instant::now();
+    let mut worst = Duration::ZERO;
+    while !upload.is_finished() {
+        assert!(t.elapsed() < Duration::from_secs(60), "the upload stalled");
+        worst = worst.max(echo(&mut beside, b"ping\n").await);
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    let wr = upload.await.unwrap();
+    assert!(worst < Duration::from_millis(500), "shell echo {worst:?}");
+    let mut at = 0u64;
+    while at < total {
+        match tokio::time::timeout(Duration::from_secs(10), rd.recv()).await {
+            Ok(Some(ChannelEvent::Data(d))) => {
+                check_pattern(at, &d);
+                at += d.len() as u64;
+            }
+            other => panic!("{other:?} at {at}"),
+        }
+    }
+    echo(&mut beside, b"after\n").await;
+    drop((wr, server));
+    no_clamp();
+}
+
 /// Tiny packets (1 byte and 32 bytes, several windows' worth queued by the server) into a paused consumer: coalescing
 /// keeps the queue within one window plus bookkeeping, nothing is closed, the data arrives byte-exact.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

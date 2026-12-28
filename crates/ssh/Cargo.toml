@@ -10,8 +10,14 @@ license.workspace = true
 [dependencies]
 myxterm-spawn-lock = { path = "../spawn-lock", features = ["tokio"] }
 myxterm-paths = { path = "../paths" }
-# ADR-0004. Default features: aws-lc-rs crypto backend, RSA, zlib compression.
-russh = "0.65.4"
+# ADR-0004. Exactly the algorithms we offer, or can switch on for old equipment, spelled out: a russh update can then
+# neither drop one nor add one (its defaults also bring ML-DSA host keys and ML-KEM with the NIST curves). The test
+# `the_offered_algorithms_are_exactly_these` holds the other half. crates/runon, sshterm and agent-service repeat the list
+# for their tests, so that those run on the same russh.
+russh = { version = "0.67.1", default-features = false, features = [
+    "aws-lc-rs", "flate2", "cipher-aes-ctr", "cipher-aes-gcm", "cipher-aes-cbc", "kex-mlkem", "kex-ecdh", "kex-dh",
+    "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1",
+] }
 russh-sftp = "4"
 tokio = { version = "1.47", features = ["rt", "net", "io-util", "time", "sync", "macros", "process"] }
 bytes = "1.7"

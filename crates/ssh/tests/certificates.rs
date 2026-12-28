@@ -193,7 +193,6 @@ async fn covered(server: &TestServer, text: &str) -> Result<(CertProblem, bool),
 
 #[tokio::test]
 async fn a_covered_host_without_a_good_certificate_is_a_warned_question() {
-    let user_cert = cert(&ed25519(HOST_SEED), HOST_CA, CertType::User, &[HOST], VALID);
     let foreign = cert(&ed25519(HOST_SEED), 99, CertType::Host, &[HOST], VALID);
     for (certs, may_save) in [
         (vec![], true),
@@ -202,13 +201,28 @@ async fn a_covered_host_without_a_good_certificate_is_a_warned_question() {
         (vec![host_cert(&[HOST], (3600, 7200))], false),
         (vec![host_cert(&["web2.example"], VALID)], false),
         (vec![host_cert(&[], VALID)], false),
-        (vec![user_cert], false),
     ] {
         let server = server(certs);
         let (problem, save) = covered(&server, &authority()).await.unwrap();
         assert_eq!(save, may_save, "{problem:?}");
         assert_eq!(save, !problem.from_named_authority());
     }
+}
+
+/// A user's certificate as the host's is not even a question any more (GHSA-x27v-4rm5-89m6): refused in words, nothing
+/// asked, nothing sent. Until russh 0.66 it was the warned question above.
+#[tokio::test]
+async fn a_user_certificate_never_stands_for_a_host() {
+    let user_cert = cert(&ed25519(HOST_SEED), HOST_CA, CertType::User, &[HOST], VALID);
+    let server = server(vec![user_cert]);
+    let f = known(&authority());
+    let broker = ScriptBroker::new(vec![accept_host(), password("pw1")]);
+    let e = connect(cfg(&server, &f), broker.clone()).await.unwrap_err();
+    assert!(matches!(e, Error::HostCertificateWrongType { .. }), "{e}");
+    assert!(e.to_string().contains("isn't one for hosts"), "{e}");
+    assert!(broker.seen().is_empty(), "nobody was asked");
+    assert_eq!(server.count("auth:"), 0, "nothing sent");
+    assert_eq!(std::fs::read_to_string(&f.kh).unwrap(), authority());
 }
 
 #[tokio::test]

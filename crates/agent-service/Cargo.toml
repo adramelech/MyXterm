@@ -32,7 +32,10 @@ nix = { version = "0.31", default-features = false, features = ["poll"] }
 myxterm-agent-policy = { path = "../agent-policy", features = ["test-hooks"] }
 myxterm-alloc-count = { path = "../alloc-count" }
 # The in-process russh test server of crates/ssh (tests/support/mod.rs), included by path, as crates/runon does.
-russh = "0.65.4"
+russh = { version = "0.67.1", default-features = false, features = [
+    "aws-lc-rs", "flate2", "cipher-aes-ctr", "cipher-aes-gcm", "cipher-aes-cbc", "kex-mlkem", "kex-ecdh", "kex-dh",
+    "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1",
+] }
 bytes = "1.7"
 tempfile = "3"
 tokio = { version = "1.47", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "process"] }

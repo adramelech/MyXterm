@@ -53,10 +53,15 @@ pub(crate) type SshHandle = client::Handle<ClientHandler>;
 pub struct Negotiated {
     pub kex: String,
     pub host_key: String,
+    /// The cipher towards the server. SSH negotiates each direction by itself; they differ only with a server that
+    /// offers different lists.
     pub cipher: String,
-    /// The MAC in use, or [`IMPLICIT_MAC`] when the cipher is an AEAD (chacha20-poly1305, AES-GCM): their integrity
+    /// The MAC in use towards the server, or [`IMPLICIT_MAC`] when the cipher is an AEAD (chacha20-poly1305, AES-GCM): their integrity
     /// comes from the cipher, and the MAC name negotiated alongside is not used.
     pub mac: String,
+    /// [`Negotiated::cipher`] and [`Negotiated::mac`] for what the server sends.
+    pub cipher_from_server: String,
+    pub mac_from_server: String,
     /// The server's SSH identification line (`SSH-2.0-OpenSSH_9.6`), printable ASCII only, at most 255 bytes
     /// (server-chosen text: for display and coarse decisions such as "Windows OpenSSH", never trusted further).
     pub server_id: String,
@@ -371,7 +376,8 @@ impl Drop for ClientHandler {
     }
 }
 
-/// Server-opened channels are refused unless we asked for them (X11_R1 M2). russh's defaults accept them all.
+/// Server-opened channels are refused unless we asked for them (X11_R1 M2). Said here for every kind, whatever russh's
+/// defaults are (they accepted all until 0.66: GHSA-m769-ww2m-fh88).
 fn refuse(reply: client::ChannelOpenHandle) -> impl Future<Output = ()> + Send {
     reply.reject(russh::ChannelOpenFailure::AdministrativelyProhibited)
 }
@@ -490,7 +496,10 @@ impl client::Handler for ClientHandler {
         _id: russh::ChannelId,
         _channel_type: &str,
     ) -> bool {
-        false
+        // Not an acceptance: `true` only hands the open to `server_channel_open_unknown`, which refuses it. With `false`
+        // russh answers twice (its own failure, and the dropped reply handle's), and a server may end the connection
+        // over the second one (russh issue #892).
+        true
     }
 
     async fn server_channel_open_unknown(
@@ -499,7 +508,9 @@ impl client::Handler for ClientHandler {
         reply: client::ChannelOpenHandle,
         _session: &mut client::Session,
     ) -> std::result::Result<(), Self::Error> {
-        refuse(reply).await;
+        reply
+            .reject(russh::ChannelOpenFailure::UnknownChannelType)
+            .await;
         Ok(())
     }
 
@@ -535,8 +546,10 @@ impl client::Handler for ClientHandler {
                 server_id,
                 kex: names.kex.as_ref().to_string(),
                 host_key: names.key.as_str().to_string(),
-                cipher: names.cipher.as_ref().to_string(),
-                mac: mac_in_use(&names.cipher, names.client_mac.as_ref()),
+                cipher: names.client_cipher.as_ref().to_string(),
+                mac: mac_in_use(&names.client_cipher, names.client_mac.as_ref()),
+                cipher_from_server: names.server_cipher.as_ref().to_string(),
+                mac_from_server: mac_in_use(&names.server_cipher, names.server_mac.as_ref()),
                 strict_kex: names.strict_kex(),
             });
         }
@@ -575,7 +588,7 @@ impl client::Handler for ClientHandler {
         &mut self,
         presented: &PublicKeyOrCertificate,
     ) -> std::result::Result<bool, Self::Error> {
-        // The check is a step of its own inside the key exchange. A later re-keying checks again and is no step.
+        // The check is a step of its own inside the key exchange. A re-keying goes to `check_server_key_rekey`.
         let place = Place::Host(self.label.index);
         let step = self.timeline.runs(place, StepKind::KeyExchange);
         if step {
@@ -592,6 +605,41 @@ impl client::Handler for ClientHandler {
         }
         Ok(accepted)
     }
+
+    /// A re-keying must present the host key this connection was accepted with (GHSA-2g9f-8rqf-xc75): nobody is asked
+    /// and no file is read in the middle of a session, and a certificate counts by the key it certifies (a renewed one
+    /// for the same key is the same host). Anything else ends the connection, with the reason in words.
+    async fn check_server_key_rekey(
+        &mut self,
+        server_key: client::RekeyServerKey<'_>,
+    ) -> std::result::Result<bool, Self::Error> {
+        let presented = host_key_in(server_key.presented);
+        let previous = host_key_in(server_key.previous);
+        if presented == previous {
+            return Ok(true);
+        }
+        mark_closed(
+            &self.closed,
+            format!(
+                "{}: the server presented another host key in the middle of the connection ({}, before it was {}), so the connection was ended. Connect again to check the key.",
+                self.label,
+                presented.fingerprint(),
+                previous.fingerprint()
+            ),
+            TransportEnd::Other,
+        );
+        Ok(false)
+    }
+}
+
+/// The host key itself: the one a certificate certifies, for a certificate.
+fn host_key_in(presented: &PublicKeyOrCertificate) -> HostKey {
+    HostKey::new(match presented {
+        PublicKeyOrCertificate::PublicKey { key, .. } => key.clone(),
+        PublicKeyOrCertificate::Certificate(cert) => {
+            russh::keys::PublicKey::new(cert.public_key().clone(), "")
+        }
+    })
 }
 
 impl ClientHandler {
@@ -600,12 +648,10 @@ impl ClientHandler {
         presented: &PublicKeyOrCertificate,
     ) -> std::result::Result<bool, russh::Error> {
         let hop: Box<HopLabel> = Box::new(self.label.clone());
-        let (key, cert) = match presented {
-            PublicKeyOrCertificate::PublicKey { key, .. } => (HostKey::new(key.clone()), None),
-            PublicKeyOrCertificate::Certificate(cert) => (
-                HostKey::new(russh::keys::PublicKey::new(cert.public_key().clone(), "")),
-                Some(cert),
-            ),
+        let key = host_key_in(presented);
+        let cert = match presented {
+            PublicKeyOrCertificate::PublicKey { .. } => None,
+            PublicKeyOrCertificate::Certificate(cert) => Some(cert),
         };
         let authority = self.known.authority_line(&hop.host, hop.port);
         // Certificates are asked for only where an authority covers the host, and never in pinned mode (`russh_config`):
@@ -800,10 +846,25 @@ pub(crate) fn host_key_preference(
     out
 }
 
-/// russh's safe KEX list plus the NIST ECDH groups (modern, needed by many devices and FIPS hosts: F22), then the
+/// The larger Diffie-Hellman groups (RFC 8268), which russh offered by default until 0.65 and only has on request since
+/// (they are slow, not weak). Some appliances offer nothing newer, so they stay, where they were: before group 14.
+const LARGE_DH: [russh::kex::Name; 4] = [
+    russh::kex::DH_G18_SHA512,
+    russh::kex::DH_G17_SHA512,
+    russh::kex::DH_G16_SHA512,
+    russh::kex::DH_G15_SHA512,
+];
+
+/// russh's safe KEX list with [`LARGE_DH`], plus the NIST ECDH groups (modern, needed by many devices and FIPS hosts: F22), then the
 /// hop's legacy SHA-1 exchanges (#346: after every modern one), before the extension pseudo-algorithms.
 fn kex_preference(legacy: &LegacyAlgorithms) -> Vec<russh::kex::Name> {
     let mut kex: Vec<russh::kex::Name> = Preferred::DEFAULT.kex.to_vec();
+    kex.retain(|n| !LARGE_DH.contains(n));
+    let at = kex
+        .iter()
+        .position(|n| *n == russh::kex::DH_G14_SHA256)
+        .unwrap_or(kex.len());
+    kex.splice(at..at, LARGE_DH);
     let at = kex
         .iter()
         .position(|n| {
@@ -879,14 +940,29 @@ pub(crate) fn negotiated_legacy(n: &Negotiated) -> Vec<String> {
     if n.host_key == "ssh-rsa" {
         v.push("host key ssh-rsa".to_string());
     }
-    let cbc = crate::config::LEGACY_CIPHERS.contains(&n.cipher.as_str());
-    if cbc {
-        v.push(format!("cipher {}", n.cipher));
+    let directions = [
+        (n.cipher.as_str(), n.mac.as_str()),
+        (n.cipher_from_server.as_str(), n.mac_from_server.as_str()),
+    ];
+    let mut add = |s: String| {
+        if !v.contains(&s) {
+            v.push(s);
+        }
+    };
+    let cbc = |c: &str| crate::config::LEGACY_CIPHERS.contains(&c);
+    for (c, _) in directions.iter().filter(|(c, _)| cbc(c)) {
+        add(format!("cipher {c}"));
     }
-    if crate::config::LEGACY_MACS.contains(&n.mac.as_str()) {
-        v.push(format!("MAC {}", n.mac));
+    for (_, m) in directions {
+        if crate::config::LEGACY_MACS.contains(&m) {
+            add(format!("MAC {m}"));
+        }
     }
-    if cbc && n.mac.contains("-etm@") && !n.strict_kex {
+    if directions
+        .iter()
+        .any(|(c, m)| cbc(c) && m.contains("-etm@"))
+        && !n.strict_kex
+    {
         v.push(
             "CBC with an EtM MAC and no strict key exchange (open to the Terrapin attack)"
                 .to_string(),
@@ -989,19 +1065,19 @@ fn russh_config(
         // No compression unless asked for (F22).
         compression: Cow::Borrowed(&[russh::compression::NONE]),
     };
-    Arc::new(client::Config {
-        client_id: russh::SshId::Standard(Cow::Borrowed("SSH-2.0-MyXterm")),
-        preferred,
-        inactivity_timeout: None,
-        keepalive_interval: cfg.keepalive.map(|k| k.interval),
-        keepalive_max: cfg.keepalive.map(|k| k.max_missed).unwrap_or(3),
-        channel_buffer_size: cfg.channel_buffer.max(1),
-        nodelay: true,
-        // F-COR-1: every channel's window re-opens only when our consumer takes the data (crate::channel).
-        window_size: crate::channel::WINDOW,
-        consumer_window_adjust: consumer_window(cfg),
-        ..Default::default()
-    })
+    // `client::Config` is `#[non_exhaustive]`: fields are set one by one.
+    let mut c = client::Config::default();
+    c.client_id = russh::SshId::Standard(Cow::Borrowed("SSH-2.0-MyXterm"));
+    c.preferred = preferred;
+    c.inactivity_timeout = None;
+    c.keepalive_interval = cfg.keepalive.map(|k| k.interval);
+    c.keepalive_max = cfg.keepalive.map(|k| k.max_missed).unwrap_or(3);
+    c.channel_buffer_size = cfg.channel_buffer.max(1);
+    c.nodelay = true;
+    // F-COR-1: every channel's window re-opens only when our consumer takes the data (crate::channel).
+    c.window_size = crate::channel::WINDOW;
+    c.consumer_window_adjust = consumer_window(cfg);
+    Arc::new(c)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1309,6 +1385,13 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
                     reason: crate::keys::display_safe(&source.to_string()),
                 }),
             );
+        }
+        // Without a refusal of ours it is russh's: a certificate of the wrong type, before any key check.
+        Some(Err(russh::Error::UnknownKey)) if asked_for_certificate => {
+            return Err(take_refusal().unwrap_or_else(|| {
+                timeline.fail(Reason::HostKeyUnverifiable);
+                Error::HostCertificateWrongType { hop: label.into() }
+            }));
         }
         Some(Err(source)) => {
             // Not for a refused host key: that is recorded where it was refused.
@@ -1850,8 +1933,8 @@ impl Signer for KeySigner {
     }
 }
 
-/// Offers `cert`, whose private key is `key`. russh's own call for this names every RSA certificate `ssh-rsa-cert-v01`
-/// (SHA-1), which servers refuse; this one names the SHA-2 form that is used.
+/// Offers `cert`, whose private key is `key`, the same way as a certificate from an agent. For RSA the certificate is
+/// named after the hash that is used (servers refuse `ssh-rsa-cert-v01`, which means SHA-1).
 async fn offer_key_certificate(
     handle: &mut SshHandle,
     hop: &HopConfig,
@@ -2825,6 +2908,68 @@ async fn auth_kbd(
 
 #[cfg(test)]
 mod tests {
+    /// Every algorithm offered without a legacy switch, in order: the list of 1.0.1 (russh 0.65.4), so an update of russh
+    /// can't drop or add one unseen (0.67 no longer has groups 15 to 18 in its defaults).
+    #[test]
+    fn the_offered_algorithms_are_exactly_these() {
+        let none = LegacyAlgorithms::default();
+        let kex = super::kex_preference(&none);
+        assert_eq!(
+            kex.iter().map(|n| n.as_ref()).collect::<Vec<&str>>(),
+            [
+                "mlkem768x25519-sha256",
+                "curve25519-sha256",
+                "curve25519-sha256@libssh.org",
+                "diffie-hellman-group-exchange-sha256",
+                "diffie-hellman-group18-sha512",
+                "diffie-hellman-group17-sha512",
+                "diffie-hellman-group16-sha512",
+                "diffie-hellman-group15-sha512",
+                "diffie-hellman-group14-sha256",
+                "ecdh-sha2-nistp256",
+                "ecdh-sha2-nistp384",
+                "ecdh-sha2-nistp521",
+                "ext-info-c",
+                "ext-info-s",
+                "kex-strict-c-v00@openssh.com",
+                "kex-strict-s-v00@openssh.com",
+            ]
+        );
+        let ciphers = super::cipher_preference(&none);
+        assert_eq!(
+            ciphers.iter().map(|n| n.as_ref()).collect::<Vec<&str>>(),
+            [
+                "chacha20-poly1305@openssh.com",
+                "aes256-gcm@openssh.com",
+                "aes256-ctr",
+                "aes192-ctr",
+                "aes128-ctr",
+            ]
+        );
+        let macs = super::mac_preference(&none);
+        assert_eq!(
+            macs.iter().map(|n| n.as_ref()).collect::<Vec<&str>>(),
+            [
+                "hmac-sha2-512-etm@openssh.com",
+                "hmac-sha2-256-etm@openssh.com",
+                "hmac-sha2-512",
+                "hmac-sha2-256",
+            ]
+        );
+        let keys = super::host_key_preference(&[], &none);
+        assert_eq!(
+            keys.iter().map(|k| k.as_str()).collect::<Vec<&str>>(),
+            [
+                "ssh-ed25519",
+                "ecdsa-sha2-nistp256",
+                "ecdsa-sha2-nistp384",
+                "ecdsa-sha2-nistp521",
+                "rsa-sha2-512",
+                "rsa-sha2-256",
+            ]
+        );
+    }
+
     #[test]
     fn post_quantum_key_exchange_is_offered_first() {
         // SSH-106: the hybrid ML-KEM-768 + X25519 exchange leads the list, so every server that supports it
@@ -3099,6 +3244,8 @@ mod tests {
             host_key: key.into(),
             cipher: cipher.into(),
             mac: mac.into(),
+            cipher_from_server: cipher.into(),
+            mac_from_server: mac.into(),
             server_id: String::new(),
             strict_kex: strict,
         };
@@ -3139,6 +3286,20 @@ mod tests {
                 .unwrap()
                 .contains("Terrapin")
         );
+        // A server with other lists for its own direction: that one counts too, and is named once.
+        let one_way = Negotiated {
+            cipher_from_server: "aes128-cbc".into(),
+            mac_from_server: "hmac-sha1-etm@openssh.com".into(),
+            strict_kex: false,
+            ..modern
+        };
+        let said = negotiated_legacy(&one_way);
+        assert_eq!(
+            said[..2],
+            ["cipher aes128-cbc", "MAC hmac-sha1-etm@openssh.com"]
+        );
+        assert!(said[2].contains("Terrapin"), "{said:?}");
+        assert_eq!(said.len(), 3);
         let strict = Negotiated {
             strict_kex: true,
             ..terrapin

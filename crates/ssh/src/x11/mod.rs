@@ -575,7 +575,7 @@ impl X11Grant {
     /// channel is closed here instead of served. That is safe only because the open confirmation is already queued
     /// when the close is: `accept()` puts it on russh's priority queue before this runs, the close goes out later from
     /// the stream's drop task on the normal queue, and russh's session loop drains the priority queue before it
-    /// handles any normal message (`drain_priority_msgs`, russh 0.65). The close therefore always follows the
+    /// handles any normal message (`drain_priority_msgs`, russh 0.67). The close therefore always follows the
     /// confirmation, and russh never drops a close for a channel it doesn't know yet (which would leave the channel
     /// open with nobody reading it). `revoked_after_accept_closes_the_confirmed_channel` (tests/x11.rs) pins that
     /// ordering so a russh upgrade that changes it fails CI.

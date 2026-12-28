@@ -2243,7 +2243,7 @@ id = "REG-073"
 title = "An honest fast SSH server never gets a channel closed by a slow consumer"
 expected = "Built-in engine: a consumer that stops reading pauses only its channel through the SSH window: the server stays at exactly one 2 MiB window, the queue holds at most one window plus bookkeeping (also with 1- and 32-byte packets), the shell beside it keeps echoing, and after resuming every byte arrives in order (128 MiB in CI). Every channel kind (shell, exec, exec stream, SFTP, direct-tcpip, X11, jump hop) moves more than three windows. A reader dropped with a full queue lets the server finish; credit after close is harmless; rekeys mid-flood change nothing; no WINDOW_ADJUST while idle; taking data and crediting allocates nothing. A peer past its window is closed with WindowViolation and gets no more window; the memory cap is a separate Overflow backstop; X11 to a stalled X server stalls the X client."
 status = "passing"
-test = "myxterm-ssh: tests/flow_control.rs (8 tests), tests/credit_alloc.rs, tests/x11.rs authenticated_channel_to_a_stalled_x_server_stalls_the_client, tests/review_r1.rs b1_stalled_consumer_does_not_stall_the_transport, tests/fixtures.rs stalled_channel_does_not_freeze_the_shell (Docker OpenSSH, manual); russh: session::tests::consumer_mode_* (vendored-russh CI job)"
+test = "myxterm-ssh: tests/flow_control.rs (9 tests), tests/credit_alloc.rs, tests/x11.rs authenticated_channel_to_a_stalled_x_server_stalls_the_client, tests/review_r1.rs b1_stalled_consumer_does_not_stall_the_transport, tests/fixtures.rs stalled_channel_does_not_freeze_the_shell (Docker OpenSSH, manual); russh: session::tests::consumer_mode_* (vendored-russh CI job)"
 
 [[bug]]
 id = "BUG-010"
@@ -2280,6 +2280,7 @@ report_date = "2026-12-02"
 verification = "unverified"
 severity = "low"
 status = "open"
+notes = "The same in russh 0.67.1 (code reading, 2026-12-28); reported upstream by others as issues #887 and #888."
 
 # ---------- Found by fuzzing (crates/zmodem/fuzz, target `name`) ----------
 
@@ -6981,3 +6982,23 @@ severity = "medium"
 status = "fixed"
 # Root cause: the page asked for the install method without the elevation check that the download itself makes.
 notes = "With User Account Control off MyXterm always runs elevated. Now the reason and a browser download are shown. Test: an_elevated_myxterm_offers_the_file_instead_of_a_dead_button."
+
+[[regression]]
+id = "REG-310"
+title = "The host key can't change in the middle of an SSH connection"
+expected = "Built-in engine: at a key re-exchange the server must present the host key the connection was accepted with (a renewed certificate for that key counts as the same). Any other key, also one recorded for the host, ends the connection with both fingerprints in the reason; nobody is asked, nothing is written, and the tab doesn't reconnect by itself."
+status = "passing"
+test = "myxterm-ssh: tests/rekey_host_key.rs (4 tests)"
+
+[[bug]]
+id = "BUG-319"
+title = "Built-in SSH didn't check the server's host key again at a key re-exchange"
+source = "Upstream advisory GHSA-2g9f-8rqf-xc75 (russh before 0.67)"
+report_date = "2026-12-28"
+affected_version = "0.1.0 to 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-310"
+# Root cause: russh asked the client about the key only at the first exchange; the engine's comment assumed every one.
+notes = "Only the server that already holds the session's keys can start such an exchange, so it opened no connection to an attacker."

@@ -49,7 +49,8 @@ async fn taking_queued_data_and_crediting_allocates_nothing() {
         .exec_command(&format!("pattern {w} 32768 hold"))
         .await
         .unwrap();
-    // Paused until one full window (64 events of 32 KiB) is queued here.
+    // Paused until one full window is queued here (packets of 32 KiB; russh joins those that come faster than they are
+    // moved here, so their number varies).
     let t = Instant::now();
     while server.sent.load(Ordering::SeqCst) < w || flood.reader.buffered() < w as usize {
         assert!(t.elapsed() < Duration::from_secs(5), "window never filled");
@@ -60,7 +61,7 @@ async fn taking_queued_data_and_crediting_allocates_nothing() {
 
     let adjusts = server.adjusts.load(Ordering::SeqCst);
 
-    // Take 60 queued events (about 1.9 MiB: several quarter-window credits) by polling once each, synchronously, then
+    // Take all of it (several quarter-window credits) by polling once per event, synchronously, then
     // wait (still counting) until russh has sent the WINDOW_ADJUST and a little longer. The test thread only sleeps
     // meanwhile; russh's session task runs on the runtime's workers.
     let mut cx = Context::from_waker(Waker::noop());
@@ -68,7 +69,7 @@ async fn taking_queued_data_and_crediting_allocates_nothing() {
     let mut unexpected = None;
     let mut credited = false;
     let n = myxterm_alloc_count::count(&mut serial, || {
-        for _ in 0..60 {
+        while taken < w as usize {
             let mut fut = pin!(flood.reader.recv());
             match fut.as_mut().poll(&mut cx) {
                 Poll::Ready(Some(ChannelEvent::Data(d))) => taken += d.len(),
@@ -92,7 +93,7 @@ async fn taking_queued_data_and_crediting_allocates_nothing() {
         unexpected, None,
         "queued data expected after {taken:?} bytes"
     );
-    assert_eq!(taken, 60 * 32 * 1024);
+    assert_eq!(taken, w as usize);
     assert!(credited, "the WINDOW_ADJUST never reached the server");
     assert!(n.is_zero(), "allocation on the take-and-credit path: {n}");
 }
