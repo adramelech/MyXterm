@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-de</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/de/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/de/news"/>
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Nach MyXterm 1.0.1: RSA-Schlüssel auf sehr alten Servern, kürzere Sitzungsliste</title>
+    <id>tag:myxterm.org,2026-12-28:de/news/after-1-0-1-old-servers-session-list</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/de/news/after-1-0-1-old-servers-session-list"/>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Fertig für die Version nach MyXterm 1.0.1: RSA-Schlüssel auf Servern vor OpenSSH 7.2, einklappbare Gruppen in der Sitzungsliste und fünf Korrekturen.</summary>
+    <content type="html">&lt;p&gt;Einen Tag nach &lt;a href=&quot;https://myxterm.org/de/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; sind die ersten Änderungen für die nächste Version fertig. Die meisten gehen auf Menschen zurück, die uns geschrieben haben. In einer veröffentlichten Version stecken sie noch nicht: 1.0.1 ist weiterhin die neueste.&lt;/p&gt;
+&lt;h2 id=&quot;neu&quot;&gt;Neu&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Gruppen der Sitzungsliste einklappen.&lt;/strong&gt; Klicken Sie in der Seitenleiste auf Lokal, Favoriten oder &lt;code&gt;~/.ssh/config&lt;/code&gt;, und die Gruppe klappt ein. Bei einer langen &lt;code&gt;~/.ssh/config&lt;/code&gt; haben Sie Ihre eigenen Ordner wieder im Blick. Die Zahl der Sitzungen bleibt sichtbar, ein Filter findet auch Eingeklapptes, und der nächste Start merkt es sich. In der Befehlspalette gibt es dasselbe als „… ein- oder ausklappen“. Eine Sitzung, die Sie nicht sehen, ist nicht mehr ausgewählt, also kann Entf sie nicht aus Versehen treffen. Geschrieben von @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/508&quot;&gt;#508&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;behoben&quot;&gt;Behoben&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;RSA-Schlüssel auf sehr alten SSH-Servern&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/501&quot;&gt;#501&lt;/a&gt;). Server vor OpenSSH 7.2 sagen nicht, welche Signaturen sie annehmen. Die eigene SSH-Engine von MyXterm signierte dann mit SHA-256, auch wenn „SHA-1-Signaturen mit meinem RSA-Schlüssel (ssh-rsa)“ eingeschaltet war, und der alte Server lehnte den Schlüssel ab. Jetzt wirkt der Schalter auch dort. Er ist standardmäßig aus und gilt je Sitzung, weil SHA-1 schwach ist. Wird ein Schlüssel abgelehnt, nennt die Meldung den Schalter.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ein Update-Knopf ohne Wirkung&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/502&quot;&gt;#502&lt;/a&gt;). Unter Windows installiert MyXterm keine Updates, solange es als Administrator läuft, und bei ausgeschalteter Benutzerkontensteuerung ist das immer so. Die Seite „Updates“ sagt das jetzt und bietet den Download im Browser an.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Drei Fehler bei der Tastatur&lt;/strong&gt;, gefunden und behoben von @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/489&quot;&gt;#489&lt;/a&gt;). Nach dem Schließen der Benachrichtigungsliste landet das Getippte wieder im Terminal. „Nur zusehen“ behält, was Sie im Feld „Text verfassen…“ geschrieben hatten, und dieselbe Taste entsperrt den Bereich. Ein zu lang gehaltenes Esc am Ende des Kopiermodus erreicht das Programm nicht mehr.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;verbessert&quot;&gt;Verbessert&lt;/h2&gt;
+&lt;p&gt;Der &lt;strong&gt;Netzwerkscan&lt;/strong&gt; fragt stumme Geräte per Ping, wenn er die ARP-Tabelle nicht lesen kann, also die Liste der Geräte im lokalen Netz, die der Computer führt. Bisher ließ er sie weg.&lt;/p&gt;
+&lt;h2 id=&quot;noch-nicht-getestet&quot;&gt;Noch nicht getestet&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Das Einklappen wurde von Hand nur unter Windows 11 ausprobiert. Für Linux gibt es automatische Tests, macOS wurde nicht ausprobiert.&lt;/li&gt;
+&lt;li&gt;Die RSA-Korrektur wurde mit einem echten OpenSSH 6.8 geprüft, nicht mit alten Switches oder Routern.&lt;/li&gt;
+&lt;li&gt;Für die Update-Seite, den Netzwerkscan und die Tastatur können wir noch keinen Versuch von Hand melden.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;bis-zur-nächsten-version&quot;&gt;Bis zur nächsten Version&lt;/h2&gt;
+&lt;p&gt;Lehnt ein alter Server Ihren RSA-Schlüssel heute ab? Bearbeiten Sie die Sitzung und schalten Sie unter „Erweitertes SSH“ die eingebaute SSH-Engine aus: Dann baut das OpenSSH Ihres Systems die Verbindung auf. Betrifft der Fehler stattdessen den Host-Schlüssel? Die nötigen Zeilen stehen in unserem Artikel zu &lt;a href=&quot;https://myxterm.org/de/articles/ssh-no-matching-host-key-type-ssh-rsa&quot;&gt;„no matching host key type found“&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Tut der Update-Knopf nichts, holen Sie 1.0.1 von der &lt;a href=&quot;https://myxterm.org/de/download&quot;&gt;Downloadseite&lt;/a&gt;. Vorschau-Builds mit dem neuesten Code liegen auf &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt;. Sie sind zum Ausprobieren da, nicht für produktive Hosts.&lt;/p&gt;
+&lt;p&gt;Haben Sie ein altes Gerät, das MyXterm nicht erreicht? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Eröffnen Sie ein Issue&lt;/a&gt; oder schreiben Sie in den &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. Korrekturen kommen meist innerhalb von Stunden bis Tagen.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0, das stabile Release: was neu ist</title>
     <id>tag:myxterm.org,2026-12-27:de/news/myxterm-1-0-0</id>

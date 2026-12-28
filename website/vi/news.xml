@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-vi</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/vi/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/vi/news"/>
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Sau MyXterm 1.0.1: khóa RSA trên máy chủ rất cũ, danh sách phiên gọn hơn</title>
+    <id>tag:myxterm.org,2026-12-28:vi/news/after-1-0-1-old-servers-session-list</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/vi/news/after-1-0-1-old-servers-session-list"/>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Đã sẵn sàng cho phiên bản sau MyXterm 1.0.1: khóa RSA dùng được với máy chủ cũ hơn OpenSSH 7.2, nhóm phiên có thể thu gọn và năm bản sửa lỗi.</summary>
+    <content type="html">&lt;p&gt;Một ngày sau &lt;a href=&quot;https://myxterm.org/vi/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, những thay đổi đầu tiên cho phiên bản tiếp theo đã được hợp nhất. Phần lớn đến từ những người đã viết cho chúng tôi. Chúng chưa có trong bản phát hành nào: 1.0.1 vẫn là bản mới nhất.&lt;/p&gt;
+&lt;h2 id=&quot;đã-thêm&quot;&gt;Đã thêm&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Thu gọn các nhóm trong danh sách phiên.&lt;/strong&gt; Nhấp vào Local, Yêu thích hoặc &lt;code&gt;~/.ssh/config&lt;/code&gt; ở thanh bên, nhóm đó sẽ thu gọn lại. Khi &lt;code&gt;~/.ssh/config&lt;/code&gt; dài, bạn lại thấy ngay các thư mục của mình. Số phiên vẫn hiển thị, bộ lọc vẫn tìm được phiên trong nhóm đã thu gọn, và lần khởi chạy sau vẫn giữ nguyên trạng thái. Hộp lệnh cũng có lệnh tương tự. Phiên mà bạn không nhìn thấy sẽ không còn được chọn, nên phím Delete không thể xóa nhầm. Tác giả: @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/508&quot;&gt;#508&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;đã-sửa&quot;&gt;Đã sửa&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Khóa RSA trên máy chủ SSH rất cũ&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/501&quot;&gt;#501&lt;/a&gt;). Máy chủ trước OpenSSH 7.2 không cho biết chúng chấp nhận loại chữ ký nào. Khi đó bộ máy SSH của MyXterm ký bằng SHA-256, kể cả khi đã bật tùy chọn chữ ký SHA-1 cho khóa RSA (ssh-rsa), và máy chủ cũ từ chối khóa. Giờ tùy chọn này cũng có tác dụng ở đó. Mặc định nó tắt và được đặt riêng cho từng phiên, vì SHA-1 yếu. Khi khóa bị từ chối, thông báo sẽ nêu tên tùy chọn.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Nút cập nhật không có tác dụng&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/502&quot;&gt;#502&lt;/a&gt;). Trên Windows, MyXterm không cài bản cập nhật khi đang chạy với quyền quản trị viên, và nếu tắt User Account Control thì lúc nào cũng vậy. Trang Cập nhật giờ nói rõ điều đó và cho tải xuống bằng trình duyệt.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ba lỗi bàn phím&lt;/strong&gt;, do @bolausson tìm ra và sửa (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/489&quot;&gt;#489&lt;/a&gt;). Sau khi đóng danh sách thông báo, nội dung bạn gõ lại vào terminal. “Chỉ quan sát” giữ lại những gì bạn đã viết trong hộp “Soạn văn bản…”, và cùng phím đó mở khóa khung. Giữ Esc quá lâu khi kết thúc chế độ sao chép không còn gửi phím tới chương trình.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;đã-cải-thiện&quot;&gt;Đã cải thiện&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Quét mạng&lt;/strong&gt; dùng ping để hỏi các thiết bị không trả lời khi không đọc được bảng ARP, tức danh sách thiết bị trong mạng cục bộ mà máy tính lưu. Trước đây các thiết bị này bị bỏ sót.&lt;/p&gt;
+&lt;h2 id=&quot;chưa-kiểm-thử&quot;&gt;Chưa kiểm thử&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Việc thu gọn nhóm mới được thử bằng tay trên Windows 11. Trên Linux có kiểm thử tự động; macOS chưa được thử.&lt;/li&gt;
+&lt;li&gt;Bản sửa RSA đã được thử với OpenSSH 6.8 thật, chưa thử với switch hay router cũ.&lt;/li&gt;
+&lt;li&gt;Với trang cập nhật, quét mạng và bàn phím, chúng tôi chưa có lần thử bằng tay nào để báo cáo.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;trong-khi-chờ-phiên-bản-tiếp-theo&quot;&gt;Trong khi chờ phiên bản tiếp theo&lt;/h2&gt;
+&lt;p&gt;Máy chủ cũ đang từ chối khóa RSA của bạn? Hãy sửa phiên và tắt bộ máy SSH tích hợp trong phần SSH nâng cao: OpenSSH của hệ thống sẽ thực hiện kết nối. Nếu lỗi liên quan đến khóa máy chủ, bài viết về &lt;a href=&quot;https://myxterm.org/vi/articles/ssh-no-matching-host-key-type-ssh-rsa&quot;&gt;“no matching host key type found”&lt;/a&gt; có những dòng bạn cần.&lt;/p&gt;
+&lt;p&gt;Nếu nút cập nhật không có tác dụng, hãy lấy 1.0.1 từ &lt;a href=&quot;https://myxterm.org/vi/download&quot;&gt;trang tải xuống&lt;/a&gt;. Các bản dựng xem trước với mã mới nhất nằm trên &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt;. Chúng dùng để thử, không dành cho máy chủ production.&lt;/p&gt;
+&lt;p&gt;Bạn có thiết bị cũ mà MyXterm không kết nối được? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Mở issue&lt;/a&gt; hoặc viết trong &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;Thảo luận GitHub&lt;/a&gt;. Chúng tôi thường sửa trong vài giờ đến vài ngày.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0, bản ổn định: có gì mới</title>
     <id>tag:myxterm.org,2026-12-27:vi/news/myxterm-1-0-0</id>
