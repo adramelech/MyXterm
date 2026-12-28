@@ -4203,7 +4203,7 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "none"
 source = "Users' wish, 2026-12-28"
-notes = "2026-12-28: Cmd+H and Option+Cmd+H, and the three rows in the app menu. Before, only the Mac App Store edition had them. Both shortcuts are in the table of shortcuts like Minimize."
+notes = "2026-12-28: Cmd+H and Option+Cmd+H, and the three rows in the app menu. Before, only the Mac App Store edition had them. Both shortcuts are in the table of shortcuts like Minimize. By hand on macOS, 2026-12-28: Cmd+H from a terminal with a running command, the session filter, a dialog, two windows, RDP (window and full screen) and VNC. Not confirmed by hand: that Option+Cmd+H hides every other app, and coming back by the Dock icon. Test: every_edition_hides_like_a_mac_app."
 acceptance = '''
 1. Cmd+H hides every window of MyXterm, whatever has the keyboard; connections go on; the Dock icon or Cmd+Tab brings the windows back. [macos]
 2. Option+Cmd+H hides the other apps; Show All in the app menu brings them back. [macos]
