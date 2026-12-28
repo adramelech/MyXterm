@@ -13,6 +13,8 @@
 //!   composition (marked text is never held) and keeps the field's control-character filter and capacity; no
 //!   selection, no copy or cut;
 //! - paste takes the first line of the clipboard text, then wipes that copy;
+//! - the right-click menu (Shift+F10, the Menu key) has one row, Paste, which is that same paste. The menu reads
+//!   nothing before it runs and never says whether the clipboard holds anything;
 //! - the value leaves only through [`SecureInput::take_secret`] / [`SecureInput::take_with`] /
 //!   [`SecureInput::take_zeroizing`], which copy it straight into a zeroizing type (an engine [`Secret`], a vault
 //!   secret, a `Zeroizing<String>`) and wipe the buffer; "type it again" fields are compared in place
@@ -34,6 +36,7 @@
 //! Chinese, Korean) is not supported in secret fields: use a Latin layout. A replacement the OS asks for anywhere
 //! but at the end is dropped, never guessed at, and refused the same way.
 
+use crate::text_input::{self, MenuConfirm, MenuDismiss, MenuDown, MenuNoop, MenuUp, OpenMenu};
 use crate::theme::{self, c, color, size};
 use crate::{Copy, Paste};
 use gpui::{
@@ -47,6 +50,9 @@ use myxterm_ssh::Secret;
 use std::cell::Cell;
 use std::rc::Rc;
 use zeroize::{Zeroize, Zeroizing};
+
+/// The field's key context while its menu is open: the menu's keys win over the field's and the form's.
+const CONTEXT_WITH_MENU: &str = "SecureInput TextInputMenu";
 
 /// The secret bytes of a field. Plain data, so its wiping is unit-tested without a window.
 pub struct SecretBuf {
@@ -364,6 +370,8 @@ pub struct SecureInput {
     /// Accessible name and description, for a field whose meaning isn't in its placeholder (a keyboard-interactive
     /// answer, BUG-180): (name, description).
     a11y: Option<(gpui::SharedString, gpui::SharedString)>,
+    /// Where the menu is open (window coordinates). The keyboard stays in the field meanwhile.
+    menu: Option<Point<Pixels>>,
 }
 
 impl Focusable for SecureInput {
@@ -387,6 +395,7 @@ impl SecureInput {
             composing: false,
             dropped: false,
             a11y: None,
+            menu: None,
         }
     }
 
@@ -525,7 +534,31 @@ impl SecureInput {
         check_again(&self.buf, &again.buf)
     }
 
+    /// Opens the menu; the field keeps the keyboard (Secure Keyboard Entry stays on), its key context names the menu.
+    fn open_menu_at(&mut self, at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+        self.menu = Some(at);
+        window.focus(&self.focus, cx);
+        cx.notify();
+    }
+
+    /// Shift+F10, the Menu key: below the field's left edge. A second press closes it.
+    fn toggle_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.menu.is_some() {
+            return self.close_menu(cx);
+        }
+        let at = (self.bounds.get()).map(|b| gpui::point(b.left(), b.bottom()));
+        self.open_menu_at(at.unwrap_or_default(), window, cx);
+    }
+
+    fn close_menu(&mut self, cx: &mut Context<Self>) {
+        if self.menu.take().is_some() {
+            cx.notify();
+        }
+    }
+
     fn paste_clipboard(&mut self, cx: &mut Context<Self>) {
+        // From the menu's row, or from the shortcut under an open menu.
+        self.menu = None;
         let item = cx.read_from_clipboard();
         self.paste_item(item, cx);
     }
@@ -547,7 +580,7 @@ impl SecureInput {
         cx.notify();
     }
 
-    fn key_down(&mut self, ev: &KeyDownEvent, _window: &mut Window, cx: &mut Context<Self>) {
+    fn key_down(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         // A layout switch is seen by the next key (the OS keeps its switch shortcut to itself).
         let before = self.source.clone();
         self.probe_source();
@@ -555,6 +588,12 @@ impl SecureInput {
             cx.notify();
         }
         let k = &ev.keystroke;
+        // The Menu key: its name differs by OS and it has no binding.
+        if !k.modifiers.modified() && matches!(k.key.as_str(), "menu" | "contextmenu" | "apps") {
+            self.toggle_menu(window, cx);
+            cx.stop_propagation();
+            return;
+        }
         match secret_key(&k.key, &k.modifiers, cfg!(target_os = "macos")) {
             // Printable keys (AltGr text on Windows/Linux too) come back as committed text: the key-down must go on
             // unhandled for the OS to deliver it. Chords are the app's; Enter, Escape and Tab the card's.
@@ -575,6 +614,24 @@ impl Render for SecureInput {
             self.probe_source();
         }
         self.was_focused = focused;
+        // A field that lost the keyboard has no menu.
+        if !focused {
+            self.menu = None;
+        }
+        let menu = self.menu.map(|at| {
+            let row = text_input::menu_row(
+                "secure-input-paste",
+                tr!(ctx = "text field menu", "Paste"),
+                crate::platform::key("⌘V", "Ctrl+V"),
+                true,
+                true,
+            )
+            .on_click(cx.listener(|this, _, _, cx| this.paste_clipboard(cx)));
+            let panel = text_input::menu_panel()
+                .on_mouse_down_out(cx.listener(|this, _, _, cx| this.close_menu(cx)))
+                .child(row);
+            text_input::menu_layer(at, panel)
+        });
         let here = window.window_handle();
         if self.watch.as_ref().is_none_or(|(_, w)| *w != here) {
             self.watch = Some((self.watch(window, cx), here));
@@ -606,12 +663,23 @@ impl Render for SecureInput {
                     .aria_label(name)
                     .aria_description(description)
             })
-            .key_context("SecureInput")
+            .key_context(if self.menu.is_some() {
+                CONTEXT_WITH_MENU
+            } else {
+                "SecureInput"
+            })
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key_down))
             .on_modifiers_changed(cx.listener(Self::modifiers_changed))
             .on_action(cx.listener(|this, _: &Paste, _, cx| this.paste_clipboard(cx)))
             .on_action(cx.listener(|_, _: &Copy, _, _| {})) // never copies
+            .on_action(cx.listener(|this, _: &OpenMenu, window, cx| this.toggle_menu(window, cx)))
+            .on_action(cx.listener(|this, _: &MenuConfirm, _, cx| this.paste_clipboard(cx)))
+            .on_action(cx.listener(|this, _: &MenuDismiss, _, cx| this.close_menu(cx)))
+            // One row: the arrows and the editing keys do nothing under it.
+            .on_action(cx.listener(|_, _: &MenuUp, _, _| {}))
+            .on_action(cx.listener(|_, _: &MenuDown, _, _| {}))
+            .on_action(cx.listener(|_, _: &MenuNoop, _, _| {}))
             // Focus on press, like the text field (a click that ends outside the field still focuses it).
             .on_mouse_down(
                 gpui::MouseButton::Left,
@@ -620,6 +688,14 @@ impl Render for SecureInput {
                     // Keep the press: a pane around the field must not take the focus back (see TextInput).
                     cx.stop_propagation();
                     cx.notify();
+                }),
+            )
+            .on_mouse_down(
+                gpui::MouseButton::Right,
+                cx.listener(|this, ev: &gpui::MouseDownEvent, window, cx| {
+                    // Not the pane's own right click (its menu, or a paste into the terminal).
+                    cx.stop_propagation();
+                    this.open_menu_at(ev.position, window, cx);
                 }),
             )
             .w_full()
@@ -663,7 +739,8 @@ impl Render for SecureInput {
             })
             .when(focused, |d| {
                 d.child(div().w(px(1.5)).h(px(16.0)).bg(c(color::ACCENT)))
-            });
+            })
+            .children(menu);
         // The same enabled-input box as the text field above it (fill, border, focus ring): never "disabled" grey.
         let field = crate::text_input::field_box(field, focused, focused);
         div()
@@ -747,6 +824,8 @@ impl EntityInputHandler for SecureInput {
         }
         // A commit ends any composition. A replacement anywhere but the end is never guessed at (review F1).
         self.composing = false;
+        // Typing under an open menu closes it and types.
+        self.menu = None;
         if !self.buf.replace_utf16(range, text) {
             self.dropped = true;
         }
@@ -1257,5 +1336,138 @@ mod tests {
         let mut long = SecretBuf::with_capacity(SecretBuf::LONG_CAPACITY);
         assert!(long.insert(&"x".repeat(SecretBuf::LONG_CAPACITY)));
         assert!(!long.push('x'));
+    }
+}
+
+#[cfg(test)]
+mod menu_tests {
+    use super::*;
+    use gpui::{Entity, MouseButton, TestAppContext, VisualTestContext};
+
+    /// A card around the field: what its keys and right clicks reach.
+    struct Card {
+        field: Entity<SecureInput>,
+        other: FocusHandle,
+        reached: Rc<Cell<(usize, usize)>>,
+    }
+    impl Render for Card {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let (keys, clicks) = (self.reached.clone(), self.reached.clone());
+            div()
+                .size_full()
+                .p(px(20.0))
+                .on_key_down(move |ev, _, _| {
+                    if matches!(ev.keystroke.key.as_str(), "enter" | "escape" | "tab") {
+                        keys.set((keys.get().0 + 1, keys.get().1));
+                    }
+                })
+                .on_mouse_down(MouseButton::Right, move |_, _, _| {
+                    clicks.set((clicks.get().0, clicks.get().1 + 1));
+                })
+                .child(div().track_focus(&self.other).size(px(10.0)))
+                .child(div().w(px(300.0)).child(self.field.clone()))
+        }
+    }
+
+    type Reached = Rc<Cell<(usize, usize)>>;
+
+    fn card(
+        cx: &mut TestAppContext,
+    ) -> (
+        Entity<SecureInput>,
+        FocusHandle,
+        Reached,
+        &mut VisualTestContext,
+    ) {
+        cx.update(|cx| {
+            cx.bind_keys(crate::key_bindings_for(crate::platform::IS_MAC));
+            cx.bind_keys(text_input::key_bindings());
+        });
+        let reached = Reached::default();
+        let seen = reached.clone();
+        let (card, cx) = cx.add_window_view(move |window, cx| {
+            let field = cx.new(|cx| SecureInput::new("Password", cx));
+            window.focus(&field.focus_handle(cx), cx);
+            Card {
+                field,
+                other: cx.focus_handle(),
+                reached: seen,
+            }
+        });
+        cx.simulate_resize(gpui::size(px(600.0), px(400.0)));
+        cx.run_until_parked();
+        let (field, other) = card.read_with(cx, |c, _| (c.field.clone(), c.other.clone()));
+        (field, other, reached, cx)
+    }
+
+    fn right_click(field: &Entity<SecureInput>, cx: &mut VisualTestContext) {
+        let b = field.read_with(cx, |f, _| f.painted_bounds().expect("drawn"));
+        cx.simulate_mouse_down(b.center(), MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(b.center(), MouseButton::Right, Modifiers::none());
+        cx.run_until_parked();
+    }
+
+    fn open(field: &Entity<SecureInput>, cx: &mut VisualTestContext) -> bool {
+        field.read_with(cx, |f, _| f.menu.is_some())
+    }
+
+    fn value(field: &Entity<SecureInput>, cx: &mut VisualTestContext) -> Zeroizing<String> {
+        field.read_with(cx, |f, _| f.copy_zeroizing())
+    }
+
+    /// A right click offers Paste and nothing else, the row pastes the first line, and the click is not the pane's.
+    #[gpui::test]
+    fn a_right_click_pastes_from_the_menu(cx: &mut TestAppContext) {
+        let (field, _, reached, cx) = card(cx);
+        cx.write_to_clipboard(ClipboardItem::new_string("pa ss\nsecond line".into()));
+        right_click(&field, cx);
+        assert!(open(&field, cx));
+        assert!(value(&field, cx).is_empty(), "opening it pastes nothing");
+        for row in ["tim-cut", "tim-copy", "tim-select-all"] {
+            assert!(cx.debug_bounds(row).is_none(), "{row}");
+        }
+        let row = cx.debug_bounds("secure-input-paste").expect("the row");
+        cx.simulate_click(row.center(), Modifiers::none());
+        cx.run_until_parked();
+        assert!(!open(&field, cx));
+        assert_eq!(value(&field, cx).as_str(), "pa ss");
+        assert_eq!(reached.get(), (0, 0));
+        cx.update(|window, cx| assert!(field.read(cx).focus.is_focused(window)));
+    }
+
+    /// Shift+F10 opens it; Escape closes the menu and not the card; Enter pastes and doesn't submit. With the menu closed
+    /// both keys are the card's again.
+    #[gpui::test]
+    fn the_menus_keys_never_reach_the_card(cx: &mut TestAppContext) {
+        let (field, _, reached, cx) = card(cx);
+        cx.write_to_clipboard(ClipboardItem::new_string("secret".into()));
+        cx.simulate_keystrokes("shift-f10");
+        assert!(open(&field, cx));
+        cx.simulate_keystrokes("tab up down backspace escape");
+        assert!(!open(&field, cx));
+        assert!(value(&field, cx).is_empty());
+        cx.simulate_keystrokes("shift-f10 enter");
+        assert!(!open(&field, cx));
+        assert_eq!(value(&field, cx).as_str(), "secret");
+        assert_eq!(reached.get().0, 0, "nothing was submitted or cancelled");
+        cx.simulate_keystrokes("shift-f10 shift-f10");
+        assert!(!open(&field, cx), "and closes it");
+        cx.simulate_keystrokes("enter");
+        assert_eq!(reached.get().0, 1);
+    }
+
+    /// Typing under the open menu types; a field that loses the keyboard has no menu.
+    #[gpui::test]
+    fn typing_and_blur_close_the_menu(cx: &mut TestAppContext) {
+        let (field, other, _, cx) = card(cx);
+        right_click(&field, cx);
+        cx.simulate_input("x");
+        assert!(!open(&field, cx));
+        assert_eq!(value(&field, cx).as_str(), "x");
+        right_click(&field, cx);
+        assert!(open(&field, cx));
+        cx.update(|window, cx| window.focus(&other, cx));
+        cx.run_until_parked();
+        assert!(!open(&field, cx));
     }
 }

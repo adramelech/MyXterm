@@ -16,6 +16,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Right-click menu in password fields (APP-121)**: a right click, Shift+F10 or the Menu key opens a menu with **Paste**, in every password, passphrase and secret field. It pastes as ⌘V / Ctrl+V does: the first line only. There is no Copy or Cut: a password never leaves the field that way.
 - **Fold groups in the session list (SESS-137)**: a click on Local, Favorites or `~/.ssh/config` folds the group away; its count stays, a filter still finds its sessions, and the next start remembers it.
 
 ### Fixed
