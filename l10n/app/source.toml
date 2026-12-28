@@ -64,6 +64,12 @@ kind = "plain"
 src = "100% = one CPU"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.00c2915055fadd7d]
+kind = "plain"
+ctx = "menu title"
+src = "Theme"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.00c416469430187a]
 kind = "plain"
 src_one = "{n} grant"
@@ -1243,11 +1249,6 @@ kind = "plain"
 ctx = "commander"
 src = "Disconnected"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/ftp_card.rs"]
-
-[msg.09e2c0a8ab543e6e]
-kind = "plain"
-src = "Other programs…"
-files = ["apps/desktop/src/workspace.rs"]
 
 [msg.09e75ebae4543f37]
 kind = "plain"
@@ -5170,7 +5171,7 @@ files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/update_view.rs"]
 kind = "plain"
 ctx = "theme menu"
 src = "Light"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.2a05e1e32688aeae]
 kind = "plain"
@@ -10471,6 +10472,12 @@ kind = "plain"
 src = "Can't change the icon: {why}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.5487b525a135e483]
+kind = "plain"
+ctx = "menu title"
+src = "Import from"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.548e2a30830297b8]
 kind = "plain"
 src = "Sessions sidebar"
@@ -14451,6 +14458,12 @@ kind = "plain"
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.75a9de220b530b75]
+kind = "plain"
+ctx = "import source"
+src = "CSV table…"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
 [msg.75b065d6257555d0]
 kind = "plain"
 src = "No disks to show."
@@ -15728,7 +15741,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 ctx = "theme"
 src = "System"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.7f84c7494310eb30]
 kind = "plain"
@@ -21872,6 +21885,12 @@ kind = "safety"
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.b26ac6978153afc2]
+kind = "plain"
+ctx = "import source"
+src = "Other programs…"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
 [msg.b2864a047d3a0484]
 kind = "plain"
 src = "Bucket in the host name"
@@ -24720,7 +24739,7 @@ files = ["apps/desktop/src/settings_restart.rs"]
 kind = "plain"
 ctx = "setting value"
 src = "High contrast"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.c887e4cdc1d5445c]
 kind = "button"
@@ -26473,7 +26492,7 @@ files = ["apps/desktop/src/teams_disk.rs"]
 kind = "plain"
 ctx = "theme menu"
 src = "Dark"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.d5e4d3fffef32cec]
 kind = "plain"
@@ -30200,11 +30219,6 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 kind = "plain"
 src = "{keys} does something in most programs, and none of them would get it any more."
 files = ["apps/desktop/src/drop_terminal.rs"]
-
-[msg.f308051e3d276389]
-kind = "plain"
-src = "CSV table…"
-files = ["apps/desktop/src/workspace.rs"]
 
 [msg.f30ef2e1a56f715b]
 kind = "plain"

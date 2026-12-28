@@ -77,6 +77,12 @@ src = "100% = one CPU"
 tgt = "100% = один процессор"
 draft = "machine"
 
+[msg.00c2915055fadd7d]
+ctx = "menu title"
+src = "Theme"
+tgt = "Тема"
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -1272,11 +1278,6 @@ draft = "machine"
 ctx = "commander"
 src = "Disconnected"
 tgt = "Отключено"
-draft = "machine"
-
-[msg.09e2c0a8ab543e6e]
-src = "Other programs…"
-tgt = "Другие программы…"
 draft = "machine"
 
 [msg.09e75ebae4543f37]
@@ -10673,6 +10674,12 @@ src = "Can't change the icon: {why}."
 tgt = "Не удаётся изменить значок: {why}."
 draft = "machine"
 
+[msg.5487b525a135e483]
+ctx = "menu title"
+src = "Import from"
+tgt = "Импорт из"
+draft = "machine"
+
 [msg.548e2a30830297b8]
 src = "Sessions sidebar"
 tgt = "Боковая панель сессий"
@@ -14740,6 +14747,12 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "Часть этой страницы с {host} заблокирована: её сертификату нет доверия."
+draft = "machine"
+
+[msg.75a9de220b530b75]
+ctx = "import source"
+src = "CSV table…"
+tgt = "Таблица CSV…"
 draft = "machine"
 
 [msg.75b065d6257555d0]
@@ -22294,6 +22307,12 @@ draft = "machine"
 [msg.b26790b599627c4b]
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 tgt = "Строка {line} в known_hosts закрепляет этот хост, но её нельзя прочитать ({reason}), поэтому предъявленный ключ не с чем сравнить. Уточните у владельца хоста."
+draft = "machine"
+
+[msg.b26ac6978153afc2]
+ctx = "import source"
+src = "Other programs…"
+tgt = "Другие программы…"
 draft = "machine"
 
 [msg.b2864a047d3a0484]
@@ -30790,11 +30809,6 @@ draft = "machine"
 [msg.f304eabf3dcc0f56]
 src = "{keys} does something in most programs, and none of them would get it any more."
 tgt = "{keys} что-то делает в большинстве программ, и ни одна из них её больше не получит."
-draft = "machine"
-
-[msg.f308051e3d276389]
-src = "CSV table…"
-tgt = "Таблица CSV…"
 draft = "machine"
 
 [msg.f30ef2e1a56f715b]
