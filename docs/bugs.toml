@@ -6981,3 +6981,16 @@ severity = "medium"
 status = "fixed"
 # Root cause: the page asked for the install method without the elevation check that the download itself makes.
 notes = "With User Account Control off MyXterm always runs elevated. Now the reason and a browser download are shown. Test: an_elevated_myxterm_offers_the_file_instead_of_a_dead_button."
+
+[[bug]]
+id = "BUG-318"
+title = "Windows X server, limited mode: marking text or the bell ends the remote program"
+source = "Hand test of 1.0.1 on Windows 11 (2026-12-28)"
+report_date = "2026-12-28"
+affected_version = "1.0.0 to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the SECURITY extension refuses limited programs the cut buffers on the root window (ChangeProperty) and
+# the bell (Bell) with BadAccess, and Xlib ends a program at an error it doesn't handle.
+notes = "xterm closed when text was marked, Xfce's terminal at a paste with nothing to paste. The server now drops both requests without an error (patches 25-no-cut-buffers and 26-quiet-bell): limited programs still can't ring or write to the shared buffers. X server build number 2. Hand test on Windows 11 with the new build: pending."
