@@ -2987,4 +2987,224 @@ pub(super) mod ui_tests {
         assert!(focused_in(&d.view, b, cx));
         assert!(focused_in(&m.view, main, cx) || ws.read_with(cx, |ws, _| ws.tree.edit.is_none()));
     }
+
+    /// The open question, as its sheet says it.
+    fn question(
+        ws: &Entity<Workspace>,
+        cx: &mut VisualTestContext,
+    ) -> Option<crate::close_sheet::Sheet> {
+        ws.read_with(cx, |ws, cx| {
+            let tabs = ws.pending_tabs()?;
+            Some(ws.close_sheet_text(&tabs, cx))
+        })
+    }
+
+    fn is_open(
+        ws: &Entity<Workspace>,
+        v: &Entity<TerminalView>,
+        cx: &mut VisualTestContext,
+    ) -> bool {
+        ws.read_with(cx, |ws, _| {
+            let has =
+                |t: &Tab| matches!(t, Tab::Terminal(t) if t.panes.iter().any(|p| &p.view == v));
+            ws.tabs.iter().any(has)
+        })
+    }
+
+    fn split_tab(
+        ws: &Entity<Workspace>,
+        cx: &mut VisualTestContext,
+    ) -> (usize, Entity<TerminalView>, Entity<TerminalView>) {
+        let (ti, a) = quiet_tab(ws, cx);
+        let b = in_main_window(ws, cx, |ws, window, cx| {
+            let pane = local_pane(ws, false, window, cx);
+            let view = pane.view.clone();
+            if let Some(Tab::Terminal(t)) = ws.tabs.get_mut(ti) {
+                t.panes.push(pane);
+            }
+            view
+        });
+        cx.run_until_parked();
+        (ti, a, b)
+    }
+
+    /// The Files of the pane at tab `ti`: an upload runs.
+    fn files_at_work(
+        ws: &Entity<Workspace>,
+        v: &Entity<TerminalView>,
+        cx: &mut VisualTestContext,
+    ) -> Entity<crate::file_conn::FileConn> {
+        attach_dirty(ws, v, cx);
+        let files = ws.read_with(cx, |ws, _| {
+            let ti = ws.tab_of_view(v).expect("an open tab");
+            match &ws.tabs[ti] {
+                Tab::Terminal(t) => t.panes[0].conn.clone().expect("its files"),
+                _ => panic!("a terminal"),
+            }
+        });
+        files.update(cx, |c, _| {
+            c.edits.items.clear();
+            let upload = vec![(1, "image.iso".into(), 1 << 30)];
+            let copy = myxterm_files::Mode::Copy;
+            c.transfers.started(upload, true, copy, "/srv".into());
+        });
+        files
+    }
+
+    #[test]
+    fn an_ended_tab_asks_while_its_files_are_copied() {
+        in_profile("workspace::tab_window::ui_tests::closed_while_copying");
+    }
+
+    /// The session has ended, an upload of its Files goes on: closing the tab, or that pane of a split, would stop it. The
+    /// Close button of its bar asks as well.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by an_ended_tab_asks_while_its_files_are_copied"]
+    fn closed_while_copying(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 0);
+        for (split, by_bar) in [(false, false), (false, true), (true, false), (true, true)] {
+            let v = if split {
+                split_tab(&ws, cx).1
+            } else {
+                quiet_tab(&ws, cx).1
+            };
+            let files = files_at_work(&ws, &v, cx);
+            v.update(cx, |v, cx| v.drop_for_test(cx));
+            let close = |cx: &mut VisualTestContext| {
+                if by_bar {
+                    v.update(cx, |_, cx| cx.emit(TerminalEvent::CloseRequested));
+                } else {
+                    in_main_window(&ws, cx, |ws, window, cx| {
+                        ws.request_close_pane(v.clone(), window, cx)
+                    });
+                }
+                cx.run_until_parked();
+            };
+            close(cx);
+            let body = question(&ws, cx).expect("a question").body;
+            assert!(body.contains("1 transfer in progress"), "{split}: {body}");
+            // It ends while the question is open.
+            files.update(cx, |c, _| c.transfers.active.clear());
+            let body = question(&ws, cx).expect("still open").body;
+            assert_eq!(body, "Nothing is running there any more.", "{split}");
+            ws.update(cx, |ws, _| ws.drop_pending_close());
+            close(cx);
+            assert!(question(&ws, cx).is_none() && !is_open(&ws, &v, cx));
+        }
+        // "Confirm closing live sessions" is off: PROD asks all the same, and says so.
+        ws.update(cx, |ws, _| ws.confirm_close = false);
+        for prod in [true, false] {
+            let (ti, v) = quiet_tab(&ws, cx);
+            let files = files_at_work(&ws, &v, cx);
+            let env = prod.then(|| "prod".to_string());
+            files.update(cx, |c, cx| c.set_environment(env, cx));
+            v.update(cx, |v, cx| v.drop_for_test(cx));
+            // The question before quitting says it as well.
+            let named = ws.read_with(cx, |ws, cx| ws.quit_work(cx).prod);
+            assert!(!prod || named == ["ops@files.example"], "{named:?}");
+            in_main_window(&ws, cx, |ws, window, cx| {
+                ws.request_close(vec![ti], window, cx)
+            });
+            cx.run_until_parked();
+            let asked = question(&ws, cx);
+            assert_eq!(asked.as_ref().map(|s| s.prod), prod.then_some(true));
+            assert!(!prod || asked.expect("asked").tail.contains("ops@files.example"));
+            assert_eq!(is_open(&ws, &v, cx), prod);
+            ws.update(cx, |ws, _| ws.drop_pending_close());
+        }
+    }
+
+    #[test]
+    fn a_commander_over_a_closing_tab_is_named() {
+        in_profile("workspace::tab_window::ui_tests::commander_over_a_tab");
+    }
+
+    /// A Commander tab uses the connection of its terminal: closing the terminal cuts off what is copied there, and the
+    /// question says so. Closing only the Commander tab cuts off nothing.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_commander_over_a_closing_tab_is_named"]
+    fn commander_over_a_tab(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 0);
+        let (_, v) = quiet_tab(&ws, cx);
+        let files = files_at_work(&ws, &v, cx);
+        let at = in_main_window(&ws, cx, |ws, _, cx| {
+            let fc = files.clone();
+            let c = cx.new(|cx| CommanderView::new(fc, v.downgrade(), "db".into(), cx));
+            ws.push_tab(MAIN_STRIP, Tab::Commander(c))
+        });
+        ws.read_with(cx, |ws, cx| {
+            let ti = ws.tab_of_view(&v).expect("its tab");
+            let work = ws.closing_work(&[ti], None, cx);
+            assert_eq!((work.transfers, work.commanders.len()), (1, 1));
+            let both = ws.closing_work(&[ti, at], None, cx);
+            assert_eq!((both.transfers, both.commanders.len()), (1, 0));
+            assert!(ws.closing_work(&[at], None, cx).is_empty());
+        });
+        // The shell has ended, the copy goes on.
+        v.update(cx, |v, cx| v.drop_for_test(cx));
+        ws.read_with(cx, |ws, cx| {
+            let ti = ws.tab_of_view(&v).expect("its tab");
+            let work = ws.closing_work(&[ti], None, cx);
+            assert_eq!((work.transfers, work.commanders.len()), (1, 0));
+        });
+        // An upload that waits for "replace it in place?" is work, too.
+        files.update(cx, |c, _| {
+            c.transfers.active.clear();
+            c.in_place.push(crate::file_conn::InPlaceAsk {
+                id: 1,
+                name: "startup.cfg".into(),
+                target: "/cfg/startup.cfg".into(),
+                reason: "SCP writes straight onto the file name".into(),
+                local: "startup.cfg".into(),
+                remote_dir: "/cfg".into(),
+            });
+        });
+        ws.read_with(cx, |ws, cx| {
+            let ti = ws.tab_of_view(&v).expect("its tab");
+            assert_eq!(ws.closing_work(&[ti], None, cx).transfers, 1);
+            assert!(ws.close_asks(&[ti], cx));
+            assert_eq!(ws.quit_work(cx).transfers, 1);
+        });
+    }
+
+    #[test]
+    fn a_tab_closed_in_one_window_answers_no_question_in_another() {
+        in_profile("workspace::tab_window::ui_tests::asked_elsewhere");
+    }
+
+    /// The main window asks about the app or about a pane; the close shortcut closes an ended tab in another window.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_tab_closed_in_one_window_answers_no_question_in_another"]
+    fn asked_elsewhere(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (_, a, b) = split_tab(&ws, cx);
+        for quit in [true, false] {
+            let (ti, ended) = quiet_tab(&ws, cx);
+            ended.update(cx, |v, cx| v.drop_for_test(cx));
+            let (w, _) = detach(&ws, ti, cx);
+            in_main_window(&ws, cx, |ws, window, cx| match quit {
+                true => {
+                    ws.request_quit(window, cx);
+                }
+                false => ws.request_close_pane(a.clone(), window, cx),
+            });
+            cx.run_until_parked();
+            let asked = question(&ws, cx).expect("a question").title;
+            let before = quits();
+            VisualTestContext::from_window(w, &cx.cx).dispatch_action(crate::CloseTab);
+            cx.run_until_parked();
+            assert_eq!(quits(), before, "nobody said yes");
+            assert!(!is_open(&ws, &ended, cx), "its own tab closed");
+            assert!(is_open(&ws, &a, cx) && is_open(&ws, &b, cx));
+            let now = question(&ws, cx).expect("still a question").title;
+            assert_eq!(now, asked, "about the same thing");
+            in_main_window(&ws, cx, |ws, window, cx| ws.confirm_pending(window, cx));
+            cx.run_until_parked();
+            assert_eq!(quits() - before, usize::from(quit), "yes does what it says");
+            assert_eq!(is_open(&ws, &a, cx), quit);
+            assert!(!ws.read_with(cx, |ws, _| ws.pending_quit || ws.pending_pane.is_some()));
+        }
+    }
 }

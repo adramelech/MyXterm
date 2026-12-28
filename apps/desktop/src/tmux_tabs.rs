@@ -1211,15 +1211,9 @@ impl Workspace {
         Some(s)
     }
 
-    /// Closing tab `ti` ends nothing on the host and stops nothing here: no question.
-    pub(super) fn tmux_closes_quietly(&self, ti: usize, cx: &App) -> bool {
-        self.term_tab(ti).is_some_and(|t| {
-            t.tmux.is_some()
-                && t.panes.iter().filter_map(|p| p.conn.as_ref()).all(|c| {
-                    let c = c.read(cx);
-                    c.transfers.active.is_empty() && c.ops_in_flight() == 0
-                })
-        })
+    /// Closing tab `ti` ends nothing on the host: only what its Files do is asked about.
+    pub(super) fn is_tmux_window(&self, ti: usize) -> bool {
+        self.term_tab(ti).is_some_and(|t| t.tmux.is_some())
     }
 
     /// Tab `ti` closes. `true`: it showed a tmux window, which goes on; there is nothing to reopen here, "tmux

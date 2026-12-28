@@ -2842,6 +2842,11 @@ src = "Find in scrollback"
 tgt = "Im Verlaufsspeicher suchen"
 draft = "machine"
 
+[msg.175e89a3c9336f08]
+src = "On PROD: {hosts}."
+tgt = "Auf PROD: {hosts}."
+draft = "machine"
+
 [msg.175fb553af3a8419]
 src = "{target} closed the connection at once"
 tgt = "{target} hat die Verbindung sofort geschlossen"
@@ -24330,6 +24335,11 @@ src = "Split down"
 tgt = "Unten teilen"
 draft = "machine"
 
+[msg.c326e52e1758b60c]
+src = "Nothing is running there any more."
+tgt = "Dort läuft nichts mehr."
+draft = "machine"
+
 [msg.c32833fd80b4e663]
 src = "Don't show this again for {address}"
 tgt = "Für {address} nicht mehr anzeigen"
@@ -26743,6 +26753,11 @@ draft = "machine"
 [msg.d4d827b86f64fddc]
 src = "This pod is gone. Look at the list again."
 tgt = "Diesen Pod gibt es nicht mehr. Sehen Sie die Liste noch einmal an."
+draft = "machine"
+
+[msg.d4d82b5f9a1990aa]
+src = "Closing stops {stops}."
+tgt = "Beim Schließen wird Folgendes abgebrochen: {stops}."
 draft = "machine"
 
 [msg.d4dccb484039cdbe]

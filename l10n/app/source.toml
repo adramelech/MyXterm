@@ -2797,6 +2797,11 @@ kind = "plain"
 src = "Find in scrollback"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.175e89a3c9336f08]
+kind = "safety"
+src = "On PROD: {hosts}."
+files = ["apps/desktop/src/close_sheet.rs"]
+
 [msg.175fb553af3a8419]
 kind = "plain"
 src = "{target} closed the connection at once"
@@ -24092,6 +24097,11 @@ ctx = "pane"
 src = "Split down"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.c326e52e1758b60c]
+kind = "safety"
+src = "Nothing is running there any more."
+files = ["apps/desktop/src/close_sheet.rs"]
+
 [msg.c32833fd80b4e663]
 kind = "safety"
 src = "Don't show this again for {address}"
@@ -26481,6 +26491,11 @@ files = ["apps/desktop/src/pane_alerts.rs"]
 kind = "plain"
 src = "This pod is gone. Look at the list again."
 files = ["apps/desktop/src/kube_view.rs"]
+
+[msg.d4d82b5f9a1990aa]
+kind = "safety"
+src = "Closing stops {stops}."
+files = ["apps/desktop/src/close_sheet.rs"]
 
 [msg.d4dccb484039cdbe]
 kind = "safety"

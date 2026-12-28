@@ -876,6 +876,12 @@ fn in_place_child(cx: &mut TestAppContext) {
         mock.file(b"/startup.cfg").is_none(),
         "nothing under the real name"
     );
+    // The upload that waits for the answer is work that a close would end.
+    ui.ws.read_with(ui.cx, |ws, cx| {
+        let i = ws.files_tab_of(&e, cx).unwrap();
+        assert_eq!(ws.files_work_of(&[i], cx), 1);
+        assert!(ws.close_asks(&[i], cx));
+    });
     // The keyboard: nothing is selected, so Enter answers nothing.
     let focus = v.read_with(ui.cx, |v, _| v.card_focus_for_test());
     ui.cx.update(|window, cx| window.focus(&focus, cx));
@@ -958,6 +964,10 @@ fn close(cx: &mut TestAppContext, p: Proto) {
         let s = ws.close_sheet_text(&[i], cx);
         assert!(s.tail.contains("stops part-way"), "{s:?}");
         assert_eq!(s.tail.matches("transfer").count(), 1, "named once: {s:?}");
+        assert!(
+            ws.closing_work(&[i], None, cx).is_empty(),
+            "it is not work of a terminal tab's Files"
+        );
         assert!(s.hosts[0].address.contains(&mock.label()), "{s:?}");
     });
 }
