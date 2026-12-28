@@ -5330,6 +5330,11 @@ src = "Target"
 tgt = "Цель"
 draft = "machine"
 
+[msg.2a3d3f8221b097ce]
+src = "Hosts from ~/.ssh/config"
+tgt = "Хосты из ~/.ssh/config"
+draft = "machine"
+
 [msg.2a457f833daa4eb0]
 src = "MAC address"
 tgt = "MAC-адрес"

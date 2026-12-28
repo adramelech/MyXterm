@@ -46,7 +46,13 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-clear"],
     &["a-palette"],
     // View
-    &["a-sidebar", "a-files", "a-history-panel", "a-bar-pin"],
+    &[
+        "a-sidebar",
+        "a-ssh-config",
+        "a-files",
+        "a-history-panel",
+        "a-bar-pin",
+    ],
     &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
     &["a-theme-system"],
     &["a-fullscreen"],
@@ -698,6 +704,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "sidebar",
             tr!("Sessions sidebar"),
             ToggleSidebar
+        ),
+        c!(
+            "a-ssh-config",
+            VIEW,
+            "list",
+            tr!("Hosts from ~/.ssh/config"),
+            ToggleSshConfigHosts
         ),
         // The keyboard's way to a click on the header of a group in the sidebar.
         p!(

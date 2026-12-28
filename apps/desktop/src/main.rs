@@ -185,6 +185,7 @@ actions!(
         Minimize,
         ToggleFullScreen,
         ToggleSidebar,
+        ToggleSshConfigHosts,
         FoldLocal,
         FoldFavorites,
         FoldSshConfig,

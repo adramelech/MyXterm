@@ -4345,7 +4345,7 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "none"
 source = "GitHub issue #342 (item 2)"
-notes = "2026-12-19: Settings > Hosts > \"Show hosts from ~/.ssh/config\" (on by default). Off: the read-only ~/.ssh/config group and its hosts are not rows in the Sessions tree, also while filtering; the command box and the palette still find those hosts. Takes effect at once, has a Reset like every setting, strings in 7 languages. Unit test on the row builder; not verified by hand yet. Items 1, 3 and 4 of #342 (detached windows, input to several hosts, pane <-> tab) are separate and need a design first."
+notes = "2026-12-19: Settings > Hosts > \"Show hosts from ~/.ssh/config\" (on by default). Off: the read-only ~/.ssh/config group and its hosts are not rows in the Sessions tree, also while filtering; the command box and the palette still find those hosts. Takes effect at once, has a Reset like every setting, strings in 7 languages. Unit test on the row builder; not verified by hand yet. Items 1, 3 and 4 of #342 (detached windows, input to several hosts, pane <-> tab) are separate and need a design first. 2026-12-27: View > \"Hosts from ~/.ssh/config\" does the same; a host that is hidden isn't selected any more. Test: sidebar_tree the_ssh_hosts_are_hidden_from_the_view_menu."
 acceptance = '''
 1. With the setting off, the Sessions tree shows no ~/.ssh/config group or hosts, also while filtering. [all]
 2. The command box and the palette still find ~/.ssh/config hosts. [all]
