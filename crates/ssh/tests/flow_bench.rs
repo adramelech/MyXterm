@@ -191,3 +191,51 @@ async fn flow_control_before_after() {
         drop(server);
     }
 }
+
+/// How long a sign-in takes with each finite-field group (RUSSH_0_67_R1 S2): the exchange runs on a thread that all
+/// connections share. Client and test server are both in this process, so the time has both halves of the exchange.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore]
+async fn finite_field_sign_in_times() {
+    println!("| key exchange | connect and sign in, median of 7 (min to max) |\n|---|---|");
+    for kex in [
+        russh::kex::CURVE25519,
+        russh::kex::DH_G14_SHA256,
+        russh::kex::DH_G16_SHA512,
+        russh::kex::DH_G18_SHA512,
+    ] {
+        let key = ed25519(150);
+        let server = TestServer::start(
+            50,
+            ServerOpts {
+                methods: vec![MethodKind::PublicKey],
+                accepted_key: Some(key.public_key().clone()),
+                kex: Some(vec![kex]),
+                ..Default::default()
+            },
+        );
+        let d = tempfile::tempdir().unwrap();
+        let kh = d.path().join("known_hosts");
+        KnownHosts::add(&kh, "127.0.0.1", server.port(), &server.host_key, false).unwrap();
+        let id = write_key(d.path(), "id", &key);
+        let mut took = Vec::new();
+        for _ in 0..7 {
+            let mut c = ConnectConfig::new(
+                HopConfig::new("127.0.0.1", server.port(), "tester").with_identity_file(id.clone()),
+                vec![kh.clone()],
+            );
+            c.agent = AgentSource::Disabled;
+            let t = Instant::now();
+            connect(c, ScriptBroker::new(vec![])).await.unwrap();
+            took.push(t.elapsed().as_secs_f64() * 1000.0);
+        }
+        let (min, max) = took
+            .iter()
+            .fold((f64::MAX, 0.0f64), |(a, b), t| (a.min(*t), b.max(*t)));
+        println!(
+            "| {} | {:.0} ms ({min:.0} to {max:.0}) |",
+            kex.as_ref(),
+            median(took)
+        );
+    }
+}

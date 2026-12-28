@@ -846,44 +846,27 @@ pub(crate) fn host_key_preference(
     out
 }
 
-/// The larger Diffie-Hellman groups (RFC 8268), which russh offered by default until 0.65 and only has on request since
-/// (they are slow, not weak). Some appliances offer nothing newer, so they stay, where they were: before group 14.
-const LARGE_DH: [russh::kex::Name; 4] = [
-    russh::kex::DH_G18_SHA512,
-    russh::kex::DH_G17_SHA512,
+/// What follows russh's curves (post-quantum first), in OpenSSH's order: the NIST curves (needed by many devices and FIPS
+/// hosts: F22), then the finite-field groups, group 14 last. Those are slow, 18 most of all, and computed on the threads
+/// all connections share, so they are taken only by a server that has no curve. Some appliances have nothing newer, so
+/// none is dropped; russh itself no longer offers 15 to 18 by default. OpenSSH doesn't have 15 and 17.
+const AFTER_THE_CURVES: [russh::kex::Name; 9] = [
+    russh::kex::ECDH_SHA2_NISTP256,
+    russh::kex::ECDH_SHA2_NISTP384,
+    russh::kex::ECDH_SHA2_NISTP521,
+    russh::kex::DH_GEX_SHA256,
     russh::kex::DH_G16_SHA512,
     russh::kex::DH_G15_SHA512,
+    russh::kex::DH_G17_SHA512,
+    russh::kex::DH_G18_SHA512,
+    russh::kex::DH_G14_SHA256,
 ];
 
-/// russh's safe KEX list with [`LARGE_DH`], plus the NIST ECDH groups (modern, needed by many devices and FIPS hosts: F22), then the
-/// hop's legacy SHA-1 exchanges (#346: after every modern one), before the extension pseudo-algorithms.
+/// russh's safe KEX list in OpenSSH's order with [`AFTER_THE_CURVES`], then the hop's legacy SHA-1 exchanges (#346: after
+/// every modern one), before the extension pseudo-algorithms.
 fn kex_preference(legacy: &LegacyAlgorithms) -> Vec<russh::kex::Name> {
     let mut kex: Vec<russh::kex::Name> = Preferred::DEFAULT.kex.to_vec();
-    kex.retain(|n| !LARGE_DH.contains(n));
-    let at = kex
-        .iter()
-        .position(|n| *n == russh::kex::DH_G14_SHA256)
-        .unwrap_or(kex.len());
-    kex.splice(at..at, LARGE_DH);
-    let at = kex
-        .iter()
-        .position(|n| {
-            let s: &str = n.as_ref();
-            s.starts_with("ext-info") || s.starts_with("kex-strict")
-        })
-        .unwrap_or(kex.len());
-    for (i, n) in [
-        russh::kex::ECDH_SHA2_NISTP256,
-        russh::kex::ECDH_SHA2_NISTP384,
-        russh::kex::ECDH_SHA2_NISTP521,
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        if !kex.contains(&n) {
-            kex.insert(at + i, n);
-        }
-    }
+    kex.retain(|n| !AFTER_THE_CURVES.contains(n));
     let at = kex
         .iter()
         .position(|n| {
@@ -904,7 +887,7 @@ fn kex_preference(legacy: &LegacyAlgorithms) -> Vec<russh::kex::Name> {
             .find(|n| n.as_ref() == name)
         })
         .collect();
-    kex.splice(at..at, legacy);
+    kex.splice(at..at, AFTER_THE_CURVES.into_iter().chain(legacy));
     kex
 }
 
@@ -2908,8 +2891,9 @@ async fn auth_kbd(
 
 #[cfg(test)]
 mod tests {
-    /// Every algorithm offered without a legacy switch, in order: the list of 1.0.1 (russh 0.65.4), so an update of russh
-    /// can't drop or add one unseen (0.67 no longer has groups 15 to 18 in its defaults).
+    /// Every algorithm offered without a legacy switch, in order, so an update of russh can't drop or add one unseen (0.67
+    /// no longer has groups 15 to 18 in its defaults). The same ones as in 1.0.1; the key exchanges in OpenSSH's order
+    /// since 1.0.2 (curves before finite-field groups).
     #[test]
     fn the_offered_algorithms_are_exactly_these() {
         let none = LegacyAlgorithms::default();
@@ -2920,15 +2904,15 @@ mod tests {
                 "mlkem768x25519-sha256",
                 "curve25519-sha256",
                 "curve25519-sha256@libssh.org",
-                "diffie-hellman-group-exchange-sha256",
-                "diffie-hellman-group18-sha512",
-                "diffie-hellman-group17-sha512",
-                "diffie-hellman-group16-sha512",
-                "diffie-hellman-group15-sha512",
-                "diffie-hellman-group14-sha256",
                 "ecdh-sha2-nistp256",
                 "ecdh-sha2-nistp384",
                 "ecdh-sha2-nistp521",
+                "diffie-hellman-group-exchange-sha256",
+                "diffie-hellman-group16-sha512",
+                "diffie-hellman-group15-sha512",
+                "diffie-hellman-group17-sha512",
+                "diffie-hellman-group18-sha512",
+                "diffie-hellman-group14-sha256",
                 "ext-info-c",
                 "ext-info-s",
                 "kex-strict-c-v00@openssh.com",
