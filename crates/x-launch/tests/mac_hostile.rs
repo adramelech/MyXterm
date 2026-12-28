@@ -282,7 +282,9 @@ fn no_program_changes_what_the_keys_mean() {
     if let Ok(speed) = speed {
         refused(speed.check());
     }
-    let mods = c.set_modifier_mapping(&[38; 8]).unwrap().reply();
+    let mut other = c.get_modifier_mapping().unwrap().reply().unwrap().keycodes;
+    other.rotate_left(1); // valid, so only the rule can refuse it
+    let mods = c.set_modifier_mapping(&other).unwrap().reply();
     assert!(
         !matches!(&mods, Ok(r) if r.status == MappingStatus::SUCCESS),
         "{mods:?}"
@@ -313,6 +315,290 @@ fn no_program_changes_what_the_keys_mean() {
     assert!(test.is_none(), "XTEST is MyXterm's alone");
     window(&c);
     lab.key_arrives(&c);
+    lab.alive();
+}
+
+/// A request as bytes: `data` without the length.
+fn raw(c: &RustConnection, major: u8, minor: u8, data: &[u8]) -> Result<(), ReplyError> {
+    let length = u16::try_from(1 + data.len() / 4).unwrap().to_ne_bytes();
+    let head = [major, minor, length[0], length[1]];
+    let parts = [std::io::IoSlice::new(&head), std::io::IoSlice::new(data)];
+    x11rb::cookie::VoidCookie::check(c.send_request_without_reply(&parts, Vec::new())?)
+}
+
+/// The three ways to ring: the core request, XkbBell and DeviceBell on the core keyboard.
+fn rings(c: &RustConnection, xkb: u8, xinput: u8) -> [Result<(), ReplyError>; 3] {
+    let mut by_xkb = [0u8; 24];
+    by_xkb[..2].copy_from_slice(&u16::from(xkb::ID::USE_CORE_KBD).to_ne_bytes());
+    by_xkb[2..4].copy_from_slice(&0x300u16.to_ne_bytes()); // the default class, as Xlib does
+    by_xkb[4..6].copy_from_slice(&0x400u16.to_ne_bytes()); // the default bell
+    by_xkb[6] = 50;
+    [
+        c.bell(50).unwrap().check(),
+        raw(c, xkb, 3, &by_xkb),
+        raw(c, xinput, 32, &[3, 0, 0, 50]),
+    ]
+}
+
+/// Dot's hand test, 28 Dec: the first bell ended xterm.
+#[test]
+#[ignore = "needs the built server"]
+fn a_limited_program_may_ring_and_nobody_hears_it() {
+    let full = Lab::new(Mode::Full);
+    let c = full.program();
+    let number = |name| c.extension_information(name).unwrap().unwrap().major_opcode;
+    let (xkb, xinput) = (number("XKEYBOARD"), number("XInputExtension"));
+    c.xkb_use_extension(1, 0).unwrap().reply().unwrap();
+    let in_full = rings(&c, xkb, xinput);
+    println!("full: {in_full:?}");
+    assert!(in_full[0].is_ok() && in_full[1].is_ok());
+    full.alive();
+    drop(full);
+
+    let lab = Lab::new(Mode::Limited);
+    let (c, other) = (lab.program(), lab.program());
+    window(&c);
+    window(&other);
+    lab.key_arrives(&other);
+    while other.poll_for_event().unwrap().is_some() {}
+    let before = c.get_keyboard_control().unwrap().reply().unwrap();
+    for percent in [-100, -1, 0, 1, 50, 100] {
+        c.bell(percent).unwrap().check().unwrap();
+    }
+    let wrong = c.bell(101).unwrap().check();
+    assert!(
+        matches!(&wrong, Err(ReplyError::X11Error(e)) if e.error_kind == ErrorKind::Value),
+        "{wrong:?}"
+    );
+    // The other two belong to extensions that a limited program is told don't exist. So Xlib and the toolkits use the first.
+    for name in ["XKEYBOARD", "XInputExtension"] {
+        assert!(c.extension_information(name).unwrap().is_none(), "{name}");
+    }
+    let [core, by_xkb, by_xinput] = rings(&c, xkb, xinput);
+    core.unwrap();
+    for hidden in [by_xkb, by_xinput] {
+        assert!(
+            matches!(&hidden, Err(ReplyError::X11Error(e)) if e.error_kind == ErrorKind::Request),
+            "{hidden:?}"
+        );
+    }
+    assert_eq!(
+        before.bell_percent,
+        c.get_keyboard_control()
+            .unwrap()
+            .reply()
+            .unwrap()
+            .bell_percent
+    );
+    other.sync().unwrap();
+    let heard = other.poll_for_event().unwrap();
+    assert!(heard.is_none(), "{heard:?}");
+    lab.key_arrives(&other);
+    lab.alive();
+}
+
+/// What a limited program is still refused, and what it gets a quiet answer to. Each line of the output is one request.
+#[test]
+#[ignore = "needs the built server"]
+fn a_limited_program_is_refused_everything_else_as_before() {
+    let lab = Lab::new(Mode::Limited);
+    let c = lab.program();
+    let (w, root) = (window(&c), c.setup().roots[0].root);
+    lab.key_arrives(&c);
+    let kind = |r: Result<(), ReplyError>| match r {
+        Ok(()) => None,
+        Err(ReplyError::X11Error(e)) => Some(e.error_kind),
+        Err(e) => panic!("{e:?}"),
+    };
+    let sync = GrabMode::SYNC;
+    let free = GrabMode::ASYNC;
+    let (string, name) = (AtomEnum::STRING, AtomEnum::WM_NAME);
+    let off = ChangeKeyboardControlAux::new().auto_repeat_mode(AutoRepeatMode::OFF);
+    let select = |mask| ChangeWindowAttributesAux::new().event_mask(mask);
+    let grab_key = |mode| {
+        c.grab_key(true, w, ModMask::ANY, 38, free, mode)
+            .unwrap()
+            .check()
+    };
+    let grab_keyboard = |mode| {
+        c.grab_keyboard(true, w, 0u32, free, mode)
+            .unwrap()
+            .reply()
+            .map(drop)
+    };
+    let access = Some(ErrorKind::Access);
+    let mut keys = c.get_modifier_mapping().unwrap().reply().unwrap().keycodes;
+    keys.rotate_left(1); // allowed as such, but another meaning for the keys
+    let viewer = c.setup().resource_id_mask + 1; // the first connection's numbers
+    let all = [
+        (
+            "ChangeKeyboardControl",
+            kind(c.change_keyboard_control(&off).unwrap().check()),
+            access,
+        ),
+        (
+            "ChangeKeyboardMapping",
+            kind(
+                c.change_keyboard_mapping(1, 38, 1, &[0x62])
+                    .unwrap()
+                    .check(),
+            ),
+            access,
+        ),
+        (
+            "SetModifierMapping",
+            kind(c.set_modifier_mapping(&keys).unwrap().reply().map(drop)),
+            access,
+        ),
+        (
+            "GrabKeyboard that stops the keys",
+            kind(grab_keyboard(sync)),
+            access,
+        ),
+        ("GrabKey that stops the keys", kind(grab_key(sync)), access),
+        (
+            "GetImage of the root window",
+            kind(
+                c.get_image(ImageFormat::Z_PIXMAP, root, 0, 0, 9, 9, !0)
+                    .unwrap()
+                    .reply()
+                    .map(drop),
+            ),
+            access,
+        ),
+        (
+            "ChangeProperty of the root window",
+            kind(
+                c.change_property8(PropMode::REPLACE, root, name, string, b"x")
+                    .unwrap()
+                    .check(),
+            ),
+            access,
+        ),
+        (
+            "SetScreenSaver",
+            kind(
+                c.set_screen_saver(0, 0, Blanking::NOT_PREFERRED, Exposures::NOT_ALLOWED)
+                    .unwrap()
+                    .check(),
+            ),
+            None,
+        ),
+        (
+            "ForceScreenSaver",
+            kind(c.force_screen_saver(ScreenSaver::RESET).unwrap().check()),
+            None,
+        ),
+        (
+            "SetFontPath",
+            kind(c.set_font_path(&[]).unwrap().check()),
+            access,
+        ),
+        (
+            "ListHosts",
+            kind(c.list_hosts().unwrap().reply().map(drop)),
+            access,
+        ),
+        (
+            "KillClient of MyXterm's connection",
+            kind(c.kill_client(viewer).unwrap().check()),
+            access,
+        ),
+        (
+            "the window manager's place",
+            kind(
+                c.change_window_attributes(root, &select(EventMask::SUBSTRUCTURE_REDIRECT))
+                    .unwrap()
+                    .check(),
+            ),
+            access,
+        ),
+        ("GrabKeyboard", kind(grab_keyboard(free)), None),
+        ("GrabKey", kind(grab_key(free)), None),
+        (
+            "GrabButton that stops the pointer",
+            kind(
+                c.grab_button(
+                    true,
+                    w,
+                    EventMask::BUTTON_PRESS,
+                    sync,
+                    free,
+                    0u32,
+                    0u32,
+                    ButtonIndex::M1,
+                    ModMask::ANY,
+                )
+                .unwrap()
+                .check(),
+            ),
+            None,
+        ),
+        ("GrabServer", kind(c.grab_server().unwrap().check()), None),
+        (
+            "UngrabServer",
+            kind(c.ungrab_server().unwrap().check()),
+            None,
+        ),
+        (
+            "SetInputFocus",
+            kind(
+                c.set_input_focus(InputFocus::PARENT, w, 0u32)
+                    .unwrap()
+                    .check(),
+            ),
+            None,
+        ),
+        (
+            "QueryKeymap",
+            kind(c.query_keymap().unwrap().reply().map(drop)),
+            None,
+        ),
+        (
+            "QueryPointer",
+            kind(c.query_pointer(root).unwrap().reply().map(drop)),
+            None,
+        ),
+        (
+            "WarpPointer",
+            kind(c.warp_pointer(0u32, w, 0, 0, 0, 0, 5, 5).unwrap().check()),
+            None,
+        ),
+        (
+            "PropertyChange of the root window",
+            kind(
+                c.change_window_attributes(root, &select(EventMask::PROPERTY_CHANGE))
+                    .unwrap()
+                    .check(),
+            ),
+            None,
+        ),
+        (
+            "GetProperty of the root window",
+            kind(
+                c.get_property(false, root, name, string, 0, 9)
+                    .unwrap()
+                    .reply()
+                    .map(drop),
+            ),
+            None,
+        ),
+        (
+            "SetSelectionOwner",
+            kind(
+                c.set_selection_owner(w, AtomEnum::PRIMARY.into(), 0u32)
+                    .unwrap()
+                    .check(),
+            ),
+            None,
+        ),
+    ];
+    for (what, got, _) in &all {
+        println!("limited: {what}: {got:?}");
+    }
+    for (what, got, want) in all {
+        assert_eq!(got, want, "{what}");
+    }
     lab.alive();
 }
 
