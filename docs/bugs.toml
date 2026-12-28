@@ -7044,3 +7044,27 @@ status = "fixed"
 # Root cause: gpui's img gives itself the aspect ratio of its picture. In the normal flow its height in per cent wasn't known
 # yet, so it came from the width: a picture of 300 x 3000 was laid out 7760 px high in a tab of 600 px.
 notes = "The picture now takes its frame from the tab alone (absolute, all four sides), and ObjectFit::ScaleDown fits it into that. Failing test first: a_picture_of_any_shape_stays_inside_the_tab (wide, tall, usual, tiny). Not tried by hand yet."
+
+[[bug]]
+id = "BUG-319"
+title = "Midnight Commander and other programs that set a background are hard to read"
+source = "Two readers on Pikabu with pictures, 2026-12-27 (light theme) and 2026-12-28 (dark theme)"
+report_date = "2026-12-27"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a scheme's sixteen colours are chosen to be read as text on its own background. Programs also use them as a
+# background: light grey on blue is dark grey on blue in Day, and grey on a pale blue in Night.
+notes = "The three dark schemes have deep red, blue and magenta as backgrounds now (Palette::fills): programs put light text on these; as text the colours stay as they were. Colours the user gave count for both. For every other pair, text on a background the program set moves towards white or black until it reaches 4.5:1 there (2.5:1 for dimmed text), no further. Left alone: text on the terminal's own background, pairs made only of fixed or program-set colours, equal colours and concealed text, block elements and Powerline separators. Also in the export with colours. Tests in crates/terminal/src/readable.rs and tests/readable.rs: all pairs of the sixteen colours in all five schemes. The screen of a real mc 4.8 on Rocky Linux, recorded and drawn in all five schemes, 2026-12-28. Not tried by hand in the program yet."
+
+[[bug]]
+id = "BUG-320"
+title = "Windows: a Mosh session is offered and saved, and only Connect says that it can't open there"
+source = "A reader on Pikabu, 2026-12-28; seen again in a hand test on Windows 11"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+notes = "The editor says it as soon as Mosh is picked. A key file with a Windows path no longer stops such a session from being saved. Tests: mosh_says_at_once_that_windows_cant_open_it, a_windows_key_path_doesnt_stop_a_mosh_session. Not tried by hand yet."
