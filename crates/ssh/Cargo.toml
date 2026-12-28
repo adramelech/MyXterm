@@ -17,6 +17,8 @@ tokio = { version = "1.47", features = ["rt", "net", "io-util", "time", "sync", 
 bytes = "1.7"
 thiserror = "2"
 zeroize = "1.7"
+# Checks that the numbers of an RSA key from Xshell belong together (SESS-133). The version ssh-key uses; MIT/Apache-2.0.
+rsa = "0.10"
 # Hashed known_hosts entries (`|1|salt|hash` = HMAC-SHA1). Same versions russh uses, so no duplicates.
 hmac = "0.13"
 sha1 = "0.11"

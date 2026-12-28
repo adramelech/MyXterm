@@ -520,6 +520,15 @@ pub(crate) fn unsupported_phrase(text: &str) -> String {
     }
 }
 
+/// The key in the OpenSSH private-key file `path`. Nothing for other formats: OpenSSH can't load a PuTTY file, and a PEM
+/// file doesn't say which key it is (a `.pub` beside it proves nothing: KEY_MANAGER_R3 M2).
+pub(crate) fn openssh_key(path: &Path) -> Option<KeyInfo> {
+    let bytes = read_small_file(path, MAX_KEY_FILE_BYTES).ok()?;
+    inspect_private(&bytes)
+        .filter(|f| f.format == KeyFormat::OpenSsh)?
+        .public
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Generation
 // ---------------------------------------------------------------------------------------------------------------------
@@ -675,7 +684,18 @@ pub fn generate_key(req: &KeyGenRequest) -> Result<GeneratedKey, String> {
             "Use a passphrase of at least {MIN_PASSPHRASE_CHARS} characters, or choose no passphrase."
         ));
     }
-    let (private_path, public_path) = key_paths(&req.dir, &req.name);
+    check_target(&req.dir, &req.name)?;
+
+    // `UnwrapErr` panics only if the operating system's random source fails; that becomes an error here, not a crash.
+    let made = std::panic::catch_unwind(|| make_key(req))
+        .map_err(|_| "The system random number generator failed.".to_string())??;
+    save_key(&req.dir, &req.name, made, req.passphrase.as_ref())
+}
+
+/// What a new key file needs before anything slow starts: a plain name and no file in the way.
+fn check_target(dir: &Path, name: &str) -> Result<(), String> {
+    validate_key_name(name)?;
+    let (private_path, public_path) = key_paths(dir, name);
     for p in [&private_path, &public_path] {
         if std::fs::symlink_metadata(p).is_ok() {
             return Err(format!(
@@ -684,12 +704,31 @@ pub fn generate_key(req: &KeyGenRequest) -> Result<GeneratedKey, String> {
             ));
         }
     }
+    Ok(())
+}
 
-    // `UnwrapErr` panics only if the operating system's random source fails; that becomes an error here, not a crash.
-    let made = std::panic::catch_unwind(|| make_key(req))
-        .map_err(|_| "The system random number generator failed.".to_string())??;
-
-    ensure_dir(&req.dir).map_err(|e| format!("Could not create {}: {e}", req.dir.display()))?;
+/// Writes an unencrypted `key` as an OpenSSH key pair, encrypted with `passphrase` if there is one, and reads it back.
+/// Never overwrites a file; whatever this call created is removed on failure.
+pub(crate) fn save_key(
+    dir: &Path,
+    name: &str,
+    key: PrivateKey,
+    passphrase: Option<&Zeroizing<String>>,
+) -> Result<GeneratedKey, String> {
+    check_target(dir, name)?;
+    let made = match passphrase {
+        Some(p) => {
+            let locked =
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| encrypt(&key, p)))
+                    .map_err(|_| "The system random number generator failed.".to_string())??;
+            drop(key);
+            locked
+        }
+        None => key,
+    };
+    let (private_path, public_path) = key_paths(dir, name);
+    ensure_dir(dir).map_err(|e| format!("Could not create {}: {e}", dir.display()))?;
+    remove_leftovers(dir, std::time::SystemTime::now());
     let private_text = made
         .to_openssh(LineEnding::LF)
         .map_err(|e| format!("Could not encode the key: {e}"))?;
@@ -708,9 +747,9 @@ pub fn generate_key(req: &KeyGenRequest) -> Result<GeneratedKey, String> {
         let _ = std::fs::remove_file(&private_path);
         return Err(format!("Could not write {}: {e}", public_path.display()));
     }
-    sync_dir(&req.dir);
+    sync_dir(dir);
 
-    if let Err(e) = self_check(req, &private_path, &public_path, &info) {
+    if let Err(e) = self_check(passphrase, &private_path, &public_path, &info) {
         let _ = std::fs::remove_file(&private_path);
         let _ = std::fs::remove_file(&public_path);
         return Err(format!(
@@ -726,7 +765,7 @@ pub fn generate_key(req: &KeyGenRequest) -> Result<GeneratedKey, String> {
 }
 
 fn make_key(req: &KeyGenRequest) -> Result<PrivateKey, String> {
-    use getrandom::rand_core::{Rng, UnwrapErr};
+    use getrandom::rand_core::UnwrapErr;
     let mut rng = UnwrapErr(getrandom::SysRng);
     let data: KeypairData = match req.key_type {
         KeyType::Ed25519 => Ed25519Keypair::random(&mut rng).into(),
@@ -743,10 +782,12 @@ fn make_key(req: &KeyGenRequest) -> Result<PrivateKey, String> {
             .map_err(|e| e.to_string())?
             .into(),
     };
-    let key = PrivateKey::new(data, req.comment.as_str()).map_err(|e| e.to_string())?;
-    let Some(pass) = &req.passphrase else {
-        return Ok(key);
-    };
+    PrivateKey::new(data, req.comment.as_str()).map_err(|e| e.to_string())
+}
+
+fn encrypt(key: &PrivateKey, pass: &Zeroizing<String>) -> Result<PrivateKey, String> {
+    use getrandom::rand_core::{Rng, UnwrapErr};
+    let mut rng = UnwrapErr(getrandom::SysRng);
     let mut salt = vec![0u8; 16];
     rng.fill_bytes(&mut salt);
     key.encrypt_with(
@@ -763,7 +804,7 @@ fn make_key(req: &KeyGenRequest) -> Result<PrivateKey, String> {
 
 /// Reads both files back: the private key parses, decrypts with the passphrase (if any) and matches the public key.
 fn self_check(
-    req: &KeyGenRequest,
+    passphrase: Option<&Zeroizing<String>>,
     private_path: &Path,
     public_path: &Path,
     info: &KeyInfo,
@@ -771,7 +812,7 @@ fn self_check(
     let bytes = read_small_file(private_path, MAX_KEY_FILE_BYTES).map_err(|e| e.to_string())?;
     let key = PrivateKey::from_openssh(&*bytes).map_err(|e| e.to_string())?;
     drop(bytes);
-    let key = match &req.passphrase {
+    let key = match passphrase {
         Some(p) => {
             if !key.is_encrypted() {
                 return Err("the key is not encrypted".into());
@@ -807,9 +848,55 @@ fn ensure_dir(dir: &Path) -> io::Result<()> {
     b.create(dir)
 }
 
-/// Writes a new file: `create_new` (never replaces anything, including a symlink planted at the path), mode 0600 for a
-/// private key and 0644 for a public key on Unix, flushed to disk. A partly written file is removed.
+/// Writes a new file and never replaces anything, including a symlink planted at the path. It gets its name when it is
+/// complete and on the disk: a crash leaves no cut key under a name that is used, only a `….tmp-…` file, which the next new
+/// key removes ([`remove_leftovers`]).
 fn write_new(path: &Path, bytes: &[u8], private: bool) -> io::Result<()> {
+    let mut unique = [0u8; 8];
+    getrandom::fill(&mut unique).map_err(io::Error::other)?;
+    let mut temp = path.as_os_str().to_owned();
+    temp.push(format!(".tmp-{}", data_encoding::HEXLOWER.encode(&unique)));
+    let temp = PathBuf::from(temp);
+    create_new(&temp, bytes, private)?;
+    let named = match std::fs::hard_link(&temp, path) {
+        // No hard links here (exFAT, some network shares): written in place. A rename could replace a file that
+        // appeared meanwhile.
+        Err(e) if e.kind() != io::ErrorKind::AlreadyExists => create_new(path, bytes, private),
+        named => named,
+    };
+    let _ = std::fs::remove_file(&temp);
+    named
+}
+
+/// Removes what [`write_new`] left in `dir` when the computer or the program stopped in the middle of it: a whole or a
+/// cut private key that nobody knows of. Only plain files with exactly such a name, and none from the last hour: another
+/// MyXterm may be writing it.
+fn remove_leftovers(dir: &Path, now: std::time::SystemTime) {
+    let ours = |name: &str| {
+        name.rsplit_once(".tmp-").is_some_and(|(key, unique)| {
+            let key = key.strip_suffix(".pub").unwrap_or(key);
+            let hex = |b: u8| b.is_ascii_digit() || (b'a'..=b'f').contains(&b);
+            unique.len() == 16 && unique.bytes().all(hex) && validate_key_name(key).is_ok()
+        })
+    };
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        if !e.file_name().to_str().is_some_and(ours) {
+            continue;
+        }
+        // Of the entry itself: a link is no plain file.
+        let old = e.metadata().is_ok_and(|m| {
+            let age = m.modified().ok().and_then(|t| now.duration_since(t).ok());
+            m.is_file() && age.is_some_and(|a| a.as_secs() > 3600)
+        });
+        if old {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+}
+
+/// A new file that must not exist: mode 0600 for a private key and 0644 for a public key on Unix (on Windows it has the
+/// rights of its folder), flushed to disk. A partly written file is removed.
+fn create_new(path: &Path, bytes: &[u8], private: bool) -> io::Result<()> {
     let mut opts = std::fs::OpenOptions::new();
     opts.write(true).create_new(true);
     #[cfg(unix)]
@@ -840,6 +927,72 @@ fn sync_dir(dir: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A key file gets its name when it is complete. What is in the way stays, and no temporary file is left.
+    #[test]
+    fn a_new_file_appears_whole_or_not_at_all() {
+        let d = std::env::temp_dir().join(format!("myxterm-write-new-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let path = d.join("k");
+        write_new(&path, b"key", true).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"key");
+        let again = write_new(&path, b"other", true).unwrap_err();
+        assert_eq!(again.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read(&path).unwrap(), b"key");
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 1);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::{MetadataExt, symlink};
+            let meta = std::fs::metadata(&path).unwrap();
+            assert_eq!((meta.mode() & 0o777, meta.nlink()), (0o600, 1));
+            symlink(d.join("nowhere"), d.join("planted")).unwrap();
+            assert!(write_new(&d.join("planted"), b"key", true).is_err());
+            assert!(!d.join("nowhere").exists());
+        }
+        std::fs::remove_dir_all(&d).unwrap();
+        // Never written under the final name: a crash would leave a cut key there.
+        let code = include_str!("keys.rs");
+        let body = code.split("fn write_new(").nth(1).unwrap();
+        let body = body.split("\nfn ").next().unwrap();
+        let (temp, named) = (
+            body.find("create_new(&temp"),
+            body.find("hard_link(&temp, path)"),
+        );
+        assert!(temp.unwrap() < named.unwrap());
+    }
+
+    #[test]
+    fn what_a_crash_left_is_removed_and_nothing_else() {
+        let d = std::env::temp_dir().join(format!("myxterm-leftovers-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let ours = ["lab.tmp-0123456789abcdef", "lab.pub.tmp-0123456789abcdef"];
+        let others = [
+            "lab",
+            "lab.tmp-0123456789abcde",
+            "lab.tmp-0123456789ABCDEF",
+            "known_hosts.tmp-0123456789abcdef",
+            ".x.tmp-0123456789abcdef",
+        ];
+        for name in ours.iter().chain(&others) {
+            std::fs::write(d.join(name), "x").unwrap();
+        }
+        let names = || {
+            let all = std::fs::read_dir(&d).unwrap();
+            let mut all: Vec<_> = all.map(|e| e.unwrap().file_name()).collect();
+            all.sort();
+            all
+        };
+        let now = std::time::SystemTime::now();
+        remove_leftovers(&d, now);
+        assert_eq!(names().len(), 7, "one that is being written stays");
+        remove_leftovers(&d, now + std::time::Duration::from_secs(4000));
+        let mut kept = others.map(std::ffi::OsString::from);
+        kept.sort();
+        assert_eq!(names(), kept);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     fn req(dir: &Path, t: KeyType, pass: Option<&str>) -> KeyGenRequest {
         KeyGenRequest {
