@@ -91,11 +91,11 @@
         <h3 id="numbers">功能状态统计</h3>
         <p>每个功能都带着验收标准记录在 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> 中。每次构建网站时，都会从该文件重新统计这些数字。</p>
         <dl class="facts">
-          <dt>已跟踪的功能</dt><dd><data class="fcount" value="total">272</data></dd>
-          <dt>已实现</dt><dd><data class="fcount" value="implemented">41</data></dd>
+          <dt>已跟踪的功能</dt><dd><data class="fcount" value="total">297</data></dd>
+          <dt>已实现</dt><dd><data class="fcount" value="implemented">45</data></dd>
           <dt>部分完成</dt><dd><data class="fcount" value="partial">141</data>（已能使用，但尚未满足其规格中的全部要求）</dd>
           <dt>进行中</dt><dd><data class="fcount" value="in_progress">13</data></dd>
-          <dt>计划中</dt><dd><data class="fcount" value="planned">77</data></dd>
+          <dt>计划中</dt><dd><data class="fcount" value="planned">98</data></dd>
           <dt>已验证</dt><dd><data class="fcount" value="verified">0</data>（已实现，且在该功能适用的每个系统上测试均通过）</dd>
         </dl>
         <p><a href="/zh-cn/docs/features">按 ID 查看功能状态</a></p>
@@ -105,6 +105,7 @@
         <h2 id="next">1.0 之后有什么</h2>
         <p>大家报告的缺陷优先于新功能。之后我们计划做这些，均没有日期。</p>
         <ol>
+          <li><strong>Windows 上的 Unix 工具和 Mosh，无需 WSL</strong> <span class="st st-planned">计划中</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>：随 MyXterm 一起提供的本地 shell，带有 grep、sed、awk、ssh-keygen 等工具；Mosh 会话也不需要再安装别的程序</li>
           <li><strong>会话录制与回放</strong> <span class="st st-planned">计划中</span> <span class="id">REC-001</span></li>
           <li><strong>应用锁</strong> <span class="st st-planned">计划中</span> <span class="id">APP-110</span>：闲置一段时间后隐藏窗口，用系统登录解锁，期间会话照常运行</li>
           <li><strong>不带独立窗口的 Windows 版 X 服务器</strong> <span class="st st-partial">部分完成</span> <span class="id">SSH-018</span>：目前的 X 服务器是实验性的，会让服务器上的程序看到你的整个屏幕，因此只适用于你信任的服务器；下一个版本的目标是消除这一点</li>
@@ -136,22 +137,43 @@
         <ul>
           <li>FIDO2 安全密钥 <span class="st st-planned">计划中</span> <span class="id">SSH-007</span> 和智能卡 <span class="st st-planned">计划中</span> <span class="id">SSH-105</span></li>
           <li>内置 SSH 引擎中的 Kerberos <span class="st st-planned">计划中</span> <span class="id">SSH-110</span></li>
+          <li>通过二维码添加一次性验证码，以及基于计数器的验证码 <span class="st st-planned">计划中</span> <span class="id">OTP-002</span></li>
           <li>用于保存密码的加密文件，作为钥匙串之外的选择 <span class="st st-partial">部分完成</span> <span class="id">VAULT-002</span></li>
         </ul>
         <h3>远程桌面</h3>
         <ul>
+          <li>通过已保存的 SSH 会话打开 RDP 和 VNC 标签页，无需手动启动隧道 <span class="st st-planned">计划中</span> <span class="id">PROTO-113</span></li>
           <li>Apple Remote Desktop（屏幕共享）会话 <span class="st st-planned">计划中</span> <span class="id">PROTO-109</span></li>
+          <li>VNC：共享剪贴板、原始大小和缩放 <span class="st st-planned">计划中</span> <span class="id">PROTO-114</span></li>
           <li>RDP 的更多功能：麦克风和打印机（声音和共享文件夹已在 1.0.0 中） <span class="st st-partial">部分完成</span> <span class="id">PROTO-107</span></li>
+        </ul>
+        <h3>标签页和终端</h3>
+        <ul>
+          <li>标签页分组、固定标签页和纵向标签页列表 <span class="st st-planned">计划中</span> <span class="id">APP-126</span></li>
+          <li>会话正常结束后自动关闭标签页，默认关闭此功能 <span class="st st-planned">计划中</span> <span class="id">SESS-138</span></li>
+          <li>把命令和它的输出一起复制 <span class="st st-planned">计划中</span> <span class="id">TERM-148</span></li>
+          <li>GNU Screen：列出主机上的会话并打开其中一个 <span class="st st-planned">计划中</span> <span class="id">TERM-149</span></li>
+          <li>希伯来语和阿拉伯语文本从右到左显示 <span class="st st-planned">计划中</span> <span class="id">TERM-150</span></li>
+          <li>把浏览器中的登录结果交回服务器上的命令 <span class="st st-planned">计划中</span> <span class="id">SSH-113</span></li>
+          <li>将终端文本中的地址作为新会话打开 <span class="st st-planned">计划中</span> <span class="id">TERM-151</span></li>
+          <li>系统托盘或菜单栏图标，以及显示和隐藏窗口的快捷键 <span class="st st-planned">计划中</span> <span class="id">APP-107</span></li>
+          <li>会话和文件夹的笔记，可直接运行其中的命令 <span class="st st-planned">计划中</span> <span class="id">AUTO-106</span></li>
         </ul>
         <h3>更多协议和文件传输</h3>
         <ul>
+          <li>在 Commander 中用 F3 查看、用 F4 编辑文件 <span class="st st-planned">计划中</span> <span class="id">SFTP-111</span></li>
+          <li>在 Commander 中并排打开两台服务器 <span class="st st-planned">计划中</span> <span class="id">SFTP-112</span></li>
           <li>SCP 作为常规选项，而不只是没有 SFTP 的设备上的备用方案 <span class="st st-partial">部分完成</span> <span class="id">SFTP-002</span></li>
           <li>WebDAV <span class="st st-planned">计划中</span> <span class="id">PROTO-110</span></li>
           <li>WinRM（PowerShell 远程处理） <span class="st st-planned">计划中</span> <span class="id">PROTO-111</span></li>
+          <li>Eternal Terminal 会话 <span class="st st-planned">计划中</span> <span class="id">PROTO-115</span></li>
+          <li>预览 PDF 和 Markdown 文件 <span class="st st-planned">计划中</span> <span class="id">SFTP-113</span></li>
+          <li>通过 WebDAV 或 S3 存储同步 <span class="st st-planned">计划中</span> <span class="id">SYNC-002</span></li>
         </ul>
         <h3>容器和虚拟化</h3>
         <ul>
           <li>Hyper-V 和 VMware <span class="st st-in_progress">进行中</span> <span class="id">VIRT-001</span></li>
+          <li>Docker 镜像、卷、网络和 Compose 项目 <span class="st st-planned">计划中</span> <span class="id">CONT-002</span></li>
         </ul>
         <h3>数据库</h3>
         <ul>
@@ -161,6 +183,9 @@
         <ul>
           <li>更多网络工具：MTR、TLS 检查、子网计算器和 DNS 记录（目前已有 ping、traceroute、DNS 查询、端口检测和 Wake-on-LAN） <span class="st st-partial">部分完成</span> <span class="id">TOOL-001</span></li>
           <li>内置编辑器和差异视图 <span class="st st-planned">计划中</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
+          <li>监控面板：在一个页面上查看多台主机及其历史数据 <span class="st st-planned">计划中</span> <span class="id">MON-002</span></li>
+          <li>主机进程：列出、排序、结束或调整优先级 <span class="st st-planned">计划中</span> <span class="id">MON-003</span></li>
+          <li>主机显卡：负载、显存和温度（NVIDIA） <span class="st st-planned">计划中</span> <span class="id">MON-004</span></li>
         </ul>
         <h3>可扩展性</h3>
         <ul>
@@ -390,7 +415,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated" data-content="35557d061ace">最后更新于 <time datetime="2026-12-28">2026-12-28</time></p>
+      <p class="updated footer-updated" data-content="326887813890">最后更新于 <time datetime="2026-12-28">2026-12-28</time></p>
     </div>
   </footer>
 </body>

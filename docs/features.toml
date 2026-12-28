@@ -2575,7 +2575,7 @@ acceptance = '''
 Regression requirements: REG-032, REG-055
 '''
 wave = 2
-notes = "crates/vault CredentialStore (DES-005 B1/B3): one keychain item per credential holds a versioned record (kind, username, host scope, secret); credentials.toml is a non-authoritative index, deny_unknown_fields, atomic + .bak, 0600. add/rotate/rename/update/delete with keychain-first rollback; release_for_host checks the keychain scope; in-memory rejected mark. askpass broker (Unix). Release at connect (2026-11-27, built-in engine only): UiBroker releases a keychain-stored password at most once per connection, only at the target hop's client-generated password prompt, first attempt, known host key, matching host/port/user and inside the keychain scope; never to jump hops or keyboard-interactive; external sources (1Password/Bitwarden/KeePassXC) are not fetched at sign-in (VAULT_102_R1) and say so; require_presence = an in-pane Send/Type-instead confirmation; a rejected release is marked rejected (process-wide in the app, cleared on rotate) and never re-sent, then the manual card follows. The credential's user name fills an empty session user before connecting. Release-gate tests with MemoryStore + canary secrets (jump hop, kbd, scope mismatch, other user, external, once per connection, rejected). Not yet: per-user overrides for shared sessions, reference counts on delete, the 100-session fixture, Touch ID gate, system-ssh (askpass) release. 2026-11-28 \"Remember this password\" for SSH, FTP and Telnet (VAULT_R1 §5): vault::remember (offer rules, never ticked by default incl. PROD; Held secret stored only after success via CredentialStore::remember = new credential scoped to exactly one host, label user@host); keychain record v3 carries the per-credential \"may be sent unencrypted\" flag (index hint must agree); CredentialStore::release_to(Destination{host, encrypted, prod}) refuses unencrypted channels without the flag + explicit host, any unencrypted channel to PROD, and any-host credentials to PROD. SSH built-in engine: checkbox on the password card and on keyboard-interactive cards with one no-echo question (first question of the attempt); stored after that hop's Authenticated phase, wiped on rejection/cancel/failure or when a second question follows (OTP never stored); Request::Remembered -> the app assigns the credential to the saved session in one sessions-file write, pane note on success/failure. Release rule changed with it: each hop only its own credential (jump hosts: the credential of that jump host's own saved session, matched on host/port/user; the target's never to a jump hop), and a keyboard-interactive round that is the attempt's first question with exactly one no-echo question may be answered with the hop's own stored password (once per hop per connection; a failure after further answers is ambiguous and not marked). FTP/FTPS: files::ftp_signin (offer, held-until-login, plain FTP only with the explicit unencrypted tick, never PROD, rejected stored password marked and never retried) - no FTP UI in the app yet. Telnet/serial: editor credential picker, \"Send saved password\" strip button + Cmd+Alt+P / Ctrl+Shift+F8, one release per press, only for a flagged credential scoped to the host (serial: device name), never on PROD, never on a matched prompt. VNC (system viewer): no checkbox, editor says why. Credentials tab: \"May be sent unencrypted\" checkbox (off), UNENCRYPTED OK plate, two-click toggle; Linux probe shows \"no keyring service; install gnome-keyring or KeePassXC Secret Service...\" (never a file). CI: Linux job runs the real Secret Service tests in dbus-run-session with an unlocked throw-away gnome-keyring plus the no-bus message test; Windows job runs the real Credential Manager tests. Tests: vault remember/v3/PROD unit tests, 13 new sshterm engine tests (one old gate test replaced) against the in-process russh server (password + kbd remember, rejected/failed never stored, second kbd question never stored, jump hop own credential + remember, PROD any-host), 6 FTP sign-in tests against the mock server plus the offer unit test, app tests (assign by id + on-disk canary scan, Telnet never auto-sends source test, unticked default). Not verified: the cards and buttons visually, Linux/Windows runtime outside CI. 2026-11-30 system OpenSSH parity (macOS/Linux, REMEMBER_PW_R2): the pane's ssh runs with SSH_ASKPASS=<MyXterm> + SSH_ASKPASS_REQUIRE=force; the helper sends each prompt to the pane's askpass Listener (0700 dir, 0600 socket, token + peer uid + parent pid) and asks in ssh's own terminal itself for anything not answered (host keys, passphrases, kbd/2FA, jump hops). sshterm::system answers the target's exact `user@host's password:` prompt: the saved credential once (ssh -G resolved host/user; no host-key question seen, known_hosts unchanged since connect, StrictHostKeyChecking yes/ask; vault release_to with PROD), else the in-pane card with Remember (never ticked); stored only after `ssh -O check` shows this pane's ControlMaster; a second prompt marks a released password rejected; an unfinished release asks first next time; any other question after the answer = not stored. Credentials page shows REJECTED; Change secret clears it. Merge with main: proxy, RDP and Run-on-N releases now state their destination (proxy = unencrypted: flag + exact host + never PROD; RDP/Run-on-N pass PROD). Tests: askpass Listener/helper fallback unit tests, 10 sshterm::system tests incl. an end-to-end socket test, app test for the askpass variables. Not verified: against a real sshd with system OpenSSH on screen; Windows system ssh keeps typing in the terminal (no askpass there). 2026-12-05 update a refused saved password in place: when a session's stored login password is refused, the next password card (SSH built-in and system OpenSSH askpass, RDP sign-in card) says 'The saved password for <user> was refused. Type the new password.' and offers 'Update the saved password', ticked by default (unticked on PROD); after a successful sign-in only, the SAME credential id gets the new secret (vault::remember::replace_password -> CredentialStore::rotate), its rejected mark is cleared and the card shows 'Saved password updated'; a failed sign-in or an unticked box stores nothing, no new credential is ever created for it, password-manager (external) credentials are never written, and a shared credential says 'used by N sessions'. Quick path: 'Change saved password...' in the tab menu (key P; Copy rows fold into a 'Copy >' section to stay within 12 rows) and the session tree menu, only for a saved session with a stored login password; it opens the editor's two masked SecureInput fields (shared password_change.rs) in a small sheet and rotates the same credential. Telnet/serial use this path (no sign-in card). Tests: vault remember (replace in place, nothing else touched, texts/default tick), sshterm broker (updated in place after sign-in; failed sign-in/unticked = nothing; marked-earlier + PROD unticked), sshterm system (update after askpass sign-in; wrong new password never stored), rdp_view (update replaces the refused credential), tab_menu visibility, sheet Tab order. Not verified on screen; Windows/Linux only through CI."
+notes = "crates/vault CredentialStore (DES-005 B1/B3): one keychain item per credential holds a versioned record (kind, username, host scope, secret); credentials.toml is a non-authoritative index, deny_unknown_fields, atomic + .bak, 0600. add/rotate/rename/update/delete with keychain-first rollback; release_for_host checks the keychain scope; in-memory rejected mark. askpass broker (Unix). Release at connect (2026-11-27, built-in engine only): UiBroker releases a keychain-stored password at most once per connection, only at the target hop's client-generated password prompt, first attempt, known host key, matching host/port/user and inside the keychain scope; never to jump hops or keyboard-interactive; external sources (1Password/Bitwarden/KeePassXC) are not fetched at sign-in (VAULT_102_R1) and say so; require_presence = an in-pane Send/Type-instead confirmation; a rejected release is marked rejected (process-wide in the app, cleared on rotate) and never re-sent, then the manual card follows. The credential's user name fills an empty session user before connecting. Release-gate tests with MemoryStore + canary secrets (jump hop, kbd, scope mismatch, other user, external, once per connection, rejected). Not yet: per-user overrides for shared sessions, reference counts on delete, the 100-session fixture, Touch ID gate, system-ssh (askpass) release. 2026-11-28 \"Remember this password\" for SSH, FTP and Telnet (VAULT_R1 §5): vault::remember (offer rules, never ticked by default incl. PROD; Held secret stored only after success via CredentialStore::remember = new credential scoped to exactly one host, label user@host); keychain record v3 carries the per-credential \"may be sent unencrypted\" flag (index hint must agree); CredentialStore::release_to(Destination{host, encrypted, prod}) refuses unencrypted channels without the flag + explicit host, any unencrypted channel to PROD, and any-host credentials to PROD. SSH built-in engine: checkbox on the password card and on keyboard-interactive cards with one no-echo question (first question of the attempt); stored after that hop's Authenticated phase, wiped on rejection/cancel/failure or when a second question follows (OTP never stored); Request::Remembered -> the app assigns the credential to the saved session in one sessions-file write, pane note on success/failure. Release rule changed with it: each hop only its own credential (jump hosts: the credential of that jump host's own saved session, matched on host/port/user; the target's never to a jump hop), and a keyboard-interactive round that is the attempt's first question with exactly one no-echo question may be answered with the hop's own stored password (once per hop per connection; a failure after further answers is ambiguous and not marked). FTP/FTPS: files::ftp_signin (offer, held-until-login, plain FTP only with the explicit unencrypted tick, never PROD, rejected stored password marked and never retried) - no FTP UI in the app yet. Telnet/serial: editor credential picker, \"Send saved password\" strip button + Cmd+Alt+P / Ctrl+Shift+F8, one release per press, only for a flagged credential scoped to the host (serial: device name), never on PROD, never on a matched prompt. VNC (system viewer): no checkbox, editor says why. Credentials tab: \"May be sent unencrypted\" checkbox (off), UNENCRYPTED OK plate, two-click toggle; Linux probe shows \"no keyring service; install gnome-keyring or KeePassXC Secret Service...\" (never a file). CI: Linux job runs the real Secret Service tests in dbus-run-session with an unlocked throw-away gnome-keyring plus the no-bus message test; Windows job runs the real Credential Manager tests. Tests: vault remember/v3/PROD unit tests, 13 new sshterm engine tests (one old gate test replaced) against the in-process russh server (password + kbd remember, rejected/failed never stored, second kbd question never stored, jump hop own credential + remember, PROD any-host), 6 FTP sign-in tests against the mock server plus the offer unit test, app tests (assign by id + on-disk canary scan, Telnet never auto-sends source test, unticked default). Not verified: the cards and buttons visually, Linux/Windows runtime outside CI. 2026-11-30 system OpenSSH parity (macOS/Linux, REMEMBER_PW_R2): the pane's ssh runs with SSH_ASKPASS=<MyXterm> + SSH_ASKPASS_REQUIRE=force; the helper sends each prompt to the pane's askpass Listener (0700 dir, 0600 socket, token + peer uid + parent pid) and asks in ssh's own terminal itself for anything not answered (host keys, passphrases, kbd/2FA, jump hops). sshterm::system answers the target's exact `user@host's password:` prompt: the saved credential once (ssh -G resolved host/user; no host-key question seen, known_hosts unchanged since connect, StrictHostKeyChecking yes/ask; vault release_to with PROD), else the in-pane card with Remember (never ticked); stored only after `ssh -O check` shows this pane's ControlMaster; a second prompt marks a released password rejected; an unfinished release asks first next time; any other question after the answer = not stored. Credentials page shows REJECTED; Change secret clears it. Merge with main: proxy, RDP and Run-on-N releases now state their destination (proxy = unencrypted: flag + exact host + never PROD; RDP/Run-on-N pass PROD). Tests: askpass Listener/helper fallback unit tests, 10 sshterm::system tests incl. an end-to-end socket test, app test for the askpass variables. Not verified: against a real sshd with system OpenSSH on screen; Windows system ssh keeps typing in the terminal (no askpass there). 2026-12-05 update a refused saved password in place: when a session's stored login password is refused, the next password card (SSH built-in and system OpenSSH askpass, RDP sign-in card) says 'The saved password for <user> was refused. Type the new password.' and offers 'Update the saved password', ticked by default (unticked on PROD); after a successful sign-in only, the SAME credential id gets the new secret (vault::remember::replace_password -> CredentialStore::rotate), its rejected mark is cleared and the card shows 'Saved password updated'; a failed sign-in or an unticked box stores nothing, no new credential is ever created for it, password-manager (external) credentials are never written, and a shared credential says 'used by N sessions'. Quick path: 'Change saved password...' in the tab menu (key P; Copy rows fold into a 'Copy >' section to stay within 12 rows) and the session tree menu, only for a saved session with a stored login password; it opens the editor's two masked SecureInput fields (shared password_change.rs) in a small sheet and rotates the same credential. Telnet/serial use this path (no sign-in card). Tests: vault remember (replace in place, nothing else touched, texts/default tick), sshterm broker (updated in place after sign-in; failed sign-in/unticked = nothing; marked-earlier + PROD unticked), sshterm system (update after askpass sign-in; wrong new password never stored), rdp_view (update replaces the refused credential), tab_menu visibility, sheet Tab order. Not verified on screen; Windows/Linux only through CI. | 2026-12-27: \"Sign in with\" and the proxy password in the session editor are a searchable list of every saved login, by its name, instead of buttons for the first 12 (test: session_editor a_login_is_chosen_from_a_list_of_all)."
 
 [[feature]]
 id = "XFER-101"
@@ -3572,6 +3572,21 @@ acceptance = '''
 notes = "2026-12-19: implemented (review docs/reviews/ui/FABLE_TINT_ICONS_2026-12-19.md, local; B-M1..B-M8 applied, B-S9 list picker with an icon column, B-S10 bounded look table shared with TERM-128, B-S13/14 duplicate, import and Hosts/palette carry the icon; MobaXterm icon numbers not mapped, no OS logos, no tab icons). Glyphs drawn for the project; contact sheet checked at 16 and 32 px on the dark, light and HC row planes in a browser (CSS mask, same alpha-mask rendering as GPUI), not in the app. Tests: sessions icon::tests, look::tests::odd_icon_values_*, tests::session_icons_*, folder_icons_*, clearing_an_empty_folders_icon_keeps_the_folder; desktop session_icons::tests (embedded, filled/stroked, protocol mark, search words, 3:1), session_editor the_icon_is_picked_from_the_keyboard_and_saved / an_unknown_icon_is_kept_on_save, sidebar_tree icons_are_changed_from_the_tree_menu (throw-away profile). Not checked by hand: the rendered tree, picker and cards on macOS, Windows and Linux at 100 and 150 %."
 
 [[feature]]
+id = "SESS-124"
+name = "Folder choice in the session window: a searchable list of all folders, preset from the highlight in the tree"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User request, 2026-12-24"
+acceptance = '''
+1. The button beside the Folder field (or Down in the field) opens a list of all folders with a search and "No folder". A new folder is typed as a path (DC-East/Firewalls). [all]
+2. New session starts with the highlighted folder, or the folder of the highlighted session; "New session here" keeps the folder it was opened for. An existing session shows its own. A new session saved into a collapsed folder is in sight. [all]
+3. Enter picks, Esc closes only the list, and the keyboard returns to the button. [all]
+'''
+notes = "Replaces the buttons of the first 12 folders. Tests: session_editor the_folder_is_chosen_from_a_list_or_typed, workspace a_new_session_goes_to_the_highlighted_folder."
+
+[[feature]]
 id = "PROTO-105"
 name = "RDP display handling: dynamic resolution on resize, DPI scaling, \"use all monitors\" / selected monitors, full-screen per monitor"
 area = "protocols"
@@ -3763,6 +3778,313 @@ status = "planned"
 test_status = "none"
 source = "ROADMAP.md (2026-12-07)"
 notes = "Planned, no date. HTTPS by default; credentials only from the OS keychain or the opt-in vault."
+
+[[feature]]
+id = "PROTO-112"
+name = "Mosh that comes with MyXterm: a Mosh session opens on Windows without WSL, and on macOS and Linux without installing mosh"
+area = "protocols"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "Owner 2026-12-28; user request (Pikabu)"
+notes = "Replaces the hint of PROTO-002 on Windows. The client is a separate program beside MyXterm, or our own code; licence and sources go with it (GPL parts never linked in). To decide by a prototype and an ADR: a Rust or Go client that speaks Mosh's protocol, or a build of the original."
+acceptance = '''
+1. On Windows a Mosh session opens in a tab with nothing else installed; the server only needs mosh-server. [Windows]
+2. It keeps running through a change of network and through sleep; checked against the original mosh-server. [all]
+3. The first sign-in uses MyXterm's own SSH engine: same host-key check, same sign-in card, and any key path Windows allows. [all]
+4. The program that is started is the one that came with MyXterm, checked by its SHA-256. [all]
+'''
+
+[[feature]]
+id = "TOOL-105"
+name = "Unix tools on Windows: a local shell with grep, sed, awk, find, tar, ssh-keygen and more, without WSL"
+area = "toolbox"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "Owner 2026-12-28; user requests (Pikabu); MobaXterm local terminal"
+notes = "Amends the earlier decision not to ship a Unix userland. No Cygwin: native Windows builds under permissive licences first, GPL tools only as separate programs with licence and sources. Tools lie in a folder of their own and are added to PATH of that shell only, never of the system. To decide: which set, which shell, size, antivirus check before a release."
+acceptance = '''
+1. 'Unix shell' is in the list of local shells on Windows and opens with nothing else installed. [Windows]
+2. grep, sed, awk, find, xargs, tar, diff, less, ssh, scp and ssh-keygen work in it, with pipes, UTF-8 and Windows paths. [Windows]
+3. The system's PATH and other shells stay as they were. [Windows]
+4. Every tool is listed with version, licence and source; the files are checked by SHA-256. [Windows]
+'''
+
+[[feature]]
+id = "PROTO-113"
+name = "RDP and VNC tabs through a saved SSH session (jump host), with no tunnel to start by hand"
+area = "protocols"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "GitHub issue #521"
+notes = "Today an RDP session with an SSH session in front opens in the system client. Built-in SSH engine only; the stream goes straight to the tab, no local port."
+acceptance = '''
+1. An RDP session that names an SSH session opens in a tab through it; the identity strip shows both. [all]
+2. The SSH sign-in, one-time codes included, is asked on a card in that tab; no local port is opened. [all]
+3. The same for VNC. [all]
+'''
+
+[[feature]]
+id = "SFTP-111"
+name = "View (F3) and edit (F4) in Commander"
+area = "files"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "Found in testing 2026-12-28"
+notes = "The Files panel has both; accounts that may only use SFTP open in Commander, so they have no editor today."
+acceptance = '''
+1. F3 shows and F4 edits the selected file on either side, with the limits and checks of the Files panel. [all]
+'''
+
+[[feature]]
+id = "SFTP-112"
+name = "Two servers side by side: a different host in each half of Commander, files copied between them"
+area = "files"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "docs/research 2026-12-25; WinSCP tracker #365"
+notes = "The bytes pass through this computer; nothing is written to its disk."
+acceptance = '''
+1. Each half can hold this computer or any saved host; the identity of each half is always in sight. [all]
+2. Copying from host to host has progress, cancel and the same overwrite questions. [all]
+'''
+
+[[feature]]
+id = "APP-126"
+name = "Tab groups, pinned tabs and a vertical list of tabs"
+area = "app"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "docs/research 2026-12-25; GitHub discussion #464"
+notes = "Kitty, iTerm2 and Warp have them. A pinned tab opens at start and stays in front."
+acceptance = '''
+1. Tabs can be pinned and put into named groups that fold; a workspace keeps both. [all]
+2. The tabs can stand as a list at the side. [all]
+'''
+
+[[feature]]
+id = "SESS-138"
+name = "Close a tab by itself when its session ends normally (setting, off by default)"
+area = "sessions"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "GitHub discussion #464"
+notes = "Never after an error or a lost connection, so that the message stays readable."
+acceptance = '''
+1. With the setting on, a tab whose shell ended with exit closes; one that failed or was cut off stays. [all]
+'''
+
+[[feature]]
+id = "TERM-148"
+name = "Copy a command together with its output"
+area = "terminal"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "docs/research 2026-12-25 (OxideTerm)"
+notes = "Needs shell marks (OSC 133), like the copy of the last output today."
+acceptance = '''
+1. One menu entry copies the command line and what it printed. [all]
+'''
+
+[[feature]]
+id = "TERM-149"
+name = "GNU Screen: list the sessions of a host and open one in a tab"
+area = "terminal"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "User request (Lemmy)"
+notes = "Screen has no control mode, so its windows stay inside one tab, unlike tmux."
+acceptance = '''
+1. The screen sessions of a host are listed and one opens in a tab; after a reconnect the tab opens the same one again, never by itself for PROD. [all]
+'''
+
+[[feature]]
+id = "TERM-150"
+name = "Text from right to left in the terminal (Hebrew, Arabic)"
+area = "terminal"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "docs/research 2026-12-25 (Oryxis; Ghostty #1442)"
+notes = "Display only; the bytes and the cursor logic of programs stay untouched."
+acceptance = '''
+1. Hebrew and Arabic lines are readable, with numbers and Latin words in place; selecting and copying gives the original order. [all]
+'''
+
+[[feature]]
+id = "SSH-113"
+name = "Bring a sign-in in the browser back to a command on the server (aws sso login and the like)"
+area = "ssh"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "docs/research 2026-12-25 (Oryxis)"
+notes = "A one-time forward of the port that the command waits on, offered, never set up without a press."
+acceptance = '''
+1. When a program on the host waits for a browser on a local port, MyXterm offers to forward that port and closes it afterwards. [all]
+'''
+
+[[feature]]
+id = "MON-002"
+name = "Monitoring board: many hosts on one page, with history"
+area = "monitoring"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Built on the collectors of MON-001. Loads start with the page and stop with it: nothing is polled in the background unasked."
+acceptance = '''
+1. Hosts of a folder stand side by side with processor, memory, disk and network, and the last hours as a line. [all]
+2. A host that stops answering is marked and never holds up the others. [all]
+'''
+
+[[feature]]
+id = "MON-003"
+name = "Processes of a host: list, sort, end or renice one"
+area = "monitoring"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Structured arguments only; PROD asks with the host and the name of the process."
+acceptance = '''
+1. The processes of an SSH host are listed and sorted; ending one asks first and names host, process and number. [all]
+'''
+
+[[feature]]
+id = "MON-004"
+name = "Graphics cards of a host: load, memory and temperature (NVIDIA)"
+area = "monitoring"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "nvidia-smi over the monitor channel of MON-001; shown only where the host has it."
+acceptance = '''
+1. A host with NVIDIA cards shows each card with load, memory and temperature; other hosts show nothing. [all]
+'''
+
+[[feature]]
+id = "CONT-002"
+name = "Docker images, volumes, networks and Compose projects"
+area = "containers"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Beside the containers of CONT-001. Everything that deletes asks first and names the host."
+acceptance = '''
+1. Images, volumes, networks and Compose projects of an SSH host are listed; a project can be started and stopped. [all]
+'''
+
+[[feature]]
+id = "SYNC-002"
+name = "Sync through WebDAV or S3 storage, without a folder on this computer"
+area = "sessions"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Same encrypted data and rules as SYNC-001: the storage sees only encrypted files. Security review before release."
+acceptance = '''
+1. Two computers sync through a WebDAV server or an S3 bucket the user chooses; the storage never sees a session in clear text. [all]
+'''
+
+[[feature]]
+id = "SFTP-113"
+name = "Preview of PDF and Markdown files"
+area = "sftp"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Remote files are untrusted: the PDF reader runs with limits and outside the main program."
+acceptance = '''
+1. F3 opens a PDF page by page and a Markdown file as formatted text; a broken file gives a message, not a crash. [all]
+'''
+
+[[feature]]
+id = "PROTO-114"
+name = "VNC: shared clipboard, real size and zoom"
+area = "protocols"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "both"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2; user requests (Habr)"
+notes = "Today only typing the clipboard as keys. The clipboard follows the choice of the session, off for PROD."
+acceptance = '''
+1. Text copied on one side can be pasted on the other when the session allows it. [all]
+2. The picture can be shown at its real size, moved and zoomed. [all]
+'''
+
+[[feature]]
+id = "PROTO-115"
+name = "Eternal Terminal sessions"
+area = "protocols"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "For hosts that run etserver already. Own client or a separate program, decided together with PROTO-112."
+acceptance = '''
+1. A session opens to a host with etserver and survives a change of network. [all]
+'''
+
+[[feature]]
+id = "OTP-002"
+name = "One-time codes: add by a QR code, and counter-based codes"
+area = "vault"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Extends OTP-001. The picture is read on this computer and not kept."
+acceptance = '''
+1. A picture with a QR code sets up the code of a host. [all]
+2. Counter-based codes (HOTP, RFC 4226) work like the time-based ones. [all]
+'''
+
+[[feature]]
+id = "TERM-151"
+name = "Open an address in the terminal text as a new session"
+area = "terminal"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
+notes = "Only by a press with the modifier key, and always through the quick connection card: remote text never connects by itself."
+acceptance = '''
+1. An IP address or host:port in the text offers SSH, Telnet, web page and ping. [all]
+'''
 
 [[feature]]
 id = "CONT-001"
@@ -4096,6 +4418,24 @@ acceptance = '''
 2. While filtering, matches in a folded group show. A row that is folded away isn't selected any more. [all]
 '''
 notes = "Tests: session_tree folded_groups_show_only_their_header, sidebar_tree groups_fold_and_stay_folded."
+
+[[feature]]
+id = "SESS-136"
+name = "A handle on the inner edge of the session list and of the Files panel: drag, snap closed, arrow; the Files panel's width is the user's"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User wish 2026-12-26"
+acceptance = '''
+1. A strip of 8 px with an arrow is on the inner edge of the session list (left or right) and of the Files panel, also in windows of their own. [all]
+2. Dragging it sets the width, which is kept across restarts (settings.toml `sidebar_width`, `files_width`; without them the widths are as before). [all]
+3. Dragged below half of the least width the panel closes when the button comes up; the width before that drag comes back when it is opened. Closed, only the arrow at the edge takes the mouse (a click, or a drag that opens the panel); beside it, text selection and the terminal's scroll bar reach the edge. [all]
+4. A click on the arrow is the same act as the menu entry and the shortcut, which its tooltip shows. [all]
+5. The mouse on the handle never takes the keyboard. The arrow takes the mouse in 24 x 24 px, a closed panel's over a terminal or a remote desktop in 8 x 48 px beside the first and the last column, and stays in its place; while the mouse is on a terminal's scroll bar, a thumb under it can be taken. Pages and file lists end before it. [all]
+6. Each terminal gets one window change per drag; an idle handle draws nothing. [all]
+'''
+notes = "apps/desktop/src/side_handle.rs. Tests: side_handle_tests.rs, files_auto the_dock_keeps_the_users_width_and_leaves_the_terminal_room."
 
 [[feature]]
 id = "SESS-134"

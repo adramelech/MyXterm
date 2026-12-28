@@ -90,6 +90,11 @@ mod settings_nav;
 pub(crate) mod settings_page;
 #[path = "settings_restart.rs"]
 mod settings_restart;
+#[path = "side_handle.rs"]
+mod side_handle;
+#[cfg(test)]
+#[path = "side_handle_tests.rs"]
+mod side_handle_tests;
 #[path = "sidebar_history.rs"]
 mod sidebar_history;
 #[path = "sidebar_monitor.rs"]
@@ -875,7 +880,22 @@ struct ContextMenu {
     armed: Option<ProxyArm>,
     /// The window it is drawn in (Fable M6).
     win: strips::WinId,
+    /// The open side menu of its "Import from" or "Theme" row.
+    side: Option<SideMenu>,
 }
+
+/// The menu beside a menu's row. It stays open for a moment when the mouse is over another row: the way into it leads
+/// diagonally across them.
+#[derive(Clone, Default)]
+struct SideMenu {
+    /// Where it was drawn: a press there is not one outside the menu.
+    bounds: std::rc::Rc<std::cell::Cell<gpui::Bounds<gpui::Pixels>>>,
+    /// Set while the mouse is over another row: it closes unless the mouse gets there first.
+    leaving: Option<std::time::Instant>,
+}
+
+/// How long a side menu waits for the mouse.
+const SIDE_MENU_WAIT: std::time::Duration = std::time::Duration::from_millis(300);
 
 /// A PROD "Open a SOCKS proxy" row pressed once (issue #335).
 #[derive(Clone, Copy, Debug)]
@@ -1043,6 +1063,10 @@ pub struct Workspace {
     menu_return: Option<FocusHandle>,
     /// Keyboard row of the tab / strip menu (Up/Down, Enter); `None` after a right-click until an arrow key.
     menu_cursor: Option<usize>,
+    /// The row of the open menu that has a side menu: the keyboard returns to it from there.
+    side_row: FocusHandle,
+    /// The first row of that side menu.
+    side_first: FocusHandle,
     /// Issue #391: which rows of the open pane menu do something, read when it opens (not per frame).
     pane_menu_on: [bool; PANE_MENU.len()],
     /// The tab menu shows its "Close other tabs" section (all others / left / right) instead of its rows.
@@ -1178,10 +1202,19 @@ pub struct Workspace {
     monitor_prod: bool,
     /// Figures of the host in front in the status bar.
     monitor_bar: bool,
-    /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
-    sidebar_drag: bool,
+    /// The Files panel's width, set by the user (side_handle.rs).
+    files_width: Option<f32>,
+    /// The handle of the session list or of a Files panel is being dragged: terminals keep their grid size until it ends.
+    side_drag: Option<side_handle::SideDrag>,
+    arrows_at: side_handle::ArrowsAt,
     /// The sidebar or a Files panel closed in these windows since they drew last.
     panel_closed: Vec<strips::WinId>,
+    /// The arrow of a handle was pressed there, and the mouse hasn't gone far since.
+    arrow_press: Option<(side_handle::Panel, gpui::Point<gpui::Pixels>)>,
+    /// How far beside the middle of its strip a handle was taken.
+    side_grab: gpui::Pixels,
+    /// The last press was a click on an arrow.
+    clicked_arrow: bool,
     files_open: bool,
     /// "Open Files automatically" (files_auto).
     files_auto: bool,
@@ -1716,6 +1749,8 @@ impl Workspace {
             menu_focus: cx.focus_handle(),
             menu_return: None,
             menu_cursor: None,
+            side_row: cx.focus_handle().tab_stop(true),
+            side_first: cx.focus_handle().tab_stop(true),
             pane_menu_on: [false; PANE_MENU.len()],
             menu_section: crate::tab_menu::Section::Main,
             menu_password: None,
@@ -1801,8 +1836,13 @@ impl Workspace {
                 sidebar_history::Side::from_setting(&settings.side_panel),
                 cx,
             ),
-            sidebar_drag: false,
+            files_width: settings.files_width.map(f32::from),
+            side_drag: None,
+            arrows_at: Default::default(),
             panel_closed: Vec::new(),
+            arrow_press: None,
+            side_grab: px(0.0),
+            clicked_arrow: false,
             files_open: false,
             files_auto: settings.files_auto_open,
             forward_owner: Default::default(),
@@ -7227,14 +7267,6 @@ impl Workspace {
             .flex()
             .flex_col()
             .bg(c(color::SURFACE))
-            .map(|d| {
-                if self.sidebar_right {
-                    d.border_l_1()
-                } else {
-                    d.border_r_1()
-                }
-            })
-            .border_color(c(color::SEPARATOR))
             .text_size(px(size::UI_TEXT))
             .child(
                 // Title row: same plane and height as the tab bar so the traffic lights sit on one strip.
@@ -8350,9 +8382,9 @@ impl Workspace {
 
     /// Width of the main column (window minus the sidebar and the Files dock).
     fn main_width(&self, window: &Window, cx: &App) -> f32 {
-        let vw = f32::from(window.viewport_size().width);
-        let side = self.sidebar_space(window);
-        vw - side - crate::files_auto::dock_width(vw, self.dock_visible(self.strip_in(window), cx))
+        let w = f32::from(window.viewport_size().width) - self.sidebar_space(window);
+        let s = self.strip_in(window);
+        w - self.dock_space(s, w, cx) - self.arrow_room(s, cx).0
     }
 }
 
@@ -8377,6 +8409,9 @@ impl Workspace {
     fn bind_actions(root: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
         // The first listener: a key repeat it holds back reaches nothing below (BUG-241).
         Self::follow_tab_drag(crate::held_key::guard(root), cx)
+            .capture_any_mouse_down(cx.listener(|ws, ev: &MouseDownEvent, window, cx| {
+                ws.drop_second_press(ev, window, cx)
+            }))
             // Escape cancels a tree drag wherever focus is; nothing changes (R1 §2.2).
             .capture_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                 // Any key press clears a two-step multi-input include, including keys a terminal takes and stops
@@ -8396,10 +8431,15 @@ impl Workspace {
                         Some(MenuTarget::Menu(_) | MenuTarget::Menus)
                     )
                 {
-                    ws.menu = None;
-                    ws.bar_peek = false;
-                    ws.refocus_active(window, cx);
-                    cx.notify();
+                    if ws.menu.as_ref().is_some_and(|m| m.side.is_some()) {
+                        // The menu beside it first.
+                        ws.close_side_menu(window, cx);
+                    } else {
+                        ws.menu = None;
+                        ws.bar_peek = false;
+                        ws.refocus_active(window, cx);
+                        cx.notify();
+                    }
                     cx.stop_propagation();
                 }
             }))
@@ -8811,11 +8851,7 @@ impl Workspace {
             // Issue #337: the window's own full screen (macOS: its own Space). The layout follows the new size.
             .on_action(cx.listener(|_, _: &ToggleFullScreen, window, _| window.toggle_fullscreen()))
             .on_action(Self::unasked(cx, |ws, _: &ToggleSidebar, _, cx| {
-                ws.sidebar_open = !ws.sidebar_open;
-                ws.panel_closes(vec![strips::WinId::MAIN]);
-                // Issue #212 item 6: the next start opens the same way.
-                ws.save_settings();
-                cx.notify();
+                ws.toggle_sidebar(cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &FoldLocal, _, cx| {
                 ws.fold_group(crate::session_tree::Group::Local, cx)
@@ -8842,6 +8878,12 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleFiles, window, cx| {
                 ws.toggle_files(ws.strip_in(window), cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &WidenFiles, window, cx| {
+                ws.step_files(sidebar_size::STEP, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &NarrowFiles, window, cx| {
+                ws.step_files(-sidebar_size::STEP, window, cx)
             }))
             .on_action(Self::unasked(
                 cx,
@@ -9013,9 +9055,7 @@ impl Render for Workspace {
             self.settle_split_drag(cx);
         }
         self.settle_tab_drag(cx);
-        if self.sidebar_drag && !cx.has_active_drag() {
-            self.settle_sidebar_drag(cx);
-        }
+        self.end_lost_side_drag(cx);
         self.keyboard_leaves_panel(strips::WinId::MAIN, cx);
         self.settle_name_field(window, cx);
         self.updates_after_first_frame(cx);
@@ -9058,7 +9098,7 @@ impl Render for Workspace {
             .then(|| self.command_bar(false, window, cx).into_any_element());
         let peek = (!self.bar_pinned && self.bar_peek)
             .then(|| self.command_bar(true, window, cx).into_any_element());
-        let edges = self.csd_resize_edges(window);
+        let edges = self.csd_resize_edges(strips::WinId::MAIN, window);
         // Every overlay drawn above the tab content this frame, in drawing order: one list is both what is drawn and
         // what an agent card counts as covering it (MCP-001 3c recheck, review S3), so a new sheet can't be drawn
         // without being counted. The peeking command bar is an overlay too. Issue #342: only this (the main)
@@ -9163,8 +9203,11 @@ impl Render for Workspace {
                     .min_h_0()
                     .flex()
                     .when(self.sidebar_right, |d| d.flex_row_reverse())
-                    .map(|d| self.sidebar_drag_area(d, cx))
-                    .when(self.sidebar_open, |d| d.child(self.sidebar(window, cx)))
+                    .map(|d| Self::follow_handle(d, side_handle::Panel::Sessions, cx))
+                    .when(self.sidebar_drawn(), |d| {
+                        d.child(self.sidebar(window, cx))
+                            .child(self.side_handle(side_handle::Panel::Sessions, cx))
+                    })
                     .child(
                         div()
                             .flex_1()
@@ -9183,30 +9226,16 @@ impl Render for Workspace {
                             })
                             .children(self.rescue_bar(cx))
                             .children(self.restore_bar(cx))
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_h_0()
-                                    .flex()
-                                    .child(div().flex_1().min_w_0().children(content))
-                                    .when(self.dock_visible(strip, cx), |d| {
-                                        d.child(
-                                            div()
-                                                .w(px(380.0))
-                                                .max_w(gpui::relative(0.45))
-                                                .flex_none()
-                                                .border_l_1()
-                                                .border_color(c(color::SEPARATOR))
-                                                .child(self.files_dock(strip, cx)),
-                                        )
-                                    }),
-                            )
+                            .child(self.with_dock(strip, content, window, cx))
                             .child(self.status_bar(window, cx)),
                     )
-                    // Last, so its zone is above the tree and the terminal.
-                    .when(self.sidebar_open, |d| {
-                        d.child(self.sidebar_edge(window, cx))
-                    }),
+                    // Last: it lies over what is on both sides of the strip.
+                    .child(self.side_arrow(
+                        side_handle::Panel::Sessions,
+                        strip,
+                        self.sidebar_w(window),
+                        cx,
+                    )),
             )
             .children(peek)
             .children(edges)
@@ -11024,6 +11053,10 @@ impl Workspace {
         if let Some(id) = &id {
             self.sync_looked(myxterm_sync::item::What::Session, id, cx);
         }
+        let folder = match id.is_none() && folder.is_empty() {
+            true => self.highlighted_folder(),
+            false => folder,
+        };
         self.edit(entry, folder, window, cx);
     }
 
@@ -11131,6 +11164,9 @@ impl Workspace {
                                 ));
                             }
                             ws.selected = Some(id.clone());
+                            if entry.id.is_empty() {
+                                ws.show_folder(&entry.folder);
+                            }
                             if entry.credential.is_some() {
                                 // "used by N sessions" on the sign-in cards stays right.
                                 ws.credential_usage();
@@ -11574,6 +11610,7 @@ impl Workspace {
             files_dock_hidden: self.files_hidden,
             sidebar_hidden: !self.sidebar_open,
             sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
+            files_width: self.files_width.map(|w| w.round() as u16),
             sidebar_right: self.sidebar_right,
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
@@ -11750,7 +11787,9 @@ impl Workspace {
                 Some(tr!("Select a saved SSH session first"))
             }
             // APP_REVIEW_R1 #11: Files needs a focused SSH pane; an open panel can still be closed.
-            "a-files" if self.focused_ssh_target(s, cx).is_none() && !self.dock_visible(s, cx) => {
+            "a-files" | "a-files-wider" | "a-files-narrower"
+                if self.focused_ssh_target(s, cx).is_none() && !self.dock_visible(s, cx) =>
+            {
                 Some(command_bar::files_needs_ssh())
             }
             "a-term-scheme" => term_settings::scheme_locked(),
@@ -11852,6 +11891,7 @@ impl Workspace {
             at,
             armed: None,
             win,
+            side: None,
         });
         window.focus(&self.menu_focus, cx);
         cx.notify();
@@ -11877,6 +11917,7 @@ impl Workspace {
             at,
             armed: None,
             win,
+            side: None,
         });
         if keyboard {
             self.step_files_menu(1, cx);
@@ -12088,6 +12129,7 @@ impl Workspace {
             at,
             armed: None,
             win: strips::WinId::MAIN,
+            side: None,
         });
         cx.notify();
     }
@@ -12299,6 +12341,195 @@ impl Workspace {
             )
     }
 
+    /// A menu's box: its rows go in as children.
+    fn menu_panel() -> gpui::Div {
+        div()
+            // DES-007 §5.8 / R3 M1: as wide as its rows, from 200 px. The upper limit holds the longest translated label
+            // with its shortcut (45 characters in French): 320 px cut German and Russian rows.
+            .min_w(px(200.0))
+            .max_w(px(480.0))
+            .p_1()
+            .bg(c(color::RAISED))
+            .border_1()
+            .border_color(c(color::BORDER))
+            .rounded(px(size::R_LG))
+            .shadow(theme::elevation(2))
+            .flex()
+            .flex_col()
+            // Clicks on the menu must never reach the card or row underneath (it would connect).
+            .occlude()
+    }
+
+    /// The row of a command in a menu of the menu bar.
+    fn command_row(
+        &self,
+        s: usize,
+        cmd: &crate::palette::Cmd,
+        label: &'static str,
+        cx: &mut Context<Self>,
+    ) -> gpui::Stateful<gpui::Div> {
+        let action = cmd.action;
+        let checked = self.command_checked(s, cmd.id, cx);
+        // DES-007 §5.8: the check sits in the left column; a command that can't run now is greyed and
+        // says why instead of silently doing nothing.
+        let blocked = self.command_blocked(s, cmd.id, cx);
+        // R3 M1: icons only where they distinguish; in a command menu that is the check of a toggle.
+        let row = Self::menu_item(
+            cmd.id,
+            if checked { "check" } else { "" },
+            label.to_string(),
+            false,
+        )
+        .when(!cmd.shortcut.is_empty(), |d| {
+            d.child(menu_shortcut(cmd.shortcut))
+        });
+        match blocked {
+            Some(why) => row
+                .opacity(0.45)
+                .cursor_default()
+                .tooltip(crate::files_panel::tip(why, &[])),
+            None => row.on_click(cx.listener(move |ws, _, window, cx| {
+                ws.menu = None;
+                ws.bar_peek = false;
+                ws.refocus_active(window, cx);
+                window.dispatch_action(action(), cx);
+                cx.notify();
+            })),
+        }
+    }
+
+    /// Opens the side menu, or keeps the open one.
+    fn open_side_menu(&mut self, cx: &mut Context<Self>) {
+        if let Some(m) = self.menu.as_mut() {
+            m.side.get_or_insert_default().leaving = None;
+            cx.notify();
+        }
+    }
+
+    /// The same from the keyboard, which moves to its first row.
+    fn enter_side_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_side_menu(cx);
+        window.focus(&self.side_first, cx);
+    }
+
+    /// Closes the side menu; the keyboard goes back to its row if it was in there.
+    fn close_side_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.side_row.contains_focused(window, cx) {
+            window.focus(&self.side_row, cx);
+        }
+        if let Some(m) = self.menu.as_mut() {
+            m.side = None;
+        }
+        cx.notify();
+    }
+
+    /// The mouse is over another row: the side menu closes unless the mouse reaches it soon.
+    fn leave_side_menu(&mut self, cx: &mut Context<Self>) {
+        let Some(side) = self.menu.as_mut().and_then(|m| m.side.as_mut()) else {
+            return;
+        };
+        let since = std::time::Instant::now();
+        side.leaving = Some(since);
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(SIDE_MENU_WAIT).await;
+            let _ = this.update(cx, |ws, cx| {
+                // Menus with a side menu are the main window's.
+                ws.in_main(cx, move |ws, window, cx| {
+                    let side = ws.menu.as_ref().and_then(|m| m.side.as_ref());
+                    if side.is_some_and(|s| s.leaving == Some(since)) {
+                        ws.close_side_menu(window, cx);
+                    }
+                });
+            });
+        })
+        .detach();
+    }
+
+    /// The row of menu `name` that has a side menu ("Import from", "Theme") and, while it is open, that menu beside it.
+    fn side_row(
+        &self,
+        s: usize,
+        name: &'static str,
+        side: Option<&SideMenu>,
+        cx: &mut Context<Self>,
+    ) -> gpui::Stateful<gpui::Div> {
+        let title = crate::palette::side_title(name).to_string();
+        let row = Self::menu_item("side", "", title, false)
+            .track_focus(&self.side_row)
+            .aria_expanded(side.is_some())
+            .relative()
+            .child(icon("chevron-right", 12.0, color::TEXT_TERTIARY))
+            .on_hover(cx.listener(|ws, over: &bool, _, cx| {
+                if *over {
+                    ws.open_side_menu(cx);
+                }
+            }))
+            .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
+                if ev.keystroke.key == "right" && ws.side_row.is_focused(window) {
+                    ws.enter_side_menu(window, cx);
+                    cx.stop_propagation();
+                }
+            }))
+            .on_click(
+                cx.listener(|ws, ev: &gpui::ClickEvent, window, cx| match ev {
+                    gpui::ClickEvent::Keyboard(_) => ws.enter_side_menu(window, cx),
+                    _ => ws.open_side_menu(cx),
+                }),
+            );
+        let Some(side) = side else {
+            return row;
+        };
+        let bounds = side.bounds.clone();
+        let mut menu = Self::menu_panel()
+            .id("side-menu")
+            .debug_selector(|| "side-menu".into())
+            .child(
+                gpui::canvas(move |b, _, _| bounds.set(b), |_, _, _, _| {})
+                    .absolute()
+                    .size_full(),
+            )
+            .on_hover(cx.listener(|ws, over: &bool, _, cx| {
+                if *over {
+                    ws.open_side_menu(cx);
+                }
+            }))
+            .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
+                match ev.keystroke.key.as_str() {
+                    "left" => ws.close_side_menu(window, cx),
+                    k @ ("down" | "up") => {
+                        // It is drawn after everything else, so the next stop past its ends is anywhere: stay.
+                        let at = window.focused(cx);
+                        if k == "down" {
+                            window.focus_next(cx)
+                        } else {
+                            window.focus_prev(cx)
+                        }
+                        let inside = ws.side_row.contains_focused(window, cx)
+                            && !ws.side_row.is_focused(window);
+                        if let (false, Some(at)) = (inside, at) {
+                            window.focus(&at, cx);
+                        }
+                    }
+                    _ => return,
+                }
+                cx.stop_propagation();
+            }));
+        for (i, cmd) in crate::palette::side_rows(name).iter().enumerate() {
+            let row = self.command_row(s, cmd, cmd.side.unwrap_or(cmd.label), cx);
+            menu = menu.child(row.when(i == 0, |d| d.track_focus(&self.side_first)));
+        }
+        let menu = gpui::anchored().snap_to_window().child(menu);
+        row.bg(c(color::HOVER)).child(
+            // Its first row is level with this one, its edge on the menu's edge, moved where the window ends.
+            div()
+                .absolute()
+                .top(px(-5.0))
+                .left_full()
+                .ml(px(5.0))
+                .child(gpui::deferred(menu).with_priority(2)),
+        )
+    }
+
     fn context_menu(&self, s: usize, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let m = self.menu.as_ref()?;
         // Drawn only by the window it was opened in (Fable M6).
@@ -12319,21 +12550,7 @@ impl Workspace {
             MenuTarget::Pane(p) => Some(p),
             _ => None,
         };
-        // DES-007 §5.8 / R3 M1: as wide as its rows, from 200 px. The upper limit holds the longest translated label
-        // with its shortcut (45 characters in French): 320 px cut German and Russian rows.
-        let mut items = div()
-            .min_w(px(200.0))
-            .max_w(px(480.0))
-            .p_1()
-            .bg(c(color::RAISED))
-            .border_1()
-            .border_color(c(color::BORDER))
-            .rounded(px(size::R_LG))
-            .shadow(theme::elevation(2))
-            .flex()
-            .flex_col()
-            // Clicks on the menu must never reach the card or row underneath (it would connect).
-            .occlude()
+        let mut items = Self::menu_panel()
             .when(owns_keys, |d| {
                 // Key bindings run before key listeners: Tab and Shift+F10 must not move focus out of the open
                 // menu or open another one. Tab walks the rows, like the arrows.
@@ -12347,6 +12564,10 @@ impl Workspace {
                     .on_action(cx.listener(|_, _: &SessionActions, _, _| {}))
             })
             .on_mouse_down_out(cx.listener(move |ws, _, window, cx| {
+                let side = ws.menu.as_ref().and_then(|m| m.side.as_ref());
+                if side.is_some_and(|s| s.bounds.get().contains(&window.mouse_position())) {
+                    return;
+                }
                 if owns_keys {
                     // Focus goes back first; the click's own target then takes it if it is focusable.
                     return ws.dismiss_tab_menu(window, cx);
@@ -12370,8 +12591,20 @@ impl Workspace {
                     return ws.tab_menu_key(ev, window, cx);
                 }
                 match ev.keystroke.key.as_str() {
-                    "down" => window.focus_next(cx),
-                    "up" => window.focus_prev(cx),
+                    k @ ("down" | "up") => {
+                        if k == "down" {
+                            window.focus_next(cx)
+                        } else {
+                            window.focus_prev(cx)
+                        }
+                        // On another row the side menu has no business any more.
+                        if !ws.side_row.contains_focused(window, cx)
+                            && let Some(m) = ws.menu.as_mut()
+                        {
+                            m.side = None;
+                            cx.notify();
+                        }
+                    }
                     "escape" => {
                         ws.menu = None;
                         ws.bar_peek = false;
@@ -12811,34 +13044,17 @@ impl Workspace {
                         items = items
                             .child(sep().debug_selector(move || format!("menu-line-{}", cmd.id)));
                     }
-                    let action = cmd.action;
-                    let checked = self.command_checked(s, cmd.id, cx);
-                    // DES-007 §5.8: the check sits in the left column; a command that can't run now is greyed and
-                    // says why instead of silently doing nothing.
-                    let blocked = self.command_blocked(s, cmd.id, cx);
-                    // R3 M1: icons only where they distinguish; in a command menu that is the check of a toggle.
-                    let row = Self::menu_item(
-                        cmd.id,
-                        if checked { "check" } else { "" },
-                        cmd.label.to_string(),
-                        false,
-                    )
-                    .when(!cmd.shortcut.is_empty(), |d| {
-                        d.child(menu_shortcut(cmd.shortcut))
-                    });
-                    items = items.child(match blocked {
-                        Some(why) => row
-                            .opacity(0.45)
-                            .cursor_default()
-                            .tooltip(crate::files_panel::tip(why, &[])),
-                        None => row.on_click(cx.listener(move |ws, _, window, cx| {
-                            ws.menu = None;
-                            ws.bar_peek = false;
-                            ws.refocus_active(window, cx);
-                            window.dispatch_action(action(), cx);
-                            cx.notify();
-                        })),
-                    });
+                    items = if cmd.side.is_some() {
+                        // One row for all of them, which are in a menu beside it.
+                        items.child(self.side_row(s, name, m.side.as_ref(), cx))
+                    } else {
+                        let row = self.command_row(s, &cmd, cmd.label, cx);
+                        items.child(row.on_hover(cx.listener(|ws, over: &bool, _, cx| {
+                            if *over {
+                                ws.leave_side_menu(cx);
+                            }
+                        })))
+                    };
                 }
             }
             MenuTarget::Overflow(from) => {
@@ -13075,17 +13291,26 @@ impl Workspace {
                         })),
                     )
                     .child(
-                        Self::menu_item("i-csv", "", tr!("CSV table…").into(), false).on_click(
-                            cx.listener(|ws, _, window, cx| {
-                                ws.import_sessions(ImportSource::Csv, window, cx)
-                            }),
-                        ),
+                        Self::menu_item(
+                            "i-csv",
+                            "",
+                            tr!(ctx = "import source", "CSV table…").into(),
+                            false,
+                        )
+                        .on_click(cx.listener(|ws, _, window, cx| {
+                            ws.import_sessions(ImportSource::Csv, window, cx)
+                        })),
                     )
                     .child(
-                        Self::menu_item("i-other", "", tr!("Other programs…").into(), false)
-                            .on_click(cx.listener(|ws, _, window, cx| {
-                                ws.import_sessions(ImportSource::Other, window, cx)
-                            })),
+                        Self::menu_item(
+                            "i-other",
+                            "",
+                            tr!(ctx = "import source", "Other programs…").into(),
+                            false,
+                        )
+                        .on_click(cx.listener(|ws, _, window, cx| {
+                            ws.import_sessions(ImportSource::Other, window, cx)
+                        })),
                     )
                     .child(
                         div()
@@ -17041,8 +17266,13 @@ pub(crate) mod hosts_ui_tests {
         cx.run_until_parked();
         let width =
             |cx: &mut VisualTestContext| ws.update_in(cx, |ws, window, _| ws.sidebar_w(window));
+        // Above the arrow in its middle.
+        let edge = |cx: &mut VisualTestContext| {
+            let b = cx.debug_bounds("side-handle-sessions").expect("edge");
+            gpui::point(b.center().x, b.top() + px(100.0))
+        };
         let drag = |cx: &mut VisualTestContext, by: f32| {
-            let from = cx.debug_bounds("sidebar-edge").expect("edge").center();
+            let from = edge(cx);
             let to = from + gpui::point(px(by), px(0.0));
             cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
             for f in [0.2, 0.6, 1.0] {
@@ -17050,10 +17280,10 @@ pub(crate) mod hosts_ui_tests {
                 cx.simulate_mouse_move(at, MouseButton::Left, Modifiers::none());
                 cx.run_until_parked();
             }
-            assert!(ws.read_with(cx, |ws, _| ws.sidebar_drag));
+            assert!(ws.read_with(cx, |ws, _| ws.side_drag.is_some()));
             cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
             cx.run_until_parked();
-            assert!(!ws.read_with(cx, |ws, _| ws.sidebar_drag), "settled");
+            assert!(ws.read_with(cx, |ws, _| ws.side_drag.is_none()), "settled");
         };
         assert_eq!(width(cx), 260.0);
         drag(cx, 140.0);
@@ -17072,19 +17302,19 @@ pub(crate) mod hosts_ui_tests {
         });
         cx.run_until_parked();
         assert!(crate::app_settings::load().0.sidebar_right);
-        let edge = cx.debug_bounds("sidebar-edge").expect("edge").center();
-        assert!(edge.x > px(900.0), "{edge:?}");
+        let edge_at = edge(cx);
+        assert!(edge_at.x > px(900.0), "{edge_at:?}");
         drag(cx, -60.0);
         assert!((wide + 56.0..=wide + 66.0).contains(&width(cx)));
         // A double-click: the default again.
-        let edge = cx.debug_bounds("sidebar-edge").expect("edge").center();
+        let edge_at = edge(cx);
         cx.simulate_event(MouseDownEvent {
-            position: edge,
+            position: edge_at,
             button: MouseButton::Left,
             click_count: 2,
             ..Default::default()
         });
-        cx.simulate_mouse_up(edge, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(edge_at, MouseButton::Left, Modifiers::none());
         cx.run_until_parked();
         assert_eq!(width(cx), 260.0);
         assert_eq!(crate::app_settings::load().0.sidebar_width, None);
@@ -17153,7 +17383,9 @@ pub(crate) mod hosts_ui_tests {
             assert!(ws.tree.shift.max > 30.0);
         });
         // Wide enough: nothing to scroll sideways, and the names are back at their place.
-        ws.update(cx, |ws, cx| ws.set_sidebar_width(Some(720.0), cx));
+        ws.update(cx, |ws, cx| {
+            ws.set_side_width(side_handle::Panel::Sessions, Some(720.0), cx)
+        });
         cx.run_until_parked();
         assert!(cx.debug_bounds("tree-shift").is_none());
         ws.read_with(cx, |ws, _| {
@@ -19808,6 +20040,82 @@ mod plus_ui_tests {
         assert!(matches!(target(&ws, cx), Some(MenuTarget::Plus(_))));
         assert!(cx.debug_bounds("new-tab-menu").is_none());
         assert_eq!(ws.read_with(cx, |ws, _| ws.tabs.len()), tabs);
+    }
+}
+
+/// SESS-124: a new session goes to the folder that is highlighted in the tree.
+#[cfg(test)]
+mod new_session_folder_ui_tests {
+    use super::hosts_ui_tests::in_profile;
+    use super::*;
+    use gpui::TestAppContext;
+
+    #[test]
+    fn a_new_session_goes_to_the_highlighted_folder() {
+        in_profile("workspace::new_session_folder_ui_tests::highlighted");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_new_session_goes_to_the_highlighted_folder"]
+    fn highlighted(cx: &mut TestAppContext) {
+        use crate::session_tree::Key;
+        cx.executor().allow_parking();
+        let (ws, cx) = cx.add_window_view(Workspace::new);
+        cx.simulate_resize(gpui::size(px(1600.0), px(900.0)));
+        cx.run_until_parked();
+        let path = |p: &str| p.split('/').map(str::to_string).collect::<Vec<_>>();
+        let add = |name: &str, folder: Vec<String>, cx: &mut gpui::VisualTestContext| {
+            let e = Entry {
+                name: name.into(),
+                host: "192.0.2.1".into(),
+                folder,
+                ..Entry::default()
+            };
+            ws.update(cx, |ws, _| {
+                ws.store.as_mut().expect("store").add(e).expect("added")
+            })
+        };
+        let inside = add("sw1", path("DC/Switches"), cx);
+        let top = add("top", Vec::new(), cx);
+        // What the New session action opens with this row highlighted.
+        let opens = |key: Option<Key>, cx: &mut gpui::VisualTestContext| {
+            ws.update_in(cx, |ws, window, cx| {
+                ws.set_cursor(key);
+                ws.open_editor(None, Vec::new(), window, cx);
+            });
+            cx.run_until_parked();
+            let ed = ws.read_with(cx, |ws, _| ws.editor.clone()).expect("open");
+            let folder = ed.read_with(cx, |ed, cx| ed.folder_for_test(cx));
+            ws.update_in(cx, |ws, window, cx| ws.close_editor(window, cx));
+            folder
+        };
+        assert_eq!(opens(Some(Key::Folder(path("DC"))), cx), "DC");
+        assert_eq!(opens(Some(Key::Session(inside.clone())), cx), "DC/Switches");
+        assert_eq!(
+            opens(Some(Key::Favorite(inside.clone())), cx),
+            "DC/Switches"
+        );
+        assert_eq!(opens(Some(Key::Session(top)), cx), "");
+        assert_eq!(opens(Some(Key::Local), cx), "");
+        assert_eq!(opens(None, cx), "");
+        // Saved into a collapsed folder, the new session is in sight.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.set_cursor(Some(Key::Folder(path("DC/Switches"))));
+            ws.set_collapsed(&path("DC/Switches"), true);
+            ws.set_collapsed(&path("DC"), true);
+            ws.open_editor(None, Vec::new(), window, cx);
+        });
+        let ed = ws.read_with(cx, |ws, _| ws.editor.clone()).expect("open");
+        ed.update(cx, |ed, cx| ed.save_new_for_test("192.0.2.9", cx));
+        cx.run_until_parked();
+        assert!(ws.update(cx, |ws, _| ws.editor.is_none() && ws.cursor_visible()));
+        // "New session here" and an existing session have their own.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.set_cursor(Some(Key::Session(inside)));
+            ws.open_editor(None, path("Lab"), window, cx);
+        });
+        let ed = ws.read_with(cx, |ws, _| ws.editor.clone()).expect("open");
+        assert_eq!(ed.read_with(cx, |ed, cx| ed.folder_for_test(cx)), "Lab");
     }
 }
 

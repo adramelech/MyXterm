@@ -7883,6 +7883,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "Los errores que comunican los usuarios van antes que las funciones nuevas. Después está previsto lo siguiente. Nada de esto tiene fecha."
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>Herramientas Unix y Mosh en Windows, sin WSL</strong> <span class="st st-planned">previsto</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: una shell local con grep, sed, awk, ssh-keygen y más que viene con MyXterm, y sesiones Mosh sin instalar nada más'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -8015,6 +8021,12 @@ fact = true
 src = '''Kerberos in the built-in SSH engine <span class="st st-planned">planned</span> <span class="id">SSH-110</span>'''
 tgt = '''Kerberos en el motor SSH integrado <span class="st st-planned">previsto</span> <span class="id">SSH-110</span>'''
 
+[segments.98837d2ed0a9]
+pages = ["roadmap"]
+fact = true
+src = '''One-time codes from a QR code, and counter-based codes <span class="st st-planned">planned</span> <span class="id">OTP-002</span>'''
+tgt = '''Códigos de un solo uso desde un código QR y códigos por contador <span class="st st-planned">previsto</span> <span class="id">OTP-002</span>'''
+
 [segments.58fd0ed68921]
 pages = ["roadmap"]
 fact = true
@@ -8027,11 +8039,23 @@ fact = true
 src = "Remote desktop"
 tgt = "Escritorio remoto"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''Pestañas RDP y VNC a través de una sesión SSH guardada, sin iniciar un túnel a mano <span class="st st-planned">previsto</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
 src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
 tgt = '''Sesiones de Apple Remote Desktop (compartir pantalla) <span class="st st-planned">previsto</span> <span class="id">PROTO-109</span>'''
+
+[segments.f0c5c0d90ff0]
+pages = ["roadmap"]
+fact = true
+src = '''VNC: shared clipboard, real size and zoom <span class="st st-planned">planned</span> <span class="id">PROTO-114</span>'''
+tgt = '''VNC: portapapeles compartido, tamaño real y zoom <span class="st st-planned">previsto</span> <span class="id">PROTO-114</span>'''
 
 [segments.c4a48b5d5507]
 pages = ["roadmap"]
@@ -8039,11 +8063,83 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''Más para RDP: el micrófono y las impresoras (el sonido y las carpetas compartidas están en la 1.0.0) <span class="st st-partial">parcial</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "Pestañas y terminal"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''Grupos de pestañas, pestañas fijadas y una lista vertical de pestañas <span class="st st-planned">previsto</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''Cerrar una pestaña por sí sola cuando su sesión termina con normalidad; desactivado por defecto <span class="st st-planned">previsto</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''Copiar un comando junto con su salida <span class="st st-planned">previsto</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen: ver las sesiones de un host y abrir una <span class="st st-planned">previsto</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''Texto en hebreo y árabe de derecha a izquierda <span class="st st-planned">previsto</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''Devolver un inicio de sesión en el navegador a un comando en el servidor <span class="st st-planned">previsto</span> <span class="id">SSH-113</span>'''
+
+[segments.7643449e1e79]
+pages = ["roadmap"]
+fact = true
+src = '''Open an address in the terminal text as a new session <span class="st st-planned">planned</span> <span class="id">TERM-151</span>'''
+tgt = '''Abrir una dirección del texto del terminal como sesión nueva <span class="st st-planned">previsto</span> <span class="id">TERM-151</span>'''
+
+[segments.bfd2673def85]
+pages = ["roadmap"]
+fact = true
+src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-planned">planned</span> <span class="id">APP-107</span>'''
+tgt = '''Un icono en la bandeja del sistema o la barra de menús y un atajo para mostrar y ocultar la ventana <span class="st st-planned">previsto</span> <span class="id">APP-107</span>'''
+
+[segments.7c86980d0237]
+pages = ["roadmap"]
+fact = true
+src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-planned">planned</span> <span class="id">AUTO-106</span>'''
+tgt = '''Notas para sesiones y carpetas, con comandos que se pueden ejecutar desde ellas <span class="st st-planned">previsto</span> <span class="id">AUTO-106</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "Más protocolos y transferencia de archivos"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''Ver y editar archivos en Commander con F3 y F4 <span class="st st-planned">previsto</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''Dos servidores lado a lado en Commander <span class="st st-planned">previsto</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
@@ -8063,6 +8159,24 @@ fact = true
 src = '''WinRM (PowerShell remoting) <span class="st st-planned">planned</span> <span class="id">PROTO-111</span>'''
 tgt = '''WinRM (PowerShell remoto) <span class="st st-planned">previsto</span> <span class="id">PROTO-111</span>'''
 
+[segments.187082e97a9a]
+pages = ["roadmap"]
+fact = true
+src = '''Eternal Terminal sessions <span class="st st-planned">planned</span> <span class="id">PROTO-115</span>'''
+tgt = '''Sesiones de Eternal Terminal <span class="st st-planned">previsto</span> <span class="id">PROTO-115</span>'''
+
+[segments.2fe443fcf3a5]
+pages = ["roadmap"]
+fact = true
+src = '''Preview of PDF and Markdown files <span class="st st-planned">planned</span> <span class="id">SFTP-113</span>'''
+tgt = '''Vista previa de archivos PDF y Markdown <span class="st st-planned">previsto</span> <span class="id">SFTP-113</span>'''
+
+[segments.51b661620be3]
+pages = ["roadmap"]
+fact = true
+src = '''Sync through WebDAV or S3 storage <span class="st st-planned">planned</span> <span class="id">SYNC-002</span>'''
+tgt = '''Sincronización mediante WebDAV o almacenamiento S3 <span class="st st-planned">previsto</span> <span class="id">SYNC-002</span>'''
+
 [segments.b15234285c86]
 pages = ["roadmap"]
 fact = true
@@ -8074,6 +8188,12 @@ pages = ["roadmap"]
 fact = true
 src = '''Hyper-V and VMware <span class="st st-in_progress">in progress</span> <span class="id">VIRT-001</span>'''
 tgt = '''Hyper-V y VMware <span class="st st-in_progress">en curso</span> <span class="id">VIRT-001</span>'''
+
+[segments.eda39fea24f2]
+pages = ["roadmap"]
+fact = true
+src = '''Docker images, volumes, networks and Compose projects <span class="st st-planned">planned</span> <span class="id">CONT-002</span>'''
+tgt = '''Imágenes, volúmenes y redes de Docker y proyectos de Compose <span class="st st-planned">previsto</span> <span class="id">CONT-002</span>'''
 
 [segments.61d2afe23499]
 pages = ["roadmap"]
@@ -8104,6 +8224,24 @@ pages = ["roadmap"]
 fact = true
 src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 tgt = '''Un editor integrado y una vista de diferencias <span class="st st-planned">previsto</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+
+[segments.173d1c103e66]
+pages = ["roadmap"]
+fact = true
+src = '''Monitoring board: many hosts on one page, with history <span class="st st-planned">planned</span> <span class="id">MON-002</span>'''
+tgt = '''Panel de supervisión: muchos hosts en una página, con historial <span class="st st-planned">previsto</span> <span class="id">MON-002</span>'''
+
+[segments.f5a67e7068e5]
+pages = ["roadmap"]
+fact = true
+src = '''Processes of a host: list, sort, end or renice one <span class="st st-planned">planned</span> <span class="id">MON-003</span>'''
+tgt = '''Procesos de un host: ver, ordenar, terminar o cambiar la prioridad <span class="st st-planned">previsto</span> <span class="id">MON-003</span>'''
+
+[segments.10d0657bcf98]
+pages = ["roadmap"]
+fact = true
+src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-planned">planned</span> <span class="id">MON-004</span>'''
+tgt = '''Tarjetas gráficas de un host: carga, memoria y temperatura (NVIDIA) <span class="st st-planned">previsto</span> <span class="id">MON-004</span>'''
 
 [segments.71e36eee19a6]
 pages = ["roadmap"]

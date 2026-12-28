@@ -73,6 +73,12 @@ src = "100% = one CPU"
 tgt = "100% = 一个 CPU"
 draft = "machine"
 
+[msg.00c2915055fadd7d]
+ctx = "menu title"
+src = "Theme"
+tgt = "主题"
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -1251,11 +1257,6 @@ draft = "machine"
 ctx = "commander"
 src = "Disconnected"
 tgt = "已断开连接"
-draft = "machine"
-
-[msg.09e2c0a8ab543e6e]
-src = "Other programs…"
-tgt = "其他程序…"
 draft = "machine"
 
 [msg.09e75ebae4543f37]
@@ -3753,6 +3754,11 @@ src = "Unsaved host"
 tgt = "未保存的主机"
 draft = "machine"
 
+[msg.1eefcc9497826e11]
+src = "Choose a folder"
+tgt = "选择文件夹"
+draft = "machine"
+
 [msg.1ef444a0f7790fc4]
 src = "Type the user name and password."
 tgt = "请输入用户名和密码。"
@@ -4124,6 +4130,11 @@ draft = "machine"
 ctx = "import result"
 src = "{counts} {tail}"
 tgt = "{counts}{tail}"
+draft = "machine"
+
+[msg.21b8830fd1ebc8ab]
+src = "Show Files"
+tgt = "显示文件"
 draft = "machine"
 
 [msg.21bdd9936fcbb461]
@@ -5409,6 +5420,11 @@ draft = "machine"
 [msg.2bc244bbeccac8d3]
 src = "Data bits"
 tgt = "数据位"
+draft = "machine"
+
+[msg.2bc5cf57d0f259c1]
+src = "Show Sessions"
+tgt = "显示会话"
 draft = "machine"
 
 [msg.2be5b8d715e630e5]
@@ -7031,6 +7047,12 @@ src = "Tell me when it appears"
 tgt = "出现时通知我"
 draft = "machine"
 
+[msg.399aa441adc9c335]
+ctx = "list name"
+src = "Login"
+tgt = "凭据"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "编辑需要 SFTP：通过 SCP 无法安全地替换文件。请改为下载。"
@@ -7134,6 +7156,11 @@ draft = "machine"
 [msg.3a5fd3502273f9c9]
 src = "Only the first {n} files of {dir} were looked at."
 tgt = "仅检查了 {dir} 中的前 {n} 个文件。"
+draft = "machine"
+
+[msg.3a661a72575df8be]
+src = "Hide Sessions"
+tgt = "隐藏会话"
 draft = "machine"
 
 [msg.3a78cadcecec7621]
@@ -10481,6 +10508,12 @@ src = "Can't change the icon: {why}."
 tgt = "无法更改图标：{why}。"
 draft = "machine"
 
+[msg.5487b525a135e483]
+ctx = "menu title"
+src = "Import from"
+tgt = "导入自"
+draft = "machine"
+
 [msg.548e2a30830297b8]
 src = "Sessions sidebar"
 tgt = "会话侧边栏"
@@ -11877,6 +11910,11 @@ draft = "machine"
 [msg.601376608c3e5645]
 src = "{host} uses HTTP: the login travels unencrypted."
 tgt = "{host} 使用 HTTP：登录信息以未加密方式传输。"
+draft = "machine"
+
+[msg.6020e03f1425dbc4]
+src = "(not a saved login)"
+tgt = "（不是已保存的凭据）"
 draft = "machine"
 
 [msg.602730a00fbbe836]
@@ -14456,6 +14494,12 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "此页面中来自 {host} 的部分内容已被阻止：其证书不受信任。"
+draft = "machine"
+
+[msg.75a9de220b530b75]
+ctx = "import source"
+src = "CSV table…"
+tgt = "CSV 表格…"
 draft = "machine"
 
 [msg.75b065d6257555d0]
@@ -20042,6 +20086,11 @@ src = "also selected as {names}"
 tgt = "同时被选为 {names}"
 draft = "machine"
 
+[msg.a40abbf0170a5916]
+src = "No folder"
+tgt = "无文件夹"
+draft = "machine"
+
 [msg.a4219133af202074]
 ctx = "sync: this computer adds"
 src = "trusted X11"
@@ -21901,6 +21950,12 @@ src = "known_hosts line {line} pins this host but can't be read ({reason}), so t
 tgt = "known_hosts 第 {line} 行固定了此主机，但无法读取（{reason}），因此无法将出示的密钥与之比对。请与主机所有者核实。"
 draft = "machine"
 
+[msg.b26ac6978153afc2]
+ctx = "import source"
+src = "Other programs…"
+tgt = "其他程序…"
+draft = "machine"
+
 [msg.b2864a047d3a0484]
 src = "Bucket in the host name"
 tgt = "存储桶在主机名中"
@@ -22719,6 +22774,11 @@ src = "Nothing starts it again: it is gone for good, its logs too."
 tgt = "不会有任何东西再次启动它：它和它的日志将永久消失。"
 draft = "machine"
 
+[msg.b91b00d2f6c74e76]
+src = "Widen the Files panel"
+tgt = "加宽文件面板"
+draft = "machine"
+
 [msg.b91b5ee1e9f4d90a]
 ctx = "palette search words"
 src = "clone second session same host"
@@ -23132,6 +23192,12 @@ draft = "machine"
 [msg.bc3aa7205017a07d]
 src = "nothing moved, trying again ({n} of {of})"
 tgt = "无数据传输，正在重试（{n}/{of}）"
+draft = "machine"
+
+[msg.bc4ad9770e6a867c]
+ctx = "list name"
+src = "Folder"
+tgt = "文件夹"
 draft = "machine"
 
 [msg.bc5efe42ef302173]
@@ -24346,6 +24412,11 @@ draft = "machine"
 ctx = "agent card"
 src = "Approve and allow again…"
 tgt = "批准并允许重复…"
+draft = "machine"
+
+[msg.c599bee6eca6f5b8]
+src = "Narrow the Files panel"
+tgt = "收窄文件面板"
 draft = "machine"
 
 [msg.c59dc66c57abf5a8]
@@ -25808,6 +25879,11 @@ draft = "machine"
 [msg.d0d49a770a17858a]
 src = "no home directory"
 tgt = "没有主目录"
+draft = "machine"
+
+[msg.d0d5214afd588316]
+src = "Hide Files"
+tgt = "隐藏文件"
 draft = "machine"
 
 [msg.d0d9c96237b9a9c8]
@@ -30235,11 +30311,6 @@ draft = "machine"
 [msg.f304eabf3dcc0f56]
 src = "{keys} does something in most programs, and none of them would get it any more."
 tgt = "{keys} 在大多数程序中都有用途，占用后它们都将收不到。"
-draft = "machine"
-
-[msg.f308051e3d276389]
-src = "CSV table…"
-tgt = "CSV 表格…"
 draft = "machine"
 
 [msg.f30ef2e1a56f715b]

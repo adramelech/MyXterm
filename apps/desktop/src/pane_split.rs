@@ -67,7 +67,7 @@ fn resize_caps() -> &'static [&'static str] {
 }
 
 /// The drag preview: nothing (the divider itself moves).
-struct NoPreview;
+pub(super) struct NoPreview;
 
 impl Render for NoPreview {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {

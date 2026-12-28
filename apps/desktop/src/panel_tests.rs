@@ -4,22 +4,33 @@ use super::hosts_ui_tests::{in_profile, open};
 use super::tab_window::ui_tests::{Capture, Script, in_main_window};
 use super::*;
 use gpui::{Bounds, Modifiers, Pixels, TestAppContext, VisualTestContext};
-use myxterm_terminal::{NoControl, Stream, StreamSpec};
+use myxterm_terminal::{Size, Stream, StreamControl, StreamSpec};
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 
 const CHILD: &str = "workspace::panel_tests::";
 
+/// Every window change the remote end is told.
+#[derive(Clone, Default)]
+pub(super) struct Sizes(pub(super) Arc<Mutex<Vec<(u16, u16)>>>);
+
+impl StreamControl for Sizes {
+    fn resize(&self, s: Size) {
+        self.0.lock().expect("sizes").push((s.cols, s.rows));
+    }
+}
+
 /// A terminal whose remote end is the test.
-struct Term {
-    view: Entity<TerminalView>,
-    _tx: Sender<Vec<u8>>,
+pub(super) struct Term {
+    pub(super) view: Entity<TerminalView>,
+    pub(super) tx: Sender<Vec<u8>>,
     written: Arc<Mutex<Vec<u8>>>,
+    pub(super) sizes: Sizes,
 }
 
 impl Term {
     /// What reaches the terminal when "k" is typed.
-    fn types(&self, cx: &mut VisualTestContext) -> String {
+    pub(super) fn types(&self, cx: &mut VisualTestContext) -> String {
         self.written.lock().expect("typed").clear();
         cx.simulate_input("k");
         settle(cx);
@@ -28,17 +39,17 @@ impl Term {
 }
 
 /// A terminal tab for `ops@host`, in front, with the keyboard.
-fn ssh_tab(ws: &Entity<Workspace>, host: &str, cx: &mut VisualTestContext) -> Term {
+pub(super) fn ssh_tab(ws: &Entity<Workspace>, host: &str, cx: &mut VisualTestContext) -> Term {
     let (tx, rx) = channel::<Vec<u8>>();
-    let written = Arc::new(Mutex::new(Vec::new()));
-    let w = written.clone();
+    let (written, sizes) = (Arc::new(Mutex::new(Vec::new())), Sizes::default());
+    let (w, sz) = (written.clone(), sizes.clone());
     let spec = StreamSpec {
         connecting: None,
         connect: Box::new(move || {
             Ok(Stream {
                 reader: Box::new(Script(rx, Vec::new())),
                 writer: Box::new(Capture(w)),
-                control: Arc::new(NoControl),
+                control: Arc::new(sz),
                 banner: None,
             })
         }),
@@ -54,8 +65,9 @@ fn ssh_tab(ws: &Entity<Workspace>, host: &str, cx: &mut VisualTestContext) -> Te
     cx.run_until_parked();
     Term {
         view,
-        _tx: tx,
+        tx,
         written,
+        sizes,
     }
 }
 
@@ -68,7 +80,7 @@ fn target(host: &str) -> SshTarget {
 }
 
 /// Gives the pane of `t` a Files panel that is connected.
-fn files_of(ws: &Entity<Workspace>, t: &Term, cx: &mut VisualTestContext) {
+pub(super) fn files_of(ws: &Entity<Workspace>, t: &Term, cx: &mut VisualTestContext) {
     use crate::file_conn::{Conn, FileConn};
     let dir = myxterm_sessions::data_dir().expect("the throw-away profile");
     in_main_window(ws, cx, |ws, _, cx| {
@@ -84,7 +96,7 @@ fn files_of(ws: &Entity<Workspace>, t: &Term, cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn tab_of(ws: &Workspace, t: &Term) -> usize {
+pub(super) fn tab_of(ws: &Workspace, t: &Term) -> usize {
     (0..ws.tabs.len())
         .find(|i| matches!(&ws.tabs[*i], Tab::Terminal(tab) if tab.panes[0].view == t.view))
         .expect("open")
@@ -105,7 +117,7 @@ fn start(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext)
 }
 
 /// Gives the sessions' threads (real ones) time.
-fn settle(cx: &mut VisualTestContext) {
+pub(super) fn settle(cx: &mut VisualTestContext) {
     for _ in 0..15 {
         cx.run_until_parked();
         std::thread::sleep(std::time::Duration::from_millis(10));
@@ -125,7 +137,10 @@ fn click_files(cx: &mut VisualTestContext) {
 }
 
 /// The window that was opened last.
-fn window_of_last(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> VisualTestContext {
+pub(super) fn window_of_last(
+    ws: &Entity<Workspace>,
+    cx: &mut VisualTestContext,
+) -> VisualTestContext {
     let handle = ws.read_with(cx, |ws, _| ws.strips.last().and_then(|s| s.handle));
     VisualTestContext::from_window(handle.expect("a window"), cx)
 }

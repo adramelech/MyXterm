@@ -74,6 +74,12 @@ src = "100% = one CPU"
 tgt = "100% = eine CPU"
 draft = "machine"
 
+[msg.00c2915055fadd7d]
+ctx = "menu title"
+src = "Theme"
+tgt = "Design"
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -1267,11 +1273,6 @@ draft = "machine"
 ctx = "commander"
 src = "Disconnected"
 tgt = "Getrennt"
-draft = "machine"
-
-[msg.09e2c0a8ab543e6e]
-src = "Other programs…"
-tgt = "Andere Programme…"
 draft = "machine"
 
 [msg.09e75ebae4543f37]
@@ -3795,6 +3796,11 @@ src = "Unsaved host"
 tgt = "Nicht gespeicherter Host"
 draft = "machine"
 
+[msg.1eefcc9497826e11]
+src = "Choose a folder"
+tgt = "Ordner wählen"
+draft = "machine"
+
 [msg.1ef444a0f7790fc4]
 src = "Type the user name and password."
 tgt = "Geben Sie Benutzername und Passwort ein."
@@ -4169,6 +4175,11 @@ draft = "machine"
 ctx = "import result"
 src = "{counts} {tail}"
 tgt = "{counts} {tail}"
+draft = "machine"
+
+[msg.21b8830fd1ebc8ab]
+src = "Show Files"
+tgt = "Dateien einblenden"
 draft = "machine"
 
 [msg.21bdd9936fcbb461]
@@ -5470,6 +5481,11 @@ draft = "machine"
 [msg.2bc244bbeccac8d3]
 src = "Data bits"
 tgt = "Datenbits"
+draft = "machine"
+
+[msg.2bc5cf57d0f259c1]
+src = "Show Sessions"
+tgt = "Sitzungen einblenden"
 draft = "machine"
 
 [msg.2be5b8d715e630e5]
@@ -7107,6 +7123,12 @@ src = "Tell me when it appears"
 tgt = "Melden, wenn es auftaucht"
 draft = "machine"
 
+[msg.399aa441adc9c335]
+ctx = "list name"
+src = "Login"
+tgt = "Zugangsdaten"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "Bearbeiten braucht SFTP: Über SCP lässt sich eine Datei nicht sicher ersetzen. Laden Sie sie stattdessen herunter."
@@ -7211,6 +7233,11 @@ draft = "machine"
 [msg.3a5fd3502273f9c9]
 src = "Only the first {n} files of {dir} were looked at."
 tgt = "Nur die ersten {n} Dateien von {dir} wurden betrachtet."
+draft = "machine"
+
+[msg.3a661a72575df8be]
+src = "Hide Sessions"
+tgt = "Sitzungen ausblenden"
 draft = "machine"
 
 [msg.3a78cadcecec7621]
@@ -10588,6 +10615,12 @@ src = "Can't change the icon: {why}."
 tgt = "Symbol kann nicht geändert werden: {why}."
 draft = "machine"
 
+[msg.5487b525a135e483]
+ctx = "menu title"
+src = "Import from"
+tgt = "Importieren aus"
+draft = "machine"
+
 [msg.548e2a30830297b8]
 src = "Sessions sidebar"
 tgt = "Seitenleiste „Sitzungen“"
@@ -11999,6 +12032,11 @@ draft = "machine"
 [msg.601376608c3e5645]
 src = "{host} uses HTTP: the login travels unencrypted."
 tgt = "{host} verwendet HTTP: Die Anmeldung wird unverschlüsselt übertragen."
+draft = "machine"
+
+[msg.6020e03f1425dbc4]
+src = "(not a saved login)"
+tgt = "(keine gespeicherten Zugangsdaten)"
 draft = "machine"
 
 [msg.602730a00fbbe836]
@@ -14609,6 +14647,12 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "Ein Teil dieser Seite von {host} wurde blockiert: Sein Zertifikat ist nicht vertrauenswürdig."
+draft = "machine"
+
+[msg.75a9de220b530b75]
+ctx = "import source"
+src = "CSV table…"
+tgt = "CSV-Tabelle…"
 draft = "machine"
 
 [msg.75b065d6257555d0]
@@ -20239,6 +20283,11 @@ src = "also selected as {names}"
 tgt = "auch ausgewählt als {names}"
 draft = "machine"
 
+[msg.a40abbf0170a5916]
+src = "No folder"
+tgt = "Kein Ordner"
+draft = "machine"
+
 [msg.a4219133af202074]
 ctx = "sync: this computer adds"
 src = "trusted X11"
@@ -22123,6 +22172,12 @@ src = "known_hosts line {line} pins this host but can't be read ({reason}), so t
 tgt = "Zeile {line} in known_hosts legt diesen Host fest, ist aber nicht lesbar ({reason}), daher kann der vorgelegte Schlüssel nicht damit verglichen werden. Prüfen Sie dies mit dem Eigentümer des Hosts."
 draft = "machine"
 
+[msg.b26ac6978153afc2]
+ctx = "import source"
+src = "Other programs…"
+tgt = "Andere Programme…"
+draft = "machine"
+
 [msg.b2864a047d3a0484]
 src = "Bucket in the host name"
 tgt = "Bucket im Hostnamen"
@@ -22947,6 +23002,11 @@ src = "Nothing starts it again: it is gone for good, its logs too."
 tgt = "Nichts startet ihn wieder: Er ist endgültig weg, auch seine Protokolle."
 draft = "machine"
 
+[msg.b91b00d2f6c74e76]
+src = "Widen the Files panel"
+tgt = "Dateibereich verbreitern"
+draft = "machine"
+
 [msg.b91b5ee1e9f4d90a]
 ctx = "palette search words"
 src = "clone second session same host"
@@ -23364,6 +23424,12 @@ draft = "machine"
 [msg.bc3aa7205017a07d]
 src = "nothing moved, trying again ({n} of {of})"
 tgt = "nichts übertragen, neuer Versuch ({n} von {of})"
+draft = "machine"
+
+[msg.bc4ad9770e6a867c]
+ctx = "list name"
+src = "Folder"
+tgt = "Ordner"
 draft = "machine"
 
 [msg.bc5efe42ef302173]
@@ -24593,6 +24659,11 @@ draft = "machine"
 ctx = "agent card"
 src = "Approve and allow again…"
 tgt = "Genehmigen und erneut erlauben…"
+draft = "machine"
+
+[msg.c599bee6eca6f5b8]
+src = "Narrow the Files panel"
+tgt = "Dateibereich verschmälern"
 draft = "machine"
 
 [msg.c59dc66c57abf5a8]
@@ -26069,6 +26140,11 @@ draft = "machine"
 [msg.d0d49a770a17858a]
 src = "no home directory"
 tgt = "kein Home-Verzeichnis"
+draft = "machine"
+
+[msg.d0d5214afd588316]
+src = "Hide Files"
+tgt = "Dateien ausblenden"
 draft = "machine"
 
 [msg.d0d9c96237b9a9c8]
@@ -30542,11 +30618,6 @@ draft = "machine"
 [msg.f304eabf3dcc0f56]
 src = "{keys} does something in most programs, and none of them would get it any more."
 tgt = "{keys} tut in den meisten Programmen etwas, und keines davon bekäme die Taste noch."
-draft = "machine"
-
-[msg.f308051e3d276389]
-src = "CSV table…"
-tgt = "CSV-Tabelle…"
 draft = "machine"
 
 [msg.f30ef2e1a56f715b]
