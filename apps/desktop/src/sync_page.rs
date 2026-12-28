@@ -612,12 +612,15 @@ impl Workspace {
 
     /// `again`: the folder of a connection that exists has moved.
     fn sync_choose(&mut self, again: bool, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Use this folder").into()),
-        });
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Use this folder").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

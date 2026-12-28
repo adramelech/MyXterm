@@ -884,6 +884,10 @@ fn whatever_resolves_a_session_refuses_one_that_asks() {
 
 /// REG-296: the ssh config of the person turns nothing on for a host that somebody else chose.
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "the system's ssh, which reads the config, is not started in this edition"
+)]
 fn the_ssh_config_forwards_nothing_to_a_teams_host() {
     let ssh_program = std::path::Path::new("/usr/bin/ssh");
     if !ssh_program.exists() {
@@ -1067,7 +1071,7 @@ fn agents_child(cx: &mut TestAppContext) {
     {
         let mut seen = e.clone();
         // The only engine agents have: what is refused below is refused for the team's question.
-        seen.ssh.engine = myxterm_sessions::Engine::Builtin;
+        seen.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
         assert_eq!(ask(&seen), Some(Ask::New));
         assert!(!live(&seen), "new");
         seen.team.as_mut().unwrap().ask = Ask::Changed;

@@ -85,6 +85,15 @@ const TOOLS: [(Tool, ToolName, &str); 9] = [
 ];
 
 impl Tool {
+    /// The App Store edition has no traceroute (a program the sandbox refuses) and doesn't list other programs' ports.
+    fn here(self) -> bool {
+        self.is_in(crate::edition::STORE)
+    }
+
+    fn is_in(self, store: bool) -> bool {
+        !(store && matches!(self, Tool::Trace | Tool::Sockets))
+    }
+
     fn index(self) -> usize {
         self as usize
     }
@@ -1308,6 +1317,9 @@ impl Render for NettoolsView {
                 color::APP
             }));
         for (i, (tool, label, icon_name)) in TOOLS.iter().copied().enumerate() {
+            if !tool.here() {
+                continue;
+            }
             let on = self.tool == tool;
             let busy = match tool {
                 Tool::Scan => self.scan.read(cx).running(),
@@ -1404,6 +1416,18 @@ impl Drop for NettoolsView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// MAS-001: only the two that need a program of this Mac are missing there.
+    #[test]
+    fn tools_of_the_store_edition() {
+        let gone = |store| -> Vec<&str> {
+            let all = TOOLS.iter().filter(|t| !t.0.is_in(store));
+            all.map(|t| t.2).collect()
+        };
+        assert!(gone(false).is_empty());
+        assert_eq!(gone(true).len(), 2);
+        assert!(!Tool::Trace.is_in(true) && !Tool::Sockets.is_in(true));
+    }
 
     #[test]
     fn copied_text_is_plain_and_complete() {

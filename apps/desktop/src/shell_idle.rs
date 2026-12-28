@@ -139,11 +139,15 @@ fn table() -> Vec<Proc> {
 
 #[cfg(all(unix, not(target_os = "linux")))]
 fn table() -> Vec<Proc> {
+    if crate::edition::STORE {
+        return Vec::new(); // no shell of ours to ask about
+    }
+    use myxterm_spawn_lock::RunElsewhere as _;
     let Ok(out) = std::process::Command::new("/bin/ps")
         .args(["-A", "-o", "pid=,pgid=,tpgid=,comm="])
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .output()
+        .output_elsewhere()
     else {
         return Vec::new();
     };
@@ -306,6 +310,10 @@ mod tests {
     /// is not; back at the prompt it is idle again.
     #[cfg(unix)]
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "starts a shell: this edition has no local terminal"
+    )]
     fn a_shell_at_its_prompt_is_idle_and_a_running_command_is_not() {
         let (s, pid) = pty("/bin/sh", &["-i"]);
         assert!(becomes(pid, true), "the shell at its prompt");
@@ -319,6 +327,10 @@ mod tests {
     /// RC2 lead test: a shell without job control runs `sleep` in its own process group; that is busy, not idle.
     #[cfg(unix)]
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "starts a shell: this edition has no local terminal"
+    )]
     fn a_shell_without_job_control_running_a_command_is_busy() {
         let (s, pid) = pty("/bin/sh", &["-i"]);
         assert!(becomes(pid, true), "the shell at its prompt");
@@ -331,6 +343,10 @@ mod tests {
     /// RC2 lead test: `sh -c 'sleep 30'` under the PTY (the shell runs, or execs, sleep) is busy from start to end.
     #[cfg(unix)]
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "starts a shell: this edition has no local terminal"
+    )]
     fn sh_c_sleep_under_a_pty_is_busy() {
         let (s, pid) = pty("/bin/sh", &["-c", "sleep 30"]);
         // The instant before the shell starts `sleep` it really is a lone shell (Linux CI saw it): wait for sleep to

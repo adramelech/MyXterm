@@ -161,7 +161,54 @@ impl Workspace {
             TABS
         };
         self.upd.restart_after = true;
-        quit_app(cx);
+        self.end_for_restart(cx);
+    }
+
+    /// The guard let the app end; for good, or for a restart that was asked for (a waiting backup).
+    pub(super) fn leave(&mut self, cx: &mut Context<Self>) {
+        self.backups.restart.go();
+        if self.backups.restart.going() {
+            self.end_for_restart(cx);
+        } else {
+            quit_app(cx);
+        }
+    }
+
+    /// Ends this run for the next one, which [`Self::shutdown`] starts. The App Store edition can't be sure that macOS lets
+    /// it start a copy of itself: there the copy has to be up first, and without it MyXterm stays open (review MAS code
+    /// R1, H7).
+    fn end_for_restart(&mut self, cx: &mut Context<Self>) {
+        if !crate::edition::STORE {
+            quit_app(cx);
+            return;
+        }
+        if self.next_copy.is_some() {
+            return;
+        }
+        self.next_copy = Some(cx.spawn(async move |this, cx| {
+            let up = cx
+                .background_spawn(async { crate::updates::start_next_copy() })
+                .await;
+            let _ = this.update(cx, |ws, cx| match up {
+                Ok(()) => {
+                    ws.next_copy_runs = true;
+                    quit_app(cx);
+                }
+                Err(why) => ws.restart_failed(&why, cx),
+            });
+        }));
+    }
+
+    fn restart_failed(&mut self, why: &str, cx: &mut Context<Self>) {
+        eprintln!("myxterm: the restart didn't start a new MyXterm: {why}"); // l10n: not-ui stderr log
+        self.next_copy = None;
+        self.after_restart = "";
+        self.upd.restart_after = false;
+        self.backups.restart = backup_page::Restart::No;
+        let text = tr!(
+            "MyXterm couldn't restart by itself, so it is still open. Quit MyXterm and open it again."
+        );
+        self.push_lasting_toast_with(text.to_owned(), Some(ToastAction::Quit), cx);
     }
 
     /// The version this restart also installs (or goes back to), said before it happens.

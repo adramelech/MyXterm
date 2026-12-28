@@ -18,6 +18,27 @@ pub fn save_atomic<T>(
     path: &Path,
     write: impl FnOnce(&mut BufWriter<File>) -> io::Result<T>,
 ) -> io::Result<T> {
+    save(path, write, replacement_folder())
+}
+
+/// A folder for the new version of a file, on the file's own disk.
+type FolderFor = fn(&Path) -> io::Result<PathBuf>;
+
+/// The sandbox of the App Store edition opens the file the user chose and nothing beside it. macOS has a folder for this
+/// case, from where the finished file takes the place of the old one in one step, as it does elsewhere.
+fn replacement_folder() -> Option<FolderFor> {
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    return Some(|p| myxterm_mac_sandbox::replacement_folder(p).map_err(io::Error::other));
+    #[cfg(not(all(target_os = "macos", feature = "mac-app-store")))]
+    None
+}
+
+/// `closed`: where the new file is made when the folder of `path` takes no other one.
+fn save<T>(
+    path: &Path,
+    write: impl FnOnce(&mut BufWriter<File>) -> io::Result<T>,
+    closed: Option<FolderFor>,
+) -> io::Result<T> {
     let dir = match path.parent() {
         Some(d) if !d.as_os_str().is_empty() => d,
         _ => Path::new("."),
@@ -28,7 +49,15 @@ pub fn save_atomic<T>(
             format!("{} is a folder", path.display()),
         ));
     }
-    let (tmp, file) = temp_in(dir)?;
+    let (tmp, file, apart) = match (temp_in(dir), closed) {
+        (Ok((tmp, file)), _) => (tmp, file, None),
+        (Err(e), Some(folder_for)) if e.kind() == ErrorKind::PermissionDenied => {
+            let apart = Apart(folder_for(path)?);
+            let (tmp, file) = temp_in(&apart.0)?;
+            (tmp, file, Some(apart))
+        }
+        (Err(e), _) => return Err(e),
+    };
     let mut w = BufWriter::with_capacity(64 * 1024, file);
     let r = write(&mut w).and_then(|v| {
         w.flush()?;
@@ -45,16 +74,49 @@ pub fn save_atomic<T>(
         }
     };
     if let Err(e) = std::fs::rename(&tmp, path) {
-        return Err(io::Error::new(
-            e.kind(),
-            format!("{e} (the output was kept in {})", tmp.to_string_lossy()),
-        ));
+        if apart.is_none() {
+            return Err(io::Error::new(
+                e.kind(),
+                format!("{e} (the output was kept in {})", tmp.to_string_lossy()),
+            ));
+        }
+        // Nobody finds that folder: nothing is kept there. A disk without such a folder still takes a new file.
+        if e.kind() != ErrorKind::CrossesDevices {
+            return Err(e);
+        }
+        new_file(&tmp, path)?;
     }
     #[cfg(unix)]
     if let Ok(d) = File::open(dir) {
         let _ = d.sync_all();
     }
     Ok(v)
+}
+
+/// Deleted with what is left in it.
+struct Apart(PathBuf);
+
+impl Drop for Apart {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// `path`, which must not be there yet, with the content of `from`: whole, or not at all.
+fn new_file(from: &Path, path: &Path) -> io::Result<()> {
+    let mut from = File::open(from)?;
+    let mut to = create_private(path).map_err(|e| match e.kind() {
+        ErrorKind::AlreadyExists => io::Error::new(
+            e.kind(),
+            "this disk can't replace a file in one step; save under a new name",
+        ),
+        _ => e,
+    })?;
+    let r = io::copy(&mut from, &mut to).and_then(|_| to.sync_all());
+    if r.is_err() {
+        let _ = std::fs::remove_file(path);
+    }
+    r
 }
 
 fn temp_in(dir: &Path) -> io::Result<(PathBuf, File)> {
@@ -88,6 +150,82 @@ mod tests {
                 })
             })
             .count()
+    }
+
+    /// Review MAS code R1, H5: in the sandbox only the chosen file is open. It is replaced by the finished one in one
+    /// step, never emptied and filled again: whoever has the old one open still reads all of it.
+    #[cfg(unix)]
+    #[test]
+    fn a_file_in_a_closed_folder_is_replaced_in_one_step() {
+        use std::io::Read as _;
+        use std::os::unix::fs::PermissionsExt as _;
+        if rustix::process::geteuid().is_root() {
+            return; // no folder is closed to it
+        }
+        fn rights(dir: &Path, mode: u32) {
+            std::fs::set_permissions(dir, std::fs::Permissions::from_mode(mode)).expect("rights");
+        }
+        // As macOS does it: from the folder it names, the chosen file (and only it) can be replaced.
+        fn opens(p: &Path) -> io::Result<PathBuf> {
+            let dir = p.parent().expect("dir");
+            rights(dir, 0o700);
+            let apart = dir.with_extension("apart");
+            std::fs::create_dir(&apart)?;
+            Ok(apart)
+        }
+        fn stays_closed(p: &Path) -> io::Result<PathBuf> {
+            let apart = p.parent().expect("dir").with_extension("apart");
+            std::fs::create_dir(&apart)?;
+            Ok(apart)
+        }
+        const OLD: &[u8] = b"something longer than the new text";
+        let all = tempfile::tempdir().expect("tmp");
+        let dir = all.path().join("closed");
+        std::fs::create_dir(&dir).expect("dir");
+        let p = dir.join("out.txt");
+        std::fs::write(&p, OLD).expect("old");
+        let mut held = File::open(&p).expect("held");
+
+        rights(&dir, 0o500);
+        let new = |w: &mut BufWriter<File>| w.write_all(b"new");
+        let elsewhere = save(&p, new, None);
+        assert_eq!(elsewhere.unwrap_err().kind(), ErrorKind::PermissionDenied);
+        let full = save(
+            &p,
+            |_| Err::<(), _>(io::Error::other("full")),
+            Some(stays_closed),
+        );
+        assert!(full.is_err());
+        assert!(save(&p, new, Some(stays_closed)).is_err());
+        assert_eq!(std::fs::read(&p).expect("read"), OLD, "still the old one");
+        assert!(!dir.with_extension("apart").exists(), "nothing left behind");
+
+        save(&p, new, Some(opens)).expect("saved");
+        assert_eq!(std::fs::read(&p).expect("read"), b"new");
+        let mut old = Vec::new();
+        held.read_to_end(&mut old).expect("old");
+        assert_eq!(old, OLD, "the old file was emptied, not replaced");
+        assert_eq!(temps(&dir), 0);
+        assert!(!dir.with_extension("apart").exists(), "nothing left behind");
+    }
+
+    /// The same finding, on a disk that has no such folder: a copy that fails leaves no half file, and an old one is
+    /// never written to.
+    #[cfg(unix)]
+    #[test]
+    fn a_copy_that_fails_leaves_no_half_file() {
+        let dir = tempfile::tempdir().expect("tmp");
+        let p = dir.path().join("out.txt");
+        // Opens, and fails at the first read.
+        assert!(new_file(dir.path(), &p).is_err());
+        assert!(!p.exists());
+        let from = dir.path().join("from");
+        std::fs::write(&from, b"new").expect("from");
+        new_file(&from, &p).expect("new");
+        assert_eq!(std::fs::read(&p).expect("read"), b"new");
+        std::fs::write(&from, b"newer").expect("from");
+        assert!(new_file(&from, &p).is_err());
+        assert_eq!(std::fs::read(&p).expect("read"), b"new");
     }
 
     #[test]

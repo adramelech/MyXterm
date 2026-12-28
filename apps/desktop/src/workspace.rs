@@ -107,7 +107,8 @@ use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
 mod status_monitor;
-pub(crate) use drop_terminal::SWITCH as DROP_SWITCH;
+pub(crate) use drop_terminal::{SETTING as DROP_SETTING, SWITCH as DROP_SWITCH};
+pub(crate) use tab_history::SETTING as HISTORY_SETTING;
 #[path = "strips.rs"]
 pub(crate) mod strips;
 #[path = "sync_page.rs"]
@@ -137,6 +138,8 @@ mod conn_details_view;
 mod containers_view;
 #[path = "desktop_shortcut.rs"]
 mod desktop_shortcut;
+#[path = "edition_sheet.rs"]
+mod edition_sheet;
 #[path = "external_tools.rs"]
 mod external_tools;
 #[path = "folder_menu.rs"]
@@ -985,6 +988,7 @@ pub struct Workspace {
     home_watch: crate::reveal::Watch,
     /// The Settings, Updates and Workspaces pages' scroll positions and scrollbars (BUG-098, BUG-110).
     pub(super) settings_scroll: crate::page_scroll::PageScroll,
+    #[cfg_attr(feature = "mac-app-store", allow(dead_code))]
     pub(super) updates_scroll: crate::page_scroll::PageScroll,
     pub(super) workspaces_scroll: crate::page_scroll::PageScroll,
     home_list_scroll: gpui::UniformListScrollHandle,
@@ -1236,6 +1240,10 @@ pub struct Workspace {
     language_note_shown: bool,
     /// "Restart now" for a setting was chosen: how the next start begins (settings_restart.rs). Empty: this run just ends.
     after_restart: &'static str,
+    /// The App Store edition: the restart that asks macOS for the next copy before this one ends (settings_restart.rs).
+    next_copy: Option<gpui::Task<()>>,
+    /// It came up.
+    next_copy_runs: bool,
     /// Settings › Appearance › Interface size, in percent (issue #347): the saved step. `MYXTERM_UI_SCALE` (QA) may
     /// have started the app at another size; choosing one here applies and saves it.
     ui_scale: u16,
@@ -1266,6 +1274,8 @@ pub struct Workspace {
     saved_searches: Vec<String>,
     /// The Kubernetes contexts the user marked as production (CONT-001).
     prod_clusters: Vec<String>,
+    /// This computer's own kubectl may be asked (a field, so that the App Store edition is tested in every build).
+    kubectl_here: bool,
     side_filter: Entity<TextInput>,
     home_filter: Entity<TextInput>,
     selected: Option<String>,
@@ -1856,6 +1866,8 @@ impl Workspace {
             ui_language: settings.ui_language.clone(),
             language_note_shown: settings.language_note_shown,
             after_restart: "",
+            next_copy: None,
+            next_copy_runs: false,
             ui_scale: myxterm_ui_scale::step_of(settings.ui_scale),
             vnc_viewer_input: {
                 // Only a path that passes the checks is used (Fable M10); one that no longer does is refused at launch.
@@ -1901,6 +1913,7 @@ impl Workspace {
             home_focus: home_filter.focus_handle(cx),
             saved_searches: saved_search::checked(&settings.saved_searches),
             prod_clusters: kube_view::checked_marks(&settings.prod_clusters),
+            kubectl_here: crate::platform::KUBECTL_HERE,
             side_filter: side_filter.clone(),
             home_filter: home_filter.clone(),
             selected: None,
@@ -2130,6 +2143,7 @@ impl Workspace {
             Ok("run-on") => ws.open_run_on(window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
+            Ok("edition") if crate::edition::STORE => ws.open_edition(None, window, cx),
             Ok("help") => ws.open_help(HelpAt::Pages, window, cx),
             Ok("licences") => ws.open_help(HelpAt::Licences, window, cx),
             // Settings (B45: its rows at every interface size, with MYXTERM_UI_SCALE and MYXTERM_WINDOW);
@@ -2164,6 +2178,10 @@ impl Workspace {
     }
 
     fn open_local(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::edition::STORE {
+            // A new tab there is a new connection.
+            return self.open_palette_with(connect_placeholder(), "", window, cx);
+        }
         // Login shell on Unix (profile and PATH load), PowerShell on Windows: see platform::local_shell.
         let cmd = local_command(None);
         self.open_terminal(
@@ -2184,6 +2202,10 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if let Some(why) = crate::edition::refusal(crate::edition::STORE, entry) {
+            self.open_edition(Some(why), window, cx);
+            return;
+        }
         // TEAM-001: the first connection to a session of the team, and one whose place the team has changed, is a question.
         if (force_new || !self.is_open_live(&entry.id, cx))
             && self.team_question(
@@ -3046,6 +3068,9 @@ impl Workspace {
         if entry.kind != Kind::Rdp {
             return RdpOpen::SystemClient;
         }
+        if crate::edition::STORE {
+            return RdpOpen::Tab;
+        }
         rdp_opens_in_tab(
             entry.desktop.embed,
             self.rdp_client,
@@ -3087,6 +3112,9 @@ impl Workspace {
     /// outcome (or the PROD confirmation request) as a banner notice. A system client that turns out not to exist
     /// hands an RDP session back to a tab (`on_no_system_client`).
     fn open_remote_desktop(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
+        if entry.kind == Kind::Vnc && crate::edition::STORE {
+            return self.open_vnc_tab(entry, window, cx);
+        }
         if entry.kind == Kind::Vnc {
             match vnc_opens_in_tab(
                 entry.desktop.embed,
@@ -3173,7 +3201,12 @@ impl Workspace {
         }
         // The tunnel session, looked up now and again at every edit (its environment counts: review VNC-TUNNEL-R1 M8).
         let via = self.vnc_via(entry).cloned();
-        let view = cx.new(|cx| crate::vnc_view::VncView::new(entry, via.as_ref(), window, cx));
+        let jumps = (via.as_ref()).map_or_else(Vec::new, |v| self.jump_sessions_of(v));
+        let view = cx.new(|cx| {
+            let mut v = crate::vnc_view::VncView::new(entry, via.as_ref(), window, cx);
+            v.set_jumps(jumps);
+            v
+        });
         let last = self.watch_last(&view, &entry.id, crate::vnc_view::VncView::link_now, cx);
         self._subs.push(last);
         self.vnc_ids.insert(view.entity_id(), entry.id.clone());
@@ -3294,6 +3327,10 @@ impl Workspace {
     /// counts as leaving the app even where none turns out to be installed. The background queue never opens such
     /// a session (see [`crate::cold::Exclusion::SystemClient`]).
     pub(crate) fn desktop_leaves_app(&self, entry: &Entry) -> bool {
+        // The App Store edition has no other client: only what its own tab can't carry stays behind.
+        if crate::edition::STORE {
+            return entry.kind == Kind::Rdp && crate::rdp_view::tab_supported(entry).is_err();
+        }
         if entry.kind == Kind::Vnc {
             return vnc_opens_in_tab(
                 entry.desktop.embed,
@@ -3314,6 +3351,13 @@ impl Workspace {
     /// The system client launcher (SESS-111), also the "Open in system client" fallback of an RDP tab.
     /// `tab_fallback`: an RDP session no system client can open comes back as a MyXterm tab.
     fn open_in_system_client(&mut self, entry: &Entry, tab_fallback: bool, cx: &mut Context<Self>) {
+        if crate::edition::STORE {
+            self.info = Some(crate::edition::see_more(
+                crate::edition::no_other_app().into(),
+            ));
+            cx.notify();
+            return;
+        }
         let via = entry
             .desktop
             .tunnel_via
@@ -6006,8 +6050,7 @@ impl Workspace {
             return;
         }
         if std::mem::take(&mut self.pending_quit) {
-            self.backups.restart.go();
-            quit_app(cx);
+            self.leave(cx);
             return;
         }
         tabs.sort_unstable();
@@ -6819,12 +6862,38 @@ impl Workspace {
         crate::telnet_via::of(e, &self.via_session_of(e))
     }
 
-    /// The saved session `e` names as its way in.
+    /// The saved session `e` names as its way in, and those of its jump hosts (for their key files).
     fn via_session_of(&self, e: &Entry) -> Vec<Entry> {
-        (e.desktop.tunnel_via.as_deref())
-            .and_then(|id| self.entry_by_id(id))
+        let Some(v) = (e.desktop.tunnel_via.as_deref()).and_then(|id| self.entry_by_id(id)) else {
+            return Vec::new();
+        };
+        let mut all = vec![v.clone()];
+        all.extend(self.jump_sessions_of(v));
+        all
+    }
+
+    /// The saved SSH sessions at the addresses of `v`'s jump hosts.
+    fn jump_sessions_of(&self, v: &Entry) -> Vec<Entry> {
+        let Some(jump) = v.jump.as_deref().filter(|j| !j.trim().is_empty()) else {
+            return Vec::new();
+        };
+        let hosts: Vec<&str> = (jump.split(','))
+            .map(|h| h.rsplit_once('@').map_or(h, |(_, h)| h).trim())
+            .collect();
+        let at = |e: &Entry| {
+            let host = e.host.trim();
+            !host.is_empty()
+                && hosts.iter().any(|h| {
+                    h.strip_prefix('[')
+                        .unwrap_or(h)
+                        .get(..host.len())
+                        .is_some_and(|s| s.eq_ignore_ascii_case(host))
+                })
+        };
+        (self.store.iter().flat_map(|s| s.entries()))
+            .chain(&self.imported)
+            .filter(|e| e.kind == Kind::Ssh && e.id != v.id && at(e))
             .cloned()
-            .into_iter()
             .collect()
     }
 
@@ -8025,7 +8094,7 @@ impl Workspace {
                         .id("offline-plate")
                         .debug_selector(|| "offline-plate".into())
                         .flex_none()
-                        .tooltip(crate::files_panel::tip(crate::offline::plate_tip(), &[]))
+                        .tooltip(crate::files_panel::tip(crate::offline::plate_tip(crate::edition::STORE), &[]))
                         // l10n: not-ui plates stay English in every language
                         .child(plate("OFFLINE".into(), color::LOCAL, false)),
                 )
@@ -8371,6 +8440,9 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &NewTab, window, cx| {
                 ws.open_local(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &AboutEdition, window, cx| {
+                ws.open_edition(None, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &CloseTab, window, cx| {
                 // Split tab: close the focused pane; otherwise the tab.
@@ -9158,6 +9230,17 @@ fn quit_app(cx: &mut App) {
 struct HubGlobal(gpui::WeakEntity<Workspace>);
 
 impl gpui::Global for HubGlobal {}
+
+/// The Mac App Store edition: why a picked folder was not taken (review M4), or what was forgotten for a new pick. `quit`:
+/// macOS leaves it open until MyXterm quits, so the toast has the button for it.
+#[cfg(feature = "mac-app-store")]
+pub(crate) fn say_about_picks(text: String, quit: bool, cx: &mut App) {
+    if let Some(hub) = cx.try_global::<HubGlobal>().and_then(|h| h.0.upgrade()) {
+        hub.update(cx, |ws, cx| {
+            ws.push_lasting_toast_with(text, quit.then_some(toasts::ToastAction::Quit), cx)
+        });
+    }
+}
 
 /// Issue #342 (Fable M-2): Quit that no workspace element handled. GPUI sends an action to the window's root when the
 /// focused element isn't drawn, and the root of a detached window isn't the workspace's element, so the app-level
@@ -10215,16 +10298,18 @@ impl Workspace {
                             ws.open_editor(None, Vec::new(), window, cx)
                         })),
                     )
-                    .child(
-                        Self::action_tile(
-                            "first-local",
-                            "terminal",
-                            tr!(ctx = "hosts first run tile", "Local terminal"),
-                            shell_name(),
-                            true,
+                    .when(!crate::edition::STORE, |d| {
+                        d.child(
+                            Self::action_tile(
+                                "first-local",
+                                "terminal",
+                                tr!(ctx = "hosts first run tile", "Local terminal"),
+                                shell_name(),
+                                true,
+                            )
+                            .on_click(cx.listener(|ws, _, window, cx| ws.open_local(window, cx))),
                         )
-                        .on_click(cx.listener(|ws, _, window, cx| ws.open_local(window, cx))),
-                    ),
+                    }),
             )
             .into_any_element()
     }
@@ -11265,7 +11350,8 @@ impl Workspace {
         // A staged update installs now (Unix: renames; Windows: the helper after exit).
         let restart = self.backups.restart.going();
         self.upd.restart_after |= restart;
-        let started = self.upd.apply_at_quit();
+        // The App Store edition: the new copy runs already and waits for the end of this one.
+        let started = self.upd.apply_at_quit() || self.next_copy_runs;
         // Remote files staged for the clipboard don't outlive the app (RDP_LAND_R1 C-1).
         crate::rdp_files::sweep_staging();
         // Edited copies equal to the server's go; changed ones stay for the next start (SFTP-006, R1 B3).
@@ -14445,7 +14531,11 @@ impl Workspace {
         }
         // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.
         for (view, entry, via) in vnc_desktops {
-            view.update(cx, |v, cx| v.set_entry(&entry, via.as_ref(), cx));
+            let jumps = (via.as_ref()).map_or_else(Vec::new, |v| self.jump_sessions_of(v));
+            view.update(cx, |v, cx| {
+                v.set_jumps(jumps);
+                v.set_entry(&entry, via.as_ref(), cx)
+            });
         }
         // A web tab's name, class and user follow the session; its address only while no page is loaded.
         for (view, entry) in webs {
@@ -15427,7 +15517,7 @@ mod tests {
         ] {
             let mut e = e.clone();
             // Only the built-in engine signs in at a proxy.
-            e.ssh.engine = myxterm_sessions::Engine::Builtin;
+            e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
             e.ssh.proxy = Some(proxy(kind));
             assert!(moved_from(&e, &target), "{kind:?}");
             let through = target_of(&e).expect("target");
@@ -15521,7 +15611,7 @@ mod tests {
     #[test]
     fn an_invalid_proxy_session_never_opens_directly() {
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = myxterm_sessions::Engine::System;
+        e.ssh.engine = Some(myxterm_sessions::Engine::System);
         let bad_proxy = |e: &mut Entry| {
             e.ssh.proxy = Some(myxterm_sessions::Proxy {
                 kind: myxterm_sessions::ProxyKind::Socks5,
@@ -15542,8 +15632,14 @@ mod tests {
         for f in cases {
             let mut x = e.clone();
             f(&mut x);
-            let err = target_from_entry(&x).unwrap_err();
-            assert!(err.contains("proxy"), "{err}");
+            // The App Store edition has the one engine that combines a proxy with jump hosts, and refuses the program.
+            let err = target_from_entry(&x)
+                .and_then(|t| {
+                    assert!(crate::edition::STORE && t.has_proxy(), "{t:?}");
+                    t.builtin(Some("me")).map(|_| ())
+                })
+                .unwrap_err();
+            assert!(err.to_lowercase().contains("proxy"), "{err}");
         }
         // No proxy: the plain fallback stays (its error shows in the editor).
         let mut x = e.clone();
@@ -15983,9 +16079,14 @@ pub(crate) mod hosts_ui_tests {
 
     /// [`in_profile`], with more variables for the child.
     pub(crate) fn in_profile_with(name: &str, vars: &[(&str, &str)]) {
+        // Two tests of the same last name run side by side: each has a folder of its own.
+        static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let leaf = name.rsplit("::").next().unwrap_or(name);
-        let dir =
-            std::env::temp_dir().join(format!("myxterm-hosts-ui-{}-{leaf}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "myxterm-hosts-ui-{}-{n}-{leaf}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp profile");
         // To a file: a pipe would also wait for every program the test started and left behind.
@@ -19593,10 +19694,14 @@ mod plus_ui_tests {
         });
         // Issue #360: on Windows "New terminal as administrator" sits under "New local terminal".
         let mut expected = vec!["New local terminal"];
+        if crate::edition::STORE {
+            expected.clear();
+        }
         if cfg!(windows) {
             expected.push("New terminal as administrator");
         }
-        expected.extend(["New session…", "Connect…", "imported-002", "imported-000"]);
+        expected.extend(["New session…", "Connect…"]);
+        expected.extend(["imported-002", "imported-000"]);
         assert_eq!(labels, expected);
         // It owns the keyboard: Esc closes it.
         cx.simulate_keystrokes("escape");
@@ -22774,7 +22879,7 @@ mod forward_controls_ui_tests {
                 environment: Some(env.into()),
                 ..Entry::default()
             };
-            e.ssh.engine = myxterm_sessions::Engine::Builtin;
+            e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
             e.ssh.forwards = vec![lan_rule()];
             store.add(e).expect("add")
         };
@@ -22810,7 +22915,7 @@ mod forward_controls_ui_tests {
             port: Some(22),
             ..Default::default()
         };
-        t.options.engine = myxterm_sessions::Engine::Builtin;
+        t.options.engine = Some(myxterm_sessions::Engine::Builtin);
         let view = TerminalView::open_stream(spec, Identity::Ssh(t), cx).expect("view");
         let (control, probe) = ForwardControl::probe(5);
         view.update(cx, |v, _| {

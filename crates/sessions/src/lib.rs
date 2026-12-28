@@ -298,9 +298,11 @@ pub struct SshOptions {
     /// `ConnectTimeout` in seconds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub connect_timeout_secs: Option<u32>,
-    /// Which SSH implementation opens the terminal. Written only when it differs from this platform's default.
-    #[serde(default, skip_serializing_if = "Engine::is_platform_default")]
-    pub engine: Engine,
+    /// Which SSH implementation opens the terminal, as the file says it: `None` is the default of whatever system reads
+    /// it. A choice stays in the file also where it is the default, as another computer has another one (Windows and
+    /// macOS). What runs here: [`Self::engine`]; what a form saves: [`Self::choose_engine`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine: Option<Engine>,
     /// ProxyCommand as an argv list (SSH-010): element 0 is the program (absolute path or bare name), each later
     /// element one argument; `%h %p %r %%` are filled in. Never a shell string. Exclusive with `proxy`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -846,15 +848,24 @@ impl Engine {
             Engine::System
         }
     }
-
-    pub fn is_platform_default(&self) -> bool {
-        *self == Engine::platform_default()
-    }
 }
 
-impl Default for Engine {
-    fn default() -> Engine {
-        Engine::platform_default()
+impl SshOptions {
+    /// The engine this session gets here. The Mac App Store edition has the built-in one only, whatever is saved: the
+    /// choice stays in the file for the other edition.
+    pub fn engine(&self) -> Engine {
+        if myxterm_paths::MAC_APP_STORE {
+            Engine::Builtin
+        } else {
+            self.engine.unwrap_or(Engine::platform_default())
+        }
+    }
+
+    /// What a form saves that showed [`Self::engine`] and shows `shown` now: a choice nobody made isn't written.
+    pub fn choose_engine(&mut self, shown: Engine) {
+        if shown != self.engine() {
+            self.engine = Some(shown);
+        }
     }
 }
 
@@ -4318,39 +4329,71 @@ folder = "2026/december"
         assert_eq!(got.x11_own, None);
     }
 
+    /// Review MAS code R2, MUST-3: what the file says of the engine is what is written back, on every system and in both editions of the Mac.
+    /// CI runs it with `mac-app-store`, too.
     #[test]
-    fn ssh_engine_defaults_per_platform_and_is_written_only_when_chosen() {
-        assert_eq!(SshOptions::default().engine, Engine::platform_default());
-        assert_eq!(
-            Engine::platform_default(),
-            if cfg!(windows) {
-                Engine::Builtin
-            } else {
-                Engine::System
-            }
-        );
-        // Old files have no `engine`: they get this platform's default.
-        let o: SshOptions = toml::from_str("compression = true").expect("parse");
-        assert_eq!(o.engine, Engine::platform_default());
-        assert!(
-            !toml::to_string(&SshOptions::default())
-                .unwrap()
-                .contains("engine")
-        );
-        let other = if cfg!(windows) {
+    fn a_saved_engine_choice_survives_a_read_and_a_write() {
+        let old = "compression = true\n"; // 1.0.1 left out what was its system's default
+        for (engine, text) in [
+            (
+                Some(Engine::Builtin),
+                format!("{old}engine = \"builtin\"\n"),
+            ),
+            (Some(Engine::System), format!("{old}engine = \"system\"\n")),
+            (None, old.to_owned()),
+        ] {
+            let o: SshOptions = toml::from_str(&text).expect("parse");
+            assert_eq!(o.engine, engine);
+            assert_eq!(toml::to_string(&o).unwrap(), text);
+            // Looked at in a form and saved.
+            let mut seen = o.clone();
+            seen.choose_engine(o.engine());
+            assert_eq!(seen, o);
+            // The whole file, written again because of something else.
+            let p = tmp("engine-choice");
+            let mut s = Store::load(&p).expect("load");
+            let mut e = entry("web", "192.0.2.1", None, None);
+            e.ssh = o;
+            let id = s.add(e).expect("add");
+            let lines = |p: &Path| -> Vec<String> {
+                let t = std::fs::read_to_string(p).unwrap();
+                t.lines()
+                    .filter(|l| l.starts_with("engine"))
+                    .map(Into::into)
+                    .collect()
+            };
+            let before = lines(&p);
+            assert_eq!(before.len(), usize::from(engine.is_some()));
+            let mut again = Store::load(&p).expect("reload");
+            let mut e = again.get(&id).expect("there").clone();
+            e.name = "web2".into();
+            again.update(e).expect("update");
+            assert_eq!(lines(&p), before);
+        }
+        assert!(toml::from_str::<SshOptions>("engine = \"putty\"").is_err());
+    }
+
+    #[test]
+    fn a_session_without_a_choice_gets_the_engine_of_its_system() {
+        let mut o = SshOptions::default();
+        assert_eq!(o.engine, None);
+        let store = myxterm_paths::MAC_APP_STORE;
+        let here = if cfg!(windows) || store {
+            Engine::Builtin
+        } else {
+            Engine::System
+        };
+        assert_eq!(o.engine(), here);
+        let other = if here == Engine::Builtin {
             Engine::System
         } else {
             Engine::Builtin
         };
-        let o = SshOptions {
-            engine: other,
-            ..SshOptions::default()
-        };
-        let text = toml::to_string(&o).unwrap();
+        o.choose_engine(other);
         assert!(!o.is_default());
-        let back: SshOptions = toml::from_str(&text).expect("reparse");
-        assert_eq!(back.engine, other);
-        assert!(toml::from_str::<SshOptions>("engine = \"putty\"").is_err());
+        assert_eq!(o.engine, Some(other));
+        // The App Store edition has one engine; the choice waits in the file.
+        assert_eq!(o.engine(), if store { here } else { other });
     }
 
     #[test]

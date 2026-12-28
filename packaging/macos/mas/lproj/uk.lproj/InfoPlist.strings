@@ -1,0 +1,4 @@
+/* The question macOS asks at the first connection in the local network. */
+"NSLocalNetworkUsageDescription" = "MyXterm підключається до серверів, робочих столів і пристроїв у вашій локальній мережі, які ви обираєте, і шукає їх, коли ви запускаєте сканування мережі.";
+/* The question macOS asks when the Downloads folder is opened for the first time. */
+"NSDownloadsFolderUsageDescription" = "MyXterm показує файли з папки «Завантаження» поруч із файлами ваших серверів і копіює їх в обидва боки.";

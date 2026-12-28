@@ -15,6 +15,10 @@ use myxterm_l10n::{tr, trn};
 use myxterm_rdp::proto::{
     LocalFile, MAX_CHUNK, MAX_FILE_NAME, MAX_OFFER_FILES, RemoteFile, ServeRefusal,
 };
+#[cfg(target_os = "macos")]
+use myxterm_spawn_lock::RunElsewhere as _;
+#[cfg(not(target_os = "macos"))]
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -127,6 +131,10 @@ pub fn finish_part(part: &Path, dir: &Path, name: &str) -> std::io::Result<PathB
 /// Marks a saved file as downloaded content, as a browser would (R1 B10): the macOS quarantine attribute, the
 /// Windows Zone.Identifier stream. Linux has no equivalent. Best effort: a failure doesn't fail the save.
 pub fn mark_downloaded(path: &Path) {
+    // macOS marks every file a sandboxed app writes by itself, and refuses the app's own mark.
+    if crate::edition::STORE {
+        return;
+    }
     #[cfg(target_os = "macos")]
     {
         let secs = SystemTime::now()
@@ -142,7 +150,7 @@ pub fn mark_downloaded(path: &Path) {
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
-            .status();
+            .status_elsewhere();
     }
     #[cfg(windows)]
     {
@@ -263,7 +271,9 @@ pub fn put_files_on_clipboard(paths: &[PathBuf]) -> Result<(), String> {
     if paths.is_empty() {
         return Err(tr!("no files").into());
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    return myxterm_mac_sandbox::files_to_clipboard(paths);
+    #[cfg(all(target_os = "macos", not(feature = "mac-app-store")))]
     {
         // A JS array bridged with `$()`: an NSMutableArray built in JXA put only its first URL on the pasteboard
         // (seen live with two files, 2026-11-29). The item count is checked so a short write is an error.
@@ -277,7 +287,7 @@ pub fn put_files_on_clipboard(paths: &[PathBuf]) -> Result<(), String> {
             .args(["-l", "JavaScript", "-e", SCRIPT])
             .args(paths)
             .stdin(std::process::Stdio::null())
-            .output()
+            .output_elsewhere()
             .map_err(|e| e.to_string())?;
         if String::from_utf8_lossy(&out.stdout).trim() == "ok" {
             Ok(())
@@ -317,7 +327,8 @@ pub fn put_files_on_clipboard(paths: &[PathBuf]) -> Result<(), String> {
             ])
             .env("MYXTERM_CLIP_LIST", &list)
             .stdin(std::process::Stdio::null())
-            .status()
+            .spawn_alone()
+            .and_then(|mut c| c.wait())
             .map_err(|e| e.to_string());
         let _ = std::fs::remove_file(&list);
         match status? {
@@ -349,7 +360,7 @@ pub fn put_files_on_clipboard(paths: &[PathBuf]) -> Result<(), String> {
             .stdin(std::process::Stdio::piped())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
-            .spawn()
+            .spawn_alone()
             .map_err(|_| {
                 tr!("needs wl-copy (Wayland) or xclip (X11) to put files on the clipboard")
                     .to_string()

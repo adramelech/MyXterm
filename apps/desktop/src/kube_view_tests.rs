@@ -348,6 +348,38 @@ fn keyboard_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+fn without_a_kubectl_of_this_computer() {
+    in_profile(&format!("{CHILD}host_only_child"));
+}
+
+/// MAS-001: the App Store edition asks a host's kubectl and offers no other.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by without_a_kubectl_of_this_computer"]
+fn host_only_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    ws.update_in(cx, |ws, window, cx| {
+        ws.kubectl_here = false;
+        ws.open_kube(window, cx);
+        assert!(
+            ws.banner
+                .as_ref()
+                .is_some_and(|b| b.contains("open an SSH tab"))
+        );
+    });
+    assert!(sheet(&ws, cx).is_none());
+    let (_, v) = start(&ws, None, cx);
+    let offered = |cx: &mut VisualTestContext| {
+        v.update(cx, |v, _| {
+            let all = v.s.of_all();
+            all.iter().any(|p| p.id == "kube-here")
+        })
+    };
+    assert!(!offered(cx));
+    v.update(cx, |v, _| v.s.here = true);
+    assert!(offered(cx), "elsewhere it is");
+}
+
+#[test]
 fn the_cluster_is_chosen_first_and_always_named() {
     in_profile(&format!("{CHILD}choose_child"));
 }
@@ -664,6 +696,10 @@ fn prod_child(cx: &mut TestAppContext) {
 /// REG-267: this computer's own kubectl; another pod of the same name gets no tab. A made-up `kubectl`.
 #[cfg(unix)]
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "that edition starts no program of this computer"
+)]
 fn bug_280_this_computer_is_not_asked_instead_of_the_host_in_front() {
     use std::os::unix::fs::PermissionsExt as _;
     let dir = tempfile::tempdir().expect("dir");
@@ -762,6 +798,10 @@ fn nobody_child(cx: &mut TestAppContext) {
 
 #[cfg(unix)]
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "that edition starts no program of this computer"
+)]
 fn this_computers_kubectl_opens_only_the_pod_that_was_picked() {
     use std::os::unix::fs::PermissionsExt as _;
     let dir = tempfile::tempdir().expect("dir");

@@ -7,6 +7,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+# The Mac App Store edition (MAS-001): items in the data protection keychain.
+mac-app-store = ["security-framework/OSX_10_15"]
+
 [dependencies]
 myxterm-spawn-lock = { path = "../spawn-lock" }
 serde = { version = "1", features = ["derive"] }

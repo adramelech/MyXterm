@@ -66,6 +66,20 @@ pub enum Engine {
 }
 
 impl Engine {
+    /// The engine a tunnel saved with `self` runs on here: the Mac App Store edition has the built-in one only.
+    pub const fn here(self) -> Engine {
+        if myxterm_paths::MAC_APP_STORE {
+            Engine::Builtin
+        } else {
+            self
+        }
+    }
+
+    /// What a form saves that had this value, showed [`Self::here`] of it, and shows `shown` now (as in sessions).
+    pub fn saved_as(self, shown: Engine) -> Engine {
+        if shown == self.here() { self } else { shown }
+    }
+
     fn is_system(&self) -> bool {
         *self == Engine::System
     }

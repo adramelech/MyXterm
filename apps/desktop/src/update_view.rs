@@ -36,10 +36,12 @@ pub(crate) struct UpdateSheet {
 /// drawn behind the element) filled it with the accent colour and washed out its label (owner report).
 pub(crate) const SHEET_CANCEL: ButtonKind = ButtonKind::Secondary;
 
+#[cfg(not(feature = "mac-app-store"))]
 /// The fixed request shown under "What is sent" (verbatim: the bytes that go on the wire, English in every language).
 const WIRE_REQUEST: &str = "GET /adramelech/MyXterm/releases/latest/download/latest.json HTTP/1.1\nHost: github.com\nUser-Agent: MyXterm-Update\nAccept: */*\nAccept-Encoding: identity\nConnection: close"; // l10n: not-ui the request as sent
 
 /// What the request is, in the language shown (it follows the request on the page).
+#[cfg(not(feature = "mac-app-store"))]
 fn what_is_sent() -> String {
     format!(
         "{WIRE_REQUEST}\n\n{}",
@@ -426,6 +428,9 @@ impl Workspace {
     }
 
     pub(super) fn open_updates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::edition::STORE {
+            return; // the App Store updates this edition; nothing here leads to the page
+        }
         self.menu = None;
         let i = match self.tabs.iter().position(|t| matches!(t, Tab::Updates)) {
             Some(i) => i,
@@ -548,6 +553,13 @@ impl Workspace {
     }
 
     /// The Updates tab (DES-002 §5.3 + §5.7).
+    /// Not compiled into the App Store edition, where nothing leads here (`open_updates`).
+    #[cfg(feature = "mac-app-store")]
+    pub(super) fn updates_page(&self, _: &mut Context<Self>) -> gpui::AnyElement {
+        div().into_any_element()
+    }
+
+    #[cfg(not(feature = "mac-app-store"))]
     pub(super) fn updates_page(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let u = &self.upd;
         let mut page = div()

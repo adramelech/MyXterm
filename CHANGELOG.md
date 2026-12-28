@@ -10,12 +10,17 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 - **macOS: an X server of its own (SSH-018), experimental and off by default.** A session can show remote X11 programs without XQuartz: the server comes with MyXterm, starts for that session only, and its windows are drawn in a MyXterm tab. It can't open your files, the network or the screen. Read what it can't protect from in the [user guide](docs/user/X11_FORWARDING.md) before you switch it on. The Mac App Store version doesn't have it.
 
+### Changed
+
+- Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.
+
 ### Security
 
 - Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
 
 ### Fixed
 
+- The SSH engine chosen for a session (MyXterm's own or the system's) stays in the sessions file also where it is the default of this computer. Before, a file taken from Windows to a Mac or back could lose that choice.
 - SSH to very old servers with an RSA key: with "SHA-1 signatures with my RSA key (ssh-rsa)" switched on, a server that doesn't say which signatures it accepts (OpenSSH before 7.2) now gets the SHA-1 signature. Before, the switch had no effect there and the key was refused. Without the switch nothing changes, and the message now names it (BUG-310, issue #501).
 - Windows: when MyXterm runs as administrator, which is always so with User Account Control off, the Updates page no longer shows an install button that does nothing. It says why and offers the download in the browser (BUG-311, issue #502).
 - Keyboard, found and fixed by @bolausson (#489): after the notifications list is closed, typing goes to the terminal in front again, also when the list was opened from the command box or its pane has ended. Locking a pane ("Watch only") while a text is being composed keeps the text, and the same key unlocks. Esc held a moment too long at the end of copy mode is no longer sent to the program.
@@ -162,6 +167,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Shared folders in RDP tabs (PROTO-107)**: Edit session of an RDP session has **Shared folders**: choose folders of this computer, and the remote computer shows them as drives. Off until you add one; each is read-only until you tick **Allow changes**. MyXterm asks in the tab before a folder is shared for the first time, also when the session came from a file, and for production sessions, a whole disk, your home folder or a folder with keys in every tab. Taking a folder or its **Allow changes** away in the session takes the remembered yes back at once, so an older sessions file can't bring it back. The strip says **Shares 2 folders · 1 can be changed · Stop**; Stop ends it for that tab at once. The remote computer gets nothing outside the chosen folders: links that lead elsewhere aren't followed. A slow folder never holds up the picture or the keys. An import never brings shared folders. Tried with one real server, Windows 10 1809, from macOS: the first try showed no drive there (BUG-247), which is fixed; now 200 MB copies both ways arrive complete, and Stop in the middle of a copy ends it with an error there instead of a hang. Tried from Windows 11 with the same server too: reading, changing, links that lead out of the folder, Stop, and copies of 1 GB while typing. Other Windows versions, xrdp, and Linux as your computer are not tested. See docs/user/RDP_FOLDERS.md.
 - Settings > Security > **Always type the fingerprint** (off by default, a policy can lock it on): asks for the typed characters on every host.
 - **A plain click on "+" can open its menu (issue #356)**: Settings > Workspaces > "New tab button (+)" has a fifth choice, "Menu": local terminal, New session..., Connect... and the recent saved sessions. The arrow beside "+" is gone then, as it would open the same menu.
+- **An edition for the Mac App Store is being prepared (MAS-001)**: MyXterm in macOS's sandbox, for remote work. It is a build of its own and changes nothing in the editions you download from the website or GitHub. What it leaves out and why: `docs/release/MAC_APP_STORE.md`. Not in the App Store yet.
 
 ### Changed
 - **Buttons in your language**: *New session*, *Import*, *Save*, *Close* and most other buttons were English in every translated interface; they are translated now. Buttons that delete, overwrite, send, trust or run something, and the other buttons of the same question, stay English until a person has checked their translation (BUG-269).

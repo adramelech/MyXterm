@@ -17,13 +17,24 @@ use std::time::Duration;
 const FIRST_BYTES: Duration = Duration::from_secs(8);
 
 /// The SSH session a Telnet session goes through.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct Through {
     /// The saved session's id.
     id: String,
     pub name: String,
     ssh: SshVia,
+    /// The built-in engine carries it, not the system's ssh.
+    inside: Option<crate::ssh_inside::Way>,
 }
+
+/// The same way when it is the same session at the same place. What the built-in engine made of it doesn't count.
+impl PartialEq for Through {
+    fn eq(&self, o: &Through) -> bool {
+        self.id == o.id && self.name == o.name && self.ssh == o.ssh
+    }
+}
+
+impl Eq for Through {}
 
 impl Through {
     /// Whether this is saved session `id`.
@@ -85,6 +96,7 @@ pub fn of(e: &Entry, sessions: &[Entry]) -> Result<Option<Box<Through>>, String>
         id: v.id.clone(),
         name: name.to_owned(),
         ssh: SshVia::from_entry(v).map_err(|e| e.to_string())?,
+        inside: crate::ssh_inside::way(v, sessions)?,
     })))
 }
 
@@ -126,6 +138,9 @@ impl<W: io::Write> io::Write for ToSsh<W> {
 
 /// Starts ssh and speaks Telnet through it. Blocks for the sign-in: on the session's own thread only.
 pub fn connect(via: &Through, cfg: &Config) -> io::Result<myxterm_telnet::Connection> {
+    if let Some(way) = &via.inside {
+        return over(crate::ssh_inside::open(way, &cfg.host, cfg.port)?, via, cfg);
+    }
     let program = stdio::stdio_program().ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::NotFound,
@@ -137,7 +152,14 @@ pub fn connect(via: &Through, cfg: &Config) -> io::Result<myxterm_telnet::Connec
     };
     let known = stdio::known_hosts_option().map_err(bad)?;
     let args = stdio::stdio_args(&via.ssh, &cfg.host, cfg.port, known.as_deref()).map_err(bad)?;
-    let child = stdio::spawn_stdio(&program, &args)?;
+    over(stdio::spawn_stdio(&program, &args)?, via, cfg)
+}
+
+fn over(
+    child: stdio::StdioChild,
+    via: &Through,
+    cfg: &Config,
+) -> io::Result<myxterm_telnet::Connection> {
     let names = (via.name.clone(), format!("{}:{}", cfg.host, cfg.port));
     start(
         carry(child, Box::new(move |f| said(f, &names.0, &names.1)))?,
@@ -285,6 +307,12 @@ mod tests {
         assert!(same(&a, &way(renamed)));
         assert!(!same(&a, &way(session("gate", Kind::Ssh, "192.0.2.2"))));
         assert!(!same(&a, &None));
+        // Two saved sessions with the same name and the same server are two ways.
+        let mut second = session("gate", Kind::Ssh, "192.0.2.1");
+        second.id = "gate2".into();
+        let mut e2 = e.clone();
+        e2.desktop.tunnel_via = Some("gate2".into());
+        assert_ne!(a, of(&e2, &[second]).expect("ok"));
         assert_eq!(a.expect("a way").shown(), "name of gate (192.0.2.1)");
         let named = way(Entry {
             name: "gate 192.0.2.1".into(),
@@ -311,6 +339,7 @@ mod tests {
                 destination: ssh,
                 ..SshVia::default()
             },
+            inside: None,
         };
         let cfg = Config::new(host, port.parse().expect("port"));
         let mut c = connect(&via, &cfg).expect("connected");
@@ -340,6 +369,10 @@ mod tests {
     /// A shell stands in for ssh and the device behind it.
     #[cfg(unix)]
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a shell stands in for ssh, and this edition starts neither; its own way is tested in crates/sshterm/tests/inside.rs"
+    )]
     fn telnet_runs_over_the_carried_stream() {
         use std::io::Write;
         let sh = |script: &str| {

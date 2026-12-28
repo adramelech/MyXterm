@@ -335,11 +335,13 @@ impl Workspace {
             self.tree.index_of = Some(index_key);
         }
         let f = self.filter.trim().to_lowercase();
-        let local = f.is_empty()
-            || "local terminal".contains(&f) // l10n: not-ui search word (English always matches)
-            || tr!(ctx = "session tree search word", "local terminal").contains(&f)
-            || shell_name().contains(&f)
-            || Query::parse(&f).fits(LOCAL_SHELL);
+        // The App Store edition has no shell of its own to offer; saved ones stay listed and say why they don't open.
+        let local = !crate::edition::STORE
+            && (f.is_empty()
+                || "local terminal".contains(&f) // l10n: not-ui search word (English always matches)
+                || tr!(ctx = "session tree search word", "local terminal").contains(&f)
+                || shell_name().contains(&f)
+                || Query::parse(&f).fits(LOCAL_SHELL));
         let new_in = match self.tree.edit.as_ref().map(|e| &e.target) {
             Some(EditTarget::NewFolder(p)) => Some(p.clone()),
             _ => None,
@@ -5282,8 +5284,34 @@ mod local_group_ui_tests {
     }
 
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "works from the default shell's row, which this edition doesn't have"
+    )]
     fn saved_local_shells_work_from_the_local_group() {
         in_profile("workspace::sidebar_tree::local_group_ui_tests::local_group_child");
+    }
+
+    #[test]
+    #[cfg(feature = "mac-app-store")]
+    fn the_store_edition_lists_saved_shells_without_a_default_one() {
+        in_profile("workspace::sidebar_tree::local_group_ui_tests::store_edition_child");
+    }
+
+    #[gpui::test]
+    #[cfg(feature = "mac-app-store")]
+    #[ignore = "runs in a throw-away profile, started by the_store_edition_lists_saved_shells_without_a_default_one"]
+    fn store_edition_child(cx: &mut TestAppContext) {
+        let (ws, id, cx) = open_with_a_local_shell(cx);
+        let copy = row(&ws, &Key::LocalSaved(id.clone()), cx);
+        assert!(row(&ws, &Key::Session(id), cx) > copy, "and in its folder");
+        ws.update(cx, |ws, _| {
+            for filter in ["", "local terminal"] {
+                ws.filter = filter.into();
+                ws.refresh_tree();
+                assert_eq!(ws.row_of(&Key::Local), None, "filter {filter:?}");
+            }
+        });
     }
 
     #[gpui::test]

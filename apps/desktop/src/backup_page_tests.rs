@@ -273,7 +273,13 @@ fn restart_child(cx: &mut TestAppContext) {
         "only after the work of the end"
     );
     cx.cx.update(|app| app.shutdown());
-    assert_eq!(RESTARTS.load(Ordering::SeqCst), 1);
+    // One new copy in every edition; the App Store edition's was up before the end (review MAS code R1, H7).
+    let store = usize::from(crate::edition::STORE);
+    let before = super::super::quit_tests::RELAUNCHES.load(Ordering::SeqCst);
+    assert_eq!(
+        (RESTARTS.load(Ordering::SeqCst), before),
+        (1 - store, store)
+    );
 }
 
 #[test]

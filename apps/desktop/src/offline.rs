@@ -44,7 +44,39 @@ pub(crate) fn own_link_tip(url: &str) -> String {
     }
 }
 
-pub(crate) fn plate_tip() -> &'static str {
+/// Under the switch in Settings. The App Store edition never looks for updates, so it doesn't speak of them.
+pub(crate) fn help(store: bool) -> &'static str {
+    if store {
+        return tr!(
+            "MyXterm connects to nothing by itself, and its own web links copy the address. Connections you open work as always."
+        );
+    }
+    tr!(
+        "MyXterm connects to nothing by itself: no look for updates, and its own web links copy the address. Connections you open work as always."
+    )
+}
+
+/// The words that find the switch in the Settings search.
+pub(crate) fn words(store: bool) -> &'static str {
+    if store {
+        return tr!(
+            ctx = "setting search words",
+            "air-gapped, no internet, network, privacy, telemetry"
+        );
+    }
+    tr!(
+        ctx = "setting search words",
+        "air-gapped, no internet, network, updates, privacy, telemetry"
+    )
+}
+
+/// The status bar's OFFLINE plate.
+pub(crate) fn plate_tip(store: bool) -> &'static str {
+    if store {
+        return tr!(
+            "Offline mode: MyXterm opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
+        );
+    }
     tr!(
         "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
     )

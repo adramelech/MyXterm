@@ -2193,8 +2193,15 @@ impl Drop for Files {
     }
 }
 
+/// None in the App Store edition, which starts no program (the spawn lock refuses): a bare name could be found in `PATH`.
+const SSH: &str = if cfg!(all(feature = "mac-app-store", target_os = "macos")) {
+    ""
+} else {
+    "/usr/bin/ssh"
+};
+
 fn ssh(remote: &Remote, extra: &[&str]) -> tokio::process::Command {
-    let mut c = tokio::process::Command::new("/usr/bin/ssh");
+    let mut c = tokio::process::Command::new(SSH);
     c.args(&remote.options)
         // Never authenticate here: reuse the terminal's master or fail. No second prompt, ever.
         .args(["-o", "ControlMaster=no", "-o", "BatchMode=yes"])

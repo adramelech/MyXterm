@@ -7,6 +7,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+# The Mac App Store edition (docs/release/MAC_APP_STORE.md): no portable mode, and `MAC_APP_STORE` for the crates above.
+mac-app-store = []
+
 [dependencies]
 # Whether this process runs from the Microsoft Store package (ADR-0012): the portable marker is ignored there.
 myxterm-package-identity = { path = "../package-identity" }

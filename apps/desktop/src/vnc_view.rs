@@ -385,6 +385,10 @@ pub struct VncView {
     /// The saved SSH session the entry tunnels through, as the workspace has it now (its environment counts:
     /// review VNC-TUNNEL-R1 M8).
     via_entry: Option<Entry>,
+    /// The saved sessions of its jump hosts (their key files; only where the built-in engine carries the tunnel).
+    via_jumps: Vec<Entry>,
+    /// How the built-in engine carries this attempt; `None`: the system's ssh does.
+    way: Option<crate::ssh_inside::Way>,
     /// This attempt's SSH carrier (checked after the PROD arm) and the names its cards use; `None` on a direct
     /// route. Kept for retries like `via`.
     carrier: Option<SshVia>,
@@ -501,6 +505,14 @@ pub struct VncView {
 }
 
 impl EventEmitter<VncEvent> for VncView {}
+
+fn cant_start_tunnel(e: &std::io::Error) -> Card {
+    ended_card(
+        tr!("SSH tunnel failed"),
+        tr!("Couldn't start the tunnel: {e}", e = e),
+        &[Button::Reconnect, Button::Close],
+    )
+}
 
 /// Closing the tab: the helper is asked to disconnect first (it releases held keys), then ssh gets the clean end on
 /// its own thread (review VNC-TUNNEL-R1 M6), so the key releases reach the server as on a direct route.
@@ -646,6 +658,8 @@ impl VncView {
             via: None,
             path: policy::Path::Direct,
             via_entry: None,
+            via_jumps: Vec::new(),
+            way: None,
             carrier: None,
             names: None,
             tunnel: None,
@@ -1061,6 +1075,11 @@ impl VncView {
         }
     }
 
+    /// The saved sessions of the tunnel session's jump hosts.
+    pub(crate) fn set_jumps(&mut self, jumps: Vec<Entry>) {
+        self.via_jumps = jumps;
+    }
+
     /// The system OpenSSH client (tests: their fake, never the real one).
     fn ssh_program(&self) -> Option<PathBuf> {
         #[cfg(test)]
@@ -1136,32 +1155,11 @@ impl VncView {
         if matches!(self.dial, Dial::Engine) && myxterm_vnc::engine_path().is_none() {
             return Err(engine_missing_card());
         }
-        let program = self
-            .ssh_program()
-            .ok_or_else(|| policy::tunnel_card(TunnelEnd::SshMissing, &names))?;
-        let cant = |m: String| {
-            ended_card(
-                tr!(ctx = "card title", "Can't connect"),
-                tr!("{m}. Edit the session.", m = m),
-                &[Button::EditSession, Button::Close],
-            )
+        let child = match &self.way {
+            Some(way) => crate::ssh_inside::open(way, &self.host, self.port)
+                .map_err(|e| cant_start_tunnel(&e))?,
+            None => self.start_ssh(carrier, &names)?,
         };
-        let known =
-            myxterm_tunnels::stdio::known_hosts_option().map_err(|e| cant(e.to_string()))?;
-        let args =
-            myxterm_tunnels::stdio::stdio_args(carrier, &self.host, self.port, known.as_deref())
-                .map_err(|e| cant(e.to_string()))?;
-        let child = myxterm_tunnels::stdio::spawn_stdio(&program, &args).map_err(|e| {
-            if e.kind() == std::io::ErrorKind::NotFound {
-                policy::tunnel_card(TunnelEnd::SshMissing, &names)
-            } else {
-                ended_card(
-                    tr!("SSH tunnel failed"),
-                    tr!("Couldn't start ssh: {e}", e = e),
-                    &[Button::Reconnect, Button::Close],
-                )
-            }
-        })?;
         let (pipe, relay) = match self.spawn_relayed(request) {
             Ok(p) => p,
             Err(card) => {
@@ -1179,14 +1177,42 @@ impl VncView {
                 let _ = wake.unbounded_send(());
             }),
         )
-        .map_err(|e| {
-            ended_card(
-                tr!("SSH tunnel failed"),
-                tr!("Couldn't start the tunnel: {e}", e = e),
-                &[Button::Reconnect, Button::Close],
-            )
-        })?;
+        .map_err(|e| cant_start_tunnel(&e))?;
         Ok((pipe, tunnel))
+    }
+
+    /// The system's `ssh -W` to this tab's address.
+    fn start_ssh(
+        &self,
+        carrier: &SshVia,
+        names: &TunnelNames,
+    ) -> Result<myxterm_tunnels::stdio::StdioChild, Card> {
+        let program = self
+            .ssh_program()
+            .ok_or_else(|| policy::tunnel_card(TunnelEnd::SshMissing, names))?;
+        let cant = |m: String| {
+            ended_card(
+                tr!(ctx = "card title", "Can't connect"),
+                tr!("{m}. Edit the session.", m = m),
+                &[Button::EditSession, Button::Close],
+            )
+        };
+        let known =
+            myxterm_tunnels::stdio::known_hosts_option().map_err(|e| cant(e.to_string()))?;
+        let args =
+            myxterm_tunnels::stdio::stdio_args(carrier, &self.host, self.port, known.as_deref())
+                .map_err(|e| cant(e.to_string()))?;
+        myxterm_tunnels::stdio::spawn_stdio(&program, &args).map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                policy::tunnel_card(TunnelEnd::SshMissing, names)
+            } else {
+                ended_card(
+                    tr!("SSH tunnel failed"),
+                    tr!("Couldn't start ssh: {e}", e = e),
+                    &[Button::Reconnect, Button::Close],
+                )
+            }
+        })
     }
 
     /// Starts the helper and, on a thread of its own, the console it speaks through.
@@ -1375,6 +1401,7 @@ impl VncView {
             // retries. Whether that session may carry the tunnel is checked after the PROD arm (M4).
             self.via = None;
             self.carrier = None;
+            self.way = None;
             self.names = None;
             if let Some(v) = self.via_now() {
                 let ssh = via_addr(&v.host, v.port.unwrap_or(22));
@@ -1452,6 +1479,20 @@ impl VncView {
                 Ok(carrier) => self.carrier = Some(carrier),
                 Err(end) => {
                     self.end_tunnel(end, &[], cx);
+                    cx.notify();
+                    return;
+                }
+            }
+            let way = (self.via_now()).map(|v| crate::ssh_inside::way(v, &self.via_jumps));
+            match way.transpose() {
+                Ok(way) => self.way = way.flatten(),
+                Err(m) => {
+                    let card = ended_card(
+                        tr!(ctx = "card title", "Can't connect"),
+                        tr!("{m}. Edit the session.", m = m),
+                        &[Button::EditSession, Button::Close],
+                    );
+                    self.end(card, None, cx);
                     cx.notify();
                     return;
                 }
@@ -5193,6 +5234,10 @@ mod tests {
     /// opening and the close confirmation names the SSH server.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn a_tunnel_opens_after_the_prod_arm_and_the_helper_gets_no_address(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-open");
         let (vnc, cx) = tunnel_view(
@@ -5255,6 +5300,49 @@ mod tests {
         assert_eq!(ended_title(&vnc, cx), "Disconnected");
     }
 
+    /// MAS-001: the App Store edition's own tunnel in the tab. Nothing starts before the PROD arm, the helper gets no
+    /// address, no program is started, and the failure is on the same card as ssh's.
+    #[cfg(feature = "mac-app-store")]
+    #[gpui::test]
+    fn the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed(cx: &mut TestAppContext) {
+        let lab = Lab::new("tunnel-inside");
+        let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut via = via_entry(true);
+        via.host = "127.0.0.1".into();
+        via.port = Some(free.local_addr().unwrap().port());
+        via.user = Some("nobody".into());
+        drop(free);
+        let (vnc, cx) = tunnel_view(
+            cx,
+            &lab,
+            tunnelled(false),
+            Some(via),
+            "exit 0",
+            Duration::from_secs(30),
+        );
+        show(&vnc, cx, true);
+        press_enter(cx);
+        assert!(matches!(phase(&vnc, cx), Phase::Start), "one press arms");
+        assert_eq!(lab.dialled(), 0, "nothing before the arm");
+        press_enter(cx);
+        let r = lab.request(0);
+        assert_eq!(r.transport, Transport::Relay);
+        assert_eq!((r.host.as_str(), r.port), ("", 0));
+        assert_eq!(r.allowed, allowed::TLS);
+        until(&vnc, cx, "the tunnel card", |v| {
+            matches!(v.phase, Phase::Ended { .. })
+        });
+        let (card, _) = ended_card_of(&vnc, cx);
+        assert_eq!(card.title, "SSH tunnel could not connect");
+        assert!(
+            card.body.contains("refused the connection"),
+            "{}",
+            card.body
+        );
+        assert!(lab.helper(0).stopped.get());
+        assert_eq!(ssh_runs(&lab).len(), 0, "no program");
+    }
+
     /// Reviews VNC-TUNNEL-R1 M9 and VNC-TUNNEL-R2 S4: a tunnel session that is gone, not SSH or behind a proxy
     /// starts nothing: no ssh, no helper.
     #[cfg(unix)]
@@ -5291,6 +5379,10 @@ mod tests {
     /// its whole lines; its card replaces the helper's, which is stopped; ssh's words are only under Details.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn an_ssh_failure_before_any_byte_shows_its_card_and_ssh_words_only_under_details(
         cx: &mut TestAppContext,
     ) {
@@ -5320,6 +5412,10 @@ mod tests {
     /// never the helper's own card.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn status_0_without_a_byte_is_the_tunnel_reaching_no_vnc_server(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-nobyte");
         let (vnc, cx) = tunnel_view(
@@ -5362,6 +5458,10 @@ mod tests {
     /// host directly; Reconnect opens the tunnel, and a new ssh starts only once the old one is gone.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn reconnect_starts_a_new_ssh_only_after_the_old_one_is_gone(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-again");
         // Ignores TERM: only the KILL after the grace ends it.
@@ -5399,6 +5499,10 @@ mod tests {
     /// a tunnel session with one starts nothing: no ssh, no helper, the jump card. The same session elsewhere opens.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn a_jump_host_the_tab_cant_use_starts_nothing(cx: &mut TestAppContext) {
         let mut jumping = via_entry(false);
         jumping.jump = Some("203.0.113.9".into());
@@ -5457,6 +5561,10 @@ mod tests {
     /// direct dial, no ssh); Reconnect then opens the tunnel.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn a_retry_after_a_tunnel_was_added_starts_nothing(cx: &mut TestAppContext) {
         let lab = Lab::new("route-added");
         let (vnc, cx) = tunnel_view(
@@ -5493,6 +5601,10 @@ mod tests {
     /// tunnel is never spawned.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn a_retry_after_the_tunnel_was_removed_starts_nothing(cx: &mut TestAppContext) {
         let lab = Lab::new("route-removed");
         let (vnc, cx) = tunnel_view(
@@ -5540,6 +5652,10 @@ mod tests {
     /// way out (the key releases) still reaches the server through ssh before ssh's stdin closes.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn closing_the_tab_lets_the_helpers_last_bytes_through_ssh(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-drop");
         let typed = lab.dir.join("typed");

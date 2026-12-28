@@ -107,6 +107,11 @@ src = "Signed by somebody who isn't in the team, key {code}."
 tgt = "Signiert von jemandem, der nicht im Team ist, Schlüssel {code}."
 draft = "machine"
 
+[msg.00fd96151e60c73d]
+src = "This folder isn't remembered: it holds the data of all your other apps. macOS leaves it open to MyXterm until you quit. Choose a folder inside it, for example Documents or a project folder."
+tgt = "Dieser Ordner wird nicht gemerkt: Er enthält die Daten aller Ihrer anderen Apps. macOS lässt ihn für MyXterm offen, bis Sie es beenden. Wählen Sie einen Ordner darin, zum Beispiel „Dokumente“ oder einen Projektordner."
+draft = "machine"
+
 [msg.01033134bf649995]
 src = "This session"
 tgt = "Diese Sitzung"
@@ -475,6 +480,11 @@ src = "Sign it myself"
 tgt = "Selbst signieren"
 draft = "machine"
 
+[msg.03a2f90286094857]
+src = "Choose a folder…"
+tgt = "Ordner wählen…"
+draft = "machine"
+
 [msg.03a96013ea43d7b9]
 src = """"{word}": the command was sent but the result never came back. Closing the channel usually doesn't stop the remote process; check those hosts."""
 tgt = "„{word}“: Der Befehl wurde gesendet, das Ergebnis kam aber nie zurück. Das Schließen des Kanals stoppt den entfernten Prozess meist nicht; prüfen Sie diese Hosts."
@@ -817,6 +827,11 @@ draft = "machine"
 [msg.067cf560ace2f4f4]
 src = "SSH agent (off)"
 tgt = "SSH-Agent (aus)"
+draft = "machine"
+
+[msg.067e99d77b4dbaab]
+src = "Choose a folder on this Mac first."
+tgt = "Wählen Sie zuerst einen Ordner auf diesem Mac."
 draft = "machine"
 
 [msg.06877c35dcb23582]
@@ -1368,6 +1383,11 @@ src = "Copy this text"
 tgt = "Diesen Text kopieren"
 draft = "machine"
 
+[msg.0ab1bb44609136b4]
+src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
+tgt = "„{name}“ nutzt Mosh, ein eigenes Programm, das die App-Store-Ausgabe nicht starten kann. Eine SSH-Sitzung zum selben Host funktioniert."
+draft = "machine"
+
 [msg.0abf4a99bad88cc8]
 ctx = "sync: this computer adds"
 src_one = "{n} shared folder"
@@ -1516,6 +1536,11 @@ src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
 tgt_one = "{n} genehmigt in den letzten 5 Minuten"
 tgt_other = "{n} genehmigt in den letzten 5 Minuten"
+draft = "machine"
+
+[msg.0c32627a7f010b68]
+src = "Hide Others"
+tgt = "Andere ausblenden"
 draft = "machine"
 
 [msg.0c3e56dd93a63ee8]
@@ -2386,6 +2411,11 @@ src = "→ {path} (appended to if it exists)"
 tgt = "→ {path} (wird angehängt, falls vorhanden)"
 draft = "machine"
 
+[msg.1430156684daba23]
+src = "This folder isn't open to MyXterm"
+tgt = "Dieser Ordner ist für MyXterm nicht freigegeben"
+draft = "machine"
+
 [msg.1430564d0b013161]
 src = "Show in the file manager"
 tgt = "Im Dateimanager zeigen"
@@ -3116,6 +3146,11 @@ draft = "machine"
 ctx = "network tools"
 src = "Stop"
 tgt = "Stopp"
+draft = "machine"
+
+[msg.1a2466d9342bfd1e]
+src = "Updates come from the App Store."
+tgt = "Updates kommen aus dem App Store."
 draft = "machine"
 
 [msg.1a4b1d278b4fa1fc]
@@ -5018,6 +5053,13 @@ src = "Your typing is not sent until it ends; Esc stops it."
 tgt = "Was Sie tippen, wird bis zum Ende nicht gesendet; Esc hält es an."
 draft = "machine"
 
+[msg.28b91581079fb51d]
+src_one = "{n} was left out, because another key may be recorded here for the same server."
+src_other = "{n} were left out, because another key may be recorded here for the same server."
+tgt_one = "{n} wurde ausgelassen, weil hier für denselben Server schon ein anderer Schlüssel eingetragen sein kann."
+tgt_other = "{n} wurden ausgelassen, weil hier für dieselben Server schon andere Schlüssel eingetragen sein können."
+draft = "machine"
+
 [msg.28bb523c2de3f222]
 src = "Can't add a folder: {why}."
 tgt = "Ordner kann nicht hinzugefügt werden: {why}."
@@ -5389,6 +5431,11 @@ draft = "machine"
 [msg.2b7d70f2a0ab886c]
 src = "Type in terminal"
 tgt = "Im Terminal eingeben"
+draft = "machine"
+
+[msg.2ba8cb4f24bc0810]
+src = "An app from the App Store sees only the folders you choose. MyXterm remembers them."
+tgt = "Eine App aus dem App Store sieht nur die Ordner, die Sie auswählen. MyXterm merkt sie sich."
 draft = "machine"
 
 [msg.2bb326a58fd9e3bc]
@@ -5806,6 +5853,11 @@ draft = "machine"
 ctx = "palette command"
 src = "Stop all agents"
 tgt = "Alle Agenten stoppen"
+draft = "machine"
+
+[msg.2eecd702d47de6b8]
+src = "No folder of this Mac is open yet"
+tgt = "Noch kein Ordner dieses Mac ist geöffnet"
 draft = "machine"
 
 [msg.2effebc8d6d9278c]
@@ -8409,6 +8461,11 @@ src = "“{name}” on {host} was stopped."
 tgt = "„{name}“ auf {host} wurde gestoppt."
 draft = "machine"
 
+[msg.44e539ba4a190307]
+src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
+tgt = "Diese Sitzung verbindet sich über ein anderes Programm (ProxyCommand), und die App-Store-Ausgabe kann keine Programme starten. Ein Jump-Host oder ein SOCKS- oder HTTP-Proxy funktioniert stattdessen."
+draft = "machine"
+
 [msg.44f1e6950d39538b]
 src = "Encrypted only"
 tgt = "Nur verschlüsselt"
@@ -9111,6 +9168,11 @@ src = "What this computer knew about its sync folder can't be read, so it is not
 tgt = "Was dieser Computer über seinen Sync-Ordner wusste, ist nicht lesbar; deshalb ist er nicht mehr verbunden. Ihre Sitzungen sind unberührt. Verbinden Sie ihn noch einmal, um weiterzumachen."
 draft = "machine"
 
+[msg.497f7be221eaa096]
+src = "The App Store edition uses kubectl on a host, not the one on this Mac: open an SSH tab to a host with kubectl first."
+tgt = "Die App-Store-Ausgabe benutzt kubectl auf einem Host, nicht das auf diesem Mac: Öffnen Sie zuerst einen SSH-Tab zu einem Host mit kubectl."
+draft = "machine"
+
 [msg.4994e6e70e379f27]
 src = "Couldn't delete: {e}"
 tgt = "Löschen nicht möglich: {e}"
@@ -9255,6 +9317,11 @@ src = "runs as root on some hosts"
 tgt = "läuft auf einigen Hosts als root"
 draft = "machine"
 
+[msg.4ac349583d35c88d]
+src = "Offline mode: MyXterm opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
+tgt = "Offline-Modus: MyXterm öffnet von sich aus keine Webseite. Ihre eigenen Verbindungen funktionieren wie immer. Ausschalten unter Einstellungen > Sicherheit."
+draft = "machine"
+
 [msg.4ac45ad0c68c4ed9]
 src = "Download and install when I quit"
 tgt = "Herunterladen und beim Beenden installieren"
@@ -9336,6 +9403,12 @@ draft = "machine"
 [msg.4b7de4b82efa3288]
 src = "PROD: the remote stays signed in while you are away. Lock your own computer when you leave it."
 tgt = "PROD: Die Gegenstelle bleibt angemeldet, während Sie weg sind. Sperren Sie Ihren eigenen Computer, wenn Sie ihn verlassen."
+draft = "machine"
+
+[msg.4b803bc08e6a5c09]
+ctx = "app menu"
+src = "Show All"
+tgt = "Alle einblenden"
 draft = "machine"
 
 [msg.4b92fddcb955f25d]
@@ -10185,6 +10258,11 @@ src = '"{name}" is new from your team: open it once by hand first'
 tgt = "„{name}“ ist neu von Ihrem Team: zuerst einmal von Hand öffnen"
 draft = "machine"
 
+[msg.5259939e59252b99]
+src = "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
+tgt = "Die App-Store-Ausgabe gibt keine Sitzungen an eine andere App weiter. Um diesen Desktop über einen SSH-Server zu erreichen, starten Sie einen Tunnel und verbinden Sie sich mit dessen lokalem Port."
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -10848,6 +10926,11 @@ src = "Each local tab keeps its own commands for the arrow-up key, and a workspa
 tgt = "Jeder lokale Tab behält seine eigenen Befehle für die Pfeiltaste nach oben, und ein Arbeitsbereich oder die wiederhergestellte letzte Sitzung bringt sie zurück. Gilt nur für neue Tabs. bash funktioniert sofort, sofern Ihre .bashrc nicht HISTFILE setzt; zsh und tcsh brauchen einige Zeilen in ihrer Startdatei, die Sie hier kopieren können. Andere Shells behalten einen gemeinsamen Verlauf. Die Befehle liegen als Klartext im Datenordner und können eingegebene Passwörter enthalten. Shells, die im Tab mit su, sudo -E, tmux oder screen gestartet werden, können in dieselbe Datei schreiben."
 draft = "machine"
 
+[msg.5748c2780681c1f4]
+src = "About this edition"
+tgt = "Über diese Ausgabe"
+draft = "machine"
+
 [msg.574da7b071a9b688]
 src = "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}."
 tgt = "{source}-Import: {sessions}, {dup} bereits vorhanden, {skipped} übersprungen (Sitzungstypen noch nicht importierbar), {unsupported}."
@@ -11062,6 +11145,12 @@ src = "Open with shared input"
 tgt = "Mit gemeinsamer Eingabe öffnen"
 draft = "machine"
 
+[msg.58f5e1051d65472d]
+ctx = "folders the user chose"
+src = "Forget them"
+tgt = "Vergessen"
+draft = "machine"
+
 [msg.58f91a48db4304ce]
 src = "Nothing was synced: {e}."
 tgt = "Nichts wurde synchronisiert: {e}."
@@ -11183,6 +11272,11 @@ src = "Only the {n} fullest are shown."
 tgt = "Nur die {n} vollsten werden gezeigt."
 draft = "machine"
 
+[msg.59bd3a1960c35efd]
+src = "MyXterm remembers up to 2,000 files and folders you chose. For the new one it forgot the one used longest ago: {path}. Choose it again when you need it."
+tgt = "MyXterm merkt sich bis zu 2.000 Dateien und Ordner, die Sie gewählt haben. Für den neuen Eintrag wurde der am längsten nicht benutzte vergessen: {path}. Wählen Sie ihn neu, wenn Sie ihn brauchen."
+draft = "machine"
+
 [msg.59be41a36e5d8afc]
 src_one = "{n} session here has the same type, host, port and user as one in the folder, but another name or folder."
 src_other = "{n} sessions here have the same type, host, port and user as one in the folder, but another name or folder."
@@ -11242,6 +11336,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Reconnect"
 tgt = "Neu verbinden"
+draft = "machine"
+
+[msg.5a4de02454930b4c]
+src = "This folder isn't remembered: your Mac runs programs from it or takes commands from it. macOS leaves it open to MyXterm until you quit. For an SSH key, choose the key file itself."
+tgt = "Dieser Ordner wird nicht gemerkt: Ihr Mac startet Programme daraus oder liest Befehle daraus. macOS lässt ihn für MyXterm offen, bis Sie es beenden. Für einen SSH-Schlüssel wählen Sie die Schlüsseldatei selbst."
 draft = "machine"
 
 [msg.5a5a7aa364e150e2]
@@ -11472,6 +11571,11 @@ draft = "machine"
 [msg.5c570a314684289f]
 src = "user@bastion:22, user@inner   (in order)"
 tgt = "user@bastion:22, user@inner   (in dieser Reihenfolge)"
+draft = "machine"
+
+[msg.5c5afbdbb3720513]
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+tgt = "SSH, Dateien, RDP, VNC und Tunnel sind alle da. Apps aus dem App Store laufen in Apples Sandbox, deshalb fehlen in dieser Ausgabe einige Funktionen, die den ganzen Mac brauchen: das lokale Terminal, Mosh, X11-Fenster und Ihre eigenen externen Programme. MyXterm von unserer Website hat auch diese. Beide sind kostenlos."
 draft = "machine"
 
 [msg.5c5ba2bd4c473bf8]
@@ -11943,6 +12047,10 @@ src = 'Copied the address of "{name}".'
 tgt = "Adresse von „{name}“ kopiert."
 draft = "machine"
 
+[msg.60caedececa7d0ed]
+src = "An app from the App Store sees only the folders you choose. Choose this one or another; MyXterm remembers it."
+tgt = "Eine App aus dem App Store sieht nur die Ordner, die Sie auswählen. Wählen Sie diesen oder einen anderen; MyXterm merkt ihn sich."
+
 [msg.60cbca9900cb48fe]
 src = "Neither tcpdump nor Wireshark's dumpcap is on this computer. Install one of them."
 tgt = "Auf diesem Computer gibt es weder tcpdump noch dumpcap von Wireshark. Installieren Sie eines davon."
@@ -12188,6 +12296,12 @@ src = "Sessions"
 tgt = "Sitzungen"
 draft = "machine"
 
+[msg.62e7d7a78c014c8f]
+ctx = "install kind"
+src = "Mac App Store"
+tgt = "Mac App Store"
+draft = "machine"
+
 [msg.62e867fa6d2ee1bc]
 src = "Created folder {place}."
 tgt = "Ordner {place} angelegt."
@@ -12429,6 +12543,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
 tgt = "Farben aller Terminals, Farbe, Farben, Schema, Palette, Hintergrund, Vordergrund, ansi, hell, dunkel, Design"
+draft = "machine"
+
+[msg.64a2c4aed9070e7f]
+src = "MyXterm from the Mac App Store"
+tgt = "MyXterm aus dem Mac App Store"
 draft = "machine"
 
 [msg.64a75672b4d233f1]
@@ -14439,6 +14558,11 @@ src = "Save and insert the path"
 tgt = "Speichern und Pfad einfügen"
 draft = "machine"
 
+[msg.75840f96b6d04f07]
+src = "“{name}” is a terminal on this Mac, and the App Store edition doesn't have that."
+tgt = "„{name}“ ist ein Terminal auf diesem Mac, und das hat die App-Store-Ausgabe nicht."
+draft = "machine"
+
 [msg.75a4bf350c575a29]
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
 tgt = "Lokale Shells können unter Windows noch nicht protokolliert werden: Ihre Ausgabe wird nicht abgegriffen."
@@ -14521,6 +14645,11 @@ draft = "machine"
 [msg.7601d66f9040bb14]
 src = "For example:"
 tgt = "Zum Beispiel:"
+draft = "machine"
+
+[msg.7606957b4a65a41a]
+src = "This session forwards your SSH agent, and the App Store edition can't do that. Turn agent forwarding off in the session; to reach a host behind this one, use a jump host."
+tgt = "Diese Sitzung leitet Ihren SSH-Agenten weiter, und das kann die App-Store-Ausgabe nicht. Schalten Sie die Agent-Weiterleitung in der Sitzung aus; einen Host hinter diesem erreichen Sie über einen Jump-Host."
 draft = "machine"
 
 [msg.76092a7b5f8ae83c]
@@ -14877,6 +15006,12 @@ draft = "machine"
 [msg.78a0e84e3c58bf59]
 src = "Waiting for the terminal to sign in"
 tgt = "Warten auf die Anmeldung des Terminals"
+draft = "machine"
+
+[msg.78a3060b3d31a6e1]
+ctx = "app store edition"
+src = "Compare editions"
+tgt = "Ausgaben vergleichen"
 draft = "machine"
 
 [msg.78cbeb4cb4b0821f]
@@ -15502,6 +15637,12 @@ src = "DNS"
 tgt = "DNS"
 draft = "machine"
 
+[msg.7db54b491a27fccf]
+ctx = "edition sheet"
+src = "Continue"
+tgt = "Weiter"
+draft = "machine"
+
 [msg.7db84bb728cd0a74]
 src = "Save & connect"
 tgt = "Speichern & verbinden"
@@ -15539,6 +15680,13 @@ draft = "machine"
 ctx = "host key card"
 src = "Fingerprint"
 tgt = "Fingerabdruck"
+draft = "machine"
+
+[msg.7df8a62a47a4a17e]
+src_one = "{n} line can't be used."
+src_other = "{n} lines can't be used."
+tgt_one = "{n} Zeile ist nicht verwendbar."
+tgt_other = "{n} Zeilen sind nicht verwendbar."
 draft = "machine"
 
 [msg.7e020eb02ee0f88c]
@@ -16956,6 +17104,12 @@ src = "Fonts you added"
 tgt = "Schriften, die Sie hinzugefügt haben"
 draft = "machine"
 
+[msg.8a677edebb7c6da8]
+src_one = "{n} SSH server key added."
+src_other = "{n} SSH server keys added."
+tgt_one = "{n} SSH-Serverschlüssel hinzugefügt."
+tgt_other = "{n} SSH-Serverschlüssel hinzugefügt."
+
 [msg.8a7abe82374e6e42]
 src = "This account may not do that."
 tgt = "Dieses Konto darf das nicht."
@@ -18238,6 +18392,11 @@ src = "Reconnect this tab"
 tgt = "Diesen Tab neu verbinden"
 draft = "machine"
 
+[msg.958bbe9293835d99]
+src = "The file wasn't read: {e}"
+tgt = "Die Datei wurde nicht gelesen: {e}"
+draft = "machine"
+
 [msg.95966bdc7ae5782d]
 src = "User name"
 tgt = "Benutzername"
@@ -19019,6 +19178,11 @@ src = "Forget password"
 tgt = "Passwort vergessen"
 draft = "machine"
 
+[msg.9ba2fade4da06cfb]
+src = "Coming from the MyXterm of our website? Save a backup there and restore it here, under Backups. The keys of SSH servers you agreed to are a file of their own, usually ~/.ssh/known_hosts. To reach that folder in the file window, press Cmd+Shift+G and type the path."
+tgt = "Sie kommen vom MyXterm unserer Website? Speichern Sie dort eine Sicherung und stellen Sie sie hier unter „Sicherungen“ wieder her. Die Schlüssel der SSH-Server, denen Sie zugestimmt haben, liegen in einer eigenen Datei, meist ~/.ssh/known_hosts. Um diesen Ordner im Dateifenster zu erreichen, drücken Sie Cmd+Shift+G und geben den Pfad ein."
+draft = "machine"
+
 [msg.9bbcfa0c1d885840]
 src = "Network, all interfaces: {down} received, {up} sent"
 tgt = "Netzwerk, alle Schnittstellen: {down} empfangen, {up} gesendet"
@@ -19132,6 +19296,12 @@ src = "canary"
 tgt = "Canary"
 draft = "machine"
 
+[msg.9cac6a9966ab2dce]
+ctx = "file dialog"
+src = "Use this file"
+tgt = "Diese Datei verwenden"
+draft = "machine"
+
 [msg.9cb2556474362d04]
 src = "Unconfirmed imported passwords removed: {n}. Sessions that used them ask for the password again."
 tgt = "Entfernte unbestätigte importierte Passwörter: {n}. Sitzungen, die sie verwendet haben, fragen wieder nach dem Passwort."
@@ -19150,6 +19320,12 @@ draft = "machine"
 [msg.9cbc1ea51b4a4361]
 src = "The list changed while it was shown: review it again."
 tgt = "Die Liste hat sich während der Anzeige geändert: Prüfen Sie sie erneut."
+draft = "machine"
+
+[msg.9ccccd83ac9d24ff]
+ctx = "setting search words"
+src = "air-gapped, no internet, network, privacy, telemetry"
+tgt = "abgeschottet, kein Internet, Netzwerk, Datenschutz, Telemetrie"
 draft = "machine"
 
 [msg.9cd70261e0fbda1d]
@@ -19227,6 +19403,11 @@ draft = "machine"
 [msg.9d748500537fca5b]
 src = "Show hosts from ~/.ssh/config"
 tgt = "Hosts aus ~/.ssh/config anzeigen"
+draft = "machine"
+
+[msg.9d772039904aafcc]
+src = "Open Downloads"
+tgt = "Downloads öffnen"
 draft = "machine"
 
 [msg.9d80f1958823fb1d]
@@ -21362,6 +21543,11 @@ src = "What you type here is used once. The session's saved key is changed in Cr
 tgt = "Was Sie hier eingeben, wird einmal verwendet. Den gespeicherten Schlüssel der Sitzung ändern Sie unter Zugangsdaten."
 draft = "machine"
 
+[msg.aed420f905ed0312]
+src = "MyXterm connects to nothing by itself, and its own web links copy the address. Connections you open work as always."
+tgt = "MyXterm verbindet sich von sich aus mit nichts, und seine eigenen Weblinks kopieren die Adresse. Verbindungen, die Sie öffnen, funktionieren wie immer."
+draft = "machine"
+
 [msg.aedd91dfcd237b25]
 ctx = "host key stop"
 src = "Reading known_hosts…"
@@ -23404,6 +23590,12 @@ src = "Line {line} loses this name and stays for {names}: {key}"
 tgt = "Zeile {line} verliert diesen Namen und bleibt für {names} bestehen: {key}"
 draft = "machine"
 
+[msg.befb08adf76eb43d]
+ctx = "app store edition"
+src = "Privacy policy"
+tgt = "Datenschutzerklärung"
+draft = "machine"
+
 [msg.bf0fea75bac8d661]
 src = "it has an SSH tunnel and a Remote Desktop Gateway, and only one of them can be used"
 tgt = "sie hat einen SSH-Tunnel und ein Remotedesktopgateway, aber nur eines davon kann verwendet werden"
@@ -23470,6 +23662,11 @@ draft = "machine"
 [msg.bf95f1c9584764ae]
 src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
 tgt = "Läuft anstelle der Login-Shell, daher beendet das Verlassen von root die Sitzung. su fragt nach dem root-Passwort, sudo nach Ihrem, im Tab: Geben Sie es dort ein. MyXterm speichert oder sendet dieses Passwort nicht. Funktioniert mit beiden SSH-Engines."
+draft = "machine"
+
+[msg.bfabf305c0367a14]
+src = "Add SSH server keys from a file…"
+tgt = "SSH-Serverschlüssel aus Datei…"
 draft = "machine"
 
 [msg.bfae3c600326fe7d]
@@ -23721,6 +23918,11 @@ draft = "machine"
 [msg.c134237f20a69a77]
 src = "Keep it as my own"
 tgt = "Als meine eigene behalten"
+draft = "machine"
+
+[msg.c13afb7aa7fc5576]
+src = "MyXterm couldn't restart by itself, so it is still open. Quit MyXterm and open it again."
+tgt = "MyXterm konnte sich nicht selbst neu starten und ist deshalb noch offen. Beenden Sie MyXterm und öffnen Sie es wieder."
 draft = "machine"
 
 [msg.c141ce5e9e94975c]
@@ -24255,6 +24457,11 @@ src = "Save reference"
 tgt = "Referenz speichern"
 draft = "machine"
 
+[msg.c54a8133e9a16fc7]
+src = "This credential is read by a password manager's program, and the App Store edition can't start programs. Choose the system keychain and type the password once."
+tgt = "Diese Anmeldedaten liest das Programm eines Passwortmanagers, und die App-Store-Ausgabe kann keine Programme starten. Wählen Sie den Schlüsselbund des Systems und geben Sie das Passwort einmal ein."
+draft = "machine"
+
 [msg.c5519ea16349742c]
 ctx = "agents page"
 src = "Revoke"
@@ -24325,6 +24532,13 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "Change…"
 tgt = "Ändern…"
+draft = "machine"
+
+[msg.c5df333033acfde8]
+src_one = "{n} certificate authority added: MyXterm trusts the servers it has signed without asking."
+src_other = "{n} certificate authorities added: MyXterm trusts the servers they have signed without asking."
+tgt_one = "{n} Zertifizierungsstelle hinzugefügt: MyXterm vertraut den von ihr signierten Servern ohne Nachfrage."
+tgt_other = "{n} Zertifizierungsstellen hinzugefügt: MyXterm vertraut den von ihnen signierten Servern ohne Nachfrage."
 draft = "machine"
 
 [msg.c5f166ed3cdd1786]
@@ -24782,6 +24996,12 @@ draft = "machine"
 [msg.c92ec96e9e96c61f]
 src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD: MyXterm verbindet sich nur mit TLS, und der Desktop öffnet sich nur zur Ansicht."
+draft = "machine"
+
+[msg.c9462389ac804d71]
+ctx = "toast action"
+src = "Quit MyXterm"
+tgt = "MyXterm beenden"
 draft = "machine"
 
 [msg.c946921ca5f0cdc2]
@@ -25442,6 +25662,13 @@ draft = "machine"
 ctx = "connection step"
 src = "shell"
 tgt = "Shell"
+draft = "machine"
+
+[msg.cec0c77ad970dcd9]
+src_one = "{n} was here already."
+src_other = "{n} were here already."
+tgt_one = "{n} war schon vorhanden."
+tgt_other = "{n} waren schon vorhanden."
 draft = "machine"
 
 [msg.cec34c844881f0ea]
@@ -26790,6 +27017,11 @@ src = "Vendor values follow each vendor's console documentation."
 tgt = "Herstellerwerte folgen der Konsolendokumentation des jeweiligen Herstellers."
 draft = "machine"
 
+[msg.d8d8402ae0043435]
+src = "Hide MyXterm"
+tgt = "MyXterm ausblenden"
+draft = "machine"
+
 [msg.d908c9c0d671c7de]
 src = "The new list was signed by somebody who isn't on the list you have."
 tgt = "Die neue Liste wurde von jemandem signiert, der nicht auf Ihrer Liste steht."
@@ -27363,6 +27595,13 @@ draft = "machine"
 [msg.dd7e60ce586cfad8]
 src = "Can't start logging: {e}"
 tgt = "Die Protokollierung kann nicht starten: {e}"
+draft = "machine"
+
+[msg.dd889156393ccada]
+src_one = "{n} file or folder you chose is remembered. If you forget it, MyXterm asks again after the next start."
+src_other = "{n} files and folders you chose are remembered. If you forget them, MyXterm asks again after the next start."
+tgt_one = "{n} von Ihnen gewählte Datei oder Ordner ist gemerkt. Wenn Sie das vergessen lassen, fragt MyXterm nach dem nächsten Start erneut."
+tgt_other = "{n} von Ihnen gewählte Dateien und Ordner sind gemerkt. Wenn Sie sie vergessen lassen, fragt MyXterm nach dem nächsten Start erneut."
 draft = "machine"
 
 [msg.dd8d4fc08a37406a]
@@ -28524,6 +28763,10 @@ draft = "machine"
 [msg.e62edc13a8128f52]
 src = "Removing “{name}”…"
 tgt = "„{name}“ wird entfernt…"
+
+[msg.e63a1ff02443c42c]
+src = "X11 forwarding is not in the App Store edition, so this connection has no X11."
+tgt = "Die App-Store-Ausgabe hat keine X11-Weiterleitung, diese Verbindung ist deshalb ohne X11."
 draft = "machine"
 
 [msg.e63a84232838901b]
@@ -29528,6 +29771,11 @@ draft = "machine"
 [msg.ed414d61d871ab37]
 src = "The help pages are in English for now."
 tgt = "Die Hilfeseiten gibt es vorerst nur auf Englisch."
+draft = "machine"
+
+[msg.ed4185c4f88064de]
+src = "{why} Help > About this edition says more."
+tgt = "{why} Mehr dazu unter Hilfe > Über diese Ausgabe."
 draft = "machine"
 
 [msg.ed722721e901acc8]
@@ -31826,6 +32074,11 @@ draft = "machine"
 [msg.ff855792c20017fa]
 src = "BREAK failed: {e}"
 tgt = "BREAK fehlgeschlagen: {e}"
+draft = "machine"
+
+[msg.ff86b7a7914512c4]
+src = "macOS may be asking whether MyXterm may open this folder. Answer there, or choose a folder here."
+tgt = "Möglicherweise fragt macOS gerade, ob MyXterm diesen Ordner öffnen darf. Antworten Sie dort oder wählen Sie hier einen Ordner."
 draft = "machine"
 
 [msg.ff91561574a57db5]

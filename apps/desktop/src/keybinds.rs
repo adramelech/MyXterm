@@ -51,6 +51,14 @@ pub(crate) struct Def {
     bind: fn(&'static str, Option<&str>) -> KeyBinding,
 }
 
+impl Def {
+    /// The action it runs, by name.
+    #[cfg(test)]
+    pub fn action(&self) -> &'static str {
+        (self.bind)("f12", None).action().name()
+    }
+}
+
 macro_rules! def {
     ($id:literal, $cmd:literal, $mac:expr, $other:expr, $action:expr) => {
         def!($id, $cmd, $mac, $other, $action, "", Guard::None)
@@ -82,8 +90,12 @@ pub(crate) fn defs(mac: bool) -> &'static [Def] {
     if mac { &MAC } else { &OTHER }
 }
 
-#[rustfmt::skip]
 fn table(mac: bool) -> Vec<Def> {
+    table_of(crate::edition::STORE, mac)
+}
+
+#[rustfmt::skip]
+pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
     const TREE: &str = "SessionTree";
     const TERMINAL: &str = "Terminal"; // l10n: not-ui key context
     const WEB: &str = "WebTab";
@@ -294,6 +306,12 @@ fn table(mac: bool) -> Vec<Def> {
         // XQuartz and Minimize are macOS's.
         v.push(def!("start-xquartz", "a-xquartz", [], [], StartXQuartz));
         v.push(def!("minimize", "", ["cmd-m"], [], Minimize));
+    }
+    if store {
+        // No local terminal here: the chord for a new tab asks where to connect.
+        v.retain(|d| d.id != "connect" && crate::edition::has_command(true, d.cmd));
+        v.push(def!("about-edition", "a-edition", [], [], AboutEdition));
+        v.insert(1, def!("connect", "a-connect", ["cmd-t"], ["ctrl-shift-t"], QuickConnect));
     }
     #[cfg(feature = "agents")]
     {
@@ -645,7 +663,17 @@ pub(crate) fn how_with(key: &str, id: &str) -> String {
 }
 
 fn known(id: &str) -> bool {
-    (defs(true).iter().chain(defs(false))).any(|d| d.id == id || (!d.cmd.is_empty() && d.cmd == id))
+    // Of either edition: the lists are made whole and then cut to the edition's.
+    static ALL: LazyLock<Vec<Def>> = LazyLock::new(|| {
+        [table_of(false, true), table_of(false, false)]
+            .into_iter()
+            .flatten()
+            .collect()
+    });
+    id == "a-edition"
+        || ALL
+            .iter()
+            .any(|d| d.id == id || (!d.cmd.is_empty() && d.cmd == id))
 }
 
 /// `text` with the command's shortcut after it, for tooltips: "Settings…  ⌘,".

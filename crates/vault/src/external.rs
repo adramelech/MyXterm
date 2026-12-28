@@ -44,8 +44,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
-/// External sources are available on this OS (Unix only for now: Windows needs a Job Object for tree kill).
-pub const SUPPORTED: bool = cfg!(unix);
+/// External sources are available on this OS (Unix only for now: Windows needs a Job Object for tree kill). The Mac App
+/// Store edition starts no other programs.
+pub const SUPPORTED: bool = cfg!(unix) && !myxterm_paths::MAC_APP_STORE;
 /// Largest stdout accepted from a provider CLI; anything larger is rejected (a password is far smaller).
 pub const MAX_STDOUT: usize = 4 * 1024;
 /// stderr bytes kept (the rest is drained and dropped).

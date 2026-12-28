@@ -37,11 +37,10 @@ pub enum RdpClient {
 
 /// What a click on the tab strip's "+" opens (issue #356). A right click on "+", or its arrow, offers all of them
 /// and the recent saved sessions whatever this says.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum PlusOpens {
     /// A new local terminal (as before).
-    #[default]
     Local,
     /// The New session… editor.
     NewSession,
@@ -51,6 +50,17 @@ pub enum PlusOpens {
     Saved,
     /// The menu with all of these and the recent saved sessions, as a right click does. "+" has no arrow then.
     Menu,
+}
+
+/// Also what a settings file without the value means: the App Store edition has no local terminal.
+impl Default for PlusOpens {
+    fn default() -> Self {
+        if crate::edition::STORE {
+            PlusOpens::Connect
+        } else {
+            PlusOpens::Local
+        }
+    }
 }
 
 impl PlusOpens {
@@ -907,7 +917,7 @@ impl Default for Settings {
             terminal_image: String::new(),
             terminal_image_fit: Default::default(),
             terminal_image_strength: Default::default(),
-            plus_opens: PlusOpens::Local,
+            plus_opens: PlusOpens::default(),
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
@@ -1488,10 +1498,15 @@ mod tests {
     #[test]
     fn the_plus_button_opens_a_local_terminal_by_default_and_round_trips() {
         let d = Settings::default();
-        assert_eq!(
-            (d.plus_opens, d.plus_session.as_deref()),
-            (PlusOpens::Local, None)
-        );
+        // MAS-001: the host picker where there is no local terminal, also with a file that doesn't name it.
+        let first = if crate::edition::STORE {
+            PlusOpens::Connect
+        } else {
+            PlusOpens::Local
+        };
+        assert_eq!((d.plus_opens, d.plus_session.as_deref()), (first, None));
+        let old: Settings = toml::from_str("theme = \"dark\"").expect("old file");
+        assert_eq!(old.plus_opens, first);
         let written = toml::to_string(&d).expect("write");
         assert!(!written.contains("plus_"), "{written}");
         let s: Settings =
@@ -1515,7 +1530,7 @@ mod tests {
         let table: toml::Table =
             toml::from_str("plus_opens = \"tomorrow\"\ntheme = \"light\"").expect("t");
         let (read, bad) = lenient(&table);
-        assert_eq!(read.plus_opens, PlusOpens::Local);
+        assert_eq!(read.plus_opens, PlusOpens::default());
         assert_eq!(bad, vec!["plus_opens".to_string()]);
     }
 

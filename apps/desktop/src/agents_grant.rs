@@ -398,7 +398,7 @@ impl Workspace {
                 s.entries()
                     .iter()
                     .filter(|e| {
-                        e.kind == Kind::Ssh && e.ssh.engine == myxterm_sessions::Engine::Builtin
+                        e.kind == Kind::Ssh && e.ssh.engine() == myxterm_sessions::Engine::Builtin
                     })
                     .map(|e| Candidate {
                         id: e.id.clone(),

@@ -33,7 +33,10 @@ struct Btn {
     group: usize,
 }
 
-const BUTTONS: [Btn; 10] = [
+/// One fewer in the App Store edition: it has no local terminal.
+const BUTTON_COUNT: usize = if crate::edition::STORE { 9 } else { 10 };
+
+const BUTTONS: [Btn; BUTTON_COUNT] = [
     Btn {
         cmd: "a-new",
         id: "cb-new",
@@ -46,6 +49,7 @@ const BUTTONS: [Btn; 10] = [
         label: || tr!(ctx = "command bar button", "Connect"),
         group: 0,
     },
+    #[cfg(not(feature = "mac-app-store"))]
     Btn {
         cmd: "a-local",
         id: "cb-local",

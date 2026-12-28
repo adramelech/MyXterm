@@ -272,3 +272,113 @@ fn comparing_marks_what_the_other_side_lacks_and_copies_nothing(cx: &mut TestApp
         assert!(said.contains("can't be compared"), "{said}");
     });
 }
+
+/// REG-304: in the Mac App Store edition a folder macOS doesn't open is an offer to choose one, not a bare error; the
+/// other editions show the error as before.
+#[gpui::test]
+fn a_closed_local_folder_offers_the_panel_in_the_store_edition(cx: &mut TestAppContext) {
+    let mut o = open(cx);
+    // As on a Mac: no drives to lead back to. A folder that isn't there can't be read, on every system.
+    o.v.update(o.cx, |v, _| v.drives = None);
+    let gone = std::env::temp_dir().join("myxterm-no-such-folder/inside");
+    o.go(&gone.display().to_string());
+    assert!(o.v.read_with(o.cx, |v, _| v.local.error.is_some()));
+    let drawn = |o: &mut Open| {
+        o.cx.update(|window, _| window.refresh());
+        o.cx.run_until_parked();
+        o.cx.debug_bounds("cmd-choose-local").is_some()
+    };
+    o.v.update(o.cx, |v, cx| {
+        v.store = false;
+        cx.notify();
+    });
+    assert!(!drawn(&mut o), "only the store edition");
+    o.v.update(o.cx, |v, cx| {
+        v.store = true;
+        cx.notify();
+    });
+    assert!(drawn(&mut o));
+    let at = o.cx.debug_bounds("cmd-choose-local").unwrap().center();
+    o.cx.simulate_click(at, gpui::Modifiers::none());
+    o.cx.run_until_parked();
+    assert!(
+        o.cx.did_prompt_for_paths(),
+        "the button opens the system's panel"
+    );
+    let picked = tempfile::tempdir().expect("folder");
+    let given = picked.path().to_path_buf();
+    o.cx.simulate_path_prompt_response(move |asked| {
+        assert!(asked.directories && !asked.files && !asked.multiple);
+        Some(vec![given.clone()])
+    });
+    o.cx.run_until_parked();
+    let real = std::fs::canonicalize(picked.path()).expect("real");
+    assert_eq!(std::fs::canonicalize(o.path()).expect("shown"), real);
+    assert!(!drawn(&mut o));
+}
+
+/// BUG-302, REG-308: the App Store edition opens no folder unasked (macOS would ask the user first, and the read hangs until
+/// then), and the button that chooses one is there from the start, also while a read hangs.
+#[gpui::test]
+fn the_store_edition_offers_a_folder_while_none_is_open(cx: &mut TestAppContext) {
+    let mut o = open(cx);
+    let start = |o: &mut Open, last: Option<PathBuf>| {
+        o.v.update(o.cx, |v, cx| {
+            v.store = true;
+            v.drives = None;
+            v.local = Panel::new(cx);
+            v.start_in_last_folder(move || last, cx);
+            cx.notify();
+        });
+        o.cx.run_until_parked();
+    };
+    let drawn = |o: &mut Open, what: &'static str| {
+        o.cx.update(|window, _| window.refresh());
+        o.cx.run_until_parked();
+        o.cx.debug_bounds(what)
+    };
+    start(&mut o, None);
+    o.v.read_with(o.cx, |v, _| {
+        assert!(
+            !v.local.loading && v.local.requested.is_empty(),
+            "nothing is opened unasked"
+        );
+    });
+    assert!(drawn(&mut o, "cmd-choose-local").is_some());
+    assert!(drawn(&mut o, "cmd-open-downloads").is_some());
+
+    // Nothing is done in a folder that isn't there, and it is said.
+    o.v.update(o.cx, |v, cx| {
+        assert!(v.bar_refusal(Cmd::Copy, cx).is_some());
+        v.active = Side::Local;
+        assert!(v.bar_refusal(Cmd::MakeDir, cx).is_some());
+        v.compare(cx);
+        assert!(v.notice.take().expect("said").contains("Choose a folder"));
+        assert!(v.refused_on_drives(Side::Local) && !v.refused_on_drives(Side::Remote));
+        v.notice = None;
+    });
+
+    // A read that doesn't come back, as while macOS asks: the way out stays, and what is chosen wins over it.
+    o.v.update(o.cx, |v, cx| {
+        v.local.generation += 1;
+        v.local.loading = true;
+        cx.notify();
+    });
+    let at = drawn(&mut o, "cmd-choose-local")
+        .expect("while it waits")
+        .center();
+    assert!(drawn(&mut o, "cmd-open-downloads").is_none());
+    o.cx.simulate_click(at, gpui::Modifiers::none());
+    o.cx.run_until_parked();
+    let picked = tempfile::tempdir().expect("folder");
+    let given = picked.path().to_path_buf();
+    o.cx.simulate_path_prompt_response(move |_| Some(vec![given.clone()]));
+    o.cx.run_until_parked();
+    let real = std::fs::canonicalize(picked.path()).expect("real");
+    assert_eq!(std::fs::canonicalize(o.path()).expect("shown"), real);
+    assert!(drawn(&mut o, "cmd-choose-local").is_none());
+
+    // The next start is in the folder chosen last.
+    start(&mut o, Some(picked.path().to_path_buf()));
+    assert_eq!(std::fs::canonicalize(o.path()).expect("shown"), real);
+}

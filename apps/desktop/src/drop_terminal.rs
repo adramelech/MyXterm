@@ -26,7 +26,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 /// The setting's id (settings_page.rs): a policy that locks it turns it off, never on.
-pub(super) const SETTING: &str = "drop_terminal";
+pub(crate) const SETTING: &str = "drop_terminal";
 /// The switch that does what the key does, for desktops that keep keys to themselves (cli.rs).
 pub(crate) const SWITCH: &str = "--drop-terminal";
 /// The least size, in points at an interface size of 100 %.
@@ -235,7 +235,10 @@ fn command_line() -> String {
 impl Workspace {
     /// The setting as it holds: a policy lock keeps it off.
     pub(super) fn drop_on(&self) -> bool {
-        self.drop.on && settings_page::Policy::current().lock_of(SETTING).is_none()
+        // Settings brought from the website's edition may have it on; the App Store edition has no shell to drop down.
+        !crate::edition::STORE
+            && self.drop.on
+            && settings_page::Policy::current().lock_of(SETTING).is_none()
     }
 
     /// The drop-down window's strip, while there is one.

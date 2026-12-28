@@ -426,5 +426,12 @@ pub(super) fn shoot(
     let picture = cx.capture_screenshot(window.into()).expect("a picture");
     let to = std::env::var_os("MYXTERM_PICTURES")
         .map_or_else(std::env::temp_dir, std::path::PathBuf::from);
-    picture.save(to.join(format!("{name}.png"))).expect("save");
+    let to = to.join(format!("{name}.png"));
+    if var("MYXTERM_PICTURE_OPAQUE").is_none() {
+        return picture.save(to).expect("save");
+    }
+    // For the App Store: no transparency, not even an empty channel for it.
+    assert!(picture.pixels().all(|p| p.0[3] == 255), "{name}");
+    let picture = image::DynamicImage::ImageRgba8(picture).into_rgb8();
+    picture.save(to).expect("save");
 }

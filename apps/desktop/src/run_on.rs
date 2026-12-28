@@ -115,7 +115,7 @@ fn resolve_inner(
     if e.kind != Kind::Ssh {
         return Err(Exclusion::NotSsh(e.kind.name().to_string()));
     }
-    if e.ssh.engine != Engine::Builtin {
+    if e.ssh.engine() != Engine::Builtin {
         return Err(Exclusion::SystemEngine);
     }
     // A run connects straight to the address: on the direct route it may belong to another machine, which would get the
@@ -345,7 +345,7 @@ mod tests {
             user: Some("ops".into()),
             ..Default::default()
         };
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         e
     }
 
@@ -363,8 +363,13 @@ mod tests {
     #[test]
     fn only_ssh_on_the_builtin_engine_runs() {
         let mut e = entry("a");
-        e.ssh.engine = Engine::System;
-        assert_eq!(run(&e, &agent(), None), Err(Exclusion::SystemEngine));
+        e.ssh.engine = Some(Engine::System);
+        // In the App Store edition such a session runs on the built-in engine, like every other.
+        if crate::edition::STORE {
+            assert!(run(&e, &agent(), None).is_ok());
+        } else {
+            assert_eq!(run(&e, &agent(), None), Err(Exclusion::SystemEngine));
+        }
         let mut e = entry("a");
         e.kind = Kind::Serial;
         assert!(matches!(run(&e, &agent(), None), Err(Exclusion::NotSsh(_))));

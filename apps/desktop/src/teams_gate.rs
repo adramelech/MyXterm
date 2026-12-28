@@ -137,7 +137,7 @@ mod tests {
     fn identity(team: bool) -> Identity {
         let mut t = crate::connect::parse("ssh db1").expect("target");
         t.team = team;
-        t.options.engine = myxterm_sessions::Engine::System;
+        t.options.engine = Some(myxterm_sessions::Engine::System);
         t.options.forwards = vec![myxterm_sessions::SessionForward {
             kind: myxterm_sessions::ForwardKind::Dynamic,
             bind: "127.0.0.1".into(),
@@ -175,6 +175,10 @@ mod tests {
     /// REG-296, review R2 N1: the pane says which line of the config stands against it, and ssh never connects; the next
     /// try asks anew.
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "the system's ssh, which reads the config, is not started in this edition"
+    )]
     fn a_config_that_adds_something_stops_the_pane(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let f = Fake::new("adds", "remoteforward 2222 [localhost]:22\n");
@@ -205,6 +209,10 @@ mod tests {
 
     /// The same config is a person's own business for a session of their own.
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "the system's ssh, which reads the config, is not started in this edition"
+    )]
     fn a_session_of_ones_own_is_not_asked_about(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let f = Fake::new("own", "remoteforward 2222 [localhost]:22\n");
@@ -214,6 +222,10 @@ mod tests {
 
     /// Closed or disconnected while ssh is still asked: it never starts.
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "the system's ssh, which reads the config, is not started in this edition"
+    )]
     fn nothing_starts_after_a_disconnect(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let f = Fake::new("gone", "");

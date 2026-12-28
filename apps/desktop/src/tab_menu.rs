@@ -951,6 +951,9 @@ pub(crate) fn strip_rows(closed: usize, admin: Option<Result<(), &'static str>>)
             1,
         )
     }];
+    if crate::edition::STORE {
+        out.clear();
+    }
     if let Some(admin) = admin {
         out.push(Row {
             enabled: admin,
@@ -1228,6 +1231,7 @@ mod plus_tests {
     /// Issue #360: "New terminal as administrator" sits under "New local terminal" in both New-tab menus on
     /// Windows, greyed with the reason where this copy can't offer it, and is absent elsewhere.
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "a row of the Windows build")]
     fn the_new_tab_menus_offer_an_administrator_terminal_on_windows_only() {
         for rows in [strip_rows(0, Some(Ok(()))), plus_rows(&[], Some(Ok(())))] {
             assert_eq!(rows[0].action, Action::NewLocal);
@@ -1255,22 +1259,26 @@ mod plus_tests {
     #[test]
     fn the_plus_menu_lists_the_commands_and_up_to_eight_sessions() {
         let none = plus_rows(&[], None);
-        assert_eq!(
-            none.iter().map(|r| r.action).collect::<Vec<_>>(),
-            [Action::NewLocal, Action::NewSession, Action::Connect]
-        );
+        // A missing function is no row there (review MAS code R1, M2): Help and About say why.
+        let mut commands = vec![Action::NewLocal, Action::NewSession, Action::Connect];
+        commands.retain(|a| !(crate::edition::STORE && *a == Action::NewLocal));
+        assert_eq!(none.iter().map(|r| r.action).collect::<Vec<_>>(), commands);
+        let first = commands.len();
         let names: Vec<Option<String>> = (0..12).map(|i| Some(format!("host-{i}"))).collect();
         let rows = plus_rows(&names, None);
-        assert_eq!(rows.len(), 3 + PLUS_RECENT_MAX);
-        assert_eq!(rows[3].label, "host-0");
-        assert_eq!(rows[3].key, "1");
-        assert_eq!(rows[10].label, "host-7");
-        assert_eq!(rows[10].key, "8");
-        assert!(rows[3..].iter().all(|r| r.group == 2));
+        assert_eq!(rows.len(), first + PLUS_RECENT_MAX);
+        assert_eq!(rows[first].label, "host-0");
+        assert_eq!(rows[first].key, "1");
+        assert_eq!(rows[first + 7].label, "host-7");
+        assert_eq!(rows[first + 7].key, "8");
+        assert!(rows[first..].iter().all(|r| r.group == 2));
         assert_eq!(action_for_key(&rows, "8"), Some(Action::OpenSaved(7)));
-        assert_eq!(action_for_key(&rows, "t"), Some(Action::NewLocal));
+        assert_eq!(
+            action_for_key(&rows, "t"),
+            (!crate::edition::STORE).then_some(Action::NewLocal)
+        );
         let gone = plus_rows(&[Some("a".into()), None], None);
-        assert_eq!(gone[4].enabled, Err(no_longer_saved()));
+        assert_eq!(gone[first + 1].enabled, Err(no_longer_saved()));
         assert_eq!(action_for_key(&gone, "2"), None);
         assert_eq!(action_for_key(&gone, "1"), Some(Action::OpenSaved(0)));
         // Access keys stay unique.
@@ -1907,10 +1915,9 @@ mod tests {
             );
         }
         let s = strip_rows(0, None);
-        assert_eq!(
-            s.iter().map(|r| r.action).collect::<Vec<_>>(),
-            [NewLocal, NewSession, Connect, ReopenClosed]
-        );
+        let mut want = vec![NewLocal, NewSession, Connect, ReopenClosed];
+        want.retain(|a| !(crate::edition::STORE && *a == NewLocal));
+        assert_eq!(s.iter().map(|r| r.action).collect::<Vec<_>>(), want);
         let mut keys: Vec<&str> = s.iter().map(|r| r.key).collect();
         keys.sort_unstable();
         keys.dedup();

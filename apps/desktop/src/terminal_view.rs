@@ -1181,6 +1181,18 @@ fn initial_notes(identity: &Identity) -> Vec<Note> {
         Identity::Ssh(t) if !t.is_builtin() && t.system_x11().start_xquartz => vec![xquartz_note()],
         _ => Vec::new(),
     };
+    if let Identity::Ssh(t) = identity
+        && let Some(text) = crate::edition::left_out(
+            crate::edition::STORE,
+            t.options.x11_mode() != myxterm_sessions::X11Forward::Off,
+        )
+    {
+        notes.push(Note {
+            level: NoteLevel::Info,
+            text: crate::edition::see_more(text.into()),
+            action: None,
+        });
+    }
     notes.extend(command_note(identity, false));
     notes
 }
@@ -5949,7 +5961,11 @@ impl TerminalView {
             let capture = captured.await;
             let result = cx
                 .background_spawn(async move {
-                    let (path, format) = saved_name(path, format);
+                    // The sandbox opens the chosen name and no other.
+                    let (path, format) = match crate::edition::STORE {
+                        true => (path, format),
+                        false => saved_name(path, format),
+                    };
                     let n = myxterm_sessionlog::save_atomic(&path, |w| {
                         capture.write(format, &label, w)
                     });
@@ -11292,7 +11308,7 @@ mod type_ahead_tests {
                 let Identity::Ssh(target) = &mut t.identity else {
                     panic!("ssh")
                 };
-                target.options.engine = myxterm_sessions::Engine::Builtin;
+                target.options.engine = Some(myxterm_sessions::Engine::Builtin);
                 cx.notify();
             });
             assert_eq!(drawn(cx), [true, false], "connecting");

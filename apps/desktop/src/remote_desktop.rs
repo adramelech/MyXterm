@@ -633,7 +633,7 @@ pub fn plan(os: Os, t: &Target, probe: &Probe, rdp_path: &Path) -> Result<Launch
     if t.protocol == Protocol::Vnc && !probe.vnc_viewer.trim().is_empty() {
         return custom_vnc_viewer(os, t, &probe.vnc_viewer, probe);
     }
-    let open = PathBuf::from("/usr/bin/open");
+    let open = PathBuf::from(crate::platform::OPEN);
     match (os, t.protocol) {
         (Os::Mac, Protocol::Rdp) => {
             // l10n: not-ui program, app and folder names, kept as they are
@@ -2011,7 +2011,7 @@ mod tests {
         let none = |_: &str| None;
         let app = |p: &Path| p == Path::new("/Applications/Windows App.app");
         let l = plan(Os::Mac, &t, &probe(&none, &app), file).expect("plan");
-        assert_eq!(l.program, PathBuf::from("/usr/bin/open"));
+        assert_eq!(l.program, PathBuf::from(crate::platform::OPEN));
         assert_eq!(l.args, ["/tmp/x/myxterm-1.rdp"]);
         assert_eq!(l.client, "Windows App");
         assert!(l.hands_off);

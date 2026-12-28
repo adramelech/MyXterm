@@ -6585,6 +6585,19 @@ status = "fixed"
 notes = "Test: figures_of_a_real_host (crates/monitor)."
 
 [[bug]]
+id = "BUG-300"
+title = "The app overrides or names private AppKit classes and selectors (App Store rule 2.5.1)"
+source = "Study for the Mac App Store edition (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: GPUI's macOS code overrides two private window methods, calls a third and names private cursors and a layer
+# class; our own web view named a private gesture recognizer. Harmless outside the store, a reason for refusal in it.
+notes = "Only in builds with the feature mac-app-store: a copy of gpui_macos with a switch (third_party/gpui_macos), and the web view asks what the recognizer is not. Test: scripts/release/macos-private-api.sh on the finished app, in the workflow."
+
+[[bug]]
 id = "BUG-285"
 title = "VNC: opening a second address that isn't saved showed the tab of the first one"
 source = "Found while building the network scanner (TOOL-101, 2026-12-26)"
@@ -6616,6 +6629,96 @@ status = "fixed"
 # through an SSH tunnel is refused there. So no saved password could reach the VNC server that way. What a user typed into the
 # card was held back in the same way.
 notes = "Test: a_waiting_tab_connects_in_its_own_protocol (workspace.rs): VNC, RDP, Telnet, serial, FTP, S3 and web sessions through --session, Connect all and a restored window; the first two also through the card's Connect. An open VNC tab is now kept in workspaces and the last session too: a waiting one would otherwise be lost from them once connected. Second part, found in the sandbox trial of the first: the new view was never told that it is in front, so it stopped at \"Connect to …?\" and would have drawn nothing after that; the test now asks that the VNC tab in front has started."
+
+[[bug]]
+id = "BUG-302"
+title = "App Store edition: the local side of the Commander says Loading for ever and offers no folder"
+source = "Hand test of the sandbox build (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the panel opened Downloads by itself. macOS asks the user before an app reads that folder, the sandbox's right to
+# it notwithstanding; its log said "Delaying prompt" for a program in the background, and opendir didn't return until then. The
+# offer to choose a folder was drawn only after an error.
+notes = "Only in builds with the feature mac-app-store. The panel starts in the folder chosen last or offers to choose one; the button is there while a read hangs, too; Downloads is opened by a button. Copy, compare and New folder say that a folder is needed. Tests: REG-308 the_store_edition_offers_a_folder_while_none_is_open (commander_drives_tests.rs), the_last_folder_is_the_newest_that_is_a_folder_and_there (mac-sandbox)."
+
+[[bug]]
+id = "BUG-304"
+title = "The command palette offers settings that don't exist on this computer or in this edition"
+source = "Hand test of the sandbox build (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the palette searched the whole table of settings; the Settings page leaves out the rows that mean nothing here
+# (shown_here). Enter then opened Settings without the row.
+notes = "In the App Store edition the word update found Check for updates; on every Mac the Windows key in RDP tabs and Ctrl+PgUp for tabs were found. Tests: a_setting_that_is_not_shown_here_is_not_offered (palette.rs), REG-309 nothing_in_the_store_edition_leads_to_what_it_has_not (edition.rs): palette, menus, app menu, shortcuts and every search word of every setting. The Updates page itself doesn't open in that edition."
+
+[[bug]]
+id = "BUG-305"
+title = "App Store edition: Command+T in a web page didn't open Connect, Tab stopped on controls that aren't shown, and the drop-down terminal could take its key"
+source = "First full test run with the store switch, and reading the code after it (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "low"
+status = "fixed"
+# Root cause: three lists knew only the website's edition: the chords a web tab keeps from the page (new tab is Connect's
+# there), the Tab order of the SSH form (engine, X11 and agent forwarding are left out of it), and the switch of the drop-down
+# terminal, which settings brought from the website's edition may have on.
+notes = "Only in builds with the feature mac-app-store; found in the code and by tests, not seen by hand; the tests pass with the store switch. Tests: reserved_chords_are_the_documented_list_and_all_bound (web_tab.rs; that a real page never gets the chord is tried by hand), the_store_forms_tab_order_has_only_what_it_shows (session_editor.rs), it_stays_off_in_the_app_store_edition (drop_terminal_tests.rs)."
+
+[[bug]]
+id = "BUG-306"
+title = "App Store edition: \"Restart now\" (language, restored backup) ended MyXterm and didn't start it again"
+source = "Reading the code while the edition was brought up to 1.0.1 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "medium"
+status = "fixed"
+# Root cause: the new copy was started with /usr/bin/open, and this edition starts no programs. macOS's own call
+# (NSWorkspace, a new instance) does it from inside the sandbox.
+notes = "Only in builds with the feature mac-app-store. That a sandboxed app may start another copy of itself was measured with a small test app on macOS 26.6; in MyXterm it is tried by hand. Test: a_restart_of_the_store_edition_starts_no_program (updates.rs)."
+
+[[bug]]
+id = "BUG-307"
+title = "App Store edition: saving over a chosen file emptied it first, so a full disk or a crash lost the old content"
+source = "Code review MAC_APP_STORE_CODE_R1, H5 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause: the sandbox allows no second file beside the chosen one, so the finished text was copied into the chosen file.
+notes = "Only in builds with the feature mac-app-store. The new file is made in the folder macOS has for this (NSItemReplacementDirectory) and takes the old one's place in one step; on a disk where that fails an existing file is left as it is and the message says so. Measured in the sandbox on two APFS disks; a network disk wasn't tried. Tests: a_file_in_a_closed_folder_is_replaced_in_one_step, a_copy_that_fails_leaves_no_half_file (sessionlog)."
+
+[[bug]]
+id = "BUG-308"
+title = "App Store edition: \"Restart now\" could end MyXterm and leave it closed"
+source = "Code review MAC_APP_STORE_CODE_R1, H7 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause: macOS was asked for the new copy at the very end, when nothing could be done about a refusal.
+notes = "Only in builds with the feature mac-app-store. The new copy is started first and says that it is there; then the old one quits, and the new one waits for that before it reads or writes anything. Without a new copy MyXterm stays open and says so. Test: a_restart_macos_refuses_leaves_myxterm_open (settings_restart_tests.rs); the lock between the two: mac-sandbox restart.rs. In the app itself it is tried by hand."
+
+[[bug]]
+id = "BUG-309"
+title = "App Store edition: the 201st chosen file made MyXterm forget the first one without a word"
+source = "Code review MAC_APP_STORE_CODE_R1, H6, M4 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause: a cap of 200 by the date of the pick; and a renamed folder got one more entry at every start.
+notes = "Only in builds with the feature mac-app-store. 2,000 are kept, the file used longest ago goes first, and a message names it. Tests: a_pick_is_one_file_and_the_one_used_longest_ago_goes_first, a_renewed_bookmark_takes_the_place_of_the_old_one (mac-sandbox)."
 
 [[bug]]
 id = "BUG-286"

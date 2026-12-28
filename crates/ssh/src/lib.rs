@@ -72,8 +72,8 @@ pub use forward::{
     RemoteForwardHandle,
 };
 pub use known_hosts::{
-    AddOutcome, HostKey, HostKeyCheck, HostKeyPin, HostsView, KnownHostLine, KnownHosts,
-    KnownHostsFile, LineRef, ReplaceError, ReplaceLine, ReplaceOutcome, ReplacePlan,
+    AddOutcome, BroughtOver, HostKey, HostKeyCheck, HostKeyPin, HostsView, KnownHostLine,
+    KnownHosts, KnownHostsFile, LineRef, ReplaceError, ReplaceLine, ReplaceOutcome, ReplacePlan,
     ReplaceRefusal, SkippedLine, lookup_name, remove_lines,
 };
 pub use paths::{default_identity_files, default_known_hosts, default_ssh_dir};

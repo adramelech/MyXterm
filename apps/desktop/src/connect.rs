@@ -1272,6 +1272,9 @@ pub fn mosh_command(
 
 /// The mosh tab of a saved session on this machine: the command and the identity label, or why it can't run.
 pub fn mosh_session(e: &Entry) -> Result<(Command, String), String> {
+    if let Some(why) = crate::edition::refusal(crate::edition::STORE, e) {
+        return Err(why);
+    }
     seen_once(e)?;
     let mosh =
         crate::platform::find_program("mosh").ok_or_else(|| mosh_install_hint().to_string())?;
@@ -1360,6 +1363,11 @@ pub fn legacy_algorithms(l: &myxterm_sessions::SshLegacy) -> myxterm_ssh::Legacy
 
 /// Options of a saved session the built-in engine can't honour yet (refused, never silently dropped).
 pub fn builtin_unsupported(o: &SshOptions) -> Option<String> {
+    if crate::edition::STORE && o.agent_forwarding {
+        return Some(crate::edition::see_more(
+            crate::edition::agent_forwarding().into(),
+        ));
+    }
     o.agent_forwarding.then(|| {
         tr!(
             "the built-in SSH engine doesn't support agent forwarding yet: turn it off or untick \"Built-in SSH engine\""
@@ -1385,6 +1393,11 @@ impl SshTarget {
         let o = &self.options;
         o.validate_proxy()?;
         if !o.proxy_command.is_empty() {
+            if crate::edition::STORE {
+                return Err(crate::edition::see_more(
+                    crate::edition::proxy_command().into(),
+                ));
+            }
             return Ok(Some(myxterm_ssh::Proxy::Command(o.proxy_command.clone())));
         }
         let Some(p) = &o.proxy else { return Ok(None) };
@@ -1419,7 +1432,7 @@ impl SshTarget {
     }
 
     pub fn is_builtin(&self) -> bool {
-        self.options.engine == myxterm_sessions::Engine::Builtin
+        self.options.engine() == myxterm_sessions::Engine::Builtin
     }
 
     /// The built-in engine's view of this target: explicit hops, keys and known_hosts; no `~/.ssh/config`.
@@ -1445,6 +1458,8 @@ impl SshTarget {
         if let Some(c) = &self.options.certificate_file {
             hop.certificate_files.push(expand_home(c));
         }
+        crate::grants::used(&hop.identity_files);
+        crate::grants::used(&hop.certificate_files);
         hop.default_identity_files = defaults.clone();
         // Portable mode: MyXterm's own data/ssh/known_hosts only, never the host computer's (APP-101, ADR-0010).
         let known = match myxterm_paths::known_hosts_override() {
@@ -1478,6 +1493,8 @@ impl SshTarget {
         t.proxy = self.builtin_proxy()?;
         let secs = |v: Option<u32>| v.map(|s| std::time::Duration::from_secs(u64::from(s)));
         t.x11 = match self.options.x11_mode() {
+            // The user's X server listens outside the sandbox; the pane says so (`edition::left_out`).
+            _ if crate::edition::STORE => None,
             X11Forward::Off => None,
             X11Forward::Untrusted => Some(myxterm_ssh::X11Mode::Untrusted),
             X11Forward::Trusted => Some(myxterm_ssh::X11Mode::Trusted),
@@ -1682,7 +1699,7 @@ mod tests {
         assert!(pair("-D", "127.0.0.1:1080"), "{a:?}");
         assert!(pair("-R", "0.0.0.0:9000:localhost:3000"), "{a:?}");
         assert!(pair("-o", "ExitOnForwardFailure=no"), "{a:?}");
-        if control_dir().is_some() {
+        if control_dir().is_some() && !t.is_builtin() {
             assert!(pair("-o", "ControlPersist=no"), "{a:?}");
             assert_ne!(plain, t.control_key(), "a master of its own");
         }
@@ -1811,19 +1828,26 @@ mod tests {
         assert_eq!(no_user.builtin(Some("me")).unwrap().command, None);
         no_user.options.agent_forwarding = true;
         let e = no_user.builtin(Some("me")).unwrap_err();
-        assert!(e.contains("agent forwarding yet"), "{e}");
+        let why = if crate::edition::STORE {
+            crate::edition::agent_forwarding()
+        } else {
+            "agent forwarding yet"
+        };
+        assert!(e.contains(why), "{e}");
         assert!(!e.contains("remote command"), "{e}");
         // X11 is supported by the built-in engine now (SSH-018).
         let mut x = parse("db.lab").expect("ok");
         x.options.x11 = true;
+        // The App Store edition reaches no X server, so it never asks the host for X11.
+        let here = |m| (!crate::edition::STORE).then_some(m);
         assert_eq!(
             x.builtin(Some("me")).unwrap().x11,
-            Some(myxterm_ssh::X11Mode::Untrusted)
+            here(myxterm_ssh::X11Mode::Untrusted)
         );
         x.options.x11_trusted = true;
         assert_eq!(
             x.builtin(Some("me")).unwrap().x11,
-            Some(myxterm_ssh::X11Mode::Trusted)
+            here(myxterm_ssh::X11Mode::Trusted)
         );
     }
 
@@ -1989,10 +2013,14 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "the arguments of the system's ssh, which this edition never starts"
+    )]
     fn system_engine_proxy_is_one_proxycommand_of_safe_words() {
         use myxterm_sessions::{Engine, ProxyKind};
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         e.ssh.proxy = Some(proxy(ProxyKind::Socks5));
         let t = from_entry(&e).expect("valid");
         let v = t.proxy_option().unwrap().unwrap();
@@ -2090,7 +2118,7 @@ mod tests {
             "%h:%p %r 100%%",
         ];
         let mut e = myxterm_sessions::entry("db", "db.example", Some(r"CORP\ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         e.ssh.proxy_command = std::iter::once("/usr/bin/prog")
             .chain(hostile)
             .map(String::from)
@@ -2150,10 +2178,14 @@ mod tests {
     /// a target built around that check still never emits `-J` next to a proxy (it fails closed). Checked on
     /// `ssh -G` output, not on the argv.
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "the arguments of the system's ssh, which this edition never starts"
+    )]
     fn system_engine_never_lets_a_jump_host_replace_the_proxy() {
         use myxterm_sessions::{Engine, ProxyKind};
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         e.ssh.proxy = Some(proxy(ProxyKind::Socks5));
         let t = from_entry(&e).expect("valid");
         if let Some(g) = ssh_g(&t.command().args) {
@@ -2180,7 +2212,7 @@ mod tests {
         .unwrap();
         raw.jump = Some("bastion.example".into());
         raw.options.proxy = Some(proxy(ProxyKind::Http));
-        raw.options.engine = Engine::System;
+        raw.options.engine = Some(Engine::System);
         let args = raw.command().args;
         assert!(!args.iter().any(|a| a == "-J"), "{args:?}");
         assert!(
@@ -2196,9 +2228,13 @@ mod tests {
             );
             assert!(!g.lines().any(|l| l.starts_with("proxyjump ")), "{g}");
         }
-        // The built-in engine carries proxy + jump itself.
+    }
+
+    #[test]
+    fn the_built_in_engine_carries_a_proxy_and_jump_hosts() {
+        use myxterm_sessions::{Engine, ProxyKind};
         let mut b = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        b.ssh.engine = Engine::Builtin;
+        b.ssh.engine = Some(Engine::Builtin);
         b.jump = Some("ops@bastion.example".into());
         b.ssh.proxy = Some(proxy(ProxyKind::Socks5));
         assert!(
@@ -2219,7 +2255,7 @@ mod tests {
     fn variables_go_to_both_engines() {
         use myxterm_sessions::Engine;
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         let plain = from_entry(&e).unwrap();
         assert!(!plain.command().args.iter().any(|a| a.starts_with("SetEnv")));
         e.ssh.env = vec!["LANG=de_DE.UTF-8".into(), "A=x y".into()];
@@ -2230,16 +2266,17 @@ mod tests {
                 .any(|a| a == r#"SetEnv="LANG=de_DE.UTF-8" "A=x y""#),
             "{args:?}"
         );
-        assert_ne!(plain.control_key(), t.control_key());
         let path = |a: &[String]| a.iter().find(|a| a.starts_with("ControlPath=")).cloned();
-        if control_dir().is_some() {
+        if control_dir().is_some() && !t.is_builtin() {
+            assert_ne!(plain.control_key(), t.control_key());
             assert_ne!(path(&plain.command().args), path(&args));
         }
         for bad in ["A=a\"b", "A=a\\b", "A=%h", "A=${HOME}"] {
-            e.ssh.engine = Engine::System;
+            e.ssh.engine = Some(Engine::System);
             e.ssh.env = vec![bad.into()];
-            assert!(from_entry(&e).is_err(), "{bad}");
-            e.ssh.engine = Engine::Builtin;
+            // The system client's limits; the App Store edition never uses that one.
+            assert_eq!(from_entry(&e).is_err(), !crate::edition::STORE, "{bad}");
+            e.ssh.engine = Some(Engine::Builtin);
             let b = from_entry(&e).unwrap().builtin(Some("me")).unwrap();
             assert_eq!(b.env, [("A".to_string(), bad[2..].to_string())]);
         }
@@ -2261,7 +2298,7 @@ mod tests {
                 .expect("control path")
         };
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::System;
+        e.ssh.engine = Some(Engine::System);
         let direct = path(&from_entry(&e).unwrap());
         assert!(direct.ends_with("/%C"), "{direct}");
         e.ssh.proxy = Some(proxy(ProxyKind::Socks5));
@@ -2317,7 +2354,7 @@ mod tests {
     fn builtin_engine_maps_the_proxy() {
         use myxterm_sessions::{Engine, ProxyKind};
         let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
-        e.ssh.engine = Engine::Builtin;
+        e.ssh.engine = Some(Engine::Builtin);
         e.ssh.proxy = Some(proxy(ProxyKind::Http));
         let b = from_entry(&e).unwrap().builtin(Some("me")).unwrap();
         match &b.proxy {
@@ -2345,6 +2382,12 @@ mod tests {
         e.ssh.proxy_command = ["aws", "ssm", "start-session", "--target", "%h"]
             .map(String::from)
             .to_vec();
+        if crate::edition::STORE {
+            // It starts no programs: refused with the reason, never connected without the proxy.
+            let why = from_entry(&e).unwrap().builtin(Some("me")).unwrap_err();
+            assert!(why.contains(crate::edition::proxy_command()), "{why}");
+            return;
+        }
         let b = from_entry(&e).unwrap().builtin(Some("me")).unwrap();
         assert_eq!(
             b.proxy,

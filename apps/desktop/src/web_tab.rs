@@ -54,12 +54,18 @@ const IDENTITY_CHARS: usize = 64;
 /// The app chords that reach MyXterm before the page sees them (W2): the command palette, new and close tab, moving
 /// between tabs, and the way from the page to the tab's own controls (M6). Nothing else: every other key, Esc
 /// included, is the page's.
+/// The App Store edition has no local terminal: there the new-tab chord is Connect's, and is reserved the same.
 macro_rules! reserved {
-    ($($a:ident),* $(,)?) => {
+    ($($a:ident),* ; $new_tab_in_store:ident) => {
         #[cfg_attr(not(test), allow(dead_code))]
         pub(crate) const RESERVED: &[&str] = &[$(stringify!($a)),*];
+        #[cfg(test)]
+        const NEW_TAB_IN_STORE: &str = stringify!($new_tab_in_store);
         fn reserve(view: &NativeView) {
             $(view.reserve_action::<crate::$a>();)*
+            if crate::edition::STORE {
+                view.reserve_action::<crate::$new_tab_in_store>();
+            }
         }
     };
 }
@@ -78,7 +84,8 @@ reserved!(
     SelectTab7,
     SelectTab8,
     SelectTab9,
-    FocusWebControls,
+    FocusWebControls;
+    QuickConnect
 );
 
 /// What the tab tells the workspace.
@@ -1840,6 +1847,10 @@ mod tests {
         for mac in [true, false] {
             let b = crate::key_bindings_for(mac);
             for a in RESERVED {
+                let a = match *a {
+                    "NewTab" if crate::edition::STORE => NEW_TAB_IN_STORE,
+                    a => a,
+                };
                 assert!(
                     b.iter()
                         .any(|kb| kb.action().name().rsplit("::").next() == Some(a)),

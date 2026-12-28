@@ -83,6 +83,9 @@ pub(crate) enum ToastAction {
     LanguageLater,
     /// A saved language: the restart, through its sheet when something is live.
     RestartNow,
+    /// Quit, through its guard (the App Store edition: a folder macOS leaves open until then).
+    #[cfg_attr(not(feature = "mac-app-store"), allow(dead_code))]
+    Quit,
 }
 
 impl ToastAction {
@@ -101,6 +104,7 @@ impl ToastAction {
             ToastAction::LanguageNotNow => tr!(ctx = "toast action", "Not now"),
             ToastAction::LanguageLater => tr!(ctx = "toast action", "Later"),
             ToastAction::RestartNow => tr!(ctx = "toast action", "Restart now"),
+            ToastAction::Quit => tr!(ctx = "toast action", "Quit MyXterm"),
             ToastAction::Undo(_) => tr!(ctx = "toast action", "Undo"),
             ToastAction::UpdateDetails => tr!(ctx = "toast action", "Details"),
             ToastAction::UpdatesOff => tr!(ctx = "toast action", "Turn off"),
@@ -121,6 +125,7 @@ impl ToastAction {
             ToastAction::LanguageNotNow => 6,
             ToastAction::LanguageLater => 7,
             ToastAction::RestartNow => 8,
+            ToastAction::Quit => 9,
         }
     }
 }
@@ -248,6 +253,15 @@ impl Workspace {
 
     /// A problem nobody at this window caused: it stays until closed, like a banner, but moves nothing. One at a time.
     pub(crate) fn push_lasting_toast(&mut self, text: String, cx: &mut Context<Self>) {
+        self.push_lasting_toast_with(text, None, cx);
+    }
+
+    pub(crate) fn push_lasting_toast_with(
+        &mut self,
+        text: String,
+        action: Option<ToastAction>,
+        cx: &mut Context<Self>,
+    ) {
         self.keep_note(&text, Severity::Warning, cx);
         self.toasts.retain(|t| !t.lasting);
         self.toast_seq += 1;
@@ -255,7 +269,7 @@ impl Workspace {
             id: self.toast_seq,
             text,
             done: false,
-            actions: Vec::new(),
+            actions: action.into_iter().collect(),
             update: None,
             disclosure: false,
             language: None,
@@ -478,6 +492,11 @@ impl Workspace {
             ToastAction::UpdatesOk | ToastAction::LanguageNotNow | ToastAction::LanguageLater => {}
             ToastAction::SwitchLanguage(l) => self.take_language(l, cx),
             ToastAction::RestartNow => self.settings_restart(window, cx),
+            ToastAction::Quit => {
+                if self.request_quit(window, cx) {
+                    self.leave(cx);
+                }
+            }
             ToastAction::ShowTab(key) => {
                 if let Some(i) = self.tab_index(key) {
                     self.activate(i, window, cx);

@@ -467,10 +467,11 @@ fn proc_arp(text: &str) -> HashMap<Ipv4Addr, [u8; 6]> {
         .collect()
 }
 
-async fn arp_table(ctx: &Ctx) -> Result<HashMap<Ipv4Addr, [u8; 6]>, Outcome> {
+/// `None`: it can't be read here (`arp` is missing or fails, or `/proc/net/arp` is closed).
+async fn arp_table(ctx: &Ctx) -> Result<Option<HashMap<Ipv4Addr, [u8; 6]>>, Outcome> {
     if Os::current() == Os::Linux {
         let text = std::fs::read_to_string("/proc/net/arp");
-        return Ok(proc_arp(&text.unwrap_or_default()));
+        return Ok(text.ok().map(|t| proc_arp(&t)));
     }
     let mut out = HashMap::new();
     let inv = arp_command(Os::current());
@@ -480,8 +481,14 @@ async fn arp_table(ctx: &Ctx) -> Result<HashMap<Ipv4Addr, [u8; 6]>, Outcome> {
     match run.await {
         Err(e @ (Outcome::Stopped | Outcome::TimedOut)) => Err(e),
         // No table is no reason to stop.
-        _ => Ok(out),
+        Err(_) => Ok(None),
+        Ok(_) => Ok(Some(out)),
     }
+}
+
+/// Whether a silent address is asked with ping.
+fn to_ask(near: bool, table_read: bool, found: bool) -> bool {
+    !near || !table_read || found
 }
 
 async fn answers_ping(ctx: Ctx, ip: Ipv4Addr) -> bool {
@@ -570,6 +577,7 @@ async fn run(ctx: &Ctx, plan: Plan) -> Result<(), Outcome> {
     // because Linux keeps only about a thousand unanswered questions.
     let mut nobody: Vec<Ipv4Addr> = Vec::new();
     let mut no_way = 0;
+    let mut table_read = true;
     let all = plan.hosts.len() as u32;
     let (here, far): (Vec<Ipv4Addr>, Vec<Ipv4Addr>) =
         plan.hosts.iter().copied().partition(|ip| near(*ip));
@@ -595,6 +603,8 @@ async fn run(ctx: &Ctx, plan: Plan) -> Result<(), Outcome> {
         .await?;
         if here {
             let table = arp_table(ctx).await?;
+            table_read &= table.is_some();
+            let table = table.unwrap_or_default();
             for ip in part {
                 if let Some(mac) = table.get(ip) {
                     t.there(*ip, Seen::Arp, |f| f.mac = Some(*mac));
@@ -609,9 +619,10 @@ async fn run(ctx: &Ctx, plan: Plan) -> Result<(), Outcome> {
         ctx.emit(Event::Scan(Step::LocalNetwork));
     }
 
-    // In this network a computer that isn't in the ARP table isn't there; elsewhere only its answer tells.
+    // In this network a computer that isn't in the ARP table isn't there; elsewhere, or without the table, only its answer
+    // tells.
     let ask: Vec<Ipv4Addr> = (nobody.iter().copied())
-        .filter(|ip| !near(*ip) || t.found.contains_key(ip))
+        .filter(|ip| to_ask(near(*ip), table_read, t.found.contains_key(ip)))
         .collect();
     if !ask.is_empty() {
         let mut progress = Progress::new(ctx, Part::Pinging, ask.len() as u32);
@@ -873,6 +884,14 @@ mod tests {
         );
         assert_eq!(suggested(&own("10.1.2.99", 32)), None);
         assert_eq!(suggested(&own("2001:db8::1", 64)), None);
+    }
+
+    /// Without the ARP table the silent computers of the own network are asked like all others.
+    #[test]
+    fn without_the_table_every_silent_address_is_asked() {
+        assert!(to_ask(true, false, false));
+        assert!(!to_ask(true, true, false), "it isn't there");
+        assert!(to_ask(true, true, true) && to_ask(false, true, false));
     }
 
     #[test]

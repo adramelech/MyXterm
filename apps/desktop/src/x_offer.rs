@@ -219,6 +219,10 @@ mod tests {
     }
 
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "the system's ssh and X servers are not in this edition"
+    )]
     fn system_openssh_offers_it_only_when_there_is_no_server(cx: &mut TestAppContext) {
         let (term, _wire, _tx, cx) = pane(cx);
         let look = |why, x11: bool, cx: &mut VisualTestContext| {
@@ -232,7 +236,7 @@ mod tests {
                 let Identity::Ssh(s) = &mut t.identity else {
                     panic!("ssh")
                 };
-                s.options.engine = myxterm_sessions::Engine::System;
+                s.options.engine = Some(myxterm_sessions::Engine::System);
                 s.options.x11 = x11;
                 t.look_for_x_server(cx);
             });

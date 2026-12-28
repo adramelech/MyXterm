@@ -69,7 +69,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     // Help
     &["a-help", "a-shortcuts", "a-change-keys", "a-my-data"],
     &["a-notices", "a-updates", "a-check-updates"],
-    &["a-about"],
+    &["a-edition", "a-about"],
 ];
 
 /// The group of a menu row; `None` for a command [`MENU_GROUPS`] doesn't know.
@@ -79,7 +79,11 @@ fn group(id: &str) -> Option<usize> {
 
 /// The rows of a menu (one of [`MENUS`]), in the order shown. A command without a group comes last.
 pub fn menu_rows(menu: &str) -> Vec<Cmd> {
-    let mut rows: Vec<Cmd> = (commands().into_iter())
+    menu_rows_of(commands(), menu)
+}
+
+pub(crate) fn menu_rows_of(all: Vec<Cmd>, menu: &str) -> Vec<Cmd> {
+    let mut rows: Vec<Cmd> = (all.into_iter())
         .filter(|c| c.section == menu && c.menu)
         // macOS has Settings… in the app menu.
         .filter(|c| !(crate::platform::IS_MAC && c.id == "a-settings"))
@@ -251,6 +255,11 @@ fn english_search_words(id: &str) -> Option<&'static str> {
 /// Every app command, grouped by `section` (one of [`MENUS`]) in menu order. The command bar, the menus, the macOS
 /// menu bar and the palette are all built from this one list.
 pub fn commands() -> Vec<Cmd> {
+    commands_of(crate::edition::STORE)
+}
+
+/// The commands of one edition (a parameter, so the App Store edition's list is tested in every build).
+pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
     macro_rules! c {
         ($id:literal, $sec:expr, $icon:literal, $label:expr, $action:expr) => {
             Cmd {
@@ -1227,6 +1236,20 @@ pub fn commands() -> Vec<Cmd> {
     if !crate::platform::IS_MAC {
         v.retain(|c| c.id != "a-xquartz");
     }
+    v.retain(|c| crate::edition::has_command(store, c.id));
+    if store {
+        let about = v.iter().position(|c| c.id == "a-about").unwrap_or(v.len());
+        v.insert(
+            about,
+            c!(
+                "a-edition",
+                HELP,
+                "info",
+                tr!("About this edition"),
+                AboutEdition
+            ),
+        );
+    }
     v
 }
 
@@ -1316,13 +1339,14 @@ const MAX_SETTINGS: usize = 6;
 
 /// The settings whose name matches `lowered`, or that have a search word starting with it. Their long help is not
 /// searched here: Settings' own search does that. Only those that Settings shows on this computer (BUG-304).
-fn setting_rows(
+pub(crate) fn setting_rows(
+    store: bool,
     lowered: &str,
     all: &[crate::workspace::settings_page::SettingDef],
 ) -> Vec<(i32, Item)> {
     let word = lowered.trim();
     let mut out: Vec<(i32, Item)> = (all.iter().enumerate())
-        .filter(|(_, d)| crate::workspace::settings_page::shown_here(d))
+        .filter(|(_, d)| crate::workspace::settings_page::shown_in(store, d))
         .filter_map(|(i, d)| {
             let (label, en) = (d.label.t(), d.label.en());
             let named = fuzzy_lowered(lowered, &label);
@@ -1352,7 +1376,11 @@ pub struct WorkspaceRow {
 /// The curated commands of the empty state (design review R3 P1), in this order.
 pub const EMPTY_COMMANDS: [&str; 6] = [
     "a-new",
-    "a-local",
+    if crate::edition::STORE {
+        "a-connect"
+    } else {
+        "a-local"
+    },
     "a-split-r",
     "a-files",
     "a-find",
@@ -1566,7 +1594,7 @@ pub fn items_with(query: &str, src: &Sources, hosts: &HostHits) -> (Vec<Item>, u
         .collect();
     snippets.sort_by_key(|a| std::cmp::Reverse(a.0));
     scored.extend(snippets);
-    scored.extend(setting_rows(&lowered, src.settings));
+    scored.extend(setting_rows(crate::edition::STORE, &lowered, src.settings));
     // Workspaces after every tab, command and host, so typing a host name never puts "open a workspace" first.
     let mut ws: Vec<(i32, Item)> = src
         .workspaces
@@ -1799,7 +1827,7 @@ mod tests {
                 d.label.en(),
                 words.split(',').next().unwrap_or("").into(),
             ] {
-                for (_, item) in setting_rows(&q.to_lowercase(), &SETTINGS) {
+                for (_, item) in setting_rows(crate::edition::STORE, &q.to_lowercase(), &SETTINGS) {
                     let Item::Setting(i) = item else {
                         panic!("not a setting");
                     };
@@ -1835,7 +1863,13 @@ mod tests {
             let pick = preselect(&rows, q, None, &|_| false);
             (ids(&rows, &cmds), pick)
         };
-        assert_eq!(find("histfile", &[]).0, ["set:tab_history"]);
+        // Local tabs have it, so not in the App Store edition.
+        let history: &[&str] = if crate::edition::STORE {
+            &[]
+        } else {
+            &["set:tab_history"]
+        };
+        assert_eq!(find("histfile", &[]).0, history);
         assert_eq!(
             find("wallpaper", &[]),
             (vec!["set:terminal_image".into()], Some(0))
@@ -1890,6 +1924,10 @@ mod tests {
             ("packet capture", "a-nettools"),
             ("scanner", "a-nettools"),
         ] {
+            if !crate::edition::has_command(crate::edition::STORE, id) {
+                assert!(find(q).is_empty(), "{q}");
+                continue;
+            }
             assert!(find(q).contains(&id.to_string()), "{q}: {:?}", find(q));
         }
         assert_eq!(find("credentials")[0], "a-creds", "a label comes first");
@@ -2061,6 +2099,12 @@ mod tests {
         assert_eq!(preselect(&hit, "x", None, &|_| false), Some(0));
     }
 
+    /// Those of `want` that this edition has.
+    fn here(want: &[&'static str]) -> Vec<&'static str> {
+        let has = |id: &&str| crate::edition::has_command(crate::edition::STORE, id);
+        want.iter().copied().filter(has).collect()
+    }
+
     #[test]
     fn empty_query_lists_tabs_by_recency_then_recent_hosts_then_six_commands() {
         let cmds = commands();
@@ -2089,7 +2133,7 @@ mod tests {
         assert_eq!(total, got.len());
         assert_eq!(
             ids(&got, &cmds),
-            [
+            here(&[
                 "tab:7",
                 "tab:6",
                 "tab:5",
@@ -2106,7 +2150,7 @@ mod tests {
                 "a-files",
                 "a-find",
                 "a-settings",
-            ]
+            ])
         );
         assert!(!ids(&got, &cmds).iter().any(|i| i.starts_with("a-imp")));
         // RC1 S5.07: an empty box selects nothing, not even the tab listed first, so Enter right after ⌘K does
@@ -2149,7 +2193,7 @@ mod tests {
         let (got, _) = items("", &src);
         assert_eq!(
             ids(&got, &cmds),
-            ["host:b", "a-new", "a-local", "a-files", "a-settings"]
+            here(&["host:b", "a-new", "a-local", "a-files", "a-settings"])
         );
         // A host first: nothing is preselected, Enter does nothing until the user chooses.
         assert_eq!(preselect(&got, "", None, &|_| false), None);
@@ -2539,7 +2583,9 @@ mod tests {
         for id in MENU_GROUPS.iter().copied().flatten() {
             assert!(seen.insert(id), "{id} twice");
             assert!(
-                rows.contains(id) || ["a-xquartz", "a-settings"].contains(id),
+                rows.contains(id)
+                    || ["a-xquartz", "a-settings", "a-edition"].contains(id)
+                    || !crate::edition::has_command(crate::edition::STORE, id),
                 "{id} is no menu row"
             );
         }

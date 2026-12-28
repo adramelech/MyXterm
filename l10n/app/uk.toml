@@ -109,6 +109,11 @@ src = "Signed by somebody who isn't in the team, key {code}."
 tgt = "Підписано кимось не з команди, ключ {code}."
 draft = "machine"
 
+[msg.00fd96151e60c73d]
+src = "This folder isn't remembered: it holds the data of all your other apps. macOS leaves it open to MyXterm until you quit. Choose a folder inside it, for example Documents or a project folder."
+tgt = "Цю теку не запам'ятано: у ній лежать дані всіх інших ваших програм. macOS лишає її відкритою для MyXterm, доки ви його не завершите. Виберіть теку всередині неї, наприклад «Документи» або теку проєкту."
+draft = "machine"
+
 [msg.01033134bf649995]
 src = "This session"
 tgt = "Цей сеанс"
@@ -483,6 +488,11 @@ src = "Sign it myself"
 tgt = "Підписати самому"
 draft = "machine"
 
+[msg.03a2f90286094857]
+src = "Choose a folder…"
+tgt = "Вибрати папку…"
+draft = "machine"
+
 [msg.03a96013ea43d7b9]
 src = """"{word}": the command was sent but the result never came back. Closing the channel usually doesn't stop the remote process; check those hosts."""
 tgt = "«{word}»: команду надіслано, але результат так і не надійшов. Закриття каналу зазвичай не зупиняє віддалений процес; перевірте ці хости."
@@ -830,6 +840,11 @@ draft = "machine"
 [msg.067cf560ace2f4f4]
 src = "SSH agent (off)"
 tgt = "SSH-агент (вимкнено)"
+draft = "machine"
+
+[msg.067e99d77b4dbaab]
+src = "Choose a folder on this Mac first."
+tgt = "Спочатку виберіть папку на цьому Mac."
 draft = "machine"
 
 [msg.06877c35dcb23582]
@@ -1385,6 +1400,11 @@ src = "Copy this text"
 tgt = "Скопіювати цей текст"
 draft = "machine"
 
+[msg.0ab1bb44609136b4]
+src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
+tgt = "«{name}» використовує Mosh, окрему програму, яку версія з App Store не може запустити. Сеанс SSH до того самого хоста працює."
+draft = "machine"
+
 [msg.0abf4a99bad88cc8]
 ctx = "sync: this computer adds"
 src_one = "{n} shared folder"
@@ -1537,6 +1557,11 @@ src_other = "{n} approved in the last 5 minutes"
 tgt_one = "{n} схвалено за останні 5 хвилин"
 tgt_few = "{n} схвалено за останні 5 хвилин"
 tgt_many = "{n} схвалено за останні 5 хвилин"
+draft = "machine"
+
+[msg.0c32627a7f010b68]
+src = "Hide Others"
+tgt = "Сховати інші"
 draft = "machine"
 
 [msg.0c3e56dd93a63ee8]
@@ -2419,6 +2444,11 @@ src = "→ {path} (appended to if it exists)"
 tgt = "→ {path} (дописується, якщо існує)"
 draft = "machine"
 
+[msg.1430156684daba23]
+src = "This folder isn't open to MyXterm"
+tgt = "MyXterm не має доступу до цієї папки"
+draft = "machine"
+
 [msg.1430564d0b013161]
 src = "Show in the file manager"
 tgt = "Показати у файловому менеджері"
@@ -3155,6 +3185,11 @@ draft = "machine"
 ctx = "network tools"
 src = "Stop"
 tgt = "Зупинити"
+draft = "machine"
+
+[msg.1a2466d9342bfd1e]
+src = "Updates come from the App Store."
+tgt = "Оновлення надходять з App Store."
 draft = "machine"
 
 [msg.1a4b1d278b4fa1fc]
@@ -5073,6 +5108,14 @@ src = "Your typing is not sent until it ends; Esc stops it."
 tgt = "До його кінця набране не надсилається; Esc зупинить вставлення."
 draft = "machine"
 
+[msg.28b91581079fb51d]
+src_one = "{n} was left out, because another key may be recorded here for the same server."
+src_other = "{n} were left out, because another key may be recorded here for the same server."
+tgt_one = "Пропущено {n}: тут для того самого сервера може бути записаний інший ключ."
+tgt_few = "Пропущено {n}: тут для того самого сервера може бути записаний інший ключ."
+tgt_many = "Пропущено {n}: тут для того самого сервера може бути записаний інший ключ."
+draft = "machine"
+
 [msg.28bb523c2de3f222]
 src = "Can't add a folder: {why}."
 tgt = "Не вдалося додати папку: {why}."
@@ -5448,6 +5491,11 @@ draft = "machine"
 [msg.2b7d70f2a0ab886c]
 src = "Type in terminal"
 tgt = "Ввести в терміналі"
+draft = "machine"
+
+[msg.2ba8cb4f24bc0810]
+src = "An app from the App Store sees only the folders you choose. MyXterm remembers them."
+tgt = "Програма з App Store бачить лише ті папки, які ви вибрали. MyXterm їх запам'ятовує."
 draft = "machine"
 
 [msg.2bb326a58fd9e3bc]
@@ -5870,6 +5918,11 @@ draft = "machine"
 ctx = "palette command"
 src = "Stop all agents"
 tgt = "Зупинити всіх агентів"
+draft = "machine"
+
+[msg.2eecd702d47de6b8]
+src = "No folder of this Mac is open yet"
+tgt = "Папку на цьому Mac ще не відкрито"
 draft = "machine"
 
 [msg.2effebc8d6d9278c]
@@ -8498,6 +8551,11 @@ src = "“{name}” on {host} was stopped."
 tgt = "«{name}» на {host} зупинено."
 draft = "machine"
 
+[msg.44e539ba4a190307]
+src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
+tgt = "Цей сеанс підключається через іншу програму (ProxyCommand), а версія з App Store не може запускати програми. Натомість підійде проміжний хост або проксі SOCKS чи HTTP."
+draft = "machine"
+
 [msg.44f1e6950d39538b]
 src = "Encrypted only"
 tgt = "Лише зашифроване"
@@ -9207,6 +9265,11 @@ src = "What this computer knew about its sync folder can't be read, so it is not
 tgt = "Дані цього комп’ютера про папку синхронізації не читаються, тому його більше не під’єднано. Ваші сеанси не змінено. Під’єднайте його знову, щоб продовжити."
 draft = "machine"
 
+[msg.497f7be221eaa096]
+src = "The App Store edition uses kubectl on a host, not the one on this Mac: open an SSH tab to a host with kubectl first."
+tgt = "Версія з App Store використовує kubectl на хості, а не на цьому Mac: спочатку відкрийте вкладку SSH до хоста, де є kubectl."
+draft = "machine"
+
 [msg.4994e6e70e379f27]
 src = "Couldn't delete: {e}"
 tgt = "Не вдалося видалити: {e}"
@@ -9353,6 +9416,11 @@ src = "runs as root on some hosts"
 tgt = "працює як root на деяких хостах"
 draft = "machine"
 
+[msg.4ac349583d35c88d]
+src = "Offline mode: MyXterm opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
+tgt = "Автономний режим: MyXterm сам не відкриває вебсторінок. Ваші підключення працюють як завжди. Вимикається в Налаштування > Безпека."
+draft = "machine"
+
 [msg.4ac45ad0c68c4ed9]
 src = "Download and install when I quit"
 tgt = "Завантажити й установити під час виходу"
@@ -9434,6 +9502,12 @@ draft = "machine"
 [msg.4b7de4b82efa3288]
 src = "PROD: the remote stays signed in while you are away. Lock your own computer when you leave it."
 tgt = "PROD: віддалений бік залишається в системі, поки вас немає. Блокуйте власний комп’ютер, коли відходите від нього."
+draft = "machine"
+
+[msg.4b803bc08e6a5c09]
+ctx = "app menu"
+src = "Show All"
+tgt = "Показати всі"
 draft = "machine"
 
 [msg.4b92fddcb955f25d]
@@ -10286,6 +10360,11 @@ src = '"{name}" is new from your team: open it once by hand first'
 tgt = "«{name}» — новий сеанс від вашої команди: спершу відкрийте його один раз вручну"
 draft = "machine"
 
+[msg.5259939e59252b99]
+src = "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
+tgt = "Версія з App Store не передає сеанси іншим програмам. Щоб потрапити на цей робочий стіл через SSH-сервер, запустіть тунель і підключіться до його локального порту."
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -10958,6 +11037,11 @@ src = "Each local tab keeps its own commands for the arrow-up key, and a workspa
 tgt = "Кожна локальна вкладка має власні команди за стрілкою вгору, і робочий простір або відновлений останній сеанс повертає їх. Лише для нових вкладок. bash працює одразу, якщо ваш .bashrc не задає HISTFILE; для zsh і tcsh потрібно кілька рядків у файлі запуску, їх можна скопіювати тут. Інші оболонки мають одну спільну історію. Команди зберігаються відкритим текстом у теці даних і можуть містити введені паролі. Оболонки, запущені у вкладці через su, sudo -E, tmux або screen, можуть писати в той самий файл."
 draft = "machine"
 
+[msg.5748c2780681c1f4]
+src = "About this edition"
+tgt = "Про цю версію"
+draft = "machine"
+
 [msg.574da7b071a9b688]
 src = "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}."
 tgt = "Імпорт {source}: {sessions}, {dup} уже є, {skipped} пропущено (типи сеансів поки не імпортуються), {unsupported}."
@@ -11174,6 +11258,12 @@ src = "Open with shared input"
 tgt = "Відкрити зі спільним введенням"
 draft = "machine"
 
+[msg.58f5e1051d65472d]
+ctx = "folders the user chose"
+src = "Forget them"
+tgt = "Забути"
+draft = "machine"
+
 [msg.58f91a48db4304ce]
 src = "Nothing was synced: {e}."
 tgt = "Нічого не синхронізовано: {e}."
@@ -11295,6 +11385,11 @@ src = "Only the {n} fullest are shown."
 tgt = "Показано лише найзаповненіші: {n}."
 draft = "machine"
 
+[msg.59bd3a1960c35efd]
+src = "MyXterm remembers up to 2,000 files and folders you chose. For the new one it forgot the one used longest ago: {path}. Choose it again when you need it."
+tgt = "MyXterm пам'ятає до 2000 вибраних вами файлів і тек. Заради нового забуто той, яким не користувалися найдовше: {path}. Коли він знадобиться, виберіть його знову."
+draft = "machine"
+
 [msg.59be41a36e5d8afc]
 src_one = "{n} session here has the same type, host, port and user as one in the folder, but another name or folder."
 src_other = "{n} sessions here have the same type, host, port and user as one in the folder, but another name or folder."
@@ -11356,6 +11451,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Reconnect"
 tgt = "Перепідключити"
+draft = "machine"
+
+[msg.5a4de02454930b4c]
+src = "This folder isn't remembered: your Mac runs programs from it or takes commands from it. macOS leaves it open to MyXterm until you quit. For an SSH key, choose the key file itself."
+tgt = "Цю теку не запам'ятано: з неї Mac запускає програми або читає команди. macOS лишає її відкритою для MyXterm, доки ви його не завершите. Для ключа SSH виберіть сам файл ключа."
 draft = "machine"
 
 [msg.5a5a7aa364e150e2]
@@ -11589,6 +11689,11 @@ draft = "machine"
 [msg.5c570a314684289f]
 src = "user@bastion:22, user@inner   (in order)"
 tgt = "user@bastion:22, user@inner   (по порядку)"
+draft = "machine"
+
+[msg.5c5afbdbb3720513]
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+tgt = "Тут є SSH, файли, RDP, VNC і тунелі. Програми з App Store працюють у пісочниці Apple, тому деяких функцій, яким потрібен увесь Mac, у цій версії немає: локального термінала, Mosh, вікон X11 і запуску ваших програм. Вони є в MyXterm з нашого сайту. Обидві версії безкоштовні."
 draft = "machine"
 
 [msg.5c5ba2bd4c473bf8]
@@ -12062,6 +12167,10 @@ src = 'Copied the address of "{name}".'
 tgt = "Адресу «{name}» скопійовано."
 draft = "machine"
 
+[msg.60caedececa7d0ed]
+src = "An app from the App Store sees only the folders you choose. Choose this one or another; MyXterm remembers it."
+tgt = "Програма з App Store бачить лише ті папки, які ви вибрали. Виберіть цю або іншу: MyXterm її запам’ятає."
+
 [msg.60cbca9900cb48fe]
 src = "Neither tcpdump nor Wireshark's dumpcap is on this computer. Install one of them."
 tgt = "На цьому комп’ютері немає ні tcpdump, ні dumpcap із Wireshark. Установіть щось одне."
@@ -12313,6 +12422,12 @@ src = "Sessions"
 tgt = "Сеанси"
 draft = "machine"
 
+[msg.62e7d7a78c014c8f]
+ctx = "install kind"
+src = "Mac App Store"
+tgt = "Mac App Store"
+draft = "machine"
+
 [msg.62e867fa6d2ee1bc]
 src = "Created folder {place}."
 tgt = "Створено папку {place}."
@@ -12556,6 +12671,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
 tgt = "кольори всіх терміналів, колір, кольори, схема, палітра, тло, текст, ansi, світла, темна, тема"
+draft = "machine"
+
+[msg.64a2c4aed9070e7f]
+src = "MyXterm from the Mac App Store"
+tgt = "MyXterm з Mac App Store"
 draft = "machine"
 
 [msg.64a75672b4d233f1]
@@ -14589,6 +14709,11 @@ src = "Save and insert the path"
 tgt = "Зберегти і вставити шлях"
 draft = "machine"
 
+[msg.75840f96b6d04f07]
+src = "“{name}” is a terminal on this Mac, and the App Store edition doesn't have that."
+tgt = "«{name}» — це термінал на цьому Mac, а у версії з App Store його немає."
+draft = "machine"
+
 [msg.75a4bf350c575a29]
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
 tgt = "Локальні оболонки в Windows поки не можна журналювати: їхній вивід не перехоплюється."
@@ -14671,6 +14796,11 @@ draft = "machine"
 [msg.7601d66f9040bb14]
 src = "For example:"
 tgt = "Наприклад:"
+draft = "machine"
+
+[msg.7606957b4a65a41a]
+src = "This session forwards your SSH agent, and the App Store edition can't do that. Turn agent forwarding off in the session; to reach a host behind this one, use a jump host."
+tgt = "Цей сеанс переспрямовує ваш SSH-агент, а версія з App Store цього не вміє. Вимкніть переспрямування агента в сеансі; до хоста за цим хостом можна дістатися через проміжний хост."
 draft = "machine"
 
 [msg.76092a7b5f8ae83c]
@@ -15031,6 +15161,12 @@ draft = "machine"
 [msg.78a0e84e3c58bf59]
 src = "Waiting for the terminal to sign in"
 tgt = "Очікування входу терміналу"
+draft = "machine"
+
+[msg.78a3060b3d31a6e1]
+ctx = "app store edition"
+src = "Compare editions"
+tgt = "Порівняти версії"
 draft = "machine"
 
 [msg.78cbeb4cb4b0821f]
@@ -15663,6 +15799,12 @@ src = "DNS"
 tgt = "DNS"
 draft = "machine"
 
+[msg.7db54b491a27fccf]
+ctx = "edition sheet"
+src = "Continue"
+tgt = "Продовжити"
+draft = "machine"
+
 [msg.7db84bb728cd0a74]
 src = "Save & connect"
 tgt = "Зберегти й підключитися"
@@ -15700,6 +15842,14 @@ draft = "machine"
 ctx = "host key card"
 src = "Fingerprint"
 tgt = "Відбиток"
+draft = "machine"
+
+[msg.7df8a62a47a4a17e]
+src_one = "{n} line can't be used."
+src_other = "{n} lines can't be used."
+tgt_one = "{n} рядок не підходить."
+tgt_few = "{n} рядки не підходять."
+tgt_many = "{n} рядків не підходять."
 draft = "machine"
 
 [msg.7e020eb02ee0f88c]
@@ -17126,6 +17276,13 @@ src = "Fonts you added"
 tgt = "Додані вами шрифти"
 draft = "machine"
 
+[msg.8a677edebb7c6da8]
+src_one = "{n} SSH server key added."
+src_other = "{n} SSH server keys added."
+tgt_one = "Додано {n} ключ SSH-серверів."
+tgt_few = "Додано {n} ключі SSH-серверів."
+tgt_many = "Додано {n} ключів SSH-серверів."
+
 [msg.8a7abe82374e6e42]
 src = "This account may not do that."
 tgt = "Цьому обліковому запису це не дозволено."
@@ -18416,6 +18573,11 @@ src = "Reconnect this tab"
 tgt = "Перепідключити вкладку"
 draft = "machine"
 
+[msg.958bbe9293835d99]
+src = "The file wasn't read: {e}"
+tgt = "Файл не прочитано: {e}"
+draft = "machine"
+
 [msg.95966bdc7ae5782d]
 src = "User name"
 tgt = "Ім'я користувача"
@@ -19203,6 +19365,11 @@ src = "Forget password"
 tgt = "Забути пароль"
 draft = "machine"
 
+[msg.9ba2fade4da06cfb]
+src = "Coming from the MyXterm of our website? Save a backup there and restore it here, under Backups. The keys of SSH servers you agreed to are a file of their own, usually ~/.ssh/known_hosts. To reach that folder in the file window, press Cmd+Shift+G and type the path."
+tgt = "Переходите з MyXterm з нашого сайту? Збережіть там резервну копію та відновіть її тут, у розділі «Резервні копії». Ключі SSH-серверів, з якими ви погодилися, лежать в окремому файлі, зазвичай ~/.ssh/known_hosts. Щоб потрапити до цієї папки у вікні вибору файлу, натисніть Cmd+Shift+G і введіть шлях."
+draft = "machine"
+
 [msg.9bbcfa0c1d885840]
 src = "Network, all interfaces: {down} received, {up} sent"
 tgt = "Мережа, усі інтерфейси: приймання {down}, передавання {up}"
@@ -19318,6 +19485,12 @@ src = "canary"
 tgt = "canary"
 draft = "machine"
 
+[msg.9cac6a9966ab2dce]
+ctx = "file dialog"
+src = "Use this file"
+tgt = "Вибрати цей файл"
+draft = "machine"
+
 [msg.9cb2556474362d04]
 src = "Unconfirmed imported passwords removed: {n}. Sessions that used them ask for the password again."
 tgt = "Видалено непідтверджених імпортованих паролів: {n}. Сеанси, які їх використовували, знову запитають пароль."
@@ -19336,6 +19509,12 @@ draft = "machine"
 [msg.9cbc1ea51b4a4361]
 src = "The list changed while it was shown: review it again."
 tgt = "Список змінився, поки був на екрані: перевірте його ще раз."
+draft = "machine"
+
+[msg.9ccccd83ac9d24ff]
+ctx = "setting search words"
+src = "air-gapped, no internet, network, privacy, telemetry"
+tgt = "без інтернету, ізольована мережа, мережа, приватність, телеметрія"
 draft = "machine"
 
 [msg.9cd70261e0fbda1d]
@@ -19413,6 +19592,11 @@ draft = "machine"
 [msg.9d748500537fca5b]
 src = "Show hosts from ~/.ssh/config"
 tgt = "Показувати хости з ~/.ssh/config"
+draft = "machine"
+
+[msg.9d772039904aafcc]
+src = "Open Downloads"
+tgt = "Відкрити «Завантаження»"
 draft = "machine"
 
 [msg.9d80f1958823fb1d]
@@ -21573,6 +21757,11 @@ src = "What you type here is used once. The session's saved key is changed in Cr
 tgt = "Введене тут використовується один раз. Збережений ключ сеансу змінюється в розділі «Облікові дані»."
 draft = "machine"
 
+[msg.aed420f905ed0312]
+src = "MyXterm connects to nothing by itself, and its own web links copy the address. Connections you open work as always."
+tgt = "MyXterm сам ні до чого не підключається, а його власні вебпосилання копіюють адресу. Підключення, які відкриваєте ви, працюють як завжди."
+draft = "machine"
+
 [msg.aedd91dfcd237b25]
 ctx = "host key stop"
 src = "Reading known_hosts…"
@@ -23634,6 +23823,12 @@ src = "Line {line} loses this name and stays for {names}: {key}"
 tgt = "З рядка {line} прибирається це ім’я, він лишається для {names}: {key}"
 draft = "machine"
 
+[msg.befb08adf76eb43d]
+ctx = "app store edition"
+src = "Privacy policy"
+tgt = "Політика конфіденційності"
+draft = "machine"
+
 [msg.bf0fea75bac8d661]
 src = "it has an SSH tunnel and a Remote Desktop Gateway, and only one of them can be used"
 tgt = "він має SSH-тунель і шлюз віддалених робочих столів, а використати можна лише щось одне"
@@ -23702,6 +23897,11 @@ draft = "machine"
 [msg.bf95f1c9584764ae]
 src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
 tgt = "Запускається замість оболонки входу, тож вихід із root завершує сеанс. su запитує пароль root, sudo — ваш, у вкладці: введіть його там. MyXterm не зберігає й не надсилає цей пароль. Працює з обома рушіями SSH."
+draft = "machine"
+
+[msg.bfabf305c0367a14]
+src = "Add SSH server keys from a file…"
+tgt = "Додати ключі SSH-серверів з файлу…"
 draft = "machine"
 
 [msg.bfae3c600326fe7d]
@@ -23957,6 +24157,11 @@ draft = "machine"
 [msg.c134237f20a69a77]
 src = "Keep it as my own"
 tgt = "Залишити як свій"
+draft = "machine"
+
+[msg.c13afb7aa7fc5576]
+src = "MyXterm couldn't restart by itself, so it is still open. Quit MyXterm and open it again."
+tgt = "MyXterm не зміг перезапуститися сам, тому лишився відкритим. Завершіть MyXterm і відкрийте його знову."
 draft = "machine"
 
 [msg.c141ce5e9e94975c]
@@ -24497,6 +24702,11 @@ src = "Save reference"
 tgt = "Зберегти посилання"
 draft = "machine"
 
+[msg.c54a8133e9a16fc7]
+src = "This credential is read by a password manager's program, and the App Store edition can't start programs. Choose the system keychain and type the password once."
+tgt = "Ці облікові дані читає програма менеджера паролів, а версія з App Store не може запускати програми. Виберіть системну в’язку ключів і введіть пароль один раз."
+draft = "machine"
+
 [msg.c5519ea16349742c]
 ctx = "agents page"
 src = "Revoke"
@@ -24568,6 +24778,14 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "Change…"
 tgt = "Змінити…"
+draft = "machine"
+
+[msg.c5df333033acfde8]
+src_one = "{n} certificate authority added: MyXterm trusts the servers it has signed without asking."
+src_other = "{n} certificate authorities added: MyXterm trusts the servers they have signed without asking."
+tgt_one = "Додано {n} центр сертифікації: підписаним ним серверам MyXterm довіряє без запитань."
+tgt_few = "Додано {n} центри сертифікації: підписаним ними серверам MyXterm довіряє без запитань."
+tgt_many = "Додано {n} центрів сертифікації: підписаним ними серверам MyXterm довіряє без запитань."
 draft = "machine"
 
 [msg.c5f166ed3cdd1786]
@@ -25028,6 +25246,12 @@ draft = "machine"
 [msg.c92ec96e9e96c61f]
 src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD: MyXterm підключається лише з TLS, а робочий стіл відкривається лише для перегляду."
+draft = "machine"
+
+[msg.c9462389ac804d71]
+ctx = "toast action"
+src = "Quit MyXterm"
+tgt = "Завершити MyXterm"
 draft = "machine"
 
 [msg.c946921ca5f0cdc2]
@@ -25694,6 +25918,14 @@ draft = "machine"
 ctx = "connection step"
 src = "shell"
 tgt = "оболонка"
+draft = "machine"
+
+[msg.cec0c77ad970dcd9]
+src_one = "{n} was here already."
+src_other = "{n} were here already."
+tgt_one = "Уже був тут: {n}."
+tgt_few = "Уже були тут: {n}."
+tgt_many = "Уже були тут: {n}."
 draft = "machine"
 
 [msg.cec34c844881f0ea]
@@ -27053,6 +27285,11 @@ src = "Vendor values follow each vendor's console documentation."
 tgt = "Значення виробників відповідають документації консолі кожного виробника."
 draft = "machine"
 
+[msg.d8d8402ae0043435]
+src = "Hide MyXterm"
+tgt = "Сховати MyXterm"
+draft = "machine"
+
 [msg.d908c9c0d671c7de]
 src = "The new list was signed by somebody who isn't on the list you have."
 tgt = "Новий список підписав хтось, кого немає у вашому списку."
@@ -27634,6 +27871,14 @@ draft = "machine"
 [msg.dd7e60ce586cfad8]
 src = "Can't start logging: {e}"
 tgt = "Не вдається почати журналювання: {e}"
+draft = "machine"
+
+[msg.dd889156393ccada]
+src_one = "{n} file or folder you chose is remembered. If you forget it, MyXterm asks again after the next start."
+src_other = "{n} files and folders you chose are remembered. If you forget them, MyXterm asks again after the next start."
+tgt_one = "MyXterm пам’ятає {n} вибраний вами файл або папку. Якщо забути, після наступного запуску MyXterm запитає знову."
+tgt_few = "MyXterm пам’ятає {n} вибрані вами файли й папки. Якщо забути їх, після наступного запуску MyXterm запитає знову."
+tgt_many = "MyXterm пам’ятає {n} вибраних вами файлів і папок. Якщо забути їх, після наступного запуску MyXterm запитає знову."
 draft = "machine"
 
 [msg.dd8d4fc08a37406a]
@@ -28807,6 +29052,10 @@ draft = "machine"
 [msg.e62edc13a8128f52]
 src = "Removing “{name}”…"
 tgt = "Видалення «{name}» зі списку…"
+
+[msg.e63a1ff02443c42c]
+src = "X11 forwarding is not in the App Store edition, so this connection has no X11."
+tgt = "У версії з App Store немає переспрямування X11, тому це підключення без X11."
 draft = "machine"
 
 [msg.e63a84232838901b]
@@ -29822,6 +30071,11 @@ draft = "machine"
 [msg.ed414d61d871ab37]
 src = "The help pages are in English for now."
 tgt = "Сторінки довідки поки що лише англійською."
+draft = "machine"
+
+[msg.ed4185c4f88064de]
+src = "{why} Help > About this edition says more."
+tgt = "{why} Докладніше: Довідка > Про цю версію."
 draft = "machine"
 
 [msg.ed722721e901acc8]
@@ -32142,6 +32396,11 @@ draft = "machine"
 [msg.ff855792c20017fa]
 src = "BREAK failed: {e}"
 tgt = "BREAK не вдався: {e}"
+draft = "machine"
+
+[msg.ff86b7a7914512c4]
+src = "macOS may be asking whether MyXterm may open this folder. Answer there, or choose a folder here."
+tgt = "Можливо, macOS запитує, чи може MyXterm відкрити цю папку. Дайте відповідь там або виберіть папку тут."
 draft = "machine"
 
 [msg.ff91561574a57db5]
