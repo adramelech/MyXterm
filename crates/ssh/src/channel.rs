@@ -379,18 +379,22 @@ impl Shared {
             return Pushed::OverCap;
         }
         let len = st.q.len();
-        let target = [1, 2].into_iter().find(|&back| {
-            let Some(i) = len.checked_sub(back) else {
-                return false;
-            };
-            match &st.q[i] {
-                Queued::Small { stderr: s, buf } => *s == stderr && buf.len() + d.len() <= CHUNK,
-                Queued::Event(_) => false,
-            }
-        });
-        // Look one further back only across a small chunk of the other kind.
-        let target =
-            target.filter(|&back| back == 1 || matches!(st.q[len - 1], Queued::Small { .. }));
+        // The last chunk of this kind, if nothing but a small chunk of the other kind came after it. Only that one: with
+        // no room there, a new chunk follows. An older one that still has room would put this data before newer data.
+        let kind = |back: usize| match len.checked_sub(back).map(|i| &st.q[i]) {
+            Some(Queued::Small { stderr, buf }) => Some((*stderr, buf.len())),
+            _ => None,
+        };
+        let last_of_kind = match kind(1) {
+            Some((s, held)) if s == stderr => Some((1, held)),
+            Some(_) => kind(2)
+                .filter(|(s, _)| *s == stderr)
+                .map(|(_, held)| (2, held)),
+            None => None,
+        };
+        let target = last_of_kind
+            .filter(|(_, held)| held + d.len() <= CHUNK)
+            .map(|(back, _)| back);
         if let Some(back) = target {
             if let Queued::Small { buf, .. } = &mut st.q[len - back] {
                 buf.extend_from_slice(d);
@@ -1238,6 +1242,40 @@ mod tests {
         assert_eq!(out, want);
         assert_eq!(err, want);
         assert_eq!(sh.lock().bytes, 0);
+    }
+
+    /// Pieces of every size behind a reader that is behind: a piece that doesn't fit the last chunk must not go into an
+    /// older one that still has room (BUG-320). Both streams at once, each byte in its place.
+    #[test]
+    fn small_events_of_changing_sizes_keep_their_order() {
+        let (sh, _) = shared();
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let (mut sent, mut got) = ([0u64; 2], [0u64; 2]);
+        let byte = |i: u64| (i % 251) as u8 ^ (i / 251) as u8;
+        for _ in 0..4000 {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            // Long stretches of stdout, now and then a piece of stderr between.
+            let k = usize::from(seed.is_multiple_of(97));
+            let n = 1 + (seed >> 8) % (SMALL as u64 - 1);
+            let d: Bytes = (sent[k]..sent[k] + n).map(byte).collect::<Vec<u8>>().into();
+            sent[k] += n;
+            let ev = [ChannelEvent::Data, ChannelEvent::Stderr][k](d);
+            assert!(matches!(sh.push(ev, usize::MAX), Pushed::Queued));
+        }
+        while let Some(ev) = take(&sh) {
+            let (k, d) = match ev {
+                ChannelEvent::Data(d) => (0, d),
+                ChannelEvent::Stderr(d) => (1, d),
+                other => panic!("{other:?}"),
+            };
+            for b in d.iter() {
+                assert_eq!(*b, byte(got[k]), "stream {k} at byte {}", got[k]);
+                got[k] += 1;
+            }
+        }
+        assert_eq!(got, sent);
     }
 
     #[test]

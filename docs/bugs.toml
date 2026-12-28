@@ -7002,3 +7002,24 @@ status = "fixed"
 regression = "REG-310"
 # Root cause: russh asked the client about the key only at the first exchange; the engine's comment assumed every one.
 notes = "Only the server that already holds the session's keys can start such an exchange, so it opened no connection to an attacker."
+
+[[regression]]
+id = "REG-311"
+title = "Small output of changing sizes keeps its order behind a slow reader"
+expected = "Built-in engine: pieces under 4 KiB that are joined while the reader is behind reach it byte for byte in the order the server sent them, on each stream."
+status = "passing"
+test = "myxterm-ssh: channel::tests::small_events_of_changing_sizes_keep_their_order; tests/flow_control.rs tiny_packet_flood_to_a_paused_consumer_stays_bounded"
+
+[[bug]]
+id = "BUG-320"
+title = "Built-in SSH could put a few bytes of a fast channel's output in the wrong place"
+source = "Gate test tiny_packet_flood_to_a_paused_consumer_stays_bounded after the update to russh 0.67.1"
+report_date = "2026-12-28"
+affected_version = "0.1.0 to 1.0.1 (code since 2026-12-02)"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-311"
+# Root cause: small pieces are joined into chunks of 64 KiB, looking at the last two chunks for room. When a piece didn't fit
+# the last chunk, a new one was begun; a later, smaller piece could still fit the one before it and was put there, in front of newer data.
+notes = "Needs more than 64 KiB of pieces under 4 KiB, of different sizes, waiting for a reader that is behind; no error was shown. The queue is the same for every channel kind (terminal, exec, SFTP, forwards, jump hops); seen only in the tests, not reported by a user. With russh 0.65 the test's equal packets never met it; 0.67 joins packets itself, so sizes vary."

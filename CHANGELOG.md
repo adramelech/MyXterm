@@ -21,6 +21,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
+- Built-in SSH engine: when a lot of output in small pieces waited for a slow reader, a few bytes could end up in the wrong place without any error. That could hit terminal output, file transfers and forwarded connections (BUG-320).
 - The SSH engine chosen for a session (MyXterm's own or the system's) stays in the sessions file also where it is the default of this computer. Before, a file taken from Windows to a Mac or back could lose that choice.
 - Keyboard: when the sidebar, the panel under its list or the Files panel is hidden while it has the keyboard, also by switching "Open Files automatically" off, the terminal in front gets it. Before, what was typed next went nowhere.
 - Windows of their own no longer count the main window's sidebar: their tab bar doesn't fold tabs away although there is room, and their status bar shows its hints. On a Mac their tabs begin at the left edge, also with the command bar unpinned.
