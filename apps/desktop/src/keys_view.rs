@@ -324,12 +324,18 @@ fn created_notice(g: &keys::GeneratedKey) -> (u32, String) {
     let Some(second) = &g.second_copy else {
         return (color::OK, text);
     };
-    let second = tr!(
-        "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when this page is opened again, after an hour at the earliest.",
+    let second = second_name_text(second);
+    (color::WARN, crate::lang::sentences(&text, &second))
+}
+
+/// A new key file has a second name that stays ([`keys::GeneratedKey::second_copy`]).
+pub(crate) fn second_name_text(second: &keys::NotRemoved) -> String {
+    tr!(
+        safety,
+        "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when the SSH keys page is opened, after an hour at the earliest.",
         path = second.path.display(),
         e = second.why
-    );
-    (color::WARN, crate::lang::sentences(&text, &second))
+    )
 }
 
 /// An old unfinished key file is still there ([`KeyScan::left_over`]).
@@ -2173,7 +2179,7 @@ fn bits_suffix(b: u32) -> String {
 }
 
 /// What Keys > New key says when the passphrase pair is refused ([`crate::secure_input::check_again`]).
-fn passphrase_refused(why: Again) -> &'static str {
+pub(crate) fn passphrase_refused(why: Again) -> &'static str {
     match why {
         Again::Empty => tr!("Enter a passphrase, or choose \u{201c}No passphrase\u{201d}."),
         Again::Mismatch => tr!("The two passphrases don't match. Type them again."),

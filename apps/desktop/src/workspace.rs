@@ -255,6 +255,8 @@ mod who_view;
 mod workspace_auto;
 #[path = "workspaces_view.rs"]
 mod workspaces_view;
+#[path = "xshell_keys.rs"]
+mod xshell_keys;
 
 /// The restart sheet's Cancel kind (for the contrast / opacity test in `updates.rs`).
 #[cfg(test)]

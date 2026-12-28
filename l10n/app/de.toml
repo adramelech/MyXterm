@@ -164,6 +164,11 @@ src = "FreeRDP: trust the certificate on first use"
 tgt = "FreeRDP: Zertifikat bei erster Verwendung vertrauen"
 draft = "machine"
 
+[msg.014ac85c8d968e83]
+src = "Copying the keys…"
+tgt = "Schlüssel werden kopiert…"
+draft = "machine"
+
 [msg.014cf6118ab525b7]
 src = "Start folder in the bucket"
 tgt = "Startordner im Bucket"
@@ -2672,6 +2677,11 @@ src = "Reject"
 tgt = "Ablehnen"
 draft = "machine"
 
+[msg.129321c0eb7a4a2c]
+src = "not an Xshell key file"
+tgt = "keine Schlüsseldatei von Xshell"
+draft = "machine"
+
 [msg.129f3a97d2f51e57]
 src = "{client} closed right away (exit code {code})"
 tgt = "{client} wurde sofort beendet (Exit-Code {code})"
@@ -3509,6 +3519,11 @@ src = "Open in a tab"
 tgt = "In einem Tab öffnen"
 draft = "machine"
 
+[msg.184e7d64526a6061]
+src = "{names}: {why}."
+tgt = "{names}: {why}."
+draft = "machine"
+
 [msg.18617c298f30bd52]
 ctx = "setting search words"
 src = "sftp, browser, file manager, auto, panel, dock"
@@ -3743,6 +3758,11 @@ draft = "machine"
 [msg.1a2466d9342bfd1e]
 src = "Updates come from the App Store."
 tgt = "Updates kommen aus dem App Store."
+draft = "machine"
+
+[msg.1a35f8cdab6fa49e]
+src = "already there, no passphrase"
+tgt = "schon da, ohne Passphrase"
 draft = "machine"
 
 [msg.1a4508edbc1b710b]
@@ -6075,6 +6095,12 @@ src = "“{command}” in the search box"
 tgt = "„{command}“ im Suchfeld"
 draft = "machine"
 
+[msg.28e214a852d2f659]
+ctx = "key list"
+src = "no passphrase"
+tgt = "ohne Passphrase"
+draft = "machine"
+
 [msg.28e783160da59cd3]
 src = "Connecting {max} at a time · {waiting} waiting"
 tgt = "{max} gleichzeitig verbinden · {waiting} wartend"
@@ -6591,6 +6617,11 @@ draft = "machine"
 [msg.2c6d793141fa715d]
 src = "the proxy's credential no longer exists"
 tgt = "die Zugangsdaten des Proxys existieren nicht mehr"
+draft = "machine"
+
+[msg.2c7bbfc8f69018ce]
+src = "the key file is damaged"
+tgt = "die Schlüsseldatei ist beschädigt"
 draft = "machine"
 
 [msg.2c8777c761cf98c8]
@@ -9691,6 +9722,13 @@ src = "Unpin the command bar (☰ in the tab bar brings it back)"
 tgt = "Befehlsleiste lösen (☰ in der Tab-Leiste holt sie zurück)"
 draft = "machine"
 
+[msg.41fedd167fe54ec8]
+src_one = "{n} key can't be copied, see the list. Its sessions stay without a key."
+src_other = "{n} keys can't be copied, see the list. Their sessions stay without a key."
+tgt_one = "{n} Schlüssel lässt sich nicht kopieren, siehe Liste. Seine Sitzungen bleiben ohne Schlüssel."
+tgt_other = "{n} Schlüssel lassen sich nicht kopieren, siehe Liste. Ihre Sitzungen bleiben ohne Schlüssel."
+draft = "machine"
+
 [msg.4201d793e5824e1f]
 src = "Built-in SSH: password, MFA, key or agent"
 tgt = "Integriertes SSH: Passwort, MFA, Schlüssel oder Agent"
@@ -11208,6 +11246,11 @@ src = "The token ID looks like this: user@pve!name"
 tgt = "Die Token-ID sieht so aus: user@pve!name"
 draft = "machine"
 
+[msg.4be1955009e2d4b5]
+src = "PROD sessions that are left as they are: {n}."
+tgt = "PROD-Sitzungen, die bleiben, wie sie sind: {n}."
+draft = "machine"
+
 [msg.4be3b0a0c9b2620e]
 src = "Saved passwords: from MobaXterm only, with its master password."
 tgt = "Gespeicherte Passwörter: nur aus MobaXterm, mit dessen Master-Passwort."
@@ -11724,6 +11767,13 @@ src = "● MULTI-INPUT"
 tgt = "● MEHRFACHEINGABE"
 draft = "machine"
 
+[msg.4ee2054857167bc2]
+src_one = "Store {n} key without a passphrase? Press the button again, or type a new passphrase first."
+src_other = "Store {n} keys without a passphrase? Press the button again, or type a new passphrase first."
+tgt_one = "{n} Schlüssel ohne Passphrase speichern? Drücken Sie den Knopf noch einmal, oder geben Sie vorher eine neue Passphrase ein."
+tgt_other = "{n} Schlüssel ohne Passphrase speichern? Drücken Sie den Knopf noch einmal, oder geben Sie vorher eine neue Passphrase ein."
+draft = "machine"
+
 [msg.4eea2d34906e0800]
 src = "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
 tgt = "Nicht unterstützt: Nur Linux-Hosts mit OpenSSH oder Dropbear lassen sich überwachen. Es wurde nichts gesendet."
@@ -11822,6 +11872,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "ctrl+d, exit, logout, disconnect, ended, close, tab, shell, powershell"
 tgt = "ctrl+d, exit, logout, trennen, beendet, abmelden, schließen, tab, shell, powershell, disconnect, close"
+draft = "machine"
+
+[msg.4fc93e1e75026027]
+src = "the passphrase doesn't open it"
+tgt = "die Passphrase passt nicht"
 draft = "machine"
 
 [msg.4fd317e289c107b0]
@@ -12424,6 +12479,11 @@ src = "it is more than the clipboard takes"
 tgt = "das ist mehr, als die Zwischenablage aufnimmt"
 draft = "machine"
 
+[msg.53f35b8d2cec1d6c]
+src = "No session takes an SSH key from Xshell: they already have a key or another login, lead elsewhere by now, or are PROD."
+tgt = "Keine Sitzung nimmt einen SSH-Schlüssel aus Xshell: Sie haben schon einen Schlüssel oder eine andere Anmeldung, führen inzwischen woandershin oder sind PROD."
+draft = "machine"
+
 [msg.53f90885f72e469e]
 src = "Whoever signs in can do everything on this computer that you can do, and whoever is on the way can read the password and take over the connection."
 tgt = "Wer sich anmeldet, kann auf diesem Computer alles tun, was Sie tun können, und wer auf dem Weg mitliest, kann das Passwort lesen und die Verbindung übernehmen."
@@ -12587,6 +12647,11 @@ draft = "machine"
 [msg.54e043302f115915]
 src = "It is the colour of a label that counts as PROD."
 tgt = "Es ist die Farbe eines Labels, das als PROD zählt."
+draft = "machine"
+
+[msg.54f4eb0875ad81ab]
+src = "Type the new passphrase in both fields."
+tgt = "Geben Sie die neue Passphrase in beide Felder ein."
 draft = "machine"
 
 [msg.54faf1de60326be6]
@@ -13010,6 +13075,11 @@ src = "Raw"
 tgt = "Roh"
 draft = "machine"
 
+[msg.579c877a53db1c93]
+src = "Choose key folder…"
+tgt = "Schlüsselordner wählen…"
+draft = "machine"
+
 [msg.579cdf7052663d07]
 src = "Item id"
 tgt = "Element-ID"
@@ -13050,6 +13120,11 @@ draft = "machine"
 [msg.57d21101c4e3c9f9]
 src = "saved login “{login}”"
 tgt = "gespeicherte Anmeldung „{login}“"
+draft = "machine"
+
+[msg.57d2ed78a07f8303]
+src = "something else got that name meanwhile: look at the list again"
+tgt = "etwas anderes hat inzwischen diesen Namen: sehen Sie noch einmal in die Liste"
 draft = "machine"
 
 [msg.57d62a9c5b063309]
@@ -13562,11 +13637,6 @@ src = "The session has already ended."
 tgt = "Die Sitzung ist bereits beendet."
 draft = "machine"
 
-[msg.5b35357c6f8ff3e0]
-src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when this page is opened again, after an hour at the earliest."
-tgt = "Die Schlüsseldatei hat einen zweiten Namen, der sich nicht löschen ließ: {path} ({e}). Überschreiben Sie ihn nicht, um ihn loszuwerden: Das würde den Schlüssel zerstören. MyXterm löscht ihn, wenn diese Seite wieder geöffnet wird, frühestens nach einer Stunde."
-draft = "machine"
-
 [msg.5b3d2e41202fc310]
 ctx = "session editor"
 src = "Remove"
@@ -14067,6 +14137,11 @@ src = "Save tabs as template"
 tgt = "Tabs als Vorlage speichern"
 draft = "machine"
 
+[msg.5f1e80cad88049cf]
+src = "The SSH keys were left out: the sessions can't be saved."
+tgt = "Die SSH-Schlüssel wurden weggelassen: Die Sitzungen lassen sich nicht speichern."
+draft = "machine"
+
 [msg.5f405cda9002b204]
 src = "Another file than when you checked it at {time}."
 tgt = "Eine andere Datei als bei Ihrer Prüfung um {time}."
@@ -14464,6 +14539,11 @@ src = "quake guake hotkey global quick hide"
 tgt = "quake guake Hotkey global schnell ausblenden"
 draft = "machine"
 
+[msg.61e36b75e1b302b7]
+src = "already there, with passphrase"
+tgt = "schon da, mit Passphrase"
+draft = "machine"
+
 [msg.61ecdb28864e4423]
 src = "tmux sessions can be listed in an SSH tab."
 tgt = "tmux-Sitzungen lassen sich in einem SSH-Tab auflisten."
@@ -14807,6 +14887,11 @@ draft = "machine"
 [msg.63e141358f43cfe4]
 src = "open failed: {why}"
 tgt = "Öffnen fehlgeschlagen: {why}"
+draft = "machine"
+
+[msg.63eae0769084f0d9]
+src = "not in this folder"
+tgt = "nicht in diesem Ordner"
 draft = "machine"
 
 [msg.63eb43adfca19eeb]
@@ -15913,6 +15998,13 @@ src = "Save"
 tgt = "Speichern"
 draft = "machine"
 
+[msg.6c3c7d46c12a348d]
+src_one = "{n} RSA key has fewer than {bits} bits: many servers refuse it."
+src_other = "{n} RSA keys have fewer than {bits} bits: many servers refuse them."
+tgt_one = "{n} RSA-Schlüssel hat weniger als {bits} Bit: Viele Server lehnen ihn ab."
+tgt_other = "{n} RSA-Schlüssel haben weniger als {bits} Bit: Viele Server lehnen sie ab."
+draft = "machine"
+
 [msg.6c3e1db4b38efd88]
 src = "Nothing ran, and repeating ended: {path} changed."
 tgt = "Nichts wurde ausgeführt, und die Wiederholung ist beendet: {path} hat sich geändert."
@@ -16107,6 +16199,11 @@ draft = "machine"
 [msg.6d8d0d1b53ac1c7c]
 src = "The saved password is taken off the session when you take this: it was saved for the other place. Pick it again in the session editor."
 tgt = "Das gespeicherte Passwort wird von der Sitzung entfernt, wenn Sie das übernehmen: Es wurde für das andere Ziel gespeichert. Wählen Sie es im Sitzungseditor neu."
+draft = "machine"
+
+[msg.6d93cabaed584ec1]
+src = "it isn't yours"
+tgt = "er nicht Ihnen gehört"
 draft = "machine"
 
 [msg.6d942720b6811dd7]
@@ -16715,6 +16812,11 @@ src = "Send again"
 tgt = "Erneut senden"
 draft = "machine"
 
+[msg.71abad2b582f6dc4]
+src = "Xshell's key folder (UserKeys)"
+tgt = "Schlüsselordner von Xshell (UserKeys)"
+draft = "machine"
+
 [msg.71ae343188427065]
 src = "Not forgotten: {e}."
 tgt = "Nicht vergessen: {e}."
@@ -16881,6 +16983,11 @@ draft = "machine"
 ctx = "session tree"
 src = "Cancel"
 tgt = "Abbrechen"
+draft = "machine"
+
+[msg.72f871ad5abda435]
+src = "nothing says whose it is"
+tgt = "nicht zu erkennen ist, wem er gehört"
 draft = "machine"
 
 [msg.72f89cf81482e2e0]
@@ -17291,6 +17398,11 @@ draft = "machine"
 [msg.755fad5736ebc50f]
 src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
 tgt = "ssh hat nicht gesagt, wohin ~/.ssh/config „{via}“ führt, daher verbindet sich der eigene Client von MyXterm nicht an seiner Stelle. Es wurde nichts gesendet. Verbinden Sie erneut, oder stellen Sie die Engine dieser SSH-Sitzung auf „Integriert“."
+draft = "machine"
+
+[msg.7561dcc7d232137c]
+src = "Use keys, {n} without passphrase"
+tgt = "Schlüssel nehmen, {n} ohne Passphrase"
 draft = "machine"
 
 [msg.756be41121fcba53]
@@ -18397,6 +18509,11 @@ src = "You have not checked this file before since MyXterm started."
 tgt = "Sie haben diese Datei seit dem Start von MyXterm noch nicht geprüft."
 draft = "machine"
 
+[msg.7c3a9e4b9d7dd86d]
+src = "SSH keys from Xshell"
+tgt = "SSH-Schlüssel aus Xshell"
+draft = "machine"
+
 [msg.7c3b7e0747d74963]
 src = "MyXterm hasn't been tested against Amazon S3 yet, only against servers that speak its protocol. Try it on a bucket you can afford to lose first."
 tgt = "MyXterm wurde noch nicht mit Amazon S3 getestet, nur mit Servern, die dessen Protokoll sprechen. Probieren Sie es zuerst mit einem Bucket aus, dessen Verlust Sie verschmerzen können."
@@ -18918,6 +19035,11 @@ src = "Alt+Tab now switches windows on the remote computer. {keys} gives the key
 tgt = "Alt+Tab wechselt jetzt Fenster auf dem entfernten Computer. {keys} gibt die Tastatur zurück. Ändern unter Einstellungen > Remotedesktop."
 draft = "machine"
 
+[msg.7fa52903b6073f8f]
+src = "The keys are in ~/.ssh, but no session takes them any more."
+tgt = "Die Schlüssel sind in ~/.ssh, aber keine Sitzung nimmt sie mehr."
+draft = "machine"
+
 [msg.7fb39dc05576645a]
 ctx = "short month"
 src = "Aug"
@@ -19037,6 +19159,11 @@ src = "{from}–{to} of {size}"
 tgt = "{from}–{to} von {size}"
 draft = "machine"
 
+[msg.80460a502e4610f0]
+src = "its owner can't be read"
+tgt = "sein Besitzer nicht lesbar ist"
+draft = "machine"
+
 [msg.804736a362273baa]
 ctx = "when an update is found"
 src = "Tell me"
@@ -19057,6 +19184,11 @@ draft = "machine"
 [msg.80682c8f9b9a2830]
 src = "Still on the old passphrase. Type the new one on that computer."
 tgt = "Noch mit der alten Passphrase. Geben Sie dort die neue ein."
+draft = "machine"
+
+[msg.806bb19c9cf4c6ba]
+src = "Nothing was copied: the key folder can't be checked any more, or others may be able to change it by now."
+tgt = "Es wurde nichts kopiert: Der Schlüsselordner lässt sich nicht mehr prüfen, oder andere können ihn inzwischen vielleicht ändern."
 draft = "machine"
 
 [msg.8072e212710a73da]
@@ -19476,6 +19608,11 @@ draft = "machine"
 [msg.838a92e0bc64348e]
 src = "Remove the shared folder {path}"
 tgt = "Freigegebenen Ordner {path} entfernen"
+draft = "machine"
+
+[msg.83a46a160af71b9b]
+src = "The sessions come from several data folders of Xshell, each with SSH keys of its own."
+tgt = "Die Sitzungen kommen aus mehreren Datenordnern von Xshell, jeder mit eigenen SSH-Schlüsseln."
 draft = "machine"
 
 [msg.83a848c6098b2a27]
@@ -21539,6 +21676,11 @@ src = "This computer doesn't have the address {ip} any more."
 tgt = "Dieser Computer hat die Adresse {ip} nicht mehr."
 draft = "machine"
 
+[msg.930715cdf69ac9d9]
+src = "it is the root of a drive"
+tgt = "er das Stammverzeichnis eines Laufwerks ist"
+draft = "machine"
+
 [msg.930c1b3cd236123c]
 src = "Refresh"
 tgt = "Aktualisieren"
@@ -22000,6 +22142,11 @@ src = "Compact"
 tgt = "Kompakt"
 draft = "machine"
 
+[msg.95adf6be1d617367]
+src = "Xshell's key folder was not found. The search ended at {folder}, because {why}: a key there could be somebody else's."
+tgt = "Der Schlüsselordner von Xshell wurde nicht gefunden. Die Suche endete bei {folder}, weil {why}: Ein Schlüssel dort könnte von jemand anderem sein."
+draft = "machine"
+
 [msg.95b5e910f9b2dbb3]
 src = "Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)"
 tgt = "Vor jeder Verwendung um Bestätigung bitten (Touch ID / Systemabfrage, kommt mit dem Anmelde-Broker)"
@@ -22215,6 +22362,11 @@ draft = "machine"
 [msg.96f54ffe60b12798]
 src = "Its environment can't be used in a team."
 tgt = "Ihre Umgebung kann in einem Team nicht verwendet werden."
+draft = "machine"
+
+[msg.96fd0dd6be116778]
+src = "passphrase (optional)"
+tgt = "Passphrase (optional)"
 draft = "machine"
 
 [msg.9706e9152bb52e21]
@@ -23097,6 +23249,11 @@ src = "air-gapped, no internet, network, privacy, telemetry"
 tgt = "abgeschottet, kein Internet, Netzwerk, Datenschutz, Telemetrie"
 draft = "machine"
 
+[msg.9cd5339d4042365a]
+src = "this kind of key or encryption is not supported"
+tgt = "diese Art von Schlüssel oder Verschlüsselung wird nicht unterstützt"
+draft = "machine"
+
 [msg.9cd616e4236ed235]
 src = "Files as root can't compare files."
 tgt = "„Dateien als root“ kann keine Dateien vergleichen."
@@ -23208,6 +23365,11 @@ draft = "machine"
 [msg.9d80f1958823fb1d]
 src = "the clipboard tool failed"
 tgt = "das Zwischenablage-Werkzeug ist fehlgeschlagen"
+draft = "machine"
+
+[msg.9d9023f2ce4283de]
+src = "The keys are in ~/.ssh, but the sessions couldn't be saved: {e}"
+tgt = "Die Schlüssel sind in ~/.ssh, aber die Sitzungen konnten nicht gespeichert werden: {e}"
 draft = "machine"
 
 [msg.9d93d023eac62bd5]
@@ -23333,6 +23495,11 @@ draft = "machine"
 [msg.9e6d1251e1e7212f]
 src = "Filter keyboard shortcuts"
 tgt = "Tastenkürzel filtern"
+draft = "machine"
+
+[msg.9e8b4f3b2c9872bc]
+src = "No key to copy in {folder}."
+tgt = "Kein Schlüssel zum Kopieren in {folder}."
 draft = "machine"
 
 [msg.9ea8896e39f270d2]
@@ -23724,6 +23891,11 @@ src = "Read the card first: the certificate can be replaced 5 seconds after this
 tgt = "Lesen Sie zuerst die Karte: Das Zertifikat kann 5 Sekunden nach Anzeige dieses Schritts ersetzt werden."
 draft = "machine"
 
+[msg.a11a0df4bcf348c9]
+src = "Sessions that got a key from Xshell: {n}."
+tgt = "Sitzungen, die einen Schlüssel aus Xshell bekommen haben: {n}."
+draft = "machine"
+
 [msg.a127a80cda76de8e]
 src = "Open a tab to it to sign in there: {why}."
 tgt = "Öffnen Sie einen Tab dorthin, um sich anzumelden: {why}."
@@ -23737,6 +23909,11 @@ draft = "machine"
 [msg.a1397e87de76bffd]
 src = "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
 tgt = "Während des Verbindens getippte Tasten wurden nicht gesendet: Diese Sitzung führt ihren entfernten Befehl statt der Login-Shell aus und fragt möglicherweise zuerst nach einem Passwort."
+draft = "machine"
+
+[msg.a1407db726e9991c]
+src = "the file has changed by now: look at the list again"
+tgt = "die Datei hat sich inzwischen geändert: sehen Sie noch einmal in die Liste"
 draft = "machine"
 
 [msg.a14084434012c384]
@@ -23776,6 +23953,11 @@ src = "can't find MyXterm's own program for the proxy helper: {e}"
 tgt = "Die Programmdatei von MyXterm für den Proxy-Helfer wurde nicht gefunden: {e}"
 draft = "machine"
 
+[msg.a1892a84db7a7cc5]
+src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when the SSH keys page is opened, after an hour at the earliest."
+tgt = "Die Schlüsseldatei hat einen zweiten Namen, der sich nicht löschen ließ: {path} ({e}). Überschreiben Sie ihn nicht, um ihn loszuwerden: Das würde den Schlüssel zerstören. MyXterm löscht ihn, wenn die Seite mit den SSH-Schlüsseln geöffnet wird, frühestens nach einer Stunde."
+draft = "machine"
+
 [msg.a189c0dcfc357513]
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
 tgt = "Nur http:// oder https://. Der im Baum gezeigte Host ist der, den der Tab öffnet."
@@ -23804,6 +23986,11 @@ draft = "machine"
 [msg.a1aaee6ce4da55b7]
 src = "Each file is written to a temporary name, checked by name, then renamed; how safe the rename is depends on the server. Existing files are asked about."
 tgt = "Jede Datei wird unter einem temporären Namen geschrieben, anhand des Namens geprüft und dann umbenannt; wie sicher das Umbenennen ist, hängt vom Server ab. Bei vorhandenen Dateien wird nachgefragt."
+draft = "machine"
+
+[msg.a1b5720bc78a8f8d]
+src = "Leave this empty to go on without."
+tgt = "Lassen Sie das Feld leer, um ohne weiterzumachen."
 draft = "machine"
 
 [msg.a1c41b2a4b1eec3c]
@@ -23948,6 +24135,11 @@ draft = "machine"
 [msg.a288910853477a3d]
 src = "A copy of “{name}” opens in your editor. When you save it, Files of the tab “{tab}” offers to upload it."
 tgt = "Eine Kopie von „{name}“ öffnet sich in Ihrem Editor. Wenn Sie sie speichern, bietet „Dateien“ im Tab „{tab}“ das Hochladen an."
+draft = "machine"
+
+[msg.a289af12d954bc53]
+src = "Use keys ({n})"
+tgt = "Schlüssel nehmen ({n})"
 draft = "machine"
 
 [msg.a29014263607f0f6]
@@ -24172,6 +24364,11 @@ draft = "machine"
 [msg.a4487cb96e9e9af0]
 src = "Duplicated."
 tgt = "Dupliziert."
+draft = "machine"
+
+[msg.a4524a03d6827d0f]
+src = "Sessions that use an SSH key from Xshell: {n}. MyXterm asks about the keys in the next step."
+tgt = "Sitzungen mit einem SSH-Schlüssel aus Xshell: {n}. MyXterm fragt im nächsten Schritt nach den Schlüsseln."
 draft = "machine"
 
 [msg.a4566995bf7769f5]
@@ -25264,6 +25461,11 @@ src = "AI agents"
 tgt = "KI-Agenten"
 draft = "machine"
 
+[msg.ab93447ad29bfa78]
+src = "Use a passphrase of at least {n} characters."
+tgt = "Nehmen Sie eine Passphrase mit mindestens {n} Zeichen."
+draft = "machine"
+
 [msg.aba66f48e93ed8ed]
 src = "Runbook of {name}"
 tgt = "Runbook von {name}"
@@ -25493,6 +25695,11 @@ draft = "machine"
 [msg.ad17775f9e70b553]
 src = "(deleted)"
 tgt = "(gelöscht)"
+draft = "machine"
+
+[msg.ad265acd19f76755]
+src = "several files have this name"
+tgt = "mehrere Dateien haben diesen Namen"
 draft = "machine"
 
 [msg.ad26afad3ff8372e]
@@ -26330,6 +26537,11 @@ src = "Forget the session key"
 tgt = "Sitzungsschlüssel vergessen"
 draft = "machine"
 
+[msg.b215b8898ce05ec6]
+src = "new passphrase (optional)"
+tgt = "neue Passphrase (optional)"
+draft = "machine"
+
 [msg.b23c83abb9a299ec]
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
 tgt = "Pausiert: „{name}“ wurde beim Anmelden beendet. Die übrigen Tabs warten, damit ein falsches Passwort nicht bei jedem versucht wird."
@@ -26434,6 +26646,13 @@ draft = "machine"
 [msg.b32f30a7053f97ce]
 src = "{path} ({place})"
 tgt = "{path} ({place})"
+draft = "machine"
+
+[msg.b3359f9184a6e190]
+src_one = "{n} key has no passphrase, and neither will its copy: anyone who gets the file can sign in with it. You can set one for the copy here; it is not stored."
+src_other = "{n} keys have no passphrase, and neither will their copies: anyone who gets a file can sign in with it. You can set one for the copies here; it is not stored."
+tgt_one = "{n} Schlüssel hat keine Passphrase, und seine Kopie auch nicht: Wer die Datei bekommt, kann sich damit anmelden. Hier können Sie der Kopie eine geben; sie wird nicht gespeichert."
+tgt_other = "{n} Schlüssel haben keine Passphrase, und ihre Kopien auch nicht: Wer eine Datei bekommt, kann sich damit anmelden. Hier können Sie den Kopien eine geben; sie wird nicht gespeichert."
 draft = "machine"
 
 [msg.b3468adb670650eb]
@@ -26752,6 +26971,11 @@ src = """Can't open "{name}": {why}. Edit the session."""
 tgt = "„{name}“ kann nicht geöffnet werden: {why}. Bearbeiten Sie die Sitzung."
 draft = "machine"
 
+[msg.b502e1c41c88f5a3]
+src = "{folder} can't be read: {why}"
+tgt = "{folder} kann nicht gelesen werden: {why}"
+draft = "machine"
+
 [msg.b505930522058d81]
 src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
 tgt = "Der Server hat das gespeicherte Passwort abgelehnt ({reason}). Es wird erst wieder gesendet, wenn Sie es unter Zugangsdaten aktualisieren."
@@ -26830,6 +27054,11 @@ draft = "machine"
 [msg.b5571e6b9f83d527]
 src = "This computer's name server doesn't answer: no names."
 tgt = "Der Nameserver dieses Computers antwortet nicht: keine Namen."
+draft = "machine"
+
+[msg.b559e8f20b64a80b]
+src = "Sessions saved earlier that also get a key: {n}."
+tgt = "Früher gespeicherte Sitzungen, die auch einen Schlüssel bekommen: {n}."
 draft = "machine"
 
 [msg.b55d20f715b7bf16]
@@ -28648,6 +28877,11 @@ src = "Nothing matches the filter."
 tgt = "Nichts passt zum Filter."
 draft = "machine"
 
+[msg.c234601a2208e3d0]
+src = "Choose it below: it is called UserKeys, in the SECSH folder of Xshell's data folder."
+tgt = "Wählen Sie ihn unten: Er heißt UserKeys und liegt im Ordner SECSH des Datenordners von Xshell."
+draft = "machine"
+
 [msg.c23a8975007bb49d]
 src = "{host} can't replace “{name}” in one step"
 tgt = "{host} kann „{name}“ nicht in einem Schritt ersetzen"
@@ -29095,6 +29329,11 @@ src = "App setting (on)"
 tgt = "App-Einstellung (an)"
 draft = "machine"
 
+[msg.c511bb99f88505de]
+src = "MyXterm didn't ask about the SSH keys, because another card is open. Close it and import the same file or folder again."
+tgt = "MyXterm hat nicht nach den SSH-Schlüsseln gefragt, weil eine andere Karte offen ist. Schließen Sie sie und importieren Sie dieselbe Datei oder denselben Ordner noch einmal."
+draft = "machine"
+
 [msg.c5131db4445a8485]
 src = "{host} · over its open tab"
 tgt = "{host} · über den offenen Tab"
@@ -29334,6 +29573,12 @@ src = "Automatic reconnect stopped: the try took too long. Press R."
 tgt = "Automatische Wiederverbindung gestoppt: Der Versuch dauerte zu lange. Drücken Sie R."
 draft = "machine"
 
+[msg.c68ad21d8c9b4048]
+ctx = "key list"
+src = "with passphrase"
+tgt = "mit Passphrase"
+draft = "machine"
+
 [msg.c69163c4e1c0f692]
 src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
 tgt = "Umgebungsvariablen: `{name}` ist nicht NAME=Wert mit einem Namen aus Buchstaben, Ziffern und _"
@@ -29564,6 +29809,11 @@ src = "The console asks for another sign-in than the server announced."
 tgt = "Die Konsole verlangt eine andere Anmeldung, als der Server angekündigt hat."
 draft = "machine"
 
+[msg.c820322edea9a81a]
+src = "Looking for the keys…"
+tgt = "Schlüssel werden gesucht…"
+draft = "machine"
+
 [msg.c825b2703c35be36]
 src = "Theme: high contrast"
 tgt = "Design: hoher Kontrast"
@@ -29582,6 +29832,13 @@ draft = "machine"
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "{path} hat keine Labels."
+draft = "machine"
+
+[msg.c85d1822d16233ff]
+src_one = "{n} key to copy from {folder} to {dest}. Xshell's own file stays as it is, and nothing is overwritten."
+src_other = "{n} keys to copy from {folder} to {dest}. Xshell's own files stay as they are, and nothing is overwritten."
+tgt_one = "{n} Schlüssel zu kopieren, von {folder} nach {dest}. Xshells eigene Datei bleibt, wie sie ist, und nichts wird überschrieben."
+tgt_other = "{n} Schlüssel zu kopieren, von {folder} nach {dest}. Xshells eigene Dateien bleiben, wie sie sind, und nichts wird überschrieben."
 draft = "machine"
 
 [msg.c85e8f69cd79881f]
@@ -29832,6 +30089,13 @@ draft = "machine"
 [msg.c9afbc4d67b1ac7a]
 src = "{enter}: paste   ·   {esc}: cancel"
 tgt = "{enter}: einfügen   ·   {esc}: abbrechen"
+draft = "machine"
+
+[msg.c9b20d96fda722e5]
+src_one = "{n} key has a passphrase. Type it to copy the key, which keeps it. It is used once and not stored."
+src_other = "{n} keys have a passphrase. Type one to copy the keys it opens, which keep it. It is used once and not stored."
+tgt_one = "{n} Schlüssel hat eine Passphrase. Geben Sie sie ein, um den Schlüssel zu kopieren; er behält sie. Sie wird einmal benutzt und nicht gespeichert."
+tgt_other = "{n} Schlüssel haben eine Passphrase. Geben Sie eine ein, um die Schlüssel zu kopieren, zu denen sie passt; sie behalten sie. Sie wird einmal benutzt und nicht gespeichert."
 draft = "machine"
 
 [msg.c9b20de41d20de17]
@@ -30517,6 +30781,11 @@ draft = "machine"
 [msg.ce645bd3b58e4cfd]
 src = "Files as root is off"
 tgt = "„Dateien als root“ ist aus"
+draft = "machine"
+
+[msg.ce661d84cb85ff3d]
+src = "Passphrases that Xshell saved with the sessions aren't read: {n}."
+tgt = "Passphrasen, die Xshell mit den Sitzungen gespeichert hat, werden nicht gelesen: {n}."
 draft = "machine"
 
 [msg.ce6986162f553721]
@@ -31907,6 +32176,11 @@ src = "Details"
 tgt = "Details"
 draft = "machine"
 
+[msg.d6e73171de68c5a2]
+src = "Skip keys"
+tgt = "Überspringen"
+draft = "machine"
+
 [msg.d6e79b3f9066722a]
 src_one = "{n} run on hosts in progress is cancelled."
 src_other = "{n} runs on hosts in progress are cancelled."
@@ -32253,6 +32527,14 @@ src = "{place}, as {user}"
 tgt = "{place}, als {user}"
 draft = "machine"
 
+[msg.d96dbc6d19930b4d]
+ctx = "key list"
+src_one = "{n} session"
+src_other = "{n} sessions"
+tgt_one = "{n} Sitzung"
+tgt_other = "{n} Sitzungen"
+draft = "machine"
+
 [msg.d97e93379e14eba4]
 src_one = "{n} difference"
 src_other = "{n} differences"
@@ -32323,6 +32605,11 @@ draft = "machine"
 [msg.d9e01a7637e9050b]
 src = "certificate “{id}” for {principals} · {until}"
 tgt = "Zertifikat „{id}“ für {principals} · {until}"
+draft = "machine"
+
+[msg.d9e30400a7ff10ed]
+src = "others can write to it"
+tgt = "andere darin schreiben können"
 draft = "machine"
 
 [msg.d9f5bbe8c98d8035]
@@ -32415,6 +32702,11 @@ draft = "machine"
 [msg.da52da18f8c85dc5]
 src = "Certificate trusted for this host and port. Press Connect."
 tgt = "Zertifikat für diesen Host und Port vertraut. Klicken Sie auf „Verbinden“."
+draft = "machine"
+
+[msg.da5e4391f041698f]
+src = "every name for the copy is taken"
+tgt = "jeder Name für die Kopie ist vergeben"
 draft = "machine"
 
 [msg.da66627b83e6b733]
@@ -32557,6 +32849,11 @@ draft = "machine"
 ctx = "background image"
 src = "Fit"
 tgt = "Einpassen"
+draft = "machine"
+
+[msg.db75db01684f94ee]
+src = "Import one Sessions folder at a time to be asked about the keys."
+tgt = "Importieren Sie die Sessions-Ordner einzeln, damit MyXterm nach den Schlüsseln fragt."
 draft = "machine"
 
 [msg.db8ae5249c594614]
@@ -32782,6 +33079,11 @@ draft = "machine"
 [msg.dcf7c59df41aa11a]
 src = 'Copied the user name of "{name}".'
 tgt = "Benutzername von „{name}“ kopiert."
+draft = "machine"
+
+[msg.dcfa1ccc2a864e89]
+src = "Xshell's key folder is not near the sessions."
+tgt = "Der Schlüsselordner von Xshell ist nicht in der Nähe der Sitzungen."
 draft = "machine"
 
 [msg.dd006e13887f2a11]
@@ -33637,6 +33939,11 @@ src = "Close"
 tgt = "Schließen"
 draft = "machine"
 
+[msg.e2b9fcfd66a0da2a]
+src = "Skipped keys can come later: import the same file or folder again."
+tgt = "Ausgelassene Schlüssel können später kommen: Importieren Sie dieselbe Datei oder denselben Ordner noch einmal."
+draft = "machine"
+
 [msg.e2c116953cff9412]
 src = "The server's certificate is signed by another authority ({fingerprint})."
 tgt = "Das Zertifikat des Servers ist von einer anderen Zertifizierungsstelle signiert ({fingerprint})."
@@ -34244,6 +34551,11 @@ draft = "machine"
 [msg.e69eccdaf3e98be8]
 src = "Tailscale devices…"
 tgt = "Tailscale-Geräte…"
+draft = "machine"
+
+[msg.e6c38493a2f722f9]
+src = "Others may be able to change the files in this folder: compare the fingerprints."
+tgt = "Andere können die Dateien in diesem Ordner vielleicht ändern: Vergleichen Sie die Fingerabdrücke."
 draft = "machine"
 
 [msg.e6ccc07385a3383f]
@@ -35714,6 +36026,11 @@ src = "Trust a new certificate"
 tgt = "Neuem Zertifikat vertrauen"
 draft = "machine"
 
+[msg.ef8f2719d803adba]
+src = "can't be read: {e}"
+tgt = "nicht lesbar: {e}"
+draft = "machine"
+
 [msg.ef962185c87492f8]
 src = "No longer an owner: {person}, key {code}."
 tgt = "Kein Besitzer mehr: {person}, Schlüssel {code}."
@@ -36500,6 +36817,11 @@ src = "Reconnect all dropped tabs"
 tgt = "Alle unterbrochenen Tabs neu verbinden"
 draft = "machine"
 
+[msg.f4f2e3b49daf6ef2]
+src = "Not all of the folder was read: more keys can be there."
+tgt = "Der Ordner wurde nicht ganz gelesen: Es können mehr Schlüssel darin sein."
+draft = "machine"
+
 [msg.f4f8f40fb381e042]
 ctx = "network tools"
 src = "Name or address"
@@ -36773,6 +37095,11 @@ src = "The certificate is checked before the key is used. One this computer does
 tgt = "Das Zertifikat wird geprüft, bevor der Schlüssel verwendet wird. Eines, das dieser Computer nicht kennt, wird Ihnen zuerst gezeigt."
 draft = "machine"
 
+[msg.f67225a1e6092172]
+src = "A copy gets another name if its own is taken, has a space or letters like ü, or starts with id: SSH tools use such keys for every server."
+tgt = "Eine Kopie bekommt einen anderen Namen, wenn ihrer vergeben ist, ein Leerzeichen oder Buchstaben wie ü hat oder mit id beginnt: Solche Schlüssel nehmen SSH-Programme für jeden Server."
+draft = "machine"
+
 [msg.f6747a5e7f64680d]
 src = "Couldn't forget: {e}"
 tgt = "Vergessen nicht möglich: {e}"
@@ -36954,6 +37281,11 @@ src = "Save workspace…"
 tgt = "Workspace speichern…"
 draft = "machine"
 
+[msg.f78e98d8987011d0]
+src = "To be asked about the keys, delete these sessions first and import one Sessions folder at a time."
+tgt = "Damit MyXterm nach den Schlüsseln fragt, löschen Sie zuerst diese Sitzungen und importieren Sie dann die Sessions-Ordner einzeln."
+draft = "machine"
+
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "Trenner nach rechts"
@@ -37062,6 +37394,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Baltic"
 tgt = "Baltisch"
+draft = "machine"
+
+[msg.f8645df1eb5bee1c]
+src = "needs its passphrase"
+tgt = "braucht seine Passphrase"
 draft = "machine"
 
 [msg.f86d5fea82431b13]

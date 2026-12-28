@@ -153,6 +153,11 @@ kind = "plain"
 src = "FreeRDP: trust the certificate on first use"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.014ac85c8d968e83]
+kind = "plain"
+src = "Copying the keys…"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.014cf6118ab525b7]
 kind = "plain"
 src = "Start folder in the bucket"
@@ -2631,6 +2636,11 @@ ctx = "agent card"
 src = "Reject"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.129321c0eb7a4a2c]
+kind = "plain"
+src = "not an Xshell key file"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.129f3a97d2f51e57]
 kind = "plain"
 src = "{client} closed right away (exit code {code})"
@@ -3460,6 +3470,11 @@ ctx = "session menu"
 src = "Open in a tab"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.184e7d64526a6061]
+kind = "plain"
+src = "{names}: {why}."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.18617c298f30bd52]
 kind = "plain"
 ctx = "setting search words"
@@ -3692,6 +3707,11 @@ files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan
 kind = "plain"
 src = "Updates come from the App Store."
 files = ["apps/desktop/src/about.rs", "apps/desktop/src/data_page.rs"]
+
+[msg.1a35f8cdab6fa49e]
+kind = "plain"
+src = "already there, no passphrase"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.1a4508edbc1b710b]
 kind = "plain"
@@ -4013,7 +4033,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.1c3bdb0759ba0ffe]
 kind = "plain"
 src = "type it again"
-files = ["apps/desktop/src/keys_view.rs"]
+files = ["apps/desktop/src/keys_view.rs", "apps/desktop/src/xshell_keys.rs"]
 
 [msg.1c3c9e6a057cf1ce]
 kind = "plain"
@@ -5999,6 +6019,12 @@ kind = "plain"
 src = "“{command}” in the search box"
 files = ["apps/desktop/src/keybinds.rs"]
 
+[msg.28e214a852d2f659]
+kind = "plain"
+ctx = "key list"
+src = "no passphrase"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.28e783160da59cd3]
 kind = "plain"
 src = "Connecting {max} at a time · {waiting} waiting"
@@ -6511,6 +6537,11 @@ files = ["apps/desktop/src/copy_view.rs"]
 kind = "plain"
 src = "the proxy's credential no longer exists"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.2c7bbfc8f69018ce]
+kind = "plain"
+src = "the key file is damaged"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.2c8777c761cf98c8]
 kind = "plain"
@@ -9566,6 +9597,12 @@ kind = "plain"
 src = "Unpin the command bar (☰ in the tab bar brings it back)"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.41fedd167fe54ec8]
+kind = "plain"
+src_one = "{n} key can't be copied, see the list. Its sessions stay without a key."
+src_other = "{n} keys can't be copied, see the list. Their sessions stay without a key."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.4201d793e5824e1f]
 kind = "plain"
 src = "Built-in SSH: password, MFA, key or agent"
@@ -11068,6 +11105,11 @@ kind = "plain"
 src = "The token ID looks like this: user@pve!name"
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.4be1955009e2d4b5]
+kind = "plain"
+src = "PROD sessions that are left as they are: {n}."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.4be3b0a0c9b2620e]
 kind = "plain"
 src = "Saved passwords: from MobaXterm only, with its master password."
@@ -11581,6 +11623,12 @@ ctx = "plate over a pane that gets multi-input"
 src = "● MULTI-INPUT"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.4ee2054857167bc2]
+kind = "safety"
+src_one = "Store {n} key without a passphrase? Press the button again, or type a new passphrase first."
+src_other = "Store {n} keys without a passphrase? Press the button again, or type a new passphrase first."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.4eea2d34906e0800]
 kind = "plain"
 src = "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
@@ -11680,6 +11728,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "ctrl+d, exit, logout, disconnect, ended, close, tab, shell, powershell"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.4fc93e1e75026027]
+kind = "plain"
+src = "the passphrase doesn't open it"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.4fd317e289c107b0]
 kind = "plain"
@@ -12276,6 +12329,11 @@ kind = "plain"
 src = "it is more than the clipboard takes"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.53f35b8d2cec1d6c]
+kind = "plain"
+src = "No session takes an SSH key from Xshell: they already have a key or another login, lead elsewhere by now, or are PROD."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.53f90885f72e469e]
 kind = "safety"
 src = "Whoever signs in can do everything on this computer that you can do, and whoever is on the way can read the password and take over the connection."
@@ -12439,6 +12497,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "safety"
 src = "It is the colour of a label that counts as PROD."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.54f4eb0875ad81ab]
+kind = "plain"
+src = "Type the new passphrase in both fields."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.54faf1de60326be6]
 kind = "plain"
@@ -12851,6 +12914,11 @@ kind = "plain"
 src = "Raw"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.579c877a53db1c93]
+kind = "button"
+src = "Choose key folder…"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.579cdf7052663d07]
 kind = "plain"
 src = "Item id"
@@ -12892,6 +12960,11 @@ files = ["apps/desktop/src/servers_parts.rs"]
 kind = "plain"
 src = "saved login “{login}”"
 files = ["apps/desktop/src/board_view.rs"]
+
+[msg.57d2ed78a07f8303]
+kind = "plain"
+src = "something else got that name meanwhile: look at the list again"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.57d62a9c5b063309]
 kind = "plain"
@@ -13396,11 +13469,6 @@ kind = "safety"
 src = "The session has already ended."
 files = ["apps/desktop/src/close_sheet.rs"]
 
-[msg.5b35357c6f8ff3e0]
-kind = "plain"
-src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when this page is opened again, after an hour at the earliest."
-files = ["apps/desktop/src/keys_view.rs"]
-
 [msg.5b3d2e41202fc310]
 kind = "plain"
 ctx = "session editor"
@@ -13898,6 +13966,11 @@ kind = "plain"
 src = "Save tabs as template"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.5f1e80cad88049cf]
+kind = "plain"
+src = "The SSH keys were left out: the sessions can't be saved."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.5f405cda9002b204]
 kind = "safety"
 src = "Another file than when you checked it at {time}."
@@ -14292,6 +14365,11 @@ ctx = "palette search words"
 src = "quake guake hotkey global quick hide"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.61e36b75e1b302b7]
+kind = "plain"
+src = "already there, with passphrase"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.61ecdb28864e4423]
 kind = "plain"
 src = "tmux sessions can be listed in an SSH tab."
@@ -14631,6 +14709,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "open failed: {why}"
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.63eae0769084f0d9]
+kind = "plain"
+src = "not in this folder"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.63eb43adfca19eeb]
 kind = "plain"
@@ -15726,6 +15809,12 @@ kind = "plain"
 src = "Save"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.6c3c7d46c12a348d]
+kind = "safety"
+src_one = "{n} RSA key has fewer than {bits} bits: many servers refuse it."
+src_other = "{n} RSA keys have fewer than {bits} bits: many servers refuse them."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.6c3e1db4b38efd88]
 kind = "safety"
 src = "Nothing ran, and repeating ended: {path} changed."
@@ -15917,6 +16006,11 @@ files = ["apps/desktop/src/app_settings.rs"]
 kind = "safety"
 src = "The saved password is taken off the session when you take this: it was saved for the other place. Pick it again in the session editor."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.6d93cabaed584ec1]
+kind = "safety"
+src = "it isn't yours"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.6d942720b6811dd7]
 kind = "plain"
@@ -16517,6 +16611,11 @@ kind = "plain"
 src = "Send again"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.71abad2b582f6dc4]
+kind = "plain"
+src = "Xshell's key folder (UserKeys)"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.71ae343188427065]
 kind = "plain"
 src = "Not forgotten: {e}."
@@ -16683,6 +16782,11 @@ ctx = "session tree"
 src = "Cancel"
 files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/list_sheet.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/teams_ask.rs", "apps/desktop/src/teams_page.rs", "apps/desktop/src/virt_view.rs"]
 
+[msg.72f871ad5abda435]
+kind = "safety"
+src = "nothing says whose it is"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.72f89cf81482e2e0]
 kind = "plain"
 src = "The gateway doesn't allow the clipboard"
@@ -16793,7 +16897,7 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.73aeaec24b584428]
 kind = "plain"
 src = "{names} and {more} more"
-files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/moba_passwords.rs"]
+files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/moba_passwords.rs", "apps/desktop/src/xshell_keys.rs"]
 
 [msg.73b40e2e372e43cc]
 kind = "plain"
@@ -17091,6 +17195,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "safety"
 src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
 files = ["apps/desktop/src/ssh_inside.rs"]
+
+[msg.7561dcc7d232137c]
+kind = "button"
+src = "Use keys, {n} without passphrase"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.756be41121fcba53]
 kind = "plain"
@@ -18185,6 +18294,11 @@ kind = "safety"
 src = "You have not checked this file before since MyXterm started."
 files = ["apps/desktop/src/agents_file.rs"]
 
+[msg.7c3a9e4b9d7dd86d]
+kind = "plain"
+src = "SSH keys from Xshell"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.7c3b7e0747d74963]
 kind = "plain"
 src = "MyXterm hasn't been tested against Amazon S3 yet, only against servers that speak its protocol. Try it on a bucket you can afford to lose first."
@@ -18701,6 +18815,11 @@ kind = "plain"
 src = "Alt+Tab now switches windows on the remote computer. {keys} gives the keyboard back. Settings > Remote desktop changes this."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.7fa52903b6073f8f]
+kind = "plain"
+src = "The keys are in ~/.ssh, but no session takes them any more."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.7fb39dc05576645a]
 kind = "plain"
 ctx = "short month"
@@ -18819,6 +18938,11 @@ kind = "plain"
 src = "{from}–{to} of {size}"
 files = ["apps/desktop/src/editor_view.rs"]
 
+[msg.80460a502e4610f0]
+kind = "safety"
+src = "its owner can't be read"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.804736a362273baa]
 kind = "plain"
 ctx = "when an update is found"
@@ -18840,6 +18964,11 @@ files = ["apps/desktop/src/drag_out.rs"]
 kind = "plain"
 src = "Still on the old passphrase. Type the new one on that computer."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.806bb19c9cf4c6ba]
+kind = "safety"
+src = "Nothing was copied: the key folder can't be checked any more, or others may be able to change it by now."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.8072e212710a73da]
 kind = "button"
@@ -19258,6 +19387,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Remove the shared folder {path}"
 files = ["apps/desktop/src/session_editor/shares.rs"]
+
+[msg.83a46a160af71b9b]
+kind = "plain"
+src = "The sessions come from several data folders of Xshell, each with SSH keys of its own."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.83a848c6098b2a27]
 kind = "plain"
@@ -21297,6 +21431,11 @@ kind = "plain"
 src = "This computer doesn't have the address {ip} any more."
 files = ["apps/desktop/src/servers_stand.rs"]
 
+[msg.930715cdf69ac9d9]
+kind = "safety"
+src = "it is the root of a drive"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.930c1b3cd236123c]
 kind = "plain"
 src = "Refresh"
@@ -21753,6 +21892,11 @@ ctx = "session list"
 src = "Compact"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.95adf6be1d617367]
+kind = "safety"
+src = "Xshell's key folder was not found. The search ended at {folder}, because {why}: a key there could be somebody else's."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.95b5e910f9b2dbb3]
 kind = "plain"
 src = "Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)"
@@ -21967,6 +22111,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Its environment can't be used in a team."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.96fd0dd6be116778]
+kind = "plain"
+src = "passphrase (optional)"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.9706e9152bb52e21]
 kind = "plain"
@@ -22839,6 +22988,11 @@ ctx = "setting search words"
 src = "air-gapped, no internet, network, privacy, telemetry"
 files = ["apps/desktop/src/offline.rs"]
 
+[msg.9cd5339d4042365a]
+kind = "plain"
+src = "this kind of key or encryption is not supported"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.9cd616e4236ed235]
 kind = "plain"
 src = "Files as root can't compare files."
@@ -22951,6 +23105,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "the clipboard tool failed"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.9d9023f2ce4283de]
+kind = "plain"
+src = "The keys are in ~/.ssh, but the sessions couldn't be saved: {e}"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.9d93d023eac62bd5]
 kind = "safety"
@@ -23075,6 +23234,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "Filter keyboard shortcuts"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.9e8b4f3b2c9872bc]
+kind = "plain"
+src = "No key to copy in {folder}."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.9ea8896e39f270d2]
 kind = "plain"
@@ -23461,6 +23625,11 @@ kind = "safety"
 src = "Read the card first: the certificate can be replaced 5 seconds after this step is shown."
 files = ["apps/desktop/src/cert_replace.rs"]
 
+[msg.a11a0df4bcf348c9]
+kind = "plain"
+src = "Sessions that got a key from Xshell: {n}."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.a127a80cda76de8e]
 kind = "plain"
 src = "Open a tab to it to sign in there: {why}."
@@ -23475,6 +23644,11 @@ files = ["apps/desktop/src/downloads.rs"]
 kind = "plain"
 src = "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.a1407db726e9991c]
+kind = "plain"
+src = "the file has changed by now: look at the list again"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.a14084434012c384]
 kind = "safety"
@@ -23513,6 +23687,11 @@ kind = "plain"
 src = "can't find MyXterm's own program for the proxy helper: {e}"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.a1892a84db7a7cc5]
+kind = "safety"
+src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when the SSH keys page is opened, after an hour at the earliest."
+files = ["apps/desktop/src/keys_view.rs"]
+
 [msg.a189c0dcfc357513]
 kind = "plain"
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
@@ -23542,6 +23721,11 @@ files = ["apps/desktop/src/files_menu.rs", "apps/desktop/src/palette.rs"]
 kind = "safety"
 src = "Each file is written to a temporary name, checked by name, then renamed; how safe the rename is depends on the server. Existing files are asked about."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.a1b5720bc78a8f8d]
+kind = "plain"
+src = "Leave this empty to go on without."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.a1c41b2a4b1eec3c]
 kind = "plain"
@@ -23685,6 +23869,11 @@ files = ["apps/desktop/src/board_view.rs"]
 kind = "plain"
 src = "A copy of “{name}” opens in your editor. When you save it, Files of the tab “{tab}” offers to upload it."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.a289af12d954bc53]
+kind = "button"
+src = "Use keys ({n})"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.a29014263607f0f6]
 kind = "plain"
@@ -23906,6 +24095,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Duplicated."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.a4524a03d6827d0f]
+kind = "plain"
+src = "Sessions that use an SSH key from Xshell: {n}. MyXterm asks about the keys in the next step."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.a4566995bf7769f5]
 kind = "plain"
@@ -24983,6 +25177,11 @@ ctx = "palette command"
 src = "AI agents"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.ab93447ad29bfa78]
+kind = "plain"
+src = "Use a passphrase of at least {n} characters."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.aba66f48e93ed8ed]
 kind = "plain"
 src = "Runbook of {name}"
@@ -25208,6 +25407,11 @@ files = ["apps/desktop/src/conn_details_view.rs"]
 kind = "plain"
 src = "(deleted)"
 files = ["apps/desktop/src/folder_login.rs"]
+
+[msg.ad265acd19f76755]
+kind = "plain"
+src = "several files have this name"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.ad26afad3ff8372e]
 kind = "plain"
@@ -26036,6 +26240,11 @@ kind = "button"
 src = "Forget the session key"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.b215b8898ce05ec6]
+kind = "plain"
+src = "new passphrase (optional)"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.b23c83abb9a299ec]
 kind = "plain"
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
@@ -26140,6 +26349,12 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "{path} ({place})"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.b3359f9184a6e190]
+kind = "safety"
+src_one = "{n} key has no passphrase, and neither will its copy: anyone who gets the file can sign in with it. You can set one for the copy here; it is not stored."
+src_other = "{n} keys have no passphrase, and neither will their copies: anyone who gets a file can sign in with it. You can set one for the copies here; it is not stored."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.b3468adb670650eb]
 kind = "plain"
@@ -26455,6 +26670,11 @@ kind = "plain"
 src = """Can't open "{name}": {why}. Edit the session."""
 files = ["apps/desktop/src/web_session.rs", "apps/desktop/src/workspace.rs"]
 
+[msg.b502e1c41c88f5a3]
+kind = "plain"
+src = "{folder} can't be read: {why}"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.b505930522058d81]
 kind = "plain"
 src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
@@ -26533,6 +26753,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "This computer's name server doesn't answer: no names."
 files = ["apps/desktop/src/nettools_scan.rs"]
+
+[msg.b559e8f20b64a80b]
+kind = "plain"
+src = "Sessions saved earlier that also get a key: {n}."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.b55d20f715b7bf16]
 kind = "plain"
@@ -28332,6 +28557,11 @@ kind = "plain"
 src = "Nothing matches the filter."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.c234601a2208e3d0]
+kind = "plain"
+src = "Choose it below: it is called UserKeys, in the SECSH folder of Xshell's data folder."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.c23a8975007bb49d]
 kind = "safety"
 src = "{host} can't replace “{name}” in one step"
@@ -28773,6 +29003,11 @@ kind = "plain"
 src = "App setting (on)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.c511bb99f88505de]
+kind = "plain"
+src = "MyXterm didn't ask about the SSH keys, because another card is open. Close it and import the same file or folder again."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.c5131db4445a8485]
 kind = "plain"
 src = "{host} · over its open tab"
@@ -29008,6 +29243,12 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the try took too long. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.c68ad21d8c9b4048]
+kind = "plain"
+ctx = "key list"
+src = "with passphrase"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.c69163c4e1c0f692]
 kind = "plain"
 src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
@@ -29238,6 +29479,11 @@ kind = "plain"
 src = "The console asks for another sign-in than the server announced."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c820322edea9a81a]
+kind = "plain"
+src = "Looking for the keys…"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.c825b2703c35be36]
 kind = "plain"
 src = "Theme: high contrast"
@@ -29257,6 +29503,12 @@ files = ["apps/desktop/src/kube_view.rs"]
 kind = "plain"
 src = "{path} has no labels."
 files = ["apps/desktop/src/env_labels_page.rs"]
+
+[msg.c85d1822d16233ff]
+kind = "plain"
+src_one = "{n} key to copy from {folder} to {dest}. Xshell's own file stays as it is, and nothing is overwritten."
+src_other = "{n} keys to copy from {folder} to {dest}. Xshell's own files stay as they are, and nothing is overwritten."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.c85e8f69cd79881f]
 kind = "safety"
@@ -29499,6 +29751,12 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "safety"
 src = "{enter}: paste   ·   {esc}: cancel"
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.c9b20d96fda722e5]
+kind = "plain"
+src_one = "{n} key has a passphrase. Type it to copy the key, which keeps it. It is used once and not stored."
+src_other = "{n} keys have a passphrase. Type one to copy the keys it opens, which keep it. It is used once and not stored."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.c9b20de41d20de17]
 kind = "plain"
@@ -30180,6 +30438,11 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "plain"
 src = "Files as root is off"
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.ce661d84cb85ff3d]
+kind = "plain"
+src = "Passphrases that Xshell saved with the sessions aren't read: {n}."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.ce6986162f553721]
 kind = "plain"
@@ -31556,6 +31819,11 @@ ctx = "reconnect bar"
 src = "Details"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.d6e73171de68c5a2]
+kind = "button"
+src = "Skip keys"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.d6e79b3f9066722a]
 kind = "safety"
 src_one = "{n} run on hosts in progress is cancelled."
@@ -31897,6 +32165,13 @@ kind = "plain"
 src = "{place}, as {user}"
 files = ["apps/desktop/src/folder_login.rs"]
 
+[msg.d96dbc6d19930b4d]
+kind = "plain"
+ctx = "key list"
+src_one = "{n} session"
+src_other = "{n} sessions"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.d97e93379e14eba4]
 kind = "plain"
 src_one = "{n} difference"
@@ -31967,6 +32242,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "certificate “{id}” for {principals} · {until}"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.d9e30400a7ff10ed]
+kind = "safety"
+src = "others can write to it"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.d9f5bbe8c98d8035]
 kind = "plain"
@@ -32056,6 +32336,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "Certificate trusted for this host and port. Press Connect."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.da5e4391f041698f]
+kind = "plain"
+src = "every name for the copy is taken"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.da66627b83e6b733]
 kind = "plain"
@@ -32195,6 +32480,11 @@ kind = "plain"
 ctx = "background image"
 src = "Fit"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.db75db01684f94ee]
+kind = "plain"
+src = "Import one Sessions folder at a time to be asked about the keys."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.db8ae5249c594614]
 kind = "button"
@@ -32420,6 +32710,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = 'Copied the user name of "{name}".'
 files = ["apps/desktop/src/web_open.rs"]
+
+[msg.dcfa1ccc2a864e89]
+kind = "plain"
+src = "Xshell's key folder is not near the sessions."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.dd006e13887f2a11]
 kind = "plain"
@@ -33266,6 +33561,11 @@ ctx = "command history"
 src = "Close"
 files = ["apps/desktop/src/cmd_history.rs"]
 
+[msg.e2b9fcfd66a0da2a]
+kind = "plain"
+src = "Skipped keys can come later: import the same file or folder again."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.e2c116953cff9412]
 kind = "safety"
 src = "The server's certificate is signed by another authority ({fingerprint})."
@@ -33869,6 +34169,11 @@ files = ["apps/desktop/src/data_page.rs"]
 kind = "plain"
 src = "Tailscale devices…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.e6c38493a2f722f9]
+kind = "safety"
+src = "Others may be able to change the files in this folder: compare the fingerprints."
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.e6ccc07385a3383f]
 kind = "button"
@@ -35325,6 +35630,11 @@ ctx = "session field"
 src = "Trust a new certificate"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.ef8f2719d803adba]
+kind = "plain"
+src = "can't be read: {e}"
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.ef962185c87492f8]
 kind = "safety"
 src = "No longer an owner: {person}, key {code}."
@@ -36105,6 +36415,11 @@ kind = "plain"
 src = "Reconnect all dropped tabs"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.f4f2e3b49daf6ef2]
+kind = "plain"
+src = "Not all of the folder was read: more keys can be there."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.f4f8f40fb381e042]
 kind = "plain"
 ctx = "network tools"
@@ -36373,6 +36688,11 @@ kind = "plain"
 src = "The certificate is checked before the key is used. One this computer doesn't know is shown to you first."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.f67225a1e6092172]
+kind = "plain"
+src = "A copy gets another name if its own is taken, has a space or letters like ü, or starts with id: SSH tools use such keys for every server."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.f6747a5e7f64680d]
 kind = "plain"
 src = "Couldn't forget: {e}"
@@ -36550,6 +36870,11 @@ kind = "plain"
 src = "Save workspace…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.f78e98d8987011d0]
+kind = "plain"
+src = "To be asked about the keys, delete these sessions first and import one Sessions folder at a time."
+files = ["apps/desktop/src/xshell_keys.rs"]
+
 [msg.f79a567b4d3b0eb3]
 kind = "plain"
 src = "Move divider right"
@@ -36658,6 +36983,11 @@ kind = "plain"
 ctx = "text encoding"
 src = "Baltic"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.f8645df1eb5bee1c]
+kind = "plain"
+src = "needs its passphrase"
+files = ["apps/desktop/src/xshell_keys.rs"]
 
 [msg.f86d5fea82431b13]
 kind = "plain"
@@ -37664,7 +37994,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.ff231a11208eddb5]
 kind = "plain"
 src = "saved sessions are unavailable"
-files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/workspace.rs", "apps/desktop/src/xshell_keys.rs"]
 
 [msg.ff2f6727114bb939]
 kind = "plain"

@@ -162,6 +162,11 @@ src = "FreeRDP: trust the certificate on first use"
 tgt = "FreeRDP：首次使用时信任证书"
 draft = "machine"
 
+[msg.014ac85c8d968e83]
+src = "Copying the keys…"
+tgt = "正在复制密钥…"
+draft = "machine"
+
 [msg.014cf6118ab525b7]
 src = "Start folder in the bucket"
 tgt = "存储桶中的起始文件夹"
@@ -2640,6 +2645,11 @@ src = "Reject"
 tgt = "拒绝"
 draft = "machine"
 
+[msg.129321c0eb7a4a2c]
+src = "not an Xshell key file"
+tgt = "不是 Xshell 密钥文件"
+draft = "machine"
+
 [msg.129f3a97d2f51e57]
 src = "{client} closed right away (exit code {code})"
 tgt = "{client} 立即关闭（退出代码 {code}）"
@@ -3469,6 +3479,11 @@ src = "Open in a tab"
 tgt = "在标签页中打开"
 draft = "machine"
 
+[msg.184e7d64526a6061]
+src = "{names}: {why}."
+tgt = "{names}：{why}。"
+draft = "machine"
+
 [msg.18617c298f30bd52]
 ctx = "setting search words"
 src = "sftp, browser, file manager, auto, panel, dock"
@@ -3700,6 +3715,11 @@ draft = "machine"
 [msg.1a2466d9342bfd1e]
 src = "Updates come from the App Store."
 tgt = "更新来自 App Store。"
+draft = "machine"
+
+[msg.1a35f8cdab6fa49e]
+src = "already there, no passphrase"
+tgt = "已存在，无密码短语"
 draft = "machine"
 
 [msg.1a4508edbc1b710b]
@@ -6011,6 +6031,12 @@ src = "“{command}” in the search box"
 tgt = "搜索框中的“{command}”"
 draft = "machine"
 
+[msg.28e214a852d2f659]
+ctx = "key list"
+src = "no passphrase"
+tgt = "无密码短语"
+draft = "machine"
+
 [msg.28e783160da59cd3]
 src = "Connecting {max} at a time · {waiting} waiting"
 tgt = "每次同时连接 {max} 个 · {waiting} 个等待中"
@@ -6522,6 +6548,11 @@ draft = "machine"
 [msg.2c6d793141fa715d]
 src = "the proxy's credential no longer exists"
 tgt = "代理所用的凭据已不存在"
+draft = "machine"
+
+[msg.2c7bbfc8f69018ce]
+src = "the key file is damaged"
+tgt = "密钥文件已损坏"
 draft = "machine"
 
 [msg.2c8777c761cf98c8]
@@ -9587,6 +9618,12 @@ src = "Unpin the command bar (☰ in the tab bar brings it back)"
 tgt = "取消固定命令栏（标签栏中的 ☰ 可将其找回）"
 draft = "machine"
 
+[msg.41fedd167fe54ec8]
+src_one = "{n} key can't be copied, see the list. Its sessions stay without a key."
+src_other = "{n} keys can't be copied, see the list. Their sessions stay without a key."
+tgt_other = "{n} 个密钥无法复制，见列表。使用它们的会话将没有密钥。"
+draft = "machine"
+
 [msg.4201d793e5824e1f]
 src = "Built-in SSH: password, MFA, key or agent"
 tgt = "内置 SSH：密码、MFA、密钥或代理"
@@ -11094,6 +11131,11 @@ src = "The token ID looks like this: user@pve!name"
 tgt = "令牌 ID 的格式为：user@pve!name"
 draft = "machine"
 
+[msg.4be1955009e2d4b5]
+src = "PROD sessions that are left as they are: {n}."
+tgt = "保持原样的 PROD 会话：{n}。"
+draft = "machine"
+
 [msg.4be3b0a0c9b2620e]
 src = "Saved passwords: from MobaXterm only, with its master password."
 tgt = "已保存的密码：仅限 MobaXterm，需要其主密码。"
@@ -11607,6 +11649,12 @@ src = "● MULTI-INPUT"
 tgt = "● 同步输入"
 draft = "machine"
 
+[msg.4ee2054857167bc2]
+src_one = "Store {n} key without a passphrase? Press the button again, or type a new passphrase first."
+src_other = "Store {n} keys without a passphrase? Press the button again, or type a new passphrase first."
+tgt_other = "将 {n} 个密钥不带密码短语保存？请再按一次按钮，或先输入新密码短语。"
+draft = "machine"
+
 [msg.4eea2d34906e0800]
 src = "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
 tgt = "不支持：只能监视使用 OpenSSH 或 Dropbear 的 Linux 主机。未发送任何内容。"
@@ -11705,6 +11753,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "ctrl+d, exit, logout, disconnect, ended, close, tab, shell, powershell"
 tgt = "ctrl+d, exit, logout, 断开连接, 结束, 退出, 注销, 关闭, 标签页, shell, powershell, disconnect, ended, close, tab"
+draft = "machine"
+
+[msg.4fc93e1e75026027]
+src = "the passphrase doesn't open it"
+tgt = "密码短语不正确"
 draft = "machine"
 
 [msg.4fd317e289c107b0]
@@ -12302,6 +12355,11 @@ src = "it is more than the clipboard takes"
 tgt = "超出了剪贴板可容纳的大小"
 draft = "machine"
 
+[msg.53f35b8d2cec1d6c]
+src = "No session takes an SSH key from Xshell: they already have a key or another login, lead elsewhere by now, or are PROD."
+tgt = "没有会话使用 Xshell 的 SSH 密钥：它们已有密钥或其他登录方式、现已指向别处，或属于 PROD。"
+draft = "machine"
+
 [msg.53f90885f72e469e]
 src = "Whoever signs in can do everything on this computer that you can do, and whoever is on the way can read the password and take over the connection."
 tgt = "登录的人可以在此计算机上做您能做的一切，而途中的任何人都能读取密码并接管连接。"
@@ -12464,6 +12522,11 @@ draft = "machine"
 [msg.54e043302f115915]
 src = "It is the colour of a label that counts as PROD."
 tgt = "这是按 PROD 对待的标签的颜色。"
+draft = "machine"
+
+[msg.54f4eb0875ad81ab]
+src = "Type the new passphrase in both fields."
+tgt = "请在两个字段中都输入新密码短语。"
 draft = "machine"
 
 [msg.54faf1de60326be6]
@@ -12882,6 +12945,11 @@ src = "Raw"
 tgt = "原始"
 draft = "machine"
 
+[msg.579c877a53db1c93]
+src = "Choose key folder…"
+tgt = "选择密钥文件夹…"
+draft = "machine"
+
 [msg.579cdf7052663d07]
 src = "Item id"
 tgt = "条目 ID"
@@ -12922,6 +12990,11 @@ draft = "machine"
 [msg.57d21101c4e3c9f9]
 src = "saved login “{login}”"
 tgt = "已保存的登录信息“{login}”"
+draft = "machine"
+
+[msg.57d2ed78a07f8303]
+src = "something else got that name meanwhile: look at the list again"
+tgt = "该名称已被占用：请重新查看列表"
 draft = "machine"
 
 [msg.57d62a9c5b063309]
@@ -13427,11 +13500,6 @@ src = "The session has already ended."
 tgt = "会话已经结束。"
 draft = "machine"
 
-[msg.5b35357c6f8ff3e0]
-src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when this page is opened again, after an hour at the earliest."
-tgt = "密钥文件还有第二个名称，无法删除：{path}（{e}）。不要用覆盖的方式清除它：那会毁掉密钥。再次打开此页面时 MyXterm 会将其删除，最早在一小时之后。"
-draft = "machine"
-
 [msg.5b3d2e41202fc310]
 ctx = "session editor"
 src = "Remove"
@@ -13928,6 +13996,11 @@ src = "Save tabs as template"
 tgt = "将标签页保存为模板"
 draft = "machine"
 
+[msg.5f1e80cad88049cf]
+src = "The SSH keys were left out: the sessions can't be saved."
+tgt = "已略过 SSH 密钥：无法保存会话。"
+draft = "machine"
+
 [msg.5f405cda9002b204]
 src = "Another file than when you checked it at {time}."
 tgt = "与您在 {time} 检查的不是同一个文件。"
@@ -14321,6 +14394,11 @@ src = "quake guake hotkey global quick hide"
 tgt = "quake guake 热键 全局 快速 隐藏"
 draft = "machine"
 
+[msg.61e36b75e1b302b7]
+src = "already there, with passphrase"
+tgt = "已存在，有密码短语"
+draft = "machine"
+
 [msg.61ecdb28864e4423]
 src = "tmux sessions can be listed in an SSH tab."
 tgt = "只能在 SSH 标签页中列出 tmux 会话。"
@@ -14659,6 +14737,11 @@ draft = "machine"
 [msg.63e141358f43cfe4]
 src = "open failed: {why}"
 tgt = "打开失败：{why}"
+draft = "machine"
+
+[msg.63eae0769084f0d9]
+src = "not in this folder"
+tgt = "不在此文件夹中"
 draft = "machine"
 
 [msg.63eb43adfca19eeb]
@@ -15755,6 +15838,12 @@ src = "Save"
 tgt = "保存"
 draft = "machine"
 
+[msg.6c3c7d46c12a348d]
+src_one = "{n} RSA key has fewer than {bits} bits: many servers refuse it."
+src_other = "{n} RSA keys have fewer than {bits} bits: many servers refuse them."
+tgt_other = "{n} 个 RSA 密钥少于 {bits} 位：许多服务器会拒绝它们。"
+draft = "machine"
+
 [msg.6c3e1db4b38efd88]
 src = "Nothing ran, and repeating ended: {path} changed."
 tgt = "未运行任何内容，重复已结束：{path} 已改变。"
@@ -15945,6 +16034,11 @@ draft = "machine"
 [msg.6d8d0d1b53ac1c7c]
 src = "The saved password is taken off the session when you take this: it was saved for the other place. Pick it again in the session editor."
 tgt = "如果采用此更改，已保存的密码会从该会话中移除，因为它是为另一个目标保存的。请在会话编辑器中重新选择。"
+draft = "machine"
+
+[msg.6d93cabaed584ec1]
+src = "it isn't yours"
+tgt = "它不属于您"
 draft = "machine"
 
 [msg.6d942720b6811dd7]
@@ -16545,6 +16639,11 @@ src = "Send again"
 tgt = "再次提交"
 draft = "machine"
 
+[msg.71abad2b582f6dc4]
+src = "Xshell's key folder (UserKeys)"
+tgt = "Xshell 的密钥文件夹（UserKeys）"
+draft = "machine"
+
 [msg.71ae343188427065]
 src = "Not forgotten: {e}."
 tgt = "未忘记：{e}。"
@@ -16709,6 +16808,11 @@ draft = "machine"
 ctx = "session tree"
 src = "Cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.72f871ad5abda435]
+src = "nothing says whose it is"
+tgt = "无法得知它属于谁"
 draft = "machine"
 
 [msg.72f89cf81482e2e0]
@@ -17118,6 +17222,11 @@ draft = "machine"
 [msg.755fad5736ebc50f]
 src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
 tgt = "ssh 没有说明 ~/.ssh/config 将“{via}”指向哪里，因此 MyXterm 自带的客户端不会代替它连接。未发送任何内容。请重新连接，或将该 SSH 会话的引擎设为“内置”。"
+draft = "machine"
+
+[msg.7561dcc7d232137c]
+src = "Use keys, {n} without passphrase"
+tgt = "使用密钥，其中 {n} 个不带密码短语"
 draft = "machine"
 
 [msg.756be41121fcba53]
@@ -18212,6 +18321,11 @@ src = "You have not checked this file before since MyXterm started."
 tgt = "自 MyXterm 启动以来，您尚未检查过此文件。"
 draft = "machine"
 
+[msg.7c3a9e4b9d7dd86d]
+src = "SSH keys from Xshell"
+tgt = "来自 Xshell 的 SSH 密钥"
+draft = "machine"
+
 [msg.7c3b7e0747d74963]
 src = "MyXterm hasn't been tested against Amazon S3 yet, only against servers that speak its protocol. Try it on a bucket you can afford to lose first."
 tgt = "MyXterm 尚未针对 Amazon S3 进行测试，只测试过使用其协议的服务器。请先在一个丢失也无妨的存储桶上试用。"
@@ -18728,6 +18842,11 @@ src = "Alt+Tab now switches windows on the remote computer. {keys} gives the key
 tgt = "Alt+Tab 现在切换远程计算机上的窗口。按 {keys} 可收回键盘。可在“设置 > 远程桌面”中更改。"
 draft = "machine"
 
+[msg.7fa52903b6073f8f]
+src = "The keys are in ~/.ssh, but no session takes them any more."
+tgt = "密钥已在 ~/.ssh 中，但已没有会话使用它们。"
+draft = "machine"
+
 [msg.7fb39dc05576645a]
 ctx = "short month"
 src = "Aug"
@@ -18846,6 +18965,11 @@ src = "{from}–{to} of {size}"
 tgt = "{from}–{to} / {size}"
 draft = "machine"
 
+[msg.80460a502e4610f0]
+src = "its owner can't be read"
+tgt = "无法读取其所有者"
+draft = "machine"
+
 [msg.804736a362273baa]
 ctx = "when an update is found"
 src = "Tell me"
@@ -18866,6 +18990,11 @@ draft = "machine"
 [msg.80682c8f9b9a2830]
 src = "Still on the old passphrase. Type the new one on that computer."
 tgt = "仍在使用旧密码短语。请在那台计算机上输入新的。"
+draft = "machine"
+
+[msg.806bb19c9cf4c6ba]
+src = "Nothing was copied: the key folder can't be checked any more, or others may be able to change it by now."
+tgt = "未复制任何内容：已无法检查密钥文件夹，或者其他人现在可能可以更改它。"
 draft = "machine"
 
 [msg.8072e212710a73da]
@@ -19283,6 +19412,11 @@ draft = "machine"
 [msg.838a92e0bc64348e]
 src = "Remove the shared folder {path}"
 tgt = "移除共享文件夹 {path}"
+draft = "machine"
+
+[msg.83a46a160af71b9b]
+src = "The sessions come from several data folders of Xshell, each with SSH keys of its own."
+tgt = "这些会话来自多个 Xshell 数据文件夹，每个都有自己的 SSH 密钥。"
 draft = "machine"
 
 [msg.83a848c6098b2a27]
@@ -21331,6 +21465,11 @@ src = "This computer doesn't have the address {ip} any more."
 tgt = "此计算机不再拥有地址 {ip}。"
 draft = "machine"
 
+[msg.930715cdf69ac9d9]
+src = "it is the root of a drive"
+tgt = "它是驱动器的根目录"
+draft = "machine"
+
 [msg.930c1b3cd236123c]
 src = "Refresh"
 tgt = "刷新"
@@ -21787,6 +21926,11 @@ src = "Compact"
 tgt = "紧凑"
 draft = "machine"
 
+[msg.95adf6be1d617367]
+src = "Xshell's key folder was not found. The search ended at {folder}, because {why}: a key there could be somebody else's."
+tgt = "未找到 Xshell 的密钥文件夹。搜索止于 {folder}，因为{why}：那里的密钥可能属于他人。"
+draft = "machine"
+
 [msg.95b5e910f9b2dbb3]
 src = "Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)"
 tgt = "每次使用前要求我确认（Touch ID / 系统提示，将随登录代理推出）"
@@ -22000,6 +22144,11 @@ draft = "machine"
 [msg.96f54ffe60b12798]
 src = "Its environment can't be used in a team."
 tgt = "其环境无法在团队中使用。"
+draft = "machine"
+
+[msg.96fd0dd6be116778]
+src = "passphrase (optional)"
+tgt = "密码短语（可选）"
 draft = "machine"
 
 [msg.9706e9152bb52e21]
@@ -22873,6 +23022,11 @@ src = "air-gapped, no internet, network, privacy, telemetry"
 tgt = "隔离网络, 无互联网, 网络, 隐私, 遥测"
 draft = "machine"
 
+[msg.9cd5339d4042365a]
+src = "this kind of key or encryption is not supported"
+tgt = "不支持此类密钥或加密方式"
+draft = "machine"
+
 [msg.9cd616e4236ed235]
 src = "Files as root can't compare files."
 tgt = "“以 root 身份访问文件”无法比较文件。"
@@ -22984,6 +23138,11 @@ draft = "machine"
 [msg.9d80f1958823fb1d]
 src = "the clipboard tool failed"
 tgt = "剪贴板工具失败"
+draft = "machine"
+
+[msg.9d9023f2ce4283de]
+src = "The keys are in ~/.ssh, but the sessions couldn't be saved: {e}"
+tgt = "密钥已在 ~/.ssh 中，但无法保存会话：{e}"
 draft = "machine"
 
 [msg.9d93d023eac62bd5]
@@ -23108,6 +23267,11 @@ draft = "machine"
 [msg.9e6d1251e1e7212f]
 src = "Filter keyboard shortcuts"
 tgt = "筛选键盘快捷键"
+draft = "machine"
+
+[msg.9e8b4f3b2c9872bc]
+src = "No key to copy in {folder}."
+tgt = "{folder} 中没有可复制的密钥。"
 draft = "machine"
 
 [msg.9ea8896e39f270d2]
@@ -23495,6 +23659,11 @@ src = "Read the card first: the certificate can be replaced 5 seconds after this
 tgt = "请先阅读此卡片：此步骤显示 5 秒后才能替换证书。"
 draft = "machine"
 
+[msg.a11a0df4bcf348c9]
+src = "Sessions that got a key from Xshell: {n}."
+tgt = "已获得 Xshell 密钥的会话：{n}。"
+draft = "machine"
+
 [msg.a127a80cda76de8e]
 src = "Open a tab to it to sign in there: {why}."
 tgt = "请打开该主机的标签页并在那里登录：{why}。"
@@ -23508,6 +23677,11 @@ draft = "machine"
 [msg.a1397e87de76bffd]
 src = "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
 tgt = "连接期间键入的按键未发送：此会话运行的是远程命令，而不是登录 Shell，并且它可能先要求输入密码。"
+draft = "machine"
+
+[msg.a1407db726e9991c]
+src = "the file has changed by now: look at the list again"
+tgt = "文件已发生变化：请重新查看列表"
 draft = "machine"
 
 [msg.a14084434012c384]
@@ -23547,6 +23721,11 @@ src = "can't find MyXterm's own program for the proxy helper: {e}"
 tgt = "找不到 MyXterm 自身的程序，无法用于代理辅助程序：{e}"
 draft = "machine"
 
+[msg.a1892a84db7a7cc5]
+src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when the SSH keys page is opened, after an hour at the earliest."
+tgt = "密钥文件还有第二个名称，无法删除：{path}（{e}）。不要用覆盖的方式清除它：那会毁掉密钥。打开 SSH 密钥页面时 MyXterm 会将其删除，最早在一小时之后。"
+draft = "machine"
+
 [msg.a189c0dcfc357513]
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
 tgt = "仅限 http:// 或 https://。树中显示的主机就是标签页打开的主机。"
@@ -23575,6 +23754,11 @@ draft = "machine"
 [msg.a1aaee6ce4da55b7]
 src = "Each file is written to a temporary name, checked by name, then renamed; how safe the rename is depends on the server. Existing files are asked about."
 tgt = "每个文件先以临时名称写入，按名称检查后再重命名；重命名是否安全取决于服务器。对已存在的文件会询问你。"
+draft = "machine"
+
+[msg.a1b5720bc78a8f8d]
+src = "Leave this empty to go on without."
+tgt = "留空则不使用它继续。"
 draft = "machine"
 
 [msg.a1c41b2a4b1eec3c]
@@ -23718,6 +23902,11 @@ draft = "machine"
 [msg.a288910853477a3d]
 src = "A copy of “{name}” opens in your editor. When you save it, Files of the tab “{tab}” offers to upload it."
 tgt = "“{name}”的副本将在你的编辑器中打开。保存后，标签页“{tab}”的“文件”会提示上传。"
+draft = "machine"
+
+[msg.a289af12d954bc53]
+src = "Use keys ({n})"
+tgt = "使用密钥（{n}）"
 draft = "machine"
 
 [msg.a29014263607f0f6]
@@ -23939,6 +24128,11 @@ draft = "machine"
 [msg.a4487cb96e9e9af0]
 src = "Duplicated."
 tgt = "已复制。"
+draft = "machine"
+
+[msg.a4524a03d6827d0f]
+src = "Sessions that use an SSH key from Xshell: {n}. MyXterm asks about the keys in the next step."
+tgt = "使用 Xshell 中 SSH 密钥的会话：{n}。MyXterm 会在下一步询问这些密钥。"
 draft = "machine"
 
 [msg.a4566995bf7769f5]
@@ -25017,6 +25211,11 @@ src = "AI agents"
 tgt = "AI 代理"
 draft = "machine"
 
+[msg.ab93447ad29bfa78]
+src = "Use a passphrase of at least {n} characters."
+tgt = "密码短语至少需要 {n} 个字符。"
+draft = "machine"
+
 [msg.aba66f48e93ed8ed]
 src = "Runbook of {name}"
 tgt = "{name} 的运维手册"
@@ -25241,6 +25440,11 @@ draft = "machine"
 [msg.ad17775f9e70b553]
 src = "(deleted)"
 tgt = "（已删除）"
+draft = "machine"
+
+[msg.ad265acd19f76755]
+src = "several files have this name"
+tgt = "有多个文件使用此名称"
 draft = "machine"
 
 [msg.ad26afad3ff8372e]
@@ -26070,6 +26274,11 @@ src = "Forget the session key"
 tgt = "忘记会话密钥"
 draft = "machine"
 
+[msg.b215b8898ce05ec6]
+src = "new passphrase (optional)"
+tgt = "新密码短语（可选）"
+draft = "machine"
+
 [msg.b23c83abb9a299ec]
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
 tgt = "已暂停：“{name}”在登录期间结束。其他标签页暂时等待，以免在每个标签页上都尝试错误的密码。"
@@ -26173,6 +26382,12 @@ draft = "machine"
 [msg.b32f30a7053f97ce]
 src = "{path} ({place})"
 tgt = "{path}（{place}）"
+draft = "machine"
+
+[msg.b3359f9184a6e190]
+src_one = "{n} key has no passphrase, and neither will its copy: anyone who gets the file can sign in with it. You can set one for the copy here; it is not stored."
+src_other = "{n} keys have no passphrase, and neither will their copies: anyone who gets a file can sign in with it. You can set one for the copies here; it is not stored."
+tgt_other = "{n} 个密钥没有密码短语，其副本也不会有：任何拿到文件的人都能用它登录。您可以在此为副本设置密码短语；它不会被保存。"
 draft = "machine"
 
 [msg.b3468adb670650eb]
@@ -26489,6 +26704,11 @@ src = """Can't open "{name}": {why}. Edit the session."""
 tgt = "无法打开“{name}”：{why}。请编辑会话。"
 draft = "machine"
 
+[msg.b502e1c41c88f5a3]
+src = "{folder} can't be read: {why}"
+tgt = "无法读取 {folder}：{why}"
+draft = "machine"
+
 [msg.b505930522058d81]
 src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
 tgt = "服务器拒绝了已保存的密码（{reason}）。在“凭据”中更新之前，不会再次发送。"
@@ -26566,6 +26786,11 @@ draft = "machine"
 [msg.b5571e6b9f83d527]
 src = "This computer's name server doesn't answer: no names."
 tgt = "此计算机的 DNS 服务器没有响应：无法显示名称。"
+draft = "machine"
+
+[msg.b559e8f20b64a80b]
+src = "Sessions saved earlier that also get a key: {n}."
+tgt = "之前已保存、同样会获得密钥的会话：{n}。"
 draft = "machine"
 
 [msg.b55d20f715b7bf16]
@@ -28365,6 +28590,11 @@ src = "Nothing matches the filter."
 tgt = "没有符合筛选条件的项。"
 draft = "machine"
 
+[msg.c234601a2208e3d0]
+src = "Choose it below: it is called UserKeys, in the SECSH folder of Xshell's data folder."
+tgt = "请在下方选择：它名为 UserKeys，位于 Xshell 数据文件夹的 SECSH 文件夹中。"
+draft = "machine"
+
 [msg.c23a8975007bb49d]
 src = "{host} can't replace “{name}” in one step"
 tgt = "{host} 无法一步替换“{name}”"
@@ -28806,6 +29036,11 @@ src = "App setting (on)"
 tgt = "应用设置（开）"
 draft = "machine"
 
+[msg.c511bb99f88505de]
+src = "MyXterm didn't ask about the SSH keys, because another card is open. Close it and import the same file or folder again."
+tgt = "MyXterm 没有询问 SSH 密钥，因为另一张卡片已打开。请将其关闭，然后再次导入同一文件或文件夹。"
+draft = "machine"
+
 [msg.c5131db4445a8485]
 src = "{host} · over its open tab"
 tgt = "{host} · 通过已打开的标签页"
@@ -29041,6 +29276,12 @@ src = "Automatic reconnect stopped: the try took too long. Press R."
 tgt = "自动重连已停止：尝试耗时过长。请按 R。"
 draft = "machine"
 
+[msg.c68ad21d8c9b4048]
+ctx = "key list"
+src = "with passphrase"
+tgt = "有密码短语"
+draft = "machine"
+
 [msg.c69163c4e1c0f692]
 src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
 tgt = "环境变量：`{name}` 不是 名称=值 的形式（名称只能含字母、数字和 _）"
@@ -29271,6 +29512,11 @@ src = "The console asks for another sign-in than the server announced."
 tgt = "控制台要求的登录方式与服务器所声明的不同。"
 draft = "machine"
 
+[msg.c820322edea9a81a]
+src = "Looking for the keys…"
+tgt = "正在查找密钥…"
+draft = "machine"
+
 [msg.c825b2703c35be36]
 src = "Theme: high contrast"
 tgt = "主题：高对比度"
@@ -29289,6 +29535,12 @@ draft = "machine"
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "{path} 中没有标签。"
+draft = "machine"
+
+[msg.c85d1822d16233ff]
+src_one = "{n} key to copy from {folder} to {dest}. Xshell's own file stays as it is, and nothing is overwritten."
+src_other = "{n} keys to copy from {folder} to {dest}. Xshell's own files stay as they are, and nothing is overwritten."
+tgt_other = "将 {n} 个密钥从 {folder} 复制到 {dest}。Xshell 自己的文件保持不变，不会覆盖任何文件。"
 draft = "machine"
 
 [msg.c85e8f69cd79881f]
@@ -29536,6 +29788,12 @@ draft = "machine"
 [msg.c9afbc4d67b1ac7a]
 src = "{enter}: paste   ·   {esc}: cancel"
 tgt = "{enter}：粘贴   ·   {esc}：取消"
+draft = "machine"
+
+[msg.c9b20d96fda722e5]
+src_one = "{n} key has a passphrase. Type it to copy the key, which keeps it. It is used once and not stored."
+src_other = "{n} keys have a passphrase. Type one to copy the keys it opens, which keep it. It is used once and not stored."
+tgt_other = "{n} 个密钥有密码短语。输入一个即可复制它能打开的密钥，副本保留该密码短语。它只使用一次，不会被保存。"
 draft = "machine"
 
 [msg.c9b20de41d20de17]
@@ -30217,6 +30475,11 @@ draft = "machine"
 [msg.ce645bd3b58e4cfd]
 src = "Files as root is off"
 tgt = "以 root 打开文件已关闭"
+draft = "machine"
+
+[msg.ce661d84cb85ff3d]
+src = "Passphrases that Xshell saved with the sessions aren't read: {n}."
+tgt = "不会读取 Xshell 随会话保存的密码短语：{n}。"
 draft = "machine"
 
 [msg.ce6986162f553721]
@@ -31594,6 +31857,11 @@ src = "Details"
 tgt = "详细信息"
 draft = "machine"
 
+[msg.d6e73171de68c5a2]
+src = "Skip keys"
+tgt = "跳过密钥"
+draft = "machine"
+
 [msg.d6e79b3f9066722a]
 src_one = "{n} run on hosts in progress is cancelled."
 src_other = "{n} runs on hosts in progress are cancelled."
@@ -31935,6 +32203,13 @@ src = "{place}, as {user}"
 tgt = "{place}，用户 {user}"
 draft = "machine"
 
+[msg.d96dbc6d19930b4d]
+ctx = "key list"
+src_one = "{n} session"
+src_other = "{n} sessions"
+tgt_other = "{n} 个会话"
+draft = "machine"
+
 [msg.d97e93379e14eba4]
 src_one = "{n} difference"
 src_other = "{n} differences"
@@ -32004,6 +32279,11 @@ draft = "machine"
 [msg.d9e01a7637e9050b]
 src = "certificate “{id}” for {principals} · {until}"
 tgt = "证书“{id}”，适用于 {principals} · {until}"
+draft = "machine"
+
+[msg.d9e30400a7ff10ed]
+src = "others can write to it"
+tgt = "其他人可以写入"
 draft = "machine"
 
 [msg.d9f5bbe8c98d8035]
@@ -32093,6 +32373,11 @@ draft = "machine"
 [msg.da52da18f8c85dc5]
 src = "Certificate trusted for this host and port. Press Connect."
 tgt = "已对此主机和端口信任该证书。请点击“连接”。"
+draft = "machine"
+
+[msg.da5e4391f041698f]
+src = "every name for the copy is taken"
+tgt = "副本的所有名称均已被占用"
 draft = "machine"
 
 [msg.da66627b83e6b733]
@@ -32232,6 +32517,11 @@ draft = "machine"
 ctx = "background image"
 src = "Fit"
 tgt = "适应"
+draft = "machine"
+
+[msg.db75db01684f94ee]
+src = "Import one Sessions folder at a time to be asked about the keys."
+tgt = "请逐个导入 Sessions 文件夹，MyXterm 才会询问密钥。"
 draft = "machine"
 
 [msg.db8ae5249c594614]
@@ -32457,6 +32747,11 @@ draft = "machine"
 [msg.dcf7c59df41aa11a]
 src = 'Copied the user name of "{name}".'
 tgt = "已复制“{name}”的用户名。"
+draft = "machine"
+
+[msg.dcfa1ccc2a864e89]
+src = "Xshell's key folder is not near the sessions."
+tgt = "Xshell 的密钥文件夹不在会话附近。"
 draft = "machine"
 
 [msg.dd006e13887f2a11]
@@ -33304,6 +33599,11 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.e2b9fcfd66a0da2a]
+src = "Skipped keys can come later: import the same file or folder again."
+tgt = "跳过的密钥以后仍可导入：再次导入同一文件或文件夹即可。"
+draft = "machine"
+
 [msg.e2c116953cff9412]
 src = "The server's certificate is signed by another authority ({fingerprint})."
 tgt = "服务器的证书由另一个颁发机构签名（{fingerprint}）。"
@@ -33905,6 +34205,11 @@ draft = "machine"
 [msg.e69eccdaf3e98be8]
 src = "Tailscale devices…"
 tgt = "Tailscale 设备…"
+draft = "machine"
+
+[msg.e6c38493a2f722f9]
+src = "Others may be able to change the files in this folder: compare the fingerprints."
+tgt = "其他人可能可以更改此文件夹中的文件：请核对指纹。"
 draft = "machine"
 
 [msg.e6ccc07385a3383f]
@@ -35361,6 +35666,11 @@ src = "Trust a new certificate"
 tgt = "信任新证书"
 draft = "machine"
 
+[msg.ef8f2719d803adba]
+src = "can't be read: {e}"
+tgt = "无法读取：{e}"
+draft = "machine"
+
 [msg.ef962185c87492f8]
 src = "No longer an owner: {person}, key {code}."
 tgt = "不再是所有者：{person}，密钥 {code}。"
@@ -36141,6 +36451,11 @@ src = "Reconnect all dropped tabs"
 tgt = "重新连接所有已断开的标签页"
 draft = "machine"
 
+[msg.f4f2e3b49daf6ef2]
+src = "Not all of the folder was read: more keys can be there."
+tgt = "未能读取整个文件夹：其中可能还有更多密钥。"
+draft = "machine"
+
 [msg.f4f8f40fb381e042]
 ctx = "network tools"
 src = "Name or address"
@@ -36409,6 +36724,11 @@ src = "The certificate is checked before the key is used. One this computer does
 tgt = "使用密钥之前会先检查证书。这台计算机不认识的证书会先显示给你。"
 draft = "machine"
 
+[msg.f67225a1e6092172]
+src = "A copy gets another name if its own is taken, has a space or letters like ü, or starts with id: SSH tools use such keys for every server."
+tgt = "如果名称已被占用、含有空格或 ü 之类的字母，或以 id 开头（SSH 工具会对所有服务器使用此类密钥），副本会使用另一个名称。"
+draft = "machine"
+
 [msg.f6747a5e7f64680d]
 src = "Couldn't forget: {e}"
 tgt = "无法忘记：{e}"
@@ -36586,6 +36906,11 @@ src = "Save workspace…"
 tgt = "保存工作区…"
 draft = "machine"
 
+[msg.f78e98d8987011d0]
+src = "To be asked about the keys, delete these sessions first and import one Sessions folder at a time."
+tgt = "若要 MyXterm 询问密钥，请先删除这些会话，再逐个导入 Sessions 文件夹。"
+draft = "machine"
+
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "分隔条右移"
@@ -36693,6 +37018,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Baltic"
 tgt = "波罗的海语言"
+draft = "machine"
+
+[msg.f8645df1eb5bee1c]
+src = "needs its passphrase"
+tgt = "需要其密码短语"
 draft = "machine"
 
 [msg.f86d5fea82431b13]
