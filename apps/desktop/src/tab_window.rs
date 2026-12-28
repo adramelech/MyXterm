@@ -693,6 +693,7 @@ impl Workspace {
         let win = self.strips[s].win;
         self.watch_focus(s, window, cx);
         self.settle_tab_drag(cx);
+        self.end_lost_side_drag(cx);
         self.keyboard_leaves_panel(win, cx);
         self.sync_menu_checks(s, window, cx);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(s)) {
@@ -712,27 +713,10 @@ impl Workspace {
             .font_features(theme::no_ligatures())
             .when_some(self.strips[s].focus.clone(), |d, f| d.track_focus(&f))
             .key_context(workspace_key_context(self.tabs.get(self.active_of(s))));
-        let edges = self.csd_resize_edges(window);
+        let edges = self.csd_resize_edges(win, window);
         Self::bind_actions(root, cx)
             .child(self.tab_bar(s, window, cx))
-            .child(
-                div()
-                    .flex_1()
-                    .min_h_0()
-                    .flex()
-                    .child(div().flex_1().min_w_0().children(content))
-                    .when(self.dock_visible(s, cx), |d| {
-                        d.child(
-                            div()
-                                .w(px(380.0))
-                                .max_w(gpui::relative(0.45))
-                                .flex_none()
-                                .border_l_1()
-                                .border_color(c(color::SEPARATOR))
-                                .child(self.files_dock(s, cx)),
-                        )
-                    }),
-            )
+            .child(self.with_dock(s, content, window, cx))
             .child(self.status_bar(window, cx))
             .children(edges)
             .when_some(self.history_sheet_in(win), |d, h| d.child(h))

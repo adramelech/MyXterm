@@ -4113,6 +4113,24 @@ acceptance = '''
 notes = "Tests: session_tree folded_groups_show_only_their_header, sidebar_tree groups_fold_and_stay_folded."
 
 [[feature]]
+id = "SESS-136"
+name = "A handle on the inner edge of the session list and of the Files panel: drag, snap closed, arrow; the Files panel's width is the user's"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User wish 2026-12-26"
+acceptance = '''
+1. A strip of 8 px with an arrow is on the inner edge of the session list (left or right) and of the Files panel, also in windows of their own. [all]
+2. Dragging it sets the width, which is kept across restarts (settings.toml `sidebar_width`, `files_width`; without them the widths are as before). [all]
+3. Dragged below half of the least width the panel closes when the button comes up; the width before that drag comes back when it is opened. Closed, only the arrow at the edge takes the mouse (a click, or a drag that opens the panel); beside it, text selection and the terminal's scroll bar reach the edge. [all]
+4. A click on the arrow is the same act as the menu entry and the shortcut, which its tooltip shows. [all]
+5. The mouse on the handle never takes the keyboard. The arrow takes the mouse in 24 x 24 px and stays in its place; while the mouse is on a terminal's scroll bar, a thumb under it can be taken. Pages and file lists end before it. [all]
+6. Each terminal gets one window change per drag; an idle handle draws nothing. [all]
+'''
+notes = "apps/desktop/src/side_handle.rs. Tests: side_handle_tests.rs, files_auto the_dock_keeps_the_users_width_and_leaves_the_terminal_room."
+
+[[feature]]
 id = "SESS-134"
 name = "Import WindTerm sessions (user.sessions)"
 area = "sessions"

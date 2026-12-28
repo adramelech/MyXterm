@@ -18,9 +18,9 @@ pub(super) const KEY_STEP: f32 = 40.0;
 const BAR_H: f32 = 10.0;
 const THUMB_H: f32 = 6.0;
 const MIN_THUMB: f32 = 24.0;
-/// The chevron slot and the glyph, the gap after them, the list's inset on both sides and the sidebar's border.
+/// The chevron slot and the glyph, the gap after them, the list's inset on both sides.
 const PREFIX: f32 = 30.0 + 8.0;
-const INSETS: f32 = 2.0 * 6.0 + 1.0;
+const INSETS: f32 = 2.0 * 6.0;
 /// The open ring's slot, the gaps and the row's right padding.
 const TAIL: f32 = 8.0 + 6.0 + 8.0;
 

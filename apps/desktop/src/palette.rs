@@ -750,6 +750,21 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Files panel"),
             ToggleFiles
         ),
+        // The keyboard's way to what dragging its handle does.
+        p!(
+            "a-files-wider",
+            VIEW,
+            "panel-right",
+            tr!("Widen the Files panel"),
+            WidenFiles
+        ),
+        p!(
+            "a-files-narrower",
+            VIEW,
+            "panel-right",
+            tr!("Narrow the Files panel"),
+            NarrowFiles
+        ),
         // Issue #202.
         c!(
             "a-history-panel",

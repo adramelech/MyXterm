@@ -90,6 +90,11 @@ mod settings_nav;
 pub(crate) mod settings_page;
 #[path = "settings_restart.rs"]
 mod settings_restart;
+#[path = "side_handle.rs"]
+mod side_handle;
+#[cfg(test)]
+#[path = "side_handle_tests.rs"]
+mod side_handle_tests;
 #[path = "sidebar_history.rs"]
 mod sidebar_history;
 #[path = "sidebar_monitor.rs"]
@@ -1197,10 +1202,19 @@ pub struct Workspace {
     monitor_prod: bool,
     /// Figures of the host in front in the status bar.
     monitor_bar: bool,
-    /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
-    sidebar_drag: bool,
+    /// The Files panel's width, set by the user (side_handle.rs).
+    files_width: Option<f32>,
+    /// The handle of the session list or of a Files panel is being dragged: terminals keep their grid size until it ends.
+    side_drag: Option<side_handle::SideDrag>,
+    arrows_at: side_handle::ArrowsAt,
     /// The sidebar or a Files panel closed in these windows since they drew last.
     panel_closed: Vec<strips::WinId>,
+    /// The arrow of a handle was pressed there, and the mouse hasn't gone far since.
+    arrow_press: Option<(side_handle::Panel, gpui::Point<gpui::Pixels>)>,
+    /// How far beside the middle of its strip a handle was taken.
+    side_grab: gpui::Pixels,
+    /// The last press was a click on an arrow.
+    clicked_arrow: bool,
     files_open: bool,
     /// "Open Files automatically" (files_auto).
     files_auto: bool,
@@ -1822,8 +1836,13 @@ impl Workspace {
                 sidebar_history::Side::from_setting(&settings.side_panel),
                 cx,
             ),
-            sidebar_drag: false,
+            files_width: settings.files_width.map(f32::from),
+            side_drag: None,
+            arrows_at: Default::default(),
             panel_closed: Vec::new(),
+            arrow_press: None,
+            side_grab: px(0.0),
+            clicked_arrow: false,
             files_open: false,
             files_auto: settings.files_auto_open,
             forward_owner: Default::default(),
@@ -7248,14 +7267,6 @@ impl Workspace {
             .flex()
             .flex_col()
             .bg(c(color::SURFACE))
-            .map(|d| {
-                if self.sidebar_right {
-                    d.border_l_1()
-                } else {
-                    d.border_r_1()
-                }
-            })
-            .border_color(c(color::SEPARATOR))
             .text_size(px(size::UI_TEXT))
             .child(
                 // Title row: same plane and height as the tab bar so the traffic lights sit on one strip.
@@ -8371,9 +8382,9 @@ impl Workspace {
 
     /// Width of the main column (window minus the sidebar and the Files dock).
     fn main_width(&self, window: &Window, cx: &App) -> f32 {
-        let vw = f32::from(window.viewport_size().width);
-        let side = self.sidebar_space(window);
-        vw - side - crate::files_auto::dock_width(vw, self.dock_visible(self.strip_in(window), cx))
+        let w = f32::from(window.viewport_size().width) - self.sidebar_space(window);
+        let s = self.strip_in(window);
+        w - self.dock_space(s, w, cx) - self.arrow_room(s, cx).0
     }
 }
 
@@ -8398,6 +8409,9 @@ impl Workspace {
     fn bind_actions(root: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
         // The first listener: a key repeat it holds back reaches nothing below (BUG-241).
         Self::follow_tab_drag(crate::held_key::guard(root), cx)
+            .capture_any_mouse_down(cx.listener(|ws, ev: &MouseDownEvent, window, cx| {
+                ws.drop_second_press(ev, window, cx)
+            }))
             // Escape cancels a tree drag wherever focus is; nothing changes (R1 §2.2).
             .capture_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                 // Any key press clears a two-step multi-input include, including keys a terminal takes and stops
@@ -8837,11 +8851,7 @@ impl Workspace {
             // Issue #337: the window's own full screen (macOS: its own Space). The layout follows the new size.
             .on_action(cx.listener(|_, _: &ToggleFullScreen, window, _| window.toggle_fullscreen()))
             .on_action(Self::unasked(cx, |ws, _: &ToggleSidebar, _, cx| {
-                ws.sidebar_open = !ws.sidebar_open;
-                ws.panel_closes(vec![strips::WinId::MAIN]);
-                // Issue #212 item 6: the next start opens the same way.
-                ws.save_settings();
-                cx.notify();
+                ws.toggle_sidebar(cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &FoldLocal, _, cx| {
                 ws.fold_group(crate::session_tree::Group::Local, cx)
@@ -8868,6 +8878,12 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleFiles, window, cx| {
                 ws.toggle_files(ws.strip_in(window), cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &WidenFiles, window, cx| {
+                ws.step_files(sidebar_size::STEP, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &NarrowFiles, window, cx| {
+                ws.step_files(-sidebar_size::STEP, window, cx)
             }))
             .on_action(Self::unasked(
                 cx,
@@ -9039,9 +9055,7 @@ impl Render for Workspace {
             self.settle_split_drag(cx);
         }
         self.settle_tab_drag(cx);
-        if self.sidebar_drag && !cx.has_active_drag() {
-            self.settle_sidebar_drag(cx);
-        }
+        self.end_lost_side_drag(cx);
         self.keyboard_leaves_panel(strips::WinId::MAIN, cx);
         self.settle_name_field(window, cx);
         self.updates_after_first_frame(cx);
@@ -9084,7 +9098,7 @@ impl Render for Workspace {
             .then(|| self.command_bar(false, window, cx).into_any_element());
         let peek = (!self.bar_pinned && self.bar_peek)
             .then(|| self.command_bar(true, window, cx).into_any_element());
-        let edges = self.csd_resize_edges(window);
+        let edges = self.csd_resize_edges(strips::WinId::MAIN, window);
         // Every overlay drawn above the tab content this frame, in drawing order: one list is both what is drawn and
         // what an agent card counts as covering it (MCP-001 3c recheck, review S3), so a new sheet can't be drawn
         // without being counted. The peeking command bar is an overlay too. Issue #342: only this (the main)
@@ -9189,8 +9203,11 @@ impl Render for Workspace {
                     .min_h_0()
                     .flex()
                     .when(self.sidebar_right, |d| d.flex_row_reverse())
-                    .map(|d| self.sidebar_drag_area(d, cx))
-                    .when(self.sidebar_open, |d| d.child(self.sidebar(window, cx)))
+                    .map(|d| Self::follow_handle(d, side_handle::Panel::Sessions, cx))
+                    .when(self.sidebar_drawn(), |d| {
+                        d.child(self.sidebar(window, cx))
+                            .child(self.side_handle(side_handle::Panel::Sessions, cx))
+                    })
                     .child(
                         div()
                             .flex_1()
@@ -9209,30 +9226,16 @@ impl Render for Workspace {
                             })
                             .children(self.rescue_bar(cx))
                             .children(self.restore_bar(cx))
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_h_0()
-                                    .flex()
-                                    .child(div().flex_1().min_w_0().children(content))
-                                    .when(self.dock_visible(strip, cx), |d| {
-                                        d.child(
-                                            div()
-                                                .w(px(380.0))
-                                                .max_w(gpui::relative(0.45))
-                                                .flex_none()
-                                                .border_l_1()
-                                                .border_color(c(color::SEPARATOR))
-                                                .child(self.files_dock(strip, cx)),
-                                        )
-                                    }),
-                            )
+                            .child(self.with_dock(strip, content, window, cx))
                             .child(self.status_bar(window, cx)),
                     )
-                    // Last, so its zone is above the tree and the terminal.
-                    .when(self.sidebar_open, |d| {
-                        d.child(self.sidebar_edge(window, cx))
-                    }),
+                    // Last: it lies over what is on both sides of the strip.
+                    .child(self.side_arrow(
+                        side_handle::Panel::Sessions,
+                        strip,
+                        self.sidebar_w(window),
+                        cx,
+                    )),
             )
             .children(peek)
             .children(edges)
@@ -11607,6 +11610,7 @@ impl Workspace {
             files_dock_hidden: self.files_hidden,
             sidebar_hidden: !self.sidebar_open,
             sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
+            files_width: self.files_width.map(|w| w.round() as u16),
             sidebar_right: self.sidebar_right,
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
@@ -11783,7 +11787,9 @@ impl Workspace {
                 Some(tr!("Select a saved SSH session first"))
             }
             // APP_REVIEW_R1 #11: Files needs a focused SSH pane; an open panel can still be closed.
-            "a-files" if self.focused_ssh_target(s, cx).is_none() && !self.dock_visible(s, cx) => {
+            "a-files" | "a-files-wider" | "a-files-narrower"
+                if self.focused_ssh_target(s, cx).is_none() && !self.dock_visible(s, cx) =>
+            {
                 Some(command_bar::files_needs_ssh())
             }
             "a-term-scheme" => term_settings::scheme_locked(),
@@ -17260,8 +17266,13 @@ pub(crate) mod hosts_ui_tests {
         cx.run_until_parked();
         let width =
             |cx: &mut VisualTestContext| ws.update_in(cx, |ws, window, _| ws.sidebar_w(window));
+        // Above the arrow in its middle.
+        let edge = |cx: &mut VisualTestContext| {
+            let b = cx.debug_bounds("side-handle-sessions").expect("edge");
+            gpui::point(b.center().x, b.top() + px(100.0))
+        };
         let drag = |cx: &mut VisualTestContext, by: f32| {
-            let from = cx.debug_bounds("sidebar-edge").expect("edge").center();
+            let from = edge(cx);
             let to = from + gpui::point(px(by), px(0.0));
             cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
             for f in [0.2, 0.6, 1.0] {
@@ -17269,10 +17280,10 @@ pub(crate) mod hosts_ui_tests {
                 cx.simulate_mouse_move(at, MouseButton::Left, Modifiers::none());
                 cx.run_until_parked();
             }
-            assert!(ws.read_with(cx, |ws, _| ws.sidebar_drag));
+            assert!(ws.read_with(cx, |ws, _| ws.side_drag.is_some()));
             cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
             cx.run_until_parked();
-            assert!(!ws.read_with(cx, |ws, _| ws.sidebar_drag), "settled");
+            assert!(ws.read_with(cx, |ws, _| ws.side_drag.is_none()), "settled");
         };
         assert_eq!(width(cx), 260.0);
         drag(cx, 140.0);
@@ -17291,19 +17302,19 @@ pub(crate) mod hosts_ui_tests {
         });
         cx.run_until_parked();
         assert!(crate::app_settings::load().0.sidebar_right);
-        let edge = cx.debug_bounds("sidebar-edge").expect("edge").center();
-        assert!(edge.x > px(900.0), "{edge:?}");
+        let edge_at = edge(cx);
+        assert!(edge_at.x > px(900.0), "{edge_at:?}");
         drag(cx, -60.0);
         assert!((wide + 56.0..=wide + 66.0).contains(&width(cx)));
         // A double-click: the default again.
-        let edge = cx.debug_bounds("sidebar-edge").expect("edge").center();
+        let edge_at = edge(cx);
         cx.simulate_event(MouseDownEvent {
-            position: edge,
+            position: edge_at,
             button: MouseButton::Left,
             click_count: 2,
             ..Default::default()
         });
-        cx.simulate_mouse_up(edge, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(edge_at, MouseButton::Left, Modifiers::none());
         cx.run_until_parked();
         assert_eq!(width(cx), 260.0);
         assert_eq!(crate::app_settings::load().0.sidebar_width, None);
@@ -17372,7 +17383,9 @@ pub(crate) mod hosts_ui_tests {
             assert!(ws.tree.shift.max > 30.0);
         });
         // Wide enough: nothing to scroll sideways, and the names are back at their place.
-        ws.update(cx, |ws, cx| ws.set_sidebar_width(Some(720.0), cx));
+        ws.update(cx, |ws, cx| {
+            ws.set_side_width(side_handle::Panel::Sessions, Some(720.0), cx)
+        });
         cx.run_until_parked();
         assert!(cx.debug_bounds("tree-shift").is_none());
         ws.read_with(cx, |ws, _| {

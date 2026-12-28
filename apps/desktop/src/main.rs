@@ -190,6 +190,8 @@ actions!(
         FoldSshConfig,
         WidenSidebar,
         NarrowSidebar,
+        WidenFiles,
+        NarrowFiles,
         SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,

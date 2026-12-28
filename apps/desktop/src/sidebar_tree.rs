@@ -1350,6 +1350,7 @@ impl Workspace {
             .is_some_and(|t| t.valid || t.hint.is_some());
         div()
             .id("session-tree")
+            .debug_selector(|| "session-tree".into())
             .flex_1()
             .min_h_0()
             .track_focus(&self.tree.focus)
