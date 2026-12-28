@@ -1031,6 +1031,21 @@ fn kind_blurb(k: Kind) -> &'static str {
     }
 }
 
+/// Why this computer can't open sessions of type `k`: said when the type is picked, not only at Connect.
+fn kind_unavailable(k: Kind, windows: bool) -> Option<&'static str> {
+    (k == Kind::Mosh && windows).then(|| connect::mosh_install_hint(connect::Os::Windows))
+}
+
+/// The entry the editor checks with mosh's rules. Windows never starts mosh, and its key paths hold backslashes, which
+/// mosh's `--ssh` can't: there the key file is left out of the check, so the session can be saved for another computer.
+fn mosh_checked(e: &Entry, windows: bool) -> Entry {
+    let mut e = e.clone();
+    if windows {
+        e.identity_file = None;
+    }
+    e
+}
+
 fn kind_name(k: Kind) -> &'static str {
     k.name()
 }
@@ -2728,7 +2743,7 @@ impl SessionEditor {
                 e.ssh = Default::default();
                 // The same checks mosh will apply when the tab opens (host, user, port, key path characters).
                 connect::mosh_command(
-                    &e,
+                    &mosh_checked(&e, cfg!(windows)),
                     std::path::Path::new("mosh"),
                     "ssh",
                     None,
@@ -7283,6 +7298,7 @@ impl Render for SessionEditor {
             tr!("Edit session · {name}", name = self.base.name)
         };
         let preview = self.preview(cx);
+        let unavailable = kind_unavailable(self.kind, cfg!(windows));
         let basic = match self.kind {
             Kind::Rdp | Kind::Vnc => self.desktop_basic(cx),
             Kind::Web => self.web_basic(cx),
@@ -7620,8 +7636,12 @@ impl Render for SessionEditor {
                                         .mx_5()
                                         .mt(px(6.0))
                                         .text_size(px(size::UI_SECONDARY))
-                                        .text_color(c(color::TEXT_TERTIARY))
-                                        .child(kind_blurb(self.kind)),
+                                        .text_color(c(if unavailable.is_some() {
+                                            color::WARN
+                                        } else {
+                                            color::TEXT_TERTIARY
+                                        }))
+                                        .child(unavailable.unwrap_or(kind_blurb(self.kind))),
                                 )
                                 // Basic settings: no inner panel (DES-007 §5.9), just the fields.
                                 .child(
@@ -10128,6 +10148,29 @@ mod env_custom_ui_tests {
                 assert_eq!(saved, port, "{kind:?}");
             }
         }
+    }
+
+    #[test]
+    fn mosh_says_at_once_that_windows_cant_open_it() {
+        let why = kind_unavailable(Kind::Mosh, true).expect("a reason");
+        assert!(why.contains("Windows") && why.contains("WSL"), "{why}");
+        assert_eq!(kind_unavailable(Kind::Mosh, false), None);
+        assert_eq!(kind_unavailable(Kind::Ssh, true), None);
+    }
+
+    /// A key picked on Windows has backslashes; "only letters, digits and /" kept the session from being saved.
+    #[test]
+    fn a_windows_key_path_doesnt_stop_a_mosh_session() {
+        let mut e = myxterm_sessions::entry("m", "192.0.2.9", Some("ops"), None);
+        e.kind = Kind::Mosh;
+        e.identity_file = Some(r"C:\Users\ops\.ssh\id_ed25519".into());
+        let check = |e: &Entry| {
+            connect::mosh_command(e, std::path::Path::new("mosh"), "ssh", None, &[]).is_ok()
+        };
+        assert!(check(&mosh_checked(&e, true)));
+        assert!(!check(&mosh_checked(&e, false)), "mosh would split it");
+        e.host = "-oProxyCommand=x".into();
+        assert!(!check(&mosh_checked(&e, true)), "the host is still checked");
     }
 
     fn vnc_editor<'a>(
