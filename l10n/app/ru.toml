@@ -11403,6 +11403,11 @@ tgt_few = "Удаляет {n} копии с вашими изменениями;
 tgt_many = "Удаляет {n} копий с вашими изменениями; это нельзя отменить"
 draft = "machine"
 
+[msg.5a32f0d2f5a0bb1e]
+src = "Fold or unfold Local"
+tgt = "Свернуть или развернуть «Локально»"
+draft = "machine"
+
 [msg.5a4da00f4b9808e8]
 ctx = "reconnect bar"
 src = "Reconnect"
@@ -11916,6 +11921,11 @@ draft = "machine"
 [msg.5f7188e2b865423e]
 src = "Press again: {discard}"
 tgt = "Нажмите ещё раз: {discard}"
+draft = "machine"
+
+[msg.5f7ccbf1d988c69b]
+src = "Fold or unfold ~/.ssh/config"
+tgt = "Свернуть или развернуть ~/.ssh/config"
 draft = "machine"
 
 [msg.5f7d2948512e3643]
@@ -20973,6 +20983,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Use this image"
 tgt = "Выбрать это изображение"
+draft = "machine"
+
+[msg.a8bc56e6dbdd7ae4]
+src = "Fold or unfold Favorites"
+tgt = "Свернуть или развернуть «Избранное»"
 draft = "machine"
 
 [msg.a8d3b20e80ef67d5]
