@@ -60,7 +60,7 @@ fn session(server: &TestServer, files_only: bool, env: Option<&str>) -> Entry {
 
 /// The person has met this host before, and those of earlier calls.
 fn known(server: &TestServer) {
-    let file = myxterm_ssh::default_known_hosts().expect("a home");
+    let file = crate::keys_view::known_hosts_path().expect("a home"); // The App Store edition has its own.
     std::fs::create_dir_all(file.parent().expect("a folder")).expect("made");
     let line = format!(
         "[127.0.0.1]:{} {}\n",
