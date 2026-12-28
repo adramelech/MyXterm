@@ -38,6 +38,15 @@ pub enum Lookup {
     Damaged { line: usize },
 }
 
+/// Let go at once at its end: Windows may take its time with the lock of a file that is only closed.
+struct WriteLock(std::fs::File);
+
+impl Drop for WriteLock {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
+    }
+}
+
 /// How long a writer waits for another one.
 const LOCK_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
 
@@ -294,7 +303,7 @@ impl PinStore {
     /// One writer at a time, from reading the file to replacing it, across windows and processes: a stale whole-file save
     /// would bring back a pin that another one just replaced. Held on a file beside it (Windows' locks would refuse
     /// readers of the pin file itself), and given up after [`LOCK_WAIT`] with an error, never written without.
-    fn lock(&self) -> std::io::Result<std::fs::File> {
+    fn lock(&self) -> std::io::Result<WriteLock> {
         if let Some(dir) = self.path.parent() {
             std::fs::create_dir_all(dir)?;
         }
@@ -306,7 +315,7 @@ impl PinStore {
         let until = std::time::Instant::now() + LOCK_WAIT;
         loop {
             match file.try_lock() {
-                Ok(()) => return Ok(file),
+                Ok(()) => return Ok(WriteLock(file)),
                 Err(std::fs::TryLockError::Error(e)) => return Err(e),
                 Err(std::fs::TryLockError::WouldBlock) if std::time::Instant::now() >= until => {
                     return Err(std::io::Error::other(

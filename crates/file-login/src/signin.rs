@@ -36,6 +36,7 @@ pub enum Ask {
     /// It isn't the one that was trusted. The login wasn't used, or (`before`) not any more.
     Changed {
         host: String,
+        port: u16,
         pinned: [u8; 32],
         presented: Box<CertInfo>,
         before: bool,
@@ -666,11 +667,13 @@ impl SignIn {
         Some(self.step(prod))
     }
 
-    /// Whether the open question is a changed certificate that may be replaced: the session's own server, where the user
-    /// decides about certificates. S3 can be sent on to another host, which has no pin of its own.
+    /// Whether the open question is a changed certificate that may be replaced: that of the session's own server, where
+    /// the user decides about certificates (S3 can be sent on to another host, which has no pin of its own), met by a new
+    /// connection. One that took another's place in the middle of a connection is seen anew first, as in [`Self::trust`].
     pub fn can_replace(&self) -> bool {
-        matches!(&self.asked, Some(Ask::Changed { host, .. })
-            if self.target.can_pin() && host.eq_ignore_ascii_case(&self.target.host_port().0))
+        let own = self.target.host_port();
+        matches!(&self.asked, Some(Ask::Changed { host, port, before: false, .. })
+            if self.target.can_pin() && host.eq_ignore_ascii_case(&own.0) && *port == own.1)
     }
 
     /// "Trust": pins the certificate the user read, and goes on. An existing pin is never replaced from here, nor is a
@@ -790,7 +793,7 @@ impl SignIn {
             return self.cancel(Some(Note::SessionChanged));
         }
         let before = self.worked;
-        let ftp_host = self.target.host_port().0;
+        let (ftp_host, ftp_port) = self.target.host_port();
         // The certificate and the bucket question are the two stops that the typed secret (or the yes to the saved one)
         // waits for.
         match stop {
@@ -814,13 +817,14 @@ impl SignIn {
                 self.ask(Ask::Bucket { why: Some(reason) })
             }
             Stop::Ftp(FtpStop::CertificateChanged { pinned, presented }) => {
-                self.changed(ftp_host, pinned, presented)
+                self.changed((ftp_host, ftp_port), pinned, presented)
             }
             Stop::S3(S3Stop::CertificateChanged {
                 host,
+                port,
                 pinned,
                 presented,
-            }) => self.changed(host, pinned, presented),
+            }) => self.changed((host, port), pinned, presented),
             Stop::Ftp(FtpStop::Refused { reason, stored })
             | Stop::S3(S3Stop::Refused { reason, stored }) => {
                 self.forget_login();
@@ -844,10 +848,16 @@ impl SignIn {
         }
     }
 
-    fn changed(&mut self, host: String, pinned: [u8; 32], presented: Box<CertInfo>) -> Step {
+    fn changed(
+        &mut self,
+        (host, port): (String, u16),
+        pinned: [u8; 32],
+        presented: Box<CertInfo>,
+    ) -> Step {
         self.forget_login();
         self.ask(Ask::Changed {
             host,
+            port,
             pinned,
             presented,
             before: self.worked,
@@ -970,6 +980,7 @@ mod tests {
         match e.kind {
             Kind::S3 => Stop::S3(S3Stop::CertificateChanged {
                 host: "files.example".into(),
+                port: 443,
                 pinned,
                 presented,
             }),
@@ -1563,6 +1574,7 @@ mod tests {
                 s.stopped(changed(&e)),
                 Step::Ask(Ask::Changed { before: true, .. })
             ));
+            assert!(!s.can_replace());
         }
     }
 
@@ -1581,17 +1593,22 @@ mod tests {
             assert!(!s.can_replace());
         }
         let [_, mut e] = entries();
-        for addressing in [S3Addressing::Path, S3Addressing::VirtualHost] {
+        for (addressing, host, port) in [
+            (S3Addressing::Path, "other.example", 443),
+            (S3Addressing::Path, "files.example", 8443),
+            (S3Addressing::VirtualHost, "files.example", 443),
+        ] {
             e.s3.addressing = addressing;
             let mut s = signin(&e, dir.path());
             s.begin(false);
             s.typed(typed(), false);
             s.stopped(Stop::S3(S3Stop::CertificateChanged {
-                host: "other.example".into(),
+                host: host.into(),
+                port,
                 pinned: [1; 32],
                 presented: info(),
             }));
-            assert!(!s.can_replace());
+            assert!(!s.can_replace(), "{addressing:?} {host}:{port}");
         }
     }
 

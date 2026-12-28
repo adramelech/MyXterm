@@ -2775,6 +2775,8 @@ impl RdpView {
             .pressed_through
             .is_some_and(|t| now.saturating_duration_since(t) < crate::auth_card::TYPE_AHEAD_GRACE)
         {
+            // Pressed again and again: each press is still the same answer.
+            self.pressed_through = Some(now);
             return;
         }
         self.pressed_through = None;

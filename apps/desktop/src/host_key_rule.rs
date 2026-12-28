@@ -51,7 +51,7 @@ fn ssh_hosts(e: &Entry, out: &mut HashSet<(String, u16)>) {
 fn certificate_hosts(e: &Entry, out: &mut HashSet<(String, u16)>) {
     match e.kind {
         Kind::Rdp => {}
-        // The pin's own host and port, as the sign-in makes them.
+        // The pin's own host and port, as the sign-in makes them. A session it can't use signs in nowhere, so it has none.
         Kind::Ftp | Kind::S3 => {
             if let Ok(t) = myxterm_file_login::Target::of(e) {
                 let (host, port) = t.host_port();

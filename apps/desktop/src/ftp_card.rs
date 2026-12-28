@@ -698,6 +698,8 @@ impl CommanderView {
                 now.saturating_duration_since(t) < crate::auth_card::TYPE_AHEAD_GRACE
             })
         {
+            // Pressed again and again: each press is still the same answer.
+            f.pressed_through = Some(now);
             return;
         }
         let prod = self.is_prod();
@@ -1208,12 +1210,20 @@ impl CommanderView {
                             )
                             .child(RdpView::cert_lines(&presented))
                             .child(note(
-                                tr!(
+                                if before && t.can_pin() {
+                                    tr!(
+                                        safety,
+                                        "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
+                                    )
+                                    .into()
+                                } else {
+                                    tr!(
                                     safety,
                                     "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again.",
                                     line = t.pin_line(),
                                     file = file
-                                ),
+                                )
+                                },
                                 color::TEXT_TERTIARY,
                             ))
                             .child(row().child(no(
