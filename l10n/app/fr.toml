@@ -15353,6 +15353,11 @@ src = "connected to {ip} · host key {key}"
 tgt = "connecté à {ip} · clé d’hôte {key}"
 draft = "machine"
 
+[msg.79f1a1523ea2bc8b]
+src = "MyXterm's X server wasn't started, so remote windows can't open."
+tgt = "Le serveur X de MyXterm n’a pas été démarré, les fenêtres distantes ne peuvent donc pas s’ouvrir."
+draft = "machine"
+
 [msg.79f97227db0766fd]
 src = "The connection broke before the answer: look at the list before you try again."
 tgt = "La connexion s’est coupée avant la réponse : regardez la liste avant de réessayer."
@@ -16681,6 +16686,11 @@ draft = "machine"
 [msg.84dd3a5e375e9c09]
 src = "The key in the settings file can’t be read. Choose one."
 tgt = "La touche du fichier de paramètres est illisible. Choisissez-en une."
+draft = "machine"
+
+[msg.84e4a4df33822f3b]
+src = "A program on the server asked for this computer's display. On PROD that is refused until you type here."
+tgt = "Un programme du serveur a demandé l’affichage de cet ordinateur. En PROD, c’est refusé tant que vous n’avez rien tapé ici."
 draft = "machine"
 
 [msg.84f4b2588441a01f]

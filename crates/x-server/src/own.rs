@@ -37,10 +37,6 @@ pub const SERVERS: usize = 8;
 const STOPPED: &str = "MyXterm's X server stopped and its windows are closed; the terminal goes on. Reconnect the tab to use X11 again.";
 
 const OVER: &str = "the connection ended";
-/// The two lines with a button, both only in PROD.
-const EARLY: &str = "A program of the sign-in asked for this computer's X display before you typed anything. On PROD it was refused.";
-const NOT_STARTED: &str = "MyXterm's X server wasn't started, so remote windows can't open.";
-
 static RUNNING: Semaphore = Semaphore::const_new(SERVERS);
 
 /// Every [`Own`] of the process, for [`end_all`].
@@ -98,12 +94,34 @@ pub trait Launcher: Send + Sync {
 
 pub type Answer = Pin<Box<dyn Future<Output = bool> + Send>>;
 
+/// PROD: why the server doesn't run although a program asked for it. Each is one line in the tab with the button.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NotStarted {
+    /// Before [`Own::person_typed`]. The program may come from the sign-in, a snippet or the session's own command, and nobody
+    /// knows whether it wants a window: the line says neither.
+    Early,
+    /// The person said no, or nobody answered.
+    No,
+}
+
+impl NotStarted {
+    /// In English; the app has it in its languages.
+    pub fn text(self) -> &'static str {
+        match self {
+            NotStarted::Early => {
+                "A program on the server asked for this computer's display. On PROD that is refused until you type here."
+            }
+            NotStarted::No => "MyXterm's X server wasn't started, so remote windows can't open.",
+        }
+    }
+}
+
 /// PROD: the start needs a person.
 pub struct Ask {
     /// The card in the tab.
     pub card: Box<dyn Fn() -> Answer + Send + Sync>,
     /// One line for the tab with a button that calls [`Own::start_by_hand`].
-    pub offer: Box<dyn Fn(String) + Send + Sync>,
+    pub offer: Box<dyn Fn(NotStarted) + Send + Sync>,
 }
 
 /// Where an [`Own`] asks and speaks.
@@ -155,7 +173,7 @@ pub struct Own {
     over: AtomicBool,
     /// The person used the terminal of this connection.
     typed: AtomicBool,
-    /// [`EARLY`] was said.
+    /// [`NotStarted::Early`] was said.
     early: AtomicBool,
     running: watch::Sender<bool>,
 }
@@ -273,7 +291,7 @@ impl Own {
                 && !self.has_typed()
             {
                 if !self.early.swap(true, Ordering::SeqCst) {
-                    (ask.offer)(EARLY.into());
+                    (ask.offer)(NotStarted::Early);
                 }
                 return Err(HandInError::Gone);
             }
@@ -304,7 +322,7 @@ impl Own {
                 if let Some(ask) = &self.pane.ask
                     && !self.over.load(Ordering::SeqCst)
                 {
-                    (ask.offer)(NOT_STARTED.into());
+                    (ask.offer)(NotStarted::No);
                 }
                 State::No
             }

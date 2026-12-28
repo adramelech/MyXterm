@@ -141,8 +141,9 @@ fn remote_windows_open_type_paste_copy_and_close() {
                     shown_cards.fetch_add(1, Ordering::SeqCst);
                     Box::pin(async { true })
                 }),
-                offer: Box::new(move |text| {
-                    let (level, action) = (NoteLevel::Info, Some(NoteAction::StartXServer));
+                offer: Box::new(move |why| {
+                    let (level, action) = (NoteLevel::Info, Some(NoteAction::StartXServer(why)));
+                    let text = why.text().into();
                     let note = Note {
                         level,
                         text,
@@ -223,16 +224,21 @@ fn remote_windows_open_type_paste_copy_and_close() {
 
     let how = ["-u8", "-T", "log of web01", "-e", "/bin/cat"];
     let mut term = run("xterm", &how);
-    let _clock = run("xclock", &["-geometry", "160x160-20+20"]);
     let mut tab = None;
-    until(&mut cx, "a tab with two windows", |cx| {
-        let ws = w.read(cx).expect("workspace");
-        tab = ws.tabs.iter().enumerate().find_map(|(i, t)| match t {
-            Tab::Remote(v) => Some((i, v.clone())),
-            _ => None,
-        });
-        tab.as_ref().is_some_and(|(_, v)| v.read(cx).state().2 == 2)
-    });
+    let mut windows = |cx: &mut HeadlessAppContext, what: &str, n| {
+        until(cx, what, |cx| {
+            let ws = w.read(cx).expect("workspace");
+            tab = ws.tabs.iter().enumerate().find_map(|(i, t)| match t {
+                Tab::Remote(v) => Some((i, v.clone())),
+                _ => None,
+            });
+            tab.as_ref().is_some_and(|(_, v)| v.read(cx).state().2 == n)
+        })
+    };
+    // One after the other: started together, either window can be the last one.
+    windows(&mut cx, "a tab with the terminal", 1);
+    let _clock = run("xclock", &["-geometry", "160x160-20+20"]);
+    windows(&mut cx, "a tab with two windows", 2);
     let (i, tab) = tab.expect("a tab");
     let state = |cx: &mut HeadlessAppContext| cx.update(|cx| tab.read(cx).state());
     assert_eq!(

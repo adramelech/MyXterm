@@ -558,7 +558,7 @@ pub enum NoteAction {
     Reconnect,
     /// PROD: MyXterm's own X server wasn't started (SSH-018): bring up its card
     /// ([`crate::own_x::XServerSeat::start`]).
-    StartXServer,
+    StartXServer(myxterm_x_server::NotStarted),
 }
 
 /// A non-blocking line for the pane (dismissible). Never contains a secret.

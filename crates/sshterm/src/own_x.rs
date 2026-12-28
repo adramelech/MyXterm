@@ -155,9 +155,10 @@ pub(crate) fn forwarding(
                     }
                 }) as Answer
             }),
-            offer: Box::new(move |line| {
+            offer: Box::new(move |why| {
                 if let Some(b) = offers.upgrade() {
-                    b.note_with(NoteLevel::Info, line, Some(NoteAction::StartXServer));
+                    let action = Some(NoteAction::StartXServer(why));
+                    b.note_with(NoteLevel::Info, why.text(), action);
                 }
             }),
         }),

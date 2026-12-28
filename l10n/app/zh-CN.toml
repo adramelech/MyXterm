@@ -15037,6 +15037,11 @@ src = "connected to {ip} · host key {key}"
 tgt = "已连接到 {ip} · 主机密钥 {key}"
 draft = "machine"
 
+[msg.79f1a1523ea2bc8b]
+src = "MyXterm's X server wasn't started, so remote windows can't open."
+tgt = "MyXterm 的 X 服务器未启动，因此无法打开远程窗口。"
+draft = "machine"
+
 [msg.79f97227db0766fd]
 src = "The connection broke before the answer: look at the list before you try again."
 tgt = "连接在收到回答前中断：重试之前请先查看列表。"
@@ -16343,6 +16348,11 @@ draft = "machine"
 [msg.84dd3a5e375e9c09]
 src = "The key in the settings file can’t be read. Choose one."
 tgt = "无法读取设置文件中的按键。请选择一个。"
+draft = "machine"
+
+[msg.84e4a4df33822f3b]
+src = "A program on the server asked for this computer's display. On PROD that is refused until you type here."
+tgt = "服务器上的程序请求使用此计算机的显示。在 PROD 上，您在此处输入之前会被拒绝。"
 draft = "machine"
 
 [msg.84f4b2588441a01f]

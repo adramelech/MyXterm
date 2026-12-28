@@ -120,7 +120,7 @@ struct Set {
     fake: Arc<Fake>,
     said: Arc<Mutex<Vec<String>>>,
     /// The lines with a button.
-    offers: Arc<Mutex<Vec<String>>>,
+    offers: Arc<Mutex<Vec<NotStarted>>>,
     cards: Arc<AtomicUsize>,
     /// The next card's answer.
     yes: Arc<AtomicBool>,
@@ -142,7 +142,7 @@ fn untouched(kind: Kind, ask: Option<bool>) -> Set {
     });
     let said: Arc<Mutex<Vec<String>>> = Arc::default();
     let to = said.clone();
-    let offers: Arc<Mutex<Vec<String>>> = Arc::default();
+    let offers: Arc<Mutex<Vec<NotStarted>>> = Arc::default();
     let cards: Arc<AtomicUsize> = Arc::default();
     let yes = Arc::new(AtomicBool::new(ask == Some(true)));
     let (offered, shown, answer) = (offers.clone(), cards.clone(), yes.clone());
@@ -253,7 +253,7 @@ async fn in_prod_a_program_before_the_first_key_is_refused_and_nothing_is_final(
     assert_eq!((s.cards.load(Ordering::SeqCst), s.counts()), (0, (0, 0)));
     let lines = || (s.offers.lock().unwrap().len(), s.said.lock().unwrap().len());
     assert_eq!(lines(), (1, 0), "one line per connection");
-    assert!(s.offers.lock().unwrap()[0].contains("before you typed anything"));
+    assert_eq!(*s.offers.lock().unwrap(), [NotStarted::Early]);
     s.own.person_typed();
     assert_eq!(s.program(REMOTE).await.0, Some(1));
     assert_eq!((s.cards.load(Ordering::SeqCst), s.counts()), (1, (1, 0)));
@@ -278,7 +278,8 @@ async fn a_no_is_undone_by_the_line_and_never_by_itself() {
     }
     assert_eq!((cards(), s.offers.lock().unwrap().len()), (1, 1));
     assert!(!s.own.start_by_hand().await, "the button only asks");
-    assert_eq!((cards(), s.offers.lock().unwrap().len()), (2, 2));
+    assert_eq!(cards(), 2);
+    assert_eq!(*s.offers.lock().unwrap(), [NotStarted::No; 2]);
     assert_eq!(s.program(REMOTE).await.0, Some(0));
     assert_eq!((cards(), s.counts()), (2, (0, 0)));
     s.yes.store(true, Ordering::SeqCst);

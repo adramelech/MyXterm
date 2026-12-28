@@ -15020,6 +15020,11 @@ kind = "plain"
 src = "connected to {ip} · host key {key}"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.79f1a1523ea2bc8b]
+kind = "plain"
+src = "MyXterm's X server wasn't started, so remote windows can't open."
+files = ["apps/desktop/src/x_seat.rs"]
+
 [msg.79f97227db0766fd]
 kind = "plain"
 src = "The connection broke before the answer: look at the list before you try again."
@@ -16328,6 +16333,11 @@ files = ["apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 src = "The key in the settings file can’t be read. Choose one."
 files = ["apps/desktop/src/drop_terminal.rs"]
+
+[msg.84e4a4df33822f3b]
+kind = "plain"
+src = "A program on the server asked for this computer's display. On PROD that is refused until you type here."
+files = ["apps/desktop/src/x_seat.rs"]
 
 [msg.84f4b2588441a01f]
 kind = "plain"

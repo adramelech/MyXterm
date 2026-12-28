@@ -4033,7 +4033,7 @@ impl myxterm_x_server::Launcher for NoStart {
 #[test]
 fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
     use myxterm_ssh::X11Mode;
-    use myxterm_x_server::Mode;
+    use myxterm_x_server::{Mode, NotStarted};
     let key = ed25519(35);
     struct Case {
         mode: X11Mode,
@@ -4130,12 +4130,12 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
             // What a sign-in script starts, before anybody typed: refused with one line and no card.
             program();
             program();
-            let early = |n: &String| n.contains("before you typed anything");
+            let early = |n: &String| *n == NotStarted::Early.text();
             wait_for("the line", || log.notes().iter().any(early));
             assert_eq!(log.notes().iter().filter(|n| early(n)).count(), 1);
             assert_eq!(
                 *log.actions.lock().unwrap(),
-                [myxterm_sshterm::NoteAction::StartXServer]
+                [myxterm_sshterm::NoteAction::StartXServer(NotStarted::Early)]
             );
             assert!(log.cards().is_empty() && launcher.started.lock().unwrap().is_empty());
         }
@@ -4164,7 +4164,12 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
         let last = log.actions.lock().unwrap().last().copied();
         assert_eq!(
             last,
-            c.prod.then_some(myxterm_sshterm::NoteAction::StartXServer)
+            c.prod
+                .then_some(myxterm_sshterm::NoteAction::StartXServer(if refused {
+                    NotStarted::No
+                } else {
+                    NotStarted::Early
+                }))
         );
     }
 

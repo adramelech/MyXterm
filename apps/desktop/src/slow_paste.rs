@@ -224,7 +224,7 @@ impl TerminalView {
         }
         let text: SharedString = text.into();
         let stop = |_: &gpui::MouseDownEvent, _: &mut Window, cx: &mut App| cx.stop_propagation();
-        let button = |id, label| {
+        let button = |id: &'static str, label| {
             crate::workspace::focusable_flat(Self::strip_button(id, label))
                 .debug_selector(move || id.into())
                 .flex_none()

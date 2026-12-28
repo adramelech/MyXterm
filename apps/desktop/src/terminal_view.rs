@@ -1170,7 +1170,12 @@ pub(crate) fn prod_ctrl_note(paste: bool) -> StripNote {
 const MAX_NOTES: usize = 4;
 
 /// Adds a note: an identical one isn't repeated, and the oldest goes beyond [`MAX_NOTES`].
-fn push_note(notes: &mut Vec<Note>, n: Note) {
+fn push_note(notes: &mut Vec<Note>, mut n: Note) {
+    // One such line at most: the new one says what is true now.
+    if let Some(NoteAction::StartXServer(why)) = n.action {
+        n.text = x_seat::line(why).into();
+        notes.retain(|n| !x_seat::offers(n));
+    }
     if notes.contains(&n) {
         return;
     }
@@ -5414,7 +5419,7 @@ impl TerminalView {
             cx.emit(TerminalEvent::ReconnectLive);
             return;
         }
-        if n.action == Some(NoteAction::StartXServer) {
+        if x_seat::offers(n) {
             return self.start_x_server(&StartXServer, window, cx);
         }
         let Some(NoteAction::StartXQuartz) = n.action else {
@@ -5473,8 +5478,23 @@ impl TerminalView {
             return None;
         }
         let mut col = div().flex().flex_col().flex_none();
+        // Each button's id has its line's number: with one id for two buttons GPUI takes the lower one's click away.
         for (i, n) in self.notes.iter().enumerate() {
             let warn = n.level == NoteLevel::Warn;
+            let button = match n.action {
+                Some(NoteAction::Reconnect) => Some((
+                    "note-reconnect",
+                    myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
+                )),
+                Some(NoteAction::StartXServer(_)) => Some((
+                    "note-start-x-server",
+                    myxterm_l10n::tr!(button, "Start the X server"),
+                )),
+                Some(NoteAction::StartXQuartz) => {
+                    Some(("note-start-xquartz", myxterm_l10n::tr!("Start XQuartz")))
+                }
+                _ => None,
+            };
             col = col.child(
                 div()
                     .h(px(28.0))
@@ -5514,40 +5534,14 @@ impl TerminalView {
                             .tooltip(crate::files_panel::tip(n.text.clone(), &[]))
                             .child(n.text.clone()),
                     )
-                    .when(n.action == Some(NoteAction::Reconnect), |d| {
+                    .when_some(button, |d, (id, label)| {
                         d.child(
-                            crate::workspace::focusable_flat(Self::strip_button(
-                                "note-reconnect",
-                                myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
-                            ))
-                            .flex_none()
-                            .on_click(cx.listener(
-                                move |this, _, window, cx| this.note_action(i, window, cx),
-                            )),
-                        )
-                    })
-                    .when(n.action == Some(NoteAction::StartXServer), |d| {
-                        d.child(
-                            crate::workspace::focusable_flat(Self::strip_button(
-                                "note-start-x-server",
-                                myxterm_l10n::tr!(button, "Start the X server"),
-                            ))
-                            .flex_none()
-                            .on_click(cx.listener(
-                                move |this, _, window, cx| this.note_action(i, window, cx),
-                            )),
-                        )
-                    })
-                    .when(n.action == Some(NoteAction::StartXQuartz), |d| {
-                        d.child(
-                            crate::workspace::focusable_flat(Self::strip_button(
-                                "note-start-xquartz",
-                                myxterm_l10n::tr!("Start XQuartz"),
-                            ))
-                            .flex_none()
-                            .on_click(cx.listener(
-                                move |this, _, window, cx| this.note_action(i, window, cx),
-                            )),
+                            crate::workspace::focusable_flat(Self::strip_button((id, i), label))
+                                .debug_selector(move || format!("{id}-{i}"))
+                                .flex_none()
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.note_action(i, window, cx)
+                                })),
                         )
                     })
                     .child(
@@ -7020,7 +7014,10 @@ impl TerminalView {
     }
 
     /// A small bordered button in the identity strip.
-    fn strip_button(id: &'static str, label: &'static str) -> gpui::Stateful<gpui::Div> {
+    fn strip_button(
+        id: impl Into<gpui::ElementId>,
+        label: &'static str,
+    ) -> gpui::Stateful<gpui::Div> {
         div()
             .id(id)
             .h(px(18.0))
@@ -11485,6 +11482,72 @@ mod type_ahead_tests {
         cx.update(|window, cx| term.update(cx, |t, cx| t.paste(&Paste, window, cx)));
         settle(cx);
         assert!(wire.text().contains("xclock") && own.has_typed(), "a paste");
+    }
+
+    fn refused(why: myxterm_x_server::NotStarted) -> Request {
+        Request::Note(Note {
+            level: NoteLevel::Info,
+            text: why.text().into(),
+            action: Some(NoteAction::StartXServer(why)),
+        })
+    }
+
+    /// Every refusal brings the line with "Start the X server", and there is only ever one of it.
+    #[gpui::test]
+    fn a_new_refusal_replaces_the_line_of_the_last_one(cx: &mut TestAppContext) {
+        use myxterm_x_server::NotStarted::{Early, No};
+        let (term, _wire, tx, cx) = pane(cx);
+        let _own = x_server_of(&term, cx);
+        tx.try_send(connected()).expect("queue");
+        term.update(cx, |t, cx| t.add_note(NoteLevel::Warn, "other".into(), cx));
+        for why in [Early, No, No] {
+            tx.try_send(refused(why)).expect("queue");
+            settle(cx);
+            // Without a translation the app's line is the engine's.
+            assert_eq!(notes(&term, cx), ["other", why.text()]);
+        }
+        assert!(cx.debug_bounds("note-start-x-server-0").is_none());
+        let b = cx
+            .debug_bounds("note-start-x-server-1")
+            .expect("the button");
+        cx.simulate_click(b.center(), Modifiers::none());
+        assert_eq!(notes(&term, cx), ["other"], "pressed");
+    }
+
+    /// Two lines with the same button: a click reaches the one under the pointer. Both had one id, and GPUI gave the click of
+    /// the lower one to nobody.
+    #[gpui::test]
+    fn the_lower_of_two_equal_buttons_works(cx: &mut TestAppContext) {
+        let (term, _wire, tx, cx) = pane(cx);
+        tx.try_send(connected()).expect("queue");
+        for text in ["one", "two"] {
+            let (level, action) = (NoteLevel::Warn, Some(NoteAction::Reconnect));
+            let text = text.into();
+            let note = Note {
+                level,
+                text,
+                action,
+            };
+            tx.try_send(Request::Note(note)).expect("queue");
+        }
+        settle(cx);
+        let pressed = std::rc::Rc::new(std::cell::Cell::new(0));
+        let count = pressed.clone();
+        let _sub = cx.update(|_, cx| {
+            cx.subscribe(&term, move |_, ev: &TerminalEvent, _| {
+                if matches!(ev, TerminalEvent::ReconnectLive) {
+                    count.set(count.get() + 1);
+                }
+            })
+        });
+        for (n, button) in ["note-reconnect-1", "note-reconnect-0"]
+            .into_iter()
+            .enumerate()
+        {
+            let b = cx.debug_bounds(button).expect("the button");
+            cx.simulate_click(b.center(), Modifiers::none());
+            assert_eq!(pressed.get(), n + 1, "{button}");
+        }
     }
 
     /// A paste that waits on its card counts when it is sent, and only if it is the person's own.

@@ -2,12 +2,28 @@
 //! the terminal, offers to start it, and shows quietly that it runs.
 
 use super::*;
-use myxterm_l10n::trn;
+use myxterm_l10n::{tr, trn};
 use myxterm_sshterm::own_x::XServerSeat;
+use myxterm_x_server::NotStarted;
 
 pub(super) struct XHere {
     seat: XServerSeat,
     _changes: Task<()>,
+}
+
+/// The line with "Start the X server".
+pub(super) fn offers(n: &Note) -> bool {
+    matches!(n.action, Some(NoteAction::StartXServer(_)))
+}
+
+/// The line in the language of the app; the engine has it in English ([`NotStarted::text`]).
+pub(super) fn line(why: NotStarted) -> &'static str {
+    match why {
+        NotStarted::Early => tr!(
+            "A program on the server asked for this computer's display. On PROD that is refused until you type here."
+        ),
+        NotStarted::No => tr!("MyXterm's X server wasn't started, so remote windows can't open."),
+    }
 }
 
 impl TerminalView {
@@ -21,7 +37,7 @@ impl TerminalView {
                 let done = this.update(cx, |v, cx| {
                     // It runs, or never will again: nothing to start.
                     if runs || !more {
-                        (v.notes).retain(|n| n.action != Some(NoteAction::StartXServer));
+                        v.notes.retain(|n| !offers(n));
                     }
                     cx.notify();
                 });
@@ -55,8 +71,7 @@ impl TerminalView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.notes
-            .retain(|n| n.action != Some(NoteAction::StartXServer));
+        self.notes.retain(|n| !offers(n));
         window.focus(&self.focus, cx);
         if let Some(x) = &self.x_server {
             x.seat.start();

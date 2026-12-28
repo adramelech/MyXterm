@@ -30,8 +30,8 @@ pub use check::{Mode, mode_is_right, verify_mode};
 pub use gate::{Gate, LIVE, PENDING};
 pub use mark::{MARK_UNITS, Mark};
 pub use own::{
-    ASK_TIME, Answer, Ask, Launch, Launched, Launcher, Own, Pane, Process, READY_TIME, SERVERS,
-    Sockets, end_all,
+    ASK_TIME, Answer, Ask, Launch, Launched, Launcher, NotStarted, Own, Pane, Process, READY_TIME,
+    SERVERS, Sockets, end_all,
 };
 pub use sock::{Near, Socket, checked_pair};
 #[cfg(unix)]
