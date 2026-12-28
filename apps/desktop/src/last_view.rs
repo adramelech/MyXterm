@@ -162,19 +162,17 @@ impl Workspace {
         if self.last.noted.get(&view.entity_id()) == Some(&(attempt, how)) {
             return;
         }
-        let Some(id) = self.tab_of_view(view).and_then(|i| match &self.tabs[i] {
-            Tab::Terminal(t) => {
-                (t.panes.iter().find(|p| p.view == *view)).and_then(|p| p.session.clone())
-            }
-            _ => None,
-        }) else {
+        let Some(id) = self.session_of_pane(view).flatten() else {
             return;
         };
         self.last.noted.insert(view.entity_id(), (attempt, how));
+        let (tabs, files) = (&self.tabs, &self.ssh_files);
         self.last.noted.retain(|v, _| {
-            *v == view.entity_id() || self.tabs.iter().any(|t| {
-            matches!(t, Tab::Terminal(t) if t.panes.iter().any(|p| p.view.entity_id() == *v))
-        })
+            *v == view.entity_id()
+                || files.values().any(|c| c.pane.entity_id() == *v)
+                || tabs.iter().any(|t| {
+                    matches!(t, Tab::Terminal(t) if t.panes.iter().any(|p| p.view.entity_id() == *v))
+                })
         });
         self.note_last(&id, how, cx);
     }

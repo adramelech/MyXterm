@@ -258,6 +258,7 @@ actions!(
         OpenSshKeys,
         RunOnHosts,
         OpenCommander,
+        OpenFilesOnly,
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
@@ -394,10 +395,16 @@ pub(crate) fn app_menu(store: bool) -> Vec<MenuItem> {
             SystemMenuType::Services,
         )),
         Some(MenuItem::separator()),
-        store.then(|| MenuItem::action(tr!("Hide MyXterm"), HideApp)),
-        store.then(|| MenuItem::action(tr!("Hide Others"), HideOthers)),
-        store.then(|| MenuItem::action(tr!(ctx = "app menu", "Show All"), ShowAll)),
-        store.then(MenuItem::separator),
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "Hide MyXterm"),
+            HideApp,
+        )),
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "Hide Others"),
+            HideOthers,
+        )),
+        Some(MenuItem::action(tr!(ctx = "app menu", "Show All"), ShowAll)),
+        Some(MenuItem::separator()),
         Some(MenuItem::action(tr!("Quit MyXterm"), Quit)),
     ]
     .into_iter()
@@ -759,16 +766,10 @@ fn main() {
             keybinds::bind(cx);
             reveal::watch_keys(cx);
             menus(cx);
-            #[cfg(feature = "mac-app-store")]
-            {
-                cx.on_action(|_: &HideApp, cx| cx.hide());
-                cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
-                cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
-                cx.bind_keys([
-                    gpui::KeyBinding::new("cmd-h", HideApp, None),
-                    gpui::KeyBinding::new("alt-cmd-h", HideOthers, None),
-                ]);
-            }
+            // The app menu's, on macOS only; without a window in front, too.
+            cx.on_action(|_: &HideApp, cx| cx.hide());
+            cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
+            cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
             // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
             cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
             // One main window: closing it (after the live-session guard) quits, on every OS.
@@ -1066,6 +1067,25 @@ mod tests {
                         "{typed} in the terminal: {t:?}"
                     );
                 }
+            }
+        }
+    }
+
+    /// APP-125: only the Mac App Store edition could be hidden.
+    #[test]
+    fn every_edition_hides_like_a_mac_app() {
+        for store in [false, true] {
+            let names: Vec<String> = (super::app_menu(store).iter())
+                .filter_map(|m| match m {
+                    gpui::MenuItem::Action { action, .. } => Some(action.name().to_string()),
+                    _ => None,
+                })
+                .collect();
+            for want in ["::HideApp", "::HideOthers", "::ShowAll", "::Quit"] {
+                assert!(
+                    names.iter().any(|n| n.ends_with(want)),
+                    "{want} in {names:?}"
+                );
             }
         }
     }

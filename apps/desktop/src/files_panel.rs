@@ -214,6 +214,8 @@ pub struct FilesPanel {
     list_focus: FocusHandle,
     path_field: Option<Field>,
     new_folder: Option<Field>,
+    /// A files-only tab shows this panel's SCP mode in place of its list, without the frame of the dock (SFTP-110).
+    in_commander: bool,
     /// SCP mode (SFTP-002): the typed path on the device (a file to download, or the folder to upload into).
     scp_field: Option<Field>,
     /// Names of the bound host: the session's host and what `hostname` prints there (OSC 7 matching, SFTP-003).
@@ -805,6 +807,7 @@ impl FilesPanel {
             list_focus: cx.focus_handle(),
             path_field: None,
             new_folder: None,
+            in_commander: false,
             scp_field: None,
             bound_hosts: vec![target.host.clone()],
             target_host: target.host.clone(),
@@ -852,6 +855,23 @@ impl FilesPanel {
         }
         panel.sync_state(cx);
         panel
+    }
+
+    /// The SCP mode of a files-only tab: the Commander around it has the header, the questions and the transfers.
+    pub(crate) fn for_commander(
+        fc: Entity<FileConn>,
+        target: &SshTarget,
+        cx: &mut Context<Self>,
+    ) -> FilesPanel {
+        FilesPanel {
+            in_commander: true,
+            ..FilesPanel::new(fc, target, cx)
+        }
+    }
+
+    /// The path field of SCP mode.
+    pub(crate) fn scp_focus(&self) -> Option<FocusHandle> {
+        self.scp_field.as_ref().map(|f| f.focus.clone())
     }
 
     /// Re-reads the connection's state; a connection that just became ready lists its start folder.
@@ -4179,7 +4199,9 @@ impl FilesPanel {
         field_focused: bool,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
-        let ask = self.fc.read(cx).in_place.shown().cloned();
+        let ask = (self.fc.read(cx).in_place.shown())
+            .filter(|_| !self.in_commander)
+            .cloned();
         let waiting = self.fc.read(cx).in_place.len();
         let mut d = Self::state_message(
             "info",
@@ -4196,9 +4218,18 @@ impl FilesPanel {
                         .into(),
                     false,
                 ),
-                (tr!("The terminal is not affected.").into(), false),
+                (
+                    match self.in_commander {
+                        true => String::new(),
+                        false => tr!("The terminal is not affected.").into(),
+                    },
+                    false,
+                ),
                 (reason.to_string(), true),
-            ],
+            ]
+            .into_iter()
+            .filter(|(line, _)| !line.is_empty())
+            .collect(),
         );
         if let Some(field) = &self.scp_field {
             d = d.child(
@@ -5828,6 +5859,19 @@ impl Render for FilesPanel {
                 .child(div().flex_1().min_h_0().child(root))
                 .children(self.transfers(cx))
                 .children(self.edits_strip(cx))
+                .into_any_element();
+        }
+        if self.in_commander {
+            let Conn::Scp(reason) = &self.conn else {
+                return div().into_any_element();
+            };
+            let focused = (self.scp_field.as_ref()).is_some_and(|f| f.focus.is_focused(window));
+            return div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .children(self.notice_row(cx))
+                .child(self.scp_body(reason, focused, cx))
                 .into_any_element();
         }
         let ready = self.conn == Conn::Ready;

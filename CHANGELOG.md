@@ -6,6 +6,13 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Added
+
+- SSH sessions can open files only: "Open as: Files only" in the session editor opens the two-panel Commander directly and never asks the server for a terminal, for accounts that may only transfer files. "Open files only" in a session's right-click menu and in the command palette does it once. Host-key check, sign-in, jump hosts, proxy and PROD rules are those of a terminal session. Nothing but the file transfer runs on the server, so copies over SFTP are checked by size, not by checksum. If you share a portable profile between two versions: once a session is set to "Files only", an older MyXterm can't read the sessions file (it leaves it as it is) until it is updated, too (SFTP-110).
+- **Right-click menu in password fields (APP-121)**: a right click, Shift+F10 or the Menu key opens a menu with **Paste**, in every password, passphrase and secret field. It pastes as ⌘V / Ctrl+V does: the first line only. There is no Copy or Cut: a password never leaves the field that way.
+- **Fold groups in the session list (SESS-137)**: a click on Local, Favorites or `~/.ssh/config` folds the group away; its count stays, a filter still finds its sessions, and the next start remembers it.
+- **⌘H hides MyXterm on macOS (APP-125)**, and ⌥⌘H hides the other apps, also while a terminal or a remote desktop has the keyboard. The app menu has Hide MyXterm, Hide Others and Show All. Connections go on; a click on the Dock icon brings the windows back.
+
 ### Changed
 
 - Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.
@@ -14,12 +21,13 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 - Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
 
-### Added
-
-- **Fold groups in the session list (SESS-137)**: a click on Local, Favorites or `~/.ssh/config` folds the group away; its count stays, a filter still finds its sessions, and the next start remembers it.
-
 ### Fixed
 
+- macOS, RDP and VNC: ⌘H, ⌘M and ⌘` no longer open the Start menu of the remote Windows (BUG-316).
+- The file preview shows a tall picture as a whole. Before, only its upper part was visible (BUG-317, issue #517).
+- SSH accounts made only for files, where the server closes the terminal at once ("This service allows sftp connections only."): with MyXterm's own SSH engine such an account gave no files at all, and Reconnect only repeated it. The tab now says that the account seems to have no terminal and offers "Open files". After a normal `exit` nothing changes (BUG-313).
+- A session that was edited to lead to another place no longer opens the tab that is still at the old one. FTP, FTPS and S3 sessions showed the old server's files under the new name; mosh, web, VNC and Telnet sessions through an SSH session could go to their old tab too, and so did a single click in the session tree for every kind. Opening such a session now connects to the new place in a tab of its own, and the old files tab keeps its name (BUG-314).
+- A tab connected to a PROD host stays PROD when its session is edited to lead to another host that isn't PROD. Before, the edit took the PROD mark and its questions (paste, multi-input, delete, close) off the tab that was still on the PROD host. The tab follows its session again once it connects to the new host; a session that becomes PROD still marks its open tabs at once (BUG-315).
 - The SSH engine chosen for a session (MyXterm's own or the system's) stays in the sessions file also where it is the default of this computer. Before, a file taken from Windows to a Mac or back could lose that choice.
 - Keyboard: when the sidebar, the panel under its list or the Files panel is hidden while it has the keyboard, also by switching "Open Files automatically" off, the terminal in front gets it. Before, what was typed next went nowhere.
 - Windows of their own no longer count the main window's sidebar: their tab bar doesn't fold tabs away although there is room, and their status bar shows its hints. On a Mac their tabs begin at the left edge, also with the command bar unpinned.

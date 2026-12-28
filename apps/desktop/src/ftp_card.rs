@@ -98,6 +98,8 @@ impl Fields {
 pub(super) struct LoginCards {
     /// The saved session's name: the tab's title.
     pub name: String,
+    /// The session as it was edited to lead elsewhere: its name is this tab's once the tab is there too.
+    pub moved: Option<Box<myxterm_sessions::Entry>>,
     /// The card itself: has the keyboard while no control of it does.
     root: FocusHandle,
     fields: Fields,
@@ -126,6 +128,7 @@ impl LoginCards {
     pub(super) fn new(name: String, s3: bool, cx: &mut Context<CommanderView>) -> LoginCards {
         LoginCards {
             name,
+            moved: None,
             root: cx.focus_handle(),
             fields: Fields::new(s3, cx),
             remember_box: cx.focus_handle(),

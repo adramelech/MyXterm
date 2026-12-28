@@ -733,13 +733,20 @@ impl PreviewView {
             State::Loading => say(tr!("Reading the file\u{2026}").into(), false),
             State::Failed(why) => say(why.clone(), true),
             State::Plain(why) => say((*why).to_owned(), false),
+            // The frame takes its size from the tab alone: in the normal flow `img` gives itself the picture's aspect
+            // ratio, and a tall one grew far below the tab (BUG-317).
             State::Picture { image, .. } => div()
                 .size_full()
-                .p_3()
+                .relative()
                 .child(
-                    img(image.clone())
-                        .size_full()
-                        .object_fit(ObjectFit::ScaleDown),
+                    div().absolute().inset_3().child(
+                        img(image.clone())
+                            .debug_selector(|| "preview-picture".into())
+                            .absolute()
+                            .inset_0()
+                            .size_full()
+                            .object_fit(ObjectFit::ScaleDown),
+                    ),
                 )
                 .into_any_element(),
             State::Text(_) | State::Json(..) | State::Table(..) => {
@@ -1021,5 +1028,26 @@ mod tests {
             assert!(matches!(&v.state, State::Picture { about, .. } if about == "BMP · 1 × 1"));
             assert_eq!(v.notes().count(), 0);
         });
+    }
+
+    /// The room a picture gets is the tab's, whatever its shape: `ObjectFit` then fits the whole picture into it.
+    #[gpui::test]
+    fn a_picture_of_any_shape_stays_inside_the_tab(cx: &mut TestAppContext) {
+        let (_, fc, cx) = open(cx, "/srv/a.png");
+        cx.simulate_resize(gpui::size(px(800.0), px(600.0)));
+        for (w, h) in [(3000, 300), (300, 3000), (1600, 1200), (10, 10)] {
+            cx.simulate_keystrokes("f5");
+            let mut png = std::io::Cursor::new(Vec::new());
+            image::RgbaImage::new(w, h)
+                .write_to(&mut png, image::ImageFormat::Png)
+                .expect("written");
+            answer(&fc, cx, "/srv/a.png", png.get_ref(), true);
+            cx.run_until_parked();
+            let at = cx.debug_bounds("preview-picture").expect("drawn");
+            assert!(
+                at.right() == px(788.0) && at.bottom() == px(588.0) && at.size.height > px(400.0),
+                "{w} x {h}: {at:?}"
+            );
+        }
     }
 }

@@ -248,6 +248,8 @@ enum Group {
     Flow,
     Via,
     OpenIn,
+    /// SSH: a terminal, or files only (SFTP-110).
+    OpenAs,
     Become,
     KeepAlive,
     Sharp,
@@ -294,6 +296,7 @@ impl Group {
             Group::Flow => "g-flow",
             Group::Via => "g-via",
             Group::OpenIn => "g-open-in",
+            Group::OpenAs => "g-open-as",
             Group::Become => "g-become",
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
@@ -586,7 +589,12 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
     use Group as G;
     let mut o: Vec<Stop> = vec![B::Close.into(), G::Kind.into()];
     match s.kind {
-        Kind::Ssh | Kind::Mosh => o.extend([Stop::from(F::Host), F::User.into(), F::Port.into()]),
+        Kind::Ssh | Kind::Mosh => {
+            o.extend([Stop::from(F::Host), F::User.into(), F::Port.into()]);
+            if s.kind == Kind::Ssh {
+                o.push(G::OpenAs.into());
+            }
+        }
         Kind::Telnet => {
             o.extend([Stop::from(F::Host), F::TelnetPort.into()]);
             if s.via_search {
@@ -1264,6 +1272,8 @@ pub struct SessionEditor {
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
     ask_sign_in: bool,
+    /// "Open as: Files only" (SFTP-110).
+    files_only: bool,
     no_monitor: bool,
     /// Which SSH implementation opens the terminal (ADR-0004).
     engine: Engine,
@@ -2112,6 +2122,7 @@ impl SessionEditor {
             agent: base.ssh.agent_forwarding,
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
+            files_only: base.ssh.files_only,
             no_monitor: base.ssh.no_monitor,
             engine: base.ssh.engine(),
             legacy: base.ssh.legacy,
@@ -2816,6 +2827,7 @@ impl SessionEditor {
                 e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
                 e.ssh.ask_sign_in = self.ask_sign_in;
+                e.ssh.files_only = self.files_only;
                 e.ssh.no_monitor = self.no_monitor;
                 e.ssh.choose_engine(self.engine);
                 e.ssh.legacy = self.legacy;
@@ -3604,6 +3616,44 @@ impl SessionEditor {
                         )
                     }),
             )
+    }
+
+    /// SFTP-110: what opening the session shows. For accounts that may only fetch files.
+    fn open_as_choices(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let mut items = Vec::new();
+        for (key, label, files) in [
+            (
+                "open-as-terminal",
+                tr!(ctx = "session editor", "Terminal"),
+                false,
+            ),
+            (
+                "open-as-files",
+                tr!(ctx = "session editor", "Files only"),
+                true,
+            ),
+        ] {
+            let on = self.files_only == files;
+            items.push((
+                Self::chip(key.into(), label.to_string(), on, cx),
+                on,
+                pick(move |this, _, _| this.files_only = files),
+            ));
+        }
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(4.0))
+            .child(Self::label(tr!(ctx = "session editor", "Open as")))
+            .child(self.choices(Group::OpenAs, div().flex().flex_wrap().gap_1(), items, cx))
+            .when(self.files_only, |d| {
+                d.child(
+                    div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(tr!("Its files open in the Commander, without a terminal: for accounts that may only transfer files. The startup command and forwarded ports aren't used.")),
+                )
+            })
     }
 
     /// Issue #348: whether this session's Files panel opens by itself. "As in Settings" writes nothing.
@@ -7308,6 +7358,9 @@ impl Render for SessionEditor {
             .flex_col()
             .gap_3()
             .child(basic)
+            .when(self.kind == Kind::Ssh, |d| {
+                d.child(self.open_as_choices(cx))
+            })
             .children(picker)
             .child(
                 div()
@@ -8065,6 +8118,7 @@ mod tests {
                     f(F::Host),
                     f(F::User),
                     f(F::Port),
+                    g(G::OpenAs),
                     g(G::SignIn),
                     f(F::Key),
                     b(B::PickKey),
@@ -8578,6 +8632,7 @@ mod tests {
                 G::Flow,
                 G::Via,
                 G::OpenIn,
+                G::OpenAs,
                 G::Become,
                 G::KeepAlive,
                 G::Monitors,

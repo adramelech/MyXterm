@@ -145,6 +145,11 @@ mod folder_menu;
 mod ftp_open;
 #[path = "kube_view.rs"]
 mod kube_view;
+#[path = "ssh_files.rs"]
+mod ssh_files;
+#[path = "tab_place.rs"]
+mod tab_place;
+pub(crate) use tab_place::keeps_prod;
 // Each of the lists on it can be left out of a build.
 #[allow(dead_code)]
 #[path = "list_sheet.rs"]
@@ -948,6 +953,9 @@ pub struct Workspace {
     web_ids: std::collections::HashMap<gpui::EntityId, String>,
     /// The saved session of each FTP or S3 tab (a Commander with a connection of its own).
     files_ids: std::collections::HashMap<gpui::EntityId, String>,
+    /// Files-only SSH tabs (SFTP-110): the connection behind each. Those opened that way once aren't in `files_ids`: they
+    /// don't count as the session's tab.
+    ssh_files: std::collections::HashMap<gpui::EntityId, ssh_files::Carrier>,
     /// The pending close is a quit (⌘Q / Ctrl+Shift+Q with live sessions).
     pending_quit: bool,
     /// Settings > Backups, and the restore it prepares.
@@ -1454,25 +1462,17 @@ fn moved_from(e: &Entry, target: &SshTarget) -> bool {
         || !crate::reconnect::same_destination(&Identity::Ssh(now), &Identity::Ssh(target.clone()))
 }
 
-/// Whether pane `p` is still what saved session `id` opens. A session edited to lead elsewhere isn't open in its old tab:
-/// that one is another machine (GHSA-46cm-f6wh-mw2h).
-fn shows_session(p: &Pane, id: &str, entry: Option<&Entry>, cx: &App) -> bool {
-    p.is_session(id, cx)
-        && match (p.view.read(cx).identity(), entry) {
-            // A session without a user name takes its login's (`target_of`), else this computer's.
-            (Identity::Ssh(t), Some(e)) if e.user.is_none() && !login_names_user(e) => {
-                let named = Entry {
-                    user: t.user.clone(),
-                    ..e.clone()
-                };
-                !moved_from(&named, t)
-            }
-            (Identity::Ssh(t), Some(e)) => !moved_from(e, t),
-            (at @ (Identity::Telnet { .. } | Identity::Serial { .. }), Some(e)) => {
-                crate::terminal_view::is_device_of(at, e)
-            }
-            _ => true,
-        }
+/// Whether saved session `e` still leads to where the open tab of `target` is.
+fn still_leads_to(e: &Entry, target: &SshTarget) -> bool {
+    // A session without a user name takes its login's (`target_of`), else this computer's.
+    if e.user.is_none() && !login_names_user(e) {
+        let named = Entry {
+            user: target.user.clone(),
+            ..e.clone()
+        };
+        return !moved_from(&named, target);
+    }
+    !moved_from(e, target)
 }
 
 fn add_moved_note(view: &Entity<TerminalView>, cx: &mut App) {
@@ -1535,6 +1535,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
             term: None,
             container: None,
             team: false,
+            files: None,
         })
     })
 }
@@ -1673,6 +1674,7 @@ impl Workspace {
             vnc_ids: std::collections::HashMap::new(),
             web_ids: std::collections::HashMap::new(),
             files_ids: std::collections::HashMap::new(),
+            ssh_files: std::collections::HashMap::new(),
             palette: None,
             // Saved since issue #212 item 4.
             home_list: settings.home_list,
@@ -2213,7 +2215,7 @@ impl Workspace {
         if matches!(
             entry.kind,
             Kind::Web | Kind::Rdp | Kind::Vnc | Kind::Ftp | Kind::S3
-        ) && !self.is_open(&entry.id)
+        ) && !self.is_open(&entry.id, cx)
             && let Some(text) = self.sync_connecting(&entry.id, cx)
         {
             self.info = Some(text);
@@ -2228,6 +2230,11 @@ impl Workspace {
         // An FTP or S3 session has a Commander tab of its own (PROTO-006, PROTO-007); its vault read is part of its sign-in.
         if entry.kind.files_only() {
             self.open_files_session(entry, window, cx);
+            return;
+        }
+        // SFTP-110: "Open as: Files only". The session's one files tab.
+        if entry.opens_files() {
+            self.open_ssh_files(entry, window, cx);
             return;
         }
         if !force_new && let Some((i, pi)) = self.open_pane_of(&entry.id, cx) {
@@ -2245,10 +2252,9 @@ impl Workspace {
             self.sync_opening(&entry.id, cx);
         }
         if !force_new
-            && let Some(i) = self
-                .tabs
-                .iter()
-                .position(|t| matches!(t, Tab::Cold(c) if c.has_session(&entry.id)))
+            && let Some(i) = self.tabs.iter().position(
+                |t| matches!(t, Tab::Cold(c) if c.has_session(&entry.id) && !c.files_once),
+            )
         {
             // R1 N1: opening that one session is consent for that host: its cold tab connects in place.
             self.activate(i, window, cx);
@@ -2307,7 +2313,7 @@ impl Workspace {
         for (ti, t) in self.tabs.iter().enumerate() {
             let Tab::Terminal(tt) = t else { continue };
             for (pi, p) in tt.panes.iter().enumerate() {
-                if !shows_session(p, id, entry, cx) {
+                if !self.shows_session(p, id, entry, cx) {
                     continue;
                 }
                 let v = p.view.read(cx);
@@ -2352,6 +2358,7 @@ impl Workspace {
     /// The tab (and pane) a single click on session `id` goes to: a live pane before an ended one, then the most
     /// recently used tab.
     fn tab_to_show(&self, id: &str, cx: &App) -> Option<(usize, Option<usize>)> {
+        let entry = self.entry_by_id(id);
         let mut best: Option<((bool, usize), usize, Option<usize>)> = None;
         for (i, t) in self.tabs.iter().enumerate() {
             let (down, pane) = match t {
@@ -2365,7 +2372,7 @@ impl Workspace {
                         .panes
                         .iter()
                         .enumerate()
-                        .filter(|(_, p)| p.is_session(id, cx))
+                        .filter(|(_, p)| self.shows_session(p, id, entry, cx))
                         .map(|(pi, p)| (down(p), pi != tt.focused, pi))
                         .min()
                     else {
@@ -2373,19 +2380,8 @@ impl Workspace {
                     };
                     (d, Some(pi))
                 }
-                Tab::Rdp(v) if self.rdp_session_is(v, id) => (false, None),
-                Tab::Vnc(v) if self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
-                    (false, None)
-                }
-                Tab::Web(v) if self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
-                    (false, None)
-                }
-                Tab::Commander(v)
-                    if self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id) =>
-                {
-                    (false, None)
-                }
                 Tab::Cold(c) if c.has_session(id) => (true, None),
+                t if self.shows_tab(t, id, cx) => (false, None),
                 _ => continue,
             };
             let used = self
@@ -2428,18 +2424,9 @@ impl Workspace {
         let Some(view) = t.panes.get(pi).map(|p| p.view.clone()) else {
             return;
         };
-        if !view.read(cx).link().is_down() {
-            return;
+        if view.read(cx).link().is_down() {
+            self.press_reconnect(&view, name, cx);
         }
-        let p = view.update(cx, |v, cx| v.press(crate::reconnect::Ask::Reconnect, cx));
-        if matches!(p, crate::reconnect::Press::Armed(_)) {
-            self.banner = Some(tr!(
-                safety,
-                "\"{name}\" is PROD: open it again, or press R in the pane, to reconnect.",
-                name = name
-            ));
-        }
-        cx.notify();
     }
 
     /// Reads the keychain records a session's sign-in plan needs (on the vault thread), then opens it with `open`. A
@@ -2956,16 +2943,32 @@ impl Workspace {
 
     fn ssh_pane_inner(
         &mut self,
-        mut target: SshTarget,
+        target: SshTarget,
         session: Option<String>,
         share: Option<myxterm_sshterm::SharedConnection>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> std::io::Result<Pane> {
-        let entry = session
-            .as_deref()
-            .and_then(|id| self.entry_by_id(id))
-            .cloned();
+        let (view, link) = self.ssh_view(target, session.as_deref(), share, cx)?;
+        let mut pane = self.wire_pane(view, session, window, cx);
+        if let Some(link) = link {
+            pane.link = Some(link.clone());
+            let auto = self.session_files_auto(pane.session.as_deref());
+            self.auto_files(&pane.view, Some(link), auto, window, cx);
+        }
+        Ok(pane)
+    }
+
+    /// Starts the connection to `target` and makes the view it signs in through. The one place for both engines, for a
+    /// terminal and for files only: which saved login may be used is decided here.
+    pub(super) fn ssh_view(
+        &mut self,
+        mut target: SshTarget,
+        session: Option<&str>,
+        share: Option<myxterm_sshterm::SharedConnection>,
+        cx: &mut Context<Self>,
+    ) -> std::io::Result<(Entity<TerminalView>, Option<myxterm_sshterm::EngineLink>)> {
+        let entry = session.and_then(|id| self.entry_by_id(id)).cloned();
         let prod = entry
             .as_ref()
             .and_then(|e| e.environment.as_deref())
@@ -3018,10 +3021,10 @@ impl Workspace {
             if moved {
                 add_moved_note(&view, cx);
             }
-            return Ok(self.wire_pane(view, session, window, cx));
+            return Ok((view, None));
         }
         let sessions = self.jump_sessions(target.jump.as_deref());
-        let tmux = self.tmux_opening(&target, session.clone(), cx);
+        let tmux = self.tmux_opening(&target, session.map(str::to_owned), cx);
         let opened = match share {
             Some(shared) => crate::ssh_tab::open_duplicate(
                 &target,
@@ -3043,11 +3046,7 @@ impl Workspace {
         if moved {
             add_moved_note(&view, cx);
         }
-        let mut pane = self.wire_pane(view, session, window, cx);
-        pane.link = Some(link.clone());
-        let auto = self.session_files_auto(pane.session.as_deref());
-        self.auto_files(&pane.view, Some(link), auto, window, cx);
-        Ok(pane)
+        Ok((view, Some(link)))
     }
 
     /// Whether an RDP session opens in a MyXterm tab (see [`rdp_opens_in_tab`]).
@@ -3155,6 +3154,7 @@ impl Workspace {
     fn open_vnc_tab(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(i) = self.tabs.iter().position(|t| {
             matches!(t, Tab::Vnc(v) if crate::vnc_view::same_session(self.vnc_ids.get(&v.entity_id()), &entry.id) && v.read(cx).is_live())
+                && self.tab_leads_to(t, entry, cx)
         }) {
             self.activate(i, window, cx);
             return;
@@ -3574,6 +3574,7 @@ impl Workspace {
                 TerminalEvent::TakenBack => ws.taken_back(view),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
                 TerminalEvent::ReconnectLive => ws.reconnect_live(view, window, cx),
+                TerminalEvent::OpenFiles => ws.open_files_of(view, window, cx),
                 TerminalEvent::ConnectionDetails => ws.open_conn_details_of(view, window, cx),
                 TerminalEvent::EditSession => {
                     let id = (ws.tabs.iter())
@@ -3631,10 +3632,12 @@ impl Workspace {
         let prod_cluster = (view.read(cx).identity().container())
             .and_then(|p| p.pod())
             .is_some_and(|p| p.prod);
-        let prod = prod_cluster || self.session_is_prod(session.as_deref());
-        let env = match prod_cluster {
-            true => Some("prod".into()),
-            false => self.session_env(session.as_deref()),
+        let Safety { prod, env } = match prod_cluster {
+            true => Safety {
+                prod: true,
+                env: Some("prod".into()),
+            },
+            false => self.first_safety(session.as_deref(), view.read(cx).identity(), cx),
         };
         let colours = self.session_colours(session.as_deref());
         let options = self.session_options(session.as_deref());
@@ -3832,18 +3835,14 @@ impl Workspace {
             )
     }
 
-    /// Whether pane `p` is PROD: its saved session's environment as it is now.
-    fn pane_is_prod(&self, p: &Pane) -> bool {
-        p.prod_cluster || self.session_is_prod(p.session.as_deref())
+    /// Whether pane `p` is PROD now ([`Self::pane_safety`]).
+    fn pane_is_prod(&self, p: &Pane, cx: &App) -> bool {
+        self.pane_safety(p, cx).prod
     }
 
     /// The environment of pane `p`: its saved session's, or PROD for a pod of a production cluster.
-    fn pane_env(&self, p: &Pane) -> Option<String> {
-        if p.prod_cluster {
-            Some("prod".into())
-        } else {
-            self.session_env(p.session.as_deref())
-        }
+    fn pane_env(&self, p: &Pane, cx: &App) -> Option<String> {
+        self.pane_safety(p, cx).env
     }
 
     /// Whether pane `p` is an elevated local shell (issue #360): its own token says so, read when it started.
@@ -3854,7 +3853,7 @@ impl Workspace {
     /// Pane `p`'s multi-input class now: PROD or ADMIN panes are excluded until the user includes them (UI_SPEC §5,
     /// issue #360).
     fn pane_guard(&self, p: &Pane, cx: &App) -> Guard {
-        Guard::of(self.pane_is_prod(p), self.pane_is_admin(p, cx))
+        Guard::of(self.pane_is_prod(p, cx), self.pane_is_admin(p, cx))
     }
 
     /// Whether pane `p` of tab `t` receives multi-input now: the tab's multi-input is on, the pane is a member and it
@@ -4484,7 +4483,7 @@ impl Workspace {
         };
         LivePane {
             remote,
-            env: self.pane_env(p),
+            env: self.pane_env(p, cx),
             admin: self.pane_is_admin(p, cx),
         }
     }
@@ -5515,7 +5514,7 @@ impl Workspace {
         };
         let (ti, pi) = (self.tabs.iter().enumerate()).find_map(|(i, t)| Some((i, at(t)?)))?;
         let env = match &self.tabs[ti] {
-            Tab::Terminal(t) => self.session_env(t.panes[pi].session.as_deref()),
+            Tab::Terminal(t) => self.pane_env(&t.panes[pi], cx),
             _ => None,
         };
         let Identity::Ssh(target) = view.read(cx).identity().clone() else {
@@ -5556,7 +5555,7 @@ impl Workspace {
                 .panes
                 .iter()
                 .find(|p| &p.view == view)
-                .and_then(|p| self.session_env(p.session.as_deref())),
+                .and_then(|p| self.pane_env(p, cx)),
             _ => None,
         };
         let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) else {
@@ -5875,7 +5874,7 @@ impl Workspace {
                     .iter()
                     .filter(|p| !p.view.read(cx).exited())
                     .collect();
-                let prod = live.iter().any(|p| self.pane_is_prod(p));
+                let prod = live.iter().any(|p| self.pane_is_prod(p, cx));
                 (live.len(), prod)
             }
             Some(Tab::Rdp(v)) => {
@@ -6088,6 +6087,7 @@ impl Workspace {
         self.web_live.remove(key);
         self.web_ids.retain(|id, _| id.as_u64() != key);
         self.files_ids.retain(|id, _| id.as_u64() != key);
+        self.ssh_files.retain(|id, _| id.as_u64() != key);
         self.tab_names.remove(&key);
         self.tab_bounds.borrow_mut().remove(&key);
         if self.renaming.as_ref().is_some_and(|r| r.key == key) {
@@ -6437,7 +6437,7 @@ impl Workspace {
                 if target.container.is_some() {
                     continue;
                 }
-                let env = self.session_env(p.session.as_deref());
+                let env = self.pane_env(p, cx);
                 out.push(crate::keys_view::DeployTarget {
                     label: format!("{} \u{2014} {}", target.label(), view.title()),
                     prod: crate::close_sheet::is_prod(env.as_deref()),
@@ -6617,14 +6617,32 @@ impl Workspace {
         let open = self.sync_open_tabs();
         open.iter().any(|(view, of)| {
             of == id
+                // Its files are open and it opens a terminal, or the other way round: that is another connection.
+                && !self.entry_by_id(id).is_some_and(|e| {
+                    e.kind == Kind::Ssh && self.is_ssh_files(*view) != e.opens_files()
+                        || self.moved_on(*view, e, cx)
+                })
                 && !self.tabs.iter().any(
                     |t| matches!(t, Tab::Web(v) if v.entity_id() == *view && !v.read(cx).is_live()),
                 )
         })
     }
 
-    fn is_open(&self, id: &str) -> bool {
+    /// Whether opening session `id` is what one of the tabs shows already.
+    fn is_open(&self, id: &str, cx: &App) -> bool {
         self.tabs.iter().any(|t| match t {
+            // One in a container of its host is of the session too.
+            Tab::Terminal(tt) => tt.panes.iter().any(|p| {
+                p.session.as_deref() == Some(id)
+                    && (self.entry_by_id(id)).is_none_or(|e| self.pane_leads_to(p, e, cx))
+            }),
+            t => self.shows_tab(t, id, cx),
+        })
+    }
+
+    /// Whether tab `t` was opened for session `id`, wherever the session leads by now.
+    fn is_tab_of(&self, t: &Tab, id: &str) -> bool {
+        match t {
             Tab::Terminal(tt) => tt.panes.iter().any(|p| p.session.as_deref() == Some(id)),
             Tab::Rdp(v) => self.rdp_session_is(v, id),
             Tab::Vnc(v) => self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id),
@@ -6632,7 +6650,7 @@ impl Workspace {
             Tab::Commander(v) => self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id),
             Tab::Cold(t) => t.has_session(id),
             _ => false,
-        })
+        }
     }
 
     /// Where saved session `id` is open, for Open all: a live tab wins over one whose panes of it have ended, which
@@ -6649,7 +6667,7 @@ impl Workspace {
                     let mut mine = tt
                         .panes
                         .iter()
-                        .filter(|p| shows_session(p, id, entry, cx))
+                        .filter(|p| self.shows_session(p, id, entry, cx))
                         .peekable();
                     if mine.peek().is_none() {
                         continue;
@@ -6659,24 +6677,10 @@ impl Workspace {
                     }
                     ended.get_or_insert(tt.uid);
                 }
-                Tab::Rdp(v)
-                    if self.rdp_session_is(v, id)
-                        && v.read(cx).leads_there(self.entry_by_id(id)) =>
-                {
-                    return AlreadyOpen::Live;
+                Tab::Cold(c) if c.has_session(id) => {
+                    cold.get_or_insert(c.uid);
                 }
-                Tab::Vnc(v) if self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
-                    return AlreadyOpen::Live;
-                }
-                Tab::Web(v) if self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
-                    return AlreadyOpen::Live;
-                }
-                Tab::Commander(v)
-                    if self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id) =>
-                {
-                    return AlreadyOpen::Live;
-                }
-                Tab::Cold(c) if cold.is_none() && c.has_session(id) => cold = Some(c.uid),
+                t if self.shows_tab(t, id, cx) => return AlreadyOpen::Live,
                 _ => {}
             }
         }
@@ -6693,8 +6697,9 @@ impl Workspace {
     fn ended_panes(&self, key: u64, id: &str, cx: &App) -> Dropped {
         let mut found = Dropped::default();
         if let Some(Tab::Terminal(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) {
+            let entry = self.entry_by_id(id);
             for p in &t.panes {
-                if p.is_session(id, cx) && p.view.read(cx).link().is_down() {
+                if self.shows_session(p, id, entry, cx) && p.view.read(cx).link().is_down() {
                     self.sort_dropped(p, &mut found, cx);
                 }
             }
@@ -6923,7 +6928,7 @@ impl Workspace {
     /// carries PROD in the tab bar (PREMIUM_R3 T2). The status bar keeps the focused pane's (where keys go).
     fn tab_env(&self, tab: &Tab, cx: &App) -> Option<String> {
         match tab {
-            Tab::Terminal(t) => most_severe_env(t.panes.iter().map(|p| self.pane_env(p))),
+            Tab::Terminal(t) => most_severe_env(t.panes.iter().map(|p| self.pane_env(p, cx))),
             Tab::Commander(v) => v.read(cx).environment(),
             Tab::Preview(v) => v.read(cx).environment(),
             Tab::Rdp(v) => v.read(cx).environment(),
@@ -7156,14 +7161,14 @@ impl Workspace {
     /// A split tab's tooltip: every pane with its environment, the focused one marked.
     fn tab_tooltip(&self, t: &TermTab, cx: &App) -> String {
         let prod: SmallVec<[bool; MAX_PANES]> =
-            t.panes.iter().map(|p| self.pane_is_prod(p)).collect();
+            t.panes.iter().map(|p| self.pane_is_prod(p, cx)).collect();
         // PROD panes first (§2.6, Fable MI-B S8); each keeps its pane number.
         prod_first(&prod)
             .into_iter()
             .map(|i| {
                 let p = &t.panes[i];
                 let env = self
-                    .pane_env(p)
+                    .pane_env(p, cx)
                     .map(|e| format!(" · {}", e.to_uppercase()))
                     .unwrap_or_default();
                 let what = p.view.read(cx).identity().default_title();
@@ -7460,6 +7465,11 @@ impl Workspace {
                     // MCP-001: an agent tab with requests waiting carries the WAITING plate.
                     #[cfg(feature = "agents")]
                     Tab::Agent(v) => (1, false, v.read(cx).waiting() > 0, false),
+                    // SFTP-110: the sign-in of a files-only tab, as of a terminal.
+                    Tab::Commander(v) => match v.read(cx).carrier().map(|p| p.read(cx)) {
+                        Some(p) => (1, p.exited(), p.needs_attention(cx), false),
+                        None => (1, false, false, false),
+                    },
                     _ => (1, false, false, false),
                 };
                 let env = self.tab_env(tab, cx);
@@ -8128,7 +8138,7 @@ impl Workspace {
                     door = Some(t.pane().view.entity_id());
                 }
                 let (cols, rows) = v.grid_size();
-                let focused_env = self.pane_env(t.pane());
+                let focused_env = self.pane_env(t.pane(), cx);
                 match v.identity() {
                     Identity::Local { shell } => {
                         // ENV_COLOUR_R1 §5.2: no LOCAL plate here; the identity strip already says it. ADMIN is
@@ -8935,6 +8945,10 @@ impl Workspace {
                 if let Some(id) = ws.selected.clone().filter(|id| id != "local") {
                     ws.open_editor(Some(id), Vec::new(), window, cx)
                 }
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenFilesOnly, window, cx| {
+                let id = ws.selected.clone().unwrap_or_default();
+                ws.open_files_only(&id, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &DuplicateSession, _, cx| {
                 if let Some(id) = ws.selected.clone() {
@@ -9977,7 +9991,7 @@ impl Workspace {
         width: f32,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
-        let open = self.is_open(&e.id);
+        let open = self.is_open(&e.id, cx);
         let selected = self.selected.as_deref() == Some(e.id.as_str());
         let light = theme::theme() == theme::Theme::Light;
         let entry = e.clone();
@@ -10862,7 +10876,7 @@ impl Workspace {
             .into_iter()
             .map(|(i, e)| {
                 let selected = self.selected.as_deref() == Some(e.id.as_str());
-                let open = self.is_open(&e.id);
+                let open = self.is_open(&e.id, cx);
                 let (glyph, mark) = crate::session_icons::row_glyph(&e);
                 let (e1, id2, id3) = (e.clone(), e.id.clone(), e.id.clone());
                 focusable_flat(div().id(("home-row", i)))
@@ -11514,7 +11528,7 @@ impl Workspace {
             cx.notify();
             return;
         }
-        let prod = self.session_is_prod(session.as_deref());
+        let prod = self.pane_is_prod(t.pane(), cx);
         let forced = crate::session_log::LogPolicy::current().forces(prod);
         self.start_pane_log(&view, session.as_deref(), forced, cx);
     }
@@ -11731,6 +11745,9 @@ impl Workspace {
                 if self.selected.as_deref().is_none_or(|s| s == "local") =>
             {
                 Some(tr!("Select a saved session first"))
+            }
+            "a-files-only" if !self.selected_has_files() => {
+                Some(tr!("Select a saved SSH session first"))
             }
             // APP_REVIEW_R1 #11: Files needs a focused SSH pane; an open panel can still be closed.
             "a-files" if self.focused_ssh_target(s, cx).is_none() && !self.dock_visible(s, cx) => {
@@ -12442,7 +12459,8 @@ impl Workspace {
                 }
                 let web = e.kind == Kind::Web;
                 // One tab per session: "Connect in a new tab" isn't offered.
-                let one_tab = web || e.kind.files_only();
+                let one_tab = web || e.opens_files();
+                let files_only = (e.kind == Kind::Ssh && !e.opens_files()).then(|| id.clone());
                 items = items
                     .child(
                         sidebar_tree::with_access_key(
@@ -12479,6 +12497,25 @@ impl Workspace {
                                 move |ws, _, window, cx| {
                                     ws.menu = None;
                                     ws.open_entry(&e2, true, window, cx);
+                                },
+                            )),
+                        )
+                    })
+                    .when_some(files_only, |d, id| {
+                        d.child(
+                            sidebar_tree::with_access_key(
+                                Self::menu_item(
+                                    "m-files-only",
+                                    "",
+                                    tr!(ctx = "session menu", "Open files only").into(),
+                                    false,
+                                ),
+                                "l",
+                            )
+                            .on_click(cx.listener(
+                                move |ws, _, window, cx| {
+                                    ws.menu = None;
+                                    ws.open_files_only(&id, window, cx);
                                 },
                             )),
                         )
@@ -13202,7 +13239,7 @@ impl Workspace {
                     Some(Why::Prod) => (
                         not_receiving_plate(Some(
                             &self
-                                .pane_env(p)
+                                .pane_env(p, cx)
                                 .map(|e| env_label(&e))
                                 .unwrap_or_else(|| "PROD".into()), // l10n: not-ui the PROD plate's word
                         )),
@@ -13746,7 +13783,7 @@ impl Workspace {
                             self.selected = Some(id.clone());
                             self.open_editor(Some(id), Vec::new(), window, cx);
                         }
-                        ("a-dup" | "a-actions", Some(id)) => {
+                        ("a-dup" | "a-actions" | "a-files-only", Some(id)) => {
                             self.selected = Some(id);
                             window.dispatch_action((c.action)(), cx);
                         }
@@ -13920,7 +13957,7 @@ impl Workspace {
                     }
                     PaletteItem::Host(id) => match self.entry_by_id(id) {
                         Some(e) => {
-                            open = self.is_open(id);
+                            open = self.is_open(id, cx);
                             // Issue #343: the session's own icon; its protocol stays in the detail (B-M1).
                             let (glyph, mark) = crate::session_icons::row_glyph(e);
                             (
@@ -14393,20 +14430,10 @@ impl Workspace {
                         let Some(id) = p.session.as_deref().filter(|_| !p.prod_cluster) else {
                             continue;
                         };
-                        let bound = {
-                            let v = p.view.read(cx);
-                            Safety {
-                                prod: v.link().prod(),
-                                env: v.environment().map(str::to_string),
-                            }
-                        };
-                        let entry = self.entry_by_id(id).map(|e| self.guarded(e));
-                        if let Some(next) = bound.now(entry.as_deref()) {
-                            let saved = self.saved_password_for(
-                                Some(id),
-                                p.view.read(cx).identity(),
-                                next.prod,
-                            );
+                        let next = self.pane_safety(p, cx);
+                        let v = p.view.read(cx);
+                        if (v.link().prod(), v.environment()) != (next.prod, next.env.as_deref()) {
+                            let saved = self.saved_password_for(Some(id), v.identity(), next.prod);
                             panes.push((
                                 p.view.clone(),
                                 p.conn.clone(),
@@ -14417,7 +14444,6 @@ impl Workspace {
                             ));
                         } else {
                             // The session's device or login may be another one now, with the same PROD state.
-                            let v = p.view.read(cx);
                             let saved =
                                 self.saved_password_for(Some(id), v.identity(), v.link().prod());
                             if v.saved_password() != saved.as_ref() {
@@ -14454,12 +14480,14 @@ impl Workspace {
                         webs.push((v.clone(), e));
                     }
                 }
-                Tab::Commander(v) => {
-                    if let Some(e) = self
-                        .files_ids
-                        .get(&v.entity_id())
-                        .and_then(|id| self.tab_entry(v.entity_id(), id))
-                    {
+                Tab::Commander(v) if !self.ssh_files.contains_key(&v.entity_id()) => {
+                    let id = self.files_ids.get(&v.entity_id());
+                    if let Some(mut e) = id.and_then(|id| self.tab_entry(v.entity_id(), id)) {
+                        // Sync sent the session elsewhere, and this tab stays: the new name is the new place's.
+                        let now = id.and_then(|id| self.entry_by_id(id));
+                        if now.is_some_and(|now| crate::place::of(now) != crate::place::of(&e)) {
+                            e.name = v.read(cx).title();
+                        }
                         files.push((v.clone(), e));
                     }
                 }
@@ -14531,6 +14559,7 @@ impl Workspace {
         for (view, entry) in files {
             view.update(cx, |v, cx| v.rebind_own(&entry, cx));
         }
+        self.sync_ssh_files(cx);
         // A pane that became PROD leaves multi-input at once; one that stopped being PROD doesn't join by it.
         self.refresh_all_members(cx);
     }
@@ -14594,21 +14623,29 @@ impl Workspace {
             _ => Vec::new(),
         };
         // Issue #335: the pane keeps (or takes) its session's forwards only as the owner.
-        let forwards = self.forward_plan(req.session.as_deref(), entry.as_ref(), Some(view), cx);
+        // A files-only connection carries none.
+        let forwards = match view.read(cx).carries_files() {
+            true => Default::default(),
+            false => self.forward_plan(req.session.as_deref(), entry.as_ref(), Some(view), cx),
+        };
         let run = forwards.run.clone();
         let planned = crate::reconnect::plan(
             &current,
             req.session.as_deref(),
             entry.as_ref(),
             |e| {
-                target_of(e).map(|mut t| {
+                target_of(e).map(|mut t| -> Result<SshTarget, String> {
                     if let Identity::Ssh(c) = &current {
                         crate::who::keep_name(e, c, &mut t);
                         t.stay_in(c);
                     }
                     t.options.forwards = run.clone();
-                    t
-                })
+                    if t.files.is_some() {
+                        // The session's engine may be another one now.
+                        t.can_carry_files()?;
+                    }
+                    Ok(t)
+                })?
             },
             || local_command(None),
             &entry
@@ -14650,7 +14687,11 @@ impl Workspace {
         if !view.read(cx).exited() {
             self.forwards_started(view, req.session.as_deref(), forwards, cx);
         }
-        if let Some(link) = new_link {
+        if view.read(cx).carries_files() {
+            if !view.read(cx).exited() {
+                self.rebind_ssh_files(view, new_link, cx);
+            }
+        } else if let Some(link) = new_link {
             self.rebind_files(view, link, cx);
         } else if !view.read(cx).exited() {
             // A system-ssh pane the user disconnected: its Files start again on the new connection.
@@ -14790,7 +14831,7 @@ impl Workspace {
         let saved = (p.session.as_deref())
             .and_then(|id| self.entry_by_id(id))
             .and_then(|e| e.ssh.remote_command.as_deref());
-        if self.pane_is_prod(p) || v.link().prod() {
+        if self.pane_is_prod(p, cx) || v.link().prod() {
             found.prod += 1;
         } else if container || command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
             found.startup += 1;
@@ -15126,7 +15167,7 @@ mod tests {
         assert!(sync.contains("self.rebind_open(cx);"));
         let rebind = body("rebind_open");
         for part in [
-            "bound.now(entry.as_deref())",
+            "self.pane_safety(p, cx)",
             "v.rebind_safety(next.prod, next.env, cx);",
             "v.set_saved_password(saved);",
             "f.set_environment(env, cx)",
@@ -15138,7 +15179,11 @@ mod tests {
             assert!(rebind.contains(part), "{part}");
         }
         // Multi-input asks the saved session itself at every keystroke, so it never had a copy to go stale.
-        assert!(body("pane_is_prod").contains("self.session_is_prod("));
+        assert!(body("pane_is_prod").contains("self.pane_safety(p, cx)"));
+        let place = include_str!("tab_place.rs");
+        let safety = &place[place.find("fn pane_safety(").expect("pane_safety")..];
+        let safety = &safety[..safety.find("\n    }\n").expect("end")];
+        assert!(safety.contains("self.entry_by_id(id)") && safety.contains("own.now("));
         assert!(body("session_is_prod").contains("self.session_env("));
         assert!(body("session_env").contains("self.entry_by_id(id)"));
     }
@@ -15527,7 +15572,7 @@ mod tests {
         }
         // Both ways to open the pane take the entry without its login.
         let src = include_str!("workspace.rs");
-        let pane = &src[src.find("fn ssh_pane_inner").expect("fn")..];
+        let pane = &src[src.find("fn ssh_view").expect("fn")..];
         let pane = &pane[..pane.find("\n    }\n").expect("end")];
         assert!(!pane.contains("system_sign_in(&target, entry"));
         assert!(
@@ -15714,8 +15759,8 @@ mod tests {
             "Files must not use the tab's aggregate environment"
         );
         assert!(
-            body.contains("session_env(p.session"),
-            "Files use the matching pane's own session"
+            body.contains("self.pane_env(p, cx)"),
+            "Files use the matching pane's own environment"
         );
     }
 
@@ -17406,10 +17451,10 @@ mod middle_click_ui_tests {
         // The Hosts list.
         middle_click(cx, "home-row-0");
         assert_eq!(terminals(&ws, cx), 1, "the list row opened a tab");
-        let (active_is_new, open) = ws.read_with(cx, |ws, _| {
+        let (active_is_new, open) = ws.read_with(cx, |ws, cx| {
             (
                 ws.active_of(MAIN_STRIP) == ws.tabs.len() - 1,
-                ws.is_open(&id),
+                ws.is_open(&id, cx),
             )
         });
         assert!(
@@ -18285,9 +18330,17 @@ mod open_session_click_ui_tests {
         let (ws, cx) = open(cx, 0);
         let (first, second, other) = ws.update(cx, |ws, cx| {
             let first = live_tab(ws, "alpha", None, cx);
-            let second = live_tab(ws, "tmp", None, cx);
-            let other = live_tab(ws, "other", None, cx);
             let id = ws.saved_entries()[0].id.clone();
+            // On the same host, of a session that isn't there any more.
+            let second = live_tab(ws, "alpha", None, cx);
+            let store = ws.store.as_mut().expect("store");
+            let twin = (store.entries().iter())
+                .find(|e| e.id != id)
+                .expect("two")
+                .id
+                .clone();
+            store.remove(&twin).expect("removed");
+            let other = live_tab(ws, "other", None, cx);
             let i = ws.tab_index(second).expect("open");
             if let Tab::Terminal(t) = &mut ws.tabs[i] {
                 t.panes[0].session = Some(id);
@@ -20630,9 +20683,9 @@ mod multi_input_ui_tests {
                             }
                         }),
                     };
-                    let identity = Identity::Local {
-                        shell: "cmd".into(),
-                    };
+                    // Where its session leads: an edit there counts both ways.
+                    let e = ws.entry_by_id(id).expect("saved");
+                    let identity = Identity::Ssh(target_of(e).expect("a target"));
                     let view = TerminalView::open_stream(spec, identity, cx).expect("view");
                     ws.wire_pane(view, Some(id.clone()), window, cx)
                 })

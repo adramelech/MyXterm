@@ -17,7 +17,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if let Some(i) = self.files_tab_of(&entry.id) {
+        if let Some(i) = self.files_tab_of(entry, cx) {
             self.activate(i, window, cx);
             // Opening it is asking for it, as for a dropped SSH tab (issue #327). On PROD its own button is pressed.
             if let Some(Tab::Commander(v)) = self.tabs.get(i)
@@ -55,7 +55,7 @@ impl Workspace {
         let first = self.strip_range(MAIN_STRIP).end;
         let mut bad = Vec::new();
         for e in entries {
-            if !self.is_open(&e.id)
+            if !self.is_open(&e.id, cx)
                 && (connect::team_settled(e).is_err() || self.files_tab_at_end(e, cx).is_err())
             {
                 bad.push(e.name.clone());
@@ -76,10 +76,13 @@ impl Workspace {
         }
     }
 
-    fn files_tab_of(&self, id: &str) -> Option<usize> {
-        self.tabs.iter().position(
-            |t| matches!(t, Tab::Commander(v) if self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id)),
-        )
+    /// The tab of FTP or S3 session `e`. One that is still where the session led before it was edited isn't: those are
+    /// another server's files (BUG-314).
+    fn files_tab_of(&self, e: &Entry, cx: &App) -> Option<usize> {
+        self.tabs.iter().position(|t| {
+            matches!(t, Tab::Commander(v) if (self.files_ids.get(&v.entity_id())).is_some_and(|s| *s == e.id)
+                && self.tab_leads_to(t, e, cx))
+        })
     }
 
     /// A new tab of `entry` at the end of the tab bar, not shown and not connected.

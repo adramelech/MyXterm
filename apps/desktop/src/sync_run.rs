@@ -783,7 +783,14 @@ impl Workspace {
 
     /// Every open tab or pane of a saved session.
     pub(super) fn sync_open_tabs(&self) -> Vec<(gpui::EntityId, String)> {
-        let mut out = Vec::new();
+        // SFTP-110: the pane behind a files-only SSH tab is what reconnects.
+        let mut out: Vec<(gpui::EntityId, String)> = (self.tabs.iter())
+            .filter_map(|t| match t {
+                Tab::Commander(v) => self.ssh_files.get(&v.entity_id()),
+                _ => None,
+            })
+            .filter_map(|c| Some((c.pane.entity_id(), c.session.clone()?)))
+            .collect();
         let mut add = |view: gpui::EntityId, ids: &HashMap<gpui::EntityId, String>| {
             if let Some(id) = ids.get(&view) {
                 out.push((view, id.clone()));
@@ -794,7 +801,9 @@ impl Workspace {
                 Tab::Rdp(v) => add(v.entity_id(), &self.rdp_ids),
                 Tab::Vnc(v) => add(v.entity_id(), &self.vnc_ids),
                 Tab::Web(v) => add(v.entity_id(), &self.web_ids),
-                Tab::Commander(v) => add(v.entity_id(), &self.files_ids),
+                Tab::Commander(v) if !self.ssh_files.contains_key(&v.entity_id()) => {
+                    add(v.entity_id(), &self.files_ids)
+                }
                 _ => {}
             }
         }
@@ -810,16 +819,20 @@ impl Workspace {
     }
 
     /// The entry an open tab follows: the saved one, or, when another computer sent the session elsewhere, the one it was
-    /// opened with. Its name and its environment always follow, so PROD guards rise at once.
+    /// opened with. Its name follows, and its environment too, so PROD guards rise at once; but nothing said about another
+    /// place takes PROD off ([`tab_place::keeps_prod`]).
     pub(super) fn tab_entry(&self, view: gpui::EntityId, id: &str) -> Option<Entry> {
         let now = self.entry_by_id(id);
         let Some(b) = self.syncs.bound.get(&view).filter(|b| b.session == id) else {
             return now.cloned();
         };
         let (now, then) = (now?, b.entry.as_ref()?);
+        let keeps = tab_place::keeps_prod(then.is_prod(), || {
+            crate::place::of(now) == crate::place::of(then)
+        });
         Some(Entry {
             name: now.name.clone(),
-            environment: now.environment.clone(),
+            environment: if keeps { then } else { now }.environment.clone(),
             ..then.clone()
         })
     }

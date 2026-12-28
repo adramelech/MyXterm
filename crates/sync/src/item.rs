@@ -83,6 +83,7 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("ssh.ask_sign_in", Col::Off),
     // Off means that a command runs on the host.
     ("ssh.no_monitor", Col::Off),
+    ("ssh.files_only", Col::Free),
     ("ssh.certificate_file", Col::Local),
     // Values can be private, and names such as BASH_ENV run something.
     ("ssh.env", Col::Local),

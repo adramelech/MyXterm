@@ -151,10 +151,9 @@ impl Workspace {
                 tt.panes
                     .iter()
                     .filter(|p| p.session.as_deref() == Some(&id))
-                    .all(|p| super::shows_session(p, &id, e, cx))
+                    .all(|p| self.shows_session(p, &id, e, cx))
             }
-            Tab::Rdp(v) => v.read(cx).leads_there(self.entry_by_id(&id)),
-            _ => true,
+            _ => (self.entry_by_id(&id)).is_some_and(|e| self.tab_leads_to(t, e, cx)),
         };
         here.then_some(id)
     }

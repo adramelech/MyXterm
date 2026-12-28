@@ -691,6 +691,12 @@ src = "The others don't have your ssh config. Write the way into the session as 
 tgt = "У других нет вашей конфигурации ssh. Впишите путь в сессию как промежуточный хост, затем опубликуйте её."
 draft = "machine"
 
+[msg.052d05f9fe2d78d1]
+ctx = "session field"
+src = "Open as"
+tgt = "Открывать как"
+draft = "machine"
+
 [msg.05484649a6a17e1a]
 ctx = "palette search words"
 src = "tailnet vpn network machines"
@@ -747,6 +753,14 @@ src_other = "Not kept: {n} unsaved connections with a jump host or key file. Sav
 tgt_one = "Не сохранено: {n} подключение с промежуточным хостом или файлом ключа. Чтобы оставить его, сохраните его как сессию."
 tgt_few = "Не сохранено: {n} подключения с промежуточным хостом или файлом ключа. Чтобы оставить их, сохраните их как сессии."
 tgt_many = "Не сохранено: {n} подключений с промежуточным хостом или файлом ключа. Чтобы оставить их, сохраните их как сессии."
+draft = "machine"
+
+[msg.059b3d13ce6ba236]
+src_one = "{n} opens files only: it gets a tab that waits for Connect."
+src_other = "{n} open files only: each gets a tab that waits for Connect."
+tgt_one = "{n} открывает только файлы: её вкладка ждёт «Подключиться»."
+tgt_few = "{n} открывают только файлы: вкладка каждой ждёт «Подключиться»."
+tgt_many = "{n} открывают только файлы: вкладка каждой ждёт «Подключиться»."
 draft = "machine"
 
 [msg.059bcc539d41a6db]
@@ -1533,11 +1547,6 @@ src_other = "{n} approved in the last 5 minutes"
 tgt_one = "{n} одобрена за последние 5 минут"
 tgt_few = "{n} одобрены за последние 5 минут"
 tgt_many = "{n} одобрено за последние 5 минут"
-draft = "machine"
-
-[msg.0c32627a7f010b68]
-src = "Hide Others"
-tgt = "Скрыть остальные"
 draft = "machine"
 
 [msg.0c3e56dd93a63ee8]
@@ -4515,6 +4524,11 @@ src = "last try {time}: stopped at the server's key"
 tgt = "последняя попытка {time}: остановлена на ключе сервера"
 draft = "machine"
 
+[msg.241e889612aa2a85]
+src = "this tab has no files to open"
+tgt = "в этой вкладке нет файлов, которые можно открыть"
+draft = "machine"
+
 [msg.2426981ee0068d04]
 src_one = "Delete {n} item in all"
 src_other = "Delete {n} items in all"
@@ -5196,6 +5210,12 @@ draft = "machine"
 [msg.297d2503f41a4519]
 src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
 tgt = "Ключи хостов, с которыми сверяется MyXterm, из {path}. Изменённый ключ при подключении всегда отклоняется. Чтобы принять новый ключ, нажмите «Заменить ключ…» на карточке этого подключения."
+draft = "machine"
+
+[msg.297e56ec400313b7]
+ctx = "app menu"
+src = "Hide MyXterm"
+tgt = "Скрыть MyXterm"
 draft = "machine"
 
 [msg.2983586dd778b5d3]
@@ -8009,6 +8029,12 @@ src = "The session changed while this was open. Check it again."
 tgt = "Сессия изменилась, пока это было открыто. Проверьте её ещё раз."
 draft = "machine"
 
+[msg.40915ef8b954ead0]
+ctx = "session editor"
+src = "Open as"
+tgt = "Открывать как"
+draft = "machine"
+
 [msg.409d89d1befd77f9]
 ctx = "key tag"
 src = "NO PASSPHRASE"
@@ -8551,6 +8577,11 @@ src = "Check now"
 tgt = "Проверить сейчас"
 draft = "machine"
 
+[msg.4516fb03d6d33915]
+src = "This account seems to have no terminal. Its files may still open."
+tgt = "Похоже, у этой учётной записи нет терминала. Её файлы, возможно, всё же откроются."
+draft = "machine"
+
 [msg.451940ae424c36d0]
 ctx = "session icon"
 src = "Firewall"
@@ -8860,6 +8891,12 @@ draft = "machine"
 [msg.4737c0b2a6f8b3f4]
 src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
 tgt = "Сервер не принял пустой пароль для этого имени пользователя. Возможно, у учётной записи есть пароль или имя неверное. Подключитесь снова и введите их."
+draft = "machine"
+
+[msg.4744264ab234c107]
+ctx = "session editor"
+src = "Files only"
+tgt = "Только файлы"
 draft = "machine"
 
 [msg.4744e395f6e967fb]
@@ -9755,6 +9792,15 @@ draft = "machine"
 [msg.4d4d8c4143a4ef1f]
 src = "No differences in the items shown."
 tgt = "Среди показанных элементов различий нет."
+draft = "machine"
+
+[msg.4d5209eba50c0632]
+ctx = "restore bar"
+src_one = "{n} opening files only"
+src_other = "{n} opening files only"
+tgt_one = "{n} только с файлами"
+tgt_few = "{n} только с файлами"
+tgt_many = "{n} только с файлами"
 draft = "machine"
 
 [msg.4d635c70bdc085d9]
@@ -12154,6 +12200,11 @@ draft = "machine"
 [msg.60e0d000f5af7c13]
 src = "The terminal is on a different host"
 tgt = "Терминал на другом хосте"
+draft = "machine"
+
+[msg.60f6b205c2c0e50a]
+src = "Open files"
+tgt = "Открыть файлы"
 draft = "machine"
 
 [msg.610457fb92f8f0a3]
@@ -16993,6 +17044,12 @@ draft = "machine"
 [msg.8830e7bfff9d52aa]
 src = "A backup of your settings is made first. Nothing was written so far."
 tgt = "Сначала создаётся резервная копия ваших настроек. Пока ничего не записано."
+draft = "machine"
+
+[msg.8836e003fdc39eae]
+ctx = "app menu"
+src = "Hide Others"
+tgt = "Скрыть остальные"
 draft = "machine"
 
 [msg.8839d4b128dd0c12]
@@ -22986,6 +23043,11 @@ src = "{keys} belongs to the program in the terminal: shells and editors need it
 tgt = "{keys} принадлежит программе в терминале: оно нужно оболочкам и редакторам."
 draft = "machine"
 
+[msg.b896d1ff8e7d2f6b]
+src = "The session was changed and leads somewhere else now: open its files from the session tree."
+tgt = "Сессию изменили, и теперь она ведёт в другое место: откройте её файлы из дерева сессий."
+draft = "machine"
+
 [msg.b89d8e193a413f10]
 src = "Not opened: {names} (the address isn't valid; edit the session)."
 tgt = "Не открыты: {names} (адрес недопустим; измените сессию)."
@@ -23254,6 +23316,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Power (UPS, PDU)"
 tgt = "Питание (ИБП, PDU)"
+draft = "machine"
+
+[msg.bb0b253314870ec8]
+src = "Uses the sign-in of this tab; it doesn't ask again"
+tgt = "Использует вход этой вкладки; повторно не спрашивает"
 draft = "machine"
 
 [msg.bb0daf11d72bab0c]
@@ -24221,6 +24288,11 @@ src = "The servers couldn't start: {m}"
 tgt = "Серверы не запустились: {m}"
 draft = "machine"
 
+[msg.c21125bef1cdca12]
+src = "opening files without a terminal needs the built-in SSH engine here: turn it on in the session's Advanced SSH"
+tgt = "чтобы открывать файлы без терминала, здесь нужен встроенный движок SSH: включите его в дополнительных настройках SSH этой сессии"
+draft = "machine"
+
 [msg.c22813fae2a7f00e]
 src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
 tgt = "Сообщение длиннее, чем показывает MyXterm, поэтому принять его здесь нельзя. Откройте сессию в системном приложении."
@@ -24860,6 +24932,11 @@ draft = "machine"
 [msg.c6c877b80e91485c]
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
 tgt = "«Никогда» лишь отключает автоматический запуск: «Панель» › «Начать или остановить журналирование» по-прежнему работает и использует настройки ниже."
+draft = "machine"
+
+[msg.c6ca2d00729019a5]
+src = "Opening the files…"
+tgt = "Открываем файлы…"
 draft = "machine"
 
 [msg.c6d8de59e633fdeb]
@@ -26052,6 +26129,11 @@ src = "Folder"
 tgt = "Папка"
 draft = "machine"
 
+[msg.d00fbdb2438adacd]
+src = "This session opens files only, in a Commander tab of its own, never in a terminal pane: open it from the tree"
+tgt = "Эта сессия открывает только файлы, в своей вкладке Commander, а не в панели терминала: откройте её из дерева"
+draft = "machine"
+
 [msg.d01e17a5e72bb4c8]
 src = "High contrast never tints the background."
 tgt = "В режиме высокой контрастности фон никогда не окрашивается."
@@ -26821,11 +26903,6 @@ src = "Give the team and yourself a name."
 tgt = "Укажите название команды и своё имя."
 draft = "machine"
 
-[msg.d540937f5fe665eb]
-src = "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
-tgt = "Сессии FTP и S3 открываются в собственной вкладке Commander, никогда не в панели терминала: откройте её из дерева"
-draft = "machine"
-
 [msg.d546c0d481f8799b]
 src = "Choose a folder first."
 tgt = "Сначала выберите папку."
@@ -27234,11 +27311,6 @@ draft = "machine"
 [msg.d8aaf2c9814e0bfe]
 src = "Vendor values follow each vendor's console documentation."
 tgt = "Значения производителей соответствуют документации по консоли каждого производителя."
-draft = "machine"
-
-[msg.d8d8402ae0043435]
-src = "Hide MyXterm"
-tgt = "Скрыть MyXterm"
 draft = "machine"
 
 [msg.d908c9c0d671c7de]
@@ -28122,6 +28194,11 @@ src = "Memory: {used} of {total} used"
 tgt = "Память: занято {used} из {total}"
 draft = "machine"
 
+[msg.e0092cd54cf5942a]
+src = "Its files open in the Commander, without a terminal: for accounts that may only transfer files. The startup command and forwarded ports aren't used."
+tgt = "Файлы открываются в Commander, без терминала: для учётных записей, которым разрешена только передача файлов. Команда при запуске и проброс портов не используются."
+draft = "machine"
+
 [msg.e00cf86e8652872a]
 src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
@@ -28503,6 +28580,12 @@ src = "Your ssh config changes {name}: it leads to {host}."
 tgt = "Ваша конфигурация ssh меняет {name}: ведёт к {host}."
 draft = "machine"
 
+[msg.e2e549aae6e30210]
+ctx = "session editor"
+src = "Terminal"
+tgt = "Терминал"
+draft = "machine"
+
 [msg.e2e64a82dd59d6fa]
 src = "Nothing is sent until you press Start."
 tgt = "Пока вы не нажмёте «Запустить», ничего не отправляется."
@@ -28876,6 +28959,12 @@ draft = "machine"
 [msg.e59d74cd9e944e70]
 src = "Its extended attributes can't all be kept."
 tgt = "Не все расширенные атрибуты файла удастся сохранить."
+draft = "machine"
+
+[msg.e59f60916b4ef705]
+ctx = "session menu"
+src = "Open files only"
+tgt = "Открыть только файлы"
 draft = "machine"
 
 [msg.e59fcbaefcd4e323]
@@ -32307,6 +32396,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Stop"
 tgt = "Стоп"
+draft = "machine"
+
+[msg.ff52c46be71f07b9]
+src = "Select a saved SSH session first"
+tgt = "Сначала выберите сохранённую сессию SSH"
 draft = "machine"
 
 [msg.ff539b44ce28f502]
