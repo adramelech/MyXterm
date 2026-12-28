@@ -17,6 +17,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **A handle for the session list and the Files panel (SESS-136)**, by @bolausson: a thin strip on their inner edge with an arrow in its middle. A click on the arrow hides the panel or shows it again at its last width. Drag the strip to change the width; dragged to the edge, the panel closes. The Files panel's width is yours now, too, and is kept; **Widen the Files panel** and **Narrow the Files panel** in the command box do it from the keyboard.
 - **⌘H hides MyXterm on macOS (APP-125)**, and ⌥⌘H hides the other apps, also while a terminal or a remote desktop has the keyboard. The app menu has Hide MyXterm, Hide Others and Show All. Connections go on; a click on the Dock icon brings the windows back.
 - **Replace a changed certificate (RDP, RD Gateway, FTPS, S3)**: when a server shows another certificate than the one you trusted, which Windows does by itself about every six months for Remote Desktop, the card now has "Replace certificate…". It shows both fingerprints and asks once more; for PROD it asks for the end of the new fingerprint. Before, a line had to be removed from `cert_pins.txt` by hand.
+- **Hosts from `~/.ssh/config` in the View menu (SESS-130)**, by @bolausson: it hides or shows that group of the session list, as Settings > Hosts does.
 
 ### Changed
 
@@ -28,6 +29,9 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
+- Closing asks when Files still copy something, by @bolausson: a tab or split pane whose session had ended closed without a question and cut the transfer off, also with the Close button of the reconnect bar. The question before closing a tab, several tabs or MyXterm now also counts uploads that wait for "replace it in place?" and transfers of Files as root, and names the PROD hosts they run on.
+- Closing a tab in one window no longer answers a question that is open in another window, by @bolausson: with "Close MyXterm?" open there, × on a tab whose session had ended quit the app.
+- Files panel, by @bolausson: the question about a file that exists already is seen whole, with all its buttons, above the list of transfers. In the list its end was cut off, in a narrow panel with some of the buttons. In a low window it scrolls.
 - Terminal colours: text on a coloured background is readable in every colour scheme, light and dark, for example in Midnight Commander, htop and dialogs. The dark schemes have a deep blue, red and magenta as backgrounds, and where two colours still leave too little contrast, the text gets lighter or darker, only as far as needed. Colours you set yourself stay as backgrounds too (BUG-321).
 - Windows: the session editor says as soon as Mosh is picked that Mosh isn't available there, not only at Connect, and a key file with a Windows path no longer stops the session from being saved (BUG-322).
 - macOS, RDP and VNC: ⌘H, ⌘M and ⌘` no longer open the Start menu of the remote Windows (BUG-316).
