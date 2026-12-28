@@ -1,0 +1,57 @@
+# MyXterm's X server for macOS (SSH-018, packaging/macos/x-server): built from X.Org's pinned sources and run against hostile
+# remote programs and weakened cages, on both architectures. Also while packaging/macos/x-server/in-release says "no" and no
+# package has it: code that no test runs would rot. Only when its own files change, and on a version tag (release-build.yml
+# calls it then, unless the release has the server and tests the packaged file itself). No secret.
+name: X server for macOS
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/x-server-mac.yml"
+      - "scripts/release/x-server-*-macos.sh"
+      - "packaging/macos/x-server/**"
+      - "packaging/windows/x-server/sources.txt"
+      - "packaging/windows/x-server/patches/**"
+      - "crates/x-launch/**"
+      - "crates/x-server/**"
+      - "crates/x-view/**"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: x-server-mac-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  hostile:
+    name: hostile programs (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, arch: arm64 }
+          - { os: macos-15-intel, arch: x86_64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the server
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: scripts/release/x-server-build-macos.sh "$RUNNER_TEMP/out" "$ARCH"
+      - name: Hostile programs
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: scripts/release/x-server-hostile-macos.sh "$RUNNER_TEMP/out/$ARCH"

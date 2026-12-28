@@ -122,7 +122,11 @@ day: X.Org announces security fixes on xorg-announce@lists.x.org and at https://
 
 `myxterm-xserver` lies in `MyXterm.app/Contents/MacOS`, its notices in `Contents/Resources/X-SERVER-NOTICES.txt`. It is another
 part of X.Org's source (`hw/vfb`, a server without a screen), so MyXterm draws its picture in a tab. The Mac App Store version
-doesn't have it. `packaging/macos/x-server/in-release` is the switch for a release without it.
+doesn't have it. `packaging/macos/x-server/in-release` is the switch. It says `no`; it becomes `yes` in the commit of the first
+release that has the server. Whatever it says, `x-server-mac.yml` builds the server and runs the hostile programs against it when
+one of its files changes, and once for each version tag. With `yes`, job `shipped-x-server-macos` also takes the finished `.dmg` of
+each architecture, starts the self-check from it and runs the hostile programs against the server in it; without that nothing is
+published. The changelog entry for the Mac belongs into that commit too.
 
 **How it is made.** Job `x-server-macos` runs `packaging/macos/x-server/build.sh` once for Apple silicon and once for Intel, on the
 same runner and without a secret. The sources are those of `packaging/windows/x-server/sources.txt`, with the same checksums.
@@ -148,11 +152,12 @@ because the release signs the server after MyXterm was built. What the sum can't
 --x-server`) and then runs `crates/x-launch/tests/mac_hostile.rs` against the file in the package: hostile remote programs, a server
 that was taken over, weakened cages and a server with entitlements. No package is made when one of them fails.
 
-**Not tried by any job**: the file with the Developer ID signature and Apple's notarization. Job `sign-macos` starts nothing it
-signed. Before a release, open the final `.dmg` on a Mac and run `MyXterm.app/Contents/MacOS/MyXterm --self-check --x-server`.
+Job `sign-macos` starts nothing it signed; `shipped-x-server-macos` does, without the certificate
+(`scripts/release/x-server-shipped-macos.sh`, which also runs by hand on a downloaded `.dmg`). **Not tried yet**: the file with the
+Developer ID signature and Apple's notarization, because no release had the server.
 
 The Intel server runs on Intel Macs only. Translated by Rosetta it ends at once, because the translation needs memory that the cage
-forbids: an Intel MyXterm on Apple silicon says that the server can't be started.
+forbids: an Intel MyXterm on Apple silicon says so in the tab and starts nothing.
 
 Steps 1 to 4 of "A new version" are the same. The build number and the stop number are shared with Windows: a stop
 ends the server on both.

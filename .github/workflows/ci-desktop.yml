@@ -103,7 +103,7 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: The tab with remote windows (macOS, SSH-018)
         # Only the release packages have the feature, so nothing above compiles it. The hostile programs need the built
-        # server: they run in release-build.yml, against the packaged file.
+        # server: they run in x-server-mac.yml, and in release-build.yml against the packaged file.
         if: runner.os == 'macOS'
         run: |
           cargo clippy -p myxterm-desktop --features agents,mac-x-server --all-targets --locked -- -D warnings
