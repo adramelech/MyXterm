@@ -7000,8 +7000,20 @@ title = "FTP and S3: a session edited to lead to another server opens the tab th
 source = "Independent review of SFTP-110 (docs/reviews/files/SSH_FILES_ONLY_R1.md, B1), 2026-12-28"
 report_date = "2026-12-28"
 affected_version = "up to 1.0.1"
-verification = "unverified"
+verification = "confirmed"
 severity = "medium"
+status = "fixed"
+# Root cause: files_tab_of (ftp_open.rs) and the lookups in workspace.rs found the tab by the session's id only.
+notes = "Shown by tests first, for FTP, FTPS and S3 (http and https): Enter, a single click, Open all and the mark in the tree went by the session's id, and the tab took the new name at once, so the old server's files stood under it (the address in the header was the old one). Now a tab is the session's only while it is where the session leads (tab_place.rs): host, port, encryption, login name, anonymous; for S3 region, addressing and bucket. Name, notes, label and start folder don't count. The old tab keeps its name until it connects anew. Other kinds had the same fault in part and are fixed with it: mosh, web, VNC and Telnet through an SSH session that was moved, and a local shell whose session became one of another kind, in every way of opening; RDP edited to go through a tunnel; a single click, the mark in the tree and a team's question for SSH, Telnet, serial and RDP. Tests: an_edited_session_never_shows_its_old_servers_files; an_edited_session_never_shows_its_old_servers_files_with_tls; a_tab_that_never_connected_follows_its_session; a_connection_is_at_the_session_that_leads_there; an_edited_telnet_serial_or_mosh_session_is_not_open_in_its_old_tab; an_edited_desktop_session_is_not_open_in_its_old_tab; an_edited_web_session_is_not_open_in_its_old_tab."
+
+[[bug]]
+id = "BUG-315"
+title = "Terminal, RDP, VNC and web tabs take the new name of a session that was edited to lead elsewhere while they are still connected to the old place"
+source = "Found while fixing BUG-314, 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "low"
 status = "open"
-# Root cause: files_tab_of (ftp_open.rs) finds the tab by the session's id only.
-notes = "Found by reading the code, not tried. While the tab is connected, its name and environment follow the edited session at once and its connection only from the next one on, so the files of the old server stand under the session's new name. The address in the header is still the old one. SSH sessions that open files only don't do this (Carrier::leads_there): the same rule is missing for FTP, FTPS and S3 tabs."
+# Root cause: pane_title reads the saved session's name now; RdpView, VncView and WebTab take it in set_entry and rebind.
+notes = "The identity strip shows the real address, and opening the session no longer goes to such a tab (BUG-314). FTP, S3 and files-only SSH tabs keep their old name. For the others it needs a decision: SYNC_FOLDER.md (M13) and the tests of RDP, VNC and sync say that the name follows at once, and a terminal tab doesn't keep the name it was opened under."

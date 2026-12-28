@@ -374,6 +374,8 @@ pub enum VncEvent {
 pub struct VncView {
     /// The saved session as it is now (the editor's changes arrive through [`Self::set_entry`]).
     entry: Entry,
+    /// Where the attempt or the connection leads ([`crate::place::of`]), and the SSH session on the way.
+    dialled: Option<(String, Option<String>)>,
     /// The identity of the current attempt; a new attempt takes it from `entry` again.
     host: String,
     port: u16,
@@ -653,6 +655,7 @@ impl VncView {
         let typed = cx.observe(&password, |_, _, cx| cx.notify());
         VncView {
             entry: entry.clone(),
+            dialled: None,
             host,
             port,
             via: None,
@@ -816,6 +819,19 @@ impl VncView {
     /// Whether a helper runs for this tab (every state that holds one: closing asks first).
     pub fn is_live(&self) -> bool {
         self.session.is_some() && !matches!(self.phase, Phase::Start | Phase::Ended { .. })
+    }
+
+    fn way_of(e: &Entry, via: Option<&Entry>) -> (String, Option<String>) {
+        (crate::place::of(e), via.map(crate::place::of))
+    }
+
+    /// Whether session `e`, which goes through `via`, leads to where this tab is. While nothing is connected it does:
+    /// the next attempt is the session's.
+    pub(crate) fn leads_there(&self, e: &Entry, via: Option<&Entry>) -> bool {
+        match self.phase {
+            Phase::Start | Phase::Ended { .. } => e.kind == myxterm_sessions::Kind::Vnc,
+            _ => (self.dialled.as_ref()).is_none_or(|d| *d == Self::way_of(e, via)),
+        }
     }
 
     /// The saved session was edited (review VNC-VIEW-R1 minor 8). The next attempt (Reconnect) uses its host, port
@@ -1395,6 +1411,7 @@ impl VncView {
     fn start(&mut self, how: Attempt, window: &mut Window, cx: &mut Context<Self>) {
         // A new attempt takes the edited session's identity; a retry keeps the one it retries.
         if matches!(how, Attempt::New { .. }) {
+            self.dialled = Some(Self::way_of(&self.entry, self.via_now()));
             self.host = self.entry.host.trim().to_string();
             self.port = self.entry.port.unwrap_or(VNC_PORT);
             // The via identity (review VNC-TUNNEL-R1 B2): the tunnel session's `host:port`, read now and kept by
@@ -2654,6 +2671,12 @@ impl VncView {
         let uploaded = &mut self.uploaded;
         let exact = tiles::place(self.bounds.get(), self.remote, self.device.get()).exact;
         s.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, uploaded, exact));
+    }
+
+    #[cfg(test)]
+    pub(crate) fn connected_for_test(&mut self) {
+        self.dialled = Some(Self::way_of(&self.entry, self.via_now()));
+        self.phase = Phase::Connected;
     }
 
     #[cfg(test)]
@@ -5106,11 +5129,17 @@ mod tests {
             "192.0.2.20:5900",
             "the live attempt keeps its identity"
         );
+        // BUG-314: opening the session goes to a new tab meanwhile.
+        let at = |e: &Entry, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| vnc.read(cx).is_live() && vnc.read(cx).leads_there(e, None))
+        };
+        assert!(!at(&e, cx) && at(&entry(false), cx));
         cx.update(|_, cx| vnc.update(cx, |v, cx| v.disconnect(cx)));
         cx.run_until_parked();
         press_enter(cx);
         let r = lab.request(1);
         assert_eq!((r.host.as_str(), r.port), ("192.0.2.21", 5901));
+        assert!(at(&e, cx) && !at(&entry(false), cx));
         assert_eq!(r.allowed, allowed::TLS);
     }
 

@@ -19,7 +19,7 @@ pub(super) struct Carrier {
 
 impl Carrier {
     /// Whether session `e` leads to where this connection is.
-    fn leads_there(&self, e: &Entry, cx: &App) -> bool {
+    pub(super) fn leads_there(&self, e: &Entry, cx: &App) -> bool {
         (self.pane.upgrade()).is_none_or(|p| match p.read(cx).identity() {
             Identity::Ssh(t) => still_leads_to(e, t),
             _ => false,
@@ -145,15 +145,6 @@ impl Workspace {
             matches!(t, Tab::Commander(v) if (self.ssh_files.get(&v.entity_id()))
                 .is_some_and(|c| c.session.as_deref() == Some(e.id.as_str()) && c.leads_there(e, cx)))
         })
-    }
-
-    /// Whether `v` is the tab of files-only session `id`, and still where the session leads.
-    pub(super) fn shows_files_of(&self, v: &Entity<CommanderView>, id: &str, cx: &App) -> bool {
-        self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id)
-            && match (self.ssh_files.get(&v.entity_id()), self.entry_by_id(id)) {
-                (Some(c), Some(e)) => c.leads_there(e, cx),
-                _ => true,
-            }
     }
 
     /// Whether `view` is the connection of a files-only tab that is elsewhere than session `e` leads now.

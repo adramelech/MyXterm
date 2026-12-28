@@ -924,11 +924,12 @@ impl CommanderView {
                 && (self.login.is_some() && self.conn == Conn::Ready || self.carrier_up(cx))
     }
 
-    /// The saved session was edited: its name and environment apply at once (a session that became PROD is PROD here
-    /// before anything else happens); where it connects, from the next connection on.
+    /// The saved session was edited: its environment applies at once (a session that became PROD is PROD here before
+    /// anything else happens); where it connects, from the next connection on, and so does its name when it leads
+    /// elsewhere now (BUG-314).
     pub(crate) fn rebind_own(&mut self, e: &myxterm_sessions::Entry, cx: &mut Context<Self>) {
         let Some(f) = self.login.as_mut() else { return };
-        f.name = e.name.clone();
+        f.moved = Some(Box::new(e.clone()));
         let target = Target::of(e);
         self.fc.update(cx, |c, cx| {
             if c.environment != e.environment {
@@ -939,7 +940,23 @@ impl CommanderView {
                 c.set_login_target(t, cx);
             }
         });
+        self.follow_name(cx);
         cx.notify();
+    }
+
+    /// Takes the name of the edited session, once this tab is where the session leads.
+    fn follow_name(&mut self, cx: &App) {
+        let fc = self.fc.read(cx);
+        if let Some(f) = self.login.as_mut()
+            && let Some(e) = f.moved.take_if(|e| fc.login_is_at(e))
+        {
+            f.name = e.name;
+        }
+    }
+
+    /// Whether this tab of an FTP or S3 session is where session `e` leads.
+    pub(crate) fn login_is_at(&self, e: &myxterm_sessions::Entry, cx: &App) -> bool {
+        self.fc.read(cx).login_is_at(e)
     }
 
     pub(crate) fn label(&self) -> &str {
@@ -1020,6 +1037,7 @@ impl CommanderView {
             )
         };
         self.label = label; // an FTP session's login name is known only after the sign-in
+        self.follow_name(cx);
         let was_ready = self.conn == Conn::Ready;
         self.conn = conn;
         self.home = home.clone();

@@ -155,6 +155,19 @@ impl FileConn {
         self.login.as_ref()
     }
 
+    /// Whether saved session `e` leads to where this connection is ([`SignIn::is_at`]). One that never came about shows
+    /// nothing of any place: its next attempt goes where the session leads.
+    pub(crate) fn login_is_at(&self, e: &myxterm_sessions::Entry) -> bool {
+        let Some(l) = &self.login else { return true };
+        let Ok(now) = Target::of(e) else { return false };
+        let waits = match &self.conn {
+            Conn::Asking(a) => matches!(**a, Ask::Connect { .. }),
+            Conn::Unavailable(_) => true,
+            _ => false,
+        };
+        waits && !l.ended_by_itself() || l.is_at(&now)
+    }
+
     /// [`SignIn::not_assigned`].
     pub(crate) fn login_not_assigned(&mut self, new: &str, real: Option<String>) {
         if let Some(l) = &mut self.login {

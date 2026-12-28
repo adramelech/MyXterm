@@ -132,6 +132,31 @@ impl Target {
             && self.bucket() == other.bucket()
     }
 
+    /// Whether `other` leads to the same server the same way: address, encryption, for S3 region and addressing too. Who
+    /// signs in and the bucket are the caller's; the folder shown first is no part of it.
+    pub(crate) fn same_way(&self, other: &Target) -> bool {
+        match (&self.place, &other.place) {
+            (
+                Place::Ftp {
+                    host,
+                    port,
+                    mode,
+                    anonymous,
+                    folder: _,
+                },
+                Place::Ftp {
+                    host: h,
+                    port: p,
+                    mode: m,
+                    anonymous: a,
+                    folder: _,
+                },
+            ) => host.eq_ignore_ascii_case(h) && (port, mode, anonymous) == (p, m, a),
+            (Place::S3 { endpoint: a, .. }, Place::S3 { endpoint: b, .. }) => a == b,
+            (Place::Ftp { .. }, Place::S3 { .. }) | (Place::S3 { .. }, Place::Ftp { .. }) => false,
+        }
+    }
+
     /// The host and port that a certificate pin and a consent belong to.
     pub fn host_port(&self) -> (String, u16) {
         match &self.place {

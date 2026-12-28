@@ -1244,6 +1244,8 @@ pub struct Endpoint {
     pub user: String,
     /// The gateway on the way, and whether it gets the computer's password too.
     pub gateway: Option<(String, bool)>,
+    /// The SSH session on the way, by id.
+    pub tunnel: Option<String>,
 }
 
 impl Endpoint {
@@ -1258,6 +1260,7 @@ impl Endpoint {
             port: entry.port.unwrap_or(RDP_PORT),
             user: entry.user.as_deref().unwrap_or("").trim().to_lowercase(),
             gateway: (entry.desktop.gateway.as_ref()).map(|g| (g.address(), g.same_user)),
+            tunnel: entry.desktop.tunnel_via.clone(),
         }
     }
 }

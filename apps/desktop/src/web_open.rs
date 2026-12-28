@@ -58,7 +58,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Entity<WebTab> {
         if let Some((i, t)) = self.tabs.iter().enumerate().find_map(|(i, t)| match t {
-            Tab::Web(v) if v.read(cx).entry_id == entry.id => Some((i, v.clone())),
+            Tab::Web(v) if v.read(cx).entry_id == entry.id && self.tab_leads_to(t, entry, cx) => {
+                Some((i, v.clone()))
+            }
             _ => None,
         }) {
             self.activate(i, window, cx);

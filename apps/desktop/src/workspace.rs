@@ -144,6 +144,8 @@ mod ftp_open;
 mod kube_view;
 #[path = "ssh_files.rs"]
 mod ssh_files;
+#[path = "tab_place.rs"]
+mod tab_place;
 // Each of the lists on it can be left out of a build.
 #[allow(dead_code)]
 #[path = "list_sheet.rs"]
@@ -1467,19 +1469,6 @@ fn still_leads_to(e: &Entry, target: &SshTarget) -> bool {
     !moved_from(e, target)
 }
 
-/// Whether pane `p` is still what saved session `id` opens. A session edited to lead elsewhere isn't open in its old tab:
-/// that one is another machine (GHSA-46cm-f6wh-mw2h).
-fn shows_session(p: &Pane, id: &str, entry: Option<&Entry>, cx: &App) -> bool {
-    p.is_session(id, cx)
-        && match (p.view.read(cx).identity(), entry) {
-            (Identity::Ssh(t), Some(e)) => still_leads_to(e, t),
-            (at @ (Identity::Telnet { .. } | Identity::Serial { .. }), Some(e)) => {
-                crate::terminal_view::is_device_of(at, e)
-            }
-            _ => true,
-        }
-}
-
 fn add_moved_note(view: &Entity<TerminalView>, cx: &mut App) {
     view.update(cx, |v, cx| {
         v.add_note(
@@ -2317,7 +2306,7 @@ impl Workspace {
         for (ti, t) in self.tabs.iter().enumerate() {
             let Tab::Terminal(tt) = t else { continue };
             for (pi, p) in tt.panes.iter().enumerate() {
-                if !shows_session(p, id, entry, cx) {
+                if !self.shows_session(p, id, entry, cx) {
                     continue;
                 }
                 let v = p.view.read(cx);
@@ -2362,6 +2351,7 @@ impl Workspace {
     /// The tab (and pane) a single click on session `id` goes to: a live pane before an ended one, then the most
     /// recently used tab.
     fn tab_to_show(&self, id: &str, cx: &App) -> Option<(usize, Option<usize>)> {
+        let entry = self.entry_by_id(id);
         let mut best: Option<((bool, usize), usize, Option<usize>)> = None;
         for (i, t) in self.tabs.iter().enumerate() {
             let (down, pane) = match t {
@@ -2375,7 +2365,7 @@ impl Workspace {
                         .panes
                         .iter()
                         .enumerate()
-                        .filter(|(_, p)| p.is_session(id, cx))
+                        .filter(|(_, p)| self.shows_session(p, id, entry, cx))
                         .map(|(pi, p)| (down(p), pi != tt.focused, pi))
                         .min()
                     else {
@@ -2383,15 +2373,8 @@ impl Workspace {
                     };
                     (d, Some(pi))
                 }
-                Tab::Rdp(v) if self.rdp_session_is(v, id) => (false, None),
-                Tab::Vnc(v) if self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
-                    (false, None)
-                }
-                Tab::Web(v) if self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
-                    (false, None)
-                }
-                Tab::Commander(v) if self.shows_files_of(v, id, cx) => (false, None),
                 Tab::Cold(c) if c.has_session(id) => (true, None),
+                t if self.shows_tab(t, id, cx) => (false, None),
                 _ => continue,
             };
             let used = self
@@ -3164,6 +3147,7 @@ impl Workspace {
     fn open_vnc_tab(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(i) = self.tabs.iter().position(|t| {
             matches!(t, Tab::Vnc(v) if crate::vnc_view::same_session(self.vnc_ids.get(&v.entity_id()), &entry.id) && v.read(cx).is_live())
+                && self.tab_leads_to(t, entry, cx)
         }) {
             self.activate(i, window, cx);
             return;
@@ -6605,7 +6589,7 @@ impl Workspace {
                 // Its files are open and it opens a terminal, or the other way round: that is another connection.
                 && !self.entry_by_id(id).is_some_and(|e| {
                     e.kind == Kind::Ssh && self.is_ssh_files(*view) != e.opens_files()
-                        || self.ssh_files_moved(*view, e, cx)
+                        || self.moved_on(*view, e, cx)
                 })
                 && !self.tabs.iter().any(
                     |t| matches!(t, Tab::Web(v) if v.entity_id() == *view && !v.read(cx).is_live()),
@@ -6615,9 +6599,13 @@ impl Workspace {
 
     /// Whether opening session `id` is what one of the tabs shows already.
     fn is_open(&self, id: &str, cx: &App) -> bool {
-        self.tabs.iter().any(|t| {
-            self.is_tab_of(t, id)
-                && !matches!(t, Tab::Commander(v) if !self.shows_files_of(v, id, cx))
+        self.tabs.iter().any(|t| match t {
+            // One in a container of its host is of the session too.
+            Tab::Terminal(tt) => tt.panes.iter().any(|p| {
+                p.session.as_deref() == Some(id)
+                    && (self.entry_by_id(id)).is_none_or(|e| self.pane_leads_to(p, e, cx))
+            }),
+            t => self.shows_tab(t, id, cx),
         })
     }
 
@@ -6648,7 +6636,7 @@ impl Workspace {
                     let mut mine = tt
                         .panes
                         .iter()
-                        .filter(|p| shows_session(p, id, entry, cx))
+                        .filter(|p| self.shows_session(p, id, entry, cx))
                         .peekable();
                     if mine.peek().is_none() {
                         continue;
@@ -6658,20 +6646,10 @@ impl Workspace {
                     }
                     ended.get_or_insert(tt.uid);
                 }
-                Tab::Rdp(v)
-                    if self.rdp_session_is(v, id)
-                        && v.read(cx).leads_there(self.entry_by_id(id)) =>
-                {
-                    return AlreadyOpen::Live;
+                Tab::Cold(c) if c.has_session(id) => {
+                    cold.get_or_insert(c.uid);
                 }
-                Tab::Vnc(v) if self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
-                    return AlreadyOpen::Live;
-                }
-                Tab::Web(v) if self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
-                    return AlreadyOpen::Live;
-                }
-                Tab::Commander(v) if self.shows_files_of(v, id, cx) => return AlreadyOpen::Live,
-                Tab::Cold(c) if cold.is_none() && c.has_session(id) => cold = Some(c.uid),
+                t if self.shows_tab(t, id, cx) => return AlreadyOpen::Live,
                 _ => {}
             }
         }
@@ -14480,11 +14458,13 @@ impl Workspace {
                     }
                 }
                 Tab::Commander(v) if !self.ssh_files.contains_key(&v.entity_id()) => {
-                    if let Some(e) = self
-                        .files_ids
-                        .get(&v.entity_id())
-                        .and_then(|id| self.tab_entry(v.entity_id(), id))
-                    {
+                    let id = self.files_ids.get(&v.entity_id());
+                    if let Some(mut e) = id.and_then(|id| self.tab_entry(v.entity_id(), id)) {
+                        // Sync sent the session elsewhere, and this tab stays: the new name is the new place's.
+                        let now = id.and_then(|id| self.entry_by_id(id));
+                        if now.is_some_and(|now| crate::place::of(now) != crate::place::of(&e)) {
+                            e.name = v.read(cx).title();
+                        }
                         files.push((v.clone(), e));
                     }
                 }
@@ -18323,9 +18303,17 @@ mod open_session_click_ui_tests {
         let (ws, cx) = open(cx, 0);
         let (first, second, other) = ws.update(cx, |ws, cx| {
             let first = live_tab(ws, "alpha", None, cx);
-            let second = live_tab(ws, "tmp", None, cx);
-            let other = live_tab(ws, "other", None, cx);
             let id = ws.saved_entries()[0].id.clone();
+            // On the same host, of a session that isn't there any more.
+            let second = live_tab(ws, "alpha", None, cx);
+            let store = ws.store.as_mut().expect("store");
+            let twin = (store.entries().iter())
+                .find(|e| e.id != id)
+                .expect("two")
+                .id
+                .clone();
+            store.remove(&twin).expect("removed");
+            let other = live_tab(ws, "other", None, cx);
             let i = ws.tab_index(second).expect("open");
             if let Tab::Terminal(t) = &mut ws.tabs[i] {
                 t.panes[0].session = Some(id);

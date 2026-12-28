@@ -393,6 +393,14 @@ impl WebTab {
         cx.notify();
     }
 
+    /// Whether session `e` leads to the page this tab was opened for. With no page loaded it does: the next one is the
+    /// session's.
+    pub(crate) fn leads_there(&self, e: &Entry) -> bool {
+        e.kind == myxterm_sessions::Kind::Web
+            && (!self.is_live()
+                || (parse_url(&e.web.url).ok()).is_some_and(|now| self.url.as_ref() == Ok(&now)))
+    }
+
     /// The person has answered: the page may load.
     pub(crate) fn team_answered(&mut self) {
         self.team_asks = false;

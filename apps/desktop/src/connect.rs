@@ -1405,8 +1405,12 @@ pub fn mosh_session(e: &Entry) -> Result<(Command, String), String> {
         path.as_deref(),
         &locale,
     )?;
-    let label = from_entry(e)?.label();
-    Ok((cmd, label))
+    Ok((cmd, mosh_label(e)?))
+}
+
+/// What the identity of a mosh tab of `e` says.
+pub fn mosh_label(e: &Entry) -> Result<String, String> {
+    Ok(from_entry(e)?.label())
 }
 
 /// The mosh command line for the editor preview (display only).

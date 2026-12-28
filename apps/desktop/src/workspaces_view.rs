@@ -1467,7 +1467,12 @@ impl Workspace {
                     Plan::Named(_, id) => Some(id.clone()),
                     _ => None,
                 };
-                slots.push(Ok(self.parked_pane_for_test(session, window, cx)));
+                let at = match plan {
+                    Plan::Entry(e) if e.kind == Kind::Ssh => target_of(&e).ok(),
+                    Plan::Named(t, _) | Plan::Ssh(t) => Some(*t),
+                    Plan::Entry(_) | Plan::Local(_) => None,
+                };
+                slots.push(Ok(self.parked_pane_for_test(session, at, window, cx)));
                 continue;
             }
             tab_history::next(saved.history.as_deref(), cx);
@@ -2170,11 +2175,13 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Tests: a local-shell pane of saved session `session` whose stream never starts ([`PARKED_PANES`]).
+    /// Tests: a pane of saved session `session` on `at`, else a local shell's, whose stream never starts
+    /// ([`PARKED_PANES`]).
     #[cfg(test)]
     fn parked_pane_for_test(
         &mut self,
         session: Option<String>,
+        at: Option<SshTarget>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Pane {
@@ -2186,7 +2193,7 @@ impl Workspace {
                 }
             }),
         };
-        let identity = Identity::Local { shell: "sh".into() };
+        let identity = at.map_or_else(|| Identity::Local { shell: "sh".into() }, Identity::Ssh);
         let view = TerminalView::open_stream(spec, identity, cx).expect("view");
         self.wire_pane(view, session, window, cx)
     }
