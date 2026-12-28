@@ -5957,7 +5957,7 @@ impl Workspace {
         let asks = |i: &usize| !self.is_tmux_window(*i);
         // A transfer goes on after the shell has ended (system OpenSSH) or on a connection of its own.
         let work = self.closing_work(tabs, None, cx);
-        if !work.is_empty() && (self.confirm_close || !work.prod.is_empty()) {
+        if work.cuts_off() && (self.confirm_close || !work.prod.is_empty()) {
             return true;
         }
         let tabs = &tabs.iter().copied().filter(asks).collect::<Vec<_>>();

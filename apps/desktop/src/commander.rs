@@ -894,7 +894,7 @@ impl CommanderView {
     }
 
     /// Its connection ends with this tab: FTP, S3, or SSH for files only.
-    fn owns_connection(&self) -> bool {
+    pub(crate) fn owns_connection(&self) -> bool {
         self.login.is_some() || self.carrier.is_some()
     }
 

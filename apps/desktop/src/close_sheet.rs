@@ -249,6 +249,12 @@ impl Sharing {
             && self.agents_running == 0
     }
 
+    /// Something is cut off. A Commander tab alone is no reason to ask: over a tab of tmux it goes on while another tab
+    /// of the session is open.
+    pub fn cuts_off(&self) -> bool {
+        self.transfers + self.operations > 0
+    }
+
     /// "the Files panel, Commander “x” and 2 transfers in progress": what stops, in one phrase.
     pub(crate) fn phrase(&self) -> String {
         let mut parts = Vec::new();

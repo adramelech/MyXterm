@@ -553,7 +553,7 @@ impl Workspace {
                 .is_some_and(|pid| crate::shell_idle::idle_of(&[pid]).contains(&pid))
         };
         let work = self.closing_work(&[ti], Some(&view), cx);
-        let works = !work.is_empty() && (self.confirm_close || !work.prod.is_empty());
+        let works = work.cuts_off() && (self.confirm_close || !work.prod.is_empty());
         if !split {
             self.request_close(vec![ti], window, cx);
         } else if !works

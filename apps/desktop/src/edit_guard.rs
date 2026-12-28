@@ -234,11 +234,14 @@ impl Workspace {
                     }
                 }
             }
-            let c = c.read(cx);
             // A files-only tab's own connection is counted by itself (`files_work_of`): other words say what becomes of it.
-            if c.login().is_some() {
+            let owned = self.tabs.iter().any(|t| {
+                matches!(t, Tab::Commander(v) if v.read(cx).owns_connection() && v.read(cx).connection() == &c)
+            });
+            if owned {
                 continue;
             }
+            let c = c.read(cx);
             // An upload that waits for "replace it in place?" is not among the active ones.
             let transfers = c.transfers.active.len() + c.in_place.len();
             let operations = c.ops_in_flight();

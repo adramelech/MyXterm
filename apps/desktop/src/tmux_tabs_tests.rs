@@ -444,6 +444,11 @@ fn front_pane(ws: &mut Workspace, to: usize, window: &mut Window, cx: &mut Conte
     ws.focus_pane(to as isize - from as isize, window, cx);
 }
 
+/// The terminal of tab `ti`.
+fn t_view(ws: &Workspace, ti: usize) -> Entity<TerminalView> {
+    ws.term_tab(ti).expect("a terminal").pane().view.clone()
+}
+
 /// The keyboard is in the focused pane of the tab in front.
 fn keyboard(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> bool {
     ws.update_in(cx, |ws, window, cx| {
@@ -581,6 +586,12 @@ fn close_child(cx: &mut TestAppContext) {
         };
         (t.pane_mut().conn, t.pane_mut().files) = (Some(files.clone()), Some(panel));
         assert!(!ws.close_asks(&[3], cx), "it does nothing");
+        // Nor does a Commander over it that does nothing: the session goes on.
+        let over = t_view(ws, 3).downgrade();
+        let c = cx.new(|cx| CommanderView::new(files.clone(), over, "files".into(), cx));
+        let at = ws.push_tab(MAIN_STRIP, Tab::Commander(c));
+        assert!(!ws.close_asks(&[3], cx), "an idle Commander over it");
+        ws.close_now(vec![at], window, cx);
         files.update(cx, |c, _| {
             c.in_place.push(crate::file_conn::InPlaceAsk {
                 id: 1,

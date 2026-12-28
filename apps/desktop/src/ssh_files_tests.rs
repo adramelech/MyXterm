@@ -285,6 +285,25 @@ fn opens_child(cx: &mut TestAppContext) {
     });
     assert_eq!(server.count("auth:password:alice:ok"), 1);
 
+    // A transfer in it is named once, in the words for a connection of its own.
+    ui.ws.update(ui.cx, |ws, cx| {
+        let i = ws.ssh_files_tab_of(&e, cx).expect("the tab");
+        assert!(!ws.close_asks(&[i], cx), "idle: closes at once");
+        let files = v.read(cx).connection().clone();
+        files.update(cx, |c, _| {
+            let copy = vec![(1, "image.iso".into(), 1 << 30)];
+            c.transfers
+                .started(copy, true, myxterm_files::Mode::Copy, "/srv".into())
+        });
+        assert!(ws.close_asks(&[i], cx));
+        let s = ws.close_sheet_text(&[i], cx);
+        let said = format!("{} {}", s.body, s.tail);
+        assert_eq!(said.matches("transfer").count(), 1, "named once: {s:?}");
+        assert!(said.contains("stops part-way"), "{s:?}");
+        assert!(ws.closing_work(&[i], None, cx).is_empty());
+        files.update(cx, |c, _| c.transfers.active.clear());
+    });
+
     // The tab goes, and its connection with it.
     let link = v.read_with(ui.cx, |v, cx| {
         v.connection().read(cx).link().cloned().expect("a link")
