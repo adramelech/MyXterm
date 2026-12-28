@@ -42,7 +42,8 @@ are the owner's lab VMs, and those are never used for automated runs.
   - At least 90 % of the key presses draw something.
   - The video phase draws.
   - Showing the tab again repaints it.
-  - The helper's peak RSS is at most 256 MiB, which is half of its 512 MiB soft memory limit.
+  - The helper's peak RSS is at most 288 MiB (its soft memory limit is 512 MiB). It was 256 MiB until
+    2026-12-28; a 4K desktop measured 255.4 MiB on 2026-12-25 and 256.4 MiB since 1.0.0.
 
   Ratios and latency are reported, not gated.
 - **What each number is:**

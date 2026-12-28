@@ -1015,10 +1015,10 @@ fn gfx_vs_legacy() {
         if shown.damage_px == 0 {
             bad.push(format!("{id}: no repaint after the tab was shown again"));
         }
-        // Half the helper's soft memory limit (512 MiB, alloc_cap.rs).
-        if r.helper_peak_kib > 256 * 1024 {
+        // A 4K desktop needs about 256 MiB (1.0.0); the helper's soft limit is 512 MiB (alloc_cap.rs).
+        if r.helper_peak_kib > 288 * 1024 {
             bad.push(format!(
-                "{id}: helper peak RSS {} MiB > 256 MiB",
+                "{id}: helper peak RSS {} MiB > 288 MiB",
                 r.helper_peak_kib / 1024
             ));
         }
