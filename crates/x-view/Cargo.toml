@@ -1,0 +1,26 @@
+[package]
+name = "myxterm-x-view"
+version = "0.1.0"
+publish = false
+description = "MyXterm's side of its own X server without a screen (SSH-018, macOS, experimental): places the windows of the remote programs, copies their picture into a framebuffer and sends keys and mouse"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# No GPUI and no process here: the tab is apps/desktop, starting the caged server is crates/x-launch.
+# Empty on Windows (see lib.rs), so nothing is needed there.
+[target.'cfg(unix)'.dependencies]
+myxterm-remote-display = { path = "../remote-display" }
+# Only the input commands of the VNC tab (keysyms, pointer mask): one keyboard translation for both.
+myxterm-vnc = { path = "../vnc" }
+# The reader that closes descriptors a hostile server sends along.
+myxterm-x-server = { path = "../x-server" }
+rustix = { version = "1.1", features = ["event"] }
+# The version already in the graph (GPUI on Linux). Pure Rust, no libX11, no libxcb.
+x11rb = { version = "0.13.2", default-features = false, features = ["damage", "randr", "xfixes", "xtest"] }
+
+[target.'cfg(unix)'.dev-dependencies]
+rustix = { version = "1.1", features = ["net", "process"] }

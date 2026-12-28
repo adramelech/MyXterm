@@ -305,6 +305,9 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("tree-cut", "", ["cmd-x"], ["ctrl-x"], TreeCut, TREE),
         def!("tree-paste", "", ["cmd-v"], ["ctrl-v"], TreePaste, TREE),
     ];
+    if crate::own_x::HERE {
+        v.push(def!("start-x-server", "a-x-server", [], [], StartXServer));
+    }
     if mac {
         // XQuartz and Minimize are macOS's.
         v.push(def!("start-xquartz", "a-xquartz", [], [], StartXQuartz));
@@ -666,14 +669,14 @@ pub(crate) fn how_with(key: &str, id: &str) -> String {
 }
 
 fn known(id: &str) -> bool {
-    // Of either edition: the lists are made whole and then cut to the edition's.
+    // Of either edition, with and without an X server of its own: the lists are made whole and then cut.
     static ALL: LazyLock<Vec<Def>> = LazyLock::new(|| {
         [table_of(false, true), table_of(false, false)]
             .into_iter()
             .flatten()
             .collect()
     });
-    id == "a-edition"
+    ["a-edition", "a-x-server"].contains(&id)
         || ALL
             .iter()
             .any(|d| d.id == id || (!d.cmd.is_empty() && d.cmd == id))

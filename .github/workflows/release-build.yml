@@ -136,7 +136,7 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           files=$(git diff --name-only "$BASE...$HEAD")
-          re='^(\.github/workflows/(release-build|package-install)\.yml$|packaging/|scripts/release/|engines/|third_party/|xtask/|apps/desktop/|\.cargo/|crates/(package-identity|paths|title-bar|x-launch)/|crates/update/src/target\.rs$|(about|deny|rust-toolchain)\.toml$|(LICENSE|NOTICE|THIRD_PARTY_LICENSES\.md)$|docs/PROJECT_INFO\.md$)|(^|/)Cargo\.(toml|lock)$'
+          re='^(\.github/workflows/(release-build|package-install)\.yml$|packaging/|scripts/release/|engines/|third_party/|xtask/|apps/desktop/|\.cargo/|crates/(package-identity|paths|title-bar|x-launch|x-server|x-view)/|crates/update/src/target\.rs$|(about|deny|rust-toolchain)\.toml$|(LICENSE|NOTICE|THIRD_PARTY_LICENSES\.md)$|docs/PROJECT_INFO\.md$)|(^|/)Cargo\.(toml|lock)$'
           if grep -E "$re" <<< "$files"; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
@@ -258,9 +258,52 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # The same X server for macOS (SSH-018, packaging/macos/x-server), from the same pinned sources: one program per
+  # architecture, both compiled on Apple silicon. No secret, no cargo. The sum that goes into the app leaves the signature
+  # out, because job sign-macos signs the file after the app was built.
+  x-server-macos:
+    name: X server for macOS
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: macos-15
+    timeout-minutes: 40
+    outputs:   # empty: this release goes out without it
+      arm64: ${{ steps.build.outputs.arm64 }}
+      x86_64: ${{ steps.build.outputs.x86_64 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        id: build
+        run: |
+          mkdir -p x-server-out
+          # "no" there and nothing is built or packed, as for Windows above.
+          if [[ "$(cat packaging/macos/x-server/in-release)" != yes ]]; then echo "left out" | tee x-server-out/LEFT-OUT.txt; exit 0; fi
+          scripts/release/x-server-build-macos.sh "$PWD/x-server-out" arm64 x86_64
+      # In a tar: an artifact doesn't keep the right to run a file.
+      - name: Pack
+        run: tar -cf x-server-macos.tar -C x-server-out .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: x-server-macos
+          path: x-server-macos.tar
+          retention-days: 7
+          if-no-files-found: error
+
+  # A release without it: its own tests still run once per version, so it doesn't rot behind the switch. They don't hold up a
+  # release that doesn't have it.
+  x-server-macos-left-out:
+    name: X server for macOS (not in this release)
+    needs: x-server-macos
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.x-server-macos.outputs.arm64 == ''
+    uses: ./.github/workflows/x-server-mac.yml
+    permissions:
+      contents: read
+
   build:
     name: ${{ matrix.os }}
-    needs: [changes, notices, x-server]
+    needs: [changes, notices, x-server, x-server-macos]
     strategy:
       fail-fast: false
       matrix:
@@ -394,6 +437,22 @@ jobs:
           echo "MYXTERM_X_SERVER_SHA256=$SUM" >> "$GITHUB_ENV"
           mkdir -p target/release
           cp "$dir/myxterm-xserver.exe" "$dir/X-SERVER-NOTICES.txt" target/release/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: runner.os == 'macOS' && needs.x-server-macos.outputs[matrix.arch] != ''
+        with:
+          name: x-server-macos
+          path: ${{ runner.temp }}/x-server
+      - name: X server of this run (macOS, its sum goes into the app)
+        if: runner.os == 'macOS' && needs.x-server-macos.outputs[matrix.arch] != ''
+        env:
+          SUM: ${{ needs.x-server-macos.outputs[matrix.arch] }}   # from the job itself, not from the artifact
+          WANT_ARCH: ${{ matrix.arch }}
+        run: |
+          tar -xf "$RUNNER_TEMP/x-server/x-server-macos.tar" -C "$RUNNER_TEMP/x-server"
+          dir="$RUNNER_TEMP/x-server/$WANT_ARCH"
+          (cd "$dir" && shasum -a 256 --check --strict SHA256SUMS)
+          [[ "$(python3 -I packaging/macos/x-server/sum.py "$dir/myxterm-xserver")" == "$SUM" ]] || { echo "::error::another X server than the job built"; exit 1; }
+          { echo "MYXTERM_X_SERVER_SHA256=$SUM"; echo "MYXTERM_X_SERVER=$dir"; } >> "$GITHUB_ENV"
       - name: Build (release profile)
         if: runner.os == 'Windows'
         run: |
@@ -479,8 +538,11 @@ jobs:
           # The lock files must be up to date, as `--locked` asks on the other systems.
           cargo metadata --locked --format-version 1 > /dev/null
           cargo metadata --locked --format-version 1 --manifest-path engines/rdp-engine/Cargo.toml > /dev/null
-          # MCP preview, as on Linux above (MCP-001).
-          MYXTERM_FEATURES=myxterm-desktop/agents cargo xtask bundle-macos
+          # MCP preview, as on Linux above (MCP-001). The tab for remote windows only with the X server.
+          features=myxterm-desktop/agents
+          if [[ -n "${MYXTERM_X_SERVER:-}" ]]; then features+=,myxterm-desktop/mac-x-server; fi
+          MYXTERM_FEATURES=$features cargo xtask bundle-macos
+          scripts/release/x-server-pair-macos.sh target/release/MyXterm.app "$(uname -m)"
       # Each macOS package holds its own architecture only (ADR-0013): an Intel Mac must never get an Apple silicon
       # binary and the other way round. Both programs, and the size of each, in the log and the run summary.
       - name: Architecture of the app (macOS)
@@ -502,6 +564,10 @@ jobs:
       - name: Hardened-runtime rehearsal (macOS, ad-hoc, on a copy)
         if: runner.os == 'macOS'
         run: scripts/release/macos-sign.sh rehearse target/release/MyXterm.app
+      # Hostile remote programs and weakened cages against the very file in the package. No package without them.
+      - name: The packaged X server against hostile programs (macOS)
+        if: runner.os == 'macOS' && env.MYXTERM_X_SERVER != ''
+        run: scripts/release/x-server-hostile-macos.sh target/release/MyXterm.app/Contents/MacOS
       # Windows: Control Flow Guard and the signing hook's self-test (throw-away certificate, copies only). The real
       # Authenticode signature is job sign-windows's, after this job (it never sees the certificate).
       - name: Control Flow Guard is on (Windows)
@@ -1158,6 +1224,7 @@ jobs:
           for b in "$app/Contents/MacOS/MyXterm" "$app/Contents/MacOS/myxterm-rdp-engine" "$app/Contents/MacOS/myxterm-vnc-engine"; do
             [[ "$(lipo -archs "$b")" == "$ARCH" ]] || { echo "::error::$b is '$(lipo -archs "$b")', expected only $ARCH"; exit 1; }
           done
+          scripts/release/x-server-pair-macos.sh "$app" "$ARCH"
           scripts/release/check-notices.sh "$app/Contents/Resources/THIRD_PARTY_LICENSES.md" "$RUNNER_TEMP/notices/THIRD_PARTY_LICENSES.md"
           {
             echo "PKG=$pkg"
@@ -1235,6 +1302,7 @@ jobs:
             lipo -info "$b"
             [[ "$(lipo -archs "$b")" == "$ARCH" ]] || { echo "::error::$b is '$(lipo -archs "$b")', expected only $ARCH"; exit 1; }
           done
+          scripts/release/x-server-pair-macos.sh "$APP" "$ARCH"
           ls -l "$RUNNER_TEMP/out"
       - name: Upload .zip
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1250,6 +1318,41 @@ jobs:
           archive: false
           retention-days: 7
           if-no-files-found: error
+
+  # The finished package, with the signature people get, started on both architectures by a job without the certificate. Only
+  # for the X server: it decides by its own signature whether it runs. While a release goes out without the server this is a
+  # Linux job of a few seconds that says so; it is never skipped by itself, because `checksums` waits for it.
+  shipped-x-server-macos:
+    name: X server of the finished package (${{ matrix.arch }})
+    needs: [x-server-macos, sign-macos]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, arch: arm64 }
+          - { os: macos-15-intel, arch: x86_64 }
+    runs-on: ${{ needs.x-server-macos.outputs[matrix.arch] == '' && 'ubuntu-24.04' || matrix.os }}
+    timeout-minutes: 40
+    env:
+      ARCH: ${{ matrix.arch }}
+      SUM: ${{ needs.x-server-macos.outputs[matrix.arch] }}
+    steps:
+      - name: Is it in this release?
+        run: echo "${SUM:-no X server in this release, nothing to start}"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.SUM != ''
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.SUM != ''
+        with:
+          pattern: myxterm-macos-${{ matrix.arch }}-*.dmg
+          path: ${{ runner.temp }}/shipped
+          merge-multiple: true
+          skip-decompress: true
+      - name: Start it, and the hostile programs against it
+        if: env.SUM != ''
+        run: scripts/release/x-server-shipped-macos.sh "$RUNNER_TEMP"/shipped/myxterm-macos-"$ARCH"-*.dmg "$ARCH"
 
   # ---------- Windows: Authenticode signing (docs/release/SIGNING.md, "What CI does") ----------
   # The only job that can see a Windows code-signing certificate: WINDOWS_CERT_PFX_BASE64 / WINDOWS_CERT_PASSWORD live
@@ -1647,7 +1750,7 @@ jobs:
 
   checksums:
     name: SHA256SUMS
-    needs: [build, sign-macos, sign-windows, linux-smoke]
+    needs: [build, sign-macos, shipped-x-server-macos, sign-windows, linux-smoke]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -1703,7 +1806,7 @@ jobs:
   release-gate:
     # Another name when only Windows was built: such a run must never count as the required check `release-gate`.
     name: ${{ inputs.only != '' && format('{0}-only', inputs.only) || 'release-gate' }}
-    needs: [changes, notices, x-server, build, sign-macos, sign-windows, msix, linux-smoke, checksums]
+    needs: [changes, notices, x-server, x-server-macos, build, sign-macos, shipped-x-server-macos, sign-windows, msix, linux-smoke, checksums]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -1711,16 +1814,16 @@ jobs:
       - name: Result
         run: |
           echo "build needed: ${{ needs.changes.outputs.build }}"
-          echo "changes=${{ needs.changes.result }} notices=${{ needs.notices.result }} x-server=${{ needs.x-server.result }} build=${{ needs.build.result }} sign-macos=${{ needs.sign-macos.result }} sign-windows=${{ needs.sign-windows.result }} msix=${{ needs.msix.result }} linux-smoke=${{ needs.linux-smoke.result }} checksums=${{ needs.checksums.result }}"
+          echo "changes=${{ needs.changes.result }} notices=${{ needs.notices.result }} x-server=${{ needs.x-server.result }} x-server-macos=${{ needs.x-server-macos.result }} build=${{ needs.build.result }} sign-macos=${{ needs.sign-macos.result }} shipped-x-server-macos=${{ needs.shipped-x-server-macos.result }} sign-windows=${{ needs.sign-windows.result }} msix=${{ needs.msix.result }} linux-smoke=${{ needs.linux-smoke.result }} checksums=${{ needs.checksums.result }}"
           [[ "${{ needs.changes.result }}" == success ]] || exit 1
           if [[ -n "${{ inputs.only }}" ]]; then [[ "${{ needs.build.result }}" == success ]]; exit; fi
           if [[ "${{ needs.changes.outputs.build }}" == true ]]; then
             # Needed: every job must have succeeded (a skip here means something upstream failed).
-            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
+            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.x-server-macos.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.shipped-x-server-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
               [[ "$r" == success ]] || exit 1
             done
           else
-            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
+            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.x-server-macos.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.shipped-x-server-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
               [[ "$r" == skipped ]] || exit 1
             done
           fi

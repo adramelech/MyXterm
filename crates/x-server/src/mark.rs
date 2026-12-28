@@ -7,7 +7,11 @@ const HOST_MAX: usize = 40;
 /// "web01 [X11] | ", "PROD web01 [X11] | ". It stops a hostile remote program. It does not stop a taken-over server:
 /// that one can drop it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Mark(String);
+pub struct Mark {
+    text: String,
+    host: String,
+    prod: bool,
+}
 
 impl Mark {
     /// `host` as the person wrote it in the session, never text from the server.
@@ -24,21 +28,31 @@ impl Mark {
         if host.is_empty() {
             host.push_str("remote");
         }
-        Mark(format!(
-            "{}{host} [X11] | ",
-            if prod { "PROD " } else { "" }
-        ))
+        Mark {
+            text: format!("{}{host} [X11] | ", if prod { "PROD " } else { "" }),
+            host,
+            prod,
+        }
     }
 
     pub fn as_str(&self) -> &str {
-        &self.0
+        &self.text
+    }
+
+    /// The host alone, made harmless and cut like in the mark.
+    pub fn host(&self) -> &str {
+        &self.host
+    }
+
+    pub fn prod(&self) -> bool {
+        self.prod
     }
 
     /// Zero-terminated; what does not fit is cut at the host, never at the end sign.
     pub(crate) fn units(&self) -> [u16; MARK_UNITS] {
         let mut out = [0u16; MARK_UNITS];
         let tail: Vec<u16> = " [X11] | ".encode_utf16().collect();
-        let head = &self.0[..self.0.len() - tail.len()];
+        let head = &self.text[..self.text.len() - tail.len()];
         let mut n = 0;
         for c in head.chars() {
             if n + c.len_utf16() > MARK_UNITS - 1 - tail.len() {

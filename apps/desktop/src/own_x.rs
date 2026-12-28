@@ -1,4 +1,4 @@
-//! MyXterm's own X server (SSH-018, experimental, Windows only): which connections use it, and what is said about it.
+//! MyXterm's own X server (SSH-018, experimental, Windows; macOS with the feature `mac-x-server`): which connections use it, and what is said about it.
 //!
 //! Off unless the user switched it on for that saved session. Then the session uses this one and no other: a missing
 //! program file is said in the tab, an X server found on this computer is not used instead.
@@ -13,10 +13,16 @@ use myxterm_x_server::SERVER_BUILD;
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
+/// Whether this build has a launcher for the server at all.
+pub(crate) const HERE: bool = cfg!(any(
+    windows,
+    all(target_os = "macos", feature = "mac-x-server")
+));
+
 /// Whether the editor shows the option: on Windows, with the server program really beside this MyXterm. `on`: the
 /// session has it on already (switched on elsewhere, or the program is gone since), so it can still be switched off.
 pub fn offered(on: bool) -> bool {
-    cfg!(windows) && shown(on, &cage())
+    HERE && shown(on, &cage())
 }
 
 fn shown(on: bool, cage: &Cage) -> bool {
@@ -25,16 +31,42 @@ fn shown(on: bool, cage: &Cage) -> bool {
 
 /// The plain warning, wherever the server is switched on or started.
 pub fn warning() -> &'static str {
+    if cfg!(target_os = "macos") {
+        on_mac()
+    } else {
+        on_windows()
+    }
+}
+
+/// The remote windows are windows of this computer there.
+fn on_windows() -> &'static str {
     tr!(
         safety,
         "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
     )
 }
 
+/// They are drawn in a tab, by a server that reaches nothing else.
+fn on_mac() -> &'static str {
+    tr!(
+        safety,
+        "Remote programs are drawn in a tab of MyXterm. They can't see this Mac's screen or files, and your clipboard only when you paste in that tab. Every program of this connection can see what you type into any other of them, also a sudo password in a remote terminal. A program there can imitate any window. MyXterm never asks for a password inside that picture. Use it only for servers you trust."
+    )
+}
+
+/// What Full mode costs and gives on a Mac, where the choice is made. `None` elsewhere: not measured there.
+pub fn full_on_mac() -> Option<&'static str> {
+    cfg!(target_os = "macos").then(|| {
+        tr!(
+            "Full mode lets a hostile program attack more of the X server. Some programs need it, and programs with GTK react faster in it: about 5 ms from a key to the picture instead of 50 ms in our test."
+        )
+    })
+}
+
 /// What a connection with these options uses: `None` = not our X server. `prod`: the session or its tab is PROD.
 pub fn chosen(o: &SshOptions, prod: bool) -> Option<(X11Mode, OwnX)> {
     // Not `offered`: with the program missing the tab says so, and another X server is never used in its place.
-    if !cfg!(windows) {
+    if !HERE {
         return None;
     }
     of(o, prod, cage)
@@ -57,7 +89,15 @@ fn cage() -> Arc<Cage> {
         let exe = std::env::current_exe().unwrap_or_default();
         let data = myxterm_paths::config_dir().unwrap_or_default();
         let cage = Cage::beside(&exe, &data, Box::new(may_start));
-        let cage = Arc::new(cage.copies_in(myxterm_paths::cache_dir()));
+        let cage = cage.copies_in(myxterm_paths::cache_dir());
+        #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+        let cage = {
+            let mut cage = cage;
+            cage.show = Some(Box::new(crate::x_view::show));
+            cage.max = myxterm_x_view::MAX;
+            cage
+        };
+        let cage = Arc::new(cage);
         if cage.owners.is_absolute() {
             let owners = cage.owners.clone();
             let _ = std::thread::Builder::new()
@@ -70,8 +110,11 @@ fn cage() -> Arc<Cage> {
 }
 
 /// For `myxterm --self-check --x-server`: the server beside this MyXterm starts in its cage, lets a program in and is
-/// gone again. `None`: there is none beside it. Needs a visible desktop, as remote windows do.
+/// gone again. `None`: there is none beside it. On Windows it needs a visible desktop, as remote windows do. On a Mac the
+/// picture goes where a tab would take it from, and nobody draws it.
 pub fn self_check() -> Option<Result<(), String>> {
+    #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+    let _tabs = crate::x_view::opened();
     offered(false).then(|| myxterm_x_launch::starts(cage()))
 }
 
@@ -132,11 +175,19 @@ fn allowed(record: &Path, build: u32) -> Result<(), String> {
 mod tests {
     use super::*;
 
+    fn page() -> String {
+        let page = include_str!("../../../docs/user/X11_FORWARDING.md");
+        page.lines()
+            .flat_map(|l| l.trim_start_matches('>').split_whitespace())
+            .collect::<Vec<&str>>()
+            .join(" ")
+    }
+
     /// Gate R2, M4: what needs no flaw at all stands in the warning (a window without a title over the whole screen that
     /// looks like the Windows sign-in), and the user page says the same words.
     #[test]
     fn the_warning_names_the_faked_sign_in_and_the_user_page_agrees() {
-        let w = warning();
+        let w = on_windows();
         for said in [
             "see this computer's screen",
             "without a title that covers the whole screen",
@@ -145,12 +196,31 @@ mod tests {
         ] {
             assert!(w.contains(said), "{said}");
         }
-        let page = include_str!("../../../docs/user/X11_FORWARDING.md");
-        let page: Vec<&str> = page
-            .lines()
-            .flat_map(|l| l.trim_start_matches('>').split_whitespace())
-            .collect();
-        assert!(page.join(" ").contains(w), "docs/user/X11_FORWARDING.md");
+        assert!(page().contains(w), "docs/user/X11_FORWARDING.md");
+    }
+
+    /// The Mac's own warning: what the programs of one connection see of each other, and that a picture can lie. The user
+    /// page has it too, with the limit that macOS doesn't let us close (Fable, addendum to round 2).
+    #[test]
+    fn the_mac_warning_names_what_remains_and_the_user_page_agrees() {
+        let w = on_mac();
+        for said in [
+            "can see what you type into any other of them",
+            "can imitate any window",
+            "never asks for a password inside that picture",
+        ] {
+            assert!(w.contains(said), "{said}");
+        }
+        let page = page();
+        assert!(page.contains(w), "docs/user/X11_FORWARDING.md");
+        for said in [
+            "finds a fault in the X server and takes it over",
+            "may stop responding",
+            "forced restart",
+        ] {
+            assert!(page.contains(said), "{said}");
+        }
+        assert_eq!(warning() == w, cfg!(target_os = "macos"));
     }
 
     /// The program is there and the signed entry names its build: it must not start.
@@ -205,7 +275,7 @@ mod tests {
         assert_eq!(mode(&o), None, "X11 off is off");
         // No server program is beside a test: on Windows the session still uses ours and no other.
         o.x11 = true;
-        assert_eq!(chosen(&o, false).is_some(), cfg!(windows), "Windows only");
+        assert_eq!(chosen(&o, false).is_some(), HERE, "Windows only");
     }
 
     /// A download without the server program shows no option for it.
@@ -223,6 +293,6 @@ mod tests {
         std::fs::write(dir.path().join(PROGRAM), b"x").expect("program");
         assert!(shown(false, &cage));
         assert!(!offered(false), "no program is beside a test");
-        assert_eq!(offered(true), cfg!(windows));
+        assert_eq!(offered(true), HERE);
     }
 }

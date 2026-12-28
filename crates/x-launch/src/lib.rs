@@ -13,9 +13,13 @@
 //! It closes the person's files (on drives where Windows keeps permissions with each file) and registry, the network, the clipboard and other programs' processes. **It does not
 //! close the screen**: a server with windows on the desktop can copy it. Nothing here may claim otherwise.
 
-#![cfg_attr(not(windows), forbid(unsafe_code))]
+#![cfg_attr(not(any(windows, target_os = "macos")), forbid(unsafe_code))]
+#![cfg_attr(target_os = "macos", deny(unsafe_code))]
 
 pub mod keymap;
+#[cfg(all(target_os = "macos", feature = "mac"))]
+pub mod mac;
+mod macho;
 mod outside;
 pub mod owner;
 mod token;
@@ -36,7 +40,11 @@ use std::time::Duration;
 const OWNERS: &str = "xserver";
 /// The server program, beside MyXterm's own when it is there. A single file in that very folder, because that is what a
 /// portable MyXterm of any version updates.
-pub const PROGRAM: &str = "myxterm-xserver.exe";
+pub const PROGRAM: &str = if cfg!(target_os = "macos") {
+    "myxterm-xserver"
+} else {
+    "myxterm-xserver.exe"
+};
 
 /// The line for a missing program file.
 pub const MISSING: &str = "MyXterm's X server isn't installed: its program file isn't beside MyXterm. Remote windows can't open; the terminal goes on.";
@@ -71,13 +79,23 @@ pub struct Cage {
     pub may_start: MayStart,
     /// The SHA-256 in small hex letters that [`PROGRAM`] must have.
     sum: &'static str,
+    sum_of: SumOf,
     /// Takes any file as the program.
     #[cfg(any(test, feature = "lab"))]
     pub any_program: bool,
+    /// Lab only: starts the server in place of `sandbox-exec`; gets its path, and hands on standard input and error.
+    #[cfg(all(target_os = "macos", feature = "mac", any(test, feature = "lab")))]
+    pub starter: Option<std::path::PathBuf>,
     /// Lab only: goes to the program in place of the keymap for the person's keyboard.
     pub keymap: Option<Vec<u8>>,
     /// Lab only: a window station and desktop that stand in for the visible one. Always `None` in the app.
     pub desktop: Option<String>,
+    /// macOS: who draws the windows of a server that has no screen. `None`: no server starts.
+    #[cfg(all(target_os = "macos", feature = "mac"))]
+    pub show: Option<mac::Show>,
+    /// macOS: the largest screen such a server can get.
+    #[cfg(all(target_os = "macos", feature = "mac"))]
+    pub max: mac::Size,
     /// Lab only: gets the server's log, already harmless. The app keeps nothing of it.
     pub log: fn(&str),
 }
@@ -92,10 +110,17 @@ impl Cage {
             last: Mutex::new(None),
             may_start,
             sum: SUM,
+            sum_of: SUM_OF,
             #[cfg(any(test, feature = "lab"))]
             any_program: false,
+            #[cfg(all(target_os = "macos", feature = "mac", any(test, feature = "lab")))]
+            starter: None,
             keymap: None,
             desktop: None,
+            #[cfg(all(target_os = "macos", feature = "mac"))]
+            show: None,
+            #[cfg(all(target_os = "macos", feature = "mac"))]
+            max: (1920, 1200),
             log: |_| {},
         }
     }
@@ -127,23 +152,50 @@ impl Cage {
         if self.any_program {
             return Ok(file);
         }
-        let mut sum = Sha256::new();
-        let mut part = vec![0; 256 * 1024];
-        loop {
-            match file.read(&mut part).map_err(unread)? {
-                0 => break,
-                n => sum.update(&part[..n]),
-            }
-        }
-        let is: String = sum.finalize().iter().map(|b| format!("{b:02x}")).collect();
-        (is == self.sum).then_some(file).ok_or(OTHER_BUILD.into())
+        let is = (self.sum_of)(&mut file).map_err(unread)?;
+        (is.as_deref() == Some(self.sum))
+            .then_some(file)
+            .ok_or(OTHER_BUILD.into())
     }
+}
+
+/// The way to a file's sum. `None`: it is no program file of ours at all.
+type SumOf = fn(&mut File) -> std::io::Result<Option<String>>;
+
+/// What [`SUM`] is the sum of: the whole file, on macOS without its signature.
+const SUM_OF: SumOf = if cfg!(target_os = "macos") {
+    unsigned
+} else {
+    whole
+};
+
+fn unsigned(file: &mut File) -> std::io::Result<Option<String>> {
+    let mut all = Vec::new();
+    file.take(macho::LARGEST).read_to_end(&mut all)?;
+    Ok(macho::sum(all))
+}
+
+fn whole(file: &mut File) -> std::io::Result<Option<String>> {
+    let mut sum = Sha256::new();
+    let mut part = vec![0; 256 * 1024];
+    loop {
+        match file.read(&mut part)? {
+            0 => break,
+            n => sum.update(&part[..n]),
+        }
+    }
+    let sum = sum.finalize();
+    Ok(Some(sum.iter().map(|b| format!("{b:02x}")).collect()))
 }
 
 impl Launcher for Cage {
     fn ready(&self) -> Result<(), String> {
         if !self.installed() {
             return Err(MISSING.into());
+        }
+        #[cfg(all(target_os = "macos", feature = "mac"))]
+        if mac::translated() {
+            return Err(mac::TRANSLATED.into());
         }
         (self.may_start)(myxterm_x_server::SERVER_BUILD)
     }
@@ -159,16 +211,25 @@ impl Launcher for Cage {
             return Err(NO_RIGHTS.into());
         }
         // Open until the server runs.
-        let (_program, folder) = match &self.copies {
+        #[cfg_attr(
+            not(all(target_os = "macos", feature = "mac")),
+            allow(unused_variables)
+        )]
+        let (program, folder) = match &self.copies {
             None => (vec![self.checked(&self.folder)?], self.folder.clone()),
             Some(copies) => self.outside(copies)?,
         };
         #[cfg(windows)]
         return win::launch(self, &folder, l);
-        #[cfg(not(windows))]
+        #[cfg(all(target_os = "macos", feature = "mac"))]
+        {
+            let checked = program.last().ok_or(MISSING)?;
+            mac::launch(self, &folder, checked, l)
+        }
+        #[cfg(not(any(windows, all(target_os = "macos", feature = "mac"))))]
         {
             let _ = (l, folder);
-            Err("MyXterm's X server is for Windows only.".into())
+            Err("This MyXterm has no X server of its own.".into())
         }
     }
 }
@@ -195,16 +256,27 @@ pub fn sweep(owners: &Path) -> Swept {
     }
 }
 
-/// Whether neither the container nor its owner file is there any more.
-fn gone(owners: &Path, o: &owner::Owner) -> bool {
+/// What the last server of this cage left: its container or its owner file. `None`: nothing.
+#[cfg(not(all(target_os = "macos", feature = "mac")))]
+fn left(cage: &Cage) -> Result<Option<String>, String> {
+    let last = cage.last.lock().unwrap_or_else(PoisonError::into_inner);
+    let Some(o) = last.as_ref() else {
+        return Err("the X server ran, and nobody knows in which container".into());
+    };
+    let gone = !cage.owners.join(o.file_name()).exists();
     #[cfg(windows)]
-    return !owners.join(o.file_name()).exists() && matches!(win::profile_tag(o), Ok(None));
-    #[cfg(not(windows))]
-    return !owners.join(o.file_name()).exists();
+    let gone = gone && matches!(win::profile_tag(o), Ok(None));
+    Ok((!gone).then(|| format!("the X server's container {}", o.name)))
+}
+
+/// A server here has no container, no file and no name for its sockets: there is only the process.
+#[cfg(all(target_os = "macos", feature = "mac"))]
+fn left(_: &Cage) -> Result<Option<String>, String> {
+    Ok(mac::one_runs().then(|| "the X server".into()))
 }
 
 /// Starts the server as a session does, lets one made-up remote program in, ends it and sees that the container of this very
-/// server is gone. What a killed MyXterm left is removed first. Opens no window. Blocks. `Err`: the line that the tab would show.
+/// server (on a Mac: the process) is gone. What a killed MyXterm left is removed first. Opens no window. Blocks. `Err`: the line that the tab would show.
 pub fn starts(cage: Arc<Cage>) -> Result<(), String> {
     let text = |e: std::io::Error| e.to_string();
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -217,8 +289,7 @@ pub fn starts(cage: Arc<Cage>) -> Result<(), String> {
         Ok::<_, String>(c)
     };
     let (door, inner) = (fresh()?, fresh()?);
-    let owners = cage.owners.clone();
-    sweep(&owners);
+    sweep(&cage.owners);
     let started = cage.clone();
     let why = Arc::new(Mutex::new(None));
     let said = why.clone();
@@ -251,21 +322,15 @@ pub fn starts(cage: Arc<Cage>) -> Result<(), String> {
         let said = why.lock().unwrap_or_else(PoisonError::into_inner).take();
         return Err(said.unwrap_or_else(|| "the X server let no program in".into()));
     }
-    let last = started.last.lock().unwrap_or_else(PoisonError::into_inner);
-    let Some(last) = last.as_ref() else {
-        return Err("the X server ran, and nobody knows in which container".into());
-    };
     // The thread that waits for the end of the process removes the container.
     for _ in 0..100 {
-        if gone(&owners, last) {
+        if left(&started)?.is_none() {
             return Ok(());
         }
         std::thread::sleep(Duration::from_millis(100));
     }
-    Err(format!(
-        "the X server's container {} is still there 10 seconds after its end",
-        last.name
-    ))
+    let left = left(&started)?.unwrap_or_default();
+    Err(format!("{left} is still there 10 seconds after its end"))
 }
 
 /// Lab only: a stand-in for the visible desktop, which an ssh session doesn't have, with the rights of the real one.
@@ -279,15 +344,21 @@ pub mod lab {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(not(windows))]
+    use myxterm_x_server::Socket;
     use myxterm_x_server::{Mark, Mode, Sockets};
-    use std::net::{TcpListener, TcpStream};
     use std::sync::Arc;
     use std::sync::atomic::{AtomicU32, Ordering};
     use zeroize::Zeroizing;
 
     fn launch() -> Launch {
-        let l = TcpListener::bind("127.0.0.1:0").unwrap();
-        let s = || TcpStream::connect(l.local_addr().unwrap()).unwrap();
+        #[cfg(windows)]
+        let s = || {
+            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            std::net::TcpStream::connect(l.local_addr().unwrap()).unwrap()
+        };
+        #[cfg(not(windows))]
+        let s = || Socket::pair().unwrap().0;
         Launch {
             mode: Mode::Limited,
             cookie: Zeroizing::new([1; 16]),
@@ -328,28 +399,79 @@ mod tests {
     /// raise `SERVER_BUILD` and `HANDED_BUILD` for a server that went out, then put the new fingerprint here.
     #[test]
     fn a_changed_server_gets_a_new_number() {
-        let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packaging/windows/x-server");
-        let mut files: Vec<_> = std::fs::read_dir(from.join("patches"))
-            .unwrap()
-            .map(|f| f.unwrap().path())
-            .filter(|f| f.extension().is_some_and(|e| e == "patch"))
-            .collect();
-        files.sort();
-        files.insert(0, from.join("sources.txt"));
-        let mut sum = Sha256::new();
-        for f in files {
-            let mut text = std::fs::read(f).unwrap();
-            text.retain(|b| *b != b'\r'); // a checkout on Windows
-            sum.update(&text);
-        }
-        let is: String = sum.finalize()[..8]
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
+        let windows = Path::new("../../packaging/windows/x-server");
+        let mac = Path::new("../../packaging/macos/x-server");
+        let patches = |of: &Path, some: &[&str]| {
+            let all = std::fs::read_dir(of.join("patches")).unwrap();
+            let mut all: Vec<_> = all.map(|f| f.unwrap().path()).collect();
+            all.retain(|f| {
+                let name = f.file_name().unwrap().to_str().unwrap();
+                name.ends_with(".patch")
+                    && (some.is_empty() || some.iter().any(|s| name.starts_with(s)))
+            });
+            all.sort();
+            all
+        };
+        let print = |files: Vec<PathBuf>| {
+            let mut sum = Sha256::new();
+            for f in files {
+                let mut text = std::fs::read(f).unwrap();
+                text.retain(|b| *b != b'\r'); // a checkout on Windows
+                sum.update(&text);
+            }
+            let sum = sum.finalize();
+            sum[..8]
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        };
+        let sources = vec![windows.join("sources.txt")];
+        let on_windows = [sources.clone(), patches(windows, &[])].concat();
+        // Those of Windows that packaging/macos/x-server/build.sh takes too.
+        let shared = ["09-", "10-", "11-", "15-", "17-", "22-"];
+        let build = std::fs::read_to_string(mac.join("build.sh")).unwrap();
+        assert!(build.contains("/patches/{09,10,11,15,17,22}-*.patch"));
+        let own = [mac.join("files.txt"), mac.join("ninja.py")];
+        let on_mac = [
+            sources,
+            patches(windows, &shared),
+            patches(mac, &[]),
+            own.into(),
+        ]
+        .concat();
         assert_eq!(
-            (myxterm_x_server::SERVER_BUILD, is.as_str()),
-            (1, "f126b3c4ff81a656")
+            (
+                myxterm_x_server::SERVER_BUILD,
+                print(on_windows).as_str(),
+                print(on_mac).as_str()
+            ),
+            (1, "f126b3c4ff81a656", "341e9099c2333721")
         );
+    }
+
+    /// Fable R2, M2: the server can't ask for every single path and address, so a wider profile must not come in unread.
+    #[test]
+    fn the_cage_allows_only_what_is_listed() {
+        let rules = include_str!("mac.sb").lines();
+        let rules: Vec<_> = rules
+            .filter(|l| !l.is_empty() && !l.starts_with(';'))
+            .collect();
+        let reviewed = [
+            r#"(version 1)"#,
+            r#"(deny default)"#,
+            r#"(allow process-exec (literal (param "SERVER")))"#,
+            r#"(allow file-read* (literal (param "SERVER")) (subpath "/usr/lib") (subpath "/System/Library/dyld") (subpath "/System/Volumes/Preboot/Cryptexes/OS") (literal "/"))"#,
+            r#"(allow file-map-executable (literal (param "SERVER")) (subpath "/usr/lib"))"#,
+            r#"(deny process-info*)"#,
+            r#"(allow process-info* (target self))"#,
+            r#"(allow sysctl-read (sysctl-name "hw.pagesize_compat") (sysctl-name "hw.logicalcpu_max") (sysctl-name "kern.osproductversion") (sysctl-name "kern.argmax") (sysctl-name "vm.loadavg"))"#,
+            r#"(when (defined? 'syscall-unix) (deny syscall-unix (syscall-number SYS_socket SYS_socketpair SYS_pipe SYS_kqueue)))"#,
+            r#"(when (defined? 'dynamic-code-generation) (deny dynamic-code-generation))"#,
+            r#"(when (defined? 'iokit-open-service) (deny iokit-open-service))"#,
+            r#"(when (defined? 'nvram*) (deny nvram*))"#,
+            r#"(when (defined? 'file-link) (deny file-link))"#,
+        ];
+        assert_eq!(rules, reviewed);
     }
 
     #[test]
@@ -372,6 +494,9 @@ mod tests {
         // A build that knows of no server takes none.
         assert_eq!(cage.launch(&launch()).err().as_deref(), Some(OTHER_BUILD));
         cage.sum = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        #[cfg(target_os = "macos")]
+        assert!(cage.checked(d.path()).is_err(), "no program for macOS");
+        cage.sum_of = whole;
         assert!(cage.checked(d.path()).is_ok());
         #[cfg(windows)]
         {

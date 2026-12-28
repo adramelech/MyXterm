@@ -97,6 +97,12 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+#[cfg(all(test, target_os = "macos", feature = "mac-x-server"))]
+#[path = "x_view_lab_tests.rs"]
+mod x_view_lab_tests;
+#[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+#[path = "x_view_ws.rs"]
+mod x_view_ws;
 use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
@@ -579,6 +585,9 @@ enum Tab {
     Rdp(Entity<crate::rdp_view::RdpView>),
     /// VNC in a tab (PROTO-004): one helper process per tab, like RDP.
     Vnc(Entity<crate::vnc_view::VncView>),
+    /// The windows of a server's graphical programs (SSH-018, macOS, experimental).
+    #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+    Remote(Entity<crate::x_view::XView>),
     /// A web session's page (PROTO-008): the system engine beneath GPUI; cold until its own press (W13).
     Web(Entity<crate::web_tab::WebTab>),
     /// The Updates page (UPD-001/002), rendered by the workspace (it owns the updater).
@@ -628,6 +637,8 @@ impl Tab {
             Tab::Preview(v) => v.entity_id().as_u64(),
             Tab::Rdp(v) => v.entity_id().as_u64(),
             Tab::Vnc(v) => v.entity_id().as_u64(),
+            #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+            Tab::Remote(v) => v.entity_id().as_u64(),
             #[cfg(feature = "agents")]
             Tab::Agent(v) => v.entity_id().as_u64(),
             #[cfg(feature = "agents")]
@@ -655,6 +666,8 @@ impl Tab {
             Tab::Preview(v) => v.read(cx).title(),
             Tab::Rdp(v) => v.read(cx).title(),
             Tab::Vnc(v) => v.read(cx).title(),
+            #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+            Tab::Remote(v) => v.read(cx).title(),
             #[cfg(feature = "agents")]
             Tab::Agent(v) => v.read(cx).title(),
             #[cfg(feature = "agents")]
@@ -678,6 +691,8 @@ impl Tab {
             Tab::Preview(v) => Some(v.clone().into()),
             Tab::Rdp(v) => Some(v.clone().into()),
             Tab::Vnc(v) => Some(v.clone().into()),
+            #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+            Tab::Remote(v) => Some(v.clone().into()),
             #[cfg(feature = "agents")]
             Tab::Agent(v) => Some(v.clone().into()),
             #[cfg(feature = "agents")]
@@ -705,6 +720,8 @@ impl Tab {
             Tab::Preview(_) => "eye",
             Tab::Rdp(_) => kind_icon(Kind::Rdp),
             Tab::Vnc(_) => kind_icon(Kind::Vnc),
+            #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+            Tab::Remote(_) => "grid",
             #[cfg(feature = "agents")]
             Tab::Agent(_) => "server",
             #[cfg(feature = "agents")]
@@ -2155,6 +2172,8 @@ impl Workspace {
             }
             _ => {}
         }
+        #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+        ws.take_remote_windows(cx);
         ws
     }
 
@@ -4519,6 +4538,20 @@ impl Workspace {
                         admin: false,
                     })
                 }
+                // Closing the tab closes the remote programs in it.
+                #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+                Some(Tab::Remote(v)) if v.read(cx).is_live() => {
+                    let r = v.read(cx);
+                    Some(crate::close_sheet::LivePane {
+                        remote: Some(crate::close_sheet::Remote {
+                            name: r.title(),
+                            address: r.host(),
+                            jump: None,
+                        }),
+                        env: r.environment(),
+                        admin: false,
+                    })
+                }
                 // A loaded PROD web page confirms with its host (tab review W13); others close at once.
                 Some(Tab::Web(v)) if v.read(cx).is_live() && v.read(cx).is_prod() => {
                     let r = v.read(cx);
@@ -5274,6 +5307,8 @@ impl Workspace {
             Some(Tab::Preview(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Rdp(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
+            #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+            Some(Tab::Remote(v)) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
             Some(Tab::Agent(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Web(v)) => window.focus(&v.focus_handle(cx), cx),
@@ -5409,6 +5444,8 @@ impl Workspace {
             Tab::Preview(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Rdp(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Vnc(v) => window.focus(&v.focus_handle(cx), cx),
+            #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+            Tab::Remote(v) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
             Tab::Agent(v) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
@@ -5454,6 +5491,8 @@ impl Workspace {
         for (j, v) in vnc {
             v.update(cx, |v, cx| v.set_visible(j == i, window, cx));
         }
+        #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+        self.show_remote_windows(range, i, window, cx);
         // R1 N4: a cold tab of local shells only starts when it is looked at (no network, no credentials).
         if matches!(&self.tabs[i], Tab::Cold(t) if t.starts_at_a_look()) {
             self.connect_cold(i, workspaces_view::Why::Looked, window, cx);
@@ -5851,6 +5890,11 @@ impl Workspace {
                 (usize::from(v.is_live()), v.is_live() && v.is_prod())
             }
             Some(Tab::Vnc(v)) => {
+                let v = v.read(cx);
+                (usize::from(v.is_live()), v.is_live() && v.is_prod())
+            }
+            #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+            Some(Tab::Remote(v)) => {
                 let v = v.read(cx);
                 (usize::from(v.is_live()), v.is_live() && v.is_prod())
             }
@@ -6896,6 +6940,8 @@ impl Workspace {
             Tab::Preview(v) => v.read(cx).environment(),
             Tab::Rdp(v) => v.read(cx).environment(),
             Tab::Vnc(v) => v.read(cx).environment(),
+            #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+            Tab::Remote(v) => v.read(cx).environment(),
             Tab::Web(v) => v.read(cx).environment(),
             Tab::Cold(t) => self.cold_env(t),
             _ => None,
@@ -8178,6 +8224,8 @@ impl Workspace {
                 | Tab::Vnc(_)
                 | Tab::Web(_),
             ) => {}
+            #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+            Some(Tab::Remote(_)) => {}
             #[cfg(feature = "agents")]
             Some(Tab::Agent(_) | Tab::AgentsPage) => {}
             Some(Tab::Cold(t)) => {
@@ -11681,6 +11729,9 @@ impl Workspace {
             }
             "a-xquartz" if !crate::platform::IS_MAC => Some(tr!("XQuartz is for macOS")),
             "a-xquartz" if term.is_none() => Some(tr!("Needs a terminal tab")),
+            "a-x-server" if term.is_none_or(|t| t.pane().view.read(cx).x_seat().is_none()) => {
+                Some(tr!("Not on in this pane"))
+            }
             "a-layout" | "a-size-eq" | "a-next" | "a-prev" | "a-multi"
                 if term.is_none_or(|t| t.panes.len() < 2) =>
             {

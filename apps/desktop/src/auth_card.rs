@@ -196,6 +196,8 @@ pub enum AuthEvent {
     Details,
     /// A note for the pane's note bar (terminal_view.rs).
     Note(Note),
+    /// This connection has MyXterm's own X server (SSH-018).
+    XServer(myxterm_sshterm::own_x::XServerSeat),
     /// "Replace key and connect" replaced the changed host key: connect again now (that press was the user's, on PROD
     /// too).
     KeyReplaced,
@@ -521,6 +523,7 @@ impl AuthPane {
             Request::Progress { hop, step } => self.step = Some((hop, step)),
             Request::Banner { text, .. } => self.banner = Some(text),
             Request::Note(n) => cx.emit(AuthEvent::Note(n)),
+            Request::XServer(seat) => cx.emit(AuthEvent::XServer(seat)),
             Request::CardGone => {} // it left above
             Request::Connected(c) => {
                 self.connected = Some(c);
@@ -1858,17 +1861,22 @@ impl AuthPane {
                 .body(div().text_color(c(color::TEXT_SECONDARY)).child(if *full {
                     tr!(
                         safety,
-                        "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Full mode.",
+                        "A program on {host} asks for this computer's X display. MyXterm's own X server (experimental) would start in Full mode, and remote programs could then open windows.",
                         host = hop.host
                     )
                 } else {
                     tr!(
                         safety,
-                        "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode.",
+                        "A program on {host} asks for this computer's X display. MyXterm's own X server (experimental) would start in Limited mode, and remote programs could then open windows.",
                         host = hop.host
                     )
                 }))
                 .body(note_line(crate::own_x::warning()))
+                .body_some(
+                    full.then(crate::own_x::full_on_mac)
+                        .flatten()
+                        .map(note_line),
+                )
                 .footer(self.buttons(cx))
                 .footer(hint(
                     tr!(safety, "No default: click Start, or Tab to it and press Enter · Esc: don't start it")

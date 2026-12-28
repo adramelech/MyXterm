@@ -8,8 +8,8 @@ use crate::theme::{self, c, color, lit, size};
 use crate::{
     ClearScrollback, Copy, CopyLastOutput, CopyMode, CopyWithTimes, DismissPaneNotes, Find,
     FocusLinks, NextPrompt, Paste, PickText, PrevPrompt, ScrollLeft, ScrollRight, SendBreak,
-    SendSavedPassword, ShowPaneIdentity, StartXQuartz, SuggestCommand, ToggleLineTimes,
-    ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
+    SendSavedPassword, ShowPaneIdentity, StartXQuartz, StartXServer, SuggestCommand,
+    ToggleLineTimes, ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -64,6 +64,8 @@ mod slow_paste;
 pub(crate) mod suggest_view;
 #[path = "x_offer.rs"]
 mod x_offer;
+#[path = "x_seat.rs"]
+mod x_seat;
 #[path = "zmodem_card.rs"]
 mod zmodem_card;
 
@@ -773,6 +775,10 @@ pub struct TerminalView {
     /// The bound session's environment (prod / staging / lab / custom), drawn on the identity strip (UI_SPEC §5).
     environment: Option<String>,
     link: Link,
+    /// MyXterm's own X server of this connection.
+    x_server: Option<x_seat::XHere>,
+    /// The person pastes right now.
+    own_paste: bool,
     /// key_down already gave this keystroke to the reconnect bar (so the committed-text path skips it).
     bar_key_taken: bool,
     /// Repeats of the key that put a command in are dropped.
@@ -1164,7 +1170,12 @@ pub(crate) fn prod_ctrl_note(paste: bool) -> StripNote {
 const MAX_NOTES: usize = 4;
 
 /// Adds a note: an identical one isn't repeated, and the oldest goes beyond [`MAX_NOTES`].
-fn push_note(notes: &mut Vec<Note>, n: Note) {
+fn push_note(notes: &mut Vec<Note>, mut n: Note) {
+    // One such line at most: the new one says what is true now.
+    if let Some(NoteAction::StartXServer(why)) = n.action {
+        n.text = x_seat::line(why).into();
+        notes.retain(|n| !x_seat::offers(n));
+    }
     if notes.contains(&n) {
         return;
     }
@@ -1353,6 +1364,8 @@ struct PendingPaste {
     edit: Option<PasteEdit>,
     /// Written here, not pasted (AUTO-102, compose.rs).
     compose: bool,
+    /// The person's own paste or lines, not a snippet's or another pane's ([`TerminalView::person_typed`]).
+    own: bool,
 }
 
 /// The paste card's lines while the user edits them (issue #302): one field per line, the trailing break kept.
@@ -1594,6 +1607,8 @@ impl TerminalView {
             auth: None,
             opened: std::time::Instant::now(),
             _auth_events: None,
+            x_server: None,
+            own_paste: false,
             _io: io,
             cwd: None,
             link: Link::default(),
@@ -1696,6 +1711,7 @@ impl TerminalView {
         let auth = cx.new(|cx| AuthPane::new(requests, prod, pty, focus, cx));
         auth.update(cx, |a, _| a.saved = self.saved);
         self.built_in = !pty;
+        self.x_server = None;
         // Type-ahead belongs to one connection attempt.
         self.drop_type_ahead(cx);
         self._auth_events = Some(cx.subscribe(&auth, |this, _, ev: &AuthEvent, cx| match ev {
@@ -1744,6 +1760,7 @@ impl TerminalView {
                 push_note(&mut this.notes, n);
                 cx.notify();
             }
+            AuthEvent::XServer(seat) => this.x_server_is(seat.clone(), cx),
             AuthEvent::EditSession => cx.emit(TerminalEvent::EditSession),
             AuthEvent::Details => cx.emit(TerminalEvent::ConnectionDetails),
             AuthEvent::KeyReplaced => this.connect_after_replace(cx),
@@ -3314,6 +3331,7 @@ impl TerminalView {
                 editable: None,
                 edit: None,
                 compose: false,
+                own: false,
             });
             cx.emit(TerminalEvent::Attention);
             cx.notify();
@@ -3398,6 +3416,7 @@ impl TerminalView {
         if self.rest_of_a_cut_line(cx) {
             return;
         }
+        self.person_typed();
         if self.slow_keys(&bytes, cx) {
             return;
         }
@@ -3451,6 +3470,9 @@ impl TerminalView {
             return;
         }
         self.settle_type_ahead(cx);
+        if self.own_paste {
+            self.person_typed();
+        }
         self.keep_paste(text, cx);
         #[cfg(test)]
         self.written.extend_from_slice(text.as_bytes());
@@ -3876,6 +3898,7 @@ impl TerminalView {
                 "enter" if crate::held_key::held(ev, cx) => {}
                 "enter" => {
                     let (text, mirrored, mouse) = (p.text.clone(), p.mirrored, p.mouse);
+                    let own = p.own;
                     self.pending_paste = None;
                     if mirrored {
                         // Already sent to the other panes by the one it came from: this pane only.
@@ -3887,7 +3910,9 @@ impl TerminalView {
                             self.paste_now(&text, cx);
                         }
                     } else {
+                        self.own_paste = own;
                         self.pasted(&text, mouse, cx);
+                        self.own_paste = false;
                     }
                 }
                 "e" if can_edit => self.start_paste_edit(window, cx),
@@ -5115,7 +5140,9 @@ impl TerminalView {
                 }
                 let item = cx.read_from_clipboard();
                 let text = self.pasted_content(item, true, cx);
+                self.own_paste = true;
                 self.paste_from(text, true, cx);
+                self.own_paste = false;
             }
         }
     }
@@ -5392,6 +5419,9 @@ impl TerminalView {
             cx.emit(TerminalEvent::ReconnectLive);
             return;
         }
+        if x_seat::offers(n) {
+            return self.start_x_server(&StartXServer, window, cx);
+        }
         let Some(NoteAction::StartXQuartz) = n.action else {
             return;
         };
@@ -5448,8 +5478,23 @@ impl TerminalView {
             return None;
         }
         let mut col = div().flex().flex_col().flex_none();
+        // Each button's id has its line's number: with one id for two buttons GPUI takes the lower one's click away.
         for (i, n) in self.notes.iter().enumerate() {
             let warn = n.level == NoteLevel::Warn;
+            let button = match n.action {
+                Some(NoteAction::Reconnect) => Some((
+                    "note-reconnect",
+                    myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
+                )),
+                Some(NoteAction::StartXServer(_)) => Some((
+                    "note-start-x-server",
+                    myxterm_l10n::tr!(button, "Start the X server"),
+                )),
+                Some(NoteAction::StartXQuartz) => {
+                    Some(("note-start-xquartz", myxterm_l10n::tr!("Start XQuartz")))
+                }
+                _ => None,
+            };
             col = col.child(
                 div()
                     .h(px(28.0))
@@ -5489,28 +5534,14 @@ impl TerminalView {
                             .tooltip(crate::files_panel::tip(n.text.clone(), &[]))
                             .child(n.text.clone()),
                     )
-                    .when(n.action == Some(NoteAction::Reconnect), |d| {
+                    .when_some(button, |d, (id, label)| {
                         d.child(
-                            crate::workspace::focusable_flat(Self::strip_button(
-                                "note-reconnect",
-                                myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
-                            ))
-                            .flex_none()
-                            .on_click(cx.listener(
-                                move |this, _, window, cx| this.note_action(i, window, cx),
-                            )),
-                        )
-                    })
-                    .when(n.action == Some(NoteAction::StartXQuartz), |d| {
-                        d.child(
-                            crate::workspace::focusable_flat(Self::strip_button(
-                                "note-start-xquartz",
-                                myxterm_l10n::tr!("Start XQuartz"),
-                            ))
-                            .flex_none()
-                            .on_click(cx.listener(
-                                move |this, _, window, cx| this.note_action(i, window, cx),
-                            )),
+                            crate::workspace::focusable_flat(Self::strip_button((id, i), label))
+                                .debug_selector(move || format!("{id}-{i}"))
+                                .flex_none()
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.note_action(i, window, cx)
+                                })),
                         )
                     })
                     .child(
@@ -5608,7 +5639,9 @@ impl TerminalView {
     fn paste(&mut self, _: &Paste, _window: &mut Window, cx: &mut Context<Self>) {
         let item = cx.read_from_clipboard();
         let text = self.pasted_content(item, false, cx);
+        self.own_paste = true;
         self.paste_text(text, cx);
+        self.own_paste = false;
     }
 
     /// The one way clipboard text reaches the session, whatever asked for it (the Paste action or a mouse button).
@@ -5737,7 +5770,9 @@ impl TerminalView {
             return;
         }
         if !text.is_empty() {
+            self.own_paste = p.own;
             self.pasted(&text, p.mouse, cx);
+            self.own_paste = false;
         }
         cx.notify();
     }
@@ -5894,6 +5929,7 @@ impl TerminalView {
                 mouse,
                 edit: None,
                 compose: false,
+                own: self.own_paste,
             });
         } else {
             self.session.scroll_to_bottom();
@@ -6255,6 +6291,7 @@ impl TerminalView {
                 lan: lan.as_ref().map(|l| l.0.as_str()),
                 state: state.map(|s| s.0),
                 log,
+                x11: self.x_running(),
                 note: note.as_ref().zip(note_display.as_deref()).map(|(n, long)| {
                     crate::strip_fit::NoteText {
                         long,
@@ -6573,6 +6610,25 @@ impl TerminalView {
                                     window.focus(&this.focus, cx);
                                 },
                             )),
+                        )
+                    })
+                    .when(self.x_running() && fit.x11, |d| {
+                        let this = cx.entity().downgrade();
+                        d.child(
+                            div()
+                                .id("strip-x11")
+                                .debug_selector(|| "strip-x11".into())
+                                .flex_none()
+                                .tooltip(move |_, cx| {
+                                    let words = this.upgrade().map(|t| t.read(cx).x_words());
+                                    cx.new(|_| crate::files_panel::Tip::new(words.unwrap_or_default()))
+                                        .into()
+                                })
+                                .child(crate::workspace::plate(
+                                    crate::strip_fit::X11.into(),
+                                    color::TEXT_SECONDARY,
+                                    false,
+                                )),
                         )
                     })
                     .child(div().flex_1())
@@ -6958,7 +7014,10 @@ impl TerminalView {
     }
 
     /// A small bordered button in the identity strip.
-    fn strip_button(id: &'static str, label: &'static str) -> gpui::Stateful<gpui::Div> {
+    fn strip_button(
+        id: impl Into<gpui::ElementId>,
+        label: &'static str,
+    ) -> gpui::Stateful<gpui::Div> {
         div()
             .id(id)
             .h(px(18.0))
@@ -7520,6 +7579,7 @@ impl Render for TerminalView {
                     }))
                     .on_action(cx.listener(Self::dismiss_notes))
                     .on_action(cx.listener(Self::start_xquartz))
+                    .on_action(cx.listener(Self::start_x_server))
                     .on_action(cx.listener(Self::show_identity))
                     .on_action(cx.listener(|this, _: &ZoomIn, _, cx| this.zoom(1.0, cx)))
                     .on_action(cx.listener(|this, _: &ZoomOut, _, cx| this.zoom(-1.0, cx)))
@@ -11359,6 +11419,161 @@ mod type_ahead_tests {
             "later keys follow, nothing twice"
         );
         assert!(notes(&term, cx).is_empty());
+    }
+
+    /// A PROD connection's own X server in the pane; nothing here starts one.
+    fn x_server_of(
+        term: &Entity<TerminalView>,
+        cx: &mut VisualTestContext,
+    ) -> Arc<myxterm_x_server::Own> {
+        use myxterm_x_server::{Ask, Launch, Launched, Launcher, Mark, Mode, Own, Pane};
+        struct Never;
+        impl Launcher for Never {
+            fn ready(&self) -> Result<(), String> {
+                Err("never".into())
+            }
+            fn launch(&self, _: &Launch) -> Result<Launched, String> {
+                Err("never".into())
+            }
+        }
+        let pane = Pane {
+            ask: Some(Ask {
+                card: Box::new(|| Box::pin(async { false })),
+                offer: Box::new(|_| {}),
+            }),
+            say: Box::new(|_| {}),
+        };
+        let cookie = myxterm_ssh::x11::random_cookie().expect("cookie");
+        let mark = Mark::new("db-01", true);
+        let own = Own::new(Mode::Limited, mark, cookie, Arc::new(Never), pane);
+        let hop = myxterm_sshterm::Hop::new("127.0.0.1", 22, "ops");
+        let target = myxterm_sshterm::Target::new(hop, Vec::new());
+        let (broker, _) = myxterm_sshterm::UiBroker::new(&target, None, None);
+        let seat = myxterm_sshterm::own_x::XServerSeat::new(&own, &broker);
+        term.update(cx, |t, cx| t.x_server_is(seat, cx));
+        own
+    }
+
+    /// SSH-018, Fable round 3, B3: in PROD the card comes only after the person used this terminal. A key and their own
+    /// paste are that. A snippet, input from other panes and what was typed before the shell was open are not: a program
+    /// of the sign-in could be behind the first window then.
+    #[gpui::test]
+    fn only_the_persons_own_key_or_paste_counts_as_the_first_key(cx: &mut TestAppContext) {
+        let (term, wire, tx, cx) = pane(cx);
+        let own = x_server_of(&term, cx);
+        cx.simulate_keystrokes("l s enter");
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        assert!(!wire.text().is_empty() && !own.has_typed(), "type-ahead");
+        term.update(cx, |t, cx| {
+            t.send_input(b"id\r", cx);
+            t.send_paste("id", false, cx);
+            t.insert_command("uptime", cx).expect("inserted");
+        });
+        settle(cx);
+        assert!(wire.text().contains("uptime") && !own.has_typed());
+        cx.simulate_keystrokes("x");
+        assert!(own.has_typed(), "a key");
+
+        // The next attempt has its own.
+        let own = x_server_of(&term, cx);
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string("xclock".into()));
+        assert!(!own.has_typed());
+        cx.update(|window, cx| term.update(cx, |t, cx| t.paste(&Paste, window, cx)));
+        settle(cx);
+        assert!(wire.text().contains("xclock") && own.has_typed(), "a paste");
+    }
+
+    fn refused(why: myxterm_x_server::NotStarted) -> Request {
+        Request::Note(Note {
+            level: NoteLevel::Info,
+            text: why.text().into(),
+            action: Some(NoteAction::StartXServer(why)),
+        })
+    }
+
+    /// Every refusal brings the line with "Start the X server", and there is only ever one of it.
+    #[gpui::test]
+    fn a_new_refusal_replaces_the_line_of_the_last_one(cx: &mut TestAppContext) {
+        use myxterm_x_server::NotStarted::{Early, No};
+        let (term, _wire, tx, cx) = pane(cx);
+        let _own = x_server_of(&term, cx);
+        tx.try_send(connected()).expect("queue");
+        term.update(cx, |t, cx| t.add_note(NoteLevel::Warn, "other".into(), cx));
+        for why in [Early, No, No] {
+            tx.try_send(refused(why)).expect("queue");
+            settle(cx);
+            // Without a translation the app's line is the engine's.
+            assert_eq!(notes(&term, cx), ["other", why.text()]);
+        }
+        assert!(cx.debug_bounds("note-start-x-server-0").is_none());
+        let b = cx
+            .debug_bounds("note-start-x-server-1")
+            .expect("the button");
+        cx.simulate_click(b.center(), Modifiers::none());
+        assert_eq!(notes(&term, cx), ["other"], "pressed");
+    }
+
+    /// Two lines with the same button: a click reaches the one under the pointer. Both had one id, and GPUI gave the click of
+    /// the lower one to nobody.
+    #[gpui::test]
+    fn the_lower_of_two_equal_buttons_works(cx: &mut TestAppContext) {
+        let (term, _wire, tx, cx) = pane(cx);
+        tx.try_send(connected()).expect("queue");
+        for text in ["one", "two"] {
+            let (level, action) = (NoteLevel::Warn, Some(NoteAction::Reconnect));
+            let text = text.into();
+            let note = Note {
+                level,
+                text,
+                action,
+            };
+            tx.try_send(Request::Note(note)).expect("queue");
+        }
+        settle(cx);
+        let pressed = std::rc::Rc::new(std::cell::Cell::new(0));
+        let count = pressed.clone();
+        let _sub = cx.update(|_, cx| {
+            cx.subscribe(&term, move |_, ev: &TerminalEvent, _| {
+                if matches!(ev, TerminalEvent::ReconnectLive) {
+                    count.set(count.get() + 1);
+                }
+            })
+        });
+        for (n, button) in ["note-reconnect-1", "note-reconnect-0"]
+            .into_iter()
+            .enumerate()
+        {
+            let b = cx.debug_bounds(button).expect("the button");
+            cx.simulate_click(b.center(), Modifiers::none());
+            assert_eq!(pressed.get(), n + 1, "{button}");
+        }
+    }
+
+    /// A paste that waits on its card counts when it is sent, and only if it is the person's own.
+    #[gpui::test]
+    fn a_paste_on_its_card_counts_when_it_is_sent(cx: &mut TestAppContext) {
+        let (term, _wire, tx, cx) = pane(cx);
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        for persons in [false, true] {
+            let own = x_server_of(&term, cx);
+            cx.write_to_clipboard(gpui::ClipboardItem::new_string("id\nxclock\n".into()));
+            cx.update(|window, cx| {
+                term.update(cx, |t, cx| match persons {
+                    true => t.paste(&Paste, window, cx),
+                    false => t.insert_command("id\nxclock\n", cx).expect("inserted"),
+                })
+            });
+            settle(cx);
+            assert!(term.read_with(cx, |t, _| t.pending_paste.is_some()));
+            assert!(!own.has_typed(), "on the card");
+            term.update(cx, |t, _| t.held_key = Default::default());
+            cx.simulate_keystrokes("enter");
+            settle(cx);
+            assert!(term.read_with(cx, |t, _| t.pending_paste.is_none()));
+            assert_eq!(own.has_typed(), persons);
+        }
     }
 
     /// SFTP-101 (R2 N2): from the press of "Open files as root" until it runs or has stopped, nothing typed or pasted

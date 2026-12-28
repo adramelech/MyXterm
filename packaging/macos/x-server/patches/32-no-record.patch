@@ -1,0 +1,14 @@
+For: xorg-server-26.1.0
+RECORD lets a program see every key. Nothing here needs it.
+
+--- a/mi/miinitext.c	2026-12-16 19:12:44
++++ b/mi/miinitext.c	2026-12-26 22:56:09
+@@ -138,7 +138,7 @@
+     {DbeExtensionInit, "DOUBLE-BUFFER", &noDbeExtension},
+ #endif
+ #ifdef XRECORD
+-    {RecordExtensionInit, "RECORD", &noTestExtensions},
++    /* MyXterm: no RECORD */
+ #endif
+ #ifdef DPMSExtension
+     {DPMSExtensionInit, "DPMS", &noDPMSExtension},

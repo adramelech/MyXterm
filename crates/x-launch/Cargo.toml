@@ -11,9 +11,20 @@ license.workspace = true
 # The lab's test tool (examples/xlab.rs): a stand-in desktop for ssh sessions. Never in the app.
 lab = ["windows-sys/Wdk_System_Threading", "windows-sys/Win32_Graphics_Gdi", "windows-sys/Win32_System_StationsAndDesktops"]
 
+# The server without a screen on macOS (experimental, off): src/mac.rs. Its only unsafe is src/mac/memory.rs.
+mac = ["dep:libc", "dep:myxterm-spawn-lock", "dep:rustix", "dep:zeroize"]
+
 [[example]]
 name = "xlab"
 required-features = ["lab"]
+
+[[example]]
+name = "xmac"
+required-features = ["lab", "mac"]
+
+[[test]]
+name = "mac_hostile"
+required-features = ["lab", "mac"]
 
 [dependencies]
 myxterm-x-server = { path = "../x-server" }
@@ -41,6 +52,18 @@ windows-sys = { version = "0.61", features = [
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = { version = "0.2", optional = true }
+myxterm-spawn-lock = { path = "../spawn-lock", optional = true }
+rustix = { version = "1.1", features = ["net", "process"], optional = true }
+zeroize = { version = "1.7", optional = true }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+myxterm-x-view = { path = "../x-view" }
+myxterm-vnc = { path = "../vnc" }
+rustix = { version = "1.1", features = ["fs", "net", "process"] }
+x11rb = { version = "0.13.2", default-features = false, features = ["xkb", "xtest"] }
 
 [dev-dependencies]
 tempfile = "3"

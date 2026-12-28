@@ -84,7 +84,8 @@ jobs:
       PACKAGE: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
     # Windows on a cold cache (no cache for this PR yet, and the repo's 10 GB cache limit evicts the ~3 GB Windows cache
     # often) takes 55-65 minutes; a job cancelled by the timeout saves no cache, so every retry starts cold again.
-    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 90 || 60 }}
+    # macOS needed 59 minutes on 2026-12-27.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Toolchain (from rust-toolchain.toml)
@@ -100,6 +101,14 @@ jobs:
         run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: The tab with remote windows (macOS, SSH-018)
+        # Only the release packages have the feature, so nothing above compiles it. The hostile programs need the built
+        # server: they run in x-server-mac.yml, and in release-build.yml against the packaged file.
+        if: runner.os == 'macOS'
+        run: |
+          cargo clippy -p myxterm-desktop --features agents,mac-x-server --all-targets --locked -- -D warnings
+          cargo clippy -p myxterm-x-launch --features lab,mac --all-targets --locked -- -D warnings
+          cargo nextest run -p myxterm-desktop --features agents,mac-x-server --locked -E 'test(x_view) or test(own_x) or test(auth_card)'
       - name: Interface size decorator forwards every GPUI trait method (issue #347)
         # crates/ui-scale denies clippy::missing_trait_methods. The workspace run above has GPUI's test support on (the
         # app's tests), where one test-only method cannot be forwarded and the lint is relaxed; this run checks the

@@ -1,0 +1,26 @@
+For: xorg-server-26.1.0
+The screen is plain memory of the process: no mapped file, no shared memory. Its largest size comes with the start block.
+
+--- a/hw/vfb/InitOutput.c	2026-12-16 19:12:44
++++ b/hw/vfb/InitOutput.c	2026-12-26 22:56:09
+@@ -67,6 +67,9 @@
+ #include "miline.h"
+ #include "glx_extinit.h"
+ #include "randrstr.h"
++#include "os/handed.h"
++#undef HAVE_MMAP                /* MyXterm: the picture stays in our own memory: no file, no shared segment */
++#undef HAS_SHM
+ 
+ #define VFB_DEFAULT_WIDTH      1280
+ #define VFB_DEFAULT_HEIGHT     1024
+@@ -1098,6 +1101,10 @@
+     int i;
+     int NumFormats = 0;
+ 
++    vfbPixmapDepths[1] = TRUE;
++    vfbSetCrtcInfo(&defaultScreenInfo, 1, HandedWidth(), HandedHeight());
++    defaultScreenInfo.width = HandedWidth();
++    defaultScreenInfo.height = HandedHeight();
+     if (!monitorResolution)
+                monitorResolution = 96;
+ 

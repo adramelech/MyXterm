@@ -18,7 +18,7 @@
 //! 3. The pane's split buttons go.
 //! 4. The note (PROD paste or Ctrl+C/V note) takes its short form: the reason on one line, the key on the next.
 //! 5. The "Send saved password" and "Send BREAK" buttons go (their shortcuts still work).
-//! 6. The LOG plate (and a failed log's buttons) goes.
+//! 6. The LOG plate (and a failed log's buttons) goes, after it the X11 plate (MyXterm's own X server runs).
 //! 7. (Was: EXITED / DISCONNECTED. It goes after step 10 now, TAB_LOOK_R1 C2: an ended pane must not look verified.)
 //! 8. The note keeps only its key ("use Ctrl+Shift+V"); the whole note stays on hover. A note without a key ("Link
 //!    address copied", "BREAK failed: …") goes here: a passing message never costs the host anything (B45 review M3).
@@ -162,6 +162,8 @@ const _: () = assert!(FLOOR_CELLS.len() == FLOOR_CHARS);
 /// LEGACY ALLOWED / LEGACY IN USE and "LAN :port" in a narrow strip (the tooltip keeps the whole).
 pub(crate) const LEGACY_SHORT: &str = "LEGACY";
 pub(crate) const LAN_SHORT: &str = "LAN";
+/// MyXterm's own X server runs for this connection.
+pub(crate) const X11: &str = "X11"; // l10n: not-ui a plate: English in every language
 
 /// The mark drawn where a note's words gave way (B45 review S2), whole note on hover: never a silent refusal.
 pub(crate) const NOTE_MARK: f32 = 12.0;
@@ -291,6 +293,7 @@ pub(crate) struct Parts<'a> {
     pub state: Option<&'a str>,
     /// `Some(failed, input locked)` while logging.
     pub log: Option<(bool, bool)>,
+    pub x11: bool,
     /// The note: its whole text as drawn, its short form, and the part never cut (the key).
     pub note: Option<NoteText<'a>>,
     /// The BREAK button's key text (serial, live).
@@ -343,6 +346,7 @@ pub(crate) struct Widths {
     pub trust: f32,
     pub state: f32,
     pub log: f32,
+    pub x11: f32,
     pub serial: f32,
     pub saved: f32,
     /// The multi-input control's reason, with its separator (the control itself is in `base`).
@@ -457,6 +461,10 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
             w
         }
     };
+    let x11 = match p.x11 {
+        true => plate(m, X11, Face::Semibold, false) + GAP,
+        false => 0.0,
+    };
     let serial = p.serial.map_or(0.0, |key| {
         BUTTON_PAD
             + BUTTON_ICON
@@ -502,6 +510,7 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
         trust,
         state,
         log,
+        x11,
         serial,
         saved,
         mi_why,
@@ -592,6 +601,7 @@ pub(crate) struct Fit {
     pub saved: bool,
     pub serial: bool,
     pub log: bool,
+    pub x11: bool,
     pub state: bool,
     pub note: NoteForm,
     pub text: TextForm,
@@ -610,6 +620,7 @@ impl Fit {
         saved: true,
         serial: true,
         log: true,
+        x11: true,
         state: true,
         note: NoteForm::Long,
         text: TextForm::Whole,
@@ -643,6 +654,7 @@ impl Fit {
             + on(self.saved, w.saved)
             + on(self.serial, w.serial)
             + on(self.log, w.log)
+            + on(self.x11, w.x11)
             + on(self.state, w.state)
             + on(self.mi_why, w.mi_why)
     }
@@ -709,6 +721,9 @@ fn steps(w: &Widths) -> impl Iterator<Item = Fit> + '_ {
     step(&mut f, |f| f.saved = false);
     step(&mut f, |f| f.serial = false);
     step(&mut f, |f| f.log = false);
+    if w.x11 > 0.0 {
+        step(&mut f, |f| f.x11 = false);
+    }
     if key {
         step(&mut f, |f| f.note = NoteForm::Key);
     } else if w.note.is_some() {
@@ -812,6 +827,25 @@ pub(crate) mod tests {
         let w = plate(&mut Fixed, "LOCKED", Face::Semibold, true) + GAP;
         assert_eq!(locked.base - open.base, w);
         assert_eq!(locked.lead - open.lead, w);
+    }
+
+    /// The X11 plate goes after the LOG plate, and before anything of who and where.
+    #[test]
+    fn the_x11_plate_goes_before_who_and_where() {
+        let plain = Parts {
+            log: Some((true, true)),
+            ..prod_ssh("ops@db-01", None)
+        };
+        let without = measure(&mut Fixed, &plain);
+        let w = measure(&mut Fixed, &Parts { x11: true, ..plain });
+        assert_eq!(without.x11, 0.0);
+        assert!(w.x11 > GAP);
+        for width in 100..2400 {
+            let f = fit(width as f32, &w);
+            assert!(f.x11 || !f.log, "{f:?}");
+            assert!(f.text == TextForm::Whole || !f.x11, "{f:?}");
+        }
+        assert!(fit(2400.0, &w).x11);
     }
 
     #[test]

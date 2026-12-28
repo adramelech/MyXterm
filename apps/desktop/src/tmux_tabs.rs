@@ -570,7 +570,14 @@ impl Workspace {
         let (client, session, link) = (g.client.clone(), g.session.clone(), g.link.clone());
         let view = TerminalView::open_stream(client.pane(id), Identity::Ssh(g.target.clone()), cx)?;
         let from = g.sign_in.as_ref();
-        view.update(cx, |v, cx| v.set_tmux(client, Some(id), from, cx));
+        // The person types here and not in the pane that opened the connection.
+        let x = (self.tmux[gi].first.upgrade()).and_then(|v| v.read(cx).x_seat());
+        view.update(cx, |v, cx| {
+            v.set_tmux(client, Some(id), from, cx);
+            if let Some(x) = x {
+                v.x_server_is(x, cx);
+            }
+        });
         let mut pane = self.wire_pane(view, session, window, cx);
         pane.link = link;
         Ok(pane)

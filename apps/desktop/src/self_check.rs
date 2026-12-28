@@ -6,9 +6,9 @@
 //! - that path is accepted as a system-OpenSSH `ProxyCommand` program (`--proxy-connect` / `--proxy-exec`);
 //! - the app can start itself again (`--version`), and through `--proxy-exec` (decode, then start with no shell);
 //! - the RDP helper next to it starts (run without `--engine` it refuses with exit code 2, which proves the launch);
-//! - Windows only, with `--x-server`: MyXterm's X server lies next to it, starts in its cage, lets a made-up program in and
-//!   leaves no container behind. It opens no window, but needs a visible desktop: over ssh this check fails. Only when asked,
-//!   because the server is off until somebody switches it on;
+//! - Windows and macOS, with `--x-server`: MyXterm's X server lies next to it, starts in its cage, lets a made-up program in
+//!   and leaves no container behind. It opens no window, but on Windows needs a visible desktop: over ssh this check fails
+//!   there. Only when asked, because the server is off until somebody switches it on;
 //! - the config and cache folders from `myxterm-paths` can be written and read back;
 //! - Windows only: Credential Manager stores, returns and deletes a test entry (`org.myxterm.MyXterm/myxterm-self-check`);
 //! - Windows only, with `--registry-probe`: a child process (`reg.exe`, the way a shell in a tab would) writes

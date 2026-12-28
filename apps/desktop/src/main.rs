@@ -10,6 +10,10 @@
 compile_error!(
     "the App Store edition is built with --no-default-features: it never looks for updates itself"
 );
+#[cfg(all(feature = "mac-app-store", feature = "mac-x-server"))]
+compile_error!(
+    "the App Store edition has no X server of its own: it starts nothing but its helpers"
+);
 #[cfg(all(feature = "mac-app-store", not(target_os = "macos")))]
 compile_error!("the App Store edition is for macOS only");
 
@@ -146,6 +150,8 @@ mod web_tab;
 mod who;
 mod window_geometry;
 mod workspace;
+#[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+mod x_view;
 
 use gpui::{
     App, Bounds, Menu, MenuItem, SystemMenuType, TitlebarOptions, WindowBounds, WindowOptions,
@@ -254,6 +260,7 @@ actions!(
         SendSavedPassword,
         DismissPaneNotes,
         StartXQuartz,
+        StartXServer,
         OpenNetTools,
         OpenSshKeys,
         RunOnHosts,

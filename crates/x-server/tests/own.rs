@@ -1,7 +1,6 @@
 //! The server of one connection, with a stand-in for the process: when it starts, when it doesn't, when it ends.
 
 use myxterm_x_server::*;
-use std::net::TcpStream as StdStream;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
@@ -32,13 +31,13 @@ struct Fake {
 }
 
 struct FakeProcess {
-    sockets: Mutex<Sender<StdStream>>,
+    sockets: Mutex<Sender<Socket>>,
     ends: Arc<AtomicUsize>,
     ended: AtomicBool,
 }
 
 impl Process for FakeProcess {
-    fn duplicate(&self, socket: &StdStream) -> std::io::Result<[u8; SOCKET_INFO]> {
+    fn duplicate(&self, socket: &Socket) -> std::io::Result<[u8; SOCKET_INFO]> {
         let _ = self.sockets.lock().unwrap().send(socket.try_clone()?);
         Ok([1; SOCKET_INFO])
     }
@@ -79,7 +78,7 @@ impl Launcher for Fake {
     }
 }
 
-fn serve_fake(kind: Kind, mut control: StdStream, sockets: &Receiver<StdStream>) {
+fn serve_fake(kind: Kind, mut control: Socket, sockets: &Receiver<Socket>) {
     use std::io::{Read, Write};
     let mut record = [0u8; SOCKET_INFO];
     while control.read_exact(&mut record).is_ok() {
@@ -120,9 +119,21 @@ struct Set {
     own: Arc<Own>,
     fake: Arc<Fake>,
     said: Arc<Mutex<Vec<String>>>,
+    /// The lines with a button.
+    offers: Arc<Mutex<Vec<NotStarted>>>,
+    cards: Arc<AtomicUsize>,
+    /// The next card's answer.
+    yes: Arc<AtomicBool>,
 }
 
+/// With `ask` the person has typed something already.
 fn set(kind: Kind, ask: Option<bool>) -> Set {
+    let s = untouched(kind, ask);
+    s.own.person_typed();
+    s
+}
+
+fn untouched(kind: Kind, ask: Option<bool>) -> Set {
     let fake = Arc::new(Fake {
         kind,
         starts: AtomicUsize::new(0),
@@ -131,9 +142,18 @@ fn set(kind: Kind, ask: Option<bool>) -> Set {
     });
     let said: Arc<Mutex<Vec<String>>> = Arc::default();
     let to = said.clone();
+    let offers: Arc<Mutex<Vec<NotStarted>>> = Arc::default();
+    let cards: Arc<AtomicUsize> = Arc::default();
+    let yes = Arc::new(AtomicBool::new(ask == Some(true)));
+    let (offered, shown, answer) = (offers.clone(), cards.clone(), yes.clone());
     let pane = Pane {
-        ask: ask.map(|yes| -> Box<dyn Fn() -> Answer + Send + Sync> {
-            Box::new(move || Box::pin(async move { yes }))
+        ask: ask.map(|_| Ask {
+            card: Box::new(move || {
+                shown.fetch_add(1, Ordering::SeqCst);
+                let yes = answer.load(Ordering::SeqCst);
+                Box::pin(async move { yes })
+            }),
+            offer: Box::new(move |t| offered.lock().unwrap().push(t)),
         }),
         say: Box::new(move |t| to.lock().unwrap().push(t)),
     };
@@ -144,7 +164,14 @@ fn set(kind: Kind, ask: Option<bool>) -> Set {
         fake.clone(),
         pane,
     );
-    Set { own, fake, said }
+    Set {
+        own,
+        fake,
+        said,
+        offers,
+        cards,
+        yes,
+    }
 }
 
 impl Set {
@@ -210,9 +237,89 @@ async fn prod_starts_nothing_without_a_yes() {
     assert_eq!(s.program(REMOTE).await.0, Some(0));
     assert_eq!(s.program(REMOTE).await.0, Some(0));
     assert_eq!(s.counts(), (0, 0));
-    assert_eq!(s.said.lock().unwrap().len(), 1, "asked once per connection");
+    assert_eq!(s.cards.load(Ordering::SeqCst), 1, "no program asks twice");
+    assert!(s.said.lock().unwrap().is_empty());
     let s = set(Kind::Right, Some(true));
     assert_eq!(s.program(REMOTE).await.0, Some(1));
+}
+
+/// Fable, round 3, B3: `dbus-launch` in a sign-in script brings up no card, and nothing is lost by it.
+#[tokio::test(flavor = "multi_thread")]
+async fn in_prod_a_program_before_the_first_key_is_refused_and_nothing_is_final() {
+    let s = untouched(Kind::Right, Some(true));
+    for _ in 0..3 {
+        assert_eq!(s.program(REMOTE).await.0, Some(0));
+    }
+    assert_eq!((s.cards.load(Ordering::SeqCst), s.counts()), (0, (0, 0)));
+    let lines = || (s.offers.lock().unwrap().len(), s.said.lock().unwrap().len());
+    assert_eq!(lines(), (1, 0), "one line per connection");
+    assert_eq!(*s.offers.lock().unwrap(), [NotStarted::Early]);
+    s.own.person_typed();
+    assert_eq!(s.program(REMOTE).await.0, Some(1));
+    assert_eq!((s.cards.load(Ordering::SeqCst), s.counts()), (1, (1, 0)));
+    assert_eq!(lines(), (1, 0));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn without_prod_the_first_program_starts_it_before_any_key() {
+    let s = untouched(Kind::Right, None);
+    assert_eq!(s.program(REMOTE).await.0, Some(1));
+    assert_eq!(s.counts(), (1, 0));
+    assert!(s.offers.lock().unwrap().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_no_is_undone_by_the_line_and_never_by_itself() {
+    let s = set(Kind::Right, Some(false));
+    let cards = || s.cards.load(Ordering::SeqCst);
+    for _ in 0..3 {
+        assert_eq!(s.program(REMOTE).await.0, Some(0));
+        s.own.person_typed();
+    }
+    assert_eq!((cards(), s.offers.lock().unwrap().len()), (1, 1));
+    assert!(!s.own.start_by_hand().await, "the button only asks");
+    assert_eq!(cards(), 2);
+    assert_eq!(*s.offers.lock().unwrap(), [NotStarted::No; 2]);
+    assert_eq!(s.program(REMOTE).await.0, Some(0));
+    assert_eq!((cards(), s.counts()), (2, (0, 0)));
+    s.yes.store(true, Ordering::SeqCst);
+    assert!(s.own.start_by_hand().await);
+    assert_eq!((cards(), s.counts()), (3, (1, 0)));
+    assert_eq!(s.program(REMOTE).await.0, Some(1));
+    assert!(s.own.start_by_hand().await, "it runs already");
+    assert_eq!((cards(), s.counts()), (3, (1, 0)));
+}
+
+/// The button also works before the first key, and after the end of the connection it does nothing.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_button_needs_no_key_and_does_nothing_after_the_end() {
+    let s = untouched(Kind::Right, Some(true));
+    assert!(s.own.start_by_hand().await);
+    assert_eq!(s.program(REMOTE).await.0, Some(1));
+    let s = untouched(Kind::Right, Some(true));
+    s.own.end();
+    assert!(!s.own.start_by_hand().await);
+    assert_eq!(s.program(REMOTE).await.0, Some(0));
+    assert_eq!((s.cards.load(Ordering::SeqCst), s.counts()), (0, (0, 0)));
+    assert!(s.offers.lock().unwrap().is_empty(), "nothing to press");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn it_says_whether_it_runs_and_how_many_programs_it_has() {
+    let s = set(Kind::Right, None);
+    let runs = s.own.running();
+    assert_eq!((*runs.borrow(), s.own.programs()), (false, 0));
+    let (first, far, task) = s.program(REMOTE).await;
+    assert_eq!(first, Some(1));
+    assert_eq!((*runs.borrow(), s.own.programs()), (true, 1));
+    drop(far);
+    let _ = task.await;
+    assert_eq!((*runs.borrow(), s.own.programs()), (true, 0));
+    s.own.end();
+    assert!(!*runs.borrow());
+    let s = set(Kind::Dies, None);
+    assert_eq!(s.program(REMOTE).await.0, Some(0));
+    assert!(!*s.own.running().borrow());
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -311,10 +418,13 @@ async fn a_yes_after_the_end_of_the_connection_starts_nothing() {
     let own: Arc<Mutex<Option<Arc<Own>>>> = Arc::default();
     let at_the_question = own.clone();
     let pane = Pane {
-        ask: Some(Box::new(move || {
-            at_the_question.lock().unwrap().as_ref().unwrap().end();
-            Box::pin(async { true })
-        })),
+        ask: Some(Ask {
+            card: Box::new(move || {
+                at_the_question.lock().unwrap().as_ref().unwrap().end();
+                Box::pin(async { true })
+            }),
+            offer: Box::new(|_| {}),
+        }),
         say: Box::new(|_| {}),
     };
     let new = Own::new(
@@ -325,10 +435,11 @@ async fn a_yes_after_the_end_of_the_connection_starts_nothing() {
         pane,
     );
     *own.lock().unwrap() = Some(new.clone());
+    new.person_typed();
     let s = Set {
         own: new,
         fake,
-        said: Arc::default(),
+        ..untouched(Kind::Right, None)
     };
     assert_eq!(s.program(REMOTE).await.0, Some(0));
     assert_eq!(s.counts(), (0, 0));

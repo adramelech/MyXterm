@@ -5318,9 +5318,10 @@ impl SessionEditor {
                 cx,
             ))
             .child(line(
-                tr!("Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."),
+                tr!("Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new programs can connect for 20 minutes. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."),
                 false,
-            ));
+            ))
+            .children(crate::own_x::full_on_mac().map(|t| line(t, false)));
         if !self.x11_full_asked {
             return g;
         }

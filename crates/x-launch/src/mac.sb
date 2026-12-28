@@ -1,0 +1,17 @@
+(version 1)
+(deny default)
+; only what a program needs to start at all; no file, no network, no other process, no window server
+(allow process-exec (literal (param "SERVER")))
+(allow file-read* (literal (param "SERVER")) (subpath "/usr/lib") (subpath "/System/Library/dyld") (subpath "/System/Volumes/Preboot/Cryptexes/OS") (literal "/"))
+(allow file-map-executable (literal (param "SERVER")) (subpath "/usr/lib"))
+(deny process-info*)
+(allow process-info* (target self))
+(allow sysctl-read (sysctl-name "hw.pagesize_compat") (sysctl-name "hw.logicalcpu_max") (sysctl-name "kern.osproductversion") (sysctl-name "kern.argmax") (sysctl-name "vm.loadavg"))
+; These are open to every program even with (deny default). An older macOS that doesn't know a word passes over it, and the
+; server looks for itself whether sockets can be made: they would hold memory of the system's that no limit counts. So would
+; kqueues, which it doesn't need either.
+(when (defined? 'syscall-unix) (deny syscall-unix (syscall-number SYS_socket SYS_socketpair SYS_pipe SYS_kqueue)))
+(when (defined? 'dynamic-code-generation) (deny dynamic-code-generation))
+(when (defined? 'iokit-open-service) (deny iokit-open-service))
+(when (defined? 'nvram*) (deny nvram*))
+(when (defined? 'file-link) (deny file-link))

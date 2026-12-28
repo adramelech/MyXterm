@@ -4223,6 +4223,7 @@ dependencies = [
  "myxterm-win-key",
  "myxterm-x-launch",
  "myxterm-x-server",
+ "myxterm-x-view",
  "myxterm-zmodem",
  "proptest",
  "raw-window-handle",
@@ -5051,13 +5052,18 @@ name = "myxterm-x-launch"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.3",
+ "libc",
  "myxterm-package-identity",
  "myxterm-spawn-lock",
+ "myxterm-vnc",
  "myxterm-x-server",
+ "myxterm-x-view",
+ "rustix",
  "sha2 0.11.2",
  "tempfile",
  "tokio",
  "windows-sys 0.61.2",
+ "x11rb",
  "zeroize",
 ]
 
@@ -5065,8 +5071,21 @@ dependencies = [
 name = "myxterm-x-server"
 version = "0.1.0"
 dependencies = [
+ "myxterm-spawn-lock",
+ "rustix",
  "tokio",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-x-view"
+version = "0.1.0"
+dependencies = [
+ "myxterm-remote-display",
+ "myxterm-vnc",
+ "myxterm-x-server",
+ "rustix",
+ "x11rb",
 ]
 
 [[package]]
