@@ -201,14 +201,24 @@ fn list_child(cx: &mut TestAppContext) {
         cx.simulate_mouse_up(at(x(2.0), 300.0), MouseButton::Left, Modifiers::none());
         assert!(!state(&ws, cx).0 && near(state(&ws, cx).1, 296.0));
         assert_eq!(next_start(cx), (false, Some(296.0), None));
-        // Only the arrow is left, at the edge.
+        // Only the arrow is left, at the edge, over the terminal no wider than it is seen.
         let b = bounds(LIST_ARROW, cx);
         let edge = if right { b.right() } else { b.left() };
         assert_eq!(f32::from(edge), x(0.0));
-        assert_eq!(b.size, gpui::size(px(24.0), px(24.0)), "a pointer target");
+        assert_eq!(b.size, gpui::size(px(8.0), px(48.0)));
         // It opens the list at its last width, and closes it.
         press_arrow(LIST_ARROW, cx);
         assert!(state(&ws, cx).0 && near(state(&ws, cx).1, 296.0));
+        let open = bounds(LIST_ARROW, cx);
+        assert_eq!(
+            open.size,
+            gpui::size(px(24.0), px(24.0)),
+            "a pointer target"
+        );
+        if !right {
+            // On the right the other panel's arrow is there as well.
+            assert_eq!(open.center().y, b.center().y, "at the same height");
+        }
         press_arrow(LIST_ARROW, cx);
         assert!(!state(&ws, cx).0);
         take_arrow(LIST_ARROW, x(60.0), cx, |cx| {
@@ -408,6 +418,8 @@ fn widths_child(cx: &mut TestAppContext) {
         cx.run_until_parked();
         let main = in_main_window(&ws, cx, |ws, window, cx| ws.main_width(window, cx));
         assert_eq!(main, 1800.0 - end, "the Hosts page");
+        let arrow = bounds(LIST_ARROW, cx).size;
+        assert_eq!(arrow, gpui::size(px(24.0), px(24.0)), "beside a page");
     }
     in_main_window(&ws, cx, |ws, window, cx| {
         ws.sidebar_open = false;
@@ -416,7 +428,7 @@ fn widths_child(cx: &mut TestAppContext) {
     // Both panels are hidden at the right edge: each arrow is there for the mouse, one below the other.
     let (a, b) = (bounds(LIST_ARROW, cx), bounds(FILES_ARROW, cx));
     assert_eq!((a.right(), b.right()), (px(1800.0), px(1800.0)));
-    assert_eq!((a.size, b.size), (gpui::size(px(24.0), px(24.0)), a.size));
+    assert_eq!((a.size, b.size), (gpui::size(px(8.0), px(48.0)), a.size));
     assert!(a.bottom() <= b.top(), "{a:?} {b:?}");
     press_arrow(FILES_ARROW, cx);
     assert_eq!((state(&ws, cx).0, state(&ws, cx).2), (false, true));
@@ -636,6 +648,63 @@ fn edges_child(cx: &mut TestAppContext) {
     drag(at(1798.0, 800.0), at(1798.0, 300.0), cx, |_| {});
     assert!(t.view.read_with(cx, |v, _| v.scrollbar_probe().0) > 0);
     assert_eq!(state(&ws, cx), (false, Some(300.0), false, None));
+}
+
+child!(
+    /// The same at the height of the arrows: they are as wide as the terminal's empty edge, so a selection starts on the
+    /// first and on the last column there as in every other line, at every size of the interface.
+    a_hidden_panels_arrow_leaves_every_column_to_the_mouse,
+    columns_child
+);
+
+#[gpui::test]
+#[ignore = "child"]
+fn columns_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let t = ssh_tab(&ws, "lab-a", cx);
+    cx.simulate_resize(gpui::size(px(1180.0), px(760.0)));
+    // With a scroll bar, and text in every column.
+    t.tx.send("0123456789".repeat(3000).into_bytes())
+        .expect("open");
+    ws.update(cx, |ws, cx| {
+        ws.sidebar_open = false;
+        cx.notify();
+    });
+    for size in [1.0, 1.25, 1.5, 2.0] {
+        cx.simulate_scale_factor_change(size);
+        settle(cx);
+        let (grid, cell, cols) = t.view.read_with(cx, |v, _| v.grid_for_test());
+        let end = grid.left() + cell * f32::from(cols);
+        let middle = grid.left() + cell * f32::from(cols / 2);
+        for (id, x) in [
+            (LIST_ARROW, grid.left() + px(1.0)),
+            (FILES_ARROW, end - cell + px(1.0)),
+        ] {
+            let arrow = bounds(id, cx);
+            for y in [
+                arrow.top() + px(1.0),
+                arrow.center().y,
+                arrow.bottom() - px(1.0),
+            ] {
+                // A click ends the selection before.
+                press(gpui::point(middle, y), MouseButton::Left, cx);
+                assert!(!t.view.read_with(cx, |v, _| v.has_selection()));
+                drag(gpui::point(x, y), gpui::point(middle, y), cx, |_| {});
+                assert!(
+                    t.view.read_with(cx, |v, _| v.has_selection()),
+                    "{size} {id} {y:?}"
+                );
+                assert_eq!(state(&ws, cx), (false, None, false, None), "{size} {id}");
+            }
+            // No part of a column is under it, but for less than a pixel by rounding.
+            let over = if id == LIST_ARROW {
+                arrow.right() - grid.left()
+            } else {
+                end - arrow.left()
+            };
+            assert!(over < px(1.0), "{size} {id}: {over:?}");
+        }
+    }
 }
 
 child!(

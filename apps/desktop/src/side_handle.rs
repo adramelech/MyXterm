@@ -9,9 +9,12 @@
 //! width, and only the arrow takes the mouse. Text is selected and the terminal's scroll bar moved up to the edge.
 //!
 //! The arrow looks as narrow as the strip and takes the mouse in 24 x 24 px (UI_SPEC §18), so it lies over what is beside
-//! the strip. Its place is always the same, the middle. While the mouse is on a terminal's scroll bar and the thumb is
-//! under the arrow, the thumb has the place ([`Workspace::arrow_yields`]); pages and lists of files, whose bars are at that
-//! edge as well, end before it ([`Workspace::arrow_room`]).
+//! the strip. Of a closed panel, over a terminal or a remote desktop, it takes 8 x 48 px: as wide as the terminal's empty
+//! edge, so text is selected from the first and the last column there, too.
+//!
+//! Its place is always the same, the middle. While the mouse is on a terminal's scroll bar and the thumb is under the
+//! arrow, the thumb has the place ([`Workspace::arrow_yields`]); pages and lists of files, whose bars are at that edge as
+//! well, end before it ([`Workspace::arrow_room`]).
 //!
 //! The mouse on it never takes the keyboard. The terminals hold their grid size during a drag, so each gets one window
 //! change (as with a split divider, pane_split.rs).
@@ -26,6 +29,8 @@ use myxterm_l10n::tr;
 pub(super) const W: f32 = 8.0;
 /// The least a pointer target may measure.
 const TARGET: f32 = 24.0;
+/// The height of a target that is only [`W`] wide.
+const TALL: f32 = 48.0;
 /// Between the arrow and what it gives way to.
 const GAP: f32 = 2.0;
 /// A press on the arrow is a click as long as the mouse moves no further than this.
@@ -41,12 +46,13 @@ pub(super) enum Panel {
 /// What a drag of a handle carries.
 struct HandleDrag(Panel);
 
-/// The arrow of a handle: a button of 24 x 24 px that looks as narrow as the strip.
+/// The arrow of a handle: a button of `size` that looks as narrow as the strip.
 fn arrow(
     id: impl Into<gpui::ElementId>,
     what: &'static str,
     chevron: &'static str,
     seen: Seen,
+    size: gpui::Size<gpui::Pixels>,
 ) -> gpui::Stateful<gpui::Div> {
     div()
         .id(id)
@@ -56,8 +62,10 @@ fn arrow(
         // The strip and what else is behind it aren't meant, except by the wheel.
         .block_mouse_except_scroll()
         .absolute()
-        .size(px(TARGET))
+        .w(size.width)
+        .h(size.height)
         .flex()
+        .items_center()
         .map(|d| match seen {
             Seen::Left => d.justify_start(),
             Seen::Middle => d.justify_center(),
@@ -67,7 +75,7 @@ fn arrow(
         .child(
             div()
                 .w(px(W))
-                .h_full()
+                .h(px(TARGET))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -89,9 +97,16 @@ enum Seen {
     Right,
 }
 
-/// Where the arrows are: the column over the whole height in which each was drawn last, and the arrow's top in it.
-pub(super) type ArrowsAt =
-    std::rc::Rc<std::cell::RefCell<Vec<(Panel, gpui::Bounds<gpui::Pixels>, f32)>>>;
+/// Where the arrows are: the column over the whole height in which each was drawn last, and the arrow in it.
+pub(super) type ArrowsAt = std::rc::Rc<
+    std::cell::RefCell<
+        Vec<(
+            Panel,
+            gpui::Bounds<gpui::Pixels>,
+            gpui::Bounds<gpui::Pixels>,
+        )>,
+    >,
+>;
 
 /// A drag that runs.
 pub(super) struct SideDrag {
@@ -296,8 +311,9 @@ impl Workspace {
             (false, true) => (0.0, Seen::Right),
             (false, false) => (0.0, Seen::Left),
         };
-        let top = self.arrow_top(panel, s, cx);
-        let yields = self.arrow_yields(panel, s, top, cx);
+        let size = self.arrow_size(panel, s, cx);
+        let top = self.arrow_top(panel, s, size.height.into(), cx);
+        let yields = self.arrow_yields(panel, s, top, size, cx);
         let at = self.arrows_at.clone();
         let place = gpui::canvas(
             move |b, window, cx| {
@@ -310,7 +326,8 @@ impl Workspace {
                     });
                 }
                 at.retain(|(p, ..)| *p != panel);
-                at.push((panel, b, top));
+                let arrow = gpui::Bounds::new(b.origin + gpui::point(px(0.0), px(top)), size);
+                at.push((panel, b, arrow));
             },
             |_, _, _, _| {},
         );
@@ -318,7 +335,7 @@ impl Workspace {
             .absolute()
             .top_0()
             .bottom_0()
-            .w(px(TARGET))
+            .w(size.width)
             .map(|d| {
                 if right {
                     d.right(px(from))
@@ -334,7 +351,7 @@ impl Workspace {
             })
             .when(!yields, |d| {
                 d.child(
-                    arrow(name, what, chevron, seen)
+                    arrow(name, what, chevron, seen, size)
                         .top(px(top))
                         .debug_selector(move || name.into())
                         .on_any_mouse_down(cx.listener(
@@ -366,9 +383,34 @@ impl Workspace {
             })
     }
 
-    /// The top of the arrow of `panel` in its column: in the middle.
+    /// How much of what is there the arrow of `panel` takes. A closed panel's lies over the tab: a terminal, which has text
+    /// up to 8 px from its edge, and a remote desktop keep all but the strip. Pages and lists of files end before it.
+    fn arrow_size(&self, panel: Panel, s: usize, cx: &App) -> gpui::Size<gpui::Pixels> {
+        let open = match panel {
+            Panel::Sessions => self.sidebar_drawn(),
+            Panel::Files(_) => self.dock_drawn(s, cx),
+        };
+        // The Files panel is between the tab and the right edge.
+        let over_files = self.on_the_right(panel) && self.dock_drawn(s, cx);
+        if !open && !over_files && self.has_whole_width(s) {
+            gpui::size(px(W), px(TALL))
+        } else {
+            gpui::size(px(TARGET), px(TARGET))
+        }
+    }
+
+    /// Whether the tab of strip `s` reaches to its edges below the arrows: the size of terminals and remote desktops is the
+    /// other side's business.
+    fn has_whole_width(&self, s: usize) -> bool {
+        matches!(
+            self.tabs.get(self.active_of(s)),
+            Some(Tab::Terminal(_) | Tab::Cold(_) | Tab::Rdp(_) | Tab::Vnc(_) | Tab::Web(_))
+        )
+    }
+
+    /// The top of the arrow of `panel`, `h` px high, in its column: in the middle.
     /// Of two arrows at the right edge the one of the Files panel is below the other.
-    fn arrow_top(&self, panel: Panel, s: usize, cx: &App) -> f32 {
+    fn arrow_top(&self, panel: Panel, s: usize, h: f32, cx: &App) -> f32 {
         let at = self.arrows_at.borrow();
         let column = |panel| at.iter().find(|(p, ..)| *p == panel).map(|(_, b, _)| *b);
         let Some(own) = column(panel) else {
@@ -379,16 +421,17 @@ impl Workspace {
             && !self.sidebar_drawn()
             && !self.dock_drawn(s, cx)
             && self.can_have_files(s, cx);
+        // Both are over the same tab, and equally high.
         let (middle, slot, h) = match (two, column(Panel::Sessions)) {
             (true, Some(b)) => {
                 let slot = if panel == Panel::Sessions {
                     0.0
                 } else {
-                    TARGET + GAP
+                    h + GAP
                 };
-                (b.center().y, slot, 2.0 * TARGET + GAP)
+                (b.center().y, slot, 2.0 * h + GAP)
             }
-            _ => (own.center().y, 0.0, TARGET),
+            _ => (own.center().y, 0.0, h),
         };
         let top = f32::from(middle) - h / 2.0;
         let own_top = f32::from(own.top());
@@ -398,15 +441,19 @@ impl Workspace {
 
     /// The mouse is on a terminal's scroll bar, or drags its thumb, and the thumb is under the arrow of `panel`, whose top is
     /// `top`: the arrow is gone until the mouse leaves the bar. Whoever comes to it from the side gets the arrow.
-    fn arrow_yields(&self, panel: Panel, s: usize, top: f32, cx: &App) -> bool {
+    fn arrow_yields(
+        &self,
+        panel: Panel,
+        s: usize,
+        top: f32,
+        size: gpui::Size<gpui::Pixels>,
+        cx: &App,
+    ) -> bool {
         let at = self.arrows_at.borrow();
         let Some((_, column, _)) = at.iter().find(|(p, ..)| *p == panel) else {
             return false;
         };
-        let arrow = gpui::Bounds::new(
-            column.origin + gpui::point(px(0.0), px(top)),
-            gpui::size(px(TARGET), px(TARGET)),
-        );
+        let arrow = gpui::Bounds::new(column.origin + gpui::point(px(0.0), px(top)), size);
         matches!(self.tabs.get(self.active_of(s)), Some(Tab::Terminal(t))
             if (t.panes.iter().filter_map(|p| p.view.read(cx).thumb_in_use()))
                 .any(|thumb| thumb.intersects(&arrow)))
@@ -446,7 +493,7 @@ impl Workspace {
     }
 
     /// How far before their right edges the tab of strip `s` and the Files dock beside it end, so that no scroll bar is
-    /// under an arrow. Terminals and remote desktops have the whole width: their size is the other side's business.
+    /// under an arrow. Terminals and remote desktops have the whole width ([`Self::has_whole_width`]).
     pub(super) fn arrow_room(&self, s: usize, cx: &App) -> (f32, f32) {
         let over = (TARGET - W) / 2.0;
         let list = match (s == MAIN_STRIP && self.sidebar_right, self.sidebar_drawn()) {
@@ -455,11 +502,7 @@ impl Workspace {
             (_, false) => TARGET,
         };
         let open = self.dock_drawn(s, cx);
-        let whole = matches!(
-            self.tabs.get(self.active_of(s)),
-            Some(Tab::Terminal(_) | Tab::Cold(_) | Tab::Rdp(_) | Tab::Vnc(_) | Tab::Web(_))
-        );
-        let tab = match (whole, open) {
+        let tab = match (self.has_whole_width(s), open) {
             (true, _) => 0.0,
             (_, true) => over,
             (_, false) => list,
@@ -469,13 +512,12 @@ impl Workspace {
 
     /// Whether `at` is on an arrow of window `win`.
     pub(super) fn on_arrow(arrows: &ArrowsAt, win: WinId, at: gpui::Point<gpui::Pixels>) -> bool {
-        (arrows.borrow().iter()).any(|(p, column, top)| {
+        (arrows.borrow().iter()).any(|(p, _, arrow)| {
             let here = match p {
                 Panel::Sessions => win == WinId::MAIN,
                 Panel::Files(w) => *w == win,
             };
-            let y = f32::from(at.y - column.top()) - top;
-            here && column.contains(&at) && (0.0..TARGET).contains(&y)
+            here && arrow.contains(&at)
         })
     }
 

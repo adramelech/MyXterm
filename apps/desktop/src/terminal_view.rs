@@ -5332,6 +5332,14 @@ impl TerminalView {
         self.bounds
     }
 
+    /// Tests elsewhere (the workspace): where the cells are, the size of one, and how many columns there are.
+    #[cfg(test)]
+    pub(crate) fn grid_for_test(&self) -> (Bounds<Pixels>, Pixels, u16) {
+        let b = self.bounds.expect("laid out");
+        let at = Bounds::new(b.origin + point(self.pad.0, self.pad.1), b.size);
+        (at, self.cell.0, self.session.size().cols)
+    }
+
     /// Tests elsewhere (the workspace): (scrollback offset, the thumb's centre in window px, a drag is held).
     #[cfg(test)]
     pub(crate) fn scrollbar_probe(&self) -> (usize, Option<Point<Pixels>>, bool) {
