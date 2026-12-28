@@ -71,6 +71,9 @@ pub(crate) mod pane_alerts;
 mod pane_move;
 #[path = "pane_split.rs"]
 mod pane_split;
+#[cfg(test)]
+#[path = "panel_tests.rs"]
+mod panel_tests;
 #[cfg(all(test, target_os = "macos"))]
 #[path = "picture_tests.rs"]
 mod picture_tests;
@@ -1169,6 +1172,8 @@ pub struct Workspace {
     monitor_bar: bool,
     /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
     sidebar_drag: bool,
+    /// The sidebar or a Files panel closed in these windows since they drew last.
+    panel_closed: Vec<strips::WinId>,
     files_open: bool,
     /// "Open Files automatically" (files_auto).
     files_auto: bool,
@@ -1795,6 +1800,7 @@ impl Workspace {
                 cx,
             ),
             sidebar_drag: false,
+            panel_closed: Vec::new(),
             files_open: false,
             files_auto: settings.files_auto_open,
             forward_owner: Default::default(),
@@ -5312,6 +5318,32 @@ impl Workspace {
         window.defer(cx, |window, _| window.refresh());
     }
 
+    /// A panel closes in the windows `wins`: where it has the keyboard, the tab in front gets it once the panel is gone.
+    pub(super) fn panel_closes(&mut self, wins: Vec<strips::WinId>) {
+        self.panel_closed = wins;
+    }
+
+    /// "Open Files automatically", from the menu and from Settings. Off, it closes the panels that it had opened.
+    pub(super) fn set_files_auto(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.files_auto = on;
+        self.panel_closes(self.strips.iter().map(|x| x.win).collect());
+        self.save_settings();
+        cx.notify();
+    }
+
+    /// Called when window `win` draws: the frame that no longer has the panel.
+    pub(super) fn keyboard_leaves_panel(&mut self, win: strips::WinId, cx: &mut Context<Self>) {
+        if !self.panel_closed.contains(&win) {
+            return;
+        }
+        self.panel_closed.retain(|w| *w != win);
+        self.in_strip(win, cx, |ws, window, cx| {
+            if window.focused(cx).is_some_and(|h| !h.is_rendered(window)) {
+                ws.refocus_active(window, cx);
+            }
+        });
+    }
+
     /// Where `window`'s keyboard rests when no tab content has it: the main window's root, or a detached window's.
     fn root_focus(&self, window: &Window) -> FocusHandle {
         let s = self.strip_in(window);
@@ -8779,6 +8811,7 @@ impl Workspace {
             .on_action(cx.listener(|_, _: &ToggleFullScreen, window, _| window.toggle_fullscreen()))
             .on_action(Self::unasked(cx, |ws, _: &ToggleSidebar, _, cx| {
                 ws.sidebar_open = !ws.sidebar_open;
+                ws.panel_closes(vec![strips::WinId::MAIN]);
                 // Issue #212 item 6: the next start opens the same way.
                 ws.save_settings();
                 cx.notify();
@@ -8823,14 +8856,13 @@ impl Workspace {
                 ws.toggle_side_panel(sidebar_history::Side::Snippets, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleFilesAuto, window, cx| {
-                ws.files_auto = !ws.files_auto;
-                if ws.files_auto {
+                let on = !ws.files_auto;
+                if on {
                     // Switched on: the dock follows SFTP again, whatever it was closed by hand before.
                     ws.files_hidden = false;
                 }
                 ws.settle_dock(ws.strip_in(window), cx);
-                ws.save_settings();
-                cx.notify();
+                ws.set_files_auto(on, cx);
             }))
             .on_action(Self::unasked(cx, |ws, _: &ShowShortcuts, window, cx| {
                 ws.open_shortcuts(window, cx)
@@ -8979,6 +9011,7 @@ impl Render for Workspace {
         if self.sidebar_drag && !cx.has_active_drag() {
             self.settle_sidebar_drag(cx);
         }
+        self.keyboard_leaves_panel(strips::WinId::MAIN, cx);
         self.settle_name_field(window, cx);
         self.updates_after_first_frame(cx);
         self.sync_menu_checks(MAIN_STRIP, window, cx);

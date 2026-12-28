@@ -450,6 +450,8 @@ impl Workspace {
         }
         cx.notify();
         if !open {
+            // Of all windows: without a choice of its own a tab there follows this one.
+            self.panel_closes(self.strips.iter().map(|x| x.win).collect());
             self.end_hidden_root(s, cx);
         }
     }
