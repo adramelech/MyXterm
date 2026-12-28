@@ -91,11 +91,11 @@
         <h3 id="numbers">Estado de las funciones en cifras</h3>
         <p>Cada función se sigue con criterios de aceptación en <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. Estas cifras se cuentan a partir de ese archivo cada vez que se genera el sitio.</p>
         <dl class="facts">
-          <dt>Funciones registradas</dt><dd><data class="fcount" value="total">285</data></dd>
+          <dt>Funciones registradas</dt><dd><data class="fcount" value="total">295</data></dd>
           <dt>Implementadas</dt><dd><data class="fcount" value="implemented">43</data></dd>
           <dt>Parciales</dt><dd><data class="fcount" value="partial">141</data> (funcionan, pero todavía no cumplen todo lo de su especificación)</dd>
           <dt>En curso</dt><dd><data class="fcount" value="in_progress">13</data></dd>
-          <dt>Previstas</dt><dd><data class="fcount" value="planned">88</data></dd>
+          <dt>Previstas</dt><dd><data class="fcount" value="planned">98</data></dd>
           <dt>Verificadas</dt><dd><data class="fcount" value="verified">0</data> (implementadas y con las pruebas superadas en todos los sistemas a los que se aplica la función)</dd>
         </dl>
         <p><a href="/es/docs/features">Estado de las funciones por ID</a></p>
@@ -137,12 +137,14 @@
         <ul>
           <li>Llaves de seguridad FIDO2 <span class="st st-planned">previsto</span> <span class="id">SSH-007</span> y tarjetas inteligentes <span class="st st-planned">previsto</span> <span class="id">SSH-105</span></li>
           <li>Kerberos en el motor SSH integrado <span class="st st-planned">previsto</span> <span class="id">SSH-110</span></li>
+          <li>Códigos de un solo uso desde un código QR y códigos por contador <span class="st st-planned">previsto</span> <span class="id">OTP-002</span></li>
           <li>Un archivo cifrado para las contraseñas, como opción junto al llavero <span class="st st-partial">parcial</span> <span class="id">VAULT-002</span></li>
         </ul>
         <h3>Escritorio remoto</h3>
         <ul>
           <li>Pestañas RDP y VNC a través de una sesión SSH guardada, sin iniciar un túnel a mano <span class="st st-planned">previsto</span> <span class="id">PROTO-113</span></li>
           <li>Sesiones de Apple Remote Desktop (compartir pantalla) <span class="st st-planned">previsto</span> <span class="id">PROTO-109</span></li>
+          <li>VNC: portapapeles compartido, tamaño real y zoom <span class="st st-planned">previsto</span> <span class="id">PROTO-114</span></li>
           <li>Más para RDP: el micrófono y las impresoras (el sonido y las carpetas compartidas están en la 1.0.0) <span class="st st-partial">parcial</span> <span class="id">PROTO-107</span></li>
         </ul>
         <h3>Pestañas y terminal</h3>
@@ -153,6 +155,9 @@
           <li>GNU Screen: ver las sesiones de un host y abrir una <span class="st st-planned">previsto</span> <span class="id">TERM-149</span></li>
           <li>Texto en hebreo y árabe de derecha a izquierda <span class="st st-planned">previsto</span> <span class="id">TERM-150</span></li>
           <li>Devolver un inicio de sesión en el navegador a un comando en el servidor <span class="st st-planned">previsto</span> <span class="id">SSH-113</span></li>
+          <li>Abrir una dirección del texto del terminal como sesión nueva <span class="st st-planned">previsto</span> <span class="id">TERM-151</span></li>
+          <li>Un icono en la bandeja del sistema o la barra de menús y un atajo para mostrar y ocultar la ventana <span class="st st-planned">previsto</span> <span class="id">APP-107</span></li>
+          <li>Notas para sesiones y carpetas, con comandos que se pueden ejecutar desde ellas <span class="st st-planned">previsto</span> <span class="id">AUTO-106</span></li>
         </ul>
         <h3>Más protocolos y transferencia de archivos</h3>
         <ul>
@@ -161,10 +166,14 @@
           <li>SCP como opción normal, no solo como alternativa para dispositivos sin SFTP <span class="st st-partial">parcial</span> <span class="id">SFTP-002</span></li>
           <li>WebDAV <span class="st st-planned">previsto</span> <span class="id">PROTO-110</span></li>
           <li>WinRM (PowerShell remoto) <span class="st st-planned">previsto</span> <span class="id">PROTO-111</span></li>
+          <li>Sesiones de Eternal Terminal <span class="st st-planned">previsto</span> <span class="id">PROTO-115</span></li>
+          <li>Vista previa de archivos PDF y Markdown <span class="st st-planned">previsto</span> <span class="id">SFTP-113</span></li>
+          <li>Sincronización mediante WebDAV o almacenamiento S3 <span class="st st-planned">previsto</span> <span class="id">SYNC-002</span></li>
         </ul>
         <h3>Contenedores y virtualización</h3>
         <ul>
           <li>Hyper-V y VMware <span class="st st-in_progress">en curso</span> <span class="id">VIRT-001</span></li>
+          <li>Imágenes, volúmenes y redes de Docker y proyectos de Compose <span class="st st-planned">previsto</span> <span class="id">CONT-002</span></li>
         </ul>
         <h3>Bases de datos</h3>
         <ul>
@@ -174,6 +183,9 @@
         <ul>
           <li>Más herramientas de red: MTR, inspección TLS, una calculadora de subredes y registros DNS (ping, traceroute, consulta DNS, comprobación de puertos y Wake-on-LAN ya existen) <span class="st st-partial">parcial</span> <span class="id">TOOL-001</span></li>
           <li>Un editor integrado y una vista de diferencias <span class="st st-planned">previsto</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
+          <li>Panel de supervisión: muchos hosts en una página, con historial <span class="st st-planned">previsto</span> <span class="id">MON-002</span></li>
+          <li>Procesos de un host: ver, ordenar, terminar o cambiar la prioridad <span class="st st-planned">previsto</span> <span class="id">MON-003</span></li>
+          <li>Tarjetas gráficas de un host: carga, memoria y temperatura (NVIDIA) <span class="st st-planned">previsto</span> <span class="id">MON-004</span></li>
         </ul>
         <h3>Extensibilidad</h3>
         <ul>
@@ -403,7 +415,7 @@
       <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated" data-content="a647a9674446">Última actualización: <time datetime="2026-12-28">28/12/2026</time></p>
+      <p class="updated footer-updated" data-content="2239b1584140">Última actualización: <time datetime="2026-12-28">28/12/2026</time></p>
     </div>
   </footer>
 </body>

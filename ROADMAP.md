@@ -147,6 +147,11 @@ screen-reader support (TERM-013); reproducible performance numbers (BENCH-001).
 first everything a Windows user misses beside MobaXterm: Unix tools (TOOL-105) and Mosh (PROTO-112) that come with the
 program. Then RDP and VNC tabs through SSH (PROTO-113), F3/F4 and two servers side by side in Commander (SFTP-111,
 SFTP-112), tab groups and pinned tabs (APP-126). Then the small ones: SESS-138, TERM-148, TERM-149, TERM-150, SSH-113.
+From the comparison with NyaTerm, the closest rival: a monitoring board for many hosts (MON-002), processes and graphics
+cards of a host (MON-003, MON-004), Docker images, volumes, networks and Compose (CONT-002), sync through WebDAV or S3
+(SYNC-002), preview of PDF and Markdown (SFTP-113), VNC clipboard and zoom (PROTO-114), Eternal Terminal (PROTO-115), QR
+and counter codes (OTP-002), addresses in the text as sessions (TERM-151). Already on the list: recording (REC-001), app
+lock (APP-110), tray (APP-107), notes (AUTO-106), pause and resume of transfers (XFER-001).
 Not planned, because they open the user's own computer to others: a Telnet, VNC or NFS server.
 
 **Extensions (plan, 2026-12-05; no plugin code runs inside MyXterm before 1.0):** first, extension points that are

@@ -8020,6 +8020,12 @@ fact = true
 src = '''Kerberos in the built-in SSH engine <span class="st st-planned">planned</span> <span class="id">SSH-110</span>'''
 tgt = '''Kerberos في محرك SSH المدمج <span class="st st-planned">مخطط</span> <span class="id">SSH-110</span>'''
 
+[segments.98837d2ed0a9]
+pages = ["roadmap"]
+fact = true
+src = '''One-time codes from a QR code, and counter-based codes <span class="st st-planned">planned</span> <span class="id">OTP-002</span>'''
+tgt = '''رموز لمرة واحدة من رمز QR، ورموز تعتمد على العداد <span class="st st-planned">مخطط</span> <span class="id">OTP-002</span>'''
+
 [segments.58fd0ed68921]
 pages = ["roadmap"]
 fact = true
@@ -8043,6 +8049,12 @@ pages = ["roadmap"]
 fact = true
 src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
 tgt = '''جلسات Apple Remote Desktop (مشاركة الشاشة) <span class="st st-planned">مخطط</span> <span class="id">PROTO-109</span>'''
+
+[segments.f0c5c0d90ff0]
+pages = ["roadmap"]
+fact = true
+src = '''VNC: shared clipboard, real size and zoom <span class="st st-planned">planned</span> <span class="id">PROTO-114</span>'''
+tgt = '''VNC: حافظة مشتركة والحجم الحقيقي والتكبير <span class="st st-planned">مخطط</span> <span class="id">PROTO-114</span>'''
 
 [segments.c4a48b5d5507]
 pages = ["roadmap"]
@@ -8092,6 +8104,24 @@ fact = true
 src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
 tgt = '''إعادة تسجيل الدخول الذي تم في المتصفح إلى أمر على الخادم <span class="st st-planned">مخطط</span> <span class="id">SSH-113</span>'''
 
+[segments.7643449e1e79]
+pages = ["roadmap"]
+fact = true
+src = '''Open an address in the terminal text as a new session <span class="st st-planned">planned</span> <span class="id">TERM-151</span>'''
+tgt = '''فتح عنوان من نص الطرفية كجلسة جديدة <span class="st st-planned">مخطط</span> <span class="id">TERM-151</span>'''
+
+[segments.bfd2673def85]
+pages = ["roadmap"]
+fact = true
+src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-planned">planned</span> <span class="id">APP-107</span>'''
+tgt = '''أيقونة في علبة النظام أو شريط القوائم، واختصار لإظهار النافذة وإخفائها <span class="st st-planned">مخطط</span> <span class="id">APP-107</span>'''
+
+[segments.7c86980d0237]
+pages = ["roadmap"]
+fact = true
+src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-planned">planned</span> <span class="id">AUTO-106</span>'''
+tgt = '''ملاحظات للجلسات والمجلدات، مع أوامر يمكن تشغيلها منها <span class="st st-planned">مخطط</span> <span class="id">AUTO-106</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
@@ -8128,6 +8158,24 @@ fact = true
 src = '''WinRM (PowerShell remoting) <span class="st st-planned">planned</span> <span class="id">PROTO-111</span>'''
 tgt = '''WinRM (إدارة PowerShell عن بُعد) <span class="st st-planned">مخطط</span> <span class="id">PROTO-111</span>'''
 
+[segments.187082e97a9a]
+pages = ["roadmap"]
+fact = true
+src = '''Eternal Terminal sessions <span class="st st-planned">planned</span> <span class="id">PROTO-115</span>'''
+tgt = '''جلسات Eternal Terminal <span class="st st-planned">مخطط</span> <span class="id">PROTO-115</span>'''
+
+[segments.2fe443fcf3a5]
+pages = ["roadmap"]
+fact = true
+src = '''Preview of PDF and Markdown files <span class="st st-planned">planned</span> <span class="id">SFTP-113</span>'''
+tgt = '''معاينة ملفات PDF وMarkdown <span class="st st-planned">مخطط</span> <span class="id">SFTP-113</span>'''
+
+[segments.51b661620be3]
+pages = ["roadmap"]
+fact = true
+src = '''Sync through WebDAV or S3 storage <span class="st st-planned">planned</span> <span class="id">SYNC-002</span>'''
+tgt = '''المزامنة عبر WebDAV أو تخزين S3 <span class="st st-planned">مخطط</span> <span class="id">SYNC-002</span>'''
+
 [segments.b15234285c86]
 pages = ["roadmap"]
 fact = true
@@ -8139,6 +8187,12 @@ pages = ["roadmap"]
 fact = true
 src = '''Hyper-V and VMware <span class="st st-in_progress">in progress</span> <span class="id">VIRT-001</span>'''
 tgt = '''Hyper-V وVMware <span class="st st-in_progress">قيد التنفيذ</span> <span class="id">VIRT-001</span>'''
+
+[segments.eda39fea24f2]
+pages = ["roadmap"]
+fact = true
+src = '''Docker images, volumes, networks and Compose projects <span class="st st-planned">planned</span> <span class="id">CONT-002</span>'''
+tgt = '''صور Docker ووحدات التخزين والشبكات ومشاريع Compose <span class="st st-planned">مخطط</span> <span class="id">CONT-002</span>'''
 
 [segments.61d2afe23499]
 pages = ["roadmap"]
@@ -8169,6 +8223,24 @@ pages = ["roadmap"]
 fact = true
 src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 tgt = '''محرر مدمج وعرض للفروقات (diff) <span class="st st-planned">مخطط</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+
+[segments.173d1c103e66]
+pages = ["roadmap"]
+fact = true
+src = '''Monitoring board: many hosts on one page, with history <span class="st st-planned">planned</span> <span class="id">MON-002</span>'''
+tgt = '''لوحة مراقبة: مضيفون كثيرون في صفحة واحدة، مع السجل <span class="st st-planned">مخطط</span> <span class="id">MON-002</span>'''
+
+[segments.f5a67e7068e5]
+pages = ["roadmap"]
+fact = true
+src = '''Processes of a host: list, sort, end or renice one <span class="st st-planned">planned</span> <span class="id">MON-003</span>'''
+tgt = '''عمليات المضيف: عرضها وفرزها وإنهاؤها أو تغيير أولويتها <span class="st st-planned">مخطط</span> <span class="id">MON-003</span>'''
+
+[segments.10d0657bcf98]
+pages = ["roadmap"]
+fact = true
+src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-planned">planned</span> <span class="id">MON-004</span>'''
+tgt = '''بطاقات الرسوم في المضيف: الحمل والذاكرة والحرارة (NVIDIA) <span class="st st-planned">مخطط</span> <span class="id">MON-004</span>'''
 
 [segments.71e36eee19a6]
 pages = ["roadmap"]
