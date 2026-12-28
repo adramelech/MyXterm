@@ -1,9 +1,9 @@
-//! Panels that close: who has the keyboard then.
+//! Panels that close, and windows without one: who has the keyboard then, and how much room there is.
 
 use super::hosts_ui_tests::{in_profile, open};
 use super::tab_window::ui_tests::{Capture, Script, in_main_window};
 use super::*;
-use gpui::{Modifiers, TestAppContext, VisualTestContext};
+use gpui::{Bounds, Modifiers, Pixels, TestAppContext, VisualTestContext};
 use myxterm_terminal::{NoControl, Stream, StreamSpec};
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
@@ -113,6 +113,11 @@ fn settle(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
+fn bounds(id: &str, cx: &mut VisualTestContext) -> Option<Bounds<Pixels>> {
+    cx.run_until_parked();
+    cx.debug_bounds(id.to_string().leak())
+}
+
 /// A click into the Files panel of the main window: its list has the keyboard.
 fn click_files(cx: &mut VisualTestContext) {
     cx.simulate_click(gpui::point(px(1300.0), px(500.0)), Modifiers::none());
@@ -196,4 +201,43 @@ fn keyboard_child(cx: &mut TestAppContext) {
     there.run_until_parked();
     cx.update(|window, _| window.activate_window());
     assert_eq!(t.types(cx), "k", "closed from another window");
+}
+
+#[test]
+fn a_window_of_its_own_doesnt_count_the_sidebar() {
+    in_profile(&format!("{CHILD}width_child"));
+}
+
+/// It has none: its status bar has the whole width for its hints, and its tabs aren't folded away for a sidebar that is in
+/// the main window.
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn width_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let tabs = ["lab-a", "lab-b", "lab-c"].map(|host| ssh_tab(&ws, host, cx));
+    in_main_window(&ws, cx, |ws, window, cx| {
+        ws.move_tab_to_new_window(tab_of(ws, &tabs[0]), window, cx)
+    });
+    cx.run_until_parked();
+    for t in &tabs[1..] {
+        in_main_window(&ws, cx, |ws, _, cx| {
+            let (i, last) = (tab_of(ws, t), ws.strips.len() - 1);
+            let tab = ws.remove_tab(i);
+            ws.push_tab(last, tab);
+            cx.notify();
+        });
+    }
+    let mut there = window_of_last(&ws, cx);
+    let cx = &mut there;
+    cx.simulate_resize(gpui::size(px(620.0), px(500.0)));
+    cx.run_until_parked();
+    let (all, width) = cx.update(|window, app| {
+        let ws = ws.read(app);
+        (ws.sidebar_open, ws.main_width(window, app))
+    });
+    assert_eq!((all, width), (true, 620.0));
+    for t in &tabs {
+        let i = ws.read_with(cx, |ws, _| tab_of(ws, t));
+        assert!(bounds(&format!("tab-pill-{i}"), cx).is_some(), "tab {i}");
+    }
 }

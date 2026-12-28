@@ -40,9 +40,28 @@ impl Render for NoPreview {
     }
 }
 
+/// In the main window the macOS window buttons (`inset`) are over the tab bar unless the sidebar is there. A window of its
+/// own has a title bar for them.
+fn lead(main: bool, sidebar: bool, inset: f32) -> f32 {
+    if main && !sidebar {
+        inset.max(4.0)
+    } else {
+        4.0
+    }
+}
+
 impl Workspace {
     pub(super) fn sidebar_w(&self, window: &Window) -> f32 {
         width_in(f32::from(window.viewport_size().width), self.sidebar_width)
+    }
+
+    /// What the sidebar takes from the width of `window`: nothing in a window of its own (issue #342), which has none.
+    pub(super) fn sidebar_space(&self, window: &Window) -> f32 {
+        if self.sidebar_open && self.strip_in(window) == strips::MAIN_STRIP {
+            self.sidebar_w(window)
+        } else {
+            0.0
+        }
     }
 
     /// The sidebar's left edge in the window.
@@ -54,13 +73,10 @@ impl Workspace {
         }
     }
 
-    /// The tab bar's left padding: the macOS window buttons are over it unless the sidebar is there.
-    pub(super) fn tab_bar_lead(&self) -> f32 {
-        if self.sidebar_open && !self.sidebar_right {
-            4.0
-        } else {
-            self.top_inset().max(4.0)
-        }
+    /// The left padding of strip `s`'s tab bar.
+    pub(super) fn tab_bar_lead(&self, s: usize) -> f32 {
+        let sidebar = self.sidebar_open && !self.sidebar_right;
+        lead(s == strips::MAIN_STRIP, sidebar, self.top_inset())
     }
 
     /// Follows a drag of the edge over `d`, the row that holds the sidebar and the content.
@@ -174,6 +190,15 @@ impl Workspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// macOS with the command bar unpinned: 78 px for the window buttons, only where they are over the tabs.
+    #[test]
+    fn only_the_main_windows_tabs_keep_clear_of_the_window_buttons() {
+        assert_eq!(lead(true, false, 78.0), 78.0);
+        assert_eq!(lead(true, true, 78.0), 4.0);
+        assert_eq!(lead(false, false, 78.0), 4.0, "a window of its own");
+        assert_eq!(lead(true, false, 0.0), 4.0);
+    }
 
     #[test]
     fn the_window_limits_the_width_without_forgetting_it() {

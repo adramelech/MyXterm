@@ -7427,7 +7427,7 @@ impl Workspace {
             .bg(c(color::APP))
             .border_b_1()
             .border_color(c(color::SEPARATOR))
-            .pl(px(self.tab_bar_lead()));
+            .pl(px(self.tab_bar_lead(s)));
         // APP_REVIEW_R1 #6: when the tabs don't fit at their minimum width, draw the ones that do (always the active
         // tab and Hosts) and a trailing "N open" button that lists them all.
         let size = crate::tab_overflow::tab_size(self.tab_width);
@@ -7499,13 +7499,8 @@ impl Workspace {
         };
         let order: Vec<usize> = {
             use crate::tab_overflow as ov;
-            let side = if self.sidebar_open {
-                self.sidebar_w(window)
-            } else {
-                0.0
-            };
-            let avail = f32::from(window.viewport_size().width) - side;
-            let lead = self.tab_bar_lead();
+            let avail = f32::from(window.viewport_size().width) - self.sidebar_space(window);
+            let lead = self.tab_bar_lead(s);
             let home = self.tabs[range.clone()]
                 .iter()
                 .position(|t| matches!(t, Tab::Home));
@@ -8346,11 +8341,7 @@ impl Workspace {
     /// Width of the main column (window minus the sidebar and the Files dock).
     fn main_width(&self, window: &Window, cx: &App) -> f32 {
         let vw = f32::from(window.viewport_size().width);
-        let side = if self.sidebar_open {
-            self.sidebar_w(window)
-        } else {
-            0.0
-        };
+        let side = self.sidebar_space(window);
         vw - side - crate::files_auto::dock_width(vw, self.dock_visible(self.strip_in(window), cx))
     }
 }
