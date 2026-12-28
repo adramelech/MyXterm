@@ -111,3 +111,123 @@ async fn lab_old_openssh_takes_the_rsa_key_only_with_the_switch() {
         }
     }
 }
+
+/// RUSSH_0_67_R1 B1 against a real OpenSSH whose `RekeyLimit` is tiny (`RekeyLimit 1M 10s`), so that keys change in the
+/// middle of everything: `MYXTERM_LAB_REKEY=user@host:port[,…]` and `MYXTERM_LAB_REKEY_KEY=<unencrypted key file>`.
+/// Every byte is compared, a second channel is answered meanwhile, and an idle connection outlives two timed rekeys.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn lab_rekeys_in_the_middle_of_everything() {
+    use myxterm_ssh::ChannelEvent;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let (Ok(specs), Ok(key)) = (
+        std::env::var("MYXTERM_LAB_REKEY"),
+        std::env::var("MYXTERM_LAB_REKEY_KEY"),
+    ) else {
+        eprintln!("SKIP: set MYXTERM_LAB_REKEY=user@host:port and MYXTERM_LAB_REKEY_KEY");
+        return;
+    };
+    const LINES: u64 = 1_500_000;
+    const FILE: usize = 24 << 20;
+    for spec in specs.split(',') {
+        let (user, hostport) = spec.split_once('@').expect("user@host:port");
+        let (host, port) = hostport.rsplit_once(':').expect("user@host:port");
+        let d = tempfile::tempdir().unwrap();
+        let target = HopConfig::new(host, port.parse().expect("port"), user)
+            .with_identity_file(&key)
+            .with_methods(AuthMethods {
+                agent: false,
+                key_files: true,
+                password: false,
+                keyboard_interactive: false,
+            });
+        let mut c = ConnectConfig::new(target, vec![d.path().join("known_hosts")]);
+        c.agent = AgentSource::Disabled;
+        c.timeout = Duration::from_secs(20);
+        let conn = connect(c, ScriptBroker::new(vec![accept_host()]))
+            .await
+            .expect("connect");
+        let kex = &conn.hops()[0].negotiated;
+        eprintln!("{port}: {kex:?}");
+
+        // A flood read by a reader that stops now and then.
+        let started = std::time::Instant::now();
+        let flood = async {
+            let cmd = format!("awk 'BEGIN{{for(i=0;i<{LINES};i++)printf \"%d %d\\n\",i,i*7}}'");
+            let mut ex = conn.exec_command(&cmd).await.expect("exec");
+            let (mut line, mut next, mut since) = (Vec::new(), 0u64, 0usize);
+            while let Some(ev) = ex.recv().await {
+                match ev {
+                    ChannelEvent::Data(b) => {
+                        since += b.len();
+                        for &x in b.iter() {
+                            if x != b'\n' {
+                                line.push(x);
+                                continue;
+                            }
+                            assert_eq!(
+                                String::from_utf8_lossy(&line),
+                                format!("{next} {}", next * 7),
+                                "line {next}"
+                            );
+                            next += 1;
+                            line.clear();
+                        }
+                        if since > 6 << 20 {
+                            since = 0;
+                            tokio::time::sleep(Duration::from_millis(700)).await;
+                        }
+                    }
+                    ChannelEvent::Stderr(b) => panic!("{}", String::from_utf8_lossy(&b)),
+                    _ => {}
+                }
+            }
+            assert_eq!(next, LINES);
+        };
+        // A file up and down again over SFTP at the same time.
+        let data: Vec<u8> = (0..FILE)
+            .map(|i| (i % 251) as u8 ^ (i >> 13) as u8)
+            .collect();
+        let name = format!("mxqa-rekey-{port}.bin");
+        let file = async {
+            let sftp = conn.open_sftp().await.expect("sftp");
+            let mut f = sftp.create(&name).await.expect("create");
+            f.write_all(&data).await.expect("upload");
+            f.shutdown().await.expect("close");
+            let mut back = Vec::new();
+            let mut f = sftp.open(&name).await.expect("open");
+            f.read_to_end(&mut back).await.expect("download");
+            assert!(back == data, "the file came back different");
+            let _ = sftp.remove_file(&name).await;
+        };
+        // Someone types in a third channel.
+        let echo = async {
+            let mut ch = conn.open_exec_stream("cat").await.expect("cat");
+            let mut worst = Duration::ZERO;
+            for i in 0..60u32 {
+                let t = std::time::Instant::now();
+                ch.write_all(&i.to_be_bytes()).await.expect("typed");
+                ch.flush().await.expect("flush");
+                let mut b = [0; 4];
+                tokio::time::timeout(Duration::from_secs(20), ch.read_exact(&mut b))
+                    .await
+                    .expect("an answer within 20 s")
+                    .expect("echo");
+                assert_eq!(u32::from_be_bytes(b), i);
+                worst = worst.max(t.elapsed());
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+            worst
+        };
+        let ((), (), worst) = tokio::join!(flood, file, echo);
+        eprintln!(
+            "{port}: all data right in {:.1} s, slowest echo {worst:?}",
+            started.elapsed().as_secs_f32()
+        );
+
+        tokio::time::sleep(Duration::from_secs(23)).await;
+        conn.test_rekey().await.expect("a rekey from our side");
+        let out = conn.exec_output(&["echo", "still here"], 1024).await;
+        assert_eq!(out.expect("after the pause").stdout, b"still here\n");
+        conn.disconnect().await;
+    }
+}
