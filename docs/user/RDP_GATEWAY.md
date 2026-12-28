@@ -55,11 +55,17 @@ fingerprint and asks. If a certificate you trusted changes, MyXterm stops and sh
 
 This is common with Remote Desktop: Windows makes the computer's certificate itself and renews it about every six months.
 **Replace certificate…** on that card trusts the new one, after a second step. For PROD, that step asks for the end of the
-new fingerprint. Compare it first. In PowerShell as administrator on the computer you connect to:
+new fingerprint.
+
+Compare the fingerprint first, on the computer itself and not through this connection: at its screen, on the console of its
+virtual machine, or by asking a colleague there. In PowerShell as administrator:
 
 ```powershell
-Get-ChildItem 'Cert:\LocalMachine\Remote Desktop' | ForEach-Object { $_.GetCertHashString('SHA256') }
+Get-ChildItem 'Cert:\LocalMachine\Remote Desktop' | ForEach-Object { $_.Subject; $_.NotAfter; [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($_.RawData)).Replace('-',':') }
 ```
+
+If your organisation gives the computer its own certificate, or for the certificate of a gateway, look in
+`Cert:\LocalMachine\My` in the same way.
 
 Then press Connect again. No password is sent before that.
 

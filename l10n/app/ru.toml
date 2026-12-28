@@ -30843,6 +30843,11 @@ src = "Plain-text terminal for legacy devices. Unencrypted."
 tgt = "Текстовый терминал для устаревших устройств. Без шифрования."
 draft = "machine"
 
+[msg.f30f5eef9eb9ca88]
+src = "The new certificate of {address} is trusted now. Press Connect."
+tgt = "Новый сертификат {address} теперь доверенный. Нажмите «Подключиться»."
+draft = "machine"
+
 [msg.f311962a4a46faae]
 src = "via {name} ({mark})"
 tgt = "через {name} ({mark})"

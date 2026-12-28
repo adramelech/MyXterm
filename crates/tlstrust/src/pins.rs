@@ -38,6 +38,9 @@ pub enum Lookup {
     Damaged { line: usize },
 }
 
+/// How long a writer waits for another one.
+const LOCK_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
+
 /// What became of [`PinStore::replace_seen`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Swap {
@@ -235,6 +238,7 @@ impl PinStore {
     ) -> std::io::Result<bool> {
         let k = key(scope, host, port)
             .ok_or_else(|| std::io::Error::other("a pin needs a plain host name"))?;
+        let _lock = self.lock()?;
         self.reload()?;
         // Never a first-use pin over a line that may have been this host's pin.
         self.refuse_damaged(&k)?;
@@ -259,6 +263,7 @@ impl PinStore {
     ) -> std::io::Result<Swap> {
         let k = key(scope, host, port)
             .ok_or_else(|| std::io::Error::other("a pin needs a plain host name"))?;
+        let _lock = self.lock()?;
         self.reload()?;
         self.refuse_damaged(&k)?;
         match self.pins.get(&k) {
@@ -276,6 +281,7 @@ impl PinStore {
         let Some(k) = key(scope, host, port) else {
             return Ok(());
         };
+        let _lock = self.lock()?;
         self.reload()?;
         let before = self.damaged.len();
         self.damaged.retain(|d| d.key.as_ref() != Some(&k));
@@ -283,6 +289,35 @@ impl PinStore {
             return self.save();
         }
         Ok(())
+    }
+
+    /// One writer at a time, from reading the file to replacing it, across windows and processes: a stale whole-file save
+    /// would bring back a pin that another one just replaced. Held on a file beside it (Windows' locks would refuse
+    /// readers of the pin file itself), and given up after [`LOCK_WAIT`] with an error, never written without.
+    fn lock(&self) -> std::io::Result<std::fs::File> {
+        if let Some(dir) = self.path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(self.path.with_extension("txt.lock"))?;
+        let until = std::time::Instant::now() + LOCK_WAIT;
+        loop {
+            match file.try_lock() {
+                Ok(()) => return Ok(file),
+                Err(std::fs::TryLockError::Error(e)) => return Err(e),
+                Err(std::fs::TryLockError::WouldBlock) if std::time::Instant::now() >= until => {
+                    return Err(std::io::Error::other(
+                        "another MyXterm is writing the trusted certificates",
+                    ));
+                }
+                Err(std::fs::TryLockError::WouldBlock) => {
+                    std::thread::sleep(std::time::Duration::from_millis(10))
+                }
+            }
+        }
     }
 
     fn save(&self) -> std::io::Result<()> {
@@ -300,21 +335,19 @@ impl PinStore {
             text.extend_from_slice(&d.raw);
             text.push(b'\n');
         }
-        if let Some(dir) = self.path.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
         // A name of our own: two windows saving at once never write the same temp file.
         static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let tmp = self
             .path
             .with_extension(format!("tmp.{}.{n}", std::process::id()));
-        {
-            let mut f = std::fs::File::create(&tmp)?;
-            f.write_all(&text)?;
-            f.sync_all()?;
+        let written = std::fs::File::create(&tmp)
+            .and_then(|mut f| f.write_all(&text).and_then(|()| f.sync_all()))
+            .and_then(|()| std::fs::rename(&tmp, &self.path));
+        if written.is_err() {
+            let _ = std::fs::remove_file(&tmp);
         }
-        std::fs::rename(&tmp, &self.path)
+        written
     }
 }
 
@@ -425,6 +458,32 @@ mod tests {
             .filter(|e| e.file_name().to_string_lossy().contains(".tmp"))
             .collect();
         assert!(left.is_empty());
+    }
+
+    /// Many windows at once, each with a store read long ago: no pin is lost, and one certificate is replaced once.
+    #[test]
+    fn writers_at_the_same_time_lose_nothing() {
+        let p = tmp("writers");
+        let mut s = PinStore::open(&p).unwrap();
+        assert!(s.insert_new("rdp", "h", 3389, CertPin([1; 32])).unwrap());
+        let replaced: usize = std::thread::scope(|t| {
+            let all: Vec<_> = (0..8u16)
+                .map(|i| {
+                    let p = &p;
+                    t.spawn(move || {
+                        let mut s = PinStore::open(p).unwrap();
+                        let new = CertPin([10 + i as u8; 32]);
+                        let swap = s.replace_seen("rdp", "h", 3389, CertPin([1; 32]), new);
+                        for n in 0..5 {
+                            assert!(s.insert_new("rdp", "x", 100 * i + n + 1, new).unwrap());
+                        }
+                        usize::from(swap.unwrap() == Swap::Replaced)
+                    })
+                })
+                .collect();
+            all.into_iter().map(|t| t.join().unwrap()).sum()
+        });
+        assert_eq!((replaced, PinStore::open(&p).unwrap().pins.len()), (1, 41));
     }
 
     #[test]

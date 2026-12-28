@@ -315,6 +315,72 @@ fn trust_is_kept_for_the_pair_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+fn a_replaced_certificate_waits_for_connect() {
+    in_profile(&format!(
+        "{CHILD}a_replaced_certificate_waits_for_connect_child"
+    ));
+}
+
+/// The gateway's certificate is replaced by its card: only that pin changes, the tab goes back to the sign-in card, and
+/// the second Enter of the same moment doesn't connect.
+#[gpui::test]
+#[ignore = "run in a throw-away profile by the test of the same name"]
+fn a_replaced_certificate_waits_for_connect_child(cx: &mut TestAppContext) {
+    let (tab, cx) = card(gateway("gw.lab.example", false), cx);
+    type_in(&tab, "for-gw", "for-pc", cx);
+    start(&tab, cx).expect("ready");
+    events(
+        &tab,
+        vec![AT_GATEWAY, Event::GatewayCertUntrusted(cert(1))],
+        cx,
+    );
+    view(&tab, cx, |v, cx| v.trust(cx));
+    type_in(&tab, "for-gw", "for-pc", cx);
+    start(&tab, cx).expect("ready");
+    let changed = Event::GatewayCertChanged {
+        pinned: [1; 32],
+        presented: cert(3),
+    };
+    events(&tab, vec![AT_GATEWAY, changed], cx);
+    view(&tab, cx, |v, cx| {
+        let Phase::Changed { card, .. } = &v.phase else {
+            panic!("no stop");
+        };
+        let swap = myxterm_tlstrust::pins::PinStore::open(&pins_path().expect("path")).and_then(
+            |mut s| {
+                s.replace_seen(
+                    "rdg",
+                    "gw.lab.example",
+                    443,
+                    CertPin([1; 32]),
+                    CertPin([3; 32]),
+                )
+            },
+        );
+        assert_eq!(
+            swap.expect("written"),
+            myxterm_tlstrust::pins::Swap::Replaced
+        );
+        card.clone().update(cx, |_, cx| {
+            cx.emit(crate::cert_replace::CertReplaceEvent::Replaced)
+        });
+    });
+    assert_eq!(
+        view(&tab, cx, |v, _| v.stored_pins()),
+        Ok((None, Some([3; 32])))
+    );
+    cx.update(|window, cx| {
+        tab.update(cx, |v, cx| {
+            assert!(matches!(v.phase, Phase::Card));
+            let said = v.card_error.clone().expect("a line");
+            assert!(said.contains("gw.lab.example"), "{said}");
+            v.press_connect(window, cx);
+            assert_eq!(v.card_error, Some(said), "the same press");
+        })
+    });
+}
+
+#[test]
 fn another_gateway_is_another_place() {
     in_profile(&format!("{CHILD}another_gateway_is_another_place_child"));
 }

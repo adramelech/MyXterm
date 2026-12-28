@@ -1105,6 +1105,8 @@ pub struct RdpView {
     focus_field: bool,
     /// The changed-certificate card is gone: the pane takes the keyboard if that card had it.
     focus_from: Option<FocusHandle>,
+    /// When the new certificate was trusted: a press right after it is still that answer, not Connect.
+    pressed_through: Option<Instant>,
     /// The card's place in a pane that is lower than the card.
     card_scroll: crate::page_scroll::PageScroll,
     client: Option<Client>,
@@ -1457,6 +1459,7 @@ impl RdpView {
             card_error: None,
             focus_field: false,
             focus_from: None,
+            pressed_through: None,
             card_scroll: crate::page_scroll::PageScroll::new(),
             client: None,
             nla: false,
@@ -2765,6 +2768,19 @@ impl RdpView {
     }
 
     /// Connect pressed (or Reconnect).
+    /// Connect by a key or a click of the user.
+    fn press_connect(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let now = cx.background_executor().now();
+        if self
+            .pressed_through
+            .is_some_and(|t| now.saturating_duration_since(t) < crate::auth_card::TYPE_AHEAD_GRACE)
+        {
+            return;
+        }
+        self.pressed_through = None;
+        self.connect(window, cx);
+    }
+
     fn connect(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.card_error = None;
         self.notice = None;
@@ -3714,6 +3730,8 @@ impl RdpView {
             address.clone(),
             whose == Whose::Computer && self.gw().is_some(),
         );
+        let self_made = presented.subject == presented.issuer;
+        let trusted = address.clone();
         let what = Changed {
             scope,
             host,
@@ -3738,20 +3756,20 @@ impl RdpView {
                     )
                 }
             }),
-            windows: whose == Whose::Computer,
+            windows: whose == Whose::Computer && self_made,
         };
         let card = cx.new(|cx| CertReplace::new(what, cx));
-        let events = cx.subscribe(&card, |this, card, ev, cx| {
+        let events = cx.subscribe(&card, move |this, card, ev, cx| {
             this.leave_certificate(cx);
             if matches!(ev, CertReplaceEvent::Replaced) {
-                // As after the first trust: connecting is the user's next, explicit step.
-                this.card_error = Some(
-                    tr!(
-                        safety,
-                        "Certificate trusted for this host and port. Press Connect."
-                    )
-                    .into(),
-                );
+                // As after the first trust: connecting is the user's next, explicit step, and not the second half of
+                // the press that replaced it.
+                this.card_error = Some(tr!(
+                    safety,
+                    "The new certificate of {address} is trusted now. Press Connect.",
+                    address = trusted.as_str()
+                ));
+                this.pressed_through = Some(cx.background_executor().now());
             }
             this.focus_from = Some(card.focus_handle(cx));
         });
@@ -4204,7 +4222,7 @@ impl RdpView {
                         Some(CardStop::Connect | CardStop::SystemClient)
                     ) =>
             {
-                self.connect(window, cx);
+                self.press_connect(window, cx);
                 cx.stop_propagation();
             }
             Phase::Connecting(_) | Phase::Share(_) | Phase::GatewayConsent { .. }
@@ -4873,7 +4891,9 @@ impl RdpView {
                         )
                         .track_focus(&self.card_focus.connect)
                         .debug_selector(|| "rdp-connect".into())
-                        .on_click(cx.listener(|this, _, window, cx| this.connect(window, cx))),
+                        .on_click(
+                            cx.listener(|this, _, window, cx| this.press_connect(window, cx)),
+                        ),
                     )
                 })
                 .when(!crate::edition::STORE, |d| {

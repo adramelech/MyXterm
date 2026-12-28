@@ -47,7 +47,7 @@ pub(crate) struct Changed {
     pub prod: bool,
     /// The first sentence, in the language of the moment.
     pub lead: Box<dyn Fn() -> String>,
-    /// Windows makes this certificate itself and renews it.
+    /// A computer that made this certificate itself: Windows renews it.
     pub windows: bool,
 }
 
@@ -251,15 +251,18 @@ impl CertReplace {
             let _ = this.update(cx, |v, cx| {
                 match done {
                     Ok(Swap::Replaced) => {
-                        v.log();
+                        v.log("replaced by the user");
                         return cx.emit(CertReplaceEvent::Replaced);
                     }
                     // Another tab replaced it with this very certificate.
                     Ok(Swap::AlreadyThis) => return cx.emit(CertReplaceEvent::Replaced),
-                    Ok(Swap::Another) => v.refused = Some(tr!(
+                    Ok(Swap::Another) => {
+                        v.log("not replaced, another one is recorded");
+                        v.refused = Some(tr!(
                         safety,
                         "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
-                    ).into()),
+                    ).into())
+                    }
                     Err(e) => v.refused = Some(tr!(
                         safety,
                         "The certificate wasn't replaced: {why}",
@@ -273,12 +276,12 @@ impl CertReplace {
     }
 
     /// For the app log. No secret: a host and two fingerprints.
-    fn log(&self) {
+    fn log(&self, what: &str) {
         let when = jiff::ZonedDateTime::now().strftime("%Y-%m-%d %H:%M:%S%:z"); // l10n: not-ui log time
         let w = &self.what;
         // l10n: not-ui log text
         eprintln!(
-            "myxterm: {when} certificate of {} {}:{} replaced by the user: {} -> {}",
+            "myxterm: {when} certificate of {} {}:{} {what}: {} -> {}",
             w.scope,
             w.host,
             w.port,
@@ -936,6 +939,26 @@ mod tests {
         s.wait(600);
         s.keys("escape");
         assert_eq!((s.pin(), &s.said.borrow()[..]), (OLD, &["left"][..]));
+    }
+
+    /// The tick is on, then the host becomes PROD in another tab: the end of the fingerprint is asked for.
+    #[gpui::test]
+    fn a_host_that_becomes_prod_meanwhile_asks_for_more(cx: &mut TestAppContext) {
+        let mut s = setup(cx, false, &[]);
+        s.wait(5000);
+        s.click("cert-replace", 1);
+        s.wait(5000);
+        s.click("cert-tick", 1);
+        let prod = Entry {
+            kind: Kind::Rdp,
+            host: HOST.into(),
+            environment: Some("prod".into()),
+            ..Entry::default()
+        };
+        s.cx.update(|_, cx| cx.set_global(HostKeyRule::new(Some(&[&prod]), false)));
+        s.click("cert-confirm", 1);
+        assert_eq!((s.pin(), s.said.borrow().len()), (OLD, 0));
+        assert!(s.shows("cert-typed") && !s.shows("cert-tick"));
     }
 
     /// Another window trusted something else, or forgot the host, while this card was up.

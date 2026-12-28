@@ -30247,6 +30247,11 @@ src = "Plain-text terminal for legacy devices. Unencrypted."
 tgt = "面向老旧设备的纯文本终端。未加密。"
 draft = "machine"
 
+[msg.f30f5eef9eb9ca88]
+src = "The new certificate of {address} is trusted now. Press Connect."
+tgt = "现已信任 {address} 的新证书。请按“连接”。"
+draft = "machine"
+
 [msg.f311962a4a46faae]
 src = "via {name} ({mark})"
 tgt = "经 {name}（{mark}）"
