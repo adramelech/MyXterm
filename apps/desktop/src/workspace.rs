@@ -775,11 +775,12 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 19] = [
+const CHECKED_COMMANDS: [&str; 20] = [
     "a-copy-mode",
     "a-lock-title",
     "a-watch",
     "a-sidebar",
+    "a-ssh-config",
     "a-files",
     "a-files-auto",
     "a-history-panel",
@@ -8854,6 +8855,9 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &ToggleSidebar, _, cx| {
                 ws.toggle_sidebar(cx)
             }))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleSshConfigHosts, _, cx| {
+                ws.toggle_ssh_config(cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &FoldLocal, _, cx| {
                 ws.fold_group(crate::session_tree::Group::Local, cx)
             }))
@@ -11748,6 +11752,7 @@ impl Workspace {
             {
                 Some(command_bar::files_needs_ssh())
             }
+            "a-ssh-config" => settings_page::Policy::current().lock_of("show_ssh_config"),
             "a-term-scheme" => term_settings::scheme_locked(),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),
@@ -11779,6 +11784,7 @@ impl Workspace {
         use crate::app_settings::ThemeChoice as T;
         match id {
             "a-sidebar" => self.sidebar_open,
+            "a-ssh-config" => self.tree.show_ssh_config,
             "a-files" => self.dock_visible(s, cx),
             "a-files-auto" => self.files_auto,
             "a-history-panel" => self.history.on && self.sidebar_open,

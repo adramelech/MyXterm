@@ -5243,6 +5243,11 @@ ctx = "the host a connection goes to"
 src = "Target"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.2a3d3f8221b097ce]
+kind = "plain"
+src = "Hosts from ~/.ssh/config"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.2a457f833daa4eb0]
 kind = "plain"
 src = "MAC address"

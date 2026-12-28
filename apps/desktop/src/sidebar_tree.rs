@@ -545,6 +545,27 @@ impl Workspace {
         self.save_settings();
     }
 
+    /// Settings > Hosts > "Show hosts from ~/.ssh/config", and View > "Hosts from ~/.ssh/config".
+    pub(super) fn toggle_ssh_config(&mut self, cx: &mut Context<Self>) {
+        // A shortcut of the user's sends the command past the greyed row.
+        if let Some(why) = settings_page::Policy::current().lock_of("show_ssh_config") {
+            self.push_hint(why.to_string(), cx);
+            return cx.notify();
+        }
+        self.tree.show_ssh_config = !self.tree.show_ssh_config;
+        // The cursor follows what was chosen elsewhere, e.g. in the command box.
+        self.refresh_tree();
+        // A host that is hidden isn't selected any more: Enter would connect to what nobody sees.
+        if !self.tree.show_ssh_config {
+            self.tree.sel.retain(|k| !matches!(k, Key::SshConfig(_)));
+            if matches!(self.tree.cursor, Some(Key::SshConfig(_))) {
+                self.set_cursor(None);
+            }
+        }
+        self.save_settings();
+        cx.notify();
+    }
+
     /// Folds the rows of group `g` away, or shows them again (a click on its header).
     pub(super) fn fold_group(&mut self, g: Group, cx: &mut Context<Self>) {
         let Some(id) = g.fold_id() else { return };
@@ -4987,6 +5008,98 @@ mod folder_order_ui_tests {
             ws.refresh_tree();
             ws.row_of(&Key::Folder(vec![name.to_string()])).expect(name)
         })
+    }
+
+    #[test]
+    fn the_ssh_hosts_are_hidden_from_the_view_menu() {
+        in_profile("workspace::sidebar_tree::folder_order_ui_tests::hide_ssh_child");
+    }
+
+    /// The command, which the View menu has with a check, does what Settings > Hosts does. A host that is hidden isn't
+    /// selected any more; a session that is still there stays selected.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_ssh_hosts_are_hidden_from_the_view_menu"]
+    fn hide_ssh_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 1);
+        ws.update(cx, |ws, cx| {
+            ws.imported = (0..3)
+                .map(|i| Entry {
+                    id: format!("ssh:h{i}"),
+                    name: format!("h{i}"),
+                    host: "192.0.2.1".into(),
+                    ..Entry::default()
+                })
+                .collect();
+            ws.tree.imported_gen += 1;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let saved = ws.read_with(cx, |ws, _| ws.saved_entries()[0].id.clone());
+        // Of several that are selected only the hidden ones leave.
+        let folder = Key::Folder(vec!["Imported 0".into()]);
+        ws.update(cx, |ws, _| {
+            let keys = [
+                Key::Session(saved.clone()),
+                folder.clone(),
+                Key::SshConfig("ssh:h0".into()),
+            ];
+            ws.tree.sel = keys.into_iter().collect();
+        });
+        cx.dispatch_action(crate::ToggleSshConfigHosts);
+        cx.run_until_parked();
+        let left = ws.update(cx, |ws, _| std::mem::take(&mut ws.tree.sel));
+        assert_eq!(left, [Key::Session(saved.clone()), folder].into());
+        cx.dispatch_action(crate::ToggleSshConfigHosts);
+        cx.run_until_parked();
+        for (id, stays) in [("ssh:h1", false), (saved.as_str(), true)] {
+            let key = ws.update(cx, |ws, _| {
+                ws.refresh_tree();
+                let key = if stays {
+                    Key::Session(id.into())
+                } else {
+                    Key::SshConfig(id.into())
+                };
+                ws.set_cursor(Some(key));
+                assert!(ws.cursor_visible());
+                ws.selected.clone()
+            });
+            assert_eq!(key.as_deref(), Some(id));
+            for shown in [false, true] {
+                cx.dispatch_action(crate::ToggleSshConfigHosts);
+                cx.run_until_parked();
+                let (rows, checked, selected) = ws.update(cx, |ws, cx| {
+                    ws.refresh_tree();
+                    let rows = ws.tree.rows.iter();
+                    let rows = rows.filter(|r| matches!(r, Row::SshConfig { .. }));
+                    let checked = ws.command_checked(MAIN_STRIP, "a-ssh-config", cx);
+                    (rows.count(), checked, ws.selected.clone())
+                });
+                assert_eq!((rows, checked), (if shown { 3 } else { 0 }, shown));
+                assert_eq!(selected.is_some(), stays, "{id}");
+                assert_eq!(crate::app_settings::load().0.show_ssh_config, shown);
+            }
+        }
+        // Folded before, the group comes back folded.
+        cx.dispatch_action(crate::FoldSshConfig);
+        // A host chosen in the command box while its group is folded isn't selected any more, either.
+        ws.update(cx, |ws, _| {
+            ws.selected = Some("ssh:h1".into());
+            assert!(!ws.cursor_visible());
+        });
+        for shown in [0, 1] {
+            cx.dispatch_action(crate::ToggleSshConfigHosts);
+            cx.run_until_parked();
+            let (headers, hosts) = ws.update(cx, |ws, _| {
+                ws.refresh_tree();
+                let n = |f: fn(&Row) -> bool| ws.tree.rows.iter().filter(|r| f(r)).count();
+                (
+                    n(|r| matches!(r, Row::Group(Group::SshConfig, 3))),
+                    n(|r| matches!(r, Row::SshConfig { .. })),
+                )
+            });
+            assert_eq!((headers, hosts), (shown, 0));
+            assert!(ws.read_with(cx, |ws, _| ws.selected.is_none()));
+        }
     }
 
     #[test]

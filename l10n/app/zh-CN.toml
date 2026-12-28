@@ -5250,6 +5250,11 @@ src = "Target"
 tgt = "目标"
 draft = "machine"
 
+[msg.2a3d3f8221b097ce]
+src = "Hosts from ~/.ssh/config"
+tgt = "来自 ~/.ssh/config 的主机"
+draft = "machine"
+
 [msg.2a457f833daa4eb0]
 src = "MAC address"
 tgt = "MAC 地址"

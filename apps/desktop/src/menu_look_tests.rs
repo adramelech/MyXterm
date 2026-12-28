@@ -297,6 +297,42 @@ fn system_checks_child(cx: &mut TestAppContext) {
     }
 }
 
+#[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "this edition doesn't have the command"
+)]
+fn a_locked_ssh_config_group_stays_as_it_is() {
+    in_profile(&format!("{CHILD}locked_ssh_child"));
+}
+
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn locked_ssh_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    let why = "Set by your administrator";
+    TEST_POLICY.with(|p| *p.borrow_mut() = Some(("test", vec![("show_ssh_config", why)])));
+    let now = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| ws.tree.show_ssh_config)
+    };
+    let before = now(cx);
+    ws.read_with(cx, |ws, cx| {
+        assert_eq!(
+            ws.command_blocked(MAIN_STRIP, "a-ssh-config", cx),
+            Some(why)
+        );
+    });
+    open_menu(&ws, at_menu(crate::palette::VIEW), cx);
+    click("menu-row-a-ssh-config", cx);
+    assert_eq!(now(cx), before, "the greyed row");
+    cx.dispatch_action(crate::ToggleSshConfigHosts);
+    assert_eq!(now(cx), before, "a shortcut");
+    TEST_POLICY.with(|p| *p.borrow_mut() = None);
+    cx.dispatch_action(crate::ToggleSshConfigHosts);
+    assert_eq!(now(cx), !before);
+}
+
 fn at_menu(name: &str) -> MenuTarget {
     let i = crate::palette::MENUS.iter().position(|m| *m == name);
     MenuTarget::Menu(i.expect("a menu"))
