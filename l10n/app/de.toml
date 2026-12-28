@@ -8502,6 +8502,11 @@ src = "Check now"
 tgt = "Jetzt prüfen"
 draft = "machine"
 
+[msg.4516fb03d6d33915]
+src = "This account seems to have no terminal. Its files may still open."
+tgt = "Dieses Konto hat anscheinend kein Terminal. Seine Dateien lassen sich vielleicht trotzdem öffnen."
+draft = "machine"
+
 [msg.451940ae424c36d0]
 ctx = "session icon"
 src = "Firewall"
@@ -12079,6 +12084,11 @@ draft = "machine"
 [msg.60e0d000f5af7c13]
 src = "The terminal is on a different host"
 tgt = "Das Terminal ist auf einem anderen Host"
+draft = "machine"
+
+[msg.60f6b205c2c0e50a]
+src = "Open files"
+tgt = "Dateien öffnen"
 draft = "machine"
 
 [msg.610457fb92f8f0a3]
@@ -22799,6 +22809,11 @@ draft = "machine"
 [msg.b872e401c37f8594]
 src = "{keys} belongs to the program in the terminal: shells and editors need it."
 tgt = "{keys} gehört dem Programm im Terminal: Shells und Editoren brauchen es."
+draft = "machine"
+
+[msg.b896d1ff8e7d2f6b]
+src = "The session was changed and leads somewhere else now: open its files from the session tree."
+tgt = "Die Sitzung wurde geändert und führt jetzt woanders hin: Öffnen Sie ihre Dateien aus dem Sitzungsbaum."
 draft = "machine"
 
 [msg.b89d8e193a413f10]

@@ -6981,3 +6981,15 @@ severity = "medium"
 status = "fixed"
 # Root cause: the page asked for the install method without the elevation check that the download itself makes.
 notes = "With User Account Control off MyXterm always runs elevated. Now the reason and a browser download are shown. Test: an_elevated_myxterm_offers_the_file_instead_of_a_dead_button."
+
+[[bug]]
+id = "BUG-313"
+title = "SSH accounts for files only give no files with the built-in engine: the end of the shell ends the connection"
+source = "Test of accounts for files only (2026-12-28)"
+report_date = "2026-12-28"
+affected_version = "0.1.0 to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: every SSH tab asked for a PTY and a shell first, and the tab's connection lives as long as its shell.
+notes = "ForceCommand internal-sftp, nologin. A normal exit still ends the connection. A shell that the server ends within 5 seconds, untouched, or refuses gets a note with \"Open files\", which opens a files-only tab (SFTP-110). Not with the system's OpenSSH: its Files panel works there when opened by hand. Tests: an_account_without_a_terminal_is_offered_its_files; a_normal_end_offers_nothing; only_an_untouched_login_shell_that_ends_at_once; an_account_without_a_terminal_opens_its_files_from_the_note; a_typed_address_without_a_terminal_opens_its_files."

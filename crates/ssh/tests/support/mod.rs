@@ -104,6 +104,8 @@ pub enum NoShell {
     Refused,
     /// The request is taken, `text` is printed and the channel ends with exit status 1 (`internal-sftp`, `nologin`).
     Ends(&'static str),
+    /// A normal shell: it ends with exit status 0 after the first input, as with `exit`.
+    AfterInput,
 }
 
 /// Byte `i` of the `pattern` stream: varied enough that a lost, repeated or reordered chunk shows.
@@ -311,7 +313,7 @@ impl Handler {
     /// [`ServerOpts::no_shell`] for one shell or exec request; `true`: the request is answered.
     fn turned_away(&self, channel: ChannelId, session: &mut Session) -> Result<bool, russh::Error> {
         match &self.opts.no_shell {
-            None => return Ok(false),
+            None | Some(NoShell::AfterInput) => return Ok(false),
             Some(NoShell::Refused) => session.channel_failure(channel)?,
             Some(NoShell::Ends(text)) => {
                 session.channel_success(channel)?;
@@ -798,6 +800,11 @@ impl server::Handler for Handler {
             return Ok(());
         }
         session.data(channel, Bytes::copy_from_slice(data))?;
+        if matches!(self.opts.no_shell, Some(NoShell::AfterInput)) {
+            session.exit_status_request(channel, 0)?;
+            session.eof(channel)?;
+            session.close(channel)?;
+        }
         Ok(())
     }
 }

@@ -3582,6 +3582,7 @@ impl Workspace {
                 TerminalEvent::TakenBack => ws.taken_back(view),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
                 TerminalEvent::ReconnectLive => ws.reconnect_live(view, window, cx),
+                TerminalEvent::OpenFiles => ws.open_files_of(view, window, cx),
                 TerminalEvent::ConnectionDetails => ws.open_conn_details_of(view, window, cx),
                 TerminalEvent::EditSession => {
                     let id = (ws.tabs.iter())

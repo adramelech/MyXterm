@@ -521,6 +521,8 @@ pub enum TerminalEvent {
     TakenBack,
     /// "Reconnect" on a note of a live pane: end this connection and make it again, as its menu and bar would.
     ReconnectLive,
+    /// "Open files" on the note that the account has no terminal (BUG-313): its files, on a connection of their own.
+    OpenFiles,
     /// "Duplicate as new tab" on the reconnect bar.
     DuplicateRequested,
     /// "Edit session…" on the failure card.
@@ -1164,6 +1166,11 @@ pub(crate) fn prod_ctrl_note(paste: bool) -> StripNote {
 const MAX_NOTES: usize = 4;
 
 /// Adds a note: an identical one isn't repeated, and the oldest goes beyond [`MAX_NOTES`].
+/// The engine's words for it, in the language of the app.
+fn no_terminal_text() -> &'static str {
+    myxterm_l10n::tr!("This account seems to have no terminal. Its files may still open.")
+}
+
 fn push_note(notes: &mut Vec<Note>, n: Note) {
     if notes.contains(&n) {
         return;
@@ -1734,6 +1741,9 @@ impl TerminalView {
             AuthEvent::Note(n) => {
                 // The card once per session; later tabs of it get the plain note.
                 let mut n = n.clone();
+                if n.action == Some(NoteAction::OpenFiles) {
+                    n.text = no_terminal_text().into();
+                }
                 if n.action == Some(NoteAction::GetXServer) {
                     n.action = None;
                     if this.offer_x_server(cx) {
@@ -5412,6 +5422,10 @@ impl TerminalView {
             cx.emit(TerminalEvent::ReconnectLive);
             return;
         }
+        if n.action == Some(NoteAction::OpenFiles) {
+            cx.emit(TerminalEvent::OpenFiles);
+            return;
+        }
         let Some(NoteAction::StartXQuartz) = n.action else {
             return;
         };
@@ -5515,6 +5529,19 @@ impl TerminalView {
                                 "note-reconnect",
                                 myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
                             ))
+                            .flex_none()
+                            .on_click(cx.listener(
+                                move |this, _, window, cx| this.note_action(i, window, cx),
+                            )),
+                        )
+                    })
+                    .when(n.action == Some(NoteAction::OpenFiles), |d| {
+                        d.child(
+                            crate::workspace::focusable_flat(Self::strip_button(
+                                "note-open-files",
+                                myxterm_l10n::tr!("Open files"),
+                            ))
+                            .debug_selector(|| "note-open-files".into())
                             .flex_none()
                             .on_click(cx.listener(
                                 move |this, _, window, cx| this.note_action(i, window, cx),

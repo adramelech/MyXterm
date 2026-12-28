@@ -1,4 +1,4 @@
-# SSH sessions that open files only (SFTP-110)
+# SSH sessions that open files only (SFTP-110) and accounts without a terminal (BUG-313)
 
 Many servers and devices have accounts made only to fetch files. The server signs them in, answers a request for a
 terminal with one line ("This service allows sftp connections only.") or with an exit status of 1, and closes that channel.
@@ -9,8 +9,9 @@ Up to 1.0.1 MyXterm always asked for a terminal first, so with the built-in engi
 - **Open as: Terminal / Files only** in the session editor of an SSH session. "Files only" opens the two-panel Commander tab
   directly, as FTP and S3 sessions do. The default stays Terminal; older sessions files don't change.
 - **Open files only** in the session's right-click menu and in the command palette: the same, this one time.
+- In a normal terminal tab, when the account turns out to have no terminal: one line and a button **Open files** (part B).
 
-## How a files-only tab is made
+## A. How a files-only tab is made
 
 The connection of a files-only tab belongs to a terminal pane (`TerminalView`) that the Commander tab holds and only that tab
 shows (`ssh_carrier.rs`: the "carrier"). While it signs in, and after its connection ended, the pane is in place of the remote
@@ -48,9 +49,38 @@ Commander".)
 | No automatic reconnect | As for terminals | A lost connection stops transfers; the person decides when they go on. The reconnect bar is there |
 | Forwards, startup command, agent and X11 off | Keep the forwards | "Files only" would open ports nobody sees in a tab without a terminal |
 
+## B. A normal terminal tab on such an account
+
+The shell's end closes the connection of a terminal tab, and that stays so: a normal `exit` ends the tab as before. When all of
+these are true, the tab also says in one line that the account seems to have no terminal, and offers **Open files**:
+
+1. a login shell was asked for (no startup command);
+2. the server refused it (or its PTY), or ended it within 5 seconds (`SHELL_GONE_WITHIN`);
+3. the server ended it, by an exit status or by closing the channel, and the connection itself was still there: not a signal, not
+   a lost connection, not this side;
+4. nothing was typed, pasted or otherwise sent to it.
+
+Why these: an account without a terminal is closed at once and never reads input. A person who leaves with `exit` or Ctrl+D has
+typed something, which is the fact that tells the two apart; the 5 seconds only keep out sessions that a server ends for another
+reason (idle time, a login script that ends later). The text of the server isn't read: it is in any language, and a server could
+write anything there. When it is wrong (a login script that fails at once) the line still says only "seems", and nothing is opened
+unasked.
+
+The button opens a files-only tab as in part A, over a **new** connection. Keeping the first one alive would have meant a connection
+that lives on after its tab says "ended", for a button that may never be pressed. The cost is a second sign-in; saved logins,
+keys and the agent answer it without the person.
+
+The button goes where the pane went. When the saved session was edited meanwhile and leads elsewhere, it opens nothing and says so.
+A typed address keeps its whole way (jump host, proxy), and no session is made.
+
+A server that closes the whole connection together with the shell gets no line: that can't be told from a refusal of the person.
+"Open files only" and "Open as" are there for it.
+
+The system's OpenSSH doesn't tell MyXterm these facts apart, so there the line doesn't come. Its Files panel works as before.
+
 ## What a reviewer should attack
 
-1. **A way around a question.** Every opening should pass `connect_cold`: menu, palette, tree, a second click
+1. **A way around a question.** Every opening should pass `connect_cold`: menu, palette, tree, "Open files", a second click
    on an open tab whose connection is down. Is there one that reaches `ssh_view` without the team's question or the PROD rule?
 2. **PROD.** A session marked PROD while its files-only tab is open: do renames, deletes and uploads ask at once, and does Reconnect
    arm first (`sync_ssh_files`, `press_reconnect`)?
@@ -64,3 +94,5 @@ Commander".)
    another tab, or leave its own behind?
 7. **Keyboard focus.** The list takes the pane's place when the sign-in is done. Can that take keys meant for another tab or for the
    password field?
+8. **The four facts of part B.** A server that lets the shell wait 4 seconds; a paste or a broadcast into the pane before it ends;
+   a tmux session as tabs. Can the line come after a normal `exit`?

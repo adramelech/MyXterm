@@ -34,6 +34,8 @@ sftp connections only." and hang up. Make a normal **SSH** session for them and 
 session editor. Opening it shows the same two panels, over SFTP (single files over SCP where the server has no SFTP), and the
 server is never asked for a terminal.
 
+- In a terminal tab of such an account MyXterm's own SSH engine says that it seems to have no terminal and shows **Open files**.
+  The button signs in once more and opens the files; nothing opens by itself. The system's OpenSSH shows no such line.
 - For once, without changing the session: right-click it > **Open files only**, or the command of that name in the command
   palette. This signs in on a connection of its own, also when the session's terminal is open.
 - The host's key, the password, one-time codes, jump hosts and the proxy are asked for and checked as for a terminal, in the

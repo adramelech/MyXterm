@@ -83,6 +83,42 @@ impl Workspace {
         }
     }
 
+    /// "Open files" in terminal pane `view`, whose account has no terminal (BUG-313): a files-only tab for the same
+    /// account, which signs in anew. The pane stays as it is.
+    pub(super) fn open_files_of(
+        &mut self,
+        view: &Entity<TerminalView>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Identity::Ssh(target) = view.read(cx).identity().clone() else {
+            return;
+        };
+        let entry = (self.session_of_pane(view).flatten())
+            .and_then(|id| self.entry_by_id(&id))
+            .cloned();
+        match entry {
+            // The button is about the account in this pane, never about another place that the session names now.
+            Some(e) if moved_from(&e, &target) => {
+                self.banner = Some(
+                    tr!("The session was changed and leads somewhere else now: open its files from the session tree.")
+                        .to_owned(),
+                );
+                cx.notify();
+            }
+            Some(e) => self.open_files_only(&e.id, window, cx),
+            // Typed, or its session is gone: where the pane went, by the same way.
+            None => {
+                let pane = SavedPane::ssh(&target.label());
+                let quick = who_view::Quick {
+                    target,
+                    save: false,
+                };
+                self.open_waiting(pane, Some(quick), true, window, cx)
+            }
+        }
+    }
+
     /// Whether "Open files only" can act on the selected session.
     pub(super) fn selected_has_files(&self) -> bool {
         (self.selected.as_deref())
@@ -264,6 +300,7 @@ impl Workspace {
                 | TerminalEvent::AutoChanged
                 | TerminalEvent::TakenBack
                 | TerminalEvent::ReconnectLive
+                | TerminalEvent::OpenFiles
                 | TerminalEvent::DuplicateRequested
                 | TerminalEvent::ContextMenu { .. }
                 | TerminalEvent::Log(_)

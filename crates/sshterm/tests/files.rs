@@ -12,8 +12,8 @@ use myxterm_sshterm::{Ask, EngineLink, Hop, Reply, Request, Target, UiBroker};
 use myxterm_terminal::{Palette, Session, Size};
 use russh::MethodKind;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::mpsc::Receiver;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use support::{ServerOpts, TestServer};
 use tokio::sync::mpsc;
@@ -866,4 +866,84 @@ fn files_only_stops_at_a_changed_host_key() {
     wait_for("the refusal", || session.exit_reason().is_some());
     assert!(!link.is_up());
     assert_eq!(server.count("auth:"), 0, "{:?}", server.events());
+}
+
+// ---- An account without a terminal in a normal terminal tab (BUG-313) ----
+
+/// A normal tab of `server`'s account, and the notes with "Open files" its pane got.
+fn terminal_tab(server: &TestServer, command: Option<&str>) -> (Tab, Arc<Mutex<Vec<String>>>) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut t = files_only_target(server, dir.path());
+    t.command = command.map(str::to_string);
+    let (broker, mut rx) = UiBroker::new(&t, None, None);
+    let offers = Arc::new(Mutex::new(Vec::new()));
+    let seen = offers.clone();
+    std::thread::spawn(move || {
+        while let Some(r) = rx.blocking_recv() {
+            match r {
+                Request::Card(card) => card.answer(Reply::Answer(Answer::Secret(Secret::new(PW)))),
+                Request::Note(n) if n.action == Some(myxterm_sshterm::NoteAction::OpenFiles) => {
+                    seen.lock().unwrap().push(n.text)
+                }
+                _ => {}
+            }
+        }
+    });
+    let link = EngineLink::default();
+    let spec = myxterm_sshterm::stream_spec_linked(&t, broker, (100, 30), link.clone());
+    let session = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+    let tab = Tab {
+        session,
+        link,
+        _dir: dir,
+    };
+    (tab, offers)
+}
+
+/// The shell is refused, or taken and ended with status 1: the tab ends as always, and offers the files once.
+#[test]
+fn an_account_without_a_terminal_is_offered_its_files() {
+    for no_shell in [
+        support::NoShell::Refused,
+        support::NoShell::Ends("This account is currently not available.\r\n"),
+    ] {
+        let Some(server) = files_account(no_shell) else {
+            return;
+        };
+        let (tab, offers) = terminal_tab(&server, None);
+        wait_for("the end", || tab.session.exit_reason().is_some());
+        wait_for("the offer", || !offers.lock().unwrap().is_empty());
+        assert_eq!(offers.lock().unwrap().len(), 1);
+        // Only an offer: nothing is opened, and the connection isn't kept.
+        assert!(!tab.link.is_up());
+        assert_eq!(server.count("subsystem:"), 0);
+        assert_eq!(server.count("auth:password:alice:ok"), 1);
+    }
+}
+
+/// `exit` in a normal session, and a session's startup command that ends at once: as before, no word about files.
+#[test]
+fn a_normal_end_offers_nothing() {
+    let Some(server) = files_account(support::NoShell::AfterInput) else {
+        return;
+    };
+    let (tab, offers) = terminal_tab(&server, None);
+    wait_for("the shell", || tab.link.is_up());
+    tab.session.write(b"exit\r".to_vec());
+    wait_for("the end", || tab.session.exit_reason().is_some());
+    assert_eq!(
+        tab.session.end_kind(),
+        Some(myxterm_terminal::end::EndKind::Exited)
+    );
+    std::thread::sleep(Duration::from_millis(200));
+    assert_eq!(*offers.lock().unwrap(), Vec::<String>::new());
+    assert!(!tab.link.is_up());
+
+    let Some(server) = files_account(support::NoShell::Ends("done\r\n")) else {
+        return;
+    };
+    let (tab, offers) = terminal_tab(&server, Some("backup-now"));
+    wait_for("the end", || tab.session.exit_reason().is_some());
+    std::thread::sleep(Duration::from_millis(200));
+    assert_eq!(*offers.lock().unwrap(), Vec::<String>::new());
 }

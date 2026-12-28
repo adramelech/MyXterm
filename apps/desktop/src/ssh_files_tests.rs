@@ -122,6 +122,24 @@ impl Ui<'_> {
         v.read_with(self.cx, |v, _| v.carrier().cloned().expect("a carrier"))
     }
 
+    fn terminal(&mut self) -> Entity<TerminalView> {
+        self.ws.read_with(self.cx, |ws, _| {
+            let t = ws.tabs.iter().find_map(|t| match t {
+                Tab::Terminal(t) => Some(t.pane().view.clone()),
+                _ => None,
+            });
+            t.expect("a terminal")
+        })
+    }
+
+    /// The button of the note that the account has no terminal.
+    fn press_open_files(&mut self) {
+        self.until("the offer", |ui| ui.drawn("note-open-files"));
+        let at = (self.cx.debug_bounds("note-open-files").expect("drawn")).center();
+        self.cx.simulate_click(at, Modifiers::none());
+        self.cx.run_until_parked();
+    }
+
     fn until(&mut self, what: &str, mut done: impl FnMut(&mut Self) -> bool) {
         let start = Instant::now();
         loop {
@@ -269,13 +287,7 @@ fn once_child(cx: &mut TestAppContext) {
 
     // Opening the session is its terminal, on a connection of its own.
     ui.open(&e);
-    let terminal = ui.ws.read_with(ui.cx, |ws, _| {
-        let t = ws.tabs.iter().find_map(|t| match t {
-            Tab::Terminal(t) => Some(t.pane().view.clone()),
-            _ => None,
-        });
-        t.expect("a terminal")
-    });
+    let terminal = ui.terminal();
     ui.sign_in(&terminal, &server);
     ui.until("a shell", |_| server.count("shell") == 1);
     ui.ws.read_with(ui.cx, |ws, _| assert_eq!(ws.tabs.len(), 3));
@@ -459,5 +471,86 @@ fn waits_child(cx: &mut TestAppContext) {
     // It has no place in a split, whatever a saved workspace says.
     ui.ws.update_in(ui.cx, |ws, window, cx| {
         assert!(ws.entry_pane(&e, window, cx).is_err())
+    });
+}
+
+in_child!(
+    /// BUG-313: a terminal tab of an account without a terminal says so and opens nothing by itself; its button opens the
+    /// files of the same account.
+    an_account_without_a_terminal_opens_its_files_from_the_note,
+    note_child
+);
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn note_child(cx: &mut TestAppContext) {
+    let Some(server) = files_account() else {
+        return;
+    };
+    known(&server);
+    let mut ui = ui(cx);
+    let e = ui.add(session(&server, false, None));
+    ui.open(&e);
+    let terminal = ui.terminal();
+    ui.sign_in(&terminal, &server);
+    ui.until("the end", |ui| terminal.read_with(ui.cx, |p, _| p.exited()));
+    ui.until("the offer", |ui| ui.drawn("note-open-files"));
+    ui.ws.read_with(ui.cx, |ws, _| {
+        assert_eq!(ws.tabs.len(), 2, "Hosts and the terminal")
+    });
+    ui.press_open_files();
+    let v = ui.files_tab(&e);
+    let pane = ui.pane(&v);
+    ui.sign_in(&pane, &server);
+    ui.listed(&v);
+    assert_eq!(server.count("shell"), 1, "the terminal tab's own");
+    // The session leads elsewhere now: the note is about the account it was.
+    ui.ws.update_in(ui.cx, |ws, window, cx| {
+        let i = ws.ssh_files_tab_of(&e.id).expect("the tab");
+        ws.request_close(vec![i], window, cx);
+        let mut moved = e.clone();
+        moved.host = "192.0.2.9".into();
+        (ws.store.as_mut().expect("store").update(moved)).expect("saved");
+        ws.open_files_of(&terminal, window, cx);
+        assert!(ws.ssh_files_tab_of(&e.id).is_none());
+        assert!((ws.banner.as_deref()).is_some_and(|b| b.contains("somewhere else")));
+    });
+}
+
+in_child!(
+    /// The same for a typed address: the files of that address, for its user, and no session is made.
+    a_typed_address_without_a_terminal_opens_its_files,
+    typed_child
+);
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn typed_child(cx: &mut TestAppContext) {
+    let Some(server) = files_account() else {
+        return;
+    };
+    known(&server);
+    let mut ui = ui(cx);
+    let target = target_of(&session(&server, false, None)).expect("a target");
+    ui.ws.update_in(ui.cx, |ws, window, cx| {
+        ws.open_quick(target, false, window, cx)
+    });
+    let terminal = ui.terminal();
+    ui.sign_in(&terminal, &server);
+    ui.press_open_files();
+    let v = ui.ws.read_with(ui.cx, |ws, _| {
+        let v = ws.tabs.iter().find_map(|t| match t {
+            Tab::Commander(v) => Some(v.clone()),
+            _ => None,
+        });
+        v.expect("the files")
+    });
+    let pane = ui.pane(&v);
+    ui.sign_in(&pane, &server);
+    ui.listed(&v);
+    ui.ws.read_with(ui.cx, |ws, cx| {
+        assert!(ws.saved_entries().is_empty());
+        assert_eq!(ws.tabs.len(), 3);
+        assert_eq!(ws.snapshot(true, cx).tabs.len(), 1, "the terminal only");
     });
 }

@@ -8404,6 +8404,11 @@ kind = "plain"
 src = "Check now"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.4516fb03d6d33915]
+kind = "plain"
+src = "This account seems to have no terminal. Its files may still open."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.451940ae424c36d0]
 kind = "plain"
 ctx = "session icon"
@@ -11953,6 +11958,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "The terminal is on a different host"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.60f6b205c2c0e50a]
+kind = "plain"
+src = "Open files"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.610457fb92f8f0a3]
 kind = "plain"
@@ -22574,6 +22584,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "{keys} belongs to the program in the terminal: shells and editors need it."
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.b896d1ff8e7d2f6b]
+kind = "plain"
+src = "The session was changed and leads somewhere else now: open its files from the session tree."
+files = ["apps/desktop/src/ssh_files.rs"]
 
 [msg.b89d8e193a413f10]
 kind = "plain"

@@ -8410,6 +8410,11 @@ src = "Check now"
 tgt = "立即检查"
 draft = "machine"
 
+[msg.4516fb03d6d33915]
+src = "This account seems to have no terminal. Its files may still open."
+tgt = "此账户似乎没有终端，但其文件也许仍可打开。"
+draft = "machine"
+
 [msg.451940ae424c36d0]
 ctx = "session icon"
 src = "Firewall"
@@ -11956,6 +11961,11 @@ draft = "machine"
 [msg.60e0d000f5af7c13]
 src = "The terminal is on a different host"
 tgt = "终端位于另一台主机"
+draft = "machine"
+
+[msg.60f6b205c2c0e50a]
+src = "Open files"
+tgt = "打开文件"
 draft = "machine"
 
 [msg.610457fb92f8f0a3]
@@ -22571,6 +22581,11 @@ draft = "machine"
 [msg.b872e401c37f8594]
 src = "{keys} belongs to the program in the terminal: shells and editors need it."
 tgt = "{keys} 属于终端中的程序：Shell 和编辑器需要它。"
+draft = "machine"
+
+[msg.b896d1ff8e7d2f6b]
+src = "The session was changed and leads somewhere else now: open its files from the session tree."
+tgt = "会话已被修改，现在指向别处：请从会话树中打开其文件。"
 draft = "machine"
 
 [msg.b89d8e193a413f10]
