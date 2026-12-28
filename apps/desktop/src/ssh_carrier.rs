@@ -150,7 +150,12 @@ impl CommanderView {
                 self.remote.focus.is_focused(window)
                     || self.card.is_none() && self.card_focus.is_focused(window)
             }
-            Shown::Pane | Shown::Scp => c.root.contains_focused(window, cx),
+            // An answer gives the keyboard back to the terminal, which the last frame had no place for under the card: a
+            // server that lets the user in before the next frame is drawn finds it there.
+            Shown::Pane => {
+                c.pane.focus_handle(cx).is_focused(window) || c.root.contains_focused(window, cx)
+            }
+            Shown::Scp => c.root.contains_focused(window, cx),
         };
         if was == Shown::Pane {
             // Hidden with the pane, and maybe not read yet.
