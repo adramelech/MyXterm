@@ -25,7 +25,7 @@ Components that are not Rust crates (full list and licence texts in the generate
 | Component | Licence | Where |
 |---|---|---|
 | JetBrains Mono 2.304 | SIL Open Font License 1.1 (`apps/desktop/assets/fonts/JetBrainsMono-OFL.txt`) | embedded in the program |
-| russh 0.65.4, modified copy in `third_party/russh` | Apache-2.0 (`third_party/russh/LICENSE.txt`; changes in `third_party/russh/MYXTERM_PATCH.md`) | linked into the program |
+| russh 0.67.1, modified copy in `third_party/russh` | Apache-2.0 (`third_party/russh/LICENSE.txt`; changes in `third_party/russh/MYXTERM_PATCH.md`) | linked into the program |
 | gpui_windows (Zed 46375fb), modified copy in `third_party/gpui_windows` | Apache-2.0 (`third_party/gpui_windows/LICENSE-APACHE`; changes in `third_party/gpui_windows/MYXTERM_PATCH.md`); one shader adapted by Zed from Microsoft Terminal, MIT | linked into the Windows program |
 | gpui_macos (Zed 46375fb), modified copy in `third_party/gpui_macos` | Apache-2.0 (`third_party/gpui_macos/LICENSE-APACHE`; changes in `third_party/gpui_macos/MYXTERM_PATCH.md`) | linked into the macOS program |
 | libxkbcommon and libxkbcommon-x11 (one matching set) | MIT | Linux portable archive and AppImage only |

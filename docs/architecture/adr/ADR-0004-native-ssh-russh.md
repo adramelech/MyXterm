@@ -15,8 +15,8 @@ v0.1–v0.3 run the system `/usr/bin/ssh` as a ControlMaster (`apps/desktop/src/
 - **Forwards** (TUN-001) want typed handles and lifecycle, not `-L` arguments on a child.
 
 ## Decision
-1. New crate `crates/ssh` (`myxterm-ssh`) on **russh 0.65.4** (+ russh-sftp 4.0.0, already in the workspace), default
-   features: `aws-lc-rs` crypto, RSA, zlib (compiled in, but compression is not advertised). Apache-2.0; `cargo deny`
+1. New crate `crates/ssh` (`myxterm-ssh`) on **russh 0.67.1** (0.65.4 until 1.0.1; + russh-sftp 4.0.0, already in the
+   workspace), with its features listed one by one: `aws-lc-rs` crypto, RSA, zlib (compiled in, but compression is not advertised). Apache-2.0; `cargo deny`
    licenses/advisories/bans/sources are clean for it on all six release targets (a dependency check, not a build: the
    Windows and ARM64 builds of `aws-lc-sys` are verified only by CI). No crypto of our own: hashed known_hosts use RustCrypto `hmac`/`sha1` (the versions russh
    already pulls in), fingerprints come from `ssh-key`.
@@ -38,26 +38,30 @@ v0.1–v0.3 run the system `/usr/bin/ssh` as a ControlMaster (`apps/desktop/src/
    `ConnectConfig`. Reading OpenSSH config semantics into the native path would make "where do the bytes go" depend on a
    file we do not control (VAULT_SESSION_EDITOR_R1 B2.4).
 
-5. **Flow control (R1 B1; F-COR-1, implemented 2026-12-02).** Upstream russh re-opens a channel's window when data
-   *arrives* and then waits on a bounded per-channel queue, so one unread channel used to freeze the whole transport;
+5. **Flow control (R1 B1; F-COR-1, implemented 2026-12-02, on upstream's own mechanism since 2026-12-28).** russh up to 0.65 re-opened a channel's window when data
+   *arrived* and then waited on a bounded per-channel queue, so one unread channel used to freeze the whole transport;
    the interim engine pump avoided that by draining into a byte-capped queue and closing a channel that fell 16 MiB
    (X11: 4 MiB) behind, which also cut honest fast servers (BUG-010). Now:
    - **russh is carried as a vendored, verifiable copy** (`third_party/russh`, selected with `[patch.crates-io]`): the
-     crates.io 0.65.4 tarball, unmodified, plus one patch file (`third_party/russh/myxterm.patch`, described in
+     crates.io 0.67.1 tarball, unmodified, plus one patch file (`third_party/russh/myxterm.patch`, described in
      `MYXTERM_PATCH.md`), upstream `LICENSE.txt`, a notice line in every modified file, attribution in `NOTICE`,
      a row in THIRD_PARTY_LICENSES and the About line. `scripts/vendor/russh.sh check` (CI job `vendored-russh`)
      rebuilds the copy from the checksummed tarball plus the patch and fails on any drift; the same job runs russh's
      own test suite against the copy (the flag is off by default: "flag off behaves as upstream"). A public fork and
-     an upstream proposal are the owner's decision (related upstream: issue #829, PRs #831 open and #730 closed
-     unmerged); nothing has been filed.
+     an upstream proposal are the owner's decision (related upstream: issue #829); nothing has been filed.
    - **Patch** (client only, opt-in per connection, fixed at session start): `client::Config::consumer_window_adjust`.
-     On data the window is only debited; `WindowCredit::consumed(bytes)` (per channel, from `Channel::window_credit()`)
-     adds to an atomic counter and wakes the session loop, whose extra `select!` arm writes one `WINDOW_ADJUST` per
-     channel with credit, clamped to the configured window (a cut is logged and counted; tests assert zero). The arm is
-     not gated on rekey or pending data (the message waits in `enc.write`, which is held back during a key exchange),
-     so credits cannot be starved. Credit for an unknown, unconfirmed or closing channel is a no-op, never an error;
-     per-channel counters make a stale handle unable to credit a reused channel id. russh's own readers do not credit
-     (documented on the flag); the engine never uses them.
+     russh 0.67 returns window as messages are read from the channel, but its queue counts messages, so a channel whose
+     reader stopped can still hold up the session, and a reader that never stops returns all the window
+     (`docs/design/RUSSH_0_67.md`: why this doesn't meet the gate tests below). With the flag, reading returns nothing;
+     `WindowCredit::consumed(bytes)` (per channel, from `Channel::window_credit()`) does, through russh's own queue of
+     read reports. The session writes one `WINDOW_ADJUST` per credit; window plus outstanding data is always exactly the
+     configured window (a credit for more is cut, logged and counted; tests assert zero). Credits wait only while a key
+     exchange runs. The packet that goes beyond the window is delivered, what follows is dropped. Credit for an unknown or
+     unconfirmed channel is a no-op, never an error. russh's own readers do not credit (documented on the flag); the
+     engine never uses them.
+   - **Host key at a rekey** (0.67, GHSA-2g9f-8rqf-xc75): the key must stay the one the connection was accepted with; a
+     renewed certificate for that key is fine. Anything else ends the connection with the reason, without a question and
+     without a look at known_hosts.
    - **Engine** (`crates/ssh/src/channel.rs`): every channel kind keeps its pump task (the transport never waits on a
      consumer). Window `WINDOW` = 2 MiB. Credit is returned when the consumer *takes* data, when the pump drops data
      (stderr types we don't deliver, a reader that is gone), for data dropped before the pump starts (`wait_reply`),
@@ -77,7 +81,8 @@ v0.1–v0.3 run the system `/usr/bin/ssh` as a ControlMaster (`apps/desktop/src/
      in which russh has its crates.io source back (the real dependency set, nothing frozen), with cargo-audit, on every
      push and weekly; a vulnerability advisory fails CI. The weekly run also fails when crates.io has a newer russh
      (a notice on pushes). **Exit plan**: re-vendor (`russh.sh update`) within 14 days of any upstream security
-     release; drop the copy when upstream ships an equivalent client-side mechanism (a git fork would have the same
+     release; drop the copy when upstream can drain a
+     channel without returning its window (a git fork would have the same
      advisory gap, so it is not an exit). Owner decision pending: a public fork and an upstream proposal.
    - **Gate tests** (the binding list is FLOW_CONTROL_R1 "Gate tests"; status): wire-level proof (the test server's
      window-aware writer stops at exactly one window while the consumer is paused) ✓; paused flood keeps the channel,
@@ -88,9 +93,10 @@ v0.1–v0.3 run the system `/usr/bin/ssh` as a ControlMaster (`apps/desktop/src/
      a fixture-only assumed window, memory cap as a separate backstop ✓; russh unit tests for debit, clamp, no-op
      credit, no zero adjust, random interleavings ✓; flag off = upstream (russh's unit and
      integration tests in CI; doctests excluded, one needs files outside the published crate) ✓; no idle
-     `WINDOW_ADJUST` ✓; no allocation on the take-and-credit path ✓. Credit starvation by a blocked writer: not
+     `WINDOW_ADJUST` ✓; no allocation on the take-and-credit path ✓. Hundreds of control messages to a
+     paused consumer don't stall the session ✓ (2026-12-28). Credit starvation by a blocked writer: not
      reproducible with russh's client (its writers reserve window before sending, so no pending data forms) and
-     structurally excluded (the credit arm is ungated); no dedicated test. Benchmarks before/after:
+     structurally excluded (the credit arm doesn't wait for pending data); no dedicated test. Benchmarks before/after:
      `benchmarks/results/2026-12-02-ssh-flow-control` (throughput and echo unchanged; paused flood open at 2 MiB
      instead of closed at 16 MiB). Not verified: Windows/Linux by hand (CI only); real OpenSSH at full volume (Docker
      fixture test, manual); release build numbers; WAN latency.

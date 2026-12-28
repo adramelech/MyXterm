@@ -3071,7 +3071,7 @@ tier = "P1"
 status = "planned"
 test_status = "none"
 source = "ARCH-001 §2"
-notes = "Accepted v1.0 loss: no Kerberos. russh 0.65 has gssapi-with-mic; we supply the GSSAPI context per OS"
+notes = "Accepted v1.0 loss: no Kerberos. russh has gssapi-with-mic; we supply the GSSAPI context per OS"
 
 [[feature]]
 id = "SESS-111"
