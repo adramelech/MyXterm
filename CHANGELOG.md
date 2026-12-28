@@ -13,7 +13,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ### Security
 
 - Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
-- The built-in SSH engine is updated to russh 0.67.1. When the encryption keys are renewed in a running connection, the server must now show the same host key as at the start; otherwise the connection ends and says why (GHSA-2g9f-8rqf-xc75, BUG-319). The other weaknesses fixed there didn't reach MyXterm. The offered algorithms are the same as before.
+- The built-in SSH engine is updated to russh 0.67.1. When the encryption keys are renewed in a running connection, the server must now show the same host key as at the start; otherwise the connection ends and says why (GHSA-2g9f-8rqf-xc75, BUG-319). The other weaknesses fixed there didn't reach MyXterm. The same algorithms are offered as before, but elliptic curves now come before the slow Diffie-Hellman groups, as in OpenSSH.
 
 ### Added
 
@@ -21,7 +21,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
-- Built-in SSH engine: when a lot of output in small pieces waited for a slow reader, a few bytes could end up in the wrong place without any error. That could hit terminal output, file transfers and forwarded connections (BUG-320).
+- **Built-in SSH: output could appear in the wrong order.** When a server sent a lot of text quickly and MyXterm was busy, a piece of it could be shown, and saved in the session log, in the wrong place: mixed-up lines or broken colours, without an error message. The same could change the result of a command run on several servers or data in a forwarded connection, make a connection through a jump host or tunnel drop, and in rare cases damage a downloaded file. Uploads were not affected. We found it in our own tests; nobody has reported it. Versions 0.1.0 to 1.0.1 have it (BUG-320).
 - The SSH engine chosen for a session (MyXterm's own or the system's) stays in the sessions file also where it is the default of this computer. Before, a file taken from Windows to a Mac or back could lose that choice.
 - Keyboard: when the sidebar, the panel under its list or the Files panel is hidden while it has the keyboard, also by switching "Open Files automatically" off, the terminal in front gets it. Before, what was typed next went nowhere.
 - Windows of their own no longer count the main window's sidebar: their tab bar doesn't fold tabs away although there is room, and their status bar shows its hints. On a Mac their tabs begin at the left edge, also with the command bar unpinned.

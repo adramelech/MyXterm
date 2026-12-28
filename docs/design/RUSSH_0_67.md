@@ -31,9 +31,13 @@ second wake-up and a sweep over all channels: about the same size, and a second 
 
 ### What can be stated exactly now
 
-- A paused consumer: the server sends one window (2 MiB) and stops. The engine queue holds that window plus bookkeeping.
-- Between two runs of the pump, russh's own queue holds at most what the window allows, plus one packet. After a packet
-  beyond the window, which is delivered so that the engine sees the violation, russh drops the rest.
+- A paused consumer: the server sends one window (2 MiB) and stops. The engine queue holds that window plus bookkeeping. A
+  consumer that takes one piece and stops then holds that piece too, and russh can join a piece of up to a window: at
+  most two windows for a channel.
+- Between two runs of the pump, russh's own queue holds at most what the window allows, plus one packet. The packet beyond
+  the window ends the channel's data for good: russh marks the channel, drops everything after that packet, grants
+  no window whatever is credited, and tells the engine, which closes the channel with the reason. So the data can stop
+  early, but never go on with a hole.
 - Returning window allocates nothing per byte. A credit is one entry in a queue that is allocated in blocks of 32 entries
   and reused; the engine returns a quarter window at a time.
 - russh joins data that arrives while the pump is behind into one buffer, so it copies and may allocate there. That is
@@ -51,13 +55,18 @@ second wake-up and a sweep over all channels: about the same size, and a second 
 
 ## What else changed, and what we did
 
-- **Algorithms: the offer is exactly that of 1.0.1**, held by a test. russh no longer offers Diffie-Hellman groups 15 to 18
-  by default, because they cost a *server* up to 0.7 s per exchange; we name them ourselves. A server can still make the
-  client spend that time, as before. russh's features are listed one by one, so ML-DSA host keys and ML-KEM with
+- **Algorithms: what is offered is exactly that of 1.0.1**, held by a test; the order of the key exchanges is new (below). russh no longer offers Diffie-Hellman groups 15 to 18
+  by default, because they cost a *server* up to 0.7 s per exchange; we name them ourselves. The cost is on our side too,
+  see "Key exchange order". russh's features are listed one by one, so ML-DSA host keys and ML-KEM with
   the NIST curves don't come in unasked. 3DES, DSA and sntrup were not in our build before either.
+- **Key exchange order**: OpenSSH's. Post-quantum and Curve25519 first as before, then the NIST curves, group exchange,
+  groups 16, 15, 17, 18 and 14 (OpenSSH has no 15 and 17). In 1.0.1 a server without Curve25519 got group exchange or group
+  18 even if it had a NIST curve. A server can still insist on the dear groups (group exchange also asks for up to 8192
+  bits), and the work runs on the two threads all connections share.
 - **Host key at a rekey**: only the key the connection was accepted with. A renewed certificate for the same key is fine;
   another key ends the connection with both fingerprints in the message, also if that key is in known_hosts.
-  (OpenSSH would accept another recorded key here; which key may follow which is better asked at a new connection.)
+  (OpenSSH would accept another recorded key here; which key may follow which is better asked at a new connection.) A new
+  certificate counts by its key alone: its dates, names and authority are not checked again, which OpenSSH does.
 - **A user's certificate presented by a host** is now refused by russh before we see it. It was a warned question ("it
   isn't a host certificate"); now it is a refusal in words, without a question (`HostCertificateWrongType`).
 - **Cipher and MAC per direction**: `Negotiated` has both; an old algorithm is reported if either direction uses it.
@@ -84,8 +93,21 @@ connection ends, BUG-012) and #826 (a write that waits for window when the chann
 | this change (russh 0.67.1) | 91, 91 | 189, 183 | 3.72 / 4.52, 3.89 / 10.18 ms | open, server sent 2048 KiB |
 
 No clear difference. Three more pairs with 16 MiB: exec 87 to 90 against 69 to 88, SFTP 175 to 179 against 170 to 188, p99 4.4 to
-5.5 against 4.3 to 4.7 ms. The one p99 of 10 ms didn't come again; a small loss for SFTP can't be ruled out. A release build
-was not measured.
+5.5 against 4.3 to 4.7 ms. The one p99 of 10 ms didn't come again; a small loss for SFTP can't be ruled out.
+
+**Release build**, this change only, one run, the same test: exec 392 MiB/s, SFTP 541 MiB/s, echo during a flood 0.11 / 3.62
+ms, paused flood open at 2048 KiB. In the same run with upstream's old rule (window back on arrival): 418, 572, 0.09 / 3.73
+ms, and the paused flood is cut at 16 MiB. The 1.0.1 code was not measured in release.
+
+Connect and sign in by key exchange, release build, median of 7 (`finite_field_sign_in_times`). Client and test server share
+the process, so the time has both halves of the exchange:
+
+| Curve25519 | group 14 | group 16 | group 18 |
+|---|---|---|---|
+| 4 ms | 7 ms | 18 ms | 62 ms |
+
+So one group 18 exchange holds one of the two shared threads for clearly less than 100 ms. It stays there; a server that
+forces one after another can still slow the other tabs down (not measured).
 
 ## Limits of this check
 

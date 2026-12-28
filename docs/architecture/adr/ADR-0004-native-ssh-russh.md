@@ -56,7 +56,7 @@ v0.1–v0.3 run the system `/usr/bin/ssh` as a ControlMaster (`apps/desktop/src/
      `WindowCredit::consumed(bytes)` (per channel, from `Channel::window_credit()`) does, through russh's own queue of
      read reports. The session writes one `WINDOW_ADJUST` per credit; window plus outstanding data is always exactly the
      configured window (a credit for more is cut, logged and counted; tests assert zero). Credits wait only while a key
-     exchange runs. The packet that goes beyond the window is delivered, what follows is dropped. Credit for an unknown or
+     exchange runs. The packet that goes beyond the window is delivered and ends the channel's data for good (2026-12-28). Credit for an unknown or
      unconfirmed channel is a no-op, never an error. russh's own readers do not credit (documented on the flag); the
      engine never uses them.
    - **Host key at a rekey** (0.67, GHSA-2g9f-8rqf-xc75): the key must stay the one the connection was accepted with; a
