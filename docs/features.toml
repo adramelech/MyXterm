@@ -4067,6 +4067,20 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "SESS-137"
+name = "Fold the groups Local, Favorites and ~/.ssh/config of the session list"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User wish 2026-12-25"
+acceptance = '''
+1. A click on the group's header, or a palette command, folds its rows away and back; the count stays; settings.toml `folded_groups` keeps it across restarts. [all]
+2. While filtering, matches in a folded group show. A row that is folded away isn't selected any more. [all]
+'''
+notes = "Tests: session_tree folded_groups_show_only_their_header, sidebar_tree groups_fold_and_stay_folded."
+
+[[feature]]
 id = "SESS-134"
 name = "Import WindTerm sessions (user.sessions)"
 area = "sessions"

@@ -16,6 +16,10 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 - Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
 
+### Added
+
+- **Fold groups in the session list (SESS-137)**: a click on Local, Favorites or `~/.ssh/config` folds the group away; its count stays, a filter still finds its sessions, and the next start remembers it.
+
 ### Fixed
 
 - The SSH engine chosen for a session (MyXterm's own or the system's) stays in the sessions file also where it is the default of this computer. Before, a file taken from Windows to a Mac or back could lose that choice.

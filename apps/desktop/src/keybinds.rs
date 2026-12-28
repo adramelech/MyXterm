@@ -185,6 +185,9 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         // (Windows Terminal, GNOME Terminal, MobaXterm, browsers): full-screen programs in a terminal don't use it.
         def!("full-screen", "a-fullscreen", ["ctrl-cmd-f"], ["f11"], ToggleFullScreen),
         def!("sessions-sidebar", "a-sidebar", ["cmd-b"], ["ctrl-shift-b"], ToggleSidebar),
+        def!("fold-local", "a-fold-local", [], [], FoldLocal),
+        def!("fold-favorites", "a-fold-favorites", [], [], FoldFavorites),
+        def!("fold-ssh-config", "a-fold-ssh-config", [], [], FoldSshConfig),
         def!("sidebar-wider", "a-sidebar-wider", [], [], WidenSidebar),
         def!("sidebar-narrower", "a-sidebar-narrower", [], [], NarrowSidebar),
         def!("sort-top-level", "a-sort-top", [], [], SortTopLevel),

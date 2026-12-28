@@ -9710,11 +9710,6 @@ src = "Start"
 tgt = "Запустить"
 draft = "machine"
 
-[msg.4cc38b9f61fda133]
-src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode."
-tgt = "Программа на {host} хочет открыть окно на этом компьютере. Для этого запустится собственный X-сервер MyXterm (экспериментальный) в режиме «Ограниченный»."
-draft = "machine"
-
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/с"
@@ -9976,11 +9971,6 @@ draft = "machine"
 [msg.4ec505209e066cca]
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 tgt = "Ничего не заменено: записи known_hosts для этого хоста теперь другие. Подключитесь ещё раз, чтобы проверить ключ."
-draft = "machine"
-
-[msg.4ece01c0aa1619a4]
-src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Full mode."
-tgt = "Программа на {host} хочет открыть окно на этом компьютере. Для этого запустится собственный X-сервер MyXterm (экспериментальный) в режиме «Полный»."
 draft = "machine"
 
 [msg.4edaee55433f67af]
@@ -11442,6 +11432,11 @@ tgt_few = "Удаляет {n} копии с вашими изменениями;
 tgt_many = "Удаляет {n} копий с вашими изменениями; это нельзя отменить"
 draft = "machine"
 
+[msg.5a32f0d2f5a0bb1e]
+src = "Fold or unfold Local"
+tgt = "Свернуть или развернуть «Локально»"
+draft = "machine"
+
 [msg.5a4da00f4b9808e8]
 ctx = "reconnect bar"
 src = "Reconnect"
@@ -11851,11 +11846,6 @@ src = "The list of people was changed."
 tgt = "Список людей изменён."
 draft = "machine"
 
-[msg.5e009dea74fb3fe9]
-src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
-tgt = "Выключено = ограниченный: удалённым программам доступны только основные функции X-сервера, поэтому возможностей для атаки меньше, а новые окна открываются в течение 20 минут после подключения. Некоторым программам нужен полный режим. В обоих режимах программы одного подключения видят окна друг друга и то, что в них вводится."
-draft = "machine"
-
 [msg.5e1025f418bb7f21]
 ctx = "settings"
 src = "Allow"
@@ -11965,6 +11955,11 @@ draft = "machine"
 [msg.5f7188e2b865423e]
 src = "Press again: {discard}"
 tgt = "Нажмите ещё раз: {discard}"
+draft = "machine"
+
+[msg.5f7ccbf1d988c69b]
+src = "Fold or unfold ~/.ssh/config"
+tgt = "Свернуть или развернуть ~/.ssh/config"
 draft = "machine"
 
 [msg.5f7d2948512e3643]
@@ -21047,6 +21042,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Use this image"
 tgt = "Выбрать это изображение"
+draft = "machine"
+
+[msg.a8bc56e6dbdd7ae4]
+src = "Fold or unfold Favorites"
+tgt = "Свернуть или развернуть «Избранное»"
 draft = "machine"
 
 [msg.a8d3b20e80ef67d5]

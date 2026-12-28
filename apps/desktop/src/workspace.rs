@@ -8831,6 +8831,15 @@ impl Workspace {
                 ws.save_settings();
                 cx.notify();
             }))
+            .on_action(Self::unasked(cx, |ws, _: &FoldLocal, _, cx| {
+                ws.fold_group(crate::session_tree::Group::Local, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &FoldFavorites, _, cx| {
+                ws.fold_group(crate::session_tree::Group::Favorites, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &FoldSshConfig, _, cx| {
+                ws.fold_group(crate::session_tree::Group::SshConfig, cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &WidenSidebar, window, cx| {
                 ws.step_sidebar(sidebar_size::STEP, window, cx)
             }))
@@ -11606,6 +11615,7 @@ impl Workspace {
             collapsed_folders: self.tree.collapsed_for_settings(),
             saved_searches: self.saved_searches.clone(),
             prod_clusters: self.prod_clusters.clone(),
+            folded_groups: self.tree.folded.clone(),
             lock_arrangement: self.tree.locked,
             show_ssh_config: self.tree.show_ssh_config,
             rdp_client: self.rdp_client,

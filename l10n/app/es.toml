@@ -9728,11 +9728,6 @@ src = "Start"
 tgt = "Iniciar"
 draft = "machine"
 
-[msg.4cc38b9f61fda133]
-src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode."
-tgt = "Un programa de {host} quiere abrir una ventana en este equipo. Para ello se iniciaría el servidor X propio de MyXterm (experimental) en modo limitado."
-draft = "machine"
-
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/s"
@@ -9994,11 +9989,6 @@ draft = "machine"
 [msg.4ec505209e066cca]
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 tgt = "No se reemplazó nada: lo que known_hosts registra para este host ahora es distinto. Conéctese de nuevo para comprobarlo."
-draft = "machine"
-
-[msg.4ece01c0aa1619a4]
-src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Full mode."
-tgt = "Un programa de {host} quiere abrir una ventana en este equipo. Para ello se iniciaría el servidor X propio de MyXterm (experimental) en modo completo."
 draft = "machine"
 
 [msg.4edaee55433f67af]
@@ -11460,6 +11450,11 @@ tgt_many = "Elimina las {n} copias con sus cambios; esto no se puede deshacer"
 tgt_other = "Elimina las {n} copias con sus cambios; esto no se puede deshacer"
 draft = "machine"
 
+[msg.5a32f0d2f5a0bb1e]
+src = "Fold or unfold Local"
+tgt = "Contraer o expandir Local"
+draft = "machine"
+
 [msg.5a4da00f4b9808e8]
 ctx = "reconnect bar"
 src = "Reconnect"
@@ -11869,11 +11864,6 @@ src = "The list of people was changed."
 tgt = "Se cambió la lista de personas."
 draft = "machine"
 
-[msg.5e009dea74fb3fe9]
-src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
-tgt = "Desactivado = limitado: los programas remotos solo tienen las funciones básicas del servidor X, así que hay menos que atacar, y se pueden abrir ventanas nuevas durante 20 minutos tras conectar. Algunos programas necesitan el modo completo. En ambos modos, los programas de una conexión pueden ver las ventanas de los demás y lo que se escribe en ellas."
-draft = "machine"
-
 [msg.5e1025f418bb7f21]
 ctx = "settings"
 src = "Allow"
@@ -11983,6 +11973,11 @@ draft = "machine"
 [msg.5f7188e2b865423e]
 src = "Press again: {discard}"
 tgt = "Pulse de nuevo: {discard}"
+draft = "machine"
+
+[msg.5f7ccbf1d988c69b]
+src = "Fold or unfold ~/.ssh/config"
+tgt = "Contraer o expandir ~/.ssh/config"
 draft = "machine"
 
 [msg.5f7d2948512e3643]
@@ -21065,6 +21060,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Use this image"
 tgt = "Usar esta imagen"
+draft = "machine"
+
+[msg.a8bc56e6dbdd7ae4]
+src = "Fold or unfold Favorites"
+tgt = "Contraer o expandir Favoritos"
 draft = "machine"
 
 [msg.a8d3b20e80ef67d5]
