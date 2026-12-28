@@ -7031,3 +7031,16 @@ status = "fixed"
 # Root cause: Cmd's press went to the remote as the Windows key; the letter stayed on this Mac, so the release that
 # followed was a lone press of the Windows key there.
 notes = "Seen by hand with Cmd+H in RDP, in a window and in full screen (2 of 2); the others follow from the same code. When a shortcut stays on this Mac, the remote's Windows key (Super in VNC) is let go at once, masked with Ctrl, and that Cmd counts for nothing more there until it is pressed again, unless a chord follows. RDP: the same for a Cmd that is held while the keyboard comes back (Cmd+Tab). VNC lets go of Super masked too when the keyboard leaves. Tests: a_shortcut_of_this_computer_is_no_lone_windows_key in crates/rdp and crates/vnc. By hand on macOS, 2026-12-28: Cmd+H (window and full screen) and Cmd+M leave Start closed, Cmd+R still opens Run, and typing in VNC goes on after Cmd+H. Not tried by hand: Cmd alone, which must still open Start."
+
+[[bug]]
+id = "BUG-317"
+title = "The preview of a tall picture shows only its upper part"
+source = "GitHub issue #517, 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "1.0.0 and 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: gpui's img gives itself the aspect ratio of its picture. In the normal flow its height in per cent wasn't known
+# yet, so it came from the width: a picture of 300 x 3000 was laid out 7760 px high in a tab of 600 px.
+notes = "The picture now takes its frame from the tab alone (absolute, all four sides), and ObjectFit::ScaleDown fits it into that. Failing test first: a_picture_of_any_shape_stays_inside_the_tab (wide, tall, usual, tiny). Not tried by hand yet."
