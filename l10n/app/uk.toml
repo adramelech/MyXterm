@@ -23601,6 +23601,11 @@ src = "Use the stored key?"
 tgt = "Використати збережений ключ?"
 draft = "machine"
 
+[msg.bbc51e4adf03e021]
+src = "No transfers are shown here"
+tgt = "Тут не показано передавань"
+draft = "machine"
+
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -24836,6 +24841,11 @@ draft = "machine"
 [msg.c4ebba4a4fd92b54]
 src = "no Windows system folder"
 tgt = "немає системної папки Windows"
+draft = "machine"
+
+[msg.c4edbb2b978c7648]
+src = "Taller transfer list"
+tgt = "Список передавань вищий"
 draft = "machine"
 
 [msg.c4f0768790782cea]
@@ -28607,6 +28617,11 @@ draft = "machine"
 ctx = "list name"
 src = "Icon"
 tgt = "Значок"
+draft = "machine"
+
+[msg.e1ebd98783e29c8b]
+src = "Shorter transfer list"
+tgt = "Список передавань нижчий"
 draft = "machine"
 
 [msg.e1ec08ff3f978b55]

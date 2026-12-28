@@ -778,6 +778,20 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Narrow the Files panel"),
             NarrowFiles
         ),
+        p!(
+            "a-transfers-taller",
+            VIEW,
+            "panel-right",
+            tr!("Taller transfer list"),
+            TallerTransfers
+        ),
+        p!(
+            "a-transfers-shorter",
+            VIEW,
+            "panel-right",
+            tr!("Shorter transfer list"),
+            ShorterTransfers
+        ),
         // Issue #202.
         c!(
             "a-history-panel",

@@ -23369,6 +23369,11 @@ src = "Use the stored key?"
 tgt = "Gespeicherten Schlüssel verwenden?"
 draft = "machine"
 
+[msg.bbc51e4adf03e021]
+src = "No transfers are shown here"
+tgt = "Hier werden keine Übertragungen angezeigt"
+draft = "machine"
+
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -24590,6 +24595,11 @@ draft = "machine"
 [msg.c4ebba4a4fd92b54]
 src = "no Windows system folder"
 tgt = "kein Windows-Systemordner"
+draft = "machine"
+
+[msg.c4edbb2b978c7648]
+src = "Taller transfer list"
+tgt = "Übertragungsliste höher"
 draft = "machine"
 
 [msg.c4f0768790782cea]
@@ -28324,6 +28334,11 @@ draft = "machine"
 ctx = "list name"
 src = "Icon"
 tgt = "Symbol"
+draft = "machine"
+
+[msg.e1ebd98783e29c8b]
+src = "Shorter transfer list"
+tgt = "Übertragungsliste niedriger"
 draft = "machine"
 
 [msg.e1ec08ff3f978b55]

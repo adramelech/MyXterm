@@ -91,7 +91,7 @@ pub(crate) mod settings_page;
 #[path = "settings_restart.rs"]
 mod settings_restart;
 #[path = "side_handle.rs"]
-mod side_handle;
+pub(crate) mod side_handle;
 #[cfg(test)]
 #[path = "side_handle_tests.rs"]
 mod side_handle_tests;
@@ -1205,6 +1205,8 @@ pub struct Workspace {
     monitor_bar: bool,
     /// The Files panel's width, set by the user (side_handle.rs).
     files_width: Option<f32>,
+    /// The height of the transfers in the Files panels, as [`crate::transfers_pane`] keeps it.
+    transfers_height: Option<f32>,
     /// The handle of the session list or of a Files panel is being dragged: terminals keep their grid size until it ends.
     side_drag: Option<side_handle::SideDrag>,
     arrows_at: side_handle::ArrowsAt,
@@ -1662,6 +1664,8 @@ impl Workspace {
             let note = import.not_imported_summary();
             (import.entries, note)
         };
+        let transfers_height = settings.transfers_height.map(f32::from);
+        crate::transfers_pane::keep(transfers_height, cx);
         let mut ws = Workspace {
             tabs: strips::Tabs::new(),
             editor: None,
@@ -1838,6 +1842,7 @@ impl Workspace {
                 cx,
             ),
             files_width: settings.files_width.map(f32::from),
+            transfers_height,
             side_drag: None,
             arrows_at: Default::default(),
             panel_closed: Vec::new(),
@@ -1967,6 +1972,13 @@ impl Workspace {
         let sub = cx.observe_window_bounds(window, |ws, window, cx| {
             ws.geometry
                 .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
+        });
+        ws._subs.push(sub);
+        let sub = crate::transfers_pane::on_change(cx, |ws, cx| {
+            ws.transfers_height = crate::transfers_pane::kept(cx);
+            ws.save_settings();
+            // Every Files panel has it.
+            cx.refresh_windows();
         });
         ws._subs.push(sub);
         // The update toast's time counts only while the window is active (minimised or in the background: paused).
@@ -8890,6 +8902,12 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &NarrowFiles, window, cx| {
                 ws.step_files(-sidebar_size::STEP, window, cx)
             }))
+            .on_action(Self::unasked(cx, |ws, _: &TallerTransfers, window, cx| {
+                ws.step_transfers(crate::transfers_pane::STEP, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ShorterTransfers, window, cx| {
+                ws.step_transfers(-crate::transfers_pane::STEP, window, cx)
+            }))
             .on_action(Self::unasked(
                 cx,
                 |ws, _: &crate::FilesAsRoot, window, cx| ws.files_as_root(ws.strip_in(window), cx),
@@ -11571,6 +11589,7 @@ impl Workspace {
             sidebar_hidden: !self.sidebar_open,
             sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
             files_width: self.files_width.map(|w| w.round() as u16),
+            transfers_height: self.transfers_height.map(|h| h.round() as u16),
             sidebar_right: self.sidebar_right,
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
@@ -11753,6 +11772,7 @@ impl Workspace {
                 Some(command_bar::files_needs_ssh())
             }
             "a-ssh-config" => settings_page::Policy::current().lock_of("show_ssh_config"),
+            "a-transfers-taller" | "a-transfers-shorter" => self.transfers_blocked(s, cx),
             "a-term-scheme" => term_settings::scheme_locked(),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),

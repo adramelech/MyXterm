@@ -8206,7 +8206,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.42cf3fccb3e5f9b3]
 kind = "plain"
 src = "Drag to resize · double-click for the default height"
-files = ["apps/desktop/src/sidebar_history.rs"]
+files = ["apps/desktop/src/sidebar_history.rs", "apps/desktop/src/transfers_pane.rs"]
 
 [msg.42d66aa02e45b39a]
 kind = "plain"
@@ -23139,6 +23139,11 @@ kind = "safety"
 src = "Use the stored key?"
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.bbc51e4adf03e021]
+kind = "plain"
+src = "No transfers are shown here"
+files = ["apps/desktop/src/side_handle.rs"]
+
 [msg.bbd3d2e66e2440fb]
 kind = "button"
 ctx = "shared input ready strip"
@@ -24348,6 +24353,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "no Windows system folder"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.c4edbb2b978c7648]
+kind = "plain"
+src = "Taller transfer list"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.c4f0768790782cea]
 kind = "plain"
@@ -28045,6 +28055,11 @@ kind = "plain"
 ctx = "list name"
 src = "Icon"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sidebar_tree.rs"]
+
+[msg.e1ebd98783e29c8b]
+kind = "plain"
+src = "Shorter transfer list"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.e1ec08ff3f978b55]
 kind = "plain"

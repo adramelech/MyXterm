@@ -26,6 +26,7 @@ use crate::file_list::{
 use crate::files_menu::{Facts, FileAct, FileRow, MenuFor};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
+use crate::transfers_pane::{self, Pane};
 use crate::workspace::{keycap, plate};
 use gpui::{
     AnyView, App, ClipboardItem, Context, DragMoveEvent, Entity, ExternalPaths, FocusHandle,
@@ -48,7 +49,7 @@ pub(crate) mod as_root;
 
 const HEADER_H: f32 = 36.0;
 const BAR_H: f32 = 28.0;
-const FOOTER_H: f32 = 24.0;
+pub(crate) const FOOTER_H: f32 = 24.0;
 /// What stays of a question in a low panel; the rest is scrolled to.
 const QUESTION_MIN: f32 = 72.0;
 /// The dock's default width until the first layout measures it.
@@ -258,6 +259,8 @@ pub struct FilesPanel {
     /// "Discard" on the notice about edited copies left from last time was pressed once.
     leftovers_armed: bool,
     width: Rc<Cell<f32>>,
+    /// The transfers under the list: their height.
+    pane: Pane,
     /// Dragging entries out of the window (SFTP-108): the platform side, the current gesture (from its start until
     /// the next one), the notice after a release outside, and the OS drags still answering the OS.
     drag_backend: Rc<dyn DragOutBackend>,
@@ -282,6 +285,17 @@ pub struct FilesPanel {
     #[cfg(test)]
     renders: u64,
     _subs: Vec<Subscription>,
+}
+
+#[cfg(test)]
+impl FilesPanel {
+    pub(crate) fn list_scroll_for_test(&self) -> gpui::ScrollHandle {
+        self.list.scroll.0.borrow().base_handle.clone()
+    }
+
+    pub(crate) fn renders_for_test(&self) -> u64 {
+        self.renders
+    }
 }
 
 /// The notice after a drag was released outside the window and nothing was saved (M1): why, and the drag-start
@@ -842,6 +856,7 @@ impl FilesPanel {
             root_card: false,
             root_focus: None,
             width: Rc::new(Cell::new(DEFAULT_W)),
+            pane: Pane::default(),
             drag_backend: crate::drag_out::platform_backend(),
             drag: None,
             drag_notice: None,
@@ -3040,8 +3055,9 @@ impl FilesPanel {
             // A narrow dock puts what doesn't fit on a second row; it never cuts a button off (BUG-232).
             .min_h(px(BAR_H))
             .py(px(1.0))
-            // In a dock too short for two rows this gives way before the list does, down to its first row.
-            .flex_shrink(1000.0)
+            // In a dock too short for two rows this gives way before the list does, down to its first row. Transfers and
+            // files do so before it.
+            .flex_shrink(if self.has_transfers(cx) { 1.0 } else { 1000.0 })
             .px(px(6.0))
             .flex()
             .flex_wrap()
@@ -3049,6 +3065,7 @@ impl FilesPanel {
             .gap(px(2.0))
             // Rows that don't fit such a dock are a turn of the wheel away.
             .id("files-toolbar")
+            .debug_selector(|| "files-toolbar".into())
             .overflow_y_scroll()
             .border_b_1()
             .border_color(c(color::SEPARATOR))
@@ -5130,23 +5147,16 @@ impl FilesPanel {
         }
         let active = tm.active.len();
         // What gives way in a low panel: the files down to their least, then the list, then the question to a few lines.
-        let shrink = |d: gpui::Div, by: f32| {
-            let mut d = d;
-            d.style().flex_shrink = Some(by);
-            d
+        let rows = active as f32 * transfers_pane::ROW
+            + tm.history.len() as f32 * transfers_pane::DONE_ROW
+            + 4.0;
+        let least = match (&question, transfers_pane::kept(cx)) {
+            (Some(_), _) => QUESTION_MIN,
+            (_, None) => rows.min(transfers_pane::LEAST),
+            _ => transfers_pane::LEAST,
         };
-        let asks = question.is_some();
         Some(
-            div()
-                .map(|d| match asks {
-                    true => shrink(d, 1000.0).min_h(px(FOOTER_H + QUESTION_MIN)),
-                    false => d.flex_none(),
-                })
-                .flex()
-                .flex_col()
-                .border_t_1()
-                .border_color(c(color::SEPARATOR))
-                .bg(c(color::SURFACE))
+            transfers_pane::block(least, cx)
                 .child(
                     div()
                         .h(px(FOOTER_H))
@@ -5182,18 +5192,34 @@ impl FilesPanel {
                         }),
                 )
                 .children(question)
-                .child(crate::page_scroll::block(
-                    "transfers-list-bar",
-                    shrink(div().w_full().min_h_0().flex().flex_col(), 1000.0),
+                .child(transfers_pane::list(
+                    &self.pane,
                     div()
                         .id("transfers-list")
-                        .max_h(px(150.0))
+                        .debug_selector(|| "transfers-list".into())
+                        .track_scroll(&self.pane.scroll)
                         .overflow_y_scroll()
                         .pr(px(crate::page_scroll::ROOM))
                         .pb(px(4.0))
                         .child(list),
+                    cx,
                 )),
         )
+    }
+
+    /// Whether the transfers are drawn.
+    pub(crate) fn has_transfers(&self, cx: &App) -> bool {
+        !self.fc.read(cx).transfers.is_empty()
+    }
+}
+
+impl transfers_pane::Host for FilesPanel {
+    fn pane(&self) -> &Pane {
+        &self.pane
+    }
+
+    fn pane_mut(&mut self) -> &mut Pane {
+        &mut self.pane
     }
 }
 
@@ -5874,6 +5900,7 @@ impl Render for FilesPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.take_root_focus(window, cx);
         self.sync_card(window, cx);
+        transfers_pane::sync(self, window, cx);
         if let Some(root) = self.root_shown() {
             // What this panel still does and asks stays in sight, below the other one's frame.
             return div()
@@ -5883,7 +5910,14 @@ impl Render for FilesPanel {
                 .bg(c(color::SURFACE))
                 .font_family(theme::UI_FONT)
                 .text_size(px(size::UI_TEXT))
-                .child(div().flex_1().min_h_0().child(root))
+                .child(
+                    div()
+                        .relative()
+                        .flex_1()
+                        .min_h_0()
+                        .child(self.pane.measure_files())
+                        .child(root),
+                )
                 .children(self.transfers(cx))
                 .children(self.edits_strip(cx))
                 .into_any_element();
@@ -5983,9 +6017,21 @@ impl Render for FilesPanel {
                 div()
                     .id("files-list-area")
                     .flex_1()
-                    // Room for the parent folder's row before the toolbar gets its second one.
-                    .flex_basis(px(crate::file_list::ROW_H + 2.0))
-                    .min_h_0()
+                    // Room for the parent folder's row before the toolbar gets its second one, and for some more before
+                    // the transfers get theirs.
+                    .flex_basis(px(if self.has_transfers(cx) {
+                        transfers_pane::FILES
+                    } else {
+                        crate::file_list::ROW_H + 2.0
+                    }))
+                    .map(|d| match self.has_transfers(cx) {
+                        // After the transfers, before the toolbar; a file stays.
+                        true => transfers_pane::shrinks(d, 1000.0)
+                            .min_h(px(crate::file_list::ROW_H + 2.0)),
+                        false => d.min_h_0(),
+                    })
+                    .relative()
+                    .child(self.pane.measure_files())
                     // Nothing in the list area ever paints over the footer below it (BUG-161).
                     .overflow_hidden()
                     .flex()

@@ -23137,6 +23137,11 @@ src = "Use the stored key?"
 tgt = "使用已存储的密钥？"
 draft = "machine"
 
+[msg.bbc51e4adf03e021]
+src = "No transfers are shown here"
+tgt = "此处没有显示传输"
+draft = "machine"
+
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -24344,6 +24349,11 @@ draft = "machine"
 [msg.c4ebba4a4fd92b54]
 src = "no Windows system folder"
 tgt = "没有 Windows 系统文件夹"
+draft = "machine"
+
+[msg.c4edbb2b978c7648]
+src = "Taller transfer list"
+tgt = "增高传输列表"
 draft = "machine"
 
 [msg.c4f0768790782cea]
@@ -28041,6 +28051,11 @@ draft = "machine"
 ctx = "list name"
 src = "Icon"
 tgt = "图标"
+draft = "machine"
+
+[msg.e1ebd98783e29c8b]
+src = "Shorter transfer list"
+tgt = "降低传输列表"
 draft = "machine"
 
 [msg.e1ec08ff3f978b55]

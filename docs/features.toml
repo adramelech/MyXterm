@@ -1200,6 +1200,22 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "SFTP-114"
+name = "The transfers under the files have a height of the user's: a strip on the line above them"
+area = "sftp"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User wish 2026-12-27"
+acceptance = '''
+1. A strip of 8 px is between the files and the title row of the transfers in the Files panel. Without transfers there is none. [all]
+2. Dragging it sets the height of the rows, kept across restarts (settings.toml `transfers_height`; without it they are as high as they need, up to a limit). A double click goes back to that. The mouse on it takes no keyboard. [all]
+3. Two transfers and four files stay in sight; where a window is too low, the transfers give way first, then files down to one, and the toolbar's second row last. [all]
+4. The command box has Taller transfer list and Shorter transfer list. [all]
+'''
+notes = "apps/desktop/src/transfers_pane.rs. Tests: transfers_tests.rs."
+
+[[feature]]
 id = "SFTP-108"
 name = "Files dock: drag files and folders out to Finder / Explorer / the desktop to download them"
 area = "files"
