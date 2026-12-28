@@ -693,6 +693,7 @@ impl Workspace {
         let win = self.strips[s].win;
         self.watch_focus(s, window, cx);
         self.settle_tab_drag(cx);
+        self.keyboard_leaves_panel(win, cx);
         self.sync_menu_checks(s, window, cx);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(s)) {
             Some(Tab::Terminal(t)) => Some(self.panes_view(t, cx)),
@@ -1074,7 +1075,7 @@ mod tests {
 }
 
 #[cfg(test)]
-mod ui_tests {
+pub(super) mod ui_tests {
     use super::super::admin_ui_tests::local_pane;
     use super::super::hosts_ui_tests::{in_profile, open};
     use super::*;
@@ -1086,7 +1087,10 @@ mod ui_tests {
     use std::sync::mpsc::{Receiver, Sender, channel};
 
     /// The remote end of a scripted session: what the test sends is what the terminal reads.
-    struct Script(Receiver<Vec<u8>>, Vec<u8>);
+    pub(in crate::workspace) struct Script(
+        pub(in crate::workspace) Receiver<Vec<u8>>,
+        pub(in crate::workspace) Vec<u8>,
+    );
 
     impl Read for Script {
         fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
@@ -1105,7 +1109,7 @@ mod ui_tests {
 
     /// `f` in the main window. (`update_in` runs in the window that drew the workspace last, which is a detached one
     /// once there is one.)
-    fn in_main_window<R>(
+    pub(in crate::workspace) fn in_main_window<R>(
         ws: &Entity<Workspace>,
         cx: &mut VisualTestContext,
         f: impl FnOnce(&mut Workspace, &mut Window, &mut Context<Workspace>) -> R,
@@ -1124,7 +1128,9 @@ mod ui_tests {
     }
 
     /// The session's input side: keeps every byte.
-    struct Capture(Arc<std::sync::Mutex<Vec<u8>>>);
+    pub(in crate::workspace) struct Capture(
+        pub(in crate::workspace) Arc<std::sync::Mutex<Vec<u8>>>,
+    );
 
     impl std::io::Write for Capture {
         fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {

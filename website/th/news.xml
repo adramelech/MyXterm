@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-th</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/th/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/th/news"/>
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>หลัง MyXterm 1.0.1: คีย์ RSA บนเซิร์ฟเวอร์เก่ามาก และรายการเซสชันที่สั้นลง</title>
+    <id>tag:myxterm.org,2026-12-28:th/news/after-1-0-1-old-servers-session-list</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/th/news/after-1-0-1-old-servers-session-list"/>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>พร้อมสำหรับเวอร์ชันถัดจาก MyXterm 1.0.1: คีย์ RSA ใช้กับเซิร์ฟเวอร์ที่เก่ากว่า OpenSSH 7.2 ได้ กลุ่มเซสชันพับได้ และแก้ไขปัญหา 5 ข้อ</summary>
+    <content type="html">&lt;p&gt;หนึ่งวันหลัง &lt;a href=&quot;https://myxterm.org/th/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; การเปลี่ยนแปลงชุดแรกของเวอร์ชันถัดไปถูกรวมเข้าโค้ดหลักแล้ว ส่วนใหญ่มาจากผู้ใช้ที่เขียนมาหาเรา แต่ยังไม่อยู่ในรุ่นที่เผยแพร่ รุ่นล่าสุดยังคงเป็น 1.0.1&lt;/p&gt;
+&lt;h2 id=&quot;ส-งท-เพ-ม&quot;&gt;สิ่งที่เพิ่ม&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;พับกลุ่มในรายการเซสชันได้&lt;/strong&gt; คลิก Local, รายการโปรด หรือ &lt;code&gt;~/.ssh/config&lt;/code&gt; ในแถบด้านข้าง แล้วกลุ่มนั้นจะพับเก็บ ถ้า &lt;code&gt;~/.ssh/config&lt;/code&gt; ยาว คุณจะเห็นโฟลเดอร์ของตัวเองได้ทันทีอีกครั้ง จำนวนเซสชันยังแสดงอยู่ ตัวกรองยังค้นหาเซสชันที่พับไว้ได้ และโปรแกรมจะจำสถานะไว้เมื่อเปิดครั้งถัดไป ในแผงคำสั่งก็มีคำสั่งเดียวกัน เซสชันที่มองไม่เห็นจะไม่ถูกเลือกอยู่อีกต่อไป ปุ่ม Delete จึงไม่ลบเซสชันนั้นโดยไม่ตั้งใจ เขียนโดย @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/508&quot;&gt;#508&lt;/a&gt;)&lt;/p&gt;
+&lt;h2 id=&quot;ส-งท-แก-ไข&quot;&gt;สิ่งที่แก้ไข&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;คีย์ RSA บนเซิร์ฟเวอร์ SSH ที่เก่ามาก&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/501&quot;&gt;#501&lt;/a&gt;) เซิร์ฟเวอร์ก่อน OpenSSH 7.2 ไม่บอกว่ายอมรับลายเซ็นแบบใด เอนจิน SSH ของ MyXterm จึงลงลายเซ็นด้วย SHA-256 แม้จะเปิดตัวเลือกลายเซ็น SHA-1 สำหรับคีย์ RSA (ssh-rsa) ไว้ แล้วเซิร์ฟเวอร์เก่าก็ปฏิเสธคีย์ ตอนนี้ตัวเลือกนี้ใช้ได้ผลกับเซิร์ฟเวอร์เหล่านั้นด้วย ค่าเริ่มต้นคือปิด และตั้งแยกตามเซสชัน เพราะ SHA-1 ไม่แข็งแรง เมื่อคีย์ถูกปฏิเสธ ข้อความจะบอกชื่อตัวเลือกนี้&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ปุ่มอัปเดตที่กดแล้วไม่เกิดอะไรขึ้น&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/502&quot;&gt;#502&lt;/a&gt;) บน Windows นั้น MyXterm จะไม่ติดตั้งอัปเดตขณะทำงานในฐานะผู้ดูแลระบบ และถ้าปิด User Account Control ไว้ก็จะเป็นเช่นนั้นเสมอ ตอนนี้หน้าอัปเดตบอกเหตุผล และให้ดาวน์โหลดผ่านเบราว์เซอร์แทน&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ปัญหาแป้นพิมพ์ 3 ข้อ&lt;/strong&gt; พบและแก้ไขโดย @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/489&quot;&gt;#489&lt;/a&gt;) หลังปิดรายการการแจ้งเตือน สิ่งที่พิมพ์จะเข้าเทอร์มินัลอีกครั้ง โหมด “ดูอย่างเดียว” เก็บข้อความที่คุณเขียนไว้ในช่อง “เขียนข้อความ…” และกดปุ่มเดิมเพื่อปลดล็อกบานหน้าต่างได้ การกด Esc ค้างนานเกินไปตอนออกจากโหมดคัดลอกจะไม่ถูกส่งถึงโปรแกรมอีก&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ส-งท-ปร-บปร-ง&quot;&gt;สิ่งที่ปรับปรุง&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;การสแกนเครือข่าย&lt;/strong&gt; จะใช้ ping ถามอุปกรณ์ที่ไม่ตอบ เมื่ออ่านตาราง ARP ไม่ได้ (รายการอุปกรณ์ในเครือข่ายท้องถิ่นที่คอมพิวเตอร์เก็บไว้) ก่อนหน้านี้อุปกรณ์เหล่านั้นจะหายไปจากผลลัพธ์&lt;/p&gt;
+&lt;h2 id=&quot;ส-งท-ย-งไม-ได-ทดสอบ&quot;&gt;สิ่งที่ยังไม่ได้ทดสอบ&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;การพับกลุ่มทดลองด้วยมือบน Windows 11 เท่านั้น บน Linux มีการทดสอบอัตโนมัติ ส่วน macOS ยังไม่ได้ลอง&lt;/li&gt;
+&lt;li&gt;การแก้ไขเรื่อง RSA ทดลองกับ OpenSSH 6.8 จริง แต่ยังไม่ได้ลองกับสวิตช์หรือเราเตอร์รุ่นเก่า&lt;/li&gt;
+&lt;li&gt;สำหรับหน้าอัปเดต การสแกนเครือข่าย และแป้นพิมพ์ ยังไม่มีผลการทดลองด้วยมือที่จะรายงานได้&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ระหว-างรอเวอร-ช-นถ-ดไป&quot;&gt;ระหว่างรอเวอร์ชันถัดไป&lt;/h2&gt;
+&lt;p&gt;ตอนนี้เซิร์ฟเวอร์เก่าปฏิเสธคีย์ RSA ของคุณอยู่หรือไม่? แก้ไขเซสชัน แล้วปิดเอนจิน SSH ในตัวที่การตั้งค่า SSH ขั้นสูง จากนั้น OpenSSH ของระบบจะเป็นผู้เชื่อมต่อแทน ถ้าข้อผิดพลาดเกี่ยวกับ host key ดูบรรทัดที่ต้องใช้ได้ในบทความเรื่อง &lt;a href=&quot;https://myxterm.org/th/articles/ssh-no-matching-host-key-type-ssh-rsa&quot;&gt;“no matching host key type found”&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;ถ้าปุ่มอัปเดตไม่ทำงาน ให้ดาวน์โหลด 1.0.1 จาก&lt;a href=&quot;https://myxterm.org/th/download&quot;&gt;หน้าดาวน์โหลด&lt;/a&gt; บิลด์พรีวิวของโค้ดล่าสุดอยู่ที่ &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt; มีไว้ให้ทดลองใช้ ไม่ใช่สำหรับโฮสต์ production&lt;/p&gt;
+&lt;p&gt;มีอุปกรณ์เก่าที่ MyXterm เชื่อมต่อไม่ได้หรือไม่? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;เปิด issue&lt;/a&gt; หรือเขียนที่ &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; โดยปกติเราแก้ไขได้ภายในไม่กี่ชั่วโมงถึงไม่กี่วัน&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0 รุ่นเสถียร: มีอะไรใหม่</title>
     <id>tag:myxterm.org,2026-12-27:th/news/myxterm-1-0-0</id>

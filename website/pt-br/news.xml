@@ -5,9 +5,38 @@
   <id>tag:myxterm.org,2026:news-pt-BR</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/pt-br/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news"/>
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Depois do MyXterm 1.0.1: chaves RSA em servidores muito antigos e lista mais curta</title>
+    <id>tag:myxterm.org,2026-12-28:pt-br/news/after-1-0-1-old-servers-session-list</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news/after-1-0-1-old-servers-session-list"/>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Pronto para a versão depois do MyXterm 1.0.1: chaves RSA em servidores anteriores ao OpenSSH 7.2, grupos de sessões que se recolhem e cinco correções.</summary>
+    <content type="html">&lt;p&gt;Um dia depois do &lt;a href=&quot;https://myxterm.org/pt-br/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, as primeiras mudanças da próxima versão já foram integradas. A maioria veio de pessoas que nos escreveram. Elas ainda não estão em nenhuma versão publicada: a 1.0.1 continua sendo a mais recente.&lt;/p&gt;
+&lt;h2 id=&quot;adicionado&quot;&gt;Adicionado&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Recolher os grupos da lista de sessões.&lt;/strong&gt; Clique em Local, Favoritos ou &lt;code&gt;~/.ssh/config&lt;/code&gt; na barra lateral, e o grupo se recolhe. Com um &lt;code&gt;~/.ssh/config&lt;/code&gt; longo, suas próprias pastas voltam a ficar à vista. O número de sessões continua visível, um filtro encontra também o que está recolhido, e a próxima inicialização se lembra disso. A paleta de comandos tem o mesmo em “Recolher ou expandir…”. Uma sessão que você não vê deixa de estar selecionada, então a tecla Delete não a atinge por acidente. Escrito por @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/508&quot;&gt;#508&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;corrigido&quot;&gt;Corrigido&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Chaves RSA em servidores SSH muito antigos&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/501&quot;&gt;#501&lt;/a&gt;). Servidores anteriores ao OpenSSH 7.2 não dizem quais assinaturas aceitam. O motor SSH do próprio MyXterm assinava então com SHA-256, mesmo com “Assinaturas SHA-1 com a minha chave RSA (ssh-rsa)” ativado, e o servidor antigo recusava a chave. Agora a opção funciona ali também. Ela vem desativada e vale por sessão, porque o SHA-1 é fraco. Quando uma chave é recusada, a mensagem cita a opção.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Um botão de atualização que não fazia nada&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/502&quot;&gt;#502&lt;/a&gt;). No Windows, o MyXterm não instala atualizações enquanto roda como administrador, e com o Controle de Conta de Usuário desativado é sempre assim. A página Atualizações agora explica isso e oferece o download no navegador.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Três falhas do teclado&lt;/strong&gt;, encontradas e corrigidas por @bolausson (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/489&quot;&gt;#489&lt;/a&gt;). Depois de fechar a lista de notificações, o que você digita volta a ir para o terminal. “Só observar” mantém o que você tinha escrito em “Escrever texto…”, e a mesma tecla desbloqueia o painel. Um Esc segurado por tempo demais no fim do modo de cópia não chega mais ao programa.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;melhorado&quot;&gt;Melhorado&lt;/h2&gt;
+&lt;p&gt;A &lt;strong&gt;varredura de rede&lt;/strong&gt; pergunta com ping aos dispositivos que não respondem quando não consegue ler a tabela ARP, a lista de dispositivos da rede local que o computador mantém. Antes, ela os deixava de fora.&lt;/p&gt;
+&lt;h2 id=&quot;ainda-não-testado&quot;&gt;Ainda não testado&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;O recolhimento dos grupos foi testado à mão só no Windows 11. No Linux há testes automatizados; no macOS não foi testado.&lt;/li&gt;
+&lt;li&gt;A correção de RSA foi testada com um OpenSSH 6.8 de verdade, não com switches ou roteadores antigos.&lt;/li&gt;
+&lt;li&gt;Sobre a página de atualização, a varredura de rede e o teclado, ainda não temos nenhum teste à mão para relatar.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;até-a-próxima-versão&quot;&gt;Até a próxima versão&lt;/h2&gt;
+&lt;p&gt;Um servidor antigo recusa sua chave RSA hoje? Edite a sessão e desative o motor SSH integrado em “SSH avançado”: a conexão passa a ser feita pelo OpenSSH do sistema. O erro é sobre a chave do host? Nosso artigo sobre &lt;a href=&quot;https://myxterm.org/pt-br/articles/ssh-no-matching-host-key-type-ssh-rsa&quot;&gt;“no matching host key type found”&lt;/a&gt; traz as linhas necessárias.&lt;/p&gt;
+&lt;p&gt;Se o botão de atualização não faz nada, baixe a 1.0.1 na &lt;a href=&quot;https://myxterm.org/pt-br/download&quot;&gt;página de download&lt;/a&gt;. As compilações de prévia com o código mais novo estão em &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt;. Elas servem para experimentar, não para hosts de produção.&lt;/p&gt;
+&lt;p&gt;Você tem um equipamento antigo que o MyXterm não alcança? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;Abra uma issue&lt;/a&gt; ou escreva em &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. Normalmente corrigimos em horas ou dias.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 1.0, o release estável: as novidades</title>
     <id>tag:myxterm.org,2026-12-27:pt-br/news/myxterm-1-0-0</id>
