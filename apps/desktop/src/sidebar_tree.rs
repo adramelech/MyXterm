@@ -552,16 +552,15 @@ impl Workspace {
             self.push_hint(why.to_string(), cx);
             return cx.notify();
         }
-        self.refresh_tree();
-        let seen = self.cursor_visible();
         self.tree.show_ssh_config = !self.tree.show_ssh_config;
+        // The cursor follows what was chosen elsewhere, e.g. in the command box.
         self.refresh_tree();
         // A host that is hidden isn't selected any more: Enter would connect to what nobody sees.
         if !self.tree.show_ssh_config {
             self.tree.sel.retain(|k| !matches!(k, Key::SshConfig(_)));
-        }
-        if seen && !self.cursor_visible() {
-            self.set_cursor(None);
+            if matches!(self.tree.cursor, Some(Key::SshConfig(_))) {
+                self.set_cursor(None);
+            }
         }
         self.save_settings();
         cx.notify();
@@ -5082,6 +5081,11 @@ mod folder_order_ui_tests {
         }
         // Folded before, the group comes back folded.
         cx.dispatch_action(crate::FoldSshConfig);
+        // A host chosen in the command box while its group is folded isn't selected any more, either.
+        ws.update(cx, |ws, _| {
+            ws.selected = Some("ssh:h1".into());
+            assert!(!ws.cursor_visible());
+        });
         for shown in [0, 1] {
             cx.dispatch_action(crate::ToggleSshConfigHosts);
             cx.run_until_parked();
@@ -5094,6 +5098,7 @@ mod folder_order_ui_tests {
                 )
             });
             assert_eq!((headers, hosts), (shown, 0));
+            assert!(ws.read_with(cx, |ws, _| ws.selected.is_none()));
         }
     }
 
