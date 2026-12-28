@@ -135,6 +135,7 @@ impl Workspace {
             at,
             armed: None,
             win,
+            side: None,
         });
         window.focus(&self.menu_focus, cx);
         cx.notify();

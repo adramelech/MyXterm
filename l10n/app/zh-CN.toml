@@ -73,6 +73,12 @@ src = "100% = one CPU"
 tgt = "100% = 一个 CPU"
 draft = "machine"
 
+[msg.00c2915055fadd7d]
+ctx = "menu title"
+src = "Theme"
+tgt = "主题"
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -1239,11 +1245,6 @@ draft = "machine"
 ctx = "commander"
 src = "Disconnected"
 tgt = "已断开连接"
-draft = "machine"
-
-[msg.09e2c0a8ab543e6e]
-src = "Other programs…"
-tgt = "其他程序…"
 draft = "machine"
 
 [msg.09e75ebae4543f37]
@@ -10424,6 +10425,12 @@ src = "Can't change the icon: {why}."
 tgt = "无法更改图标：{why}。"
 draft = "machine"
 
+[msg.5487b525a135e483]
+ctx = "menu title"
+src = "Import from"
+tgt = "导入自"
+draft = "machine"
+
 [msg.548e2a30830297b8]
 src = "Sessions sidebar"
 tgt = "会话侧边栏"
@@ -14389,6 +14396,12 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "此页面中来自 {host} 的部分内容已被阻止：其证书不受信任。"
+draft = "machine"
+
+[msg.75a9de220b530b75]
+ctx = "import source"
+src = "CSV table…"
+tgt = "CSV 表格…"
 draft = "machine"
 
 [msg.75b065d6257555d0]
@@ -21794,6 +21807,12 @@ draft = "machine"
 [msg.b26790b599627c4b]
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 tgt = "known_hosts 第 {line} 行固定了此主机，但无法读取（{reason}），因此无法将出示的密钥与之比对。请与主机所有者核实。"
+draft = "machine"
+
+[msg.b26ac6978153afc2]
+ctx = "import source"
+src = "Other programs…"
+tgt = "其他程序…"
 draft = "machine"
 
 [msg.b2864a047d3a0484]
@@ -30082,11 +30101,6 @@ draft = "machine"
 [msg.f304eabf3dcc0f56]
 src = "{keys} does something in most programs, and none of them would get it any more."
 tgt = "{keys} 在大多数程序中都有用途，占用后它们都将收不到。"
-draft = "machine"
-
-[msg.f308051e3d276389]
-src = "CSV table…"
-tgt = "CSV 表格…"
 draft = "machine"
 
 [msg.f30ef2e1a56f715b]

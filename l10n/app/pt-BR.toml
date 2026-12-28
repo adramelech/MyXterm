@@ -75,6 +75,12 @@ src = "100% = one CPU"
 tgt = "100% = uma CPU"
 draft = "machine"
 
+[msg.00c2915055fadd7d]
+ctx = "menu title"
+src = "Theme"
+tgt = "Tema"
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -1269,11 +1275,6 @@ draft = "machine"
 ctx = "commander"
 src = "Disconnected"
 tgt = "Desconectado"
-draft = "machine"
-
-[msg.09e2c0a8ab543e6e]
-src = "Other programs…"
-tgt = "Outros programas…"
 draft = "machine"
 
 [msg.09e75ebae4543f37]
@@ -10634,6 +10635,12 @@ src = "Can't change the icon: {why}."
 tgt = "Não é possível alterar o ícone: {why}."
 draft = "machine"
 
+[msg.5487b525a135e483]
+ctx = "menu title"
+src = "Import from"
+tgt = "Importar de"
+draft = "machine"
+
 [msg.548e2a30830297b8]
 src = "Sessions sidebar"
 tgt = "Barra lateral Sessões"
@@ -14691,6 +14698,12 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "Uma parte desta página de {host} foi bloqueada: o certificado não é confiável."
+draft = "machine"
+
+[msg.75a9de220b530b75]
+ctx = "import source"
+src = "CSV table…"
+tgt = "Tabela CSV…"
 draft = "machine"
 
 [msg.75b065d6257555d0]
@@ -22234,6 +22247,12 @@ draft = "machine"
 [msg.b26790b599627c4b]
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 tgt = "A linha {line} de known_hosts fixa este host, mas não pode ser lida ({reason}), então a chave apresentada não pode ser comparada com ela. Verifique com o responsável pelo host."
+draft = "machine"
+
+[msg.b26ac6978153afc2]
+ctx = "import source"
+src = "Other programs…"
+tgt = "Outros programas…"
 draft = "machine"
 
 [msg.b2864a047d3a0484]
@@ -30692,11 +30711,6 @@ draft = "machine"
 [msg.f304eabf3dcc0f56]
 src = "{keys} does something in most programs, and none of them would get it any more."
 tgt = "{keys} faz algo na maioria dos programas, e nenhum deles a receberia mais."
-draft = "machine"
-
-[msg.f308051e3d276389]
-src = "CSV table…"
-tgt = "Tabela CSV…"
 draft = "machine"
 
 [msg.f30ef2e1a56f715b]
