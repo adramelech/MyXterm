@@ -1705,6 +1705,11 @@ kind = "safety"
 src = "{path}: {before} when you opened it, {now} now"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.0e1686d9fc209cf1]
+kind = "plain"
+src = "A button puts a snippet into the terminal in front. A right-click changes it."
+files = ["apps/desktop/src/snippet_bar.rs"]
+
 [msg.0e1facac884344eb]
 kind = "plain"
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
@@ -6668,7 +6673,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 ctx = "sync mark"
 src = "New"
-files = ["apps/desktop/src/sync_run.rs", "apps/desktop/src/teams_run.rs"]
+files = ["apps/desktop/src/snippet_bar.rs", "apps/desktop/src/sync_run.rs", "apps/desktop/src/teams_run.rs"]
 
 [msg.3658479862d37125]
 kind = "safety"
@@ -10084,6 +10089,12 @@ kind = "plain"
 src = "Sign in to the gateway as the same user as on the computer"
 files = ["apps/desktop/src/session_editor/gateway.rs"]
 
+[msg.5090d69620fd3919]
+kind = "plain"
+ctx = "setting search words"
+src = "quick commands, command buttons, macro, toolbar, bottom"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.50ceac117c274f18]
 kind = "plain"
 src = "First connection to “{name}”"
@@ -11611,6 +11622,11 @@ kind = "plain"
 src = "nothing listens on port {port}"
 files = ["apps/desktop/src/reach_view.rs"]
 
+[msg.5c6e12213c15a3d9]
+kind = "plain"
+src = "The snippet bar has {n} buttons already."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.5c9d8931df5e3270]
 kind = "plain"
 src = "via {name}"
@@ -11813,6 +11829,11 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 kind = "plain"
 src = "Import from MobaXterm…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.5eb8c72c703039e2]
+kind = "plain"
+src = "A row of buttons above the status bar for the snippets you give one. A button puts its text into the terminal in front."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.5ebe1ffbe39bc6c4]
 kind = "safety"
@@ -14623,6 +14644,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "{more} more: refine the filter"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.75c63ee3c254ea14]
+kind = "plain"
+src = "Save or close the snippet that is open in another window first."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.75d5ca9b5824b53e]
 kind = "plain"
@@ -17571,6 +17597,12 @@ kind = "plain"
 ctx = "palette search words"
 src = "autocomplete complete completion autosuggestion history snippet"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.8eb14a82be9b74d9]
+kind = "plain"
+ctx = "snippets"
+src = "Snippet bar"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs", "apps/desktop/src/snippet_bar.rs"]
 
 [msg.8ebc5dfa6ecf3387]
 kind = "plain"
@@ -20759,6 +20791,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "Your team has moved it: MyXterm asks before it connects."
 files = ["apps/desktop/src/teams_run.rs"]
+
+[msg.a7aa3c1f89b7f2ba]
+kind = "plain"
+src = "More snippets"
+files = ["apps/desktop/src/snippet_bar.rs"]
 
 [msg.a7abaef62c9dbd1f]
 kind = "plain"
@@ -26171,6 +26208,11 @@ kind = "plain"
 src = "Start directory"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.d18163ea564d0bcf]
+kind = "plain"
+src = "Button in the snippet bar"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.d1872f02362816a4]
 kind = "plain"
 src = "environment variables: TERM is set with Terminal type on the Terminal page"
@@ -27337,6 +27379,11 @@ kind = "plain"
 ctx = "session field"
 src = "Proxy host"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.da947fea8a49d9c5]
+kind = "plain"
+src = "New snippet with a button"
+files = ["apps/desktop/src/snippet_bar.rs"]
 
 [msg.da9b46ce2713ac07]
 kind = "plain"

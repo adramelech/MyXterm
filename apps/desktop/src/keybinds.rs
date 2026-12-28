@@ -214,6 +214,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("pause-transfers", "a-files-pause", [], [], PauseTransfers),
         def!("pin-command-bar", "a-bar-pin", [], [], ToggleCommandBar),
         def!("command-bar-labels", "a-bar-labels", [], [], ToggleCommandBarLabels),
+        def!("snippet-bar", "a-snippet-bar", [], [], ToggleSnippetBar),
         def!("zoom-in", "a-zoom-in", ["cmd-=", "cmd-+"], ["ctrl-=", "ctrl-+"], ZoomIn),
         def!("zoom-out", "a-zoom-out", ["cmd--"], ["ctrl--"], ZoomOut),
         def!("actual-size", "a-zoom-0", ["cmd-0"], ["ctrl-0"], ZoomReset),

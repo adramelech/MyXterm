@@ -1375,6 +1375,8 @@ struct PendingPaste {
     edit: Option<PasteEdit>,
     /// Written here, not pasted (AUTO-102, compose.rs).
     compose: bool,
+    /// For this pane only: multi-input doesn't get it (AUTO-001, [`TerminalView::insert_here`]).
+    alone: bool,
 }
 
 /// The paste card's lines while the user edits them (issue #302): one field per line, the trailing break kept.
@@ -3401,6 +3403,7 @@ impl TerminalView {
                 editable: None,
                 edit: None,
                 compose: false,
+                alone: false,
             });
             cx.emit(TerminalEvent::Attention);
             cx.notify();
@@ -3537,7 +3540,8 @@ impl TerminalView {
         }
     }
 
-    fn pasted(&mut self, text: &str, mouse: bool, cx: &mut Context<Self>) {
+    /// `alone`: the other panes of a multi-input group don't get it.
+    fn pasted(&mut self, text: &str, mouse: bool, alone: bool, cx: &mut Context<Self>) {
         if self.input_blocked(cx) {
             // A paste isn't kept (how it is framed depends on the remote shell's mode); keys typed around it would
             // then arrive without it, so they go too (BUG-083).
@@ -3553,7 +3557,7 @@ impl TerminalView {
         #[cfg(test)]
         self.written.extend_from_slice(text.as_bytes());
         self.inputs += 1;
-        if self.member && self.can_take_input(cx) {
+        if self.member && !alone && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Pasted {
                 text: text.to_string(),
                 mouse,
@@ -4024,6 +4028,7 @@ impl TerminalView {
                 "enter" if crate::held_key::held(ev, cx) => {}
                 "enter" => {
                     let (text, mirrored, mouse) = (p.text.clone(), p.mirrored, p.mouse);
+                    let alone = p.alone;
                     self.pending_paste = None;
                     if mirrored {
                         // Already sent to the other panes by the one it came from: this pane only.
@@ -4035,7 +4040,7 @@ impl TerminalView {
                             self.paste_now(&text, cx);
                         }
                     } else {
-                        self.pasted(&text, mouse, cx);
+                        self.pasted(&text, mouse, alone, cx);
                     }
                 }
                 "e" if can_edit => self.start_paste_edit(window, cx),
@@ -5263,7 +5268,7 @@ impl TerminalView {
                 }
                 let item = cx.read_from_clipboard();
                 let text = self.pasted_content(item, true, cx);
-                self.paste_from(text, true, cx);
+                self.paste_from(text, true, false, cx);
             }
         }
     }
@@ -5807,6 +5812,25 @@ impl TerminalView {
         text: &str,
         cx: &mut Context<Self>,
     ) -> Result<(), &'static str> {
+        self.insert(text, false, cx)
+    }
+
+    /// AUTO-001: [`Self::insert_command`] for this pane only, also while multi-input is on: one click must not type into
+    /// several hosts.
+    pub(crate) fn insert_here(
+        &mut self,
+        text: &str,
+        cx: &mut Context<Self>,
+    ) -> Result<(), &'static str> {
+        self.insert(text, true, cx)
+    }
+
+    fn insert(
+        &mut self,
+        text: &str,
+        alone: bool,
+        cx: &mut Context<Self>,
+    ) -> Result<(), &'static str> {
         if self.exited {
             return Err(myxterm_l10n::tr!(
                 "That terminal has ended: nothing was inserted."
@@ -5828,7 +5852,7 @@ impl TerminalView {
             ));
         }
         self.held_key.arm();
-        self.paste_text(Some(text.to_string()), cx);
+        self.paste_from(Some(text.to_string()), false, alone, cx);
         Ok(())
     }
 
@@ -5925,7 +5949,7 @@ impl TerminalView {
             return;
         }
         if !text.is_empty() {
-            self.pasted(&text, p.mouse, cx);
+            self.pasted(&text, p.mouse, p.alone, cx);
         }
         cx.notify();
     }
@@ -6031,12 +6055,18 @@ impl TerminalView {
     }
 
     fn paste_text(&mut self, text: Option<String>, cx: &mut Context<Self>) {
-        self.paste_from(text, false, cx);
+        self.paste_from(text, false, false, cx);
     }
 
     /// `mouse`: a mouse button asked for it. In a PROD or ADMIN pane of a multi-input group such a paste always waits
     /// on the card: it goes to the other panes too (issue #467, review M2).
-    fn paste_from(&mut self, text: Option<String>, mouse: bool, cx: &mut Context<Self>) {
+    fn paste_from(
+        &mut self,
+        text: Option<String>,
+        mouse: bool,
+        alone: bool,
+        cx: &mut Context<Self>,
+    ) {
         let Some(text) = text else {
             return;
         };
@@ -6083,10 +6113,11 @@ impl TerminalView {
                 mouse,
                 edit: None,
                 compose: false,
+                alone,
             });
         } else {
             self.session.scroll_to_bottom();
-            self.pasted(&text, mouse, cx);
+            self.pasted(&text, mouse, alone, cx);
         }
         cx.notify();
     }
@@ -7269,7 +7300,7 @@ impl TerminalView {
                 p.check.breaks > 0,
                 p.prod,
                 p.admin,
-                match (p.mirrored, self.member) {
+                match (p.mirrored, self.member && !p.alone) {
                     (true, _) => crate::admin::PasteGroup::From,
                     (false, true) => crate::admin::PasteGroup::To,
                     (false, false) => crate::admin::PasteGroup::No,
@@ -11605,7 +11636,7 @@ mod type_ahead_tests {
         term.update(cx, |t, cx| t.set_sudo_asked(asked.clone(), cx));
         for _ in 0..2 {
             type_line(&term, cx, "hunter2", true);
-            term.update(cx, |t, cx| t.pasted("hunter2", false, cx));
+            term.update(cx, |t, cx| t.pasted("hunter2", false, false, cx));
             // Something else about it changed; it still asks.
             term.update(cx, |t, cx| t.set_sudo_asked(asked.clone(), cx));
         }

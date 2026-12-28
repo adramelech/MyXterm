@@ -53,7 +53,7 @@ impl SnippetsPanel {
         }
     }
 
-    fn get(&self, id: &str) -> Option<&Snippet> {
+    pub fn get(&self, id: &str) -> Option<&Snippet> {
         self.all().iter().find(|s| s.id == id)
     }
 }
@@ -89,12 +89,14 @@ impl Workspace {
             self.suggestions.mode().in_pane(locked, false),
         );
         self.suggest_snippets(cx);
-        self.read_for_open_panel(cx);
+        self.read_snippets_in_sight(cx);
     }
 
-    /// The panel was left open at the last end: nobody presses its button, so its file is read here, off the UI thread.
-    fn read_for_open_panel(&mut self, cx: &mut Context<Self>) {
-        if !(self.history.on && self.history.side == Side::Snippets) || self.snip.store.is_some() {
+    /// The panel or the bar was left open at the last end: nobody presses its button, so its file is read here, off the
+    /// UI thread.
+    pub(super) fn read_snippets_in_sight(&mut self, cx: &mut Context<Self>) {
+        let panel = self.history.on && self.history.side == Side::Snippets;
+        if !(panel || self.snippet_bar.on) || self.snip.store.is_some() {
             return;
         }
         let Some(dir) = myxterm_sessions::data_dir().filter(|_| !self.demo) else {
@@ -151,6 +153,16 @@ impl Workspace {
         .detach();
     }
 
+    /// A snippet that was read already.
+    pub(super) fn snippet(&self, id: &str) -> Option<&Snippet> {
+        self.snip.get(id)
+    }
+
+    /// Why the snippets can't be read.
+    pub(super) fn snippets_problem(&self) -> Option<String> {
+        self.snip.store.as_ref()?.as_ref().err().cloned()
+    }
+
     /// Every snippet, for the command box.
     pub(super) fn palette_snippets(&self) -> &[Snippet] {
         self.snip.all()
@@ -165,7 +177,7 @@ impl Workspace {
     }
 
     /// The terminal that has the keyboard in the tab in front of strip `s`.
-    fn snippet_target(&self, s: usize, cx: &App) -> Option<Target> {
+    fn snippet_target(&self, s: usize, alone: bool, cx: &App) -> Option<Target> {
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) else {
             return None;
         };
@@ -176,18 +188,30 @@ impl Workspace {
             // The identity strip's own text, as the monitor shows it: never a title that the host set.
             label: view.read(cx).identity().default_title(),
             prod: prod || view.read(cx).link().prod(),
+            alone,
         })
     }
 
     /// Puts snippet `id` into the terminal in front of the window it was chosen in; variables are asked for first.
     pub(super) fn use_snippet(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.put_snippet(id, false, window, cx);
+    }
+
+    /// `alone`: into that terminal only, also while it is in multi-input.
+    pub(super) fn put_snippet(
+        &mut self,
+        id: &str,
+        alone: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.snip.note = None;
         self.sync_looked(myxterm_sync::item::What::Snippet, id, cx);
         let Some(s) = self.snip.get(id).cloned() else {
             return;
         };
         let strip = self.strip_in(window);
-        let Some(target) = self.snippet_target(strip, cx) else {
+        let Some(target) = self.snippet_target(strip, alone, cx) else {
             self.snippet_says(
                 tr!("Switch to a terminal tab to use a snippet.").into(),
                 window,
@@ -204,7 +228,7 @@ impl Workspace {
         let Some(view) = target.view.upgrade() else {
             return;
         };
-        match view.update(cx, |v, cx| v.insert_command(&text, cx)) {
+        match target.insert(&text, cx) {
             Ok(()) => window.focus(&view.focus_handle(cx), cx),
             Err(why) => self.snippet_says(why.into(), window, cx),
         }
@@ -212,7 +236,7 @@ impl Workspace {
     }
 
     /// In the panel when it is in sight, else at the bottom of the window.
-    fn snippet_says(&mut self, why: String, window: &Window, cx: &mut Context<Self>) {
+    pub(super) fn snippet_says(&mut self, why: String, window: &Window, cx: &mut Context<Self>) {
         if self.side_shown(Side::Snippets) && self.strip_in(window) == MAIN_STRIP {
             self.snip.note = Some(why);
         } else {
@@ -277,19 +301,26 @@ impl Workspace {
             return;
         }
         let text = text.to_owned();
+        let button = id.is_some_and(|id| self.snippet_bar.has(id));
         self.open_snippet_sheet(window, cx, move |w, cx| match old {
-            Some(s) => SnippetSheet::edit(Some(s.id), &s.name, &s.text, w, cx),
-            None => SnippetSheet::edit(None, "", &text, w, cx),
+            Some(s) => SnippetSheet::edit(Some(s.id), &s.name, &s.text, button, w, cx),
+            None => SnippetSheet::edit(None, "", &text, false, w, cx),
         });
     }
 
-    fn open_snippet_sheet(
+    pub(super) fn open_snippet_sheet(
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,
         build: impl FnOnce(&mut Window, &mut Context<SnippetSheet>) -> SnippetSheet,
     ) {
         (self.menu, self.palette) = (None, None);
+        if self.snip.sheet.is_some() {
+            // It covers its own window only. A second one would take its place, with what was typed there.
+            self.info =
+                Some(tr!("Save or close the snippet that is open in another window first.").into());
+            return cx.notify();
+        }
         let ret = window.focused(cx).filter(|h| *h != self.menu_focus);
         self.snip.win = self.strips[self.strip_in(window)].win;
         let sheet = cx.new(|cx| build(window, cx));
@@ -316,7 +347,18 @@ impl Workspace {
             SheetEvent::Remove(id) => {
                 (self.snippets()).and_then(|s| s.remove(id).map_err(|e| not_saved(&e)))
             }
-            SheetEvent::Save { id, name, text } => self.snippets().and_then(|s| {
+            // Said before anything is written.
+            SheetEvent::Save {
+                id, button: true, ..
+            } if self.snippet_bar.buttons.len() >= snippet_bar::MAX_BUTTONS
+                && !(id.as_ref()).is_some_and(|id| self.snippet_bar.has(id)) =>
+            {
+                Err(tr!(
+                    "The snippet bar has {n} buttons already.",
+                    n = snippet_bar::MAX_BUTTONS
+                ))
+            }
+            SheetEvent::Save { id, name, text, .. } => self.snippets().and_then(|s| {
                 match id {
                     Some(id) => s
                         .update(Snippet {
@@ -331,6 +373,15 @@ impl Workspace {
                 .map(|id| saved = Some(id))
             }),
         };
+        match ev {
+            SheetEvent::Remove(id) if done.is_ok() => self.set_snippet_button(id, false),
+            SheetEvent::Save { button, .. } => {
+                if let Some(id) = &saved {
+                    self.set_snippet_button(id, *button);
+                }
+            }
+            _ => {}
+        }
         if saved.is_some() {
             self.snip.selected = saved;
         }
@@ -488,7 +539,7 @@ impl Workspace {
         let mut body = vec![self.snip.filter.clone().into_any_element(), list];
         body.extend(note);
         body.push(buttons.into_any_element());
-        let (label, prod) = (self.snippet_target(MAIN_STRIP, cx))
+        let (label, prod) = (self.snippet_target(MAIN_STRIP, false, cx))
             .map_or_else(Default::default, |t| (t.label, t.prod));
         (label, prod, body)
     }

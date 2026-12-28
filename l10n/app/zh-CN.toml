@@ -1714,6 +1714,11 @@ src = "{path}: {before} when you opened it, {now} now"
 tgt = "{path}：打开时为 {before}，现在为 {now}"
 draft = "machine"
 
+[msg.0e1686d9fc209cf1]
+src = "A button puts a snippet into the terminal in front. A right-click changes it."
+tgt = "点击按钮会把命令片段插入前台终端，右键点击可修改。"
+draft = "machine"
+
 [msg.0e1facac884344eb]
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
 tgt = "尚未为“+”选择已保存的会话（设置 → 新建标签页按钮）：请选择主机"
@@ -10090,6 +10095,12 @@ src = "Sign in to the gateway as the same user as on the computer"
 tgt = "使用与计算机相同的用户登录网关"
 draft = "machine"
 
+[msg.5090d69620fd3919]
+ctx = "setting search words"
+src = "quick commands, command buttons, macro, toolbar, bottom"
+tgt = "快捷命令, 命令按钮, 宏, 工具栏, 底部"
+draft = "machine"
+
 [msg.50ceac117c274f18]
 src = "First connection to “{name}”"
 tgt = "首次连接到“{name}”"
@@ -11617,6 +11628,11 @@ src = "nothing listens on port {port}"
 tgt = "端口 {port} 没有程序监听"
 draft = "machine"
 
+[msg.5c6e12213c15a3d9]
+src = "The snippet bar has {n} buttons already."
+tgt = "命令片段栏已有 {n} 个按钮。"
+draft = "machine"
+
 [msg.5c9d8931df5e3270]
 src = "via {name}"
 tgt = "经 {name}"
@@ -11817,6 +11833,11 @@ draft = "machine"
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "从 MobaXterm 导入…"
+draft = "machine"
+
+[msg.5eb8c72c703039e2]
+src = "A row of buttons above the status bar for the snippets you give one. A button puts its text into the terminal in front."
+tgt = "状态栏上方的一排按钮，用于您为其添加按钮的命令片段。点击按钮会把其文本插入前台终端。"
 draft = "machine"
 
 [msg.5ebe1ffbe39bc6c4]
@@ -14625,6 +14646,11 @@ draft = "machine"
 [msg.75b8990745797f8b]
 src = "{more} more: refine the filter"
 tgt = "还有 {more} 项：请缩小筛选范围"
+draft = "machine"
+
+[msg.75c63ee3c254ea14]
+src = "Save or close the snippet that is open in another window first."
+tgt = "请先保存或关闭在另一个窗口中打开的命令片段。"
 draft = "machine"
 
 [msg.75d5ca9b5824b53e]
@@ -17568,6 +17594,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "autocomplete complete completion autosuggestion history snippet"
 tgt = "自动补全 补全 建议 历史 命令片段"
+draft = "machine"
+
+[msg.8eb14a82be9b74d9]
+ctx = "snippets"
+src = "Snippet bar"
+tgt = "命令片段栏"
 draft = "machine"
 
 [msg.8ebc5dfa6ecf3387]
@@ -20756,6 +20788,11 @@ draft = "machine"
 [msg.a7a1851550cdb92a]
 src = "Your team has moved it: MyXterm asks before it connects."
 tgt = "您的团队已移动它：MyXterm 会在连接前询问。"
+draft = "machine"
+
+[msg.a7aa3c1f89b7f2ba]
+src = "More snippets"
+tgt = "更多命令片段"
 draft = "machine"
 
 [msg.a7abaef62c9dbd1f]
@@ -26168,6 +26205,11 @@ src = "Start directory"
 tgt = "起始目录"
 draft = "machine"
 
+[msg.d18163ea564d0bcf]
+src = "Button in the snippet bar"
+tgt = "在命令片段栏中显示按钮"
+draft = "machine"
+
 [msg.d1872f02362816a4]
 src = "environment variables: TERM is set with Terminal type on the Terminal page"
 tgt = "环境变量：TERM 由“终端”页的终端类型设置"
@@ -27333,6 +27375,11 @@ draft = "machine"
 ctx = "session field"
 src = "Proxy host"
 tgt = "代理主机"
+draft = "machine"
+
+[msg.da947fea8a49d9c5]
+src = "New snippet with a button"
+tgt = "新建带按钮的命令片段"
 draft = "machine"
 
 [msg.da9b46ce2713ac07]

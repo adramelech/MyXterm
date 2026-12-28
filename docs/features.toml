@@ -1560,8 +1560,9 @@ acceptance = '''
 2. Variables are asked for each time and the finished text is shown before it is used; values are not kept.
 3. Text that looks like a password is not saved without a warning.
 4. A snippets file that is damaged or from a newer version is never written over.
+5. The snippet bar (off at first, shown by the first tick) has a button for each snippet the user ticked. A button does what a double-click in the panel does, for the one terminal in front of its window only, also while that is in multi-input; buttons that don't fit are in a menu at the end; buttons and switch survive a restart.
 '''
-notes = "2026-12-25: crates/snippets (snippets.toml, variables) and the Snippets side of the panel under the session tree, its two sheets and the rows in the command box (apps/desktop/src/sidebar_snippets.rs, snippet_sheet.rs). Not done: macros (recorded keys), prompt detection, folders, snippets per session, several lines for Run on hosts. Tried on Windows 11, without Run on hosts; Linux not verified."
+notes = "2026-12-28: the snippet bar, apps/desktop/src/snippet_bar.rs. | 2026-12-25: crates/snippets (snippets.toml, variables) and the Snippets side of the panel under the session tree, its two sheets and the rows in the command box (apps/desktop/src/sidebar_snippets.rs, snippet_sheet.rs). Not done: macros (recorded keys), prompt detection, folders, snippets per session, several lines for Run on hosts. Tried on Windows 11, without Run on hosts; Linux not verified."
 
 [[feature]]
 id = "AUTO-002"

@@ -51,7 +51,8 @@ impl<'a> Console<'a> {
     }
 
     fn paste(&mut self, text: &str) {
-        self.term.update(self.cx, |t, cx| t.pasted(text, false, cx));
+        self.term
+            .update(self.cx, |t, cx| t.pasted(text, false, false, cx));
         settle(self.cx);
     }
 

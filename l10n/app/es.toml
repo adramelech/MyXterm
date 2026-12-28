@@ -1764,6 +1764,11 @@ src = "{path}: {before} when you opened it, {now} now"
 tgt = "{path}: {before} al abrirlo, {now} ahora"
 draft = "machine"
 
+[msg.0e1686d9fc209cf1]
+src = "A button puts a snippet into the terminal in front. A right-click changes it."
+tgt = "Un botón inserta un snippet en el terminal que está delante. Con clic derecho se modifica."
+draft = "machine"
+
 [msg.0e1facac884344eb]
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
 tgt = "Aún no hay una sesión guardada elegida para «+» (Configuración → Botón de nueva pestaña): elija un host"
@@ -10298,6 +10303,12 @@ src = "Sign in to the gateway as the same user as on the computer"
 tgt = "Iniciar sesión en la puerta de enlace con el mismo usuario que en el equipo"
 draft = "machine"
 
+[msg.5090d69620fd3919]
+ctx = "setting search words"
+src = "quick commands, command buttons, macro, toolbar, bottom"
+tgt = "comandos rápidos, botones de comandos, macro, barra de herramientas, abajo"
+draft = "machine"
+
 [msg.50ceac117c274f18]
 src = "First connection to “{name}”"
 tgt = "Primera conexión a «{name}»"
@@ -11859,6 +11870,11 @@ src = "nothing listens on port {port}"
 tgt = "nada escucha en el puerto {port}"
 draft = "machine"
 
+[msg.5c6e12213c15a3d9]
+src = "The snippet bar has {n} buttons already."
+tgt = "La barra de snippets ya tiene {n} botones."
+draft = "machine"
+
 [msg.5c9d8931df5e3270]
 src = "via {name}"
 tgt = "mediante {name}"
@@ -12061,6 +12077,11 @@ draft = "machine"
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "Importar desde MobaXterm…"
+draft = "machine"
+
+[msg.5eb8c72c703039e2]
+src = "A row of buttons above the status bar for the snippets you give one. A button puts its text into the terminal in front."
+tgt = "Una fila de botones sobre la barra de estado para los snippets a los que se les dé uno. Un botón inserta su texto en el terminal que está delante."
 draft = "machine"
 
 [msg.5ebe1ffbe39bc6c4]
@@ -14933,6 +14954,11 @@ draft = "machine"
 [msg.75b8990745797f8b]
 src = "{more} more: refine the filter"
 tgt = "{more} más: afine el filtro"
+draft = "machine"
+
+[msg.75c63ee3c254ea14]
+src = "Save or close the snippet that is open in another window first."
+tgt = "Guarde o cierre primero el snippet que está abierto en otra ventana."
 draft = "machine"
 
 [msg.75d5ca9b5824b53e]
@@ -17922,6 +17948,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "autocomplete complete completion autosuggestion history snippet"
 tgt = "autocompletar completar sugerencia historial snippet"
+draft = "machine"
+
+[msg.8eb14a82be9b74d9]
+ctx = "snippets"
+src = "Snippet bar"
+tgt = "Barra de snippets"
 draft = "machine"
 
 [msg.8ebc5dfa6ecf3387]
@@ -21170,6 +21202,11 @@ draft = "machine"
 [msg.a7a1851550cdb92a]
 src = "Your team has moved it: MyXterm asks before it connects."
 tgt = "Su equipo la ha llevado a otro destino: MyXterm pregunta antes de conectar."
+draft = "machine"
+
+[msg.a7aa3c1f89b7f2ba]
+src = "More snippets"
+tgt = "Más snippets"
 draft = "machine"
 
 [msg.a7abaef62c9dbd1f]
@@ -26696,6 +26733,11 @@ src = "Start directory"
 tgt = "Directorio inicial"
 draft = "machine"
 
+[msg.d18163ea564d0bcf]
+src = "Button in the snippet bar"
+tgt = "Botón en la barra de snippets"
+draft = "machine"
+
 [msg.d1872f02362816a4]
 src = "environment variables: TERM is set with Terminal type on the Terminal page"
 tgt = "variables de entorno: TERM se elige con el tipo de terminal en la página Terminal"
@@ -27887,6 +27929,11 @@ draft = "machine"
 ctx = "session field"
 src = "Proxy host"
 tgt = "Host del proxy"
+draft = "machine"
+
+[msg.da947fea8a49d9c5]
+src = "New snippet with a button"
+tgt = "Nuevo snippet con botón"
 draft = "machine"
 
 [msg.da9b46ce2713ac07]

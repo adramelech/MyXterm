@@ -293,6 +293,7 @@ actions!(
         ThemeHighContrast,
         ToggleCommandBar,
         ToggleCommandBarLabels,
+        ToggleSnippetBar,
         ShowCommandBar,
         ReconnectDropped,
         ReconnectAllDropped,

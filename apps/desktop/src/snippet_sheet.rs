@@ -24,6 +24,8 @@ pub enum SheetEvent {
         id: Option<String>,
         name: String,
         text: String,
+        /// It has a button in the snippet bar.
+        button: bool,
     },
     Remove(String),
     /// Filled in, for "Run command on hosts".
@@ -36,6 +38,23 @@ pub struct Target {
     pub view: WeakEntity<TerminalView>,
     pub label: String,
     pub prod: bool,
+    /// Not into the other panes of its multi-input group.
+    pub alone: bool,
+}
+
+impl Target {
+    /// Puts `text` there, by the way of a paste and without Enter.
+    pub fn insert(&self, text: &str, cx: &mut App) -> Result<(), &'static str> {
+        let put = |v: &mut TerminalView, cx: &mut Context<TerminalView>| {
+            if self.alone {
+                v.insert_here(text, cx)
+            } else {
+                v.insert_command(text, cx)
+            }
+        };
+        (self.view.update(cx, put))
+            .unwrap_or(Err(tr!("The terminal it was opened from is closed.")))
+    }
 }
 
 /// What the filled-in text is for.
@@ -59,6 +78,8 @@ enum Mode {
         opened: (String, String),
         /// Esc was pressed over changes once.
         leaving: bool,
+        /// "Button in the snippet bar".
+        button: bool,
     },
     Fill {
         snippet: Snippet,
@@ -71,6 +92,7 @@ pub struct SnippetSheet {
     mode: Mode,
     note: Option<String>,
     focus: FocusHandle,
+    button_focus: FocusHandle,
     scroll: ScrollHandle,
     subs: Vec<gpui::Subscription>,
 }
@@ -89,6 +111,7 @@ impl SnippetSheet {
             mode,
             note: None,
             focus: cx.focus_handle(),
+            button_focus: cx.focus_handle(),
             scroll: ScrollHandle::new(),
             subs: Vec::new(),
         }
@@ -99,6 +122,7 @@ impl SnippetSheet {
         id: Option<String>,
         name: &str,
         text: &str,
+        button: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> SnippetSheet {
@@ -118,6 +142,7 @@ impl SnippetSheet {
                 removing: false,
                 opened: (name.to_owned(), text.to_owned()),
                 leaving: false,
+                button,
             },
             cx,
         );
@@ -238,7 +263,10 @@ impl SnippetSheet {
                 return;
             }
         };
-        let Mode::Edit { id, warned, .. } = &mut self.mode else {
+        let Mode::Edit {
+            id, warned, button, ..
+        } = &mut self.mode
+        else {
             return;
         };
         let secret = text
@@ -254,8 +282,13 @@ impl SnippetSheet {
             cx.notify();
             return;
         }
-        let id = id.clone();
-        cx.emit(SheetEvent::Save { id, name, text });
+        let (id, button) = (id.clone(), *button);
+        cx.emit(SheetEvent::Save {
+            id,
+            name,
+            text,
+            button,
+        });
     }
 
     fn remove(&mut self, cx: &mut Context<Self>) {
@@ -294,17 +327,13 @@ impl SnippetSheet {
         };
         match to {
             Use::RunOn => cx.emit(SheetEvent::RunOn(text)),
-            Use::Insert(t) => {
-                let sent = (t.view.update(cx, |v, cx| v.insert_command(&text, cx)))
-                    .unwrap_or(Err(tr!("The terminal it was opened from is closed.")));
-                match sent {
-                    Ok(()) => cx.emit(SheetEvent::Inserted),
-                    Err(why) => {
-                        self.note = Some(why.into());
-                        cx.notify();
-                    }
+            Use::Insert(t) => match t.insert(&text, cx) {
+                Ok(()) => cx.emit(SheetEvent::Inserted),
+                Err(why) => {
+                    self.note = Some(why.into());
+                    cx.notify();
                 }
-            }
+            },
         }
     }
 
@@ -441,7 +470,13 @@ impl SnippetSheet {
     }
 
     fn edit_body(&self, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
-        let Mode::Edit { name, lines, .. } = &self.mode else {
+        let Mode::Edit {
+            name,
+            lines,
+            button,
+            ..
+        } = &self.mode
+        else {
             return Vec::new();
         };
         let many = lines.len() > 1;
@@ -513,6 +548,11 @@ impl SnippetSheet {
                 .text_color(c(color::TEXT_TERTIARY))
                 .child(tr!("Enter adds a line. {asked} is asked for each time, {filled} comes with a value filled in.", asked = "{{name}}", filled = "{{name=value}}"))
                 .into_any_element(),
+            tick("snippet-in-bar", &self.button_focus, *button, tr!("Button in the snippet bar"), |m| {
+                if let Mode::Edit { button, .. } = m {
+                    *button = !*button;
+                }
+            }, cx),
         ]
     }
 
@@ -598,6 +638,23 @@ impl SnippetSheet {
     pub fn filled_for_test(&self, cx: &App) -> String {
         self.filled(cx).expect("filling in")
     }
+}
+
+/// A box to tick in the editor.
+fn tick(
+    id: &'static str,
+    focus: &FocusHandle,
+    on: bool,
+    text: &'static str,
+    toggle: fn(&mut Mode),
+    cx: &mut Context<SnippetSheet>,
+) -> gpui::AnyElement {
+    let toggle = move |v: &mut SnippetSheet, _: &mut Context<SnippetSheet>| toggle(&mut v.mode);
+    let tick = crate::rdp_view::checkbox(id, focus, on, text.into(), toggle, cx);
+    div()
+        .debug_selector(move || id.into())
+        .child(tick)
+        .into_any_element()
 }
 
 impl gpui::Render for SnippetSheet {

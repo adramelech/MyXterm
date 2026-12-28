@@ -297,7 +297,7 @@ impl TerminalView {
                 .map(|p| p.to_str().and_then(|p| shell.word(p)))
                 .collect();
             match words {
-                Some(words) => self.paste_from(Some(words.join(" ")), mouse, cx),
+                Some(words) => self.paste_from(Some(words.join(" ")), mouse, false, cx),
                 None => {
                     let shown: Vec<String> =
                         paths.iter().map(|p| p.display().to_string()).collect();
@@ -644,7 +644,7 @@ impl TerminalView {
         match path.to_str().and_then(|p| shell.word(p)) {
             Some(word) => {
                 self.close_upload(cx);
-                self.paste_from(Some(word), false, cx);
+                self.paste_from(Some(word), false, false, cx);
             }
             None => u.step = Step::Offer(path.display().to_string(), Why::NoQuoting),
         }

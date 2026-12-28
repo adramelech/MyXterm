@@ -719,6 +719,7 @@ impl Workspace {
         Self::bind_actions(root, cx)
             .child(self.tab_bar(s, window, cx))
             .child(self.with_dock(s, content, window, cx))
+            .children(self.snippet_bar_row(s, window, cx))
             .child(self.status_bar(window, cx))
             .children(edges)
             .when_some(self.history_sheet_in(win), |d, h| d.child(h))
