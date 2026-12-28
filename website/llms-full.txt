@@ -611,7 +611,7 @@ URL: https://myxterm.org/docs/features
 
 Docs menu
 
-Sources: [docs/PROJECT_STATUS.md](https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md) (generated numbers) and [docs/features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) (every feature, with acceptance criteria), rendered at commit `c4cb1774`. The repository can be more current than this page.
+Sources: [docs/PROJECT_STATUS.md](https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md) (generated numbers) and [docs/features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) (every feature, with acceptance criteria), rendered at commit `a823ae55`. The repository can be more current than this page.
 
 MyXterm tracks every feature with acceptance criteria, and this page has the state of each one by ID. For a tour in plain words, read [what MyXterm can do](https://myxterm.org/features). The numbers are counted from `features.toml` each time the site is built; the feature tables further down are a snapshot at the commit above.
 

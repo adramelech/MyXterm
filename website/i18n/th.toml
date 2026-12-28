@@ -17143,11 +17143,11 @@ fact = true
 src = "Feature status by ID"
 tgt = "สถานะฟีเจอร์ตาม ID"
 
-[segments.6d10fec64d44]
+[segments.cb3fb319904e]
 pages = ["docs/features"]
 fact = true
-src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">c4cb1774</code>. The repository can be more current than this page.'''
-tgt = '''แหล่งข้อมูล: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (ตัวเลขที่สร้างขึ้น) และ <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (ทุกฟีเจอร์พร้อมเกณฑ์การยอมรับ) เรนเดอร์ ณ คอมมิต <code class="features-commit">c4cb1774</code> ที่เก็บโค้ดอาจมีข้อมูลที่ใหม่กว่าหน้านี้'''
+src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">a823ae55</code>. The repository can be more current than this page.'''
+tgt = '''แหล่งข้อมูล: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (ตัวเลขที่สร้างขึ้น) และ <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (ทุกฟีเจอร์พร้อมเกณฑ์การยอมรับ) เรนเดอร์ ณ คอมมิต <code class="features-commit">a823ae55</code> ที่เก็บโค้ดอาจมีข้อมูลที่ใหม่กว่าหน้านี้'''
 
 [segments.b1e9514e0b9b]
 pages = ["docs/features"]
@@ -18961,11 +18961,11 @@ fact = true
 src = "WinRM / PowerShell remoting sessions"
 tgt = "เซสชัน WinRM / PowerShell remoting"
 
-[segments.4c1326985a7f]
+[segments.acc8281b9e9f]
 pages = ["docs/features"]
 fact = true
-src = '''release <span class="muted small">(2: 2 planned)</span>'''
-tgt = '''การเผยแพร่ <span class="muted small">(2: วางแผนไว้ 2)</span>'''
+src = '''release <span class="muted small">(3: 1 partial, 2 planned)</span>'''
+tgt = '''การเผยแพร่ <span class="muted small">(3: ทำบางส่วน 1, วางแผนไว้ 2)</span>'''
 
 [segments.dcfae2462070]
 pages = ["docs/features"]
@@ -18996,6 +18996,18 @@ pages = ["docs/features"]
 fact = true
 src = "Public, reproducible benchmark suite and results page vs named tools (latency rig, vtebench, SFTP over RTT, 100-tab memory, 24 h soak)"
 tgt = "ชุดทดสอบประสิทธิภาพสาธารณะที่ทำซ้ำได้และหน้าผลลัพธ์เทียบกับเครื่องมือที่ระบุชื่อ (ชุดวัดความหน่วง vtebench SFTP ผ่าน RTT หน่วยความจำ 100 แท็บ ทดสอบต่อเนื่อง 24 ชม.)"
+
+[segments.b54473d6ef18]
+pages = ["docs/features"]
+fact = true
+src = "MAS-001"
+tgt = "MAS-001"
+
+[segments.baea5d4fb7b0]
+pages = ["docs/features"]
+fact = true
+src = "An edition for the Mac App Store"
+tgt = "รุ่นสำหรับ Mac App Store"
 
 [segments.be6a81f50132]
 pages = ["docs/features"]

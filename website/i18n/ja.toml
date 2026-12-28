@@ -17130,11 +17130,11 @@ fact = true
 src = "Feature status by ID"
 tgt = "ID 別の機能状況"
 
-[segments.6d10fec64d44]
+[segments.cb3fb319904e]
 pages = ["docs/features"]
 fact = true
-src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">c4cb1774</code>. The repository can be more current than this page.'''
-tgt = '''出典：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（生成された件数）および <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（受け入れ基準付きの全機能）。コミット <code class="features-commit">c4cb1774</code> 時点で生成しています。リポジトリの方が新しい場合があります。'''
+src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">a823ae55</code>. The repository can be more current than this page.'''
+tgt = '''出典：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（生成された件数）および <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（受け入れ基準付きの全機能）。コミット <code class="features-commit">a823ae55</code> 時点で生成しています。リポジトリの方が新しい場合があります。'''
 
 [segments.b1e9514e0b9b]
 pages = ["docs/features"]
@@ -18948,11 +18948,11 @@ fact = true
 src = "WinRM / PowerShell remoting sessions"
 tgt = "WinRM・PowerShell リモーティングセッション"
 
-[segments.4c1326985a7f]
+[segments.acc8281b9e9f]
 pages = ["docs/features"]
 fact = true
-src = '''release <span class="muted small">(2: 2 planned)</span>'''
-tgt = '''リリース <span class="muted small">（2 件：計画中 2）</span>'''
+src = '''release <span class="muted small">(3: 1 partial, 2 planned)</span>'''
+tgt = '''リリース <span class="muted small">（3 件：一部実装 1、計画中 2）</span>'''
 
 [segments.dcfae2462070]
 pages = ["docs/features"]
@@ -18983,6 +18983,18 @@ pages = ["docs/features"]
 fact = true
 src = "Public, reproducible benchmark suite and results page vs named tools (latency rig, vtebench, SFTP over RTT, 100-tab memory, 24 h soak)"
 tgt = "公開・再現可能なベンチマーク一式と特定ツールとの比較結果ページ（遅延測定環境、vtebench、RTT を変えた SFTP、100 タブのメモリ、24 時間の連続稼働）"
+
+[segments.b54473d6ef18]
+pages = ["docs/features"]
+fact = true
+src = "MAS-001"
+tgt = "MAS-001"
+
+[segments.baea5d4fb7b0]
+pages = ["docs/features"]
+fact = true
+src = "An edition for the Mac App Store"
+tgt = "Mac App Store 版"
 
 [segments.be6a81f50132]
 pages = ["docs/features"]

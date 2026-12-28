@@ -17107,11 +17107,11 @@ fact = true
 src = "Feature status by ID"
 tgt = "按 ID 查看功能状态"
 
-[segments.6d10fec64d44]
+[segments.cb3fb319904e]
 pages = ["docs/features"]
 fact = true
-src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">c4cb1774</code>. The repository can be more current than this page.'''
-tgt = '''来源：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（自动生成的数据）和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（每一项功能及其验收标准），渲染自提交 <code class="features-commit">c4cb1774</code>。代码仓库可能比本页更新。'''
+src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">a823ae55</code>. The repository can be more current than this page.'''
+tgt = '''来源：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（自动生成的数据）和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（每一项功能及其验收标准），渲染自提交 <code class="features-commit">a823ae55</code>。代码仓库可能比本页更新。'''
 
 [segments.b1e9514e0b9b]
 pages = ["docs/features"]
@@ -18925,11 +18925,11 @@ fact = true
 src = "WinRM / PowerShell remoting sessions"
 tgt = "WinRM / PowerShell 远程会话"
 
-[segments.4c1326985a7f]
+[segments.acc8281b9e9f]
 pages = ["docs/features"]
 fact = true
-src = '''release <span class="muted small">(2: 2 planned)</span>'''
-tgt = '''release <span class="muted small">（2：2 项计划中）</span>'''
+src = '''release <span class="muted small">(3: 1 partial, 2 planned)</span>'''
+tgt = '''release <span class="muted small">（3 项：1 项部分完成，2 项计划中）</span>'''
 
 [segments.dcfae2462070]
 pages = ["docs/features"]
@@ -18960,6 +18960,18 @@ pages = ["docs/features"]
 fact = true
 src = "Public, reproducible benchmark suite and results page vs named tools (latency rig, vtebench, SFTP over RTT, 100-tab memory, 24 h soak)"
 tgt = "公开、可复现的基准测试套件和结果页面，与指名的同类工具对比（延迟测试台、vtebench、不同 RTT 下的 SFTP、100 个标签页的内存占用、24 小时浸泡测试）"
+
+[segments.b54473d6ef18]
+pages = ["docs/features"]
+fact = true
+src = "MAS-001"
+tgt = "MAS-001"
+
+[segments.baea5d4fb7b0]
+pages = ["docs/features"]
+fact = true
+src = "An edition for the Mac App Store"
+tgt = "Mac App Store 版"
 
 [segments.be6a81f50132]
 pages = ["docs/features"]

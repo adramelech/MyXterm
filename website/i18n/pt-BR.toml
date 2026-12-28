@@ -17152,11 +17152,11 @@ fact = true
 src = "Feature status by ID"
 tgt = "Status dos recursos por ID"
 
-[segments.6d10fec64d44]
+[segments.cb3fb319904e]
 pages = ["docs/features"]
 fact = true
-src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">c4cb1774</code>. The repository can be more current than this page.'''
-tgt = '''Fontes: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (números gerados) e <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (cada recurso, com critérios de aceitação), gerado no commit <code class="features-commit">c4cb1774</code>. O repositório pode estar mais atualizado que esta página.'''
+src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">a823ae55</code>. The repository can be more current than this page.'''
+tgt = '''Fontes: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (números gerados) e <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (cada recurso, com critérios de aceitação), gerado no commit <code class="features-commit">a823ae55</code>. O repositório pode estar mais atualizado que esta página.'''
 
 [segments.b1e9514e0b9b]
 pages = ["docs/features"]
@@ -18970,11 +18970,11 @@ fact = true
 src = "WinRM / PowerShell remoting sessions"
 tgt = "Sessões remotas WinRM / PowerShell"
 
-[segments.4c1326985a7f]
+[segments.acc8281b9e9f]
 pages = ["docs/features"]
 fact = true
-src = '''release <span class="muted small">(2: 2 planned)</span>'''
-tgt = '''release <span class="muted small">(2: 2 planejados)</span>'''
+src = '''release <span class="muted small">(3: 1 partial, 2 planned)</span>'''
+tgt = '''release <span class="muted small">(3: 1 parcial, 2 planejados)</span>'''
 
 [segments.dcfae2462070]
 pages = ["docs/features"]
@@ -19005,6 +19005,18 @@ pages = ["docs/features"]
 fact = true
 src = "Public, reproducible benchmark suite and results page vs named tools (latency rig, vtebench, SFTP over RTT, 100-tab memory, 24 h soak)"
 tgt = "Suíte de benchmarks pública e reproduzível e página de resultados comparando com ferramentas nomeadas (bancada de latência, vtebench, SFTP com RTT, memória com 100 abas, teste de resistência de 24 h)"
+
+[segments.b54473d6ef18]
+pages = ["docs/features"]
+fact = true
+src = "MAS-001"
+tgt = "MAS-001"
+
+[segments.baea5d4fb7b0]
+pages = ["docs/features"]
+fact = true
+src = "An edition for the Mac App Store"
+tgt = "Uma edição para a Mac App Store"
 
 [segments.be6a81f50132]
 pages = ["docs/features"]
