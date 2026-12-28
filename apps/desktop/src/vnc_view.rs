@@ -2407,6 +2407,8 @@ impl VncView {
             return true;
         }
         if os_reserved(k) {
+            let out = self.keyboard.kept_here();
+            self.send(&out);
             return false;
         }
         // Text goes through the OS text-input system (see `replace_text_in_range`).

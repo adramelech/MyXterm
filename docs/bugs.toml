@@ -7018,3 +7018,16 @@ status = "open"
 # Root cause: every open tab took the environment of its saved session as it is now, also when the session leads to another
 # place since; pane_title reads the session's name now, and RdpView, VncView and WebTab take it in set_entry and rebind.
 notes = "PROD half: fixed 2026-12-28. A PROD session on host A edited to lead to host B without PROD took the guards off the tab that was still on A: paste, multi-input, the close question, deletes and the red strip. One rule now for all kinds (keeps_prod in tab_place.rs): where a tab isn't where its session leads, an edit only adds PROD; the tab takes the session's safety again when it connects to the session's place. At the same place an edit counts at once, both ways. Failing tests first, for files-only SSH, FTP, S3, SSH, Telnet (also through an SSH session), serial, Mosh, RDP, VNC and web. A split or a duplicate of such a tab is PROD like it. Name half: open. The identity strip shows the real address, and opening the session no longer goes to such a tab (BUG-314). FTP, S3 and files-only SSH tabs keep their old name. For the others it needs a decision: SYNC_FOLDER.md (M13) and the tests of RDP, VNC and sync say that the name follows at once, and a terminal tab doesn't keep the name it was opened under."
+
+[[bug]]
+id = "BUG-316"
+title = "macOS, RDP and VNC: Cmd+H, Cmd+M and Cmd+` open the Start menu of the remote Windows"
+source = "Hand test of APP-125 on macOS, 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: Cmd's press went to the remote as the Windows key; the letter stayed on this Mac, so the release that
+# followed was a lone press of the Windows key there.
+notes = "Seen by hand with Cmd+H in RDP, in a window and in full screen (2 of 2); the others follow from the same code. When a shortcut stays on this Mac, the remote's Windows key (Super in VNC) is let go at once, masked with Ctrl, and that Cmd counts for nothing more there until it is pressed again, unless a chord follows. RDP: the same for a Cmd that is held while the keyboard comes back (Cmd+Tab). VNC lets go of Super masked too when the keyboard leaves. Tests: a_shortcut_of_this_computer_is_no_lone_windows_key in crates/rdp and crates/vnc. The fix isn't tried by hand yet."

@@ -22,6 +22,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
+- macOS, RDP and VNC: ⌘H, ⌘M and ⌘` no longer open the Start menu of the remote Windows (BUG-316).
 - SSH accounts made only for files, where the server closes the terminal at once ("This service allows sftp connections only."): with MyXterm's own SSH engine such an account gave no files at all, and Reconnect only repeated it. The tab now says that the account seems to have no terminal and offers "Open files". After a normal `exit` nothing changes (BUG-313).
 - A session that was edited to lead to another place no longer opens the tab that is still at the old one. FTP, FTPS and S3 sessions showed the old server's files under the new name; mosh, web, VNC and Telnet sessions through an SSH session could go to their old tab too, and so did a single click in the session tree for every kind. Opening such a session now connects to the new place in a tab of its own, and the old files tab keeps its name (BUG-314).
 - A tab connected to a PROD host stays PROD when its session is edited to lead to another host that isn't PROD. Before, the edit took the PROD mark and its questions (paste, multi-input, delete, close) off the tab that was still on the PROD host. The tab follows its session again once it connects to the new host; a session that becomes PROD still marks its open tabs at once (BUG-315).

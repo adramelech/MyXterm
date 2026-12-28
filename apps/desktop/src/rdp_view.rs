@@ -1927,6 +1927,8 @@ impl RdpView {
             return true;
         }
         if os_reserved(k) {
+            let out = self.keyboard.kept_here();
+            self.send(&out);
             return false;
         }
         // Text goes through the OS text-input system: it knows the real characters, GPUI's keystroke may not
@@ -2690,6 +2692,9 @@ impl RdpView {
             self.captured = true;
             self.withdraw_after_copy = false;
             self.keyboard.begin_capture();
+            if cfg!(target_os = "macos") && window.modifiers().platform {
+                let _ = self.keyboard.kept_here(); // Cmd+Tab brought you here: that Cmd isn't the remote's.
+            }
             // The remote starts from what is held now (BUG-118).
             let out = self.keyboard.modifiers_changed(mods(&window.modifiers()));
             self.send(&out);
