@@ -13,6 +13,18 @@ use myxterm_sessions::workspaces::{SavedPane, SavedTab};
 pub(super) struct Carrier {
     pub pane: gpui::WeakEntity<TerminalView>,
     pub session: Option<String>,
+    /// What the workspace hears from the pane, for as long as the tab is there.
+    _events: gpui::Subscription,
+}
+
+impl Carrier {
+    /// Whether session `e` leads to where this connection is.
+    fn leads_there(&self, e: &Entry, cx: &App) -> bool {
+        (self.pane.upgrade()).is_none_or(|p| match p.read(cx).identity() {
+            Identity::Ssh(t) => still_leads_to(e, t),
+            _ => false,
+        })
+    }
 }
 
 impl Workspace {
@@ -27,7 +39,7 @@ impl Workspace {
         if e.kind != Kind::Ssh {
             return;
         }
-        if let Some(i) = self.ssh_files_tab_of(&e.id) {
+        if let Some(i) = self.ssh_files_tab_of(e, cx) {
             self.activate(i, window, cx);
             let pane = match self.tabs.get(i) {
                 Some(Tab::Commander(v)) => v.read(cx).carrier().cloned(),
@@ -126,11 +138,27 @@ impl Workspace {
             .is_some_and(|e| e.kind == Kind::Ssh || e.opens_files())
     }
 
-    pub(super) fn ssh_files_tab_of(&self, id: &str) -> Option<usize> {
+    /// The files-only tab of session `e`. One that is still where the session led before it was edited isn't: that is
+    /// another machine (GHSA-46cm-f6wh-mw2h, review R1 B1).
+    pub(super) fn ssh_files_tab_of(&self, e: &Entry, cx: &App) -> Option<usize> {
         self.tabs.iter().position(|t| {
             matches!(t, Tab::Commander(v) if (self.ssh_files.get(&v.entity_id()))
-                .is_some_and(|c| c.session.as_deref() == Some(id)))
+                .is_some_and(|c| c.session.as_deref() == Some(e.id.as_str()) && c.leads_there(e, cx)))
         })
+    }
+
+    /// Whether `v` is the tab of files-only session `id`, and still where the session leads.
+    pub(super) fn shows_files_of(&self, v: &Entity<CommanderView>, id: &str, cx: &App) -> bool {
+        self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id)
+            && match (self.ssh_files.get(&v.entity_id()), self.entry_by_id(id)) {
+                (Some(c), Some(e)) => c.leads_there(e, cx),
+                _ => true,
+            }
+    }
+
+    /// Whether `view` is the connection of a files-only tab that is elsewhere than session `e` leads now.
+    pub(super) fn ssh_files_moved(&self, view: gpui::EntityId, e: &Entry, cx: &App) -> bool {
+        (self.ssh_files.values()).any(|c| c.pane.entity_id() == view && !c.leads_there(e, cx))
     }
 
     /// The files-only tab that holds `pane`.
@@ -207,7 +235,7 @@ impl Workspace {
         target.can_carry_files()?;
         let (pane, link) = (self.ssh_view(target.clone(), session.as_deref(), None, cx))
             .map_err(|e| e.to_string())?;
-        self.wire_carrier(&pane, session.as_deref(), cx);
+        let events = self.wire_carrier(&pane, session.as_deref(), cx);
         let env = self.session_env(session.as_deref());
         // Who signs in may be known only from the saved login.
         let target = match pane.read(cx).identity() {
@@ -226,6 +254,7 @@ impl Workspace {
         let carrier = Carrier {
             pane: pane.downgrade(),
             session: session.clone(),
+            _events: events,
         };
         self.ssh_files.insert(key, carrier);
         if let Some(id) = &session {
@@ -257,7 +286,7 @@ impl Workspace {
         pane: &Entity<TerminalView>,
         session: Option<&str>,
         cx: &mut Context<Self>,
-    ) {
+    ) -> gpui::Subscription {
         let sub = self.hub_subscribe(
             pane,
             cx,
@@ -310,7 +339,6 @@ impl Workspace {
                 | TerminalEvent::Command { .. } => {}
             },
         );
-        self._subs.push(sub);
         let prod = self.session_is_prod(session);
         let env = self.session_env(session);
         let (colours, options) = (self.session_colours(session), self.session_options(session));
@@ -320,6 +348,7 @@ impl Workspace {
             v.set_colours(colours, cx);
             v.set_options(options, cx);
         });
+        sub
     }
 
     /// The reconnect bar's Reconnect, asked for from elsewhere (PROD: it arms, and the window says so).
@@ -378,7 +407,10 @@ impl Workspace {
                 v.clone(),
                 pane,
                 bound.now(entry),
-                entry.map(|e| e.name.clone()),
+                // Its new name is the new place's: the tab keeps the one it was opened with.
+                entry
+                    .filter(|e| c.leads_there(e, cx))
+                    .map(|e| e.name.clone()),
                 self.session_colours(Some(id)),
                 self.session_options(Some(id)),
             ));

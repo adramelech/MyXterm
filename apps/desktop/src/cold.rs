@@ -1916,7 +1916,7 @@ mod tests {
         assert!(many.contains("cold::open_many_split("));
         assert!(many.contains("keys.iter().chain(&split.cold)"));
         assert!(
-            !many.contains("self.is_open(id)"),
+            !many.contains("self.is_open(id"),
             "a waiting tab is not already open"
         );
     }

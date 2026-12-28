@@ -14,16 +14,25 @@ Up to 1.0.1 MyXterm always asked for a terminal first, so with the built-in engi
 ## A. How a files-only tab is made
 
 The connection of a files-only tab belongs to a terminal pane (`TerminalView`) that the Commander tab holds and only that tab
-shows (`ssh_carrier.rs`: the "carrier"). While it signs in, and after its connection ended, the pane is in place of the remote
-file list; in between the list is there. The pane never shows a terminal, because nothing asks for one:
+shows (`ssh_carrier.rs`: the "carrier"). While it signs in, whenever it asks something, and after its connection ended, the pane
+is in place of the remote file list; in between the list is there. The pane never shows a terminal, because nothing asks for one:
 
 - **Built-in engine**: `stream_spec_files` signs in like `stream_spec_linked`, opens no session channel, and waits until the
   tab closes or the connection ends. The Files worker opens its `sftp` channel on that connection.
-- **System's OpenSSH**: `ssh -N -T` as a ControlMaster with a socket of its own; `RemoteCommand`, forwards, agent and X11 are
-  switched off on the command line whatever `~/.ssh/config` says. Files go over `ssh -s sftp` through the master, as today.
+- **System's OpenSSH**: `ssh -N -T` as a ControlMaster with a socket of its own; `RemoteCommand`, forwards, agent, X11, Kerberos
+  tickets, `Tunnel` and `LocalCommand` are switched off on the command line whatever `~/.ssh/config` says. Files go over
+  `ssh -s sftp` through the master, as today. `ForkAfterAuthentication=no` goes along to every `ssh` of the tab where it is known
+  (OpenSSH 8.7 and later, asked once with `ssh -V`): with `yes` in the config, ssh would outlive its tab. An older ssh ends at
+  an option it doesn't know, and has no such line in its config to switch off. `IgnoreUnknown` on the command line isn't used:
+  it replaces the person's own, and their config then stops at the first line that needed it.
   Without a private folder for the socket (Windows) this engine can't carry files, and the tab says to use the built-in one.
 - **SCP**: where there is no SFTP subsystem, the tab shows the same SCP form as the Files panel.
-- `Files::start_files_only` doesn't ask the server for its host name: that would be a command.
+- **No commands** (review R1 S1): `Files::start_files_only` runs no helper command beside the SFTP channel: no host name, no
+  checksum, no `tar` stream for many small files, no question for the terminal's or the temporary folder (`/tmp` is looked at over
+  SFTP). SCP needs a channel with the command `scp` for each file; nothing else is run there either. Files as root can't start.
+  The price: a copy over SFTP is checked by its **size**, and the transfer list says so with the reason ("size verified (no
+  checksum: no commands are run on a files-only connection)"); a download that was cut off starts from the beginning, because
+  its first part can't be compared; a folder of many small files goes file by file. SCP copies are still read back and compared.
 
 Why a pane: every question of an SSH sign-in is asked there today, for both engines. The host's key (new, changed, revoked),
 passwords, one-time codes, key passphrases, jump hosts, the proxy, the second press for PROD and the reconnect bar are the
@@ -33,6 +42,9 @@ Every files-only tab begins as a tab that isn't connected yet (`ColdTab`) and go
 about a new or moved address, "Ask for credentials on connect", the read of saved logins and the App Store edition's limits
 are therefore in front of it like in front of any other tab. `SshTarget::for_files` then takes the startup command, forwards,
 agent, X11 and container out of the target.
+
+A session that was edited and leads elsewhere now isn't open in the tab that is still at the old place (`leads_there`, the rule of a
+terminal's `shows_session`; review R1 B1): opening it makes a new tab, and the old one keeps its old name.
 
 A files-only tab always has a connection of its own; it isn't shared with a terminal tab of the same session. "Open files only"
 beside an open terminal signs in once more. (Files **over** the terminal's connection exist already: the Files panel and "Open in
@@ -46,6 +58,7 @@ Commander".)
 | | The cards of FTP/S3 (`crates/file-login`) | Its steps know passwords and TLS certificates, not SSH's host keys, jump hosts, prompts of the server and `ssh` in a terminal. A second SSH sign-in would be a second place for security faults |
 | One-time tabs aren't the session's tab: not saved in a workspace, not restored, not "already open" | Count them | A workspace would bring them back as terminals; and a click on the session has to open its terminal |
 | Opened in bulk, a files-only session waits for its Connect | Let it join the queue | The same as FTP and S3 today. The queue's rules for a failed sign-in look at terminal panes |
+| No helper commands | Keep them where the server allows commands | On a device the string would reach a command line that the person can't see, and "no terminal" is the promise. The alternative keeps checksums and `tar` on normal servers; there a terminal session with its Files panel has them |
 | No automatic reconnect | As for terminals | A lost connection stops transfers; the person decides when they go on. The reconnect bar is there |
 | Forwards, startup command, agent and X11 off | Keep the forwards | "Files only" would open ports nobody sees in a tab without a terminal |
 
@@ -73,7 +86,9 @@ keys and the agent answer it without the person.
 The button goes where the pane went. When the saved session was edited meanwhile and leads elsewhere, it opens nothing and says so.
 A typed address keeps its whole way (jump host, proxy), and no session is made.
 
-A server that closes the whole connection together with the shell gets no line: that can't be told from a refusal of the person.
+A server that closes the whole connection together with the shell usually gets no line: that can't be told from a refusal of the
+person. When its goodbye arrives a moment after the end of the shell, the line does come (it says "seems", and the button's
+sign-in then fails like the first one).
 "Open files only" and "Open as" are there for it.
 
 The system's OpenSSH doesn't tell MyXterm these facts apart, so there the line doesn't come. Its Files panel works as before.

@@ -6993,3 +6993,15 @@ severity = "medium"
 status = "fixed"
 # Root cause: every SSH tab asked for a PTY and a shell first, and the tab's connection lives as long as its shell.
 notes = "ForceCommand internal-sftp, nologin. A normal exit still ends the connection. A shell that the server ends within 5 seconds, untouched, or refuses gets a note with \"Open files\", which opens a files-only tab (SFTP-110). Not with the system's OpenSSH: its Files panel works there when opened by hand. Tests: an_account_without_a_terminal_is_offered_its_files; a_normal_end_offers_nothing; only_an_untouched_login_shell_that_ends_at_once; an_account_without_a_terminal_opens_its_files_from_the_note; a_typed_address_without_a_terminal_opens_its_files."
+
+[[bug]]
+id = "BUG-314"
+title = "FTP and S3: a session edited to lead to another server opens the tab that still shows the old server's files"
+source = "Independent review of SFTP-110 (docs/reviews/files/SSH_FILES_ONLY_R1.md, B1), 2026-12-28"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "unverified"
+severity = "medium"
+status = "open"
+# Root cause: files_tab_of (ftp_open.rs) finds the tab by the session's id only.
+notes = "Found by reading the code, not tried. While the tab is connected, its name and environment follow the edited session at once and its connection only from the next one on, so the files of the old server stand under the session's new name. The address in the header is still the old one. SSH sessions that open files only don't do this (Carrier::leads_there): the same rule is missing for FTP, FTPS and S3 tabs."

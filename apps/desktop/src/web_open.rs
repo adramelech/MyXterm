@@ -36,7 +36,7 @@ impl Workspace {
         // Web tabs open in the main window (issue #342).
         let first = self.strip_range(MAIN_STRIP).end;
         for r in go {
-            if !self.is_open(&r.id)
+            if !self.is_open(&r.id, cx)
                 && let Some(e) = self.entry_by_id(&r.id).cloned()
             {
                 self.web_tab_at_end(&e, window, cx);

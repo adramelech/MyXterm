@@ -3017,6 +3017,14 @@ impl TerminalView {
         self.drop_for_test(cx);
     }
 
+    /// Tests: a question of the sign-in comes up in the pane now.
+    #[cfg(test)]
+    pub(crate) fn ask_for_test(&mut self, card: myxterm_sshterm::Card, cx: &mut Context<Self>) {
+        let auth = self.auth.clone().expect("an SSH pane");
+        auth.update(cx, |a, cx| a.ask_for_test(card, cx));
+        cx.notify();
+    }
+
     /// Tests: the connection drops as it does when the transport fails ("Connection lost"), without a real one.
     #[cfg(test)]
     pub(crate) fn drop_for_test(&mut self, cx: &mut Context<Self>) {

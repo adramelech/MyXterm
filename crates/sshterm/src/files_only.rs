@@ -1,6 +1,7 @@
 //! A connection for files only (SFTP-110): the same connect as a terminal tab's (host keys, sign-in, jump hosts, proxy,
 //! one-time codes, all through the same broker), but no PTY, no shell, no remote command, no X11 and no port forwards.
-//! Files opens its own `sftp` channel over the tab's [`EngineLink`].
+//! Files opens its own `sftp` channel over the tab's [`EngineLink`] and runs no helper command beside it (checksums, `tar`,
+//! folder questions); where the server has no SFTP it runs `scp`, for one file at a time. Files as root can't start here.
 //!
 //! The stream carries no bytes: it lasts as long as the connection, so the pane that holds it shows the sign-in, learns
 //! how the connection ended and reconnects as a terminal's pane does. What is typed into it goes nowhere.
@@ -58,7 +59,7 @@ pub fn stream_spec_files(target: &Target, broker: Arc<UiBroker>, link: EngineLin
                 rt.handle().clone(),
                 Arc::new(AtomicUsize::new(0)), // no shell rides on it
                 withheld,
-                Some(broker),
+                None, // sudo would be a command
                 rec,
             );
             let (close_tx, close) = watch::channel(false);

@@ -1454,20 +1454,25 @@ fn moved_from(e: &Entry, target: &SshTarget) -> bool {
         || !crate::reconnect::same_destination(&Identity::Ssh(now), &Identity::Ssh(target.clone()))
 }
 
+/// Whether saved session `e` still leads to where the open tab of `target` is.
+fn still_leads_to(e: &Entry, target: &SshTarget) -> bool {
+    // A session without a user name takes its login's (`target_of`), else this computer's.
+    if e.user.is_none() && !login_names_user(e) {
+        let named = Entry {
+            user: target.user.clone(),
+            ..e.clone()
+        };
+        return !moved_from(&named, target);
+    }
+    !moved_from(e, target)
+}
+
 /// Whether pane `p` is still what saved session `id` opens. A session edited to lead elsewhere isn't open in its old tab:
 /// that one is another machine (GHSA-46cm-f6wh-mw2h).
 fn shows_session(p: &Pane, id: &str, entry: Option<&Entry>, cx: &App) -> bool {
     p.is_session(id, cx)
         && match (p.view.read(cx).identity(), entry) {
-            // A session without a user name takes its login's (`target_of`), else this computer's.
-            (Identity::Ssh(t), Some(e)) if e.user.is_none() && !login_names_user(e) => {
-                let named = Entry {
-                    user: t.user.clone(),
-                    ..e.clone()
-                };
-                !moved_from(&named, t)
-            }
-            (Identity::Ssh(t), Some(e)) => !moved_from(e, t),
+            (Identity::Ssh(t), Some(e)) => still_leads_to(e, t),
             (at @ (Identity::Telnet { .. } | Identity::Serial { .. }), Some(e)) => {
                 crate::terminal_view::is_device_of(at, e)
             }
@@ -2214,7 +2219,7 @@ impl Workspace {
         if matches!(
             entry.kind,
             Kind::Web | Kind::Rdp | Kind::Vnc | Kind::Ftp | Kind::S3
-        ) && !self.is_open(&entry.id)
+        ) && !self.is_open(&entry.id, cx)
             && let Some(text) = self.sync_connecting(&entry.id, cx)
         {
             self.info = Some(text);
@@ -2385,11 +2390,7 @@ impl Workspace {
                 Tab::Web(v) if self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
                     (false, None)
                 }
-                Tab::Commander(v)
-                    if self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id) =>
-                {
-                    (false, None)
-                }
+                Tab::Commander(v) if self.shows_files_of(v, id, cx) => (false, None),
                 Tab::Cold(c) if c.has_session(id) => (true, None),
                 _ => continue,
             };
@@ -6604,6 +6605,7 @@ impl Workspace {
                 // Its files are open and it opens a terminal, or the other way round: that is another connection.
                 && !self.entry_by_id(id).is_some_and(|e| {
                     e.kind == Kind::Ssh && self.is_ssh_files(*view) != e.opens_files()
+                        || self.ssh_files_moved(*view, e, cx)
                 })
                 && !self.tabs.iter().any(
                     |t| matches!(t, Tab::Web(v) if v.entity_id() == *view && !v.read(cx).is_live()),
@@ -6611,8 +6613,17 @@ impl Workspace {
         })
     }
 
-    fn is_open(&self, id: &str) -> bool {
-        self.tabs.iter().any(|t| match t {
+    /// Whether opening session `id` is what one of the tabs shows already.
+    fn is_open(&self, id: &str, cx: &App) -> bool {
+        self.tabs.iter().any(|t| {
+            self.is_tab_of(t, id)
+                && !matches!(t, Tab::Commander(v) if !self.shows_files_of(v, id, cx))
+        })
+    }
+
+    /// Whether tab `t` was opened for session `id`, wherever the session leads by now.
+    fn is_tab_of(&self, t: &Tab, id: &str) -> bool {
+        match t {
             Tab::Terminal(tt) => tt.panes.iter().any(|p| p.session.as_deref() == Some(id)),
             Tab::Rdp(v) => self.rdp_session_is(v, id),
             Tab::Vnc(v) => self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id),
@@ -6620,7 +6631,7 @@ impl Workspace {
             Tab::Commander(v) => self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id),
             Tab::Cold(t) => t.has_session(id),
             _ => false,
-        })
+        }
     }
 
     /// Where saved session `id` is open, for Open all: a live tab wins over one whose panes of it have ended, which
@@ -6659,11 +6670,7 @@ impl Workspace {
                 Tab::Web(v) if self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
                     return AlreadyOpen::Live;
                 }
-                Tab::Commander(v)
-                    if self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id) =>
-                {
-                    return AlreadyOpen::Live;
-                }
+                Tab::Commander(v) if self.shows_files_of(v, id, cx) => return AlreadyOpen::Live,
                 Tab::Cold(c) if cold.is_none() && c.has_session(id) => cold = Some(c.uid),
                 _ => {}
             }
@@ -9973,7 +9980,7 @@ impl Workspace {
         width: f32,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
-        let open = self.is_open(&e.id);
+        let open = self.is_open(&e.id, cx);
         let selected = self.selected.as_deref() == Some(e.id.as_str());
         let light = theme::theme() == theme::Theme::Light;
         let entry = e.clone();
@@ -10858,7 +10865,7 @@ impl Workspace {
             .into_iter()
             .map(|(i, e)| {
                 let selected = self.selected.as_deref() == Some(e.id.as_str());
-                let open = self.is_open(&e.id);
+                let open = self.is_open(&e.id, cx);
                 let (glyph, mark) = crate::session_icons::row_glyph(&e);
                 let (e1, id2, id3) = (e.clone(), e.id.clone(), e.id.clone());
                 focusable_flat(div().id(("home-row", i)))
@@ -13938,7 +13945,7 @@ impl Workspace {
                     }
                     PaletteItem::Host(id) => match self.entry_by_id(id) {
                         Some(e) => {
-                            open = self.is_open(id);
+                            open = self.is_open(id, cx);
                             // Issue #343: the session's own icon; its protocol stays in the detail (B-M1).
                             let (glyph, mark) = crate::session_icons::row_glyph(e);
                             (
@@ -17437,10 +17444,10 @@ mod middle_click_ui_tests {
         // The Hosts list.
         middle_click(cx, "home-row-0");
         assert_eq!(terminals(&ws, cx), 1, "the list row opened a tab");
-        let (active_is_new, open) = ws.read_with(cx, |ws, _| {
+        let (active_is_new, open) = ws.read_with(cx, |ws, cx| {
             (
                 ws.active_of(MAIN_STRIP) == ws.tabs.len() - 1,
-                ws.is_open(&id),
+                ws.is_open(&id, cx),
             )
         });
         assert!(

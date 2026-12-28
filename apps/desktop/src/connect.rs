@@ -258,6 +258,11 @@ impl SshTarget {
         if let Some(o) = self.env_option() {
             args.extend(["-o".to_string(), o]);
         }
+        // SFTP-110: with it on in the ssh config, ssh goes to the background and outlives its tab, and `-O` refuses to
+        // work. So it is off for whatever is run for these files.
+        if self.files.is_some() && ssh_can_fork_by_config() {
+            args.extend(["-o".to_string(), NO_FORK.to_string()]);
+        }
         args
     }
 
@@ -476,6 +481,10 @@ impl SshTarget {
                 CLEAR_FORWARDS,
                 "ForwardAgent=no",
                 "ForwardX11=no",
+                // Nothing of this computer goes to the server, no network device, and no program runs here for it.
+                "GSSAPIDelegateCredentials=no",
+                "Tunnel=no",
+                "PermitLocalCommand=no",
                 "ControlMaster=yes",
                 "ControlPersist=no",
             ] {
@@ -591,6 +600,42 @@ impl SshTarget {
             label: self.label(),
         })
     }
+}
+
+/// OpenSSH's `ForkAfterAuthentication` (`ssh -f` from the config).
+const NO_FORK: &str = "ForkAfterAuthentication=no";
+
+/// Whether the system's ssh knows [`NO_FORK`]. It must not be told otherwise: an option it doesn't know ends it, and
+/// `IgnoreUnknown` on the command line would replace the one in the person's own config. Read once (`ssh -V`, some
+/// milliseconds), when the first files-only connection of the system engine is made.
+fn ssh_can_fork_by_config() -> bool {
+    static KNOWS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *KNOWS.get_or_init(|| {
+        use myxterm_spawn_lock::RunElsewhere as _;
+        let program = crate::platform::ssh_program();
+        // Windows' ssh carries no files-only connection ([`SshTarget::can_carry_files`]).
+        if cfg!(windows) || program.is_empty() {
+            return false;
+        }
+        // It prints it on stderr.
+        std::process::Command::new(program)
+            .arg("-V")
+            .stdin(std::process::Stdio::null())
+            .output_elsewhere()
+            .is_ok_and(|o| knows_no_fork(&String::from_utf8_lossy(&o.stderr)))
+    })
+}
+
+/// Whether the ssh whose `-V` says `text` is OpenSSH 8.7 or newer, the first with the option.
+fn knows_no_fork(text: &str) -> bool {
+    let Some(rest) = text.trim_start().strip_prefix("OpenSSH_") else {
+        return false;
+    };
+    let mut n = rest
+        .trim_start_matches(|c: char| !c.is_ascii_digit())
+        .split(|c: char| !c.is_ascii_digit())
+        .map(|n| n.parse::<u32>().unwrap_or(0));
+    (n.next().unwrap_or(0), n.next().unwrap_or(0)) >= (8, 7)
 }
 
 /// `XAUTHORITY` for the ssh child when this process has none: `~/.Xauthority` in the real home.
@@ -1614,6 +1659,23 @@ mod tests {
         assert!(args[n - 1].ends_with("db1"));
     }
 
+    /// An unknown option on the command line ends ssh, and an older one can't be told to fork by its config.
+    #[test]
+    fn fork_after_authentication_is_known_since_openssh_8_7() {
+        for (text, knows) in [
+            ("OpenSSH_10.3p1, LibreSSL 3.3.6", true),
+            ("OpenSSH_9.6p1 Ubuntu-3ubuntu13.5, OpenSSL 3.0.13", true),
+            ("OpenSSH_8.7p1, OpenSSL 3.0.7", true),
+            ("OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2", true),
+            ("OpenSSH_8.6p1, LibreSSL 2.8.3", false),
+            ("OpenSSH_7.4p1, OpenSSL 1.0.2k-fips", false),
+            ("Sun_SSH_1.1.5", false),
+            ("", false),
+        ] {
+            assert_eq!(knows_no_fork(text), knows, "{text}");
+        }
+    }
+
     /// SFTP-110: files only is the same way to the same host, with nothing a terminal would do there.
     #[test]
     fn for_files_keeps_the_way_and_drops_the_terminal() {
@@ -1657,11 +1719,22 @@ mod tests {
             "ClearAllForwardings=yes",
             "ForwardAgent=no",
             "ForwardX11=no",
+            "GSSAPIDelegateCredentials=no",
+            "Tunnel=no",
+            "PermitLocalCommand=no",
             "ControlMaster=yes",
             "ControlPersist=no",
         ] {
             assert!(has(a), "{a}: {args:?}");
         }
+        // For the client of the files and for `-O` too; and only where ssh knows the option, or it wouldn't start.
+        let knows = ssh_can_fork_by_config();
+        let client = f.files_remote().expect("a client").options;
+        let exit = f.control_exit_args().expect("a socket");
+        for a in [&args, &client, &exit] {
+            assert_eq!(a.iter().any(|x| x == NO_FORK), knows, "{a:?}");
+        }
+        assert!(!t.command().args.iter().any(|x| x == NO_FORK));
         assert!(
             !args
                 .iter()
@@ -2288,6 +2361,11 @@ mod tests {
     /// Runs `ssh -G` (no connection) with the arguments MyXterm builds and returns the effective config, or `None`
     /// where no ssh client is installed.
     fn ssh_g(args: &[String]) -> Option<String> {
+        ssh_g_with("/dev/null", args)
+    }
+
+    /// [`ssh_g`] for a person whose ssh config is `config`.
+    fn ssh_g_with(config: &str, args: &[String]) -> Option<String> {
         let ssh = [
             "/usr/bin/ssh",
             "/opt/homebrew/bin/ssh",
@@ -2296,7 +2374,7 @@ mod tests {
         .into_iter()
         .find(|p| std::path::Path::new(p).exists())?;
         let out = std::process::Command::new(ssh)
-            .args(["-G", "-F", "/dev/null"])
+            .args(["-G", "-F", config])
             .args(args)
             .output()
             .ok()?;
@@ -2306,6 +2384,55 @@ mod tests {
             String::from_utf8_lossy(&out.stderr)
         );
         Some(String::from_utf8_lossy(&out.stdout).to_string())
+    }
+
+    /// SFTP-110, review R1 S2: what the person's ssh config says about every host neither gives a files-only connection
+    /// more than its files nor lets ssh outlive its tab, and an `IgnoreUnknown` in it still counts.
+    #[test]
+    #[cfg_attr(
+        any(windows, feature = "mac-app-store"),
+        ignore = "the system's ssh, which carries no files-only connection here"
+    )]
+    fn the_ssh_config_changes_nothing_on_a_files_only_connection() {
+        if !ssh_can_fork_by_config() {
+            eprintln!("SKIPPED, nothing was tested: no OpenSSH 8.7 or later on this machine");
+            return;
+        }
+        let dir = tempfile::tempdir().expect("a folder");
+        let config = dir.path().join("config");
+        std::fs::write(
+            &config,
+            "IgnoreUnknown NotAnOption\nHost *\n NotAnOption yes\n ForkAfterAuthentication yes\n Tunnel yes\n \
+             PermitLocalCommand yes\n LocalCommand echo hi\n RemoteCommand reboot\n RequestTTY force\n \
+             LocalForward 8080 localhost:80\n ForwardAgent yes\n ForwardX11 yes\n ControlPersist yes\n",
+        )
+        .expect("written");
+        let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
+        e.ssh.engine = Some(myxterm_sessions::Engine::System);
+        let f = from_entry(&e).expect("valid").for_files();
+        let g = ssh_g_with(&config.display().to_string(), &f.command().args).expect("an ssh");
+        let has = |l: &str| g.lines().any(|x| x == l);
+        for l in [
+            "forkafterauthentication no",
+            "tunnel false",
+            "permitlocalcommand no",
+            "requesttty false",
+            "clearallforwardings yes",
+            "forwardagent no",
+            "forwardx11 no",
+            "controlmaster true",
+            "controlpersist no",
+            "sessiontype none",
+            "ignoreunknown NotAnOption",
+        ] {
+            assert!(has(l), "{l}: {g}");
+        }
+        assert!(!g.contains("reboot") && !g.contains("localforward"), "{g}");
+        let client = f.files_remote().expect("a client");
+        let mut args = client.options;
+        args.push(client.destination);
+        let g = ssh_g_with(&config.display().to_string(), &args).expect("an ssh");
+        assert!(g.lines().any(|x| x == "forkafterauthentication no"), "{g}");
     }
 
     /// R1 B1: OpenSSH drops a ProxyCommand once a jump host is set. The system engine refuses proxy + jump hosts, and

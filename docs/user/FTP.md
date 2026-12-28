@@ -40,6 +40,10 @@ server is never asked for a terminal.
   palette. This signs in on a connection of its own, also when the session's terminal is open.
 - The host's key, the password, one-time codes, jump hosts and the proxy are asked for and checked as for a terminal, in the
   right-hand panel. On PROD, Reconnect and closing the tab ask as they do there.
+- Nothing but the file transfer runs on the server, so a copy over SFTP is checked by its size, not by a checksum (the transfer
+  list says so), and a download that was cut off starts again from the beginning.
+- If you edit the session so that it leads to another host, a tab that is still open stays at the old one. Opening the session
+  makes a new tab.
 - The session's startup command, forwarded ports, agent and X11 forwarding aren't used in such a tab.
 - With the system's OpenSSH on Windows this isn't possible; use the built-in engine there (it is the default).
 

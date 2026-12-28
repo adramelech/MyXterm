@@ -6,7 +6,7 @@
 #[path = "../../ssh/tests/support/mod.rs"]
 mod support;
 
-use myxterm_files::{Event, Files, Verified};
+use myxterm_files::{Event, Files, Kept, Verified};
 use myxterm_ssh::{AgentSource, Answer, PromptKind, Secret};
 use myxterm_sshterm::{Ask, EngineLink, Hop, Reply, Request, Target, UiBroker};
 use myxterm_terminal::{Palette, Session, Size};
@@ -720,12 +720,19 @@ exec "$@"
 
 // ---- Files only (SFTP-110): a connection with no terminal ----
 
+/// `None`: this machine has no `sftp-server` to answer with, and the test shows nothing. Windows never has one: those tests
+/// are ignored there, so that they don't count as passed.
+fn sftp_or_skipped() -> Option<PathBuf> {
+    let found = sftp_server();
+    if found.is_none() {
+        eprintln!("SKIPPED, nothing was tested: no sftp-server on this machine");
+    }
+    found
+}
+
 /// A server account made for files: a shell or a command gets `no_shell`, `sftp` works.
 fn files_account(no_shell: support::NoShell) -> Option<TestServer> {
-    let Some(sftp) = sftp_server() else {
-        eprintln!("no sftp-server on this machine; skipped");
-        return None;
-    };
+    let sftp = sftp_or_skipped()?;
     Some(TestServer::start(
         3,
         ServerOpts {
@@ -786,6 +793,7 @@ fn files_only_on(link: &EngineLink) -> (Files, Receiver<Event>) {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "not verified on Windows: no sftp-server there")]
 fn files_only_asks_for_no_pty_and_no_shell() {
     for no_shell in [
         support::NoShell::Refused,
@@ -813,10 +821,129 @@ fn files_only_asks_for_no_pty_and_no_shell() {
         assert_eq!(server.count("subsystem:sftp"), 1);
         assert_eq!(server.count("auth:password:alice:ok"), 1);
         assert!(tab.link.is_up());
+        // Files as root would run sudo.
+        let press = myxterm_files::root::Press::by_a_person();
+        assert_eq!(
+            tab.link.root_login(press).err(),
+            Some(myxterm_sshterm::NoRoot::NotUp)
+        );
     }
 }
 
+/// Uploads a folder of many small files, asks for the terminal's and the temporary folder, and downloads `big` again after
+/// the connection of the first try was lost. What each of them says about the check comes back.
+fn work_on(
+    server: &TestServer,
+    start: fn(&EngineLink) -> (Files, Receiver<Event>),
+) -> Vec<Verified> {
+    const BIG: usize = 48 << 20;
+    let work = tempfile::tempdir().unwrap();
+    let at = work.path().canonicalize().unwrap();
+    for d in ["from", "to", "home"] {
+        std::fs::create_dir(at.join(d)).unwrap();
+    }
+    for i in 0..40 {
+        std::fs::write(at.join(format!("from/{i}.txt")), format!("number {i}")).unwrap();
+    }
+    std::fs::write(at.join("one.txt"), b"one").unwrap();
+    let big: Vec<u8> = (0..BIG).map(|i| (i / 4096) as u8 ^ i as u8).collect();
+    std::fs::write(at.join("big.bin"), &big).unwrap();
+    let path = |name: &str| at.join(name).display().to_string();
+    let kept = Arc::new(Kept::default());
+    let mut checks = Vec::new();
+
+    let tab = open_files_only(server);
+    let (files, rx) = start(&tab.link);
+    files.set_kept(kept.clone());
+    assert!(matches!(next(&rx), Event::Ready { .. }));
+    files.upload(at.join("from"), path("to"));
+    loop {
+        match next(&rx) {
+            Event::FolderDone { summary, .. } => {
+                assert_eq!((summary.files, summary.failed), (40, 0), "{summary:?}");
+                break;
+            }
+            Event::FolderProgress { .. } => {}
+            other => panic!("expected the folder, got {other:?}"),
+        }
+    }
+    assert_eq!(
+        std::fs::read(at.join("to/from/7.txt")).unwrap(),
+        b"number 7"
+    );
+    files.upload(at.join("one.txt"), path("to"));
+    match next(&rx) {
+        Event::TransferDone { verified, .. } => checks.push(verified),
+        other => panic!("expected the file, got {other:?}"),
+    }
+    files.probe_terminal_folder();
+    files.temp_folder();
+    for _ in 0..2 {
+        match next(&rx) {
+            Event::TempFolder(t) => assert!(t.is_some()),
+            Event::TermFolder(_) => {}
+            other => panic!("expected the folders, got {other:?}"),
+        }
+    }
+    files.download(path("big.bin"), at.join("home"));
+    loop {
+        match rx.recv_timeout(Duration::from_secs(20)).expect("in time") {
+            Event::TransferProgress { done, .. } if done > 0 => break,
+            Event::TransferDone { .. } => panic!("too fast to be cut off"),
+            _ => {}
+        }
+    }
+    tab.link.end("cut off");
+    drop(tab);
+    let failed = |e: &Event| matches!(e, Event::TransferFailed { .. });
+    while !failed(&next(&rx)) {}
+    assert!(!at.join("home/big.bin").exists());
+
+    let tab = open_files_only(server);
+    let (files, rx) = start(&tab.link);
+    files.set_kept(kept);
+    assert!(matches!(next(&rx), Event::Ready { .. }));
+    files.download(path("big.bin"), at.join("home"));
+    match next(&rx) {
+        Event::TransferDone { verified, .. } => checks.push(verified),
+        other => panic!("expected the file, got {other:?}"),
+    }
+    assert!(std::fs::read(at.join("home/big.bin")).unwrap() == big);
+    let left = std::fs::read_dir(at.join("home")).unwrap().count();
+    assert_eq!(left, 1, "nothing of the first try is left");
+    checks
+}
+
+/// Review R1 S1: no helper command either, on a server that would run them all. What can't be checked by a checksum then
+/// says so.
 #[test]
+#[cfg_attr(windows, ignore = "not verified on Windows: no sftp-server there")]
+fn files_only_runs_no_command_on_the_server() {
+    let Some(sftp) = sftp_or_skipped() else {
+        return;
+    };
+    let server = server(Some(sftp));
+    for v in work_on(&server, files_only_on) {
+        let Verified::Size {
+            checksum_unavailable: Some(why),
+        } = v
+        else {
+            panic!("only the size was checked, and it says {v:?}")
+        };
+        assert!(why.contains("files-only"), "{why}");
+    }
+    assert_eq!(asked_for_a_terminal(&server), Vec::<String>::new());
+    assert_eq!(server.count("subsystem:sftp"), 2);
+
+    // The same work as the Files panel of a terminal does it: this server does run the commands.
+    for v in work_on(&server, files_on) {
+        assert!(matches!(v, Verified::Sha256(_)), "{v:?}");
+    }
+    assert!(server.count("exec:") > 3, "{:?}", server.events());
+}
+
+#[test]
+#[cfg_attr(windows, ignore = "not verified on Windows: no sftp-server there")]
 fn closing_a_files_only_tab_ends_its_connection() {
     let Some(server) = files_account(support::NoShell::Refused) else {
         return;
@@ -831,6 +958,7 @@ fn closing_a_files_only_tab_ends_its_connection() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "not verified on Windows: no sftp-server there")]
 fn a_files_only_tab_says_when_its_connection_ends() {
     let Some(server) = files_account(support::NoShell::Refused) else {
         return;
@@ -846,6 +974,7 @@ fn a_files_only_tab_says_when_its_connection_ends() {
 
 /// No way around the host key check: the changed key stops the sign-in before a password is asked for.
 #[test]
+#[cfg_attr(windows, ignore = "not verified on Windows: no sftp-server there")]
 fn files_only_stops_at_a_changed_host_key() {
     let Some(server) = files_account(support::NoShell::Refused) else {
         return;
@@ -902,6 +1031,7 @@ fn terminal_tab(server: &TestServer, command: Option<&str>) -> (Tab, Arc<Mutex<V
 
 /// The shell is refused, or taken and ended with status 1: the tab ends as always, and offers the files once.
 #[test]
+#[cfg_attr(windows, ignore = "not verified on Windows: no sftp-server there")]
 fn an_account_without_a_terminal_is_offered_its_files() {
     for no_shell in [
         support::NoShell::Refused,
@@ -923,6 +1053,7 @@ fn an_account_without_a_terminal_is_offered_its_files() {
 
 /// `exit` in a normal session, and a session's startup command that ends at once: as before, no word about files.
 #[test]
+#[cfg_attr(windows, ignore = "not verified on Windows: no sftp-server there")]
 fn a_normal_end_offers_nothing() {
     let Some(server) = files_account(support::NoShell::AfterInput) else {
         return;

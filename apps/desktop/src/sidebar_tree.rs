@@ -1803,7 +1803,7 @@ impl Workspace {
                 self.tree.edit.as_ref().map(|e| &e.target),
                 Some(EditTarget::RenameSession(r)) if *r == id
             );
-        let open = id != "local" && self.is_open(&id);
+        let open = id != "local" && self.is_open(&id, cx);
         let key = self.key_at(i);
         let indent = row_x0(depth);
         let shift = if renaming { 0.0 } else { self.tree_shift() };
@@ -2717,7 +2717,7 @@ impl Workspace {
                     .is_some_and(myxterm_sessions::is_prod_env)
             })
             .count();
-        let open = ids.iter().filter(|id| self.is_open(id)).count();
+        let open = ids.iter().filter(|id| self.is_open(id, cx)).count();
         let n = ids.len();
         let one_folder = folders.len() == 1
             && ids.iter().all(|id| {
@@ -2833,7 +2833,7 @@ impl Workspace {
                 .filter(|e| {
                     sessions.contains(&e.id) || folders.iter().any(|f| e.folder.starts_with(f))
                 })
-                .filter(|e| self.is_open(&e.id))
+                .filter(|e| self.tabs.iter().any(|t| self.is_tab_of(t, &e.id)))
                 .cloned()
                 .collect();
             self.detached.extend(gone);

@@ -1191,9 +1191,9 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "both"
 source = "Test of accounts for files only, 2026-12-28 (BUG-313)"
-notes = "2026-12-28: \"Open as: Terminal / Files only\" in the editor of an SSH session (ssh.files_only, written only when set), \"Open files only\" once from the session menu and the palette. Both engines; the sign-in is the terminal pane's own, shown in the Commander's right side. Design: docs/design/SSH_FILES_ONLY.md. Tests: workspace::ssh_files::tests (in-process server), files_only_asks_for_no_pty_and_no_shell, files_only_stops_at_a_changed_host_key, for_files_keeps_the_way_and_drops_the_terminal. Not verified: Windows and Linux by hand; SCP mode in such a tab by hand; no independent review yet."
+notes = "2026-12-28: \"Open as: Terminal / Files only\" in the editor of an SSH session (ssh.files_only, written only when set), \"Open files only\" once from the session menu and the palette. Both engines; the sign-in is the terminal pane's own, shown in the Commander's right side. Design: docs/design/SSH_FILES_ONLY.md. Independent review R1 (docs/reviews/files/SSH_FILES_ONLY_R1.md): merge after fixes; its blocker (an edited session opened its old host's files) and three shoulds are fixed, a second look is open. Tests: workspace::ssh_files::tests (in-process server), files_only_asks_for_no_pty_and_no_shell, files_only_runs_no_command_on_the_server, a_files_only_connection_starts_a_cut_download_over, files_only_stops_at_a_changed_host_key, for_files_keeps_the_way_and_drops_the_terminal. Not verified on Windows: the tests need an sftp-server, which Windows hasn't, and are ignored there. Not verified either: Linux by hand, the system's OpenSSH engine end to end in the app, SCP mode in such a tab by hand."
 acceptance = '''
-1. A session set to Files only opens the Commander; the server gets no pty-req, shell or exec request. [all]
+1. A session set to Files only opens the Commander; the server gets no pty-req, shell or exec request (scp's own where there is no SFTP). [all]
 2. A changed host key stops it before any password is asked for. [all]
 3. On PROD, Reconnect takes two presses and closing the tab asks. [all]
 4. A sessions file without the setting loads unchanged and opens terminals. [all]

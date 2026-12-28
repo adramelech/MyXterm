@@ -1,7 +1,7 @@
 //! The remote side of a files-only SSH tab (SFTP-110). Its connection belongs to a terminal pane that the Commander holds:
 //! the pane is the place where the host's key is checked and every question of the sign-in is asked, for both engines,
-//! exactly as in a terminal tab. It is in place of the file list while it signs in and after its connection ended; the
-//! list is there in between. Nothing here connects: the workspace does (`ssh_files.rs`).
+//! exactly as in a terminal tab. It is in place of the file list while it signs in, whenever it asks something, and after
+//! its connection ended; the list is there in between. Nothing here connects: the workspace does (`ssh_files.rs`).
 
 use super::*;
 use crate::files_panel::FilesPanel;
@@ -10,7 +10,7 @@ use crate::terminal_view::{Identity, TerminalEvent};
 /// What is on the remote side.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Shown {
-    /// The pane: it signs in, or its connection ended.
+    /// The pane: it signs in, asks something, or its connection ended.
     Pane,
     List,
     /// Single files by path.
@@ -103,7 +103,8 @@ impl CommanderView {
 
     fn carrier_shown(&self, cx: &App) -> Shown {
         match &self.carrier {
-            Some(_) if !self.carrier_up(cx) => Shown::Pane,
+            // A question comes with the tab's badge: it is where it can be answered, whenever it comes.
+            Some(c) if !self.carrier_up(cx) || c.pane.read(cx).needs_attention(cx) => Shown::Pane,
             Some(c) if c.scp.is_some() && matches!(self.conn, Conn::Scp(_)) => Shown::Scp,
             _ => Shown::List,
         }
@@ -127,7 +128,7 @@ impl CommanderView {
     /// The files stop waiting for the system's ssh after a while. An answer given to it after that starts them again: no
     /// timer looks for it.
     fn look_again(&mut self, cx: &mut Context<Self>) {
-        if self.carrier_shown(cx) == Shown::Pane
+        if !self.carrier_up(cx)
             && self.carrier().is_some_and(|p| !p.read(cx).exited())
             && matches!(self.conn, Conn::Unavailable(_))
         {
