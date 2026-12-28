@@ -290,7 +290,8 @@ mod tests {
                 inside = l != "}";
                 continue;
             }
-            inside = test && l.starts_with("mod ") && l.ends_with('{');
+            let module = l.starts_with("mod ") || l.starts_with("pub(") && l.contains(") mod ");
+            inside = test && module && l.ends_with('{');
             // More attributes may stand between.
             test = l.starts_with("#[") && (test || l.starts_with("#[cfg(") && l.contains("test"));
             if !inside {

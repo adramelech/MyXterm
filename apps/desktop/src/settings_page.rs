@@ -1769,7 +1769,7 @@ impl Workspace {
             "ui_language" => return self.choose_language(&d.ui_language, cx),
             "command_bar_pinned" => self.bar_pinned = d.command_bar_pinned,
             "command_bar_labels" => self.bar_labels = d.command_bar_labels,
-            "files_auto_open" => self.files_auto = d.files_auto_open,
+            "files_auto_open" => self.set_files_auto(d.files_auto_open, cx),
             "files_edit_with" => self.reset_edit_with(&d.files_edit_with, cx),
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
@@ -2546,11 +2546,7 @@ impl Workspace {
                     self.files_auto,
                     locked.is_none(),
                     cx,
-                    |ws, _, cx| {
-                        ws.files_auto = !ws.files_auto;
-                        ws.save_settings();
-                        cx.notify();
-                    },
+                    |ws, _, cx| ws.set_files_auto(!ws.files_auto, cx),
                 )
                 .into_any_element(),
             "option_as_meta" => {
