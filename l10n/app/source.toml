@@ -27123,7 +27123,7 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 ctx = "text field menu"
 src = "Paste"
-files = ["apps/desktop/src/text_input.rs"]
+files = ["apps/desktop/src/secure_input.rs", "apps/desktop/src/text_input.rs"]
 
 [msg.dbc2f84b87b00d57]
 kind = "plain"

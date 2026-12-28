@@ -256,7 +256,7 @@ jobs:
     # and its size, in a job of its own so the main job stays inside its time (two more app builds pushed it past 60 min).
     name: ubuntu-24.04 (AI-agents feature)
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: GPUI Linux system dependencies
@@ -277,7 +277,9 @@ jobs:
           tool: cargo-nextest
       - name: App tests with the AI-agents feature
         run: cargo nextest run -p myxterm-desktop --features agents --locked --no-fail-fast
+      # Two release-like builds, over half an hour: on a pull request they made the job run out of time.
       - name: App size with and without the AI-agents feature (informational)
+        if: github.event_name != 'pull_request'
         run: |
           cargo build --profile fast -p myxterm-desktop --locked
           plain=$(wc -c < target/fast/myxterm)
