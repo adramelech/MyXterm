@@ -333,6 +333,10 @@ pub struct Settings {
     /// The Files panel's width in px, dragged by the user (SESS-136). Not set: the default, which follows the window.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files_width: Option<u16>,
+    /// The height in px of the transfers in the Files panel, dragged by the user (SFTP-114). Not set: as high as they need,
+    /// up to a limit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transfers_height: Option<u16>,
     /// The saved workspace that opens at start, instead of the last session's tabs (discussion #464). Its id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_workspace: Option<String>,
@@ -855,6 +859,7 @@ impl Default for Settings {
             sidebar_hidden: false,
             sidebar_width: None,
             files_width: None,
+            transfers_height: None,
             start_workspace: None,
             history_panel: false,
             history_panel_height: None,

@@ -137,6 +137,7 @@ mod term_picture;
 mod terminal_view;
 mod text_input;
 mod theme;
+mod transfers_pane;
 mod tunnels_view;
 mod updates;
 mod vault_io;
@@ -194,6 +195,8 @@ actions!(
         NarrowSidebar,
         WidenFiles,
         NarrowFiles,
+        TallerTransfers,
+        ShorterTransfers,
         SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,

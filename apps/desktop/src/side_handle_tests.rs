@@ -758,3 +758,6 @@ fn unsteady_child(cx: &mut TestAppContext) {
     let (open, width, ..) = state(&ws, cx);
     assert!(open && near(width, 340.0), "{open} {width:?}");
 }
+
+#[path = "transfers_tests.rs"]
+mod transfers;

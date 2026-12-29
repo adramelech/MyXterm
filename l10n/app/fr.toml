@@ -23601,6 +23601,11 @@ src = "Use the stored key?"
 tgt = "Utiliser la clé stockée ?"
 draft = "machine"
 
+[msg.bbc51e4adf03e021]
+src = "No transfers are shown here"
+tgt = "Aucun transfert n’est affiché ici"
+draft = "machine"
+
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -24836,6 +24841,11 @@ draft = "machine"
 [msg.c4ebba4a4fd92b54]
 src = "no Windows system folder"
 tgt = "aucun dossier système Windows"
+draft = "machine"
+
+[msg.c4edbb2b978c7648]
+src = "Taller transfer list"
+tgt = "Liste des transferts plus haute"
 draft = "machine"
 
 [msg.c4f0768790782cea]
@@ -28607,6 +28617,11 @@ draft = "machine"
 ctx = "list name"
 src = "Icon"
 tgt = "Icône"
+draft = "machine"
+
+[msg.e1ebd98783e29c8b]
+src = "Shorter transfer list"
+tgt = "Liste des transferts plus basse"
 draft = "machine"
 
 [msg.e1ec08ff3f978b55]
