@@ -341,6 +341,7 @@ fn xrdp_end_to_end() {
 /// `MYXTERM_RDP_PROBE_LEGACY=1`). Prefers NLA by default. Trusts the certificate for this run only, then: on an NLA
 /// sign-in it stops at the password request (nothing secret is ever sent); on TLS without NLA it answers with no
 /// password, waits for the server's own sign-in screen, writes it as a PPM and disconnects. Prints what happened.
+/// `MYXTERM_RDP_PROBE_PASSWORD_FILE` (a test account's, on a lab server) signs in for real instead.
 #[test]
 #[ignore = "manual: MYXTERM_RDP_PROBE=host:port"]
 fn probe_without_password() {
@@ -429,7 +430,13 @@ fn probe_without_password() {
         eprintln!("probe: no password request: {seen:?}");
         return;
     };
-    if nla {
+    // The lab: a whole sign-in, with the test account's password from a file (never on a command line).
+    let file = std::env::var("MYXTERM_RDP_PROBE_PASSWORD_FILE").ok();
+    let secret = file.as_ref().map(|f| {
+        let text = Zeroizing::new(std::fs::read_to_string(f).expect("the password file"));
+        Zeroizing::new(text.trim_end_matches(['\r', '\n']).to_string())
+    });
+    if nla && secret.is_none() {
         eprintln!(
             "probe: X.224 selected NLA, TLS verified, the helper asks for the NLA password: stopping here (no \
              password is sent by this probe)"
@@ -437,16 +444,17 @@ fn probe_without_password() {
         c.disconnect();
         return;
     }
-    eprintln!("probe: X.224 selected TLS without NLA, TLS verified; answering with no password");
+    let with = if secret.is_some() { "the" } else { "no" };
+    eprintln!("probe: TLS verified, NLA {nla}; answering with {with} password");
     c.send(&Command::Password {
         nonce,
-        secret: SecretText(Zeroizing::new(String::new())),
+        secret: SecretText(secret.unwrap_or_default()),
         blank: false,
     });
     let size = wait_for_frame(&c, &rx);
     // Let the sign-in screen finish drawing.
     let _ = wait(&c, &rx, 3, |u| matches!(u, Update::Exited(_)));
-    eprintln!("probe: connected without NLA, {}x{}", size.0, size.1);
+    eprintln!("probe: connected, {}x{}", size.0, size.1);
     if let Ok(path) = std::env::var("MYXTERM_RDP_PROBE_SHOT") {
         let ppm = c.with_framebuffer(|fb| {
             let mut out = format!("P6\n{} {}\n255\n", fb.width(), fb.height()).into_bytes();

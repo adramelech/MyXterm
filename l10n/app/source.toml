@@ -6191,6 +6191,11 @@ kind = "plain"
 src = "{n} ACTIVE"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.324d1104eab50f09]
+kind = "plain"
+src = "Session list"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.32621b7a85fae938]
 kind = "plain"
 src = "New from template: {name}"
@@ -8206,7 +8211,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.42cf3fccb3e5f9b3]
 kind = "plain"
 src = "Drag to resize · double-click for the default height"
-files = ["apps/desktop/src/sidebar_history.rs"]
+files = ["apps/desktop/src/sidebar_history.rs", "apps/desktop/src/transfers_pane.rs"]
 
 [msg.42d66aa02e45b39a]
 kind = "plain"
@@ -8240,6 +8245,11 @@ files = ["apps/desktop/src/cert_replace.rs", "apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "A monitor was disconnected: the desktop is in one window again."
 files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
+[msg.430f1ccd2788dd96]
+kind = "plain"
+src = "The server has no newer cipher than TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, as Windows Server 2012 R2. Its certificate was checked as always. A newer Windows on the server ends this."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.4319c13b7927ddb5]
 kind = "plain"
@@ -18247,6 +18257,12 @@ kind = "plain"
 src = "Select two or more sessions in the tree first"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.95278a91a5b821dc]
+kind = "plain"
+ctx = "setting search words"
+src = "sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.953c2c83a604894d]
 kind = "plain"
 ctx = "commander bar"
@@ -18329,6 +18345,12 @@ kind = "plain"
 ctx = "role in a team"
 src = "Owner"
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.95a794c8c65d29ba]
+kind = "plain"
+ctx = "session list"
+src = "Compact"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.95b5e910f9b2dbb3]
 kind = "plain"
@@ -23139,6 +23161,11 @@ kind = "safety"
 src = "Use the stored key?"
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.bbc51e4adf03e021]
+kind = "plain"
+src = "No transfers are shown here"
+files = ["apps/desktop/src/side_handle.rs"]
+
 [msg.bbd3d2e66e2440fb]
 kind = "button"
 ctx = "shared input ready strip"
@@ -24348,6 +24375,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "no Windows system folder"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.c4edbb2b978c7648]
+kind = "plain"
+src = "Taller transfer list"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.c4f0768790782cea]
 kind = "plain"
@@ -26502,6 +26534,11 @@ kind = "safety"
 src = "Closing stops {stops}."
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.d4d833de318ac2e9]
+kind = "plain"
+src = "Old cipher"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.d4dccb484039cdbe]
 kind = "safety"
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
@@ -28046,6 +28083,11 @@ ctx = "list name"
 src = "Icon"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sidebar_tree.rs"]
 
+[msg.e1ebd98783e29c8b]
+kind = "plain"
+src = "Shorter transfer list"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.e1ec08ff3f978b55]
 kind = "plain"
 src = "its tab was closed"
@@ -29140,6 +29182,12 @@ kind = "plain"
 src = "Grant ends at {time}"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.e9416139916f7d4d]
+kind = "plain"
+ctx = "session list"
+src = "Roomy"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.e954adca289908f1]
 kind = "safety"
 src = "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
@@ -30170,6 +30218,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Import from PuTTY…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.f1a60eee29a759f6]
+kind = "plain"
+src = "How close the rows in the sidebar are. Compact shows more sessions at once."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f1acda5e509e39cd]
 kind = "plain"

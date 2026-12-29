@@ -7059,6 +7059,17 @@ status = "fixed"
 notes = "The three dark schemes have deep red, blue and magenta as backgrounds now (Palette::fills): programs put light text on these; as text the colours stay as they were. Colours the user gave count for both. For every other pair, text on a background the program set moves towards white or black until it reaches 4.5:1 there (2.5:1 for dimmed text), no further. Left alone: text on the terminal's own background, pairs made only of fixed or program-set colours, equal colours and concealed text, block elements and Powerline separators. Also in the export with colours. Tests in crates/terminal/src/readable.rs and tests/readable.rs: all pairs of the sixteen colours in all five schemes. The screen of a real mc 4.8 on Rocky Linux, recorded and drawn in all five schemes, 2026-12-28. Not tried by hand in the program yet."
 
 [[bug]]
+id = "BUG-323"
+title = "RDP in a tab: Windows Server 2012 R2 and 2008 R2 close the connection during the TLS handshake"
+source = "A user's letter, 2026-12-28 (servers 2008 R2 SP1 and 2012 R2, os error 10054)"
+report_date = "2026-12-28"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+notes = "With the RSA certificate Windows makes for Remote Desktop, these systems share no TLS 1.2 cipher suite with rustls: ECDHE only with AES-CBC. The RDP engine and its RD Gateway client offer TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 as the last choice, on AWS-LC's constant-time code (crates/tls-old-windows). 2008 R2 also needs Microsoft's update KB3080079: without it its Remote Desktop has TLS 1.0 only. Reproduced and tried on Windows Server 2022 with the cipher list of 2012 R2; not on a real 2012 R2 or 2008 R2. Tests: crates/tls-old-windows, tlstrust a_server_that_ends_the_handshake_is_named_as_the_cause."
+
+[[bug]]
 id = "BUG-322"
 title = "Windows: a Mosh session is offered and saved, and only Connect says that it can't open there"
 source = "A reader on Pikabu, 2026-12-28; seen again in a hand test on Windows 11"

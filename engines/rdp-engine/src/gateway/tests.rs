@@ -1389,9 +1389,15 @@ fn a_handover_is_another_channel_in_the_same_tunnel() {
                 use tokio::io::AsyncReadExt as _;
                 assert_eq!(line.read(&mut [0; 8]).await.unwrap(), 0);
             }
-            follow_handover(Some(line), &leg(), &config, &handover())
-                .await
-                .map(drop)
+            follow_handover(
+                &mut Out::nowhere(),
+                Some(line),
+                &leg(),
+                &config,
+                &handover(),
+            )
+            .await
+            .map(drop)
         });
         assert!(ran.result.is_ok());
         assert!(asked.windows(19).any(|w| w == b"Cookie: msts=4242\r\n"));
@@ -1408,7 +1414,14 @@ fn a_handover_is_another_channel_in_the_same_tunnel() {
 #[test]
 fn a_handover_never_goes_beside_the_gateway() {
     let config = crate::connector_config(&request(1, None)).unwrap();
-    let r = runtime().block_on(follow_handover(None, &leg(), &config, &handover()));
+    let mut out = Out::nowhere();
+    let r = runtime().block_on(follow_handover(
+        &mut out,
+        None,
+        &leg(),
+        &config,
+        &handover(),
+    ));
     let (kind, _, text) = r.map(drop).unwrap_err();
     assert_eq!(kind, FailKind::Engine);
     assert!(text.contains("tunnel is gone"), "{text}");

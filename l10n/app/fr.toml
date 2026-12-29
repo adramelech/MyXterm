@@ -6337,6 +6337,11 @@ src = "{n} ACTIVE"
 tgt = "{n} ACTIF(S)"
 draft = "machine"
 
+[msg.324d1104eab50f09]
+src = "Session list"
+tgt = "Liste des sessions"
+draft = "machine"
+
 [msg.32621b7a85fae938]
 src = "New from template: {name}"
 tgt = "Nouveau depuis le modèle : {name}"
@@ -8425,6 +8430,11 @@ draft = "machine"
 [msg.430e757323a6dc7a]
 src = "A monitor was disconnected: the desktop is in one window again."
 tgt = "Un écran a été déconnecté : le bureau est de nouveau dans une seule fenêtre."
+draft = "machine"
+
+[msg.430f1ccd2788dd96]
+src = "The server has no newer cipher than TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, as Windows Server 2012 R2. Its certificate was checked as always. A newer Windows on the server ends this."
+tgt = "Le serveur n’a pas de chiffrement plus récent que TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, comme Windows Server 2012 R2. Son certificat a été vérifié comme toujours. Avec un Windows plus récent sur le serveur, cet avis disparaît."
 draft = "machine"
 
 [msg.4319c13b7927ddb5]
@@ -18611,6 +18621,12 @@ src = "Select two or more sessions in the tree first"
 tgt = "Sélectionnez d’abord deux sessions ou plus dans l’arborescence"
 draft = "machine"
 
+[msg.95278a91a5b821dc]
+ctx = "setting search words"
+src = "sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
+tgt = "barre latérale, arborescence, sessions, densité, espacement, dense, serré, hauteur de ligne, aéré, compact, roomy"
+draft = "machine"
+
 [msg.953c2c83a604894d]
 ctx = "commander bar"
 src = "Move"
@@ -18692,6 +18708,12 @@ draft = "machine"
 ctx = "role in a team"
 src = "Owner"
 tgt = "Propriétaire"
+draft = "machine"
+
+[msg.95a794c8c65d29ba]
+ctx = "session list"
+src = "Compact"
+tgt = "Compact"
 draft = "machine"
 
 [msg.95b5e910f9b2dbb3]
@@ -23601,6 +23623,11 @@ src = "Use the stored key?"
 tgt = "Utiliser la clé stockée ?"
 draft = "machine"
 
+[msg.bbc51e4adf03e021]
+src = "No transfers are shown here"
+tgt = "Aucun transfert n’est affiché ici"
+draft = "machine"
+
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -24836,6 +24863,11 @@ draft = "machine"
 [msg.c4ebba4a4fd92b54]
 src = "no Windows system folder"
 tgt = "aucun dossier système Windows"
+draft = "machine"
+
+[msg.c4edbb2b978c7648]
+src = "Taller transfer list"
+tgt = "Liste des transferts plus haute"
 draft = "machine"
 
 [msg.c4f0768790782cea]
@@ -27031,6 +27063,11 @@ src = "Closing stops {stops}."
 tgt = "La fermeture arrête : {stops}."
 draft = "machine"
 
+[msg.d4d833de318ac2e9]
+src = "Old cipher"
+tgt = "Ancien chiffrement"
+draft = "machine"
+
 [msg.d4dccb484039cdbe]
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
 tgt = "Aucune confiance accordée : les caractères ne correspondent pas à la fin de l’empreinte."
@@ -28609,6 +28646,11 @@ src = "Icon"
 tgt = "Icône"
 draft = "machine"
 
+[msg.e1ebd98783e29c8b]
+src = "Shorter transfer list"
+tgt = "Liste des transferts plus basse"
+draft = "machine"
+
 [msg.e1ec08ff3f978b55]
 src = "its tab was closed"
 tgt = "son onglet a été fermé"
@@ -29728,6 +29770,12 @@ src = "Grant ends at {time}"
 tgt = "L’autorisation prend fin à {time}"
 draft = "machine"
 
+[msg.e9416139916f7d4d]
+ctx = "session list"
+src = "Roomy"
+tgt = "Aéré"
+draft = "machine"
+
 [msg.e954adca289908f1]
 src = "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
 tgt = "Un programme du serveur distant peut voir l’écran de cet ordinateur. Il peut aussi ouvrir une fenêtre sans titre qui couvre tout l’écran et ressemble à l’ouverture de session Windows, et il reçoit le mot de passe que vous y tapez. Si le serveur X a une faille, il pourrait envoyer des frappes à cet ordinateur. À n’utiliser que pour des serveurs de confiance."
@@ -30778,6 +30826,11 @@ draft = "machine"
 [msg.f1a5b08a5e64fa86]
 src = "Import from PuTTY…"
 tgt = "Importer depuis PuTTY…"
+draft = "machine"
+
+[msg.f1a60eee29a759f6]
+src = "How close the rows in the sidebar are. Compact shows more sessions at once."
+tgt = "L’espacement des lignes dans la barre latérale. Compact affiche plus de sessions à la fois."
 draft = "machine"
 
 [msg.f1acda5e509e39cd]

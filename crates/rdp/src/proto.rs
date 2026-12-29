@@ -17,7 +17,7 @@ use std::io::{self, Read, Write};
 use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
-pub const VERSION: u16 = 16;
+pub const VERSION: u16 = 17;
 // Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
 pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
 pub use myxterm_remote_display::pipe::{
@@ -622,6 +622,9 @@ pub enum Event {
     Closed {
         reason: String,
     },
+    /// A TLS connection of this session (the computer, its gateway or a handover) has the cipher of old Windows servers
+    /// (BUG-323). Sent after the handshake; it stays so for the session.
+    OldCipher,
     /// Dynamic resize is not available on this server: the pane scales locally.
     ResizeUnavailable,
     /// This server doesn't take the monitors of the last [`Command::Monitors`]; the desktop stays as it is.
@@ -811,6 +814,7 @@ pub mod tag {
     pub const NEED_GATEWAY_PASSWORD: u8 = 0xA2;
     pub const GATEWAY_CONSENT: u8 = 0xA3;
     pub const GATEWAY_LIMITS: u8 = 0xA4;
+    pub const OLD_CIPHER: u8 = 0xA5;
 }
 
 /// RDP's own field codecs on top of the shared [`Writer`]: chunks, clipboard text, certificates.
@@ -1341,6 +1345,7 @@ impl Event {
                 w.str(reason);
                 w.finish()
             }
+            Event::OldCipher => Writer::new(OLD_CIPHER).finish(),
             Event::ResizeUnavailable => Writer::new(RESIZE_UNAVAILABLE).finish(),
             Event::MonitorsUnavailable => Writer::new(MONITORS_UNAVAILABLE).finish(),
             Event::NeedPassword { nonce, nla } => {
@@ -1496,6 +1501,7 @@ impl Event {
                 message: r.str()?,
             },
             tag::CLOSED => Event::Closed { reason: r.str()? },
+            tag::OLD_CIPHER => Event::OldCipher,
             tag::RESIZE_UNAVAILABLE => Event::ResizeUnavailable,
             tag::MONITORS_UNAVAILABLE => Event::MonitorsUnavailable,
             tag::NEED_PASSWORD => Event::NeedPassword {
@@ -2068,6 +2074,7 @@ mod tests {
             Event::Closed {
                 reason: "bye".into(),
             },
+            Event::OldCipher,
             Event::ResizeUnavailable,
             Event::MonitorsUnavailable,
             Event::NeedPassword {

@@ -31,6 +31,7 @@
 
 use crate::assets::icon;
 use crate::secure_input::SecureInput;
+use crate::select_text::select_text;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::workspace::Workspace;
@@ -1166,7 +1167,7 @@ fn step_text(hop: &HopLabel, step: &Step) -> String {
 }
 
 /// Label + monospace value, e.g. the fingerprint rows.
-fn kv(label: &'static str, value: String, col: u32) -> gpui::Div {
+fn kv(at: usize, label: &'static str, value: String, col: u32) -> gpui::Div {
     div()
         .flex()
         .gap_2()
@@ -1182,7 +1183,7 @@ fn kv(label: &'static str, value: String, col: u32) -> gpui::Div {
                 .min_w_0()
                 .font_family(theme::MONO_FONT)
                 .text_color(c(col))
-                .child(value),
+                .child(select_text("card", at, value)),
         )
 }
 
@@ -1271,6 +1272,7 @@ fn server_frame(
     let label = tr!(safety, "FROM THE SERVER · NOT VERIFIED");
     let blocks: Vec<String> = blocks.into_iter().filter(|b| !b.is_empty()).collect();
     let spoken = blocks.join("\n");
+    let k_region = key.clone();
     let (k_label, k_text) = (format!("{key}-label"), format!("{key}-text"));
     div()
         .id(gpui::SharedString::from(format!("{key}-group")))
@@ -1325,11 +1327,10 @@ fn server_frame(
                         .gap(px(2.0))
                         .font_family(theme::MONO_FONT)
                         .text_color(c(color::TEXT_SECONDARY))
-                        .children(
-                            blocks
-                                .into_iter()
-                                .map(|b| div().w_full().min_w_0().child(b)),
-                        )
+                        .children(blocks.into_iter().enumerate().map(|(i, b)| {
+                            let text = select_text(format!("server-{k_region}"), i, b);
+                            div().w_full().min_w_0().child(text)
+                        }))
                         .debug_selector(move || k_text),
                 )
                 .debug_selector(move || key),
@@ -1695,14 +1696,14 @@ impl AuthPane {
                     fingerprint,
                     authority: None,
                 } => CardParts::new(header("server", tr!(safety, "New host key").into(), Some(&p.hop), prod))
-                    .body(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
+                    .body(said(tr!(
                         safety,
                         "First connection to {host}:{port} from this computer: its identity can't be checked yet. Compare the fingerprint with one from the host's owner before trusting it.",
                         host = p.hop.host,
                         port = p.hop.port
                     )))
-                    .body(kv(tr!(ctx = "host key card", "Key type"), algorithm.clone(), color::TEXT))
-                    .body(kv(tr!(ctx = "host key card", "Fingerprint"), fingerprint.clone(), color::TEXT))
+                    .body(kv(30, tr!(ctx = "host key card", "Key type"), algorithm.clone(), color::TEXT))
+                    .body(kv(31, tr!(ctx = "host key card", "Fingerprint"), fingerprint.clone(), color::TEXT))
                     .body_some((self.key_pressed && self.may_default_untouched(cx)).then(|| {
                         note_line(tr!(safety, "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."))
                             .debug_selector(|| "auth-key-pressed".into())
@@ -1717,7 +1718,7 @@ impl AuthPane {
                         prod = if prod { "PROD. " } else { "" } // l10n: not-ui the PROD word stays English
                     ) })),
                 PromptKind::Password => CardParts::new(header("lock", tr!(ctx = "sign-in card title", "Password").into(), Some(&p.hop), prod))
-                    .body(div().text_color(c(color::TEXT_SECONDARY)).child(
+                    .body(said(
                         if p.hop.is_target() {
                             tr!("Password for {user}@{host}.", user = p.hop.user, host = p.hop.host)
                         } else {
@@ -1738,7 +1739,7 @@ impl AuthPane {
                         tr!("Enter: sign in · Esc: cancel this connection").into()
                     })),
                 PromptKind::KeyPassphrase { path, fingerprint } => CardParts::new(header("key", tr!(ctx = "sign-in card title", "Key passphrase").into(), Some(&p.hop), prod))
-                    .body(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
+                    .body(said(tr!(
                         "Unlock {key} to sign in. The passphrase never leaves this computer.",
                         key = format!(
                             "{}{}",
@@ -1761,7 +1762,7 @@ impl AuthPane {
                     prompts,
                 } => {
                     let mut parts = CardParts::new(header("lock", tr!("Sign-in question").into(), Some(&p.hop), prod))
-                        .body(div().text_color(c(color::TEXT_SECONDARY)).child(trn!(
+                        .body(said(trn!(
                             n = prompts.len(),
                             one = "The server asks {n} question (keyboard-interactive). The text below is the server's own; check it before answering.",
                             other = "The server asks {n} questions (keyboard-interactive). The text below is the server's own; check it before answering."
@@ -1813,7 +1814,7 @@ impl AuthPane {
                 }
             },
             Ask::SystemPassword { hop } => CardParts::new(header("lock", tr!(ctx = "sign-in card title", "Password").into(), Some(hop), prod))
-                .body(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
+                .body(said(tr!(
                     "Password for {user}@{host} (system OpenSSH asks for it).",
                     user = hop.user,
                     host = hop.host
@@ -1846,7 +1847,7 @@ impl AuthPane {
                     ))
             }
             Ask::ConfirmRelease { hop, credential, unproven } => CardParts::new(header("key", tr!(safety, "Send stored password?").into(), Some(hop), prod))
-                .body(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
+                .body(said(tr!(
                     safety,
                     "\"{credential}\" is sent only when you agree. Send it to {user}@{host}:{port}?",
                     credential = credential,
@@ -1887,7 +1888,7 @@ impl AuthPane {
                 user,
                 credential,
             } => CardParts::new(header("key", tr!(safety, "Sign in to the proxy?").into(), None, prod))
-                .body(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
+                .body(said(tr!(
                     safety,
                     "\"{credential}\" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?",
                     credential = credential,
@@ -1909,7 +1910,7 @@ impl AuthPane {
             parts.footer_some(
                 a.guard
                     .paused
-                    .then(|| note_line(paused_text(&a.card.ask)).into_any_element()),
+                    .then(|| note_line_at(40, paused_text(&a.card.ask)).into_any_element()),
             ),
         )
     }
@@ -2035,7 +2036,7 @@ impl AuthPane {
                     div()
                         .font_family(theme::MONO_FONT)
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(message.clone()),
+                        .child(select_text("card", 10, message.clone())),
                 )
                 // A wrong address, port or user name is a likely cause (usability review 2026-12-25, finding 8).
                 .when(self.saved || details, |d| {
@@ -2262,6 +2263,10 @@ fn paused_text(ask: &Ask) -> &'static str {
 }
 
 fn note_line(n: &str) -> gpui::Div {
+    note_line_at(20, n)
+}
+
+fn note_line_at(at: usize, n: &str) -> gpui::Div {
     div()
         .flex()
         .gap_1()
@@ -2275,8 +2280,15 @@ fn note_line(n: &str) -> gpui::Div {
                 .debug_selector(|| "auth-note-text".into())
                 .flex_1()
                 .min_w_0()
-                .child(n.to_string()),
+                .child(select_text("card", at, n.to_string())),
         )
+}
+
+/// What a card says, in one or two sentences.
+fn said(text: impl Into<gpui::SharedString>) -> gpui::Div {
+    div()
+        .text_color(c(color::TEXT_SECONDARY))
+        .child(select_text("card", 10, text))
 }
 
 impl Render for AuthPane {

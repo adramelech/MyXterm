@@ -92,6 +92,21 @@ fn is_default<T: Default + PartialEq>(v: &T) -> bool {
     *v == T::default()
 }
 
+/// How close the rows of the session list in the sidebar are (APP-117).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum SessionList {
+    /// 28 px a row.
+    #[default]
+    Roomy,
+    /// 24 px a row, the least a pointer target may measure (UI_SPEC §9, §18).
+    Compact,
+}
+
+impl SessionList {
+    pub const ALL: [SessionList; 2] = [SessionList::Roomy, SessionList::Compact];
+}
+
 fn is_builtin_vnc(c: &VncClient) -> bool {
     *c == VncClient::Builtin
 }
@@ -333,6 +348,10 @@ pub struct Settings {
     /// The Files panel's width in px, dragged by the user (SESS-136). Not set: the default, which follows the window.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files_width: Option<u16>,
+    /// The height in px of the transfers in the Files panel, dragged by the user (SFTP-114). Not set: as high as they need,
+    /// up to a limit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transfers_height: Option<u16>,
     /// The saved workspace that opens at start, instead of the last session's tabs (discussion #464). Its id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_workspace: Option<String>,
@@ -575,6 +594,9 @@ pub struct Settings {
     /// "Tab width" (issue #358). Normal by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_width: TabWidth,
+    /// "Session list" (APP-117): roomy by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub session_list: SessionList,
     /// "Tab title" (TERM-110). The session's name by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_title: myxterm_sessions::terminal::TabTitle,
@@ -855,6 +877,7 @@ impl Default for Settings {
             sidebar_hidden: false,
             sidebar_width: None,
             files_width: None,
+            transfers_height: None,
             start_workspace: None,
             history_panel: false,
             history_panel_height: None,
@@ -929,6 +952,7 @@ impl Default for Settings {
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
+            session_list: SessionList::Roomy,
             tab_title: Default::default(),
             elevated_note_shown: false,
             agents_enabled: false,

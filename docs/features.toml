@@ -1200,6 +1200,22 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "SFTP-114"
+name = "The transfers under the files have a height of the user's: a strip on the line above them"
+area = "sftp"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User wish 2026-12-27"
+acceptance = '''
+1. A strip of 8 px is between the files and the title row of the transfers in the Files panel. Without transfers there is none. [all]
+2. Dragging it sets the height of the rows, kept across restarts (settings.toml `transfers_height`; without it they are as high as they need, up to a limit). A double click goes back to that. The mouse on it takes no keyboard. [all]
+3. Two transfers and four files stay in sight; where a window is too low, the transfers give way first, then files down to one, and the toolbar's second row last. [all]
+4. The command box has Taller transfer list and Shorter transfer list. [all]
+'''
+notes = "apps/desktop/src/transfers_pane.rs. Tests: transfers_tests.rs."
+
+[[feature]]
 id = "SFTP-108"
 name = "Files dock: drag files and folders out to Finder / Explorer / the desktop to download them"
 area = "files"
@@ -4288,6 +4304,20 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "APP-117"
+name = "Session list setting (Roomy / Compact): lower rows in the sidebar"
+area = "app"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User request, 2026-12-24"
+acceptance = '''
+1. Settings > Appearance > Session list: Roomy (default, 28 px a row) or Compact (24 px); applies at once and survives a restart. [all]
+2. Clicks, drag and drop, renaming, Page Up/Down and menus hit the row they are drawn at in both. [all]
+'''
+notes = "For the sidebar only; densities for the whole app are APP-003. All rows of the tree share one height (uniform_list), read from the setting; the Hosts page and the pickers keep theirs. Tests: workspace a_compact_session_list_has_lower_rows, sidebar_tree compact_rows_are_hit_where_they_are_drawn."
+
+[[feature]]
 id = "SAFE-130"
 name = "ADMIN class for elevated local shells on Windows (strict paste, left out of multi-input)"
 area = "safety"
@@ -4566,6 +4596,22 @@ acceptance = '''
 4. Nothing is deleted except by the button, after a confirmation with the number of files. [mac, linux]
 5. MyXterm 0.1.5 opens a version 2 workspaces file read-only and does not call it damaged. [all]
 '''
+
+[[feature]]
+id = "APP-130"
+name = "Select and copy the text of questions, notifications, errors and sign-in cards"
+area = "app"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User request, 2026-12-23"
+acceptance = '''
+1. Dragging selects, from one text of a box into the next; a double click takes a word (a host, path or fingerprint whole), a third click the text. A text that is cut short is copied whole. [all]
+2. Ctrl+C (macOS Command+C) copies the selection and ends it; the next one goes to the terminal. Another key, or a press elsewhere, ends it, too, and does what it always did. Nothing takes the keyboard from the terminal or a button. In a PROD terminal Ctrl+C is always the program's (TERM-127); Ctrl+Shift+C copies there. [all]
+3. In a question that has the keyboard, Ctrl+C with nothing selected copies all of it. [all]
+4. A notification stays while its text is selected. With "Copy on select" the mouse is enough. [all]
+'''
+notes = "select_text.rs. Used by the close, tree and unsaved-edits questions, toasts, banners, the pane's notes and reconnect bar, sign-in, host-key, RDP, VNC and file cards. Tests: select_text::tests, workspace questions_and_notifications_can_be_copied, terminal_view ctrl_c_interrupts_in_prod_whatever_text_is_selected."
 
 [[feature]]
 id = "TERM-145"

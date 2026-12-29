@@ -108,6 +108,7 @@ mod reveal;
 mod run_on;
 mod run_on_view;
 mod secure_input;
+mod select_text;
 mod self_check;
 mod session_editor;
 mod session_forwards;
@@ -137,6 +138,7 @@ mod term_picture;
 mod terminal_view;
 mod text_input;
 mod theme;
+mod transfers_pane;
 mod tunnels_view;
 mod updates;
 mod vault_io;
@@ -194,6 +196,8 @@ actions!(
         NarrowSidebar,
         WidenFiles,
         NarrowFiles,
+        TallerTransfers,
+        ShorterTransfers,
         SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,

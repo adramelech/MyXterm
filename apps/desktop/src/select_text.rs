@@ -1,0 +1,964 @@
+//! Text of the app itself that can be selected with the mouse and copied (APP-130): questions, notifications, errors.
+//!
+//! [`select_text`] draws a text as a plain string child does. Texts with the same `region` belong together, in the order
+//! of `at`: a drag goes on from one into the next. A double click takes a word (also a host, a path or a fingerprint), a
+//! third click the whole text. Ctrl+C (macOS: Command+C) copies the selection and ends it, so the next Ctrl+C is the
+//! terminal's again; so does any other key or a click elsewhere end it.
+//!
+//! With Settings > Terminal > "Copy on select" on, a selection made with the mouse is copied when the button is let go, as
+//! in the terminal, and stays marked.
+//!
+//! It never takes the keyboard: that stays where it was, in the terminal or on a button.
+
+use crate::theme::{c, color};
+use gpui::{
+    App, Bounds, ClipboardItem, CursorStyle, Element, ElementId, EntityId, FocusHandle, Global,
+    GlobalElementId, Hitbox, HitboxBehavior, InspectorElementId, KeyDownEvent, LayoutId,
+    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString,
+    StyledText, Subscription, TextLayout, Window, WindowId, fill, point, px,
+};
+use std::collections::{BTreeMap, HashMap};
+use std::rc::{Rc, Weak};
+use std::time::{Duration, Instant};
+
+/// The texts of one box: its window, the view that draws it and its name.
+type Region = (WindowId, EntityId, SharedString);
+/// A place in a region: which text, and the byte in it (in all of it, also in what is cut off on screen).
+type Place = (usize, usize);
+
+/// The texts that were drawn, by box and place.
+type Blocks = HashMap<Region, BTreeMap<usize, Weak<Block>>>;
+
+/// One text as it was drawn. It lives as long as it is on screen: its element state owns it.
+struct Block {
+    text: SharedString,
+    layout: TextLayout,
+}
+
+impl Block {
+    /// How far what is drawn is the text: all of it, or up to the "…" of a text that is cut short.
+    fn same(&self) -> usize {
+        let drawn = self.layout.text();
+        let pairs = drawn.bytes().zip(self.text.bytes());
+        pairs.take_while(|(a, b)| a == b).count()
+    }
+
+    /// The byte of the whole text for byte `at` of what is drawn. Behind the end of a text that is cut short is all the
+    /// rest of it.
+    fn whole(&self, at: usize) -> usize {
+        let drawn = self.layout.text().len();
+        if at >= drawn || (drawn != self.text.len() && at > self.same()) {
+            return self.text.len();
+        }
+        self.text.floor_char_boundary(at)
+    }
+
+    /// The other way round.
+    fn drawn(&self, at: usize) -> usize {
+        let drawn = self.layout.text().len();
+        if drawn != self.text.len() && at > self.same() {
+            return drawn;
+        }
+        at.min(drawn)
+    }
+
+    /// The byte of the character at `p`.
+    fn index_at(&self, p: Point<Pixels>) -> usize {
+        // Exactly on the lower edge the layout looks for a line below the last one.
+        let r = self.layout.bounds();
+        let p = point(p.x, p.y.min(r.bottom() - px(1.0)).max(r.top()));
+        match self.layout.index_for_position(p) {
+            Ok(i) | Err(i) => i,
+        }
+    }
+
+    /// The gap between two characters that is nearest to `p`: a selection begins and ends there.
+    fn gap_at(&self, p: Point<Pixels>) -> usize {
+        let i = self.index_at(p);
+        let next = self.layout.text().get(i..).and_then(|t| t.chars().next());
+        let Some(next) = next.map(|c| i + c.len_utf8()) else {
+            return i;
+        };
+        let x = |i| self.layout.position_for_index(i);
+        match (x(i), x(next)) {
+            (Some(a), Some(b)) if a.y == b.y && p.x > a.x + (b.x - a.x) / 2.0 => next,
+            _ => i,
+        }
+    }
+}
+
+struct Selection {
+    region: Region,
+    from: Place,
+    to: Place,
+    dragging: bool,
+}
+
+impl Selection {
+    fn range(&self) -> (Place, Place) {
+        (self.from.min(self.to), self.from.max(self.to))
+    }
+
+    fn is_empty(&self) -> bool {
+        self.from == self.to
+    }
+}
+
+/// In the key context of a PROD pane's terminal, while its program runs.
+pub const PROD_TERMINAL: &str = "ProdTerminal"; // l10n: not-ui key context name
+
+/// How far beside a text (left and right, above and below) a drag can begin: nobody starts exactly on the first letter.
+const NEAR: (f32, f32) = (24.0, 4.0);
+
+/// Longer than this between two repeats no keyboard waits: Windows waits up to a second before the first one.
+const REPEAT: Duration = Duration::from_millis(1200);
+
+#[derive(Default)]
+struct State {
+    blocks: Blocks,
+    selection: Option<Selection>,
+    /// When Ctrl+C last copied or was held on after that. The repeats of a key that is held too long don't go to the
+    /// terminal, where they would interrupt a program.
+    copied: Option<Instant>,
+    /// What has the keyboard in each window when nothing else has: a press on a text must not put it there.
+    roots: HashMap<WindowId, FocusHandle>,
+    keys: Option<Subscription>,
+}
+
+impl Global for State {}
+
+/// Texts one below the other are lines; what stands side by side, as the cells of a row, stays on one line.
+fn joined(texts: impl Iterator<Item = (Bounds<Pixels>, String)>) -> String {
+    let mut all = String::new();
+    let mut last: Option<Bounds<Pixels>> = None;
+    // A drag that begins behind the end of one text takes nothing of it.
+    for (at, text) in texts.filter(|(_, t)| !t.is_empty()) {
+        let beside = |b: Bounds<Pixels>| {
+            // The middle of one is within the other: a cell can have more lines than the one before it.
+            let level = |a: Bounds<Pixels>, b: Bounds<Pixels>| {
+                a.center().y > b.top() && a.center().y < b.bottom()
+            };
+            at.left() >= b.right() && (level(at, b) || level(b, at))
+        };
+        match last {
+            // `ops@` and the host are drawn as two texts, in two colours.
+            Some(b) if beside(b) && all.ends_with('@') => {}
+            Some(b) if beside(b) => all.push(' '),
+            Some(_) => all.push('\n'),
+            None => {}
+        }
+        all.push_str(&text);
+        last = Some(at);
+    }
+    all
+}
+
+impl State {
+    /// The texts of `region` that are on screen.
+    fn on_screen(&self, region: &Region) -> Vec<(usize, Rc<Block>)> {
+        let blocks = self.blocks.get(region).into_iter().flatten();
+        blocks
+            .filter_map(|(at, b)| Some((*at, b.upgrade()?)))
+            .collect()
+    }
+
+    fn all_text(&self, region: &Region) -> String {
+        let texts = self.on_screen(region).into_iter();
+        joined(texts.map(|(_, b)| (b.layout.bounds(), b.text.to_string())))
+    }
+
+    /// What is selected in `window` and still on screen.
+    fn selected_text(&self, window: WindowId) -> Option<String> {
+        let sel = self.selection.as_ref()?;
+        if sel.region.0 != window || sel.is_empty() {
+            return None;
+        }
+        let (from, to) = sel.range();
+        let mut parts = Vec::new();
+        for (at, block) in self.on_screen(&sel.region) {
+            if at < from.0 || at > to.0 {
+                continue;
+            }
+            let start = if at == from.0 { from.1 } else { 0 };
+            let end = if at == to.0 { to.1 } else { block.text.len() };
+            // The text can have changed since: a progress line gets shorter.
+            let cut = |at: usize| block.text.floor_char_boundary(at);
+            let (start, end) = (cut(start), cut(end));
+            let part = block.text[start.min(end)..end].to_string();
+            parts.push((block.layout.bounds(), part));
+        }
+        let text = joined(parts.into_iter());
+        (!text.is_empty()).then_some(text)
+    }
+
+    /// The place under the mouse, or the nearest one.
+    fn place_at(&self, region: &Region, p: Point<Pixels>) -> Option<Place> {
+        let blocks = self.on_screen(region);
+        let far = |b: &Rc<Block>| {
+            let r = b.layout.bounds();
+            let out = |at: Pixels, low: Pixels, high: Pixels| {
+                f32::from(low - at).max(f32::from(at - high)).max(0.0)
+            };
+            // A line above or below is farther than anything on the same line.
+            out(p.y, r.top(), r.bottom()) * 10_000.0 + out(p.x, r.left(), r.right())
+        };
+        let near = blocks.iter().min_by(|a, b| far(&a.1).total_cmp(&far(&b.1)));
+        near.map(|(at, b)| {
+            let r = b.layout.bounds();
+            let i = match () {
+                _ if p.y < r.top() => 0,
+                _ if p.y > r.bottom() => usize::MAX,
+                _ => b.gap_at(p),
+            };
+            (*at, b.whole(i))
+        })
+    }
+}
+
+/// Watches the keys. Once per app; more calls do nothing.
+pub fn init(cx: &mut App) {
+    if cx.default_global::<State>().keys.is_some() {
+        return;
+    }
+    let keys = cx.intercept_keystrokes(|ev, window, cx| {
+        // In a PROD terminal Ctrl+C is always the program's (TERM-127); Ctrl+Shift+C copies there, too.
+        let k = &ev.keystroke;
+        // Not on a card over it: that is inside the terminal, with a key context of its own.
+        let prod = (ev.context_stack.last()).is_some_and(|c| c.contains(PROD_TERMINAL));
+        if prod && k.key == "c" && k.modifiers.control && !k.modifiers.shift {
+            return;
+        }
+        if key(k, window, cx) {
+            cx.stop_propagation();
+            // Every watcher sees every key: this tells the remote desktops that it isn't for them.
+            window.prevent_default();
+        }
+    });
+    cx.default_global::<State>().keys = Some(keys);
+}
+
+/// What a key does to the selection of this window. True if it was for that alone.
+fn key(k: &gpui::Keystroke, window: &mut Window, cx: &mut App) -> bool {
+    if matches!(
+        k.key.as_str(),
+        "" | "alt" | "shift" | "control" | "platform" | "function"
+    ) {
+        return false;
+    }
+    let id = window.window_handle().window_id();
+    let copy = is_copy(k, cx);
+    let state = cx.default_global::<State>();
+    let held = state.copied.take().is_some_and(|at| at.elapsed() < REPEAT);
+    if held && copy {
+        state.copied = Some(Instant::now());
+        return true;
+    }
+    if !state.selection.as_ref().is_some_and(|s| s.region.0 == id) {
+        return false;
+    }
+    let copied = copy && copy_selection(window, cx);
+    let state = cx.default_global::<State>();
+    state.selection = None;
+    state.copied = copied.then(Instant::now);
+    window.refresh();
+    copied
+}
+
+/// A key was let go: for the root of each window.
+pub fn key_up(cx: &mut App) {
+    cx.default_global::<State>().copied = None;
+}
+
+/// Ctrl+C, also with Shift as in a terminal (macOS: Command+C).
+fn is_copy(k: &gpui::Keystroke, cx: &App) -> bool {
+    k.key == "c" && k.modifiers.secondary(cx) && !k.modifiers.alt
+}
+
+/// Copies what is selected in this window. False if nothing is.
+fn copy_selection(window: &Window, cx: &mut App) -> bool {
+    let id = window.window_handle().window_id();
+    let text = cx.default_global::<State>().selected_text(id);
+    if let Some(text) = &text {
+        cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
+    }
+    text.is_some()
+}
+
+/// For a box of `view` that has the keyboard: Ctrl+C with nothing selected copies all its texts, Ctrl+A selects them.
+/// True if the key was one of these.
+pub fn box_key(
+    view: EntityId,
+    region: impl Into<SharedString>,
+    ev: &KeyDownEvent,
+    window: &mut Window,
+    cx: &mut App,
+) -> bool {
+    let k = &ev.keystroke;
+    let region = (window.window_handle().window_id(), view, region.into());
+    if is_copy(k, cx) {
+        let text = cx.default_global::<State>().all_text(&region);
+        if !text.is_empty() {
+            cx.write_to_clipboard(ClipboardItem::new_string(text));
+        }
+        return true;
+    }
+    if k.key != "a" || !k.modifiers.secondary(cx) {
+        return false;
+    }
+    let state = cx.default_global::<State>();
+    let blocks = state.on_screen(&region);
+    if let (Some((first, _)), Some((last, block))) = (blocks.first(), blocks.last()) {
+        state.selection = Some(Selection {
+            region,
+            from: (*first, 0),
+            to: (*last, block.text.len()),
+            dragging: false,
+        });
+        window.refresh();
+    }
+    true
+}
+
+/// Whether something in `region` is selected: a notification stays that long.
+pub fn in_use(region: &str, cx: &App) -> bool {
+    cx.try_global::<State>().is_some_and(|s| {
+        let sel = s.selection.as_ref().map(|s| &s.region);
+        sel.is_some_and(|r| r.2 == region && !s.on_screen(r).is_empty())
+    })
+}
+
+/// Tells what the window's root block tracks as its focus. For the root of each window, when it is drawn.
+pub fn root(focus: Option<&FocusHandle>, window: &Window, cx: &mut App) {
+    if let Some(focus) = focus {
+        let id = window.window_handle().window_id();
+        let roots = &mut cx.default_global::<State>().roots;
+        roots.insert(id, focus.clone());
+    }
+}
+
+/// The word around byte `at`: everything up to white space, without quotes, brackets and the sentence's punctuation
+/// around it. So a host, a path or a fingerprint is one word.
+fn word(text: &str, at: usize) -> (usize, usize) {
+    let at = text.floor_char_boundary(at);
+    let start = text[..at]
+        .char_indices()
+        .rev()
+        .find(|(_, c)| c.is_whitespace())
+        .map_or(0, |(i, c)| i + c.len_utf8());
+    let end = text[at..]
+        .find(char::is_whitespace)
+        .map_or(text.len(), |i| at + i);
+    let around = |c: char| {
+        "\"'()[]{}<>,;!?\u{201c}\u{201d}\u{201e}\u{2018}\u{2019}\u{ab}\u{bb}\u{2026}".contains(c)
+    };
+    let part = &text[start..end];
+    let inner = part.trim_start_matches(around);
+    let start = start + (part.len() - inner.len());
+    let inner = inner.trim_end_matches(|c| around(c) || c == '.' || c == ':');
+    (start, start + inner.len())
+}
+
+pub struct SelectText {
+    id: ElementId,
+    region: SharedString,
+    at: usize,
+    text: SharedString,
+    styled: StyledText,
+}
+
+/// A text that can be selected and copied. `region` names the box it is in, `at` its place among the box's texts.
+pub fn select_text(
+    region: impl Into<SharedString>,
+    at: usize,
+    text: impl Into<SharedString>,
+) -> SelectText {
+    let (region, text) = (region.into(), text.into());
+    SelectText {
+        id: ElementId::NamedInteger(format!("select-{region}").into(), at as u64),
+        region,
+        at,
+        styled: StyledText::new(text.clone()),
+        text,
+    }
+}
+
+impl SelectText {
+    /// The part of this text that is selected.
+    fn marked(&self, region: &Region, cx: &mut App) -> Option<(usize, usize)> {
+        let sel = cx.default_global::<State>().selection.as_ref()?;
+        let (from, to) = sel.range();
+        if sel.region != *region || sel.is_empty() || self.at < from.0 || self.at > to.0 {
+            return None;
+        }
+        let block = Block {
+            text: self.text.clone(),
+            layout: self.styled.layout().clone(),
+        };
+        let start = if self.at == from.0 { from.1 } else { 0 };
+        let end = if self.at == to.0 {
+            to.1
+        } else {
+            self.text.len()
+        };
+        let (start, end) = (block.drawn(start), block.drawn(end));
+        (start < end).then_some((start, end))
+    }
+
+    fn paint_mark(&self, (start, end): (usize, usize), window: &mut Window) {
+        let layout = self.styled.layout();
+        let (Some(a), Some(b)) = (
+            layout.position_for_index(start),
+            layout.position_for_index(end),
+        ) else {
+            return;
+        };
+        let (area, line) = (layout.bounds(), layout.line_height());
+        let mut mark = |left: Pixels, right: Pixels, top: Pixels, bottom: Pixels| {
+            let r = Bounds::from_corners(point(left, top), point(right, bottom));
+            window.paint_quad(fill(r, c(color::SELECTED)));
+        };
+        if a.y == b.y {
+            return mark(a.x, b.x, a.y, a.y + line);
+        }
+        mark(a.x, area.right(), a.y, a.y + line);
+        if b.y > a.y + line {
+            mark(area.left(), area.right(), a.y + line, b.y);
+        }
+        mark(area.left(), b.x, b.y, b.y + line);
+    }
+
+    fn watch_mouse(
+        &self,
+        region: Region,
+        (hitbox, near): (Hitbox, Hitbox),
+        block: Rc<Block>,
+        window: &mut Window,
+    ) {
+        let at = self.at;
+        let (r, b) = (region.clone(), block);
+        window.on_mouse_event(move |ev: &MouseDownEvent, phase, window, cx| {
+            let state = cx.default_global::<State>();
+            if phase.capture() {
+                // With the mouse at work the key was let go long ago; macOS doesn't tell for Command+C.
+                state.copied = None;
+                // A press ends the selection, wherever it is; one on a text then begins the next.
+                if ev.button == MouseButton::Left
+                    && state.selection.as_ref().is_some_and(|s| s.region.0 == r.0)
+                {
+                    state.selection = None;
+                    window.refresh();
+                }
+                return;
+            }
+            if !hitbox.is_hovered(window) {
+                // Beside it: the nearest text begins, unless the press is on another one. Until the mouse moves this
+                // is nothing, so a button there is pressed as always.
+                let first = ev.button == MouseButton::Left && ev.click_count == 1;
+                if first && near.is_hovered(window) && state.selection.is_none() {
+                    let place = state.place_at(&r, ev.position);
+                    state.selection = place.filter(|p| p.0 == at).map(|p| Selection {
+                        region: r.clone(),
+                        from: p,
+                        to: p,
+                        dragging: true,
+                    });
+                }
+                return;
+            }
+            if ev.button != MouseButton::Left {
+                return;
+            }
+            let i = b.whole(b.gap_at(ev.position));
+            let (from, to) = match ev.click_count {
+                0 | 1 => (i, i),
+                2 => word(&b.text, b.whole(b.index_at(ev.position))),
+                _ => (0, b.text.len()),
+            };
+            state.selection = Some(Selection {
+                region: r.clone(),
+                from: (at, from),
+                to: (at, to),
+                dragging: ev.click_count < 2,
+            });
+            // The keyboard stays where it is, unless something under the pointer takes it: the window's root would,
+            // and then the terminal had lost it.
+            let root = state.roots.get(&r.0).cloned();
+            if let (Some(root), Some(was)) = (root, window.focused(cx)) {
+                window.defer(cx, move |window, cx| {
+                    if root.is_focused(window) && was != root {
+                        window.focus(&was, cx);
+                    }
+                });
+            }
+            window.refresh();
+        });
+        let r = region.clone();
+        window.on_mouse_event(move |ev: &MouseMoveEvent, phase, window, cx| {
+            let state = cx.default_global::<State>();
+            let first = || state.on_screen(&r).first().is_some_and(|(n, _)| *n == at);
+            let mine = |s: &Selection| s.dragging && s.region == r;
+            // One of the region's texts does it for all.
+            if !phase.capture() || !state.selection.as_ref().is_some_and(mine) || !first() {
+                return;
+            }
+            let to = state.place_at(&r, ev.position);
+            if let (Some(s), Some(to)) = (state.selection.as_mut(), to) {
+                if ev.pressed_button != Some(MouseButton::Left) {
+                    s.dragging = false;
+                } else if s.to != to {
+                    s.to = to;
+                    window.refresh();
+                }
+            }
+        });
+        window.on_mouse_event(move |ev: &MouseUpEvent, phase, _, cx| {
+            let state = cx.default_global::<State>();
+            if phase.capture()
+                && let Some(s) = state.selection.as_mut()
+                && s.region == region
+            {
+                s.dragging = false;
+                if s.is_empty() {
+                    state.selection = None;
+                } else if s.from.0 == at
+                    && ev.button == MouseButton::Left
+                    && crate::terminal_view::copy_on_select()
+                    && let Some(text) = state.selected_text(region.0)
+                {
+                    cx.write_to_clipboard(ClipboardItem::new_string(text));
+                }
+            }
+        });
+    }
+}
+
+impl Element for SelectText {
+    type RequestLayoutState = ();
+    type PrepaintState = (Hitbox, Hitbox);
+
+    fn id(&self) -> Option<ElementId> {
+        Some(self.id.clone())
+    }
+
+    fn source_location(&self) -> Option<&'static core::panic::Location<'static>> {
+        None
+    }
+
+    fn a11y_role(&self) -> Option<gpui::accesskit::Role> {
+        Some(gpui::accesskit::Role::Label)
+    }
+
+    fn write_a11y_info(&self, node: &mut gpui::accesskit::Node) {
+        node.set_value(self.text.to_string());
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        inspector: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, ()) {
+        self.styled.request_layout(None, inspector, window, cx)
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        inspector: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        state: &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (Hitbox, Hitbox) {
+        self.styled
+            .prepaint(None, inspector, bounds, state, window, cx);
+        let by = point(px(NEAR.0), px(NEAR.1));
+        let around = Bounds::from_corners(bounds.origin - by, bounds.bottom_right() + by);
+        let near = window.insert_hitbox(around, HitboxBehavior::Normal);
+        (window.insert_hitbox(bounds, HitboxBehavior::Normal), near)
+    }
+
+    fn paint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        state: &mut (),
+        hitbox: &mut (Hitbox, Hitbox),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        if self.text.is_empty() {
+            return; // An empty cell: nothing to draw, and no empty line in what is copied.
+        }
+        let view = window.current_view();
+        let region: Region = (
+            window.window_handle().window_id(),
+            view,
+            self.region.clone(),
+        );
+        let block = Rc::new(Block {
+            text: self.text.clone(),
+            layout: self.styled.layout().clone(),
+        });
+        let all = &mut cx.default_global::<State>().blocks;
+        all.retain(|_, b| b.values().any(|b| b.strong_count() > 0));
+        let mine = all.entry(region.clone()).or_default();
+        mine.insert(self.at, Rc::downgrade(&block));
+        if let Some(id) = id {
+            // Owned by the element's state: once it isn't drawn any more, it is gone from the region, too.
+            window.with_element_state::<Rc<Block>, _>(id, |_, _| ((), block.clone()));
+        }
+        if let Some(marked) = self.marked(&region, cx) {
+            self.paint_mark(marked, window);
+        }
+        window.set_cursor_style(CursorStyle::IBeam, &hitbox.0);
+        self.watch_mouse(region, hitbox.clone(), block, window);
+        self.styled
+            .paint(None, inspector, bounds, state, &mut (), window, cx);
+    }
+}
+
+/// Tests: all of the text `what`, which is on screen in this window, is selected.
+#[cfg(test)]
+pub(crate) fn select_for_test(what: &str, window: &Window, cx: &mut App) {
+    let id = window.window_handle().window_id();
+    let state = cx.default_global::<State>();
+    let mut all = (state.blocks.iter()).flat_map(|(r, b)| b.iter().map(move |(at, b)| (r, at, b)));
+    let (region, at) = all
+        .find(|(r, _, b)| r.0 == id && b.upgrade().is_some_and(|b| b.text == what))
+        .map(|(r, at, _)| (r.clone(), *at))
+        .unwrap_or_else(|| panic!("not on screen: {what}"));
+    state.selection = Some(Selection {
+        region,
+        from: (at, 0),
+        to: (at, what.len()),
+        dragging: false,
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::prelude::*;
+    use gpui::{Context, Modifiers, Render, TestAppContext, VisualTestContext, div, size};
+
+    #[test]
+    fn cells_of_a_row_stay_on_one_line() {
+        let at =
+            |x: f32, y: f32, w: f32, h: f32| Bounds::new(point(px(x), px(y)), size(px(w), px(h)));
+        let texts = [
+            (at(0.0, 0.0, 200.0, 20.0), "head"),
+            (at(0.0, 30.0, 40.0, 20.0), "seq 1"),
+            (at(60.0, 32.0, 40.0, 16.0), "ttl 64"),
+            (at(120.0, 30.0, 40.0, 40.0), "two lines"),
+            (at(0.0, 80.0, 40.0, 20.0), "seq 2"),
+            (at(60.0, 80.0, 40.0, 20.0), "ops@"),
+            (at(104.0, 80.0, 40.0, 20.0), "db1"),
+        ];
+        let texts = texts.into_iter().map(|(b, t)| (b, t.to_string()));
+        assert_eq!(joined(texts), "head\nseq 1 ttl 64 two lines\nseq 2 ops@db1");
+    }
+
+    #[test]
+    fn a_double_click_takes_hosts_paths_and_fingerprints_whole() {
+        let t = "Key of \u{201c}ops@db-1.example:22\u{201d} is SHA256:oR5J/k+e. Path (C:\\Users\\a b), done.";
+        let at = |what: &str| {
+            let i = t.find(what).expect(what);
+            let (a, b) = word(t, i + 2);
+            &t[a..b]
+        };
+        assert_eq!(at("ops@db"), "ops@db-1.example:22");
+        assert_eq!(at("SHA256"), "SHA256:oR5J/k+e");
+        assert_eq!(at("C:"), "C:\\Users\\a");
+        assert_eq!(at("done"), "done");
+        assert_eq!(word("", 0), (0, 0));
+        assert_eq!(word("\u{e4}\u{f6}\u{fc}", 1), (0, 6));
+    }
+
+    struct Box {
+        focus: FocusHandle,
+        texts: Vec<&'static str>,
+        /// Keys that reached what has the keyboard.
+        keys: Vec<String>,
+    }
+
+    impl Render for Box {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            root(Some(&self.focus), window, cx);
+            let texts = self.texts.iter().enumerate();
+            div()
+                .size_full()
+                .track_focus(&self.focus)
+                .on_key_down(cx.listener(|v, ev: &KeyDownEvent, window, cx| {
+                    v.keys.push(ev.keystroke.key.clone());
+                    box_key(cx.entity_id(), "box", ev, window, cx);
+                }))
+                .flex()
+                .flex_col()
+                .items_start()
+                .children(texts.map(|(i, t)| {
+                    let line = format!("line-{i}");
+                    div()
+                        .debug_selector(move || line.clone())
+                        .child(select_text("box", i, *t))
+                }))
+                .capture_key_up(|_, _, cx| key_up(cx))
+        }
+    }
+
+    const TEXTS: [&str; 3] = [
+        "Delete host-07?",
+        "It is in DC-East.",
+        "Nobody can undo this.",
+    ];
+
+    fn open(cx: &mut TestAppContext) -> (gpui::Entity<Box>, &mut VisualTestContext) {
+        cx.update(init);
+        let (view, cx) = cx.add_window_view(|_, cx| Box {
+            focus: cx.focus_handle(),
+            texts: TEXTS.to_vec(),
+            keys: Vec::new(),
+        });
+        view.update_in(cx, |v, window, cx| window.focus(&v.focus.clone(), cx));
+        cx.write_to_clipboard(ClipboardItem::new_string("before".into()));
+        cx.run_until_parked();
+        (view, cx)
+    }
+
+    /// The left or right edge of line `i`, at half its height.
+    fn edge(i: usize, right: bool, cx: &mut VisualTestContext) -> Point<Pixels> {
+        let name: &'static str = ["line-0", "line-1", "line-2"][i];
+        let b = cx.debug_bounds(name).expect("drawn");
+        let x = if right {
+            b.right() + px(40.0)
+        } else {
+            b.left() + px(0.5)
+        };
+        point(x, b.center().y)
+    }
+
+    fn drag(from: Point<Pixels>, to: Point<Pixels>, cx: &mut VisualTestContext) {
+        let none = Modifiers::none();
+        cx.simulate_mouse_move(from, None, none);
+        cx.simulate_mouse_down(from, MouseButton::Left, none);
+        cx.simulate_mouse_move(to, MouseButton::Left, none);
+        cx.simulate_mouse_up(to, MouseButton::Left, none);
+        cx.run_until_parked();
+    }
+
+    fn clipboard(cx: &mut VisualTestContext) -> String {
+        let item = cx.read_from_clipboard();
+        item.and_then(|i| i.text()).unwrap_or_default()
+    }
+
+    /// The key that copies on this system.
+    const COPY: &str = if cfg!(target_os = "macos") {
+        "cmd-c"
+    } else {
+        "ctrl-c"
+    };
+
+    #[gpui::test]
+    fn a_drag_goes_over_several_texts_and_is_copied_once(cx: &mut TestAppContext) {
+        let (view, cx) = open(cx);
+        let (from, to) = (edge(0, false, cx), edge(1, true, cx));
+        drag(from, to, cx);
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), "Delete host-07?\nIt is in DC-East.");
+        // That key was for the selection alone, and the selection is over.
+        assert_eq!(view.read_with(cx, |v, _| v.keys.len()), 0);
+        cx.simulate_keystrokes("x");
+        assert_eq!(view.read_with(cx, |v, _| v.keys.clone()), ["x"]);
+        // Backwards is the same.
+        let to = edge(1, false, cx);
+        let b = cx.debug_bounds("line-2").expect("drawn");
+        let from = point(b.right() - px(0.5), b.center().y);
+        drag(from, to, cx);
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), "It is in DC-East.\nNobody can undo this.");
+    }
+
+    #[gpui::test]
+    fn another_key_or_click_ends_the_selection(cx: &mut TestAppContext) {
+        let (view, cx) = open(cx);
+        let (from, to) = (edge(0, false, cx), edge(0, true, cx));
+        let selected = |cx: &mut VisualTestContext| {
+            cx.update(|window, cx| {
+                let id = window.window_handle().window_id();
+                cx.default_global::<State>().selected_text(id)
+            })
+        };
+        drag(from, to, cx);
+        assert_eq!(selected(cx).as_deref(), Some(TEXTS[0]));
+        cx.simulate_keystrokes("x");
+        assert_eq!(selected(cx), None);
+        assert_eq!(
+            view.read_with(cx, |v, _| v.keys.clone()),
+            ["x"],
+            "it still types"
+        );
+        drag(from, to, cx);
+        cx.simulate_click(point(px(700.0), px(500.0)), Modifiers::none());
+        assert_eq!(selected(cx), None);
+        // A plain click selects nothing.
+        cx.simulate_click(from, Modifiers::none());
+        assert_eq!(selected(cx), None);
+        // Gone from the screen: not copied either, the key goes where it belongs.
+        drag(from, to, cx);
+        view.update(cx, |v, cx| {
+            v.texts.clear();
+            v.keys.clear();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), "before");
+        assert_eq!(view.read_with(cx, |v, _| v.keys.clone()), ["c"]);
+    }
+
+    #[gpui::test]
+    fn a_double_click_and_the_keys_of_a_box(cx: &mut TestAppContext) {
+        let (_, cx) = open(cx);
+        // Nothing selected: the whole message.
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), TEXTS.join("\n"));
+        // A double click takes the last word of the line, without the question mark.
+        let b = cx.debug_bounds("line-0").expect("drawn");
+        let at = point(b.right() - px(12.0), b.center().y);
+        cx.simulate_mouse_move(at, None, Modifiers::none());
+        for click_count in [1, 2] {
+            let position = at;
+            let (button, modifiers) = (MouseButton::Left, Modifiers::none());
+            cx.simulate_event(MouseDownEvent {
+                button,
+                position,
+                modifiers,
+                click_count,
+                first_mouse: false,
+            });
+            cx.simulate_event(MouseUpEvent {
+                button,
+                position,
+                modifiers,
+                click_count,
+            });
+        }
+        cx.run_until_parked();
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), "host-07");
+    }
+
+    /// A text that got shorter while it was selected is copied as it is now, and the key isn't the terminal's.
+    #[gpui::test]
+    fn a_text_that_changed_meanwhile_is_still_copied(cx: &mut TestAppContext) {
+        let (view, cx) = open(cx);
+        let (from, to) = (edge(0, false, cx), edge(0, true, cx));
+        drag(from, to, cx);
+        view.update(cx, |v, cx| {
+            v.texts[0] = "\u{e4}\u{f6}";
+            cx.notify();
+        });
+        cx.run_until_parked();
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), "\u{e4}\u{f6}");
+        assert_eq!(view.read_with(cx, |v, _| v.keys.len()), 0);
+    }
+
+    /// A remote desktop watches every key, too. One that was for a selection isn't for it.
+    #[gpui::test]
+    fn other_watchers_are_told_that_the_key_is_used(cx: &mut TestAppContext) {
+        let (_, cx) = open(cx);
+        let got = Rc::new(std::cell::RefCell::new(Vec::new()));
+        let seen = got.clone();
+        let _watch = cx.update(|_, cx| {
+            cx.intercept_keystrokes(move |ev, window, _| {
+                if !window.default_prevented() {
+                    seen.borrow_mut().push(ev.keystroke.key.clone());
+                }
+            })
+        });
+        let (from, to) = (edge(0, false, cx), edge(0, true, cx));
+        drag(from, to, cx);
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), TEXTS[0]);
+        assert!(got.borrow().is_empty());
+        cx.simulate_keystrokes("x");
+        assert_eq!(*got.borrow(), ["x"]);
+    }
+
+    /// Ctrl+C held a moment too long: its repeats don't go to the terminal. Pressed again, it does.
+    #[gpui::test]
+    fn a_held_copy_key_does_not_interrupt_a_program(cx: &mut TestAppContext) {
+        let (view, cx) = open(cx);
+        let (from, to) = (edge(0, false, cx), edge(0, true, cx));
+        drag(from, to, cx);
+        for _ in 0..4 {
+            cx.simulate_keystrokes(COPY);
+        }
+        assert_eq!(view.read_with(cx, |v, _| v.keys.len()), 0);
+        let keystroke = gpui::Keystroke::parse(COPY).expect("key");
+        cx.simulate_event(gpui::KeyUpEvent { keystroke });
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(view.read_with(cx, |v, _| v.keys.clone()), ["c"]);
+    }
+
+    /// macOS doesn't say that C was let go while Command is held: the next text marked with the mouse is copied all the same.
+    #[gpui::test]
+    fn the_next_text_is_copied_without_a_key_up(cx: &mut TestAppContext) {
+        let (_, cx) = open(cx);
+        for (i, text) in TEXTS.into_iter().enumerate() {
+            let (from, to) = (edge(i, false, cx), edge(i, true, cx));
+            drag(from, to, cx);
+            cx.simulate_keystrokes(COPY);
+            assert_eq!(clipboard(cx), text);
+        }
+    }
+
+    /// A text that is cut short with an ellipsis is copied whole.
+    #[gpui::test]
+    fn a_text_that_is_cut_short_is_copied_whole(cx: &mut TestAppContext) {
+        struct Narrow;
+        impl Render for Narrow {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .debug_selector(|| "narrow".into())
+                    .w(px(120.0))
+                    .overflow_hidden()
+                    .whitespace_nowrap()
+                    .text_ellipsis()
+                    .child(select_text("narrow", 0, LONG))
+            }
+        }
+        const LONG: &str = "Couldn't connect to server.example: nobody answered on port 22.";
+        cx.update(init);
+        let (_, cx) = cx.add_window_view(|_, _| Narrow);
+        cx.run_until_parked();
+        let b = cx.debug_bounds("narrow").expect("drawn");
+        let y = b.top() + px(10.0);
+        let from = point(b.left() + px(0.5), y);
+        drag(from, point(b.right() + px(50.0), y), cx);
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), LONG);
+        cx.update(|_, cx| key_up(cx));
+        // A word that is cut, too.
+        let at = point(b.right() - px(20.0), y);
+        for click_count in [1, 2] {
+            let (button, modifiers) = (MouseButton::Left, Modifiers::none());
+            cx.simulate_event(MouseDownEvent {
+                button,
+                position: at,
+                modifiers,
+                click_count,
+                first_mouse: false,
+            });
+        }
+        cx.simulate_keystrokes(COPY);
+        let word = clipboard(cx);
+        assert!(
+            LONG.split(' ').any(|w| w.trim_end_matches(':') == word),
+            "{word}"
+        );
+    }
+}

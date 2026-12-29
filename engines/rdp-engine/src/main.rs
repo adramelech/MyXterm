@@ -122,12 +122,26 @@ struct Out {
 }
 
 impl Out {
+    #[cfg(test)]
+    fn nowhere() -> Out {
+        Out {
+            w: BufWriter::new(Box::new(std::io::sink())),
+        }
+    }
+
     fn event(&mut self, e: &Event) -> std::io::Result<()> {
         self.w.write_all(&e.encode())
     }
 
     fn flush(&mut self) -> std::io::Result<()> {
         self.w.flush()
+    }
+
+    /// Says so if this connection got the cipher of old Windows servers.
+    fn cipher<T>(&mut self, tls: &tokio_rustls::client::TlsStream<T>) {
+        if myxterm_tls_old_windows::is_old(tls.get_ref().1.negotiated_cipher_suite()) {
+            let _ = self.event(&Event::OldCipher);
+        }
     }
 
     fn fail(&mut self, (kind, phase, message): Fail) {
@@ -693,8 +707,7 @@ async fn connect(
     }
     drop(leftover);
     let tls_fail = |e: String| (FailKind::Tls, FailPhase::Tls, e);
-    let trust = TlsTrust::new(&req.server_name, &Trust::Platform, req.pin.map(CertPin))
-        .map_err(|e| tls_fail(e.0))?;
+    let trust = tls_trust(&req.server_name, req.pin.map(CertPin)).map_err(|e| tls_fail(e.0))?;
     let connector_tls = tokio_rustls::TlsConnector::from(trust.config.clone());
     let tls = match connector_tls.connect(trust.name.clone(), line).await {
         Ok(s) => s,
@@ -718,6 +731,7 @@ async fn connect(
             };
         }
     };
+    out.cipher(&tls);
     let cert = trust
         .accepted_certificate()
         .ok_or_else(|| tls_fail("no server certificate".to_string()))?;
@@ -938,6 +952,7 @@ const HANDOVER_TIMEOUT: Duration = Duration::from_secs(30);
 /// credentials, accepting only the certificate the redirection named. The old connection is already closed; with a
 /// gateway its tunnel is `line`, and the new connection is another channel in it.
 async fn follow_handover(
+    out: &mut Out,
     line: Option<Line>,
     leg: &Leg,
     config: &ironrdp_connector::Config,
@@ -1026,12 +1041,8 @@ async fn follow_handover(
     }
     // Only the certificate the redirection named (it came over the verified first connection); the handshake
     // signature is verified as for any pin. No trust card on this leg: any other certificate is a hard stop.
-    let trust = TlsTrust::new(
-        &leg.server_name,
-        &Trust::Platform,
-        Some(CertPin(h.certificate_sha256)),
-    )
-    .map_err(|e| rfail(FailKind::Tls, e.0))?;
+    let trust = tls_trust(&leg.server_name, Some(CertPin(h.certificate_sha256)))
+        .map_err(|e| rfail(FailKind::Tls, e.0))?;
     let mut tls = match tokio_rustls::TlsConnector::from(trust.config.clone())
         .connect(trust.name.clone(), line)
         .await
@@ -1050,6 +1061,7 @@ async fn follow_handover(
             });
         }
     };
+    out.cipher(&tls);
     let cert = trust
         .accepted_certificate()
         .ok_or_else(|| rfail(FailKind::Tls, "no server certificate".into()))?;
@@ -1615,6 +1627,14 @@ fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, F
     Ok(config)
 }
 
+/// TLS to a computer or a gateway: the certificate is checked as everywhere, and the cipher suite of Windows Server 2012 R2
+/// and 2008 R2 is offered as the last choice (BUG-323).
+fn tls_trust(host: &str, pin: Option<CertPin>) -> Result<TlsTrust, myxterm_tlstrust::BuildError> {
+    let versions = [&rustls::version::TLS13, &rustls::version::TLS12];
+    let provider = myxterm_tls_old_windows::provider();
+    TlsTrust::with_provider(host, &Trust::Platform, pin, &versions, provider)
+}
+
 /// `subjectPublicKey` of the certificate: what CredSSP binds to (MS-CSSP 3.1.5).
 fn public_key(der: &[u8]) -> Option<Vec<u8>> {
     let (_, cert) = x509_parser::parse_x509_certificate(der).ok()?;
@@ -1933,7 +1953,7 @@ async fn handover(
     let mut leg = leg;
     let mut h = h;
     let result = loop {
-        let follow = follow_handover(line.take(), &leg, &config, &h);
+        let follow = follow_handover(out, line.take(), &leg, &config, &h);
         let follow = tokio::time::timeout(HANDOVER_TIMEOUT, follow);
         let r = tokio::select! {
             r = follow => r.unwrap_or_else(|_| Err((

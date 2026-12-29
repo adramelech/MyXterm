@@ -4,6 +4,7 @@
 //! sheet that guards "Open all" (R1 F7).
 
 use super::*;
+use crate::app_settings::SessionList;
 use crate::session_tree::{self as st, Group, Index, Key, Row};
 use gpui::{ScrollStrategy, UniformListScrollHandle};
 use myxterm_l10n::{tr, trn};
@@ -306,6 +307,14 @@ pub(super) fn secondary(m: &gpui::Modifiers) -> bool {
 }
 
 impl Workspace {
+    /// The height of a row of the session list ("Session list" in Settings).
+    pub(super) fn row_h(&self) -> f32 {
+        match self.session_list {
+            SessionList::Roomy => ROW_H,
+            SessionList::Compact => 24.0,
+        }
+    }
+
     pub(super) fn saved_entries(&self) -> &[Entry] {
         self.store.as_ref().map(|s| s.entries()).unwrap_or(&[])
     }
@@ -615,7 +624,9 @@ impl Workspace {
     /// Rows that fit in the list's viewport (PageUp / PageDown step).
     fn page_rows(&self) -> usize {
         let h = f32::from(self.tree.scroll.0.borrow().base_handle.bounds().size.height);
-        ((h / ROW_H).floor() as usize).saturating_sub(1).max(1)
+        ((h / self.row_h()).floor() as usize)
+            .saturating_sub(1)
+            .max(1)
     }
 
     /// The window position of a row's bottom-left corner (keyboard-opened menus anchor there).
@@ -623,7 +634,7 @@ impl Workspace {
         let state = self.tree.scroll.0.borrow();
         let b = state.base_handle.bounds();
         let off = state.base_handle.offset().y;
-        let y = b.origin.y + off + px(ROW_H * (i as f32 + 1.0));
+        let y = b.origin.y + off + px(self.row_h() * (i as f32 + 1.0));
         let y = y.clamp(b.origin.y, b.origin.y + b.size.height);
         gpui::point(self.tree_menu_x(window), y)
     }
@@ -1194,13 +1205,18 @@ impl Workspace {
         let prod = conf.prod > 0;
         let at = conf.at;
         let alt = conf.alt.clone();
+        let say = |at: usize, text: String| crate::select_text::select_text("question", at, text);
         let mut body = div()
             .flex()
             .flex_col()
             .gap_1()
             .pr(px(crate::page_scroll::ROOM));
-        for l in &conf.lines {
-            body = body.child(div().text_color(c(color::TEXT_SECONDARY)).child(l.clone()));
+        for (i, l) in conf.lines.iter().enumerate() {
+            body = body.child(
+                div()
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(say(1 + i, l.clone())),
+            );
         }
         let button: gpui::SharedString = conf.button.clone().into();
         let (ok_kind, cancel) = (conf.action.ok_kind(), conf.action.cancel_label());
@@ -1239,7 +1255,14 @@ impl Workspace {
                                         ws.tree.confirm.as_ref().map_or(Stop::Cancel, |c| c.at);
                                     ws.close_confirm(at, window, cx);
                                 }
-                                _ => return,
+                                _ => {
+                                    let view = cx.entity_id();
+                                    if !crate::select_text::box_key(
+                                        view, "question", ev, window, cx,
+                                    ) {
+                                        return;
+                                    }
+                                }
                             }
                             cx.stop_propagation();
                         }))
@@ -1270,7 +1293,7 @@ impl Workspace {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(c(color::TEXT))
                                 .when(prod, |d| d.child(env_plate("prod", true)))
-                                .child(conf.title.clone()),
+                                .child(say(0, conf.title.clone())),
                         )
                         .child(crate::page_scroll::block(
                             "tree-confirm-lines-bar",
@@ -1424,7 +1447,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
         let Some(row) = self.tree.rows.get(i).copied() else {
-            return div().h(px(ROW_H)).into_any_element();
+            return div().h(px(self.row_h())).into_any_element();
         };
         let tree_focused = self.tree.focus.is_focused(window);
         let wide = self.tree.shift.addresses;
@@ -1456,14 +1479,14 @@ impl Workspace {
             ),
             Row::Session { entry, depth } => {
                 let Some(e) = self.saved_entries().get(entry as usize) else {
-                    return div().h(px(ROW_H)).into_any_element();
+                    return div().h(px(self.row_h())).into_any_element();
                 };
                 let data = SessionRowData::of(e, depth, true);
                 self.session_row(i, data, tree_focused, wide, cx)
             }
             Row::Favorite { entry } => {
                 let Some(e) = self.saved_entries().get(entry as usize) else {
-                    return div().h(px(ROW_H)).into_any_element();
+                    return div().h(px(self.row_h())).into_any_element();
                 };
                 // Favorites list a session twice; drag it from its folder (R1 §2.1).
                 let data = SessionRowData::of(e, 0, false);
@@ -1471,7 +1494,7 @@ impl Workspace {
             }
             Row::LocalSaved { entry } => {
                 let Some(e) = self.saved_entries().get(entry as usize) else {
-                    return div().h(px(ROW_H)).into_any_element();
+                    return div().h(px(self.row_h())).into_any_element();
                 };
                 // Issue #361: the Local copy of a saved local shell; like a Favorites copy, it is dragged from its
                 // folder, and everything else (open, menu, rename, delete) works the same here.
@@ -1480,7 +1503,7 @@ impl Workspace {
             }
             Row::SshConfig { entry } => {
                 let Some(e) = self.imported.get(entry as usize) else {
-                    return div().h(px(ROW_H)).into_any_element();
+                    return div().h(px(self.row_h())).into_any_element();
                 };
                 let data = SessionRowData::of(e, 0, false);
                 self.session_row(i, data, tree_focused, wide, cx)
@@ -1540,10 +1563,15 @@ impl Workspace {
                     .rounded(px(size::R_MD))
             })
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .px(px(8.0))
-            .pt(px(if i == 0 { 4.0 } else { 12.0 }))
+            .pt(px(match (i == 0, self.session_list) {
+                (true, SessionList::Roomy) => 4.0,
+                (false, SessionList::Roomy) => 12.0,
+                (true, SessionList::Compact) => 0.0,
+                (false, SessionList::Compact) => 8.0,
+            }))
             .flex()
             .items_center()
             .gap_1()
@@ -1682,7 +1710,7 @@ impl Workspace {
             .relative()
             .children(place_line.map(|(x, after)| drop_line(x, after)))
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .rounded(px(size::R_MD))
             .when(cut, |d| d.opacity(0.5))
@@ -1958,7 +1986,7 @@ impl Workspace {
             .relative()
             .children(place_line.map(|(x, after)| drop_line(x, after)))
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .pr_2()
             .flex()
@@ -2668,7 +2696,7 @@ impl Workspace {
             .id(("heading-row", i))
             .debug_selector(move || format!("heading-row-{i}"))
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .pr_2()
             .flex()
@@ -2724,7 +2752,7 @@ impl Workspace {
         div()
             .id(("new-folder-row", i))
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .pl(px(row_x0(depth)))
             .pr_2()
@@ -3950,11 +3978,11 @@ impl Workspace {
         }
         let off = f32::from(self.tree.scroll.0.borrow().base_handle.offset().y);
         let y = f32::from(pos.y - b.origin.y) - off;
-        let i = (y / ROW_H).floor().max(0.0) as usize;
+        let i = (y / self.row_h()).floor().max(0.0) as usize;
         let row = (i < self.tree.rows.len()).then_some(i);
         let at = (
             f32::from(pos.x - b.origin.x) + self.tree_shift(),
-            y / ROW_H - i as f32,
+            y / self.row_h() - i as f32,
         );
         if self
             .tree
@@ -4056,7 +4084,7 @@ impl Workspace {
                             let h = &state.base_handle;
                             let off = h.offset();
                             let max = f32::from(h.max_offset().y);
-                            let y = (f32::from(off.y) - v * ROW_H * 0.016).clamp(-max, 0.0);
+                            let y = (f32::from(off.y) - v * ws.row_h() * 0.016).clamp(-max, 0.0);
                             h.set_offset(gpui::point(off.x, px(y)));
                         }
                         cx.notify();
@@ -5223,6 +5251,64 @@ mod folder_order_ui_tests {
         cx.simulate_mouse_move(end, MouseButton::Left, Modifiers::none());
         cx.simulate_mouse_up(end, MouseButton::Left, Modifiers::none());
         cx.run_until_parked();
+    }
+
+    #[test]
+    fn compact_rows_are_hit_where_they_are_drawn() {
+        in_profile("workspace::sidebar_tree::folder_order_ui_tests::compact_child");
+    }
+
+    /// APP-117: rows of 24 px. A folder is dropped on the row under the pointer, a page is what fits, and a menu from the
+    /// keyboard opens at its row.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by compact_rows_are_hit_where_they_are_drawn"]
+    fn compact_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 250);
+        ws.update(cx, |ws, cx| {
+            ws.session_list = SessionList::Compact;
+            for i in 0..3 {
+                ws.set_collapsed(&[format!("Imported {i}")], true);
+            }
+            cx.notify();
+        });
+        cx.run_until_parked();
+        drag(&ws, "Imported 2", "Imported 0", 0.1, cx);
+        assert_eq!(top(&ws, cx), ["Imported 2", "Imported 0", "Imported 1"]);
+        drag(&ws, "Imported 2", "Imported 1", 0.9, cx);
+        assert_eq!(top(&ws, cx), ["Imported 0", "Imported 1", "Imported 2"]);
+
+        ws.update_in(cx, |ws, window, cx| {
+            for i in 0..3 {
+                ws.set_collapsed(&[format!("Imported {i}")], false);
+            }
+            ws.refresh_tree();
+            // Below the last heading of a group, which the cursor steps over.
+            let folder = Key::Folder(vec!["Imported 0".into()]);
+            ws.set_cursor(Some(folder));
+            window.focus(&ws.tree.focus, cx);
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let row = |ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| ws.cursor_row()).expect("a row")
+        };
+        let height = ws.read_with(cx, |ws, _| {
+            f32::from(ws.tree.scroll.0.borrow().base_handle.bounds().size.height)
+        });
+        let from = row(&ws, cx);
+        cx.simulate_keystrokes("pagedown");
+        cx.run_until_parked();
+        let page = row(&ws, cx) - from;
+        assert_eq!(page, (height / 24.0) as usize - 1, "{height}");
+        // In the middle: at the end of the list the menu stays inside it.
+        cx.simulate_keystrokes("up up up up up up up up up up");
+        cx.dispatch_action(crate::SessionActions);
+        cx.run_until_parked();
+        let at = ws.read_with(cx, |ws, _| ws.menu.as_ref().expect("a menu").at);
+        let i = row(&ws, cx);
+        let drawn: &'static str = format!("session-row-{i}").leak();
+        let drawn = cx.debug_bounds(drawn).expect("drawn");
+        assert!((at.y - drawn.bottom()).abs() <= px(1.0), "{at:?} {drawn:?}");
     }
 
     #[test]

@@ -21,11 +21,16 @@ const TOAST_TTL: Duration = Duration::from_secs(4);
 const ACTION_TTL: Duration = Duration::from_secs(8);
 /// How long the "update available" toast stays on screen in an active window before it counts as seen.
 pub(crate) const UPDATE_TTL: Duration = Duration::from_secs(15);
-/// While the pointer rests on a toast, its timer re-checks after this long.
+/// While the pointer rests on a toast or its text is selected, its timer re-checks after this long.
 const HOVER_RECHECK: Duration = Duration::from_secs(2);
 pub(super) const TOAST_MAX: usize = 3;
 /// A toast's width.
 const TOAST_W: f32 = 320.0;
+
+/// The name of a toast's text for selecting it.
+fn toast_region(id: u64) -> String {
+    format!("toast-{id}")
+}
 
 pub(crate) struct Toast {
     pub id: u64,
@@ -380,6 +385,7 @@ impl Workspace {
         #[cfg(not(feature = "agents"))]
         let active = self.win_active;
         let hover = self.toast_hover;
+        let read = |id: u64| crate::select_text::in_use(&toast_region(id), cx);
         let now = Instant::now();
         let Some(t) = self.toasts.iter_mut().find(|t| t.update.is_some()) else {
             self.update_toast_timer = None;
@@ -387,9 +393,16 @@ impl Workspace {
         };
         let id = t.id;
         let Some(u) = t.update.as_mut() else { return };
-        if u.sticky || !active || hover == Some(id) {
+        if u.sticky || !active || hover == Some(id) || read(id) {
             u.exposure.pause(now);
-            self.update_toast_timer = None;
+            // Nothing tells when its text isn't selected any more: look again.
+            let again = active && !u.sticky && hover != Some(id);
+            self.update_toast_timer = again.then(|| {
+                cx.spawn(async move |ws, cx| {
+                    cx.background_executor().timer(HOVER_RECHECK).await;
+                    let _ = ws.update(cx, |ws, cx| ws.update_toast_clock(cx));
+                })
+            });
             return;
         }
         let left = u.exposure.run(now);
@@ -427,7 +440,7 @@ impl Workspace {
         cx.spawn(async move |ws, cx| {
             cx.background_executor().timer(after).await;
             let _ = ws.update(cx, |ws, cx| {
-                if ws.toast_hover == Some(id) {
+                if ws.toast_hover == Some(id) || crate::select_text::in_use(&toast_region(id), cx) {
                     Self::expire_toast(id, HOVER_RECHECK, cx);
                     return;
                 }
@@ -605,7 +618,12 @@ impl Workspace {
                 None if t.done => icon("status-ok", 14.0, color::OK),
                 None => icon("info", 14.0, color::ACCENT),
             };
-            let text = div().flex_1().min_w_0().child(t.text.clone());
+            let text = crate::select_text::select_text(toast_region(id), 0, t.text.clone());
+            let text = div()
+                .flex_1()
+                .min_w_0()
+                .debug_selector(|| "toast-text".into())
+                .child(text);
             // One action sits on the text's line; several get a row of their own under it.
             let body = if t.actions.len() > 1 {
                 let mut row = div().flex().justify_end().gap_1();

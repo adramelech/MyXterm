@@ -26,7 +26,7 @@ use gpui::{CursorStyle, DragMoveEvent, MouseUpEvent};
 use myxterm_l10n::tr;
 
 /// The strip's width, and the arrow's as it is seen.
-pub(super) const W: f32 = 8.0;
+pub(crate) const W: f32 = 8.0;
 /// The least a pointer target may measure.
 const TARGET: f32 = 24.0;
 /// The height of a target that is only [`W`] wide.
@@ -519,6 +519,34 @@ impl Workspace {
             };
             here && arrow.contains(&at)
         })
+    }
+
+    /// The Files panel of strip `s` if transfers are drawn in it. Files as root lies over it, with transfers of its own.
+    fn transfers_of(&self, s: usize, cx: &App) -> Option<Entity<FilesPanel>> {
+        let pane = self.dock_pane(s, cx).filter(|_| self.dock_drawn(s, cx))?;
+        let files = pane.files.clone()?;
+        let root = files.read(cx).root_shown();
+        [Some(files), root]
+            .into_iter()
+            .flatten()
+            .find(|p| p.read(cx).has_transfers(cx))
+    }
+
+    /// Why the commands for the transfers do nothing in strip `s`.
+    pub(super) fn transfers_blocked(&self, s: usize, cx: &App) -> Option<&'static str> {
+        (self.transfers_of(s, cx).is_none()).then(|| tr!("No transfers are shown here"))
+    }
+
+    /// "Taller / Shorter transfer list".
+    pub(super) fn step_transfers(&mut self, by: f32, window: &Window, cx: &mut Context<Self>) {
+        match self.transfers_of(self.strip_in(window), cx) {
+            Some(p) => p.update(cx, |p, cx| crate::transfers_pane::step(p, by, cx)),
+            None => {
+                let why = tr!("No transfers are shown here");
+                self.push_hint(why.to_string(), cx);
+                cx.notify();
+            }
+        }
     }
 
     fn toggle_side(&mut self, panel: Panel, cx: &mut Context<Self>) {

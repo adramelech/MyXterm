@@ -31,7 +31,8 @@ An import never switches this on. If a `.rdp` file asks for all monitors, the im
 
 - **Linux**: neither X11 nor Wayland yet. MyXterm can't find out there where each monitor is, and on Wayland a program
   can't put its windows on a monitor of its choice.
-- The remote computer must be Windows 8.1, Windows Server 2012 R2 or later. An older one, or one that refuses or takes
+- The remote computer must be Windows 8.1, Windows Server 2012 R2 or later (see also
+  [old Windows servers](RDP_OLD_WINDOWS.md)). An older one, or one that refuses or takes
   longer than 10 seconds, is noticed, and the desktop goes back into its tab with a message.
 - All monitors together can be at most 8192 pixels wide, 8192 high and about 35 million pixels in all. If a sharp
   picture would be too large, you get a normal one; if that is too large too, the desktop stays in its tab.

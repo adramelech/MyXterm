@@ -19,6 +19,10 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Replace a changed certificate (RDP, RD Gateway, FTPS, S3)**: when a server shows another certificate than the one you trusted, which Windows does by itself about every six months for Remote Desktop, the card now has "Replace certificate…". It shows both fingerprints and asks once more; for PROD it asks for the end of the new fingerprint. Before, a line had to be removed from `cert_pins.txt` by hand.
 - **Hosts from `~/.ssh/config` in the View menu (SESS-130)**, by @bolausson: it hides or shows that group of the session list, as Settings > Hosts does.
 
+- **Select and copy the text of messages (APP-130)**, by @bolausson: in questions, notifications, warnings, errors and sign-in cards. Drag over the text (also over several lines) or double-click a word, a host or a fingerprint, then Ctrl+C (macOS: Command+C). In a question Ctrl+C without a selection copies the whole message. After copying, Ctrl+C belongs to the terminal again; in a PROD terminal it always does, and Ctrl+Shift+C copies. With Settings > Terminal > "Copy on select", marking with the mouse copies here, too.
+- **A height of its own for the transfer list in the Files panel (SFTP-114)**, by @bolausson: a strip lies on the line between the files and the transfers. Drag it for the height, which is kept; a double click takes it back. **Taller transfer list** and **Shorter transfer list** in the command box do it from the keyboard.
+- **Compact session list (APP-117)**, by @bolausson: Settings > Appearance > Session list > **Compact** makes the rows of the sidebar 24 px high instead of 28, so that more sessions fit. Roomy is as before.
+
 ### Changed
 
 - Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.
@@ -29,6 +33,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
+- **Remote Desktop in a tab to Windows Server 2012 R2 and 2008 R2 (BUG-323)**: these servers closed the connection during the TLS handshake, because the only ciphers they offer with their own certificate were missing in MyXterm. One of them is offered now, as the last choice, so newer servers go on using the better ones. Tried with Windows Server 2022 that was given the ciphers of 2012 R2. Windows Server 2008 R2 needs Microsoft's update KB3080079, which brings TLS 1.2 to its Remote Desktop. When a server closes the connection at that point, the message says what that usually means.
 - Closing asks when Files still copy something, by @bolausson: a tab or split pane whose session had ended closed without a question and cut the transfer off, also with the Close button of the reconnect bar. The question before closing a tab, several tabs or MyXterm now also counts uploads that wait for "replace it in place?" and transfers of Files as root, and names the PROD hosts they run on.
 - Closing a tab in one window no longer answers a question that is open in another window, by @bolausson: with "Close MyXterm?" open there, × on a tab whose session had ended quit the app.
 - Files panel, by @bolausson: the question about a file that exists already is seen whole, with all its buttons, above the list of transfers. In the list its end was cut off, in a narrow panel with some of the buttons. In a low window it scrolls.
