@@ -7875,6 +7875,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "บั๊กที่ผู้คนรายงานมาก่อนฟังก์ชันใหม่ หลังจากนั้นเราวางแผนสิ่งต่อไปนี้ โดยไม่มีรายการใดกำหนดวันที่"
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>เครื่องมือ Unix และ Mosh บน Windows โดยไม่ต้องใช้ WSL</strong> <span class="st st-planned">มีแผน</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: เชลล์ในเครื่องที่มาพร้อม MyXterm มี grep, sed, awk, ssh-keygen และอื่น ๆ และเซสชัน Mosh ที่ไม่ต้องติดตั้งอะไรเพิ่ม'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -8007,6 +8013,12 @@ fact = true
 src = '''Kerberos in the built-in SSH engine <span class="st st-planned">planned</span> <span class="id">SSH-110</span>'''
 tgt = '''Kerberos ในเอนจิน SSH ในตัว <span class="st st-planned">มีแผน</span> <span class="id">SSH-110</span>'''
 
+[segments.98837d2ed0a9]
+pages = ["roadmap"]
+fact = true
+src = '''One-time codes from a QR code, and counter-based codes <span class="st st-planned">planned</span> <span class="id">OTP-002</span>'''
+tgt = '''รหัสใช้ครั้งเดียวจากคิวอาร์โค้ด และรหัสแบบตัวนับ <span class="st st-planned">มีแผน</span> <span class="id">OTP-002</span>'''
+
 [segments.58fd0ed68921]
 pages = ["roadmap"]
 fact = true
@@ -8019,11 +8031,23 @@ fact = true
 src = "Remote desktop"
 tgt = "เดสก์ท็อประยะไกล"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''แท็บ RDP และ VNC ผ่านเซสชัน SSH ที่บันทึกไว้ โดยไม่ต้องเริ่มทันเนลเอง <span class="st st-planned">มีแผน</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
 src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
 tgt = '''เซสชัน Apple Remote Desktop (การแชร์หน้าจอ) <span class="st st-planned">มีแผน</span> <span class="id">PROTO-109</span>'''
+
+[segments.f0c5c0d90ff0]
+pages = ["roadmap"]
+fact = true
+src = '''VNC: shared clipboard, real size and zoom <span class="st st-planned">planned</span> <span class="id">PROTO-114</span>'''
+tgt = '''VNC: คลิปบอร์ดร่วมกัน ขนาดจริง และการซูม <span class="st st-planned">มีแผน</span> <span class="id">PROTO-114</span>'''
 
 [segments.c4a48b5d5507]
 pages = ["roadmap"]
@@ -8031,11 +8055,83 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''เพิ่มเติมสำหรับ RDP: ไมโครโฟนและเครื่องพิมพ์ของคุณ (เสียงและโฟลเดอร์ที่แชร์มีใน 1.0.0) <span class="st st-partial">บางส่วน</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "แท็บและเทอร์มินัล"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''กลุ่มแท็บ แท็บที่ปักหมุด และรายการแท็บแนวตั้ง <span class="st st-planned">มีแผน</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''ปิดแท็บเองเมื่อเซสชันจบตามปกติ ปิดไว้เป็นค่าเริ่มต้น <span class="st st-planned">มีแผน</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''คัดลอกคำสั่งพร้อมผลลัพธ์ของคำสั่ง <span class="st st-planned">มีแผน</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen: แสดงรายการเซสชันของโฮสต์และเปิดเซสชันที่ต้องการ <span class="st st-planned">มีแผน</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''ข้อความภาษาฮีบรูและอาหรับจากขวาไปซ้าย <span class="st st-planned">มีแผน</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''ส่งการลงชื่อเข้าใช้ในเบราว์เซอร์กลับไปยังคำสั่งบนเซิร์ฟเวอร์ <span class="st st-planned">มีแผน</span> <span class="id">SSH-113</span>'''
+
+[segments.7643449e1e79]
+pages = ["roadmap"]
+fact = true
+src = '''Open an address in the terminal text as a new session <span class="st st-planned">planned</span> <span class="id">TERM-151</span>'''
+tgt = '''เปิดที่อยู่ในข้อความของเทอร์มินัลเป็นเซสชันใหม่ <span class="st st-planned">มีแผน</span> <span class="id">TERM-151</span>'''
+
+[segments.bfd2673def85]
+pages = ["roadmap"]
+fact = true
+src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-planned">planned</span> <span class="id">APP-107</span>'''
+tgt = '''ไอคอนในถาดระบบหรือแถบเมนู และปุ่มลัดสำหรับแสดงและซ่อนหน้าต่าง <span class="st st-planned">มีแผน</span> <span class="id">APP-107</span>'''
+
+[segments.7c86980d0237]
+pages = ["roadmap"]
+fact = true
+src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-planned">planned</span> <span class="id">AUTO-106</span>'''
+tgt = '''บันทึกย่อสำหรับเซสชันและโฟลเดอร์ พร้อมคำสั่งที่เรียกใช้จากบันทึกได้ <span class="st st-planned">มีแผน</span> <span class="id">AUTO-106</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "โปรโตคอลและการถ่ายโอนไฟล์เพิ่มเติม"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''ดูและแก้ไขไฟล์ใน Commander ด้วย F3 และ F4 <span class="st st-planned">มีแผน</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''เซิร์ฟเวอร์สองเครื่องเคียงข้างกันใน Commander <span class="st st-planned">มีแผน</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
@@ -8055,6 +8151,24 @@ fact = true
 src = '''WinRM (PowerShell remoting) <span class="st st-planned">planned</span> <span class="id">PROTO-111</span>'''
 tgt = '''WinRM (PowerShell remoting) <span class="st st-planned">มีแผน</span> <span class="id">PROTO-111</span>'''
 
+[segments.187082e97a9a]
+pages = ["roadmap"]
+fact = true
+src = '''Eternal Terminal sessions <span class="st st-planned">planned</span> <span class="id">PROTO-115</span>'''
+tgt = '''เซสชัน Eternal Terminal <span class="st st-planned">มีแผน</span> <span class="id">PROTO-115</span>'''
+
+[segments.2fe443fcf3a5]
+pages = ["roadmap"]
+fact = true
+src = '''Preview of PDF and Markdown files <span class="st st-planned">planned</span> <span class="id">SFTP-113</span>'''
+tgt = '''ดูตัวอย่างไฟล์ PDF และ Markdown <span class="st st-planned">มีแผน</span> <span class="id">SFTP-113</span>'''
+
+[segments.51b661620be3]
+pages = ["roadmap"]
+fact = true
+src = '''Sync through WebDAV or S3 storage <span class="st st-planned">planned</span> <span class="id">SYNC-002</span>'''
+tgt = '''ซิงค์ผ่าน WebDAV หรือที่เก็บข้อมูล S3 <span class="st st-planned">มีแผน</span> <span class="id">SYNC-002</span>'''
+
 [segments.b15234285c86]
 pages = ["roadmap"]
 fact = true
@@ -8066,6 +8180,12 @@ pages = ["roadmap"]
 fact = true
 src = '''Hyper-V and VMware <span class="st st-in_progress">in progress</span> <span class="id">VIRT-001</span>'''
 tgt = '''Hyper-V และ VMware <span class="st st-in_progress">กำลังดำเนินการ</span> <span class="id">VIRT-001</span>'''
+
+[segments.eda39fea24f2]
+pages = ["roadmap"]
+fact = true
+src = '''Docker images, volumes, networks and Compose projects <span class="st st-planned">planned</span> <span class="id">CONT-002</span>'''
+tgt = '''อิมเมจ โวลุม เครือข่ายของ Docker และโปรเจกต์ Compose <span class="st st-planned">มีแผน</span> <span class="id">CONT-002</span>'''
 
 [segments.61d2afe23499]
 pages = ["roadmap"]
@@ -8096,6 +8216,24 @@ pages = ["roadmap"]
 fact = true
 src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 tgt = '''ตัวแก้ไขในตัวและมุมมองความแตกต่าง <span class="st st-planned">มีแผน</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+
+[segments.173d1c103e66]
+pages = ["roadmap"]
+fact = true
+src = '''Monitoring board: many hosts on one page, with history <span class="st st-planned">planned</span> <span class="id">MON-002</span>'''
+tgt = '''หน้าเฝ้าดูระบบ: ดูโฮสต์จำนวนมากในหน้าเดียว พร้อมประวัติ <span class="st st-planned">มีแผน</span> <span class="id">MON-002</span>'''
+
+[segments.f5a67e7068e5]
+pages = ["roadmap"]
+fact = true
+src = '''Processes of a host: list, sort, end or renice one <span class="st st-planned">planned</span> <span class="id">MON-003</span>'''
+tgt = '''โพรเซสของโฮสต์: แสดงรายการ เรียงลำดับ สิ้นสุด หรือเปลี่ยนลำดับความสำคัญ <span class="st st-planned">มีแผน</span> <span class="id">MON-003</span>'''
+
+[segments.10d0657bcf98]
+pages = ["roadmap"]
+fact = true
+src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-planned">planned</span> <span class="id">MON-004</span>'''
+tgt = '''การ์ดจอของโฮสต์: โหลด หน่วยความจำ และอุณหภูมิ (NVIDIA) <span class="st st-planned">มีแผน</span> <span class="id">MON-004</span>'''
 
 [segments.71e36eee19a6]
 pages = ["roadmap"]
@@ -17143,11 +17281,11 @@ fact = true
 src = "Feature status by ID"
 tgt = "สถานะฟีเจอร์ตาม ID"
 
-[segments.cb3fb319904e]
+[segments.6d10fec64d44]
 pages = ["docs/features"]
 fact = true
-src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">a823ae55</code>. The repository can be more current than this page.'''
-tgt = '''แหล่งข้อมูล: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (ตัวเลขที่สร้างขึ้น) และ <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (ทุกฟีเจอร์พร้อมเกณฑ์การยอมรับ) เรนเดอร์ ณ คอมมิต <code class="features-commit">a823ae55</code> ที่เก็บโค้ดอาจมีข้อมูลที่ใหม่กว่าหน้านี้'''
+src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">c4cb1774</code>. The repository can be more current than this page.'''
+tgt = '''แหล่งข้อมูล: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (ตัวเลขที่สร้างขึ้น) และ <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (ทุกฟีเจอร์พร้อมเกณฑ์การยอมรับ) เรนเดอร์ ณ คอมมิต <code class="features-commit">c4cb1774</code> ที่เก็บโค้ดอาจมีข้อมูลที่ใหม่กว่าหน้านี้'''
 
 [segments.b1e9514e0b9b]
 pages = ["docs/features"]
@@ -18961,11 +19099,11 @@ fact = true
 src = "WinRM / PowerShell remoting sessions"
 tgt = "เซสชัน WinRM / PowerShell remoting"
 
-[segments.acc8281b9e9f]
+[segments.4c1326985a7f]
 pages = ["docs/features"]
 fact = true
-src = '''release <span class="muted small">(3: 1 partial, 2 planned)</span>'''
-tgt = '''การเผยแพร่ <span class="muted small">(3: ทำบางส่วน 1, วางแผนไว้ 2)</span>'''
+src = '''release <span class="muted small">(2: 2 planned)</span>'''
+tgt = '''การเผยแพร่ <span class="muted small">(2: วางแผนไว้ 2)</span>'''
 
 [segments.dcfae2462070]
 pages = ["docs/features"]
@@ -18996,18 +19134,6 @@ pages = ["docs/features"]
 fact = true
 src = "Public, reproducible benchmark suite and results page vs named tools (latency rig, vtebench, SFTP over RTT, 100-tab memory, 24 h soak)"
 tgt = "ชุดทดสอบประสิทธิภาพสาธารณะที่ทำซ้ำได้และหน้าผลลัพธ์เทียบกับเครื่องมือที่ระบุชื่อ (ชุดวัดความหน่วง vtebench SFTP ผ่าน RTT หน่วยความจำ 100 แท็บ ทดสอบต่อเนื่อง 24 ชม.)"
-
-[segments.b54473d6ef18]
-pages = ["docs/features"]
-fact = true
-src = "MAS-001"
-tgt = "MAS-001"
-
-[segments.baea5d4fb7b0]
-pages = ["docs/features"]
-fact = true
-src = "An edition for the Mac App Store"
-tgt = "รุ่นสำหรับ Mac App Store"
 
 [segments.be6a81f50132]
 pages = ["docs/features"]

@@ -10,7 +10,7 @@
 //!    credential that asks before each use is used only after [`Ask::Confirm`], at every connection.
 //! 3. **The certificate**: judged by the OS trust store or by the pin for exactly this host and port, before the
 //!    login is used. Unknown: [`Ask::Certificate`]. Another one than the pinned: [`Ask::Changed`], a stop without
-//!    "accept once".
+//!    "accept once"; whoever shows it may offer to replace the pin ([`SignIn::can_replace`]).
 //! 4. **The bucket** ([`Ask::Bucket`]; S3): only when the key may not list the buckets. Some servers
 //!    say the same of a wrong secret, so that can be typed again there.
 //!

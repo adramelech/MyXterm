@@ -7883,6 +7883,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "Ошибки, о которых сообщают люди, идут раньше новых функций. После этого мы планируем следующее. Ни у одного пункта нет срока."
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>Утилиты Unix и Mosh в Windows без WSL</strong> <span class="st st-planned">в планах</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: локальная оболочка с grep, sed, awk, ssh-keygen и другими утилитами, которая идёт вместе с MyXterm, и сессии Mosh, для которых больше ничего не нужно ставить'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -8015,6 +8021,12 @@ fact = true
 src = '''Kerberos in the built-in SSH engine <span class="st st-planned">planned</span> <span class="id">SSH-110</span>'''
 tgt = '''Kerberos во встроенном SSH-движке <span class="st st-planned">в планах</span> <span class="id">SSH-110</span>'''
 
+[segments.98837d2ed0a9]
+pages = ["roadmap"]
+fact = true
+src = '''One-time codes from a QR code, and counter-based codes <span class="st st-planned">planned</span> <span class="id">OTP-002</span>'''
+tgt = '''Одноразовые коды из QR-кода и коды по счётчику <span class="st st-planned">в планах</span> <span class="id">OTP-002</span>'''
+
 [segments.58fd0ed68921]
 pages = ["roadmap"]
 fact = true
@@ -8027,11 +8039,23 @@ fact = true
 src = "Remote desktop"
 tgt = "Удалённый рабочий стол"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''Вкладки RDP и VNC через сохранённую SSH-сессию, без туннеля, который надо запускать вручную <span class="st st-planned">в планах</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
 src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
 tgt = '''Сессии Apple Remote Desktop (общий доступ к экрану) <span class="st st-planned">в планах</span> <span class="id">PROTO-109</span>'''
+
+[segments.f0c5c0d90ff0]
+pages = ["roadmap"]
+fact = true
+src = '''VNC: shared clipboard, real size and zoom <span class="st st-planned">planned</span> <span class="id">PROTO-114</span>'''
+tgt = '''VNC: общий буфер обмена, реальный размер и масштаб <span class="st st-planned">в планах</span> <span class="id">PROTO-114</span>'''
 
 [segments.c4a48b5d5507]
 pages = ["roadmap"]
@@ -8039,11 +8063,83 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''Больше для RDP: ваш микрофон и принтеры (звук и общие папки есть в 1.0.0) <span class="st st-partial">частично</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "Вкладки и терминал"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''Группы вкладок, закреплённые вкладки и вертикальный список вкладок <span class="st st-planned">в планах</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''Вкладка закрывается сама, когда сессия завершилась нормально; по умолчанию выключено <span class="st st-planned">в планах</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''Копирование команды вместе с её выводом <span class="st st-planned">в планах</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen: список сессий хоста и открытие любой из них <span class="st st-planned">в планах</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''Текст на иврите и арабском справа налево <span class="st st-planned">в планах</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''Вход в браузере возвращается к команде на сервере <span class="st st-planned">в планах</span> <span class="id">SSH-113</span>'''
+
+[segments.7643449e1e79]
+pages = ["roadmap"]
+fact = true
+src = '''Open an address in the terminal text as a new session <span class="st st-planned">planned</span> <span class="id">TERM-151</span>'''
+tgt = '''Открытие адреса из текста терминала как новой сессии <span class="st st-planned">в планах</span> <span class="id">TERM-151</span>'''
+
+[segments.bfd2673def85]
+pages = ["roadmap"]
+fact = true
+src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-planned">planned</span> <span class="id">APP-107</span>'''
+tgt = '''Значок в системном трее или строке меню и клавиша, чтобы показать и скрыть окно <span class="st st-planned">в планах</span> <span class="id">APP-107</span>'''
+
+[segments.7c86980d0237]
+pages = ["roadmap"]
+fact = true
+src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-planned">planned</span> <span class="id">AUTO-106</span>'''
+tgt = '''Заметки к сессиям и папкам с командами, которые можно запустить прямо из них <span class="st st-planned">в планах</span> <span class="id">AUTO-106</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "Другие протоколы и передача файлов"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''Просмотр и правка файлов в Commander клавишами F3 и F4 <span class="st st-planned">в планах</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''Два сервера рядом в Commander <span class="st st-planned">в планах</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
@@ -8063,6 +8159,24 @@ fact = true
 src = '''WinRM (PowerShell remoting) <span class="st st-planned">planned</span> <span class="id">PROTO-111</span>'''
 tgt = '''WinRM (удалённое управление PowerShell) <span class="st st-planned">в планах</span> <span class="id">PROTO-111</span>'''
 
+[segments.187082e97a9a]
+pages = ["roadmap"]
+fact = true
+src = '''Eternal Terminal sessions <span class="st st-planned">planned</span> <span class="id">PROTO-115</span>'''
+tgt = '''Сессии Eternal Terminal <span class="st st-planned">в планах</span> <span class="id">PROTO-115</span>'''
+
+[segments.2fe443fcf3a5]
+pages = ["roadmap"]
+fact = true
+src = '''Preview of PDF and Markdown files <span class="st st-planned">planned</span> <span class="id">SFTP-113</span>'''
+tgt = '''Просмотр файлов PDF и Markdown <span class="st st-planned">в планах</span> <span class="id">SFTP-113</span>'''
+
+[segments.51b661620be3]
+pages = ["roadmap"]
+fact = true
+src = '''Sync through WebDAV or S3 storage <span class="st st-planned">planned</span> <span class="id">SYNC-002</span>'''
+tgt = '''Синхронизация через WebDAV или хранилище S3 <span class="st st-planned">в планах</span> <span class="id">SYNC-002</span>'''
+
 [segments.b15234285c86]
 pages = ["roadmap"]
 fact = true
@@ -8074,6 +8188,12 @@ pages = ["roadmap"]
 fact = true
 src = '''Hyper-V and VMware <span class="st st-in_progress">in progress</span> <span class="id">VIRT-001</span>'''
 tgt = '''Hyper-V и VMware <span class="st st-in_progress">в работе</span> <span class="id">VIRT-001</span>'''
+
+[segments.eda39fea24f2]
+pages = ["roadmap"]
+fact = true
+src = '''Docker images, volumes, networks and Compose projects <span class="st st-planned">planned</span> <span class="id">CONT-002</span>'''
+tgt = '''Образы, тома, сети Docker и проекты Compose <span class="st st-planned">в планах</span> <span class="id">CONT-002</span>'''
 
 [segments.61d2afe23499]
 pages = ["roadmap"]
@@ -8104,6 +8224,24 @@ pages = ["roadmap"]
 fact = true
 src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 tgt = '''Встроенный редактор и сравнение файлов <span class="st st-planned">в планах</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+
+[segments.173d1c103e66]
+pages = ["roadmap"]
+fact = true
+src = '''Monitoring board: many hosts on one page, with history <span class="st st-planned">planned</span> <span class="id">MON-002</span>'''
+tgt = '''Панель мониторинга: много хостов на одной странице, с историей <span class="st st-planned">в планах</span> <span class="id">MON-002</span>'''
+
+[segments.f5a67e7068e5]
+pages = ["roadmap"]
+fact = true
+src = '''Processes of a host: list, sort, end or renice one <span class="st st-planned">planned</span> <span class="id">MON-003</span>'''
+tgt = '''Процессы хоста: список, сортировка, завершение и смена приоритета <span class="st st-planned">в планах</span> <span class="id">MON-003</span>'''
+
+[segments.10d0657bcf98]
+pages = ["roadmap"]
+fact = true
+src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-planned">planned</span> <span class="id">MON-004</span>'''
+tgt = '''Видеокарты хоста: загрузка, память и температура (NVIDIA) <span class="st st-planned">в планах</span> <span class="id">MON-004</span>'''
 
 [segments.71e36eee19a6]
 pages = ["roadmap"]
@@ -17151,11 +17289,11 @@ fact = true
 src = "Feature status by ID"
 tgt = "Состояние функций по ID"
 
-[segments.cb3fb319904e]
+[segments.6d10fec64d44]
 pages = ["docs/features"]
 fact = true
-src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">a823ae55</code>. The repository can be more current than this page.'''
-tgt = '''Источники: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (сгенерированные цифры) и <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (каждая функция с критериями приёмки), на коммите <code class="features-commit">a823ae55</code>. Репозиторий может быть новее этой страницы.'''
+src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">c4cb1774</code>. The repository can be more current than this page.'''
+tgt = '''Источники: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (сгенерированные цифры) и <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (каждая функция с критериями приёмки), на коммите <code class="features-commit">c4cb1774</code>. Репозиторий может быть новее этой страницы.'''
 
 [segments.b1e9514e0b9b]
 pages = ["docs/features"]
@@ -18969,11 +19107,11 @@ fact = true
 src = "WinRM / PowerShell remoting sessions"
 tgt = "Удалённые сессии WinRM / PowerShell"
 
-[segments.acc8281b9e9f]
+[segments.4c1326985a7f]
 pages = ["docs/features"]
 fact = true
-src = '''release <span class="muted small">(3: 1 partial, 2 planned)</span>'''
-tgt = '''release <span class="muted small">(3: 1 частично, 2 в планах)</span>'''
+src = '''release <span class="muted small">(2: 2 planned)</span>'''
+tgt = '''release <span class="muted small">(2: 2 в планах)</span>'''
 
 [segments.dcfae2462070]
 pages = ["docs/features"]
@@ -19004,18 +19142,6 @@ pages = ["docs/features"]
 fact = true
 src = "Public, reproducible benchmark suite and results page vs named tools (latency rig, vtebench, SFTP over RTT, 100-tab memory, 24 h soak)"
 tgt = "Открытый воспроизводимый набор бенчмарков и страница результатов в сравнении с названными инструментами (стенд задержки, vtebench, SFTP при разном RTT, память на 100 вкладок, 24-часовой тест на выносливость)"
-
-[segments.b54473d6ef18]
-pages = ["docs/features"]
-fact = true
-src = "MAS-001"
-tgt = "MAS-001"
-
-[segments.baea5d4fb7b0]
-pages = ["docs/features"]
-fact = true
-src = "An edition for the Mac App Store"
-tgt = "Версия для Mac App Store"
 
 [segments.be6a81f50132]
 pages = ["docs/features"]

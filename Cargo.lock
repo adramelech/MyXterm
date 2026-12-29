@@ -4147,6 +4147,7 @@ version = "0.1.0"
 name = "myxterm-desktop"
 version = "0.1.0"
 dependencies = [
+ "bytes",
  "embed-resource",
  "futures",
  "gethostname",
@@ -4227,6 +4228,7 @@ dependencies = [
  "proptest",
  "raw-window-handle",
  "rcgen",
+ "russh",
  "rustls",
  "serde",
  "serde_json",
@@ -4851,6 +4853,16 @@ dependencies = [
 [[package]]
 name = "myxterm-title-bar"
 version = "0.1.0"
+
+[[package]]
+name = "myxterm-tls-old-windows"
+version = "0.1.0"
+dependencies = [
+ "aws-lc-rs",
+ "aws-lc-sys",
+ "rcgen",
+ "rustls",
+]
 
 [[package]]
 name = "myxterm-tlstrust"

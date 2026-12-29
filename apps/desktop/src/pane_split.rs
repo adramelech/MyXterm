@@ -67,7 +67,7 @@ fn resize_caps() -> &'static [&'static str] {
 }
 
 /// The drag preview: nothing (the divider itself moves).
-struct NoPreview;
+pub(super) struct NoPreview;
 
 impl Render for NoPreview {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -524,7 +524,7 @@ impl Workspace {
         !self.confirm_close
             && view.read(cx).tmux().is_none()
             && !self.tabs.iter().any(|t| {
-                matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| &p.view == view && self.pane_is_prod(p)))
+                matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| &p.view == view && self.pane_is_prod(p, cx)))
             })
     }
 
@@ -552,9 +552,13 @@ impl Workspace {
                 .local_shell_pid()
                 .is_some_and(|pid| crate::shell_idle::idle_of(&[pid]).contains(&pid))
         };
+        let work = self.closing_work(&[ti], Some(&view), cx);
+        let works = work.cuts_off() && (self.confirm_close || !work.prod.is_empty());
         if !split {
             self.request_close(vec![ti], window, cx);
-        } else if view.read(cx).exited() || idle_shell() || self.pane_closes_unasked(&view, cx) {
+        } else if !works
+            && (view.read(cx).exited() || idle_shell() || self.pane_closes_unasked(&view, cx))
+        {
             self.close_pane_of(&view, window, cx);
         } else if !self.sheet_taken_elsewhere(window, cx) {
             self.claim_sheet(window);

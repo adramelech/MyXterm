@@ -36,6 +36,7 @@ pub enum Ask {
     /// It isn't the one that was trusted. The login wasn't used, or (`before`) not any more.
     Changed {
         host: String,
+        port: u16,
         pinned: [u8; 32],
         presented: Box<CertInfo>,
         before: bool,
@@ -57,6 +58,8 @@ pub enum Note {
     PinsDamaged { line: usize },
     /// Another certificate is pinned already: never replaced from here.
     AlreadyPinned,
+    /// The user replaced the trusted certificate on the card that compared the two.
+    PinReplaced,
     /// `None`: there is no data folder.
     PinNotSaved { error: Option<String> },
     /// Nobody answered for a long time, so what was typed was wiped.
@@ -282,6 +285,40 @@ impl SignIn {
 
     pub fn target(&self) -> &Target {
         &self.target
+    }
+
+    /// Whether `now`, the saved session as it is by now, leads to where this connection is or was last: the same server,
+    /// the same way, bucket and login name (GHSA-46cm-f6wh-mw2h, BUG-314). A session that names nobody means whoever
+    /// signed in.
+    pub fn is_at(&self, now: &Target) -> bool {
+        if !self.target.same_way(now) {
+            return false;
+        }
+        let typed = self.bucket.as_ref().map(|(b, _)| b.as_str());
+        if now.bucket() != self.target.bucket()
+            && (self.target.bucket().is_some() || now.bucket() != typed)
+        {
+            return false;
+        }
+        if now.anonymous() {
+            return true;
+        }
+        let as_saved = now.credential == self.target.credential && now.user == self.target.user;
+        // A saved login's own name wins over the session's, as in `user`.
+        let named = match now
+            .credential
+            .as_deref()
+            .map(|id| self.vault.login_name(id))
+        {
+            Some(LoginName::Own(name)) => Some(name),
+            Some(LoginName::Unread) => return as_saved,
+            Some(LoginName::Sessions) | None => now.user.clone(),
+        };
+        match (named, self.user()) {
+            (None, _) => true,
+            (Some(named), Some(user)) => named == user,
+            (Some(_), None) => as_saved,
+        }
     }
 
     /// Who is signed in and what the server can do; `None` while not connected.
@@ -630,6 +667,15 @@ impl SignIn {
         Some(self.step(prod))
     }
 
+    /// Whether the open question is a changed certificate that may be replaced: that of the session's own server, where
+    /// the user decides about certificates (S3 can be sent on to another host, which has no pin of its own), met by a new
+    /// connection. One that took another's place in the middle of a connection is seen anew first, as in [`Self::trust`].
+    pub fn can_replace(&self) -> bool {
+        let own = self.target.host_port();
+        matches!(&self.asked, Some(Ask::Changed { host, port, before: false, .. })
+            if self.target.can_pin() && host.eq_ignore_ascii_case(&own.0) && *port == own.1)
+    }
+
     /// "Trust": pins the certificate the user read, and goes on. An existing pin is never replaced from here, nor is a
     /// certificate trusted that took another's place in the middle of a connection, or one of another host than the
     /// session's.
@@ -747,7 +793,7 @@ impl SignIn {
             return self.cancel(Some(Note::SessionChanged));
         }
         let before = self.worked;
-        let ftp_host = self.target.host_port().0;
+        let (ftp_host, ftp_port) = self.target.host_port();
         // The certificate and the bucket question are the two stops that the typed secret (or the yes to the saved one)
         // waits for.
         match stop {
@@ -771,13 +817,14 @@ impl SignIn {
                 self.ask(Ask::Bucket { why: Some(reason) })
             }
             Stop::Ftp(FtpStop::CertificateChanged { pinned, presented }) => {
-                self.changed(ftp_host, pinned, presented)
+                self.changed((ftp_host, ftp_port), pinned, presented)
             }
             Stop::S3(S3Stop::CertificateChanged {
                 host,
+                port,
                 pinned,
                 presented,
-            }) => self.changed(host, pinned, presented),
+            }) => self.changed((host, port), pinned, presented),
             Stop::Ftp(FtpStop::Refused { reason, stored })
             | Stop::S3(S3Stop::Refused { reason, stored }) => {
                 self.forget_login();
@@ -801,10 +848,16 @@ impl SignIn {
         }
     }
 
-    fn changed(&mut self, host: String, pinned: [u8; 32], presented: Box<CertInfo>) -> Step {
+    fn changed(
+        &mut self,
+        (host, port): (String, u16),
+        pinned: [u8; 32],
+        presented: Box<CertInfo>,
+    ) -> Step {
         self.forget_login();
         self.ask(Ask::Changed {
             host,
+            port,
             pinned,
             presented,
             before: self.worked,
@@ -821,7 +874,7 @@ impl SignIn {
 mod tests {
     use super::*;
     use myxterm_files::ftp_signin::AskFirst;
-    use myxterm_sessions::s3::{S3Security, S3Service};
+    use myxterm_sessions::s3::{S3Addressing, S3Security, S3Service};
     use myxterm_sessions::{Entry, Kind};
     use myxterm_vault::remember::Held;
     use myxterm_vault::{Destination, Error, Release};
@@ -927,6 +980,7 @@ mod tests {
         match e.kind {
             Kind::S3 => Stop::S3(S3Stop::CertificateChanged {
                 host: "files.example".into(),
+                port: 443,
                 pinned,
                 presented,
             }),
@@ -1117,6 +1171,61 @@ mod tests {
                 assert!(!s.holds_login(), "{end}");
             }
         }
+    }
+
+    /// BUG-314: what decides that the open connection is still where the edited session leads.
+    #[test]
+    fn a_connection_is_at_the_session_that_leads_there() {
+        fn at(s: &SignIn, e: &Entry, edit: impl Fn(&mut Entry)) -> bool {
+            let mut e = e.clone();
+            edit(&mut e);
+            s.is_at(&Target::of(&e).unwrap())
+        }
+        let dir = tempfile::tempdir().unwrap();
+        for mut e in entries() {
+            e.user = Some("me".into());
+            e.s3.bucket = Some("bucket".into());
+            let s = signin(&e, dir.path());
+            assert!(at(&s, &e, |_| ()));
+            assert!(at(&s, &e, |e| e.name = "another".into()));
+            assert!(at(&s, &e, |e| e.host = "Files.Example".into()));
+            assert!(at(&s, &e, |e| {
+                e.ftp.folder = Some("/pub".into());
+                e.s3.folder = Some("pub".into());
+            }));
+            // A session that names nobody means whoever signed in.
+            assert!(at(&s, &e, |e| e.user = None));
+            assert!(at(&s, &e, |e| e.credential = Some("no-name".into())));
+            assert!(!at(&s, &e, |e| e.credential = Some("admin".into())));
+            assert!(!at(&s, &e, |e| e.credential = Some("unread".into())));
+            assert!(!at(&s, &e, |e| e.user = Some("Me".into())));
+            assert!(!at(&s, &e, |e| e.host = "other.example".into()));
+            assert!(!at(&s, &e, |e| e.port = Some(4000)));
+            if e.kind == Kind::Ftp {
+                assert!(at(&s, &e, |e| e.port = Some(21)));
+                assert!(!at(&s, &e, |e| e.ftp.mode = FtpMode::Plain));
+                assert!(!at(&s, &e, |e| e.ftp.anonymous = true));
+            } else {
+                let other = |e: &mut Entry| e.s3.bucket = Some("other-bucket".into());
+                assert!(!at(&s, &e, |e| e.s3.region = "eu-west-1".into()));
+                assert!(!at(&s, &e, other));
+                assert!(!at(&s, &e, |e| e.s3.addressing = S3Addressing::VirtualHost));
+                assert!(!at(&s, &e, |e| e.s3.security = S3Security::Plain));
+            }
+            // A saved login's own name wins; another secret of the same login is the same place.
+            e.credential = Some("admin".into());
+            let s = signin(&e, dir.path());
+            assert!(at(&s, &e, |e| {
+                e.credential = None;
+                e.user = Some("the-admin".into());
+            }));
+            assert!(!at(&s, &e, |e| {
+                e.credential = None;
+                e.user = Some("me".into());
+            }));
+        }
+        let [ftp, s3] = entries().map(|e| (signin(&e, dir.path()), Target::of(&e).unwrap()));
+        assert!(!ftp.0.is_at(&s3.1) && !s3.0.is_at(&ftp.1));
     }
 
     #[test]
@@ -1465,6 +1574,41 @@ mod tests {
                 s.stopped(changed(&e)),
                 Step::Ask(Ask::Changed { before: true, .. })
             ));
+            assert!(!s.can_replace());
+        }
+    }
+
+    /// Only the session's own server has a pin to replace, and only where the user decides about certificates.
+    #[test]
+    fn only_the_sessions_own_certificate_can_be_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        for e in entries() {
+            let mut s = signin(&e, dir.path());
+            s.begin(false);
+            s.typed(typed(), false);
+            assert!(!s.can_replace());
+            s.stopped(changed(&e));
+            assert!(s.can_replace());
+            s.cancel(Some(Note::PinReplaced));
+            assert!(!s.can_replace());
+        }
+        let [_, mut e] = entries();
+        for (addressing, host, port) in [
+            (S3Addressing::Path, "other.example", 443),
+            (S3Addressing::Path, "files.example", 8443),
+            (S3Addressing::VirtualHost, "files.example", 443),
+        ] {
+            e.s3.addressing = addressing;
+            let mut s = signin(&e, dir.path());
+            s.begin(false);
+            s.typed(typed(), false);
+            s.stopped(Stop::S3(S3Stop::CertificateChanged {
+                host: host.into(),
+                port,
+                pinned: [1; 32],
+                presented: info(),
+            }));
+            assert!(!s.can_replace(), "{addressing:?} {host}:{port}");
         }
     }
 

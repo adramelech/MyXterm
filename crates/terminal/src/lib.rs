@@ -30,6 +30,7 @@ mod osc7;
 pub mod osc_filter;
 pub mod paced;
 mod palette;
+mod readable;
 mod search;
 mod stream;
 mod tee;
@@ -1335,6 +1336,7 @@ impl Session {
             palette,
             colors: content.colors,
             hover,
+            readable: readable::Readable::new(),
         };
         let cols = t.columns();
         let rows = t.screen_lines();
@@ -1722,6 +1724,7 @@ struct Look<'a> {
     palette: &'a Palette,
     colors: &'a alacritty_terminal::term::color::Colors,
     hover: Option<LinkKey>,
+    readable: readable::Readable,
 }
 
 impl Look<'_> {
@@ -1736,10 +1739,10 @@ impl Look<'_> {
         highlight: Highlight,
     ) {
         let inverse = cell.flags.contains(Flags::INVERSE);
-        let mut fg =
-            self.palette
-                .resolve(cell.fg, self.colors, true, cell.flags.contains(Flags::BOLD));
         let mut bg = self.palette.resolve_bg(cell.bg, self.colors);
+        let as_text = !readable::joins(cell.c, bg.is_some());
+        let bold = cell.flags.contains(Flags::BOLD);
+        let mut fg = self.palette.resolve(cell.fg, self.colors, as_text, bold);
         if inverse {
             let b = bg.unwrap_or(self.palette.background);
             bg = Some(fg);
@@ -1747,6 +1750,15 @@ impl Look<'_> {
         }
         if cell.flags.contains(Flags::DIM) {
             fg = palette::dim(fg);
+        }
+        // Selected text is drawn on the selection's colour instead.
+        if let (Some(bg), false) = (bg, selected) {
+            fg = self.readable.text(
+                (cell.c, cell.flags),
+                (cell.fg, cell.bg),
+                (fg, bg),
+                self.colors,
+            );
         }
         if cell.flags.contains(Flags::HIDDEN) {
             fg = bg.unwrap_or(self.palette.background);

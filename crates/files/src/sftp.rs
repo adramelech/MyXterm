@@ -50,6 +50,8 @@ pub(crate) struct SftpFs<'a> {
     /// Checksum commands running at once, each on a channel of its own (M5).
     helpers: tokio::sync::Semaphore,
     root: Option<crate::root::AsRoot>,
+    /// Commands may run beside it.
+    commands: bool,
 }
 
 /// Servers allow few channels per connection (`MaxSessions`), and terminals need them too.
@@ -66,6 +68,7 @@ impl<'a> SftpFs<'a> {
             refusals: std::cell::Cell::new(0),
             helpers: tokio::sync::Semaphore::new(HELPERS as usize),
             root: None,
+            commands: true,
         }
     }
 
@@ -74,6 +77,14 @@ impl<'a> SftpFs<'a> {
     pub fn with_root(mut self, root: crate::root::AsRoot) -> SftpFs<'a> {
         self.root = Some(root);
         *self.exec_unavailable.borrow_mut() = Some("checksum commands don't run as root".into());
+        self
+    }
+
+    /// The connection carries files only (SFTP-110): no command is run beside the SFTP channel.
+    pub fn without_commands(mut self) -> SftpFs<'a> {
+        self.commands = false;
+        *self.exec_unavailable.borrow_mut() =
+            Some("no commands are run on a files-only connection".into());
         self
     }
 }
@@ -440,7 +451,8 @@ impl RemoteFs for SftpFs<'_> {
 
     /// Only the built-in engine's channels: a stream beside the terminal without another `ssh`.
     fn commands(&self) -> Option<&Transport> {
-        matches!(self.transport, Transport::Channels(_)).then_some(self.transport)
+        (self.commands && matches!(self.transport, Transport::Channels(_)))
+            .then_some(self.transport)
     }
 
     async fn sync(&self, path: &str) -> Result<(), FsError> {

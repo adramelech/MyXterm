@@ -24,6 +24,8 @@ pub(crate) fn always_types(setting: bool, locked: bool) -> bool {
 pub(crate) struct HostKeyRule {
     /// Host (lower case) and SSH port of every PROD session's target and jumps. `None`: not known.
     prod: Option<HashSet<(String, u16)>>,
+    /// The same for the certificates of PROD desktops, the gateways in front of them, and file servers.
+    certificates: HashSet<(String, u16)>,
     always: bool,
 }
 
@@ -45,6 +47,36 @@ fn ssh_hosts(e: &Entry, out: &mut HashSet<(String, u16)>) {
     }
 }
 
+/// Where the certificate of `e` is pinned: the server itself, and the Remote Desktop gateway in front of it.
+fn certificate_hosts(e: &Entry, out: &mut HashSet<(String, u16)>) {
+    match e.kind {
+        Kind::Rdp => {}
+        // The pin's own host and port, as the sign-in makes them. A session it can't use signs in nowhere, so it has none.
+        Kind::Ftp | Kind::S3 => {
+            if let Ok(t) = myxterm_file_login::Target::of(e) {
+                let (host, port) = t.host_port();
+                out.insert(at(&host, port));
+            }
+            return;
+        }
+        Kind::Ssh
+        | Kind::Mosh
+        | Kind::Local
+        | Kind::Serial
+        | Kind::Telnet
+        | Kind::Vnc
+        | Kind::Web => return,
+    }
+    if !e.host.trim().is_empty() {
+        out.insert(at(&e.host, e.port.unwrap_or(myxterm_sessions::RDP_PORT)));
+    }
+    if let Some(g) = &e.desktop.gateway
+        && !g.host.trim().is_empty()
+    {
+        out.insert(at(&g.host, g.port.unwrap_or(443)));
+    }
+}
+
 impl HostKeyRule {
     /// The rule for `sessions` (`None`: they couldn't be read, so every host counts as PROD).
     pub fn new(sessions: Option<&[&Entry]>, always: bool) -> HostKeyRule {
@@ -61,7 +93,19 @@ impl HostKeyRule {
             }
             out
         });
-        HostKeyRule { prod, always }
+        let mut certificates = HashSet::new();
+        for e in sessions
+            .iter()
+            .flat_map(|s| s.iter())
+            .filter(|e| e.is_prod())
+        {
+            certificate_hosts(e, &mut certificates);
+        }
+        HostKeyRule {
+            prod,
+            certificates,
+            always,
+        }
     }
 
     pub fn of(cx: &App) -> HostKeyRule {
@@ -78,6 +122,16 @@ impl HostKeyRule {
     /// Whether the fingerprint is typed to replace the key of `host:port`.
     pub fn types(&self, host: &str, port: u16) -> bool {
         self.always || self.is_prod(host, port)
+    }
+
+    /// A PROD session checks the certificate of `host:port`.
+    pub fn is_prod_certificate(&self, host: &str, port: u16) -> bool {
+        self.prod.is_none() || self.certificates.contains(&at(host, port))
+    }
+
+    /// Whether the end of the fingerprint is typed to replace the trusted certificate of `host:port`.
+    pub fn types_certificate(&self, host: &str, port: u16) -> bool {
+        self.always || self.is_prod_certificate(host, port)
     }
 
     /// Whether the fingerprint is typed to remove `lines` (M6): one is for a PROD host, or has a wildcard or a negation
@@ -173,6 +227,24 @@ mod tests {
             ("win1.lab.example", 22, false),
         ] {
             assert_eq!(rule.types(host, port), typed, "{host}:{port}");
+        }
+    }
+
+    /// A PROD file server is found under the host and port its certificate is pinned with.
+    #[test]
+    fn the_certificate_of_a_prod_file_server_is_prod() {
+        let mut ftp = session("a", "Files.lab.example", Some("prod"));
+        ftp.kind = Kind::Ftp;
+        let mut s3 = session("b", "s3.lab.example", Some("prod"));
+        s3.kind = Kind::S3;
+        s3.s3.service = myxterm_sessions::s3::S3Service::Custom;
+        s3.s3.region = "us-east-1".into();
+        s3.port = Some(9000);
+        let rule = HostKeyRule::new(Some(&[&ftp, &s3]), false);
+        for e in [&ftp, &s3] {
+            let (host, port) = myxterm_file_login::Target::of(e).unwrap().host_port();
+            assert!(rule.types_certificate(&host, port), "{host}:{port}");
+            assert!(!rule.types_certificate(&host, 1), "{host}");
         }
     }
 

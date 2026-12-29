@@ -209,9 +209,9 @@ fn top_menus_child(cx: &mut TestAppContext) {
         let lines = crate::palette::group_lines(&rows);
         let mut above: Option<Bounds<Pixels>> = None;
         for (c, line) in rows.iter().zip(lines) {
-            let row = cx
-                .debug_bounds(sel(format!("menu-row-{}", c.id)))
-                .expect(c.id);
+            // The row of a submenu stands for all of its commands.
+            let id = if c.side.is_some() { "side" } else { c.id };
+            let row = cx.debug_bounds(sel(format!("menu-row-{id}"))).expect(c.id);
             assert_eq!(row.size.height, px(28.0), "{}", c.id);
             let drawn = cx.debug_bounds(sel(format!("menu-line-{}", c.id)));
             assert_eq!(drawn.is_some(), line, "{name}: {}", c.id);
@@ -220,7 +220,7 @@ fn top_menus_child(cx: &mut TestAppContext) {
                 assert!(if line { gap > px(1.0) } else { gap == px(0.0) }, "{gap}");
             }
             // The keys end at one edge in every row, well clear of the label.
-            if !c.shortcut.is_empty() {
+            if !c.shortcut.is_empty() && c.side.is_none() {
                 let keys = cx
                     .debug_bounds(sel(format!("menu-keys-{}", c.shortcut)))
                     .expect(c.shortcut);
@@ -249,13 +249,17 @@ fn system_checks_child(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 0);
     let checked = |cx: &mut VisualTestContext| -> Vec<String> {
         let menus = cx.update(|_, cx| cx.get_menus()).unwrap_or_default();
-        (menus.iter().flat_map(|m| &m.items))
+        let within = |i| match i {
+            gpui::OwnedMenuItem::Submenu(m) => m.items,
+            i => vec![i],
+        };
+        (menus.into_iter().flat_map(|m| m.items).flat_map(within))
             .filter_map(|i| match i {
                 gpui::OwnedMenuItem::Action {
                     name,
                     checked: true,
                     ..
-                } => Some(name.to_string()),
+                } => Some(name),
                 _ => None,
             })
             .collect()
@@ -277,9 +281,13 @@ fn system_checks_child(cx: &mut TestAppContext) {
         let mut own = ws.read_with(cx, |ws, cx| {
             let menus = crate::palette::MENUS.iter();
             menus
-                .flat_map(|m| crate::palette::menu_rows(m))
+                .flat_map(|m| {
+                    let rows = crate::palette::menu_rows(m).into_iter();
+                    let rows = rows.filter(|c| c.side.is_none());
+                    rows.chain(crate::palette::side_rows(m))
+                })
                 .filter(|c| ws.command_checked(MAIN_STRIP, c.id, cx))
-                .map(|c| c.label.to_string())
+                .map(|c| c.side.unwrap_or(c.label).to_string())
                 .collect::<Vec<_>>()
         });
         let mut bar = checked(cx);
@@ -287,4 +295,176 @@ fn system_checks_child(cx: &mut TestAppContext) {
         bar.sort();
         assert_eq!(bar, own);
     }
+}
+
+#[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "this edition doesn't have the command"
+)]
+fn a_locked_ssh_config_group_stays_as_it_is() {
+    in_profile(&format!("{CHILD}locked_ssh_child"));
+}
+
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn locked_ssh_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    let why = "Set by your administrator";
+    TEST_POLICY.with(|p| *p.borrow_mut() = Some(("test", vec![("show_ssh_config", why)])));
+    let now = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| ws.tree.show_ssh_config)
+    };
+    let before = now(cx);
+    ws.read_with(cx, |ws, cx| {
+        assert_eq!(
+            ws.command_blocked(MAIN_STRIP, "a-ssh-config", cx),
+            Some(why)
+        );
+    });
+    open_menu(&ws, at_menu(crate::palette::VIEW), cx);
+    click("menu-row-a-ssh-config", cx);
+    assert_eq!(now(cx), before, "the greyed row");
+    cx.dispatch_action(crate::ToggleSshConfigHosts);
+    assert_eq!(now(cx), before, "a shortcut");
+    TEST_POLICY.with(|p| *p.borrow_mut() = None);
+    cx.dispatch_action(crate::ToggleSshConfigHosts);
+    assert_eq!(now(cx), !before);
+}
+
+fn at_menu(name: &str) -> MenuTarget {
+    let i = crate::palette::MENUS.iter().position(|m| *m == name);
+    MenuTarget::Menu(i.expect("a menu"))
+}
+
+#[test]
+fn the_side_menus_open_by_mouse_and_by_keyboard() {
+    in_profile(&format!("{CHILD}side_menus_child"));
+}
+
+/// Session > Import from: every program is beside one row. View > Theme: the chosen one has the check.
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn side_menus_child(cx: &mut TestAppContext) {
+    use crate::app_settings::ThemeChoice;
+    const ROW: &str = "menu-row-side";
+    const XSHELL: &str = "menu-row-a-imp-xsh";
+    let (ws, cx) = open(cx, 0);
+    let none = Modifiers::none();
+    // Whether the menu and the side menu are there.
+    let shown = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        [ROW, "side-menu"].map(|id| cx.debug_bounds(id).is_some())
+    };
+    let waits = |cx: &mut VisualTestContext| {
+        cx.executor()
+            .advance_clock(crate::workspace::SIDE_MENU_WAIT * 2)
+    };
+    open_menu(&ws, at_menu(crate::palette::SESSION), cx);
+    assert_eq!(shown(cx), [true, false]);
+    // Pointing at the row is enough; the programs are beside it, the menu stays.
+    let row = cx.debug_bounds(ROW).expect("Import from");
+    cx.simulate_mouse_move(row.center(), None, none);
+    assert_eq!(shown(cx), [true, true]);
+    let side = cx.debug_bounds("side-menu").expect("side menu");
+    assert!(side.left() >= row.right() && side.top() < row.center().y);
+    for c in crate::palette::side_rows(crate::palette::SESSION) {
+        let id: &'static str = Box::leak(format!("menu-row-{}", c.id).into_boxed_str());
+        assert!(cx.debug_bounds(id).is_some(), "{id}");
+    }
+    // On the way there across another row: it waits.
+    let program = cx.debug_bounds(XSHELL).expect("a program").center();
+    let below = cx.debug_bounds("menu-row-a-reconnect").expect("a row");
+    let below = below.center();
+    cx.simulate_mouse_move(below, None, none);
+    cx.simulate_mouse_move(program, None, none);
+    waits(cx);
+    assert_eq!(shown(cx), [true, true]);
+    // A press in it is not one outside the menu.
+    cx.simulate_mouse_down(program, gpui::MouseButton::Left, none);
+    assert_eq!(shown(cx), [true, true]);
+    cx.simulate_mouse_up(below, gpui::MouseButton::Left, none);
+    // Staying on another row closes it.
+    cx.simulate_mouse_move(below, None, none);
+    waits(cx);
+    assert_eq!(shown(cx), [true, false]);
+    // A click opens it, too; a press outside closes all.
+    cx.simulate_click(row.center(), none);
+    assert_eq!(shown(cx), [true, true]);
+    cx.simulate_click(gpui::point(px(900.0), px(500.0)), none);
+    assert_eq!(shown(cx), [false, false]);
+
+    // By keyboard: Right goes in, the arrows stay in it at both ends, Left comes back, Escape closes.
+    let on_row = |cx: &mut VisualTestContext| {
+        ws.update_in(cx, |ws, window, _| {
+            (
+                ws.side_row.is_focused(window),
+                ws.side_first.is_focused(window),
+            )
+        })
+    };
+    open_menu(&ws, at_menu(crate::palette::SESSION), cx);
+    ws.update_in(cx, |ws, window, cx| window.focus(&ws.side_row, cx));
+    for (keys, side, at) in [
+        ("right", true, (false, true)),
+        (
+            "down down down down down down down down",
+            true,
+            (false, false),
+        ),
+        ("up up up up up up up up", true, (false, true)),
+        ("left", false, (true, false)),
+        ("right", true, (false, true)),
+        ("escape", false, (true, false)),
+        ("down", false, (false, false)),
+        ("up", false, (true, false)),
+    ] {
+        cx.simulate_keystrokes(keys);
+        assert_eq!(shown(cx), [true, side], "{keys}");
+        assert_eq!(on_row(cx), at, "{keys}");
+    }
+    // Closed by the mouse while the keyboard is in it: the keyboard is on its row, not lost.
+    cx.simulate_keystrokes("right");
+    cx.simulate_mouse_move(row.center(), None, none);
+    cx.simulate_mouse_move(below, None, none);
+    waits(cx);
+    assert_eq!((shown(cx), on_row(cx)), ([true, false], (true, false)));
+    cx.simulate_keystrokes("escape");
+    assert_eq!(shown(cx), [false, false]);
+
+    // The themes: by mouse, then by keyboard.
+    let now = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, cx| {
+            let rows = crate::palette::side_rows(crate::palette::VIEW).into_iter();
+            let on = rows.filter(|c| ws.command_checked(MAIN_STRIP, c.id, cx));
+            let on: Vec<_> = on.map(|c| c.id).collect();
+            (ws.theme_choice, on, ws.menu.is_none())
+        })
+    };
+    open_menu(&ws, at_menu(crate::palette::VIEW), cx);
+    let row = cx.debug_bounds(ROW).expect("Theme").center();
+    cx.simulate_mouse_move(row, None, none);
+    cx.run_until_parked();
+    let light = cx.debug_bounds("menu-row-a-theme-light").expect("Light");
+    cx.simulate_mouse_move(light.center(), None, none);
+    cx.simulate_click(light.center(), none);
+    assert_eq!(now(cx), (ThemeChoice::Light, vec!["a-theme-light"], true));
+    open_menu(&ws, at_menu(crate::palette::VIEW), cx);
+    ws.update_in(cx, |ws, window, cx| window.focus(&ws.side_row, cx));
+    cx.run_until_parked();
+    cx.simulate_keystrokes("right down enter");
+    // A row is pressed when the key goes up.
+    let keystroke = gpui::Keystroke::parse("enter").expect("key");
+    cx.simulate_event(gpui::KeyUpEvent { keystroke });
+    assert_eq!(now(cx), (ThemeChoice::Dark, vec!["a-theme-dark"], true));
+
+    // At the edge of a small window it stays inside.
+    cx.simulate_resize(gpui::size(px(480.0), px(300.0)));
+    open_menu(&ws, at_menu(crate::palette::SESSION), cx);
+    ws.update(cx, |ws, cx| ws.open_side_menu(cx));
+    cx.run_until_parked();
+    let b = cx.debug_bounds("side-menu").expect("side menu");
+    assert!(b.right() <= px(480.0) && b.bottom() <= px(300.0), "{b:?}");
 }

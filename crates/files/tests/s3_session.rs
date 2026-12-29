@@ -71,8 +71,14 @@ fn a_certificate_is_judged_before_anything_is_signed() {
     c.pinned_cert = Some(CertPin([7; 32]));
     match stopped(&Open::start(login(c, vault()))) {
         S3Stop::CertificateChanged {
-            pinned, presented, ..
-        } => assert_eq!((pinned, presented.sha256), ([7; 32], fp)),
+            port,
+            pinned,
+            presented,
+            ..
+        } => assert_eq!(
+            (port, pinned, presented.sha256),
+            (m.addr.port(), [7; 32], fp)
+        ),
         s => panic!("{s:?}"),
     }
     assert!(m.ops().is_empty(), "{:?}", m.ops());

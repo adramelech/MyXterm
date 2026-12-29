@@ -179,6 +179,9 @@ pub struct Keyboard {
     /// The text of the last key-down sent as a key (Space, Ctrl+Alt+...): the OS may commit it as text as well, and
     /// it must not be typed twice.
     sent_as_key: Option<String>,
+    /// The Cmd key held now was used on this computer (Cmd+H, Cmd+Tab): the remote hears no more of it until it is
+    /// pressed again ([`Self::kept_here`]).
+    here: bool,
 }
 
 fn key(keysym: u32, down: bool) -> Command {
@@ -210,9 +213,33 @@ impl Keyboard {
     }
 
     /// The local modifiers changed (GPUI `ModifiersChangedEvent`).
-    pub fn modifiers_changed(&mut self, m: Mods) -> Vec<Command> {
+    pub fn modifiers_changed(&mut self, mut m: Mods) -> Vec<Command> {
+        if m.platform {
+            m.platform = !self.here;
+        } else {
+            self.here = false;
+        }
         let mut out = Vec::new();
         self.sync(m, &mut out);
+        out
+    }
+
+    /// Ctrl down and up while the server holds Super: letting go of it then opens no Start menu or overview.
+    fn mask_win(&mut self, out: &mut Vec<Command>) {
+        if self.remote.platform && !self.remote.control {
+            for down in [true, false] {
+                Self::set(out, &mut self.remote.control, down, keysym::CONTROL_L);
+            }
+        }
+    }
+
+    /// A shortcut of this computer was pressed, or the keyboard came here with Cmd already held: the remote must not take
+    /// Cmd's release for a lone press, which opens the Start menu (APP-125). A chord that follows still brings it back.
+    pub fn kept_here(&mut self) -> Vec<Command> {
+        let mut out = Vec::new();
+        self.here = true;
+        self.mask_win(&mut out);
+        Self::set(&mut out, &mut self.remote.platform, false, keysym::SUPER_L);
         out
     }
 
@@ -320,6 +347,7 @@ impl Keyboard {
     pub fn release_all(&mut self) -> Vec<Command> {
         self.begin_capture();
         let mut out = Vec::new();
+        self.mask_win(&mut out);
         self.sync(Mods::default(), &mut out);
         out.push(Command::ReleaseAll);
         out
@@ -617,6 +645,40 @@ mod tests {
         assert!(k.key_up("backspace", CTRL).is_empty());
         // A key never seen pressed in this capture never leaks.
         assert!(k.key_up("delete", Mods::default()).is_empty());
+    }
+
+    /// BUG-316: Cmd+H and Cmd+M belong to this Mac. The Cmd let go after them opened the Start menu over there.
+    #[test]
+    fn a_shortcut_of_this_computer_is_no_lone_windows_key() {
+        let mut k = Keyboard::new();
+        let cmd = Mods {
+            platform: true,
+            ..Mods::default()
+        };
+        let quiet = [
+            (keysym::CONTROL_L, true),
+            (keysym::CONTROL_L, false),
+            (keysym::SUPER_L, false),
+        ];
+        assert_eq!(keys(&k.modifiers_changed(cmd)), [(keysym::SUPER_L, true)]);
+        assert_eq!(keys(&k.kept_here()), quiet);
+        // Still held: nothing of it goes there, nor its release.
+        assert!(keys(&k.modifiers_changed(cmd)).is_empty());
+        assert!(keys(&k.modifiers_changed(Mods::default())).is_empty());
+        // The next lone press is the remote's again.
+        assert_eq!(keys(&k.modifiers_changed(cmd)), [(keysym::SUPER_L, true)]);
+        assert_eq!(
+            keys(&k.modifiers_changed(Mods::default())),
+            [(keysym::SUPER_L, false)]
+        );
+        // The keyboard came here with Cmd held (Cmd+Tab): a chord still works, a release alone says nothing.
+        assert!(keys(&k.kept_here()).is_empty());
+        assert!(keys(&k.modifiers_changed(cmd)).is_empty());
+        let out = keys(&k.key_down("r", Some("r"), cmd));
+        assert_eq!(out.first(), Some(&(keysym::SUPER_L, true)));
+        assert!(out.len() >= 3, "{out:?}");
+        k.modifiers_changed(Mods::default());
+        assert!(keys(&k.release_all()).is_empty(), "nothing is left held");
     }
 
     #[test]

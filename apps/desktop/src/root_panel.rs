@@ -102,7 +102,7 @@ impl FilesPanel {
         (this.read(cx).root.as_ref()).map_or_else(|| this.clone(), |r| r.panel.clone())
     }
 
-    pub(super) fn root_shown(&self) -> Option<Entity<FilesPanel>> {
+    pub(crate) fn root_shown(&self) -> Option<Entity<FilesPanel>> {
         Some(self.root.as_ref()?.panel.clone())
     }
 

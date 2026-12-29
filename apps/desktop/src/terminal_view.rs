@@ -521,6 +521,8 @@ pub enum TerminalEvent {
     TakenBack,
     /// "Reconnect" on a note of a live pane: end this connection and make it again, as its menu and bar would.
     ReconnectLive,
+    /// "Open files" on the note that the account has no terminal (BUG-313): its files, on a connection of their own.
+    OpenFiles,
     /// "Duplicate as new tab" on the reconnect bar.
     DuplicateRequested,
     /// "Edit session…" on the failure card.
@@ -1164,6 +1166,11 @@ pub(crate) fn prod_ctrl_note(paste: bool) -> StripNote {
 const MAX_NOTES: usize = 4;
 
 /// Adds a note: an identical one isn't repeated, and the oldest goes beyond [`MAX_NOTES`].
+/// The engine's words for it, in the language of the app.
+fn no_terminal_text() -> &'static str {
+    myxterm_l10n::tr!("This account seems to have no terminal. Its files may still open.")
+}
+
 fn push_note(notes: &mut Vec<Note>, n: Note) {
     if notes.contains(&n) {
         return;
@@ -1734,6 +1741,9 @@ impl TerminalView {
             AuthEvent::Note(n) => {
                 // The card once per session; later tabs of it get the plain note.
                 let mut n = n.clone();
+                if n.action == Some(NoteAction::OpenFiles) {
+                    n.text = no_terminal_text().into();
+                }
                 if n.action == Some(NoteAction::GetXServer) {
                     n.action = None;
                     if this.offer_x_server(cx) {
@@ -2300,7 +2310,13 @@ impl TerminalView {
         if matches!(self.auto, crate::auto_reconnect::Auto::Waiting { .. }) {
             v.push(self.stop_focus.clone());
         }
-        v.extend(self.bar_focus.iter().cloned());
+        // A files-only tab has no "Duplicate".
+        let skip = self.carries_files().then_some(1);
+        v.extend(
+            (self.bar_focus.iter().enumerate())
+                .filter(|(i, _)| Some(*i) != skip)
+                .map(|(_, h)| h.clone()),
+        );
         if self.failed_step().is_some() {
             v.push(self.details_focus.clone());
         }
@@ -2392,7 +2408,7 @@ impl TerminalView {
         cx: &mut Context<Self>,
     ) -> Press {
         let now = std::time::Instant::now();
-        let bar_key = matches!(key, "r" | "n" | "enter");
+        let bar_key = matches!(key, "r" | "enter") || (key == "n" && !self.carries_files());
         let armed = self.link.armed().is_some();
         let admitted = !held && bar_key && self.bar_guard.admits(now, armed);
         self.bar_guard.typed(now);
@@ -2406,6 +2422,9 @@ impl TerminalView {
         }
         if !bar_key {
             self.link.disarm();
+        }
+        if key == "n" && !bar_key {
+            return Press::Ignored;
         }
         let p = self.link.key_with(key, shift);
         self.apply_press(p, cx);
@@ -2998,6 +3017,14 @@ impl TerminalView {
         self.drop_for_test(cx);
     }
 
+    /// Tests: a question of the sign-in comes up in the pane now.
+    #[cfg(test)]
+    pub(crate) fn ask_for_test(&mut self, card: myxterm_sshterm::Card, cx: &mut Context<Self>) {
+        let auth = self.auth.clone().expect("an SSH pane");
+        auth.update(cx, |a, cx| a.ask_for_test(card, cx));
+        cx.notify();
+    }
+
     /// Tests: the connection drops as it does when the transport fails ("Connection lost"), without a real one.
     #[cfg(test)]
     pub(crate) fn drop_for_test(&mut self, cx: &mut Context<Self>) {
@@ -3010,6 +3037,17 @@ impl TerminalView {
 
     pub fn exited(&self) -> bool {
         self.exited
+    }
+
+    /// This is the sign-in and the connection of a files-only tab, drawn inside it (SFTP-110): no pane of a split, and
+    /// there is no terminal to copy or to send files to.
+    pub(crate) fn carries_files(&self) -> bool {
+        matches!(&self.identity, Identity::Ssh(t) if t.files.is_some())
+    }
+
+    /// What its notes say, for the files-only tab that hides it once the files are there.
+    pub(crate) fn note_texts(&self) -> Vec<String> {
+        self.notes.iter().map(|n| n.text.clone()).collect()
     }
 
     /// Whether this pane is ADMIN (issue #360): a local shell whose own token was elevated (or unreadable) when it
@@ -5253,6 +5291,21 @@ impl TerminalView {
         (h > 0.0).then_some((f32::from(b.origin.y) + SB_INSET, h))
     }
 
+    /// The scrollbar's thumb in window px while the pointer is on the bar or drags it.
+    pub(crate) fn thumb_in_use(&self) -> Option<Bounds<Pixels>> {
+        if self.session.alt_screen() || !(self.sb.hover || self.sb.drag.is_some()) {
+            return None;
+        }
+        let (offset, history) = self.session.scroll_position();
+        let (b, (top, track)) = self.bounds.zip(self.sb_track())?;
+        let rows = self.session.size().rows;
+        let (t, h) = thumb_geometry(history, rows, offset, track, SB_MIN_THUMB)?;
+        Some(Bounds::new(
+            point(b.right() - px(SB_HIT), px(top + t)),
+            gsize(px(SB_HIT), px(h)),
+        ))
+    }
+
     /// The pointer is in the scrollbar's strip at the pane's right edge.
     fn sb_near(&self, pos: Point<Pixels>) -> bool {
         self.bounds.is_some_and(|b| {
@@ -5315,6 +5368,14 @@ impl TerminalView {
     #[cfg(test)]
     pub(crate) fn test_bounds(&self) -> Option<Bounds<Pixels>> {
         self.bounds
+    }
+
+    /// Tests elsewhere (the workspace): where the cells are, the size of one, and how many columns there are.
+    #[cfg(test)]
+    pub(crate) fn grid_for_test(&self) -> (Bounds<Pixels>, Pixels, u16) {
+        let b = self.bounds.expect("laid out");
+        let at = Bounds::new(b.origin + point(self.pad.0, self.pad.1), b.size);
+        (at, self.cell.0, self.session.size().cols)
     }
 
     /// Tests elsewhere (the workspace): (scrollback offset, the thumb's centre in window px, a drag is held).
@@ -5390,6 +5451,10 @@ impl TerminalView {
         if n.action == Some(NoteAction::Reconnect) {
             window.focus(&self.focus, cx);
             cx.emit(TerminalEvent::ReconnectLive);
+            return;
+        }
+        if n.action == Some(NoteAction::OpenFiles) {
+            cx.emit(TerminalEvent::OpenFiles);
             return;
         }
         let Some(NoteAction::StartXQuartz) = n.action else {
@@ -5487,7 +5552,7 @@ impl TerminalView {
                             .whitespace_nowrap()
                             .text_ellipsis()
                             .tooltip(crate::files_panel::tip(n.text.clone(), &[]))
-                            .child(n.text.clone()),
+                            .child(crate::select_text::select_text("notes", i, n.text.clone())),
                     )
                     .when(n.action == Some(NoteAction::Reconnect), |d| {
                         d.child(
@@ -5495,6 +5560,19 @@ impl TerminalView {
                                 "note-reconnect",
                                 myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
                             ))
+                            .flex_none()
+                            .on_click(cx.listener(
+                                move |this, _, window, cx| this.note_action(i, window, cx),
+                            )),
+                        )
+                    })
+                    .when(n.action == Some(NoteAction::OpenFiles), |d| {
+                        d.child(
+                            crate::workspace::focusable_flat(Self::strip_button(
+                                "note-open-files",
+                                myxterm_l10n::tr!("Open files"),
+                            ))
+                            .debug_selector(|| "note-open-files".into())
                             .flex_none()
                             .on_click(cx.listener(
                                 move |this, _, window, cx| this.note_action(i, window, cx),
@@ -6309,7 +6387,7 @@ impl TerminalView {
             (legacy, lan)
         };
         // A serial port can only be open once: no split buttons on a serial pane.
-        let can_split = !matches!(self.identity, Identity::Serial { .. });
+        let can_split = !matches!(self.identity, Identity::Serial { .. }) && !self.carries_files();
         div()
             .flex()
             .flex_col()
@@ -6733,7 +6811,7 @@ impl TerminalView {
                                 ),
                         )
                     })
-                    .when(fit.close, |d| {
+                    .when(fit.close && !self.carries_files(), |d| {
                         d.child(
                             div()
                                 .flex()
@@ -7451,12 +7529,18 @@ impl Render for TerminalView {
                     .overflow_hidden()
                     .bg(lit(palette.background))
                     .track_focus(&self.focus)
-                    .key_context(terminal_key_context(
-                        ctrl_page_tabs(),
-                        alt_digit_tabs(),
-                        snapshot.sideways.is_some(),
-                        suggest_view::mode() != myxterm_suggest::Mode::Off,
-                    ))
+                    .key_context({
+                        let mut kc = terminal_key_context(
+                            ctrl_page_tabs(),
+                            alt_digit_tabs(),
+                            snapshot.sideways.is_some(),
+                            suggest_view::mode() != myxterm_suggest::Mode::Off,
+                        );
+                        if self.link.prod() && !self.exited {
+                            kc.add(crate::select_text::PROD_TERMINAL);
+                        }
+                        kc
+                    })
                     .on_key_down(cx.listener(Self::key_down))
                     .on_key_up(cx.listener(|v, _: &gpui::KeyUpEvent, _, _| {
                         v.held_key.key_up(std::time::Instant::now())
@@ -7674,11 +7758,17 @@ impl Render for TerminalView {
                                         },
                                     );
                                     let e = sb_entity.clone();
-                                    window.on_mouse_event(move |_: &MouseUpEvent, phase, _, cx| {
-                                        if phase == gpui::DispatchPhase::Bubble {
-                                            e.update(cx, |v, cx| v.sb_release(cx));
-                                        }
-                                    });
+                                    window.on_mouse_event(
+                                        move |ev: &MouseUpEvent, phase, _, cx| {
+                                            if phase == gpui::DispatchPhase::Bubble {
+                                                e.update(cx, |v, cx| {
+                                                    v.sb_release(cx);
+                                                    // Still on the bar: it is until the next move says otherwise.
+                                                    v.sb_set_hover(v.sb_near(ev.position), cx);
+                                                });
+                                            }
+                                        },
+                                    );
                                 }
                             },
                         )
@@ -7763,7 +7853,11 @@ impl TerminalView {
                     .min_w(px(RECONNECT_DETAIL_MIN))
                     .flex_1()
                     .text_color(c(color::TEXT))
-                    .child(crate::auto_reconnect::held_text(&at)),
+                    .child(crate::select_text::select_text(
+                        "held",
+                        0,
+                        crate::auto_reconnect::held_text(&at),
+                    )),
             )
             .child(
                 crate::workspace::focusable_flat(div().id("auto-held-continue"))
@@ -7960,7 +8054,7 @@ impl TerminalView {
                     .whitespace_nowrap()
                     .text_ellipsis()
                     .text_color(c(detail_col))
-                    .child(detail),
+                    .child(crate::select_text::select_text("reconnect", 1, detail)),
             )
             .when(attempts > 0 && link.phase() == Phase::Dropped, |d| {
                 d.child(div().flex_none().text_color(c(color::TEXT_TERTIARY)).child(
@@ -8011,14 +8105,16 @@ impl TerminalView {
                 &self.bar_focus[0],
                 cx,
             ))
-            .child(button(
-                "rc-duplicate",
-                myxterm_l10n::tr!("Duplicate as new tab"),
-                "N",
-                Ask::Duplicate,
-                &self.bar_focus[1],
-                cx,
-            ))
+            .children((!self.carries_files()).then(|| {
+                button(
+                    "rc-duplicate",
+                    myxterm_l10n::tr!("Duplicate as new tab"),
+                    "N",
+                    Ask::Duplicate,
+                    &self.bar_focus[1],
+                    cx,
+                )
+            }))
             .child(button(
                 "rc-close",
                 myxterm_l10n::tr!(ctx = "reconnect bar", "Close"),
@@ -8354,7 +8450,7 @@ pub(crate) fn set_copy_on_select(on: bool) {
     COPY_ON_SELECT.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
-fn copy_on_select() -> bool {
+pub(crate) fn copy_on_select() -> bool {
     COPY_ON_SELECT.load(std::sync::atomic::Ordering::Relaxed)
 }
 
@@ -10546,7 +10642,7 @@ mod strip_ui_tests {
     ) -> (Entity<TerminalView>, &'a mut VisualTestContext) {
         // The workspace's columns at this width: sidebar 30 % up to 260 px, Files dock 45 % up to 380 px.
         let left = (width * 0.3).clamp(200.0, 260.0);
-        let right = crate::files_auto::dock_width(width, true);
+        let right = crate::files_auto::dock_width(width, None);
         prod_ssh_pane_in(cx, who, width, left, right)
     }
 
@@ -11655,6 +11751,44 @@ mod type_ahead_tests {
             assert_eq!(wire.text(), "");
             drop(term);
         }
+    }
+
+    /// A sign-in card is inside the terminal, but Ctrl+C there has no program to go to: it copies the marked fingerprint,
+    /// on PROD, too.
+    #[gpui::test]
+    fn ctrl_c_copies_from_a_card_on_prod(cx: &mut TestAppContext) {
+        cx.update(crate::select_text::init);
+        let (term, wire, tx, cx) = pane(cx);
+        cx.update(|window, _| window.activate_window());
+        term.update(cx, |t, cx| t.rebind_safety(true, Some("PROD".into()), cx));
+        let (card, _reply) = Card::for_test(
+            ask(PromptKind::HostKey {
+                algorithm: "ssh-ed25519".into(),
+                fingerprint: "SHA256:test".into(),
+                authority: None,
+            }),
+            None,
+            RememberOffer::None,
+        );
+        tx.try_send(Request::Card(card)).expect("queue");
+        settle(cx);
+        let auth = term.read_with(cx, |t, _| t.auth.clone().expect("sign-in pane"));
+        cx.update(|window, cx| {
+            let target = auth.read(cx).focus_target(cx).expect("the card is up");
+            window.focus(&target, cx);
+        });
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            let around = window.context_stack();
+            let inside = |c: &gpui::KeyContext| c.contains(crate::select_text::PROD_TERMINAL);
+            assert!(around.iter().any(inside), "a PROD terminal around it");
+            crate::select_text::select_for_test("SHA256:test", window, cx)
+        });
+        cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-c"));
+        cx.run_until_parked();
+        let copied = cx.update(|_, cx| cx.read_from_clipboard().and_then(|i| i.text()));
+        assert_eq!(copied.as_deref(), Some("SHA256:test"));
+        assert_eq!(wire.text(), "");
     }
 
     /// REG-138 (BUG-083), the safety half (UI_SPEC §5, BUG-066): if any card comes up while connecting, what was
@@ -14089,6 +14223,39 @@ mod ctrl_clip_tests {
         settle(cx);
         assert_eq!(take(&wire), "\x03");
         assert_eq!(note(&term, cx), None, "no selection: no note");
+    }
+
+    /// The same with a text of the app selected, here the pane's note: ^C in a PROD pane, elsewhere it is copied, also
+    /// once the program of a PROD pane has ended.
+    #[gpui::test]
+    fn ctrl_c_interrupts_in_prod_whatever_text_is_selected(cx: &mut TestAppContext) {
+        cx.update(crate::select_text::init);
+        let (term, wire, cx) = pane(cx);
+        for (prod, ended) in [(false, false), (true, false), (true, true)] {
+            term.update(cx, |t, cx| {
+                t.link.set_prod(prod);
+                t.exited = ended;
+                t.notes.clear();
+                t.add_note(NoteLevel::Info, "The key of db-1 is new".into(), cx);
+            });
+            settle(cx);
+            take(&wire);
+            set_clipboard(cx, "kept");
+            cx.update(|window, cx| {
+                crate::select_text::select_for_test("The key of db-1 is new", window, cx)
+            });
+            cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-c"));
+            settle(cx);
+            let program = prod && !ended && !cfg!(target_os = "macos");
+            assert_eq!(take(&wire), if program { "\x03" } else { "" }, "{prod}");
+            let now = clipboard(cx).expect("text");
+            assert_eq!(now == "kept", program, "{prod} {ended}: {now}");
+            cx.update(|_, cx| crate::select_text::key_up(cx));
+            // With Shift it copies in both.
+            cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-shift-c"));
+            cx.update(|_, cx| crate::select_text::key_up(cx));
+            assert_eq!(clipboard(cx).as_deref(), Some("The key of db-1 is new"));
+        }
     }
 
     /// In a pane so low that the card around the lines scrolls as well, the line with the caret is in sight after every

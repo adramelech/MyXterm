@@ -91,11 +91,11 @@
         <h3 id="numbers">מצב היכולות במספרים</h3>
         <p>כל יכולת נמעקת עם קריטריוני קבלה ב־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a>. המספרים האלה נספרים מהקובץ הזה בכל בנייה של האתר.</p>
         <dl class="facts">
-          <dt>יכולות במעקב</dt><dd><data class="fcount" value="total">271</data></dd>
-          <dt>מיושמות</dt><dd><data class="fcount" value="implemented">40</data></dd>
+          <dt>יכולות במעקב</dt><dd><data class="fcount" value="total">300</data></dd>
+          <dt>מיושמות</dt><dd><data class="fcount" value="implemented">48</data></dd>
           <dt>חלקיות</dt><dd><data class="fcount" value="partial">141</data> (הן עובדות, אך לא כל מה שבמפרט שלהן כבר קיים)</dd>
           <dt>בתהליך</dt><dd><data class="fcount" value="in_progress">13</data></dd>
-          <dt>מתוכננות</dt><dd><data class="fcount" value="planned">77</data></dd>
+          <dt>מתוכננות</dt><dd><data class="fcount" value="planned">98</data></dd>
           <dt>מאומתות</dt><dd><data class="fcount" value="verified">0</data> (מיושמות, והבדיקות עוברות בכל מערכת שהיכולת רלוונטית אליה)</dd>
         </dl>
         <p><a href="/he/docs/features">סטטוס יכולות לפי מזהה</a></p>
@@ -105,6 +105,7 @@
         <h2 id="next">מה בא אחרי 1.0</h2>
         <p>באגים שאנשים מדווחים עליהם קודמים לפונקציות חדשות. אחרי כן אנחנו מתכננים את אלה. לאף אחד מהם אין תאריך.</p>
         <ol>
+          <li><strong>כלי <bdi dir="ltr">Unix</bdi> ו-<bdi dir="ltr">Mosh</bdi> ב-<bdi dir="ltr">Windows</bdi>, בלי <bdi dir="ltr">WSL</bdi></strong> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TOOL-105</bdi></span> <span class="id"><bdi dir="ltr">PROTO-112</bdi></span>: מעטפת מקומית עם <bdi dir="ltr">grep</bdi>, <bdi dir="ltr">sed</bdi>, <bdi dir="ltr">awk</bdi>, <bdi dir="ltr">ssh-keygen</bdi> ועוד שמגיעה עם <bdi dir="ltr">MyXterm</bdi>, וחיבורי <bdi dir="ltr">Mosh</bdi> בלי להתקין שום דבר נוסף</li>
           <li><strong>הקלטה וניגון חוזר של <bdi dir="ltr">sessions</bdi></strong> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">REC-001</bdi></span></li>
           <li><strong>נעילת התוכנה</strong> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">APP-110</bdi></span>: הסתרת החלון אחרי זמן ללא פעילות ופתיחה שלו עם כניסת המערכת, בזמן שה־<bdi dir="ltr">sessions</bdi> ממשיכים</li>
           <li><strong>שרת <bdi dir="ltr">X</bdi> ל־<bdi dir="ltr">Windows</bdi> בלי חלון משלו</strong> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SSH-018</bdi></span>: שרת ה־<bdi dir="ltr">X</bdi> של היום ניסיוני ומאפשר לתוכנית בשרת לראות את כל המסך שלכם, ולכן הוא לשרתים שאתם סומכים עליהם; הבא אמור לסיים את זה</li>
@@ -136,22 +137,43 @@
         <ul>
           <li>מפתחות אבטחה <bdi dir="ltr">FIDO2</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-007</bdi></span> וכרטיסים חכמים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-105</bdi></span></li>
           <li><bdi dir="ltr">Kerberos</bdi> במנוע ה־<bdi dir="ltr">SSH</bdi> המובנה <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-110</bdi></span></li>
+          <li>קודים חד-פעמיים מקוד <bdi dir="ltr">QR</bdi> וקודים מבוססי מונה <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">OTP-002</bdi></span></li>
           <li>קובץ מוצפן לסיסמאות, כאפשרות לצד ה־<bdi dir="ltr">keychain</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">VAULT-002</bdi></span></li>
         </ul>
         <h3>שולחן עבודה מרוחק</h3>
         <ul>
+          <li>לשוניות <bdi dir="ltr">RDP</bdi> ו-<bdi dir="ltr">VNC</bdi> דרך חיבור <bdi dir="ltr">SSH</bdi> שמור, בלי להפעיל מנהרה ידנית <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-113</bdi></span></li>
           <li>הפעלות <bdi dir="ltr">Apple Remote Desktop</bdi> (שיתוף מסך) <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-109</bdi></span></li>
+          <li><bdi dir="ltr">VNC</bdi>: לוח משותף, גודל אמיתי וזום <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-114</bdi></span></li>
           <li>עוד ב־<bdi dir="ltr">RDP</bdi>: המיקרופון שלכם ומדפסות (צליל ותיקיות משותפות נמצאים ב־1.0.0) <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">PROTO-107</bdi></span></li>
+        </ul>
+        <h3>לשוניות ומסוף</h3>
+        <ul>
+          <li>קבוצות לשוניות, לשוניות מוצמדות ורשימת לשוניות אנכית <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">APP-126</bdi></span></li>
+          <li>סגירה אוטומטית של לשונית כשהחיבור מסתיים כרגיל; כבוי כברירת מחדל <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SESS-138</bdi></span></li>
+          <li>העתקת פקודה יחד עם הפלט שלה <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TERM-148</bdi></span></li>
+          <li><bdi dir="ltr">GNU Screen</bdi>: הצגת החיבורים של מארח ופתיחת אחד מהם <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TERM-149</bdi></span></li>
+          <li>טקסט בעברית ובערבית מימין לשמאל <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TERM-150</bdi></span></li>
+          <li>החזרת כניסה שנעשתה בדפדפן אל פקודה בשרת <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-113</bdi></span></li>
+          <li>פתיחת כתובת מתוך הטקסט במסוף כהפעלה חדשה <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TERM-151</bdi></span></li>
+          <li>סמל במגש המערכת או בשורת התפריטים, וקיצור מקשים להצגה ולהסתרה של החלון <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">APP-107</bdi></span></li>
+          <li>הערות להפעלות ולתיקיות, עם פקודות שאפשר להריץ מתוכן <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">AUTO-106</bdi></span></li>
         </ul>
         <h3>פרוטוקולים נוספים והעברת קבצים</h3>
         <ul>
+          <li>צפייה בקבצים ועריכתם ב-<bdi dir="ltr">Commander</bdi> עם <bdi dir="ltr">F3</bdi> ו-<bdi dir="ltr">F4</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SFTP-111</bdi></span></li>
+          <li>שני שרתים זה לצד זה ב-<bdi dir="ltr">Commander</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SFTP-112</bdi></span></li>
           <li><bdi dir="ltr">SCP</bdi> כאפשרות רגילה, ולא רק כגיבוי להתקנים בלי <bdi dir="ltr">SFTP</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span></li>
           <li><bdi dir="ltr">WebDAV</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-110</bdi></span></li>
           <li><bdi dir="ltr">WinRM (PowerShell remoting)</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-111</bdi></span></li>
+          <li>הפעלות <bdi dir="ltr">Eternal Terminal</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-115</bdi></span></li>
+          <li>תצוגה מקדימה של קובצי <bdi dir="ltr">PDF</bdi> ו-<bdi dir="ltr">Markdown</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SFTP-113</bdi></span></li>
+          <li>סנכרון דרך <bdi dir="ltr">WebDAV</bdi> או אחסון <bdi dir="ltr">S3</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SYNC-002</bdi></span></li>
         </ul>
         <h3>קונטיינרים ווירטואליזציה</h3>
         <ul>
           <li><bdi dir="ltr">Hyper-V</bdi> ו־<bdi dir="ltr">VMware</bdi> <span class="st st-in_progress">בתהליך</span> <span class="id"><bdi dir="ltr">VIRT-001</bdi></span></li>
+          <li>תמונות, אמצעי אחסון ורשתות של <bdi dir="ltr">Docker</bdi> ופרויקטים של <bdi dir="ltr">Compose</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">CONT-002</bdi></span></li>
         </ul>
         <h3>מסדי נתונים</h3>
         <ul>
@@ -161,6 +183,9 @@
         <ul>
           <li>עוד כלי רשת: <bdi dir="ltr">MTR</bdi>, בדיקת <bdi dir="ltr">TLS</bdi>, מחשבון <bdi dir="ltr">subnets</bdi> ורשומות <bdi dir="ltr">DNS</bdi> (<bdi dir="ltr">ping</bdi>, <bdi dir="ltr">traceroute</bdi>, <bdi dir="ltr">DNS lookup</bdi>, בדיקת פורט ו־<bdi dir="ltr">Wake-on-LAN</bdi> קיימים כבר היום) <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TOOL-001</bdi></span></li>
           <li>עורך מובנה ותצוגת <bdi dir="ltr">diff</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">EDIT-001</bdi></span> <span class="id"><bdi dir="ltr">EDIT-002</bdi></span></li>
+          <li>לוח ניטור: מארחים רבים בעמוד אחד, עם היסטוריה <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">MON-002</bdi></span></li>
+          <li>תהליכים של מארח: רשימה, מיון, סיום או שינוי עדיפות <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">MON-003</bdi></span></li>
+          <li>כרטיסי מסך של מארח: עומס, זיכרון וטמפרטורה <bdi dir="ltr">(NVIDIA)</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">MON-004</bdi></span></li>
         </ul>
         <h3>הרחבה</h3>
         <ul>
@@ -390,7 +415,7 @@
       <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
       <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
-      <p class="updated footer-updated" data-content="654659885e22">עודכן לאחרונה <time datetime="2026-12-28">28.12.2026</time></p>
+      <p class="updated footer-updated" data-content="4bc5dac5f423">עודכן לאחרונה <time datetime="2026-12-29">29.12.2026</time></p>
     </div>
   </footer>
 </body>

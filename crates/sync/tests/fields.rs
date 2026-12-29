@@ -69,6 +69,7 @@ fn full() -> Entry {
             no_auto_reconnect: true,
             ask_sign_in: true,
             no_monitor: true,
+            files_only: true,
             certificate_file: s("MARK/cert"),
             env: vec!["MARK_NAME=MARK".into()],
         },

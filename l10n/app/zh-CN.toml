@@ -73,6 +73,12 @@ src = "100% = one CPU"
 tgt = "100% = 一个 CPU"
 draft = "machine"
 
+[msg.00c2915055fadd7d]
+ctx = "menu title"
+src = "Theme"
+tgt = "主题"
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -676,6 +682,12 @@ src = "The others don't have your ssh config. Write the way into the session as 
 tgt = "其他人没有您的 ssh 配置。请将该路径作为跳板机写入会话，然后再发布。"
 draft = "machine"
 
+[msg.052d05f9fe2d78d1]
+ctx = "session field"
+src = "Open as"
+tgt = "打开为"
+draft = "machine"
+
 [msg.05484649a6a17e1a]
 ctx = "palette search words"
 src = "tailnet vpn network machines"
@@ -729,6 +741,12 @@ draft = "machine"
 src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it."
 src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
 tgt_other = "未保留：{n} 个使用跳板机或密钥文件的未保存连接。要保留，请将其保存为会话。"
+draft = "machine"
+
+[msg.059b3d13ce6ba236]
+src_one = "{n} opens files only: it gets a tab that waits for Connect."
+src_other = "{n} open files only: each gets a tab that waits for Connect."
+tgt_other = "{n} 个仅打开文件：各有一个等待“连接”的标签页。"
 draft = "machine"
 
 [msg.059bcc539d41a6db]
@@ -1241,11 +1259,6 @@ src = "Disconnected"
 tgt = "已断开连接"
 draft = "machine"
 
-[msg.09e2c0a8ab543e6e]
-src = "Other programs…"
-tgt = "其他程序…"
-draft = "machine"
-
 [msg.09e75ebae4543f37]
 src = "Open the pod again from the list of pods."
 tgt = "请从 Pod 列表中重新打开该 Pod。"
@@ -1505,11 +1518,6 @@ draft = "machine"
 src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
 tgt_other = "过去 5 分钟内已批准 {n} 条"
-draft = "machine"
-
-[msg.0c32627a7f010b68]
-src = "Hide Others"
-tgt = "隐藏其他"
 draft = "machine"
 
 [msg.0c3e56dd93a63ee8]
@@ -1845,6 +1853,11 @@ draft = "machine"
 [msg.0f70af8e62839ddb]
 src = "{tab} to Close, then {enter} · {esc} cancels"
 tgt = "按 {tab} 选择“关闭”，再按 {enter} · {esc} 取消"
+draft = "machine"
+
+[msg.0f86166675376b2c]
+src = "Windows renews its own Remote Desktop certificate about every six months, so this can be normal. It can also be someone between you and the computer. Compare the fingerprint with the one on that computer before you replace it."
+tgt = "Windows 大约每六个月会更新自己的远程桌面证书，因此这可能是正常的。但也可能有人处于您和该计算机之间。替换之前，请将指纹与该计算机上的指纹进行比对。"
 draft = "machine"
 
 [msg.0f8a3d4a4d499564]
@@ -2317,6 +2330,11 @@ src = "The selection changed on the server, so nothing was deleted. Check the li
 tgt = "服务器上的选择已发生变化，因此没有删除任何内容。请检查列表后重新选择。"
 draft = "machine"
 
+[msg.13e2b89bd41cc37d]
+src = "The certificate wasn't replaced: {why}"
+tgt = "证书未被替换：{why}"
+draft = "machine"
+
 [msg.13e620384a5960f4]
 src = "Each download from this tab asks where to save it (Settings › Files). Click to choose one folder for this tab instead"
 tgt = "此标签页的每次下载都会询问保存位置（设置 › 文件）。点击可改为此标签页选择一个文件夹"
@@ -2712,6 +2730,11 @@ src = "Serial port *"
 tgt = "串口 *"
 draft = "machine"
 
+[msg.168ddde577df4208]
+src = "Read the card first: the certificate can be replaced 5 seconds after the warning appeared."
+tgt = "请先阅读此卡片：警告出现 5 秒后才能替换证书。"
+draft = "machine"
+
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} 仍在处理 {what}。请刷新以查看结果。"
@@ -2781,6 +2804,11 @@ draft = "machine"
 [msg.1753db08dafafdf1]
 src = "Find in scrollback"
 tgt = "在回滚缓冲区中查找"
+draft = "machine"
+
+[msg.175e89a3c9336f08]
+src = "On PROD: {hosts}."
+tgt = "PROD 主机：{hosts}。"
 draft = "machine"
 
 [msg.175fb553af3a8419]
@@ -3731,6 +3759,11 @@ src = "Unsaved host"
 tgt = "未保存的主机"
 draft = "machine"
 
+[msg.1eefcc9497826e11]
+src = "Choose a folder"
+tgt = "选择文件夹"
+draft = "machine"
+
 [msg.1ef444a0f7790fc4]
 src = "Type the user name and password."
 tgt = "请输入用户名和密码。"
@@ -4104,6 +4137,11 @@ src = "{counts} {tail}"
 tgt = "{counts}{tail}"
 draft = "machine"
 
+[msg.21b8830fd1ebc8ab]
+src = "Show Files"
+tgt = "显示文件"
+draft = "machine"
+
 [msg.21bdd9936fcbb461]
 src = "Legacy algorithms on: {what}"
 tgt = "已启用旧算法：{what}"
@@ -4432,6 +4470,11 @@ draft = "machine"
 [msg.24160a82a3e711d6]
 src = "last try {time}: stopped at the server's key"
 tgt = "上次尝试 {time}：在服务器密钥处停止"
+draft = "machine"
+
+[msg.241e889612aa2a85]
+src = "this tab has no files to open"
+tgt = "此标签页没有可打开的文件"
 draft = "machine"
 
 [msg.2426981ee0068d04]
@@ -5102,6 +5145,12 @@ src = "Host keys MyXterm checks against, from {path}. A changed key is always re
 tgt = "MyXterm 用于校验的主机密钥，来自 {path}。连接时，已更改的密钥一律会被拒绝。要接受新密钥，请在该连接的卡片上使用“替换密钥…”。"
 draft = "machine"
 
+[msg.297e56ec400313b7]
+ctx = "app menu"
+src = "Hide MyXterm"
+tgt = "隐藏 MyXterm"
+draft = "machine"
+
 [msg.2983586dd778b5d3]
 src = "Behind this session's text, in every tab and pane. Never for production sessions, on a tinted background or in high contrast."
 tgt = "显示在此会话的文字后面，适用于每个标签页和窗格。生产会话、着色背景和高对比度下不显示。"
@@ -5199,6 +5248,11 @@ draft = "machine"
 ctx = "the host a connection goes to"
 src = "Target"
 tgt = "目标"
+draft = "machine"
+
+[msg.2a3d3f8221b097ce]
+src = "Hosts from ~/.ssh/config"
+tgt = "来自 ~/.ssh/config 的主机"
 draft = "machine"
 
 [msg.2a457f833daa4eb0]
@@ -5376,6 +5430,11 @@ draft = "machine"
 [msg.2bc244bbeccac8d3]
 src = "Data bits"
 tgt = "数据位"
+draft = "machine"
+
+[msg.2bc5cf57d0f259c1]
+src = "Show Sessions"
+tgt = "显示会话"
 draft = "machine"
 
 [msg.2be5b8d715e630e5]
@@ -6136,6 +6195,11 @@ draft = "machine"
 [msg.32275ea25c4c54d3]
 src = "{n} ACTIVE"
 tgt = "{n} 个活动"
+draft = "machine"
+
+[msg.324d1104eab50f09]
+src = "Session list"
+tgt = "会话列表"
 draft = "machine"
 
 [msg.32621b7a85fae938]
@@ -6998,6 +7062,12 @@ src = "Tell me when it appears"
 tgt = "出现时通知我"
 draft = "machine"
 
+[msg.399aa441adc9c335]
+ctx = "list name"
+src = "Login"
+tgt = "凭据"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "编辑需要 SFTP：通过 SCP 无法安全地替换文件。请改为下载。"
@@ -7101,6 +7171,11 @@ draft = "machine"
 [msg.3a5fd3502273f9c9]
 src = "Only the first {n} files of {dir} were looked at."
 tgt = "仅检查了 {dir} 中的前 {n} 个文件。"
+draft = "machine"
+
+[msg.3a661a72575df8be]
+src = "Hide Sessions"
+tgt = "隐藏会话"
 draft = "machine"
 
 [msg.3a78cadcecec7621]
@@ -7855,6 +7930,12 @@ src = "The session changed while this was open. Check it again."
 tgt = "此窗口打开期间会话已更改。请重新检查。"
 draft = "machine"
 
+[msg.40915ef8b954ead0]
+ctx = "session editor"
+src = "Open as"
+tgt = "打开为"
+draft = "machine"
+
 [msg.409d89d1befd77f9]
 ctx = "key tag"
 src = "NO PASSPHRASE"
@@ -8171,6 +8252,11 @@ src = "A monitor was disconnected: the desktop is in one window again."
 tgt = "一台显示器已断开：桌面已回到单个窗口。"
 draft = "machine"
 
+[msg.430f1ccd2788dd96]
+src = "The server has no newer cipher than TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, as Windows Server 2012 R2. Its certificate was checked as always. A newer Windows on the server ends this."
+tgt = "该服务器没有比 TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 更新的加密套件，与 Windows Server 2012 R2 一样。其证书已照常检查。服务器换用较新的 Windows 后，此提示会消失。"
+draft = "machine"
+
 [msg.4319c13b7927ddb5]
 src = "The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer."
 tgt = "你最近打开的会话，显示在“主机”顶部。只保存 ID，且仅存于此计算机。"
@@ -8385,6 +8471,11 @@ draft = "machine"
 [msg.451617aaef95ac6f]
 src = "Check now"
 tgt = "立即检查"
+draft = "machine"
+
+[msg.4516fb03d6d33915]
+src = "This account seems to have no terminal. Its files may still open."
+tgt = "此账户似乎没有终端，但其文件也许仍可打开。"
 draft = "machine"
 
 [msg.451940ae424c36d0]
@@ -8688,6 +8779,12 @@ draft = "machine"
 [msg.4737c0b2a6f8b3f4]
 src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
 tgt = "服务器不接受此用户名使用空密码。该账户可能有密码，或者用户名有误。请重新连接并输入。"
+draft = "machine"
+
+[msg.4744264ab234c107]
+ctx = "session editor"
+src = "Files only"
+tgt = "仅文件"
 draft = "machine"
 
 [msg.4744e395f6e967fb]
@@ -9575,6 +9672,13 @@ src = "No differences in the items shown."
 tgt = "显示的项目没有差异。"
 draft = "machine"
 
+[msg.4d5209eba50c0632]
+ctx = "restore bar"
+src_one = "{n} opening files only"
+src_other = "{n} opening files only"
+tgt_other = "{n} 个仅打开文件"
+draft = "machine"
+
 [msg.4d635c70bdc085d9]
 src = "From “{via}” to this host the connection is not encrypted unless the server offers TLS."
 tgt = "从“{via}”到此主机的连接不加密，除非服务器提供 TLS。"
@@ -10424,6 +10528,12 @@ src = "Can't change the icon: {why}."
 tgt = "无法更改图标：{why}。"
 draft = "machine"
 
+[msg.5487b525a135e483]
+ctx = "menu title"
+src = "Import from"
+tgt = "导入自"
+draft = "machine"
+
 [msg.548e2a30830297b8]
 src = "Sessions sidebar"
 tgt = "会话侧边栏"
@@ -11191,6 +11301,11 @@ src_other = "Deletes the {n} copies with your changes; this can't be undone"
 tgt_other = "将删除含有你更改的 {n} 个副本；此操作无法撤销"
 draft = "machine"
 
+[msg.5a32f0d2f5a0bb1e]
+src = "Fold or unfold Local"
+tgt = "折叠或展开“本地”"
+draft = "machine"
+
 [msg.5a4da00f4b9808e8]
 ctx = "reconnect bar"
 src = "Reconnect"
@@ -11698,6 +11813,11 @@ src = "Press again: {discard}"
 tgt = "请再按一次：{discard}"
 draft = "machine"
 
+[msg.5f7ccbf1d988c69b]
+src = "Fold or unfold ~/.ssh/config"
+tgt = "折叠或展开 ~/.ssh/config"
+draft = "machine"
+
 [msg.5f7d2948512e3643]
 src = "Not sent, watch only:"
 tgt = "未发送，仅查看："
@@ -11812,6 +11932,11 @@ src = "{host} uses HTTP: the login travels unencrypted."
 tgt = "{host} 使用 HTTP：登录信息以未加密方式传输。"
 draft = "machine"
 
+[msg.6020e03f1425dbc4]
+src = "(not a saved login)"
+tgt = "（不是已保存的凭据）"
+draft = "machine"
+
 [msg.602730a00fbbe836]
 src = "Agents are stopped: nothing is approved or run. Open the Agents page to see why."
 tgt = "代理已停止：不会批准或运行任何内容。打开“代理”页面查看原因。"
@@ -11920,6 +12045,11 @@ draft = "machine"
 [msg.60e0d000f5af7c13]
 src = "The terminal is on a different host"
 tgt = "终端位于另一台主机"
+draft = "machine"
+
+[msg.60f6b205c2c0e50a]
+src = "Open files"
+tgt = "打开文件"
 draft = "machine"
 
 [msg.610457fb92f8f0a3]
@@ -12077,6 +12207,11 @@ draft = "machine"
 [msg.624551fc2d98c158]
 src = "login name (optional)"
 tgt = "登录名（可选）"
+draft = "machine"
+
+[msg.62597912a38fb8b7]
+src = "Type the characters {expected} from the presented fingerprint."
+tgt = "请输入所出示指纹中的字符 {expected}。"
 draft = "machine"
 
 [msg.625990bd9fe99a49]
@@ -14381,6 +14516,12 @@ src = "A part of this page from {host} was blocked: its certificate isn't truste
 tgt = "此页面中来自 {host} 的部分内容已被阻止：其证书不受信任。"
 draft = "machine"
 
+[msg.75a9de220b530b75]
+ctx = "import source"
+src = "CSV table…"
+tgt = "CSV 表格…"
+draft = "machine"
+
 [msg.75b065d6257555d0]
 src = "No disks to show."
 tgt = "没有可显示的磁盘。"
@@ -16663,6 +16804,12 @@ src = "A backup of your settings is made first. Nothing was written so far."
 tgt = "会先备份您的设置。到目前为止尚未写入任何内容。"
 draft = "machine"
 
+[msg.8836e003fdc39eae]
+ctx = "app menu"
+src = "Hide Others"
+tgt = "隐藏其他"
+draft = "machine"
+
 [msg.8839d4b128dd0c12]
 src = "Stop sending multi-input to this pane"
 tgt = "停止向此窗格发送同步输入"
@@ -17988,6 +18135,11 @@ src_other = "Disconnect “{name}” and {n} other hosts ({env})?"
 tgt_other = "断开“{name}”及另外 {n} 台主机（{env}）？"
 draft = "machine"
 
+[msg.946bce9125ce55b9]
+src = "Tick the box first, if you know why the certificate changed."
+tgt = "如果您知道证书变更的原因，请先勾选此框。"
+draft = "machine"
+
 [msg.948b1f48869ac2bb]
 src = "Both folders have to be open to compare them."
 tgt = "要比较，两个文件夹都必须已打开。"
@@ -18103,6 +18255,12 @@ src = "Select two or more sessions in the tree first"
 tgt = "请先在树中选择两个或更多会话"
 draft = "machine"
 
+[msg.95278a91a5b821dc]
+ctx = "setting search words"
+src = "sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
+tgt = "侧边栏, 会话树, 会话, 密度, 间距, 密集, 紧密, 行高, 宽松, 紧凑, sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
+draft = "machine"
+
 [msg.953c2c83a604894d]
 ctx = "commander bar"
 src = "Move"
@@ -18184,6 +18342,12 @@ draft = "machine"
 ctx = "role in a team"
 src = "Owner"
 tgt = "所有者"
+draft = "machine"
+
+[msg.95a794c8c65d29ba]
+ctx = "session list"
+src = "Compact"
+tgt = "紧凑"
 draft = "machine"
 
 [msg.95b5e910f9b2dbb3]
@@ -19185,6 +19349,12 @@ src = "the clipboard tool failed"
 tgt = "剪贴板工具失败"
 draft = "machine"
 
+[msg.9d93d023eac62bd5]
+ctx = "card title"
+src = "Replace the trusted certificate?"
+tgt = "替换受信任的证书？"
+draft = "machine"
+
 [msg.9d9925a71de7a553]
 src_one = "Open {n} with shared input"
 src_other = "Open {n} with shared input"
@@ -19454,6 +19624,12 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.a00eb46f93e392fd]
+ctx = "changed certificate card"
+src = "Replace certificate"
+tgt = "替换证书"
+draft = "machine"
+
 [msg.a01d1468beb6a8b8]
 src_one = "{n} session here would be guarded less."
 src_other = "{n} sessions here would be guarded less."
@@ -19595,6 +19771,11 @@ src = "Select a file to preview"
 tgt = "请选择要预览的文件"
 draft = "machine"
 
+[msg.a1176c1a809506a2]
+src = "Read the card first: the certificate can be replaced 5 seconds after this step is shown."
+tgt = "请先阅读此卡片：此步骤显示 5 秒后才能替换证书。"
+draft = "machine"
+
 [msg.a12c89d7e98e1b67]
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
 tgt = "设置中的下载文件夹 {dir} 不存在；未下载任何内容。请在 设置 › 文件 中选择其他文件夹，或使用“下载到…”"
@@ -19664,6 +19845,11 @@ draft = "machine"
 [msg.a1c41b2a4b1eec3c]
 src = "Telnet is unencrypted: everything you type, passwords included, crosses the network in clear text. Use SSH where the device supports it."
 tgt = "Telnet 不加密：你输入的所有内容（包括密码）都以明文在网络上传输。设备支持时请改用 SSH。"
+draft = "machine"
+
+[msg.a1ccc772e4925381]
+src = "A server gets a new certificate from time to time, so this can be normal. It can also be someone between you and the server. Compare the fingerprint with the one its administrator sees before you replace it."
+tgt = "服务器会不时更换证书，因此这可能是正常的。但也可能有人处于您和服务器之间。替换之前，请将指纹与其管理员看到的指纹进行比对。"
 draft = "machine"
 
 [msg.a1d92c655574ab1b]
@@ -19930,6 +20116,11 @@ draft = "machine"
 [msg.a3e863a9592a30ab]
 src = "also selected as {names}"
 tgt = "同时被选为 {names}"
+draft = "machine"
+
+[msg.a40abbf0170a5916]
+src = "No folder"
+tgt = "无文件夹"
 draft = "machine"
 
 [msg.a4219133af202074]
@@ -20581,6 +20772,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Use this image"
 tgt = "使用此图像"
+draft = "machine"
+
+[msg.a8bc56e6dbdd7ae4]
+src = "Fold or unfold Favorites"
+tgt = "折叠或展开“收藏”"
 draft = "machine"
 
 [msg.a8d3b20e80ef67d5]
@@ -21509,6 +21705,11 @@ src = "not a host name or address"
 tgt = "不是主机名或地址"
 draft = "machine"
 
+[msg.b03726bad4249043]
+src = "MyXterm will trust the presented certificate for {address} from now on, and no longer the old one. Go on only if you know why it changed, or its administrator confirmed the presented fingerprint."
+tgt = "从现在起，MyXterm 将信任 {address} 出示的证书，不再信任旧证书。仅当您知道其变更原因，或管理员已确认所出示的指纹时，才继续。"
+draft = "machine"
+
 [msg.b03f43f560863b0a]
 src = "It came to this computer: {when}."
 tgt = "到达此计算机的时间：{when}。"
@@ -21779,6 +21980,12 @@ draft = "machine"
 [msg.b26790b599627c4b]
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 tgt = "known_hosts 第 {line} 行固定了此主机，但无法读取（{reason}），因此无法将出示的密钥与之比对。请与主机所有者核实。"
+draft = "machine"
+
+[msg.b26ac6978153afc2]
+ctx = "import source"
+src = "Other programs…"
+tgt = "其他程序…"
 draft = "machine"
 
 [msg.b2864a047d3a0484]
@@ -22537,6 +22744,11 @@ src = "{keys} belongs to the program in the terminal: shells and editors need it
 tgt = "{keys} 属于终端中的程序：Shell 和编辑器需要它。"
 draft = "machine"
 
+[msg.b896d1ff8e7d2f6b]
+src = "The session was changed and leads somewhere else now: open its files from the session tree."
+tgt = "会话已被修改，现在指向别处：请从会话树中打开其文件。"
+draft = "machine"
+
 [msg.b89d8e193a413f10]
 src = "Not opened: {names} (the address isn't valid; edit the session)."
 tgt = "未打开：{names}（地址无效；请编辑会话）。"
@@ -22592,6 +22804,11 @@ draft = "machine"
 [msg.b90376c0f3b80b8f]
 src = "Nothing starts it again: it is gone for good, its logs too."
 tgt = "不会有任何东西再次启动它：它和它的日志将永久消失。"
+draft = "machine"
+
+[msg.b91b00d2f6c74e76]
+src = "Widen the Files panel"
+tgt = "加宽文件面板"
 draft = "machine"
 
 [msg.b91b5ee1e9f4d90a]
@@ -22803,6 +23020,11 @@ src = "Power (UPS, PDU)"
 tgt = "电源（UPS、PDU）"
 draft = "machine"
 
+[msg.bb0b253314870ec8]
+src = "Uses the sign-in of this tab; it doesn't ask again"
+tgt = "使用此标签页的登录，不会再次询问"
+draft = "machine"
+
 [msg.bb0daf11d72bab0c]
 src = "Windows doesn't let your user capture packets: Npcap was installed for administrators only. Install it again without that choice."
 tgt = "Windows 不允许您的用户抓包：Npcap 安装时仅限管理员使用。请重新安装并取消该选项。"
@@ -22937,6 +23159,11 @@ src = "Use the stored key?"
 tgt = "使用已存储的密钥？"
 draft = "machine"
 
+[msg.bbc51e4adf03e021]
+src = "No transfers are shown here"
+tgt = "此处没有显示传输"
+draft = "machine"
+
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -23002,6 +23229,12 @@ draft = "machine"
 [msg.bc3aa7205017a07d]
 src = "nothing moved, trying again ({n} of {of})"
 tgt = "无数据传输，正在重试（{n}/{of}）"
+draft = "machine"
+
+[msg.bc4ad9770e6a867c]
+ctx = "list name"
+src = "Folder"
+tgt = "文件夹"
 draft = "machine"
 
 [msg.bc5efe42ef302173]
@@ -23746,6 +23979,11 @@ src = "The servers couldn't start: {m}"
 tgt = "服务器无法启动：{m}"
 draft = "machine"
 
+[msg.c21125bef1cdca12]
+src = "opening files without a terminal needs the built-in SSH engine here: turn it on in the session's Advanced SSH"
+tgt = "在此系统上，不带终端打开文件需要内置 SSH 引擎：请在会话的高级 SSH 中启用"
+draft = "machine"
+
 [msg.c22813fae2a7f00e]
 src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
 tgt = "该消息超出 MyXterm 的显示长度，因此无法在此接受。请改用系统应用打开该会话。"
@@ -23886,6 +24124,11 @@ draft = "machine"
 ctx = "pane"
 src = "Split down"
 tgt = "向下拆分"
+draft = "machine"
+
+[msg.c326e52e1758b60c]
+src = "Nothing is running there any more."
+tgt = "其中已没有任何内容在运行。"
 draft = "machine"
 
 [msg.c32833fd80b4e663]
@@ -24130,6 +24373,11 @@ src = "no Windows system folder"
 tgt = "没有 Windows 系统文件夹"
 draft = "machine"
 
+[msg.c4edbb2b978c7648]
+src = "Taller transfer list"
+tgt = "增高传输列表"
+draft = "machine"
+
 [msg.c4f0768790782cea]
 src = "Clear"
 tgt = "清除"
@@ -24211,6 +24459,11 @@ draft = "machine"
 ctx = "agent card"
 src = "Approve and allow again…"
 tgt = "批准并允许重复…"
+draft = "machine"
+
+[msg.c599bee6eca6f5b8]
+src = "Narrow the Files panel"
+tgt = "收窄文件面板"
 draft = "machine"
 
 [msg.c59dc66c57abf5a8]
@@ -24367,6 +24620,11 @@ draft = "machine"
 [msg.c6c877b80e91485c]
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
 tgt = "“从不”只停止自动开始：窗格 › 开始或停止记录日志 仍然可用，并使用下方的设置。"
+draft = "machine"
+
+[msg.c6ca2d00729019a5]
+src = "Opening the files…"
+tgt = "正在打开文件…"
 draft = "machine"
 
 [msg.c6d8de59e633fdeb]
@@ -25541,6 +25799,11 @@ src = "Folder"
 tgt = "文件夹"
 draft = "machine"
 
+[msg.d00fbdb2438adacd]
+src = "This session opens files only, in a Commander tab of its own, never in a terminal pane: open it from the tree"
+tgt = "此会话仅打开文件，在独立的 Commander 标签页中打开，不会在终端窗格中打开：请从会话树中打开"
+draft = "machine"
+
 [msg.d01e17a5e72bb4c8]
 src = "High contrast never tints the background."
 tgt = "高对比度下从不为背景着色。"
@@ -25663,6 +25926,11 @@ draft = "machine"
 [msg.d0d49a770a17858a]
 src = "no home directory"
 tgt = "没有主目录"
+draft = "machine"
+
+[msg.d0d5214afd588316]
+src = "Hide Files"
+tgt = "隐藏文件"
 draft = "machine"
 
 [msg.d0d9c96237b9a9c8]
@@ -26060,6 +26328,12 @@ src = "Light"
 tgt = "浅色"
 draft = "machine"
 
+[msg.d3d07ae4e8856123]
+ctx = "changed certificate card"
+src = "Replace certificate…"
+tgt = "替换证书…"
+draft = "machine"
+
 [msg.d3d2f098bec6ce25]
 src = "Save as a session…"
 tgt = "保存为会话…"
@@ -26252,6 +26526,16 @@ src = "This pod is gone. Look at the list again."
 tgt = "该 Pod 已不存在，请重新查看列表。"
 draft = "machine"
 
+[msg.d4d82b5f9a1990aa]
+src = "Closing stops {stops}."
+tgt = "关闭将停止：{stops}。"
+draft = "machine"
+
+[msg.d4d833de318ac2e9]
+src = "Old cipher"
+tgt = "旧加密套件"
+draft = "machine"
+
 [msg.d4dccb484039cdbe]
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
 tgt = "未信任任何内容：输入的字符与指纹末尾不符。"
@@ -26292,11 +26576,6 @@ draft = "machine"
 [msg.d53d8a741519027a]
 src = "Give the team and yourself a name."
 tgt = "请填写团队名称和您的姓名。"
-draft = "machine"
-
-[msg.d540937f5fe665eb]
-src = "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
-tgt = "FTP 和 S3 会话在自己的 Commander 标签页中打开，从不在终端窗格中打开：请从树中打开"
 draft = "machine"
 
 [msg.d546c0d481f8799b]
@@ -26703,9 +26982,9 @@ src = "Vendor values follow each vendor's console documentation."
 tgt = "厂商数值请参考各厂商的控制台文档。"
 draft = "machine"
 
-[msg.d8d8402ae0043435]
-src = "Hide MyXterm"
-tgt = "隐藏 MyXterm"
+[msg.d8dde8e3dc807510]
+src = "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
+tgt = "未替换任何内容：此主机现在记录的是另一个证书。请返回并重新连接以进行检查。"
 draft = "machine"
 
 [msg.d908c9c0d671c7de]
@@ -27222,6 +27501,11 @@ src = "Contact"
 tgt = "联系方式"
 draft = "machine"
 
+[msg.dd3bd6216123ba90]
+src = "I know why this certificate changed"
+tgt = "我知道此证书变更的原因"
+draft = "machine"
+
 [msg.dd42a50ed778039f]
 src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
 tgt = "后台标签页会在图标上显示：长时间运行的命令已完成或失败，或者有程序在等您（发来了消息）。打开该标签页后标记消失。要识别长命令，shell 需要标记其提示符：fish 会自动标记，bash 和 zsh 需要加入用户指南 Alerts 页面中的几行。其他情况可在命令框中使用“安静时提醒我”。"
@@ -27567,6 +27851,11 @@ src = "Memory: {used} of {total} used"
 tgt = "内存：已用 {used}，共 {total}"
 draft = "machine"
 
+[msg.e0092cd54cf5942a]
+src = "Its files open in the Commander, without a terminal: for accounts that may only transfer files. The startup command and forwarded ports aren't used."
+tgt = "文件在 Commander 中打开，不带终端：适用于只能传输文件的账户。不使用启动命令和端口转发。"
+draft = "machine"
+
 [msg.e00cf86e8652872a]
 src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
@@ -27791,6 +28080,11 @@ src = "Icon"
 tgt = "图标"
 draft = "machine"
 
+[msg.e1ebd98783e29c8b]
+src = "Shorter transfer list"
+tgt = "降低传输列表"
+draft = "machine"
+
 [msg.e1ec08ff3f978b55]
 src = "its tab was closed"
 tgt = "其标签页已关闭"
@@ -27938,6 +28232,12 @@ draft = "machine"
 [msg.e2cb80e0351dc475]
 src = "Your ssh config changes {name}: it leads to {host}."
 tgt = "您的 ssh 配置更改了 {name}：它指向 {host}。"
+draft = "machine"
+
+[msg.e2e549aae6e30210]
+ctx = "session editor"
+src = "Terminal"
+tgt = "终端"
 draft = "machine"
 
 [msg.e2e64a82dd59d6fa]
@@ -28301,6 +28601,12 @@ draft = "machine"
 [msg.e59d74cd9e944e70]
 src = "Its extended attributes can't all be kept."
 tgt = "其扩展属性无法全部保留。"
+draft = "machine"
+
+[msg.e59f60916b4ef705]
+ctx = "session menu"
+src = "Open files only"
+tgt = "仅打开文件"
 draft = "machine"
 
 [msg.e59fcbaefcd4e323]
@@ -28870,6 +29176,12 @@ draft = "machine"
 [msg.e9279ab87208f881]
 src = "Grant ends at {time}"
 tgt = "授权于 {time} 结束"
+draft = "machine"
+
+[msg.e9416139916f7d4d]
+ctx = "session list"
+src = "Roomy"
+tgt = "宽松"
 draft = "machine"
 
 [msg.e954adca289908f1]
@@ -29902,6 +30214,11 @@ src = "Import from PuTTY…"
 tgt = "从 PuTTY 导入…"
 draft = "machine"
 
+[msg.f1a60eee29a759f6]
+src = "How close the rows in the sidebar are. Compact shows more sessions at once."
+tgt = "侧边栏中各行的紧密程度。“紧凑”可同时显示更多会话。"
+draft = "machine"
+
 [msg.f1acda5e509e39cd]
 src = "Sends Ctrl+Alt+Del to the remote computer. Clicking also releases the keyboard: click the desktop or press Enter to control it again."
 tgt = "向远程计算机发送 Ctrl+Alt+Del。点击也会释放键盘：点击桌面或按 Enter 可重新控制。"
@@ -30069,14 +30386,14 @@ src = "{keys} does something in most programs, and none of them would get it any
 tgt = "{keys} 在大多数程序中都有用途，占用后它们都将收不到。"
 draft = "machine"
 
-[msg.f308051e3d276389]
-src = "CSV table…"
-tgt = "CSV 表格…"
-draft = "machine"
-
 [msg.f30ef2e1a56f715b]
 src = "Plain-text terminal for legacy devices. Unencrypted."
 tgt = "面向老旧设备的纯文本终端。未加密。"
+draft = "machine"
+
+[msg.f30f5eef9eb9ca88]
+src = "The new certificate of {address} is trusted now. Press Connect."
+tgt = "现已信任 {address} 的新证书。请按“连接”。"
 draft = "machine"
 
 [msg.f311962a4a46faae]
@@ -31013,11 +31330,6 @@ src = "It said: {text}"
 tgt = "它回应：{text}"
 draft = "machine"
 
-[msg.fa1ad2f4a5a61e9a]
-src = "Back"
-tgt = "返回"
-draft = "machine"
-
 [msg.fa24a3b25a6b5a88]
 src = "stopping the rename…"
 tgt = "正在停止重命名…"
@@ -31666,6 +31978,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Stop"
 tgt = "停止"
+draft = "machine"
+
+[msg.ff52c46be71f07b9]
+src = "Select a saved SSH session first"
+tgt = "请先选择一个已保存的 SSH 会话"
 draft = "machine"
 
 [msg.ff539b44ce28f502]

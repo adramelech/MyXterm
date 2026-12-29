@@ -333,7 +333,7 @@ impl Connector {
 
         let stream: Box<dyn Stream> = match self.security {
             Security::Unencrypted => Box::new(tcp),
-            Security::Tls => Box::new(self.handshake(&t.host, tcp).await?),
+            Security::Tls => Box::new(self.handshake(&t.host, t.port, tcp).await?),
         };
         let (send, driver) = http1::Builder::new()
             .max_headers(MAX_HEADERS)
@@ -354,6 +354,7 @@ impl Connector {
     async fn handshake(
         &self,
         host: &str,
+        port: u16,
         tcp: TcpStream,
     ) -> Result<tokio_rustls::client::TlsStream<TcpStream>, Error> {
         let ctx = {
@@ -390,6 +391,7 @@ impl Connector {
                 },
                 Some(CertFailure::Changed { pinned, presented }) => Error::CertificateChanged {
                     host: host.to_string(),
+                    port,
                     pinned,
                     presented: Box::new(presented),
                 },

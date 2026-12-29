@@ -4,6 +4,7 @@
 //! sheet that guards "Open all" (R1 F7).
 
 use super::*;
+use crate::app_settings::SessionList;
 use crate::session_tree::{self as st, Group, Index, Key, Row};
 use gpui::{ScrollStrategy, UniformListScrollHandle};
 use myxterm_l10n::{tr, trn};
@@ -235,6 +236,8 @@ pub(super) struct TreeState {
     pub locked: bool,
     /// The `~/.ssh/config` group is in the tree (Settings → Hosts, issue #342).
     pub show_ssh_config: bool,
+    /// Groups of which only the header shows ([`Group::fold_id`]).
+    pub folded: Vec<String>,
 }
 
 impl TreeState {
@@ -280,6 +283,7 @@ impl TreeState {
             icon_pick: None,
             locked: settings.lock_arrangement,
             show_ssh_config: settings.show_ssh_config,
+            folded: settings.folded_groups.clone(),
         }
     }
 
@@ -303,6 +307,14 @@ pub(super) fn secondary(m: &gpui::Modifiers) -> bool {
 }
 
 impl Workspace {
+    /// The height of a row of the session list ("Session list" in Settings).
+    pub(super) fn row_h(&self) -> f32 {
+        match self.session_list {
+            SessionList::Roomy => ROW_H,
+            SessionList::Compact => 24.0,
+        }
+    }
+
     pub(super) fn saved_entries(&self) -> &[Entry] {
         self.store.as_ref().map(|s| s.entries()).unwrap_or(&[])
     }
@@ -369,6 +381,7 @@ impl Workspace {
                     new_folder_in: rows_key.4.as_deref(),
                     heading_of: rows_key.6.as_deref(),
                     ssh_config: self.tree.show_ssh_config,
+                    folded: &self.tree.folded,
                 },
             );
             self.tree.rows_of = Some(rows_key);
@@ -401,6 +414,25 @@ impl Workspace {
             Key::Session(id.to_string())
         } else {
             Key::SshConfig(id.to_string())
+        }
+    }
+
+    /// Where a new session goes: the highlighted folder, or the one of the highlighted session.
+    pub(super) fn highlighted_folder(&self) -> Vec<String> {
+        if let Some(id) = self.selected.as_deref() {
+            let session = self.store.as_ref().and_then(|s| s.get(id));
+            return session.map(|e| e.folder.clone()).unwrap_or_default();
+        }
+        match &self.tree.cursor {
+            Some(Key::Folder(path)) => path.clone(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Expands the folder at `path`, so that what is in it can be seen.
+    pub(super) fn show_folder(&mut self, path: &[String]) {
+        for n in 1..=path.len() {
+            self.set_collapsed(&path[..n], false);
         }
     }
 
@@ -522,6 +554,57 @@ impl Workspace {
         self.save_settings();
     }
 
+    /// Settings > Hosts > "Show hosts from ~/.ssh/config", and View > "Hosts from ~/.ssh/config".
+    pub(super) fn toggle_ssh_config(&mut self, cx: &mut Context<Self>) {
+        // A shortcut of the user's sends the command past the greyed row.
+        if let Some(why) = settings_page::Policy::current().lock_of("show_ssh_config") {
+            self.push_hint(why.to_string(), cx);
+            return cx.notify();
+        }
+        self.tree.show_ssh_config = !self.tree.show_ssh_config;
+        // The cursor follows what was chosen elsewhere, e.g. in the command box.
+        self.refresh_tree();
+        // A host that is hidden isn't selected any more: Enter would connect to what nobody sees.
+        if !self.tree.show_ssh_config {
+            self.tree.sel.retain(|k| !matches!(k, Key::SshConfig(_)));
+            if matches!(self.tree.cursor, Some(Key::SshConfig(_))) {
+                self.set_cursor(None);
+            }
+        }
+        self.save_settings();
+        cx.notify();
+    }
+
+    /// Folds the rows of group `g` away, or shows them again (a click on its header).
+    pub(super) fn fold_group(&mut self, g: Group, cx: &mut Context<Self>) {
+        let Some(id) = g.fold_id() else { return };
+        self.refresh_tree();
+        let shown = |r: &Row| matches!(r, Row::Group(x, _) if *x == g);
+        // By command: nothing is folded that nobody sees.
+        if self.filters() || !self.tree.rows.iter().any(shown) {
+            return;
+        }
+        let seen = self.cursor_visible();
+        let before = self.tree.folded.len();
+        self.tree.folded.retain(|f| f != id);
+        if self.tree.folded.len() == before {
+            self.tree.folded.push(id.to_string());
+        }
+        self.tree.collapsed_gen += 1;
+        // A row that is folded away isn't selected any more: Delete, F2 and Enter would act on what nobody sees.
+        self.tree.sel.clear();
+        if seen && !self.cursor_visible() {
+            self.set_cursor(None);
+        }
+        self.save_settings();
+        cx.notify();
+    }
+
+    /// Whether the filter field narrows the tree (`kind:` alone doesn't yet).
+    fn filters(&self) -> bool {
+        !Query::parse(&self.filter).is_empty()
+    }
+
     fn toggle_folder(&mut self, path: &[String], subtree: bool, cx: &mut Context<Self>) {
         let collapse = !self.tree.collapsed.contains(path);
         if subtree {
@@ -541,7 +624,9 @@ impl Workspace {
     /// Rows that fit in the list's viewport (PageUp / PageDown step).
     fn page_rows(&self) -> usize {
         let h = f32::from(self.tree.scroll.0.borrow().base_handle.bounds().size.height);
-        ((h / ROW_H).floor() as usize).saturating_sub(1).max(1)
+        ((h / self.row_h()).floor() as usize)
+            .saturating_sub(1)
+            .max(1)
     }
 
     /// The window position of a row's bottom-left corner (keyboard-opened menus anchor there).
@@ -549,7 +634,7 @@ impl Workspace {
         let state = self.tree.scroll.0.borrow();
         let b = state.base_handle.bounds();
         let off = state.base_handle.offset().y;
-        let y = b.origin.y + off + px(ROW_H * (i as f32 + 1.0));
+        let y = b.origin.y + off + px(self.row_h() * (i as f32 + 1.0));
         let y = y.clamp(b.origin.y, b.origin.y + b.size.height);
         gpui::point(self.tree_menu_x(window), y)
     }
@@ -1120,13 +1205,18 @@ impl Workspace {
         let prod = conf.prod > 0;
         let at = conf.at;
         let alt = conf.alt.clone();
+        let say = |at: usize, text: String| crate::select_text::select_text("question", at, text);
         let mut body = div()
             .flex()
             .flex_col()
             .gap_1()
             .pr(px(crate::page_scroll::ROOM));
-        for l in &conf.lines {
-            body = body.child(div().text_color(c(color::TEXT_SECONDARY)).child(l.clone()));
+        for (i, l) in conf.lines.iter().enumerate() {
+            body = body.child(
+                div()
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(say(1 + i, l.clone())),
+            );
         }
         let button: gpui::SharedString = conf.button.clone().into();
         let (ok_kind, cancel) = (conf.action.ok_kind(), conf.action.cancel_label());
@@ -1165,7 +1255,14 @@ impl Workspace {
                                         ws.tree.confirm.as_ref().map_or(Stop::Cancel, |c| c.at);
                                     ws.close_confirm(at, window, cx);
                                 }
-                                _ => return,
+                                _ => {
+                                    let view = cx.entity_id();
+                                    if !crate::select_text::box_key(
+                                        view, "question", ev, window, cx,
+                                    ) {
+                                        return;
+                                    }
+                                }
                             }
                             cx.stop_propagation();
                         }))
@@ -1196,7 +1293,7 @@ impl Workspace {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(c(color::TEXT))
                                 .when(prod, |d| d.child(env_plate("prod", true)))
-                                .child(conf.title.clone()),
+                                .child(say(0, conf.title.clone())),
                         )
                         .child(crate::page_scroll::block(
                             "tree-confirm-lines-bar",
@@ -1297,6 +1394,7 @@ impl Workspace {
             .is_some_and(|t| t.valid || t.hint.is_some());
         div()
             .id("session-tree")
+            .debug_selector(|| "session-tree".into())
             .flex_1()
             .min_h_0()
             .track_focus(&self.tree.focus)
@@ -1349,7 +1447,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
         let Some(row) = self.tree.rows.get(i).copied() else {
-            return div().h(px(ROW_H)).into_any_element();
+            return div().h(px(self.row_h())).into_any_element();
         };
         let tree_focused = self.tree.focus.is_focused(window);
         let wide = self.tree.shift.addresses;
@@ -1381,14 +1479,14 @@ impl Workspace {
             ),
             Row::Session { entry, depth } => {
                 let Some(e) = self.saved_entries().get(entry as usize) else {
-                    return div().h(px(ROW_H)).into_any_element();
+                    return div().h(px(self.row_h())).into_any_element();
                 };
                 let data = SessionRowData::of(e, depth, true);
                 self.session_row(i, data, tree_focused, wide, cx)
             }
             Row::Favorite { entry } => {
                 let Some(e) = self.saved_entries().get(entry as usize) else {
-                    return div().h(px(ROW_H)).into_any_element();
+                    return div().h(px(self.row_h())).into_any_element();
                 };
                 // Favorites list a session twice; drag it from its folder (R1 §2.1).
                 let data = SessionRowData::of(e, 0, false);
@@ -1396,7 +1494,7 @@ impl Workspace {
             }
             Row::LocalSaved { entry } => {
                 let Some(e) = self.saved_entries().get(entry as usize) else {
-                    return div().h(px(ROW_H)).into_any_element();
+                    return div().h(px(self.row_h())).into_any_element();
                 };
                 // Issue #361: the Local copy of a saved local shell; like a Favorites copy, it is dragged from its
                 // folder, and everything else (open, menu, rename, delete) works the same here.
@@ -1405,7 +1503,7 @@ impl Workspace {
             }
             Row::SshConfig { entry } => {
                 let Some(e) = self.imported.get(entry as usize) else {
-                    return div().h(px(ROW_H)).into_any_element();
+                    return div().h(px(self.row_h())).into_any_element();
                 };
                 let data = SessionRowData::of(e, 0, false);
                 self.session_row(i, data, tree_focused, wide, cx)
@@ -1445,8 +1543,19 @@ impl Workspace {
                 .as_ref()
                 .and_then(DropTarget::highlight)
                 .is_some_and(<[String]>::is_empty);
+        // A filter shows its matches in a folded group, too: nothing to fold then.
+        let folds = g.fold_id().filter(|_| !self.filters());
+        let folded = folds.is_some_and(|id| self.tree.folded.iter().any(|f| f == id));
         div()
             .id(("group-row", i))
+            .debug_selector(move || format!("group-row-{}", g.fold_id().unwrap_or("saved")))
+            .when(folds.is_some(), |d| {
+                d.role(gpui::Role::Button)
+                    .aria_expanded(!folded)
+                    .cursor_pointer()
+                    .hover(|s| s.text_color(c(color::TEXT)))
+                    .on_click(cx.listener(move |ws, _, _, cx| ws.fold_group(g, cx)))
+            })
             .when(target, |d| {
                 d.bg(c(color::SELECTED))
                     .border_1()
@@ -1454,16 +1563,30 @@ impl Workspace {
                     .rounded(px(size::R_MD))
             })
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .px(px(8.0))
-            .pt(px(if i == 0 { 4.0 } else { 12.0 }))
+            .pt(px(match (i == 0, self.session_list) {
+                (true, SessionList::Roomy) => 4.0,
+                (false, SessionList::Roomy) => 12.0,
+                (true, SessionList::Compact) => 0.0,
+                (false, SessionList::Compact) => 8.0,
+            }))
             .flex()
             .items_center()
             .gap_1()
             .text_size(px(size::TAG))
             .font_weight(FontWeight::MEDIUM)
             .text_color(c(color::TEXT_SECONDARY))
+            // The labels stay in one column: "Saved" has the space, without the arrow.
+            .child(div().size(px(12.0)).flex_none().when(folds.is_some(), |d| {
+                let arrow = if folded {
+                    "chevron-right"
+                } else {
+                    "chevron-down"
+                };
+                d.child(icon(arrow, 12.0, color::TEXT_TERTIARY))
+            }))
             .child(label)
             .when(g == Group::SshConfig, |d| {
                 d.child(icon("lock", 12.0, color::TEXT_TERTIARY))
@@ -1587,7 +1710,7 @@ impl Workspace {
             .relative()
             .children(place_line.map(|(x, after)| drop_line(x, after)))
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .rounded(px(size::R_MD))
             .when(cut, |d| d.opacity(0.5))
@@ -1803,7 +1926,7 @@ impl Workspace {
                 self.tree.edit.as_ref().map(|e| &e.target),
                 Some(EditTarget::RenameSession(r)) if *r == id
             );
-        let open = id != "local" && self.is_open(&id);
+        let open = id != "local" && self.is_open(&id, cx);
         let key = self.key_at(i);
         let indent = row_x0(depth);
         let shift = if renaming { 0.0 } else { self.tree_shift() };
@@ -1863,7 +1986,7 @@ impl Workspace {
             .relative()
             .children(place_line.map(|(x, after)| drop_line(x, after)))
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .pr_2()
             .flex()
@@ -2573,7 +2696,7 @@ impl Workspace {
             .id(("heading-row", i))
             .debug_selector(move || format!("heading-row-{i}"))
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .pr_2()
             .flex()
@@ -2629,7 +2752,7 @@ impl Workspace {
         div()
             .id(("new-folder-row", i))
             .w_full()
-            .h(px(ROW_H))
+            .h(px(self.row_h()))
             .flex_none()
             .pl(px(row_x0(depth)))
             .pr_2()
@@ -2717,7 +2840,7 @@ impl Workspace {
                     .is_some_and(myxterm_sessions::is_prod_env)
             })
             .count();
-        let open = ids.iter().filter(|id| self.is_open(id)).count();
+        let open = ids.iter().filter(|id| self.is_open(id, cx)).count();
         let n = ids.len();
         let one_folder = folders.len() == 1
             && ids.iter().all(|id| {
@@ -2833,7 +2956,7 @@ impl Workspace {
                 .filter(|e| {
                     sessions.contains(&e.id) || folders.iter().any(|f| e.folder.starts_with(f))
                 })
-                .filter(|e| self.is_open(&e.id))
+                .filter(|e| self.tabs.iter().any(|t| self.is_tab_of(t, &e.id)))
                 .cloned()
                 .collect();
             self.detached.extend(gone);
@@ -3855,11 +3978,11 @@ impl Workspace {
         }
         let off = f32::from(self.tree.scroll.0.borrow().base_handle.offset().y);
         let y = f32::from(pos.y - b.origin.y) - off;
-        let i = (y / ROW_H).floor().max(0.0) as usize;
+        let i = (y / self.row_h()).floor().max(0.0) as usize;
         let row = (i < self.tree.rows.len()).then_some(i);
         let at = (
             f32::from(pos.x - b.origin.x) + self.tree_shift(),
-            y / ROW_H - i as f32,
+            y / self.row_h() - i as f32,
         );
         if self
             .tree
@@ -3961,7 +4084,7 @@ impl Workspace {
                             let h = &state.base_handle;
                             let off = h.offset();
                             let max = f32::from(h.max_offset().y);
-                            let y = (f32::from(off.y) - v * ROW_H * 0.016).clamp(-max, 0.0);
+                            let y = (f32::from(off.y) - v * ws.row_h() * 0.016).clamp(-max, 0.0);
                             h.set_offset(gpui::point(off.x, px(y)));
                         }
                         cx.notify();
@@ -4915,6 +5038,204 @@ mod folder_order_ui_tests {
         })
     }
 
+    #[test]
+    fn the_ssh_hosts_are_hidden_from_the_view_menu() {
+        in_profile("workspace::sidebar_tree::folder_order_ui_tests::hide_ssh_child");
+    }
+
+    /// The command, which the View menu has with a check, does what Settings > Hosts does. A host that is hidden isn't
+    /// selected any more; a session that is still there stays selected.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_ssh_hosts_are_hidden_from_the_view_menu"]
+    fn hide_ssh_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 1);
+        ws.update(cx, |ws, cx| {
+            ws.imported = (0..3)
+                .map(|i| Entry {
+                    id: format!("ssh:h{i}"),
+                    name: format!("h{i}"),
+                    host: "192.0.2.1".into(),
+                    ..Entry::default()
+                })
+                .collect();
+            ws.tree.imported_gen += 1;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let saved = ws.read_with(cx, |ws, _| ws.saved_entries()[0].id.clone());
+        // Of several that are selected only the hidden ones leave.
+        let folder = Key::Folder(vec!["Imported 0".into()]);
+        ws.update(cx, |ws, _| {
+            let keys = [
+                Key::Session(saved.clone()),
+                folder.clone(),
+                Key::SshConfig("ssh:h0".into()),
+            ];
+            ws.tree.sel = keys.into_iter().collect();
+        });
+        cx.dispatch_action(crate::ToggleSshConfigHosts);
+        cx.run_until_parked();
+        let left = ws.update(cx, |ws, _| std::mem::take(&mut ws.tree.sel));
+        assert_eq!(left, [Key::Session(saved.clone()), folder].into());
+        cx.dispatch_action(crate::ToggleSshConfigHosts);
+        cx.run_until_parked();
+        for (id, stays) in [("ssh:h1", false), (saved.as_str(), true)] {
+            let key = ws.update(cx, |ws, _| {
+                ws.refresh_tree();
+                let key = if stays {
+                    Key::Session(id.into())
+                } else {
+                    Key::SshConfig(id.into())
+                };
+                ws.set_cursor(Some(key));
+                assert!(ws.cursor_visible());
+                ws.selected.clone()
+            });
+            assert_eq!(key.as_deref(), Some(id));
+            for shown in [false, true] {
+                cx.dispatch_action(crate::ToggleSshConfigHosts);
+                cx.run_until_parked();
+                let (rows, checked, selected) = ws.update(cx, |ws, cx| {
+                    ws.refresh_tree();
+                    let rows = ws.tree.rows.iter();
+                    let rows = rows.filter(|r| matches!(r, Row::SshConfig { .. }));
+                    let checked = ws.command_checked(MAIN_STRIP, "a-ssh-config", cx);
+                    (rows.count(), checked, ws.selected.clone())
+                });
+                assert_eq!((rows, checked), (if shown { 3 } else { 0 }, shown));
+                assert_eq!(selected.is_some(), stays, "{id}");
+                assert_eq!(crate::app_settings::load().0.show_ssh_config, shown);
+            }
+        }
+        // Folded before, the group comes back folded.
+        cx.dispatch_action(crate::FoldSshConfig);
+        // A host chosen in the command box while its group is folded isn't selected any more, either.
+        ws.update(cx, |ws, _| {
+            ws.selected = Some("ssh:h1".into());
+            assert!(!ws.cursor_visible());
+        });
+        for shown in [0, 1] {
+            cx.dispatch_action(crate::ToggleSshConfigHosts);
+            cx.run_until_parked();
+            let (headers, hosts) = ws.update(cx, |ws, _| {
+                ws.refresh_tree();
+                let n = |f: fn(&Row) -> bool| ws.tree.rows.iter().filter(|r| f(r)).count();
+                (
+                    n(|r| matches!(r, Row::Group(Group::SshConfig, 3))),
+                    n(|r| matches!(r, Row::SshConfig { .. })),
+                )
+            });
+            assert_eq!((headers, hosts), (shown, 0));
+            assert!(ws.read_with(cx, |ws, _| ws.selected.is_none()));
+        }
+    }
+
+    #[test]
+    fn groups_fold_and_stay_folded() {
+        in_profile("workspace::sidebar_tree::folder_order_ui_tests::groups_fold_child");
+    }
+
+    /// A click on the header of ~/.ssh/config folds its hosts away, and the next start has it folded. What is
+    /// folded away isn't selected any more.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by groups_fold_and_stay_folded"]
+    fn groups_fold_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 1);
+        ws.update(cx, |ws, cx| {
+            ws.imported = (0..3)
+                .map(|i| Entry {
+                    id: format!("ssh:h{i}"),
+                    name: format!("h{i}"),
+                    host: "192.0.2.1".into(),
+                    ..Entry::default()
+                })
+                .collect();
+            ws.tree.imported_gen += 1;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        // Header shown, hosts shown.
+        let state = |cx: &mut VisualTestContext| {
+            ws.update(cx, |ws, _| {
+                ws.refresh_tree();
+                let n = |f: fn(&Row) -> bool| ws.tree.rows.iter().filter(|r| f(r)).count();
+                (
+                    n(|r| matches!(r, Row::Group(Group::SshConfig, 3))),
+                    n(|r| matches!(r, Row::SshConfig { .. })),
+                )
+            })
+        };
+        let saved = || crate::app_settings::load().0;
+        let click = |cx: &mut VisualTestContext| {
+            let b = cx.debug_bounds("group-row-ssh-config").expect("the header");
+            cx.simulate_click(b.center(), Modifiers::none());
+            cx.run_until_parked();
+        };
+        assert_eq!(state(cx), (1, 3));
+        click(cx);
+        assert_eq!(state(cx), (1, 0), "folded");
+        assert_eq!(saved().folded_groups, ["ssh-config"]);
+        ws.update(cx, |ws, cx| ws.set_filter("h1".into(), cx));
+        cx.run_until_parked();
+        let hits = ws.update(cx, |ws, _| {
+            ws.refresh_tree();
+            let hosts = ws
+                .tree
+                .rows
+                .iter()
+                .filter(|r| matches!(r, Row::SshConfig { .. }));
+            hosts.count()
+        });
+        assert_eq!(hits, 1, "found all the same");
+        ws.update(cx, |ws, cx| ws.set_filter(String::new(), cx));
+        cx.run_until_parked();
+        click(cx);
+        assert_eq!(state(cx), (1, 3), "unfolded");
+        cx.dispatch_action(crate::FoldSshConfig);
+        cx.run_until_parked();
+        assert_eq!(state(cx), (1, 0), "by command");
+        let next = cx.update(|_, cx| TreeState::new(&saved(), cx));
+        assert_eq!(next.folded, ["ssh-config"], "at the next start");
+
+        // Each command folds its own group, and only one that is shown.
+        cx.dispatch_action(crate::FoldFavorites);
+        cx.run_until_parked();
+        assert_eq!(saved().folded_groups, ["ssh-config"], "no favorites yet");
+        let id = ws.update(cx, |ws, cx| {
+            let id = ws.saved_entries()[0].id.clone();
+            ws.toggle_favorite(&id, cx);
+            ws.refresh_tree();
+            ws.set_cursor(Some(Key::Favorite(id.clone())));
+            assert!(ws.cursor_visible());
+            id
+        });
+        cx.dispatch_action(crate::FoldFavorites);
+        cx.run_until_parked();
+        assert_eq!(saved().folded_groups, ["ssh-config", "favorites"]);
+        let selected = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| (ws.selected.clone(), ws.tree.cursor.clone()))
+        };
+        assert_eq!(
+            selected(cx),
+            (None, None),
+            "a favorite that was folded away"
+        );
+        ws.update(cx, |ws, _| ws.set_cursor(Some(Key::Session(id.clone()))));
+        cx.dispatch_action(crate::FoldLocal);
+        cx.run_until_parked();
+        // The Mac App Store edition has no local terminals, so no such group.
+        let local: &[&str] = if crate::edition::STORE {
+            &[]
+        } else {
+            &["local"]
+        };
+        assert_eq!(
+            saved().folded_groups,
+            [&["ssh-config", "favorites"], local].concat()
+        );
+        assert_eq!(selected(cx).0, Some(id), "one that is still shown");
+    }
+
     /// Drags folder `from` onto folder `onto`, to `part` of its height.
     fn drag(ws: &Entity<Workspace>, from: &str, onto: &str, part: f32, cx: &mut VisualTestContext) {
         let at = |name: &str, cx: &mut VisualTestContext| {
@@ -4930,6 +5251,64 @@ mod folder_order_ui_tests {
         cx.simulate_mouse_move(end, MouseButton::Left, Modifiers::none());
         cx.simulate_mouse_up(end, MouseButton::Left, Modifiers::none());
         cx.run_until_parked();
+    }
+
+    #[test]
+    fn compact_rows_are_hit_where_they_are_drawn() {
+        in_profile("workspace::sidebar_tree::folder_order_ui_tests::compact_child");
+    }
+
+    /// APP-117: rows of 24 px. A folder is dropped on the row under the pointer, a page is what fits, and a menu from the
+    /// keyboard opens at its row.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by compact_rows_are_hit_where_they_are_drawn"]
+    fn compact_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 250);
+        ws.update(cx, |ws, cx| {
+            ws.session_list = SessionList::Compact;
+            for i in 0..3 {
+                ws.set_collapsed(&[format!("Imported {i}")], true);
+            }
+            cx.notify();
+        });
+        cx.run_until_parked();
+        drag(&ws, "Imported 2", "Imported 0", 0.1, cx);
+        assert_eq!(top(&ws, cx), ["Imported 2", "Imported 0", "Imported 1"]);
+        drag(&ws, "Imported 2", "Imported 1", 0.9, cx);
+        assert_eq!(top(&ws, cx), ["Imported 0", "Imported 1", "Imported 2"]);
+
+        ws.update_in(cx, |ws, window, cx| {
+            for i in 0..3 {
+                ws.set_collapsed(&[format!("Imported {i}")], false);
+            }
+            ws.refresh_tree();
+            // Below the last heading of a group, which the cursor steps over.
+            let folder = Key::Folder(vec!["Imported 0".into()]);
+            ws.set_cursor(Some(folder));
+            window.focus(&ws.tree.focus, cx);
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let row = |ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| ws.cursor_row()).expect("a row")
+        };
+        let height = ws.read_with(cx, |ws, _| {
+            f32::from(ws.tree.scroll.0.borrow().base_handle.bounds().size.height)
+        });
+        let from = row(&ws, cx);
+        cx.simulate_keystrokes("pagedown");
+        cx.run_until_parked();
+        let page = row(&ws, cx) - from;
+        assert_eq!(page, (height / 24.0) as usize - 1, "{height}");
+        // In the middle: at the end of the list the menu stays inside it.
+        cx.simulate_keystrokes("up up up up up up up up up up");
+        cx.dispatch_action(crate::SessionActions);
+        cx.run_until_parked();
+        let at = ws.read_with(cx, |ws, _| ws.menu.as_ref().expect("a menu").at);
+        let i = row(&ws, cx);
+        let drawn: &'static str = format!("session-row-{i}").leak();
+        let drawn = cx.debug_bounds(drawn).expect("drawn");
+        assert!((at.y - drawn.bottom()).abs() <= px(1.0), "{at:?} {drawn:?}");
     }
 
     #[test]

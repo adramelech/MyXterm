@@ -1,0 +1,19 @@
+[package]
+name = "myxterm-tls-old-windows"
+version = "0.1.0"
+publish = false
+description = "MyXterm remote desktop: the one TLS 1.2 cipher suite that Windows Server 2012 R2 and 2008 R2 have in common with a current client, on AWS-LC's constant-time code"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Also compiled under the RDP helper's own lockfile (engines/rdp-engine).
+[dependencies]
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+# The library under aws-lc-rs, for its TLS CBC record functions, which aws-lc-rs doesn't offer. The version
+# is the one aws-lc-rs brings, raised with it: a second copy of the library is refused by a test.
+aws-lc-sys = { version = "0.47", default-features = false }
+aws-lc-rs = { version = "1", default-features = false }
+
+[dev-dependencies]
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }

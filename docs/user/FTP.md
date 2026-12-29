@@ -24,8 +24,30 @@ one that no server has accepted yet, is sent only after you agree on a card, at 
 
 **Untrusted certificate**: the card shows whose it is, how long it is valid and its SHA-256. Compare that with what the
 server's administrator sees before you trust it. It is remembered for exactly this host and port. If the server later
-presents another one, MyXterm stops and shows both; to accept the new one, remove the old line from `cert_pins.txt`
-(the card names the file and the line).
+presents another one, MyXterm stops and shows both. **Replace certificate…** on that card trusts the new one after a
+second step (for PROD it asks for the end of the new fingerprint). Compare the SHA-256 with the server's administrator
+first: it can be a renewed certificate, or someone between you and the server. If it happens in the middle of a
+connection, the connection ends: connect again to see the card with the button.
+
+## SSH accounts for files only
+
+Some SSH servers have accounts that may only transfer files: they answer a terminal with a line like "This service allows
+sftp connections only." and hang up. Make a normal **SSH** session for them and set **Open as** to **Files only** in the
+session editor. Opening it shows the same two panels, over SFTP (single files over SCP where the server has no SFTP), and the
+server is never asked for a terminal.
+
+- In a terminal tab of such an account MyXterm's own SSH engine says that it seems to have no terminal and shows **Open files**.
+  The button signs in once more and opens the files; nothing opens by itself. The system's OpenSSH shows no such line.
+- For once, without changing the session: right-click it > **Open files only**, or the command of that name in the command
+  palette. This signs in on a connection of its own, also when the session's terminal is open.
+- The host's key, the password, one-time codes, jump hosts and the proxy are asked for and checked as for a terminal, in the
+  right-hand panel. On PROD, Reconnect and closing the tab ask as they do there.
+- Nothing but the file transfer runs on the server, so a copy over SFTP is checked by its size, not by a checksum (the transfer
+  list says so), and a download that was cut off starts again from the beginning.
+- If you edit the session so that it leads to another host, a tab that is still open stays at the old one. Opening the session
+  makes a new tab.
+- The session's startup command, forwarded ports, agent and X11 forwarding aren't used in such a tab.
+- With the system's OpenSSH on Windows this isn't possible; use the built-in engine there (it is the default).
 
 ## What is different from SFTP
 

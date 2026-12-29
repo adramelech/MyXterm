@@ -7839,6 +7839,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "大家报告的缺陷优先于新功能。之后我们计划做这些，均没有日期。"
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>Windows 上的 Unix 工具和 Mosh，无需 WSL</strong> <span class="st st-planned">计划中</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>：随 MyXterm 一起提供的本地 shell，带有 grep、sed、awk、ssh-keygen 等工具；Mosh 会话也不需要再安装别的程序'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -7971,6 +7977,12 @@ fact = true
 src = '''Kerberos in the built-in SSH engine <span class="st st-planned">planned</span> <span class="id">SSH-110</span>'''
 tgt = '''内置 SSH 引擎中的 Kerberos <span class="st st-planned">计划中</span> <span class="id">SSH-110</span>'''
 
+[segments.98837d2ed0a9]
+pages = ["roadmap"]
+fact = true
+src = '''One-time codes from a QR code, and counter-based codes <span class="st st-planned">planned</span> <span class="id">OTP-002</span>'''
+tgt = '''通过二维码添加一次性验证码，以及基于计数器的验证码 <span class="st st-planned">计划中</span> <span class="id">OTP-002</span>'''
+
 [segments.58fd0ed68921]
 pages = ["roadmap"]
 fact = true
@@ -7983,11 +7995,23 @@ fact = true
 src = "Remote desktop"
 tgt = "远程桌面"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''通过已保存的 SSH 会话打开 RDP 和 VNC 标签页，无需手动启动隧道 <span class="st st-planned">计划中</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
 src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
 tgt = '''Apple Remote Desktop（屏幕共享）会话 <span class="st st-planned">计划中</span> <span class="id">PROTO-109</span>'''
+
+[segments.f0c5c0d90ff0]
+pages = ["roadmap"]
+fact = true
+src = '''VNC: shared clipboard, real size and zoom <span class="st st-planned">planned</span> <span class="id">PROTO-114</span>'''
+tgt = '''VNC：共享剪贴板、原始大小和缩放 <span class="st st-planned">计划中</span> <span class="id">PROTO-114</span>'''
 
 [segments.c4a48b5d5507]
 pages = ["roadmap"]
@@ -7995,11 +8019,83 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''RDP 的更多功能：麦克风和打印机（声音和共享文件夹已在 1.0.0 中） <span class="st st-partial">部分完成</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "标签页和终端"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''标签页分组、固定标签页和纵向标签页列表 <span class="st st-planned">计划中</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''会话正常结束后自动关闭标签页，默认关闭此功能 <span class="st st-planned">计划中</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''把命令和它的输出一起复制 <span class="st st-planned">计划中</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen：列出主机上的会话并打开其中一个 <span class="st st-planned">计划中</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''希伯来语和阿拉伯语文本从右到左显示 <span class="st st-planned">计划中</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''把浏览器中的登录结果交回服务器上的命令 <span class="st st-planned">计划中</span> <span class="id">SSH-113</span>'''
+
+[segments.7643449e1e79]
+pages = ["roadmap"]
+fact = true
+src = '''Open an address in the terminal text as a new session <span class="st st-planned">planned</span> <span class="id">TERM-151</span>'''
+tgt = '''将终端文本中的地址作为新会话打开 <span class="st st-planned">计划中</span> <span class="id">TERM-151</span>'''
+
+[segments.bfd2673def85]
+pages = ["roadmap"]
+fact = true
+src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-planned">planned</span> <span class="id">APP-107</span>'''
+tgt = '''系统托盘或菜单栏图标，以及显示和隐藏窗口的快捷键 <span class="st st-planned">计划中</span> <span class="id">APP-107</span>'''
+
+[segments.7c86980d0237]
+pages = ["roadmap"]
+fact = true
+src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-planned">planned</span> <span class="id">AUTO-106</span>'''
+tgt = '''会话和文件夹的笔记，可直接运行其中的命令 <span class="st st-planned">计划中</span> <span class="id">AUTO-106</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "更多协议和文件传输"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''在 Commander 中用 F3 查看、用 F4 编辑文件 <span class="st st-planned">计划中</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''在 Commander 中并排打开两台服务器 <span class="st st-planned">计划中</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
@@ -8019,6 +8115,24 @@ fact = true
 src = '''WinRM (PowerShell remoting) <span class="st st-planned">planned</span> <span class="id">PROTO-111</span>'''
 tgt = '''WinRM（PowerShell 远程处理） <span class="st st-planned">计划中</span> <span class="id">PROTO-111</span>'''
 
+[segments.187082e97a9a]
+pages = ["roadmap"]
+fact = true
+src = '''Eternal Terminal sessions <span class="st st-planned">planned</span> <span class="id">PROTO-115</span>'''
+tgt = '''Eternal Terminal 会话 <span class="st st-planned">计划中</span> <span class="id">PROTO-115</span>'''
+
+[segments.2fe443fcf3a5]
+pages = ["roadmap"]
+fact = true
+src = '''Preview of PDF and Markdown files <span class="st st-planned">planned</span> <span class="id">SFTP-113</span>'''
+tgt = '''预览 PDF 和 Markdown 文件 <span class="st st-planned">计划中</span> <span class="id">SFTP-113</span>'''
+
+[segments.51b661620be3]
+pages = ["roadmap"]
+fact = true
+src = '''Sync through WebDAV or S3 storage <span class="st st-planned">planned</span> <span class="id">SYNC-002</span>'''
+tgt = '''通过 WebDAV 或 S3 存储同步 <span class="st st-planned">计划中</span> <span class="id">SYNC-002</span>'''
+
 [segments.b15234285c86]
 pages = ["roadmap"]
 fact = true
@@ -8030,6 +8144,12 @@ pages = ["roadmap"]
 fact = true
 src = '''Hyper-V and VMware <span class="st st-in_progress">in progress</span> <span class="id">VIRT-001</span>'''
 tgt = '''Hyper-V 和 VMware <span class="st st-in_progress">进行中</span> <span class="id">VIRT-001</span>'''
+
+[segments.eda39fea24f2]
+pages = ["roadmap"]
+fact = true
+src = '''Docker images, volumes, networks and Compose projects <span class="st st-planned">planned</span> <span class="id">CONT-002</span>'''
+tgt = '''Docker 镜像、卷、网络和 Compose 项目 <span class="st st-planned">计划中</span> <span class="id">CONT-002</span>'''
 
 [segments.61d2afe23499]
 pages = ["roadmap"]
@@ -8060,6 +8180,24 @@ pages = ["roadmap"]
 fact = true
 src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 tgt = '''内置编辑器和差异视图 <span class="st st-planned">计划中</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+
+[segments.173d1c103e66]
+pages = ["roadmap"]
+fact = true
+src = '''Monitoring board: many hosts on one page, with history <span class="st st-planned">planned</span> <span class="id">MON-002</span>'''
+tgt = '''监控面板：在一个页面上查看多台主机及其历史数据 <span class="st st-planned">计划中</span> <span class="id">MON-002</span>'''
+
+[segments.f5a67e7068e5]
+pages = ["roadmap"]
+fact = true
+src = '''Processes of a host: list, sort, end or renice one <span class="st st-planned">planned</span> <span class="id">MON-003</span>'''
+tgt = '''主机进程：列出、排序、结束或调整优先级 <span class="st st-planned">计划中</span> <span class="id">MON-003</span>'''
+
+[segments.10d0657bcf98]
+pages = ["roadmap"]
+fact = true
+src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-planned">planned</span> <span class="id">MON-004</span>'''
+tgt = '''主机显卡：负载、显存和温度（NVIDIA） <span class="st st-planned">计划中</span> <span class="id">MON-004</span>'''
 
 [segments.71e36eee19a6]
 pages = ["roadmap"]
@@ -17107,11 +17245,11 @@ fact = true
 src = "Feature status by ID"
 tgt = "按 ID 查看功能状态"
 
-[segments.cb3fb319904e]
+[segments.6d10fec64d44]
 pages = ["docs/features"]
 fact = true
-src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">a823ae55</code>. The repository can be more current than this page.'''
-tgt = '''来源：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（自动生成的数据）和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（每一项功能及其验收标准），渲染自提交 <code class="features-commit">a823ae55</code>。代码仓库可能比本页更新。'''
+src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">c4cb1774</code>. The repository can be more current than this page.'''
+tgt = '''来源：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（自动生成的数据）和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（每一项功能及其验收标准），渲染自提交 <code class="features-commit">c4cb1774</code>。代码仓库可能比本页更新。'''
 
 [segments.b1e9514e0b9b]
 pages = ["docs/features"]
@@ -18925,11 +19063,11 @@ fact = true
 src = "WinRM / PowerShell remoting sessions"
 tgt = "WinRM / PowerShell 远程会话"
 
-[segments.acc8281b9e9f]
+[segments.4c1326985a7f]
 pages = ["docs/features"]
 fact = true
-src = '''release <span class="muted small">(3: 1 partial, 2 planned)</span>'''
-tgt = '''release <span class="muted small">（3 项：1 项部分完成，2 项计划中）</span>'''
+src = '''release <span class="muted small">(2: 2 planned)</span>'''
+tgt = '''release <span class="muted small">（2：2 项计划中）</span>'''
 
 [segments.dcfae2462070]
 pages = ["docs/features"]
@@ -18960,18 +19098,6 @@ pages = ["docs/features"]
 fact = true
 src = "Public, reproducible benchmark suite and results page vs named tools (latency rig, vtebench, SFTP over RTT, 100-tab memory, 24 h soak)"
 tgt = "公开、可复现的基准测试套件和结果页面，与指名的同类工具对比（延迟测试台、vtebench、不同 RTT 下的 SFTP、100 个标签页的内存占用、24 小时浸泡测试）"
-
-[segments.b54473d6ef18]
-pages = ["docs/features"]
-fact = true
-src = "MAS-001"
-tgt = "MAS-001"
-
-[segments.baea5d4fb7b0]
-pages = ["docs/features"]
-fact = true
-src = "An edition for the Mac App Store"
-tgt = "Mac App Store 版"
 
 [segments.be6a81f50132]
 pages = ["docs/features"]

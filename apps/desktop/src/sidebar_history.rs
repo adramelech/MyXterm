@@ -176,6 +176,7 @@ impl Workspace {
         // With the sidebar hidden the panel can't be seen: turning it on shows both.
         self.history.on = !self.side_shown(side);
         self.history.side = side;
+        self.panel_closes(vec![strips::WinId::MAIN]);
         if self.history.on {
             self.sidebar_open = true;
             if side == Side::Snippets {

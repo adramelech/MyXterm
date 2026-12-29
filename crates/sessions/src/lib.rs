@@ -336,6 +336,11 @@ pub struct SshOptions {
     /// `-cert.pub` file beside the key is used. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub certificate_file: Option<String>,
+    /// "Open as: Files only" (SFTP-110): the session opens the two-panel file manager over a connection with no terminal
+    /// and no shell, for accounts that have none. Written only when set: files without it stay readable by earlier
+    /// versions, and those refuse a file with it instead of asking such an account for a shell.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub files_only: bool,
     /// Variables sent to the server at sign-in, each `NAME=value` (`SetEnv`, SSH-103). The server takes only the names
     /// its `AcceptEnv` allows. Plain text in this file. Checked by [`check_env`]. Written only when there are any.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1492,6 +1497,11 @@ pub fn is_prod_tag(env: Option<&str>) -> bool {
 }
 
 impl Entry {
+    /// Opening the session opens its files, never a terminal: FTP, S3, or SSH set to "Files only".
+    pub fn opens_files(&self) -> bool {
+        self.kind.files_only() || (self.kind == Kind::Ssh && self.ssh.files_only)
+    }
+
     /// "This account has no password" holds for this session (issue #471): said by the user, and no saved credential,
     /// which always wins.
     pub fn has_no_password(&self) -> bool {
@@ -3201,6 +3211,29 @@ mod tests {
         assert!(text(&s).contains("ask_sign_in = true"));
         let back = Store::load(s.path()).expect("reload");
         assert!(back.entries()[0].ssh.ask_sign_in);
+    }
+
+    #[test]
+    fn files_only_is_written_only_when_set() {
+        let mut s = store_with("files-only", &[("a", &[], None)]);
+        let text = |s: &Store| std::fs::read_to_string(s.path()).expect("read");
+        let before = text(&s);
+        assert!(!before.contains("files_only"));
+        // A file from before the setting: a terminal, and writing it again changes nothing.
+        let old = Store::load(s.path()).expect("an older file");
+        assert!(!old.entries()[0].ssh.files_only && !old.entries()[0].opens_files());
+        let mut e = s.entries()[0].clone();
+        s.update(e.clone()).expect("update");
+        assert_eq!(text(&s), before);
+        e.ssh.files_only = true;
+        s.update(e).expect("update");
+        assert!(text(&s).contains("files_only = true"));
+        let back = Store::load(s.path()).expect("reload");
+        assert!(back.entries()[0].opens_files());
+        // Left over in a session of another kind it means nothing.
+        let mut telnet = back.entries()[0].clone();
+        telnet.kind = Kind::Telnet;
+        assert!(!telnet.opens_files());
     }
 
     #[test]

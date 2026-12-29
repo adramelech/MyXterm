@@ -15,15 +15,27 @@ pub struct Cmd {
     pub action: fn() -> Box<dyn gpui::Action>,
     /// Shown in its menu. `false`: palette only (a menu is at its 12-row cap).
     pub menu: bool,
+    /// In its menu's one submenu ([`side_title`]) under this name, instead of a row of its own (`menu` is `false`).
+    pub side: Option<&'static str>,
+}
+
+/// The title of the submenu of a menu's [`Cmd::side`] commands.
+pub fn side_title(menu: &str) -> &'static str {
+    match menu {
+        SESSION => tr!(ctx = "menu title", "Import from"),
+        VIEW => tr!(ctx = "menu title", "Theme"),
+        _ => "", // l10n: not-ui no other menu has a submenu
+    }
 }
 
 /// The rows of the menus in groups, in the order the menus show them: every menu, drawn here or by macOS, puts a line
-/// between two groups. A table of its own, by command id: what a command is stays in [`commands`].
+/// between two groups. A table of its own, by command id: what a command is stays in [`commands`]. A submenu is here by
+/// its first command.
 const MENU_GROUPS: &[&[&str]] = &[
     // Session
     &["a-new", "a-connect", "a-local", "a-hosts"],
     &["a-edit", "a-dup", "a-actions"],
-    &["a-imp-moba", "a-imp-putty", "a-imp-crt"],
+    &["a-imp-moba"],
     // Close alone: never beside Reconnect (MENU_GROUPS_R1 M1).
     &["a-reconnect"],
     &["a-close"],
@@ -34,14 +46,15 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-clear"],
     &["a-palette"],
     // View
-    &["a-sidebar", "a-files", "a-history-panel", "a-bar-pin"],
-    &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
     &[
-        "a-theme-system",
-        "a-theme-dark",
-        "a-theme-light",
-        "a-theme-hc",
+        "a-sidebar",
+        "a-ssh-config",
+        "a-files",
+        "a-history-panel",
+        "a-bar-pin",
     ],
+    &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
+    &["a-theme-system"],
     &["a-fullscreen"],
     // Pane
     &["a-split-r", "a-split-d", "a-layout"],
@@ -77,14 +90,24 @@ fn group(id: &str) -> Option<usize> {
     MENU_GROUPS.iter().position(|g| g.contains(&id))
 }
 
-/// The rows of a menu (one of [`MENUS`]), in the order shown. A command without a group comes last.
+/// The commands in the submenu of a menu, in the order shown.
+pub fn side_rows(menu: &str) -> Vec<Cmd> {
+    let all = commands().into_iter();
+    all.filter(|c| c.section == menu && c.side.is_some())
+        .collect()
+}
+
+/// The rows of a menu (one of [`MENUS`]), in the order shown. The one with a [`Cmd::side`] name stands for the submenu
+/// ([`side_title`], [`side_rows`]). A command without a group comes last.
 pub fn menu_rows(menu: &str) -> Vec<Cmd> {
     menu_rows_of(commands(), menu)
 }
 
 pub(crate) fn menu_rows_of(all: Vec<Cmd>, menu: &str) -> Vec<Cmd> {
+    let mut submenu = false;
     let mut rows: Vec<Cmd> = (all.into_iter())
-        .filter(|c| c.section == menu && c.menu)
+        .filter(|c| c.section == menu)
+        .filter(|c| c.menu || c.side.is_some() && !std::mem::replace(&mut submenu, true))
         // macOS has Settings… in the app menu.
         .filter(|c| !(crate::platform::IS_MAC && c.id == "a-settings"))
         .collect();
@@ -270,6 +293,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
                 shortcut: crate::keybinds::label($id),
                 action: || Box::new($action),
                 menu: true,
+                side: None,
             }
         };
     }
@@ -279,6 +303,15 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             Cmd {
                 menu: false,
                 ..c!($($t)*)
+            }
+        };
+    }
+    // In the menu's submenu under this name.
+    macro_rules! i {
+        ($name:expr, $($t:tt)*) => {
+            Cmd {
+                side: Some($name),
+                ..p!($($t)*)
             }
         };
     }
@@ -299,6 +332,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "gear",
             tr!("Edit selected session…"),
             EditSession
+        ),
+        p!(
+            "a-files-only",
+            SESSION,
+            "folder",
+            tr!(ctx = "session menu", "Open files only"),
+            OpenFilesOnly
         ),
         // #342 item 3 (MULTI_HOST_SPLIT.md §3a): the tree's selection as one split tab.
         p!(
@@ -329,40 +369,61 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Session actions…"),
             SessionActions
         ),
-        c!(
+        i!(
+            "MobaXterm…", // l10n: not-ui product name
             "a-imp-moba",
             SESSION,
             "import",
             tr!("Import from MobaXterm…"),
             ImportMobaXterm
         ),
-        c!(
+        i!(
+            "PuTTY…", // l10n: not-ui product name
             "a-imp-putty",
             SESSION,
             "import",
             tr!("Import from PuTTY…"),
             ImportPutty
         ),
-        c!(
+        i!(
+            "SecureCRT…", // l10n: not-ui product name
             "a-imp-crt",
             SESSION,
             "import",
             tr!("Import from SecureCRT…"),
             ImportSecureCrt
         ),
-        p!(
+        i!(
+            "Xshell…", // l10n: not-ui product name
             "a-imp-xsh",
             SESSION,
             "import",
             tr!("Import from Xshell…"),
             ImportXshell
         ),
-        p!(
+        i!(
+            "WindTerm…", // l10n: not-ui product name
             "a-imp-windterm",
             SESSION,
             "import",
             tr!("Import from WindTerm…"),
             ImportWindTerm
+        ),
+        i!(
+            tr!(ctx = "import source", "CSV table…"),
+            "a-imp-csv",
+            SESSION,
+            "import",
+            tr!("Import from a CSV table…"),
+            ImportCsv
+        ),
+        i!(
+            tr!(ctx = "import source", "Other programs…"),
+            "a-imp-other",
+            SESSION,
+            "import",
+            tr!("Import from another program…"),
+            ImportOther
         ),
         p!(
             "a-external-tools",
@@ -391,20 +452,6 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "plus",
             tr!("Add many sessions…"),
             AddMany
-        ),
-        p!(
-            "a-imp-csv",
-            SESSION,
-            "import",
-            tr!("Import from a CSV table…"),
-            ImportCsv
-        ),
-        p!(
-            "a-imp-other",
-            SESSION,
-            "import",
-            tr!("Import from another program…"),
-            ImportOther
         ),
         p!(
             "a-exp-csv",
@@ -658,6 +705,35 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Sessions sidebar"),
             ToggleSidebar
         ),
+        c!(
+            "a-ssh-config",
+            VIEW,
+            "list",
+            tr!("Hosts from ~/.ssh/config"),
+            ToggleSshConfigHosts
+        ),
+        // The keyboard's way to a click on the header of a group in the sidebar.
+        p!(
+            "a-fold-local",
+            VIEW,
+            "sidebar",
+            tr!("Fold or unfold Local"),
+            FoldLocal
+        ),
+        p!(
+            "a-fold-favorites",
+            VIEW,
+            "sidebar",
+            tr!("Fold or unfold Favorites"),
+            FoldFavorites
+        ),
+        p!(
+            "a-fold-ssh-config",
+            VIEW,
+            "sidebar",
+            tr!("Fold or unfold ~/.ssh/config"),
+            FoldSshConfig
+        ),
         // Issue #448: the keyboard's way to what dragging the sidebar's edge does.
         p!(
             "a-sidebar-wider",
@@ -686,6 +762,35 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "panel-right",
             tr!("Files panel"),
             ToggleFiles
+        ),
+        // The keyboard's way to what dragging its handle does.
+        p!(
+            "a-files-wider",
+            VIEW,
+            "panel-right",
+            tr!("Widen the Files panel"),
+            WidenFiles
+        ),
+        p!(
+            "a-files-narrower",
+            VIEW,
+            "panel-right",
+            tr!("Narrow the Files panel"),
+            NarrowFiles
+        ),
+        p!(
+            "a-transfers-taller",
+            VIEW,
+            "panel-right",
+            tr!("Taller transfer list"),
+            TallerTransfers
+        ),
+        p!(
+            "a-transfers-shorter",
+            VIEW,
+            "panel-right",
+            tr!("Shorter transfer list"),
+            ShorterTransfers
         ),
         // Issue #202.
         c!(
@@ -759,22 +864,32 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Colours of all terminals\u{2026}"),
             TerminalColours
         ),
-        c!(
+        i!(
+            tr!(ctx = "theme", "System"),
             "a-theme-system",
             VIEW,
             "eye",
             tr!("Theme: follow system"),
             ThemeSystem
         ),
-        c!("a-theme-dark", VIEW, "eye", tr!("Theme: dark"), ThemeDark),
-        c!(
+        i!(
+            tr!(ctx = "theme menu", "Dark"),
+            "a-theme-dark",
+            VIEW,
+            "eye",
+            tr!("Theme: dark"),
+            ThemeDark
+        ),
+        i!(
+            tr!(ctx = "theme menu", "Light"),
             "a-theme-light",
             VIEW,
             "eye",
             tr!("Theme: light"),
             ThemeLight
         ),
-        c!(
+        i!(
+            tr!(ctx = "setting value", "High contrast"),
             "a-theme-hc",
             VIEW,
             "eye",
@@ -2655,6 +2770,27 @@ mod tests {
             let n = menu_rows(m).len();
             assert!(n <= 12, "{m} has {n} rows: menus must not scroll");
         }
+        // A submenu is in one piece, and complete.
+        let side = |menu: &str| {
+            let first = cmds
+                .iter()
+                .position(|c| c.section == menu && c.side.is_some());
+            let names = cmds[first.expect("a submenu")..].iter();
+            assert!(!side_title(menu).is_empty());
+            names.map_while(|c| c.side).collect::<Vec<_>>()
+        };
+        let programs = [
+            "MobaXterm…",
+            "PuTTY…",
+            "SecureCRT…",
+            "Xshell…",
+            "WindTerm…",
+            "CSV table…",
+            "Other programs…",
+        ];
+        assert_eq!(side(SESSION), programs);
+        assert_eq!(side(VIEW), ["System", "Dark", "Light", "High contrast"]);
+        assert_eq!(cmds.iter().filter(|c| c.side.is_some()).count(), 11);
         for c in &cmds {
             assert!(
                 c.label.chars().count() <= 28,

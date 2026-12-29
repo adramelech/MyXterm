@@ -7862,6 +7862,12 @@ fact = true
 src = "Bugs that people report come before new functions. After that we plan these. None of them has a date."
 tgt = "報告されたバグの修正は新機能に優先します。その後、次の機能を予定しています。いずれも時期は未定です。"
 
+[segments.ec382f7fa9e8]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Unix tools and Mosh on Windows, without WSL</strong> <span class="st st-planned">planned</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>: a local shell with grep, sed, awk, ssh-keygen and more that comes with MyXterm, and Mosh sessions with nothing else to install'''
+tgt = '''<strong>Windows で WSL なしに使える Unix ツールと Mosh</strong> <span class="st st-planned">計画中</span> <span class="id">TOOL-105</span> <span class="id">PROTO-112</span>：MyXterm に付属し、grep、sed、awk、ssh-keygen などが入ったローカルシェルと、ほかに何もインストールせずに使える Mosh セッション'''
+
 [segments.862ab7e2971c]
 pages = ["roadmap"]
 fact = true
@@ -7994,6 +8000,12 @@ fact = true
 src = '''Kerberos in the built-in SSH engine <span class="st st-planned">planned</span> <span class="id">SSH-110</span>'''
 tgt = '''組み込み SSH エンジンの Kerberos 対応 <span class="st st-planned">計画中</span> <span class="id">SSH-110</span>'''
 
+[segments.98837d2ed0a9]
+pages = ["roadmap"]
+fact = true
+src = '''One-time codes from a QR code, and counter-based codes <span class="st st-planned">planned</span> <span class="id">OTP-002</span>'''
+tgt = '''QR コードからのワンタイムコード登録と、カウンター方式のコード <span class="st st-planned">計画中</span> <span class="id">OTP-002</span>'''
+
 [segments.58fd0ed68921]
 pages = ["roadmap"]
 fact = true
@@ -8006,11 +8018,23 @@ fact = true
 src = "Remote desktop"
 tgt = "リモートデスクトップ"
 
+[segments.a5f25a553b0d]
+pages = ["roadmap"]
+fact = true
+src = '''RDP and VNC tabs through a saved SSH session, with no tunnel to start by hand <span class="st st-planned">planned</span> <span class="id">PROTO-113</span>'''
+tgt = '''保存した SSH セッションを経由する RDP と VNC のタブ（トンネルを手動で開始する必要なし） <span class="st st-planned">計画中</span> <span class="id">PROTO-113</span>'''
+
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
 src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
 tgt = '''Apple Remote Desktop (画面共有) セッション <span class="st st-planned">計画中</span> <span class="id">PROTO-109</span>'''
+
+[segments.f0c5c0d90ff0]
+pages = ["roadmap"]
+fact = true
+src = '''VNC: shared clipboard, real size and zoom <span class="st st-planned">planned</span> <span class="id">PROTO-114</span>'''
+tgt = '''VNC：クリップボード共有、実寸表示、ズーム <span class="st st-planned">計画中</span> <span class="id">PROTO-114</span>'''
 
 [segments.c4a48b5d5507]
 pages = ["roadmap"]
@@ -8018,11 +8042,83 @@ fact = true
 src = '''More for RDP: your microphone and printers (sound and shared folders are in 1.0.0) <span class="st st-partial">partial</span> <span class="id">PROTO-107</span>'''
 tgt = '''RDP の追加機能: マイクとプリンター (音声と共有フォルダーは 1.0.0 で対応) <span class="st st-partial">一部対応</span> <span class="id">PROTO-107</span>'''
 
+[segments.73ad75ae5268]
+pages = ["roadmap"]
+fact = true
+src = "Tabs and terminal"
+tgt = "タブとターミナル"
+
+[segments.b5addd989bd4]
+pages = ["roadmap"]
+fact = true
+src = '''Tab groups, pinned tabs and a vertical list of tabs <span class="st st-planned">planned</span> <span class="id">APP-126</span>'''
+tgt = '''タブのグループ、固定タブ、縦に並ぶタブ一覧 <span class="st st-planned">計画中</span> <span class="id">APP-126</span>'''
+
+[segments.caa6ad9fd345]
+pages = ["roadmap"]
+fact = true
+src = '''Close a tab by itself when its session ends normally, off by default <span class="st st-planned">planned</span> <span class="id">SESS-138</span>'''
+tgt = '''セッションが正常に終了したらタブを自動で閉じる（既定ではオフ） <span class="st st-planned">計画中</span> <span class="id">SESS-138</span>'''
+
+[segments.10bde0a048d5]
+pages = ["roadmap"]
+fact = true
+src = '''Copy a command together with its output <span class="st st-planned">planned</span> <span class="id">TERM-148</span>'''
+tgt = '''コマンドを出力と一緒にコピー <span class="st st-planned">計画中</span> <span class="id">TERM-148</span>'''
+
+[segments.5ffb72ab3211]
+pages = ["roadmap"]
+fact = true
+src = '''GNU Screen: list the sessions of a host and open one <span class="st st-planned">planned</span> <span class="id">TERM-149</span>'''
+tgt = '''GNU Screen：ホストのセッションを一覧表示して開く <span class="st st-planned">計画中</span> <span class="id">TERM-149</span>'''
+
+[segments.e0f70aafbc71]
+pages = ["roadmap"]
+fact = true
+src = '''Hebrew and Arabic text from right to left <span class="st st-planned">planned</span> <span class="id">TERM-150</span>'''
+tgt = '''ヘブライ語とアラビア語の右から左への表示 <span class="st st-planned">計画中</span> <span class="id">TERM-150</span>'''
+
+[segments.3b2e81ad19cb]
+pages = ["roadmap"]
+fact = true
+src = '''Bring a sign-in in the browser back to a command on the server <span class="st st-planned">planned</span> <span class="id">SSH-113</span>'''
+tgt = '''ブラウザーでのサインインをサーバー上のコマンドに戻す <span class="st st-planned">計画中</span> <span class="id">SSH-113</span>'''
+
+[segments.7643449e1e79]
+pages = ["roadmap"]
+fact = true
+src = '''Open an address in the terminal text as a new session <span class="st st-planned">planned</span> <span class="id">TERM-151</span>'''
+tgt = '''ターミナル内のアドレスを新しいセッションとして開く <span class="st st-planned">計画中</span> <span class="id">TERM-151</span>'''
+
+[segments.bfd2673def85]
+pages = ["roadmap"]
+fact = true
+src = '''An icon in the system tray or the menu bar, and a shortcut to show and hide the window <span class="st st-planned">planned</span> <span class="id">APP-107</span>'''
+tgt = '''システムトレイまたはメニューバーのアイコンと、ウィンドウの表示・非表示を切り替えるショートカット <span class="st st-planned">計画中</span> <span class="id">APP-107</span>'''
+
+[segments.7c86980d0237]
+pages = ["roadmap"]
+fact = true
+src = '''Notes for sessions and folders, with commands you can run from them <span class="st st-planned">planned</span> <span class="id">AUTO-106</span>'''
+tgt = '''セッションとフォルダーのメモ（メモ内のコマンドを実行可能） <span class="st st-planned">計画中</span> <span class="id">AUTO-106</span>'''
+
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
 tgt = "追加のプロトコルとファイル転送"
+
+[segments.c626586e72c6]
+pages = ["roadmap"]
+fact = true
+src = '''View and edit files in Commander with F3 and F4 <span class="st st-planned">planned</span> <span class="id">SFTP-111</span>'''
+tgt = '''Commander で F3 で表示、F4 で編集 <span class="st st-planned">計画中</span> <span class="id">SFTP-111</span>'''
+
+[segments.f625ee29cc58]
+pages = ["roadmap"]
+fact = true
+src = '''Two servers side by side in Commander <span class="st st-planned">planned</span> <span class="id">SFTP-112</span>'''
+tgt = '''Commander で 2 台のサーバーを並べて表示 <span class="st st-planned">計画中</span> <span class="id">SFTP-112</span>'''
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
@@ -8042,6 +8138,24 @@ fact = true
 src = '''WinRM (PowerShell remoting) <span class="st st-planned">planned</span> <span class="id">PROTO-111</span>'''
 tgt = '''WinRM (PowerShell リモート処理) <span class="st st-planned">計画中</span> <span class="id">PROTO-111</span>'''
 
+[segments.187082e97a9a]
+pages = ["roadmap"]
+fact = true
+src = '''Eternal Terminal sessions <span class="st st-planned">planned</span> <span class="id">PROTO-115</span>'''
+tgt = '''Eternal Terminal セッション <span class="st st-planned">計画中</span> <span class="id">PROTO-115</span>'''
+
+[segments.2fe443fcf3a5]
+pages = ["roadmap"]
+fact = true
+src = '''Preview of PDF and Markdown files <span class="st st-planned">planned</span> <span class="id">SFTP-113</span>'''
+tgt = '''PDF と Markdown ファイルのプレビュー <span class="st st-planned">計画中</span> <span class="id">SFTP-113</span>'''
+
+[segments.51b661620be3]
+pages = ["roadmap"]
+fact = true
+src = '''Sync through WebDAV or S3 storage <span class="st st-planned">planned</span> <span class="id">SYNC-002</span>'''
+tgt = '''WebDAV または S3 ストレージ経由の同期 <span class="st st-planned">計画中</span> <span class="id">SYNC-002</span>'''
+
 [segments.b15234285c86]
 pages = ["roadmap"]
 fact = true
@@ -8053,6 +8167,12 @@ pages = ["roadmap"]
 fact = true
 src = '''Hyper-V and VMware <span class="st st-in_progress">in progress</span> <span class="id">VIRT-001</span>'''
 tgt = '''Hyper-V と VMware <span class="st st-in_progress">開発中</span> <span class="id">VIRT-001</span>'''
+
+[segments.eda39fea24f2]
+pages = ["roadmap"]
+fact = true
+src = '''Docker images, volumes, networks and Compose projects <span class="st st-planned">planned</span> <span class="id">CONT-002</span>'''
+tgt = '''Docker のイメージ、ボリューム、ネットワークと Compose プロジェクト <span class="st st-planned">計画中</span> <span class="id">CONT-002</span>'''
 
 [segments.61d2afe23499]
 pages = ["roadmap"]
@@ -8083,6 +8203,24 @@ pages = ["roadmap"]
 fact = true
 src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 tgt = '''組み込みエディターと差分ビュー <span class="st st-planned">計画中</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
+
+[segments.173d1c103e66]
+pages = ["roadmap"]
+fact = true
+src = '''Monitoring board: many hosts on one page, with history <span class="st st-planned">planned</span> <span class="id">MON-002</span>'''
+tgt = '''監視ボード：多数のホストを履歴付きで1ページに表示 <span class="st st-planned">計画中</span> <span class="id">MON-002</span>'''
+
+[segments.f5a67e7068e5]
+pages = ["roadmap"]
+fact = true
+src = '''Processes of a host: list, sort, end or renice one <span class="st st-planned">planned</span> <span class="id">MON-003</span>'''
+tgt = '''ホストのプロセス：一覧、並べ替え、終了、優先度の変更 <span class="st st-planned">計画中</span> <span class="id">MON-003</span>'''
+
+[segments.10d0657bcf98]
+pages = ["roadmap"]
+fact = true
+src = '''Graphics cards of a host: load, memory and temperature (NVIDIA) <span class="st st-planned">planned</span> <span class="id">MON-004</span>'''
+tgt = '''ホストのグラフィックカード：負荷、メモリ、温度（NVIDIA） <span class="st st-planned">計画中</span> <span class="id">MON-004</span>'''
 
 [segments.71e36eee19a6]
 pages = ["roadmap"]
@@ -17130,11 +17268,11 @@ fact = true
 src = "Feature status by ID"
 tgt = "ID 別の機能状況"
 
-[segments.cb3fb319904e]
+[segments.6d10fec64d44]
 pages = ["docs/features"]
 fact = true
-src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">a823ae55</code>. The repository can be more current than this page.'''
-tgt = '''出典：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（生成された件数）および <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（受け入れ基準付きの全機能）。コミット <code class="features-commit">a823ae55</code> 時点で生成しています。リポジトリの方が新しい場合があります。'''
+src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code class="features-commit">c4cb1774</code>. The repository can be more current than this page.'''
+tgt = '''出典：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（生成された件数）および <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（受け入れ基準付きの全機能）。コミット <code class="features-commit">c4cb1774</code> 時点で生成しています。リポジトリの方が新しい場合があります。'''
 
 [segments.b1e9514e0b9b]
 pages = ["docs/features"]
@@ -18948,11 +19086,11 @@ fact = true
 src = "WinRM / PowerShell remoting sessions"
 tgt = "WinRM・PowerShell リモーティングセッション"
 
-[segments.acc8281b9e9f]
+[segments.4c1326985a7f]
 pages = ["docs/features"]
 fact = true
-src = '''release <span class="muted small">(3: 1 partial, 2 planned)</span>'''
-tgt = '''リリース <span class="muted small">（3 件：一部実装 1、計画中 2）</span>'''
+src = '''release <span class="muted small">(2: 2 planned)</span>'''
+tgt = '''リリース <span class="muted small">（2 件：計画中 2）</span>'''
 
 [segments.dcfae2462070]
 pages = ["docs/features"]
@@ -18983,18 +19121,6 @@ pages = ["docs/features"]
 fact = true
 src = "Public, reproducible benchmark suite and results page vs named tools (latency rig, vtebench, SFTP over RTT, 100-tab memory, 24 h soak)"
 tgt = "公開・再現可能なベンチマーク一式と特定ツールとの比較結果ページ（遅延測定環境、vtebench、RTT を変えた SFTP、100 タブのメモリ、24 時間の連続稼働）"
-
-[segments.b54473d6ef18]
-pages = ["docs/features"]
-fact = true
-src = "MAS-001"
-tgt = "MAS-001"
-
-[segments.baea5d4fb7b0]
-pages = ["docs/features"]
-fact = true
-src = "An edition for the Mac App Store"
-tgt = "Mac App Store 版"
 
 [segments.be6a81f50132]
 pages = ["docs/features"]

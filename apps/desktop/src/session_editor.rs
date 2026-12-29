@@ -248,23 +248,22 @@ enum Group {
     Flow,
     Via,
     OpenIn,
+    /// SSH: a terminal, or files only (SFTP-110).
+    OpenAs,
     Become,
     KeepAlive,
     Sharp,
     /// RDP: which monitors show the desktop (PROTO-105).
     Monitors,
-    SignIn,
     Env,
     Pages,
     Presets,
     ProxyMode,
-    ProxyCred,
     TermType,
     LogMode,
     LogExists,
     LogFormat,
     LogStamps,
-    Folders,
     FilesAuto,
     Tint,
     Picture,
@@ -294,23 +293,21 @@ impl Group {
             Group::Flow => "g-flow",
             Group::Via => "g-via",
             Group::OpenIn => "g-open-in",
+            Group::OpenAs => "g-open-as",
             Group::Become => "g-become",
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
             Group::Sharp => "g-sharp",
             Group::Monitors => "g-monitors",
-            Group::SignIn => "g-sign-in",
             Group::Env => "g-env",
             Group::Pages => "g-pages",
             Group::Presets => "g-presets",
             Group::ProxyMode => "g-proxy-mode",
-            Group::ProxyCred => "g-proxy-cred",
             Group::TermType => "g-term",
             Group::LogMode => "g-log-mode",
             Group::LogExists => "g-log-exists",
             Group::LogFormat => "g-log-format",
             Group::LogStamps => "g-log-stamps",
-            Group::Folders => "g-folders",
             Group::Tint => "g-tint",
             Group::Picture => "g-picture",
             Group::PictureFit => "g-picture-fit",
@@ -427,6 +424,11 @@ enum Button {
     Icon,
     /// Local shell: the drop-down list of shells (issue #456).
     Shell,
+    /// The list of folders, at the folder field.
+    Folders,
+    /// "Sign in with" and the proxy's password: the list of saved logins.
+    SignIn,
+    ProxyCred,
     PickLogFolder,
     /// Terminal page: the session's own background image.
     PickPicture,
@@ -504,6 +506,7 @@ struct Shape {
     own_x: OwnXShape,
     builtin: bool,
     proxy: ProxyMode,
+    /// There are folders to choose from: the button of their list shows.
     folders: bool,
     putty: bool,
     raw_log: bool,
@@ -586,7 +589,12 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
     use Group as G;
     let mut o: Vec<Stop> = vec![B::Close.into(), G::Kind.into()];
     match s.kind {
-        Kind::Ssh | Kind::Mosh => o.extend([Stop::from(F::Host), F::User.into(), F::Port.into()]),
+        Kind::Ssh | Kind::Mosh => {
+            o.extend([Stop::from(F::Host), F::User.into(), F::Port.into()]);
+            if s.kind == Kind::Ssh {
+                o.push(G::OpenAs.into());
+            }
+        }
         Kind::Telnet => {
             o.extend([Stop::from(F::Host), F::TelnetPort.into()]);
             if s.via_search {
@@ -703,7 +711,7 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
         }
     }
     if signs_in(s.kind, s.anonymous) {
-        o.push(G::SignIn.into());
+        o.push(B::SignIn.into());
         if s.kind == Kind::Ssh {
             o.extend([Stop::from(F::Key), B::PickKey.into()]);
             o.extend([C::AskSignIn, C::Monitor].map(Stop::Check));
@@ -749,7 +757,7 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
     }
     o.push(F::Folder.into());
     if s.folders {
-        o.push(G::Folders.into());
+        o.push(B::Folders.into());
     }
     o.push(G::Pages.into());
     match s.page {
@@ -813,7 +821,7 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                         F::ProxyUser.into(),
                     ]);
                     if s.builtin {
-                        o.push(G::ProxyCred.into());
+                        o.push(B::ProxyCred.into());
                     }
                 }
             }
@@ -1023,6 +1031,21 @@ fn kind_blurb(k: Kind) -> &'static str {
     }
 }
 
+/// Why this computer can't open sessions of type `k`: said when the type is picked, not only at Connect.
+fn kind_unavailable(k: Kind, windows: bool) -> Option<&'static str> {
+    (k == Kind::Mosh && windows).then(|| connect::mosh_install_hint(connect::Os::Windows))
+}
+
+/// The entry the editor checks with mosh's rules. Windows never starts mosh, and its key paths hold backslashes, which
+/// mosh's `--ssh` can't: there the key file is left out of the check, so the session can be saved for another computer.
+fn mosh_checked(e: &Entry, windows: bool) -> Entry {
+    let mut e = e.clone();
+    if windows {
+        e.identity_file = None;
+    }
+    e
+}
+
 fn kind_name(k: Kind) -> &'static str {
     k.name()
 }
@@ -1183,6 +1206,16 @@ pub struct SessionEditor {
     icon: Option<String>,
     /// The icon picker, while open.
     icon_picker: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
+    /// The list of folders while it is open.
+    folder_list: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
+    /// The mouse button went down on a list's button while the list was open: that closes it, and the click doesn't open
+    /// it again.
+    press_closes: bool,
+    /// The open list of saved logins, and the button it belongs to ("Sign in with" or the proxy's password).
+    login_list: Option<(
+        Button,
+        (Entity<crate::list_picker::ListPicker>, Subscription),
+    )>,
     telnet_port: Entity<TextInput>,
     rdp_port: Entity<TextInput>,
     ftp_port: Entity<TextInput>,
@@ -1264,6 +1297,8 @@ pub struct SessionEditor {
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
     ask_sign_in: bool,
+    /// "Open as: Files only" (SFTP-110).
+    files_only: bool,
     no_monitor: bool,
     /// Which SSH implementation opens the terminal (ADR-0004).
     engine: Engine,
@@ -2047,6 +2082,9 @@ impl SessionEditor {
             paste_wait: e.terminal.paste_wait,
             icon: icon_id,
             icon_picker: None,
+            folder_list: None,
+            press_closes: false,
+            login_list: None,
             telnet_port,
             rdp_port,
             vnc_port,
@@ -2112,6 +2150,7 @@ impl SessionEditor {
             agent: base.ssh.agent_forwarding,
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
+            files_only: base.ssh.files_only,
             no_monitor: base.ssh.no_monitor,
             engine: base.ssh.engine(),
             legacy: base.ssh.legacy,
@@ -2717,7 +2756,7 @@ impl SessionEditor {
                 e.ssh = Default::default();
                 // The same checks mosh will apply when the tab opens (host, user, port, key path characters).
                 connect::mosh_command(
-                    &e,
+                    &mosh_checked(&e, cfg!(windows)),
                     std::path::Path::new("mosh"),
                     "ssh",
                     None,
@@ -2816,6 +2855,7 @@ impl SessionEditor {
                 e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
                 e.ssh.ask_sign_in = self.ask_sign_in;
+                e.ssh.files_only = self.files_only;
                 e.ssh.no_monitor = self.no_monitor;
                 e.ssh.choose_engine(self.engine);
                 e.ssh.legacy = self.legacy;
@@ -3604,6 +3644,44 @@ impl SessionEditor {
                         )
                     }),
             )
+    }
+
+    /// SFTP-110: what opening the session shows. For accounts that may only fetch files.
+    fn open_as_choices(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let mut items = Vec::new();
+        for (key, label, files) in [
+            (
+                "open-as-terminal",
+                tr!(ctx = "session editor", "Terminal"),
+                false,
+            ),
+            (
+                "open-as-files",
+                tr!(ctx = "session editor", "Files only"),
+                true,
+            ),
+        ] {
+            let on = self.files_only == files;
+            items.push((
+                Self::chip(key.into(), label.to_string(), on, cx),
+                on,
+                pick(move |this, _, _| this.files_only = files),
+            ));
+        }
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(4.0))
+            .child(Self::label(tr!(ctx = "session editor", "Open as")))
+            .child(self.choices(Group::OpenAs, div().flex().flex_wrap().gap_1(), items, cx))
+            .when(self.files_only, |d| {
+                d.child(
+                    div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(tr!("Its files open in the Commander, without a terminal: for accounts that may only transfer files. The startup command and forwarded ports aren't used.")),
+                )
+            })
     }
 
     /// Issue #348: whether this session's Files panel opens by itself. "As in Settings" writes nothing.
@@ -4431,38 +4509,6 @@ impl SessionEditor {
         }
     }
 
-    /// The folders that exist, one click each, under the Folder field.
-    fn folder_chips(&self, cx: &mut Context<Self>) -> Option<gpui::Stateful<gpui::Div>> {
-        let folder = self.text(&self.folder, cx);
-        let mut chips = Vec::new();
-        for f in self.folders.iter().take(12) {
-            let f2 = f.clone();
-            chips.push((
-                div()
-                    .id(gpui::SharedString::from(format!("fold-{f}")))
-                    .h(px(22.0))
-                    .px_2()
-                    .flex()
-                    .items_center()
-                    .gap_1()
-                    .rounded(px(size::R_SM))
-                    .bg(c(color::RAISED))
-                    .cursor_pointer()
-                    .hover(|s| s.bg(c(color::HOVER)))
-                    .text_size(px(size::UI_SECONDARY))
-                    .text_color(c(color::TEXT_SECONDARY))
-                    .child(icon("folder", 12.0, color::TEXT_TERTIARY))
-                    .child(f.clone()),
-                folder.trim() == f,
-                pick(move |this, _, cx| {
-                    this.folder.update(cx, |i, cx| i.set_text(&f2, cx));
-                }),
-            ));
-        }
-        (!chips.is_empty())
-            .then(|| self.choices(Group::Folders, div().flex().flex_wrap().gap_1(), chips, cx))
-    }
-
     /// The Bookmark page's icon button (issue #343): the glyph and name in use; Enter, Space, a click or Down opens
     /// the picker under it. Picking only changes the form; Save writes it.
     fn icon_button(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
@@ -4512,6 +4558,7 @@ impl SessionEditor {
                 stop.into(),
                 div()
                     .id(id)
+                    .debug_selector(move || id.into())
                     .h(px(28.0))
                     .w(px(crate::list_picker::WIDTH - 40.0))
                     .max_w_full()
@@ -4527,7 +4574,15 @@ impl SessionEditor {
                     .cursor_pointer(),
                 cx,
             )
-            .on_click(cx.listener(move |this, _, window, cx| toggle(this, window, cx)))
+            .on_mouse_down(
+                gpui::MouseButton::Left,
+                cx.listener(move |this, _, _, _| this.press_closes = is_open),
+            )
+            .on_click(cx.listener(move |this, ev: &gpui::ClickEvent, window, cx| {
+                if !this.only_closed(ev) {
+                    toggle(this, window, cx)
+                }
+            }))
             .on_key_down(cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
                 if ev.keystroke.key == "down" && !is_open {
                     toggle(this, window, cx);
@@ -4561,6 +4616,135 @@ impl SessionEditor {
                 )
             })
             .into_any_element()
+    }
+
+    /// "Folder": where the session is kept in the tree. An existing folder is chosen from the list, a new one is typed.
+    fn folder_field(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let open = self.folder_list.as_ref().map(|(p, _)| p.clone());
+        let is_open = open.is_some();
+        let button = (!self.folders.is_empty()).then(|| {
+            self.stop(
+                Button::Folders.into(),
+                div()
+                    .id("se-folders")
+                    .debug_selector(|| "se-folders".into())
+                    .role(gpui::Role::Button)
+                    .aria_label(tr!("Choose a folder"))
+                    .size(px(30.0))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(size::R_MD))
+                    .bg(c(color::RAISED))
+                    .border_1()
+                    .border_color(c(color::CONTROL_BORDER))
+                    .hover(|s| s.bg(c(color::HOVER)))
+                    .cursor_pointer(),
+                cx,
+            )
+            .on_mouse_down(
+                gpui::MouseButton::Left,
+                cx.listener(move |this, _, _, _| this.press_closes = is_open),
+            )
+            .on_click(cx.listener(|this, ev: &gpui::ClickEvent, window, cx| {
+                if !this.only_closed(ev) {
+                    this.toggle_folder_list(window, cx)
+                }
+            }))
+            .child(icon("chevron-down", 14.0, color::TEXT_SECONDARY))
+        });
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(4.0))
+            .child(Self::label(tr!(ctx = "session editor", "Folder")))
+            .child(
+                div()
+                    .relative()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    // Down opens the list, from the field and from the button.
+                    .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
+                        let plain = !ev.keystroke.modifiers.modified();
+                        if ev.keystroke.key == "down" && plain && this.folder_list.is_none() {
+                            this.toggle_folder_list(window, cx);
+                            cx.stop_propagation();
+                        }
+                    }))
+                    .child(div().flex_1().min_w_0().child(self.input(Field::Folder)))
+                    .children(button)
+                    .when_some(open, |d, list| {
+                        d.child(
+                            div().absolute().top_full().left_0().child(
+                                gpui::deferred(
+                                    gpui::anchored()
+                                        .snap_to_window_with_margin(px(8.0))
+                                        .child(div().pt(px(4.0)).child(list)),
+                                )
+                                .with_priority(2),
+                            ),
+                        )
+                    }),
+            )
+    }
+
+    /// Whether this click on a list's button is the press that has just closed the list.
+    fn only_closed(&mut self, ev: &gpui::ClickEvent) -> bool {
+        std::mem::take(&mut self.press_closes) && !matches!(ev, gpui::ClickEvent::Keyboard(_))
+    }
+
+    /// Opens the list of folders under its field, or closes it.
+    fn toggle_folder_list(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.folder_list.is_some() {
+            return self.close_folder_list(window, cx);
+        }
+        if self.folders.is_empty() {
+            return;
+        }
+        let row = |id: &str, label: &str| crate::list_picker::PickItem {
+            id: id.to_string().into(),
+            label: label.to_string().into(),
+            detail: None,
+            swatch: None,
+            font: None,
+            icon: Some("folder"),
+            words: None,
+        };
+        let mut items = vec![row("", tr!("No folder"))];
+        items.extend(self.folders.iter().map(|f| row(f, f)));
+        let now = self.text(&self.folder, cx).trim().to_string();
+        let name = tr!(ctx = "list name", "Folder");
+        let list = cx.new(|cx| {
+            // As wide as the field: a path is long.
+            crate::list_picker::ListPicker::new(name, items, now.into(), true, cx).wide(600.0)
+        });
+        let sub = cx.subscribe_in(
+            &list,
+            window,
+            |this, _, ev: &crate::list_picker::PickerEvent, window, cx| {
+                if let crate::list_picker::PickerEvent::Picked(folder) = ev {
+                    this.folder.update(cx, |t, cx| t.set_text(folder, cx));
+                }
+                this.close_folder_list(window, cx);
+            },
+        );
+        window.focus(&list.read(cx).focus_handle(cx), cx);
+        self.folder_list = Some((list, sub));
+        cx.notify();
+    }
+
+    /// Closes it. The keyboard goes back to its button, unless a click has put it somewhere else by now.
+    fn close_folder_list(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((list, _)) = self.folder_list.take() {
+            if list.read(cx).has_focus(window, cx)
+                && let Some(h) = self.stop_handle(Button::Folders.into(), cx)
+            {
+                window.focus(&h, cx);
+            }
+            cx.notify();
+        }
     }
 
     /// Opens the icon picker under its button, or closes it.
@@ -4798,7 +4982,7 @@ impl SessionEditor {
             let back: Stop = if self.shape(cx).pw_listed {
                 Button::PwChange.into()
             } else {
-                Group::SignIn.into()
+                Button::SignIn.into()
             };
             if let Some(h) = self.stop_handle(back, cx) {
                 window.focus(&h, cx);
@@ -5090,63 +5274,138 @@ impl SessionEditor {
         Some(col.into_any_element())
     }
 
+    /// The first choice of the list `which` opens: no saved login.
+    fn no_login(&self, which: Button) -> &'static str {
+        if which == Button::ProxyCred {
+            return tr!("No password");
+        }
+        match self.kind {
+            Kind::Ssh => tr!("SSH keys / agent"),
+            Kind::S3 => tr!("Type the secret key"),
+            Kind::Rdp | Kind::Ftp => tr!("Type the password"),
+            Kind::Telnet | Kind::Serial | Kind::Local | Kind::Vnc | Kind::Mosh | Kind::Web => {
+                tr!("None (type it)")
+            }
+        }
+    }
+
+    /// The login chosen with `which`.
+    fn chosen_login(&self, which: Button) -> Option<&String> {
+        match which {
+            Button::ProxyCred => self.proxy_credential.as_ref(),
+            _ => self.credential.as_ref(),
+        }
+    }
+
+    /// The button that shows the chosen login and opens the list of all saved ones.
+    fn login_button(&self, which: Button, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let label = match self.chosen_login(which) {
+            None => self.no_login(which).to_string(),
+            Some(id) => {
+                let known = self.credentials.iter().find(|(i, _)| i == id);
+                known.map_or_else(|| tr!("(not a saved login)").to_string(), |l| l.1.clone())
+            }
+        };
+        let open = self.login_list.as_ref().filter(|(w, _)| *w == which);
+        let (id, toggle): (_, fn(&mut Self, &mut Window, &mut Context<Self>)) = match which {
+            Button::ProxyCred => ("se-proxy-login", |this, window, cx| {
+                this.toggle_logins(Button::ProxyCred, window, cx)
+            }),
+            _ => ("se-login", |this, window, cx| {
+                this.toggle_logins(Button::SignIn, window, cx)
+            }),
+        };
+        self.drop_down(
+            which,
+            id,
+            Some("key"),
+            label.into(),
+            open.map(|(_, list)| list),
+            toggle,
+            cx,
+        )
+    }
+
+    /// Opens the list of saved logins under its button, or closes it.
+    fn toggle_logins(&mut self, which: Button, window: &mut Window, cx: &mut Context<Self>) {
+        if self.login_list.is_some() {
+            return self.close_logins(window, cx);
+        }
+        let row = |id: &str, label: &str, icon| crate::list_picker::PickItem {
+            id: id.to_string().into(),
+            label: label.to_string().into(),
+            detail: None,
+            swatch: None,
+            font: None,
+            icon,
+            words: None,
+        };
+        let mut logins: Vec<_> = self.credentials.iter().collect();
+        logins.sort_by_key(|(_, label)| label.to_lowercase());
+        let mut items = vec![row("", self.no_login(which), None)];
+        items.extend(logins.iter().map(|(id, l)| row(id, l, Some("key"))));
+        let now = self.chosen_login(which).cloned().unwrap_or_default();
+        let name = tr!(ctx = "list name", "Login");
+        let list =
+            cx.new(|cx| crate::list_picker::ListPicker::new(name, items, now.into(), true, cx));
+        let sub = cx.subscribe_in(
+            &list,
+            window,
+            move |this, _, ev: &crate::list_picker::PickerEvent, window, cx| {
+                this.close_logins(window, cx);
+                if let crate::list_picker::PickerEvent::Picked(id) = ev {
+                    let id = (!id.is_empty()).then(|| id.to_string());
+                    this.pick_login(which, id, window, cx);
+                }
+            },
+        );
+        window.focus(&list.read(cx).focus_handle(cx), cx);
+        self.login_list = Some((which, (list, sub)));
+        cx.notify();
+    }
+
+    /// Closes it. The keyboard goes back to its button, unless a click has put it somewhere else by now.
+    fn close_logins(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((which, (list, _))) = self.login_list.take() {
+            if list.read(cx).has_focus(window, cx)
+                && let Some(h) = self.stop_handle(which.into(), cx)
+            {
+                window.focus(&h, cx);
+            }
+            cx.notify();
+        }
+    }
+
+    fn pick_login(
+        &mut self,
+        which: Button,
+        id: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.confirm = None;
+        if which == Button::ProxyCred {
+            self.proxy_credential = id;
+            self.error = None;
+        } else {
+            if self.credential != id {
+                self.close_password_change(window, cx);
+                self.pw_forget_armed = false;
+                self.pw_notice = None;
+            }
+            // A saved password and "no password" exclude each other.
+            self.blank_password &= id.is_none();
+            self.credential = id;
+            self.read_key_name(cx);
+        }
+        cx.notify();
+    }
+
     /// "Sign in with": SSH keys/agent (default) or a named credential from the Credentials tab.
     fn credential_picker(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let chip = |id: Option<String>, label: String, on: bool| {
-            let key = gpui::SharedString::from(format!("cred-{}", id.as_deref().unwrap_or("-")));
-            let chip = div()
-                .id(key)
-                .h(px(26.0))
-                .px_2()
-                .flex()
-                .items_center()
-                .gap_1()
-                .rounded(px(size::R_MD))
-                .cursor_pointer()
-                .bg(c(if on { color::SELECTED } else { color::HOVER }))
-                .hover(|s| s.bg(c(color::HOVER)))
-                .text_size(px(size::UI_SECONDARY))
-                .text_color(c(color::TEXT))
-                .child(icon(
-                    if on { "check" } else { "key" },
-                    12.0,
-                    color::TEXT_SECONDARY,
-                ))
-                .child(label);
-            let pick = pick(move |this, window, cx| {
-                if this.credential != id {
-                    this.close_password_change(window, cx);
-                    this.pw_forget_armed = false;
-                    this.pw_notice = None;
-                }
-                this.credential = id.clone();
-                // A saved password and "no password" exclude each other.
-                this.blank_password &= id.is_none();
-                this.confirm = None;
-                this.read_key_name(cx);
-            });
-            (chip, on, pick)
-        };
         let ssh = self.kind == Kind::Ssh;
         let rdp = self.kind == Kind::Rdp;
-        let mut items = vec![chip(
-            None,
-            if ssh {
-                tr!("SSH keys / agent").into()
-            } else if self.kind == Kind::S3 {
-                tr!("Type the secret key").into()
-            } else if rdp || self.kind == Kind::Ftp {
-                tr!("Type the password").into()
-            } else {
-                tr!("None (type it)").into()
-            },
-            self.credential.is_none(),
-        )];
-        for (id, label) in self.credentials.iter().take(12) {
-            let on = self.credential.as_deref() == Some(id.as_str());
-            items.push(chip(Some(id.clone()), label.clone(), on));
-        }
-        let row = self.choices(Group::SignIn, div().flex().flex_wrap().gap_2(), items, cx);
+        let row = self.login_button(Button::SignIn, cx);
         let missing = self
             .credential
             .as_ref()
@@ -5156,7 +5415,11 @@ impl SessionEditor {
             .flex_col()
             .gap(px(4.0))
             .child(Self::label(tr!("Sign in with")))
-            .child(row.when(ssh && self.ask_sign_in, |d| d.opacity(0.5)))
+            .child(
+                div()
+                    .when(ssh && self.ask_sign_in, |d| d.opacity(0.5))
+                    .child(row),
+            )
             .when(ssh, |d| {
                 d.child(self.key_row(cx)).child(self.checkbox(
                     Check::AskSignIn,
@@ -5455,31 +5718,7 @@ impl SessionEditor {
 
     /// The proxy password: none, or a named credential (its secret is read only while connecting).
     fn proxy_credential_picker(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let choices = std::iter::once((None, tr!("No password").to_string())).chain(
-            self.credentials
-                .iter()
-                .take(12)
-                .map(|(id, label)| (Some(id.clone()), label.clone())),
-        );
-        let mut items = Vec::new();
-        for (i, (id, label)) in choices.enumerate() {
-            let on = self.proxy_credential == id;
-            items.push((
-                Self::chip(SharedString::from(format!("proxy-cred-{i}")), label, on, cx),
-                on,
-                pick(move |this, _, _| {
-                    this.proxy_credential = id.clone();
-                    this.error = None;
-                    this.confirm = None;
-                }),
-            ));
-        }
-        let row = self.choices(
-            Group::ProxyCred,
-            div().flex().flex_wrap().gap_2(),
-            items,
-            cx,
-        );
+        let row = self.login_button(Button::ProxyCred, cx);
         let missing = self
             .proxy_credential
             .as_ref()
@@ -7217,6 +7456,18 @@ impl SessionEditor {
     }
 }
 
+#[cfg(test)]
+impl SessionEditor {
+    pub(crate) fn save_new_for_test(&mut self, host: &str, cx: &mut Context<Self>) {
+        self.host.update(cx, |t, cx| t.set_text(host, cx));
+        self.save(false, cx);
+    }
+
+    pub(crate) fn folder_for_test(&self, cx: &App) -> String {
+        self.text(&self.folder, cx).to_string()
+    }
+}
+
 impl Render for SessionEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.rendered.get_mut().clear();
@@ -7233,6 +7484,7 @@ impl Render for SessionEditor {
             tr!("Edit session · {name}", name = self.base.name)
         };
         let preview = self.preview(cx);
+        let unavailable = kind_unavailable(self.kind, cfg!(windows));
         let basic = match self.kind {
             Kind::Rdp | Kind::Vnc => self.desktop_basic(cx),
             Kind::Web => self.web_basic(cx),
@@ -7308,6 +7560,9 @@ impl Render for SessionEditor {
             .flex_col()
             .gap_3()
             .child(basic)
+            .when(self.kind == Kind::Ssh, |d| {
+                d.child(self.open_as_choices(cx))
+            })
             .children(picker)
             .child(
                 div()
@@ -7341,14 +7596,7 @@ impl Render for SessionEditor {
                             .children(self.env_custom_note()),
                     ),
             )
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(4.0))
-                    .child(self.field(tr!(ctx = "session editor", "Folder"), Field::Folder))
-                    .children(self.folder_chips(cx)),
-            );
+            .child(self.folder_field(cx));
         let kind_items = KINDS
             .iter()
             .map(|&k| self.type_tile(k, !fit.type_labels, cx))
@@ -7567,8 +7815,12 @@ impl Render for SessionEditor {
                                         .mx_5()
                                         .mt(px(6.0))
                                         .text_size(px(size::UI_SECONDARY))
-                                        .text_color(c(color::TEXT_TERTIARY))
-                                        .child(kind_blurb(self.kind)),
+                                        .text_color(c(if unavailable.is_some() {
+                                            color::WARN
+                                        } else {
+                                            color::TEXT_TERTIARY
+                                        }))
+                                        .child(unavailable.unwrap_or(kind_blurb(self.kind))),
                                 )
                                 // Basic settings: no inner panel (DES-007 §5.9), just the fields.
                                 .child(
@@ -8030,7 +8282,7 @@ mod tests {
                     f(F::User),
                     f(F::S3Bucket),
                     f(F::S3Folder),
-                    g(G::SignIn),
+                    b(B::SignIn),
                     f(F::Name),
                     g(G::Env),
                     f(F::Folder),
@@ -8049,7 +8301,7 @@ mod tests {
                     g(G::FtpMode),
                     c(C::Anonymous),
                     f(F::FtpFolder),
-                    g(G::SignIn),
+                    b(B::SignIn),
                     f(F::Name),
                     g(G::Env),
                     f(F::Folder),
@@ -8065,7 +8317,8 @@ mod tests {
                     f(F::Host),
                     f(F::User),
                     f(F::Port),
-                    g(G::SignIn),
+                    g(G::OpenAs),
+                    b(B::SignIn),
                     f(F::Key),
                     b(B::PickKey),
                     c(C::AskSignIn),
@@ -8116,7 +8369,7 @@ mod tests {
                     f(F::TelnetPort),
                     f(F::ViaQuery),
                     g(G::Via),
-                    g(G::SignIn),
+                    b(B::SignIn),
                     f(F::Name),
                     g(G::Env),
                     f(F::Folder),
@@ -8137,7 +8390,7 @@ mod tests {
                     g(G::Parity),
                     g(G::StopBits),
                     g(G::Flow),
-                    g(G::SignIn),
+                    b(B::SignIn),
                     f(F::Name),
                     g(G::Env),
                     f(F::Folder),
@@ -8166,7 +8419,7 @@ mod tests {
                     g(G::Sharp),
                     g(G::KeepAlive),
                     b(B::ShareAdd),
-                    g(G::SignIn),
+                    b(B::SignIn),
                     c(C::Blank),
                     f(F::Name),
                     g(G::Env),
@@ -8342,11 +8595,11 @@ mod tests {
                 Stop::Field(F::ProxyHost),
                 Stop::Field(F::ProxyPort),
                 Stop::Field(F::ProxyUser),
-                Stop::Group(G::ProxyCred),
+                Stop::Button(B::ProxyCred),
             ]
         );
         s.builtin = false;
-        assert!(!tab_order(&s).contains(&Stop::Group(G::ProxyCred)));
+        assert!(!tab_order(&s).contains(&Stop::Button(B::ProxyCred)));
         s.proxy = ProxyMode::Command;
         assert_eq!(
             after(&s, Stop::Group(G::ProxyMode)),
@@ -8414,7 +8667,7 @@ mod tests {
         s.copy_cmd = true;
         let o = tab_order(&s);
         let at = |x: Stop| o.iter().position(|y| *y == x).unwrap();
-        assert_eq!(at(Stop::Group(G::Folders)), at(Stop::Field(F::Folder)) + 1);
+        assert_eq!(at(Stop::Button(B::Folders)), at(Stop::Field(F::Folder)) + 1);
         assert_eq!(
             at(Stop::Button(B::CopyCmd)) + 1,
             at(Stop::Button(B::Cancel))
@@ -8578,22 +8831,20 @@ mod tests {
                 G::Flow,
                 G::Via,
                 G::OpenIn,
+                G::OpenAs,
                 G::Become,
                 G::KeepAlive,
                 G::Monitors,
                 G::Sharp,
-                G::SignIn,
                 G::Env,
                 G::Pages,
                 G::Presets,
                 G::ProxyMode,
-                G::ProxyCred,
                 G::TermType,
                 G::LogMode,
                 G::LogExists,
                 G::LogFormat,
                 G::LogStamps,
-                G::Folders,
                 G::FilesAuto,
                 G::Tint,
                 G::Picture,
@@ -8665,6 +8916,9 @@ mod tests {
                 B::X11FullNo,
                 B::Icon,
                 B::Shell,
+                B::Folders,
+                B::SignIn,
+                B::ProxyCred,
                 B::PickLogFolder,
                 B::PickPicture,
                 B::LogPutty,
@@ -8742,7 +8996,7 @@ mod tests {
                 Stop::Field(Field::Folder),
             ]
         );
-        assert!(!o.contains(&Stop::Group(Group::SignIn)));
+        assert!(!o.contains(&Stop::Button(Button::SignIn)));
         assert!(!o.contains(&Stop::Field(Field::Host)));
         assert!(!has_terminal_page(Kind::Web));
     }
@@ -9560,6 +9814,58 @@ mod env_custom_ui_tests {
         assert!(saved(&ed, cx).is_empty(), "all cleared");
     }
 
+    /// "Sign in with" and the proxy's password list every saved login, with a search.
+    #[gpui::test]
+    fn a_login_is_chosen_from_a_list_of_all(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, None);
+        ed.update(cx, |e, cx| {
+            e.credentials = (0..40)
+                .map(|i| (format!("c-{i}"), format!("ops@web{i}")))
+                .collect();
+            e.host.update(cx, |h, cx| h.set_text("192.0.2.1", cx));
+            (e.engine, e.page) = (Engine::Builtin, Page::Network);
+            e.proxy_mode = ProxyMode::Socks5;
+            e.proxy_host.update(cx, |h, cx| h.set_text("192.0.2.2", cx));
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
+            (e.credential, e.ssh.proxy.expect("a proxy").credential)
+        };
+        let open = |cx: &mut VisualTestContext| ed.read_with(cx, |e, _| e.login_list.is_some());
+        let choose = |which: Button, search: &str, key: &str, cx: &mut VisualTestContext| {
+            focus(&ed, Stop::Button(which), cx);
+            cx.simulate_keystrokes("down");
+            cx.run_until_parked();
+            assert!(open(cx), "Down opens it");
+            cx.simulate_input(search);
+            cx.simulate_keystrokes(key);
+            cx.run_until_parked();
+            assert!(!open(cx));
+            assert!(focused(&ed, Stop::Button(which), cx), "back on its button");
+        };
+        choose(Button::SignIn, "web39", "enter", cx);
+        assert_eq!(saved(cx), (Some("c-39".into()), None), "the last of 40");
+        choose(Button::ProxyCred, "web17", "enter", cx);
+        let both = (Some("c-39".into()), Some("c-17".into()));
+        assert_eq!(saved(cx), both);
+        choose(Button::SignIn, "web3", "escape", cx);
+        assert_eq!(saved(cx), both, "Escape changes nothing");
+        // The first row means no login.
+        choose(Button::SignIn, "keys", "enter", cx);
+        assert_eq!(saved(cx), (None, Some("c-17".into())));
+        choose(Button::ProxyCred, "no pass", "enter", cx);
+        assert_eq!(saved(cx), (None, None));
+        // A click on its button opens it, and the next one closes it.
+        for opens in [true, false, true] {
+            let at = cx.debug_bounds("se-login").expect("drawn").center();
+            cx.simulate_click(at, gpui::Modifiers::none());
+            cx.run_until_parked();
+            assert_eq!(open(cx), opens);
+        }
+    }
+
     /// Issue #343: Edit session > Bookmark > Icon opens a searchable list from the keyboard; the pick is saved in the
     /// session's look, the keyboard goes back to the button, and "Connection type (default)" clears it again.
     #[gpui::test]
@@ -10012,8 +10318,11 @@ mod env_custom_ui_tests {
         focus(&ed, Stop::Check(Check::Blank), cx);
         space(cx);
         assert_eq!(saved(cx), (true, None));
-        focus(&ed, Stop::Group(Group::SignIn), cx);
-        cx.simulate_keystrokes("right");
+        focus(&ed, Stop::Button(Button::SignIn), cx);
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        cx.simulate_keystrokes("down enter");
+        cx.run_until_parked();
         assert_eq!(saved(cx), (false, Some("c1".into())));
         ed.update(cx, |e, _| e.pw_forget_armed = true);
         focus(&ed, Stop::Check(Check::Blank), cx);
@@ -10073,6 +10382,29 @@ mod env_custom_ui_tests {
                 assert_eq!(saved, port, "{kind:?}");
             }
         }
+    }
+
+    #[test]
+    fn mosh_says_at_once_that_windows_cant_open_it() {
+        let why = kind_unavailable(Kind::Mosh, true).expect("a reason");
+        assert!(why.contains("Windows") && why.contains("WSL"), "{why}");
+        assert_eq!(kind_unavailable(Kind::Mosh, false), None);
+        assert_eq!(kind_unavailable(Kind::Ssh, true), None);
+    }
+
+    /// A key picked on Windows has backslashes; "only letters, digits and /" kept the session from being saved.
+    #[test]
+    fn a_windows_key_path_doesnt_stop_a_mosh_session() {
+        let mut e = myxterm_sessions::entry("m", "192.0.2.9", Some("ops"), None);
+        e.kind = Kind::Mosh;
+        e.identity_file = Some(r"C:\Users\ops\.ssh\id_ed25519".into());
+        let check = |e: &Entry| {
+            connect::mosh_command(e, std::path::Path::new("mosh"), "ssh", None, &[]).is_ok()
+        };
+        assert!(check(&mosh_checked(&e, true)));
+        assert!(!check(&mosh_checked(&e, false)), "mosh would split it");
+        e.host = "-oProxyCommand=x".into();
+        assert!(!check(&mosh_checked(&e, true)), "the host is still checked");
     }
 
     fn vnc_editor<'a>(
@@ -10281,8 +10613,71 @@ mod env_custom_ui_tests {
         assert_eq!(cx.update(|_, cx| ed.read(cx).vnc_identity(cx)), None);
     }
 
+    /// The folder is next to the session name for every type. Its list has a search; a new name can be typed.
+    #[gpui::test]
+    fn the_folder_is_chosen_from_a_list_or_typed(cx: &mut TestAppContext) {
+        let folders = [vec!["DC-East"], vec!["DC-East", "Firewalls"], vec!["Lab"]]
+            .map(|f| f.into_iter().map(str::to_string).collect::<Vec<_>>());
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            let here = vec!["Lab".to_string()];
+            SessionEditor::new(None, here, folders.to_vec(), Vec::new(), window, cx)
+        });
+        cx.simulate_resize(gpui::size(px(800.0), px(600.0)));
+        for kind in KINDS {
+            ed.update(cx, |ed, cx| ed.set_kind(kind, cx));
+            cx.run_until_parked();
+            ed.read_with(cx, |ed, _| {
+                let drawn = ed.rendered.borrow();
+                let stops = [Field::Folder.into(), Button::Folders.into()];
+                assert!(stops.iter().all(|s| drawn.contains(s)), "{kind:?}");
+            });
+        }
+        let folder = |cx: &mut VisualTestContext| {
+            ed.read_with(cx, |ed, cx| ed.text(&ed.folder, cx).to_string())
+        };
+        let open = |cx: &mut VisualTestContext| ed.read_with(cx, |ed, _| ed.folder_list.is_some());
+        assert_eq!(folder(cx), "Lab");
+        focus(&ed, Stop::Field(Field::Folder), cx);
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        assert!(open(cx), "Down opens the list from the field");
+        cx.simulate_input("fire");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert_eq!(
+            (folder(cx).as_str(), open(cx)),
+            ("DC-East/Firewalls", false)
+        );
+        let button = ed.read_with(cx, |e, cx| e.stop_handle(Button::Folders.into(), cx));
+        assert!(cx.update(|window, _| button.expect("handle").is_focused(window)));
+        // Escape closes only the list.
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        assert!(open(cx), "from the button, too");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert_eq!(
+            (folder(cx).as_str(), open(cx)),
+            ("DC-East/Firewalls", false)
+        );
+        // The first row is the top level.
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        cx.simulate_input("no fol");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert_eq!(folder(cx), "");
+        // A click on its button opens it, and the next one closes it.
+        for opens in [true, false, true] {
+            let at = cx.debug_bounds("se-folders").expect("drawn").center();
+            cx.simulate_click(at, gpui::Modifiers::none());
+            cx.run_until_parked();
+            assert_eq!(open(cx), opens);
+        }
+    }
+
     /// End picks "Custom…" (the last chip), Tab goes to its name field, the typed name is the environment, Tab
-    /// goes on to the page tabs and Shift+Tab comes back; Home (None) hides the field again.
+    /// goes on to the folder and Shift+Tab comes back; Home (None) hides the field again.
     #[gpui::test]
     fn the_custom_chip_and_its_field_by_keyboard(cx: &mut TestAppContext) {
         let (ed, cx) = open(cx, None);

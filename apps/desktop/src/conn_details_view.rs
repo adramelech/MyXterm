@@ -467,11 +467,8 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let session = self.tabs.iter().find_map(|t| match t {
-            Tab::Terminal(t) => (t.panes.iter()).find(|p| &p.view == view),
-            _ => None,
-        });
-        let env = self.session_env(session.and_then(|p| p.session.as_deref()));
+        // What the pane itself enforces.
+        let env = view.read(cx).environment().map(str::to_string);
         let Identity::Ssh(target) = view.read(cx).identity() else {
             return;
         };

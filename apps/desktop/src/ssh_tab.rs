@@ -712,7 +712,11 @@ pub fn prepare(
     String,
 > {
     let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, unattended)?;
-    let spec = myxterm_sshterm::stream_spec_linked(&t, broker, size, link);
+    let spec = if target.files.is_some() {
+        myxterm_sshterm::stream_spec_files(&t, broker, link)
+    } else {
+        myxterm_sshterm::stream_spec_linked(&t, broker, size, link)
+    };
     Ok((target, spec, requests))
 }
 
@@ -923,6 +927,7 @@ fn tunnel_ssh_target(
                 term: None,
                 container: None,
                 team: false,
+                files: None,
             })
         }
         (myxterm_tunnels::Via::Session(_), None) => {

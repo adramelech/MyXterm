@@ -444,6 +444,11 @@ fn front_pane(ws: &mut Workspace, to: usize, window: &mut Window, cx: &mut Conte
     ws.focus_pane(to as isize - from as isize, window, cx);
 }
 
+/// The terminal of tab `ti`.
+fn t_view(ws: &Workspace, ti: usize) -> Entity<TerminalView> {
+    ws.term_tab(ti).expect("a terminal").pane().view.clone()
+}
+
 /// The keyboard is in the focused pane of the tab in front.
 fn keyboard(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> bool {
     ws.update_in(cx, |ws, window, cx| {
@@ -564,6 +569,49 @@ fn close_child(cx: &mut TestAppContext) {
     until(&ws, cx, "all of them", has("[1] | 2* 3 | 4 | 5"));
     let sent = host.told().join("\n");
     assert!(!sent.contains("kill") && !sent.contains("detach"), "{sent}");
+    // What its Files still do would stop: an upload that waits for an answer, a copy as root.
+    let dir = std::path::PathBuf::from(
+        std::env::var_os("MYXTERM_TEST_PROFILE").expect("run by in_profile"),
+    );
+    act(&ws, cx, |ws, window, cx| {
+        let files = cx.new(|_| {
+            let ready = crate::file_conn::Conn::Ready;
+            FileConn::for_test("ops@files.example", None, ready, dir.join("edits"))
+        });
+        let root = cx.new(|cx| FileConn::as_root(&files, cx));
+        let panel = cx.new(|cx| FilesPanel::new(files.clone(), &target(), cx));
+        panel.update(cx, |p, cx| p.show_root_for_test(root.clone(), window, cx));
+        let Some(Tab::Terminal(t)) = ws.tabs.get_mut(3) else {
+            panic!("tab")
+        };
+        (t.pane_mut().conn, t.pane_mut().files) = (Some(files.clone()), Some(panel));
+        assert!(!ws.close_asks(&[3], cx), "it does nothing");
+        // Nor does a Commander over it that does nothing: the session goes on.
+        let over = t_view(ws, 3).downgrade();
+        let c = cx.new(|cx| CommanderView::new(files.clone(), over, "files".into(), cx));
+        let at = ws.push_tab(MAIN_STRIP, Tab::Commander(c));
+        assert!(!ws.close_asks(&[3], cx), "an idle Commander over it");
+        ws.close_now(vec![at], window, cx);
+        files.update(cx, |c, _| {
+            c.in_place.push(crate::file_conn::InPlaceAsk {
+                id: 1,
+                name: "a.cfg".into(),
+                target: "/cfg/a.cfg".into(),
+                reason: "SCP writes straight onto the file name".into(),
+                local: "a.cfg".into(),
+                remote_dir: "/cfg".into(),
+            })
+        });
+        assert!(ws.close_asks(&[3], cx), "an upload waits");
+        files.update(cx, |c, _| c.in_place.clear());
+        root.update(cx, |c, _| {
+            let copy = vec![(1, "image.iso".into(), 1 << 30)];
+            c.transfers
+                .started(copy, true, myxterm_files::Mode::Copy, "/srv".into())
+        });
+        assert!(ws.close_asks(&[2, 3], cx), "a copy as root");
+        root.update(cx, |c, _| c.transfers.active.clear());
+    });
     // The last tab leaves the session.
     act(&ws, cx, |ws, window, cx| {
         ws.request_close(vec![1, 2, 3, 4], window, cx)

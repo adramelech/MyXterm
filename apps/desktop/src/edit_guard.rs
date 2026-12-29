@@ -194,6 +194,66 @@ impl Workspace {
             .collect()
     }
 
+    /// Transfers and file operations that closing `tabs` (only the pane `pane` of one) would cut off.
+    pub(super) fn closing_work(
+        &self,
+        tabs: &[usize],
+        pane: Option<&Entity<TerminalView>>,
+        cx: &App,
+    ) -> crate::close_sheet::Sharing {
+        let mut work = crate::close_sheet::Sharing::default();
+        // What a file server hands out right now (SRV-001).
+        for i in tabs.iter().filter(|_| pane.is_none()) {
+            if let Some(Tab::NetTools(v)) = self.tabs.get(*i) {
+                work.transfers += v.read(cx).handing_out(cx);
+            }
+        }
+        // The terminal panes on connection `c` that close, or that stay.
+        let on = |c: &Entity<FileConn>, closes: bool| -> Vec<&Pane> {
+            let mut out = Vec::new();
+            for (i, t) in self.tabs.iter().enumerate() {
+                let Tab::Terminal(t) = t else { continue };
+                let goes = |p: &Pane| tabs.contains(&i) && pane.is_none_or(|v| &p.view == v);
+                let here = t.panes.iter().filter(|p| conns_in(p, cx).contains(c));
+                out.extend(here.filter(|p| goes(p) == closes));
+            }
+            out
+        };
+        for c in self.file_conns_of(tabs, pane, cx) {
+            // A pane that stays keeps the connection; a Commander tab over it doesn't.
+            if !on(&c, false).is_empty() {
+                continue;
+            }
+            if on(&c, true).iter().any(|p| !p.view.read(cx).exited()) {
+                let stays = |i: &usize| pane.is_some() || !tabs.contains(i);
+                for (_, t) in self.tabs.iter().enumerate().filter(|(i, _)| stays(i)) {
+                    if let Tab::Commander(v) = t
+                        && v.read(cx).connection() == &c
+                    {
+                        work.commanders.push(v.read(cx).title());
+                    }
+                }
+            }
+            // A files-only tab's own connection is counted by itself (`files_work_of`): other words say what becomes of it.
+            let owned = self.tabs.iter().any(|t| {
+                matches!(t, Tab::Commander(v) if v.read(cx).owns_connection() && v.read(cx).connection() == &c)
+            });
+            if owned {
+                continue;
+            }
+            let c = c.read(cx);
+            // An upload that waits for "replace it in place?" is not among the active ones.
+            let transfers = c.transfers.active.len() + c.in_place.len();
+            let operations = c.ops_in_flight();
+            work.transfers += transfers;
+            work.operations += operations;
+            if c.is_prod() && transfers + operations > 0 {
+                work.prod.push(c.label.clone());
+            }
+        }
+        work
+    }
+
     /// Before a quit, a tab close or a pane close: when the connections it ends hold changed copies, the card asks
     /// and this returns `true` (the caller stops; the card goes on with `then`). After the card's own "keep" or
     /// "discard" the same request runs again and passes.
@@ -450,6 +510,8 @@ impl Workspace {
         }
         cx.notify();
         if !open {
+            // Of all windows: without a choice of its own a tab there follows this one.
+            self.panel_closes(self.strips.iter().map(|x| x.win).collect());
             self.end_hidden_root(s, cx);
         }
     }
@@ -899,6 +961,7 @@ impl Workspace {
             let ring = theme::focus_ring_for(&mut d);
             if on { d.shadow(ring) } else { d }
         };
+        let say = |at: usize, text: String| crate::select_text::select_text("edits", at, text);
         Some(
             div()
                 .absolute()
@@ -941,7 +1004,12 @@ impl Workspace {
                                     let i = g.selected;
                                     ws.edits_guard_press(i, window, cx);
                                 }
-                                _ => return,
+                                _ => {
+                                    let view = cx.entity_id();
+                                    if !crate::select_text::box_key(view, "edits", ev, window, cx) {
+                                        return;
+                                    }
+                                }
                             }
                             cx.stop_propagation();
                             cx.notify();
@@ -970,9 +1038,9 @@ impl Workspace {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(c(color::TEXT))
                                 .when(g.prod, |d| d.child(env_plate("prod", true)))
-                                .child(title),
+                                .child(say(0, title)),
                         )
-                        .child(div().text_color(c(color::TEXT_SECONDARY)).child(body))
+                        .child(div().text_color(c(color::TEXT_SECONDARY)).child(say(1, body)))
                         .child(
                             div()
                                 .flex()
@@ -981,7 +1049,13 @@ impl Workspace {
                                 .font_family(theme::MONO_FONT)
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::TEXT))
-                                .children(g.lines.iter().take(MAX_LINES).cloned())
+                                .children(
+                                    g.lines
+                                        .iter()
+                                        .take(MAX_LINES)
+                                        .enumerate()
+                                        .map(|(i, l)| say(2 + i, l.clone())),
+                                )
                                 .when(more > 0, |d| d.child(tr!("and {more} more", more = more))),
                         )
                         .child(
@@ -1114,10 +1188,14 @@ mod tests {
                 ("workspaces_view.rs", 1)
             ]
         );
-        // CloseRequested, close_now for the sheet's pane; request_close_pane.
+        // CloseRequested; the sheet's pane; request_close_pane.
         assert_eq!(
             calls(".close_pane_of("),
-            [("workspace.rs", 2), ("pane_split.rs", 1)]
+            [
+                ("workspace.rs", 1),
+                ("tab_menu_view.rs", 1),
+                ("pane_split.rs", 1)
+            ]
         );
         assert_eq!(calls("self.close("), [("workspace.rs", 1)], "close_pane_of");
         // The rest moves a pane or a tab: nothing ends.
