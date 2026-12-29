@@ -1194,13 +1194,18 @@ impl Workspace {
         let prod = conf.prod > 0;
         let at = conf.at;
         let alt = conf.alt.clone();
+        let say = |at: usize, text: String| crate::select_text::select_text("question", at, text);
         let mut body = div()
             .flex()
             .flex_col()
             .gap_1()
             .pr(px(crate::page_scroll::ROOM));
-        for l in &conf.lines {
-            body = body.child(div().text_color(c(color::TEXT_SECONDARY)).child(l.clone()));
+        for (i, l) in conf.lines.iter().enumerate() {
+            body = body.child(
+                div()
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(say(1 + i, l.clone())),
+            );
         }
         let button: gpui::SharedString = conf.button.clone().into();
         let (ok_kind, cancel) = (conf.action.ok_kind(), conf.action.cancel_label());
@@ -1239,7 +1244,14 @@ impl Workspace {
                                         ws.tree.confirm.as_ref().map_or(Stop::Cancel, |c| c.at);
                                     ws.close_confirm(at, window, cx);
                                 }
-                                _ => return,
+                                _ => {
+                                    let view = cx.entity_id();
+                                    if !crate::select_text::box_key(
+                                        view, "question", ev, window, cx,
+                                    ) {
+                                        return;
+                                    }
+                                }
                             }
                             cx.stop_propagation();
                         }))
@@ -1270,7 +1282,7 @@ impl Workspace {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(c(color::TEXT))
                                 .when(prod, |d| d.child(env_plate("prod", true)))
-                                .child(conf.title.clone()),
+                                .child(say(0, conf.title.clone())),
                         )
                         .child(crate::page_scroll::block(
                             "tree-confirm-lines-bar",

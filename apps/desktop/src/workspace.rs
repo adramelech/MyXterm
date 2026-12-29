@@ -1578,6 +1578,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
 
 impl Workspace {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Workspace {
+        crate::select_text::init(cx);
         let side_filter = cx.new(|cx| {
             TextInput::new(tr!("Filter this tree"), "", cx)
                 .bare()
@@ -4696,6 +4697,7 @@ impl Workspace {
         // Review M7: an unreviewed translation shows with its English original under it.
         let sheet = crate::close_sheet::shown(|| self.close_sheet_text(&tabs, cx));
         let prod = sheet.prod;
+        let say = |at: usize, text: String| crate::select_text::select_text("close", at, text);
         Some(
             div()
                 .absolute()
@@ -4755,7 +4757,12 @@ impl Workspace {
                                         ws.activate(ws.active_in(window), window, cx);
                                     }
                                 }
-                                _ => return,
+                                _ => {
+                                    let view = cx.entity_id();
+                                    if !crate::select_text::box_key(view, "close", ev, window, cx) {
+                                        return;
+                                    }
+                                }
                             }
                             cx.stop_propagation();
                         }))
@@ -4789,12 +4796,12 @@ impl Workspace {
                                 .when(sheet.admin > 0, |d| {
                                     d.child(admin_plate().debug_selector(|| "close-admin".into()))
                                 })
-                                .child(sheet.title.clone()),
+                                .child(say(0, sheet.title.clone())),
                         )
                         .child(
                             div()
                                 .text_color(c(color::TEXT_SECONDARY))
-                                .child(sheet.body.clone()),
+                                .child(say(1, sheet.body.clone())),
                         )
                         // One line per remote target: its own environment plate, then the hop chain to `user@host`.
                         .when(!sheet.hosts.is_empty(), |d| {
@@ -4806,7 +4813,7 @@ impl Workspace {
                                 .flex()
                                 .flex_col()
                                 .gap_1();
-                            for h in &sheet.hosts {
+                            for (i, h) in sheet.hosts.iter().enumerate() {
                                 list = list.child(
                                     div()
                                         .flex_none()
@@ -4822,7 +4829,12 @@ impl Workspace {
                                                     d.child(env_plate(e, true))
                                                 }),
                                         )
-                                        .child(hop_chain(&h.address, h.jump.as_deref()))
+                                        .child(hop_chain_of(
+                                            &h.address,
+                                            h.jump.as_deref(),
+                                            color::TEXT,
+                                            |n, text| say(2 + i * 100 + n, text).into_any_element(),
+                                        ))
                                         .when(h.panes > 1, |d| {
                                             d.child(
                                                 div()
@@ -4855,7 +4867,7 @@ impl Workspace {
                             d.child(
                                 div()
                                     .text_color(c(color::TEXT_SECONDARY))
-                                    .child(sheet.tail.clone()),
+                                    .child(say(usize::MAX, sheet.tail.clone())),
                             )
                         })
                         .when_some(sheet.original.clone(), |d, o| {
@@ -9215,7 +9227,9 @@ impl Render for Workspace {
             // Inherited by every text below: no ligatures anywhere (hosts, ports and commands are facts).
             .font_features(theme::no_ligatures())
             .track_focus(&self.focus)
+            .capture_key_up(|_, _, cx| crate::select_text::key_up(cx))
             .key_context(workspace_key_context(self.tabs.get(self.active_in(window))));
+        crate::select_text::root(Some(&self.focus), window, cx);
         Self::bind_actions(root, cx)
             .children(bar)
             .child(
@@ -9433,6 +9447,21 @@ pub(crate) fn hop_chain(label: &str, jump: Option<&str>) -> gpui::Div {
 
 /// [`hop_chain`] with the final host in `host_col`: cards draw it secondary so the name leads (ENV_COLOUR_R1 §3).
 pub(crate) fn hop_chain_in(label: &str, jump: Option<&str>, host_col: u32) -> gpui::Div {
+    hop_chain_of(label, jump, host_col, |_, text| text.into_any_element())
+}
+
+/// [`hop_chain_in`] with its texts, numbered from 0, drawn by `piece`.
+fn hop_chain_of(
+    label: &str,
+    jump: Option<&str>,
+    host_col: u32,
+    piece: impl Fn(usize, String) -> gpui::AnyElement,
+) -> gpui::Div {
+    let mut n = 0;
+    let mut piece = |text: String| {
+        n += 1;
+        piece(n - 1, text)
+    };
     let mut d = div()
         .flex()
         .items_center()
@@ -9453,7 +9482,7 @@ pub(crate) fn hop_chain_in(label: &str, jump: Option<&str>, host_col: u32) -> gp
                 div()
                     .flex_none()
                     .text_color(c(color::TEXT_SECONDARY))
-                    .child(hop.to_string()),
+                    .child(piece(hop.to_string())),
             )
             .child(icon("chevron-right", 10.0, color::TEXT_TERTIARY));
     }
@@ -9463,21 +9492,21 @@ pub(crate) fn hop_chain_in(label: &str, jump: Option<&str>, host_col: u32) -> gp
                 div()
                     .flex_none()
                     .text_color(c(color::TEXT_TERTIARY))
-                    .child(format!("{user}@")),
+                    .child(piece(format!("{user}@"))),
             )
             .child(
                 div()
                     .min_w_0()
                     .text_ellipsis()
                     .text_color(c(host_col))
-                    .child(host.to_string()),
+                    .child(piece(host.to_string())),
             ),
         None => d.child(
             div()
                 .min_w_0()
                 .text_ellipsis()
                 .text_color(c(host_col))
-                .child(label.to_string()),
+                .child(piece(label.to_string())),
         ),
     }
 }
@@ -11275,8 +11304,13 @@ impl Workspace {
                 div()
                     .flex_1()
                     .min_w_0()
+                    .debug_selector(|| "banner-text".into())
                     .when(!data, |d| d.overflow_hidden().text_ellipsis())
-                    .child(text),
+                    .child(crate::select_text::select_text(
+                        if data { "data-notice" } else { "banner" },
+                        0,
+                        text,
+                    )),
             )
             .child(
                 focusable_flat(div().id(if data {
@@ -11324,7 +11358,12 @@ impl Workspace {
             .bg(c(color::SURFACE))
             .text_color(c(color::TEXT))
             .child(icon("info", 14.0, color::TEXT_SECONDARY))
-            .child(div().flex_1().min_w_0().child(text))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(crate::select_text::select_text("crash", 0, text)),
+            )
             .child(
                 Self::button_kind("crash-show", "", tr!("Show report"), ButtonKind::Secondary)
                     .h(px(22.0))
@@ -18307,6 +18346,120 @@ mod update_disclosure_ui_tests {
         ws.update(cx, |ws, cx| ws.updates_run(Trigger::Timer, cx));
         cx.run_until_parked();
         assert!(frames() > before, "the open Updates page is redrawn");
+    }
+}
+
+/// APP-130: the texts of questions and notifications can be selected and copied, in the real window.
+#[cfg(test)]
+mod select_text_ui_tests {
+    use super::hosts_ui_tests::in_profile;
+    use super::*;
+    use gpui::{Modifiers, MouseButton, Pixels, Point, TestAppContext, VisualTestContext};
+
+    #[test]
+    fn questions_and_notifications_can_be_copied() {
+        in_profile("workspace::select_text_ui_tests::copied");
+    }
+
+    const COPY: &str = if cfg!(target_os = "macos") {
+        "cmd-c"
+    } else {
+        "ctrl-c"
+    };
+
+    fn clipboard(cx: &mut VisualTestContext) -> String {
+        let item = cx.read_from_clipboard();
+        item.and_then(|i| i.text()).unwrap_or_default()
+    }
+
+    fn drag(from: Point<Pixels>, to: Point<Pixels>, cx: &mut VisualTestContext) {
+        let none = Modifiers::none();
+        cx.simulate_mouse_move(from, None, none);
+        cx.simulate_mouse_down(from, MouseButton::Left, none);
+        cx.simulate_mouse_move(to, MouseButton::Left, none);
+        cx.simulate_mouse_up(to, MouseButton::Left, none);
+        cx.run_until_parked();
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by questions_and_notifications_can_be_copied"]
+    fn copied(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = cx.add_window_view(Workspace::new);
+        cx.simulate_resize(gpui::size(px(1600.0), px(900.0)));
+        // A question: Ctrl+C takes all of it, and it stays open; Escape still answers it.
+        ws.update_in(cx, |ws, window, cx| {
+            let confirm = sidebar_tree::Confirm {
+                title: "Delete 2 sessions?".into(),
+                lines: vec!["db-1.example".into(), "db-2.example".into()],
+                prod: 0,
+                button: "Delete".into(),
+                alt: None,
+                action: sidebar_tree::ConfirmAction::OpenAll(Vec::new()),
+                at: sidebar_tree::Stop::Cancel,
+            };
+            ws.ask(confirm, window, cx);
+        });
+        cx.run_until_parked();
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(
+            clipboard(cx),
+            "Delete 2 sessions?\ndb-1.example\ndb-2.example"
+        );
+        assert!(ws.read_with(cx, |ws, _| ws.tree.confirm.is_some()));
+        cx.simulate_keystrokes("escape");
+        assert!(ws.read_with(cx, |ws, _| ws.tree.confirm.is_none()));
+        // Selecting in the warning bar leaves the keyboard where it is.
+        ws.update_in(cx, |ws, window, cx| {
+            window.focus(&ws.tree.focus, cx);
+            ws.banner = Some("Couldn't save web-1.example".into());
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let b = cx.debug_bounds("banner-text").expect("drawn");
+        let y = b.center().y;
+        drag(
+            gpui::point(b.left() + px(0.5), y),
+            gpui::point(b.right(), y),
+            cx,
+        );
+        assert!(ws.update_in(cx, |ws, window, _| ws.tree.focus.is_focused(window)));
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), "Couldn't save web-1.example");
+        cx.update(|_, cx| crate::select_text::key_up(cx));
+        ws.update(cx, |ws, _| ws.banner = None);
+        // A notification stays while its text is selected, and goes when it isn't any more.
+        ws.update(cx, |ws, cx| {
+            // Not the one about update checks, and no check while the clock of this test runs on.
+            ws.toasts.clear();
+            ws.upd_timer = None;
+            ws.info = Some("Copied 3 files to web-1.example".into());
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let shown = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.toasts.len());
+        assert_eq!(shown(cx), 1);
+        let b = cx.debug_bounds("toast-text").expect("drawn");
+        drag(
+            b.origin + gpui::point(px(0.5), px(4.0)),
+            b.bottom_right(),
+            cx,
+        );
+        cx.simulate_mouse_move(gpui::point(px(700.0), px(300.0)), None, Modifiers::none());
+        for _ in 0..4 {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_secs(3));
+            cx.run_until_parked();
+        }
+        assert_eq!(shown(cx), 1, "selected: it stays");
+        cx.simulate_keystrokes(COPY);
+        assert_eq!(clipboard(cx), "Copied 3 files to web-1.example");
+        for _ in 0..3 {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_secs(3));
+            cx.run_until_parked();
+        }
+        assert_eq!(shown(cx), 0);
     }
 }
 

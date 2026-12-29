@@ -27,7 +27,7 @@ and never quote a progress percentage that doesn't come from it.
 | P2 | 82 | 47 | 5 | 18 | 12 | 0 | 0 | 0 | 14.6 % | 0.0 % |
 | **All** | 298 | 98 | 13 | 141 | 46 | 0 | 0 | 0 | 15.4 % | 0.0 % |
 
-Verified per area: ai 0/1 · app 0/33 · appliances 0/1 · automation 0/11 · containers 0/3 · databases 0/1 · editor 0/4 · enterprise 0/10 · extensibility 0/3 · files 0/22 · incident 0/1 · mobile 0/1 · monitoring 0/4 · protocols 0/23 · release 0/3 · safety 0/5 · search 0/1 · serial 0/5 · servers 0/2 · sessions 0/43 · sftp 0/5 · ssh 0/31 · sync 0/1 · teams 0/1 · terminal 0/59 · toolbox 0/7 · transfers 0/1 · tunnels 0/5 · update 0/2 · vault 0/8 · workspaces 0/1.
+Verified per area: ai 0/1 · app 0/34 · appliances 0/1 · automation 0/11 · containers 0/3 · databases 0/1 · editor 0/4 · enterprise 0/10 · extensibility 0/3 · files 0/22 · incident 0/1 · mobile 0/1 · monitoring 0/4 · protocols 0/23 · release 0/3 · safety 0/5 · search 0/1 · serial 0/5 · servers 0/2 · sessions 0/43 · sftp 0/4 · ssh 0/31 · sync 0/1 · teams 0/1 · terminal 0/59 · toolbox 0/7 · transfers 0/1 · tunnels 0/5 · update 0/2 · vault 0/8 · workspaces 0/1.
 P0 delivery waves: wave 1: 0/32 verified · wave 2: 0/60 verified · wave 3: 0/6 verified.
 Verified features applicable per platform: macOS 0 · Windows 0 · Linux 0.
 

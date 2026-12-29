@@ -1403,6 +1403,10 @@ impl RdpView {
         });
         let weak = cx.weak_entity();
         let intercept = cx.intercept_keystrokes(move |ev, window, cx| {
+            // Ctrl+C that copied a selected message.
+            if window.default_prevented() {
+                return;
+            }
             let took = weak
                 .update(cx, |v, cx| v.intercept(&ev.keystroke, window, cx))
                 .unwrap_or(false);

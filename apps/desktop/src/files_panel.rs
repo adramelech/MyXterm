@@ -3451,7 +3451,12 @@ impl FilesPanel {
                 .text_size(px(size::UI_SECONDARY))
                 .text_color(c(color::TEXT_SECONDARY))
                 .child(icon("status-error", 14.0, color::WARN))
-                .child(div().flex_1().min_w_0().child(text))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(crate::select_text::select_text("notice", 0, text)),
+                )
                 .child(
                     div()
                         .id("notice-close")
@@ -3705,7 +3710,12 @@ impl FilesPanel {
             .when(self.is_prod(), |d| {
                 d.child(plate("PROD".into(), color::PROD, true))
             })
-            .child(div().flex_1().min_w_0().child(text))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(crate::select_text::select_text("card", 0, text)),
+            )
     }
 
     fn card_hint(&self) -> gpui::Div {

@@ -4430,7 +4430,12 @@ impl Render for CommanderView {
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(icon("info", 14.0, color::WARN))
-                        .child(div().flex_1().min_w_0().child(n))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .child(crate::select_text::select_text("notice", 0, n)),
+                        )
                         .child(
                             div()
                                 .id("cmd-notice-close")
