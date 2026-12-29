@@ -1205,8 +1205,8 @@ pub struct Workspace {
     monitor_bar: bool,
     /// The Files panel's width, set by the user (side_handle.rs).
     files_width: Option<f32>,
-    /// The height of the transfers in the Files panels, as [`crate::transfers_pane`] keeps it.
-    transfers_height: Option<f32>,
+    /// The heights of the transfers, as [`crate::transfers_pane`] keeps them.
+    transfers_heights: crate::transfers_pane::Heights,
     /// The handle of the session list or of a Files panel is being dragged: terminals keep their grid size until it ends.
     side_drag: Option<side_handle::SideDrag>,
     arrows_at: side_handle::ArrowsAt,
@@ -1667,8 +1667,11 @@ impl Workspace {
             let note = import.not_imported_summary();
             (import.entries, note)
         };
-        let transfers_height = settings.transfers_height.map(f32::from);
-        crate::transfers_pane::keep(transfers_height, cx);
+        let transfers_heights = [
+            settings.transfers_height.map(f32::from),
+            settings.commander_transfers_height.map(f32::from),
+        ];
+        crate::transfers_pane::keep_all(transfers_heights, cx);
         let mut ws = Workspace {
             tabs: strips::Tabs::new(),
             editor: None,
@@ -1845,7 +1848,7 @@ impl Workspace {
                 cx,
             ),
             files_width: settings.files_width.map(f32::from),
-            transfers_height,
+            transfers_heights,
             side_drag: None,
             arrows_at: Default::default(),
             panel_closed: Vec::new(),
@@ -1979,9 +1982,9 @@ impl Workspace {
         });
         ws._subs.push(sub);
         let sub = crate::transfers_pane::on_change(cx, |ws, cx| {
-            ws.transfers_height = crate::transfers_pane::kept(cx);
+            ws.transfers_heights = crate::transfers_pane::all(cx);
             ws.save_settings();
-            // Every Files panel has it.
+            // Every Files panel and Commander has them.
             cx.refresh_windows();
         });
         ws._subs.push(sub);
@@ -11617,6 +11620,7 @@ impl Workspace {
     }
 
     fn save_settings(&mut self) {
+        let [dock, commander] = self.transfers_heights;
         // Line times (TERM-123) are in the zone of the session logs' time stamps.
         crate::line_times::set_utc(
             self.log_settings.timestamps == crate::app_settings::LogStamps::Utc,
@@ -11631,7 +11635,8 @@ impl Workspace {
             sidebar_hidden: !self.sidebar_open,
             sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
             files_width: self.files_width.map(|w| w.round() as u16),
-            transfers_height: self.transfers_height.map(|h| h.round() as u16),
+            transfers_height: dock.map(|h| h.round() as u16),
+            commander_transfers_height: commander.map(|h| h.round() as u16),
             sidebar_right: self.sidebar_right,
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
