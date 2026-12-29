@@ -6337,6 +6337,11 @@ src = "{n} ACTIVE"
 tgt = "{n} ACTIVOS"
 draft = "machine"
 
+[msg.324d1104eab50f09]
+src = "Session list"
+tgt = "Lista de sesiones"
+draft = "machine"
+
 [msg.32621b7a85fae938]
 src = "New from template: {name}"
 tgt = "Nueva a partir de plantilla: {name}"
@@ -18611,6 +18616,12 @@ src = "Select two or more sessions in the tree first"
 tgt = "Seleccione primero dos o más sesiones en el árbol"
 draft = "machine"
 
+[msg.95278a91a5b821dc]
+ctx = "setting search words"
+src = "sidebar, tree, sessions, density, spacing, dense, tight, row height, roomy, cozy, compact"
+tgt = "barra lateral, árbol, sesiones, densidad, espaciado, denso, altura de fila, amplio, compacto, compact, roomy"
+draft = "machine"
+
 [msg.953c2c83a604894d]
 ctx = "commander bar"
 src = "Move"
@@ -18692,6 +18703,12 @@ draft = "machine"
 ctx = "role in a team"
 src = "Owner"
 tgt = "Propietario"
+draft = "machine"
+
+[msg.95a794c8c65d29ba]
+ctx = "session list"
+src = "Compact"
+tgt = "Compacto"
 draft = "machine"
 
 [msg.95b5e910f9b2dbb3]
@@ -29743,6 +29760,12 @@ src = "Grant ends at {time}"
 tgt = "El permiso termina a las {time}"
 draft = "machine"
 
+[msg.e9416139916f7d4d]
+ctx = "session list"
+src = "Roomy"
+tgt = "Amplio"
+draft = "machine"
+
 [msg.e954adca289908f1]
 src = "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
 tgt = "Un programa del servidor remoto puede ver la pantalla de este equipo. También puede abrir una ventana sin título que cubre toda la pantalla y parece el inicio de sesión de Windows, y recibe la contraseña que escribas allí. Si el servidor X tiene un fallo, podría enviar pulsaciones de teclas a este equipo. Úsalo solo con servidores en los que confíes."
@@ -30793,6 +30816,11 @@ draft = "machine"
 [msg.f1a5b08a5e64fa86]
 src = "Import from PuTTY…"
 tgt = "Importar desde PuTTY…"
+draft = "machine"
+
+[msg.f1a60eee29a759f6]
+src = "How close the rows in the sidebar are. Compact shows more sessions at once."
+tgt = "Lo juntas que están las filas en la barra lateral. Compacto muestra más sesiones a la vez."
 draft = "machine"
 
 [msg.f1acda5e509e39cd]
