@@ -775,11 +775,12 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 19] = [
+const CHECKED_COMMANDS: [&str; 20] = [
     "a-copy-mode",
     "a-lock-title",
     "a-watch",
     "a-sidebar",
+    "a-ssh-config",
     "a-files",
     "a-files-auto",
     "a-history-panel",
@@ -3597,7 +3598,11 @@ impl Workspace {
                         view.update(cx, |v, cx| v.upload_connection(fc, cx));
                     }
                 }
-                // The bar of an ended session, or a sign-in card: changed copies are asked about here as well.
+                // The bar of an ended pane closes it like the close shortcut; a sign-in card just gives up. Changed copies
+                // are asked about in both.
+                TerminalEvent::CloseRequested if view.read(cx).exited() => {
+                    ws.request_close_pane(view.clone(), window, cx)
+                }
                 TerminalEvent::CloseRequested => {
                     if !ws.edits_guard(edit_guard::GuardThen::Pane(view.clone()), window, cx) {
                         ws.close_pane_of(view, window, cx)
@@ -4623,7 +4628,7 @@ impl Workspace {
                 Scope::Pane,
                 (0..self.tabs.len())
                     .flat_map(|i| panes(&i).iter())
-                    .filter(|p| &p.view == v)
+                    .filter(|p| &p.view == v && !p.view.read(cx).exited())
                     .map(|p| self.closing_pane(p, cx))
                     .collect(),
             ),
@@ -4658,17 +4663,17 @@ impl Workspace {
             let sheet = crate::close_sheet::quit_sheet(&live, runs, &self.quit_work(cx));
             return crate::close_sheet::with_leftovers(sheet, names, left);
         }
-        // Each kind once: `close_work` counts what rides on terminal tabs, `files_work_of` a files-only tab's own connection.
-        let files = if self.pending_pane.is_some() {
-            0
-        } else {
-            self.files_work_of(tabs, cx)
+        let pane = self.pending_pane.as_ref();
+        let tab = pane.and_then(|v| self.tab_of_view(v)).map(|i| vec![i]);
+        // Each kind once: `closing_work` counts what rides on terminal tabs, `files_work_of` a files-only tab's own
+        // connection.
+        let work = self.closing_work(tab.as_deref().unwrap_or(tabs), pane, cx);
+        let files = match pane {
+            Some(_) => 0,
+            None => self.files_work_of(tabs, cx),
         };
-        let sheet = crate::close_sheet::sheet_with_runs(&scope, &live, runs);
-        let sheet = crate::close_sheet::with_files_work(
-            crate::close_sheet::also(sheet, &self.close_work(tabs, cx)),
-            files,
-        );
+        let sheet = crate::close_sheet::sheet_with_work(&scope, &live, runs, &work);
+        let sheet = crate::close_sheet::with_files_work(sheet, files);
         crate::close_sheet::with_leftovers(sheet, names, left)
     }
 
@@ -5950,7 +5955,12 @@ impl Workspace {
     /// checked together (one `ps` on macOS) and only when nothing else already decided it.
     fn close_asks(&self, tabs: &[usize], cx: &App) -> bool {
         // The window of a tmux tab goes on without it (TERM-113).
-        let asks = |i: &usize| !self.tmux_closes_quietly(*i, cx);
+        let asks = |i: &usize| !self.is_tmux_window(*i);
+        // A transfer goes on after the shell has ended (system OpenSSH) or on a connection of its own.
+        let work = self.closing_work(tabs, None, cx);
+        if work.cuts_off() && (self.confirm_close || !work.prod.is_empty()) {
+            return true;
+        }
         let tabs = &tabs.iter().copied().filter(asks).collect::<Vec<_>>();
         if !self.confirm_close {
             // "Confirm closing live sessions" off (issue #227): only a live PROD session, a running Run on hosts or
@@ -6072,14 +6082,6 @@ impl Workspace {
     }
 
     fn close_now(&mut self, mut tabs: Vec<usize>, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(view) = self.pending_pane.take() {
-            self.close_pane_of(&view, window, cx);
-            return;
-        }
-        if std::mem::take(&mut self.pending_quit) {
-            self.leave(cx);
-            return;
-        }
         tabs.sort_unstable();
         tabs.dedup();
         // The window the close was asked in shows its next tab (a close covers one window's tabs).
@@ -8853,6 +8855,9 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &ToggleSidebar, _, cx| {
                 ws.toggle_sidebar(cx)
             }))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleSshConfigHosts, _, cx| {
+                ws.toggle_ssh_config(cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &FoldLocal, _, cx| {
                 ws.fold_group(crate::session_tree::Group::Local, cx)
             }))
@@ -11439,48 +11444,6 @@ impl Workspace {
         false
     }
 
-    /// What else stops with the panes the open close sheet is about: transfers and file operations on their
-    /// connections, and the Commander tabs over them that stay open.
-    fn close_work(&self, tabs: &[usize], cx: &App) -> crate::close_sheet::Sharing {
-        let mut w = crate::close_sheet::Sharing::default();
-        let mut seen: Vec<gpui::EntityId> = Vec::new();
-        for (i, tab) in self.tabs.iter().enumerate() {
-            if let Tab::NetTools(v) = tab
-                && self.pending_pane.is_none()
-                && tabs.contains(&i)
-            {
-                w.transfers += v.read(cx).handing_out(cx);
-            }
-            let Tab::Terminal(t) = tab else { continue };
-            let closing = |p: &&Pane| match &self.pending_pane {
-                Some(v) => &p.view == v,
-                None => tabs.contains(&i),
-            };
-            for conn in t
-                .panes
-                .iter()
-                .filter(closing)
-                .filter_map(|p| p.conn.as_ref())
-            {
-                if seen.contains(&conn.entity_id()) {
-                    continue;
-                }
-                seen.push(conn.entity_id());
-                w.transfers += conn.read(cx).transfers.active.len();
-                w.operations += conn.read(cx).ops_in_flight();
-                for (n, other) in self.tabs.iter().enumerate() {
-                    if let Tab::Commander(v) = other
-                        && !tabs.contains(&n)
-                        && v.read(cx).connection() == conn
-                    {
-                        w.commanders.push(v.read(cx).title());
-                    }
-                }
-            }
-        }
-        w
-    }
-
     /// What quitting (or restarting for an update) stops besides the tabs' sessions: running tunnels (the Tunnels
     /// tab's and the RDP/VNC "via SSH" ones), and transfers and file operations in flight on any connection.
     pub(super) fn quit_work(&self, cx: &App) -> crate::close_sheet::Sharing {
@@ -11495,22 +11458,19 @@ impl Workspace {
                     .map_or(0, |d| d.read(cx).tunnel_count()),
             ..Default::default()
         };
-        let mut seen: Vec<gpui::EntityId> = Vec::new();
-        let conns = self.tabs.iter().flat_map(|t| -> Vec<Entity<FileConn>> {
-            match t {
-                Tab::Terminal(tt) => tt.panes.iter().filter_map(|p| p.conn.clone()).collect(),
-                Tab::Commander(v) => vec![v.read(cx).connection().clone()],
-                _ => Vec::new(),
-            }
-        });
-        for conn in conns {
-            if seen.contains(&conn.entity_id()) {
-                continue;
-            }
-            seen.push(conn.entity_id());
+        // Each once, that of Files as root among them.
+        for conn in self.all_file_conns(cx) {
             let c = conn.read(cx);
-            w.transfers += c.transfers.active.len();
-            w.operations += c.ops_in_flight();
+            // An upload that waits for "replace it in place?" is not among the active ones.
+            let (transfers, operations) = (
+                c.transfers.active.len() + c.in_place.len(),
+                c.ops_in_flight(),
+            );
+            w.transfers += transfers;
+            w.operations += operations;
+            if c.is_prod() && transfers + operations > 0 {
+                w.prod.push(c.label.clone());
+            }
         }
         w.transfers += (self.nettools_page()).map_or(0, |v| v.read(cx).handing_out(cx));
         // MCP-001 step 3e: quitting cancels every agent request still open; the guard says so.
@@ -11792,6 +11752,7 @@ impl Workspace {
             {
                 Some(command_bar::files_needs_ssh())
             }
+            "a-ssh-config" => settings_page::Policy::current().lock_of("show_ssh_config"),
             "a-term-scheme" => term_settings::scheme_locked(),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),
@@ -11823,6 +11784,7 @@ impl Workspace {
         use crate::app_settings::ThemeChoice as T;
         match id {
             "a-sidebar" => self.sidebar_open,
+            "a-ssh-config" => self.tree.show_ssh_config,
             "a-files" => self.dock_visible(s, cx),
             "a-files-auto" => self.files_auto,
             "a-history-panel" => self.history.on && self.sidebar_open,

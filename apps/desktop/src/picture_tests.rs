@@ -329,7 +329,41 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("monitor", |ws, _, cx| {
         ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx)
     }),
+    ("rdp-certificate-changed", |ws, w, cx| {
+        changed_certificate(ws, None, false, w, cx)
+    }),
+    ("rdp-certificate-replace", |ws, w, cx| {
+        changed_certificate(ws, None, true, w, cx)
+    }),
+    ("rdp-certificate-prod", |ws, w, cx| {
+        changed_certificate(ws, Some("prod"), true, w, cx)
+    }),
 ];
+
+/// An RDP tab whose computer shows another certificate than the trusted one; `confirm`: the step that replaces it.
+fn changed_certificate(
+    ws: &mut Workspace,
+    environment: Option<&str>,
+    confirm: bool,
+    window: &mut Window,
+    cx: &mut Context<Workspace>,
+) {
+    let entry = myxterm_sessions::Entry {
+        kind: myxterm_sessions::Kind::Rdp,
+        id: "s-win-app".into(),
+        name: "win-app-01".into(),
+        host: "win-app-01.lab.example".into(),
+        user: Some("LAB\\ann".into()),
+        environment: environment.map(str::to_string),
+        ..Default::default()
+    };
+    let view = cx.new(|cx| crate::rdp_view::RdpView::new(&entry, true, window, cx));
+    view.update(cx, |v, cx| {
+        v.certificate_changed_for_picture(confirm, window, cx)
+    });
+    let i = ws.push_tab(MAIN_STRIP, Tab::Rdp(view));
+    ws.activate(i, window, cx);
+}
 
 /// Starts itself again with a throw-away profile, so the user's sessions are never drawn.
 #[test]

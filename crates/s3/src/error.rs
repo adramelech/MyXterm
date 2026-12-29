@@ -60,6 +60,7 @@ pub enum Error {
     )]
     CertificateChanged {
         host: String,
+        port: u16,
         pinned: [u8; 32],
         presented: Box<CertInfo>,
     },

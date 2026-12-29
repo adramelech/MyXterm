@@ -38,6 +38,28 @@ pub enum Lookup {
     Damaged { line: usize },
 }
 
+/// Let go at once at its end: Windows may take its time with the lock of a file that is only closed.
+struct WriteLock(std::fs::File);
+
+impl Drop for WriteLock {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
+    }
+}
+
+/// How long a writer waits for another one.
+const LOCK_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// What became of [`PinStore::replace_seen`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Swap {
+    Replaced,
+    /// The new certificate was the trusted one already; nothing was written.
+    AlreadyThis,
+    /// Something else is pinned now, or nothing any more; nothing was written.
+    Another,
+}
+
 /// A line that didn't parse, kept as it was.
 #[derive(Debug, Clone)]
 struct Damage {
@@ -214,7 +236,7 @@ impl PinStore {
 
     /// First-use trust: pins `pin` for exactly `scope host:port` and saves the file, **only if nothing is pinned
     /// there yet** (re-read from disk first, so another window's pin counts). An existing pin is never replaced here:
-    /// a changed certificate stays a hard stop that only [`PinStore::replace`] (an explicit, separate user action)
+    /// a changed certificate stays a hard stop that only [`PinStore::replace_seen`] (an explicit, separate user action)
     /// can change. `Ok(false)`: something is already pinned (the same certificate or another one).
     pub fn insert_new(
         &mut self,
@@ -225,6 +247,7 @@ impl PinStore {
     ) -> std::io::Result<bool> {
         let k = key(scope, host, port)
             .ok_or_else(|| std::io::Error::other("a pin needs a plain host name"))?;
+        let _lock = self.lock()?;
         self.reload()?;
         // Never a first-use pin over a line that may have been this host's pin.
         self.refuse_damaged(&k)?;
@@ -236,21 +259,30 @@ impl PinStore {
         Ok(true)
     }
 
-    /// Replaces whatever is pinned for `scope host:port` (an explicit "replace the trusted certificate" action,
-    /// never the first-use card), a damaged line naming this host included.
-    pub fn replace(
+    /// The user's explicit "replace the trusted certificate" (never the first-use card): pins `new` for exactly
+    /// `scope host:port`, **only while `seen` is still what is pinned there** (re-read from disk first), so nothing the
+    /// user wasn't shown is ever overwritten. A damaged line that may have been this host's refuses.
+    pub fn replace_seen(
         &mut self,
         scope: &str,
         host: &str,
         port: u16,
-        pin: CertPin,
-    ) -> std::io::Result<()> {
+        seen: CertPin,
+        new: CertPin,
+    ) -> std::io::Result<Swap> {
         let k = key(scope, host, port)
             .ok_or_else(|| std::io::Error::other("a pin needs a plain host name"))?;
+        let _lock = self.lock()?;
         self.reload()?;
-        self.damaged.retain(|d| d.key.as_ref() != Some(&k));
-        self.pins.insert(k, pin.0);
-        self.save()
+        self.refuse_damaged(&k)?;
+        match self.pins.get(&k) {
+            Some(have) if *have == new.0 => return Ok(Swap::AlreadyThis),
+            Some(have) if *have == seen.0 => {}
+            _ => return Ok(Swap::Another),
+        }
+        self.pins.insert(k, new.0);
+        self.save()?;
+        Ok(Swap::Replaced)
     }
 
     /// Forgets `scope host:port`: its pin and any damaged line naming it.
@@ -258,6 +290,7 @@ impl PinStore {
         let Some(k) = key(scope, host, port) else {
             return Ok(());
         };
+        let _lock = self.lock()?;
         self.reload()?;
         let before = self.damaged.len();
         self.damaged.retain(|d| d.key.as_ref() != Some(&k));
@@ -265,6 +298,35 @@ impl PinStore {
             return self.save();
         }
         Ok(())
+    }
+
+    /// One writer at a time, from reading the file to replacing it, across windows and processes: a stale whole-file save
+    /// would bring back a pin that another one just replaced. Held on a file beside it (Windows' locks would refuse
+    /// readers of the pin file itself), and given up after [`LOCK_WAIT`] with an error, never written without.
+    fn lock(&self) -> std::io::Result<WriteLock> {
+        if let Some(dir) = self.path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(self.path.with_extension("txt.lock"))?;
+        let until = std::time::Instant::now() + LOCK_WAIT;
+        loop {
+            match file.try_lock() {
+                Ok(()) => return Ok(WriteLock(file)),
+                Err(std::fs::TryLockError::Error(e)) => return Err(e),
+                Err(std::fs::TryLockError::WouldBlock) if std::time::Instant::now() >= until => {
+                    return Err(std::io::Error::other(
+                        "another MyXterm is writing the trusted certificates",
+                    ));
+                }
+                Err(std::fs::TryLockError::WouldBlock) => {
+                    std::thread::sleep(std::time::Duration::from_millis(10))
+                }
+            }
+        }
     }
 
     fn save(&self) -> std::io::Result<()> {
@@ -282,21 +344,19 @@ impl PinStore {
             text.extend_from_slice(&d.raw);
             text.push(b'\n');
         }
-        if let Some(dir) = self.path.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
         // A name of our own: two windows saving at once never write the same temp file.
         static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let tmp = self
             .path
             .with_extension(format!("tmp.{}.{n}", std::process::id()));
-        {
-            let mut f = std::fs::File::create(&tmp)?;
-            f.write_all(&text)?;
-            f.sync_all()?;
+        let written = std::fs::File::create(&tmp)
+            .and_then(|mut f| f.write_all(&text).and_then(|()| f.sync_all()))
+            .and_then(|()| std::fs::rename(&tmp, &self.path));
+        if written.is_err() {
+            let _ = std::fs::remove_file(&tmp);
         }
-        std::fs::rename(&tmp, &self.path)
+        written
     }
 }
 
@@ -378,7 +438,24 @@ mod tests {
             Some(CertPin([1; 32]))
         );
         // Only the explicit replace changes it.
-        a.replace("rdp", "h", 3389, CertPin([2; 32])).unwrap();
+        let pin = |n: u8| CertPin([n; 32]);
+        assert_eq!(
+            a.replace_seen("rdp", "h", 3389, pin(1), pin(2)).unwrap(),
+            Swap::Replaced
+        );
+        // Never over one the user wasn't shown, or where nothing is pinned (any more).
+        assert_eq!(
+            b.replace_seen("rdp", "h", 3389, pin(1), pin(3)).unwrap(),
+            Swap::Another
+        );
+        assert_eq!(
+            b.replace_seen("rdp", "h", 3389, pin(1), pin(2)).unwrap(),
+            Swap::AlreadyThis
+        );
+        assert_eq!(
+            b.replace_seen("rdp", "h", 3390, pin(1), pin(2)).unwrap(),
+            Swap::Another
+        );
         assert_eq!(
             PinStore::open(&p).unwrap().get("rdp", "h", 3389),
             Some(CertPin([2; 32]))
@@ -390,6 +467,32 @@ mod tests {
             .filter(|e| e.file_name().to_string_lossy().contains(".tmp"))
             .collect();
         assert!(left.is_empty());
+    }
+
+    /// Many windows at once, each with a store read long ago: no pin is lost, and one certificate is replaced once.
+    #[test]
+    fn writers_at_the_same_time_lose_nothing() {
+        let p = tmp("writers");
+        let mut s = PinStore::open(&p).unwrap();
+        assert!(s.insert_new("rdp", "h", 3389, CertPin([1; 32])).unwrap());
+        let replaced: usize = std::thread::scope(|t| {
+            let all: Vec<_> = (0..8u16)
+                .map(|i| {
+                    let p = &p;
+                    t.spawn(move || {
+                        let mut s = PinStore::open(p).unwrap();
+                        let new = CertPin([10 + i as u8; 32]);
+                        let swap = s.replace_seen("rdp", "h", 3389, CertPin([1; 32]), new);
+                        for n in 0..5 {
+                            assert!(s.insert_new("rdp", "x", 100 * i + n + 1, new).unwrap());
+                        }
+                        usize::from(swap.unwrap() == Swap::Replaced)
+                    })
+                })
+                .collect();
+            all.into_iter().map(|t| t.join().unwrap()).sum()
+        });
+        assert_eq!((replaced, PinStore::open(&p).unwrap().pins.len()), (1, 41));
     }
 
     #[test]
@@ -538,9 +641,14 @@ mod tests {
             s.lookup("rdp", "b.example.test", 3389),
             Lookup::Pinned(CertPin([3; 32]))
         );
-        // The explicit replace settles it.
-        s.replace("rdp", "a.example.test", 3389, CertPin([2; 32]))
-            .unwrap();
+        // The user's replace compares with what is recorded, and that can't be read: only forgetting the host settles it.
+        let pin = CertPin([2; 32]);
+        assert!(
+            s.replace_seen("rdp", "a.example.test", 3389, pin, pin)
+                .is_err()
+        );
+        s.remove("rdp", "a.example.test", 3389).unwrap();
+        assert!(s.insert_new("rdp", "a.example.test", 3389, pin).unwrap());
         assert_eq!(
             PinStore::open(&p)
                 .unwrap()

@@ -24,8 +24,10 @@ one that no server has accepted yet, is sent only after you agree on a card, at 
 
 **Untrusted certificate**: the card shows whose it is, how long it is valid and its SHA-256. Compare that with what the
 server's administrator sees before you trust it. It is remembered for exactly this host and port. If the server later
-presents another one, MyXterm stops and shows both; to accept the new one, remove the old line from `cert_pins.txt`
-(the card names the file and the line).
+presents another one, MyXterm stops and shows both. **Replace certificate…** on that card trusts the new one after a
+second step (for PROD it asks for the end of the new fingerprint). Compare the SHA-256 with the server's administrator
+first: it can be a renewed certificate, or someone between you and the server. If it happens in the middle of a
+connection, the connection ends: connect again to see the card with the button.
 
 ## SSH accounts for files only
 

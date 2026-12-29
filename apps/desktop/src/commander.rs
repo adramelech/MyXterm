@@ -894,7 +894,7 @@ impl CommanderView {
     }
 
     /// Its connection ends with this tab: FTP, S3, or SSH for files only.
-    fn owns_connection(&self) -> bool {
+    pub(crate) fn owns_connection(&self) -> bool {
         self.login.is_some() || self.carrier.is_some()
     }
 
@@ -905,7 +905,8 @@ impl CommanderView {
             return 0;
         }
         let c = self.fc.read(cx);
-        c.transfers.active.len() + c.ops_in_flight()
+        // An upload that waits for "replace it in place?" is not among the active ones.
+        c.transfers.active.len() + c.in_place.len() + c.ops_in_flight()
     }
 
     /// Files whose unfinished upload left something on the server, a few by name, and how many. Nothing but this tab knows

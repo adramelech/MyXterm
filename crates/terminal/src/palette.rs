@@ -19,6 +19,10 @@ pub struct Palette {
     pub search_current_text: u32,
     /// ANSI 0–15.
     pub ansi: [u32; 16],
+    /// Red, blue and magenta (1, 4, 5) as a *background*. Programs put light text on these three (Midnight Commander's
+    /// panels, dialogs, error messages) and dark text on green, yellow and cyan. A dark scheme's own are pale, to be
+    /// read as text, so there these are deep; in the light schemes they equal `ansi`.
+    pub fills: [u32; 3],
     /// ANSI black (0, and dim black) when it is the *text* colour. `ansi[0]` stays the colour of black backgrounds
     /// (status lines, `\e[40m`), where white text must stay readable on it. Equal to `ansi[0]` in Night and Day;
     /// High contrast needs black text readable on its black background (RC1 S13.01).
@@ -72,6 +76,7 @@ impl Palette {
                 0x86DEE0, // bright cyan
                 0xF3F6FA, // bright white
             ],
+            fills: [0x8F2730, 0x1F4A9E, 0x6E3286],
             black_text: 0x232A35,
             link: 0x8FA6FF,
             mark_error: 0xF2777A,
@@ -111,6 +116,7 @@ impl Palette {
                 0x0F7078, // bright cyan
                 0x3A414C, // bright white
             ],
+            fills: [0xB3262E, 0x2457B8, 0x8B3CA8],
             black_text: 0x1E242D,
             link: 0x2F49B8,
             mark_error: 0xA8231B,
@@ -151,6 +157,7 @@ impl Palette {
                 0xA8FFFF, // bright cyan
                 0xFFFFFF, // bright white
             ],
+            fills: [0x8A1F1F, 0x1B3F94, 0x6A2A80],
             black_text: 0x969696,
             link: 0x9CC2FF,
             mark_error: 0xFF8A80,
@@ -193,6 +200,7 @@ impl Palette {
                 0x86C4CA, // bright cyan
                 0xEEF1F5, // bright white
             ],
+            fills: [0x78352F, 0x2F4A78, 0x643868],
             black_text: 0x2B323D,
             link: 0x8FB2E6,
             mark_error: 0xDE7F76,
@@ -235,6 +243,7 @@ impl Palette {
                 0x09737F, // bright cyan
                 0x433C33, // bright white
             ],
+            fills: [0x9A3F36, 0x34609B, 0x7D4A84],
             black_text: 0x2A251E,
             link: 0x2F55A8,
             mark_error: 0xA8352B,
@@ -396,6 +405,7 @@ impl Palette {
     /// whichever reads better on the cursor.
     pub fn with_overrides(mut self, o: &ColorOverrides) -> Palette {
         self.ansi = o.ansi;
+        self.fills = [o.ansi[1], o.ansi[4], o.ansi[5]];
         self.black_text = o.ansi[0];
         if let Some(f) = o.foreground {
             self.foreground = f;
@@ -462,12 +472,24 @@ pub fn dim(c: u32) -> u32 {
 }
 
 impl Palette {
+    /// ANSI colour `i` as a background.
+    fn fill(&self, i: usize) -> u32 {
+        match i {
+            1 => self.fills[0],
+            4 => self.fills[1],
+            5 => self.fills[2],
+            _ => self.ansi[i],
+        }
+    }
+
     fn index(&self, i: u8, overrides: &Colors, is_fg: bool) -> u32 {
         if let Some(c) = overrides[usize::from(i)] {
             return rgb(c);
         }
         if i == 0 && is_fg {
             self.black_text
+        } else if i < 16 && !is_fg {
+            self.fill(usize::from(i))
         } else if i < 16 {
             self.ansi[usize::from(i)]
         } else {
@@ -507,6 +529,7 @@ impl Palette {
             NamedColor::DimForeground => dim(self.foreground),
             _ if idx < 8 && bold && is_fg => self.ansi[idx + 8],
             NamedColor::Black if is_fg => self.black_text,
+            _ if idx < 16 && !is_fg => self.fill(idx),
             _ if idx < 16 => self.ansi[idx],
             _ => {
                 // Dim variants of the 8 base colours.
@@ -791,6 +814,33 @@ mod tests {
     }
 
     /// TERM-126: the two schemes added for Settings → Terminal meet the same bar as Night and Day.
+    /// Light text reads on the three backgrounds programs put it on, without being changed.
+    #[test]
+    fn light_text_reads_on_the_dark_schemes_fills() {
+        for s in Scheme::ALL {
+            let p = s.palette();
+            if s.is_light() {
+                assert_eq!(p.fills, [p.ansi[1], p.ansi[4], p.ansi[5]], "{}", s.name());
+                continue;
+            }
+            for fill in p.fills {
+                for text in [p.ansi[7], p.ansi[15], p.ansi[11], p.foreground] {
+                    let c = contrast_ratio(text, fill);
+                    assert!(
+                        c >= 4.5,
+                        "{}: #{text:06X} on #{fill:06X} = {c:.2}",
+                        s.name()
+                    );
+                }
+                assert!(
+                    contrast_ratio(fill, p.background) >= 1.5,
+                    "{}: seen",
+                    s.name()
+                );
+            }
+        }
+    }
+
     #[test]
     fn slate_and_sand_contrast() {
         check(&Palette::slate(), "slate", 4.5, 3.0, 3.0);

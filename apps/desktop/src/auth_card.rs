@@ -80,7 +80,7 @@ const DEFAULT_AFTER: Duration = Duration::from_secs(1);
 
 /// Where a key-down lands on a card.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum KeyAt {
+pub(crate) enum KeyAt {
     /// A text or password field (typing there is what the card is for).
     Field,
     /// One of the card's buttons or its checkbox.
@@ -91,7 +91,7 @@ enum KeyAt {
 
 /// Keyboard protection of the visible card against type-ahead (BUG-066). Pure: the caller passes the time.
 #[derive(Debug, Clone)]
-struct KeyGuard {
+pub(crate) struct KeyGuard {
     shown_at: Instant,
     /// The last key-down seen while this card was up: on the card, or dropped by its terminal.
     last_key: Option<Instant>,
@@ -99,11 +99,11 @@ struct KeyGuard {
     paused: bool,
     /// The last Enter / Space key-down on a focused button or checkbox passed the guard: its click (GPUI clicks on
     /// key up) may act. Any other key-down clears it.
-    armed: bool,
+    pub(crate) armed: bool,
 }
 
 impl KeyGuard {
-    fn new(now: Instant) -> KeyGuard {
+    pub(crate) fn new(now: Instant) -> KeyGuard {
         KeyGuard {
             shown_at: now,
             last_key: None,
@@ -127,7 +127,14 @@ impl KeyGuard {
     /// A key-down without Cmd / Ctrl on the card. `trust`: a card that decides trust (no default button; its only field
     /// is the end of a fingerprint, which takes characters and answers nothing).
     /// Returns whether the card's controls may see it; a key they may not see reaches nothing.
-    fn key(&mut self, now: Instant, key: &str, held: bool, trust: bool, at: KeyAt) -> bool {
+    pub(crate) fn key(
+        &mut self,
+        now: Instant,
+        key: &str,
+        held: bool,
+        trust: bool,
+        at: KeyAt,
+    ) -> bool {
         let quiet = self.quiet(now);
         self.last_key = Some(now);
         let press = matches!(key, "enter" | "space");
@@ -168,7 +175,7 @@ impl KeyGuard {
     /// Whether a click on one of the card's buttons may act: a mouse click once the card has been up for
     /// [`TYPE_AHEAD_GRACE`] (it may have appeared under a click aimed at the terminal), a keyboard click only after
     /// its key-down passed [`KeyGuard::key`].
-    fn click(&mut self, now: Instant, keyboard: bool) -> bool {
+    pub(crate) fn click(&mut self, now: Instant, keyboard: bool) -> bool {
         if keyboard {
             std::mem::take(&mut self.armed)
         } else {
@@ -2213,7 +2220,7 @@ pub(crate) fn mono_part(text: String, part: &str) -> gpui::StyledText {
 }
 
 /// The box of a card's checkbox.
-fn check_mark(on: bool) -> gpui::Div {
+pub(crate) fn check_mark(on: bool) -> gpui::Div {
     div()
         .size(px(16.0))
         .flex_none()

@@ -1907,6 +1907,11 @@ src = "{tab} to Close, then {enter} · {esc} cancels"
 tgt = "{tab} para Fechar, depois {enter} · {esc} cancela"
 draft = "machine"
 
+[msg.0f86166675376b2c]
+src = "Windows renews its own Remote Desktop certificate about every six months, so this can be normal. It can also be someone between you and the computer. Compare the fingerprint with the one on that computer before you replace it."
+tgt = "O Windows renova o próprio certificado da Área de Trabalho Remota mais ou menos a cada seis meses, então isso pode ser normal. Também pode ser alguém entre você e o computador. Compare a impressão digital com a desse computador antes de substituí-lo."
+draft = "machine"
+
 [msg.0f8a3d4a4d499564]
 ctx = "a virtual machine"
 src = "unknown"
@@ -2391,6 +2396,11 @@ src = "The selection changed on the server, so nothing was deleted. Check the li
 tgt = "A seleção mudou no servidor, então nada foi excluído. Confira a lista e selecione novamente."
 draft = "machine"
 
+[msg.13e2b89bd41cc37d]
+src = "The certificate wasn't replaced: {why}"
+tgt = "O certificado não foi substituído: {why}"
+draft = "machine"
+
 [msg.13e620384a5960f4]
 src = "Each download from this tab asks where to save it (Settings › Files). Click to choose one folder for this tab instead"
 tgt = "Cada download desta aba pergunta onde salvar (Configurações › Arquivos). Clique para escolher uma pasta para esta aba"
@@ -2792,6 +2802,11 @@ src = "Serial port *"
 tgt = "Porta serial *"
 draft = "machine"
 
+[msg.168ddde577df4208]
+src = "Read the card first: the certificate can be replaced 5 seconds after the warning appeared."
+tgt = "Leia o cartão primeiro: o certificado pode ser substituído 5 segundos depois de o aviso aparecer."
+draft = "machine"
+
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} ainda está trabalhando em {what}. Atualize para ver como termina."
@@ -2861,6 +2876,11 @@ draft = "machine"
 [msg.1753db08dafafdf1]
 src = "Find in scrollback"
 tgt = "Localizar no histórico de rolagem"
+draft = "machine"
+
+[msg.175e89a3c9336f08]
+src = "On PROD: {hosts}."
+tgt = "Em PROD: {hosts}."
 draft = "machine"
 
 [msg.175fb553af3a8419]
@@ -5346,6 +5366,11 @@ draft = "machine"
 ctx = "the host a connection goes to"
 src = "Target"
 tgt = "Destino"
+draft = "machine"
+
+[msg.2a3d3f8221b097ce]
+src = "Hosts from ~/.ssh/config"
+tgt = "Hosts de ~/.ssh/config"
 draft = "machine"
 
 [msg.2a457f833daa4eb0]
@@ -12426,6 +12451,11 @@ src = "login name (optional)"
 tgt = "nome de login (opcional)"
 draft = "machine"
 
+[msg.62597912a38fb8b7]
+src = "Type the characters {expected} from the presented fingerprint."
+tgt = "Digite os caracteres {expected} da impressão digital apresentada."
+draft = "machine"
+
 [msg.625990bd9fe99a49]
 ctx = "settings section"
 src = "AI agents"
@@ -18459,6 +18489,11 @@ tgt_many = "Desconectar “{name}” e mais {n} hosts ({env})?"
 tgt_other = "Desconectar “{name}” e mais {n} hosts ({env})?"
 draft = "machine"
 
+[msg.946bce9125ce55b9]
+src = "Tick the box first, if you know why the certificate changed."
+tgt = "Marque a caixa primeiro, se você sabe por que o certificado mudou."
+draft = "machine"
+
 [msg.948b1f48869ac2bb]
 src = "Both folders have to be open to compare them."
 tgt = "Para comparar, as duas pastas precisam estar abertas."
@@ -19674,6 +19709,12 @@ src = "the clipboard tool failed"
 tgt = "a ferramenta da área de transferência falhou"
 draft = "machine"
 
+[msg.9d93d023eac62bd5]
+ctx = "card title"
+src = "Replace the trusted certificate?"
+tgt = "Substituir o certificado confiável?"
+draft = "machine"
+
 [msg.9d9925a71de7a553]
 src_one = "Open {n} with shared input"
 src_other = "Open {n} with shared input"
@@ -19951,6 +19992,12 @@ src = "Delete"
 tgt = "Excluir"
 draft = "machine"
 
+[msg.a00eb46f93e392fd]
+ctx = "changed certificate card"
+src = "Replace certificate"
+tgt = "Substituir certificado"
+draft = "machine"
+
 [msg.a01d1468beb6a8b8]
 src_one = "{n} session here would be guarded less."
 src_other = "{n} sessions here would be guarded less."
@@ -20094,6 +20141,11 @@ src = "Select a file to preview"
 tgt = "Selecione um arquivo para pré-visualizar"
 draft = "machine"
 
+[msg.a1176c1a809506a2]
+src = "Read the card first: the certificate can be replaced 5 seconds after this step is shown."
+tgt = "Leia o cartão primeiro: o certificado pode ser substituído 5 segundos depois de esta etapa aparecer."
+draft = "machine"
+
 [msg.a12c89d7e98e1b67]
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
 tgt = "A pasta de downloads das Configurações, {dir}, não existe; nada foi baixado. Escolha outra em Configurações › Arquivos ou use Baixar para…"
@@ -20163,6 +20215,11 @@ draft = "machine"
 [msg.a1c41b2a4b1eec3c]
 src = "Telnet is unencrypted: everything you type, passwords included, crosses the network in clear text. Use SSH where the device supports it."
 tgt = "O Telnet não é criptografado: tudo o que você digita, senhas incluídas, atravessa a rede em texto simples. Use SSH quando o dispositivo for compatível."
+draft = "machine"
+
+[msg.a1ccc772e4925381]
+src = "A server gets a new certificate from time to time, so this can be normal. It can also be someone between you and the server. Compare the fingerprint with the one its administrator sees before you replace it."
+tgt = "Um servidor recebe um certificado novo de tempos em tempos, então isso pode ser normal. Também pode ser alguém entre você e o servidor. Compare a impressão digital com a que o administrador vê antes de substituí-lo."
 draft = "machine"
 
 [msg.a1d92c655574ab1b]
@@ -22066,6 +22123,11 @@ draft = "machine"
 [msg.b021ec5b71494ee5]
 src = "not a host name or address"
 tgt = "não é um nome de host nem um endereço"
+draft = "machine"
+
+[msg.b03726bad4249043]
+src = "MyXterm will trust the presented certificate for {address} from now on, and no longer the old one. Go on only if you know why it changed, or its administrator confirmed the presented fingerprint."
+tgt = "O MyXterm passará a confiar no certificado apresentado para {address}, e não mais no antigo. Continue somente se você sabe por que ele mudou ou se o administrador confirmou a impressão digital apresentada."
 draft = "machine"
 
 [msg.b03f43f560863b0a]
@@ -24519,6 +24581,11 @@ src = "Split down"
 tgt = "Dividir para baixo"
 draft = "machine"
 
+[msg.c326e52e1758b60c]
+src = "Nothing is running there any more."
+tgt = "Não há mais nada em execução ali."
+draft = "machine"
+
 [msg.c32833fd80b4e663]
 src = "Don't show this again for {address}"
 tgt = "Não mostrar novamente para {address}"
@@ -26757,6 +26824,12 @@ src = "Light"
 tgt = "Claro"
 draft = "machine"
 
+[msg.d3d07ae4e8856123]
+ctx = "changed certificate card"
+src = "Replace certificate…"
+tgt = "Substituir certificado…"
+draft = "machine"
+
 [msg.d3d2f098bec6ce25]
 src = "Save as a session…"
 tgt = "Salvar como sessão…"
@@ -26951,6 +27024,11 @@ draft = "machine"
 [msg.d4d827b86f64fddc]
 src = "This pod is gone. Look at the list again."
 tgt = "Este pod não existe mais. Veja a lista de novo."
+draft = "machine"
+
+[msg.d4d82b5f9a1990aa]
+src = "Closing stops {stops}."
+tgt = "Fechar interrompe: {stops}."
 draft = "machine"
 
 [msg.d4dccb484039cdbe]
@@ -27405,6 +27483,11 @@ draft = "machine"
 [msg.d8aaf2c9814e0bfe]
 src = "Vendor values follow each vendor's console documentation."
 tgt = "Os valores de fabricantes seguem a documentação de console de cada fabricante."
+draft = "machine"
+
+[msg.d8dde8e3dc807510]
+src = "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
+tgt = "Nada foi substituído: agora há outro certificado registrado para este host. Volte e conecte novamente para verificá-lo."
 draft = "machine"
 
 [msg.d908c9c0d671c7de]
@@ -27933,6 +28016,11 @@ draft = "machine"
 ctx = "about row"
 src = "Contact"
 tgt = "Contato"
+draft = "machine"
+
+[msg.dd3bd6216123ba90]
+src = "I know why this certificate changed"
+tgt = "Eu sei por que este certificado mudou"
 draft = "machine"
 
 [msg.dd42a50ed778039f]
@@ -30864,6 +30952,11 @@ src = "Plain-text terminal for legacy devices. Unencrypted."
 tgt = "Terminal em texto simples para dispositivos legados. Sem criptografia."
 draft = "machine"
 
+[msg.f30f5eef9eb9ca88]
+src = "The new certificate of {address} is trusted now. Press Connect."
+tgt = "O novo certificado de {address} agora é confiável. Pressione Conectar."
+draft = "machine"
+
 [msg.f311962a4a46faae]
 src = "via {name} ({mark})"
 tgt = "via {name} ({mark})"
@@ -31822,11 +31915,6 @@ draft = "machine"
 [msg.fa14bc8174b01b12]
 src = "It said: {text}"
 tgt = "Ele respondeu: {text}"
-draft = "machine"
-
-[msg.fa1ad2f4a5a61e9a]
-src = "Back"
-tgt = "Voltar"
 draft = "machine"
 
 [msg.fa24a3b25a6b5a88]

@@ -16,6 +16,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Side menus**, by @bolausson: the themes are in one side menu of the View menu, and Session > **Import from** has every program MyXterm can import from, also Xshell, WindTerm, CSV tables and the others that were in the command box only.
 - **A handle for the session list and the Files panel (SESS-136)**, by @bolausson: a thin strip on their inner edge with an arrow in its middle. A click on the arrow hides the panel or shows it again at its last width. Drag the strip to change the width; dragged to the edge, the panel closes. The Files panel's width is yours now, too, and is kept; **Widen the Files panel** and **Narrow the Files panel** in the command box do it from the keyboard.
 - **⌘H hides MyXterm on macOS (APP-125)**, and ⌥⌘H hides the other apps, also while a terminal or a remote desktop has the keyboard. The app menu has Hide MyXterm, Hide Others and Show All. Connections go on; a click on the Dock icon brings the windows back.
+- **Replace a changed certificate (RDP, RD Gateway, FTPS, S3)**: when a server shows another certificate than the one you trusted, which Windows does by itself about every six months for Remote Desktop, the card now has "Replace certificate…". It shows both fingerprints and asks once more; for PROD it asks for the end of the new fingerprint. Before, a line had to be removed from `cert_pins.txt` by hand.
+- **Hosts from `~/.ssh/config` in the View menu (SESS-130)**, by @bolausson: it hides or shows that group of the session list, as Settings > Hosts does.
 
 ### Changed
 
@@ -27,6 +29,11 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 
+- Closing asks when Files still copy something, by @bolausson: a tab or split pane whose session had ended closed without a question and cut the transfer off, also with the Close button of the reconnect bar. The question before closing a tab, several tabs or MyXterm now also counts uploads that wait for "replace it in place?" and transfers of Files as root, and names the PROD hosts they run on.
+- Closing a tab in one window no longer answers a question that is open in another window, by @bolausson: with "Close MyXterm?" open there, × on a tab whose session had ended quit the app.
+- Files panel, by @bolausson: the question about a file that exists already is seen whole, with all its buttons, above the list of transfers. In the list its end was cut off, in a narrow panel with some of the buttons. In a low window it scrolls.
+- Terminal colours: text on a coloured background is readable in every colour scheme, light and dark, for example in Midnight Commander, htop and dialogs. The dark schemes have a deep blue, red and magenta as backgrounds, and where two colours still leave too little contrast, the text gets lighter or darker, only as far as needed. Colours you set yourself stay as backgrounds too (BUG-321).
+- Windows: the session editor says as soon as Mosh is picked that Mosh isn't available there, not only at Connect, and a key file with a Windows path no longer stops the session from being saved (BUG-322).
 - macOS, RDP and VNC: ⌘H, ⌘M and ⌘` no longer open the Start menu of the remote Windows (BUG-316).
 - The file preview shows a tall picture as a whole. Before, only its upper part was visible (BUG-317, issue #517).
 - SSH accounts made only for files, where the server closes the terminal at once ("This service allows sftp connections only."): with MyXterm's own SSH engine such an account gave no files at all, and Reconnect only repeated it. The tab now says that the account seems to have no terminal and offers "Open files". After a normal `exit` nothing changes (BUG-313).
@@ -36,6 +43,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - Keyboard: when the sidebar, the panel under its list or the Files panel is hidden while it has the keyboard, also by switching "Open Files automatically" off, the terminal in front gets it. Before, what was typed next went nowhere.
 - Windows of their own no longer count the main window's sidebar: their tab bar doesn't fold tabs away although there is room, and their status bar shows its hints. On a Mac their tabs begin at the left edge, also with the command bar unpinned.
 - SSH to very old servers with an RSA key: with "SHA-1 signatures with my RSA key (ssh-rsa)" switched on, a server that doesn't say which signatures it accepts (OpenSSH before 7.2) now gets the SHA-1 signature. Before, the switch had no effect there and the key was refused. Without the switch nothing changes, and the message now names it (BUG-310, issue #501).
+- Windows, MyXterm's own X server (experimental), limited mode: marking text in xterm and the bell, for example a paste with nothing to paste in Xfce's terminal, no longer close the remote program (BUG-318). Limited programs still can't ring or write to the shared cut buffers; now they get no error for trying.
 - Windows: when MyXterm runs as administrator, which is always so with User Account Control off, the Updates page no longer shows an install button that does nothing. It says why and offers the download in the browser (BUG-311, issue #502).
 - Keyboard, found and fixed by @bolausson (#489): after the notifications list is closed, typing goes to the terminal in front again, also when the list was opened from the command box or its pane has ended. Locking a pane ("Watch only") while a text is being composed keeps the text, and the same key unlocks. Esc held a moment too long at the end of copy mode is no longer sent to the program.
 

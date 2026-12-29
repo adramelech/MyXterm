@@ -344,6 +344,11 @@ impl Ui<'_> {
         self.cx.run_until_parked();
     }
 
+    fn later(&mut self, ms: u64) {
+        self.cx.executor().advance_clock(Duration::from_millis(ms));
+        self.cx.run_until_parked();
+    }
+
     fn drawn(&mut self, id: &'static str) -> bool {
         self.cx.debug_bounds(id).is_some()
     }
@@ -686,7 +691,7 @@ fn certificate(cx: &mut TestAppContext, p: Proto) {
 }
 
 both!(
-    a_changed_certificate_is_a_stop_without_a_way_to_accept_it,
+    a_changed_certificate_is_a_stop_and_replaced_only_in_three_acts,
     changed_child,
     s3_changed_child,
     changed
@@ -716,19 +721,57 @@ fn changed(cx: &mut TestAppContext, p: Proto) {
         |c| matches!(c.login_ask(), Some(Ask::Changed { pinned, .. }) if *pinned == [7; 32]),
     );
     assert_eq!(mock.sent(), before_login(p), "nothing of the login");
-    assert!(ui.drawn("login-changed-back") && !ui.drawn("login-cert-trust"));
-    // Nothing accepts it: not Enter, not the engine call behind the other card's button.
+    assert!(ui.drawn("cert-back") && !ui.drawn("login-cert-trust"));
+    // Nothing accepts it at once: not Enter, not the engine call behind the other card's button.
     ui.keys("enter");
     v.update(ui.cx, |v, cx| {
         v.connection()
             .clone()
             .update(cx, |c, cx| c.login_trust([7; 32], cx))
     });
-    assert!(ui.drawn("login-changed-back"));
-    let text = std::fs::read_to_string(&pins).unwrap();
-    assert!(text.contains("07"), "the old pin stays: {text}");
-    ui.click("login-changed-back");
-    assert!(ui.drawn("login-connect"));
+    assert!(ui.drawn("cert-back"));
+    let pinned = || std::fs::read_to_string(&pins).unwrap();
+    assert!(pinned().contains("07:07"), "the old pin stays");
+    ui.later(600);
+    ui.click("cert-back");
+    assert!(ui.drawn("login-connect") && pinned().contains("07:07"));
+
+    // Replacing it (the warning must have been seen, in a window that is active): three acts, then the sign-in waits for Connect, which the same press can't also be.
+    ui.connect(&v);
+    ui.wait(&v, "the password again", is_password);
+    let focus = v.read_with(ui.cx, |v, cx| v.focus_handle(cx));
+    ui.cx.update(|window, cx| window.focus(&focus, cx));
+    ui.type_password(p.secret());
+    ui.wait(&v, "the changed card again", |c| {
+        matches!(c.login_ask(), Some(Ask::Changed { .. }))
+    });
+    assert!(ui.drawn("cert-back"));
+    ui.cx.update(|window, _| window.activate_window());
+    ui.cx.run_until_parked();
+    ui.later(5000);
+    ui.click("cert-replace");
+    ui.later(5000);
+    ui.click("cert-confirm");
+    assert!(pinned().contains("07:07"), "not without the tick");
+    ui.click("cert-tick");
+    ui.click("cert-confirm");
+    ui.wait(&v, "back at Connect", |c| {
+        let note = Some(myxterm_file_login::Note::PinReplaced);
+        matches!(c.login_ask(), Some(Ask::Connect { note: n }) if *n == note)
+    });
+    assert!(!pinned().contains("07:07"), "{}", pinned());
+    let sent = mock.sent();
+    assert!(!format!("{sent:?}").contains(p.secret()), "{sent:?}");
+    ui.click("login-connect");
+    assert!(ui.drawn("login-connect"), "the same press");
+    assert_eq!(mock.sent(), sent, "nothing more yet");
+    ui.later(600);
+    ui.click("login-connect");
+    ui.wait(&v, "the password for the new one", is_password);
+    let focus = v.read_with(ui.cx, |v, cx| v.focus_handle(cx));
+    ui.cx.update(|window, cx| window.focus(&focus, cx));
+    ui.type_password(p.secret());
+    ui.ready(&v);
 }
 
 both!(
@@ -833,6 +876,12 @@ fn in_place_child(cx: &mut TestAppContext) {
         mock.file(b"/startup.cfg").is_none(),
         "nothing under the real name"
     );
+    // The upload that waits for the answer is work that a close would end.
+    ui.ws.read_with(ui.cx, |ws, cx| {
+        let i = ws.files_tab_of(&e, cx).unwrap();
+        assert_eq!(ws.files_work_of(&[i], cx), 1);
+        assert!(ws.close_asks(&[i], cx));
+    });
     // The keyboard: nothing is selected, so Enter answers nothing.
     let focus = v.read_with(ui.cx, |v, _| v.card_focus_for_test());
     ui.cx.update(|window, cx| window.focus(&focus, cx));
@@ -915,6 +964,10 @@ fn close(cx: &mut TestAppContext, p: Proto) {
         let s = ws.close_sheet_text(&[i], cx);
         assert!(s.tail.contains("stops part-way"), "{s:?}");
         assert_eq!(s.tail.matches("transfer").count(), 1, "named once: {s:?}");
+        assert!(
+            ws.closing_work(&[i], None, cx).is_empty(),
+            "it is not work of a terminal tab's Files"
+        );
         assert!(s.hosts[0].address.contains(&mock.label()), "{s:?}");
     });
 }

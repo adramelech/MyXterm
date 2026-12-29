@@ -552,9 +552,13 @@ impl Workspace {
                 .local_shell_pid()
                 .is_some_and(|pid| crate::shell_idle::idle_of(&[pid]).contains(&pid))
         };
+        let work = self.closing_work(&[ti], Some(&view), cx);
+        let works = work.cuts_off() && (self.confirm_close || !work.prod.is_empty());
         if !split {
             self.request_close(vec![ti], window, cx);
-        } else if view.read(cx).exited() || idle_shell() || self.pane_closes_unasked(&view, cx) {
+        } else if !works
+            && (view.read(cx).exited() || idle_shell() || self.pane_closes_unasked(&view, cx))
+        {
             self.close_pane_of(&view, window, cx);
         } else if !self.sheet_taken_elsewhere(window, cx) {
             self.claim_sheet(window);

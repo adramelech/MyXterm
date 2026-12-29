@@ -1,0 +1,25 @@
+For: xorg-server-26.1.0
+The first bell ended xterm in limited mode: X.Org refuses it to untrusted programs, and Xlib ends a program at an error it does not expect.
+
+--- a/dix/devices.c
++++ b/dix/devices.c
+@@ -87,6 +87,7 @@
+ #include "xserver-properties.h"
+ #include "xichangehierarchy.h"  /* For XISendDeviceHierarchyEvent */
+ #include "syncsrv.h"
++#include "os/handed.h"
+ 
+ /** @file
+  * This file handles input device-related stuff.
+@@ -2335,6 +2336,11 @@
+         client->errorValue = stuff->percent;
+         return BadValue;
+     }
++
++    /* MyXterm: an untrusted program may not ring here, and Xlib ends it for that. So it gets no error, and nothing happens:
++       no sound, no event for anybody, no change at the keyboard. */
++    if (HandedMode() == HANDED_LIMITED)
++        return Success;
+ 
+     newpercent = (base * stuff->percent) / 100;
+     if (stuff->percent < 0)

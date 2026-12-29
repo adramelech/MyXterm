@@ -2863,11 +2863,7 @@ impl Workspace {
                     self.tree.show_ssh_config,
                     locked.is_none(),
                     cx,
-                    |ws, _, cx| {
-                        ws.tree.show_ssh_config = !ws.tree.show_ssh_config;
-                        ws.save_settings();
-                        cx.notify();
-                    },
+                    |ws, _, cx| ws.toggle_ssh_config(cx),
                 )
                 .into_any_element(),
             "sidebar_right" => self

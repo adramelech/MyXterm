@@ -122,6 +122,16 @@ fn nothing_is_sent_before_the_certificate_is_trusted() {
     in_profile(&format!("{CHILD}guests_child"));
 }
 
+/// Trusts exactly `pin` for the test's server, whatever was trusted before.
+fn pin_as(pins: &std::path::Path, pin: CertPin) {
+    let mut p = PinStore::open(pins).expect("pins");
+    p.remove(PIN_SCOPE, HOST, PROXMOX_PORT).expect("removed");
+    assert!(
+        p.insert_new(PIN_SCOPE, HOST, PROXMOX_PORT, pin)
+            .expect("pinned")
+    );
+}
+
 /// REG-268: the token waits for the certificate; a machine is stopped once, after the question; PROD wants its name.
 #[gpui::test]
 #[ignore = "runs in a throw-away profile, started by nothing_is_sent_before_the_certificate_is_trusted"]
@@ -224,9 +234,7 @@ fn guests_child(cx: &mut TestAppContext) {
 
     // Another certificate than the trusted one: a stop, and no way to trust it here.
     let pins = crate::rdp_view::pins_path().expect("a pin file");
-    PinStore::open(&pins)
-        .and_then(|mut p| p.replace(PIN_SCOPE, HOST, PROXMOX_PORT, CertPin([7; 32])))
-        .expect("pinned");
+    pin_as(&pins, CertPin([7; 32]));
     let before = host.asked().len();
     press("virt-refresh", cx);
     until(&v, cx, stopped);
@@ -264,9 +272,7 @@ fn console_child(cx: &mut TestAppContext) {
     });
     let (ws, cx) = open(cx, 0);
     let pins = crate::rdp_view::pins_path().expect("a pin file");
-    PinStore::open(&pins)
-        .and_then(|mut p| p.replace(PIN_SCOPE, HOST, PROXMOX_PORT, host.pin))
-        .expect("pinned");
+    pin_as(&pins, host.pin);
     let file = myxterm_sessions::data_dir().expect("a profile").join(FILE);
     let mut store = virt::Store::load(&file).expect("read");
     store.add(server("live", Some("prod"))).expect("saved");
@@ -518,9 +524,7 @@ fn two_servers_child(cx: &mut TestAppContext) {
     let v = start(&ws, cx);
     let connect = |name: &str, host: &Fake, cx: &mut VisualTestContext| {
         let pins = crate::rdp_view::pins_path().expect("a pin file");
-        let mut p = PinStore::open(&pins).expect("pins");
-        p.replace(PIN_SCOPE, HOST, PROXMOX_PORT, host.pin)
-            .expect("pinned");
+        pin_as(&pins, host.pin);
         v.update(cx, |v, _| v.s.test = Some((host.addr, SECRET.into())));
         let at = v.read_with(cx, |v, _| v.s.servers.iter().position(|s| s.name == name));
         v.update_in(cx, |v, window, cx| {

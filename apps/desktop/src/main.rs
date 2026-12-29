@@ -43,6 +43,7 @@ mod assets;
 mod auth_card;
 mod auto_reconnect;
 mod backends;
+mod cert_replace;
 mod cli;
 mod close_sheet;
 mod cmd_history;
@@ -185,6 +186,7 @@ actions!(
         Minimize,
         ToggleFullScreen,
         ToggleSidebar,
+        ToggleSshConfigHosts,
         FoldLocal,
         FoldFavorites,
         FoldSshConfig,

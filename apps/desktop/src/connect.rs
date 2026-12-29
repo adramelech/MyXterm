@@ -1283,20 +1283,36 @@ fn mosh_word(w: &str) -> bool {
         })
 }
 
-/// Install hint when `mosh` isn't found.
-pub fn mosh_install_hint() -> &'static str {
-    if cfg!(target_os = "macos") {
-        tr!(
-            "mosh isn't installed. Install it with Homebrew (brew install mosh) or MacPorts (sudo port install mosh)."
-        )
+/// The systems mosh's install hint tells apart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Os {
+    Mac,
+    Windows,
+    Other,
+}
+
+impl Os {
+    pub const HERE: Os = if cfg!(target_os = "macos") {
+        Os::Mac
     } else if cfg!(windows) {
-        tr!(
-            "mosh isn't available for Windows. Run it in a WSL distribution (sudo apt install mosh) from a WSL local shell session."
-        )
+        Os::Windows
     } else {
-        tr!(
+        Os::Other
+    };
+}
+
+/// Install hint when `mosh` isn't found.
+pub fn mosh_install_hint(os: Os) -> &'static str {
+    match os {
+        Os::Mac => tr!(
+            "mosh isn't installed. Install it with Homebrew (brew install mosh) or MacPorts (sudo port install mosh)."
+        ),
+        Os::Windows => tr!(
+            "mosh isn't available for Windows. Run it in a WSL distribution (sudo apt install mosh) from a WSL local shell session."
+        ),
+        Os::Other => tr!(
             "mosh isn't installed. Install it with your package manager (sudo apt install mosh, sudo dnf install mosh)."
-        )
+        ),
     }
 }
 
@@ -1393,8 +1409,8 @@ pub fn mosh_session(e: &Entry) -> Result<(Command, String), String> {
         return Err(why);
     }
     seen_once(e)?;
-    let mosh =
-        crate::platform::find_program("mosh").ok_or_else(|| mosh_install_hint().to_string())?;
+    let mosh = crate::platform::find_program("mosh")
+        .ok_or_else(|| mosh_install_hint(Os::HERE).to_string())?;
     let path = std::env::var("PATH").ok();
     let vars = ["LC_ALL", "LC_CTYPE", "LANG"].map(|k| (k, std::env::var(k).ok()));
     let locale: Vec<(&str, Option<&str>)> = vars.iter().map(|(k, v)| (*k, v.as_deref())).collect();

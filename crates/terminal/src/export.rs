@@ -239,6 +239,7 @@ pub(crate) fn capture_view<T>(
         foreground: palette.foreground,
         background: palette.background,
     };
+    let readable = crate::readable::Readable::new();
     let mut z = zero_width.iter().peekable();
     let mut from = 0;
     for (end, wrapped) in ends {
@@ -256,8 +257,9 @@ pub(crate) fn capture_view<T>(
                 continue;
             }
             let bold = cell.flags.contains(Flags::BOLD);
-            let mut fg = palette.resolve(cell.fg, &colors, true, bold);
             let mut bg = palette.resolve_bg(cell.bg, &colors);
+            let as_text = !crate::readable::joins(cell.c, bg.is_some());
+            let mut fg = palette.resolve(cell.fg, &colors, as_text, bold);
             if cell.flags.contains(Flags::INVERSE) {
                 let b = bg.unwrap_or(palette.background);
                 bg = Some(fg);
@@ -265,6 +267,9 @@ pub(crate) fn capture_view<T>(
             }
             if cell.flags.contains(Flags::DIM) {
                 fg = palette::dim(fg);
+            }
+            if let Some(bg) = bg {
+                fg = readable.text((cell.c, cell.flags), (cell.fg, cell.bg), (fg, bg), &colors);
             }
             // Concealed text (SGR 8) stays in the copy, drawn in the background colour as on screen.
             if cell.flags.contains(Flags::HIDDEN) {

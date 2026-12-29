@@ -49,6 +49,8 @@ pub(crate) mod as_root;
 const HEADER_H: f32 = 36.0;
 const BAR_H: f32 = 28.0;
 const FOOTER_H: f32 = 24.0;
+/// What stays of a question in a low panel; the rest is scrolled to.
+const QUESTION_MIN: f32 = 72.0;
 /// The dock's default width until the first layout measures it.
 const DEFAULT_W: f32 = 340.0;
 
@@ -3613,6 +3615,7 @@ impl FilesPanel {
         };
         div()
             .id(("card-button", index))
+            .debug_selector(move || format!("card-button-{index}"))
             .h(px(24.0))
             .px(px(10.0))
             .flex_none()
@@ -4937,9 +4940,21 @@ impl FilesPanel {
         }
         let ready = self.fc.read(cx).takes_transfers();
         let mut list = div().flex().flex_col();
-        if let Some(card) = self.conflict_card(&tm, cx) {
-            list = list.child(card);
-        }
+        // Above the list and as high as it is: in the list its end was cut off, in a narrow panel with some of the buttons.
+        // In a low panel it scrolls.
+        let question = self.conflict_card(&tm, cx).map(|card| {
+            crate::page_scroll::block(
+                "transfers-question-bar",
+                div().w_full().min_h_0().flex().flex_col(),
+                div()
+                    .id("transfers-question")
+                    .debug_selector(|| "transfers-question".into())
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .pr(px(crate::page_scroll::ROOM))
+                    .child(card),
+            )
+        });
         for t in &tm.active {
             let id = t.id;
             let frac = if t.total > 0 {
@@ -5114,9 +5129,19 @@ impl FilesPanel {
             );
         }
         let active = tm.active.len();
+        // What gives way in a low panel: the files down to their least, then the list, then the question to a few lines.
+        let shrink = |d: gpui::Div, by: f32| {
+            let mut d = d;
+            d.style().flex_shrink = Some(by);
+            d
+        };
+        let asks = question.is_some();
         Some(
             div()
-                .flex_none()
+                .map(|d| match asks {
+                    true => shrink(d, 1000.0).min_h(px(FOOTER_H + QUESTION_MIN)),
+                    false => d.flex_none(),
+                })
                 .flex()
                 .flex_col()
                 .border_t_1()
@@ -5125,6 +5150,7 @@ impl FilesPanel {
                 .child(
                     div()
                         .h(px(FOOTER_H))
+                        .flex_none()
                         .px(px(10.0))
                         .flex()
                         .items_center()
@@ -5155,9 +5181,10 @@ impl FilesPanel {
                             )
                         }),
                 )
+                .children(question)
                 .child(crate::page_scroll::block(
                     "transfers-list-bar",
-                    div().w_full().min_h_0().flex().flex_col(),
+                    shrink(div().w_full().min_h_0().flex().flex_col(), 1000.0),
                     div()
                         .id("transfers-list")
                         .max_h(px(150.0))
@@ -6879,6 +6906,43 @@ mod edit_ui_tests {
             })
         });
         o.cx.run_until_parked();
+    }
+
+    /// A question about a file that exists already is above the list of transfers, whole with its four buttons, however many
+    /// of them run. In a low panel it scrolls, and nothing of it is cut off at the panel's end.
+    #[gpui::test]
+    fn a_question_is_seen_whole_or_scrolls(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        listed(o, &[("a", false), ("b", false)]);
+        o.fc.update(o.cx, |c, cx| {
+            let items = (1..=40).map(|id| (id, format!("copy-{id}"), 10)).collect();
+            let copy = myxterm_files::Mode::Copy;
+            c.transfers.started(items, true, copy, "/srv".into());
+            c.transfers.conflicts.push(ConflictCard {
+                id: 1,
+                name: "copy-1".into(),
+                upload: true,
+                target: "/srv/copy-1".into(),
+                local: (1, None),
+                remote: (2, None),
+                folder: None,
+            });
+            cx.notify();
+        });
+        for (w, h, whole) in [
+            (380.0, 800.0, true),
+            (246.0, 800.0, true),
+            (246.0, 340.0, false),
+            (380.0, 800.0, true),
+        ] {
+            o.cx.simulate_resize(gpui::size(px(w), px(h)));
+            o.cx.run_until_parked();
+            let question = o.cx.debug_bounds("transfers-question").expect("asked");
+            let last = o.cx.debug_bounds("card-button-3").expect("four buttons");
+            assert!(question.bottom() <= px(h), "{w} x {h}: {question:?}");
+            assert_eq!(last.bottom() <= question.bottom(), whole, "{w} x {h}");
+            assert!(question.size.height >= px(72.0), "{w} x {h}: {question:?}");
+        }
     }
 
     /// XFER-106: what an upload left when its connection was lost is offered for deletion, which asks as always.

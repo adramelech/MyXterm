@@ -37,7 +37,7 @@ use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::workspace::keeps_prod;
 use gpui::{
-    App, Bounds, ClickEvent, Context, CursorStyle, ElementInputHandler, EntityInputHandler,
+    App, Bounds, ClickEvent, Context, CursorStyle, ElementInputHandler, Entity, EntityInputHandler,
     EventEmitter, FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
     ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
     RenderImage, Role, ScrollDelta, ScrollEvent, Subscription, Task, Toggled, UTF16Selection,
@@ -987,9 +987,8 @@ enum Phase {
     Trust(Box<CertInfo>, Whose),
     /// The pinned certificate changed: hard stop.
     Changed {
-        whose: Whose,
-        pinned: [u8; 32],
-        presented: Box<CertInfo>,
+        card: Entity<crate::cert_replace::CertReplace>,
+        _events: gpui::Subscription,
     },
     Connected,
     Ended {
@@ -1104,6 +1103,10 @@ pub struct RdpView {
     /// The sign-in card came back (an NLA server and nothing typed, or Reconnect): the next frame puts the cursor in
     /// the field to type next (the event that brings the card back has no window to focus with).
     focus_field: bool,
+    /// The changed-certificate card is gone: the pane takes the keyboard if that card had it.
+    focus_from: Option<FocusHandle>,
+    /// When the new certificate was trusted: a press right after it is still that answer, not Connect.
+    pressed_through: Option<Instant>,
     /// The card's place in a pane that is lower than the card.
     card_scroll: crate::page_scroll::PageScroll,
     client: Option<Client>,
@@ -1455,6 +1458,8 @@ impl RdpView {
             phase: Phase::Card,
             card_error: None,
             focus_field: false,
+            focus_from: None,
+            pressed_through: None,
             card_scroll: crate::page_scroll::PageScroll::new(),
             client: None,
             nla: false,
@@ -2763,6 +2768,21 @@ impl RdpView {
     }
 
     /// Connect pressed (or Reconnect).
+    /// Connect by a key or a click of the user.
+    fn press_connect(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let now = cx.background_executor().now();
+        if self
+            .pressed_through
+            .is_some_and(|t| now.saturating_duration_since(t) < crate::auth_card::TYPE_AHEAD_GRACE)
+        {
+            // Pressed again and again: each press is still the same answer.
+            self.pressed_through = Some(now);
+            return;
+        }
+        self.pressed_through = None;
+        self.connect(window, cx);
+    }
+
     fn connect(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.card_error = None;
         self.notice = None;
@@ -3006,6 +3026,8 @@ impl RdpView {
     fn tab_action(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
         if matches!(self.phase, Phase::Card) {
             self.tab_card(back, window, cx);
+        } else if let Phase::Changed { card, .. } = &self.phase {
+            card.clone().update(cx, |c, cx| c.tab(back, window, cx));
         } else {
             cx.propagate();
         }
@@ -3014,6 +3036,9 @@ impl RdpView {
     /// Tab in the card's text fields (where the workspace's Tab action is not bound), seen before the field: nothing
     /// inside the card can keep it.
     fn card_key_capture(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if let Phase::Changed { card, .. } = &self.phase {
+            return card.clone().update(cx, |c, cx| c.key(ev, window, cx));
+        }
         let k = &ev.keystroke;
         if matches!(self.phase, Phase::Card) && k.key == "tab" && plain_tab(&k.modifiers) {
             self.tab_card(k.modifiers.shift, window, cx);
@@ -3692,6 +3717,93 @@ impl RdpView {
         cx.notify();
     }
 
+    /// The certificate isn't the trusted one: a stop, and the user's way to trust the new one (CERT_REPLACE.md).
+    fn certificate_changed(
+        &mut self,
+        whose: Whose,
+        pinned: [u8; 32],
+        presented: Box<CertInfo>,
+        cx: &mut Context<Self>,
+    ) {
+        use crate::cert_replace::{CertReplace, CertReplaceEvent, Changed};
+        let (scope, host, port) = self.pin_place(whose);
+        let address = self.cert_address(whose);
+        let (named, behind) = (
+            address.clone(),
+            whose == Whose::Computer && self.gw().is_some(),
+        );
+        let self_made = presented.subject == presented.issuer;
+        let trusted = address.clone();
+        let what = Changed {
+            scope,
+            host,
+            port,
+            file: pins_path(),
+            address,
+            pinned,
+            presented,
+            prod: self.prod,
+            lead: Box::new(move || {
+                if behind {
+                    tr!(
+                        safety,
+                        "The certificate of {address} is not the one you trusted. MyXterm stopped: your password wasn't sent to it.",
+                        address = named
+                    )
+                } else {
+                    tr!(
+                        safety,
+                        "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything.",
+                        address = named
+                    )
+                }
+            }),
+            windows: whose == Whose::Computer && self_made,
+        };
+        let card = cx.new(|cx| CertReplace::new(what, cx));
+        let events = cx.subscribe(&card, move |this, card, ev, cx| {
+            this.leave_certificate(cx);
+            if matches!(ev, CertReplaceEvent::Replaced) {
+                // As after the first trust: connecting is the user's next, explicit step, and not the second half of
+                // the press that replaced it.
+                this.card_error = Some(tr!(
+                    safety,
+                    "The new certificate of {address} is trusted now. Press Connect.",
+                    address = trusted.as_str()
+                ));
+                this.pressed_through = Some(cx.background_executor().now());
+            }
+            this.focus_from = Some(card.focus_handle(cx));
+        });
+        self.phase = Phase::Changed {
+            card,
+            _events: events,
+        };
+    }
+
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn certificate_changed_for_picture(
+        &mut self,
+        confirm: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let presented = Box::new(CertInfo {
+            subject: "CN=win-app-01.lab.example".into(),
+            issuer: "CN=win-app-01.lab.example".into(),
+            sans: Vec::new(),
+            not_before: Some(1_797_739_860),
+            not_after: Some(1_813_551_060),
+            sha256: std::array::from_fn(|i| (i as u8).wrapping_mul(37).wrapping_add(9)),
+            error: "unknown issuer".into(),
+        });
+        let pinned = std::array::from_fn(|i| (i as u8).wrapping_mul(91).wrapping_add(200));
+        self.certificate_changed(Whose::Computer, pinned, presented, cx);
+        if let (true, Phase::Changed { card, .. }) = (confirm, &self.phase) {
+            card.clone().update(cx, |c, cx| c.ask(window, cx));
+        }
+    }
+
     /// Everything the helper sent since the last wake-up.
     fn pump(&mut self, cx: &mut Context<Self>) {
         let Some(cl) = &self.client else { return };
@@ -3798,18 +3910,10 @@ impl RdpView {
                     self.phase = Phase::Trust(info, Whose::Gateway)
                 }
                 Update::Event(Event::CertChanged { pinned, presented }) => {
-                    self.phase = Phase::Changed {
-                        whose: Whose::Computer,
-                        pinned,
-                        presented,
-                    }
+                    self.certificate_changed(Whose::Computer, pinned, presented, cx)
                 }
                 Update::Event(Event::GatewayCertChanged { pinned, presented }) => {
-                    self.phase = Phase::Changed {
-                        whose: Whose::Gateway,
-                        pinned,
-                        presented,
-                    }
+                    self.certificate_changed(Whose::Gateway, pinned, presented, cx)
                 }
                 Update::Event(Event::GatewayConsent { nonce, text }) => {
                     self.show_gateway_message(nonce, &text)
@@ -4120,7 +4224,7 @@ impl RdpView {
                         Some(CardStop::Connect | CardStop::SystemClient)
                     ) =>
             {
-                self.connect(window, cx);
+                self.press_connect(window, cx);
                 cx.stop_propagation();
             }
             Phase::Connecting(_) | Phase::Share(_) | Phase::GatewayConsent { .. }
@@ -4789,7 +4893,9 @@ impl RdpView {
                         )
                         .track_focus(&self.card_focus.connect)
                         .debug_selector(|| "rdp-connect".into())
-                        .on_click(cx.listener(|this, _, window, cx| this.connect(window, cx))),
+                        .on_click(
+                            cx.listener(|this, _, window, cx| this.press_connect(window, cx)),
+                        ),
                     )
                 })
                 .when(!crate::edition::STORE, |d| {
@@ -5056,69 +5162,6 @@ impl RdpView {
         self.card_frame(title.into(), body.child(buttons))
     }
 
-    fn changed_card(
-        &self,
-        whose: Whose,
-        pinned: &[u8; 32],
-        presented: &CertInfo,
-        cx: &mut Context<Self>,
-    ) -> gpui::Div {
-        let file = pins_path()
-            .map(|p| p.display().to_string())
-            .unwrap_or_else(|| "cert_pins.txt".into());
-        let address = self.cert_address(whose);
-        let line = {
-            let (scope, host, port) = self.pin_place(whose);
-            format!("{scope} {}:{port}", host.to_ascii_lowercase())
-        };
-        let body = div()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .child(Self::note(
-                if whose == Whose::Computer && self.gw().is_some() {
-                    tr!(
-                        safety,
-                        "The certificate of {address} is not the one you trusted. MyXterm stopped: your password wasn't sent to it.",
-                        address = address
-                    )
-                } else {
-                    tr!(
-                        safety,
-                        "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything.",
-                        address = address
-                    )
-                },
-                color::ERROR,
-            ))
-            .child(
-                Self::note("", color::TEXT_SECONDARY).child(fingerprint_text(&tr!(
-                    "Trusted:   {fingerprint}",
-                    fingerprint = fingerprint_hex(pinned)
-                )))
-                    .font_family(theme::MONO_FONT),
-            )
-            .child(Self::cert_lines(presented))
-            .child(Self::note(
-                tr!(
-                    safety,
-                    "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again.",
-                    line = line,
-                    file = file
-                ),
-                color::TEXT_TERTIARY,
-            ))
-            .child(
-                crate::workspace::Workspace::button("rdp-changed-back", "", tr!(button, "Back"), false).on_click(
-                    cx.listener(|this, _, _, cx| this.leave_certificate(cx)),
-                ),
-            );
-        self.card_frame(
-            tr!(safety, ctx = "card title", "Certificate changed").into(),
-            body,
-        )
-    }
-
     fn connecting_card(&self, s: Stage, cx: &mut Context<Self>) -> gpui::Div {
         let body = div()
             .flex()
@@ -5258,6 +5301,10 @@ impl Render for RdpView {
         if std::mem::take(&mut self.focus_field) {
             self.focus_card_field(window, cx);
         }
+        // The card that had the keyboard is gone. Enter connects from here on.
+        if (self.focus_from.take()).is_some_and(|card| card.is_focused(window)) {
+            window.focus(&self.focus, cx);
+        }
         let connected = matches!(self.phase, Phase::Connected);
         let elsewhere = self.monitors.on();
         // The tab may have moved to another window.
@@ -5326,11 +5373,7 @@ impl Render for RdpView {
             Phase::TlsConsent {
                 source, downgrade, ..
             } => Some(self.tls_consent_card(*source, *downgrade, cx)),
-            Phase::Changed {
-                whose,
-                pinned,
-                presented,
-            } => Some(self.changed_card(*whose, pinned, presented, cx)),
+            Phase::Changed { card, .. } => Some(div().child(card.clone())),
             Phase::Ended {
                 text,
                 error,

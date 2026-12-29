@@ -1855,6 +1855,11 @@ src = "{tab} to Close, then {enter} · {esc} cancels"
 tgt = "按 {tab} 选择“关闭”，再按 {enter} · {esc} 取消"
 draft = "machine"
 
+[msg.0f86166675376b2c]
+src = "Windows renews its own Remote Desktop certificate about every six months, so this can be normal. It can also be someone between you and the computer. Compare the fingerprint with the one on that computer before you replace it."
+tgt = "Windows 大约每六个月会更新自己的远程桌面证书，因此这可能是正常的。但也可能有人处于您和该计算机之间。替换之前，请将指纹与该计算机上的指纹进行比对。"
+draft = "machine"
+
 [msg.0f8a3d4a4d499564]
 ctx = "a virtual machine"
 src = "unknown"
@@ -2325,6 +2330,11 @@ src = "The selection changed on the server, so nothing was deleted. Check the li
 tgt = "服务器上的选择已发生变化，因此没有删除任何内容。请检查列表后重新选择。"
 draft = "machine"
 
+[msg.13e2b89bd41cc37d]
+src = "The certificate wasn't replaced: {why}"
+tgt = "证书未被替换：{why}"
+draft = "machine"
+
 [msg.13e620384a5960f4]
 src = "Each download from this tab asks where to save it (Settings › Files). Click to choose one folder for this tab instead"
 tgt = "此标签页的每次下载都会询问保存位置（设置 › 文件）。点击可改为此标签页选择一个文件夹"
@@ -2720,6 +2730,11 @@ src = "Serial port *"
 tgt = "串口 *"
 draft = "machine"
 
+[msg.168ddde577df4208]
+src = "Read the card first: the certificate can be replaced 5 seconds after the warning appeared."
+tgt = "请先阅读此卡片：警告出现 5 秒后才能替换证书。"
+draft = "machine"
+
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} 仍在处理 {what}。请刷新以查看结果。"
@@ -2789,6 +2804,11 @@ draft = "machine"
 [msg.1753db08dafafdf1]
 src = "Find in scrollback"
 tgt = "在回滚缓冲区中查找"
+draft = "machine"
+
+[msg.175e89a3c9336f08]
+src = "On PROD: {hosts}."
+tgt = "PROD 主机：{hosts}。"
 draft = "machine"
 
 [msg.175fb553af3a8419]
@@ -5228,6 +5248,11 @@ draft = "machine"
 ctx = "the host a connection goes to"
 src = "Target"
 tgt = "目标"
+draft = "machine"
+
+[msg.2a3d3f8221b097ce]
+src = "Hosts from ~/.ssh/config"
+tgt = "来自 ~/.ssh/config 的主机"
 draft = "machine"
 
 [msg.2a457f833daa4eb0]
@@ -12174,6 +12199,11 @@ src = "login name (optional)"
 tgt = "登录名（可选）"
 draft = "machine"
 
+[msg.62597912a38fb8b7]
+src = "Type the characters {expected} from the presented fingerprint."
+tgt = "请输入所出示指纹中的字符 {expected}。"
+draft = "machine"
+
 [msg.625990bd9fe99a49]
 ctx = "settings section"
 src = "AI agents"
@@ -18095,6 +18125,11 @@ src_other = "Disconnect “{name}” and {n} other hosts ({env})?"
 tgt_other = "断开“{name}”及另外 {n} 台主机（{env}）？"
 draft = "machine"
 
+[msg.946bce9125ce55b9]
+src = "Tick the box first, if you know why the certificate changed."
+tgt = "如果您知道证书变更的原因，请先勾选此框。"
+draft = "machine"
+
 [msg.948b1f48869ac2bb]
 src = "Both folders have to be open to compare them."
 tgt = "要比较，两个文件夹都必须已打开。"
@@ -19292,6 +19327,12 @@ src = "the clipboard tool failed"
 tgt = "剪贴板工具失败"
 draft = "machine"
 
+[msg.9d93d023eac62bd5]
+ctx = "card title"
+src = "Replace the trusted certificate?"
+tgt = "替换受信任的证书？"
+draft = "machine"
+
 [msg.9d9925a71de7a553]
 src_one = "Open {n} with shared input"
 src_other = "Open {n} with shared input"
@@ -19561,6 +19602,12 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.a00eb46f93e392fd]
+ctx = "changed certificate card"
+src = "Replace certificate"
+tgt = "替换证书"
+draft = "machine"
+
 [msg.a01d1468beb6a8b8]
 src_one = "{n} session here would be guarded less."
 src_other = "{n} sessions here would be guarded less."
@@ -19702,6 +19749,11 @@ src = "Select a file to preview"
 tgt = "请选择要预览的文件"
 draft = "machine"
 
+[msg.a1176c1a809506a2]
+src = "Read the card first: the certificate can be replaced 5 seconds after this step is shown."
+tgt = "请先阅读此卡片：此步骤显示 5 秒后才能替换证书。"
+draft = "machine"
+
 [msg.a12c89d7e98e1b67]
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
 tgt = "设置中的下载文件夹 {dir} 不存在；未下载任何内容。请在 设置 › 文件 中选择其他文件夹，或使用“下载到…”"
@@ -19771,6 +19823,11 @@ draft = "machine"
 [msg.a1c41b2a4b1eec3c]
 src = "Telnet is unencrypted: everything you type, passwords included, crosses the network in clear text. Use SSH where the device supports it."
 tgt = "Telnet 不加密：你输入的所有内容（包括密码）都以明文在网络上传输。设备支持时请改用 SSH。"
+draft = "machine"
+
+[msg.a1ccc772e4925381]
+src = "A server gets a new certificate from time to time, so this can be normal. It can also be someone between you and the server. Compare the fingerprint with the one its administrator sees before you replace it."
+tgt = "服务器会不时更换证书，因此这可能是正常的。但也可能有人处于您和服务器之间。替换之前，请将指纹与其管理员看到的指纹进行比对。"
 draft = "machine"
 
 [msg.a1d92c655574ab1b]
@@ -21624,6 +21681,11 @@ draft = "machine"
 [msg.b021ec5b71494ee5]
 src = "not a host name or address"
 tgt = "不是主机名或地址"
+draft = "machine"
+
+[msg.b03726bad4249043]
+src = "MyXterm will trust the presented certificate for {address} from now on, and no longer the old one. Go on only if you know why it changed, or its administrator confirmed the presented fingerprint."
+tgt = "从现在起，MyXterm 将信任 {address} 出示的证书，不再信任旧证书。仅当您知道其变更原因，或管理员已确认所出示的指纹时，才继续。"
 draft = "machine"
 
 [msg.b03f43f560863b0a]
@@ -24037,6 +24099,11 @@ src = "Split down"
 tgt = "向下拆分"
 draft = "machine"
 
+[msg.c326e52e1758b60c]
+src = "Nothing is running there any more."
+tgt = "其中已没有任何内容在运行。"
+draft = "machine"
+
 [msg.c32833fd80b4e663]
 src = "Don't show this again for {address}"
 tgt = "不再为 {address} 显示"
@@ -26229,6 +26296,12 @@ src = "Light"
 tgt = "浅色"
 draft = "machine"
 
+[msg.d3d07ae4e8856123]
+ctx = "changed certificate card"
+src = "Replace certificate…"
+tgt = "替换证书…"
+draft = "machine"
+
 [msg.d3d2f098bec6ce25]
 src = "Save as a session…"
 tgt = "保存为会话…"
@@ -26419,6 +26492,11 @@ draft = "machine"
 [msg.d4d827b86f64fddc]
 src = "This pod is gone. Look at the list again."
 tgt = "该 Pod 已不存在，请重新查看列表。"
+draft = "machine"
+
+[msg.d4d82b5f9a1990aa]
+src = "Closing stops {stops}."
+tgt = "关闭将停止：{stops}。"
 draft = "machine"
 
 [msg.d4dccb484039cdbe]
@@ -26865,6 +26943,11 @@ draft = "machine"
 [msg.d8aaf2c9814e0bfe]
 src = "Vendor values follow each vendor's console documentation."
 tgt = "厂商数值请参考各厂商的控制台文档。"
+draft = "machine"
+
+[msg.d8dde8e3dc807510]
+src = "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
+tgt = "未替换任何内容：此主机现在记录的是另一个证书。请返回并重新连接以进行检查。"
 draft = "machine"
 
 [msg.d908c9c0d671c7de]
@@ -27379,6 +27462,11 @@ draft = "machine"
 ctx = "about row"
 src = "Contact"
 tgt = "联系方式"
+draft = "machine"
+
+[msg.dd3bd6216123ba90]
+src = "I know why this certificate changed"
+tgt = "我知道此证书变更的原因"
 draft = "machine"
 
 [msg.dd42a50ed778039f]
@@ -30250,6 +30338,11 @@ src = "Plain-text terminal for legacy devices. Unencrypted."
 tgt = "面向老旧设备的纯文本终端。未加密。"
 draft = "machine"
 
+[msg.f30f5eef9eb9ca88]
+src = "The new certificate of {address} is trusted now. Press Connect."
+tgt = "现已信任 {address} 的新证书。请按“连接”。"
+draft = "machine"
+
 [msg.f311962a4a46faae]
 src = "via {name} ({mark})"
 tgt = "经 {name}（{mark}）"
@@ -31182,11 +31275,6 @@ draft = "machine"
 [msg.fa14bc8174b01b12]
 src = "It said: {text}"
 tgt = "它回应：{text}"
-draft = "machine"
-
-[msg.fa1ad2f4a5a61e9a]
-src = "Back"
-tgt = "返回"
 draft = "machine"
 
 [msg.fa24a3b25a6b5a88]
