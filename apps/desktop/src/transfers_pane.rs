@@ -114,6 +114,10 @@ fn measure(to: Rc<Cell<f32>>) -> impl IntoElement {
 /// "Taller / Shorter transfer list": from what is seen, not from what was chosen for a higher window.
 pub(crate) fn step<V: Host>(v: &V, by: f32, cx: &mut Context<V>) {
     let p = v.pane();
+    // A list of one row is lower than the least height: "Shorter" would make it taller.
+    if by < 0.0 && p.shown.get() <= LEAST {
+        return;
+    }
     keep(Some(p.fits(p.shown.get() + by)), cx);
 }
 

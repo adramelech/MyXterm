@@ -112,6 +112,8 @@ fn drag_child(cx: &mut TestAppContext) {
     assert!(!shown(HANDLE, cx), "nothing to show");
     run(&f.fc, 1, cx);
     assert!(height(ROWS, cx) < 60.0, "as high as it needs");
+    cx.dispatch_action(crate::ShorterTransfers);
+    assert_eq!(now(cx), None, "it can't be lower");
     f.fc.update(cx, |c, _| c.transfers.active.clear());
     run(&f.fc, 40, cx);
     assert_eq!(height(ROWS, cx), 150.0, "and no higher");

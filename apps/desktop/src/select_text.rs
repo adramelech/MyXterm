@@ -439,6 +439,8 @@ impl SelectText {
         window.on_mouse_event(move |ev: &MouseDownEvent, phase, window, cx| {
             let state = cx.default_global::<State>();
             if phase.capture() {
+                // With the mouse at work the key was let go long ago; macOS doesn't tell for Command+C.
+                state.copied = None;
                 // A press ends the selection, wherever it is; one on a text then begins the next.
                 if ev.button == MouseButton::Left
                     && state.selection.as_ref().is_some_and(|s| s.region.0 == r.0)
@@ -900,6 +902,18 @@ mod tests {
         cx.simulate_event(gpui::KeyUpEvent { keystroke });
         cx.simulate_keystrokes(COPY);
         assert_eq!(view.read_with(cx, |v, _| v.keys.clone()), ["c"]);
+    }
+
+    /// macOS doesn't say that C was let go while Command is held: the next text marked with the mouse is copied all the same.
+    #[gpui::test]
+    fn the_next_text_is_copied_without_a_key_up(cx: &mut TestAppContext) {
+        let (_, cx) = open(cx);
+        for (i, text) in TEXTS.into_iter().enumerate() {
+            let (from, to) = (edge(i, false, cx), edge(i, true, cx));
+            drag(from, to, cx);
+            cx.simulate_keystrokes(COPY);
+            assert_eq!(clipboard(cx), text);
+        }
     }
 
     /// A text that is cut short with an ellipsis is copied whole.
