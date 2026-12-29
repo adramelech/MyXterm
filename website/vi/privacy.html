@@ -109,6 +109,7 @@
         <li>Phiên và cài đặt của bạn vẫn ở trong thư mục cục bộ trên máy tính; bí mật chỉ được lưu trong kho khóa hệ điều hành (macOS Keychain, Windows Credential Manager, Linux Secret Service).</li>
         <li><strong>Phiên web</strong> (macOS) hiển thị trang thiết bị trong tab MyXterm bằng bộ máy web của hệ thống (WebKit), chỉ kết nối tới địa chỉ bạn đã lưu và các máy chủ bạn cho phép. Mỗi trang chỉ giữ cookie và cache trong bộ nhớ; không ghi chúng ra đĩa. Kiểm tra trang web lừa đảo của bộ máy này bị tắt, nên trang thiết bị không bao giờ được tra cứu trong danh sách của Apple hoặc Google, và trang mở từ đó cũng không nhận cảnh báo lừa đảo. Hệ thống vẫn có thể kiểm tra chứng chỉ trực tuyến (thu hồi), như với mọi ứng dụng.</li>
         <li>Kiểm tra phiên bản mới mặc định bật. Khoảng 10 đến 60 giây sau khi cửa sổ xuất hiện, rồi mỗi ngày một lần, chương trình đọc hai tệp nhỏ đã ký (<code>latest.json</code> và chữ ký) từ GitHub, hoặc từ myxterm.org nếu GitHub không có: không cookie, không mã định danh, không thông tin phiên bản hay hệ thống, user agent chung. GitHub thấy địa chỉ IP của bạn, như với mọi lượt tải xuống. Có thể tắt bất kỳ lúc nào và tổ chức có thể trỏ tới máy chủ gương riêng (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/UPDATE_SYSTEM.md">thiết kế hệ thống cập nhật</a>). Chức năng vẫn tắt, không có kết nối mạng, trong chế độ ngoại tuyến, khi chính sách tổ chức tắt và đối với bản cài được trình quản lý gói xử lý cập nhật (.deb, .rpm, Flatpak, Microsoft Store, Scoop). Lần khởi động đầu hiển thị thông báo một dòng với Tắt và OK; có thể tắt bất kỳ lúc nào trong Cài đặt &gt; Cập nhật, và trạng thái tắt được đặt rõ sẽ không bao giờ tự bật lại. Tải xuống và cài đặt cập nhật không bao giờ tự động: vẫn cần người dùng chọn.</li>
+        <li><strong>Bản từ Mac App Store</strong> tuân theo cùng các quy tắc. Bản này không tự kiểm tra phiên bản mới vì App Store cập nhật nó. Những gì bạn làm trong App Store thuộc phạm vi chính sách quyền riêng tư của chính Apple.</li>
       </ul>
 
       <h2 id="contact">Câu hỏi</h2>
@@ -161,7 +162,7 @@
       <p>© 2026 Pavel Stegnii và những người đóng góp cho MyXterm · Cấp phép theo <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Phát triển bởi Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm là dự án độc lập, không liên kết với Mobatek hay MobaXterm. MobaXterm là nhãn hiệu của Mobatek. Trang web này sử dụng Google Analytics, có đặt cookie, để đếm lượt truy cập (<a href="/vi/privacy#analytics">quyền riêng tư và cách từ chối</a>); trang tải xuống và trang bản phát hành cũng truy vấn API công khai của GitHub để lấy danh sách bản phát hành.</p>
       <p>Apple và macOS là nhãn hiệu của Apple Inc. Windows là nhãn hiệu của Microsoft Corporation. Linux là nhãn hiệu đã đăng ký của Linus Torvalds. Biểu tượng Apple và Linux lấy từ <a href="https://simpleicons.org/">Simple Icons</a> (CC0); biểu tượng Windows là hình cửa sổ chung được vẽ cho trang web này.</p>
-      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-27">27/12/2026</time></p>
+      <p class="updated footer-updated">Cập nhật lần cuối <time datetime="2026-12-28">28/12/2026</time></p>
     </div>
   </footer>
 </body>

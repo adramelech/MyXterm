@@ -109,6 +109,7 @@
         <li>セッションと設定はコンピューターのローカルフォルダーに保持されます。シークレットは OS のキーチェーン (macOS キーチェーン、Windows 資格情報マネージャー、Linux Secret Service) のみに保存します。</li>
         <li><strong>Web セッション</strong> (macOS) はシステムの Web エンジン (WebKit) で機器のページを MyXterm のタブに表示し、保存したアドレスと許可したホストのみに接続します。各ページの Cookie とキャッシュはメモリ内のみに保持し、ディスクには何も書き込みません。Web エンジンの詐欺サイトの確認機能はオフのため、機器のページが Apple や Google のリストと照合されることはなく、そこから開いたページでもフィッシング警告は表示されません。システムは他のアプリと同様に、オンラインで証明書の失効確認を行う場合があります。</li>
         <li>新しいバージョンの確認は既定でオンです。ウィンドウが表示されて約 10 ～ 60 秒後と、その後 1 日 1 回、GitHub から 2 つの小さな署名済みファイル (<code>latest.json</code> とその署名) を読み込みます。GitHub にない場合は myxterm.org から取得します。Cookie、識別子、バージョンやシステムの詳細情報は送信せず、一般的なユーザーエージェントを使用します。GitHub は通常のダウンロードと同様に IP アドレスを受信します。いつでも無効にでき、組織は独自のミラーを指定することもできます (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/UPDATE_SYSTEM.md">更新システムの設計</a>)。オフラインモード、組織のポリシーで無効にした場合、パッケージマネージャーが更新を管理するインストール (.deb、.rpm、Flatpak、Microsoft Store、Scoop) では、ネットワークに接続せず無効のままです。初回起動時に「オフにする」と「OK」を備えた 1 行の通知を表示します。「設定」&gt;「更新」でいつでも無効にでき、明示的にオフにした場合は自動でオンに戻ることはありません。更新のダウンロードやインストールは自動では行われず、利用者が選択した場合にのみ実行されます。</li>
+        <li><strong>Mac App Store 版</strong>にも同じ規則が適用されます。更新は App Store が行うため、この版が自分で新しいバージョンを確認することはありません。App Store での操作には、Apple 自身のプライバシーポリシーが適用されます。</li>
       </ul>
 
       <h2 id="contact">よくある質問</h2>
@@ -161,7 +162,7 @@
       <p>© 2026 Pavel Stegnii および MyXterm コントリビューター · <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> ライセンス · 開発: Pavel Stegnii、<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm は独立したプロジェクトであり、Mobatek や MobaXterm とは関係がありません。MobaXterm は Mobatek の商標です。このサイトでは、アクセス数を計測するため Cookie を設定する Google Analytics を使用しています (<a href="/ja/privacy#analytics">プライバシーとオプトアウト</a>)。ダウンロードページとリリースページは、公開 GitHub API からリリース一覧も取得します。</p>
       <p>Apple と macOS は Apple Inc. の商標です。Windows は Microsoft Corporation の商標です。Linux は Linus Torvalds の登録商標です。Apple と Linux のアイコンは <a href="https://simpleicons.org/">Simple Icons</a> (CC0) を使用しています。Windows のアイコンはこのサイト用に描いた一般的なウィンドウの図柄です。</p>
-      <p class="updated footer-updated">最終更新 <time datetime="2026-12-27">2026/12/27</time></p>
+      <p class="updated footer-updated">最終更新 <time datetime="2026-12-28">2026/12/28</time></p>
     </div>
   </footer>
 </body>
