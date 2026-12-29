@@ -1201,7 +1201,7 @@ acceptance = '''
 
 [[feature]]
 id = "SFTP-114"
-name = "The transfers under the files have a height of the user's: a strip on the line above them"
+name = "The transfers under the files have a height of the user's: a strip on the line above them, and they fold to their title row"
 area = "sftp"
 tier = "P2"
 status = "implemented"
@@ -1211,7 +1211,9 @@ acceptance = '''
 1. A strip of 8 px is between the files and the title row of the transfers, in the Files panel and in the Commander. Without transfers there is none. [all]
 2. Dragging it sets the height of the rows, kept across restarts (settings.toml `transfers_height`, `commander_transfers_height`; without them they are as high as they need, up to a limit). A double click goes back to that. The Commander shows the last five that ended, at a height of the user's the last 50 and the number of the rest. The mouse on it takes no keyboard. [all]
 3. Two transfers and four files stay in sight; where a window is too low, the transfers give way first, then files down to one, and the toolbar's second row last. [all]
-4. The command box has Taller transfer list and Shorter transfer list. [all]
+4. Dragged to the bottom, or with a click on the arrow (24 x 24 px), only the title row stays, with the count, Pause and Retry; the height before comes back. Folded, it says how many questions wait, how many transfers failed, folders of which files are missing included, how many changed while they were copied, and how many uploads are unfinished on the server; a click there unfolds. [all]
+5. A question that is folded away takes no key. One about files that the user just uploaded from the panel unfolds the list. The Commander's questions have their own card. [all]
+6. The command box has Taller transfer list, Shorter transfer list, and Fold or unfold transfers. [all]
 '''
 notes = "apps/desktop/src/transfers_pane.rs. Tests: transfers_tests.rs."
 

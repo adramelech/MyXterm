@@ -3484,6 +3484,11 @@ kind = "plain"
 src = "gtk-launch isn't installed, so the default text editor can't be started: set {setting}"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.1cd602fb1936542e]
+kind = "plain"
+src = "Unfold the transfers"
+files = ["apps/desktop/src/transfers_pane.rs"]
+
 [msg.1cde677b9f717096]
 kind = "plain"
 src = "Of other computers, only the host of an SSH terminal can be asked."
@@ -7368,6 +7373,13 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Save tunnel"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.3c6555f3a809a379]
+kind = "plain"
+ctx = "transfers header"
+src_one = "{n} QUESTION"
+src_other = "{n} QUESTIONS"
+files = ["apps/desktop/src/transfers_pane.rs"]
 
 [msg.3c6af0e29c505334]
 kind = "safety"
@@ -11838,6 +11850,11 @@ kind = "plain"
 src = "Not exported: {e}."
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.5f8d9f1f94bdaefd]
+kind = "plain"
+src = "Fold the transfers"
+files = ["apps/desktop/src/transfers_pane.rs"]
+
 [msg.5fa12b9e9cdcd8a2]
 kind = "plain"
 src = "Split right: open a terminal first"
@@ -12868,6 +12885,12 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "safety"
 src = "Apply to the rest (A); on PROD each overwrite is still asked"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.67cddd422350d21c]
+kind = "plain"
+ctx = "transfers header"
+src = "{n} CHANGED"
+files = ["apps/desktop/src/transfers_pane.rs"]
 
 [msg.67e7926075555bc6]
 kind = "plain"
@@ -18209,6 +18232,12 @@ kind = "plain"
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.94dee33105e6b555]
+kind = "plain"
+ctx = "transfers header"
+src = "{n} UNFINISHED"
+files = ["apps/desktop/src/transfers_pane.rs"]
+
 [msg.94e600cad9df507f]
 kind = "plain"
 src = "Only while no MyXterm window is in front. It names the session and says what happened; a program's message is quoted in it, so it can appear on a locked screen if your system shows notifications there. Switching this on shows one at once: if you see none, allow notifications for MyXterm in the system's settings."
@@ -20462,6 +20491,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "Flow control"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a652c287e0e87af5]
+kind = "plain"
+src = "Fold or unfold transfers"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a653e05789904066]
 kind = "plain"
@@ -31774,6 +31808,12 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Downloads from this tab go to {dir}. Click to choose another folder (Shift+Enter: choose, then download the selection)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.fd8555d64ae01b8d]
+kind = "plain"
+ctx = "transfers header"
+src = "{n} FAILED"
+files = ["apps/desktop/src/transfers_pane.rs"]
 
 [msg.fda97c5fa80712df]
 kind = "plain"

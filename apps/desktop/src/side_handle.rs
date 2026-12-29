@@ -28,13 +28,13 @@ use myxterm_l10n::tr;
 /// The strip's width, and the arrow's as it is seen.
 pub(crate) const W: f32 = 8.0;
 /// The least a pointer target may measure.
-const TARGET: f32 = 24.0;
+pub(crate) const TARGET: f32 = 24.0;
 /// The height of a target that is only [`W`] wide.
 const TALL: f32 = 48.0;
 /// Between the arrow and what it gives way to.
 const GAP: f32 = 2.0;
 /// A press on the arrow is a click as long as the mouse moves no further than this.
-const UNSTEADY: f64 = 6.0;
+pub(crate) const UNSTEADY: f64 = 6.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Panel {
@@ -53,7 +53,7 @@ enum Transfers {
 struct HandleDrag(Panel);
 
 /// The arrow of a handle: a button of `size` that looks as narrow as the strip.
-fn arrow(
+pub(crate) fn arrow(
     id: impl Into<gpui::ElementId>,
     what: &'static str,
     chevron: &'static str,
@@ -76,12 +76,15 @@ fn arrow(
             Seen::Left => d.justify_start(),
             Seen::Middle => d.justify_center(),
             Seen::Right => d.justify_end(),
+            Seen::Top => d.items_start(),
         })
         .cursor_pointer()
         .child(
             div()
-                .w(px(W))
-                .h(px(TARGET))
+                .map(|d| match seen {
+                    Seen::Top => d.w_full().h(px(W)),
+                    _ => d.w(px(W)).h(px(TARGET)),
+                })
                 .flex()
                 .items_center()
                 .justify_center()
@@ -97,10 +100,12 @@ fn arrow(
 
 /// Where on its target an arrow is seen.
 #[derive(Clone, Copy, PartialEq)]
-enum Seen {
+pub(crate) enum Seen {
     Left,
     Middle,
     Right,
+    /// The strip lies between two things one above the other (transfers_pane.rs).
+    Top,
 }
 
 /// Where the arrows are: the column over the whole height in which each was drawn last, and the arrow in it.
@@ -479,6 +484,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.clicked_arrow |= crate::transfers_pane::take_moved(cx);
         if ev.click_count > 1 && self.clicked_arrow {
             window.prevent_default();
             cx.stop_propagation();
@@ -545,12 +551,22 @@ impl Workspace {
         (self.transfers_of(s, cx).is_none()).then(|| tr!("No transfers are shown here"))
     }
 
-    /// "Taller / Shorter transfer list".
-    pub(super) fn step_transfers(&mut self, by: f32, window: &Window, cx: &mut Context<Self>) {
-        use crate::transfers_pane::step;
+    /// "Taller / Shorter transfer list" (`by`), or fold and unfold it.
+    pub(super) fn change_transfers(
+        &mut self,
+        by: Option<f32>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        fn change<V: crate::transfers_pane::Host>(v: &mut V, by: Option<f32>, cx: &mut Context<V>) {
+            match by {
+                Some(by) => crate::transfers_pane::step(v, by, cx),
+                None => crate::transfers_pane::toggle(v, cx),
+            }
+        }
         match self.transfers_of(self.strip_in(window), cx) {
-            Some(Transfers::Dock(p)) => p.update(cx, |p, cx| step(p, by, cx)),
-            Some(Transfers::Commander(v)) => v.update(cx, |v, cx| step(v, by, cx)),
+            Some(Transfers::Dock(p)) => p.update(cx, |p, cx| change(p, by, cx)),
+            Some(Transfers::Commander(v)) => v.update(cx, |v, cx| change(v, by, cx)),
             None => {
                 let why = tr!("No transfers are shown here");
                 self.push_hint(why.to_string(), cx);

@@ -198,6 +198,7 @@ actions!(
         NarrowFiles,
         TallerTransfers,
         ShorterTransfers,
+        FoldTransfers,
         SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,
