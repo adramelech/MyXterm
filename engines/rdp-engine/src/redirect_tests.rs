@@ -206,9 +206,12 @@ fn an_old_cipher_is_used_and_told() {
         let mut out = Out {
             w: BufWriter::new(Box::new(Kept(kept.clone()))),
         };
-        let _ = run_with(&mut out, port, &h);
+        let result = run_with(&mut out, port, &h);
         out.flush().unwrap();
-        assert!(!server.join().unwrap().after_rdstls.is_empty());
+        assert!(
+            !server.join().unwrap().after_rdstls.is_empty(),
+            "connection result: {result:?}"
+        );
         assert_eq!(*kept.lock().unwrap(), told);
     }
 }
@@ -240,7 +243,7 @@ fn the_handover_asks_for_rdstls_with_the_routing_token_and_sends_the_one_time_cr
         redirect::auth_request(&h).unwrap().to_vec()
     );
     // After RDSTLS the connection sequence went on over TLS (MCS Connect Initial)...
-    assert!(!seen.after_rdstls.is_empty(), "{seen:?}");
+    assert!(!seen.after_rdstls.is_empty(), "{seen:?}; result: {r:?}");
     // The server supports extended client data, so the GCC blocks ask for the MCS message channel
     // (CS_MCS_MSGCHANNEL 0xC006), on which connect-time auto-detection then runs.
     assert!(

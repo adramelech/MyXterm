@@ -6053,6 +6053,11 @@ ctx = "text field menu"
 src = "Unavailable"
 files = ["apps/desktop/src/text_input.rs"]
 
+[msg.30ce180a28b08402]
+kind = "safety"
+src = "Standard RDP · server not authenticated"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.311f1e7ddc0661d6]
 kind = "plain"
 src_one = "{n} session was published."
@@ -7140,6 +7145,11 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 kind = "safety"
 src = "A certificate is already trusted for {address}. MyXterm doesn't replace it from here."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.3a23b1c117ddaff6]
+kind = "safety"
+src = "Continue without sending a password"
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.3a3197f04b8cc2bd]
 kind = "plain"
@@ -8339,6 +8349,11 @@ kind = "plain"
 src_one = "{n} new session came at once."
 src_other = "{n} new sessions came at once."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.43b56cc427419bcf]
+kind = "safety"
+src = "Standard RDP Security has no TLS certificate; the server is not authenticated and may negotiate no RDP encryption. MyXterm cannot verify the password's recipient."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.43bef8fa9d0cf863]
 kind = "plain"
@@ -10685,6 +10700,11 @@ kind = "plain"
 src = "Send BREAK in the tab; 250 ms default"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.55cae3de13112707]
+kind = "safety"
+src = "{address} selected Standard RDP Security. There is no TLS certificate, so MyXterm cannot authenticate this server."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.55d0ed246ccfbe3a]
 kind = "plain"
 src_one = "{n} window"
@@ -12060,6 +12080,11 @@ ctx = "settings"
 src = "Cancel"
 files = ["apps/desktop/src/settings_page.rs", "apps/desktop/src/tab_history.rs"]
 
+[msg.613a2531cb9a6157]
+kind = "safety"
+src = "Continue and send the password"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.6141ec8e75904eb5]
 kind = "plain"
 src = "The audit record couldn't be written: {e}."
@@ -12103,6 +12128,11 @@ kind = "button"
 ctx = "tunnels"
 src = "Click to delete"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.61a90bd603495a68]
+kind = "safety"
+src = "Standard RDP Security"
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.61aad9127324ddad]
 kind = "plain"
@@ -13113,6 +13143,11 @@ kind = "plain"
 ctx = "palette search words"
 src = "template workspace new"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.6a2152f503e1b9bf]
+kind = "safety"
+src = "Use Standard RDP Security (legacy)"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.6a2854443c0e18f3]
 kind = "plain"
@@ -14503,6 +14538,11 @@ kind = "plain"
 src = "“{name}” is a terminal on this Mac, and the App Store edition doesn't have that."
 files = ["apps/desktop/src/edition.rs"]
 
+[msg.7587b08a67b70971]
+kind = "safety"
+src = "Disables TLS and NLA. The server is not authenticated; it may negotiate no encryption or legacy RC4. Use only on a trusted, separately protected network."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.75a4bf350c575a29]
 kind = "plain"
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
@@ -15286,6 +15326,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "font, typeface, text"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.7bc8519acee52759]
+kind = "safety"
+src = "Standard RDP Security may negotiate no RDP encryption or legacy RC4. MyXterm cannot verify the server's identity. Continue only on a trusted network protected end to end."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.7bee2afbc4a05e19]
 kind = "plain"
@@ -16962,6 +17007,11 @@ kind = "plain"
 src = "Devices can read and send new files."
 files = ["apps/desktop/src/nettools_serve.rs"]
 
+[msg.8988bf9c09f32fb5]
+kind = "safety"
+src = "Unverified Standard RDP Security"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.898d0ad1524606f6]
 kind = "safety"
 src = "To remember it for an http server, tick that it may be used unencrypted, or untick Remember."
@@ -18483,6 +18533,11 @@ kind = "plain"
 ctx = "window control"
 src = "Close"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.9665c2ffccd79ed0]
+kind = "safety"
+src = "Not remembered: Standard RDP Security doesn't authenticate the server."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.96664627ac39e47e]
 kind = "plain"
@@ -29796,6 +29851,11 @@ kind = "plain"
 src = "The capture ended without saying why."
 files = ["apps/desktop/src/nettools_capture.rs"]
 
+[msg.ee32982f96458fcd]
+kind = "plain"
+src = "Connecting without TLS; the server is not authenticated…"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.ee35e5556cd93acc]
 kind = "safety"
 src = "if the server is still finishing this upload, the file won't appear: press Remove again"
@@ -30783,6 +30843,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Your sessions of this team: keep them as your own, or remove them here? Those you never opened go in any case. If you are on the list of people, ask an owner to take you off."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.f5e6b4862d0eaecd]
+kind = "safety"
+src = "The saved password wasn't updated: Standard RDP Security doesn't authenticate the server."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.f5f51ca1664559d0]
 kind = "plain"

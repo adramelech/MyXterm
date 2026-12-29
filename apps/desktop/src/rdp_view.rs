@@ -547,6 +547,7 @@ pub(crate) fn nla_policy(e: &Entry) -> NlaPolicy {
     match e.desktop.nla {
         myxterm_sessions::RdpNla::Require => NlaPolicy::Require,
         myxterm_sessions::RdpNla::Prefer => NlaPolicy::Prefer,
+        myxterm_sessions::RdpNla::Standard => NlaPolicy::Standard,
     }
 }
 
@@ -832,7 +833,7 @@ pub(crate) enum Source {
 }
 
 /// Decides when a connection's password may be read (security review finding on the first slice): only when the
-/// helper reports a verified certificate (`Event::NeedPassword`), at most once per connection, and never again
+/// helper requests it, and only after the relevant trust/consent step, at most once per connection, and never again
 /// after the server rejected the credentials (no automatic retry with the same secret: the user is asked).
 ///
 /// Every gate has its own generation (one per connection attempt) and remembers the helper's nonce, so a slow
@@ -974,6 +975,11 @@ enum Phase {
         nonce: u64,
         /// This host signed in with NLA before (or has a remembered credential): stronger words.
         downgrade: bool,
+    },
+    /// Standard RDP Security has no server certificate; no password is released until this per-connection warning.
+    StandardConsent {
+        source: Source,
+        nonce: u64,
     },
     Connecting(Stage),
     /// Shared folders nobody agreed to here yet (PROTO-107): nothing is started or dialled. No default button.
@@ -3086,6 +3092,7 @@ impl RdpView {
     /// Never while the saved credential is refused: then the card offers to update that one (no second credential).
     fn can_remember(&self) -> bool {
         self.saved
+            && self.policy != NlaPolicy::Standard
             && !(self.use_credential && self.login().is_some())
             && self.refused_credential().is_none()
             && !self.signs_in_blank()
@@ -3157,9 +3164,8 @@ impl RdpView {
             .map(|(id, label, _)| (id.clone(), label.clone()))
     }
 
-    /// The helper verified the certificate and asks for the password (`nla`: for CredSSP, else for the Client Info
-    /// PDU). NLA: read it now and send it. TLS without NLA: only for a host the user accepted that for; otherwise
-    /// ask first (consent or downgrade card), nothing read until then.
+    /// The helper asks for the password (`nla`: for CredSSP, else for the Client Info PDU). NLA: read it now after
+    /// the verified certificate. TLS without NLA and Standard Security both wait for their explicit consent card.
     fn password_requested(
         &mut self,
         source: Source,
@@ -3184,6 +3190,11 @@ impl RdpView {
                 return self.back_to_card(Some(why.into()), cx);
             }
             return self.supply_password(source, nonce, true, cx);
+        }
+        if self.policy == NlaPolicy::Standard {
+            self.phase = Phase::StandardConsent { source, nonce };
+            cx.notify();
+            return;
         }
         // The Sequence refused `nla: false` already if the session requires NLA.
         use myxterm_rdp::host_security::Seen;
@@ -3238,6 +3249,108 @@ impl RdpView {
             return self.send_password(nonce, Zeroizing::new(String::new()), cx);
         }
         self.supply_password(source, nonce, false, cx);
+    }
+
+    /// Standard RDP Security has no authenticated server or TLS. Never remember a password from this path.
+    fn supply_standard(&mut self, source: Source, nonce: u64, cx: &mut Context<Self>) {
+        if self.remember && self.can_remember() {
+            self.notice = Some((
+                tr!(
+                    safety,
+                    "Not remembered: Standard RDP Security doesn't authenticate the server."
+                )
+                .into(),
+                false,
+            ));
+        } else if source == Source::Typed && self.updating().is_some() {
+            self.notice = Some((
+                tr!(safety, "The saved password wasn't updated: Standard RDP Security doesn't authenticate the server.").into(),
+                false,
+            ));
+        }
+        if (source == Source::Typed && self.password.read(cx).is_empty()) || source == Source::Blank
+        {
+            return self.send_password(nonce, Zeroizing::new(String::new()), cx);
+        }
+        self.supply_password(source, nonce, false, cx);
+    }
+
+    /// The per-connection Standard RDP Security warning. This choice is never remembered as host trust.
+    fn accept_standard(&mut self, send: bool, cx: &mut Context<Self>) {
+        let Phase::StandardConsent { source, nonce } = self.phase else {
+            return;
+        };
+        self.phase = Phase::Connecting(Stage::Negotiating);
+        if send {
+            self.supply_standard(source, nonce, cx);
+        } else {
+            self.send_password(nonce, Zeroizing::new(String::new()), cx);
+        }
+        cx.notify();
+    }
+
+    /// Standard RDP Security isn't server-authenticated, and the server may choose no RDP encryption. No default
+    /// action is offered; passwords are released only after the user's explicit per-connection choice.
+    fn standard_security_card(&self, source: Source, cx: &mut Context<Self>) -> gpui::Div {
+        let has_secret = matches!(source, Source::Credential)
+            || (source == Source::Typed && !self.password.read(cx).is_empty());
+        let mut body = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(Self::note(
+                tr!(safety, "{address} selected Standard RDP Security. There is no TLS certificate, so MyXterm cannot authenticate this server.", address = self.address()),
+                color::ERROR,
+            ))
+            .child(Self::note(
+                tr!(safety, "Standard RDP Security may negotiate no RDP encryption or legacy RC4. MyXterm cannot verify the server's identity. Continue only on a trusted network protected end to end."),
+                color::WARN,
+            ));
+        if self.prod {
+            body = body.child(Self::note(
+                tr!(
+                    safety,
+                    "PROD: {address} is a production host.",
+                    address = self.address()
+                ),
+                color::PROD_TEXT,
+            ));
+        }
+        let mut buttons = div().flex().flex_wrap().gap_2();
+        if has_secret {
+            buttons = buttons.child(
+                crate::workspace::Workspace::button(
+                    "rdp-standard-send",
+                    "",
+                    tr!(safety, "Continue and send the password"),
+                    false,
+                )
+                .on_click(cx.listener(|this, _, _, cx| this.accept_standard(true, cx))),
+            );
+        }
+        buttons = buttons
+            .child(
+                crate::workspace::Workspace::button(
+                    "rdp-standard-empty",
+                    "",
+                    tr!(safety, "Continue without sending a password"),
+                    false,
+                )
+                .on_click(cx.listener(|this, _, _, cx| this.accept_standard(false, cx))),
+            )
+            .child(
+                crate::workspace::Workspace::button(
+                    "rdp-standard-cancel",
+                    "",
+                    tr!(button, ctx = "card button", "Cancel"),
+                    false,
+                )
+                .on_click(cx.listener(|this, _, _, cx| this.cancel(cx))),
+            );
+        self.card_frame(
+            tr!(safety, "Unverified Standard RDP Security").into(),
+            body.child(buttons),
+        )
     }
 
     /// The consent / downgrade card's answer. `send`: sign in with the password (else the server's screen).
@@ -4308,6 +4421,7 @@ fn stage_text(s: Stage) -> &'static str {
         Stage::Connecting => tr!(ctx = "connect stage", "Connecting…"),
         Stage::Gateway => tr!("Connecting to the Remote Desktop Gateway…"),
         Stage::Tls => tr!("Checking the server's certificate…"),
+        Stage::StandardSecurity => tr!("Connecting without TLS; the server is not authenticated…"),
         Stage::Authenticating => tr!("Signing in (Network Level Authentication)…"),
         Stage::Negotiating => tr!("Setting up the desktop…"),
         Stage::Redirecting => {
@@ -4377,9 +4491,15 @@ impl RdpView {
             }
             // l10n: not-ui protocol name
             (Phase::Connected, _) if self.nla => ("NLA", color::OK, false),
+            (Phase::Connected, NlaPolicy::Standard) => (
+                tr!(safety, "Standard RDP · server not authenticated"),
+                color::ERROR,
+                true,
+            ),
             (Phase::Connected, _) => (tr!(safety, "TLS · no NLA"), color::WARN, true),
             (_, NlaPolicy::Require) => (tr!("NLA required"), color::TEXT_TERTIARY, false),
             (_, NlaPolicy::Prefer) => (tr!("NLA preferred"), color::TEXT_TERTIARY, false),
+            (_, NlaPolicy::Standard) => (tr!(safety, "Standard RDP Security"), color::WARN, true),
         };
         let connected = matches!(self.phase, Phase::Connected);
         let kb = if !connected {
@@ -4701,7 +4821,9 @@ impl RdpView {
         {
             body = body.children(self.gateway_fields(cx));
             body = body.child(self.user.clone());
-            let refused = self.refused_credential().cloned();
+            let refused = (self.policy != NlaPolicy::Standard)
+                .then(|| self.refused_credential().cloned())
+                .flatten();
             if let Some((_, _, cred_user)) = &refused {
                 // The password was changed on the server: say so plainly, ask for the new one.
                 let typed = self.user.read(cx).text();
@@ -4859,6 +4981,10 @@ impl RdpView {
                         "The password goes only to this computer after its certificate is verified, inside Network Level Authentication when the server offers it; a server without NLA gets it only after you agree for this host. Leave it empty to sign in on the server's own screen (servers without NLA)."
                     )
                 }
+                NlaPolicy::Standard => tr!(
+                    safety,
+                    "Standard RDP Security has no TLS certificate; the server is not authenticated and may negotiate no RDP encryption. MyXterm cannot verify the password's recipient."
+                ),
             };
             if self.legacy_once {
                 body = body.child(Self::note(
@@ -5404,6 +5530,7 @@ impl Render for RdpView {
             Phase::TlsConsent {
                 source, downgrade, ..
             } => Some(self.tls_consent_card(*source, *downgrade, cx)),
+            Phase::StandardConsent { source, .. } => Some(self.standard_security_card(*source, cx)),
             Phase::Changed { card, .. } => Some(div().child(card.clone())),
             Phase::Ended {
                 text,
@@ -5739,6 +5866,16 @@ mod tests {
         let pin = dial.find("self.stored_pins()").unwrap();
         assert!(pin < dial.find("Client::spawn_beside(").unwrap());
         assert!(pin < dial.find("Client::spawn(").unwrap());
+    }
+
+    #[test]
+    fn the_session_security_policy_maps_explicit_standard_and_keeps_secure_default() {
+        let mut entry = rdp("s-rdp", "host.example", None, Some("alice"));
+        assert_eq!(super::nla_policy(&entry), NlaPolicy::Prefer);
+        entry.desktop.nla = myxterm_sessions::RdpNla::Standard;
+        assert_eq!(super::nla_policy(&entry), NlaPolicy::Standard);
+        entry.desktop.nla = myxterm_sessions::RdpNla::Require;
+        assert_eq!(super::nla_policy(&entry), NlaPolicy::Require);
     }
 
     fn rdp(id: &str, host: &str, port: Option<u16>, user: Option<&str>) -> myxterm_sessions::Entry {

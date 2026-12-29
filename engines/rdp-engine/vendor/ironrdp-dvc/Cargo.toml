@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.94"
 name = "ironrdp-dvc"
-version = "0.10.0"
+version = "0.11.0"
 authors = [
     "Devolutions Inc. <infos@devolutions.net>",
     "Teleport <goteleport.com>",
@@ -49,21 +49,29 @@ path = "src/lib.rs"
 test = false
 doctest = false
 
+[[test]]
+name = "complete_data"
+path = "tests/complete_data.rs"
+
+[[test]]
+name = "transport_limits"
+path = "tests/transport_limits.rs"
+
 [dependencies.ironrdp-bulk]
-version = "0.2"
+version = "0.2.0"
 features = ["alloc"]
 default-features = false
 
 [dependencies.ironrdp-core]
-version = "0.3"
+version = "0.3.1"
 features = ["alloc"]
 
 [dependencies.ironrdp-pdu]
-version = "0.11"
+version = "0.12.0"
 features = ["alloc"]
 
 [dependencies.ironrdp-svc]
-version = "0.10"
+version = "0.11.0"
 
 [dependencies.tracing]
 version = "0.1"

@@ -4,23 +4,24 @@
 //! Connection sequence (RDP_EMBED_R1 B2, P-3: built on `ironrdp-connector`/`ironrdp-async`, not `ironrdp-client`,
 //! because MyXterm performs the TLS upgrade itself):
 //! 1. TCP, X.224 negotiation offering HYBRID/HYBRID_EX (NLA) and, unless the session requires NLA, SSL
-//!    (`myxterm_rdp::negotiation`). Standard RDP Security is never offered. The server's selection is checked by
-//!    `negotiation::decide` before the connector sees it: anything not exactly one requested protocol is a typed
-//!    error before TLS (P-4).
-//! 2. TLS with `myxterm_tlstrust`: OS trust store, per host:port pin, a changed certificate is a hard stop even if it
-//!    is CA-valid. The verifier runs inside the handshake, so on refusal not one byte more is written (P-2).
-//! 3. Only now the password is asked for (both paths). NLA: CredSSP (NTLM; no Kerberos KDC traffic: the network
-//!    client refuses every request) bound to the verified certificate's public key. TLS without NLA: the password
-//!    goes into the Client Info PDU with INFO_AUTOLOGON; an empty answer means no autologon (the server's own
-//!    sign-in screen).
+//!    (`myxterm_rdp::negotiation`). Standard RDP Security is offered only by an explicitly configured profile. The
+//!    server's selection is checked by `negotiation::decide` before the connector sees it.
+//! 2. NLA/TLS sessions use `myxterm_tlstrust`: OS trust store, per host:port pin, and a hard stop on changed
+//!    certificates. The profile's Standard Security path instead uses IronRDP's RC4 implementation when negotiated;
+//!    it has no TLS certificate and does not authenticate the server. The UI asks for per-connection consent before
+//!    releasing a password. Standard Security remains off by default.
+//! 3. NLA: CredSSP (NTLM; no Kerberos KDC traffic: the network client refuses every request) bound to the verified
+//!    certificate's public key. TLS without NLA: the password goes into Client Info after host consent. Standard
+//!    Security: the password is sent only after its untrusted-server consent card.
 //! 4. Active stage: graphics decoded into a BGRA image (the graphics pipeline, MS-RDPEGFX, unless the session chose
 //!    legacy graphics, see `gfx`); damaged rects go to the app in strips; input arrives as scancode/Unicode/mouse
 //!    commands; resize over Display Control when the server offers it.
 //!
-//! The password: asked for only after the certificate is verified, answered with this request's nonce (an early or
-//! mismatched answer is discarded or refused), read from an unbuffered stdin into zeroizing buffers, and kept out of
-//! the configuration the session holds for reactivations. During CredSSP or the Client Info PDU it necessarily sits
-//! in IronRDP's and sspi's own `String`s, which are freed afterwards but not zeroized.
+//! The password: asked for only after certificate validation or the mode-specific consent card, answered with this
+//! request's nonce (an early or mismatched answer is discarded or refused), read from an unbuffered stdin into
+//! zeroizing buffers, and kept out of the configuration the session holds for reactivations. During CredSSP or the
+//! Client Info PDU it necessarily sits in IronRDP's and sspi's own `String`s, which are freed afterwards but not
+//! zeroized.
 //!
 //! Nothing here logs: no tracing subscriber is installed, so IronRDP's, sspi's and ironrdp-egfx's logs (which could
 //! name users or carry server-chosen values) go nowhere. Keep it that way. The clipboard channel is registered unless
@@ -96,7 +97,10 @@ use myxterm_rdp::proto::{
 use myxterm_tlstrust::{CertFailure, CertPin, TlsTrust, Trust};
 use std::cell::Cell;
 use std::io::{BufWriter, Write};
+use std::pin::Pin;
+use std::task::{Context as TaskContext, Poll};
 use std::time::{Duration, Instant};
+use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::sync::mpsc;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
@@ -344,6 +348,72 @@ fn desktop_size(w: u16, h: u16) -> DesktopSize {
 /// The computer's TLS, over its socket or a gateway's tunnel.
 type Tls = tokio_rustls::client::TlsStream<Line>;
 
+/// RDP packets use TLS for the normal policy or the underlying line for explicitly selected Standard Security.
+enum Transport {
+    Tls(Tls),
+    Standard(Line),
+}
+
+impl Transport {
+    fn line(&self) -> &Line {
+        match self {
+            Self::Tls(tls) => tls.get_ref().0,
+            Self::Standard(line) => line,
+        }
+    }
+
+    fn tcp(&self) -> &std::sync::Arc<tokio::net::TcpStream> {
+        self.line().tcp()
+    }
+
+    fn into_line(self) -> Line {
+        match self {
+            Self::Tls(tls) => tls.into_inner().0,
+            Self::Standard(line) => line,
+        }
+    }
+}
+
+impl AsyncRead for Transport {
+    fn poll_read(
+        self: Pin<&mut Self>,
+        cx: &mut TaskContext<'_>,
+        buf: &mut ReadBuf<'_>,
+    ) -> Poll<std::io::Result<()>> {
+        match self.get_mut() {
+            Self::Tls(tls) => Pin::new(tls).poll_read(cx, buf),
+            Self::Standard(line) => Pin::new(line).poll_read(cx, buf),
+        }
+    }
+}
+
+impl AsyncWrite for Transport {
+    fn poll_write(
+        self: Pin<&mut Self>,
+        cx: &mut TaskContext<'_>,
+        buf: &[u8],
+    ) -> Poll<std::io::Result<usize>> {
+        match self.get_mut() {
+            Self::Tls(tls) => Pin::new(tls).poll_write(cx, buf),
+            Self::Standard(line) => Pin::new(line).poll_write(cx, buf),
+        }
+    }
+
+    fn poll_flush(self: Pin<&mut Self>, cx: &mut TaskContext<'_>) -> Poll<std::io::Result<()>> {
+        match self.get_mut() {
+            Self::Tls(tls) => Pin::new(tls).poll_flush(cx),
+            Self::Standard(line) => Pin::new(line).poll_flush(cx),
+        }
+    }
+
+    fn poll_shutdown(self: Pin<&mut Self>, cx: &mut TaskContext<'_>) -> Poll<std::io::Result<()>> {
+        match self.get_mut() {
+            Self::Tls(tls) => Pin::new(tls).poll_shutdown(cx),
+            Self::Standard(line) => Pin::new(line).poll_shutdown(cx),
+        }
+    }
+}
+
 /// Pointer updates from the server are decoded (not drawn into the image: no software rendering) so the app can
 /// show a matching cursor (issue #324). Only the shape's name leaves the helper ([`PointerShape`]).
 const SERVER_POINTER: bool = true;
@@ -357,7 +427,7 @@ struct Session {
     tcp: std::sync::Arc<tokio::net::TcpStream>,
     /// Folder data for the server, sent behind everything else.
     bulk: folders::Bulk,
-    framed: ironrdp_tokio::TokioFramed<Tls>,
+    framed: ironrdp_tokio::TokioFramed<Transport>,
     stage: ActiveStage,
     image: DecodedImage,
     activation: ironrdp_connector::connection_activation::ConnectionActivationFactory,
@@ -667,14 +737,13 @@ async fn connect(
     let config = connector_config(req)?;
     let (drdynvc, gfx_diag) = dynamic_channels(req.legacy_graphics, devices.sound.as_ref());
     let clip = std::sync::Arc::new(std::sync::Mutex::new(clipboard::Shared::default()));
-    let mut connector = with_devices(
-        with_clipboard(
-            ClientConnector::new(config, client_addr).with_static_channel(drdynvc),
-            clipboard,
-            &clip,
-        ),
-        &devices,
-    );
+    let connector = ClientConnector::new(config, client_addr).with_static_channel(drdynvc);
+    let connector = if req.policy == NlaPolicy::Standard {
+        connector.with_rc4_encryption()
+    } else {
+        connector
+    };
+    let mut connector = with_devices(with_clipboard(connector, clipboard, &clip), &devices);
 
     phase.set(FailPhase::X224);
     let mut framed = ironrdp_tokio::TokioFramed::new(line);
@@ -696,51 +765,59 @@ async fn connect(
     }
     let should_upgrade = ironrdp_async::skip_connect_begin(&mut connector);
 
-    phase.set(FailPhase::Tls);
-    let _ = out.event(&Event::Stage(Stage::Tls));
-    let _ = out.flush();
-    let (line, leftover) = framed.into_inner();
-    // Nothing may arrive between the X.224 Connection Confirm and the TLS handshake: such bytes are cleartext from
-    // anyone on the path and must never be parsed as if they came through the verified channel.
-    if !leftover.is_empty() {
-        return Err(plaintext_before_tls());
-    }
-    drop(leftover);
-    let tls_fail = |e: String| (FailKind::Tls, FailPhase::Tls, e);
-    let trust = tls_trust(&req.server_name, req.pin.map(CertPin)).map_err(|e| tls_fail(e.0))?;
-    let connector_tls = tokio_rustls::TlsConnector::from(trust.config.clone());
-    let tls = match connector_tls.connect(trust.name.clone(), line).await {
-        Ok(s) => s,
-        Err(e) => {
-            trust.handshake_failed();
-            return match trust.take_failure() {
-                Some(CertFailure::Untrusted(info)) => {
-                    let _ = out.event(&Event::CertUntrusted(Box::new(info)));
-                    let _ = out.flush();
-                    Ok(None)
-                }
-                Some(CertFailure::Changed { pinned, presented }) => {
-                    let _ = out.event(&Event::CertChanged {
-                        pinned,
-                        presented: Box::new(presented),
-                    });
-                    let _ = out.flush();
-                    Ok(None)
-                }
-                None => Err(tls_fail(myxterm_tlstrust::describe_handshake_io_error(&e))),
-            };
+    let (transport, leftover, server_public_key) = if path == Path::Standard {
+        phase.set(FailPhase::Capabilities);
+        let _ = out.event(&Event::Stage(Stage::StandardSecurity));
+        let _ = out.flush();
+        let (line, leftover) = framed.into_inner();
+        (Transport::Standard(line), leftover, Vec::new())
+    } else {
+        phase.set(FailPhase::Tls);
+        let _ = out.event(&Event::Stage(Stage::Tls));
+        let _ = out.flush();
+        let (line, leftover) = framed.into_inner();
+        // Nothing may arrive between the X.224 Connection Confirm and the TLS handshake: such bytes are cleartext
+        // from anyone on the path and must never be parsed as if they came through the verified channel.
+        if !leftover.is_empty() {
+            return Err(plaintext_before_tls());
         }
+        drop(leftover);
+        let tls_fail = |e: String| (FailKind::Tls, FailPhase::Tls, e);
+        let trust = tls_trust(&req.server_name, req.pin.map(CertPin)).map_err(|e| tls_fail(e.0))?;
+        let connector_tls = tokio_rustls::TlsConnector::from(trust.config.clone());
+        let tls = match connector_tls.connect(trust.name.clone(), line).await {
+            Ok(s) => s,
+            Err(e) => {
+                trust.handshake_failed();
+                return match trust.take_failure() {
+                    Some(CertFailure::Untrusted(info)) => {
+                        let _ = out.event(&Event::CertUntrusted(Box::new(info)));
+                        let _ = out.flush();
+                        Ok(None)
+                    }
+                    Some(CertFailure::Changed { pinned, presented }) => {
+                        let _ = out.event(&Event::CertChanged {
+                            pinned,
+                            presented: Box::new(presented),
+                        });
+                        let _ = out.flush();
+                        Ok(None)
+                    }
+                    None => Err(tls_fail(myxterm_tlstrust::describe_handshake_io_error(&e))),
+                };
+            }
+        };
+        out.cipher(&tls);
+        let cert = trust
+            .accepted_certificate()
+            .ok_or_else(|| tls_fail("no server certificate".to_string()))?;
+        let server_public_key = public_key(&cert).ok_or_else(|| {
+            tls_fail("the server certificate has no readable public key".to_string())
+        })?;
+        (Transport::Tls(tls), Default::default(), server_public_key)
     };
-    out.cipher(&tls);
-    let cert = trust
-        .accepted_certificate()
-        .ok_or_else(|| tls_fail("no server certificate".to_string()))?;
-    let server_public_key = public_key(&cert)
-        .ok_or_else(|| tls_fail("the server certificate has no readable public key".to_string()))?;
 
-    // The certificate is verified. Only now does the app read the password (typed, or from the keychain), on both
-    // paths, so a rogue or changed server never causes a keychain read, let alone a send (RDP_EMBED_R1 P-2). On the
-    // TLS path the app also asks the user first, once per host (RDP_TLS_GFX_R1 A-1/A-2).
+    // The app requests the password after certificate verification or its explicit Standard Security consent card.
     // The configuration the session keeps for reactivations, taken before any password is in it.
     let activation_config = password_free(&connector.config);
     // A password the app sent before this request (a stale keychain read meant for an earlier helper, say) is
@@ -772,7 +849,7 @@ async fn connect(
     drop(password);
 
     let upgraded = ironrdp_async::mark_as_upgraded(should_upgrade, &mut connector);
-    let mut framed = ironrdp_tokio::TokioFramed::new(tls);
+    let mut framed = ironrdp_tokio::TokioFramed::new_with_leftover(transport, leftover);
     phase.set(if nla {
         FailPhase::CredSsp
     } else {
@@ -805,7 +882,7 @@ async fn connect(
                 f.2
             );
         }
-        with_gateway_end(f, framed.get_inner().0.get_ref().0)
+        with_gateway_end(f, framed.get_inner().0.line())
     })?;
     let result = match outcome {
         ConnectionOutcome::Connected(r) => r,
@@ -887,13 +964,13 @@ fn dynamic_channels(
 /// The active session for a finished connection sequence.
 fn session_from(
     result: ironrdp_connector::ConnectionResult,
-    framed: ironrdp_tokio::TokioFramed<Tls>,
+    framed: ironrdp_tokio::TokioFramed<Transport>,
     activation_config: ironrdp_connector::Config,
     gfx_diag: Option<gfx::Shared>,
     leg: Leg,
     phase: FailPhase,
 ) -> Result<Session, Fail> {
-    let tcp = framed.get_inner().0.get_ref().0.tcp().clone();
+    let tcp = framed.get_inner().0.tcp().clone();
     if leg.devices.folders.is_some() {
         socket::limit(&tcp);
     }
@@ -1153,7 +1230,12 @@ async fn follow_handover(
     }
     let should_upgrade = ironrdp_async::skip_connect_begin(&mut connector);
     let upgraded = ironrdp_async::mark_as_upgraded(should_upgrade, &mut connector);
-    let mut framed = ironrdp_tokio::TokioFramed::new(tls);
+    // RDSTLS was completed and checked above. IronRDP's generic upgrade transition would otherwise start a second
+    // RDSTLS capabilities exchange; resume at the first post-authentication MCS packet.
+    connector.state = ClientConnectorState::BasicSettingsExchangeSendInitial {
+        selected_protocol: SecurityProtocol::RDSTLS,
+    };
+    let mut framed = ironrdp_tokio::TokioFramed::new(Transport::Tls(tls));
     let _ = (upgraded, server_public_key);
     let next = Leg {
         handovers: leg.handovers + 1,
@@ -1267,8 +1349,9 @@ enum Next {
 
 /// A gateway's tunnel out of a connection that ends, for the next one. A direct connection is closed instead: the server
 /// hands its socket over.
-fn tunnel_of(framed: ironrdp_tokio::TokioFramed<Tls>) -> Option<Line> {
-    let line = framed.into_inner().0.into_inner().0;
+fn tunnel_of(framed: ironrdp_tokio::TokioFramed<Transport>) -> Option<Line> {
+    let (transport, _) = framed.into_inner();
+    let line = transport.into_line();
     matches!(line, Line::Gateway(_)).then_some(line)
 }
 
@@ -1292,7 +1375,7 @@ enum Finalized {
 /// bytes in the details (debug builds only; such a PDU carries no secret).
 async fn finalize_handover(
     mut connector: ClientConnector,
-    framed: &mut ironrdp_tokio::TokioFramed<Tls>,
+    framed: &mut ironrdp_tokio::TokioFramed<Transport>,
     legacy_graphics: bool,
 ) -> Result<Finalized, Fail> {
     let rfail = |kind: FailKind, m: String| (kind, FailPhase::Redirection, m);
@@ -1561,6 +1644,7 @@ async fn wait_for_password(
 }
 
 /// The connector configuration for `req`, with no password in it (one is set only after the certificate check).
+#[allow(deprecated)] // IronRDP 0.14 still requires this field in Config literals; audio_playback_mode is authoritative.
 fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, Fail> {
     let requested = negotiation::requested(req.policy);
     let size = desktop_size(req.width, req.height);
@@ -1581,7 +1665,7 @@ fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, F
         // `requestedProtocols` exactly as `negotiation::requested` says (asserted in the tests).
         enable_tls: requested & negotiation::PROTOCOL_SSL != 0,
         enable_credssp: requested & negotiation::PROTOCOL_HYBRID != 0,
-        enable_standard_rdp_security: false,
+        enable_standard_rdp_security: req.policy == NlaPolicy::Standard,
         credentials: Credentials::UsernamePassword {
             username: req.username.clone(),
             // No password yet: it is asked for after the certificate is verified (see below).
@@ -1601,6 +1685,7 @@ fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, F
             color_depth: 32,
             codecs: ironrdp_pdu::rdp::capability_sets::client_codecs_capabilities(&[])
                 .map_err(engine_fail)?,
+            drawing_orders: false,
         }),
         dig_product_id: String::new(),
         client_dir: String::new(),
@@ -1612,17 +1697,25 @@ fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, F
         hardware_id: None,
         request_data: None,
         autologon: false,
-        enable_audio_playback: req.sound != SoundMode::Off,
+        enable_audio_playback: false,
         enable_audio_capture: false,
+        redirect_multiple_audio_devices: false,
+        audio_playback_mode: Some(if req.sound == SoundMode::Off {
+            ironrdp_connector::AudioPlaybackMode::Disabled
+        } else {
+            ironrdp_connector::AudioPlaybackMode::Client
+        }),
         performance_flags: ironrdp_pdu::rdp::client_info::PerformanceFlags::default(),
         license_cache: None,
         timezone_info: ironrdp_pdu::rdp::client_info::TimezoneInfo::default(),
+        dynamic_time_zone: None,
         compression_type: None,
         enable_server_pointer: SERVER_POINTER,
         pointer_software_rendering: false,
         multitransport_flags: None,
         // RNS_UD_CS_SUPPORT_DYNVC_GFX_PROTOCOL, with the pipeline registered on drdynvc (see `connect`).
         support_dyn_vc_gfx_protocol: !req.legacy_graphics,
+        rdp_version: ironrdp_pdu::gcc::RdpVersion::V5_PLUS,
     };
     Ok(config)
 }
@@ -1641,7 +1734,10 @@ fn public_key(der: &[u8]) -> Option<Vec<u8>> {
     Some(cert.public_key().subject_public_key.data.to_vec())
 }
 
-async fn write(framed: &mut ironrdp_tokio::TokioFramed<Tls>, frame: &[u8]) -> Result<(), Fail> {
+async fn write(
+    framed: &mut ironrdp_tokio::TokioFramed<Transport>,
+    frame: &[u8],
+) -> Result<(), Fail> {
     framed
         .write_all(frame)
         .await
@@ -1722,7 +1818,7 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                             }});
                         } else {
                             let f = (FailKind::Network, FailPhase::Session, e.to_string());
-                            out.fail(with_gateway_end(f, s.framed.get_inner().0.get_ref().0));
+                            out.fail(with_gateway_end(f, s.framed.get_inner().0.line()));
                         }
                         let _ = out.flush();
                         return;
@@ -2850,6 +2946,9 @@ mod tests {
             assert!(cfg.support_dyn_vc_gfx_protocol, "GFX advertised by default");
             assert_eq!(cfg.bitmap.as_ref().map(|b| b.color_depth), Some(32));
         }
+        let cfg = connector_config(&req(NlaPolicy::Standard)).unwrap();
+        assert!(!cfg.enable_tls && !cfg.enable_credssp);
+        assert!(cfg.enable_standard_rdp_security);
         for (desktop, device) in [(100, 100), (150, 140), (250, 180)] {
             let mut r = req(NlaPolicy::Prefer);
             r.scale = desktop;

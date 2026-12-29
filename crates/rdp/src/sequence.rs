@@ -40,6 +40,8 @@ enum Step {
     GatewayOpen,
     /// `Stage(Tls)` seen: the certificate decision is next.
     Tls,
+    /// `Stage(StandardSecurity)` seen: the profile explicitly selected legacy RDP security.
+    StandardSecurity,
     /// The helper asked for the password (certificate verified), for CredSSP (`true`) or Client Info (`false`).
     Verified(bool),
     Connected(bool),
@@ -141,6 +143,7 @@ impl Sequence {
                 )
                 | (Step::GatewayOpen, X224)
                 | (Step::Tls, Tls)
+                | (Step::StandardSecurity, Capabilities)
                 | (Step::Verified(true), CredSsp | Capabilities)
                 | (Step::Verified(false), Capabilities)
                 | (Step::Connected(_), Gfx | Session | Capabilities)
@@ -171,8 +174,22 @@ impl Sequence {
             (_, Event::Redirected { .. }) => {
                 return Err(OutOfOrder("handover finished without one under way"));
             }
-            (Start, Event::Stage(Stage::Tls)) if self.gateway.is_none() => Tls,
-            (GatewayOpen, Event::Stage(Stage::Tls)) => Tls,
+            (Start, Event::Stage(Stage::Tls))
+                if self.gateway.is_none() && self.policy != NlaPolicy::Standard =>
+            {
+                Tls
+            }
+            (GatewayOpen, Event::Stage(Stage::Tls)) if self.policy != NlaPolicy::Standard => Tls,
+            (Start, Event::Stage(Stage::StandardSecurity))
+                if self.gateway.is_none() && self.policy == NlaPolicy::Standard =>
+            {
+                StandardSecurity
+            }
+            (GatewayOpen, Event::Stage(Stage::StandardSecurity))
+                if self.policy == NlaPolicy::Standard =>
+            {
+                StandardSecurity
+            }
             (Start, Event::Stage(Stage::Gateway)) if self.gateway.is_some() => Gateway,
             (Start, Event::Stage(Stage::Connecting)) => Start,
             (Verified(true), Event::Stage(Stage::Authenticating)) => self.step,
@@ -213,6 +230,11 @@ impl Sequence {
                 ));
             }
             (Tls, Event::NeedPassword { nla, .. }) => Verified(*nla),
+            (StandardSecurity, Event::NeedPassword { nla: false, .. })
+                if self.policy == NlaPolicy::Standard =>
+            {
+                Verified(false)
+            }
             (_, Event::NeedPassword { .. }) => {
                 return Err(OutOfOrder("password request out of order"));
             }
@@ -387,6 +409,14 @@ mod tests {
         )
         .unwrap();
         assert!(s.is_ended());
+
+        let mut failed_sequence = Sequence::new(NlaPolicy::Standard, None);
+        failed_sequence
+            .check(&Event::Stage(Stage::StandardSecurity))
+            .unwrap();
+        failed_sequence
+            .check(&failed(FailPhase::Capabilities))
+            .unwrap();
     }
 
     #[test]
@@ -495,6 +525,33 @@ mod tests {
         })
         .unwrap();
         assert!(s.check(&Event::Stage(Stage::Authenticating)).is_err());
+    }
+
+    #[test]
+    fn explicit_standard_security_sequence_passes_and_is_separate_from_tls() {
+        let mut s = Sequence::new(NlaPolicy::Standard, None);
+        run(
+            &mut s,
+            &[
+                Event::Stage(Stage::Connecting),
+                Event::Stage(Stage::StandardSecurity),
+                Event::NeedPassword {
+                    nonce: 1,
+                    nla: false,
+                },
+                Event::Stage(Stage::Negotiating),
+                connected(false),
+                Event::FrameEnd,
+            ],
+        )
+        .unwrap();
+        assert_eq!(s.nla(), Some(false));
+        assert!(!s.is_ended(), "a frame doesn't end the session");
+        s.check(&Event::Closed {
+            reason: String::new(),
+        })
+        .unwrap();
+        assert!(s.is_ended());
     }
 
     #[test]

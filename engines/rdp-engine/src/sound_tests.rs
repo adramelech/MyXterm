@@ -502,7 +502,14 @@ pub(crate) fn connector_with(
         SoundMode::Off
     };
     let config = super::connector_config(&request(mode)).unwrap();
-    assert_eq!(config.enable_audio_playback, sound.is_some());
+    assert_eq!(
+        config.audio_playback_mode(),
+        if sound.is_some() {
+            ironrdp_connector::AudioPlaybackMode::Client
+        } else {
+            ironrdp_connector::AudioPlaybackMode::Disabled
+        }
+    );
     assert!(!config.enable_audio_capture, "never the microphone");
     let clip = Default::default();
     let addr = std::net::SocketAddr::from(([127, 0, 0, 1], 1));

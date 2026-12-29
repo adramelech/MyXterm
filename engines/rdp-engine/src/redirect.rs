@@ -69,7 +69,12 @@ pub fn handover(mut pdu: ServerRedirectionPdu) -> Result<Handover, Refused> {
     // Move the secrets out first, so they are wiped whatever is refused below.
     let password = Zeroizing::new(pdu.password.take().unwrap_or_default());
     let guid = Zeroizing::new(pdu.redirection_guid.take().unwrap_or_default());
-    let username = Zeroizing::new(pdu.username.take().unwrap_or_default());
+    let username = Zeroizing::new(match pdu.username.take() {
+        Some(username) => username
+            .into_native()
+            .map_err(|_| Refused("the redirection user name isn't valid Unicode".into()))?,
+        None => String::new(),
+    });
     let flags = pdu.flags;
     let names_elsewhere = F::TARGET_NET_ADDRESS
         | F::TARGET_FQDN
@@ -181,7 +186,7 @@ pub fn decode_versioned_redirection(frame: &[u8]) -> Option<ServerRedirectionPdu
         .ok()
         .flatten();
     copy.zeroize();
-    pdu
+    pdu.map(|pdu| *pdu)
 }
 
 /// A PDU that arrived during the handover connection's licensing phase and isn't a licensing PDU (no
@@ -225,7 +230,7 @@ pub fn stray_during_licensing(frame: &[u8]) -> Stray {
         return Stray::Redirect(Box::new(p));
     }
     if let Ok(Some(p)) = ironrdp_pdu::rdp::server_redirection::decode_server_redirection(d) {
-        return Stray::Redirect(Box::new(p));
+        return Stray::Redirect(p);
     }
     if let Ok(h) = ironrdp_core::decode::<ShareControlHeader>(d)
         && let ShareControlPdu::Data(data) = h.share_control_pdu
@@ -482,7 +487,7 @@ mod tests {
                 p.username = Some("a\u{1b}[2J".into())
             }),
             ("long user", |p| {
-                p.username = Some("u".repeat(MAX_USERNAME_CHARS + 1))
+                p.username = Some("u".repeat(MAX_USERNAME_CHARS + 1).into())
             }),
             ("binary routing token", |p| {
                 p.load_balance_info = Some(vec![0x01, 0x02])
@@ -580,14 +585,17 @@ mod tests {
         let der = cert_der();
         let pdu = gnome_like(der.clone());
         let frame = versioned_frame(&pdu);
-        // IronRDP alone refuses it (the failure the lab saw).
+        // IronRDP 0.15 now decodes the versioned frame itself; the compatibility shim must still preserve it.
         let ctx = ironrdp_pdu::mcs::decode_send_data_indication(&frame).unwrap();
         assert!(
-            ironrdp_pdu::rdp::server_redirection::decode_server_redirection(ctx.user_data).is_err()
+            ironrdp_pdu::rdp::server_redirection::decode_server_redirection(ctx.user_data).is_ok()
         );
         let back = decode_versioned_redirection(&frame).expect("decoded");
         assert_eq!(back.session_id, 7);
-        assert_eq!(back.username.as_deref(), Some("someone"));
+        assert_eq!(
+            back.username.as_ref().unwrap().to_native().unwrap(),
+            "someone"
+        );
         assert!(handover(back).is_ok());
         // Anything but exactly 0x001A is left alone.
         let mut other = frame.clone();

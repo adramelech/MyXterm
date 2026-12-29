@@ -330,6 +330,7 @@ enum Check {
     Gateway,
     GatewaySame,
     RequireNla,
+    StandardRdpSecurity,
     LegacyGraphics,
     RequireTls,
     Compress,
@@ -372,6 +373,7 @@ impl Check {
             Check::Gateway => "o-gateway",
             Check::GatewaySame => "o-gateway-same",
             Check::RequireNla => "o-require-nla",
+            Check::StandardRdpSecurity => "o-standard-rdp-security",
             Check::LegacyGraphics => "o-legacy-graphics",
             Check::Sound => "o-sound",
             Check::ShareChanges(i) => shares::changes_id(i),
@@ -1231,6 +1233,8 @@ pub struct SessionEditor {
     embed: Option<bool>,
     /// RDP in a tab: NLA required (otherwise NLA and TLS are offered, TLS only with the user's consent per host).
     require_nla: bool,
+    /// RDP in a tab: use legacy Standard RDP Security only when explicitly selected.
+    standard_rdp_security: bool,
     /// RDP in a tab: the account has no password (issue #471).
     blank_password: bool,
     /// RDP in a tab: no graphics pipeline (bitmap updates only).
@@ -2097,6 +2101,7 @@ impl SessionEditor {
             cert_tofu: base.desktop.cert_tofu,
             embed: base.desktop.embed,
             require_nla: base.desktop.nla == myxterm_sessions::RdpNla::Require,
+            standard_rdp_security: base.desktop.nla == myxterm_sessions::RdpNla::Standard,
             blank_password: base.has_no_password(),
             legacy_graphics: base.desktop.legacy_graphics,
             play_sound: base.desktop.play_sound,
@@ -2693,7 +2698,9 @@ impl SessionEditor {
                     fullscreen: rdp && self.fullscreen,
                     cert_tofu: rdp && self.cert_tofu,
                     embed: self.embed,
-                    nla: if rdp && self.require_nla {
+                    nla: if rdp && self.standard_rdp_security {
+                        myxterm_sessions::RdpNla::Standard
+                    } else if rdp && self.require_nla {
                         myxterm_sessions::RdpNla::Require
                     } else {
                         myxterm_sessions::RdpNla::Prefer
@@ -6618,10 +6625,26 @@ impl SessionEditor {
             if rdp {
                 open.child(self.checkbox(
                     Check::RequireNla,
-                    self.require_nla,
+                    self.require_nla && !self.standard_rdp_security,
                     myxterm_rdp::REQUIRE_NLA_SETTING,
                     Some(tr!("servers without NLA (xrdp, for example) are refused; off, MyXterm asks once per host before TLS without NLA")),
-                    |t| t.require_nla = !t.require_nla,
+                    |t| {
+                        t.require_nla = !t.require_nla;
+                        t.standard_rdp_security = false;
+                    },
+                    cx,
+                ))
+                .child(self.checkbox(
+                    Check::StandardRdpSecurity,
+                    self.standard_rdp_security,
+                    tr!(safety, "Use Standard RDP Security (legacy)"),
+                    Some(tr!(safety, "Disables TLS and NLA. The server is not authenticated; it may negotiate no encryption or legacy RC4. Use only on a trusted, separately protected network.")),
+                    |t| {
+                        t.standard_rdp_security = !t.standard_rdp_security;
+                        if t.standard_rdp_security {
+                            t.require_nla = false;
+                        }
+                    },
                     cx,
                 ))
                 .child(self.checkbox(

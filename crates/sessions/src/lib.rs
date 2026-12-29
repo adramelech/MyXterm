@@ -917,7 +917,7 @@ impl SshOptions {
     }
 }
 
-/// RDP in a tab: whether Network Level Authentication is required (PROTO-003, RDP_TLS_GFX_R1).
+/// RDP security policy for the built-in client (PROTO-003, RDP_TLS_GFX_R1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum RdpNla {
@@ -926,6 +926,8 @@ pub enum RdpNla {
     Prefer,
     /// Offer NLA only; a server without it is refused.
     Require,
+    /// Use Standard RDP Security only. This does not authenticate the server; use it only on a trusted VPN or LAN.
+    Standard,
 }
 
 fn is_prefer(n: &RdpNla) -> bool {
@@ -996,8 +998,8 @@ pub struct DesktopOptions {
     /// `None` follows the app setting "Open RDP sessions in a tab".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub embed: Option<bool>,
-    /// RDP in a tab: `nla = "require"` refuses servers without NLA; the default offers NLA and TLS. Replaces the
-    /// old `tls_without_nla = true` (which meant what is now the default; read, never written).
+    /// RDP in a tab: `nla = "require"` refuses servers without NLA; `"standard"` selects Standard RDP Security only;
+    /// the default offers NLA and TLS. Replaces the old `tls_without_nla = true` (read, never written).
     #[serde(default, skip_serializing_if = "is_prefer")]
     pub nla: RdpNla,
     /// RDP in a tab: don't use the graphics pipeline (MS-RDPEGFX), bitmap updates only.
@@ -5042,6 +5044,33 @@ folder = "2026/december"
         )
         .expect("write");
         assert!(Store::load(&p).is_err());
+    }
+
+    #[test]
+    fn standard_rdp_security_is_an_explicit_profile_value() {
+        #[derive(serde::Deserialize)]
+        struct Profile {
+            nla: RdpNla,
+        }
+        #[derive(serde::Serialize)]
+        struct StoredProfile {
+            nla: RdpNla,
+        }
+
+        assert_eq!(RdpNla::default(), RdpNla::Prefer);
+        assert_eq!(
+            toml::from_str::<Profile>("nla = \"standard\"")
+                .expect("parse Standard policy")
+                .nla,
+            RdpNla::Standard
+        );
+        assert_eq!(
+            toml::to_string(&StoredProfile {
+                nla: RdpNla::Standard,
+            })
+            .expect("serialize Standard policy"),
+            "nla = \"standard\"\n"
+        );
     }
 
     #[test]

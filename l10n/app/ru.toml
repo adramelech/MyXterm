@@ -6176,6 +6176,11 @@ src = "Unavailable"
 tgt = "Недоступно"
 draft = "machine"
 
+[msg.30ce180a28b08402]
+src = "Standard RDP · server not authenticated"
+tgt = "Standard RDP · сервер не аутентифицирован"
+draft = "machine"
+
 [msg.311f1e7ddc0661d6]
 src_one = "{n} session was published."
 src_other = "{n} sessions were published."
@@ -7279,6 +7284,11 @@ draft = "machine"
 [msg.3a1ed5d3caad0a1e]
 src = "A certificate is already trusted for {address}. MyXterm doesn't replace it from here."
 tgt = "Сертификат для {address} уже в доверенных. MyXterm не заменяет его отсюда."
+draft = "machine"
+
+[msg.3a23b1c117ddaff6]
+src = "Continue without sending a password"
+tgt = "Продолжить без отправки пароля"
 draft = "machine"
 
 [msg.3a3197f04b8cc2bd]
@@ -8508,6 +8518,11 @@ src_other = "{n} new sessions came at once."
 tgt_one = "Сразу пришла {n} новая сессия."
 tgt_few = "Сразу пришли {n} новые сессии."
 tgt_many = "Сразу пришло {n} новых сессий."
+draft = "machine"
+
+[msg.43b56cc427419bcf]
+src = "Standard RDP Security has no TLS certificate; the server is not authenticated and may negotiate no RDP encryption. MyXterm cannot verify the password's recipient."
+tgt = "В Standard RDP Security нет сертификата TLS; сервер не аутентифицирован и может выбрать отсутствие шифрования RDP. MyXterm не может проверить, кому будет отправлен пароль."
 draft = "machine"
 
 [msg.43bef8fa9d0cf863]
@@ -10893,6 +10908,11 @@ src = "Send BREAK in the tab; 250 ms default"
 tgt = "Отправить BREAK во вкладке; по умолчанию 250 мс"
 draft = "machine"
 
+[msg.55cae3de13112707]
+src = "{address} selected Standard RDP Security. There is no TLS certificate, so MyXterm cannot authenticate this server."
+tgt = "{address} выбрал Standard RDP Security. Сертификата TLS нет, поэтому MyXterm не может аутентифицировать сервер."
+draft = "machine"
+
 [msg.55d0ed246ccfbe3a]
 src_one = "{n} window"
 src_other = "{n} windows"
@@ -12292,6 +12312,11 @@ src = "Cancel"
 tgt = "Отмена"
 draft = "machine"
 
+[msg.613a2531cb9a6157]
+src = "Continue and send the password"
+tgt = "Продолжить и отправить пароль"
+draft = "machine"
+
 [msg.6141ec8e75904eb5]
 src = "The audit record couldn't be written: {e}."
 tgt = "Не удалось записать запись аудита: {e}."
@@ -12338,6 +12363,11 @@ draft = "machine"
 ctx = "tunnels"
 src = "Click to delete"
 tgt = "Нажмите, чтобы удалить"
+draft = "machine"
+
+[msg.61a90bd603495a68]
+src = "Standard RDP Security"
+tgt = "Standard RDP Security"
 draft = "machine"
 
 [msg.61aad9127324ddad]
@@ -13368,6 +13398,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "template workspace new"
 tgt = "шаблон рабочая область новая"
+draft = "machine"
+
+[msg.6a2152f503e1b9bf]
+src = "Use Standard RDP Security (legacy)"
+tgt = "Использовать Standard RDP Security (устаревший режим)"
 draft = "machine"
 
 [msg.6a2854443c0e18f3]
@@ -14794,6 +14829,11 @@ src = "“{name}” is a terminal on this Mac, and the App Store edition doesn't
 tgt = "«{name}» — это терминал на этом Mac, а в версии из App Store его нет."
 draft = "machine"
 
+[msg.7587b08a67b70971]
+src = "Disables TLS and NLA. The server is not authenticated; it may negotiate no encryption or legacy RC4. Use only on a trusted, separately protected network."
+tgt = "Отключает TLS и NLA. Сервер не аутентифицируется; он может выбрать отсутствие шифрования или устаревший RC4. Используйте этот режим только в доверенной, отдельно защищённой сети."
+draft = "machine"
+
 [msg.75a4bf350c575a29]
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
 tgt = "Локальные оболочки в Windows пока нельзя журналировать: их вывод не перехватывается."
@@ -15587,6 +15627,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "font, typeface, text"
 tgt = "шрифт, начертание, текст"
+draft = "machine"
+
+[msg.7bc8519acee52759]
+src = "Standard RDP Security may negotiate no RDP encryption or legacy RC4. MyXterm cannot verify the server's identity. Continue only on a trusted network protected end to end."
+tgt = "Standard RDP Security может выбрать отсутствие шифрования RDP или устаревший RC4. MyXterm не может проверить личность сервера. Продолжайте только в доверенной сети со сквозной защитой."
 draft = "machine"
 
 [msg.7bee2afbc4a05e19]
@@ -17289,6 +17334,11 @@ src = "Devices can read and send new files."
 tgt = "Устройства могут читать и присылать новые файлы."
 draft = "machine"
 
+[msg.8988bf9c09f32fb5]
+src = "Unverified Standard RDP Security"
+tgt = "Standard RDP Security без проверки сервера"
+draft = "machine"
+
 [msg.898d0ad1524606f6]
 src = "To remember it for an http server, tick that it may be used unencrypted, or untick Remember."
 tgt = "Чтобы запомнить его для http-сервера, отметьте, что его можно использовать без шифрования, или снимите флажок «Запомнить»."
@@ -18830,6 +18880,11 @@ draft = "machine"
 ctx = "window control"
 src = "Close"
 tgt = "Закрыть"
+draft = "machine"
+
+[msg.9665c2ffccd79ed0]
+src = "Not remembered: Standard RDP Security doesn't authenticate the server."
+tgt = "Пароль не сохранён: Standard RDP Security не аутентифицирует сервер."
 draft = "machine"
 
 [msg.96664627ac39e47e]
@@ -30381,6 +30436,11 @@ src = "The capture ended without saying why."
 tgt = "Захват закончился без объяснения причины."
 draft = "machine"
 
+[msg.ee32982f96458fcd]
+src = "Connecting without TLS; the server is not authenticated…"
+tgt = "Подключение без TLS; сервер не аутентифицирован…"
+draft = "machine"
+
 [msg.ee35e5556cd93acc]
 src = "if the server is still finishing this upload, the file won't appear: press Remove again"
 tgt = "если сервер ещё завершает эту загрузку, файл не появится: нажмите «Удалить» ещё раз"
@@ -31383,6 +31443,11 @@ draft = "machine"
 [msg.f5e039478d49018c]
 src = "Your sessions of this team: keep them as your own, or remove them here? Those you never opened go in any case. If you are on the list of people, ask an owner to take you off."
 tgt = "Ваши сессии этой команды: оставить как свои или удалить здесь? Те, что вы ни разу не открывали, исчезнут в любом случае. Если вы есть в списке людей, попросите владельца убрать вас."
+draft = "machine"
+
+[msg.f5e6b4862d0eaecd]
+src = "The saved password wasn't updated: Standard RDP Security doesn't authenticate the server."
+tgt = "Сохранённый пароль не изменён: Standard RDP Security не аутентифицирует сервер."
 draft = "machine"
 
 [msg.f5f51ca1664559d0]

@@ -6,8 +6,9 @@
 //! setting by itself (the app words the advice, RDP_TLS_GFX_R1 A-3), and on the TLS path the app keeps a per-host
 //! record of what the server did before ([`crate::host_security`]).
 //!
-//! Standard RDP Security (`PROTOCOL_RDP`, selected = 0) is never requested and always refused: IronRDP implements
-//! it only without encryption (no RC4 Security Exchange), which would send the password in the clear.
+//! Standard RDP Security (`PROTOCOL_RDP`, selected = 0) is refused by default. It is requested only when a profile
+//! explicitly selects it; the caller uses IronRDP's legacy RC4 path and obtains per-connection consent because the
+//! server is not authenticated and can choose no encryption.
 
 /// `PROTOCOL_RDP`: Standard RDP Security (the empty set).
 pub const PROTOCOL_RDP: u32 = 0x0000_0000;
@@ -20,7 +21,7 @@ pub const PROTOCOL_RDSTLS: u32 = 0x0000_0004;
 pub const PROTOCOL_HYBRID_EX: u32 = 0x0000_0008;
 pub const PROTOCOL_RDSAAD: u32 = 0x0000_0010;
 
-/// The per-session "Require Network Level Authentication" setting.
+/// The per-session RDP security policy.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum NlaPolicy {
     /// Offer NLA and TLS; the server picks. NLA whenever the server can do it; TLS without NLA goes through the
@@ -29,13 +30,17 @@ pub enum NlaPolicy {
     Prefer,
     /// Offer NLA only; anything else is refused before TLS.
     Require,
+    /// Standard RDP Security only. The caller must explicitly opt in, use the RC4 path, and warn that the server
+    /// isn't authenticated and may choose no encryption.
+    Standard,
 }
 
-/// The `requestedProtocols` of the X.224 Connection Request for `policy`. Never `PROTOCOL_RDP` alone.
+/// The `requestedProtocols` of the X.224 Connection Request for `policy`.
 pub fn requested(policy: NlaPolicy) -> u32 {
     match policy {
         NlaPolicy::Require => PROTOCOL_HYBRID | PROTOCOL_HYBRID_EX,
         NlaPolicy::Prefer => PROTOCOL_SSL | PROTOCOL_HYBRID | PROTOCOL_HYBRID_EX,
+        NlaPolicy::Standard => PROTOCOL_RDP,
     }
 }
 
@@ -46,6 +51,8 @@ pub enum Path {
     Nla,
     /// TLS only: the password (if any) goes into the Client Info PDU, after the app's consent for this host.
     Tls,
+    /// Standard RDP Security with the legacy key exchange; server identity is not authenticated.
+    Standard,
 }
 
 /// Why the server's selection is refused. Each carries the raw selected value so the card can name it.
@@ -59,15 +66,18 @@ pub enum Refusal {
     NotRequested { selected: u32 },
 }
 
-/// Whether the server's `selected` protocol is acceptable under `policy`. Exactly one of SSL, HYBRID, HYBRID_EX may
-/// be selected, and only one this policy requested.
+/// Whether the server's `selected` protocol is acceptable under `policy`. The selected value must exactly match a
+/// protocol that policy requested; Standard RDP Security is accepted only for the explicit Standard policy.
 pub fn decide(policy: NlaPolicy, selected: u32) -> Result<Path, Refusal> {
     match selected {
+        PROTOCOL_RDP if policy == NlaPolicy::Standard => Ok(Path::Standard),
         PROTOCOL_RDP => Err(Refusal::StandardSecurity),
-        PROTOCOL_HYBRID | PROTOCOL_HYBRID_EX => Ok(Path::Nla),
+        PROTOCOL_HYBRID | PROTOCOL_HYBRID_EX if policy != NlaPolicy::Standard => Ok(Path::Nla),
+        PROTOCOL_HYBRID | PROTOCOL_HYBRID_EX => Err(Refusal::NotRequested { selected }),
         PROTOCOL_SSL => match policy {
             NlaPolicy::Prefer => Ok(Path::Tls),
             NlaPolicy::Require => Err(Refusal::NlaRequired { selected }),
+            NlaPolicy::Standard => Err(Refusal::NotRequested { selected }),
         },
         _ => Err(Refusal::NotRequested { selected }),
     }
@@ -102,7 +112,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn requests_never_include_standard_security_and_prefer_adds_only_ssl() {
+    fn secure_defaults_never_include_standard_security() {
         assert_eq!(
             requested(NlaPolicy::Require),
             PROTOCOL_HYBRID | PROTOCOL_HYBRID_EX
@@ -115,8 +125,25 @@ mod tests {
         assert_eq!(NlaPolicy::default(), NlaPolicy::Prefer);
     }
 
-    /// The negotiation matrix (RDP_TLS_GFX_R1 A-4): every selection under both policies. "Legacy allowed" has no
-    /// row of its own: there is no setting that allows Standard RDP Security (Q3), so it is refused in both.
+    #[test]
+    fn standard_security_requires_explicit_policy() {
+        assert_eq!(requested(NlaPolicy::Standard), PROTOCOL_RDP);
+        assert_eq!(
+            decide(NlaPolicy::Standard, PROTOCOL_RDP),
+            Ok(Path::Standard)
+        );
+        for policy in [NlaPolicy::Require, NlaPolicy::Prefer] {
+            assert_eq!(decide(policy, PROTOCOL_RDP), Err(Refusal::StandardSecurity));
+        }
+        for selected in [PROTOCOL_SSL, PROTOCOL_HYBRID, PROTOCOL_HYBRID_EX] {
+            assert!(matches!(
+                decide(NlaPolicy::Standard, selected),
+                Err(Refusal::NotRequested { .. })
+            ));
+        }
+    }
+
+    /// Negotiation matrix for the normal secure policies.
     #[test]
     fn negotiation_matrix() {
         use NlaPolicy::*;

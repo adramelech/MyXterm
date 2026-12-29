@@ -54,6 +54,8 @@ pub use myxterm_remote_display::pointer::{PointerShape, classify as classify_poi
 pub enum Stage {
     Connecting,
     Tls,
+    /// Standard RDP Security was explicitly selected; no server certificate is available to authenticate the host.
+    StandardSecurity,
     Authenticating,
     Negotiating,
     /// The server handed the session over (Server Redirection + RDSTLS, e.g. GNOME's remote login): the helper
@@ -917,6 +919,7 @@ fn policy_code(p: NlaPolicy) -> u8 {
     match p {
         NlaPolicy::Require => 0,
         NlaPolicy::Prefer => 1,
+        NlaPolicy::Standard => 2,
     }
 }
 
@@ -928,6 +931,7 @@ fn stage_code(s: Stage) -> u8 {
         Stage::Negotiating => 3,
         Stage::Redirecting => 4,
         Stage::Gateway => 5,
+        Stage::StandardSecurity => 6,
     }
 }
 
@@ -1110,6 +1114,7 @@ impl Command {
                 let policy = match r.u8()? {
                     0 => NlaPolicy::Require,
                     1 => NlaPolicy::Prefer,
+                    2 => NlaPolicy::Standard,
                     _ => return Err(DecodeError("bad policy")),
                 };
                 let has_pin = r.bool()?;
@@ -1475,6 +1480,7 @@ impl Event {
                 3 => Stage::Negotiating,
                 4 => Stage::Redirecting,
                 5 => Stage::Gateway,
+                6 => Stage::StandardSecurity,
                 _ => return Err(DecodeError("bad stage")),
             }),
             tag::CONNECTED => Event::Connected {

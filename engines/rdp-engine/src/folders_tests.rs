@@ -206,7 +206,9 @@ fn the_server_learns_the_drive_names_and_not_this_computers() {
     let mut s = Server::new(&["Work", "Plans"]);
     let out = s.shake();
     let kinds: Vec<&[u8]> = out.iter().map(|m| &m[..4]).collect();
-    assert_eq!(kinds, [&b"rDCC"[..], b"rDNC", b"rDPC", b"rDAD"]);
+    // RDPDR sends an empty device-list announcement at Client ID Confirm, then the drives after User Logged On.
+    assert_eq!(kinds, [&b"rDCC"[..], b"rDNC", b"rDPC", b"rDAD", b"rDAD"]);
+    assert_eq!(word(&out[3], 4), 0, "no drive before the logon");
     let name = String::from_utf16_lossy(
         &out[1][16..]
             .as_chunks::<2>()
@@ -216,7 +218,7 @@ fn the_server_learns_the_drive_names_and_not_this_computers() {
             .collect::<Vec<_>>(),
     );
     assert_eq!(name.trim_end_matches('\0'), "MYXTERM");
-    let list = &out[3];
+    let list = &out[4];
     assert_eq!(word(list, 4), 2, "two devices");
     // RDPDR_DTYP_FILESYSTEM, number, the eight letters DOS shows.
     assert_eq!((word(list, 8), word(list, 12)), (8, 1));
@@ -1103,9 +1105,12 @@ impl Windows {
         assert_eq!(caps.len(), 84);
         let own = self.send("rdpdr", &caps);
         assert_eq!((own.len(), &own[0][..4]), (1, &b"rDPC"[..]));
+        let before_logon = self.send("rdpdr", b"rDCC\x01\0\x0d\0\x07\0\0\0");
         assert!(
-            (self.send("rdpdr", b"rDCC\x01\0\x0d\0\x07\0\0\0")).is_empty(),
-            "no drive before the logon"
+            before_logon
+                .iter()
+                .all(|m| m.starts_with(b"rDAD") && word(m, 4) == 0),
+            "only an empty device list, never a shared folder, before the logon: {before_logon:?}"
         );
         let list = self.send("rdpdr", b"rDLU").remove(0);
         assert_eq!(&list[..4], b"rDAD");
@@ -1202,35 +1207,4 @@ fn the_sound_channel_of_a_session_without_sound_takes_none() {
         assert!(w.send("rdpsnd", m).is_empty());
     }
     assert_eq!(w.sign_in().drives.len(), 1, "and the folders are there");
-}
-
-/// Only the names of a device list change; a list that isn't one stays as it is.
-#[test]
-fn drive_names_are_rewritten_and_nothing_else() {
-    let mut list = b"rDAD\x02\0\0\0".to_vec();
-    let mut want = list.clone();
-    for (id, short, name) in [
-        (1, b"Plan\0\0\0\0", "Plan"),
-        (2, b"DRIVE\0\0\0", "名 \u{1F4C1}"),
-    ] {
-        let head = [&u32s(&[8, id])[..], short].concat();
-        let long = utf16(name);
-        let text = [name.as_bytes(), &[0]].concat();
-        for (out, data) in [(&mut list, long), (&mut want, text)] {
-            out.extend(&head);
-            out.extend((data.len() as u32).to_le_bytes());
-            out.extend(data);
-        }
-    }
-    assert_eq!(utf8_names(&list), Some(want));
-    for n in 9..list.len() {
-        // Cut between two devices is a shorter list, anywhere else no list.
-        let whole = n == 8 + 20 + 10;
-        assert_eq!(utf8_names(&list[..n]).is_some(), whole, "{n}");
-    }
-    let other = SvcMessage::from(b"rDMD\x01\0\0\0\x01\0\0\0".to_vec());
-    assert_eq!(
-        readable_names(other).encode_unframed_pdu().unwrap(),
-        b"rDMD\x01\0\0\0\x01\0\0\0"
-    );
 }

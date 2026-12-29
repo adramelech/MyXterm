@@ -246,7 +246,10 @@ mod tests {
                     flags.contains(CapabilitiesV107Flags::AVC_DISABLED)
                         && !flags.contains(CapabilitiesV107Flags::AVC_THIN_CLIENT)
                 }
-                CapabilitySet::V10_1 | CapabilitySet::V10_6Err { .. } => false,
+                CapabilitySet::V10_1
+                | CapabilitySet::V10_6Err { .. }
+                | CapabilitySet::V12_1 { .. }
+                | CapabilitySet::V12_2 { .. } => false,
             };
             assert!(ok, "{c:?}");
         }

@@ -28,33 +28,32 @@ myxterm-alloc-cap = { path = "../../crates/alloc-cap" }
 # Sound from the remote computer: buffer, mute, player thread (docs/design/RDP_SOUND.md). No dependencies.
 myxterm-rdp-sound = { path = "../../crates/rdp-sound" }
 # IronRDP, pinned exactly (0.x crates break on every minor; RDP_EMBED_R1 P-1/P-14). All MIT OR Apache-2.0.
-ironrdp-connector = "=0.12.0"
-ironrdp-session = "=0.13.0"
-ironrdp-pdu = "=0.11.0"
-ironrdp-graphics = "=0.11.0"
-ironrdp-input = "=0.9.0"
-ironrdp-async = "=0.12.0"
-ironrdp-tokio = { version = "=0.12.0", default-features = false }
-ironrdp-dvc = "=0.10.0"
+ironrdp-connector = "=0.14.0"
+ironrdp-session = "=0.15.0"
+ironrdp-pdu = "=0.12.0"
+ironrdp-graphics = "=0.12.0"
+ironrdp-input = "=0.10.0"
+ironrdp-async = "=0.14.0"
+ironrdp-tokio = { version = "=0.14.0", default-features = false }
+ironrdp-dvc = "=0.11.0"
 # Graphics pipeline (MS-RDPEGFX): GNOME Remote Desktop has no other graphics path. No `openh264` feature: H.264 is
 # an owner licensing decision (see `h264` below).
-ironrdp-egfx = { version = "=0.5.0", default-features = false }
-ironrdp-displaycontrol = "=0.10.0"
+ironrdp-egfx = { version = "=0.6.0", default-features = false }
+ironrdp-displaycontrol = "=0.12.0"
 ironrdp-core = "=0.3.1"
-ironrdp-svc = "=0.10.0"
+ironrdp-svc = "=0.11.0"
 # Clipboard channel (docs/design/RDP_CLIPBOARD.md). Pinned exactly: the file-transfer code is new (RDP_CLIPBOARD_R1).
-ironrdp-cliprdr = "=0.9.0"
+ironrdp-cliprdr = "=0.10.0"
 # Sound from the remote computer (docs/design/RDP_SOUND.md): the MS-RDPEA channel code and its jitter policy. 0.12
 # needs ironrdp-pdu 0.12. Its codecs are never used: only PCM is advertised (src/sound.rs).
-ironrdp-rdpsnd = "=0.11.0"
-# Shared folders (docs/design/RDP_FOLDERS_GATEWAY.md): the MS-RDPEFS messages. 0.9 is the one for ironrdp-pdu 0.11; it brings
-# nothing the lock file didn't have.
-ironrdp-rdpdr = "=0.9.0"
+ironrdp-rdpsnd = "=0.12.0"
+# Shared folders (docs/design/RDP_FOLDERS_GATEWAY.md), matched to ironrdp-pdu 0.12.
+ironrdp-rdpdr = "=0.10.0"
 socket2 = "0.6.5"
-# 0.23.0, not 0.23.1: ironrdp-connector 0.12.0 pins picky =7.0.0-rc.26, sspi 0.23.1 pins rc.27.
+# Match the pinned IronRDP 0.14 stack; newer SSPI revisions pin a newer pre-release picky/RSA graph.
 # Default features off: no reqwest network client, no DNS resolver (RDP_EMBED_R1 Q3.4). `scard` is switched on
 # by ironrdp-connector itself.
-sspi = { version = "=0.23.0", default-features = false }
+sspi = { version = "=0.24.0", default-features = false }
 tokio = { version = "1.47", features = ["rt", "net", "io-util", "time", "sync", "macros"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
@@ -108,12 +107,6 @@ lto = "off"
 codegen-units = 16
 incremental = true
 
-# BUG-096: ironrdp-connector 0.12.0 with upstream fix 905c28b (Devolutions/IronRDP#2128, issue #1629) applied.
-# Windows Server with RDS licensing sends Auto-Detect Requests on the message channel in the middle of the
-# licensing exchange; 0.12.0 decodes them as licensing PDUs and drops the connection ("invalid
-# securityHeaderFlags" during UpgradeLicense). The fix is merged upstream but not released yet.
-# Remove this patch and vendor/ironrdp-connector when a release after 0.12.0 ships it.
 [patch.crates-io]
-ironrdp-connector = { path = "vendor/ironrdp-connector" }
 # BUG-227: data for a channel that isn't open is dropped instead of ending the session (vendor/ironrdp-dvc/MYXTERM_PATCH.md).
 ironrdp-dvc = { path = "vendor/ironrdp-dvc" }
