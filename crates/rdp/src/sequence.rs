@@ -240,6 +240,8 @@ impl Sequence {
             ) => {
                 return Err(OutOfOrder("desktop update before connecting"));
             }
+            // Only something to show, about whichever connection just got its TLS.
+            (_, Event::OldCipher) => self.step,
             (Connected(_), Event::Sound(_)) if self.sound => self.step,
             (_, Event::Sound(_)) => {
                 return Err(OutOfOrder("sound that wasn't asked for or out of order"));
@@ -340,6 +342,7 @@ mod tests {
                 &[
                     Event::Stage(Stage::Connecting),
                     Event::Stage(Stage::Tls),
+                    Event::OldCipher,
                     Event::NeedPassword {
                         nonce: 1,
                         nla: true,

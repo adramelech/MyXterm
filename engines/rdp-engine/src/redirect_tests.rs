@@ -16,7 +16,10 @@ struct Cert {
 }
 
 fn cert(name: &str) -> Cert {
-    let key = rcgen::KeyPair::generate().unwrap();
+    cert_with(name, rcgen::KeyPair::generate().unwrap())
+}
+
+fn cert_with(name: &str, key: rcgen::KeyPair) -> Cert {
     let c = rcgen::CertificateParams::new(vec![name.to_string()])
         .unwrap()
         .self_signed(&key)
@@ -57,6 +60,8 @@ struct Seen {
 enum Server {
     /// Selects RDSTLS, TLS, RDSTLS with this result code.
     Rdstls(u32),
+    /// RDSTLS with the one cipher suite that Windows Server 2012 R2 has in common with us (BUG-323).
+    OldCipher,
     /// Selects SSL instead.
     Ssl,
 }
@@ -76,10 +81,16 @@ fn fake(server_cert: Cert, mode: Server) -> (u16, std::thread::JoinHandle<Seen>)
                 return seen;
             }
             Server::Rdstls(r) => r,
+            Server::OldCipher => 0,
         };
         s.write_all(&confirm(negotiation::PROTOCOL_RDSTLS)).unwrap();
-        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-        let cfg = rustls::ServerConfig::builder_with_provider(provider)
+        let mut provider = myxterm_tls_old_windows::provider();
+        if matches!(mode, Server::OldCipher) {
+            provider
+                .cipher_suites
+                .retain(|s| myxterm_tls_old_windows::is_old(Some(*s)));
+        }
+        let cfg = rustls::ServerConfig::builder_with_provider(Arc::new(provider))
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_no_client_auth()
@@ -158,12 +169,48 @@ fn config() -> ironrdp_connector::Config {
 }
 
 fn run(port: u16, h: &redirect::Handover) -> Result<(), Fail> {
+    run_with(&mut Out::nowhere(), port, h)
+}
+
+fn run_with(out: &mut Out, port: u16, h: &redirect::Handover) -> Result<(), Fail> {
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .unwrap();
-    rt.block_on(follow_handover(None, &leg(port), &config(), h))
+    rt.block_on(follow_handover(out, None, &leg(port), &config(), h))
         .map(drop)
+}
+
+/// BUG-323: a server that has only the old cipher is reached, and the app hears of it. With any other the app doesn't.
+#[test]
+fn an_old_cipher_is_used_and_told() {
+    struct Kept(Arc<std::sync::Mutex<Vec<u8>>>);
+    impl Write for Kept {
+        fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(b);
+            Ok(b.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    for (mode, told) in [
+        (Server::OldCipher, Event::OldCipher.encode().to_vec()),
+        (Server::Rdstls(0), Vec::new()),
+    ] {
+        let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_RSA_SHA256).unwrap();
+        let target = cert_with("server.example.test", key);
+        let h = handover_for(&target.der);
+        let (port, server) = fake(target, mode);
+        let kept = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let mut out = Out {
+            w: BufWriter::new(Box::new(Kept(kept.clone()))),
+        };
+        let _ = run_with(&mut out, port, &h);
+        out.flush().unwrap();
+        assert!(!server.join().unwrap().after_rdstls.is_empty());
+        assert_eq!(*kept.lock().unwrap(), told);
+    }
 }
 
 #[test]

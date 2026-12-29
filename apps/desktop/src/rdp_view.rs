@@ -1217,6 +1217,8 @@ pub struct RdpView {
     requested: (u16, u16, u16),
     resize_task: Option<Task<()>>,
     resize_unavailable: bool,
+    /// Its server has only the cipher of old Windows servers (BUG-323).
+    old_cipher: bool,
     /// The cursor shown over the remote desktop: the remote pointer's shape as the helper named it (issue #324).
     pointer: CursorStyle,
     visible: bool,
@@ -1534,6 +1536,7 @@ impl RdpView {
             requested: (0, 0, 100),
             resize_task: None,
             resize_unavailable: false,
+            old_cipher: false,
             pointer: CursorStyle::Arrow,
             visible: true,
             wake: tx,
@@ -2911,6 +2914,7 @@ impl RdpView {
         self.requested = self.pane_desktop(myxterm_ui_scale::current(cx));
         let (width, height, scale) = self.requested;
         self.sound = SoundState::Off;
+        self.old_cipher = false;
         self.mute_unsent = false;
         let legacy_graphics = self.legacy_graphics || std::mem::take(&mut self.legacy_once);
         let request = ConnectRequest {
@@ -3060,6 +3064,11 @@ impl RdpView {
     pub(crate) fn connected_for_test(&mut self, w: u16, h: u16) {
         self.phase = Phase::Connected;
         self.remote = (w, h);
+    }
+
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn old_cipher_for_picture(&mut self) {
+        self.old_cipher = true;
     }
 
     #[cfg(test)]
@@ -3939,6 +3948,7 @@ impl RdpView {
                         summary: None,
                     }
                 }
+                Update::Event(Event::OldCipher) => self.old_cipher = true,
                 Update::Event(Event::ResizeUnavailable) => self.resize_unavailable = true,
                 Update::Event(Event::MonitorsUnavailable) => self.monitors_refused(cx),
                 Update::Event(Event::Sound(s)) => self.sound = s,
@@ -4426,6 +4436,23 @@ impl RdpView {
                             .child("RDP · built-in"),
                     )
                     .child(crate::workspace::plate(sec_text.into(), sec_col, sec_warn))
+                    .when(self.old_cipher && connected, |d| {
+                        d.child(
+                            crate::workspace::plate(
+                                tr!("Old cipher").into(),
+                                color::TEXT_TERTIARY,
+                                false,
+                            )
+                            .id("rdp-old-cipher")
+                            .debug_selector(|| "rdp-old-cipher".into())
+                            .tooltip(crate::files_panel::tip(
+                                tr!(
+                                    "The server has no newer cipher than TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, as Windows Server 2012 R2. Its certificate was checked as always. A newer Windows on the server ends this."
+                                ),
+                                &[],
+                            )),
+                        )
+                    })
                     // Issue #288: a session that keeps its remote awake says so, always (on PROD too, in the
                     // warning colour: it was set on purpose there, and stays visible).
                     .when_some(self.keep_alive_now(), |d, m| {
@@ -7072,6 +7099,25 @@ mod pane_ui_tests {
         cx.simulate_mouse_down(at, MouseButton::Left, gpui::Modifiers::none());
         cx.simulate_mouse_up(at, MouseButton::Left, gpui::Modifiers::none());
         cx.run_until_parked();
+    }
+
+    /// BUG-323: a session on the cipher of old Windows servers says so in its strip, for as long as it is connected.
+    #[gpui::test]
+    fn an_old_cipher_is_named(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        let named = |old: bool, phase: Phase, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| {
+                rdp.update(cx, |v, cx| {
+                    (v.old_cipher, v.phase) = (old, phase);
+                    cx.notify();
+                })
+            });
+            cx.run_until_parked();
+            cx.debug_bounds("rdp-old-cipher").is_some()
+        };
+        assert!(!named(false, Phase::Connected, cx));
+        assert!(named(true, Phase::Connected, cx));
+        assert!(!named(true, Phase::Connecting(Stage::Redirecting), cx));
     }
 
     /// PROTO-107: the strip's mark follows what the helper says; a click mutes this tab at once, without waking the

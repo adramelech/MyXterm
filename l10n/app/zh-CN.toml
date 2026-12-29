@@ -8252,6 +8252,11 @@ src = "A monitor was disconnected: the desktop is in one window again."
 tgt = "一台显示器已断开：桌面已回到单个窗口。"
 draft = "machine"
 
+[msg.430f1ccd2788dd96]
+src = "The server has no newer cipher than TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, as Windows Server 2012 R2. Its certificate was checked as always. A newer Windows on the server ends this."
+tgt = "该服务器没有比 TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 更新的加密套件，与 Windows Server 2012 R2 一样。其证书已照常检查。服务器换用较新的 Windows 后，此提示会消失。"
+draft = "machine"
+
 [msg.4319c13b7927ddb5]
 src = "The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer."
 tgt = "你最近打开的会话，显示在“主机”顶部。只保存 ID，且仅存于此计算机。"
@@ -26524,6 +26529,11 @@ draft = "machine"
 [msg.d4d82b5f9a1990aa]
 src = "Closing stops {stops}."
 tgt = "关闭将停止：{stops}。"
+draft = "machine"
+
+[msg.d4d833de318ac2e9]
+src = "Old cipher"
+tgt = "旧加密套件"
 draft = "machine"
 
 [msg.d4dccb484039cdbe]

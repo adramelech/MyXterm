@@ -4855,6 +4855,16 @@ name = "myxterm-title-bar"
 version = "0.1.0"
 
 [[package]]
+name = "myxterm-tls-old-windows"
+version = "0.1.0"
+dependencies = [
+ "aws-lc-rs",
+ "aws-lc-sys",
+ "rcgen",
+ "rustls",
+]
+
+[[package]]
 name = "myxterm-tlstrust"
 version = "0.1.0"
 dependencies = [

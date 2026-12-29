@@ -8246,6 +8246,11 @@ kind = "plain"
 src = "A monitor was disconnected: the desktop is in one window again."
 files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
+[msg.430f1ccd2788dd96]
+kind = "plain"
+src = "The server has no newer cipher than TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, as Windows Server 2012 R2. Its certificate was checked as always. A newer Windows on the server ends this."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.4319c13b7927ddb5]
 kind = "plain"
 src = "The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer."
@@ -26528,6 +26533,11 @@ files = ["apps/desktop/src/kube_view.rs"]
 kind = "safety"
 src = "Closing stops {stops}."
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.d4d833de318ac2e9]
+kind = "plain"
+src = "Old cipher"
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.d4dccb484039cdbe]
 kind = "safety"

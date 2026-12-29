@@ -338,6 +338,16 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("rdp-certificate-prod", |ws, w, cx| {
         changed_certificate(ws, Some("prod"), true, w, cx)
     }),
+    ("rdp-old-cipher", |ws, w, cx| {
+        rdp_tab(ws, None, w, cx).update(cx, |v, _| {
+            v.connected_for_test(1024, 768);
+            v.old_cipher_for_picture();
+        });
+    }),
+    ("hosts-compact", |ws, _, cx| {
+        ws.session_list = crate::app_settings::SessionList::Compact;
+        cx.notify();
+    }),
 ];
 
 /// An RDP tab whose computer shows another certificate than the trusted one; `confirm`: the step that replaces it.
@@ -348,6 +358,18 @@ fn changed_certificate(
     window: &mut Window,
     cx: &mut Context<Workspace>,
 ) {
+    rdp_tab(ws, environment, window, cx).update(cx, |v, cx| {
+        v.certificate_changed_for_picture(confirm, window, cx)
+    });
+}
+
+/// An RDP tab in front, not connected.
+fn rdp_tab(
+    ws: &mut Workspace,
+    environment: Option<&str>,
+    window: &mut Window,
+    cx: &mut Context<Workspace>,
+) -> gpui::Entity<crate::rdp_view::RdpView> {
     let entry = myxterm_sessions::Entry {
         kind: myxterm_sessions::Kind::Rdp,
         id: "s-win-app".into(),
@@ -358,11 +380,9 @@ fn changed_certificate(
         ..Default::default()
     };
     let view = cx.new(|cx| crate::rdp_view::RdpView::new(&entry, true, window, cx));
-    view.update(cx, |v, cx| {
-        v.certificate_changed_for_picture(confirm, window, cx)
-    });
-    let i = ws.push_tab(MAIN_STRIP, Tab::Rdp(view));
+    let i = ws.push_tab(MAIN_STRIP, Tab::Rdp(view.clone()));
     ws.activate(i, window, cx);
+    view
 }
 
 /// Starts itself again with a throw-away profile, so the user's sessions are never drawn.

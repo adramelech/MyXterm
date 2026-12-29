@@ -8432,6 +8432,11 @@ src = "A monitor was disconnected: the desktop is in one window again."
 tgt = "Se desconectó un monitor: el escritorio vuelve a estar en una sola ventana."
 draft = "machine"
 
+[msg.430f1ccd2788dd96]
+src = "The server has no newer cipher than TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, as Windows Server 2012 R2. Its certificate was checked as always. A newer Windows on the server ends this."
+tgt = "El servidor no tiene un cifrado más nuevo que TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, como Windows Server 2012 R2. Su certificado se comprobó como siempre. Con un Windows más nuevo en el servidor, este aviso desaparece."
+draft = "machine"
+
 [msg.4319c13b7927ddb5]
 src = "The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer."
 tgt = "Las últimas sesiones que abrió, mostradas arriba en Hosts. Solo identificadores, guardados en este equipo."
@@ -27056,6 +27061,11 @@ draft = "machine"
 [msg.d4d82b5f9a1990aa]
 src = "Closing stops {stops}."
 tgt = "Al cerrar se detiene: {stops}."
+draft = "machine"
+
+[msg.d4d833de318ac2e9]
+src = "Old cipher"
+tgt = "Cifrado antiguo"
 draft = "machine"
 
 [msg.d4dccb484039cdbe]
