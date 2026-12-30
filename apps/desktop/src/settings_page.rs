@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::app_settings::{LOG_ROTATE_MB, LogFormat, LogStamps, ThemeChoice};
+use crate::select_text::{SelectText, list_text, page_text, select_text};
 use myxterm_l10n::{tr, trn};
 
 /// When a change takes effect.
@@ -91,6 +92,33 @@ fn session_list_labels() -> [&'static str; crate::app_settings::SessionList::ALL
         tr!(ctx = "session list", "Roomy"),
         tr!(ctx = "session list", "Compact"),
     ]
+}
+
+/// The page's texts that can be selected belong together. For their order each setting has two rows, its name with the
+/// help and its control ([`setting_text`], [`setting_value`]), behind the title of its section.
+const TEXTS: &str = "settings";
+
+/// The first row of section `section`: its title. Then two rows for each setting.
+fn section_row(section: &str) -> usize {
+    let at = SECTIONS.iter().position(|s| *s == section).unwrap_or(0);
+    at * (1 + 2 * SETTINGS.len())
+}
+
+fn setting_text_row(id: &str) -> usize {
+    let at = SETTINGS.iter().position(|d| d.id == id).unwrap_or(0);
+    section_row(SETTINGS[at].section) + 1 + 2 * at
+}
+
+/// Name, help and notes of setting `id`.
+#[track_caller]
+fn setting_text(id: &str, text: impl Into<gpui::SharedString>) -> SelectText {
+    list_text(TEXTS, setting_text_row(id), text)
+}
+
+/// A text of the control of setting `id`: a value that is only shown, or what is wrong with it.
+#[track_caller]
+pub(super) fn setting_value(id: &str, text: impl Into<gpui::SharedString>) -> SelectText {
+    list_text(TEXTS, setting_text_row(id) + 1, text)
 }
 
 /// The least width of a setting's name and help beside its control (B45); narrower, the control goes under them.
@@ -194,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 83] = [
+pub(crate) const SETTINGS: [SettingDef; 84] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -697,6 +725,21 @@ pub(crate) const SETTINGS: [SettingDef; 83] = [
             tr!(
                 ctx = "setting search words",
                 "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "shift_arrows",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Shift+arrow keys switch tabs and scroll").into()),
+        help: Msg(|| {
+            tr!("As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "arrow keys, cursor keys, tabs, next tab, previous tab, scroll, line, xshell, shortcut, keyboard"
             )
         }),
         needs: Needs::Now,
@@ -1729,6 +1772,7 @@ impl Workspace {
             "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
             "ctrl_page_tabs" => self.ctrl_page_tabs != d.ctrl_page_switches_tabs,
             "alt_digit_tabs" => self.alt_digit_tabs != d.alt_digits_switch_tabs,
+            "shift_arrows" => self.shift_arrows != d.shift_arrows,
             "confirm_close" => self.confirm_close != d.confirm_close_live,
             "click_goes_to_tab" => self.click_goes_to_tab != d.click_goes_to_tab,
             "ctrl_c_copies" => self.ctrl_c_copies != d.ctrl_c_copies,
@@ -1784,6 +1828,14 @@ impl Workspace {
             "terminal_image" => self.term_look.picture != crate::term_picture::Choice::default(),
             _ => false,
         }
+    }
+
+    pub(super) fn set_shift_arrows(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.shift_arrows = on;
+        crate::terminal_view::set_shift_arrows(on);
+        self.save_settings();
+        // The key context of every window.
+        cx.refresh_windows();
     }
 
     pub(super) fn reset_setting(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -1842,6 +1894,7 @@ impl Workspace {
                 crate::terminal_view::set_ctrl_page_tabs(self.ctrl_page_tabs);
                 window.refresh();
             }
+            "shift_arrows" => self.set_shift_arrows(d.shift_arrows, cx),
             "alt_digit_tabs" => {
                 self.alt_digit_tabs = d.alt_digits_switch_tabs;
                 crate::terminal_view::set_alt_digit_tabs(self.alt_digit_tabs);
@@ -2001,7 +2054,7 @@ impl Workspace {
                                     .text_size(px(20.0))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(c(color::TEXT))
-                                    .child(tr!("Settings")),
+                                    .child(page_text(TEXTS, tr!("Settings"))),
                             )
                             // People who look for OK or Apply (user remark 2026-12-25).
                             .child(
@@ -2011,11 +2064,15 @@ impl Workspace {
                                     .role(gpui::Role::Label)
                                     .aria_label(tr!("Changes are saved as you make them."))
                                     .text_color(c(color::TEXT_SECONDARY))
-                                    .child(tr!("Changes are saved as you make them.")),
+                                    .child(page_text(
+                                        TEXTS,
+                                        tr!("Changes are saved as you make them."),
+                                    )),
                             ),
                     )
-                    .child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
-                        "Saved on this computer in settings.toml. No account needed."
+                    .child(div().text_color(c(color::TEXT_SECONDARY)).child(page_text(
+                        TEXTS,
+                        tr!("Saved on this computer in settings.toml. No account needed."),
                     ))),
             )
             .children(self.settings_search.clone().map(|s| {
@@ -2071,7 +2128,11 @@ impl Workspace {
                             .text_size(px(size::UI_TEXT))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(c(color::TEXT))
-                            .child(section_title(section)),
+                            .child(list_text(
+                                TEXTS,
+                                section_row(section),
+                                section_title(section),
+                            )),
                     )
                     .child(card)
                     .when(labels_row, |d| {
@@ -2081,7 +2142,11 @@ impl Workspace {
                                 .text_size(px(size::UI_TEXT))
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(c(color::TEXT))
-                                .child(tr!(ctx = "settings", "Environment labels")),
+                                .child(select_text(
+                                    super::env_labels_page::CARD,
+                                    0,
+                                    tr!(ctx = "settings", "Environment labels"),
+                                )),
                         )
                         .child(self.env_labels_card(cx))
                     })
@@ -2113,7 +2178,10 @@ impl Workspace {
                     .flex()
                     .justify_center()
                     .text_color(c(color::TEXT_SECONDARY))
-                    .child(tr!("No setting matches “{query}”.", query = query.trim())),
+                    .child(page_text(
+                        TEXTS,
+                        tr!("No setting matches “{query}”.", query = query.trim()),
+                    )),
             );
         }
         page = if wide {
@@ -2325,7 +2393,7 @@ impl Workspace {
                             .max_w(px(360.0))
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::WARN))
-                            .child(w)
+                            .child(setting_value(id, w))
                     }))
                     .into_any_element()
             }
@@ -2413,6 +2481,15 @@ impl Workspace {
                         w.refresh();
                         cx.notify();
                     },
+                )
+                .into_any_element(),
+            "shift_arrows" => self
+                .switch(
+                    "set-shift-arrows",
+                    self.shift_arrows,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| ws.set_shift_arrows(!ws.shift_arrows, cx),
                 )
                 .into_any_element(),
             "alt_digit_tabs" => self
@@ -2996,7 +3073,7 @@ impl Workspace {
             }
             "recent" => div()
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(tr!("{n} saved", n = self.recent.len()))
+                .child(setting_value(id, tr!("{n} saved", n = self.recent.len())))
                 .into_any_element(),
             "log_sessions" => self
                 .switch(
@@ -3093,7 +3170,7 @@ impl Workspace {
                             div()
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::ERROR))
-                                .child(e),
+                                .child(setting_value(id, e)),
                         )
                     })
                     .into_any_element()
@@ -3201,21 +3278,21 @@ impl Workspace {
                         .gap_2()
                         .items_center()
                         .text_color(c(color::TEXT))
-                        .child(crate::about::install_kind_label()),
+                        .child(setting_value(id, crate::about::install_kind_label())),
                 )
                 .child(
                     div()
                         .font_family(theme::MONO_FONT)
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(crate::about::data_location()),
+                        .child(setting_value(id, crate::about::data_location())),
                 )
                 .when(crate::edition::STORE, |d| {
                     d.child(
                         div()
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::TEXT_SECONDARY))
-                            .child(crate::edition::about()),
+                            .child(page_text(TEXTS, crate::edition::about())),
                     )
                     .child(
                         Self::button("set-edition", "", tr!("About this edition"), false).on_click(
@@ -3233,7 +3310,7 @@ impl Workspace {
                         div()
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::TEXT_SECONDARY))
-                            .child(crate::edition::moving()),
+                            .child(page_text(TEXTS, crate::edition::moving())),
                     )
                     .child(
                         Self::button(
@@ -3249,11 +3326,11 @@ impl Workspace {
                             div()
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::TEXT_SECONDARY))
-                                .child(trn!(
+                                .child(page_text(TEXTS, trn!(
                                     n = crate::grants::count(),
                                     one = "{n} file or folder you chose is remembered. If you forget it, MyXterm asks again after the next start.",
                                     other = "{n} files and folders you chose are remembered. If you forget them, MyXterm asks again after the next start."
-                                )),
+                                ))),
                         )
                         .child(
                             Self::button(
@@ -3274,7 +3351,7 @@ impl Workspace {
                         div()
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::WARN))
-                            .child(why.to_string()),
+                            .child(setting_value(id, why.to_string())),
                     )
                 })
                 .when_some(myxterm_paths::layout().portable_note(), |d, note| {
@@ -3282,7 +3359,7 @@ impl Workspace {
                         div()
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(crate::about::portable_note_color()))
-                            .child(note.to_string()),
+                            .child(setting_value(id, note.to_string())),
                     )
                 })
                 .into_any_element(),
@@ -3292,11 +3369,13 @@ impl Workspace {
                 .text_size(px(size::UI_SECONDARY))
                 .when(myxterm_paths::is_portable(), |d| {
                     d.text_color(c(color::WARN))
-                        .child(crate::about::portable_passwords())
+                        .child(setting_value(id, crate::about::portable_passwords()))
                 })
                 .when(!myxterm_paths::is_portable(), |d| {
-                    d.text_color(c(color::TEXT_SECONDARY))
-                        .child(crate::credentials_view::store_name_title())
+                    d.text_color(c(color::TEXT_SECONDARY)).child(setting_value(
+                        id,
+                        crate::credentials_view::store_name_title(),
+                    ))
                 })
                 .into_any_element(),
             "updates" => div()
@@ -3306,28 +3385,33 @@ impl Workspace {
                 .child(
                     div()
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(match self.upd.consent() {
-                            myxterm_update::schedule::Consent::Undecided => {
-                                tr!("Not chosen").to_string()
-                            }
-                            myxterm_update::schedule::Consent::Off => {
-                                tr!(ctx = "setting value", "Off").to_string()
-                            }
-                            myxterm_update::schedule::Consent::On if self.upd.on_by_default() => {
-                                tr!(
-                                    "{frequency} (default)",
-                                    frequency = crate::workspace::update_view::frequency_label(
-                                        self.upd.state.frequency
+                        .child(setting_value(
+                            id,
+                            match self.upd.consent() {
+                                myxterm_update::schedule::Consent::Undecided => {
+                                    tr!("Not chosen").to_string()
+                                }
+                                myxterm_update::schedule::Consent::Off => {
+                                    tr!(ctx = "setting value", "Off").to_string()
+                                }
+                                myxterm_update::schedule::Consent::On
+                                    if self.upd.on_by_default() =>
+                                {
+                                    tr!(
+                                        "{frequency} (default)",
+                                        frequency = crate::workspace::update_view::frequency_label(
+                                            self.upd.state.frequency
+                                        )
                                     )
-                                )
-                            }
-                            myxterm_update::schedule::Consent::On => {
-                                crate::workspace::update_view::frequency_label(
-                                    self.upd.state.frequency,
-                                )
-                                .to_string()
-                            }
-                        }),
+                                }
+                                myxterm_update::schedule::Consent::On => {
+                                    crate::workspace::update_view::frequency_label(
+                                        self.upd.state.frequency,
+                                    )
+                                    .to_string()
+                                }
+                            },
+                        )),
                 )
                 .child(
                     Self::button_kind(
@@ -3342,12 +3426,13 @@ impl Workspace {
             keys_page::SETTING => self.keys_control(cx),
             "environment_labels" => div()
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(
+                .child(setting_value(
+                    id,
                     match myxterm_sessions::env_labels::installed().labels().len() {
                         0 => tr!("None of your own").to_string(),
                         n => trn!(n = n, one = "{n} label", other = "{n} labels"),
                     },
-                )
+                ))
                 .into_any_element(),
             "backups" => div()
                 .text_color(c(color::TEXT_SECONDARY))
@@ -3370,11 +3455,11 @@ impl Workspace {
             "terminal_type" => div()
                 .font_family(theme::MONO_FONT)
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(myxterm_sessions::DEFAULT_TERM)
+                .child(setting_value(id, myxterm_sessions::DEFAULT_TERM))
                 .into_any_element(),
             _ => div()
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(tr!(ctx = "theme", "System"))
+                .child(setting_value(id, tr!(ctx = "theme", "System")))
                 .into_any_element(),
         };
         let marker = match def.needs {
@@ -3429,14 +3514,14 @@ impl Workspace {
                             .gap_x_2()
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(c(color::TEXT))
-                            .child(gpui::SharedString::from(def.label.t()))
+                            .child(setting_text(id, gpui::SharedString::from(def.label.t())))
                             .when_some(marker, |d, m| {
                                 d.child(
                                     div()
                                         .text_size(px(size::UI_SECONDARY))
                                         .font_weight(FontWeight::NORMAL)
                                         .text_color(c(color::TEXT_TERTIARY))
-                                        .child(m),
+                                        .child(setting_text(id, m)),
                                 )
                             }),
                     )
@@ -3447,7 +3532,7 @@ impl Workspace {
                             .gap_x_2()
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::TEXT_SECONDARY))
-                            .child(div().min_w_0().child(help))
+                            .child(div().min_w_0().child(setting_text(id, help)))
                             .when(cut.is_some(), |d| {
                                 d.child(
                                     focusable_flat(div().id(("setting-more", more)))
@@ -3478,10 +3563,13 @@ impl Workspace {
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::WARN))
                                 .child(icon("lock", 12.0, color::WARN))
-                                .child(div().flex_1().min_w_0().child(tr!(
-                                    "Locked by {origin}: {why}",
-                                    origin = policy.origin,
-                                    why = why
+                                .child(div().flex_1().min_w_0().child(setting_text(
+                                    id,
+                                    tr!(
+                                        "Locked by {origin}: {why}",
+                                        origin = policy.origin,
+                                        why = why
+                                    ),
                                 ))),
                         )
                     }),
@@ -3645,11 +3733,14 @@ impl Workspace {
                 .max_w_full()
                 .font_family(theme::MONO_FONT)
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(if saved.is_empty() {
-                    tr!("Not set").to_string()
-                } else {
-                    saved
-                })
+                .child(setting_value(
+                    "vnc_viewer",
+                    if saved.is_empty() {
+                        tr!("Not set").to_string()
+                    } else {
+                        saved
+                    },
+                ))
                 .into_any_element();
         }
         let typed = self
@@ -3686,7 +3777,7 @@ impl Workspace {
                     div()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::ERROR))
-                        .child(e),
+                        .child(setting_value("vnc_viewer", e)),
                 )
             })
             .into_any_element()
@@ -3728,7 +3819,7 @@ impl Workspace {
                     div()
                         .text_size(px(size::CAPTION))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(tr!("Open a saved session once to choose it here. Until then \u{201c}+\u{201d} opens Connect\u{2026}.")),
+                        .child(setting_value("plus_opens", tr!("Open a saved session once to choose it here. Until then \u{201c}+\u{201d} opens Connect\u{2026}."))),
                 );
             } else {
                 let names: Vec<gpui::SharedString> = ids
@@ -3973,7 +4064,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 83] = [
+const SETTING_RESET_IDS: [&str; 84] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4007,6 +4098,7 @@ const SETTING_RESET_IDS: [&str; 83] = [
     "reset-prod-right-paste",
     "reset-ctrl-page-tabs",
     "reset-alt-digit-tabs",
+    "reset-shift-arrows",
     "reset-confirm-close",
     "reset-ctrl-c-copies",
     "reset-ctrl-v-pastes",
@@ -4092,6 +4184,7 @@ fn vnc_client_row(
 
 #[cfg(test)]
 mod tests {
+    use super::super::hosts_ui_tests::{in_profile, open};
     use super::*;
 
     #[test]
@@ -4383,5 +4476,51 @@ mod tests {
         assert!(hits("usb").contains(&"data_location"));
         assert!(hits("password").contains(&"saved_passwords"));
         assert!(hits("keychain").contains(&"saved_passwords"));
+    }
+
+    #[test]
+    fn texts_of_the_page_can_be_selected_and_copied() {
+        in_profile("workspace::settings_page::tests::selected_child");
+    }
+
+    /// An explanation, a value that is only shown, a line of the terminal's rows and the labels' card. What the
+    /// order of a longer selection rests on: the settings' rows go on from section to section.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by texts_of_the_page_can_be_selected_and_copied"]
+    fn selected_child(cx: &mut gpui::TestAppContext) {
+        use crate::select_text::testing::mark_and_copy;
+        let (ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(1300.0), px(9000.0)));
+        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        let data = crate::about::data_location();
+        let help = SETTINGS[0].help.t();
+        let texts = [
+            ("theme", help.as_ref()),
+            ("data_location", data.as_str()),
+            (
+                "terminal_font",
+                "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them.",
+            ),
+            (
+                "environment_labels",
+                "No labels of your own yet. Add DEV, QA, DR, a customer name\u{2026}",
+            ),
+        ];
+        for (id, text) in texts {
+            let def = SETTINGS.iter().find(|d| d.id == id).expect(id);
+            ws.update(cx, |ws, cx| ws.show_settings_section(def.section, cx));
+            assert_eq!(mark_and_copy(text, cx), text);
+        }
+        let rows: Vec<usize> = ["theme", "log_folder", "data_location"]
+            .map(setting_text_row)
+            .to_vec();
+        assert!(rows.is_sorted(), "in the order of the page: {rows:?}");
+        for w in SECTIONS.windows(2) {
+            let last = SETTINGS
+                .iter()
+                .rfind(|d| d.section == w[0])
+                .expect("a setting");
+            assert!(setting_text_row(last.id) + 1 < section_row(w[1]), "{w:?}");
+        }
     }
 }

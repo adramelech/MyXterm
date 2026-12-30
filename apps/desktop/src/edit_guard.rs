@@ -768,11 +768,14 @@ impl Workspace {
                 .max_w_full()
                 .font_family(theme::MONO_FONT)
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(if saved.is_empty() {
-                    tr!("Your Downloads folder").to_string()
-                } else {
-                    saved
-                })
+                .child(super::settings_page::setting_value(
+                    "download_folder",
+                    if saved.is_empty() {
+                        tr!("Your Downloads folder").to_string()
+                    } else {
+                        saved
+                    },
+                ))
                 .into_any_element();
         }
         let typed = self
@@ -833,7 +836,7 @@ impl Workspace {
                     div()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::ERROR))
-                        .child(e),
+                        .child(super::settings_page::setting_value("download_folder", e)),
                 )
             })
             .into_any_element()
@@ -899,7 +902,10 @@ impl Workspace {
                         .pt_1()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(tr!("Another editor for these file types:")),
+                        .child(super::settings_page::setting_value(
+                            "files_edit_with",
+                            tr!("Another editor for these file types:"),
+                        )),
                 )
             })
             .children(rules)

@@ -51,7 +51,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "macOS 上的 MyXterm", "item": "https://myxterm.org/zh-cn/articles/myxterm-on-macos"}]}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 Mac 上设置 MyXterm：安装、首个会话、SSH、钥匙串和 Homebrew", "description": "如何安装和设置 MyXterm，一款适用于 Mac 的免费 SSH 和 SFTP 客户端：Homebrew 或经过公证的 .dmg、首次运行、~/.ssh/config、钥匙串、已知限制。", "datePublished": "2026-12-06", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/myxterm-on-macos", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 经过 Apple 公证了吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。自 2026年12月3日起的构建已用 Developer ID 签名并经公证，因此 macOS 只会询问一次是否打开从互联网下载的应用。"}}, {"@type": "Question", "name": "可以用 Homebrew 安装 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以：brew install --cask adramelech/tap/myxterm，更新用 brew upgrade --cask myxterm。"}}, {"@type": "Question", "name": "MyXterm 会读取我的 ~/.ssh/config 吗？", "acceptedAnswer": {"@type": "Answer", "text": "会。使用默认的系统 OpenSSH 引擎时，你的配置、代理和密钥与在“终端”中一样可用，其中的主机会列在侧边栏中。"}}, {"@type": "Question", "name": "MyXterm 能在 Intel Mac 上运行吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，使用单独的安装包：选 x86_64（Intel），而不是 arm64（Apple 芯片）。它在 CI 中的 Intel Mac 上构建并启动，但目前还没有人手动试过：请反馈哪些可用、哪些不可用。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 经过 Apple 公证了吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。自 2026年12月3日起的构建已用 Developer ID 签名并经公证，因此 macOS 只会询问一次是否打开从互联网下载的应用。"}}, {"@type": "Question", "name": "可以用 Homebrew 安装 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以：brew install --cask myxterm，更新用 brew upgrade --cask myxterm。"}}, {"@type": "Question", "name": "MyXterm 会读取我的 ~/.ssh/config 吗？", "acceptedAnswer": {"@type": "Answer", "text": "会。使用默认的系统 OpenSSH 引擎时，你的配置、代理和密钥与在“终端”中一样可用，其中的主机会列在侧边栏中。"}}, {"@type": "Question", "name": "MyXterm 能在 Intel Mac 上运行吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，使用单独的安装包：选 x86_64（Intel），而不是 arm64（Apple 芯片）。它在 CI 中的 Intel Mac 上构建并启动，但目前还没有人手动试过：请反馈哪些可用、哪些不可用。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -85,7 +85,7 @@
       <h1>在 Mac 上设置 MyXterm：安装、首个会话、SSH、钥匙串和 Homebrew</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-06">2026-12-06</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答。</strong>MyXterm 是一款免费开源的 SSH 客户端，带标签页和 SFTP 浏览器，适用于 Apple 芯片或 Intel 的 Mac，两种架构各有单独的安装包。可从 <code>.dmg</code> 安装，也可用 <code>brew install --cask adramelech/tap/myxterm</code> 安装。应用已用 Developer ID 签名并经 Apple 公证，所以 Gatekeeper 只会询问一次是否打开。SSH 默认使用系统的 OpenSSH、<code>~/.ssh/config</code> 和 SSH 代理，密码保存到“登录”钥匙串，快捷键使用 <kbd>⌘</kbd>，远程桌面在标签页中打开。已于2026年12月27日按 1.0.0 版更新。</p>
+        <p data-i18n="fact"><strong>简短回答。</strong>MyXterm 是一款免费开源的 SSH 客户端，带标签页和 SFTP 浏览器，适用于 Apple 芯片或 Intel 的 Mac，两种架构各有单独的安装包。可从 <code>.dmg</code> 安装，也可用 <code>brew install --cask myxterm</code> 安装。应用已用 Developer ID 签名并经 Apple 公证，所以 Gatekeeper 只会询问一次是否打开。SSH 默认使用系统的 OpenSSH、<code>~/.ssh/config</code> 和 SSH 代理，密码保存到“登录”钥匙串，快捷键使用 <kbd>⌘</kbd>，远程桌面在标签页中打开。已于2026年12月27日按 1.0.0 版更新。</p>
       </div>
 
       <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#requirements">你需要什么</a></li><li><a href="#install">安装方式</a></li><li><a href="#first-run">首次运行</a></li><li><a href="#ssh">SSH 与 ~/.ssh/config</a></li><li><a href="#keychain">钥匙串</a></li><li><a href="#keyboard">快捷键</a></li><li><a href="#rdp">远程桌面</a></li><li><a href="#serial">串口</a></li><li><a href="#data">数据</a></li><li><a href="#limits">已知限制</a></li><li><a href="#feedback">反馈</a></li><li><a href="#related">相关内容</a></li><li><a href="#faq">常见问题</a></li></ul></nav>
@@ -101,7 +101,7 @@
       <h3>.dmg</h3>
       <p data-i18n="fact">从 <a href="/zh-cn/download-macos">Mac 下载页面</a>下载 <code>.dmg</code>，用 <code>shasum -a 256</code> 对照页面上显示的值进行校验，双击打开后把 MyXterm 拖到“应用程序”中。<code>.zip</code> 里是同一个应用，供脚本化安装使用。</p>
       <h3>Homebrew</h3>
-      <pre><code>brew install --cask adramelech/tap/myxterm</code></pre>
+      <pre><code>brew install --cask myxterm</code></pre>
       <p data-i18n="fact">这会安装最新的稳定版；<code>brew upgrade --cask myxterm</code> 用于更新。测试人员可以用 <code>brew install --cask adramelech/tap/myxterm@rc</code> 安装候选版本。这些 cask 由 GitHub 上的发行版制作，绝不来自每次提交产生的预览版构建。</p>
 
       <h2 id="first-run">首次运行：Gatekeeper 与经公证的应用</h2>
@@ -163,7 +163,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-2">
         <h3 id="faq-mac-2">可以用 Homebrew 安装 MyXterm 吗？</h3>
-        <p>可以：<code>brew install --cask adramelech/tap/myxterm</code>，更新用 <code>brew upgrade --cask myxterm</code>。</p>
+        <p>可以：<code>brew install --cask myxterm</code>，更新用 <code>brew upgrade --cask myxterm</code>。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-3">
         <h3 id="faq-mac-3">MyXterm 会读取我的 ~/.ssh/config 吗？</h3>

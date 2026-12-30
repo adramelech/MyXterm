@@ -352,6 +352,9 @@ pub struct Settings {
     /// up to a limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transfers_height: Option<u16>,
+    /// The same for the Commander.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commander_transfers_height: Option<u16>,
     /// The saved workspace that opens at start, instead of the last session's tabs (discussion #464). Its id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_workspace: Option<String>,
@@ -447,6 +450,9 @@ pub struct Settings {
     /// the program (ESC 1 … ESC 9).
     #[serde(default = "yes")]
     pub alt_digits_switch_tabs: bool,
+    /// "Shift+arrow keys switch tabs and scroll" (SESS-126). Off by default: some programs use these keys.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub shift_arrows: bool,
     /// "Confirm closing live sessions" (TERM-105, issue #227). On by default. Off: a tab or split pane whose live
     /// sessions are all non-PROD closes without the close sheet. PROD sessions, a running Run on hosts and quitting
     /// still ask (UI_SPEC §5).
@@ -878,6 +884,7 @@ impl Default for Settings {
             sidebar_width: None,
             files_width: None,
             transfers_height: None,
+            commander_transfers_height: None,
             start_workspace: None,
             history_panel: false,
             history_panel_height: None,
@@ -909,6 +916,7 @@ impl Default for Settings {
             prod_right_paste: false,
             ctrl_page_switches_tabs: true,
             alt_digits_switch_tabs: true,
+            shift_arrows: false,
             confirm_close_live: true,
             click_goes_to_tab: true,
             ctrl_c_copies: false,

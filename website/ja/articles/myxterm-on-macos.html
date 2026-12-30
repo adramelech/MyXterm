@@ -51,7 +51,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://myxterm.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://myxterm.org/ja/articles/"}, {"@type": "ListItem", "position": 3, "name": "macOS 版 MyXterm", "item": "https://myxterm.org/ja/articles/myxterm-on-macos"}]}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Mac 版 MyXterm の設定: インストール、初回セッション、SSH、キーチェーン、Homebrew", "description": "Mac 用無料 SSH・SFTP クライアント MyXterm のインストールとセットアップ：Homebrew または公証済み .dmg、初回起動、~/.ssh/config、キーチェーン、既知の制限。", "datePublished": "2026-12-06", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ja/"}, "mainEntityOfPage": "https://myxterm.org/ja/articles/myxterm-on-macos", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm は Apple の公証を受けていますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。2026年12月3日 以降のビルドは Developer ID で署名されて公証されているため、macOS はインターネットからダウンロードしたアプリを開くかどうかを 1 度だけ尋ねます。"}}, {"@type": "Question", "name": "MyXterm を Homebrew でインストールできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。brew install --cask adramelech/tap/myxterm でインストールし、brew upgrade --cask myxterm で更新できます。"}}, {"@type": "Question", "name": "MyXterm は自分の ~/.ssh/config を読み込みますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。既定のシステム OpenSSH エンジンでは、設定、エージェント、鍵がターミナルと同様に動作し、設定内のホストがサイドバーに表示されます。"}}, {"@type": "Question", "name": "MyXterm は Intel Mac で動作しますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。専用パッケージがあるため arm64 (Apple silicon) ではなく x86_64 (Intel) を選択してください。CI の Intel Mac でビルドと起動を行っていますが、まだ誰も手動で検証していません。動作した機能、動作しなかった機能をぜひ報告してください。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm は Apple の公証を受けていますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。2026年12月3日 以降のビルドは Developer ID で署名されて公証されているため、macOS はインターネットからダウンロードしたアプリを開くかどうかを 1 度だけ尋ねます。"}}, {"@type": "Question", "name": "MyXterm を Homebrew でインストールできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。brew install --cask myxterm でインストールし、brew upgrade --cask myxterm で更新できます。"}}, {"@type": "Question", "name": "MyXterm は自分の ~/.ssh/config を読み込みますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。既定のシステム OpenSSH エンジンでは、設定、エージェント、鍵がターミナルと同様に動作し、設定内のホストがサイドバーに表示されます。"}}, {"@type": "Question", "name": "MyXterm は Intel Mac で動作しますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。専用パッケージがあるため arm64 (Apple silicon) ではなく x86_64 (Intel) を選択してください。CI の Intel Mac でビルドと起動を行っていますが、まだ誰も手動で検証していません。動作した機能、動作しなかった機能をぜひ報告してください。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "このブラウザーでは Google Analytics がオンです。", "analytics_off": "オプトアウト済みです。このブラウザーでは Google Analytics がオフです。", "analytics_gpc": "ブラウザーが Global Privacy Control を送信しているため、Google Analytics はオフです。", "analytics_opt_out": "アクセス解析をオプトアウト", "analytics_opt_in": "アクセス解析を再度有効にする"}</script>
 </head>
 <body>
@@ -86,7 +86,7 @@
       <h1>Mac 版 MyXterm の設定: インストール、初回セッション、SSH、キーチェーン、Homebrew</h1>
       <p class="guide-meta">Pavel Stegnii 著・公開日 <time datetime="2026-12-06">2026/12/06</time>・<a href="/ja/articles/">すべての記事</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>結論。</strong>MyXterm は Apple silicon または Intel 搭載の Mac 向けの、タブと SFTP ブラウザーを備えた無料・オープンソースの SSH クライアントです。アーキテクチャごとにパッケージがあります。<code>.dmg</code> または <code>brew install --cask adramelech/tap/myxterm</code> でインストールします。Developer ID による署名と Apple の公証があるため、Gatekeeper は開くかどうかを 1 度だけ確認します。SSH は既定でシステムの OpenSSH、<code>~/.ssh/config</code>、エージェントを使い、パスワードはログインキーチェーンに保管されます。ショートカットには <kbd>⌘</kbd> を使い、リモートデスクトップはタブ内に開きます。2026年12月27日、バージョン 1.0.0 に合わせて更新しました。</p>
+        <p data-i18n="fact"><strong>結論。</strong>MyXterm は Apple silicon または Intel 搭載の Mac 向けの、タブと SFTP ブラウザーを備えた無料・オープンソースの SSH クライアントです。アーキテクチャごとにパッケージがあります。<code>.dmg</code> または <code>brew install --cask myxterm</code> でインストールします。Developer ID による署名と Apple の公証があるため、Gatekeeper は開くかどうかを 1 度だけ確認します。SSH は既定でシステムの OpenSSH、<code>~/.ssh/config</code>、エージェントを使い、パスワードはログインキーチェーンに保管されます。ショートカットには <kbd>⌘</kbd> を使い、リモートデスクトップはタブ内に開きます。2026年12月27日、バージョン 1.0.0 に合わせて更新しました。</p>
       </div>
 
       <nav class="on-this-page" aria-label="このページの目次"><strong>このページの目次</strong><ul><li><a href="#requirements">必要なもの</a></li><li><a href="#install">インストール方法</a></li><li><a href="#first-run">初回起動</a></li><li><a href="#ssh">SSH と ~/.ssh/config</a></li><li><a href="#keychain">キーチェーン</a></li><li><a href="#keyboard">ショートカット</a></li><li><a href="#rdp">リモートデスクトップ</a></li><li><a href="#serial">シリアル</a></li><li><a href="#data">データ</a></li><li><a href="#limits">既知の制限事項</a></li><li><a href="#feedback">フィードバック</a></li><li><a href="#related">関連情報</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
@@ -102,7 +102,7 @@
       <h3>.dmg ファイル</h3>
       <p data-i18n="fact"><a href="/ja/download-macos">Mac ダウンロードページ</a> から <code>.dmg</code> をダウンロードし、表示された値に対して <code>shasum -a 256</code> で確認し、ダブルクリックして MyXterm を Applications へドラッグしてください。<code>.zip</code> には同じアプリが入り、スクリプトによるインストールに使えます。</p>
       <h3>Homebrew</h3>
-      <pre><code>brew install --cask adramelech/tap/myxterm</code></pre>
+      <pre><code>brew install --cask myxterm</code></pre>
       <p data-i18n="fact">この方法では最新安定版がインストールされ、<code>brew upgrade --cask myxterm</code> で更新できます。テスターは <code>brew install --cask adramelech/tap/myxterm@rc</code> でリリース候補版をインストールできます。Cask は GitHub のリリースから作成し、コミット単位のプレビュービルドからは作成しません。</p>
 
       <h2 id="first-run">初回起動: Gatekeeper と公証済みアプリ</h2>
@@ -164,7 +164,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-2">
         <h3 id="faq-mac-2">MyXterm を Homebrew でインストールできますか？</h3>
-        <p>はい。<code>brew install --cask adramelech/tap/myxterm</code> でインストールし、<code>brew upgrade --cask myxterm</code> で更新できます。</p>
+        <p>はい。<code>brew install --cask myxterm</code> でインストールし、<code>brew upgrade --cask myxterm</code> で更新できます。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-3">
         <h3 id="faq-mac-3">MyXterm は自分の ~/.ssh/config を読み込みますか？</h3>

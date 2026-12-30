@@ -453,7 +453,7 @@ def build_llms():
 
 # The install commands of the package managers, as the download pages and README.md give them.
 INSTALL = [
-    ("macOS, Homebrew", "brew install --cask adramelech/tap/myxterm"),
+    ("macOS, Homebrew", "brew install --cask myxterm"),
     ("Windows, Microsoft Store", "https://apps.microsoft.com/detail/9P17PJMVCL8P"),
     ("Windows, Scoop", "scoop bucket add myxterm https://github.com/adramelech/scoop-bucket && scoop install myxterm/myxterm"),
     ("Windows, Chocolatey", "choco install myxterm"),

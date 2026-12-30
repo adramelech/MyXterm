@@ -126,7 +126,7 @@ Every remote pane has a strip with user, host and environment that can't be hidd
 With Homebrew, on Apple silicon and Intel:
 
 ```
-brew install --cask adramelech/tap/myxterm
+brew install --cask myxterm
 ```
 
 Or the [.dmg](https://myxterm.org/download-macos), signed and notarized.
@@ -623,8 +623,8 @@ Counted from `features.toml` each time the site is built. “Partial” means it
 |---|---|---|---|---|---|---|
 | P0 | 98 | 14 | 3 | 76 | 5 | 0 |
 | P1 | 118 | 37 | 5 | 47 | 29 | 0 |
-| P2 | 84 | 47 | 5 | 18 | 14 | 0 |
-| All | 300 | 98 | 13 | 141 | 48 | 0 |
+| P2 | 85 | 47 | 5 | 18 | 15 | 0 |
+| All | 301 | 98 | 13 | 141 | 49 | 0 |
 
 Regression requirements and defects (`bugs.toml`) are counted in [docs/PROJECT_STATUS.md](https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md).
 
@@ -2689,7 +2689,7 @@ Show the files of the newest preview build
 
 Checking GitHub Releases…
 
-**Homebrew (macOS):** `brew install --cask adramelech/tap/myxterm`. Testers can install release candidates of later versions with `brew install --cask adramelech/tap/myxterm@rc`. The casks are made from `v*` releases only, never from preview builds ([details](https://myxterm.org/download-macos#formats)).
+**Homebrew (macOS):** `brew install --cask myxterm`. Testers can install release candidates of later versions with `brew install --cask adramelech/tap/myxterm@rc`. The casks are made from `v*` releases only, never from preview builds ([details](https://myxterm.org/download-macos#formats)).
 
 ### Build from source
 
@@ -2939,7 +2939,7 @@ MyXterm on a Mac with Apple silicon. The hosts are invented; the Remote Desktop 
 
 The release workflow builds both for each processor: `arm64` for Apple silicon, `x86_64` for Intel. Each package holds only its own architecture, and an installed copy updates itself only with the package for its own architecture.
 
-**Homebrew:** `brew install --cask adramelech/tap/myxterm` installs the newest stable release; update it with `brew upgrade --cask myxterm`. Testers can install release candidates of later versions with `brew install --cask adramelech/tap/myxterm@rc`. The casks are made from `v*` releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg. From the first release with an Intel package, the cask installs the package for your Mac's processor.
+**Homebrew:** `brew install --cask myxterm` installs the newest stable release; update it with `brew upgrade --cask myxterm`. Testers can install release candidates of later versions with `brew install --cask adramelech/tap/myxterm@rc`. The casks are made from `v*` releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg. From the first release with an Intel package, the cask installs the package for your Mac's processor.
 
 ### Install
 
@@ -6276,13 +6276,13 @@ and compare the hash with the line in `SHA256SUMS`. Be clear about what this pro
 
 ### Homebrew
 
-Many Mac users would rather install with Homebrew. The project's tap has a cask that installs the stable release on Apple silicon Macs:
+Many Mac users would rather install with Homebrew. MyXterm is in the official Homebrew cask repository, for Apple silicon and Intel Macs:
 
 ```
-brew install --cask adramelech/tap/myxterm
+brew install --cask myxterm
 ```
 
-Homebrew checks the download against the SHA-256 written in the cask, and macOS still checks the signature and notarization of the app as described above. The cask can lag a little behind the newest release on GitHub; `brew info --cask adramelech/tap/myxterm` shows the version it installs. Testers can install release candidates of later versions with `brew install --cask adramelech/tap/myxterm@rc`.
+Homebrew checks the download against the SHA-256 written in the cask, and macOS still checks the signature and notarization of the app as described above. The cask can lag a little behind the newest release on GitHub; `brew info --cask myxterm` shows the version it installs. Testers can install release candidates of later versions with `brew install --cask adramelech/tap/myxterm@rc`.
 
 ### What the app sends
 
@@ -6310,7 +6310,7 @@ Yes. MyXterm has been available in the [Microsoft Store](https://apps.microsoft.
 
 #### Can I install MyXterm with Homebrew?
 
-Yes, on Apple silicon Macs: brew install --cask adramelech/tap/myxterm installs the stable release. The cask can lag a little behind the newest release on GitHub. Testers can install release candidates of later versions with brew install --cask adramelech/tap/myxterm@rc.
+Yes, on Apple silicon and Intel Macs: brew install --cask myxterm installs the stable release. The cask can lag a little behind the newest release on GitHub. Testers can install release candidates of later versions with brew install --cask adramelech/tap/myxterm@rc.
 
 #### Does MyXterm collect any data?
 
@@ -8496,7 +8496,7 @@ URL: https://myxterm.org/articles/myxterm-on-macos · Last updated: 2026-12-27
 
 By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/articles/)
 
-**Short answer.** MyXterm is a free, open-source SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the `.dmg` or with `brew install --cask adramelech/tap/myxterm`. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, `~/.ssh/config` and agent by default, passwords go to your login keychain, shortcuts use `⌘`, and Remote Desktop opens in a tab. Updated for version 1.0.0 on 27 December 2026.
+**Short answer.** MyXterm is a free, open-source SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the `.dmg` or with `brew install --cask myxterm`. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, `~/.ssh/config` and agent by default, passwords go to your login keychain, shortcuts use `⌘`, and Remote Desktop opens in a tab. Updated for version 1.0.0 on 27 December 2026.
 
 ### System requirements for the Mac
 
@@ -8513,7 +8513,7 @@ Download the `.dmg` from the [Mac download page](https://myxterm.org/download-ma
 #### Homebrew
 
 ```
-brew install --cask adramelech/tap/myxterm
+brew install --cask myxterm
 ```
 
 This installs the newest stable release; `brew upgrade --cask myxterm` updates it. Testers can install release candidates with `brew install --cask adramelech/tap/myxterm@rc`. The casks are made from releases on GitHub, never from per-commit preview builds.
@@ -8580,7 +8580,7 @@ Yes. Builds from 3 December 2026 on are signed with a Developer ID and notarized
 
 #### Can I install MyXterm with Homebrew?
 
-Yes: `brew install --cask adramelech/tap/myxterm`, and `brew upgrade --cask myxterm` to update.
+Yes: `brew install --cask myxterm`, and `brew upgrade --cask myxterm` to update.
 
 #### Does MyXterm read my ~/.ssh/config?
 

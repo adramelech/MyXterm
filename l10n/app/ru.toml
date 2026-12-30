@@ -8381,6 +8381,11 @@ src = "Drag to resize · double-click for the default height"
 tgt = "Тяните, чтобы изменить высоту · двойной щелчок вернёт обычную"
 draft = "machine"
 
+[msg.42d511d9bb88783f]
+src = "Shift+arrow keys switch tabs and scroll"
+tgt = "Shift+стрелки переключают вкладки и прокручивают терминал"
+draft = "machine"
+
 [msg.42d66aa02e45b39a]
 ctx = "transfers"
 src = "Show"
@@ -14143,6 +14148,11 @@ draft = "machine"
 [msg.7095b18c7afeff4a]
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
 tgt = "Её система получит просьбу выключиться; все, кто на ней работает, потеряют соединение."
+draft = "machine"
+
+[msg.70a031c700ccb921]
+src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
+tgt = "Как в Xshell: Shift+Влево и Shift+Вправо переходят на предыдущую и следующую вкладку, Shift+Вверх и Shift+Вниз прокручивают терминал на строку. Если выключено, клавиши получает программа в терминале (vim, mc, tmux). В текстовых полях они в любом случае выделяют текст."
 draft = "machine"
 
 [msg.70a044a4414ce900]
@@ -25219,6 +25229,12 @@ src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separa
 tgt = "В Proxmox: Датацентр > Разрешения > API-токены. Оставьте Privilege Separation включённым, не берите root@pam и дайте токену только то, что нужно здесь: роль PVEAuditor, чтобы смотреть, и отдельную роль с VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt, чтобы запускать и останавливать. Для экранов ещё VM.Console."
 draft = "machine"
 
+[msg.c7c5ffd54f2467b7]
+ctx = "text menu"
+src = "Copy all"
+tgt = "Копировать всё"
+draft = "machine"
+
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Терминал и файлы по SSH."
@@ -29023,6 +29039,12 @@ draft = "machine"
 ctx = "network tools"
 src = "Choose…"
 tgt = "Выбрать…"
+draft = "machine"
+
+[msg.e4b216a16dbfb489]
+ctx = "setting search words"
+src = "arrow keys, cursor keys, tabs, next tab, previous tab, scroll, line, xshell, shortcut, keyboard"
+tgt = "стрелки, клавиши со стрелками, клавиши курсора, вкладки, следующая вкладка, предыдущая вкладка, прокрутка, строка, xshell, сочетание клавиш, клавиатура, arrow keys, scroll"
 draft = "machine"
 
 [msg.e4b96adaa6fa7ca2]

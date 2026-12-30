@@ -289,12 +289,14 @@ impl Parser<'_> {
         }
         let field = |i: usize| decode_escapes(fields.get(i).map_or("", |f| f.trim()));
 
-        let host = field(1);
+        let user_field = field(3);
+        let (host, user) = match login_in_host(field(1), optional_user(&user_field)) {
+            Ok(split) => split,
+            Err(why) => return self.skip(key, "SSH", format!("host {why}")),
+        };
         if let Err(why) = check_host(&host) {
             return self.skip(key, "SSH", format!("host {why}"));
         }
-        let user = optional_user(&field(3));
-        let user_field = field(3);
         let credential = credential_name(&user_field).filter(|c| !c.is_empty());
         if let Some(u) = &user
             && let Err(why) = check_user(u)
@@ -723,6 +725,27 @@ fn check_host(host: &str) -> Result<(), &'static str> {
     } else {
         Ok(())
     }
+}
+
+/// MobaXterm takes `user@host` in the host field of an SSH bookmark (issue #538): such a login becomes the user name.
+/// Nothing is guessed: two different users, or more than one `@`, leave the bookmark out.
+fn login_in_host(
+    host: String,
+    user: Option<String>,
+) -> Result<(String, Option<String>), &'static str> {
+    let Some((login, rest)) = host.split_once('@') else {
+        return Ok((host, user));
+    };
+    if rest.contains('@') {
+        return Err("contains more than one '@'");
+    }
+    if login.trim().is_empty() {
+        return Err("has no user name before the '@'");
+    }
+    if user.is_some_and(|u| u != login) {
+        return Err("names another user than the user name field");
+    }
+    Ok((rest.to_string(), Some(login.to_string())))
 }
 
 /// Whether an SSH or RDP session may have this user name.
@@ -1216,13 +1239,53 @@ mod tests {
         assert!(reason_for(&imp, "plain").contains("not a MobaXterm session line"));
     }
 
+    /// Issue #538: the login may stand in the host field.
+    #[test]
+    fn a_login_in_the_host_field_becomes_the_user() {
+        let text = "[Bookmarks_1]\n\
+            SubRep=SSH\n\
+            ImgNum=41\n\
+            Inline=#109#0%alice@192.0.2.10%2222%%0%0%0\n\
+            Separate=#109#0%192.0.2.11%2222%alice%0%0%0\n\
+            Default=#109#0%alice@192.0.2.12%22%<default>%0%0%0\n\
+            Same=#109#0%alice@192.0.2.13%22%alice%0%0%0\n\
+            Other=#109#0%alice@192.0.2.14%22%bob%0%0%0\n\
+            Stored=#109#0%alice@192.0.2.15%22%[lab]%0%0%0\n\
+            Two=#109#0%alice@corp@192.0.2.16%22%%0%0%0\n\
+            NoUser=#109#0%@192.0.2.17%22%%0%0%0\n\
+            NoHost=#109#0%alice@%22%%0%0%0\n\
+            Option=#109#0%-oProxyCommand=calc@192.0.2.18%22%%0%0%0\n\
+            OptionHost=#109#0%alice@-oProxyCommand=calc%22%%0%0%0\n";
+        let imp = parse(text);
+        let got: Vec<_> = (imp.entries.iter())
+            .map(|e| (e.name.as_str(), e.host.as_str(), e.user.as_deref(), e.port))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("Inline", "192.0.2.10", Some("alice"), Some(2222)),
+                ("Separate", "192.0.2.11", Some("alice"), Some(2222)),
+                ("Default", "192.0.2.12", Some("alice"), Some(22)),
+                ("Same", "192.0.2.13", Some("alice"), Some(22)),
+            ]
+        );
+        assert!(imp.entries.iter().all(|e| e.folder == ["SSH"]));
+        assert!(reason_for(&imp, "Other").contains("another user"));
+        assert!(reason_for(&imp, "Stored").contains("another user"));
+        assert!(reason_for(&imp, "Two").contains("more than one"));
+        assert!(reason_for(&imp, "NoUser").contains("no user name"));
+        assert!(reason_for(&imp, "NoHost").contains("empty"));
+        assert!(reason_for(&imp, "Option").contains("'-'"));
+        assert!(reason_for(&imp, "OptionHost").contains("'-'"));
+    }
+
     #[test]
     fn hostile_values_are_rejected() {
         let text = "[Bookmarks]\n\
             esc= #109#0%192.0.2.1\x1b[31m%22%ops\n\
             opt= #109#0%-oProxyCommand=calc%22%ops\n\
             optuser= #109#0%192.0.2.1%22%-oProxyCommand=calc\n\
-            at= #109#0%root@192.0.2.1%22%\n\
+            at= #109#0%root@evil@192.0.2.1%22%\n\
             spc= #109#0%192.0.2.1 -p 1%22%\n\
             ctluser= #109#0%192.0.2.1%22%op\x07s\n\
             ctl\x01name= #109#0%192.0.2.1%22%ops\n";

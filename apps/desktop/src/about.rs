@@ -1,6 +1,7 @@
 //! About tab (DES-002 §9): program information and the developer credit. Zero network calls;
 //! links open in the system browser only on an explicit click.
 
+use crate::select_text::page_text;
 use crate::theme::{c, color, size};
 use gpui::{ClipboardItem, Context, FontWeight, Role, Window, div, img, prelude::*, px};
 use myxterm_l10n::tr;
@@ -172,6 +173,7 @@ impl AboutView {
 }
 
 /// One row of the details card: label column, value, hairline below (DES-007 page conventions).
+#[track_caller]
 fn row(label: &'static str, value: impl IntoElement, last: bool) -> impl IntoElement {
     div()
         .min_h(px(40.0))
@@ -186,17 +188,22 @@ fn row(label: &'static str, value: impl IntoElement, last: bool) -> impl IntoEle
                 .w(px(120.0))
                 .flex_none()
                 .text_color(c(color::TEXT_TERTIARY))
-                .child(label),
+                .child(page_text(PAGE, label)),
         )
         .child(div().flex_1().min_w_0().child(value))
 }
 
 const ISSUES: &str = "https://github.com/adramelech/MyXterm/issues";
 
+/// All texts of the page belong together; the card's rows come after what is above them in the source.
+const PAGE: &str = "about";
+
+#[track_caller]
 fn link(id: &'static str, text: &'static str, url: &'static str) -> impl IntoElement {
     crate::workspace::focusable_flat(div().id(id))
         .px(px(4.0))
         .mx(px(-4.0))
+        .debug_selector(move || id.into())
         .rounded(px(size::R_SM))
         .text_color(c(color::ACCENT))
         .cursor_pointer()
@@ -205,8 +212,13 @@ fn link(id: &'static str, text: &'static str, url: &'static str) -> impl IntoEle
             crate::offline::own_link_tip(url),
             &[],
         ))
-        .on_click(move |_, _, cx| crate::offline::open_own(url, cx))
-        .child(text)
+        .on_click(move |_, _, cx| {
+            // A drag over it selects.
+            if !crate::select_text::in_use(PAGE, cx) {
+                crate::offline::open_own(url, cx)
+            }
+        })
+        .child(page_text(PAGE, text).link())
 }
 
 impl Render for AboutView {
@@ -263,7 +275,7 @@ impl Render for AboutView {
                                                 div()
                                                     .text_size(px(24.0))
                                                     .font_weight(FontWeight::SEMIBOLD)
-                                                    .child(NAME),
+                                                    .child(page_text(PAGE, NAME)),
                                             )
                                             .child(crate::workspace::plate(
                                                 format!("v{}", version()),
@@ -274,7 +286,7 @@ impl Render for AboutView {
                                     .child(
                                         div()
                                             .text_color(c(color::TEXT_SECONDARY))
-                                            .child(tr!("Remote infrastructure workstation for macOS, Windows and Linux")),
+                                            .child(page_text(PAGE, tr!("Remote infrastructure workstation for macOS, Windows and Linux"))),
                                     ),
                             ),
                     )
@@ -291,7 +303,7 @@ impl Render for AboutView {
                             .text_color(c(color::OK))
                             .font_weight(FontWeight::MEDIUM)
                             .child(crate::assets::icon("check", 16.0, color::OK))
-                            .child(statement()),
+                            .child(page_text(PAGE, statement())),
                     )
                     // The App Store edition: what it is, and the page that compares the two.
                     .when(crate::edition::STORE, |d| {
@@ -303,7 +315,7 @@ impl Render for AboutView {
                                 .items_start()
                                 .gap_2()
                                 .text_color(c(color::TEXT_SECONDARY))
-                                .child(crate::edition::about())
+                                .child(page_text(PAGE, crate::edition::about()))
                                 .children(crate::edition::COMPARE.map(|url| {
                                     link("about-compare", crate::edition::compare(), url)
                                 }))
@@ -324,15 +336,14 @@ impl Render for AboutView {
                             .shadow(crate::theme::elevation(1))
                             .flex()
                             .flex_col()
-                            .child(row(
-                                tr!(ctx = "about row", "Version"),
+                            .child(row(tr!(ctx = "about row", "Version"),
                                 div()
                                     .font_family(crate::theme::MONO_FONT)
-                                    .child(format!("{} ({})", version(), commit())),
+                                    .debug_selector(|| "about-version".into())
+                                    .child(page_text(PAGE, format!("{} ({})", version(), commit()))),
                                 false,
                             ))
-                            .child(row(
-                                tr!(ctx = "about row", "Data"),
+                            .child(row(tr!(ctx = "about row", "Data"),
                                 div()
                                     .flex()
                                     .flex_col()
@@ -342,7 +353,7 @@ impl Render for AboutView {
                                             .flex()
                                             .items_center()
                                             .gap_2()
-                                            .child(install_kind_label())
+                                            .child(page_text(PAGE, install_kind_label()))
                                             .when(myxterm_paths::is_portable(), |d| {
                                                 d.child(crate::workspace::plate(
                                                     "PORTABLE".into(),
@@ -360,14 +371,14 @@ impl Render for AboutView {
                                             .font_family(crate::theme::MONO_FONT)
                                             .text_size(px(size::UI_SECONDARY))
                                             .text_color(c(color::TEXT_SECONDARY))
-                                            .child(data_location()),
+                                            .child(page_text(PAGE, data_location())),
                                     )
                                     .when_some(myxterm_paths::layout().read_only(), |d, why| {
                                         d.child(
                                             div()
                                                 .text_size(px(size::UI_SECONDARY))
                                                 .text_color(c(color::WARN))
-                                                .child(why.to_string()),
+                                                .child(page_text(PAGE, why.to_string())),
                                         )
                                     })
                                     .when_some(myxterm_paths::layout().portable_note(), |d, note| {
@@ -375,23 +386,22 @@ impl Render for AboutView {
                                             div()
                                                 .text_size(px(size::UI_SECONDARY))
                                                 .text_color(c(portable_note_color()))
-                                                .child(note.to_string()),
+                                                .child(page_text(PAGE, note.to_string())),
                                         )
                                     }),
                                 false,
                             ))
-                            .child(row(
-                                tr!(ctx = "about row", "Updates"),
+                            .child(row(tr!(ctx = "about row", "Updates"),
                                 div()
                                     .text_color(c(color::TEXT_SECONDARY))
-                                    .child(updates_line()),
+                                    .child(page_text(PAGE, updates_line())),
                                 false,
                             ))
-                            .child(row(tr!(ctx = "about row", "Developed by"), div().font_weight(FontWeight::MEDIUM).child(DEVELOPER), false))
+                            .child(row(tr!(ctx = "about row", "Developed by"), div().font_weight(FontWeight::MEDIUM).child(page_text(PAGE, DEVELOPER)), false))
                             .child(row(tr!(ctx = "about row", "Contact"), link("about-mail", EMAIL, "mailto:p.s.adramelech@gmail.com"), false))
                             .child(row(tr!(ctx = "about row", "Website"), link("about-web", WEBSITE, WEBSITE), false))
                             .child(row(tr!(ctx = "about row", "Source code"), link("about-repo", REPOSITORY, REPOSITORY), false))
-                            .child(row(tr!(ctx = "about row", "License"), div().child(LICENSE), true)),
+                            .child(row(tr!(ctx = "about row", "License"), div().child(page_text(PAGE, LICENSE)), true)),
                     )
                     // Actions.
                     .child(
@@ -440,14 +450,14 @@ impl Render for AboutView {
                                 .font_family(crate::theme::MONO_FONT)
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::TEXT_TERTIARY))
-                                .child(version_info()),
+                                .child(page_text(PAGE, version_info())),
                         )
                     })
                     .child(
                         div()
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::TEXT_TERTIARY))
-                            .child(tr!("Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh).")),
+                            .child(page_text(PAGE, tr!("Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."))),
                     ),
             );
         // BUG-110: the scroll position and the scrollbar.
@@ -457,6 +467,101 @@ impl Render for AboutView {
 
 #[cfg(test)]
 mod tests {
+    /// Text on the page is marked with the mouse and copied, the version first of all; a link still opens by a click,
+    /// but not at the end of a drag over it.
+    #[gpui::test]
+    fn the_version_can_be_selected_and_copied(cx: &mut gpui::TestAppContext) {
+        use gpui::{Modifiers, MouseButton, point, px};
+        cx.update(crate::select_text::init);
+        let (_, cx) =
+            cx.add_window_view(|_, _| super::AboutView::new(gpui::WeakEntity::new_invalid()));
+        cx.simulate_resize(gpui::size(px(900.0), px(1000.0)));
+        cx.run_until_parked();
+        let drag = |what: &'static str, cx: &mut gpui::VisualTestContext| {
+            let b = cx.debug_bounds(what).expect(what);
+            let (from, to) = (b.left() + px(1.0), b.right() - px(1.0));
+            let none = Modifiers::none();
+            cx.simulate_mouse_down(point(from, b.center().y), MouseButton::Left, none);
+            cx.simulate_mouse_move(point(to, b.center().y), MouseButton::Left, none);
+            cx.simulate_mouse_up(point(to, b.center().y), MouseButton::Left, none);
+            cx.run_until_parked();
+        };
+        let copied = |cx: &mut gpui::VisualTestContext| {
+            cx.read_from_clipboard()
+                .and_then(|c| c.text())
+                .unwrap_or_default()
+        };
+        drag("about-version", cx);
+        assert_eq!(copied(cx), "", "marked only");
+        cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-c"));
+        let version = format!("{} ({})", super::version(), super::commit());
+        assert_eq!(copied(cx), version);
+        cx.update(|_, cx| crate::select_text::key_up(cx));
+        // Nobody starts exactly on the first letter, or stops on the last.
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string(String::new()));
+        let b = cx.debug_bounds("about-version").expect("version");
+        let none = Modifiers::none();
+        for (from, to) in [(-14.0, 30.0), (-3.0, 4.0)] {
+            let y = b.center().y;
+            let (from, to) = (b.left() + px(from), b.right() + px(to));
+            cx.simulate_mouse_down(point(from, y), MouseButton::Left, none);
+            cx.simulate_mouse_move(point(to, y), MouseButton::Left, none);
+            cx.simulate_mouse_up(point(to, y), MouseButton::Left, none);
+            cx.run_until_parked();
+            cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-c"));
+            cx.update(|_, cx| crate::select_text::key_up(cx));
+            let version = format!("{} ({})", super::version(), super::commit());
+            assert_eq!(copied(cx), version);
+            cx.write_to_clipboard(gpui::ClipboardItem::new_string(String::new()));
+        }
+        // Label and value of a row, over a link too, and all rows in their order.
+        let (top, web) = ("about-version", "about-web");
+        let (top, web) = (cx.debug_bounds(top), cx.debug_bounds(web));
+        let (top, web) = (top.expect("version"), web.expect("link"));
+        let left = top.left() - px(140.0);
+        for (from, want) in [
+            (web.center().y, format!("Website {}", super::WEBSITE)),
+            (
+                top.center().y,
+                format!("Version {} ({})\n", super::version(), super::commit()),
+            ),
+        ] {
+            let to = point(web.right() + px(8.0), web.center().y);
+            cx.simulate_mouse_down(point(left, from), MouseButton::Left, none);
+            cx.simulate_mouse_move(to, MouseButton::Left, none);
+            cx.simulate_mouse_up(to, MouseButton::Left, none);
+            cx.run_until_parked();
+            cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-c"));
+            cx.update(|_, cx| crate::select_text::key_up(cx));
+            let got = copied(cx);
+            assert!(got.starts_with(&want), "{got}");
+            assert!(
+                got.ends_with(&format!("Website {}", super::WEBSITE)),
+                "{got}"
+            );
+        }
+        assert_eq!(
+            copied(cx)
+                .lines()
+                .filter(|l| l.contains("Contact "))
+                .count(),
+            1
+        );
+        assert_eq!(cx.opened_url(), None);
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string(String::new()));
+        // With the terminal's "Copy on select" the mouse is enough.
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string(String::new()));
+        crate::terminal_view::set_copy_on_select(true);
+        drag("about-version", cx);
+        crate::terminal_view::set_copy_on_select(false);
+        assert_eq!(copied(cx), version);
+        drag("about-web", cx);
+        assert_eq!(cx.opened_url(), None);
+        let link = cx.debug_bounds("about-web").expect("link").center();
+        cx.simulate_click(link, Modifiers::none());
+        assert_eq!(cx.opened_url().as_deref(), Some(super::WEBSITE));
+    }
+
     /// APP-101: "Copy version info" says installed or portable, but never the data path (it can contain a user name).
     #[test]
     fn version_info_names_the_mode_but_not_the_data_path() {
