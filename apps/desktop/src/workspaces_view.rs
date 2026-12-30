@@ -14,6 +14,7 @@
 
 use super::*;
 use crate::cold::{self, Exclusion, PaneFacts, Slot};
+use crate::select_text::{list_text, page_text, select_text};
 use myxterm_l10n::{tr, trn};
 use myxterm_sessions::workspaces::{
     self as wsf, PaneKind, SavedPane, SavedTab, SavedWorkspace, SplitLayout, Workspaces,
@@ -74,6 +75,11 @@ impl Drop for Done {
         self.0.done();
     }
 }
+
+/// The texts that can be selected on the Workspaces page, in the sheet that asks for a name and in the restore bar.
+const PAGE: &str = "workspaces";
+const NAME_SHEET: &str = "workspace-name";
+const RESTORE_BAR: &str = "restore-bar";
 
 impl ColdTab {
     /// Local shells only, opened by a person: they start when the tab is looked at.
@@ -3078,25 +3084,34 @@ impl Workspace {
                 .child(s.input.clone()),
         );
         if let Some(e) = &s.error {
-            body = body.child(div().text_color(c(color::ERROR)).child(e.clone()));
+            body = body.child(
+                div()
+                    .text_color(c(color::ERROR))
+                    .child(page_text(NAME_SHEET, e.clone())),
+            );
         }
         if !note.is_empty() {
             body = body.child(
                 div()
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::TEXT_SECONDARY))
-                    .child(note),
+                    .child(page_text(NAME_SHEET, note)),
             );
         }
         let buttons = match &replace {
             Some((_, name, tabs)) => {
                 let now = self.snapshot(true, cx).tabs.len();
-                body = body.child(div().text_color(c(color::TEXT)).child(trn!(
-                    n = *tabs,
-                    one = "\u{201c}{name}\u{201d} exists: replace its {n} tab with these {now}?",
-                    other = "\u{201c}{name}\u{201d} exists: replace its {n} tabs with these {now}?",
-                    name = name,
-                    now = now
+                body = body.child(div().text_color(c(color::TEXT)).child(page_text(
+                    NAME_SHEET,
+                    trn!(
+                        n = *tabs,
+                        one =
+                            "\u{201c}{name}\u{201d} exists: replace its {n} tab with these {now}?",
+                        other =
+                            "\u{201c}{name}\u{201d} exists: replace its {n} tabs with these {now}?",
+                        name = name,
+                        now = now
+                    ),
                 )));
                 div()
                     .track_focus(&s.buttons)
@@ -3201,7 +3216,7 @@ impl Workspace {
                                 .text_size(px(14.0))
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(c(color::TEXT))
-                                .child(title),
+                                .child(select_text(NAME_SHEET, 0, title)),
                         )
                         .child(body)
                         .child(buttons)
@@ -3264,7 +3279,7 @@ impl Workspace {
                     .min_w_0()
                     .overflow_hidden()
                     .text_ellipsis()
-                    .child(text),
+                    .child(page_text(RESTORE_BAR, text)),
             );
         if paused.is_some() {
             bar = bar
@@ -3373,6 +3388,8 @@ impl Workspace {
         let missing = excl == Some(Exclusion::Missing);
         let queued = self.wsp.queue.position(key);
         let connect_on = t.connect_focus.is_focused(window);
+        // Two tabs that aren't connected can be on screen side by side: each has its own texts.
+        let texts = gpui::SharedString::from(format!("cold-{key}"));
         let mut panes = div().flex().flex_col().gap_2();
         for (j, p) in t.saved.panes.iter().enumerate() {
             let entry = p.session.as_deref().and_then(|id| self.saved_entry(id));
@@ -3436,10 +3453,10 @@ impl Workspace {
                                 .text_ellipsis()
                                 .font_weight(FontWeight::MEDIUM)
                                 .text_color(c(color::TEXT))
-                                .child(what),
+                                .child(list_text(texts.clone(), j, what)),
                         )
                         .child(
-                            mono_fact(how)
+                            mono_fact(list_text(texts.clone(), j, how))
                                 .debug_selector(move || format!("cold-pane-target-{j}"))
                                 .max_w_full()
                                 .min_w_0()
@@ -3453,7 +3470,11 @@ impl Workspace {
                     div()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(tr!("Runs on connect: {cmd}", cmd = cmd)),
+                        .child(list_text(
+                            texts.clone(),
+                            j,
+                            tr!("Runs on connect: {cmd}", cmd = cmd),
+                        )),
                 );
             }
             if was_prod {
@@ -3461,7 +3482,11 @@ impl Workspace {
                     div()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(tr!("Was PROD when saved: treated as PROD here.")),
+                        .child(list_text(
+                            texts.clone(),
+                            j,
+                            tr!("Was PROD when saved: treated as PROD here."),
+                        )),
                 );
             }
             if let Some(e) = error {
@@ -3473,7 +3498,7 @@ impl Workspace {
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT))
                         .child(icon("warning", 14.0, color::WARN))
-                        .child(div().flex_1().child(e))
+                        .child(div().flex_1().child(list_text(texts.clone(), j, e)))
                         .when(removable, |d| {
                             d.child(
                                 Self::button_kind(
@@ -3496,11 +3521,15 @@ impl Workspace {
                     div()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(if self.store.is_none() {
-                            tr!("Saved sessions are unavailable right now.")
-                        } else {
-                            tr!("This session no longer exists in your saved sessions.")
-                        })
+                        .child(list_text(
+                            texts.clone(),
+                            j,
+                            if self.store.is_none() {
+                                tr!("Saved sessions are unavailable right now.")
+                            } else {
+                                tr!("This session no longer exists in your saved sessions.")
+                            },
+                        ))
                         .when(removable, |d| {
                             d.child(
                                 Self::button_kind(
@@ -3674,12 +3703,14 @@ impl Workspace {
                                     .text_size(px(14.0))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(c(color::TEXT))
-                                    .child(
+                                    .child(select_text(
+                                        texts.clone(),
+                                        0,
                                         self.tab_names
                                             .get(&key)
                                             .cloned()
                                             .unwrap_or_else(|| self.cold_title(t, cx)),
-                                    ),
+                                    )),
                             )
                             .when(t.saved.panes.len() > 1, |d| {
                                 d.child(count_chip(t.saved.panes.len()))
@@ -3700,7 +3731,7 @@ impl Workspace {
                                     .min_w_0()
                                     .text_size(px(size::UI_SECONDARY))
                                     .text_color(c(color::TEXT_SECONDARY))
-                                    .child(status),
+                                    .child(list_text(texts, t.saved.panes.len(), status)),
                             ),
                     ),
             )
@@ -3914,11 +3945,15 @@ impl Workspace {
                         .text_size(px(size::UI_SECONDARY))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(c(color::TEXT_TERTIARY))
-                        .child(if *template {
-                            tr!("Templates")
-                        } else {
-                            tr!(ctx = "workspaces list section", "Workspaces")
-                        }),
+                        .child(list_text(
+                            PAGE,
+                            n,
+                            if *template {
+                                tr!("Templates")
+                            } else {
+                                tr!(ctx = "workspaces list section", "Workspaces")
+                            },
+                        )),
                 );
             }
             let prod = self.workspace_prod(x);
@@ -4141,7 +4176,7 @@ impl Workspace {
                                     .text_size(px(18.0))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(c(color::TEXT))
-                                    .child(tr!(ctx = "workspaces page title", "Workspaces")),
+                                    .child(page_text(PAGE, tr!(ctx = "workspaces page title", "Workspaces"))),
                             )
                             .when(read_only.is_none(), |d| {
                                 d.child(
@@ -4161,23 +4196,23 @@ impl Workspace {
                         div()
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::TEXT_SECONDARY))
-                            .child(crate::lang::sentences(
+                            .child(page_text(PAGE, crate::lang::sentences(
                                 tr!("Open adds a workspace's tabs after yours, not connected: each waits for Connect."),
                                 tr!("\u{2191}\u{2193} choose \u{b7} \u{21a9} open \u{b7} F2 rename \u{b7} Delete deletes."),
-                            )),
+                            ))),
                     )
                     .when_some(read_only, |d, why| {
-                        d.child(div().text_color(c(color::TEXT)).child(tr!(ctx = "refusal sentence", "{why}.", why = why)))
+                        d.child(div().text_color(c(color::TEXT)).child(page_text(PAGE, tr!(ctx = "refusal sentence", "{why}.", why = why))))
                     })
                     .when_some(self.wsp.load_error.clone(), |d, e| {
-                        d.child(div().text_color(c(color::TEXT)).child(e))
+                        d.child(div().text_color(c(color::TEXT)).child(page_text(PAGE, e)))
                     })
                     .when(empty, |d| {
                         d.child(
                             div()
                                 .pt_4()
                                 .text_color(c(color::TEXT_SECONDARY))
-                                .child(tr!("No saved workspaces yet. Open the tabs you work with, then Save open tabs.")),
+                                .child(page_text(PAGE, tr!("No saved workspaces yet. Open the tabs you work with, then Save open tabs."))),
                         )
                     })
                     .child(list),
@@ -4189,6 +4224,42 @@ impl Workspace {
 
 #[cfg(test)]
 mod tests {
+    use super::super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+
+    #[test]
+    fn texts_of_the_page_can_be_selected_and_copied() {
+        in_profile("workspace::workspaces_view::tests::selected_child");
+    }
+
+    /// The page's explanation, a tab that isn't connected and what the status bar says about it.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by texts_of_the_page_can_be_selected_and_copied"]
+    fn selected_child(cx: &mut gpui::TestAppContext) {
+        use crate::select_text::testing::mark_and_copy;
+        let (ws, cx) = open(cx, 0);
+        ws.update_in(cx, |ws, window, cx| ws.open_workspaces_page(window, cx));
+        let empty = "No saved workspaces yet. Open the tabs you work with, then Save open tabs.";
+        assert_eq!(mark_and_copy(empty, cx), empty);
+        let saved = SavedWorkspace {
+            tabs: vec![SavedTab {
+                panes: vec![SavedPane::ssh("ops@db-1.example:2222")],
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        ws.update_in(cx, |ws, window, cx| {
+            ws.add_cold_tabs(&saved, true, false, window, cx);
+        });
+        for text in [
+            "ops@db-1.example:2222",
+            "unsaved host: never connects in bulk",
+            "Not connected",
+        ] {
+            assert_eq!(mark_and_copy(text, cx), text);
+        }
+    }
+
     /// The body of `fn <name>` in this file (to its first closing brace at method indentation).
     fn body(name: &str) -> &'static str {
         let src = include_str!("workspaces_view.rs");

@@ -10,6 +10,7 @@
 
 use crate::assets::icon;
 use crate::run_on::{self, AuthEnv};
+use crate::select_text::{SelectText, list_text, page_text};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
 use crate::workspace::{ButtonKind, Workspace, env_plate, focusable_flat, keycap, plate};
@@ -35,6 +36,16 @@ use std::time::{Duration, Instant};
 pub type SessionSource = Rc<dyn Fn(&App) -> Vec<Entry>>;
 /// The session-log folder (where the audit record goes).
 pub type LogRoot = Rc<dyn Fn(&App) -> Result<PathBuf, String>>;
+
+/// The page's texts that can be selected: its head, the chosen hosts, what is under them, the preview, the results, the
+/// opened row and the messages above the buttons.
+const PAGE: &str = "run-on";
+const HOSTS: &str = "run-on-hosts";
+const COMMAND: &str = "run-on-command";
+const PREVIEW: &str = "run-on-preview";
+const RESULTS: &str = "run-on-results";
+const DETAIL: &str = "run-on-detail";
+const NOTES: &str = "run-on-notes";
 
 /// Rows of the host picker shown at most (refine the filter for more).
 const PICKER_ROWS: usize = 60;
@@ -640,7 +651,7 @@ impl RunOnView {
 
     // ---- drawing --------------------------------------------------------------------------------------------------
 
-    fn section(title: impl Into<String>) -> gpui::Div {
+    fn section(title: SelectText) -> gpui::Div {
         div()
             .p_4()
             .rounded(px(size::R_LG))
@@ -654,15 +665,15 @@ impl RunOnView {
                 div()
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c(color::TEXT))
-                    .child(title.into()),
+                    .child(title),
             )
     }
 
-    fn caption(text: impl Into<String>) -> gpui::Div {
+    fn caption(text: impl IntoElement) -> gpui::Div {
         div()
             .text_size(px(size::UI_SECONDARY))
             .text_color(c(color::TEXT_TERTIARY))
-            .child(text.into())
+            .child(text)
     }
 
     fn checkbox(
@@ -744,9 +755,10 @@ impl RunOnView {
         let mut chosen = div().flex().flex_col().gap_1();
         for (n, id) in self.selected.iter().enumerate() {
             if n >= PICKER_ROWS {
-                chosen = chosen.child(Self::caption(tr!(
-                    "and {more} more",
-                    more = self.selected.len() - PICKER_ROWS
+                chosen = chosen.child(Self::caption(list_text(
+                    HOSTS,
+                    n,
+                    tr!("and {more} more", more = self.selected.len() - PICKER_ROWS),
                 )));
                 break;
             }
@@ -761,8 +773,12 @@ impl RunOnView {
                     .gap_2()
                     .min_h(px(24.0))
                     .child(Self::env_tag(&run_on::env_of(e.environment.as_deref())))
-                    .child(div().flex_1().min_w_0().truncate().child(e.name.clone()))
-                    .child(Self::caption(e.label()))
+                    .child(div().flex_1().min_w_0().truncate().child(list_text(
+                        HOSTS,
+                        n,
+                        e.name.clone(),
+                    )))
+                    .child(Self::caption(list_text(HOSTS, n, e.label())))
                     .child(
                         ghost(
                             gpui::ElementId::Name(format!("ro-unsel-{rid}").into()),
@@ -815,22 +831,23 @@ impl RunOnView {
             );
         }
         if more > 0 {
-            picker = picker.child(Self::caption(tr!(
-                "{more} more: refine the filter",
-                more = more
+            picker = picker.child(Self::caption(list_text(
+                HOSTS,
+                self.selected.len(),
+                tr!("{more} more: refine the filter", more = more),
             )));
         }
         let o = self.flow.options;
         let stop_first = o.stop.first_failure;
         let withhold = o.withhold_command;
         let skip = o.skip_canary;
-        Self::section(trn!(
+        Self::section(page_text(HOSTS, trn!(
             n = self.selected.len(),
             one = "Hosts ({n} selected)",
             other = "Hosts ({n} selected)"
-        ))
+        )))
             .child(if self.selected.is_empty() {
-                Self::caption(tr!("Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder), or add them below."))
+                Self::caption(page_text(HOSTS, tr!("Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder), or add them below.")))
                     .into_any_element()
             } else {
                 chosen.into_any_element()
@@ -838,20 +855,20 @@ impl RunOnView {
             .child(self.filter.clone())
             .child(picker)
             .child(div().h(px(8.0)))
-            .child(div().font_weight(FontWeight::SEMIBOLD).child(tr!(ctx = "run on", "Command")))
+            .child(div().font_weight(FontWeight::SEMIBOLD).child(page_text(COMMAND, tr!(ctx = "run on", "Command"))))
             .child(self.command.clone())
-            .child(Self::caption(tr!(
+            .child(Self::caption(page_text(COMMAND, tr!(
                 "Runs once per host as an SSH exec request in the account's login shell, without a terminal: no rc files, a minimal PATH, nothing can prompt, sudo with requiretty fails. The command text is written to the local audit record unless you tick the box below."
-            )))
+            ))))
             .child(
                 div()
                     .flex()
                     .flex_wrap()
                     .items_center()
                     .gap_3()
-                    .child(tr!("Hosts at a time"))
+                    .child(page_text(COMMAND, tr!("Hosts at a time")))
                     .child(div().w(px(48.0)).child(self.concurrency.clone()))
-                    .child(tr!("Time limit per host (s)"))
+                    .child(page_text(COMMAND, tr!("Time limit per host (s)")))
                     .child(div().w(px(64.0)).child(self.timeout.clone())),
             )
             .child(Self::checkbox("ro-stop", stop_first, tr!("Stop after the first failure")).on_click(cx.listener(
@@ -860,7 +877,7 @@ impl RunOnView {
                     cx.notify();
                 },
             )))
-            .child(Self::caption(tr!("Always stops after 3 sign-in failures in a row, so a wrong key can't lock accounts.")))
+            .child(Self::caption(page_text(COMMAND, tr!("Always stops after 3 sign-in failures in a row, so a wrong key can't lock accounts."))))
             .child(Self::checkbox("ro-withhold", withhold, tr!("Don't record the command text in the audit record (this run)"))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.flow.options.withhold_command = !this.flow.options.withhold_command;
@@ -899,21 +916,23 @@ impl RunOnView {
                         .opacity(0.7)
                         .child(icon("minus", 14.0, color::TEXT_TERTIARY))
                         .child(Self::env_tag(&e.env))
+                        .child(div().w(px(150.0)).flex_none().truncate().child(list_text(
+                            PREVIEW,
+                            i,
+                            e.name.clone(),
+                        )))
                         .child(
-                            div()
-                                .w(px(150.0))
-                                .flex_none()
-                                .truncate()
-                                .child(e.name.clone()),
-                        )
-                        .child(
-                            Self::caption(format!(
-                                "{}{}",
-                                tr!("excluded: {reason}", reason = e.reason.reason()),
-                                e.endpoint
-                                    .as_ref()
-                                    .map(|p| format!(" ({})", p.display()))
-                                    .unwrap_or_default()
+                            Self::caption(list_text(
+                                PREVIEW,
+                                i,
+                                format!(
+                                    "{}{}",
+                                    tr!("excluded: {reason}", reason = e.reason.reason()),
+                                    e.endpoint
+                                        .as_ref()
+                                        .map(|p| format!(" ({})", p.display()))
+                                        .unwrap_or_default()
+                                ),
                             ))
                             .truncate(),
                         )
@@ -963,7 +982,7 @@ impl RunOnView {
                         .flex_none()
                         .truncate()
                         .font_weight(FontWeight::MEDIUM)
-                        .child(t.name.clone()),
+                        .child(list_text(PREVIEW, i, t.name.clone())),
                 )
                 .child(
                     div()
@@ -975,9 +994,9 @@ impl RunOnView {
                             div()
                                 .font_family(theme::MONO_FONT)
                                 .truncate()
-                                .child(t.endpoint.display()),
+                                .child(list_text(PREVIEW, i, t.endpoint.display())),
                         )
-                        .child(Self::caption(note).truncate()),
+                        .child(Self::caption(list_text(PREVIEW, i, note)).truncate()),
                 );
             let canary_label = if Some(id) == canary && !is_prod {
                 Some(tr!(ctx = "run plate", "canary"))
@@ -1111,12 +1130,12 @@ impl RunOnView {
             .collect();
         let ticks = self.flow.uses_ticks();
         let all_prod = plan.targets.iter().all(|t| t.env.counts_as_prod());
-        let mut s = Self::section(tr!(ctx = "run on section", "Preview"))
-            .child(Self::caption(header))
+        let mut s = Self::section(page_text(PREVIEW, tr!(ctx = "run on section", "Preview")))
+            .child(Self::caption(page_text(PREVIEW, header)))
             .child(
                 div()
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(tr!("Exact command")),
+                    .child(page_text(PREVIEW, tr!("Exact command"))),
             )
             .child(
                 div()
@@ -1126,47 +1145,55 @@ impl RunOnView {
                     .border_1()
                     .border_color(c(color::SEPARATOR))
                     .font_family(theme::MONO_FONT)
-                    .child(myxterm_runon::command::visible_command(&plan.command)),
+                    .child(page_text(
+                        PREVIEW,
+                        myxterm_runon::command::visible_command(&plan.command),
+                    )),
             )
             .when(!notes.is_empty(), |d| {
-                d.child(div().text_color(c(color::WARN)).child(tr!(
-                    "Check the command: {notes}.",
-                    notes = join_notes(notes)
+                d.child(div().text_color(c(color::WARN)).child(page_text(
+                    PREVIEW,
+                    tr!("Check the command: {notes}.", notes = join_notes(notes)),
                 )))
             })
-            .child(Self::caption(tr!(
-                "Order: {stages}",
-                stages = stage_text.join(" \u{2192} ")
+            .child(Self::caption(page_text(
+                PREVIEW,
+                tr!("Order: {stages}", stages = stage_text.join(" \u{2192} ")),
             )));
         if prod > 0 && ticks {
-            s = s.child(Self::caption(tr!(
+            s = s.child(Self::caption(page_text(PREVIEW, tr!(
                 safety,
                 "Tick each PROD host (or host without an environment) to include it; unticked ones don't run."
-            )));
+            ))));
         } else if prod > 0 {
             s = s.child(
                 div()
                     .flex()
                     .items_center()
                     .gap_2()
-                    .child(tr!(
-                        safety,
-                        "Type the number of PROD hosts ({prod}) to include them:",
-                        prod = prod
+                    .child(page_text(
+                        PREVIEW,
+                        tr!(
+                            safety,
+                            "Type the number of PROD hosts ({prod}) to include them:",
+                            prod = prod
+                        ),
                     ))
                     .child(div().w(px(80.0)).child(self.typed.clone())),
             );
         }
         if all_prod && self.flow.prod_canary().is_none() {
-            s = s.child(div().text_color(c(color::WARN)).child(
-                tr!(
+            s = s.child(div().text_color(c(color::WARN)).child(page_text(PREVIEW, tr!(
                     safety,
                     "Every target is PROD or has no environment: pick the PROD canary with \"Make PROD canary\"."
-                ),
-            ));
+                ))));
         }
         if let Some(a) = &self.audit_error {
-            s = s.child(div().text_color(c(color::ERROR)).child(a.clone()));
+            s = s.child(
+                div()
+                    .text_color(c(color::ERROR))
+                    .child(page_text(PREVIEW, a.clone())),
+            );
         }
         let count = plan.targets.len() + plan.excluded.len();
         s.child(Self::list(
@@ -1296,7 +1323,7 @@ impl RunOnView {
                             .overflow_hidden()
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(c(col))
-                            .child(g.header())
+                            .child(list_text(RESULTS, i, g.header()))
                             .when(g.has_canary, |d| {
                                 d.child(plate(
                                     tr!(ctx = "run plate", "canary").to_uppercase(),
@@ -1345,28 +1372,33 @@ impl RunOnView {
             .flex()
             .flex_col()
             .gap_1()
-            .child(div().font_weight(FontWeight::SEMIBOLD).child(format!(
-                "{} · {}",
-                t.name,
-                t.endpoint.display()
+            .child(div().font_weight(FontWeight::SEMIBOLD).child(page_text(
+                DETAIL,
+                format!("{} · {}", t.name, t.endpoint.display()),
             )));
         if let Some(x) = r.state.detail() {
-            d = d.child(Self::caption(x));
+            d = d.child(Self::caption(page_text(DETAIL, x)));
         }
         if let Some(n) = &r.note {
-            d = d.child(Self::caption(n.clone()));
+            d = d.child(Self::caption(page_text(DETAIL, n.clone())));
         }
-        d = d.child(Self::caption(tr!(
-            "connected to {ip} \u{b7} host key {key}",
-            ip = r.connected_ip.as_deref().unwrap_or("–"),
-            key = r.host_key.as_deref().unwrap_or("–")
+        d = d.child(Self::caption(page_text(
+            DETAIL,
+            tr!(
+                "connected to {ip} \u{b7} host key {key}",
+                ip = r.connected_ip.as_deref().unwrap_or("–"),
+                key = r.host_key.as_deref().unwrap_or("–")
+            ),
         )));
-        for (label, o) in [("stdout", &r.stdout), ("stderr", &r.stderr)] {
+        for (i, (label, o)) in [("stdout", &r.stdout), ("stderr", &r.stderr)]
+            .into_iter()
+            .enumerate()
+        {
             // l10n: not-ui stream names
             if o.is_empty() {
                 continue;
             }
-            d = d.child(Self::caption(label)).child(
+            d = d.child(Self::caption(list_text(DETAIL, i, label))).child(
                 div()
                     .p_2()
                     .rounded(px(size::R_MD))
@@ -1374,7 +1406,11 @@ impl RunOnView {
                     .font_family(theme::MONO_FONT)
                     .text_size(px(size::UI_SECONDARY))
                     // Untrusted: escapes shown, never interpreted (B7); capped so a frame never lays out megabytes (C5).
-                    .child(results::visible(&o.preview(DETAIL_CAP))),
+                    .child(list_text(
+                        DETAIL,
+                        i,
+                        results::visible(&o.preview(DETAIL_CAP)),
+                    )),
             );
         }
         Some(d.into_any_element())
@@ -1385,21 +1421,34 @@ impl RunOnView {
             return div().into_any_element();
         };
         let summary = results::summary(plan, self.flow.results());
-        let mut s = Self::section(tr!(ctx = "run on", "Results"))
-            .child(div().font_weight(FontWeight::MEDIUM).child(summary));
+        let mut s = Self::section(page_text(RESULTS, tr!(ctx = "run on", "Results"))).child(
+            div()
+                .font_weight(FontWeight::MEDIUM)
+                .child(page_text(RESULTS, summary)),
+        );
         if let Some(a) = &self.audit_error {
-            s = s.child(div().text_color(c(color::ERROR)).child(a.clone()));
+            s = s.child(
+                div()
+                    .text_color(c(color::ERROR))
+                    .child(page_text(RESULTS, a.clone())),
+            );
         }
         if let Some(r) = self.flow.stopped() {
-            s = s.child(div().text_color(c(color::WARN)).child(tr!(
-                "{reason}. Hosts already running finished; the rest were not started.",
-                reason = capitalize(&r.text())
+            s = s.child(div().text_color(c(color::WARN)).child(page_text(
+                RESULTS,
+                tr!(
+                    "{reason}. Hosts already running finished; the rest were not started.",
+                    reason = capitalize(&r.text())
+                ),
             )));
         }
         if let Step::Done(myxterm_runon::EndReason::LaunchFailed(why)) = self.flow.step() {
-            s = s.child(div().text_color(c(color::ERROR)).child(tr!(
-                "The next stage couldn't start ({why}); nothing of it was sent.",
-                why = why
+            s = s.child(div().text_color(c(color::ERROR)).child(page_text(
+                RESULTS,
+                tr!(
+                    "The next stage couldn't start ({why}); nothing of it was sent.",
+                    why = why
+                ),
             )));
         }
         if self
@@ -1408,11 +1457,11 @@ impl RunOnView {
             .iter()
             .any(|r| r.state.knowledge() == Knowledge::SentOutcomeUnknown)
         {
-            s = s.child(Self::caption(tr!(
+            s = s.child(Self::caption(page_text(RESULTS, tr!(
                 safety,
                 "\"{word}\": the command was sent but the result never came back. Closing the channel usually doesn't stop the remote process; check those hosts.",
                 word = "Outcome unknown"
-            )));
+            ))));
         }
         // Stable order while running (S6): plan order, no regrouping under the cursor.
         let count = if self.flow.is_running() {
@@ -1574,16 +1623,24 @@ impl RunOnView {
         }
         let mut d = div().flex().flex_col().gap_1();
         if let Some(b) = blocker.filter(|b| !matches!(b, Blocker::Dwell(_))) {
-            d = d.child(div().text_color(c(color::WARN)).child(b.text()));
+            d = d.child(
+                div()
+                    .text_color(c(color::WARN))
+                    .child(page_text(NOTES, b.text())),
+            );
         }
         if let Some(e) = &self.error {
-            d = d.child(div().text_color(c(color::ERROR)).child(e.clone()));
+            d = d.child(
+                div()
+                    .text_color(c(color::ERROR))
+                    .child(page_text(NOTES, e.clone())),
+            );
         }
         if let Some(i) = &self.info {
-            d = d.child(Self::caption(i.clone()));
+            d = d.child(Self::caption(page_text(NOTES, i.clone())));
         }
         if let Some(n) = &self.flow.notice {
-            d = d.child(Self::caption(n.clone()));
+            d = d.child(Self::caption(page_text(NOTES, n.clone())));
         }
         d.child(bar).into_any_element()
     }
@@ -1649,11 +1706,11 @@ impl Render for RunOnView {
                     .text_size(px(20.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c(color::TEXT))
-                    .child(tr!("Run command on hosts")),
+                    .child(page_text(PAGE, tr!("Run command on hosts"))),
             )
-            .child(Self::caption(tr!(
+            .child(Self::caption(page_text(PAGE, tr!(
                 "Preview, then one canary host, then the rest after you look. PROD hosts come last and each needs a tick. Nothing runs until you press the run button."
-            )));
+            ))));
         let page = div()
             .id("run-on")
             .track_focus(&self.focus)
@@ -1795,5 +1852,57 @@ mod tests {
         }
         assert_eq!(std::fs::read(&p).unwrap(), b"a\tb\n");
         let _ = std::fs::remove_file(&p);
+    }
+
+    /// What a host printed can be marked and copied, and the line above the results.
+    #[gpui::test]
+    fn output_can_be_selected_and_copied(cx: &mut gpui::TestAppContext) {
+        use crate::select_text::testing::mark_and_copy;
+        use myxterm_runon::{AuthPlan, Candidate, Endpoint, HostResult, HostState, Resolved};
+        cx.update(crate::select_text::init);
+        let sessions: SessionSource = Rc::new(|_| Vec::new());
+        let logs: LogRoot = Rc::new(|_| Err("no logs in tests".into()));
+        let (view, cx) = cx.add_window_view(|_, cx| RunOnView::new(Vec::new(), sessions, logs, cx));
+        cx.simulate_resize(gpui::size(px(1200.0), px(1000.0)));
+        let host = Candidate {
+            session_id: "a".into(),
+            name: "lab-1".into(),
+            folder: Vec::new(),
+            env: Env::from_tag(Some("lab")),
+            resolved: Ok(Resolved {
+                certificates: Vec::new(),
+                endpoint: Endpoint::new("192.0.2.7", 22, "ops"),
+                jumps: Vec::new(),
+                auth: AuthPlan::Agent,
+            }),
+        };
+        let summary = view.update(cx, |v, cx| {
+            let plan = RunPlan::build("r1", "uptime", vec![host]);
+            v.flow.preview(plan, Activation::Pointer).expect("preview");
+            v.reset_results();
+            v.flow.set_audit_ok(true);
+            let soon = Instant::now() + myxterm_runon::flow::DWELL;
+            v.flow.start(Activation::Pointer, soon, 0).expect("start");
+            let state = HostState::Finished {
+                exit: Some(0),
+                signal: None,
+            };
+            let mut result = HostResult::new(state);
+            result.stdout.head = Arc::from(&b"up 12 days"[..]);
+            result.stdout.total = 10;
+            v.on_event(
+                RunEvent::Host {
+                    target: 0,
+                    result: Box::new(result),
+                },
+                cx,
+            );
+            v.on_event(RunEvent::StageDone { cancelled: false }, cx);
+            v.open_row = Some(0);
+            results::summary(v.flow.plan().expect("plan"), v.flow.results())
+        });
+        for text in ["up 12 days", "lab-1 \u{b7} ops@192.0.2.7:22", &summary] {
+            assert_eq!(mark_and_copy(text, cx), text);
+        }
     }
 }
