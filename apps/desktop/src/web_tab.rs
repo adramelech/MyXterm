@@ -308,6 +308,17 @@ pub(crate) struct WebTab {
 
 impl EventEmitter<WebTabEvent> for WebTab {}
 
+impl WebTab {
+    /// What gets the keyboard when the tab comes to the front. Not the page while the user still types for a tab that has
+    /// just closed: on macOS a page gets its keys from the system, and nobody here could hold them. A click gives it back.
+    pub(crate) fn next_focus(&self, cx: &App) -> FocusHandle {
+        match crate::held_key::resting(cx) {
+            true => self.focus.clone(),
+            false => self.focus_handle(cx),
+        }
+    }
+}
+
 impl Focusable for WebTab {
     fn focus_handle(&self, cx: &App) -> FocusHandle {
         match &self.page {
@@ -2090,6 +2101,26 @@ mod tests {
             );
             assert!(!t.state.loading);
         });
+    }
+
+    /// SESS-138: on macOS a page gets its keys from the system, so it doesn't get the keyboard while the user still types for
+    /// a tab that has just closed.
+    #[gpui::test]
+    fn a_page_is_not_typed_into_by_accident(cx: &mut TestAppContext) {
+        let (t, cx) = tab(cx, entry("https://192.0.2.30/", Some("prod")));
+        load(&t, cx);
+        let comes_up = |cx: &mut VisualTestContext| {
+            cx.update(|window, cx| {
+                let next = t.read(cx).next_focus(cx);
+                window.focus(&next, cx);
+            });
+            cx.run_until_parked();
+            page_focused(&t, cx)
+        };
+        cx.update(|_, cx| crate::held_key::rest(cx));
+        assert!(!comes_up(cx));
+        cx.update(|_, cx| crate::held_key::rested(cx));
+        assert!(comes_up(cx));
     }
 
     /// M4: what the strip shows is the engine's state when the tab looks, however many changes came before and

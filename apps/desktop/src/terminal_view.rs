@@ -608,7 +608,7 @@ pub struct TerminalView {
     /// When you last typed in this pane (not input mirrored from another pane): a remote program's clipboard write
     /// (OSC 52) is applied only right after (TERM-020).
     typed_at: Option<std::time::Instant>,
-    /// When the user left the session: Ctrl+D, `exit` or `logout`. Another line after that takes it back.
+    /// When the user left the session: Ctrl+D, `exit` or `logout`. Any key or paste after that takes it back.
     left_at: Option<std::time::Instant>,
     /// The note on the strip says why the pane is still there ([`Self::stays_open`]).
     stays: bool,
@@ -3441,9 +3441,10 @@ impl TerminalView {
     /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
     fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
         self.bar_guard.typed(std::time::Instant::now());
-        if self.tmux_holds() {
+        if self.tmux_holds() || crate::held_key::rests(cx) {
             return;
         }
+        self.left_at = None;
         if self.auto.holds_input() || self.unattended {
             // Issue #327 (Fable M1): around an automatic reconnect keys are dropped, never kept for the new shell.
             // Enter acknowledges a pane that came back by itself, after a second of quiet (Fable code review S9);
@@ -3879,7 +3880,8 @@ impl TerminalView {
         };
         let orderly = match self.end_kind() {
             Some(EndKind::Exited) => !killed && !failed,
-            Some(EndKind::ClosedByPeer) => true,
+            // Not a server that says why it hangs up: a shutdown, for example.
+            Some(EndKind::ClosedByPeer) => reason == myxterm_terminal::CLOSED_BY_REMOTE,
             // Telnet doesn't classify its ends.
             Some(EndKind::Unknown) => {
                 matches!(self.identity, Identity::Telnet { .. })
@@ -3912,6 +3914,8 @@ impl TerminalView {
             // Focus is in a child (the find bar): its keys must never reach the PTY.
             return;
         }
+        // Also one that types nothing, such as Shift+PgUp. [`Self::typed`] sets it again.
+        self.left_at = None;
         let held = crate::held_key::held(ev, cx);
         if self.held_key.drops(held, std::time::Instant::now()) {
             cx.stop_propagation();
@@ -6039,9 +6043,10 @@ impl TerminalView {
         if mouse {
             self.tmux_free();
         }
-        if self.tmux_holds() {
+        if self.tmux_holds() || crate::held_key::rests(cx) {
             return;
         }
+        self.left_at = None;
         // Nothing reaches the shell while a link card or the link list has the keyboard (R2 S3), and a paste
         // waiting on its card is never replaced or overtaken by another (issue #302 M4).
         if self.exited
@@ -9076,6 +9081,9 @@ impl EntityInputHandler for TerminalView {
         cx: &mut Context<Self>,
     ) {
         self.marked = None;
+        if crate::held_key::rests(cx) {
+            return;
+        }
         if self.exited {
             // Plain letters can reach an ended pane only as committed text: route them to the reconnect bar,
             // unless key_down already handled this keystroke.
@@ -9115,6 +9123,11 @@ impl EntityInputHandler for TerminalView {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Composing is typing, too.
+        if crate::held_key::rests(cx) {
+            return;
+        }
+        self.left_at = None;
         self.marked = (!new_text.is_empty()).then(|| new_text.to_string());
         self.session.follow_cursor();
         cx.notify();
@@ -14382,6 +14395,9 @@ mod ctrl_clip_tests {
             ("logout\r", true),
             ("exit 3\r", true),
             ("exit\rshow version\r", false),
+            // The end comes in the middle of the next line.
+            ("exit\rsh", false),
+            ("\u{4}y", false),
             ("su -\rsecret\r", false),
             ("reload\ry", false),
             ("exits\r", false),
@@ -14399,6 +14415,26 @@ mod ctrl_clip_tests {
         );
         let vim: &[u8] = b"\x1b[?1049h";
         assert!(!ended(ssh(Engine::Builtin), vim, CTRL_D, Exited, done));
+        // Composing text with an input method is typing, too.
+        let composes = |cx: &mut TestAppContext| {
+            let (spec, _wire, _feed) = test_stream();
+            let (host, cx) = cx.add_window_view(|_, cx| {
+                Host(TerminalView::open_stream_seeded(spec, telnet(), b"", cx).expect("view"))
+            });
+            cx.run_until_parked();
+            let term = host.read_with(cx, |h, _| h.0.clone());
+            term.update_in(cx, |t, window, cx| {
+                t.typed(b"exit\r".to_vec(), cx);
+                gpui::EntityInputHandler::replace_and_mark_text_in_range(
+                    t, None, "k", None, window, cx,
+                );
+                t.end_for_test(Unknown, CLOSED, cx);
+                t.left_by_user().is_some()
+            })
+        };
+        let mut hangs_up = |why| ended(ssh(Engine::Builtin), b"", "exit\r", ClosedByPeer, why);
+        assert!(hangs_up(CLOSED));
+        assert!(!hangs_up("The system is going down for reboot NOW!"));
         for (id, status, left) in [
             // The App Store edition has the built-in engine only, whatever is saved.
             (ssh(Engine::System), "exit code 255", crate::edition::STORE),
@@ -14410,6 +14446,7 @@ mod ctrl_clip_tests {
             let is = ended(id, b"", CTRL_D, Exited, status);
             assert_eq!(is, left, "{status}");
         }
+        assert!(!composes(cx));
     }
 
     /// UI_SPEC §5: in a PROD pane Ctrl+C is always ^C. The selection stays and a note names Ctrl+Shift+C; without a

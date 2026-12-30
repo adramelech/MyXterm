@@ -674,6 +674,21 @@ fn end_child(cx: &mut TestAppContext) {
     act(&ws, cx, |ws, window, cx| ws.confirm_pending(window, cx));
     until(&ws, cx, "it ended", has("[1!] | 3"));
     heard(&host, "kill-window -t @10");
+    // "Close the tab when you end the session" isn't for tmux: the tab in front stays, with what is on it.
+    act(&ws, cx, |ws, window, cx| {
+        ws.close_on_exit = true;
+        window.activate_window();
+        ws.activate(2, window, cx);
+        let view = t_view(ws, 2);
+        window.focus(&view.focus_handle(cx), cx);
+        view.update(cx, |v, _| v.typed_for_test());
+    });
+    act(&ws, cx, |ws, window, cx| {
+        assert!(t_view(ws, 2).read(cx).has_keyboard(window))
+    });
+    host.end(30);
+    // The other one, which ended before and isn't in front any more, goes.
+    until(&ws, cx, "it ended, too", has("[3!]"));
 }
 
 #[test]

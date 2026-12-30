@@ -1296,8 +1296,6 @@ pub struct Workspace {
     confirm_close: bool,
     /// "Close the tab when you end the session" (SESS-138).
     close_on_exit: bool,
-    /// When a tab closed that way: Ctrl+D and Enter are still for that one ([`Self::rest_keys`]).
-    rests: Option<std::time::Instant>,
     /// A single click on an open session in the sidebar goes to its tab (issue #466).
     click_goes_to_tab: bool,
     /// "Ctrl+C copies the selection" and "Ctrl+V pastes" (TERM-127), app-wide, both off by default.
@@ -1955,7 +1953,6 @@ impl Workspace {
             },
             confirm_close: settings.confirm_close_live,
             close_on_exit: settings.close_tab_on_exit,
-            rests: None,
             click_goes_to_tab: settings.click_goes_to_tab,
             ctrl_c_copies: {
                 crate::terminal_view::set_ctrl_c_copies(settings.ctrl_c_copies);
@@ -3631,12 +3628,14 @@ impl Workspace {
                     if matches!(ev, TerminalEvent::Exited)
                         && ws.close_on_exit
                         && view.read(cx).has_keyboard(window)
+                        // A tab of tmux stays in front on purpose when its window ends (`tmux_gone`).
+                        && view.read(cx).tmux().is_none()
                         && let Some(left) = view.read(cx).left_by_user()
                     {
                         if ws.files_need(view, left, cx) {
                             view.clone().update(cx, |v, cx| v.stays_open(cx));
                         } else {
-                            ws.rests = Some(std::time::Instant::now());
+                            crate::held_key::rest(cx);
                             ws.request_close_pane(view.clone(), window, cx);
                         }
                     }
@@ -5311,22 +5310,6 @@ impl Workspace {
         }
     }
 
-    /// A tab closed because the user left its session: the rest of a held Ctrl+D or Enter, and an impatient second press,
-    /// are not for what is in front now (another session, or a host in the list that Enter would connect).
-    fn rest_keys(&mut self, ev: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
-        const IMPATIENT: std::time::Duration = std::time::Duration::from_millis(800);
-        let Some(closed) = self.rests else { return };
-        let held = crate::held_key::held(ev, cx);
-        if !held && closed.elapsed() >= IMPATIENT {
-            self.rests = None;
-            return;
-        }
-        let k = &ev.keystroke;
-        if k.key == "enter" || crate::held_key::ctrl_d(k) {
-            cx.stop_propagation();
-        }
-    }
-
     fn close_pane_of(
         &mut self,
         view: &Entity<TerminalView>,
@@ -5422,7 +5405,7 @@ impl Workspace {
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
             Some(Tab::Agent(v)) => window.focus(&v.focus_handle(cx), cx),
-            Some(Tab::Web(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Web(v)) => window.focus(&v.read(cx).next_focus(cx), cx),
             Some(Tab::Cold(t)) => t.take_keyboard(window, cx),
             Some(Tab::Workspaces) => window.focus(&self.wsp.page_focus, cx),
             _ => window.focus(&self.root_focus(window), cx),
@@ -5588,7 +5571,7 @@ impl Workspace {
             Tab::Web(v) => {
                 // The page shown is the most recent (W14).
                 self.web_live.touch(v.entity_id().as_u64());
-                window.focus(&v.focus_handle(cx), cx)
+                window.focus(&v.read(cx).next_focus(cx), cx)
             }
             Tab::Updates => window.focus(&self.focus, cx),
             Tab::Workspaces => window.focus(&self.wsp.page_focus, cx),
@@ -8515,7 +8498,6 @@ impl Workspace {
             .capture_any_mouse_down(cx.listener(|ws, ev: &MouseDownEvent, window, cx| {
                 ws.drop_second_press(ev, window, cx)
             }))
-            .capture_key_down(cx.listener(Self::rest_keys))
             // Escape cancels a tree drag wherever focus is; nothing changes (R1 §2.2).
             .capture_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                 // Any key press clears a two-step multi-input include, including keys a terminal takes and stops

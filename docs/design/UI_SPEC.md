@@ -145,7 +145,7 @@ administrator" and "New terminal as administrator" in the New-tab menus.
 - Final core bindings (DES-003 C1, owner-accepted 2026-11-27): **the box `Cmd+K` / `Ctrl+Shift+K`** (never bare `Ctrl+K`: it's readline kill-line / nano cut; `Cmd+O`, `Cmd+P`, `Cmd+Shift+P` / `Ctrl+Shift+O`, `Ctrl+Shift+P` stay as aliases) ·
   clear scrollback `Cmd+Shift+K` / `Ctrl+Shift+Delete` · Find in scrollback `Cmd+F` / `Ctrl+Shift+F` · **Unified search `Cmd+Shift+F` / `Ctrl+Shift+G`** · Files dock `Cmd+Shift+L` / `Ctrl+Shift+L` ·
   rest per R1 §4.2.
-- No background event ever moves keyboard focus (automated invariant test). A session that ends right after the user left it with Ctrl+D, `exit` or `logout` is not one: with "Close the tab when you end the session" its tab closes, and the next one gets the keyboard. `Esc` never leaves a terminal. Presets: Default, tmux, MobaXterm, PuTTY, iTerm.
+- No background event ever moves keyboard focus (automated invariant test). A session that ends right after the user left it with Ctrl+D, `exit` or `logout` is not one: with "Close the tab when you end the session" its tab closes, and the next one gets the keyboard, but nothing that is typed, composed or pasted until typing has paused or the user clicks; a web page gets the keyboard with a click. Not in tmux. `Esc` never leaves a terminal. Presets: Default, tmux, MobaXterm, PuTTY, iTerm.
 
 ## 7. Sessions: storage and sharing (R2 §1.3, §2f)
 SQLite is the store for unlinked sessions. A folder can be **linked** to a directory of TOML files (one session per file, `_folder.toml` for defaults):
