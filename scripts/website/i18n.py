@@ -1660,6 +1660,10 @@ def redirects(langs, dropped):
     for prefix in [""] + [f"{l.folder}/" for l in sorted(langs, key=lambda l: l.code)]:
         for old, new in MOVED.items():
             lines.append(f"/{prefix}{old} /{prefix}{new} 301")
+    lines += ["# The language in the wrong place (/news/fr/x, /guides/docs/x): Google still asks for such addresses."]
+    folders = [l.folder for l in sorted(langs, key=lambda l: l.code)]
+    lines += [f"/{part}/{f}/* /{f}/{part}/:splat 301" for f in folders for part in ("news", "articles", "docs")]
+    lines += [f"/{prefix}guides/docs/* /{prefix}docs/guides/:splat 301" for prefix in [""] + [f"{f}/" for f in folders]]
     lines += coming.redirects([l.folder for l in sorted(langs, key=lambda l: l.code)])
     lines += [
              "# Translated pages that are mostly out of date go to the English page until they are updated."]

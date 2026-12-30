@@ -10,7 +10,7 @@ URL: https://myxterm.org/
 
 MyXterm 1.0 is the stable release, complete for daily work. It opens SSH, SFTP, FTP, S3, RDP, VNC, Telnet and serial sessions as tabs in one window, on macOS, Windows and Linux. It has tunnels, containers, tmux, a host monitor, snippets, passwords in the keychain of your system and an MCP server for AI agents. It is free under Apache-2.0, with no paid edition and no account, and imports your sessions from MobaXterm, PuTTY, SecureCRT and other programs.
 
-1.0.1 v1.0.1 is the current stable release, published on 27 December 2026. [Release notes](https://myxterm.org/docs/changelog) · Apache-2.0 · [★ 303 on GitHub](https://github.com/adramelech/MyXterm/stargazers)
+1.0.1 v1.0.1 is the current stable release, published on 27 December 2026. [Release notes](https://myxterm.org/docs/changelog) · Apache-2.0 · [★ 462 on GitHub](https://github.com/adramelech/MyXterm/stargazers)
 
 [Other systems and versions](https://myxterm.org/download) · [What MyXterm can do](https://myxterm.org/features)
 
