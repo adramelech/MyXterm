@@ -2150,6 +2150,12 @@ src = "Files and folders"
 tgt = "文件和文件夹"
 draft = "machine"
 
+[msg.122f44856b8797d2]
+ctx = "setting search words"
+src = "color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
+tgt = "颜色, 深色, 浅色, 模式, 外观, 主题, 高对比度, 夜间, 石墨色, 灰色, 暗淡, 柔和, color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
+draft = "machine"
+
 [msg.12367f123bd49785]
 ctx = "palette search words"
 src = "k8s kubectl cluster containers"
@@ -2591,12 +2597,6 @@ draft = "machine"
 [msg.158a18a5b7b015ee]
 src = '"{label}" comes from a password manager, not used in runs yet'
 tgt = "“{label}”来自密码管理器，暂不用于运行"
-draft = "machine"
-
-[msg.158e71c27d7dff00]
-ctx = "setting search words"
-src = "color, colour, dark, light, mode, appearance, high contrast, night"
-tgt = "颜色, 深色, 浅色, 模式, 外观, 高对比度, 夜间, color, dark, light, mode, appearance, high contrast, night"
 draft = "machine"
 
 [msg.1593dcf41b6bb667]
@@ -17456,6 +17456,11 @@ src = "The server's certificate is for another host: {names}."
 tgt = "服务器的证书属于另一台主机：{names}。"
 draft = "machine"
 
+[msg.8d868c8cb989bf84]
+src = "Theme: follow system, dark, graphite, light, high contrast"
+tgt = "主题：跟随系统、深色、石墨色、浅色、高对比度"
+draft = "machine"
+
 [msg.8dbe66cee7edef24]
 src = "What changes in {path}:"
 tgt = "{path} 中的更改："
@@ -20015,11 +20020,6 @@ src = "recent, number, count, home page, hide, last used"
 tgt = "最近, 数量, 主页, 隐藏, 最近使用"
 draft = "machine"
 
-[msg.a259411ac35a3a4c]
-src = "Theme: follow system, dark, light, high contrast"
-tgt = "主题：跟随系统、深色、浅色、高对比度"
-draft = "machine"
-
 [msg.a269a030cbf817de]
 ctx = "card title"
 src = "Disconnected"
@@ -22441,6 +22441,11 @@ draft = "machine"
 [msg.b505930522058d81]
 src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
 tgt = "服务器拒绝了已保存的密码（{reason}）。在“凭据”中更新之前，不会再次发送。"
+draft = "machine"
+
+[msg.b50ae0cd67683daf]
+src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
+tgt = "跟随系统，或始终使用深色、石墨色（更柔和的灰色）、浅色或高对比度。"
 draft = "machine"
 
 [msg.b50e14a354124499]
@@ -24917,11 +24922,6 @@ draft = "machine"
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "{path} 中没有标签。"
-draft = "machine"
-
-[msg.c85a0cc9353cd679]
-src = "Follow the system, or always dark, light or high contrast."
-tgt = "跟随系统，或始终使用深色、浅色或高对比度。"
 draft = "machine"
 
 [msg.c85e8f69cd79881f]
@@ -29627,6 +29627,12 @@ src = "Session actions…"
 tgt = "会话操作…"
 draft = "machine"
 
+[msg.ebe3b26148b60526]
+ctx = "theme"
+src = "Graphite"
+tgt = "石墨色"
+draft = "machine"
+
 [msg.ebe421b70a5a3c81]
 ctx = "session field"
 src = "Background colour"
@@ -30494,6 +30500,11 @@ draft = "machine"
 [msg.f2d3155c1919cedb]
 src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
 tgt = "程序响铃的效果：标签页在后台时显示标记；或者另外在您看得到该窗格时让其边框亮起一秒；或者另外播放系统声音。无论响多少次，每秒最多一次，而且从不切换标签页或移动键盘焦点。每个会话可以单独选择：编辑会话 > 终端。"
+draft = "machine"
+
+[msg.f2de70511ea5fae4]
+src = "Theme: graphite"
+tgt = "主题：石墨色"
 draft = "machine"
 
 [msg.f2e866caa87b54fe]

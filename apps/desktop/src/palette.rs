@@ -888,6 +888,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             ThemeDark
         ),
         i!(
+            tr!(ctx = "theme", "Graphite"),
+            "a-theme-graphite",
+            VIEW,
+            "eye",
+            tr!("Theme: graphite"),
+            ThemeGraphite
+        ),
+        i!(
             tr!(ctx = "theme menu", "Light"),
             "a-theme-light",
             VIEW,
@@ -2796,8 +2804,11 @@ mod tests {
             "Other programs…",
         ];
         assert_eq!(side(SESSION), programs);
-        assert_eq!(side(VIEW), ["System", "Dark", "Light", "High contrast"]);
-        assert_eq!(cmds.iter().filter(|c| c.side.is_some()).count(), 11);
+        assert_eq!(
+            side(VIEW),
+            ["System", "Dark", "Graphite", "Light", "High contrast"]
+        );
+        assert_eq!(cmds.iter().filter(|c| c.side.is_some()).count(), 12);
         for c in &cmds {
             assert!(
                 c.label.chars().count() <= 28,

@@ -219,6 +219,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("actual-size", "a-zoom-0", ["cmd-0"], ["ctrl-0"], ZoomReset),
         def!("theme-system", "a-theme-system", [], [], ThemeSystem),
         def!("theme-dark", "a-theme-dark", [], [], ThemeDark),
+        def!("theme-graphite", "a-theme-graphite", [], [], ThemeGraphite),
         def!("theme-light", "a-theme-light", [], [], ThemeLight),
         def!("theme-high-contrast", "a-theme-hc", [], [], ThemeHighContrast),
         // Pane menu. ⌘D / ⌘⇧D split like iTerm2. Off macOS Ctrl+Shift+D / Ctrl+Shift+S, a pair side by side: no

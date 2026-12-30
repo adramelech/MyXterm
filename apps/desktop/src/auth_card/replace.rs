@@ -2043,7 +2043,12 @@ mod tests {
     #[gpui::test]
     fn both_steps_draw_in_every_theme(cx: &mut TestAppContext) {
         use crate::theme::{Theme, set_theme};
-        for theme in [Theme::Light, Theme::HighContrast, Theme::Dark] {
+        for theme in [
+            Theme::Light,
+            Theme::HighContrast,
+            Theme::Graphite,
+            Theme::Dark,
+        ] {
             set_theme(theme);
             for env in [None, Some("prod")] {
                 rule(cx, &[session(HOST, env)], false);

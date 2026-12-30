@@ -144,6 +144,7 @@ fn theme_menu_child(cx: &mut TestAppContext) {
     let order = [
         "theme-row-a-theme-system",
         "theme-row-a-theme-dark",
+        "theme-row-a-theme-graphite",
         "theme-row-a-theme-light",
         "theme-row-a-theme-hc",
         "theme-menu-line",
@@ -156,6 +157,7 @@ fn theme_menu_child(cx: &mut TestAppContext) {
     let marked = [
         "theme-check-a-theme-system",
         "theme-check-a-theme-dark",
+        "theme-check-a-theme-graphite",
         "theme-check-a-theme-light",
         "theme-check-a-theme-hc",
     ];
@@ -163,6 +165,22 @@ fn theme_menu_child(cx: &mut TestAppContext) {
     assert_eq!(marks.count(), 1);
     assert!(cx.debug_bounds("theme-check-a-term-scheme").is_none());
     assert!(cx.debug_bounds("theme-check-a-settings").is_none());
+    // Graphite is chosen, kept, and has the check; Automatic gives the terminals its scheme.
+    click("theme-row-a-theme-graphite", cx);
+    assert_eq!(crate::theme::theme(), crate::theme::Theme::Graphite);
+    let kept = crate::app_settings::load().0.theme;
+    assert_eq!(kept, crate::app_settings::ThemeChoice::Graphite);
+    open_menu(&ws, MenuTarget::Theme, cx);
+    assert!(cx.debug_bounds("theme-check-a-theme-graphite").is_some());
+    let look = ws.read_with(cx, |ws, _| ws.term_look.scheme);
+    let look = crate::theme::TerminalLook {
+        scheme: look.fixed(),
+        ..Default::default()
+    };
+    assert_eq!(
+        look.scheme_for(crate::theme::theme()),
+        Scheme::GraphiteBlack
+    );
     click("theme-row-a-settings", cx);
     ws.read_with(cx, |ws, _| {
         assert!(matches!(
