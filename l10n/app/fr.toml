@@ -25237,6 +25237,12 @@ src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separa
 tgt = "Dans Proxmox : Centre de données > Permissions > Jetons d’API. Laissez Privilege Separation activé, n’utilisez pas root@pam et ne donnez au jeton que ce qu’il fera ici : le rôle PVEAuditor pour regarder, un rôle à lui avec VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt pour démarrer et arrêter. Pour les écrans, ajoutez VM.Console."
 draft = "machine"
 
+[msg.c7c5ffd54f2467b7]
+ctx = "text menu"
+src = "Copy all"
+tgt = "Tout copier"
+draft = "machine"
+
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Terminal et fichiers via SSH."

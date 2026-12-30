@@ -24737,6 +24737,12 @@ src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separa
 tgt = "在 Proxmox 中：数据中心 > 权限 > API 令牌。保持 Privilege Separation 开启，不要使用 root@pam，只授予令牌在此处所需的权限：PVEAuditor 角色用于查看，另建一个含 VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt 的角色用于启动和停止。查看屏幕还需要 VM.Console。"
 draft = "machine"
 
+[msg.c7c5ffd54f2467b7]
+ctx = "text menu"
+src = "Copy all"
+tgt = "全部复制"
+draft = "machine"
+
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "通过 SSH 使用终端和文件。"
