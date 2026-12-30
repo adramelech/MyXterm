@@ -20,6 +20,8 @@ always know which host your keystrokes go to. An open-source MobaXterm alternati
 
 </div>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-adramelech-myxterm-942b0b2a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-adramelech-myxterm-942b0b2a)
+
 ## Install
 
 The stable release is **[v1.0.1](https://github.com/adramelech/MyXterm/releases/tag/v1.0.1)** of 27 December 2026.
