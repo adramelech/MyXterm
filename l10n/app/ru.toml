@@ -122,6 +122,11 @@ src = "This session"
 tgt = "Эта сессия"
 draft = "machine"
 
+[msg.01101cd6522f6eaf]
+src = "Can't use this picture as an icon: {why}."
+tgt = "Это изображение нельзя использовать как значок: {why}."
+draft = "machine"
+
 [msg.0118db173bbc0d97]
 src = "Transfers are verified with SHA-256 (click for size + date only)"
 tgt = "Передачи проверяются по SHA-256 (нажмите, чтобы показать только размер и дату)"
@@ -407,6 +412,11 @@ draft = "machine"
 [msg.03312d372b6ac663]
 src = "End this tmux pane?"
 tgt = "Завершить эту панель tmux?"
+draft = "machine"
+
+[msg.03354ecaffa9fa3f]
+src = "it is more than 8192 pixels wide or high"
+tgt = "его ширина или высота больше 8192 пикселей"
 draft = "machine"
 
 [msg.03361efebd205c06]
@@ -2293,6 +2303,11 @@ src_other = "{n} sign in in the terminal: check each before Start"
 tgt_one = "{n} входит в систему в терминале: проверьте до «Старт»"
 tgt_few = "{n} входят в систему в терминале: проверьте каждый до «Старт»"
 tgt_many = "{n} входят в систему в терминале: проверьте каждый до «Старт»"
+draft = "machine"
+
+[msg.12ede7d653ba867a]
+src = "there are 1000 icons already"
+tgt = "уже есть 1000 значков"
 draft = "machine"
 
 [msg.12efe91df8e49328]
@@ -9127,6 +9142,11 @@ src = "This host has no file channel, so nothing was uploaded: {why}"
 tgt = "У этого хоста нет файлового канала, поэтому ничего не загружено: {why}"
 draft = "machine"
 
+[msg.47e49ed70eb245a6]
+src = "it has to be a PNG, JPG, ICO, BMP or SVG file"
+tgt = "нужен файл PNG, JPG, ICO, BMP или SVG"
+draft = "machine"
+
 [msg.47fa3d6c84aa4f79]
 src = "MyXterm has no log folder for the audit log."
 tgt = "У MyXterm нет папки журналов для журнала аудита."
@@ -12018,6 +12038,11 @@ draft = "machine"
 ctx = "card button"
 src = "Reconnect"
 tgt = "Переподключиться"
+draft = "machine"
+
+[msg.5edf18ee231b069d]
+src = "Use as icon"
+tgt = "Использовать как значок"
 draft = "machine"
 
 [msg.5ee344be194992ec]
@@ -17442,6 +17467,11 @@ src = "Other computers use {folder}. Type the passphrase that MyXterm showed on 
 tgt = "Другие компьютеры используют {folder}. Введите парольную фразу, которую MyXterm показал на первом. Там она в «Настройки > Синхронизация»."
 draft = "machine"
 
+[msg.8ab9f58930ceac85]
+src = "the file is damaged"
+tgt = "файл повреждён"
+draft = "machine"
+
 [msg.8ac8ef5105795a3f]
 src = "Disconnected: reconnect the terminal to use Files again."
 tgt = "Отключено: переподключите терминал, чтобы снова пользоваться «Файлами»."
@@ -18364,6 +18394,11 @@ draft = "machine"
 [msg.930c1b3cd236123c]
 src = "Refresh"
 tgt = "Обновить"
+draft = "machine"
+
+[msg.930dd0d26b244349]
+src = "Own icon that isn't here (kept)"
+tgt = "Свой значок, которого здесь нет (сохраняется)"
 draft = "machine"
 
 [msg.931fb36285f6fcad]
@@ -22515,6 +22550,11 @@ src = "Full screen"
 tgt = "Во весь экран"
 draft = "machine"
 
+[msg.b313b77d07dad482]
+src = "it refers to something outside itself"
+tgt = "он ссылается на что-то вне себя"
+draft = "machine"
+
 [msg.b31d68b5c4651e96]
 src = "Couldn't open a new window ({error}). The desktop stays in this tab."
 tgt = "Не удалось открыть новое окно ({error}). Рабочий стол остаётся в этой вкладке."
@@ -24685,6 +24725,11 @@ tgt_few = "{n} уже были открыты"
 tgt_many = "{n} уже было открыто"
 draft = "machine"
 
+[msg.c374cf1df7ef743e]
+src = "there is no data folder"
+tgt = "нет папки данных"
+draft = "machine"
+
 [msg.c37e15063f5fca58]
 ctx = "window control"
 src = "Minimize"
@@ -26307,6 +26352,11 @@ src = "Network Level Authentication"
 tgt = "Проверка подлинности на уровне сети (NLA)"
 draft = "machine"
 
+[msg.cfd310a71da48315]
+src = "The pictures of your own icons"
+tgt = "Изображения ваших собственных значков"
+draft = "machine"
+
 [msg.cfd4f819a16b2204]
 src = "The saved session of this shortcut no longer exists."
 tgt = "Сохранённой сессии этого ярлыка больше нет."
@@ -27476,6 +27526,11 @@ src = "Waiting for you"
 tgt = "Ждёт вашего решения"
 draft = "machine"
 
+[msg.d818284ae763f960]
+src = "Own icon"
+tgt = "Свой значок"
+draft = "machine"
+
 [msg.d8238666a8aba25a]
 ctx = "drag out"
 src = "{dir} isn't a folder here; nothing was saved."
@@ -27911,9 +27966,19 @@ src = "remote command is too long (max {max} characters)"
 tgt = "удалённая команда слишком длинная (максимум {max} символов)"
 draft = "machine"
 
+[msg.dbdc9921b0e92679]
+src = "This system has no file picker."
+tgt = "В этой системе нет окна выбора файлов."
+draft = "machine"
+
 [msg.dbe163f6c424b9f3]
 src = "The figures are the host's, not the container's, so they are only in the panel."
 tgt = "Это показатели хоста, а не контейнера, поэтому они есть только в панели."
+draft = "machine"
+
+[msg.dbffb937dc03de00]
+src = "there is nothing to see in it"
+tgt = "на нём ничего не видно"
 draft = "machine"
 
 [msg.dc09adf126c57493]
@@ -28230,6 +28295,11 @@ draft = "machine"
 [msg.de21b3fa7d4d5619]
 src = "user@host, ssh command, or a saved name"
 tgt = "user@host, команда ssh или имя сохранённой сессии"
+draft = "machine"
+
+[msg.de2c093df2512022]
+src = "the file is larger than 16 MB"
+tgt = "файл больше 16 МБ"
 draft = "machine"
 
 [msg.de5d821cfa7f7ddd]
@@ -30414,6 +30484,11 @@ draft = "machine"
 [msg.edf0dbd4aca548a1]
 src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't let MyXterm end it again. Nothing was started. An administrator can allow tcpdump there without a password, and kill if that isn't enough."
 tgt = "sudo на этом хосте требует пароль, не разрешает tcpdump или не дал бы MyXterm его завершить. Ничего не запущено. Администратор может разрешить там tcpdump без пароля, а если этого мало, то и kill."
+draft = "machine"
+
+[msg.edf1535549c12821]
+src = "Add your own…"
+tgt = "Добавить свой…"
 draft = "machine"
 
 [msg.edfddc3a7c5f1e4f]

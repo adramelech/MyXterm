@@ -107,6 +107,11 @@ kind = "plain"
 src = "This session"
 files = ["apps/desktop/src/cmd_history.rs"]
 
+[msg.01101cd6522f6eaf]
+kind = "plain"
+src = "Can't use this picture as an icon: {why}."
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.0118db173bbc0d97]
 kind = "plain"
 src = "Transfers are verified with SHA-256 (click for size + date only)"
@@ -382,6 +387,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "safety"
 src = "End this tmux pane?"
 files = ["apps/desktop/src/tmux_tabs.rs"]
+
+[msg.03354ecaffa9fa3f]
+kind = "plain"
+src = "it is more than 8192 pixels wide or high"
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.03361efebd205c06]
 kind = "safety"
@@ -2233,6 +2243,11 @@ kind = "safety"
 src_one = "{n} signs in in the terminal: check it before Start"
 src_other = "{n} sign in in the terminal: check each before Start"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.12ede7d653ba867a]
+kind = "plain"
+src = "there are 1000 icons already"
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.12efe91df8e49328]
 kind = "plain"
@@ -8943,6 +8958,11 @@ kind = "plain"
 src = "This host has no file channel, so nothing was uploaded: {why}"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.47e49ed70eb245a6]
+kind = "plain"
+src = "it has to be a PNG, JPG, ICO, BMP or SVG file"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.47fa3d6c84aa4f79]
 kind = "plain"
 src = "MyXterm has no log folder for the audit log."
@@ -11788,6 +11808,11 @@ kind = "button"
 ctx = "card button"
 src = "Reconnect"
 files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/vnc_view.rs"]
+
+[msg.5edf18ee231b069d]
+kind = "plain"
+src = "Use as icon"
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.5ee344be194992ec]
 kind = "plain"
@@ -17110,6 +17135,11 @@ kind = "plain"
 src = "Other computers use {folder}. Type the passphrase that MyXterm showed on the first one. There it is under Settings > Sync."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.8ab9f58930ceac85]
+kind = "plain"
+src = "the file is damaged"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.8ac8ef5105795a3f]
 kind = "plain"
 src = "Disconnected: reconnect the terminal to use Files again."
@@ -18024,6 +18054,11 @@ files = ["apps/desktop/src/nettools_serve.rs"]
 [msg.930c1b3cd236123c]
 kind = "plain"
 src = "Refresh"
+files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.930dd0d26b244349]
+kind = "plain"
+src = "Own icon that isn't here (kept)"
 files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.931fb36285f6fcad]
@@ -22087,6 +22122,11 @@ kind = "plain"
 src = "Full screen"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.b313b77d07dad482]
+kind = "plain"
+src = "it refers to something outside itself"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.b31d68b5c4651e96]
 kind = "plain"
 src = "Couldn't open a new window ({error}). The desktop stays in this tab."
@@ -24220,6 +24260,11 @@ src_one = "{n} was already open"
 src_other = "{n} were already open"
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.c374cf1df7ef743e]
+kind = "plain"
+src = "there is no data folder"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.c37e15063f5fca58]
 kind = "plain"
 ctx = "window control"
@@ -25808,6 +25853,11 @@ ctx = "session field"
 src = "Network Level Authentication"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.cfd310a71da48315]
+kind = "plain"
+src = "The pictures of your own icons"
+files = ["apps/desktop/src/data_page.rs"]
+
 [msg.cfd4f819a16b2204]
 kind = "plain"
 src = "The saved session of this shortcut no longer exists."
@@ -26955,6 +27005,11 @@ ctx = "agent log"
 src = "Waiting for you"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.d818284ae763f960]
+kind = "plain"
+src = "Own icon"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.d8238666a8aba25a]
 kind = "plain"
 ctx = "drag out"
@@ -27376,10 +27431,20 @@ kind = "plain"
 src = "remote command is too long (max {max} characters)"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.dbdc9921b0e92679]
+kind = "plain"
+src = "This system has no file picker."
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.dbe163f6c424b9f3]
 kind = "plain"
 src = "The figures are the host's, not the container's, so they are only in the panel."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.dbffb937dc03de00]
+kind = "plain"
+src = "there is nothing to see in it"
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.dc09adf126c57493]
 kind = "plain"
@@ -27692,6 +27757,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "user@host, ssh command, or a saved name"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.de2c093df2512022]
+kind = "plain"
+src = "the file is larger than 16 MB"
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.de5d821cfa7f7ddd]
 kind = "plain"
@@ -28131,7 +28201,7 @@ files = ["apps/desktop/src/main.rs"]
 kind = "plain"
 ctx = "list name"
 src = "Icon"
-files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sidebar_tree.rs"]
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.e1ebd98783e29c8b]
 kind = "plain"
@@ -29830,6 +29900,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't let MyXterm end it again. Nothing was started. An administrator can allow tcpdump there without a password, and kill if that isn't enough."
 files = ["apps/desktop/src/nettools_capture.rs"]
+
+[msg.edf1535549c12821]
+kind = "plain"
+src = "Add your own…"
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.edfddc3a7c5f1e4f]
 kind = "plain"

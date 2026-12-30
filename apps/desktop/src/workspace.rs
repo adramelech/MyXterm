@@ -13,6 +13,7 @@ use crate::nettools_view::{NettoolsEvent, NettoolsView};
 use crate::run_on_view::RunOnView;
 use crate::select_text::page_text;
 use crate::session_editor::{EditorEvent, SessionEditor};
+use crate::session_icons::Glyph;
 use crate::splits::Splits;
 use crate::terminal_view::{Identity, Launch, PaneAction, TerminalEvent, TerminalView};
 use crate::text_input::TextInput;
@@ -10115,13 +10116,8 @@ impl Workspace {
         let light = theme::theme() == theme::Theme::Light;
         let entry = e.clone();
         let edge = card_edge(e.environment.as_deref());
-        let (own_icon, own_mark) = match e.look.session_icon() {
-            Some(i) => (
-                Some(crate::session_icons::session_asset(i)),
-                crate::session_icons::protocol_mark(e.kind),
-            ),
-            None => (None, None),
-        };
+        let own_icon = crate::session_icons::chosen_glyph(e);
+        let own_mark = own_icon.and_then(|_| crate::session_icons::protocol_mark(e.kind));
         focusable(div().id(("host-card", key)))
             .debug_selector(move || format!("host-card-{key}"))
             .w(px(width))
@@ -10211,7 +10207,7 @@ impl Workspace {
                             .gap_2()
                             // Issue #343 (B-S14): a session with its own icon shows it, and keeps its protocol.
                             .when_some(own_icon, |d, glyph| {
-                                d.child(icon(glyph, 16.0, color::TEXT_TERTIARY))
+                                d.child(glyph.draw(16.0, color::TEXT_TERTIARY))
                             })
                             .child(
                                 div()
@@ -11057,7 +11053,7 @@ impl Workspace {
                             .overflow_hidden()
                             // Every list row has its glyph (R1 §3.3: a column with holes reads as missing data): the
                             // session's own icon, with its protocol kept beside the name (issue #343, B-M1, B-S14).
-                            .child(icon(glyph, 16.0, color::TEXT_TERTIARY))
+                            .child(glyph.draw(16.0, color::TEXT_TERTIARY))
                             .child(
                                 div()
                                     .min_w_0()
@@ -14240,12 +14236,12 @@ impl Workspace {
             // icon · label · "open" · plate · detail (mono, right) · shortcut keycaps
             let mut keys: &'static str = "";
             let mut open = false;
-            let (icon_name, label, detail, env): (&'static str, String, String, Option<String>) =
+            let (icon_name, label, detail, env): (Glyph, String, String, Option<String>) =
                 match item {
                     PaletteItem::Command(i) => {
                         let c = &cmds[*i];
                         keys = c.shortcut;
-                        (c.icon, c.label.to_string(), String::new(), None)
+                        (c.icon.into(), c.label.to_string(), String::new(), None)
                     }
                     PaletteItem::Host(id) => match self.entry_by_id(id) {
                         Some(e) => {
@@ -14272,19 +14268,29 @@ impl Workspace {
                                 }
                                 _ => String::new(),
                             };
-                            (t.icon(cx), self.tab_title(t, cx), host, self.tab_env(t, cx))
+                            (
+                                t.icon(cx).into(),
+                                self.tab_title(t, cx),
+                                host,
+                                self.tab_env(t, cx),
+                            )
                         }
                         None => continue,
                     },
                     PaletteItem::Setting(i) => match settings_page::SETTINGS.get(*i) {
                         Some(d) => {
                             let section = settings_page::section_title(d.section);
-                            ("gear", d.label.t().into_owned(), section.to_owned(), None)
+                            (
+                                "gear".into(),
+                                d.label.t().into_owned(),
+                                section.to_owned(),
+                                None,
+                            )
                         }
                         None => continue,
                     },
                     PaletteItem::Connect(t) => (
-                        "bolt",
+                        "bolt".into(),
                         tr!("Connect to {target}", target = t),
                         String::new(),
                         None,
@@ -14293,7 +14299,7 @@ impl Workspace {
                         match self.palette_snippets().iter().find(|s| s.id == *id) {
                             Some(s) => {
                                 let first = s.text.lines().next().unwrap_or_default();
-                                ("terminal", s.name.clone(), first.to_owned(), None)
+                                ("terminal".into(), s.name.clone(), first.to_owned(), None)
                             }
                             None => continue,
                         }
@@ -14303,7 +14309,7 @@ impl Workspace {
                         match self
                             .palette_workspace_row(id, matches!(item, PaletteItem::Template(_)))
                         {
-                            Some(r) => r,
+                            Some((icon, label, detail, env)) => (icon.into(), label, detail, env),
                             None => continue,
                         }
                     }
@@ -14346,8 +14352,7 @@ impl Workspace {
                             ws.run_palette_item(item, m.shift, m.secondary(cx), window, cx);
                         }
                     }))
-                    .child(icon(
-                        icon_name,
+                    .child(icon_name.draw(
                         16.0,
                         if on {
                             color::TEXT_SECONDARY

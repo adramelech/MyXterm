@@ -32,6 +32,7 @@ pub const PLACES: &[Place] = &[
     place("last-used", Root::Config, &["last-connections.toml"]),
     place("tunnels", Root::Config, &["tunnels.toml"]),
     place("snippets", Root::Config, &["snippets.toml"]),
+    place("icons", Root::Config, &["icons"]),
     place(
         "virtual-hosts",
         Root::Config,

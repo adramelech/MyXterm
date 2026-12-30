@@ -40,7 +40,7 @@ pub struct PickItem {
     /// Shown in the preview line while this row is highlighted (fonts).
     pub font: Option<gpui::Font>,
     /// A glyph before the label (session and folder icons, issue #343).
-    pub icon: Option<&'static str>,
+    pub icon: Option<crate::session_icons::Glyph>,
     /// More words the search finds this row by, never shown (English names, short forms).
     pub words: Option<SharedString>,
 }
@@ -342,8 +342,8 @@ impl ListPicker {
                                 .when(chosen, |d| d.child(icon("check", 14.0, color::ACCENT))),
                         )
                         .children(swatch)
-                        .when_some(it.icon, |d, name| {
-                            d.child(icon(name, 16.0, color::TEXT_SECONDARY))
+                        .when_some(it.icon, |d, glyph| {
+                            d.child(glyph.draw(16.0, color::TEXT_SECONDARY))
                         })
                         .child(
                             div()

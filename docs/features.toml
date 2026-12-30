@@ -3590,6 +3590,23 @@ acceptance = '''
 notes = "2026-12-19: implemented (review docs/reviews/ui/FABLE_TINT_ICONS_2026-12-19.md, local; B-M1..B-M8 applied, B-S9 list picker with an icon column, B-S10 bounded look table shared with TERM-128, B-S13/14 duplicate, import and Hosts/palette carry the icon; MobaXterm icon numbers not mapped, no OS logos, no tab icons). Glyphs drawn for the project; contact sheet checked at 16 and 32 px on the dark, light and HC row planes in a browser (CSS mask, same alpha-mask rendering as GPUI), not in the app. Tests: sessions icon::tests, look::tests::odd_icon_values_*, tests::session_icons_*, folder_icons_*, clearing_an_empty_folders_icon_keeps_the_folder; desktop session_icons::tests (embedded, filled/stroked, protocol mark, search words, 3:1), session_editor the_icon_is_picked_from_the_keyboard_and_saved / an_unknown_icon_is_kept_on_save, sidebar_tree icons_are_changed_from_the_tree_menu (throw-away profile). Not checked by hand: the rendered tree, picker and cards on macOS, Windows and Linux at 100 and 150 %."
 
 [[feature]]
+id = "SESS-127"
+name = "Own icons for sessions and folders: a picture file (PNG, JPG, ICO, BMP, SVG), kept as a small copy"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "GitHub issue #343 (\"for custom image files please open a new request\"); user request, 2026-12-24"
+acceptance = '''
+1. Every icon list (tree menu "Change icon…" on sessions or folders, Edit session > Bookmark > Icon) has "Add your own…": the system's file dialog, then the picture is the icon. It is in the list from then on, for every session and folder. [all]
+2. The picture is read once. MyXterm keeps a copy of at most 64 x 64 pixels in the `icons` folder of its data folder; the original may be moved or deleted, and a portable copy takes its icons along. [all]
+3. An own icon is drawn in its own colours in the tree, the Hosts list and cards, the palette and the lists; a non-SSH session keeps its protocol visible (as in SESS-123). [all]
+4. The sessions file holds only `own-` and 16 hex digits made from the picture's content, never a path; an unknown number draws the default icon and is kept. [all]
+5. A file that isn't such a picture, is larger than 16 MB or 8192 pixels, or can't be read changes nothing, and the reason is shown. An SVG that refers to anything outside itself is refused. [all]
+'''
+notes = "No new dependency: the image and SVG code that GPUI brings along. An icon can't be removed from the list yet; deleting its file in the `icons` folder does it. Tests: own_icons::tests, sidebar_tree an_own_picture_is_added_and_used, session_editor an_own_icon_is_added_in_the_form, sessions an_own_icon_is_stored_on_sessions_and_folders, icon an_own_icon_is_only_its_number."
+
+[[feature]]
 id = "SESS-124"
 name = "Folder choice in the session window: a searchable list of all folders, preset from the highlight in the tree"
 area = "sessions"

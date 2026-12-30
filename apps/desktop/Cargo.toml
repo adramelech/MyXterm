@@ -126,8 +126,9 @@ myxterm-l10n = { path = "../../crates/l10n" }
 # The OS's preferred UI languages (macOS CFLocaleCopyPreferredLanguages, Windows GetUserPreferredUILanguages, Linux
 # LC_ALL/LC_MESSAGES/LANG). Already in the graph on Linux (cosmic-text); MIT OR Apache-2.0, depends only on libc.
 sys-locale = "0.3"
-# Only to wrap BGRA tiles of a remote desktop as GPUI images (already in the graph through GPUI; no codecs).
-image = { version = "0.25", default-features = false }
+# To wrap BGRA tiles of a remote desktop as GPUI images, and to read the pictures the user adds as icons (SESS-127).
+# Already in the graph through GPUI, with these codecs.
+image = { version = "0.25", default-features = false, features = ["bmp", "ico", "jpeg", "png"] }
 myxterm-update = { path = "../../crates/update", default-features = false }
 # Web sessions in a tab (PROTO-008): the system web engine behind a safe API; its unsafe stays in that crate.
 myxterm-webview = { path = "../../crates/webview" }
