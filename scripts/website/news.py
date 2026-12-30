@@ -845,6 +845,7 @@ SITEMAP_PAGES = [
     ("articles/ssh-jump-host-proxyjump", "articles/ssh-jump-host-proxyjump.html"),
     ("articles/wrong-production-server-ssh", "articles/wrong-production-server-ssh.html"),
     ("articles/mobaxterm-alternative-windows", "articles/mobaxterm-alternative-windows.html"),
+    ("articles/best-mobaxterm-alternatives", "articles/best-mobaxterm-alternatives.html"),
     ("articles/mobaxterm-professional-license-key", "articles/mobaxterm-professional-license-key.html"),
     ("articles/securecrt-free-license", "articles/securecrt-free-license.html"),
     ("articles/store-ssh-passwords-os-keychain", "articles/store-ssh-passwords-os-keychain.html"),
