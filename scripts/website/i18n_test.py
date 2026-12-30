@@ -317,6 +317,19 @@ class Stale(SiteCopy):
         self.assertIn('class="i18n-note i18n-partial"', page)
         self.assertIn('<a href="/ssh-client-mac-linux" hreflang="en" lang="en">', page)
 
+    def test_the_language_in_the_wrong_place_goes_to_the_page(self):
+        rules = i18n.make_plan(self.site).files[self.site / "_redirects"].splitlines()
+        self.assertIn("/news/ru/* /ru/news/:splat 301", rules)
+        self.assertIn("/articles/ru/* /ru/articles/:splat 301", rules)
+        self.assertIn("/guides/docs/* /docs/guides/:splat 301", rules)
+        self.assertIn("/ru/guides/docs/* /ru/docs/guides/:splat 301", rules)
+        # Cloudflare Pages counts every rule from the first one with a splat on as dynamic, takes 100 and drops the
+        # rest: with /en/* at the top, the last languages had no redirects at all.
+        rules = [r.split(" ")[0] for r in (i18n.SITE / "_redirects").read_text().splitlines() if r[:1] == "/"]
+        first = next(n for n, r in enumerate(rules) if "*" in r)
+        self.assertTrue(all("*" in r for r in rules[first:]), "a rule without a splat stands after one with a splat")
+        self.assertLessEqual(len(rules) - first, 100)
+
     def test_more_than_40_percent_drops_the_page(self):
         self.mark_stale("ssh-client-mac-linux", 0.41, 1.0)
         self.indexable()
