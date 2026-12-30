@@ -29,7 +29,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Security
 
-- Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
+- Linux: the D-Bus libraries are updated to zbus 6.10.0 (keychain access, notifications), zbus 5.19.2 (file dialogs, accessibility) and zvariant 5.15.2. They fix RUSTSEC-2026-0724, RUSTSEC-2026-0740 and RUSTSEC-2026-0741: a program of the same user could cut MyXterm off from D-Bus, use up its memory or make it panic (issue #500).
 
 ### Fixed
 
