@@ -3493,6 +3493,11 @@ src = "gtk-launch isn't installed, so the default text editor can't be started: 
 tgt = "未安装 gtk-launch，因此无法启动默认文本编辑器：请设置 {setting}"
 draft = "machine"
 
+[msg.1cd602fb1936542e]
+src = "Unfold the transfers"
+tgt = "展开传输"
+draft = "machine"
+
 [msg.1cde677b9f717096]
 src = "Of other computers, only the host of an SSH terminal can be asked."
 tgt = "对于其他计算机，只能查询 SSH 终端的主机。"
@@ -7373,6 +7378,13 @@ draft = "machine"
 [msg.3c5a9a206c7b4c6a]
 src = "Save tunnel"
 tgt = "保存隧道"
+draft = "machine"
+
+[msg.3c6555f3a809a379]
+ctx = "transfers header"
+src_one = "{n} QUESTION"
+src_other = "{n} QUESTIONS"
+tgt_other = "{n} 个问题"
 draft = "machine"
 
 [msg.3c6af0e29c505334]
@@ -11843,6 +11855,11 @@ src = "Not exported: {e}."
 tgt = "未导出：{e}。"
 draft = "machine"
 
+[msg.5f8d9f1f94bdaefd]
+src = "Fold the transfers"
+tgt = "折叠传输"
+draft = "machine"
+
 [msg.5fa12b9e9cdcd8a2]
 src = "Split right: open a terminal first"
 tgt = "向右拆分：请先打开一个终端"
@@ -12871,6 +12888,12 @@ draft = "machine"
 [msg.67c66af7a13c0b9e]
 src = "Apply to the rest (A); on PROD each overwrite is still asked"
 tgt = "应用于其余项（A）；在 PROD 上每次覆盖仍会询问"
+draft = "machine"
+
+[msg.67cddd422350d21c]
+ctx = "transfers header"
+src = "{n} CHANGED"
+tgt = "{n} 个有改动"
 draft = "machine"
 
 [msg.67e7926075555bc6]
@@ -18207,6 +18230,12 @@ src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, set
 tgt = "放大窗口中的所有内容：侧边栏、标签页、菜单、对话框、设置和终端（其字号以此为基准）。立即应用于所有窗口。由操作系统绘制的部分保持原大小：菜单栏、文件对话框和标题栏。窗口小于新尺寸时会自动增大；手动缩小的下限在下次启动时生效。"
 draft = "machine"
 
+[msg.94dee33105e6b555]
+ctx = "transfers header"
+src = "{n} UNFINISHED"
+tgt = "{n} 未完成"
+draft = "machine"
+
 [msg.94e600cad9df507f]
 src = "Only while no MyXterm window is in front. It names the session and says what happened; a program's message is quoted in it, so it can appear on a locked screen if your system shows notifications there. Switching this on shows one at once: if you see none, allow notifications for MyXterm in the system's settings."
 tgt = "仅当没有 MyXterm 窗口位于前台时发送。通知中会写明会话名称和发生的事情；程序的消息会在其中引用，因此如果系统在锁屏上显示通知，它也可能出现在那里。开启后会立即显示一条：如果没有看到，请在系统设置中允许 MyXterm 发送通知。"
@@ -20459,6 +20488,11 @@ draft = "machine"
 [msg.a65209117f73a2c8]
 src = "Flow control"
 tgt = "流控制"
+draft = "machine"
+
+[msg.a652c287e0e87af5]
+src = "Fold or unfold transfers"
+tgt = "折叠或展开传输"
 draft = "machine"
 
 [msg.a653e05789904066]
@@ -31768,6 +31802,12 @@ draft = "machine"
 [msg.fd82db73b0f259e5]
 src = "Downloads from this tab go to {dir}. Click to choose another folder (Shift+Enter: choose, then download the selection)"
 tgt = "此标签页的下载保存到 {dir}。点击可选择其他文件夹（Shift+Enter：选择后下载所选内容）"
+draft = "machine"
+
+[msg.fd8555d64ae01b8d]
+ctx = "transfers header"
+src = "{n} FAILED"
+tgt = "{n} 个失败"
 draft = "machine"
 
 [msg.fda97c5fa80712df]

@@ -1206,8 +1206,8 @@ pub struct Workspace {
     monitor_bar: bool,
     /// The Files panel's width, set by the user (side_handle.rs).
     files_width: Option<f32>,
-    /// The heights of the transfers, as [`crate::transfers_pane`] keeps them.
-    transfers_heights: crate::transfers_pane::Heights,
+    /// The heights and folds of the transfers, as [`crate::transfers_pane`] keeps them.
+    transfers: [crate::transfers_pane::Kept; 2],
     /// The handle of the session list or of a Files panel is being dragged: terminals keep their grid size until it ends.
     side_drag: Option<side_handle::SideDrag>,
     arrows_at: side_handle::ArrowsAt,
@@ -1670,11 +1670,18 @@ impl Workspace {
             let note = import.not_imported_summary();
             (import.entries, note)
         };
-        let transfers_heights = [
-            settings.transfers_height.map(f32::from),
-            settings.commander_transfers_height.map(f32::from),
+        let rows = |height: Option<u16>, folded| crate::transfers_pane::Kept {
+            height: height.map(f32::from),
+            folded,
+        };
+        let transfers = [
+            rows(settings.transfers_height, settings.transfers_folded),
+            rows(
+                settings.commander_transfers_height,
+                settings.commander_transfers_folded,
+            ),
         ];
-        crate::transfers_pane::keep_all(transfers_heights, cx);
+        crate::transfers_pane::keep_all(transfers, cx);
         let mut ws = Workspace {
             tabs: strips::Tabs::new(),
             editor: None,
@@ -1851,7 +1858,7 @@ impl Workspace {
                 cx,
             ),
             files_width: settings.files_width.map(f32::from),
-            transfers_heights,
+            transfers,
             side_drag: None,
             arrows_at: Default::default(),
             panel_closed: Vec::new(),
@@ -1989,7 +1996,7 @@ impl Workspace {
         });
         ws._subs.push(sub);
         let sub = crate::transfers_pane::on_change(cx, |ws, cx| {
-            ws.transfers_heights = crate::transfers_pane::all(cx);
+            ws.transfers = crate::transfers_pane::all(cx);
             ws.save_settings();
             // Every Files panel and Commander has them.
             cx.refresh_windows();
@@ -8949,10 +8956,13 @@ impl Workspace {
                 ws.step_files(-sidebar_size::STEP, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &TallerTransfers, window, cx| {
-                ws.step_transfers(crate::transfers_pane::STEP, window, cx)
+                ws.change_transfers(Some(crate::transfers_pane::STEP), window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &ShorterTransfers, window, cx| {
-                ws.step_transfers(-crate::transfers_pane::STEP, window, cx)
+                ws.change_transfers(Some(-crate::transfers_pane::STEP), window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &FoldTransfers, window, cx| {
+                ws.change_transfers(None, window, cx)
             }))
             .on_action(Self::unasked(
                 cx,
@@ -11642,7 +11652,7 @@ impl Workspace {
     }
 
     fn save_settings(&mut self) {
-        let [dock, commander] = self.transfers_heights;
+        let [dock, commander] = self.transfers;
         // Line times (TERM-123) are in the zone of the session logs' time stamps.
         crate::line_times::set_utc(
             self.log_settings.timestamps == crate::app_settings::LogStamps::Utc,
@@ -11657,8 +11667,10 @@ impl Workspace {
             sidebar_hidden: !self.sidebar_open,
             sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
             files_width: self.files_width.map(|w| w.round() as u16),
-            transfers_height: dock.map(|h| h.round() as u16),
-            commander_transfers_height: commander.map(|h| h.round() as u16),
+            transfers_height: dock.height.map(|h| h.round() as u16),
+            transfers_folded: dock.folded,
+            commander_transfers_height: commander.height.map(|h| h.round() as u16),
+            commander_transfers_folded: commander.folded,
             sidebar_right: self.sidebar_right,
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
@@ -11843,7 +11855,9 @@ impl Workspace {
                 Some(command_bar::files_needs_ssh())
             }
             "a-ssh-config" => settings_page::Policy::current().lock_of("show_ssh_config"),
-            "a-transfers-taller" | "a-transfers-shorter" => self.transfers_blocked(s, cx),
+            "a-transfers-taller" | "a-transfers-shorter" | "a-transfers-fold" => {
+                self.transfers_blocked(s, cx)
+            }
             "a-term-scheme" => term_settings::scheme_locked(),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),

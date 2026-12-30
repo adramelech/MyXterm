@@ -3575,6 +3575,11 @@ src = "gtk-launch isn't installed, so the default text editor can't be started: 
 tgt = "gtk-launch n’est pas installé, donc l’éditeur de texte par défaut ne peut pas être lancé : définissez {setting}"
 draft = "machine"
 
+[msg.1cd602fb1936542e]
+src = "Unfold the transfers"
+tgt = "Déplier les transferts"
+draft = "machine"
+
 [msg.1cde677b9f717096]
 src = "Of other computers, only the host of an SSH terminal can be asked."
 tgt = "Parmi les autres ordinateurs, seul l’hôte d’un terminal SSH peut être interrogé."
@@ -7529,6 +7534,15 @@ draft = "machine"
 [msg.3c5a9a206c7b4c6a]
 src = "Save tunnel"
 tgt = "Enregistrer le tunnel"
+draft = "machine"
+
+[msg.3c6555f3a809a379]
+ctx = "transfers header"
+src_one = "{n} QUESTION"
+src_other = "{n} QUESTIONS"
+tgt_one = "{n} QUESTION"
+tgt_many = "{n} QUESTIONS"
+tgt_other = "{n} QUESTIONS"
 draft = "machine"
 
 [msg.3c6af0e29c505334]
@@ -12085,6 +12099,11 @@ src = "Not exported: {e}."
 tgt = "Non exporté : {e}."
 draft = "machine"
 
+[msg.5f8d9f1f94bdaefd]
+src = "Fold the transfers"
+tgt = "Replier les transferts"
+draft = "machine"
+
 [msg.5fa12b9e9cdcd8a2]
 src = "Split right: open a terminal first"
 tgt = "Fractionner à droite : ouvrez d’abord un terminal"
@@ -13139,6 +13158,12 @@ draft = "machine"
 [msg.67c66af7a13c0b9e]
 src = "Apply to the rest (A); on PROD each overwrite is still asked"
 tgt = "Appliquer au reste (A) ; en PROD, chaque écrasement est quand même demandé"
+draft = "machine"
+
+[msg.67cddd422350d21c]
+ctx = "transfers header"
+src = "{n} CHANGED"
+tgt = "{n} MODIFIÉS"
 draft = "machine"
 
 [msg.67e7926075555bc6]
@@ -18571,6 +18596,12 @@ src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, set
 tgt = "Agrandit tout dans la fenêtre : barre latérale, onglets, menus, boîtes de dialogue, paramètres et terminal (sa taille de police part de là). S’applique immédiatement à toutes les fenêtres. Ce que dessine le système d’exploitation conserve sa taille : barre des menus, boîtes de dialogue de fichiers et barre de titre. Une fenêtre trop petite pour la nouvelle taille s’agrandit ; la taille minimale réglable à la main suit au prochain démarrage."
 draft = "machine"
 
+[msg.94dee33105e6b555]
+ctx = "transfers header"
+src = "{n} UNFINISHED"
+tgt = "{n} INACHEVÉS"
+draft = "machine"
+
 [msg.94e600cad9df507f]
 src = "Only while no MyXterm window is in front. It names the session and says what happened; a program's message is quoted in it, so it can appear on a locked screen if your system shows notifications there. Switching this on shows one at once: if you see none, allow notifications for MyXterm in the system's settings."
 tgt = "Seulement quand aucune fenêtre de MyXterm n’est au premier plan. Elle nomme la session et dit ce qui s’est passé ; le message d’un programme y est cité et peut donc apparaître sur l’écran verrouillé si votre système y affiche les notifications. Une notification s’affiche dès l’activation : si vous n’en voyez pas, autorisez les notifications de MyXterm dans les réglages du système."
@@ -20863,6 +20894,11 @@ draft = "machine"
 [msg.a65209117f73a2c8]
 src = "Flow control"
 tgt = "Contrôle de flux"
+draft = "machine"
+
+[msg.a652c287e0e87af5]
+src = "Fold or unfold transfers"
+tgt = "Replier ou déplier les transferts"
 draft = "machine"
 
 [msg.a653e05789904066]
@@ -32414,6 +32450,12 @@ draft = "machine"
 [msg.fd82db73b0f259e5]
 src = "Downloads from this tab go to {dir}. Click to choose another folder (Shift+Enter: choose, then download the selection)"
 tgt = "Les téléchargements de cet onglet vont dans {dir}. Cliquez pour choisir un autre dossier (Shift+Enter : choisir, puis télécharger la sélection)"
+draft = "machine"
+
+[msg.fd8555d64ae01b8d]
+ctx = "transfers header"
+src = "{n} FAILED"
+tgt = "{n} EN ÉCHEC"
 draft = "machine"
 
 [msg.fda97c5fa80712df]

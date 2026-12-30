@@ -293,6 +293,12 @@ impl FilesPanel {
         self.list.scroll.0.borrow().base_handle.clone()
     }
 
+    /// Whether the keyboard is in the list, or in the card of a question.
+    pub(crate) fn keyboard_for_test(&self, window: &Window) -> (bool, bool) {
+        let list = self.list_focus.is_focused(window);
+        (list, self.nav.focus.is_focused(window))
+    }
+
     pub(crate) fn renders_for_test(&self) -> u64 {
         self.renders
     }
@@ -1705,6 +1711,8 @@ impl FilesPanel {
         {
             return;
         }
+        // The user's own act: a question about these files is shown, also when the transfers are folded.
+        self.pane.uploaded = true;
         // One drop or one dialog = one batch: "apply to all" covers exactly these files.
         self.fc
             .update(cx, |c, cx| c.upload(paths, remote_dir, Mode::Copy, cx));
@@ -1743,7 +1751,9 @@ impl FilesPanel {
         {
             return Some(CardId::EditAsk(t.key, AskKind::of(&q.kind, self.is_root())));
         }
-        if let Some(c) = fc.transfers.conflicts.first() {
+        // Folded away it is a word of the title row, and takes no key that nobody sees arrive.
+        let seen = !self.pane.folded(cx);
+        if let Some(c) = fc.transfers.conflicts.first().filter(|_| seen) {
             return Some(CardId::Conflict(c.id));
         }
         edits
@@ -4969,7 +4979,8 @@ impl FilesPanel {
         let mut list = div().flex().flex_col();
         // Above the list and as high as it is: in the list its end was cut off, in a narrow panel with some of the buttons.
         // In a low panel it scrolls.
-        let question = self.conflict_card(&tm, cx).map(|card| {
+        let folded = self.pane.folded(cx);
+        let question = self.conflict_card(&tm, cx).filter(|_| !folded).map(|card| {
             crate::page_scroll::block(
                 "transfers-question-bar",
                 div().w_full().min_h_0().flex().flex_col(),
@@ -5160,21 +5171,25 @@ impl FilesPanel {
         let rows = active as f32 * transfers_pane::ROW
             + tm.history.len() as f32 * transfers_pane::DONE_ROW
             + 4.0;
-        let least = match (&question, transfers_pane::kept(Place::Dock, cx)) {
+        let least = match (&question, transfers_pane::kept(Place::Dock, cx).height) {
             (Some(_), _) => QUESTION_MIN,
             (_, None) => rows.min(transfers_pane::LEAST),
             _ => transfers_pane::LEAST,
         };
         Some(
-            transfers_pane::block(least, cx)
+            transfers_pane::block(self, least, cx)
                 .child(
-                    transfers_pane::title(&tm)
+                    transfers_pane::title(&self.pane, &tm, 0, cx)
+                        .when(folded, |d| {
+                            d.children(transfers_pane::unseen(tm.conflicts.len(), &tm, 0, cx))
+                        })
                         .child(div().flex_1())
                         .children(queue_links(&self.fc, &tm, ready))
                         .when(!tm.history.is_empty(), |d| {
                             d.child(
                                 div()
                                     .id("transfers-clear")
+                                    .debug_selector(|| "transfers-clear".into())
                                     .px(px(6.0))
                                     .rounded(px(size::R_SM))
                                     .cursor_pointer()
@@ -5189,18 +5204,21 @@ impl FilesPanel {
                         }),
                 )
                 .children(question)
-                .child(transfers_pane::list(
-                    &self.pane,
-                    div()
-                        .id("transfers-list")
-                        .debug_selector(|| "transfers-list".into())
-                        .track_scroll(&self.pane.scroll)
-                        .overflow_y_scroll()
-                        .pr(px(crate::page_scroll::ROOM))
-                        .pb(px(4.0))
-                        .child(list),
-                    cx,
-                )),
+                .when(!folded, |d| {
+                    d.child(transfers_pane::list(
+                        &self.pane,
+                        div()
+                            .id("transfers-list")
+                            .debug_selector(|| "transfers-list".into())
+                            .track_scroll(&self.pane.scroll)
+                            .overflow_y_scroll()
+                            .pr(px(crate::page_scroll::ROOM))
+                            .pb(px(4.0))
+                            .child(list),
+                        cx,
+                    ))
+                })
+                .child(transfers_pane::arrow(self, cx)),
         )
     }
 
@@ -5217,6 +5235,10 @@ impl transfers_pane::Host for FilesPanel {
 
     fn pane_mut(&mut self) -> &mut Pane {
         &mut self.pane
+    }
+
+    fn keyboard_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.list_focus, cx);
     }
 }
 
@@ -5299,6 +5321,7 @@ pub(crate) fn queue_links(
                 "transfers-retry",
                 tr!("Retry {n} failed", n = failed.len()).into(),
             )
+            .debug_selector(|| "transfers-retry".into())
             .on_click(move |_, _, cx| fc.update(cx, |c, cx| c.retry(&failed, cx)))
             .into_any_element(),
         );
@@ -5897,7 +5920,8 @@ impl Render for FilesPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.take_root_focus(window, cx);
         self.sync_card(window, cx);
-        transfers_pane::sync(self, window, cx);
+        let asks = !self.fc.read(cx).transfers.conflicts.is_empty();
+        transfers_pane::sync(self, asks, window, cx);
         if let Some(root) = self.root_shown() {
             // What this panel still does and asks stays in sight, below the other one's frame.
             return div()
@@ -6016,7 +6040,7 @@ impl Render for FilesPanel {
                     .flex_1()
                     // Room for the parent folder's row before the toolbar gets its second one, and for some more before
                     // the transfers get theirs.
-                    .flex_basis(px(if self.has_transfers(cx) {
+                    .flex_basis(px(if self.has_transfers(cx) && !self.pane.folded(cx) {
                         Place::Dock.files()
                     } else {
                         crate::file_list::ROW_H + 2.0
