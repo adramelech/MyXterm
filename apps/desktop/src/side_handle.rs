@@ -43,6 +43,12 @@ pub(super) enum Panel {
     Files(WinId),
 }
 
+/// A view with transfers under its files.
+enum Transfers {
+    Dock(Entity<FilesPanel>),
+    Commander(Entity<CommanderView>),
+}
+
 /// What a drag of a handle carries.
 struct HandleDrag(Panel);
 
@@ -521,15 +527,17 @@ impl Workspace {
         })
     }
 
-    /// The Files panel of strip `s` if transfers are drawn in it. Files as root lies over it, with transfers of its own.
-    fn transfers_of(&self, s: usize, cx: &App) -> Option<Entity<FilesPanel>> {
+    /// What strip `s` shows that has transfers under its files, if some are drawn. Files as root lies over its Files panel,
+    /// with transfers of its own.
+    fn transfers_of(&self, s: usize, cx: &App) -> Option<Transfers> {
+        if let Some(Tab::Commander(v)) = self.tabs.get(self.active_of(s)) {
+            return (v.read(cx).has_transfers(cx)).then(|| Transfers::Commander(v.clone()));
+        }
         let pane = self.dock_pane(s, cx).filter(|_| self.dock_drawn(s, cx))?;
         let files = pane.files.clone()?;
         let root = files.read(cx).root_shown();
-        [Some(files), root]
-            .into_iter()
-            .flatten()
-            .find(|p| p.read(cx).has_transfers(cx))
+        let mut both = [Some(files), root].into_iter().flatten();
+        (both.find(|p| p.read(cx).has_transfers(cx))).map(Transfers::Dock)
     }
 
     /// Why the commands for the transfers do nothing in strip `s`.
@@ -539,8 +547,10 @@ impl Workspace {
 
     /// "Taller / Shorter transfer list".
     pub(super) fn step_transfers(&mut self, by: f32, window: &Window, cx: &mut Context<Self>) {
+        use crate::transfers_pane::step;
         match self.transfers_of(self.strip_in(window), cx) {
-            Some(p) => p.update(cx, |p, cx| crate::transfers_pane::step(p, by, cx)),
+            Some(Transfers::Dock(p)) => p.update(cx, |p, cx| step(p, by, cx)),
+            Some(Transfers::Commander(v)) => v.update(cx, |v, cx| step(v, by, cx)),
             None => {
                 let why = tr!("No transfers are shown here");
                 self.push_hint(why.to_string(), cx);

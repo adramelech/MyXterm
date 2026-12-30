@@ -26,7 +26,7 @@ use crate::file_list::{
 use crate::files_menu::{Facts, FileAct, FileRow, MenuFor};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
-use crate::transfers_pane::{self, Pane};
+use crate::transfers_pane::{self, Pane, Place};
 use crate::workspace::{keycap, plate};
 use gpui::{
     AnyView, App, ClipboardItem, Context, DragMoveEvent, Entity, ExternalPaths, FocusHandle,
@@ -856,7 +856,7 @@ impl FilesPanel {
             root_card: false,
             root_focus: None,
             width: Rc::new(Cell::new(DEFAULT_W)),
-            pane: Pane::default(),
+            pane: Pane::new(Place::Dock),
             drag_backend: crate::drag_out::platform_backend(),
             drag: None,
             drag_notice: None,
@@ -5160,7 +5160,7 @@ impl FilesPanel {
         let rows = active as f32 * transfers_pane::ROW
             + tm.history.len() as f32 * transfers_pane::DONE_ROW
             + 4.0;
-        let least = match (&question, transfers_pane::kept(cx)) {
+        let least = match (&question, transfers_pane::kept(Place::Dock, cx)) {
             (Some(_), _) => QUESTION_MIN,
             (_, None) => rows.min(transfers_pane::LEAST),
             _ => transfers_pane::LEAST,
@@ -5168,20 +5168,7 @@ impl FilesPanel {
         Some(
             transfers_pane::block(least, cx)
                 .child(
-                    div()
-                        .h(px(FOOTER_H))
-                        .flex_none()
-                        .px(px(10.0))
-                        .flex()
-                        .items_center()
-                        .gap(px(6.0))
-                        .text_size(px(10.0))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(c(color::TEXT_TERTIARY))
-                        .child(tr!(ctx = "transfers header", "TRANSFERS"))
-                        .when(active > 0 && !tm.paused, |d| {
-                            d.child(tr!("{n} ACTIVE", n = active))
-                        })
+                    transfers_pane::title(&tm)
                         .child(div().flex_1())
                         .children(queue_links(&self.fc, &tm, ready))
                         .when(!tm.history.is_empty(), |d| {
@@ -6030,7 +6017,7 @@ impl Render for FilesPanel {
                     // Room for the parent folder's row before the toolbar gets its second one, and for some more before
                     // the transfers get theirs.
                     .flex_basis(px(if self.has_transfers(cx) {
-                        transfers_pane::FILES
+                        Place::Dock.files()
                     } else {
                         crate::file_list::ROW_H + 2.0
                     }))

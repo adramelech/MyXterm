@@ -6189,7 +6189,7 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 [msg.32275ea25c4c54d3]
 kind = "plain"
 src = "{n} ACTIVE"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/transfers_pane.rs"]
 
 [msg.324d1104eab50f09]
 kind = "plain"
@@ -25323,7 +25323,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 ctx = "transfers header"
 src = "TRANSFERS"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/transfers_pane.rs"]
 
 [msg.cc15eb08a4fb12b1]
 kind = "plain"

@@ -31,6 +31,7 @@ use crate::files_panel::{
 use crate::terminal_view::TerminalView;
 use crate::text_input::InputEvent;
 use crate::theme::{self, c, color, size};
+use crate::transfers_pane::{self, Pane, Place};
 use crate::workspace::{env_plate, keycap, plate};
 #[path = "ssh_carrier.rs"]
 mod carrier;
@@ -56,7 +57,7 @@ use std::rc::Rc;
 
 /// Below this content width one panel is shown at a time, with a switcher naming both sides (Q4 "narrow").
 pub(crate) const NARROW_W: f32 = 720.0;
-/// Ended transfers the queue shows.
+/// Ended transfers the queue shows by itself ([`CommanderView::history_rows`]).
 const HISTORY_ROWS: usize = 5;
 const HEADER_H: f32 = 36.0;
 const BAR_H: f32 = 28.0;
@@ -568,6 +569,8 @@ pub(crate) struct CommanderView {
     rename_size: u64,
     rename_armed: Option<String>,
     queue_keys: queue::QueueKeys,
+    /// The queue: its height.
+    pane: Pane,
     notice: Option<String>,
     /// Requests for local delete counts (their answers arrive from a background thread).
     local_count: u64,
@@ -703,6 +706,7 @@ impl CommanderView {
             rename_size: 0,
             rename_armed: None,
             queue_keys: queue::QueueKeys::new(cx),
+            pane: Pane::new(Place::Commander),
             notice: None,
             local_count: 0,
             width: Rc::new(Cell::new(1000.0)),
@@ -3941,22 +3945,17 @@ impl CommanderView {
             return None;
         }
         let ready = self.fc.read(cx).takes_transfers();
+        // What the rows need, as far as they stay in a low window.
+        let ended = server_rows.len() + tm.history.len();
+        let need = tm.active.len() as f32 * transfers_pane::ROW
+            + ended as f32 * transfers_pane::DONE_ROW
+            + 4.0;
+        let least = match transfers_pane::kept(Place::Commander, cx) {
+            None => need.min(transfers_pane::LEAST),
+            Some(_) => transfers_pane::LEAST,
+        };
         let mut rows = server_rows;
         let links = queue_links(&self.fc, tm, ready);
-        if !links.is_empty() {
-            rows.push((
-                None,
-                div()
-                    .h(px(22.0))
-                    .px(px(10.0))
-                    .flex()
-                    .items_center()
-                    .justify_end()
-                    .gap(px(6.0))
-                    .children(links)
-                    .into_any_element(),
-            ));
-        }
         for t in &tm.active {
             let id = t.id;
             let frac = if t.total > 0 {
@@ -4040,7 +4039,7 @@ impl CommanderView {
             let row = self.queue_mark(row, &key).into_any_element();
             rows.push((Some(key), row));
         }
-        for f in tm.history.iter().take(HISTORY_ROWS) {
+        for f in tm.history.iter().take(self.history_rows(cx)) {
             let (icon_name, col, detail) = match &f.outcome {
                 Outcome::Done(at, check) => {
                     let (icon, col) = f.arrived_mark(true);
@@ -4084,6 +4083,7 @@ impl CommanderView {
             let key = QueueRow::Done(id);
             let row = div()
                 .id(("cmd-done", f.id as usize))
+                .debug_selector(move || format!("cmd-done-{id}"))
                 .tooltip(tip(whole, &[]))
                 .h(px(22.0))
                 .px(px(10.0))
@@ -4134,31 +4134,39 @@ impl CommanderView {
             && let Some(at) = &self.queue_keys.at
             && let Some(i) = rows.iter().position(|(k, _)| k.as_ref() == Some(at))
         {
-            self.queue_keys.scroll.scroll_to_item(i);
+            self.pane.scroll.scroll_to_item(i);
         }
+        let title = transfers_pane::title(tm).child(
+            div()
+                .ml_auto()
+                .flex()
+                .items_center()
+                .gap(px(6.0))
+                .children(links),
+        );
+        let list = div()
+            .id("cmd-queue")
+            .debug_selector(|| "cmd-queue".into())
+            .track_focus(&self.queue_keys.focus)
+            .track_scroll(&self.pane.scroll)
+            .on_key_down(cx.listener(Self::queue_key))
+            .overflow_y_scroll()
+            .pr(px(crate::page_scroll::ROOM))
+            .pb(px(2.0))
+            .children(rows.into_iter().map(|(_, row)| row));
         Some(
-            crate::page_scroll::tracked(
-                "cmd-queue-bar",
-                div().w_full().flex_none().flex().flex_col(),
-                &self.queue_keys.scroll,
-                div()
-                    .id("cmd-queue")
-                    .debug_selector(|| "cmd-queue".into())
-                    .track_focus(&self.queue_keys.focus)
-                    .track_scroll(&self.queue_keys.scroll)
-                    .on_key_down(cx.listener(Self::queue_key))
-                    .flex_none()
-                    .max_h(px(140.0))
-                    .overflow_y_scroll()
-                    .pr(px(crate::page_scroll::ROOM))
-                    .border_t_1()
-                    .border_color(c(color::SEPARATOR))
-                    .bg(c(color::SURFACE))
-                    .py(px(2.0))
-                    .children(rows.into_iter().map(|(_, row)| row)),
-            )
-            .into_any_element(),
+            transfers_pane::block(least, cx)
+                .child(title)
+                .child(transfers_pane::list(&self.pane, list, cx))
+                .into_any_element(),
         )
+    }
+
+    /// Whether the queue is drawn.
+    pub(crate) fn has_transfers(&self, cx: &App) -> bool {
+        let fc = self.fc.read(cx);
+        let left = fc.login().is_some_and(|l| !l.leftovers().all().is_empty());
+        left || !fc.transfers.is_empty() || !fc.renames().is_empty()
     }
 
     /// The function bar: every F-key action as a button with its keycaps (the mouse and discoverability route).
@@ -4345,6 +4353,16 @@ impl CommanderView {
     }
 }
 
+impl transfers_pane::Host for CommanderView {
+    fn pane(&self) -> &Pane {
+        &self.pane
+    }
+
+    fn pane_mut(&mut self) -> &mut Pane {
+        &mut self.pane
+    }
+}
+
 impl Render for CommanderView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let tm = self.fc.read(cx).transfers.clone();
@@ -4353,6 +4371,7 @@ impl Render for CommanderView {
         self.sync_login(window, cx);
         self.sync_carrier(window, cx);
         self.sync_queue(window, cx);
+        transfers_pane::sync(self, window, cx);
         let width = self.width.get();
         let narrow = width < NARROW_W;
         #[cfg(test)]
@@ -4371,7 +4390,15 @@ impl Render for CommanderView {
         } else {
             None
         };
-        let mut panels = div().flex_1().min_h_0().flex();
+        let mut panels = div()
+            .relative()
+            .flex_1()
+            .when(self.has_transfers(cx), |d| {
+                d.flex_basis(px(Place::Commander.files()))
+            })
+            .min_h_0()
+            .flex()
+            .child(self.pane.measure_files());
         if narrow {
             panels = panels.child(self.panel_view(self.active, panel_w, window, cx));
         } else {
