@@ -227,11 +227,13 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Theme").into()),
-        help: Msg(|| tr!("Follow the system, or always dark, light or high contrast.").into()),
+        help: Msg(|| {
+            tr!("Follow the system, or always dark, graphite (softer greys), light or high contrast.").into()
+        }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "color, colour, dark, light, mode, appearance, high contrast, night"
+                "color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
             )
         }),
         needs: Needs::Now,
@@ -3649,6 +3651,12 @@ impl Workspace {
                 tr!(ctx = "theme", "System"),
             ),
             ("set-theme-dark", ThemeChoice::Dark, "moon", tr!("Dark")),
+            (
+                "set-theme-graphite",
+                ThemeChoice::Graphite,
+                "eye",
+                tr!(ctx = "theme", "Graphite"),
+            ),
             ("set-theme-light", ThemeChoice::Light, "sun", tr!("Light")),
             (
                 "set-theme-hc",

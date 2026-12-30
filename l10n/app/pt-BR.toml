@@ -2208,6 +2208,12 @@ src = "Files and folders"
 tgt = "Arquivos e pastas"
 draft = "machine"
 
+[msg.122f44856b8797d2]
+ctx = "setting search words"
+src = "color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
+tgt = "cor, cores, escuro, claro, modo, aparência, tema, alto contraste, noite, grafite, cinza, atenuado, suave, color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
+draft = "machine"
+
 [msg.12367f123bd49785]
 ctx = "palette search words"
 src = "k8s kubectl cluster containers"
@@ -2659,12 +2665,6 @@ draft = "machine"
 [msg.158a18a5b7b015ee]
 src = '"{label}" comes from a password manager, not used in runs yet'
 tgt = "“{label}” vem de um gerenciador de senhas e ainda não é usada nas execuções"
-draft = "machine"
-
-[msg.158e71c27d7dff00]
-ctx = "setting search words"
-src = "color, colour, dark, light, mode, appearance, high contrast, night"
-tgt = "cor, escuro, claro, modo, aparência, alto contraste, noite, color, colour, dark, light, mode, appearance, high contrast, night"
 draft = "machine"
 
 [msg.1593dcf41b6bb667]
@@ -17819,6 +17819,11 @@ src = "The server's certificate is for another host: {names}."
 tgt = "O certificado do servidor é de outro host: {names}."
 draft = "machine"
 
+[msg.8d868c8cb989bf84]
+src = "Theme: follow system, dark, graphite, light, high contrast"
+tgt = "Tema: seguir o sistema, escuro, grafite, claro, alto contraste"
+draft = "machine"
+
 [msg.8dbe66cee7edef24]
 src = "What changes in {path}:"
 tgt = "O que muda em {path}:"
@@ -18687,6 +18692,14 @@ draft = "machine"
 ctx = "tab menu"
 src = "{label} · stopped"
 tgt = "{label} · parado"
+draft = "machine"
+
+[msg.94fe6eb252440655]
+src_one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_one = "{n} nova sessão traz encaminhamentos de porta. Eles começam ao conectar e escutam só neste computador. Confira se você os quer."
+tgt_many = "{n} novas sessões trazem encaminhamentos de porta. Eles começam quando uma sessão se conecta e escutam só neste computador. Confira se você os quer."
+tgt_other = "{n} novas sessões trazem encaminhamentos de porta. Eles começam quando uma sessão se conecta e escutam só neste computador. Confira se você os quer."
 draft = "machine"
 
 [msg.9508387ed8c9891b]
@@ -20428,11 +20441,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "recent, number, count, home page, hide, last used"
 tgt = "recentes, número, quantidade, página inicial, ocultar, último usado"
-draft = "machine"
-
-[msg.a259411ac35a3a4c]
-src = "Theme: follow system, dark, light, high contrast"
-tgt = "Tema: seguir o sistema, escuro, claro, alto contraste"
 draft = "machine"
 
 [msg.a269a030cbf817de]
@@ -22914,6 +22922,11 @@ src = "The server refused the saved password ({reason}). It isn't sent again unt
 tgt = "O servidor recusou a senha salva ({reason}). Ela não é enviada de novo até que você a atualize em Credenciais."
 draft = "machine"
 
+[msg.b50ae0cd67683daf]
+src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
+tgt = "Seguir o sistema, ou sempre escuro, grafite (cinzas mais suaves), claro ou alto contraste."
+draft = "machine"
+
 [msg.b50e14a354124499]
 src = "MyXterm can't read the authority's key in that line, so no certificate can be checked."
 tgt = "O MyXterm não consegue ler a chave da autoridade nessa linha, então nenhum certificado pode ser verificado."
@@ -24396,6 +24409,14 @@ src = "Copied."
 tgt = "Copiado."
 draft = "machine"
 
+[msg.c0c5f8a35b702dbd]
+src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
+src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
+tgt_one = "{n} sessão vem sem seus encaminhamentos de porta: uma importação traz no máximo {max}."
+tgt_many = "{n} sessões vêm sem seus encaminhamentos de porta: uma importação traz no máximo {max}."
+tgt_other = "{n} sessões vêm sem seus encaminhamentos de porta: uma importação traz no máximo {max}."
+draft = "machine"
+
 [msg.c0c9f26af782608d]
 ctx = "palette group"
 src = "Open tabs"
@@ -25440,11 +25461,6 @@ draft = "machine"
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "{path} não tem rótulos."
-draft = "machine"
-
-[msg.c85a0cc9353cd679]
-src = "Follow the system, or always dark, light or high contrast."
-tgt = "Seguir o sistema, ou sempre escuro, claro ou alto contraste."
 draft = "machine"
 
 [msg.c85e8f69cd79881f]
@@ -30254,6 +30270,12 @@ src = "Session actions…"
 tgt = "Ações da sessão…"
 draft = "machine"
 
+[msg.ebe3b26148b60526]
+ctx = "theme"
+src = "Graphite"
+tgt = "Grafite"
+draft = "machine"
+
 [msg.ebe421b70a5a3c81]
 ctx = "session field"
 src = "Background colour"
@@ -31131,6 +31153,11 @@ draft = "machine"
 [msg.f2d3155c1919cedb]
 src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
 tgt = "O que a campainha de um programa faz: uma marca na aba enquanto ela está em segundo plano; também a borda do painel, acesa por um segundo se você o estiver vendo; ou também o som do sistema. No máximo uma vez por segundo, por mais que toque, e nunca troca de aba nem move o teclado. Uma sessão pode ter sua própria opção: Editar sessão > Terminal."
+draft = "machine"
+
+[msg.f2de70511ea5fae4]
+src = "Theme: graphite"
+tgt = "Tema: grafite"
 draft = "machine"
 
 [msg.f2e866caa87b54fe]

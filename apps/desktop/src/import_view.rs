@@ -279,6 +279,61 @@ fn page_name(page: CodePage) -> String {
     format!("{what} ({})", page.number())
 }
 
+/// Most port forwards one import brings. The card names each of them, so that none opens a port that nobody saw.
+const MAX_FORWARDS: usize = 500;
+
+/// Takes the port forwards out that the card won't name: those of sessions that aren't new, and those above
+/// [`MAX_FORWARDS`]. A session keeps all of its own or none.
+fn leave_out_forwards(entries: &mut [Entry], preview: &mut myxterm_sessions::ImportPreview) {
+    let mut room = MAX_FORWARDS;
+    for (i, e) in entries.iter_mut().enumerate() {
+        let rules = &mut e.ssh.forwards;
+        if preview.forwards.binary_search(&i).is_err() {
+            rules.clear();
+        } else if rules.len() > room {
+            rules.clear();
+            preview.forwards_left_out += 1;
+        } else {
+            room -= rules.len();
+        }
+    }
+    (preview.forwards).retain(|&i| !entries[i].ssh.forwards.is_empty());
+}
+
+/// That new sessions open ports when they connect, then that others would have.
+fn forwards_warning(preview: &myxterm_sessions::ImportPreview) -> Vec<String> {
+    let mut lines = Vec::new();
+    if !preview.forwards.is_empty() {
+        lines.push(trn!(
+            safety,
+            n = preview.forwards.len(),
+            one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them.",
+            other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+        ));
+    }
+    if preview.forwards_left_out > 0 {
+        lines.push(trn!(
+            safety,
+            n = preview.forwards_left_out,
+            one = "{n} session comes without its port forwardings: one import brings at most {max}.",
+            other = "{n} sessions come without their port forwardings: one import brings at most {max}.",
+            max = MAX_FORWARDS
+        ));
+    }
+    lines
+}
+
+/// The session with its folder, and every port it opens.
+fn forwards_row(e: &Entry) -> String {
+    let safe = myxterm_ssh::keys::display_safe;
+    let name: Vec<String> = (e.folder.iter())
+        .chain([&e.name])
+        .map(|s| safe(s))
+        .collect();
+    let rules: Vec<String> = e.ssh.forwards.iter().map(|r| r.label()).collect();
+    format!("{}: {}", name.join("/"), rules.join(", "))
+}
+
 /// The summary's lines, before anything is saved. `preview`: what the store would do with the entries.
 pub(super) fn summary_lines(
     p: &PendingImport,
@@ -379,6 +434,14 @@ pub(super) fn summary_lines(
     } else {
         tr!("No saved passwords were read.").to_string()
     });
+    // Last: a long list must not push the rest out of sight. The warning stands right above the sessions it is about.
+    lines.extend(forwards_warning(preview).into_iter().rev());
+    lines.extend(
+        preview
+            .forwards
+            .iter()
+            .map(|&i| forwards_row(&p.entries[i])),
+    );
     lines
 }
 
@@ -678,7 +741,8 @@ impl Workspace {
         if matches!(p.source, ImportSource::Csv) {
             p.known += myxterm_sessions::csv::drop_known(&mut p.entries, store.entries());
         }
-        let preview = store.import_preview(&p.entries);
+        let mut preview = store.import_preview(&p.entries);
+        leave_out_forwards(&mut p.entries, &mut preview);
         let n = preview.counts.added;
         if n == 0 {
             let m = tr!(
@@ -710,26 +774,28 @@ impl Workspace {
             cx.notify();
             return;
         }
-        self.ask(
-            sidebar_tree::Confirm {
-                title: trn!(
-                    n = n,
-                    one = "Import {n} session from {source}?",
-                    other = "Import {n} sessions from {source}?",
-                    source = p.source.name()
-                ),
-                lines: summary_lines(&p, &preview),
-                prod: 0,
-                button: tr!("Import {n}", n = n),
-                alt: p
-                    .encoding_line()
-                    .map(|_| tr!("Another encoding").to_string()),
-                action: sidebar_tree::ConfirmAction::Import(Box::new(p)),
-                at: sidebar_tree::Stop::Cancel,
-            },
-            window,
-            cx,
-        );
+        let card = myxterm_l10n::modal(|| sidebar_tree::Confirm {
+            title: trn!(
+                n = n,
+                one = "Import {n} session from {source}?",
+                other = "Import {n} sessions from {source}?",
+                source = p.source.name()
+            ),
+            lines: summary_lines(&p, &preview),
+            prod: 0,
+            button: tr!("Import {n}", n = n),
+            alt: p
+                .encoding_line()
+                .map(|_| tr!("Another encoding").to_string()),
+            action: sidebar_tree::ConfirmAction::Import(Box::new(p.clone())),
+            at: sidebar_tree::Stop::Cancel,
+        });
+        // Only the warning in English: every row again would fill the card.
+        let original = card.original.map(|_| {
+            let warning = myxterm_l10n::english(|| forwards_warning(&preview));
+            (None, warning)
+        });
+        self.ask_with_original(card.text, original, window, cx);
     }
 
     /// "Another encoding": the same file read with the next code page, on the same card. The keyboard stays on the
@@ -1046,6 +1112,7 @@ mod tests {
                 vec!["Lab".into(), "Old".into()],
                 vec!["Z".into()],
             ],
+            ..Default::default()
         };
         assert_eq!(
             summary_lines(&p, &preview),
@@ -1069,7 +1136,7 @@ mod tests {
                 added: 1,
                 ..Default::default()
             },
-            folders: Vec::new(),
+            ..Default::default()
         };
         assert_eq!(
             summary_lines(&plain, &one),
@@ -1223,7 +1290,7 @@ mod tests {
                 "{f}"
             );
         }
-        assert!(body("ask_import").contains("ConfirmAction::Import(Box::new(p))"));
+        assert!(body("ask_import").contains("ConfirmAction::Import(Box::new(p.clone()))"));
         assert!(body("finish_import").contains("s.import(entries)"));
         let tree = include_str!("sidebar_tree.rs");
         assert!(tree.contains(
@@ -1444,6 +1511,356 @@ mod start_tests {
         assert!(!asked(cx), "already on");
         let store = ws.read_with(cx, |ws, _| ws.store.as_ref().map(|s| s.entries().len()));
         assert_eq!(store, Some(3), "the question never holds an import back");
+    }
+}
+
+#[cfg(test)]
+mod forwards_ui_tests {
+    use super::sidebar_tree::Stop;
+    use super::*;
+    use gpui::{Bounds, Entity, Pixels, TestAppContext, VisualTestContext};
+    use myxterm_l10n::Lang;
+
+    #[test]
+    fn imported_forwards_are_named_before_they_are_saved() {
+        super::hosts_ui_tests::in_profile(
+            "workspace::import_view::forwards_ui_tests::forwards_child",
+        );
+    }
+
+    /// SESS-133: a file that wants to listen on every address. The card names session and ports while nothing is saved
+    /// yet, what is saved listens on this computer only, and a session that is there already isn't counted again.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by imported_forwards_are_named_before_they_are_saved"]
+    fn forwards_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        let dir = folder("fwd");
+        let write = |name: &str, port: u16| {
+            let rules = format!(
+                "FwdReqCount=2\nFwdReq_0_Incoming=0\nFwdReq_0_LocalOnly=0\nFwdReq_0_Source=0.0.0.0\n\
+                 FwdReq_0_Port={port}\nFwdReq_0_Host=db\nFwdReq_0_HostPort=443\nFwdReq_1_Incoming=2\n\
+                 FwdReq_1_Port=1080\n"
+            );
+            session(&dir, name, &rules);
+        };
+        write("gw", 8443);
+        let lines = ask(&ws, &dir, cx);
+        let saved = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                ws.store.as_ref().expect("store").entries().to_vec()
+            })
+        };
+        assert!(saved(cx).is_empty(), "nothing yet");
+        assert_eq!(
+            lines[1..],
+            [
+                "No saved passwords were read.",
+                "1 new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them.",
+                "gw: L 8443 \u{2192} db:443, D 1080 (SOCKS)",
+            ]
+        );
+        press_import(&ws, cx);
+        let rules = &saved(cx)[0].ssh.forwards;
+        assert_eq!(rules.len(), 2);
+        assert!(
+            rules.iter().all(|r| r.loopback() && !r.network),
+            "{rules:?}"
+        );
+
+        write("gw", 9999);
+        write("db", 5432);
+        let lines = ask(&ws, &dir, cx);
+        assert_eq!(saved(cx).len(), 1);
+        let [.., warning, row] = &lines[..] else {
+            panic!("{lines:?}");
+        };
+        assert!(warning.starts_with("1 new session brings"), "{lines:?}");
+        assert!(row.starts_with("db: L 5432"), "{lines:?}");
+        assert!(!lines.iter().any(|l| l.contains("9999")), "{lines:?}");
+        // Not even if the saved one is deleted while the card is open.
+        ws.read_with(cx, |ws, _| {
+            let card = ws.tree.confirm.as_ref().expect("the card");
+            let sidebar_tree::ConfirmAction::Import(p) = &card.action else {
+                panic!("an import");
+            };
+            let gw = p.entries.iter().find(|e| e.name == "gw").expect("gw");
+            assert!(gw.ssh.forwards.is_empty(), "nobody saw them");
+        });
+        std::fs::remove_dir_all(&dir).expect("clean up");
+    }
+
+    #[test]
+    fn an_import_opens_no_port_that_its_card_does_not_name() {
+        super::hosts_ui_tests::in_profile("workspace::import_view::forwards_ui_tests::named_child");
+    }
+
+    /// Every session with every rule is on the card. In an import with more rules than the card takes, sessions come
+    /// without theirs, never with some of them, and the card says how many: what is saved is what was named.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by an_import_opens_no_port_that_its_card_does_not_name"]
+    fn named_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        let few = folder("few");
+        for i in 1..=4 {
+            session(&few, &format!("s{i}"), &socks(1000 * i, 5));
+        }
+        let lines = ask(&ws, &few, cx);
+        let card = lines.join("\n");
+        for i in 1..=4 {
+            assert!(card.contains(&format!("s{i}")), "session s{i}: {card}");
+            for port in 1000 * i..1000 * i + 5 {
+                let rule = format!("D {port} (SOCKS)");
+                assert!(card.contains(&rule), "s{i}, {rule}: {card}");
+            }
+        }
+        let named = |i: usize| {
+            let rules: Vec<String> = (0..5)
+                .map(|n| format!("D {} (SOCKS)", 1000 * i + n))
+                .collect();
+            format!("s{i}: {}", rules.join(", "))
+        };
+        assert!(lines[2].starts_with("4 new sessions bring port forwardings."));
+        assert_eq!(lines[3..], [1, 2, 3, 4].map(named), "{lines:?}");
+
+        let many = folder("many");
+        for i in 0..40 {
+            session(&many, &format!("m{i:02}"), &socks(1000 + 100 * i, 16));
+        }
+        let lines = ask(&ws, &many, cx);
+        assert!(lines[3].starts_with("31 new sessions bring"), "{lines:?}");
+        assert_eq!(
+            lines[2],
+            "9 sessions come without their port forwardings: one import brings at most 500."
+        );
+        press_import(&ws, cx);
+        ws.read_with(cx, |ws, _| {
+            let entries = ws.store.as_ref().expect("store").entries();
+            assert_eq!(entries.len(), 40, "the sessions themselves all come");
+            let mut open = 0;
+            for e in entries.iter().filter(|e| !e.ssh.forwards.is_empty()) {
+                let rules: Vec<String> = e.ssh.forwards.iter().map(|r| r.label()).collect();
+                assert_eq!(rules.len(), 16, "all of a session's or none");
+                open += rules.len();
+                let line = format!("{}: {}", e.name, rules.join(", "));
+                assert!(lines.contains(&line), "not on the card: {line}");
+            }
+            assert_eq!(open, 31 * 16);
+        });
+        for d in [few, many] {
+            std::fs::remove_dir_all(&d).expect("clean up");
+        }
+    }
+
+    #[test]
+    fn a_name_cannot_turn_its_line_round() {
+        let text = format!(
+            "[CONNECTION]\nProtocol=SSH\nHost=192.0.2.7\nPort=22\n[CONNECTION:SSH]\n{}",
+            socks(1080, 1)
+        );
+        let read = myxterm_sessions::xshell::parse_session("gw", text.as_bytes());
+        let mut e = read.expect("a session").entries.remove(0);
+        e.name = "gw\u{202e}\n".into();
+        e.folder = vec!["Prod\u{202e}".into(), "x".repeat(250)];
+        let long = "x".repeat(200);
+        assert_eq!(
+            forwards_row(&e),
+            format!("Prod\u{fffd}/{long}\u{2026}/gw\u{fffd}\u{fffd}: D 1080 (SOCKS)")
+        );
+    }
+
+    #[test]
+    fn sessions_of_one_name_are_told_apart_by_their_folders() {
+        let dir = folder("same");
+        for f in ["Prod", "Test"] {
+            std::fs::create_dir(dir.join(f)).expect("a folder");
+            session(&dir.join(f), "web1", &socks(1080, 1));
+        }
+        let p = parse_import(ImportSource::Xshell, &dir).unwrap_or_else(|e| panic!("{e}"));
+        let rows: Vec<String> = p.entries.iter().map(forwards_row).collect();
+        assert_eq!(
+            rows,
+            ["Prod/web1: D 1080 (SOCKS)", "Test/web1: D 1080 (SOCKS)"]
+        );
+        std::fs::remove_dir_all(&dir).expect("clean up");
+    }
+
+    #[test]
+    fn the_warning_about_forwards_has_its_original() {
+        super::hosts_ui_tests::in_profile("workspace::import_view::forwards_ui_tests::draft_child");
+    }
+
+    /// The warning is safety text: an unreviewed translation has the English under it. A card without it has none.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_warning_about_forwards_has_its_original"]
+    fn draft_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        let dir = folder("draft");
+        myxterm_l10n::with_lang(Lang::De, || {
+            session(&dir, "plain", "");
+            ask(&ws, &dir, cx);
+            let original = |cx: &mut VisualTestContext| {
+                ws.read_with(cx, |ws, _| ws.tree.confirm_original.clone())
+            };
+            assert_eq!(original(cx), None);
+            session(&dir, "gw", &socks(1080, 1));
+            let shown = ask(&ws, &dir, cx);
+            let (title, lines) = original(cx).expect("the English original");
+            let warning = "1 new session brings port forwardings.";
+            assert!(title.is_none() && lines.len() == 1, "only the warning");
+            assert!(lines[0].starts_with(warning), "{lines:?}");
+            assert!(!shown.iter().any(|l| l.starts_with(warning)), "{shown:?}");
+        });
+        std::fs::remove_dir_all(&dir).expect("clean up");
+    }
+
+    #[test]
+    fn a_long_import_card_keeps_its_warning_and_buttons_in_sight() {
+        super::hosts_ui_tests::in_profile("workspace::import_view::forwards_ui_tests::long_child");
+    }
+
+    /// 60 sessions with 16 rules each, in every translation: in the default window what isn't imported and the warning are in
+    /// sight, in both languages. In a low one the English warning and the buttons are, and the keys reach the rest.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_long_import_card_keeps_its_warning_and_buttons_in_sight"]
+    fn long_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        cx.update(|_, cx| crate::bindings(cx));
+        let dir = folder("long");
+        for i in 0..60 {
+            session(&dir, &format!("m{i:02}"), &socks(1000 + 100 * i, 16));
+        }
+        let remote = "FwdReqCount=1\nFwdReq_0_Incoming=1\nFwdReq_0_Port=9000\n";
+        session(&dir, "remote", remote);
+        let inside = |a: Bounds<Pixels>, b: Bounds<Pixels>| {
+            a.top() >= b.top()
+                && a.bottom() <= b.bottom() + px(0.5)
+                && a.left() >= b.left()
+                && a.right() <= b.right()
+        };
+        let at = |cx: &mut VisualTestContext, s: String| {
+            cx.debug_bounds(Box::leak(s.into_boxed_str()))
+                .expect("drawn")
+        };
+        let look = |lang: Lang, (w, h): (f32, f32), keys: bool, cx: &mut VisualTestContext| {
+            myxterm_l10n::with_lang(lang, || {
+                cx.simulate_resize(gpui::size(px(w), px(h)));
+                let lines = ask(&ws, &dir, cx);
+                cx.run_until_parked();
+                let window = Bounds::new(gpui::point(px(0.0), px(0.0)), gpui::size(px(w), px(h)));
+                let pinned = [
+                    "tree-confirm-sheet",
+                    "tree-confirm-cancel",
+                    "tree-confirm-ok",
+                    "tree-confirm-original",
+                ];
+                let places = pinned.map(|s| at(cx, s.into()));
+                for (s, b) in pinned.iter().zip(&places) {
+                    assert!(inside(*b, window), "{s} {b:?} at {w}x{h}");
+                }
+                let warning = at(cx, "l10n-original-line-0".into());
+                assert!(
+                    inside(warning, places[3]),
+                    "{warning:?} in {:?} at {w}x{h}",
+                    places[3]
+                );
+                let seen = |cx: &mut VisualTestContext, i: usize| {
+                    let room = at(cx, "tree-confirm-lines".into());
+                    inside(at(cx, format!("tree-confirm-line-{i}")), room)
+                };
+                // The first line, what isn't applied, the passwords, what is above the cap, the warning, the rows.
+                assert!(lang != Lang::De || lines[1].starts_with("Nicht "));
+                assert_eq!(lines.len(), 5 + 31);
+                // In English the warning is first: a low window has room for one of the two.
+                let original = ws.read_with(cx, |ws, _| ws.tree.confirm_original.clone());
+                let (_, original) = original.expect("the English original");
+                assert!(original[0].starts_with("31 new sessions"), "{original:?}");
+                assert!(original[1].starts_with("29 sessions come"), "{original:?}");
+                if h > 600.0 {
+                    assert!((0..5).all(|i| seen(cx, i)), "at {w}x{h}");
+                    assert!(inside(at(cx, "l10n-original-line-1".into()), places[3]));
+                }
+                if !keys {
+                    return;
+                }
+                let last = lines.len() - 1;
+                assert!(seen(cx, 0) && !seen(cx, last), "at {w}x{h}");
+                cx.simulate_keystrokes("down");
+                assert!(!seen(cx, 0), "Down scrolls at {w}x{h}");
+                cx.simulate_keystrokes("up");
+                assert!(seen(cx, 0), "Up scrolls back at {w}x{h}");
+                let end = |cx: &mut VisualTestContext| {
+                    let room = at(cx, "tree-confirm-lines".into()).bottom();
+                    at(cx, format!("tree-confirm-line-{last}")).bottom() <= room + px(0.5)
+                };
+                assert!(!end(cx));
+                for _ in 0..500 {
+                    if !end(cx) {
+                        cx.simulate_keystrokes("pagedown");
+                    }
+                }
+                assert!(end(cx), "Page Down reaches the end at {w}x{h}");
+                for _ in 0..500 {
+                    if !seen(cx, 0) {
+                        cx.simulate_keystrokes("pageup");
+                    }
+                }
+                assert!(seen(cx, 0), "Page Up goes back at {w}x{h}");
+                assert_eq!(
+                    pinned.map(|s| at(cx, s.into())),
+                    places,
+                    "nothing else moved"
+                );
+            });
+            cx.simulate_keystrokes("escape");
+        };
+        for lang in Lang::SHIPPED.into_iter().filter(|l| *l != Lang::En) {
+            for size in [(1024.0, 700.0), (480.0, 316.0), (480.0, 300.0)] {
+                look(lang, size, lang == Lang::De, cx);
+            }
+        }
+        std::fs::remove_dir_all(&dir).expect("clean up");
+    }
+
+    fn folder(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("myxterm-xsh-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("folder");
+        dir
+    }
+
+    /// Writes an SSH session with these lines about forwards.
+    fn session(dir: &std::path::Path, name: &str, rules: &str) {
+        let text = format!(
+            "[CONNECTION]\nProtocol=SSH\nHost=192.0.2.7\nPort=22\n[CONNECTION:SSH]\n{rules}"
+        );
+        std::fs::write(dir.join(format!("{name}.xsh")), text).expect("a session");
+    }
+
+    /// `n` SOCKS rules on the ports from `port` on.
+    fn socks(port: usize, n: usize) -> String {
+        let rules =
+            (0..n).map(|i| format!("FwdReq_{i}_Incoming=2\nFwdReq_{i}_Port={}\n", port + i));
+        format!("FwdReqCount={n}\n{}", rules.collect::<String>())
+    }
+
+    /// Reads the folder as the import does; the lines of the card.
+    fn ask(
+        ws: &Entity<Workspace>,
+        dir: &std::path::Path,
+        cx: &mut VisualTestContext,
+    ) -> Vec<String> {
+        let p = parse_import(ImportSource::Xshell, dir).unwrap_or_else(|e| panic!("{e}"));
+        ws.update_in(cx, |ws, window, cx| {
+            ws.ask_import(p, window, cx);
+            ws.tree.confirm.as_ref().expect("the card").lines.clone()
+        })
+    }
+
+    fn press_import(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
+        ws.update_in(cx, |ws, window, cx| {
+            ws.close_confirm(Stop::Confirm, window, cx)
+        });
+        cx.run_until_parked();
     }
 }
 

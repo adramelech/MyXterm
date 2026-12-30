@@ -53,7 +53,7 @@ acceptance = '''
 Regression requirements: REG-025
 '''
 wave = 2
-notes = "v0.3 (2026-11-27): terminal schemes Palette::dark (default, MyXterm Night on #101319), light, high_contrast with a WCAG contrast unit test (ANSI 1-7/9-15 >= 4.5:1, bright black >= 3:1; HC all >= 7:1). Not wired to a runtime theme switch; UI chrome themes, accents and import not started. | 2026-12-12 (TERM-126): acceptance 4 in part: Settings > Terminal > Colour scheme is independent of the UI theme (Automatic follows it; MyXterm Night, Day, Night HC and two new original schemes, Slate (dark) and Sand (light), stay whatever the theme). Every scheme passes the crates/highlight contrast guard and the terminal palette tests; identity strip and PROD colours do not change with it. Scheme import (and the fuzzed import) is still to do."
+notes = "v0.3 (2026-11-27): terminal schemes Palette::dark (default, MyXterm Night on #101319), light, high_contrast with a WCAG contrast unit test (ANSI 1-7/9-15 >= 4.5:1, bright black >= 3:1; HC all >= 7:1). Not wired to a runtime theme switch; UI chrome themes, accents and import not started. | 2026-12-12 (TERM-126): acceptance 4 in part: Settings > Terminal > Colour scheme is independent of the UI theme (Automatic follows it; MyXterm Night, Day, Night HC and two new original schemes, Slate (dark) and Sand (light), stay whatever the theme). Every scheme passes the crates/highlight contrast guard and the terminal palette tests; identity strip and PROD colours do not change with it. Scheme import (and the fuzzed import) is still to do. | 2026-12-27: Graphite, a softer second dark theme (theme.rs, same contrast tests as Dark), with the terminal schemes MyXterm Graphite and MyXterm Graphite Black."
 
 [[feature]]
 id = "APP-003"
@@ -4447,12 +4447,13 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-21 (NyaTerm parity N7)"
-notes = "2026-12-25: crates/sessions/src/xshell.rs. Key names measured in a file written by Xshell 5.2; versions 6 and later (UTF-16) only by the vendor's description. An .xts export has to be unpacked first. Serial sessions are skipped: Xshell stores list positions that were not measured. Not tried with a real Xshell 7 or 8 folder."
+notes = "2026-12-25: crates/sessions/src/xshell.rs. Key names measured in a file written by Xshell 5.2; versions 6 and later (UTF-16) only by the vendor's description. An .xts export has to be unpacked first. Serial sessions are skipped: Xshell stores list positions that were not measured. 2026-12-28: RDP sessions, and local and SOCKS port forwards on loopback (measured in files of Xshell 8; the import card has a line for each new session that brings them, with every rule; sessions above 500 rules in one import come without theirs, and the card says how many). Remote forwards were not measured and are reported. SSH was tried with a real folder of Xshell 7 and 8 files (262), RDP and forwards with files that Xshell 8 wrote for made-up sessions."
 acceptance = '''
-1. One .xsh file, or the Sessions folder with its sub-folders, imports SSH and Telnet sessions: folder, name, host, port, user, compression, X11. [all]
-2. Saved passwords are counted, never read; keys of Xshell's key store, proxies or jump hosts and port forwardings are in the report. [all]
+1. One .xsh file, or the Sessions folder with its sub-folders, imports SSH, Telnet and RDP sessions: folder, name, host, port, user, compression, X11, local and SOCKS port forwards. [all]
+2. Saved passwords are counted, never read; keys of Xshell's key store, proxies or jump hosts and other port forwards are in the report. [all]
 3. An .xts file is refused with the way out (unpack it and choose the folder). [all]
 4. Hostile or damaged files never crash the import (REG-025); importing again adds nothing twice. [all]
+5. An imported port forward listens on loopback only, and the summary names it before anything is saved: every new session with every rule. Sessions above 500 rules in one import come without theirs, and it says how many. [all]
 '''
 
 [[feature]]

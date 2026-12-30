@@ -684,7 +684,7 @@ impl Workspace {
             Self::bar_icon_button(
                 "cb-theme",
                 "theme",
-                tr!("Theme: follow system, dark, light, high contrast"),
+                tr!("Theme: follow system, dark, graphite, light, high contrast"),
                 cx,
             )
             .on_click(cx.listener(|ws, ev: &gpui::ClickEvent, _, cx| {

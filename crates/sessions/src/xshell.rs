@@ -5,19 +5,24 @@
 //! file that Xshell 5 wrote: `[CONNECTION]` Host, Port, Protocol; `[CONNECTION:AUTHENTICATION]` UserName, UserKey,
 //! Password; `[CONNECTION:PROXY]` Proxy; `[CONNECTION:SSH]` Compression, ForwardX11, FwdReqCount.
 //!
+//! Port forwards, measured in files of Xshell 8: `FwdReqCount` rules `FwdReq_<n>_…` with `Incoming` (0 = local,
+//! 2 = SOCKS), `Port`, `Host` and `HostPort`. No other value of `Incoming` was measured, so such a rule is reported, not
+//! guessed. All of them listen on this computer only, whatever `Source` and `LocalOnly` say, and the import card names
+//! them ([`crate::ImportPreview::forwards`]).
+//!
 //! `UserKey` is the key's name in Xshell's own key store, not a path. The serial values are positions in Xshell's lists
 //! (`BaudRate=6`) that we haven't measured, so serial sessions are skipped instead of guessed. `Proxy` names a proxy or a
 //! jump host defined elsewhere in Xshell: reported.
 //!
 //! Security (REG-025, untrusted input): limits and checks as in [`crate::putty`]. Saved passwords are only counted.
 
-use crate::Kind;
 use crate::putty::{
     Builder, Fields, Found, MAX_LINE_BYTES, MAX_SESSION_FILE_BYTES, checked, decode_text,
     shown_name,
 };
 pub use crate::putty::{Import, ImportError, Skipped};
 use crate::securecrt::{Files, walk};
+use crate::{ForwardKind, Kind, MAX_SESSION_FORWARDS, SessionForward, validate_forwards};
 use std::path::Path;
 
 /// Reads the `Sessions` folder of Xshell (or a folder that holds one).
@@ -90,13 +95,14 @@ fn session(b: &mut Builder, folder: &[String], name: &str, text: &str) {
     let kind = match get(PROTOCOL).to_ascii_uppercase().as_str() {
         "SSH" => Kind::Ssh,
         "TELNET" => Kind::Telnet,
+        "RDP" => Kind::Rdp,
         "SERIAL" => {
             let why = "MyXterm can't read Xshell's serial settings yet; add the session by hand";
             return b.skip(&shown, "Serial", why.into());
         }
         "" => return b.skip(&shown, "malformed", "the session has no protocol".into()),
         other => {
-            let why = "only SSH and Telnet sessions are imported from Xshell";
+            let why = "only SSH, Telnet and RDP sessions are imported from Xshell";
             return b.skip(&shown, &crate::putty::display_name(other), why.into());
         }
     };
@@ -130,11 +136,66 @@ fn session(b: &mut Builder, folder: &[String], name: &str, text: &str) {
                 "private key was not imported (Xshell keeps it in its own store: export it there and choose the file in MyXterm)",
             );
         }
-        if !matches!(get("connection:ssh|fwdreqcount"), "" | "0") {
-            b.unsupported("port forwardings were not imported");
-        }
+        e.ssh.forwards = forwards(b, &f);
     }
     b.push(e);
+}
+
+/// The session's port forwards that MyXterm can run; what is left out is reported once per session. A line above
+/// [`MAX_LINE_BYTES`] was never read ([`fields`]), so a count in one is as good as not there.
+fn forwards(b: &mut Builder, f: &Fields) -> Vec<SessionForward> {
+    const COUNT: &str = "connection:ssh|fwdreqcount";
+    if f.unusable(&[COUNT]).is_some() {
+        b.unsupported(
+            "port forwardings: the file gives two numbers of them, or one that is too long",
+        );
+        return Vec::new();
+    }
+    let count = match f.get(COUNT).unwrap_or("") {
+        "" => 0,
+        n => n.parse().unwrap_or(usize::MAX),
+    };
+    if count > MAX_SESSION_FORWARDS {
+        b.unsupported("port forwardings after the 16th");
+    }
+    let mut out: Vec<SessionForward> = Vec::new();
+    let mut dropped = false;
+    for i in 0..count.min(MAX_SESSION_FORWARDS) {
+        let key = |k: &str| format!("connection:ssh|fwdreq_{i}_{k}");
+        let get = |k: &str| f.get(&key(k)).unwrap_or("");
+        let port = |k: &str| get(k).parse::<u16>().unwrap_or(0);
+        let (kind, to_host, to_port) = match get("incoming") {
+            "0" => (ForwardKind::Local, get("host"), port("hostport")),
+            // A SOCKS rule may still have a destination; it means nothing there.
+            "2" => (ForwardKind::Dynamic, "", 0),
+            _ => {
+                dropped = true;
+                continue;
+            }
+        };
+        out.push(SessionForward {
+            kind,
+            bind: "127.0.0.1".into(),
+            port: port("port"),
+            to_host: to_host.into(),
+            to_port,
+            network: false,
+        });
+        let twice = f.unusable(
+            &["incoming", "port", "host", "hostport"]
+                .map(key)
+                .each_ref()
+                .map(String::as_str),
+        );
+        if twice.is_some() || validate_forwards(&out).is_err() {
+            out.pop();
+            dropped = true;
+        }
+    }
+    if dropped {
+        b.unsupported("port forwarding of another kind, with a bad address or listed twice");
+    }
+    out
 }
 
 #[cfg(test)]
@@ -185,7 +246,7 @@ mod tests {
             "Password=SECRETBLOB\r\nUserKey=id_ops\r\n",
         )
         .replace("Proxy=\r\n", "Proxy=bastion\r\n")
-        .replace("FwdReqCount=0", "FwdReqCount=2");
+        .replace("FwdReqCount=0", "FwdReqCount=1\r\nFwdReq_0_Incoming=1");
         let imp = one(&text);
         assert_eq!(imp.saved_passwords, 1);
         assert_eq!(imp.unsupported_fields.len(), 4, "{imp:?}");
@@ -206,6 +267,113 @@ mod tests {
             let imp = one(&text);
             assert!(imp.entries.is_empty(), "{kind}");
             assert_eq!(imp.skipped[0].kind, kind);
+        }
+    }
+
+    #[test]
+    fn rdp_comes_in_without_the_ssh_settings() {
+        let text = xsh(
+            "RDP",
+            "192.0.2.10",
+            "3389",
+            "UserKey=id_ops\r\nPassword=SECRETBLOB\r\n",
+        )
+        .replace("UserName=ops", r"UserName=EXAMPLE\ops")
+        .replace("ForwardX11=0", "ForwardX11=1")
+        .replace(
+            "FwdReqCount=0",
+            "FwdReqCount=1\r\nFwdReq_0_Incoming=2\r\nFwdReq_0_Port=1080",
+        );
+        let imp = one(&text);
+        let e = &imp.entries[0];
+        assert_eq!(
+            (e.kind, e.host.as_str(), e.port, e.user.as_deref()),
+            (Kind::Rdp, "192.0.2.10", Some(3389), Some(r"EXAMPLE\ops"))
+        );
+        assert!(e.ssh == crate::SshOptions::default());
+        assert_eq!(imp.saved_passwords, 1);
+    }
+
+    /// An SSH session with these lines about forwards.
+    fn with_forwards(count: &str, lines: &str) -> Import {
+        let text = xsh("SSH", "192.0.2.7", "22", "");
+        one(&text.replace("FwdReqCount=0", &format!("{lines}FwdReqCount={count}")))
+    }
+
+    #[test]
+    fn local_and_socks_forwards_listen_on_this_computer_only() {
+        let imp = with_forwards(
+            "2",
+            "FwdReq_0_Incoming=0\r\nFwdReq_0_LocalOnly=0\r\nFwdReq_0_Source=0.0.0.0\r\nFwdReq_0_Port=8443\r\n\
+             FwdReq_0_Host=db.example\r\nFwdReq_0_HostPort=443\r\n\
+             FwdReq_1_Incoming=2\r\nFwdReq_1_Port=1080\r\nFwdReq_1_Host=\r\nFwdReq_1_HostPort=1080\r\n",
+        );
+        let f = &imp.entries[0].ssh.forwards;
+        let labels: Vec<String> = f.iter().map(SessionForward::label).collect();
+        assert_eq!(labels, ["L 8443 → db.example:443", "D 1080 (SOCKS)"]);
+        assert!(f.iter().all(|f| f.loopback() && !f.network), "{f:?}");
+        assert!(imp.unsupported_fields.is_empty(), "{imp:?}");
+    }
+
+    #[test]
+    fn forwards_that_stay_behind_are_said() {
+        let rule = |n: usize, incoming: &str, port: &str, host: &str| {
+            format!(
+                "FwdReq_{n}_Incoming={incoming}\r\nFwdReq_{n}_Port={port}\r\nFwdReq_{n}_Host={host}\r\n\
+                 FwdReq_{n}_HostPort=80\r\n"
+            )
+        };
+        let good = rule(0, "0", "8080", "web");
+        for bad in [
+            rule(1, "1", "9000", "localhost"),
+            rule(1, "", "9000", "web"),
+            rule(1, "0", "0", "web"),
+            rule(1, "0", "70000", "web"),
+            rule(1, "0", "9000", "-oProxyCommand=x"),
+            rule(1, "0", "9000", ""),
+            rule(1, "2", "8080", ""),
+            rule(1, "0", "9000", "web") + "FwdReq_1_Host=other\r\n",
+        ] {
+            let imp = with_forwards("2", &format!("{good}{bad}"));
+            assert_eq!(imp.entries[0].ssh.forwards.len(), 1, "{bad}");
+            assert_eq!(imp.unsupported_fields.len(), 1, "{bad}");
+            assert!(imp.unsupported_fields[0].starts_with("port forwarding"));
+        }
+        let many: String = (0..20)
+            .map(|n| rule(n, "0", &(8000 + n).to_string(), "web"))
+            .collect();
+        for count in ["20", "4000000000", "99999999999999999999999", "x"] {
+            let imp = with_forwards(count, &many);
+            assert_eq!(imp.entries[0].ssh.forwards.len(), MAX_SESSION_FORWARDS);
+            assert_eq!(
+                imp.unsupported_fields,
+                ["port forwardings after the 16th (1 session)"]
+            );
+        }
+    }
+
+    #[test]
+    fn two_counts_of_forwards_bring_none() {
+        let rules = "FwdReq_0_Incoming=2\r\nFwdReq_0_Port=1080\r\n";
+        let same = with_forwards("1", &format!("{rules}FwdReqCount=1\r\n"));
+        assert_eq!(same.entries[0].ssh.forwards.len(), 1);
+        let long = "1".repeat(5000);
+        for (first, then) in [
+            ("1", "0"),
+            ("0", "1"),
+            ("1", "2"),
+            (&long, "1"),
+            ("1", &long),
+        ] {
+            let imp = with_forwards(then, &format!("{rules}FwdReqCount={first}\r\n"));
+            assert_eq!(imp.entries.len(), 1, "the session itself comes");
+            assert!(imp.entries[0].ssh.forwards.is_empty(), "{imp:?}");
+            assert_eq!(
+                imp.unsupported_fields,
+                [
+                    "port forwardings: the file gives two numbers of them, or one that is too long (1 session)"
+                ]
+            );
         }
     }
 

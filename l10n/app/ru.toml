@@ -2194,6 +2194,12 @@ src = "Files and folders"
 tgt = "Файлы и папки"
 draft = "machine"
 
+[msg.122f44856b8797d2]
+ctx = "setting search words"
+src = "color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
+tgt = "цвет, цвета, тёмная, светлая, режим, оформление, тема, высокая контрастность, ночь, графит, графитовая, серая, приглушённая, мягкая, color, dark, light, theme, graphite, gray"
+draft = "machine"
+
 [msg.12367f123bd49785]
 ctx = "palette search words"
 src = "k8s kubectl cluster containers"
@@ -2645,12 +2651,6 @@ draft = "machine"
 [msg.158a18a5b7b015ee]
 src = '"{label}" comes from a password manager, not used in runs yet'
 tgt = "«{label}» берётся из менеджера паролей и пока не используется в запусках"
-draft = "machine"
-
-[msg.158e71c27d7dff00]
-ctx = "setting search words"
-src = "color, colour, dark, light, mode, appearance, high contrast, night"
-tgt = "цвет, цвета, тёмная, светлая, режим, оформление, высокая контрастность, ночь"
 draft = "machine"
 
 [msg.1593dcf41b6bb667]
@@ -17801,6 +17801,11 @@ src = "The server's certificate is for another host: {names}."
 tgt = "Сертификат сервера выдан другому хосту: {names}."
 draft = "machine"
 
+[msg.8d868c8cb989bf84]
+src = "Theme: follow system, dark, graphite, light, high contrast"
+tgt = "Тема: как в системе, тёмная, графитовая, светлая, высокая контрастность"
+draft = "machine"
+
 [msg.8dbe66cee7edef24]
 src = "What changes in {path}:"
 tgt = "Что изменится в {path}:"
@@ -18669,6 +18674,14 @@ draft = "machine"
 ctx = "tab menu"
 src = "{label} · stopped"
 tgt = "{label} · остановлен"
+draft = "machine"
+
+[msg.94fe6eb252440655]
+src_one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_one = "{n} новая сессия приносит перенаправления портов. Они запускаются при подключении и слушают только на этом компьютере. Проверьте, нужны ли они вам."
+tgt_few = "{n} новые сессии приносят перенаправления портов. Они запускаются при подключении сессии и слушают только на этом компьютере. Проверьте, нужны ли они вам."
+tgt_many = "{n} новых сессий приносят перенаправления портов. Они запускаются при подключении сессии и слушают только на этом компьютере. Проверьте, нужны ли они вам."
 draft = "machine"
 
 [msg.9508387ed8c9891b]
@@ -20410,11 +20423,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "recent, number, count, home page, hide, last used"
 tgt = "недавние, количество, число, главная страница, скрыть, последние"
-draft = "machine"
-
-[msg.a259411ac35a3a4c]
-src = "Theme: follow system, dark, light, high contrast"
-tgt = "Тема: как в системе, тёмная, светлая, высокая контрастность"
 draft = "machine"
 
 [msg.a269a030cbf817de]
@@ -22896,6 +22904,11 @@ src = "The server refused the saved password ({reason}). It isn't sent again unt
 tgt = "Сервер отклонил сохранённый пароль ({reason}). Он не будет отправляться снова, пока вы не обновите его в разделе «Учётные данные»."
 draft = "machine"
 
+[msg.b50ae0cd67683daf]
+src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
+tgt = "Как в системе — или всегда тёмная, графитовая (более мягкие серые тона), светлая либо высококонтрастная тема."
+draft = "machine"
+
 [msg.b50e14a354124499]
 src = "MyXterm can't read the authority's key in that line, so no certificate can be checked."
 tgt = "MyXterm не может прочитать ключ центра сертификации в этой строке, поэтому проверить сертификат нельзя."
@@ -24378,6 +24391,14 @@ src = "Copied."
 tgt = "Скопировано."
 draft = "machine"
 
+[msg.c0c5f8a35b702dbd]
+src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
+src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
+tgt_one = "{n} сессия придёт без своих перенаправлений портов: один импорт приносит не более {max}."
+tgt_few = "{n} сессии придут без своих перенаправлений портов: один импорт приносит не более {max}."
+tgt_many = "{n} сессий придут без своих перенаправлений портов: один импорт приносит не более {max}."
+draft = "machine"
+
 [msg.c0c9f26af782608d]
 ctx = "palette group"
 src = "Open tabs"
@@ -25422,11 +25443,6 @@ draft = "machine"
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "В {path} нет меток."
-draft = "machine"
-
-[msg.c85a0cc9353cd679]
-src = "Follow the system, or always dark, light or high contrast."
-tgt = "Как в системе — или всегда тёмная, светлая либо высококонтрастная тема."
 draft = "machine"
 
 [msg.c85e8f69cd79881f]
@@ -30236,6 +30252,12 @@ src = "Session actions…"
 tgt = "Действия с сессией…"
 draft = "machine"
 
+[msg.ebe3b26148b60526]
+ctx = "theme"
+src = "Graphite"
+tgt = "Графитовая"
+draft = "machine"
+
 [msg.ebe421b70a5a3c81]
 ctx = "session field"
 src = "Background colour"
@@ -31113,6 +31135,11 @@ draft = "machine"
 [msg.f2d3155c1919cedb]
 src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
 tgt = "Что делает звуковой сигнал программы: отметка на вкладке, пока она в фоне; ещё и рамка панели, которая светится секунду, если панель видна; или ещё и звук системы. Не чаще раза в секунду, сколько бы программа ни сигналила; вкладка и фокус клавиатуры никогда не меняются. У сессии может быть свой выбор: «Правка сессии» > «Терминал»."
+draft = "machine"
+
+[msg.f2de70511ea5fae4]
+src = "Theme: graphite"
+tgt = "Тема: графитовая"
 draft = "machine"
 
 [msg.f2e866caa87b54fe]

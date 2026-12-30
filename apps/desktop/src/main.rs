@@ -288,6 +288,7 @@ actions!(
         FocusWebControls,
         ThemeSystem,
         ThemeDark,
+        ThemeGraphite,
         ThemeLight,
         ThemeHighContrast,
         ToggleCommandBar,
