@@ -1209,7 +1209,7 @@ test_status = "partial"
 source = "User wish 2026-12-27"
 acceptance = '''
 1. A strip of 8 px is between the files and the title row of the transfers, in the Files panel and in the Commander. Without transfers there is none. [all]
-2. Dragging it sets the height of the rows, kept across restarts (settings.toml `transfers_height`, `commander_transfers_height`; without them they are as high as they need, up to a limit). A double click goes back to that. The Commander shows the last five that ended, at a height of the user's all of them. The mouse on it takes no keyboard. [all]
+2. Dragging it sets the height of the rows, kept across restarts (settings.toml `transfers_height`, `commander_transfers_height`; without them they are as high as they need, up to a limit). A double click goes back to that. The Commander shows the last five that ended, at a height of the user's the last 50 and the number of the rest. The mouse on it takes no keyboard. [all]
 3. Two transfers and four files stay in sight; where a window is too low, the transfers give way first, then files down to one, and the toolbar's second row last. [all]
 4. The command box has Taller transfer list and Shorter transfer list. [all]
 '''

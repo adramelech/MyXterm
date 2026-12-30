@@ -2,7 +2,7 @@
 //! action are reached with Shift+Tab from a list and with the arrows, Enter does what the row's link does, Escape stops
 //! a rename or goes back to the list. A child of `commander.rs`.
 
-use super::{CommanderView, HISTORY_ROWS, Side};
+use super::{CommanderView, HISTORY_ROWS, HISTORY_SHOWN, Side};
 use crate::file_conn::Outcome;
 use crate::files_panel::combo;
 use gpui::{Context, FocusHandle, KeyDownEvent, Window};
@@ -86,10 +86,11 @@ pub(super) fn leftover_text(l: &Leftover, connected: bool, armed: bool) -> Strin
 }
 
 impl CommanderView {
-    /// How many ended transfers the queue shows: all of them at a height of the user's, where it scrolls.
+    /// How many ended transfers the queue shows: at a height of the user's, where it scrolls, as many as the Files
+    /// panel. The rows are all drawn, so there is an end to them.
     pub(super) fn history_rows(&self, cx: &gpui::App) -> usize {
         if self.pane.sized(cx) {
-            usize::MAX
+            HISTORY_SHOWN
         } else {
             HISTORY_ROWS
         }

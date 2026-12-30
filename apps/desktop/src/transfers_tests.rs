@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::commander::CommanderView;
-use crate::file_conn::{Again, ConflictCard, FileConn};
+use crate::file_conn::{Again, ConflictCard, FileConn, HISTORY_SHOWN};
 use crate::transfers_pane::{Host as _, LEAST, Place, keep, kept};
 use crate::workspace::panel_tests::Term;
 
@@ -264,9 +264,9 @@ fn room_child(cx: &mut TestAppContext) {
 }
 
 child!(
-    /// The Commander shows five that ended, and in a list that the user gave a height as many as there are, for the
-    /// keyboard as well.
-    a_dragged_queue_shows_all_that_ended,
+    /// The Commander shows five that ended, and in a list that the user gave a height as many as the Files panel, with
+    /// the number of the rest, for the keyboard as well.
+    a_dragged_queue_shows_what_ended,
     ended_child
 );
 
@@ -308,8 +308,12 @@ fn ended_child(cx: &mut TestAppContext) {
         v.read_with(cx, |v, _| -f32::from(v.pane().scroll.offset().y))
     };
     assert_eq!((rows(cx), end(cx)), (5, 0.0));
-    pull(60.0, cx, |cx| assert_eq!(rows(cx), 63, "during the drag"));
-    assert_eq!(rows(cx), 63);
+    assert!(cx.debug_bounds("cmd-older").is_none());
+    pull(60.0, cx, |cx| {
+        assert_eq!(rows(cx), HISTORY_SHOWN, "during the drag")
+    });
+    assert_eq!(rows(cx), HISTORY_SHOWN);
+    assert!(cx.debug_bounds("cmd-older").is_some());
     assert!(end(cx) > 40.0 * 22.0);
     double_click(on_line(cx), cx);
     assert_eq!(rows(cx), 5);

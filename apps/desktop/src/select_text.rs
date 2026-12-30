@@ -468,7 +468,13 @@ pub fn menu_box(window: &Window, cx: &mut App) -> Option<AnyElement> {
         .font_family(theme::UI_FONT)
         .text_size(px(size::UI_TEXT))
         .text_color(c(color::TEXT))
-        .on_mouse_down_out(|_, window, cx| close_menu(window, cx))
+        .on_mouse_down_out(|ev, window, cx| {
+            // A press elsewhere ends the selection as it does without the menu: the next Ctrl+C is the terminal's.
+            if ev.button == MouseButton::Left {
+                cx.default_global::<State>().selection = None;
+            }
+            close_menu(window, cx);
+        })
         .children(rows);
     let menu = gpui::anchored()
         .position(at)
@@ -1104,6 +1110,16 @@ mod tests {
         cx.simulate_keystrokes("escape");
         cx.run_until_parked();
         assert!(cx.debug_bounds("st-copy-all").is_none());
+        // A press beside the menu closes it and ends the selection: the next Ctrl+C copies nothing.
+        drag(from, to, cx);
+        press(from, MouseButton::Right, cx);
+        assert!(cx.debug_bounds("st-copy").is_some());
+        press(point(px(700.0), px(500.0)), MouseButton::Left, cx);
+        assert!(cx.debug_bounds("st-copy-all").is_none(), "closed");
+        cx.update(|window, cx| {
+            let id = window.window_handle().window_id();
+            assert_eq!(cx.default_global::<State>().selected_text(id), None);
+        });
         // The open menu has the keys: none reaches what has the keyboard. Enter takes the row.
         view.update(cx, |v, _| v.keys.clear());
         press(from, MouseButton::Right, cx);

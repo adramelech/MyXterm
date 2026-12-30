@@ -4712,7 +4712,7 @@ files = ["apps/desktop/src/copy_view.rs"]
 [msg.26067813809133d2]
 kind = "plain"
 src = "{n} older ones not shown"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.264584810ff48630]
 kind = "plain"

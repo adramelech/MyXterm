@@ -18,7 +18,9 @@
 //! and after own operations, ENGINEERING_RULES §4).
 
 use crate::assets::icon;
-use crate::file_conn::{ConflictCard, Conn, ConnEvent, FileConn, Outcome, TransferModel};
+use crate::file_conn::{
+    ConflictCard, Conn, ConnEvent, FileConn, HISTORY_SHOWN, Outcome, TransferModel,
+};
 use crate::file_list::{
     Columns, DraggedFiles, FileList, ListHost, MONO_CHAR_PX, Side, crumbs, display_name,
     fit_crumbs, human_size, local_crumbs, middle_ellipsis, now_secs,
@@ -4129,6 +4131,16 @@ impl CommanderView {
                 });
             let row = self.queue_mark(row, &key).into_any_element();
             rows.push((Some(key), row));
+        }
+        let older = tm.history.len().saturating_sub(HISTORY_SHOWN);
+        if older > 0 && self.pane.sized(cx) {
+            let row = div()
+                .debug_selector(|| "cmd-older".into())
+                .px(px(10.0))
+                .text_size(px(size::CAPTION))
+                .text_color(c(color::TEXT_TERTIARY))
+                .child(tr!("{n} older ones not shown", n = older));
+            rows.push((None, row.into_any_element()));
         }
         if self.queue_keys.moved.take()
             && let Some(at) = &self.queue_keys.at
