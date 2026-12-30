@@ -18495,6 +18495,13 @@ src = "{label} · stopped"
 tgt = "{label} · gestoppt"
 draft = "machine"
 
+[msg.94fe6eb252440655]
+src_one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_one = "{n} neue Sitzung bringt Portweiterleitungen mit. Sie starten beim Verbinden und lauschen nur auf diesem Computer. Prüfen Sie, ob Sie sie wollen."
+tgt_other = "{n} neue Sitzungen bringen Portweiterleitungen mit. Sie starten beim Verbinden einer Sitzung und lauschen nur auf diesem Computer. Prüfen Sie, ob Sie sie wollen."
+draft = "machine"
+
 [msg.9508387ed8c9891b]
 ctx = "setting search words"
 src = "shell history, commands, bash, zsh, tcsh, arrow up, HISTFILE, per tab"
@@ -24137,6 +24144,13 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "Kopiert."
+draft = "machine"
+
+[msg.c0c5f8a35b702dbd]
+src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
+src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
+tgt_one = "{n} Sitzung kommt ohne ihre Portweiterleitungen: Ein Import bringt höchstens {max} mit."
+tgt_other = "{n} Sitzungen kommen ohne ihre Portweiterleitungen: Ein Import bringt höchstens {max} mit."
 draft = "machine"
 
 [msg.c0c9f26af782608d]

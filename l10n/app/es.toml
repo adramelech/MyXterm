@@ -18678,6 +18678,14 @@ src = "{label} · stopped"
 tgt = "{label} · detenido"
 draft = "machine"
 
+[msg.94fe6eb252440655]
+src_one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_one = "{n} sesión nueva trae reenvíos de puertos. Empiezan al conectarse y escuchan solo en este equipo. Compruebe que los quiere."
+tgt_many = "{n} sesiones nuevas traen reenvíos de puertos. Empiezan al conectarse una sesión y escuchan solo en este equipo. Compruebe que los quiere."
+tgt_other = "{n} sesiones nuevas traen reenvíos de puertos. Empiezan al conectarse una sesión y escuchan solo en este equipo. Compruebe que los quiere."
+draft = "machine"
+
 [msg.9508387ed8c9891b]
 ctx = "setting search words"
 src = "shell history, commands, bash, zsh, tcsh, arrow up, HISTFILE, per tab"
@@ -24378,6 +24386,14 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "Copiado."
+draft = "machine"
+
+[msg.c0c5f8a35b702dbd]
+src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
+src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
+tgt_one = "{n} sesión llega sin sus reenvíos de puertos: una importación trae como máximo {max}."
+tgt_many = "{n} sesiones llegan sin sus reenvíos de puertos: una importación trae como máximo {max}."
+tgt_other = "{n} sesiones llegan sin sus reenvíos de puertos: una importación trae como máximo {max}."
 draft = "machine"
 
 [msg.c0c9f26af782608d]

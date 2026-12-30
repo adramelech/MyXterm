@@ -18314,6 +18314,12 @@ ctx = "tab menu"
 src = "{label} · stopped"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.94fe6eb252440655]
+kind = "safety"
+src_one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.9508387ed8c9891b]
 kind = "plain"
 ctx = "setting search words"
@@ -23900,6 +23906,12 @@ files = ["apps/desktop/src/nettools_scan.rs"]
 kind = "plain"
 src = "Copied."
 files = ["apps/desktop/src/cmd_history.rs"]
+
+[msg.c0c5f8a35b702dbd]
+kind = "safety"
+src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
+src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.c0c9f26af782608d]
 kind = "plain"

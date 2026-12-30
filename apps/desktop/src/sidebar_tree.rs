@@ -201,7 +201,9 @@ pub(super) struct TreeState {
     pub confirm: Option<Confirm>,
     /// The English title and lines of `confirm` when its words include a translation no native reader reviewed yet
     /// (review M7); the sheet shows them under the draft. `None` in English and for a reviewed translation.
-    pub confirm_original: Option<(String, Vec<String>)>,
+    pub confirm_original: Option<(Option<String>, Vec<String>)>,
+    /// Where the text of `confirm` is scrolled to.
+    pub confirm_scroll: gpui::ScrollHandle,
     pub confirm_focus: FocusHandle,
     /// The inline create / rename row.
     pub edit: Option<TreeEdit>,
@@ -266,6 +268,7 @@ impl TreeState {
             imported_gen: 0,
             confirm: None,
             confirm_original: None,
+            confirm_scroll: gpui::ScrollHandle::new(),
             confirm_focus: cx.focus_handle(),
             edit: None,
             undo: Vec::new(),
@@ -1116,6 +1119,7 @@ impl Workspace {
         self.menu = None;
         self.tree.confirm = Some(confirm);
         self.tree.confirm_original = None;
+        self.tree.confirm_scroll = gpui::ScrollHandle::new();
         window.focus(&self.tree.confirm_focus, cx);
         cx.notify();
     }
@@ -1129,17 +1133,48 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let m = myxterm_l10n::modal(build);
-        let original = m.original.map(|o| (o.title, o.lines));
+        let original = m.original.map(|o| (Some(o.title), o.lines));
+        self.ask_with_original(m.text, original, window, cx);
+    }
+
+    /// [`Self::ask`] with the English title and lines that go under it.
+    pub(super) fn ask_with_original(
+        &mut self,
+        confirm: Confirm,
+        original: Option<(Option<String>, Vec<String>)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.asked_elsewhere(window) {
-            let text = m.text;
             self.in_main(cx, move |ws, window, cx| {
-                ws.ask(text, window, cx);
-                ws.tree.confirm_original = original;
+                ws.ask_with_original(confirm, original, window, cx)
             });
             return;
         }
-        self.ask(m.text, window, cx);
+        self.ask(confirm, window, cx);
         self.tree.confirm_original = original;
+    }
+
+    /// Up, Down, Page Up and Page Down on a tree confirmation whose text is higher than its room (as on the sign-in
+    /// card, BUG-180). Whether the key was one of these.
+    fn scroll_confirm(&self, k: &gpui::Keystroke, cx: &mut Context<Self>) -> bool {
+        let h = &self.tree.confirm_scroll;
+        let max = h.max_offset().y;
+        if k.modifiers.modified() || max < px(1.0) {
+            return false;
+        }
+        let page = (h.bounds().size.height - px(24.0)).max(px(24.0));
+        let step = match k.key.as_str() {
+            "up" => px(24.0),
+            "down" => px(-24.0),
+            "pageup" => page,
+            "pagedown" => -page,
+            _ => return false,
+        };
+        let at = h.offset();
+        h.set_offset(gpui::point(at.x, (at.y + step).clamp(-max, px(0.0))));
+        cx.notify();
+        true
     }
 
     /// The sheet's answer: Cancel does nothing, the confirm button runs its action, the second choice runs the
@@ -1215,12 +1250,25 @@ impl Workspace {
         for (i, l) in conf.lines.iter().enumerate() {
             body = body.child(
                 div()
+                    .debug_selector(|| format!("tree-confirm-line-{i}"))
                     .text_color(c(color::TEXT_SECONDARY))
                     .child(say(1 + i, l.clone())),
             );
         }
         let button: gpui::SharedString = conf.button.clone().into();
         let (ok_kind, cancel) = (conf.action.ok_kind(), conf.action.cancel_label());
+        // An import's lines can be hundreds: they give way first, down to two rows, and the English of its warning (three
+        // rows and the caption) stays in sight.
+        let import = matches!(conf.action, ConfirmAction::Import(_)) && original.is_some();
+        let part = |shrink: f32, least: f32| {
+            let mut d = div().w_full().min_h_0().flex().flex_col();
+            if import {
+                d = d.min_h(px(least));
+                d.style().flex_shrink = Some(shrink);
+            }
+            d
+        };
+        let (lines_part, original_part) = (part(1000.0, 42.0), part(1.0, 92.0));
         Some(
             div()
                 .absolute()
@@ -1256,6 +1304,7 @@ impl Workspace {
                                         ws.tree.confirm.as_ref().map_or(Stop::Cancel, |c| c.at);
                                     ws.close_confirm(at, window, cx);
                                 }
+                                _ if ws.scroll_confirm(&ev.keystroke, cx) => {}
                                 _ => {
                                     let view = cx.entity_id();
                                     if !crate::select_text::box_key(
@@ -1296,11 +1345,13 @@ impl Workspace {
                                 .when(prod, |d| d.child(env_plate("prod", true)))
                                 .child(say(0, conf.title.clone())),
                         )
-                        .child(crate::page_scroll::block(
+                        .child(crate::page_scroll::tracked(
                             "tree-confirm-lines-bar",
-                            div().w_full().min_h_0().flex().flex_col(),
+                            lines_part,
+                            &self.tree.confirm_scroll,
                             div()
                                 .id("tree-confirm-lines")
+                                .track_scroll(&self.tree.confirm_scroll)
                                 .debug_selector(|| "tree-confirm-lines".into())
                                 .w_full()
                                 .min_h_0()
@@ -1310,12 +1361,13 @@ impl Workspace {
                         .when_some(original, |d, (title, lines)| {
                             d.child(crate::page_scroll::block(
                                 "tree-confirm-original-bar",
-                                div().w_full().min_h_0().flex().flex_col(),
+                                original_part,
                                 div()
                                     .id("tree-confirm-original")
+                                    .debug_selector(|| "tree-confirm-original".into())
                                     .max_h(px(160.0))
                                     .overflow_y_scroll()
-                                    .child(crate::lang::original_block(Some(title), lines)),
+                                    .child(crate::lang::original_block(title, lines)),
                             ))
                         })
                         .child(
@@ -1339,6 +1391,7 @@ impl Workspace {
                                 .gap_3()
                                 .child(
                                     Self::button("tree-confirm-cancel", "", cancel, false)
+                                        .debug_selector(|| "tree-confirm-cancel".into())
                                         .when(at == Stop::Cancel, |d| d.shadow(theme::focus_ring()))
                                         .on_click(cx.listener(|ws, _, window, cx| {
                                             ws.close_confirm(Stop::Cancel, window, cx)

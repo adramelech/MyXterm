@@ -18678,6 +18678,14 @@ src = "{label} · stopped"
 tgt = "{label} · arrêté"
 draft = "machine"
 
+[msg.94fe6eb252440655]
+src_one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_one = "{n} nouvelle session apporte des redirections de port. Elles démarrent à la connexion et n'écoutent que sur cet ordinateur. Vérifiez que vous les voulez."
+tgt_many = "{n} nouvelles sessions apportent des redirections de port. Elles démarrent à la connexion d'une session et n'écoutent que sur cet ordinateur. Vérifiez que vous les voulez."
+tgt_other = "{n} nouvelles sessions apportent des redirections de port. Elles démarrent à la connexion d'une session et n'écoutent que sur cet ordinateur. Vérifiez que vous les voulez."
+draft = "machine"
+
 [msg.9508387ed8c9891b]
 ctx = "setting search words"
 src = "shell history, commands, bash, zsh, tcsh, arrow up, HISTFILE, per tab"
@@ -24378,6 +24386,14 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "Copié."
+draft = "machine"
+
+[msg.c0c5f8a35b702dbd]
+src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
+src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
+tgt_one = "{n} session arrive sans ses redirections de port : une importation en apporte au plus {max}."
+tgt_many = "{n} sessions arrivent sans leurs redirections de port : une importation en apporte au plus {max}."
+tgt_other = "{n} sessions arrivent sans leurs redirections de port : une importation en apporte au plus {max}."
 draft = "machine"
 
 [msg.c0c9f26af782608d]

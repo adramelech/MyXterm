@@ -18312,6 +18312,12 @@ src = "{label} · stopped"
 tgt = "{label} · 已停止"
 draft = "machine"
 
+[msg.94fe6eb252440655]
+src_one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_other = "{n} 个新会话带有端口转发。它们在会话连接时启动，仅在本机监听。请确认您需要它们。"
+draft = "machine"
+
 [msg.9508387ed8c9891b]
 ctx = "setting search words"
 src = "shell history, commands, bash, zsh, tcsh, arrow up, HISTFILE, per tab"
@@ -23896,6 +23902,12 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "已复制。"
+draft = "machine"
+
+[msg.c0c5f8a35b702dbd]
+src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
+src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
+tgt_other = "{n} 个会话不带其端口转发：一次导入最多带来 {max} 个。"
 draft = "machine"
 
 [msg.c0c9f26af782608d]

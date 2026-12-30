@@ -174,7 +174,13 @@ pub(crate) fn original_block(title: Option<String>, lines: Vec<String>) -> gpui:
             lines
                 .into_iter()
                 .filter(|l| !l.is_empty())
-                .map(|l| div().text_color(c(color::TEXT_SECONDARY)).child(l)),
+                .enumerate()
+                .map(|(i, l)| {
+                    div()
+                        .debug_selector(|| format!("l10n-original-line-{i}"))
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(l)
+                }),
         )
         .text_color(c(color::TEXT))
         .font_family(theme::UI_FONT)

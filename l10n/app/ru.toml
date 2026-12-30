@@ -18660,6 +18660,14 @@ src = "{label} · stopped"
 tgt = "{label} · остановлен"
 draft = "machine"
 
+[msg.94fe6eb252440655]
+src_one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_one = "{n} новая сессия приносит перенаправления портов. Они запускаются при подключении и слушают только на этом компьютере. Проверьте, нужны ли они вам."
+tgt_few = "{n} новые сессии приносят перенаправления портов. Они запускаются при подключении сессии и слушают только на этом компьютере. Проверьте, нужны ли они вам."
+tgt_many = "{n} новых сессий приносят перенаправления портов. Они запускаются при подключении сессии и слушают только на этом компьютере. Проверьте, нужны ли они вам."
+draft = "machine"
+
 [msg.9508387ed8c9891b]
 ctx = "setting search words"
 src = "shell history, commands, bash, zsh, tcsh, arrow up, HISTFILE, per tab"
@@ -24360,6 +24368,14 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "Скопировано."
+draft = "machine"
+
+[msg.c0c5f8a35b702dbd]
+src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
+src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
+tgt_one = "{n} сессия придёт без своих перенаправлений портов: один импорт приносит не более {max}."
+tgt_few = "{n} сессии придут без своих перенаправлений портов: один импорт приносит не более {max}."
+tgt_many = "{n} сессий придут без своих перенаправлений портов: один импорт приносит не более {max}."
 draft = "machine"
 
 [msg.c0c9f26af782608d]
