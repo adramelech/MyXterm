@@ -169,6 +169,7 @@ TEMPLATES = {
     "articles/ssh-jump-host-proxyjump": ("articles/ssh-jump-host-proxyjump", "articles/ssh-jump-host-proxyjump.html"),
     "articles/wrong-production-server-ssh": ("articles/wrong-production-server-ssh", "articles/wrong-production-server-ssh.html"),
     "articles/mobaxterm-alternative-windows": ("articles/mobaxterm-alternative-windows", "articles/mobaxterm-alternative-windows.html"),
+    "articles/best-mobaxterm-alternatives": ("articles/best-mobaxterm-alternatives", "articles/best-mobaxterm-alternatives.html"),
     "articles/mobaxterm-professional-license-key": ("articles/mobaxterm-professional-license-key", "articles/mobaxterm-professional-license-key.html"),
     "articles/securecrt-free-license": ("articles/securecrt-free-license", "articles/securecrt-free-license.html"),
     "articles/store-ssh-passwords-os-keychain": ("articles/store-ssh-passwords-os-keychain", "articles/store-ssh-passwords-os-keychain.html"),
@@ -224,13 +225,16 @@ FEATURE_ID = re.compile(r"\b[A-Z]{2,6}-\d{3}\b")  # e.g. AI-001: an identifier, 
 SAYS_SO = [
     (r"machine[- ]translat|machine translation|made by machine", r"машинн|maschinell|תרגום מכונה"),
     (r"[Bb]etter choice", r"meilleur|mejor|الأفضل"),
+    # /articles/best-mobaxterm-alternatives: a list of other makers' programs too, not a claim about MyXterm
+    (r"\b[Bb]est (?:free )?(?:MobaXterm )?alternatives?\b",
+     r"meilleur|mejor|melhor|\bbeste|лучш|найкращ|ดีที่สุด|tốt nhất"),
     (r"MobaXterm (?:for Mac|alternatives?|sessions|users|runs)", r"MobaXterm (?:для|на|под|під|für|para|no|em|en|pour|sur) "),
 ]
 
 
 def says_so(english, found):
-    if found.upper() in AI_WORDS or BANNED_AI.fullmatch(found):
-        return bool(banned_match(english))
+    if (found.upper() in AI_WORDS or BANNED_AI.fullmatch(found)) and banned_match(english):
+        return True
     return any(re.search(e, english) and re.search(f, found, re.I) for e, f in SAYS_SO)
 
 
@@ -1429,6 +1433,8 @@ def render_page(template, ctx, langs, share):
             edits.append((n.start, n.start_end, n.raw + loc))
         elif n.tag == "meta" and n.get("name") == "robots":
             has_robots = True
+        elif n.tag == "script" and n.get("type") == "application/ld+json" and n.get("data-i18n") == "skip":
+            pass  # the data of an English video stays in English
         elif n.tag == "script" and n.get("type") == "application/ld+json":
             data = next(d for sc, _, d, _ in template.jsonld if sc is n)
             edits.append((n.start_end, src.rindex("</script>", 0, n.end), json_dump(localize_json(data, pr))))

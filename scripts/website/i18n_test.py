@@ -760,6 +760,12 @@ class RealSite(unittest.TestCase):
             m = i18n.banned_match(s.get("tgt", ""))
             self.assertTrue(m is None or i18n.says_so(s["src"], m.group(0)), f"{key}: {m and m.group(0)}")
 
+    def test_best_only_where_the_english_says_it_of_the_list(self):
+        self.assertTrue(i18n.says_so("Best MobaXterm alternatives: 10 programs compared", "besten"))
+        self.assertTrue(i18n.says_so("The best MobaXterm alternatives, by what you need", "лучшие аналог"))
+        self.assertFalse(i18n.says_so("MyXterm is a free alternative to MobaXterm", "beste"))
+        self.assertFalse(i18n.says_so("MyXterm is a free alternative to MobaXterm", "KI"))
+
 
 class Video(unittest.TestCase):
     """The home page of every published language plays the video in that language."""
