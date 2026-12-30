@@ -234,6 +234,7 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64 and 64-bi
 
 ## News
 
+- [Next in MyXterm: RDP to Windows Server 2012 R2, files-only SSH sessions](https://myxterm.org/news/rdp-old-windows-files-only-ssh) (2026-12-30): Merged after MyXterm 1.0.1: Remote Desktop to old Windows servers, SSH sessions that open files only, and replacing a changed certificate.
 - [After MyXterm 1.0.1: RSA keys on very old servers, a shorter session list](https://myxterm.org/news/after-1-0-1-old-servers-session-list) (2026-12-28): Merged for the version after MyXterm 1.0.1: RSA keys work on SSH servers older than OpenSSH 7.2, groups of the session list fold, and five fixes.
 - [tmux windows as tabs in MyXterm 1.0](https://myxterm.org/news/tmux-windows-as-tabs) (2026-12-27): MyXterm 1.0 opens every window of a tmux session in a tab of its own, with native scrolling and no prefix key, on macOS, Windows and Linux.
 - [Remote Desktop Gateway and several monitors in MyXterm 1.0](https://myxterm.org/news/rd-gateway-and-several-monitors) (2026-12-27): MyXterm 1.0 reaches Windows desktops through a Remote Desktop Gateway and spreads one of them over all your monitors, free and open source.

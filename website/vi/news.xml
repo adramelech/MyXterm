@@ -5,9 +5,42 @@
   <id>tag:myxterm.org,2026:news-vi</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/vi/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/vi/news"/>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Sắp có trong MyXterm: RDP tới Windows Server 2012 R2, phiên SSH chỉ mở tệp</title>
+    <id>tag:myxterm.org,2026-12-30:vi/news/rdp-old-windows-files-only-ssh</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/vi/news/rdp-old-windows-files-only-ssh"/>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>Đã hợp nhất sau MyXterm 1.0.1: Remote Desktop tới máy chủ Windows cũ, phiên SSH chỉ mở tệp và thay chứng chỉ đã đổi.</summary>
+    <content type="html">&lt;p&gt;Ba ngày sau &lt;a href=&quot;https://myxterm.org/vi/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, danh sách cho phiên bản tiếp theo đã dài hơn. Nhiều mục do @bolausson viết. Chưa có mục nào nằm trong bản phát hành: 1.0.1 vẫn là bản mới nhất, và bản dựng xem trước gần nhất, ngày 28 tháng 12, cũ hơn những thay đổi này.&lt;/p&gt;
+&lt;h2 id=&quot;đã-thêm&quot;&gt;Đã thêm&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Phiên SSH chỉ mở tệp&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). Một số tài khoản được truyền tệp nhưng không có terminal. Trước đây MyXterm yêu cầu terminal trước, nên phiên kết thúc với lỗi. Giờ hãy chọn cách mở “Files only” (chỉ tệp) trong trình sửa phiên, và hai khung tệp sẽ mở ngay. Khi máy chủ đóng terminal lập tức, tab sẽ đề nghị mở tệp.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Thay chứng chỉ đã đổi&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). Windows tự gia hạn chứng chỉ Remote Desktop khoảng sáu tháng một lần. Khi đó MyXterm dừng lại, và như vậy là đúng, nhưng muốn tiếp tục bạn phải sửa một tệp. Giờ thông báo có nút “Replace certificate…” (thay chứng chỉ): nó hiện cả hai dấu vân tay và hỏi lại lần nữa. Với máy chủ PROD, bạn gõ phần cuối của dấu vân tay mới. Dùng được cho RDP, RD Gateway, FTPS và S3.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Cửa sổ rộng rãi hơn&lt;/strong&gt;, do @bolausson thực hiện. Danh sách phiên và bảng tệp có tay nắm để ẩn hoặc đổi chiều rộng (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/522&quot;&gt;#522&lt;/a&gt;), danh sách truyền tệp có chiều cao riêng (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/531&quot;&gt;#531&lt;/a&gt;), và danh sách phiên thu gọn hiện được nhiều hàng hơn (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/533&quot;&gt;#533&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Đỡ phải tìm&lt;/strong&gt;, do @bolausson thực hiện. Thư mục và thông tin đăng nhập đã lưu của phiên được chọn từ danh sách có ô tìm kiếm (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/518&quot;&gt;#518&lt;/a&gt;), và một menu con chứa mọi kiểu nhập (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/519&quot;&gt;#519&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Sao chép chữ trong thông báo&lt;/strong&gt;, do @bolausson thực hiện: lỗi hoặc dấu vân tay, lấy thẳng từ thông báo (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/532&quot;&gt;#532&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;đã-sửa&quot;&gt;Đã sửa&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop tới Windows Server 2012 R2 và 2008 R2&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/534&quot;&gt;#534&lt;/a&gt;). Với chứng chỉ do Windows tự tạo, các máy chủ này chỉ đưa ra những bộ mã hóa cũ, và kết nối bị ngắt khi bắt tay TLS. Giờ MyXterm đưa ra một bộ trong số đó làm lựa chọn cuối cùng, nên máy chủ mới hơn vẫn dùng bộ tốt hơn. Khi đó tab hiện “Old cipher”. Windows Server 2008 R2 còn cần bản cập nhật KB3080079 của Microsoft.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Đóng tab có thể làm đứt việc sao chép&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/527&quot;&gt;#527&lt;/a&gt;), do @bolausson sửa. Nếu shell đã kết thúc khi tệp vẫn đang được sao chép, tab đóng mà không hỏi. Giờ nó sẽ hỏi.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Màu dễ đọc&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). Chữ trên nền màu, như trong Midnight Commander hay htop, đọc được với mọi bảng màu.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;chưa-kiểm-thử&quot;&gt;Chưa kiểm thử&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Bản sửa RDP được thử với Windows Server 2022 chỉ dùng các bộ mã hóa của 2012 R2, chưa thử với máy 2012 R2 hay 2008 R2 thật.&lt;/li&gt;
+&lt;li&gt;Việc thay chứng chỉ đã được thử bằng tay với FTPS và Remote Desktop, chưa thử với RD Gateway hay S3.&lt;/li&gt;
+&lt;li&gt;Chiều cao danh sách truyền tệp, danh sách thu gọn, sao chép từ thông báo và câu hỏi trước khi đóng mới được thử bằng tay trên Windows 11.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;trong-khi-chờ-phiên-bản-tiếp-theo&quot;&gt;Trong khi chờ phiên bản tiếp theo&lt;/h2&gt;
+&lt;p&gt;Nếu hôm nay máy chủ Windows cũ ngắt kết nối, hãy nhấn “Open in system client” trong tab Remote Desktop: chương trình của hệ thống sẽ kết nối. Nếu chứng chỉ đã đổi, trước hết hãy so sánh dấu vân tay. Thông báo cho biết dòng cần xóa khỏi &lt;code&gt;cert_pins.txt&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;Bạn mới dùng Remote Desktop trong MyXterm? Hãy đọc về &lt;a href=&quot;https://myxterm.org/vi/articles/free-rdp-client-mac&quot;&gt;RDP trên Mac&lt;/a&gt; hoặc &lt;a href=&quot;https://myxterm.org/vi/articles/rd-gateway-client-mac-windows-linux&quot;&gt;qua RD Gateway&lt;/a&gt;. Về tệp, xem &lt;a href=&quot;https://myxterm.org/vi/articles/sftp-side-panel-ssh-terminal&quot;&gt;SFTP bên cạnh terminal&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Bạn vẫn đang chạy Windows Server 2012 R2 thật? Hãy cho chúng tôi biết kết quả trong &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;Thảo luận GitHub&lt;/a&gt; hoặc &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;mở issue&lt;/a&gt;. Chúng tôi thường sửa trong vài giờ đến vài ngày.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Sau MyXterm 1.0.1: khóa RSA trên máy chủ rất cũ, danh sách phiên gọn hơn</title>
     <id>tag:myxterm.org,2026-12-28:vi/news/after-1-0-1-old-servers-session-list</id>

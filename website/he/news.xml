@@ -5,9 +5,42 @@
   <id>tag:myxterm.org,2026:news-he</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/he/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/he/news"/>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>בקרוב ב־MyXterm: RDP ל־Windows Server 2012 R2 והתחברויות SSH לקבצים בלבד</title>
+    <id>tag:myxterm.org,2026-12-30:he/news/rdp-old-windows-files-only-ssh</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/rdp-old-windows-files-only-ssh"/>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>מוזג אחרי MyXterm 1.0.1: שולחן עבודה מרוחק לשרתי Windows ישנים, התחברויות SSH שפותחות רק קבצים, והחלפת אישור שהשתנה.</summary>
+    <content type="html">&lt;p&gt;שלושה ימים אחרי &lt;a href=&quot;https://myxterm.org/he/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, הרשימה לגרסה הבאה התארכה. חלק גדול ממנה נכתב בידי @bolausson. שום דבר מזה עדיין לא בגרסה שפורסמה: 1.0.1 היא עדיין החדשה ביותר, וגרסת התצוגה המקדימה האחרונה, מ־28 בדצמבר, קודמת לשינויים האלה.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;התחברויות SSH שפותחות רק קבצים&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). יש חשבונות שמותר להם להעביר קבצים אבל אין להם מסוף. MyXterm ביקשה קודם מסוף, וההתחברות הסתיימה בשגיאה. עכשיו “Open as: Files only” בעורך ההתחברות פותח ישר את שתי חלוניות הקבצים. כששרת סוגר את המסוף מיד, הלשונית מציעה “Open files”.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;החלפת אישור שהשתנה&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). Windows מחדשת את אישור שולחן העבודה המרוחק שלה בערך כל חצי שנה. MyXterm עוצרת אז, וכך צריך, אבל כדי להמשיך היה צריך לערוך קובץ. עכשיו יש בהודעה “Replace certificate…”: היא מציגה את שני ה־fingerprints ושואלת פעם נוספת. בשרת PROD מקלידים את הסוף של ה־fingerprint החדש. זה פועל ב־RDP, ב־RD Gateway, ב־FTPS וב־S3.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;יותר מקום בחלון&lt;/strong&gt;, מאת @bolausson. לרשימת ההתחברויות ולחלונית הקבצים יש ידית שמסתירה אותן או משנה את הרוחב (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/522&quot;&gt;#522&lt;/a&gt;), לרשימת ההעברות יש גובה משלה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/531&quot;&gt;#531&lt;/a&gt;), ורשימת התחברויות צפופה מציגה יותר שורות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/533&quot;&gt;#533&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;פחות חיפושים&lt;/strong&gt;, מאת @bolausson. את התיקייה ואת פרטי הכניסה השמורים בוחרים מרשימה עם חיפוש (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/518&quot;&gt;#518&lt;/a&gt;), ותפריט משנה אחד מרכז את כל אפשרויות הייבוא (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/519&quot;&gt;#519&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;העתקת טקסט מהודעות&lt;/strong&gt;, מאת @bolausson: שגיאה או fingerprint, ישר מההודעה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/532&quot;&gt;#532&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;שולחן עבודה מרוחק ל־Windows Server 2012 R2 ול־2008 R2&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/534&quot;&gt;#534&lt;/a&gt;). עם האישור ש־Windows יוצרת בעצמה, השרתים האלה מציעים רק צפנים ישנים, והחיבור נקטע במהלך לחיצת היד של TLS. עכשיו MyXterm מציעה אחד מהם כברירה אחרונה, ולכן שרתים חדשים יותר ממשיכים להשתמש בטובים יותר. במקרה כזה הלשונית מציגה “Old cipher”. ב־Windows Server 2008 R2 נדרש גם העדכון KB3080079 של Microsoft.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סגירת לשונית יכלה לקטוע העתקה&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/527&quot;&gt;#527&lt;/a&gt;), תוקן בידי @bolausson. אם ה־shell הסתיים כשקבצים עדיין הועתקו, הלשונית נסגרה בלי לשאול. עכשיו היא שואלת.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;צבעים קריאים&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). טקסט על רקע צבעוני, כמו ב־Midnight Commander או ב־htop, קריא בכל ערכת צבעים.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;התיקון ל־RDP נוסה עם Windows Server 2022 שהוגבל לצפנים של 2012 R2, לא עם 2012 R2 או 2008 R2 אמיתיים.&lt;/li&gt;
+&lt;li&gt;החלפת אישור נוסתה ידנית עם FTPS ועם שולחן עבודה מרוחק, לא עם RD Gateway או S3.&lt;/li&gt;
+&lt;li&gt;גובה רשימת ההעברות, הרשימה הצפופה, ההעתקה מהודעות והשאלה לפני סגירה נוסו ידנית ב־Windows 11 בלבד.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עד-הגרסה-הבאה&quot;&gt;עד הגרסה הבאה&lt;/h2&gt;
+&lt;p&gt;שרת Windows ישן מנתק את החיבור כבר היום? לחצו על “Open in system client” בלשונית שולחן העבודה המרוחק: התוכנה של המערכת תתחבר במקום. אם אישור השתנה, השוו קודם את ה־fingerprint. ההודעה מציינת איזו שורה להסיר מ־&lt;code&gt;cert_pins.txt&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;שולחן עבודה מרוחק ב־MyXterm חדש לכם? קראו על &lt;a href=&quot;https://myxterm.org/he/articles/free-rdp-client-mac&quot;&gt;RDP ב־Mac&lt;/a&gt; או &lt;a href=&quot;https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux&quot;&gt;דרך RD Gateway&lt;/a&gt;. על קבצים אפשר לקרוא במאמר &lt;a href=&quot;https://myxterm.org/he/articles/sftp-side-panel-ssh-terminal&quot;&gt;SFTP ליד המסוף&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;עדיין פועל אצלכם Windows Server 2012 R2 אמיתי? ספרו לנו איך הלך ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;, או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. אנחנו בדרך כלל מתקנים בתוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>אחרי MyXterm 1.0.1: מפתחות RSA בשרתים ישנים מאוד ורשימת התחברויות קצרה יותר</title>
     <id>tag:myxterm.org,2026-12-28:he/news/after-1-0-1-old-servers-session-list</id>
