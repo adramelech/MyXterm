@@ -5,9 +5,42 @@
   <id>tag:myxterm.org,2026:news-th</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/th/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/th/news"/>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>เร็ว ๆ นี้ใน MyXterm: RDP ไปยัง Windows Server 2012 R2 และเซสชัน SSH เฉพาะไฟล์</title>
+    <id>tag:myxterm.org,2026-12-30:th/news/rdp-old-windows-files-only-ssh</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/th/news/rdp-old-windows-files-only-ssh"/>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>รวมเข้าโค้ดหลังรุ่น MyXterm 1.0.1: เดสก์ท็อประยะไกลไปยังเซิร์ฟเวอร์ Windows รุ่นเก่า เซสชัน SSH ที่เปิดเฉพาะไฟล์ และการแทนที่ใบรับรองที่เปลี่ยนไป</summary>
+    <content type="html">&lt;p&gt;สามวันหลัง &lt;a href=&quot;https://myxterm.org/th/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; รายการของเวอร์ชันถัดไปยาวขึ้นแล้ว หลายข้อเขียนโดย @bolausson แต่ยังไม่มีข้อใดอยู่ในรุ่นที่เผยแพร่ รุ่นล่าสุดยังคงเป็น 1.0.1&lt;/p&gt;
+&lt;h2 id=&quot;ส-งท-เพ-ม&quot;&gt;สิ่งที่เพิ่ม&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;เซสชัน SSH ที่เปิดเฉพาะไฟล์&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;) บางบัญชีถ่ายโอนไฟล์ได้แต่ไม่ได้รับเทอร์มินัล ก่อนหน้านี้ MyXterm ขอเทอร์มินัลก่อน เซสชันจึงจบด้วยข้อผิดพลาด ตอนนี้เลือกเปิดแบบ “Files only” (เฉพาะไฟล์) ในหน้าแก้ไขเซสชันได้ แล้วหน้าจอไฟล์สองฝั่งจะเปิดขึ้นทันที ถ้าเซิร์ฟเวอร์ปิดเทอร์มินัลทันที แท็บจะเสนอให้เปิดไฟล์แทน&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;แทนที่ใบรับรองที่เปลี่ยนไป&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;) Windows ต่ออายุใบรับรองเดสก์ท็อประยะไกลเองประมาณทุกหกเดือน MyXterm จะหยุดการเชื่อมต่อ ซึ่งถูกต้องแล้ว แต่ก่อนหน้านี้ต้องแก้ไฟล์เองจึงจะทำต่อได้ ตอนนี้มีปุ่ม “Replace certificate…” (แทนที่ใบรับรอง) ที่แสดง fingerprint ทั้งสองค่าและถามยืนยันอีกครั้ง สำหรับโฮสต์ PROD ต้องพิมพ์ส่วนท้ายของ fingerprint ใหม่ ใช้ได้กับ RDP, RD Gateway, FTPS และ S3&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;พื้นที่ในหน้าต่างมากขึ้น&lt;/strong&gt; โดย @bolausson รายการเซสชันและแผงไฟล์มีที่จับสำหรับซ่อนหรือปรับความกว้าง (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/522&quot;&gt;#522&lt;/a&gt;) รายการถ่ายโอนปรับความสูงแยกได้ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/531&quot;&gt;#531&lt;/a&gt;) และรายการเซสชันแบบกะทัดรัดแสดงได้หลายแถวขึ้น (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/533&quot;&gt;#533&lt;/a&gt;)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ค้นหาน้อยลง&lt;/strong&gt; โดย @bolausson เลือกโฟลเดอร์และข้อมูลเข้าสู่ระบบที่บันทึกไว้ของเซสชันได้จากรายการที่ค้นหาได้ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/518&quot;&gt;#518&lt;/a&gt;) และการนำเข้าทั้งหมดอยู่ในเมนูย่อยเดียว (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/519&quot;&gt;#519&lt;/a&gt;)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;คัดลอกข้อความจากการแจ้งเตือน&lt;/strong&gt; โดย @bolausson เช่นข้อผิดพลาดหรือ fingerprint คัดลอกจากหน้าจอได้โดยตรง (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/532&quot;&gt;#532&lt;/a&gt;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ส-งท-แก-ไข&quot;&gt;สิ่งที่แก้ไข&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;เดสก์ท็อประยะไกลไปยัง Windows Server 2012 R2 และ 2008 R2&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/534&quot;&gt;#534&lt;/a&gt;) เมื่อใช้ใบรับรองที่ Windows สร้างเอง เซิร์ฟเวอร์เหล่านี้เสนอเฉพาะชุดการเข้ารหัสรุ่นเก่า การเชื่อมต่อจึงหลุดระหว่าง TLS handshake ตอนนี้ MyXterm เสนอหนึ่งในชุดเหล่านั้นเป็นตัวเลือกสุดท้าย เซิร์ฟเวอร์รุ่นใหม่กว่าจึงยังใช้ชุดที่ดีกว่า และแท็บจะแสดง “Old cipher” เมื่อใช้ชุดเก่า Windows Server 2008 R2 ต้องติดตั้งอัปเดต KB3080079 ของ Microsoft ด้วย&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;การปิดแท็บอาจตัดการคัดลอกไฟล์&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/527&quot;&gt;#527&lt;/a&gt;) แก้ไขโดย @bolausson ถ้า shell จบไปแล้วขณะที่ไฟล์ยังคัดลอกอยู่ แท็บจะปิดโดยไม่ถาม ตอนนี้จะถามก่อน&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;สีที่อ่านออก&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;) ข้อความบนพื้นสี เช่นใน Midnight Commander หรือ htop อ่านได้ในทุกชุดสี&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ส-งท-ย-งไม-ได-ทดสอบ&quot;&gt;สิ่งที่ยังไม่ได้ทดสอบ&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;การแก้ไข RDP ทดลองกับ Windows Server 2022 ที่จำกัดให้ใช้เฉพาะชุดการเข้ารหัสของ 2012 R2 ยังไม่ได้ลองกับ 2012 R2 หรือ 2008 R2 จริง&lt;/li&gt;
+&lt;li&gt;การแทนที่ใบรับรองทดลองด้วยมือกับ FTPS และเดสก์ท็อประยะไกล ยังไม่ได้ลองกับ RD Gateway หรือ S3&lt;/li&gt;
+&lt;li&gt;ความสูงของรายการถ่ายโอน รายการแบบกะทัดรัด การคัดลอกจากข้อความ และคำถามก่อนปิด ทดลองด้วยมือบน Windows 11 เท่านั้น&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ระหว-างรอเวอร-ช-นถ-ดไป&quot;&gt;ระหว่างรอเวอร์ชันถัดไป&lt;/h2&gt;
+&lt;p&gt;ถ้าตอนนี้เซิร์ฟเวอร์ Windows รุ่นเก่าตัดการเชื่อมต่อ ให้กด “Open in system client” ในแท็บเดสก์ท็อประยะไกล แล้วโปรแกรมของระบบจะเชื่อมต่อแทน ถ้าใบรับรองเปลี่ยนไป ให้เทียบ fingerprint ก่อน หน้าจอจะบอกบรรทัดที่ต้องลบออกจาก &lt;code&gt;cert_pins.txt&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;เพิ่งเริ่มใช้เดสก์ท็อประยะไกลใน MyXterm? อ่านเรื่อง &lt;a href=&quot;https://myxterm.org/th/articles/free-rdp-client-mac&quot;&gt;RDP บน Mac&lt;/a&gt; หรือ&lt;a href=&quot;https://myxterm.org/th/articles/rd-gateway-client-mac-windows-linux&quot;&gt;การเชื่อมต่อผ่าน RD Gateway&lt;/a&gt; ส่วนเรื่องไฟล์ ดูที่ &lt;a href=&quot;https://myxterm.org/th/articles/sftp-side-panel-ssh-terminal&quot;&gt;SFTP ข้างเทอร์มินัล&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;คุณยังใช้ Windows Server 2012 R2 จริงอยู่หรือไม่? บอกผลให้เรารู้ได้ที่ &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; หรือ&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;เปิด issue&lt;/a&gt; โดยปกติเราแก้ไขได้ภายในไม่กี่ชั่วโมงถึงไม่กี่วัน&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>หลัง MyXterm 1.0.1: คีย์ RSA บนเซิร์ฟเวอร์เก่ามาก และรายการเซสชันที่สั้นลง</title>
     <id>tag:myxterm.org,2026-12-28:th/news/after-1-0-1-old-servers-session-list</id>
