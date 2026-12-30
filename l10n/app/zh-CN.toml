@@ -930,6 +930,11 @@ src = "Off: checks run only when you press Check now."
 tgt = "已关闭：仅在点击“立即检查”时才会检查。"
 draft = "machine"
 
+[msg.07344a96cd8011e4]
+src = "To have it back, add the same picture again."
+tgt = "若要恢复，请重新添加同一张图片。"
+draft = "machine"
+
 [msg.07348e81761db212]
 src = "Empty: your Downloads folder"
 tgt = "留空：您的“下载”文件夹"
@@ -3473,6 +3478,11 @@ draft = "machine"
 [msg.1c531ec71223bb14]
 src = "That terminal has ended: nothing was inserted."
 tgt = "该终端已结束：未插入任何内容。"
+draft = "machine"
+
+[msg.1c5ee668826fb6a0]
+src = "it has another picture embedded in it. Save the drawing as a PNG and add that"
+tgt = "其中嵌入了另一张图片。请将图形另存为 PNG 后再添加"
 draft = "machine"
 
 [msg.1c6f7efecc68b2bb]
@@ -8480,6 +8490,11 @@ src = "SSH keys"
 tgt = "SSH 密钥"
 draft = "machine"
 
+[msg.4454e7f92b8e77bd]
+src = "it has XML entities, as files from Adobe Illustrator often do. Save the drawing as a PNG and add that"
+tgt = "它包含 XML 实体，Adobe Illustrator 的文件常有这种情况。请将图形另存为 PNG 后再添加"
+draft = "machine"
+
 [msg.445e4e77df158ef7]
 ctx = "a virtualization server"
 src = "Name"
@@ -9237,6 +9252,11 @@ draft = "machine"
 [msg.4973f492ad76cb2e]
 src = "What this computer knew about its sync folder can't be read, so it is not connected any more. Your sessions are untouched. Connect again to go on."
 tgt = "无法读取此计算机关于同步文件夹的记录，因此它已不再连接。您的会话未受影响。请重新连接以继续。"
+draft = "machine"
+
+[msg.497bdb16bca0178e]
+src = "In use: {uses}. The usual icon takes its place there."
+tgt = "正在使用：{uses}。这些位置将改用默认图标。"
 draft = "machine"
 
 [msg.497f7be221eaa096]
@@ -10868,6 +10888,11 @@ draft = "machine"
 [msg.564b67bcfc7503c2]
 src = "That terminal can't take input right now: nothing was inserted."
 tgt = "该终端目前无法接收输入：未插入任何内容。"
+draft = "machine"
+
+[msg.565ee5c91f706066]
+src = "parts of it use each other in a circle or far too often. Save the drawing as a PNG and add that"
+tgt = "其中的部分循环地相互使用，或重复使用次数过多。请将图形另存为 PNG 后再添加"
 draft = "machine"
 
 [msg.5669688c1e24f20d]
@@ -17520,6 +17545,11 @@ src = "http is not encrypted"
 tgt = "http 未加密"
 draft = "machine"
 
+[msg.8d6caefdb90f5cb7]
+src = "Remove “{name}” from the list?"
+tgt = "要从列表中移除“{name}”吗？"
+draft = "machine"
+
 [msg.8d747fc9721fc7fb]
 src = "{path} was changed by another program and can't be read ({e}); it was left as it is"
 tgt = "{path} 已被其他程序修改且无法读取（{e}）；已保持原样"
@@ -18959,6 +18989,12 @@ src = "The picture on the clipboard is too large: at most 40 megapixels and {siz
 tgt = "剪贴板中的图片太大：最多 4000 万像素且不超过 {size}。"
 draft = "machine"
 
+[msg.994d01f232f3f6c0]
+ctx = "icon list"
+src = "Remove"
+tgt = "移除"
+draft = "machine"
+
 [msg.99511ef6f95e969d]
 src = "Remote Desktop Connection (mstsc.exe) wasn't found in System32."
 tgt = "在 System32 中未找到远程桌面连接（mstsc.exe）。"
@@ -20375,6 +20411,11 @@ draft = "machine"
 [msg.a498073c9358e844]
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm 在启动时以及每天一次检查 GitHub 上的新版本。"
+draft = "machine"
+
+[msg.a4a358d6ce5cb2b3]
+src = "it needs something from a web address. Save the drawing as a PNG and add that"
+tgt = "它需要某个网址上的内容。请将图形另存为 PNG 后再添加"
 draft = "machine"
 
 [msg.a4bcabf0f72dbb87]
@@ -22252,11 +22293,6 @@ draft = "machine"
 [msg.b3042b361b05ebc8]
 src = "Full screen"
 tgt = "全屏"
-draft = "machine"
-
-[msg.b313b77d07dad482]
-src = "it refers to something outside itself"
-tgt = "它引用了自身以外的内容"
 draft = "machine"
 
 [msg.b31d68b5c4651e96]
@@ -27772,6 +27808,11 @@ src = "sends a probe when idle"
 tgt = "空闲时发送探测包"
 draft = "machine"
 
+[msg.dd23d225ef44dc00]
+src = "No session or folder has it."
+tgt = "没有会话或文件夹使用它。"
+draft = "machine"
+
 [msg.dd251ce7e97f66d6]
 ctx = "about row"
 src = "Contact"
@@ -28514,6 +28555,11 @@ draft = "machine"
 [msg.e2cb80e0351dc475]
 src = "Your ssh config changes {name}: it leads to {host}."
 tgt = "您的 ssh 配置更改了 {name}：它指向 {host}。"
+draft = "machine"
+
+[msg.e2d6c163f86fcd06]
+src = "it needs another file, for example a picture beside it. Save the drawing as a PNG and add that"
+tgt = "它需要另一个文件，例如旁边的图片。请将图形另存为 PNG 后再添加"
 draft = "machine"
 
 [msg.e2e549aae6e30210]
@@ -30054,6 +30100,11 @@ src = "About MyXterm"
 tgt = "关于 MyXterm"
 draft = "machine"
 
+[msg.edb6ca8dc5fa9b82]
+src = "Can't remove the icon: {why}."
+tgt = "无法移除图标：{why}。"
+draft = "machine"
+
 [msg.eddcaffd1068a11c]
 src = "AI agents are off. Turn them on in Settings › AI agents."
 tgt = "AI 代理已关闭。请在“设置 › AI 代理”中开启。"
@@ -30125,6 +30176,12 @@ draft = "machine"
 [msg.ee87fa7bfc1646b3]
 src = "No saved SSH session matches. Type user@host to use a server directly."
 tgt = "没有匹配的已保存 SSH 会话。键入 user@host 可直接使用服务器。"
+draft = "machine"
+
+[msg.ee9f51027dbc62f2]
+ctx = "icon list"
+src = "Cancel"
+tgt = "取消"
 draft = "machine"
 
 [msg.eeb55999ad51a20e]

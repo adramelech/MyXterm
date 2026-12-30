@@ -11248,6 +11248,7 @@ impl Workspace {
         let agents_on = self.agents_enabled;
         let update_checks = self.upd.checks_by_itself();
         let team_notes = entry.as_ref().and_then(|e| self.team_notes_text(e));
+        let (icon_uses, icon_failed) = (Self::icon_uses(cx), Self::icon_failed(cx));
         let editor = cx.new(|cx| {
             let creds = crate::credentials_view::labels();
             let mut ed = SessionEditor::new(entry.as_ref(), folder, folders, creds, window, cx);
@@ -11258,6 +11259,7 @@ impl Workspace {
             ed.set_agent_notes_allowed(cfg!(feature = "agents") && agents_on);
             ed.set_forward_consent(&consent);
             ed.set_update_checks(update_checks);
+            ed.set_icon_uses(icon_uses, icon_failed);
             if let Some((text, changed)) = team_notes {
                 ed.set_team_notes(text, changed);
             }

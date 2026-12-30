@@ -129,6 +129,9 @@ sys-locale = "0.3"
 # To wrap BGRA tiles of a remote desktop as GPUI images, and to read the pictures the user adds as icons (SESS-127).
 # Already in the graph through GPUI, with these codecs.
 image = { version = "0.25", default-features = false, features = ["bmp", "ico", "jpeg", "png"] }
+# What such an SVG refers to (own_icons.rs), read by the parser of GPUI's SVG renderer: always usvg's version (a test
+# compares them in Cargo.lock).
+roxmltree = "0.21"
 myxterm-update = { path = "../../crates/update", default-features = false }
 # Web sessions in a tab (PROTO-008): the system web engine behind a safe API; its unsafe stays in that crate.
 myxterm-webview = { path = "../../crates/webview" }
