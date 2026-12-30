@@ -3952,7 +3952,7 @@ impl CommanderView {
         let need = tm.active.len() as f32 * transfers_pane::ROW
             + ended as f32 * transfers_pane::DONE_ROW
             + 4.0;
-        let least = match transfers_pane::kept(Place::Commander, cx) {
+        let least = match transfers_pane::kept(Place::Commander, cx).height {
             None => need.min(transfers_pane::LEAST),
             Some(_) => transfers_pane::LEAST,
         };
@@ -4148,14 +4148,24 @@ impl CommanderView {
         {
             self.pane.scroll.scroll_to_item(i);
         }
-        let title = transfers_pane::title(tm).child(
-            div()
-                .ml_auto()
-                .flex()
-                .items_center()
-                .gap(px(6.0))
-                .children(links),
-        );
+        // Its questions have a card of their own, which is always on screen.
+        let folded = self.pane.folded(cx);
+        let unseen = match folded {
+            true => transfers_pane::unseen(0, tm, self.unfinished(cx), cx),
+            false => Vec::new(),
+        };
+        // Renames that the server does by copying (S3) run as well.
+        let running = self.fc.read(cx).renames().len();
+        let title = transfers_pane::title(&self.pane, tm, running, cx)
+            .children(unseen)
+            .child(
+                div()
+                    .ml_auto()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.0))
+                    .children(links),
+            );
         let list = div()
             .id("cmd-queue")
             .debug_selector(|| "cmd-queue".into())
@@ -4167,11 +4177,20 @@ impl CommanderView {
             .pb(px(2.0))
             .children(rows.into_iter().map(|(_, row)| row));
         Some(
-            transfers_pane::block(least, cx)
+            transfers_pane::block(self, least, cx)
                 .child(title)
-                .child(transfers_pane::list(&self.pane, list, cx))
+                .when(!folded, |d| {
+                    d.child(transfers_pane::list(&self.pane, list, cx))
+                })
+                .child(transfers_pane::arrow(self, cx))
                 .into_any_element(),
         )
+    }
+
+    /// Uploads that left parts on the server, which may cost money there.
+    fn unfinished(&self, cx: &App) -> usize {
+        let left = self.fc.read(cx).login().map(|l| l.leftovers());
+        left.map_or(0, |l| l.all().len() + l.dropped())
     }
 
     /// Whether the queue is drawn.
@@ -4365,6 +4384,23 @@ impl CommanderView {
     }
 }
 
+#[cfg(test)]
+impl CommanderView {
+    pub(crate) fn enter_queue_for_test(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        self.enter_queue(window, cx)
+    }
+
+    /// Whether the keyboard is in the queue, or in the active list.
+    pub(crate) fn keyboard_for_test(&self, window: &Window, cx: &App) -> (bool, bool) {
+        let list = self.side_focus(self.active, cx).is_focused(window);
+        (self.queue_keys.focus.is_focused(window), list)
+    }
+}
+
 impl transfers_pane::Host for CommanderView {
     fn pane(&self) -> &Pane {
         &self.pane
@@ -4372,6 +4408,10 @@ impl transfers_pane::Host for CommanderView {
 
     fn pane_mut(&mut self) -> &mut Pane {
         &mut self.pane
+    }
+
+    fn keyboard_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.side_focus(self.active, cx), cx);
     }
 }
 
@@ -4383,7 +4423,7 @@ impl Render for CommanderView {
         self.sync_login(window, cx);
         self.sync_carrier(window, cx);
         self.sync_queue(window, cx);
-        transfers_pane::sync(self, window, cx);
+        transfers_pane::sync(self, false, window, cx);
         let width = self.width.get();
         let narrow = width < NARROW_W;
         #[cfg(test)]
@@ -4405,7 +4445,7 @@ impl Render for CommanderView {
         let mut panels = div()
             .relative()
             .flex_1()
-            .when(self.has_transfers(cx), |d| {
+            .when(self.has_transfers(cx) && !self.pane.folded(cx), |d| {
                 d.flex_basis(px(Place::Commander.files()))
             })
             .min_h_0()

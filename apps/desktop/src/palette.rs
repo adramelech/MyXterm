@@ -792,6 +792,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Shorter transfer list"),
             ShorterTransfers
         ),
+        p!(
+            "a-transfers-fold",
+            VIEW,
+            "panel-right",
+            tr!("Fold or unfold transfers"),
+            FoldTransfers
+        ),
         // Issue #202.
         c!(
             "a-history-panel",

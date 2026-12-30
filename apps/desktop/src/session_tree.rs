@@ -76,6 +76,8 @@ pub struct Folder {
     /// Its place among its sibling folders, when arranged by hand, and the heading above it (issue #448).
     pub order: Option<u32>,
     pub heading: Option<String>,
+    /// The user's own picture on this folder.
+    pub own_icon: Option<myxterm_sessions::icon::OwnIcon>,
 }
 
 impl Folder {
@@ -201,6 +203,7 @@ impl Index {
             if let Some(&i) = self.by_path.get(path) {
                 let f = &mut self.folders[i as usize];
                 f.icon = look.folder_icon();
+                f.own_icon = look.own_icon();
                 f.order = look.order();
                 f.heading = look.heading().map(str::to_string);
                 arranged |= f.order.is_some();
@@ -250,6 +253,7 @@ impl Index {
             icon: None,
             order: None,
             heading: None,
+            own_icon: None,
         });
         match parent {
             Some(p) => self.folders[p as usize].folders.push(i),
@@ -1152,6 +1156,7 @@ mod tests {
             // How it is arranged (issue #448), its own too.
             order: _,
             heading: _,
+            own_icon: _,
         } = dc;
     }
 

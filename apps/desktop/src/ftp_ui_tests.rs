@@ -2024,6 +2024,18 @@ fn s3_leftover_child(cx: &mut TestAppContext) {
     ui.wait(&v, "the parts and the outcome", |c| {
         left(c).len() == 1 && c.transfers.active.is_empty()
     });
+    // Folded, the title row still says that something is left which may cost money.
+    let fold = |ui: &mut Ui, folded| {
+        use crate::transfers_pane::{Kept, Place, keep};
+        let to = Kept {
+            height: None,
+            folded,
+        };
+        ui.cx.update(|_, cx| keep(Place::Commander, to, cx));
+        ui.cx.run_until_parked();
+        ui.cx.debug_bounds("transfers-left").is_some()
+    };
+    assert_eq!((fold(&mut ui, true), fold(&mut ui, false)), (true, false));
     let id = ui.login(&v, |l| l.leftovers().all()[0].upload.upload_id.clone());
     let mut said = Vec::new();
     v.read_with(ui.cx, |v, cx| {
@@ -2099,6 +2111,7 @@ fn s3_rename_child(cx: &mut TestAppContext) {
         std::thread::sleep(Duration::from_millis(10));
     }
     ui.no_toasts();
+    assert!(ui.drawn("transfers-active"), "the title row counts it");
     ui.click("cmd-rename-stop");
     assert!(!ui.drawn("cmd-rename-stop"), "once is enough");
     ui.wait(&v, "stopped", |c| c.renames().is_empty());

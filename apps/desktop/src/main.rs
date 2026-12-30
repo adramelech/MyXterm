@@ -90,6 +90,7 @@ mod offline;
 mod one_time_codes;
 mod open_split;
 mod openssh_changed;
+mod own_icons;
 mod own_x;
 mod page_scroll;
 mod palette;
@@ -198,6 +199,7 @@ actions!(
         NarrowFiles,
         TallerTransfers,
         ShorterTransfers,
+        FoldTransfers,
         SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,
@@ -831,6 +833,8 @@ fn main() {
                 cx.new(|cx| Workspace::new(window, cx))
             })
             .expect("open the main window");
+            // In the background: the window doesn't wait for the pictures.
+            own_icons::load(cx).detach();
             cx.activate(true);
         });
 }

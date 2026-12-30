@@ -122,6 +122,8 @@ impl CommanderView {
         let Some(first) = self.queue_rows(cx).into_iter().next() else {
             return false;
         };
+        // Folded away it is shown first.
+        crate::transfers_pane::unfold(self, cx);
         self.queue_keys.select(Some(first));
         window.focus(&self.queue_keys.focus, cx);
         cx.notify();

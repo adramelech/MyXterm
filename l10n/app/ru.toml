@@ -122,6 +122,11 @@ src = "This session"
 tgt = "Эта сессия"
 draft = "machine"
 
+[msg.01101cd6522f6eaf]
+src = "Can't use this picture as an icon: {why}."
+tgt = "Это изображение нельзя использовать как значок: {why}."
+draft = "machine"
+
 [msg.0118db173bbc0d97]
 src = "Transfers are verified with SHA-256 (click for size + date only)"
 tgt = "Передачи проверяются по SHA-256 (нажмите, чтобы показать только размер и дату)"
@@ -407,6 +412,11 @@ draft = "machine"
 [msg.03312d372b6ac663]
 src = "End this tmux pane?"
 tgt = "Завершить эту панель tmux?"
+draft = "machine"
+
+[msg.03354ecaffa9fa3f]
+src = "it is more than 8192 pixels wide or high"
+tgt = "его ширина или высота больше 8192 пикселей"
 draft = "machine"
 
 [msg.03361efebd205c06]
@@ -2295,6 +2305,11 @@ tgt_few = "{n} входят в систему в терминале: прове�
 tgt_many = "{n} входят в систему в терминале: проверьте каждый до «Старт»"
 draft = "machine"
 
+[msg.12ede7d653ba867a]
+src = "there are 1000 icons already"
+tgt = "уже есть 1000 значков"
+draft = "machine"
+
 [msg.12efe91df8e49328]
 src = "Timestamps"
 tgt = "Метки времени"
@@ -3558,6 +3573,11 @@ draft = "machine"
 [msg.1cc829c80e22c36f]
 src = "gtk-launch isn't installed, so the default text editor can't be started: set {setting}"
 tgt = "gtk-launch не установлен, поэтому текстовый редактор по умолчанию запустить нельзя: укажите {setting}"
+draft = "machine"
+
+[msg.1cd602fb1936542e]
+src = "Unfold the transfers"
+tgt = "Развернуть передачи"
 draft = "machine"
 
 [msg.1cde677b9f717096]
@@ -7513,6 +7533,15 @@ src = "Save tunnel"
 tgt = "Сохранить туннель"
 draft = "machine"
 
+[msg.3c6555f3a809a379]
+ctx = "transfers header"
+src_one = "{n} QUESTION"
+src_other = "{n} QUESTIONS"
+tgt_one = "{n} ВОПРОС"
+tgt_few = "{n} ВОПРОСА"
+tgt_many = "{n} ВОПРОСОВ"
+draft = "machine"
+
 [msg.3c6af0e29c505334]
 src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to “{via}”, then unencrypted to {address}; the session after it is readable on that network."
 tgt = "Через SSH-туннель до «{via}» отправляется только слабое (DES) подтверждение пароля, затем без шифрования до {address}; сессия после этого читается в той сети."
@@ -7749,6 +7778,11 @@ draft = "machine"
 [msg.3e285d73e4b69abd]
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
 tgt = "папка для изменяемых копий — это ссылка; MyXterm не переходит по ней (удалите ссылку и повторите)"
+draft = "machine"
+
+[msg.3e56f26dd096b5df]
+src = "it uses a pattern or a filter, which an icon can't have"
+tgt = "в нём есть узор или фильтр, а для значка это не подходит"
 draft = "machine"
 
 [msg.3e600c377276dd0d]
@@ -9111,6 +9145,11 @@ draft = "machine"
 [msg.47ddcae32aa4acb1]
 src = "This host has no file channel, so nothing was uploaded: {why}"
 tgt = "У этого хоста нет файлового канала, поэтому ничего не загружено: {why}"
+draft = "machine"
+
+[msg.47e49ed70eb245a6]
+src = "it has to be a PNG, JPG, ICO, BMP or SVG file"
+tgt = "нужен файл PNG, JPG, ICO, BMP или SVG"
 draft = "machine"
 
 [msg.47fa3d6c84aa4f79]
@@ -12006,6 +12045,11 @@ src = "Reconnect"
 tgt = "Переподключиться"
 draft = "machine"
 
+[msg.5edf18ee231b069d]
+src = "Use as icon"
+tgt = "Использовать как значок"
+draft = "machine"
+
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "Одобрить эту команду и ту же команду повторно без карточки в течение:"
@@ -12065,6 +12109,11 @@ draft = "machine"
 [msg.5f88a2d79dc68ea4]
 src = "Not exported: {e}."
 tgt = "Не экспортировано: {e}."
+draft = "machine"
+
+[msg.5f8d9f1f94bdaefd]
+src = "Fold the transfers"
+tgt = "Свернуть передачи"
 draft = "machine"
 
 [msg.5fa12b9e9cdcd8a2]
@@ -12594,6 +12643,11 @@ src = "is inside a folder"
 tgt = "находится внутри папки"
 draft = "machine"
 
+[msg.636c597287a879fc]
+src = "an SVG file can have 1 MB at most"
+tgt = "файл SVG может быть не больше 1 МБ"
+draft = "machine"
+
 [msg.6377fc0241ebf898]
 src = "CPU over the last minutes: {low} to {high}"
 tgt = "Процессор за последние минуты: от {low} до {high}"
@@ -13121,6 +13175,12 @@ draft = "machine"
 [msg.67c66af7a13c0b9e]
 src = "Apply to the rest (A); on PROD each overwrite is still asked"
 tgt = "Применить к остальным (A); на PROD каждая перезапись всё равно запрашивается"
+draft = "machine"
+
+[msg.67cddd422350d21c]
+ctx = "transfers header"
+src = "{n} CHANGED"
+tgt = "ИЗМЕНЕНО: {n}"
 draft = "machine"
 
 [msg.67e7926075555bc6]
@@ -17417,6 +17477,11 @@ src = "Other computers use {folder}. Type the passphrase that MyXterm showed on 
 tgt = "Другие компьютеры используют {folder}. Введите парольную фразу, которую MyXterm показал на первом. Там она в «Настройки > Синхронизация»."
 draft = "machine"
 
+[msg.8ab9f58930ceac85]
+src = "the file is damaged"
+tgt = "файл повреждён"
+draft = "machine"
+
 [msg.8ac8ef5105795a3f]
 src = "Disconnected: reconnect the terminal to use Files again."
 tgt = "Отключено: переподключите терминал, чтобы снова пользоваться «Файлами»."
@@ -18341,6 +18406,11 @@ src = "Refresh"
 tgt = "Обновить"
 draft = "machine"
 
+[msg.930dd0d26b244349]
+src = "Own icon that isn't here (kept)"
+tgt = "Свой значок, которого здесь нет (сохраняется)"
+draft = "machine"
+
 [msg.931fb36285f6fcad]
 src = "Only the first {max} items are shown."
 tgt = "Показаны только первые {max} элементов."
@@ -18551,6 +18621,12 @@ draft = "machine"
 [msg.94d41342c3b5667b]
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 tgt = "Увеличивает всё в окне: боковую панель, вкладки, меню, диалоги, настройки и терминал (размер его шрифта отсчитывается отсюда). Применяется сразу ко всем окнам. То, что рисует операционная система, сохраняет размер: строка меню, диалоги файлов и заголовок окна. Слишком маленькое окно для нового размера увеличивается; насколько его можно уменьшить вручную, определится при следующем запуске."
+draft = "machine"
+
+[msg.94dee33105e6b555]
+ctx = "transfers header"
+src = "{n} UNFINISHED"
+tgt = "{n} НЕ ЗАВЕРШЕНО"
 draft = "machine"
 
 [msg.94e600cad9df507f]
@@ -20847,6 +20923,11 @@ src = "Flow control"
 tgt = "Управление потоком"
 draft = "machine"
 
+[msg.a652c287e0e87af5]
+src = "Fold or unfold transfers"
+tgt = "Свернуть или развернуть передачи"
+draft = "machine"
+
 [msg.a653e05789904066]
 src = "Shut down {what} on the node {node}?"
 tgt = "Выключить {what} на узле {node}?"
@@ -22477,6 +22558,11 @@ draft = "machine"
 [msg.b3042b361b05ebc8]
 src = "Full screen"
 tgt = "Во весь экран"
+draft = "machine"
+
+[msg.b313b77d07dad482]
+src = "it refers to something outside itself"
+tgt = "он ссылается на что-то вне себя"
 draft = "machine"
 
 [msg.b31d68b5c4651e96]
@@ -24649,6 +24735,11 @@ tgt_few = "{n} уже были открыты"
 tgt_many = "{n} уже было открыто"
 draft = "machine"
 
+[msg.c374cf1df7ef743e]
+src = "there is no data folder"
+tgt = "нет папки данных"
+draft = "machine"
+
 [msg.c37e15063f5fca58]
 ctx = "window control"
 src = "Minimize"
@@ -26271,6 +26362,11 @@ src = "Network Level Authentication"
 tgt = "Проверка подлинности на уровне сети (NLA)"
 draft = "machine"
 
+[msg.cfd310a71da48315]
+src = "The pictures of your own icons"
+tgt = "Изображения ваших собственных значков"
+draft = "machine"
+
 [msg.cfd4f819a16b2204]
 src = "The saved session of this shortcut no longer exists."
 tgt = "Сохранённой сессии этого ярлыка больше нет."
@@ -27440,6 +27536,11 @@ src = "Waiting for you"
 tgt = "Ждёт вашего решения"
 draft = "machine"
 
+[msg.d818284ae763f960]
+src = "Own icon"
+tgt = "Свой значок"
+draft = "machine"
+
 [msg.d8238666a8aba25a]
 ctx = "drag out"
 src = "{dir} isn't a folder here; nothing was saved."
@@ -27875,9 +27976,19 @@ src = "remote command is too long (max {max} characters)"
 tgt = "удалённая команда слишком длинная (максимум {max} символов)"
 draft = "machine"
 
+[msg.dbdc9921b0e92679]
+src = "This system has no file picker."
+tgt = "В этой системе нет окна выбора файлов."
+draft = "machine"
+
 [msg.dbe163f6c424b9f3]
 src = "The figures are the host's, not the container's, so they are only in the panel."
 tgt = "Это показатели хоста, а не контейнера, поэтому они есть только в панели."
+draft = "machine"
+
+[msg.dbffb937dc03de00]
+src = "there is nothing to see in it"
+tgt = "на нём ничего не видно"
 draft = "machine"
 
 [msg.dc09adf126c57493]
@@ -28194,6 +28305,11 @@ draft = "machine"
 [msg.de21b3fa7d4d5619]
 src = "user@host, ssh command, or a saved name"
 tgt = "user@host, команда ssh или имя сохранённой сессии"
+draft = "machine"
+
+[msg.de2c093df2512022]
+src = "the file is larger than 16 MB"
+tgt = "файл больше 16 МБ"
 draft = "machine"
 
 [msg.de5d821cfa7f7ddd]
@@ -30380,6 +30496,11 @@ src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't le
 tgt = "sudo на этом хосте требует пароль, не разрешает tcpdump или не дал бы MyXterm его завершить. Ничего не запущено. Администратор может разрешить там tcpdump без пароля, а если этого мало, то и kill."
 draft = "machine"
 
+[msg.edf1535549c12821]
+src = "Add your own…"
+tgt = "Добавить свой…"
+draft = "machine"
+
 [msg.edfddc3a7c5f1e4f]
 src = "defaults to user@host"
 tgt = "по умолчанию user@host"
@@ -32396,6 +32517,12 @@ draft = "machine"
 [msg.fd82db73b0f259e5]
 src = "Downloads from this tab go to {dir}. Click to choose another folder (Shift+Enter: choose, then download the selection)"
 tgt = "Загрузки из этой вкладки идут в {dir}. Нажмите, чтобы выбрать другую папку (Shift+Enter: выбрать и скачать выделенное)"
+draft = "machine"
+
+[msg.fd8555d64ae01b8d]
+ctx = "transfers header"
+src = "{n} FAILED"
+tgt = "ОШИБОК: {n}"
 draft = "machine"
 
 [msg.fda97c5fa80712df]

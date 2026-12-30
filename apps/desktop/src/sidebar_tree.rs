@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::app_settings::SessionList;
+use crate::session_icons::Glyph;
 use crate::session_tree::{self as st, Group, Index, Key, Row};
 use gpui::{ScrollStrategy, UniformListScrollHandle};
 use myxterm_l10n::{tr, trn};
@@ -1468,7 +1469,7 @@ impl Workspace {
                     env: None,
                     depth: 0,
                     kind: Kind::Local,
-                    glyph: kind_icon(Kind::Local),
+                    glyph: kind_icon(Kind::Local).into(),
                     mark: None,
                     note: None,
                     draggable: false,
@@ -1695,13 +1696,16 @@ impl Workspace {
             .into_any_element()
         } else {
             // Issue #343: the folder's own (filled) icon, in the folder colour, dimmed the same way when empty.
-            let glyph = node
-                .icon
-                .map_or("tree-folder", crate::session_icons::folder_asset);
+            let own = node.own_icon.filter(|&i| crate::own_icons::known(i));
+            let glyph: Glyph = match (node.icon, own) {
+                (Some(i), _) => crate::session_icons::folder_asset(i).into(),
+                (None, Some(own)) => own.into(),
+                (None, None) => "tree-folder".into(),
+            };
             div()
                 .flex_none()
                 .when(empty, |d| d.opacity(0.5))
-                .child(icon(glyph, 16.0, color::FOLDER))
+                .child(glyph.draw(16.0, color::FOLDER))
                 .into_any_element()
         };
         div()
@@ -1852,7 +1856,7 @@ pub(super) struct SessionRowData {
     pub depth: u16,
     pub kind: Kind,
     /// The row's glyph: the session's own icon or its type's (issue #343).
-    pub glyph: &'static str,
+    pub glyph: Glyph,
     /// The protocol mark kept when the session's own icon replaced its type's glyph (B-M1), or `HTTP` for a web
     /// session over plain HTTP (PROTO-008: the cleartext mark, like Telnet's).
     pub mark: Option<&'static str>,
@@ -2065,7 +2069,8 @@ impl Workspace {
             .child(tree_shift::body(shift, indent, |d| {
                 d.child(row_prefix(
                     None,
-                    icon(glyph, 16.0, color::TEXT_TERTIARY).into_any_element(),
+                    // Built in, or the user's own.
+                    glyph.draw(16.0, color::TEXT_TERTIARY),
                 ))
                 .when(renaming, |d| d.children(self.edit_field()))
                 .when(!renaming, |d| {
@@ -4449,7 +4454,10 @@ impl Workspace {
                 let icons: HashSet<Option<String>> = ids
                     .iter()
                     .filter_map(|id| self.entry_by_id(id))
-                    .map(|e| e.look.session_icon().map(|i| i.id().to_string()))
+                    .map(|e| match e.look.session_icon() {
+                        Some(i) => Some(i.id().to_string()),
+                        None => e.look.own_icon().map(|i| i.id()),
+                    })
                     .collect();
                 (
                     crate::session_icons::session_items(first.kind),
@@ -4462,10 +4470,9 @@ impl Workspace {
                 }
                 let icons: HashSet<Option<String>> = paths
                     .iter()
-                    .map(|p| {
-                        store
-                            .and_then(|s| s.folder_icon(p))
-                            .map(|i| i.id().to_string())
+                    .map(|p| match store.and_then(|s| s.folder_icon(p)) {
+                        Some(i) => Some(i.id().to_string()),
+                        None => store.and_then(|s| s.folder_own_icon(p)).map(|i| i.id()),
                     })
                     .collect();
                 (crate::session_icons::folder_items(), one_icon(icons))
@@ -4475,24 +4482,25 @@ impl Workspace {
             .cursor_row()
             .map(|i| self.row_anchor(i, window))
             .unwrap_or_else(|| gpui::point(self.tree_menu_x(window), px(120.0)));
-        let picker = cx.new(|cx| {
-            crate::list_picker::ListPicker::new(
-                tr!(ctx = "list name", "Icon"),
-                items,
-                current.into(),
-                true,
-                cx,
-            )
-        });
+        let picker = crate::own_icons::picker(items, current, cx);
         let sub = self.hub_subscribe(
             &picker,
             cx,
-            |ws, _, ev: &crate::list_picker::PickerEvent, window, cx| {
-                if let crate::list_picker::PickerEvent::Picked(id) = ev
-                    && let Some(p) = ws.tree.icon_pick.as_ref()
-                {
-                    let target = p.target.clone();
-                    ws.apply_icon(target, id, cx);
+            move |ws, _, ev: &crate::list_picker::PickerEvent, window, cx| {
+                use crate::list_picker::PickerEvent;
+                let Some(p) = ws.tree.icon_pick.as_ref() else {
+                    return;
+                };
+                match ev {
+                    PickerEvent::Picked(id) if id == crate::own_icons::ADD_ID => {
+                        let target = p.target.clone();
+                        ws.add_own_icon(target, cx);
+                    }
+                    PickerEvent::Picked(id) => {
+                        let target = p.target.clone();
+                        ws.apply_icon(target, id, cx);
+                    }
+                    PickerEvent::Dismissed => {}
                 }
                 ws.close_icon_picker(window, cx);
             },
@@ -4505,6 +4513,22 @@ impl Workspace {
             _sub: sub,
         });
         cx.notify();
+    }
+
+    /// "Add your own…": the system's file dialog, then the picture becomes the icon of `target`.
+    fn add_own_icon(&mut self, target: IconTarget, cx: &mut Context<Self>) {
+        let chosen = crate::own_icons::choose(cx);
+        cx.spawn(async move |ws, cx| {
+            let Some(added) = chosen.await else { return };
+            let _ = ws.update(cx, |ws, cx| {
+                match added {
+                    Ok(icon) => ws.apply_icon(target, &icon.id(), cx),
+                    Err(why) => ws.banner = Some(why),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// Applies a picked icon id (`""` = the default glyph) to `target`: one write, one undo.
@@ -5852,6 +5876,109 @@ mod icon_ui_tests {
     fn tree_focused(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> bool {
         let f = ws.read_with(cx, |ws, _| ws.tree.focus.clone());
         cx.update(|window, _| f.is_focused(window))
+    }
+
+    #[test]
+    fn an_own_picture_is_added_and_used() {
+        in_profile("workspace::sidebar_tree::icon_ui_tests::own_picture_child");
+    }
+
+    /// Opens the list on `id`, picks "Add your own…" and answers the file dialog with `file`.
+    fn add_own(
+        ws: &Entity<Workspace>,
+        id: &str,
+        file: Option<std::path::PathBuf>,
+        cx: &mut VisualTestContext,
+    ) {
+        ws.update_in(cx, |ws, window, cx| {
+            ws.tree.sel.clear();
+            ws.set_cursor(Some(Key::Session(id.to_string())));
+            assert!(ws.session_menu_key(id, "i", window, cx));
+        });
+        cx.run_until_parked();
+        cx.simulate_input("own");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(ws.read_with(cx, |ws, _| ws.tree.icon_pick.is_none()));
+        assert!(cx.did_prompt_for_paths());
+        cx.simulate_path_prompt_response(|_| file.map(|f| vec![f]));
+        cx.run_until_parked();
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by an_own_picture_is_added_and_used"]
+    fn own_picture_child(cx: &mut TestAppContext) {
+        use crate::own_icons::tests::file;
+        use crate::session_icons::{Glyph, row_glyph};
+        let (ws, cx) = open(cx, 3);
+        cx.update(|_, cx| crate::text_input::bind_keys(cx));
+        let (a, b) = (
+            id_of(&ws, "imported-000", cx),
+            id_of(&ws, "imported-001", cx),
+        );
+        let glyph = |id: &str| row_glyph(on_disk().get(id).expect("entry")).0;
+        let before = glyph(&a);
+
+        // Nothing chosen, or no picture: nothing changes, and the second says why.
+        add_own(&ws, &a, None, cx);
+        assert!(ws.read_with(cx, |ws, _| ws.banner.is_none()));
+        let text = file("x.png", 8, 8, [1, 2, 3, 255]);
+        std::fs::write(&text, "text").expect("write");
+        add_own(&ws, &a, Some(text), cx);
+        assert!(ws.read_with(cx, |ws, _| ws.banner.is_some()));
+        assert_eq!(glyph(&a), before);
+
+        // A picture: one change, one undo.
+        let undo = ws.read_with(cx, |ws, _| ws.tree.undo.len());
+        add_own(
+            &ws,
+            &a,
+            Some(file("Proxmox.png", 90, 90, [200, 30, 40, 255])),
+            cx,
+        );
+        let Glyph::Own(own) = glyph(&a) else {
+            panic!(
+                "{:?} {:?}",
+                glyph(&a),
+                ws.read_with(cx, |ws, _| ws.banner.clone())
+            )
+        };
+        assert_eq!(ws.read_with(cx, |ws, _| ws.tree.undo.len()), undo + 1);
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+
+        // At the next start it is read in the background: the first frames have the usual icon.
+        crate::own_icons::tests::forget();
+        assert_eq!(glyph(&a), before);
+        cx.update(|_, cx| crate::own_icons::load(cx).detach());
+        assert_eq!(glyph(&a), before, "not at once");
+        cx.run_until_parked();
+        assert_eq!(glyph(&a), Glyph::Own(own));
+
+        // It is in the list, for another session and for a folder, also if the folder is read only now.
+        crate::own_icons::tests::forget();
+        ws.update_in(cx, |ws, window, cx| {
+            assert!(ws.session_menu_key(&b, "i", window, cx));
+        });
+        cx.run_until_parked();
+        cx.simulate_input("proxm");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert_eq!(glyph(&b), Glyph::Own(own));
+        let f = vec!["Imported 0".to_string()];
+        ws.update_in(cx, |ws, window, cx| {
+            assert!(ws.folder_menu_key(&f, "i", window, cx));
+        });
+        cx.run_until_parked();
+        cx.simulate_input("proxm");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert_eq!(on_disk().folder_own_icon(&f), Some(own));
+        let shown = ws.update(cx, |ws, _| {
+            ws.refresh_tree();
+            ws.tree.index.folder(&f).and_then(|n| n.own_icon)
+        });
+        assert_eq!(shown, Some(own));
     }
 
     #[test]
