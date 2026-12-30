@@ -777,7 +777,7 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 20] = [
+const CHECKED_COMMANDS: &[&str] = &[
     "a-copy-mode",
     "a-lock-title",
     "a-watch",
@@ -796,6 +796,7 @@ const CHECKED_COMMANDS: [&str; 20] = [
     "a-log",
     "a-theme-system",
     "a-theme-dark",
+    "a-theme-graphite",
     "a-theme-light",
     "a-theme-hc",
 ];
