@@ -1208,8 +1208,8 @@ status = "implemented"
 test_status = "partial"
 source = "User wish 2026-12-27"
 acceptance = '''
-1. A strip of 8 px is between the files and the title row of the transfers in the Files panel. Without transfers there is none. [all]
-2. Dragging it sets the height of the rows, kept across restarts (settings.toml `transfers_height`; without it they are as high as they need, up to a limit). A double click goes back to that. The mouse on it takes no keyboard. [all]
+1. A strip of 8 px is between the files and the title row of the transfers, in the Files panel and in the Commander. Without transfers there is none. [all]
+2. Dragging it sets the height of the rows, kept across restarts (settings.toml `transfers_height`, `commander_transfers_height`; without them they are as high as they need, up to a limit). A double click goes back to that. The Commander shows the last five that ended, at a height of the user's the last 50 and the number of the rest. The mouse on it takes no keyboard. [all]
 3. Two transfers and four files stay in sight; where a window is too low, the transfers give way first, then files down to one, and the toolbar's second row last. [all]
 4. The command box has Taller transfer list and Shorter transfer list. [all]
 '''
@@ -4450,6 +4450,20 @@ acceptance = '''
 notes = "Tests: session_tree folded_groups_show_only_their_header, sidebar_tree groups_fold_and_stay_folded."
 
 [[feature]]
+id = "SESS-126"
+name = "Setting: Shift+arrow keys switch tabs and scroll the terminal"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User request, 2026-12-24"
+acceptance = '''
+1. Off (default), the keys go to the program in the terminal. On, Shift+Left and Shift+Right go to the previous and next tab from every tab, terminals included, and Shift+Up and Shift+Down scroll the terminal by a line (on the alternate screen they go to the program). [all]
+2. In a text field, a web page, copy mode, the session list and the window whose session editor is open they do what they always did. [all]
+'''
+notes = "A key context of the window's root (keybinds.rs). A remote desktop that has the keyboard still gets the keys, as with Ctrl+Tab. Tests: workspace shift_arrows_act_when_chosen, terminal_view scroll_key."
+
+[[feature]]
 id = "SESS-136"
 name = "A handle on the inner edge of the session list and of the Files panel: drag, snap closed, arrow; the Files panel's width is the user's"
 area = "sessions"
@@ -4599,7 +4613,7 @@ acceptance = '''
 
 [[feature]]
 id = "APP-130"
-name = "Select and copy the text of questions, notifications, errors and sign-in cards"
+name = "Select and copy the text of pages, questions, notifications, errors and sign-in cards"
 area = "app"
 tier = "P2"
 status = "implemented"
@@ -4608,10 +4622,11 @@ source = "User request, 2026-12-23"
 acceptance = '''
 1. Dragging selects, from one text of a box into the next; a double click takes a word (a host, path or fingerprint whole), a third click the text. A text that is cut short is copied whole. [all]
 2. Ctrl+C (macOS Command+C) copies the selection and ends it; the next one goes to the terminal. Another key, or a press elsewhere, ends it, too, and does what it always did. Nothing takes the keyboard from the terminal or a button. In a PROD terminal Ctrl+C is always the program's (TERM-127); Ctrl+Shift+C copies there. [all]
-3. In a question that has the keyboard, Ctrl+C with nothing selected copies all of it. [all]
+3. The right button opens a menu: Copy, Copy all. In a question that has the keyboard, Ctrl+C with nothing selected copies all of it. [all]
 4. A notification stays while its text is selected. With "Copy on select" the mouse is enough. [all]
+5. The texts of a page belong together: titles, values and explanations. What stands on one line is copied as one line. A link still opens by a click, but not at the end of a drag. [all]
 '''
-notes = "select_text.rs. Used by the close, tree and unsaved-edits questions, toasts, banners, the pane's notes and reconnect bar, sign-in, host-key, RDP, VNC and file cards. Tests: select_text::tests, workspace questions_and_notifications_can_be_copied, terminal_view ctrl_c_interrupts_in_prod_whatever_text_is_selected."
+notes = "select_text.rs. Used by the close, tree and unsaved-edits questions, toasts, banners, the pane's notes and reconnect bar, sign-in, host-key, RDP, VNC and file cards; the pages About and Settings, the status bar and the identity strip. Not: rows that act on a click, buttons, plates. Tests: select_text::tests, workspace questions_and_notifications_can_be_copied, terminal_view ctrl_c_interrupts_in_prod_whatever_text_is_selected, about the_version_can_be_selected_and_copied, settings_page texts_of_the_page_can_be_selected_and_copied, terminal_view the_host_can_be_selected_and_copied."
 
 [[feature]]
 id = "TERM-145"

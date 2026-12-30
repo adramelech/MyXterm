@@ -15,7 +15,7 @@
     <published>2026-12-30T00:00:00Z</published>
     <updated>2026-12-30T00:00:00Z</updated>
     <summary>Merged after MyXterm 1.0.1: Remote Desktop to old Windows servers, SSH sessions that open files only, and replacing a changed certificate.</summary>
-    <content type="html">&lt;p&gt;Three days after &lt;a href=&quot;https://myxterm.org/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, the list for the next version has grown. Much of it was written by @bolausson. None of it is in a release yet: 1.0.1 is still the newest one, and the last preview build, from 28 December, is older than these changes.&lt;/p&gt;
+    <content type="html">&lt;p&gt;Three days after &lt;a href=&quot;https://myxterm.org/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, the list for the next version has grown. Much of it was written by @bolausson. None of it is in a release yet: 1.0.1 is still the newest one.&lt;/p&gt;
 &lt;h2 id=&quot;added&quot;&gt;Added&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;SSH sessions that open files only&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). Some accounts may transfer files but get no terminal. MyXterm asked for a terminal first, and the session ended with an error. Now “Open as: Files only” in the session editor opens the two file panels directly. When a server closes the terminal at once, the tab offers “Open files”.&lt;/li&gt;

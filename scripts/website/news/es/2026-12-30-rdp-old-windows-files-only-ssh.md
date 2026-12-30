@@ -4,10 +4,10 @@ slug: rdp-old-windows-files-only-ssh
 publish: 2026-12-30
 kind: announcement
 summary: Integrado tras MyXterm 1.0.1: Escritorio remoto a servidores Windows antiguos, sesiones SSH solo para archivos y reemplazo de certificados cambiados.
-source: a622c86232ef
+source: e842af670b5c
 ---
 
-Tres días después de [MyXterm 1.0.1](/news/myxterm-1-0-1), la lista de la próxima versión ha crecido. Buena parte es obra de @bolausson. Nada de esto está aún en una versión publicada: la 1.0.1 sigue siendo la más reciente, y la última compilación preliminar, del 28 de diciembre, es anterior a estos cambios.
+Tres días después de [MyXterm 1.0.1](/news/myxterm-1-0-1), la lista de la próxima versión ha crecido. Buena parte es obra de @bolausson. Nada de esto está aún en una versión publicada: la 1.0.1 sigue siendo la más reciente.
 
 ## Novedades
 

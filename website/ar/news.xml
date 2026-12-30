@@ -15,7 +15,7 @@
     <published>2026-12-30T00:00:00Z</published>
     <updated>2026-12-30T00:00:00Z</updated>
     <summary>دُمج بعد MyXterm 1.0.1: سطح المكتب البعيد لخوادم Windows القديمة، وجلسات SSH تفتح الملفات فقط، واستبدال شهادة تغيّرت.</summary>
-    <content type="html">&lt;p&gt;بعد ثلاثة أيام من &lt;a href=&quot;https://myxterm.org/ar/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; طالت قائمة الإصدار التالي. كتب @bolausson جزءًا كبيرًا منها. ولم يدخل أي منها بعد في إصدار منشور: ما زال 1.0.1 هو الأحدث، وآخر إصدار معاينة، بتاريخ 28 ديسمبر، أقدم من هذه التغييرات.&lt;/p&gt;
+    <content type="html">&lt;p&gt;بعد ثلاثة أيام من &lt;a href=&quot;https://myxterm.org/ar/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; طالت قائمة الإصدار التالي. كتب @bolausson جزءًا كبيرًا منها. ولم يدخل أي منها بعد في إصدار منشور: ما زال 1.0.1 هو الأحدث.&lt;/p&gt;
 &lt;h2 id=&quot;أ-ضيف&quot;&gt;أُضيف&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;جلسات SSH تفتح الملفات فقط&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). يُسمح لبعض الحسابات بنقل الملفات دون الحصول على طرفية. كان MyXterm يطلب الطرفية أولًا، فتنتهي الجلسة بخطأ. الآن يفتح الخيار “Open as: Files only” في محرر الجلسة لوحتي الملفات مباشرة. وعندما يغلق الخادم الطرفية فورًا، تعرض علامة التبويب “Open files”.&lt;/li&gt;

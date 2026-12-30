@@ -3375,11 +3375,11 @@ pages = ["download"]
 src = "Checking GitHub Releases…"
 tgt = "Перевіряємо GitHub Releases…"
 
-[segments.72a0cf9f23bb]
+[segments.b951e75732b0]
 pages = ["download"]
 fact = true
-src = '''<strong>Homebrew (macOS):</strong> <code>brew install --cask adramelech/tap/myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases only, never from preview builds (<a href="/download-macos#formats">details</a>).'''
-tgt = '''<strong>Homebrew (macOS):</strong> <code>brew install --cask adramelech/tap/myxterm</code>. Тестувальники можуть встановлювати реліз-кандидати наступних версій командою <code>brew install --cask adramelech/tap/myxterm@rc</code>. Cask-и збираються лише з релізів <code>v*</code>, ніколи з попередніх збірок (<a href="/download-macos#formats">докладніше</a>).'''
+src = '''<strong>Homebrew (macOS):</strong> <code>brew install --cask myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases only, never from preview builds (<a href="/download-macos#formats">details</a>).'''
+tgt = '''<strong>Homebrew (macOS):</strong> <code>brew install --cask myxterm</code>. Тестувальники можуть встановлювати реліз-кандидати наступних версій командою <code>brew install --cask adramelech/tap/myxterm@rc</code>. Cask-и збираються лише з релізів <code>v*</code>, ніколи з попередніх збірок (<a href="/download-macos#formats">докладніше</a>).'''
 
 [segments.2f6a2e837148]
 pages = ["download"]
@@ -4370,11 +4370,11 @@ fact = true
 src = "The release workflow builds both for each processor: <code>arm64</code> for Apple silicon, <code>x86_64</code> for Intel. Each package holds only its own architecture, and an installed copy updates itself only with the package for its own architecture."
 tgt = "Процес релізу збирає обидва для кожного процесора: <code>arm64</code> для Apple silicon, <code>x86_64</code> для Intel. Кожен пакет містить лише власну архітектуру, і встановлена копія оновлюється лише пакетом для своєї архітектури."
 
-[segments.799b19e83028]
+[segments.6425bba6d9f7]
 pages = ["download-macos"]
 fact = true
-src = "<strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm</code> installs the newest stable release; update it with <code>brew upgrade --cask myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg. From the first release with an Intel package, the cask installs the package for your Mac's processor."
-tgt = "<strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm</code> встановлює найновіший стабільний реліз; оновлення: <code>brew upgrade --cask myxterm</code>. Тестувальники можуть встановлювати реліз-кандидати наступних версій командою <code>brew install --cask adramelech/tap/myxterm@rc</code>. Cask-и збираються з релізів <code>v*</code> на GitHub, ніколи з попередніх збірок, тож вони існують, починаючи з першого такого релізу з .dmg. Починаючи з першого релізу з пакетом для Intel, cask встановлює пакет для процесора вашого Mac."
+src = "<strong>Homebrew:</strong> <code>brew install --cask myxterm</code> installs the newest stable release; update it with <code>brew upgrade --cask myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg. From the first release with an Intel package, the cask installs the package for your Mac's processor."
+tgt = "<strong>Homebrew:</strong> <code>brew install --cask myxterm</code> встановлює найновіший стабільний реліз; оновлення: <code>brew upgrade --cask myxterm</code>. Тестувальники можуть встановлювати реліз-кандидати наступних версій командою <code>brew install --cask adramelech/tap/myxterm@rc</code>. Cask-и збираються з релізів <code>v*</code> на GitHub, ніколи з попередніх збірок, тож вони існують, починаючи з першого такого релізу з .dmg. Починаючи з першого релізу з пакетом для Intel, cask встановлює пакет для процесора вашого Mac."
 
 [segments.2f29814166e0]
 pages = ["download-macos"]
@@ -31287,17 +31287,17 @@ pages = ["articles/is-myxterm-safe-to-install", "articles/myxterm-on-macos"]
 src = "Homebrew"
 tgt = "Homebrew"
 
-[segments.4328ac50e8be]
+[segments.f0be5b58f6f7]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "Many Mac users would rather install with Homebrew. The project's tap has a cask that installs the stable release on Apple silicon Macs:"
-tgt = "Багато користувачів Mac воліють встановлювати програми через Homebrew. У tap проєкту є cask, який встановлює стабільний реліз на Mac з Apple silicon:"
+src = "Many Mac users would rather install with Homebrew. MyXterm is in the official Homebrew cask repository, for Apple silicon and Intel Macs:"
+tgt = "Багато користувачів Mac воліють встановлювати програми через Homebrew. MyXterm є в офіційному репозиторії cask-ів Homebrew, для Mac з Apple silicon та Intel:"
 
-[segments.f86d229280fa]
+[segments.61bffbca2f58]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "Homebrew checks the download against the SHA-256 written in the cask, and macOS still checks the signature and notarization of the app as described above. The cask can lag a little behind the newest release on GitHub; <code>brew info --cask adramelech/tap/myxterm</code> shows the version it installs. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>."
-tgt = "Homebrew звіряє завантаження з SHA-256, записаним у cask, а macOS, як і раніше, перевіряє підпис і нотаризацію застосунку, як описано вище. Cask може трохи відставати від найновішого релізу на GitHub; <code>brew info --cask adramelech/tap/myxterm</code> показує, яку версію він встановлює. Тестувальники можуть встановлювати реліз-кандидати наступних версій командою <code>brew install --cask adramelech/tap/myxterm@rc</code>."
+src = "Homebrew checks the download against the SHA-256 written in the cask, and macOS still checks the signature and notarization of the app as described above. The cask can lag a little behind the newest release on GitHub; <code>brew info --cask myxterm</code> shows the version it installs. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>."
+tgt = "Homebrew звіряє завантаження з SHA-256, записаним у cask, а macOS, як і раніше, перевіряє підпис і нотаризацію застосунку, як описано вище. Cask може трохи відставати від найновішого релізу на GitHub; <code>brew info --cask myxterm</code> показує, яку версію він встановлює. Тестувальники можуть встановлювати реліз-кандидати наступних версій командою <code>brew install --cask adramelech/tap/myxterm@rc</code>."
 
 [segments.027d229a7b5a]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -31363,11 +31363,11 @@ fact = true
 src = "Can I install MyXterm with Homebrew?"
 tgt = "Чи можна встановити MyXterm через Homebrew?"
 
-[segments.8199ca08cd63]
+[segments.9e16316e28b3]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "Yes, on Apple silicon Macs: brew install --cask adramelech/tap/myxterm installs the stable release. The cask can lag a little behind the newest release on GitHub. Testers can install release candidates of later versions with brew install --cask adramelech/tap/myxterm@rc."
-tgt = "Так, на Mac з Apple silicon: brew install --cask adramelech/tap/myxterm встановлює стабільний реліз. Cask може трохи відставати від найновішого релізу на GitHub. Тестувальники можуть встановлювати реліз-кандидати наступних версій командою brew install --cask adramelech/tap/myxterm@rc."
+src = "Yes, on Apple silicon and Intel Macs: brew install --cask myxterm installs the stable release. The cask can lag a little behind the newest release on GitHub. Testers can install release candidates of later versions with brew install --cask adramelech/tap/myxterm@rc."
+tgt = "Так, на Mac з Apple silicon та Intel: brew install --cask myxterm встановлює стабільний реліз. Cask може трохи відставати від найновішого релізу на GitHub. Тестувальники можуть встановлювати реліз-кандидати наступних версій командою brew install --cask adramelech/tap/myxterm@rc."
 
 [segments.c78d47074bf1]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -46252,11 +46252,11 @@ pages = ["articles/myxterm-on-macos"]
 src = "Set up MyXterm on a Mac: install, first session, SSH, Keychain and Homebrew"
 tgt = "Налаштування MyXterm на Mac: встановлення, перша сесія, SSH, Keychain і Homebrew"
 
-[segments.b810ab3cf3f0]
+[segments.888c6215583f]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "<strong>Short answer.</strong> MyXterm is a free, open-source SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the <code>.dmg</code> or with <code>brew install --cask adramelech/tap/myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Updated for version 1.0.0 on 27 December 2026."
-tgt = "<strong>Коротко.</strong> MyXterm є безкоштовним SSH-клієнтом з відкритим кодом, із вкладками та SFTP-оглядачем, для Mac з Apple silicon або Intel, з окремим пакетом для кожного. Встановіть його з <code>.dmg</code> або командою <code>brew install --cask adramelech/tap/myxterm</code>. Застосунок підписано Developer ID і нотаризовано Apple, тому Gatekeeper лише раз запитує, чи відкривати його. SSH типово працює через системний OpenSSH, <code>~/.ssh/config</code> і агент, паролі зберігаються у в’язці «Вхід», сполучення клавіш використовують <kbd>⌘</kbd>, а віддалений робочий стіл відкривається у вкладці. Оновлено для версії 1.0.0 27&nbsp;грудня 2026&nbsp;р."
+src = "<strong>Short answer.</strong> MyXterm is a free, open-source SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the <code>.dmg</code> or with <code>brew install --cask myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Updated for version 1.0.0 on 27 December 2026."
+tgt = "<strong>Коротко.</strong> MyXterm є безкоштовним SSH-клієнтом з відкритим кодом, із вкладками та SFTP-оглядачем, для Mac з Apple silicon або Intel, з окремим пакетом для кожного. Встановіть його з <code>.dmg</code> або командою <code>brew install --cask myxterm</code>. Застосунок підписано Developer ID і нотаризовано Apple, тому Gatekeeper лише раз запитує, чи відкривати його. SSH типово працює через системний OpenSSH, <code>~/.ssh/config</code> і агент, паролі зберігаються у в’язці «Вхід», сполучення клавіш використовують <kbd>⌘</kbd>, а віддалений робочий стіл відкривається у вкладці. Оновлено для версії 1.0.0 27&nbsp;грудня 2026&nbsp;р."
 
 [segments.300336ddb630]
 pages = ["articles/myxterm-on-macos"]
@@ -46480,11 +46480,11 @@ fact = true
 src = "Yes. Builds from 3 December 2026 on are signed with a Developer ID and notarized, so macOS only asks once whether to open an app downloaded from the internet."
 tgt = "Так. Збірки від 3 грудня 2026&nbsp;р. підписано Developer ID і нотаризовано, тому macOS лише раз запитує, чи відкривати застосунок, завантажений з інтернету."
 
-[segments.f0efab5961dd]
+[segments.8afa35159f3c]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "Yes: <code>brew install --cask adramelech/tap/myxterm</code>, and <code>brew upgrade --cask myxterm</code> to update."
-tgt = "Так: <code>brew install --cask adramelech/tap/myxterm</code>, а для оновлення&nbsp;— <code>brew upgrade --cask myxterm</code>."
+src = "Yes: <code>brew install --cask myxterm</code>, and <code>brew upgrade --cask myxterm</code> to update."
+tgt = "Так: <code>brew install --cask myxterm</code>, а для оновлення&nbsp;— <code>brew upgrade --cask myxterm</code>."
 
 [segments.293a5972487c]
 pages = ["articles/myxterm-on-macos"]

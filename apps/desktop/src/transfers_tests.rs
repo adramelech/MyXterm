@@ -1,8 +1,9 @@
 //! The transfers under the files (SFTP-114): their height, in the real window.
 
 use super::*;
-use crate::file_conn::{ConflictCard, FileConn};
-use crate::transfers_pane::{LEAST, keep, kept};
+use crate::commander::CommanderView;
+use crate::file_conn::{Again, ConflictCard, FileConn, HISTORY_SHOWN};
+use crate::transfers_pane::{Host as _, LEAST, Place, keep, kept};
 use crate::workspace::panel_tests::Term;
 
 macro_rules! child {
@@ -80,7 +81,7 @@ fn height(id: &'static str, cx: &mut VisualTestContext) -> f32 {
 
 fn now(cx: &mut VisualTestContext) -> Option<f32> {
     cx.run_until_parked();
-    cx.update(|_, cx| kept(cx))
+    cx.update(|_, cx| kept(Place::Dock, cx))
 }
 
 /// On the strip, left of its middle.
@@ -144,7 +145,7 @@ fn drag_child(cx: &mut TestAppContext) {
     // The next start.
     pull(50.0, cx, |_| {});
     let next = cx.update(|_, app| {
-        keep(None, app);
+        keep(Place::Dock, None, app);
         app.open_window(gpui::WindowOptions::default(), |window, cx| {
             cx.new(|cx| Workspace::new(window, cx))
         })
@@ -188,7 +189,7 @@ fn odd_child(cx: &mut TestAppContext) {
     cx.dispatch_action(crate::ShorterTransfers);
     assert_eq!(now(cx), Some((seen - 40.0).max(LEAST).round()));
     cx.simulate_resize(gpui::size(px(1800.0), px(900.0)));
-    cx.update(|_, cx| keep(Some(0.0), cx));
+    cx.update(|_, cx| keep(Place::Dock, Some(0.0), cx));
     assert_eq!(height(ROWS, cx), LEAST);
 }
 
@@ -263,6 +264,62 @@ fn room_child(cx: &mut TestAppContext) {
 }
 
 child!(
+    /// The Commander shows five that ended, and in a list that the user gave a height as many as the Files panel, with
+    /// the number of the rest, for the keyboard as well.
+    a_dragged_queue_shows_what_ended,
+    ended_child
+);
+
+#[gpui::test]
+#[ignore = "child"]
+fn ended_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let t = ssh_tab(&ws, "lab-a", cx);
+    let f = with_files(&ws, &t, cx);
+    run(&f.fc, 63, cx);
+    f.fc.update(cx, |c, cx| {
+        for id in 1..=63 {
+            c.transfers.on_event(&myxterm_files::Event::TransferFailed {
+                id,
+                name: format!("copy-{id}"),
+                message: "no space left".into(),
+            });
+        }
+        for h in c.transfers.history.iter_mut() {
+            h.again = Some(Again::Upload("/tmp/x".into(), "/srv".into()));
+        }
+        cx.notify();
+    });
+    let v = commander(&ws, &t, &f, cx);
+    let rows = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        let ids = (1..=63).map(|id| -> &'static str { format!("cmd-done-{id}").leak() });
+        ids.filter(|id| cx.debug_bounds(id).is_some()).count()
+    };
+    // How far the list is scrolled once the keyboard is on its last row.
+    let end = |cx: &mut VisualTestContext| {
+        in_main_window(&ws, cx, |_, window, cx| {
+            let list = v.read(cx).focus_handle(cx);
+            window.focus(&list, cx)
+        });
+        cx.run_until_parked();
+        cx.simulate_keystrokes("shift-tab end");
+        cx.run_until_parked();
+        v.read_with(cx, |v, _| -f32::from(v.pane().scroll.offset().y))
+    };
+    assert_eq!((rows(cx), end(cx)), (5, 0.0));
+    assert!(cx.debug_bounds("cmd-older").is_none());
+    pull(60.0, cx, |cx| {
+        assert_eq!(rows(cx), HISTORY_SHOWN, "during the drag")
+    });
+    assert_eq!(rows(cx), HISTORY_SHOWN);
+    assert!(cx.debug_bounds("cmd-older").is_some());
+    assert!(end(cx) > 40.0 * 22.0);
+    double_click(on_line(cx), cx);
+    assert_eq!(rows(cx), 5);
+}
+
+child!(
     /// Nothing is drawn while nobody touches them.
     idle_transfers_draw_nothing,
     idle_child
@@ -286,4 +343,64 @@ fn idle_child(cx: &mut TestAppContext) {
     };
     let before = pass();
     assert_eq!(pass(), before);
+}
+
+/// A Commander on the connection of `f`, in front.
+fn commander(
+    ws: &Entity<Workspace>,
+    t: &Term,
+    f: &Files,
+    cx: &mut VisualTestContext,
+) -> Entity<CommanderView> {
+    let v = in_main_window(ws, cx, |ws, window, cx| {
+        let v =
+            cx.new(|cx| CommanderView::new(f.fc.clone(), t.view.downgrade(), "lab-a".into(), cx));
+        let i = ws.push_tab(MAIN_STRIP, Tab::Commander(v.clone()));
+        ws.activate(i, window, cx);
+        v
+    });
+    cx.run_until_parked();
+    v
+}
+
+child!(
+    /// The Commander's queue has a height of its own, by mouse and by command, also in a small window; its title row has
+    /// the count and Pause.
+    the_commander_has_a_height_of_its_own,
+    commander_child
+);
+
+#[gpui::test]
+#[ignore = "child"]
+fn commander_child(cx: &mut TestAppContext) {
+    let (ws, cx) = start(cx);
+    let t = ssh_tab(&ws, "lab-a", cx);
+    let f = with_files(&ws, &t, cx);
+    run(&f.fc, 40, cx);
+    pull(50.0, cx, |_| {});
+    let _v = commander(&ws, &t, &f, cx);
+    const QUEUE: &str = "cmd-queue";
+    assert_eq!(height(QUEUE, cx), 140.0, "its own");
+    pull(60.0, cx, |_| {});
+    assert_eq!(height(QUEUE, cx), 200.0);
+    cx.dispatch_action(crate::TallerTransfers);
+    assert_eq!(height(QUEUE, cx), 240.0);
+    let saved = crate::app_settings::load().0;
+    assert_eq!(
+        (saved.transfers_height, saved.commander_transfers_height),
+        (Some(200), Some(240))
+    );
+    let (title, pause) = (bounds("transfers-pane", cx), bounds("transfers-pause", cx));
+    assert!(
+        pause.top() < title.top() + px(8.0 + 24.0),
+        "in the title row"
+    );
+    // The queue scrolls, and the files keep their rows.
+    pull(2000.0, cx, |_| {});
+    assert!(height("transfers-pane", cx) < 900.0 - 180.0);
+    cx.simulate_resize(gpui::size(px(700.0), px(360.0)));
+    double_click(on_line(cx), cx);
+    let kept = cx.update(|_, cx| kept(Place::Commander, cx));
+    assert_eq!(kept, None);
+    assert!(height(QUEUE, cx) >= LEAST);
 }

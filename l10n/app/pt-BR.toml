@@ -8399,6 +8399,11 @@ src = "Drag to resize · double-click for the default height"
 tgt = "Arraste para redimensionar · clique duas vezes para a altura padrão"
 draft = "machine"
 
+[msg.42d511d9bb88783f]
+src = "Shift+arrow keys switch tabs and scroll"
+tgt = "Shift+setas trocam de aba e rolam o terminal"
+draft = "machine"
+
 [msg.42d66aa02e45b39a]
 ctx = "transfers"
 src = "Show"
@@ -14161,6 +14166,11 @@ draft = "machine"
 [msg.7095b18c7afeff4a]
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
 tgt = "O sistema dela é solicitado a desligar; todos que trabalham nela perdem a conexão."
+draft = "machine"
+
+[msg.70a031c700ccb921]
+src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
+tgt = "Como no Xshell: Shift+Esquerda e Shift+Direita vão para a aba anterior e a próxima, Shift+Para cima e Shift+Para baixo rolam o terminal uma linha. Desativado, as teclas vão para o programa no terminal (vim, mc, tmux). Em campos de texto, elas sempre selecionam texto."
 draft = "machine"
 
 [msg.70a044a4414ce900]
@@ -25237,6 +25247,12 @@ src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separa
 tgt = "No Proxmox: Datacenter > Permissões > Tokens de API. Deixe Privilege Separation ligado, não use root@pam e dê ao token só o que ele fará aqui: a função PVEAuditor para ver, uma função própria com VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt para iniciar e parar. Para as telas, também VM.Console."
 draft = "machine"
 
+[msg.c7c5ffd54f2467b7]
+ctx = "text menu"
+src = "Copy all"
+tgt = "Copiar tudo"
+draft = "machine"
+
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Terminal e arquivos por SSH."
@@ -29041,6 +29057,12 @@ draft = "machine"
 ctx = "network tools"
 src = "Choose…"
 tgt = "Escolher…"
+draft = "machine"
+
+[msg.e4b216a16dbfb489]
+ctx = "setting search words"
+src = "arrow keys, cursor keys, tabs, next tab, previous tab, scroll, line, xshell, shortcut, keyboard"
+tgt = "setas, teclas de seta, teclas de cursor, abas, próxima aba, aba anterior, rolar, linha, xshell, atalho, teclado, arrow keys, cursor keys, tabs, next tab, previous tab, scroll, line, shortcut, keyboard"
 draft = "machine"
 
 [msg.e4b96adaa6fa7ca2]

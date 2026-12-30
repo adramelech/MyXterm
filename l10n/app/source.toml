@@ -4712,7 +4712,7 @@ files = ["apps/desktop/src/copy_view.rs"]
 [msg.26067813809133d2]
 kind = "plain"
 src = "{n} older ones not shown"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.264584810ff48630]
 kind = "plain"
@@ -6189,7 +6189,7 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 [msg.32275ea25c4c54d3]
 kind = "plain"
 src = "{n} ACTIVE"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/transfers_pane.rs"]
 
 [msg.324d1104eab50f09]
 kind = "plain"
@@ -8212,6 +8212,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Drag to resize · double-click for the default height"
 files = ["apps/desktop/src/sidebar_history.rs", "apps/desktop/src/transfers_pane.rs"]
+
+[msg.42d511d9bb88783f]
+kind = "plain"
+src = "Shift+arrow keys switch tabs and scroll"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.42d66aa02e45b39a]
 kind = "plain"
@@ -13859,6 +13864,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.70a031c700ccb921]
+kind = "plain"
+src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.70a044a4414ce900]
 kind = "plain"
@@ -24740,6 +24750,12 @@ kind = "plain"
 src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop, and + VM.Console for the screens."
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.c7c5ffd54f2467b7]
+kind = "plain"
+ctx = "text menu"
+src = "Copy all"
+files = ["apps/desktop/src/select_text.rs"]
+
 [msg.c7c747fa3fe74921]
 kind = "plain"
 src = "Terminal and files over SSH."
@@ -25323,7 +25339,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 ctx = "transfers header"
 src = "TRANSFERS"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/transfers_pane.rs"]
 
 [msg.cc15eb08a4fb12b1]
 kind = "plain"
@@ -27815,7 +27831,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 ctx = "text field menu"
 src = "Copy"
-files = ["apps/desktop/src/text_input.rs"]
+files = ["apps/desktop/src/select_text.rs", "apps/desktop/src/text_input.rs"]
 
 [msg.dfbb3119700c92cc]
 kind = "plain"
@@ -28467,6 +28483,12 @@ kind = "plain"
 ctx = "network tools"
 src = "Choose…"
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.e4b216a16dbfb489]
+kind = "plain"
+ctx = "setting search words"
+src = "arrow keys, cursor keys, tabs, next tab, previous tab, scroll, line, xshell, shortcut, keyboard"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.e4b96adaa6fa7ca2]
 kind = "plain"

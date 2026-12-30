@@ -19,9 +19,11 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Replace a changed certificate (RDP, RD Gateway, FTPS, S3)**: when a server shows another certificate than the one you trusted, which Windows does by itself about every six months for Remote Desktop, the card now has "Replace certificate…". It shows both fingerprints and asks once more; for PROD it asks for the end of the new fingerprint. Before, a line had to be removed from `cert_pins.txt` by hand.
 - **Hosts from `~/.ssh/config` in the View menu (SESS-130)**, by @bolausson: it hides or shows that group of the session list, as Settings > Hosts does.
 
-- **Select and copy the text of messages (APP-130)**, by @bolausson: in questions, notifications, warnings, errors and sign-in cards. Drag over the text (also over several lines) or double-click a word, a host or a fingerprint, then Ctrl+C (macOS: Command+C). In a question Ctrl+C without a selection copies the whole message. After copying, Ctrl+C belongs to the terminal again; in a PROD terminal it always does, and Ctrl+Shift+C copies. With Settings > Terminal > "Copy on select", marking with the mouse copies here, too.
+- **Select and copy text (APP-130)**, by @bolausson: on the pages About and Settings, in the status bar, and in questions, notifications, warnings, errors and sign-in cards. Drag over the text (also over several lines) or double-click a word, a host or a fingerprint, then Ctrl+C (macOS: Command+C) or right-click > **Copy**. In a question Ctrl+C without a selection copies the whole message. After copying, Ctrl+C belongs to the terminal again; in a PROD terminal it always does, and Ctrl+Shift+C copies. With Settings > Terminal > "Copy on select", marking with the mouse copies here, too.
 - **A height of its own for the transfer list in the Files panel (SFTP-114)**, by @bolausson: a strip lies on the line between the files and the transfers. Drag it for the height, which is kept; a double click takes it back. **Taller transfer list** and **Shorter transfer list** in the command box do it from the keyboard.
+- **The Commander's transfer list has a height of its own, too (SFTP-114)**, by @bolausson, with the strip and the commands of the Files panel. Its title row with the count, **Pause** and **Retry all** stays in sight.
 - **Compact session list (APP-117)**, by @bolausson: Settings > Appearance > Session list > **Compact** makes the rows of the sidebar 24 px high instead of 28, so that more sessions fit. Roomy is as before.
+- **Shift+arrow keys switch tabs and scroll (SESS-126)**, by @bolausson: a switch in Settings > Terminal, off by default. Left and right change the tab, up and down scroll the terminal by a line; in full-screen programs up and down go to the program.
 
 ### Changed
 
@@ -29,10 +31,11 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Security
 
-- Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
+- Linux: the D-Bus libraries are updated to zbus 6.10.0 (keychain access, notifications), zbus 5.19.2 (file dialogs, accessibility) and zvariant 5.15.2. They fix RUSTSEC-2026-0724, RUSTSEC-2026-0740 and RUSTSEC-2026-0741: a program of the same user could cut MyXterm off from D-Bus, use up its memory or make it panic (issue #500).
 
 ### Fixed
 
+- MobaXterm import: SSH bookmarks with the login in the host field (`alice@192.0.2.10`) are imported, with `alice` as the user name. Before, they were left out. A bookmark whose user name field names somebody else, or with more than one `@`, still stays out, and the list says why (BUG-324, issue #538).
 - **Remote Desktop in a tab to Windows Server 2012 R2 and 2008 R2 (BUG-323)**: these servers closed the connection during the TLS handshake, because the only ciphers they offer with their own certificate were missing in MyXterm. One of them is offered now, as the last choice, so newer servers go on using the better ones. Tried with Windows Server 2022 that was given the ciphers of 2012 R2. Windows Server 2008 R2 needs Microsoft's update KB3080079, which brings TLS 1.2 to its Remote Desktop. When a server closes the connection at that point, the message says what that usually means.
 - Closing asks when Files still copy something, by @bolausson: a tab or split pane whose session had ended closed without a question and cut the transfer off, also with the Close button of the reconnect bar. The question before closing a tab, several tabs or MyXterm now also counts uploads that wait for "replace it in place?" and transfers of Files as root, and names the PROD hosts they run on.
 - Closing a tab in one window no longer answers a question that is open in another window, by @bolausson: with "Close MyXterm?" open there, × on a tab whose session had ended quit the app.

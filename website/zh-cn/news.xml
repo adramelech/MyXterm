@@ -15,7 +15,7 @@
     <published>2026-12-30T00:00:00Z</published>
     <updated>2026-12-30T00:00:00Z</updated>
     <summary>MyXterm 1.0.1 之后已合并：用远程桌面连接旧版 Windows 服务器、只打开文件的 SSH 会话，以及替换已变更的证书。</summary>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/zh-cn/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; 发布三天后，下一个版本的改动清单又变长了，其中很多由 @bolausson 编写。这些改动还没有进入正式版本：目前最新的仍是 1.0.1，而最近一次预览版（12 月 28 日）也早于这些改动。&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/zh-cn/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; 发布三天后，下一个版本的改动清单又变长了，其中很多由 @bolausson 编写。这些改动还没有进入正式版本：目前最新的仍是 1.0.1。&lt;/p&gt;
 &lt;h2 id=&quot;新增&quot;&gt;新增&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;只打开文件的 SSH 会话&lt;/strong&gt;（&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;）。有些账户只允许传输文件，不提供终端。以前 MyXterm 会先请求终端，结果会话报错结束。现在在会话编辑器中选择“打开为：仅文件”，就会直接打开双栏文件界面。如果服务器立即关闭终端，标签页会提供打开文件的选项。&lt;/li&gt;

@@ -13,7 +13,7 @@ packages not code-signed, the Intel Mac package (APP-112, added to v0.1.0 later)
 for GNOME Remote Desktop, IME composition planned (and not supported in password fields), a prompt wider than its pane
 redrawn badly by bash and zsh after a resize, Shift+punctuation shortcuts that follow the US layout (BUG-047),
 in-app update untested on installed copies). Release
-candidates update to it by themselves; Homebrew `adramelech/tap/myxterm` and Scoop `myxterm/myxterm` are the stable install
+candidates update to it by themselves; Homebrew `myxterm` (official since 30 December 2026) and Scoop `myxterm/myxterm` are the stable install
 paths, `myxterm@rc` and `myxterm-rc` stay for testers of later release candidates.
 
 **Done (in 0.1.0 and the preview builds):** local shells, tabs and splits, scrollback search, paste

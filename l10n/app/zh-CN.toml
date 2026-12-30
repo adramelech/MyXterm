@@ -8219,6 +8219,11 @@ src = "Drag to resize · double-click for the default height"
 tgt = "拖动可调整高度 · 双击恢复默认高度"
 draft = "machine"
 
+[msg.42d511d9bb88783f]
+src = "Shift+arrow keys switch tabs and scroll"
+tgt = "用 Shift+方向键切换标签页和滚动"
+draft = "machine"
+
 [msg.42d66aa02e45b39a]
 ctx = "transfers"
 src = "Show"
@@ -13861,6 +13866,11 @@ draft = "machine"
 [msg.7095b18c7afeff4a]
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
 tgt = "将请求其系统关机；所有正在使用它的人都会断开连接。"
+draft = "machine"
+
+[msg.70a031c700ccb921]
+src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
+tgt = "与 Xshell 相同：Shift+左 和 Shift+右 切换到上一个和下一个标签页，Shift+上 和 Shift+下 将终端滚动一行。关闭后，按键会发送给终端中的程序（vim、mc、tmux）。在文本字段中，这些按键始终用于选择文本。"
 draft = "machine"
 
 [msg.70a044a4414ce900]
@@ -24737,6 +24747,12 @@ src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separa
 tgt = "在 Proxmox 中：数据中心 > 权限 > API 令牌。保持 Privilege Separation 开启，不要使用 root@pam，只授予令牌在此处所需的权限：PVEAuditor 角色用于查看，另建一个含 VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt 的角色用于启动和停止。查看屏幕还需要 VM.Console。"
 draft = "machine"
 
+[msg.c7c5ffd54f2467b7]
+ctx = "text menu"
+src = "Copy all"
+tgt = "全部复制"
+draft = "machine"
+
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "通过 SSH 使用终端和文件。"
@@ -28463,6 +28479,12 @@ draft = "machine"
 ctx = "network tools"
 src = "Choose…"
 tgt = "选择…"
+draft = "machine"
+
+[msg.e4b216a16dbfb489]
+ctx = "setting search words"
+src = "arrow keys, cursor keys, tabs, next tab, previous tab, scroll, line, xshell, shortcut, keyboard"
+tgt = "方向键, 箭头键, 光标键, 标签页, 下一个标签页, 上一个标签页, 滚动, 行, xshell, 快捷键, 键盘, arrow keys, cursor keys, tabs, next tab, previous tab, scroll, line, shortcut, keyboard"
 draft = "machine"
 
 [msg.e4b96adaa6fa7ca2]

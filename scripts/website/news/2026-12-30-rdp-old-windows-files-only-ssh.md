@@ -6,7 +6,7 @@ kind: announcement
 summary: Merged after MyXterm 1.0.1: Remote Desktop to old Windows servers, SSH sessions that open files only, and replacing a changed certificate.
 ---
 
-Three days after [MyXterm 1.0.1](/news/myxterm-1-0-1), the list for the next version has grown. Much of it was written by @bolausson. None of it is in a release yet: 1.0.1 is still the newest one, and the last preview build, from 28 December, is older than these changes.
+Three days after [MyXterm 1.0.1](/news/myxterm-1-0-1), the list for the next version has grown. Much of it was written by @bolausson. None of it is in a release yet: 1.0.1 is still the newest one.
 
 ## Added
 

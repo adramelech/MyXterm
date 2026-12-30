@@ -15,7 +15,7 @@
     <published>2026-12-30T00:00:00Z</published>
     <updated>2026-12-30T00:00:00Z</updated>
     <summary>Integrado tras MyXterm 1.0.1: Escritorio remoto a servidores Windows antiguos, sesiones SSH solo para archivos y reemplazo de certificados cambiados.</summary>
-    <content type="html">&lt;p&gt;Tres días después de &lt;a href=&quot;https://myxterm.org/es/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, la lista de la próxima versión ha crecido. Buena parte es obra de @bolausson. Nada de esto está aún en una versión publicada: la 1.0.1 sigue siendo la más reciente, y la última compilación preliminar, del 28 de diciembre, es anterior a estos cambios.&lt;/p&gt;
+    <content type="html">&lt;p&gt;Tres días después de &lt;a href=&quot;https://myxterm.org/es/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, la lista de la próxima versión ha crecido. Buena parte es obra de @bolausson. Nada de esto está aún en una versión publicada: la 1.0.1 sigue siendo la más reciente.&lt;/p&gt;
 &lt;h2 id=&quot;novedades&quot;&gt;Novedades&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Sesiones SSH que solo abren archivos&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). Algunas cuentas pueden transferir archivos, pero no reciben terminal. MyXterm pedía primero un terminal y la sesión terminaba con un error. Ahora «Abrir como: Solo archivos», en el editor de sesiones, abre directamente los dos paneles de archivos. Si un servidor cierra el terminal enseguida, la pestaña ofrece abrir los archivos.&lt;/li&gt;

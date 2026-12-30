@@ -4,10 +4,10 @@ slug: rdp-old-windows-files-only-ssh
 publish: 2026-12-30
 kind: announcement
 summary: Integrado depois do MyXterm 1.0.1: Área de Trabalho Remota em servidores Windows antigos, sessões SSH só para arquivos e troca de certificado.
-source: a622c86232ef
+source: e842af670b5c
 ---
 
-Três dias depois do [MyXterm 1.0.1](/news/myxterm-1-0-1), a lista da próxima versão cresceu. Boa parte foi escrita por @bolausson. Nada disso está ainda em uma versão publicada: a 1.0.1 continua sendo a mais recente, e a última compilação de prévia, de 28 de dezembro, é anterior a estas mudanças.
+Três dias depois do [MyXterm 1.0.1](/news/myxterm-1-0-1), a lista da próxima versão cresceu. Boa parte foi escrita por @bolausson. Nada disso está ainda em uma versão publicada: a 1.0.1 continua sendo a mais recente.
 
 ## Adicionado
 

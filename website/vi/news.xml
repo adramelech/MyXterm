@@ -15,7 +15,7 @@
     <published>2026-12-30T00:00:00Z</published>
     <updated>2026-12-30T00:00:00Z</updated>
     <summary>Đã hợp nhất sau MyXterm 1.0.1: Remote Desktop tới máy chủ Windows cũ, phiên SSH chỉ mở tệp và thay chứng chỉ đã đổi.</summary>
-    <content type="html">&lt;p&gt;Ba ngày sau &lt;a href=&quot;https://myxterm.org/vi/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, danh sách cho phiên bản tiếp theo đã dài hơn. Nhiều mục do @bolausson viết. Chưa có mục nào nằm trong bản phát hành: 1.0.1 vẫn là bản mới nhất, và bản dựng xem trước gần nhất, ngày 28 tháng 12, cũ hơn những thay đổi này.&lt;/p&gt;
+    <content type="html">&lt;p&gt;Ba ngày sau &lt;a href=&quot;https://myxterm.org/vi/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, danh sách cho phiên bản tiếp theo đã dài hơn. Nhiều mục do @bolausson viết. Chưa có mục nào nằm trong bản phát hành: 1.0.1 vẫn là bản mới nhất.&lt;/p&gt;
 &lt;h2 id=&quot;đã-thêm&quot;&gt;Đã thêm&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Phiên SSH chỉ mở tệp&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). Một số tài khoản được truyền tệp nhưng không có terminal. Trước đây MyXterm yêu cầu terminal trước, nên phiên kết thúc với lỗi. Giờ hãy chọn cách mở “Files only” (chỉ tệp) trong trình sửa phiên, và hai khung tệp sẽ mở ngay. Khi máy chủ đóng terminal lập tức, tab sẽ đề nghị mở tệp.&lt;/li&gt;

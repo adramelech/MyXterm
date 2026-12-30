@@ -15,7 +15,7 @@
     <published>2026-12-30T00:00:00Z</published>
     <updated>2026-12-30T00:00:00Z</updated>
     <summary>Fertig nach MyXterm 1.0.1: Remotedesktop zu alten Windows-Servern, SSH-Sitzungen nur für Dateien und das Ersetzen eines geänderten Zertifikats.</summary>
-    <content type="html">&lt;p&gt;Drei Tage nach &lt;a href=&quot;https://myxterm.org/de/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; ist die Liste für die nächste Version gewachsen. Vieles davon hat @bolausson geschrieben. In einer veröffentlichten Version steckt noch nichts: 1.0.1 ist weiterhin die neueste, und der letzte Vorschau-Build vom 28. Dezember ist älter als diese Änderungen.&lt;/p&gt;
+    <content type="html">&lt;p&gt;Drei Tage nach &lt;a href=&quot;https://myxterm.org/de/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; ist die Liste für die nächste Version gewachsen. Vieles davon hat @bolausson geschrieben. In einer veröffentlichten Version steckt noch nichts: 1.0.1 ist weiterhin die neueste.&lt;/p&gt;
 &lt;h2 id=&quot;neu&quot;&gt;Neu&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;SSH-Sitzungen, die nur Dateien öffnen&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). Manche Konten dürfen Dateien übertragen, bekommen aber kein Terminal. MyXterm verlangte zuerst ein Terminal, und die Sitzung endete mit einem Fehler. Jetzt öffnet „Öffnen als: Nur Dateien“ im Sitzungseditor direkt die beiden Dateifenster. Schließt ein Server das Terminal sofort, bietet der Tab an, die Dateien zu öffnen.&lt;/li&gt;

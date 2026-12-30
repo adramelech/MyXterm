@@ -2,7 +2,7 @@
 
 > MyXterm 1.0 is the stable release, complete for daily work. It opens SSH, SFTP, FTP, S3, RDP, VNC, Telnet and serial sessions as tabs in one window, on macOS, Windows and Linux. It has tunnels, containers, tmux, a host monitor, snippets, passwords in the keychain of your system and an MCP server for AI agents. It is free under Apache-2.0, with no paid edition and no account, and imports your sessions from MobaXterm, PuTTY, SecureCRT and other programs.
 
-Status (as of 2026-12-27): stable release 1.0.1, 27 December 2026. v1.0.1 is the current stable release, published on 27 December 2026. [Release notes](https://myxterm.org/docs/changelog) · Apache-2.0 · [★ 303 on GitHub](https://github.com/adramelech/MyXterm/stargazers) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2026-12-30): stable release 1.0.1, 27 December 2026. v1.0.1 is the current stable release, published on 27 December 2026. [Release notes](https://myxterm.org/docs/changelog) · Apache-2.0 · [★ 303 on GitHub](https://github.com/adramelech/MyXterm/stargazers) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 ## Facts
 
@@ -30,7 +30,7 @@ MyXterm is an alternative to these programs on macOS, Windows and Linux. Each li
 
 ## Install
 
-- macOS, Homebrew: `brew install --cask adramelech/tap/myxterm`
+- macOS, Homebrew: `brew install --cask myxterm`
 - Windows, Microsoft Store: https://apps.microsoft.com/detail/9P17PJMVCL8P
 - Windows, Scoop: `scoop bucket add myxterm https://github.com/adramelech/scoop-bucket && scoop install myxterm/myxterm`
 - Windows, Chocolatey: `choco install myxterm`

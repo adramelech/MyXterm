@@ -15,7 +15,7 @@
     <published>2026-12-30T00:00:00Z</published>
     <updated>2026-12-30T00:00:00Z</updated>
     <summary>Intégré après MyXterm 1.0.1 : Bureau à distance vers d’anciens serveurs Windows, sessions SSH pour les fichiers seuls, remplacement d’un certificat.</summary>
-    <content type="html">&lt;p&gt;Trois jours après &lt;a href=&quot;https://myxterm.org/fr/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, la liste de la prochaine version s’est allongée. Une bonne partie est l’œuvre de @bolausson. Rien n’est encore dans une version publiée : la 1.0.1 reste la plus récente, et la dernière préversion, du 28 décembre, est antérieure à ces changements.&lt;/p&gt;
+    <content type="html">&lt;p&gt;Trois jours après &lt;a href=&quot;https://myxterm.org/fr/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, la liste de la prochaine version s’est allongée. Une bonne partie est l’œuvre de @bolausson. Rien n’est encore dans une version publiée : la 1.0.1 reste la plus récente.&lt;/p&gt;
 &lt;h2 id=&quot;ajouté&quot;&gt;Ajouté&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Des sessions SSH qui n’ouvrent que les fichiers&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). Certains comptes peuvent transférer des fichiers mais n’ont pas de terminal. MyXterm demandait d’abord un terminal, et la session se terminait par une erreur. Désormais, « Ouvrir comme : Fichiers seulement » dans l’éditeur de session ouvre directement les deux panneaux de fichiers. Quand un serveur ferme aussitôt le terminal, l’onglet propose d’ouvrir les fichiers.&lt;/li&gt;

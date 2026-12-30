@@ -15,7 +15,7 @@
     <published>2026-12-30T00:00:00Z</published>
     <updated>2026-12-30T00:00:00Z</updated>
     <summary>מוזג אחרי MyXterm 1.0.1: שולחן עבודה מרוחק לשרתי Windows ישנים, התחברויות SSH שפותחות רק קבצים, והחלפת אישור שהשתנה.</summary>
-    <content type="html">&lt;p&gt;שלושה ימים אחרי &lt;a href=&quot;https://myxterm.org/he/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, הרשימה לגרסה הבאה התארכה. חלק גדול ממנה נכתב בידי @bolausson. שום דבר מזה עדיין לא בגרסה שפורסמה: 1.0.1 היא עדיין החדשה ביותר, וגרסת התצוגה המקדימה האחרונה, מ־28 בדצמבר, קודמת לשינויים האלה.&lt;/p&gt;
+    <content type="html">&lt;p&gt;שלושה ימים אחרי &lt;a href=&quot;https://myxterm.org/he/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt;, הרשימה לגרסה הבאה התארכה. חלק גדול ממנה נכתב בידי @bolausson. שום דבר מזה עדיין לא בגרסה שפורסמה: 1.0.1 היא עדיין החדשה ביותר.&lt;/p&gt;
 &lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;התחברויות SSH שפותחות רק קבצים&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). יש חשבונות שמותר להם להעביר קבצים אבל אין להם מסוף. MyXterm ביקשה קודם מסוף, וההתחברות הסתיימה בשגיאה. עכשיו “Open as: Files only” בעורך ההתחברות פותח ישר את שתי חלוניות הקבצים. כששרת סוגר את המסוף מיד, הלשונית מציעה “Open files”.&lt;/li&gt;

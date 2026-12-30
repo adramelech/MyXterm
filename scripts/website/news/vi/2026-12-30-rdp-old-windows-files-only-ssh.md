@@ -4,10 +4,10 @@ slug: rdp-old-windows-files-only-ssh
 publish: 2026-12-30
 kind: announcement
 summary: Đã hợp nhất sau MyXterm 1.0.1: Remote Desktop tới máy chủ Windows cũ, phiên SSH chỉ mở tệp và thay chứng chỉ đã đổi.
-source: a622c86232ef
+source: e842af670b5c
 ---
 
-Ba ngày sau [MyXterm 1.0.1](/news/myxterm-1-0-1), danh sách cho phiên bản tiếp theo đã dài hơn. Nhiều mục do @bolausson viết. Chưa có mục nào nằm trong bản phát hành: 1.0.1 vẫn là bản mới nhất, và bản dựng xem trước gần nhất, ngày 28 tháng 12, cũ hơn những thay đổi này.
+Ba ngày sau [MyXterm 1.0.1](/news/myxterm-1-0-1), danh sách cho phiên bản tiếp theo đã dài hơn. Nhiều mục do @bolausson viết. Chưa có mục nào nằm trong bản phát hành: 1.0.1 vẫn là bản mới nhất.
 
 ## Đã thêm
 

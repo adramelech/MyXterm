@@ -3,20 +3,23 @@
 //! [`select_text`] draws a text as a plain string child does. Texts with the same `region` belong together, in the order
 //! of `at`: a drag goes on from one into the next. A double click takes a word (also a host, a path or a fingerprint), a
 //! third click the whole text. Ctrl+C (macOS: Command+C) copies the selection and ends it, so the next Ctrl+C is the
-//! terminal's again; so does any other key or a click elsewhere end it.
+//! terminal's again; so does any other key or a click elsewhere end it. The right button opens a menu with Copy.
 //!
 //! With Settings > Terminal > "Copy on select" on, a selection made with the mouse is copied when the button is let go, as
 //! in the terminal, and stays marked.
 //!
 //! It never takes the keyboard: that stays where it was, in the terminal or on a button.
 
-use crate::theme::{c, color};
+use crate::theme::{self, c, color, size};
+use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Bounds, ClipboardItem, CursorStyle, Element, ElementId, EntityId, FocusHandle, Global,
-    GlobalElementId, Hitbox, HitboxBehavior, InspectorElementId, KeyDownEvent, LayoutId,
-    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString,
-    StyledText, Subscription, TextLayout, Window, WindowId, fill, point, px,
+    AnyElement, App, Bounds, ClipboardItem, CursorStyle, Element, ElementId, EntityId, FocusHandle,
+    Global, GlobalElementId, Hitbox, HitboxBehavior, InspectorElementId, InteractiveElement,
+    IntoElement, KeyDownEvent, LayoutId, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    ParentElement, Pixels, Point, SharedString, StatefulInteractiveElement, Styled, StyledText,
+    Subscription, TextLayout, Window, WindowId, div, fill, point, px,
 };
+use myxterm_l10n::tr;
 use std::collections::{BTreeMap, HashMap};
 use std::rc::{Rc, Weak};
 use std::time::{Duration, Instant};
@@ -107,6 +110,13 @@ impl Selection {
 /// In the key context of a PROD pane's terminal, while its program runs.
 pub const PROD_TERMINAL: &str = "ProdTerminal"; // l10n: not-ui key context name
 
+/// The right-click menu: for which texts, where, and the row that Enter takes.
+struct Menu {
+    region: Region,
+    at: Point<Pixels>,
+    row: usize,
+}
+
 /// How far beside a text (left and right, above and below) a drag can begin: nobody starts exactly on the first letter.
 const NEAR: (f32, f32) = (24.0, 4.0);
 
@@ -117,6 +127,7 @@ const REPEAT: Duration = Duration::from_millis(1200);
 struct State {
     blocks: Blocks,
     selection: Option<Selection>,
+    menu: Option<Menu>,
     /// When Ctrl+C last copied or was held on after that. The repeats of a key that is held too long don't go to the
     /// terminal, where they would interrupt a program.
     copied: Option<Instant>,
@@ -165,6 +176,14 @@ impl State {
     fn all_text(&self, region: &Region) -> String {
         let texts = self.on_screen(region).into_iter();
         joined(texts.map(|(_, b)| (b.layout.bounds(), b.text.to_string())))
+    }
+
+    /// The rows of the menu for `region`.
+    fn rows(&self, region: &Region) -> Vec<Row> {
+        match self.selected_text(region.0) {
+            Some(_) => vec![Row::Copy, Row::CopyAll],
+            None => vec![Row::CopyAll],
+        }
     }
 
     /// What is selected in `window` and still on screen.
@@ -237,7 +256,7 @@ pub fn init(cx: &mut App) {
     cx.default_global::<State>().keys = Some(keys);
 }
 
-/// What a key does to the selection of this window. True if it was for that alone.
+/// What a key does to the menu and the selection of this window. True if it was for them alone.
 fn key(k: &gpui::Keystroke, window: &mut Window, cx: &mut App) -> bool {
     if matches!(
         k.key.as_str(),
@@ -253,6 +272,36 @@ fn key(k: &gpui::Keystroke, window: &mut Window, cx: &mut App) -> bool {
         state.copied = Some(Instant::now());
         return true;
     }
+    let gone = |m: &mut Menu| state_gone(&state.blocks, &m.region);
+    state.menu.take_if(gone);
+    let open = state.menu.as_ref().map(|m| (m.region.clone(), m.row));
+    if let Some((region, row)) = open.filter(|(r, _)| r.0 == id) {
+        // The open menu has the keyboard, as every menu.
+        let rows = state.rows(&region);
+        let step = match k.key.as_str() {
+            "down" | "tab" => 1,
+            "up" => rows.len() - 1,
+            "enter" | "space" => {
+                run_row(rows[row.min(rows.len() - 1)], window, cx);
+                return true;
+            }
+            "escape" => {
+                close_menu(window, cx);
+                return true;
+            }
+            _ if copy => {
+                run_row(rows[0], window, cx);
+                cx.default_global::<State>().copied = Some(Instant::now());
+                return true;
+            }
+            _ => return true,
+        };
+        if let Some(m) = &mut state.menu {
+            m.row = (row + step) % rows.len();
+        }
+        window.refresh();
+        return true;
+    }
     if !state.selection.as_ref().is_some_and(|s| s.region.0 == id) {
         return false;
     }
@@ -264,9 +313,44 @@ fn key(k: &gpui::Keystroke, window: &mut Window, cx: &mut App) -> bool {
     copied
 }
 
+/// Whether nothing of `region` is on screen any more.
+fn state_gone(blocks: &Blocks, region: &Region) -> bool {
+    let mut texts = blocks.get(region).into_iter().flatten();
+    !texts.any(|(_, b)| b.strong_count() > 0)
+}
+
 /// A key was let go: for the root of each window.
 pub fn key_up(cx: &mut App) {
     cx.default_global::<State>().copied = None;
+}
+
+/// A row of the right-click menu.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Row {
+    Copy,
+    CopyAll,
+}
+
+fn close_menu(window: &mut Window, cx: &mut App) {
+    cx.default_global::<State>().menu = None;
+    window.refresh();
+}
+
+fn run_row(row: Row, window: &mut Window, cx: &mut App) {
+    let state = cx.default_global::<State>();
+    let region = state.menu.as_ref().map(|m| m.region.clone());
+    match (row, region) {
+        (Row::Copy, _) => {
+            copy_selection(window, cx);
+            cx.default_global::<State>().selection = None;
+        }
+        (Row::CopyAll, Some(region)) => {
+            let text = state.all_text(&region);
+            cx.write_to_clipboard(ClipboardItem::new_string(text));
+        }
+        (Row::CopyAll, None) => {}
+    }
+    close_menu(window, cx);
 }
 
 /// Ctrl+C, also with Shift as in a terminal (macOS: Command+C).
@@ -319,11 +403,13 @@ pub fn box_key(
     true
 }
 
-/// Whether something in `region` is selected: a notification stays that long.
+/// Whether something in `region` is selected or its menu is open: a notification stays that long.
 pub fn in_use(region: &str, cx: &App) -> bool {
     cx.try_global::<State>().is_some_and(|s| {
         let sel = s.selection.as_ref().map(|s| &s.region);
-        sel.is_some_and(|r| r.2 == region && !s.on_screen(r).is_empty())
+        let menu = s.menu.as_ref().map(|m| &m.region);
+        let mut both = sel.into_iter().chain(menu);
+        both.any(|r| r.2 == region && !s.on_screen(r).is_empty())
     })
 }
 
@@ -334,6 +420,67 @@ pub fn root(focus: Option<&FocusHandle>, window: &Window, cx: &mut App) {
         let roots = &mut cx.default_global::<State>().roots;
         roots.insert(id, focus.clone());
     }
+}
+
+/// The open right-click menu of this window, to be drawn above everything.
+pub fn menu_box(window: &Window, cx: &mut App) -> Option<AnyElement> {
+    let id = window.window_handle().window_id();
+    let state = cx.default_global::<State>();
+    let menu = state.menu.as_ref().filter(|m| m.region.0 == id)?;
+    let (region, at, chosen) = (menu.region.clone(), menu.at, menu.row);
+    if state.on_screen(&region).is_empty() {
+        state.menu = None;
+        return None;
+    }
+    let rows = state.rows(&region).into_iter().enumerate().map(|(i, row)| {
+        let (id, label) = match row {
+            Row::Copy => ("st-copy", tr!(ctx = "text field menu", "Copy")),
+            Row::CopyAll => ("st-copy-all", tr!(ctx = "text menu", "Copy all")),
+        };
+        div()
+            .id(id)
+            .debug_selector(move || id.into())
+            .role(gpui::Role::MenuItem)
+            .aria_label(label)
+            .aria_selected(i == chosen)
+            .h(px(28.0))
+            .px_2()
+            .flex()
+            .items_center()
+            .rounded(px(size::R_MD))
+            .cursor_pointer()
+            .when(i == chosen, |d| d.bg(c(color::HOVER)))
+            .hover(|s| s.bg(c(color::HOVER)))
+            .on_click(move |_, window, cx| run_row(row, window, cx))
+            .child(label)
+    });
+    let rows = div()
+        .id("select-text-menu")
+        .role(gpui::Role::Menu)
+        .occlude()
+        .min_w(px(160.0))
+        .p_1()
+        .bg(c(color::RAISED))
+        .border_1()
+        .border_color(c(color::BORDER))
+        .rounded(px(size::R_LG))
+        .shadow(theme::elevation(2))
+        .font_family(theme::UI_FONT)
+        .text_size(px(size::UI_TEXT))
+        .text_color(c(color::TEXT))
+        .on_mouse_down_out(|ev, window, cx| {
+            // A press elsewhere ends the selection as it does without the menu: the next Ctrl+C is the terminal's.
+            if ev.button == MouseButton::Left {
+                cx.default_global::<State>().selection = None;
+            }
+            close_menu(window, cx);
+        })
+        .children(rows);
+    let menu = gpui::anchored()
+        .position(at)
+        .snap_to_window_with_margin(px(8.0))
+        .child(rows);
+    Some(gpui::deferred(menu).with_priority(4).into_any_element())
 }
 
 /// The word around byte `at`: everything up to white space, without quotes, brackets and the sentence's punctuation
@@ -364,6 +511,7 @@ pub struct SelectText {
     at: usize,
     text: SharedString,
     styled: StyledText,
+    link: bool,
 }
 
 /// A text that can be selected and copied. `region` names the box it is in, `at` its place among the box's texts.
@@ -379,10 +527,44 @@ pub fn select_text(
         at,
         styled: StyledText::new(text.clone()),
         text,
+        link: false,
     }
 }
 
+/// [`select_text`] for the texts of a page: their order is the order of the calls in the source. In a loop or in a
+/// function that draws many of them, `region` or `at` has to tell them apart: use [`select_text`] there.
+///
+/// A function that draws one of them can be `#[track_caller]` itself: then the place where it is called counts.
+#[track_caller]
+pub fn page_text(region: impl Into<SharedString>, text: impl Into<SharedString>) -> SelectText {
+    select_text(region, in_source(std::panic::Location::caller()), text)
+}
+
+/// A number that rises with the place in the source, with room for 10,000 texts at each. A label and its value can stand
+/// on one line there.
+fn in_source(place: &std::panic::Location) -> usize {
+    (place.line() as usize * 1_000 + place.column().min(999) as usize) * 10_000
+}
+
+/// [`page_text`] for a row of a list, rows counted from 0: behind the page's other texts, row by row, and in a row in the
+/// order of the calls. One list per region; a text below the list takes the number of rows as its row.
+#[track_caller]
+pub fn list_text(
+    region: impl Into<SharedString>,
+    row: usize,
+    text: impl Into<SharedString>,
+) -> SelectText {
+    let at = in_source(std::panic::Location::caller());
+    select_text(region, (row + 1) * 1_000_000_000_000 + at, text)
+}
+
 impl SelectText {
+    /// The text of a link: the pointer stays the link's. Its click asks [`in_use`] first: a drag isn't a click.
+    pub fn link(mut self) -> Self {
+        self.link = true;
+        self
+    }
+
     /// The part of this text that is selected.
     fn marked(&self, region: &Region, cx: &mut App) -> Option<(usize, usize)> {
         let sel = cx.default_global::<State>().selection.as_ref()?;
@@ -443,6 +625,7 @@ impl SelectText {
                 state.copied = None;
                 // A press ends the selection, wherever it is; one on a text then begins the next.
                 if ev.button == MouseButton::Left
+                    && state.menu.is_none()
                     && state.selection.as_ref().is_some_and(|s| s.region.0 == r.0)
                 {
                     state.selection = None;
@@ -465,21 +648,30 @@ impl SelectText {
                 }
                 return;
             }
-            if ev.button != MouseButton::Left {
-                return;
+            match ev.button {
+                MouseButton::Left => {
+                    let i = b.whole(b.gap_at(ev.position));
+                    let (from, to) = match ev.click_count {
+                        0 | 1 => (i, i),
+                        2 => word(&b.text, b.whole(b.index_at(ev.position))),
+                        _ => (0, b.text.len()),
+                    };
+                    state.selection = Some(Selection {
+                        region: r.clone(),
+                        from: (at, from),
+                        to: (at, to),
+                        dragging: ev.click_count < 2,
+                    });
+                }
+                MouseButton::Right => {
+                    state.menu = Some(Menu {
+                        region: r.clone(),
+                        at: ev.position,
+                        row: 0,
+                    });
+                }
+                _ => return,
             }
-            let i = b.whole(b.gap_at(ev.position));
-            let (from, to) = match ev.click_count {
-                0 | 1 => (i, i),
-                2 => word(&b.text, b.whole(b.index_at(ev.position))),
-                _ => (0, b.text.len()),
-            };
-            state.selection = Some(Selection {
-                region: r.clone(),
-                from: (at, from),
-                to: (at, to),
-                dragging: ev.click_count < 2,
-            });
             // The keyboard stays where it is, unless something under the pointer takes it: the window's root would,
             // and then the terminal had lost it.
             let root = state.roots.get(&r.0).cloned();
@@ -613,7 +805,9 @@ impl Element for SelectText {
         if let Some(marked) = self.marked(&region, cx) {
             self.paint_mark(marked, window);
         }
-        window.set_cursor_style(CursorStyle::IBeam, &hitbox.0);
+        if !self.link {
+            window.set_cursor_style(CursorStyle::IBeam, &hitbox.0);
+        }
         self.watch_mouse(region, hitbox.clone(), block, window);
         self.styled
             .paint(None, inspector, bounds, state, &mut (), window, cx);
@@ -638,11 +832,44 @@ pub(crate) fn select_for_test(what: &str, window: &Window, cx: &mut App) {
     });
 }
 
+/// For the tests of the pages.
+#[cfg(test)]
+pub(crate) mod testing {
+    use super::*;
+    use gpui::{Modifiers, VisualTestContext};
+
+    /// Marks all of the text `what`, which is on screen, with the mouse and copies it with the keys. What is in the
+    /// clipboard then.
+    pub(crate) fn mark_and_copy(what: &str, cx: &mut VisualTestContext) -> String {
+        cx.run_until_parked();
+        let (area, line) = cx.update(|_, cx| {
+            let regions = cx.default_global::<State>().blocks.values();
+            let block = regions
+                .flat_map(BTreeMap::values)
+                .filter_map(Weak::upgrade)
+                .find(|b| b.text == what)
+                .unwrap_or_else(|| panic!("no text to select: {what}"));
+            (block.layout.bounds(), block.layout.line_height())
+        });
+        let from = area.origin + point(px(0.5), line / 2.0);
+        let to = area.bottom_right() - point(px(0.5), line / 2.0);
+        let none = Modifiers::none();
+        cx.write_to_clipboard(ClipboardItem::new_string(String::new()));
+        cx.simulate_mouse_move(from, None, none);
+        cx.simulate_mouse_down(from, MouseButton::Left, none);
+        cx.simulate_mouse_move(to, MouseButton::Left, none);
+        cx.simulate_mouse_up(to, MouseButton::Left, none);
+        cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-shift-c"));
+        cx.update(|_, cx| key_up(cx));
+        let item = cx.read_from_clipboard();
+        item.and_then(|i| i.text()).unwrap_or_default()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::prelude::*;
-    use gpui::{Context, Modifiers, Render, TestAppContext, VisualTestContext, div, size};
+    use gpui::{Context, Modifiers, Render, TestAppContext, VisualTestContext, size};
 
     #[test]
     fn cells_of_a_row_stay_on_one_line() {
@@ -677,6 +904,16 @@ mod tests {
         assert_eq!(word("\u{e4}\u{f6}\u{fc}", 1), (0, 6));
     }
 
+    #[test]
+    fn a_lists_texts_come_row_by_row_after_the_pages() {
+        let row = |i| {
+            let name = list_text("r", i, "name");
+            [name.at, list_text("r", i, "note").at]
+        };
+        let all = [&[page_text("r", "title").at], &row(0)[..], &row(1)[..]].concat();
+        assert!(all.is_sorted_by(|a, b| a < b), "{all:?}");
+    }
+
     struct Box {
         focus: FocusHandle,
         texts: Vec<&'static str>,
@@ -704,6 +941,7 @@ mod tests {
                         .debug_selector(move || line.clone())
                         .child(select_text("box", i, *t))
                 }))
+                .children(menu_box(window, cx))
                 .capture_key_up(|_, _, cx| key_up(cx))
         }
     }
@@ -819,8 +1057,8 @@ mod tests {
     }
 
     #[gpui::test]
-    fn a_double_click_and_the_keys_of_a_box(cx: &mut TestAppContext) {
-        let (_, cx) = open(cx);
+    fn double_click_menu_and_the_keys_of_a_box(cx: &mut TestAppContext) {
+        let (view, cx) = open(cx);
         // Nothing selected: the whole message.
         cx.simulate_keystrokes(COPY);
         assert_eq!(clipboard(cx), TEXTS.join("\n"));
@@ -848,6 +1086,48 @@ mod tests {
         cx.run_until_parked();
         cx.simulate_keystrokes(COPY);
         assert_eq!(clipboard(cx), "host-07");
+        // The menu: nothing is selected, so it has one row.
+        let press = |at: Point<Pixels>, button, cx: &mut VisualTestContext| {
+            cx.simulate_mouse_move(at, None, Modifiers::none());
+            cx.simulate_mouse_down(at, button, Modifiers::none());
+            cx.simulate_mouse_up(at, button, Modifiers::none());
+            cx.run_until_parked();
+        };
+        press(at, MouseButton::Right, cx);
+        assert!(cx.debug_bounds("st-copy").is_none());
+        let all = cx.debug_bounds("st-copy-all").expect("menu").center();
+        press(all, MouseButton::Left, cx);
+        assert_eq!(clipboard(cx), TEXTS.join("\n"));
+        assert!(cx.debug_bounds("st-copy-all").is_none(), "closed");
+        // With a selection it copies that, and Escape closes it alone.
+        let (from, to) = (edge(1, false, cx), edge(1, true, cx));
+        drag(from, to, cx);
+        press(from, MouseButton::Right, cx);
+        let copy = cx.debug_bounds("st-copy").expect("menu").center();
+        press(copy, MouseButton::Left, cx);
+        assert_eq!(clipboard(cx), TEXTS[1]);
+        press(from, MouseButton::Right, cx);
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("st-copy-all").is_none());
+        // A press beside the menu closes it and ends the selection: the next Ctrl+C copies nothing.
+        drag(from, to, cx);
+        press(from, MouseButton::Right, cx);
+        assert!(cx.debug_bounds("st-copy").is_some());
+        press(point(px(700.0), px(500.0)), MouseButton::Left, cx);
+        assert!(cx.debug_bounds("st-copy-all").is_none(), "closed");
+        cx.update(|window, cx| {
+            let id = window.window_handle().window_id();
+            assert_eq!(cx.default_global::<State>().selected_text(id), None);
+        });
+        // The open menu has the keys: none reaches what has the keyboard. Enter takes the row.
+        view.update(cx, |v, _| v.keys.clear());
+        press(from, MouseButton::Right, cx);
+        cx.simulate_keystrokes("x down down enter");
+        cx.run_until_parked();
+        assert_eq!(clipboard(cx), TEXTS.join("\n"));
+        assert!(cx.debug_bounds("st-copy-all").is_none());
+        assert_eq!(view.read_with(cx, |v, _| v.keys.len()), 0);
     }
 
     /// A text that got shorter while it was selected is copied as it is now, and the key isn't the terminal's.

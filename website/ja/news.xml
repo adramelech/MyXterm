@@ -15,7 +15,7 @@
     <published>2026-12-30T00:00:00Z</published>
     <updated>2026-12-30T00:00:00Z</updated>
     <summary>MyXterm 1.0.1 の後に取り込んだ変更: 古い Windows サーバーへのリモートデスクトップ、ファイルだけを開く SSH セッション、変わった証明書の置き換え。</summary>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; の公開から 3 日、次のバージョンの変更が増えました。その多くは @bolausson さんが書いたものです。まだどのリリースにも含まれていません。最新版は引き続き 1.0.1 で、12 月 28 日の最後のプレビュービルドも、これらの変更より前のものです。&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ja/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; の公開から 3 日、次のバージョンの変更が増えました。その多くは @bolausson さんが書いたものです。まだどのリリースにも含まれていません。最新版は引き続き 1.0.1 です。&lt;/p&gt;
 &lt;h2 id=&quot;追加&quot;&gt;追加&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;ファイルだけを開く SSH セッション&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;)。ファイル転送はできても、ターミナルを使えないアカウントがあります。これまで MyXterm は先にターミナルを要求し、セッションはエラーで終わっていました。今後は、セッションの編集画面で開き方を「Files only」(ファイルのみ) にすると、2 画面のファイル表示が直接開きます。サーバーがターミナルをすぐに閉じた場合は、タブからファイルを開けます。&lt;/li&gt;

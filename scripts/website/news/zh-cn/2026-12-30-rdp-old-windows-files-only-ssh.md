@@ -4,10 +4,10 @@ slug: rdp-old-windows-files-only-ssh
 publish: 2026-12-30
 kind: announcement
 summary: MyXterm 1.0.1 之后已合并：用远程桌面连接旧版 Windows 服务器、只打开文件的 SSH 会话，以及替换已变更的证书。
-source: a622c86232ef
+source: e842af670b5c
 ---
 
-[MyXterm 1.0.1](/news/myxterm-1-0-1) 发布三天后，下一个版本的改动清单又变长了，其中很多由 @bolausson 编写。这些改动还没有进入正式版本：目前最新的仍是 1.0.1，而最近一次预览版（12 月 28 日）也早于这些改动。
+[MyXterm 1.0.1](/news/myxterm-1-0-1) 发布三天后，下一个版本的改动清单又变长了，其中很多由 @bolausson 编写。这些改动还没有进入正式版本：目前最新的仍是 1.0.1。
 
 ## 新增
 
