@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script src="/assets/lightbox.js" defer></script>
+  <script src="/assets/video.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://myxterm.org/th/"}, {"@type": "ListItem", "position": 2, "name": "โปรแกรมใช้แทน MobaXterm", "item": "https://myxterm.org/th/mobaxterm-alternative"}]}, {"@type": "WebPage", "name": "A free, open-source MobaXterm alternative for Windows, macOS and Linux", "url": "https://myxterm.org/th/mobaxterm-alternative", "about": {"@id": "https://myxterm.org/th/#app"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics เปิดอยู่ในเบราว์เซอร์นี้", "analytics_off": "คุณเลือกไม่ให้เก็บข้อมูลแล้ว: Google Analytics ปิดอยู่ในเบราว์เซอร์นี้", "analytics_gpc": "เบราว์เซอร์ของคุณส่ง Global Privacy Control จึงปิด Google Analytics ไว้", "analytics_opt_out": "ปฏิเสธการเก็บข้อมูลวิเคราะห์", "analytics_opt_in": "เปิดการเก็บข้อมูลวิเคราะห์อีกครั้ง"}</script>
 </head>
@@ -84,6 +85,7 @@
       <p data-i18n="fact" class="lede">MyXterm เป็นโปรแกรมฟรี โอเพนซอร์ส (Apache-2.0) ประเภทเดียวกับ MobaXterm: เซสชันที่บันทึกไว้ในแถบด้านข้าง เทอร์มินัล SSH แบบแท็บ แผง SFTP ข้างเทอร์มินัล รวมถึง tunnel, RDP, VNC และคอนโซลพอร์ตอนุกรม ทำงานบน macOS, Linux และ Windows ไม่จำกัดจำนวนเซสชันหรือ tunnel และนำเข้าเซสชัน MobaXterm ของคุณพร้อมรหัสผ่านที่บันทึกไว้ด้วยหากคุณเลือก</p>
       <p data-i18n="fact"><data class="plate plate-ok rel-plate" value="v1.0.1">1.0.1</data> <data class="rel" value="v1.0.1">v1.0.1</data> คือรุ่นเสถียรปัจจุบัน บิลด์ macOS ลงนามและผ่าน notarization แล้ว ส่วนบิลด์ Windows และ Linux ยังไม่มีลายเซ็นโค้ด</p>
       <div class="actions"><a class="btn btn-primary" href="/th/download">ดาวน์โหลด MyXterm ฟรี</a> <a class="btn" href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a></div>
+      <p>อยากดูโปรแกรมอื่นด้วยไหม <a href="/th/articles/best-mobaxterm-alternatives">โปรแกรมแทน MobaXterm ที่ดีที่สุด: เทียบ 10 ตัว</a></p>
       <!-- shot:v1-workstation -->
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png" aria-label="ดูหน้าต่าง MyXterm แบบเต็ม"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" fetchpriority="high" alt="MyXterm: แผนผังเซสชันทางซ้าย เทอร์มินัล SSH ตรงกลาง และแผงไฟล์ (SFTP) ทางขวา"></picture></a><figcaption>แผนผังเซสชัน เทอร์มินัล SSH และแผงไฟล์ในหน้าต่างเดียว <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
       <!-- /shot -->
@@ -139,6 +141,9 @@
         <li><strong>ซอร์สโค้ด</strong> ภายใต้ใบอนุญาตที่อนุญาตให้อ่าน แก้ไข และสร้างโปรแกรมได้</li>
       </ul>
       <p><a href="/th/features">ความสามารถทั้งหมดของ MyXterm</a></p>
+      <!-- shot:v1-split-prod-dark -->
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png" aria-label="ดูหน้าต่างเต็ม: เทอร์มินัล 4 บานในแท็บ MyXterm เดียว แต่ละบานมีแถบระบุชื่อโฮสต์ โดยบานหนึ่งมีป้าย PROD"><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="เทอร์มินัล 4 บานในแท็บ MyXterm เดียว แต่ละบานมีแถบระบุชื่อโฮสต์ โดยบานหนึ่งมีป้าย PROD"></picture></a><figcaption>โฮสต์ 4 เครื่องในแท็บเดียว <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <!-- /shot -->
 
       <h2 id="table">เปรียบเทียบทีละฟีเจอร์</h2>
       <p data-i18n="fact" class="small muted">คอลัมน์ MobaXterm: ข้อมูลที่ระบุในหน้าเว็บของ Mobatek เอง แต่ละช่องลิงก์ไปยังแหล่งข้อมูล ตรวจสอบเมื่อ 27 พฤศจิกายน 2026 (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/research/MOBAXTERM_FEATURE_MATRIX.md">บันทึกการค้นคว้า</a>) ข้อมูลอาจเปลี่ยนไปหลังจากนั้น คอลัมน์ MyXterm: รุ่น 1.0.0 วันที่ 27 ธันวาคม 2026 ฟีเจอร์ MyXterm ส่วนใหญ่ผ่านการทดสอบอัตโนมัติ ฟีเจอร์ที่ได้รับการทดลองในแอปที่กำลังทำงานระบุไว้ใน <a href="/th/docs/changelog">บันทึกการออกรุ่น</a> และสถานะของแต่ละฟีเจอร์อยู่ใน <a href="/th/docs/features">สถานะฟีเจอร์ตาม ID</a></p>
@@ -196,10 +201,15 @@
         <li>หากต้องการนำเข้ารหัสผ่านที่บันทึกไว้ด้วย ให้ตอบรับเมื่อ MyXterm เสนอแล้วพิมพ์รหัสผ่านหลักของ MobaXterm รหัสผ่านจะถูกเก็บในพวงกุญแจ (Keychain) ของระบบ ส่วนรหัสผ่านหลักจะไม่ถูกบันทึก</li>
         <li>ทำเครื่องหมายโฮสต์ production ของคุณเป็น PROD เพื่อให้บานหน้าต่างของโฮสต์มีแถบระบุ</li>
       </ol>
+      <!-- shot:v1-import-menu-dark -->
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-import-menu-dark.png" aria-label="ดูหน้าต่างเต็ม: เมนูนำเข้าในหน้าโฮสต์ของ MyXterm: MobaXterm เป็นรายการแรก ตามด้วย PuTTY, SecureCRT, Xshell, WindTerm, ตาราง CSV และโปรแกรมอื่น"><picture><source type="image/webp" srcset="/assets/shots1120/v1-import-menu-dark.webp"><img src="/assets/shots1120/v1-import-menu-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="เมนูนำเข้าในหน้าโฮสต์ของ MyXterm: MobaXterm เป็นรายการแรก ตามด้วย PuTTY, SecureCRT, Xshell, WindTerm, ตาราง CSV และโปรแกรมอื่น"></picture></a><figcaption>การนำเข้าเริ่มที่หน้าโฮสต์ <span class="view-hint">ดูหน้าต่างเต็ม</span></figcaption></figure>
+      <!-- /shot -->
       <p><a href="/th/articles/move-mobaxterm-sessions-to-mac-linux">ขั้นตอนย้ายเซสชัน MobaXterm ไปยัง Mac หรือ Linux</a></p>
 
       <h2 id="why">บน Mac หรือ Linux</h2>
       <p data-i18n="fact">Mobatek พัฒนา MobaXterm สำหรับ Windows ส่วน MyXterm เป็นโปรแกรมเนทีฟบน macOS, Windows และ Linux โดยมีหน้าต่างและแผงแบบเดียวกัน ใช้ <kbd>&#8984;</kbd> บน Mac แทน <kbd>Ctrl+Shift</kbd> บนระบบอื่น ทีมที่มีคอมพิวเตอร์ต่างระบบสามารถใช้โปรแกรมเดียวกันและ <a href="/th/articles/team-folders-shared-ssh-sessions">แชร์เซสชันผ่านโฟลเดอร์</a> โดยไม่แชร์รหัสผ่าน <a href="/th/articles/mobaxterm-for-mac">โปรแกรมใช้แทน MobaXterm บน Mac: เปรียบเทียบทางเลือก</a> พิจารณาโปรแกรมอื่นสำหรับ macOS ด้วย ส่วน <a href="/th/articles/mobaxterm-alternative-windows">โปรแกรมใช้แทน MobaXterm บน Windows</a> เปรียบเทียบบน Windows</p>
+      <div class="video"><a class="video-cover" href="https://www.youtube.com/watch?v=epRMbLj5bOk" data-video="epRMbLj5bOk" rel="noopener"><img src="/assets/video/mobaxterm-for-mac-en.webp" width="1120" height="630" loading="lazy" decoding="async" alt="วิดีโอ: มี MobaXterm สำหรับ Mac ไหม"><span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span><span class="video-time" dir="ltr" data-i18n="skip">0:37</span></a><script type="application/ld+json" data-i18n="skip">{"@context": "https://schema.org", "@type": "VideoObject", "name": "MobaXterm for Mac: does it exist? The free alternative for macOS", "description": "No, there is no MobaXterm for Mac: Mobatek makes it for Windows. MyXterm is a free, open-source program for macOS with the same idea: sessions on the left, terminals in tabs, the files of the server beside them, and RDP, VNC, tunnels and serial in the same window.", "thumbnailUrl": "https://myxterm.org/assets/video/mobaxterm-for-mac-en.webp", "uploadDate": "2026-12-29T06:00:20-08:00", "duration": "PT37S", "embedUrl": "https://www.youtube-nocookie.com/embed/epRMbLj5bOk", "url": "https://www.youtube.com/watch?v=epRMbLj5bOk", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script></div>
+      <p class="small muted">มี MobaXterm สำหรับ Mac ไหม คำตอบใน 37 วินาที เป็นภาษาอังกฤษ</p>
 
       <h2 id="faq">คำถาม</h2>
       <h3>MyXterm จำกัดเซสชันหรือ tunnel เหมือน MobaXterm Home หรือไม่?</h3>
@@ -215,6 +225,7 @@
       <h3>MobaXterm ทำอะไรได้บ้างที่ MyXterm ทำไม่ได้?</h3>
       <p data-i18n="fact">มี X server ที่พัฒนาจนพร้อมใช้งาน แมโครที่บันทึกไว้ ปลั๊กอิน เซิร์ฟเวอร์เครือข่ายในตัว ตัวแก้ไขข้อความ และชุดคำสั่ง Unix ที่รวมมาด้วย <a href="#lacks">รายการทั้งหมดอยู่ด้านบน</a></p>
 
+      <p><a href="/th/articles/best-mobaxterm-alternatives">โปรแกรมแทน MobaXterm ที่ดีที่สุด: เทียบ 10 ตัว</a></p>
       <p data-i18n="fact"><a href="/th/alternatives">เปรียบเทียบอีก 12 โปรแกรม</a> · <a href="/th/alternatives#nyaterm">เปรียบเทียบ NyaTerm กับ MyXterm</a> · โปรแกรม SSH ฟรีสำหรับ <a href="/th/download-macos">Mac</a>, <a href="/th/download-linux">Linux</a> และ <a href="/th/download-windows">Windows</a> · <a href="/th/faq">คำถามทั้งหมด</a></p>
     </div>
   </main>
@@ -263,7 +274,7 @@
       <p>© 2026 Pavel Stegnii และผู้ร่วมพัฒนา MyXterm · อยู่ภายใต้ใบอนุญาต <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · พัฒนาโดย Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm เป็นโครงการอิสระ ไม่เกี่ยวข้องกับ Mobatek หรือ MobaXterm โดย MobaXterm เป็นเครื่องหมายการค้าของ Mobatek เว็บไซต์นี้ใช้ Google Analytics ซึ่งตั้งค่าคุกกี้เพื่อนับจำนวนการเข้าชม (<a href="/th/privacy#analytics">ความเป็นส่วนตัวและการปฏิเสธการเก็บข้อมูล</a>) หน้าดาวน์โหลดและรุ่นเผยแพร่ยังใช้ API สาธารณะของ GitHub เพื่อขอรายการรุ่นเผยแพร่ด้วย</p>
       <p>Apple และ macOS เป็นเครื่องหมายการค้าของ Apple Inc. Windows เป็นเครื่องหมายการค้าของ Microsoft Corporation ส่วน Linux เป็นเครื่องหมายการค้าจดทะเบียนของ Linus Torvalds ไอคอน Apple และ Linux มาจาก <a href="https://simpleicons.org/">Simple Icons</a> (CC0) ส่วนไอคอน Windows เป็นรูปหน้าต่างทั่วไปที่วาดขึ้นสำหรับเว็บไซต์นี้</p>
-      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-27">27/12/2026</time></p>
+      <p class="updated footer-updated">อัปเดตล่าสุด <time datetime="2026-12-30">30/12/2026</time></p>
     </div>
   </footer>
 </body>
