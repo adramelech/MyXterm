@@ -28,7 +28,7 @@ Packages for macOS (Apple silicon and Intel), Windows 10 and 11 (x64) and Linux 
 
 | System | Command |
 |---|---|
-| macOS (Homebrew) | `brew install --cask adramelech/tap/myxterm` |
+| macOS (Homebrew) | `brew install --cask myxterm` |
 | Windows (Scoop) | `scoop bucket add myxterm https://github.com/adramelech/scoop-bucket` then `scoop install myxterm/myxterm` |
 | Windows (Chocolatey) | `choco install myxterm` |
 | Windows (Microsoft Store) | [MyXterm in the Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P) |

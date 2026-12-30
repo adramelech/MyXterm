@@ -3327,11 +3327,11 @@ pages = ["download"]
 src = "Checking GitHub Releases…"
 tgt = "正在查询 GitHub Releases…"
 
-[segments.72a0cf9f23bb]
+[segments.b951e75732b0]
 pages = ["download"]
 fact = true
-src = '''<strong>Homebrew (macOS):</strong> <code>brew install --cask adramelech/tap/myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases only, never from preview builds (<a href="/download-macos#formats">details</a>).'''
-tgt = '''<strong>Homebrew（macOS）：</strong><code>brew install --cask adramelech/tap/myxterm</code>。测试人员可以用 <code>brew install --cask adramelech/tap/myxterm@rc</code> 安装后续版本的候选版本。这些 cask 只由 <code>v*</code> 发布版本生成，绝不来自预览版（<a href="/download-macos#formats">详情</a>）。'''
+src = '''<strong>Homebrew (macOS):</strong> <code>brew install --cask myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases only, never from preview builds (<a href="/download-macos#formats">details</a>).'''
+tgt = '''<strong>Homebrew（macOS）：</strong><code>brew install --cask myxterm</code>。测试人员可以用 <code>brew install --cask adramelech/tap/myxterm@rc</code> 安装后续版本的候选版本。这些 cask 只由 <code>v*</code> 发布版本生成，绝不来自预览版（<a href="/download-macos#formats">详情</a>）。'''
 
 [segments.2f6a2e837148]
 pages = ["download"]
@@ -4322,11 +4322,11 @@ fact = true
 src = "The release workflow builds both for each processor: <code>arm64</code> for Apple silicon, <code>x86_64</code> for Intel. Each package holds only its own architecture, and an installed copy updates itself only with the package for its own architecture."
 tgt = "发布工作流会为每种处理器各构建一份：Apple 芯片用 <code>arm64</code>，Intel 用 <code>x86_64</code>。每个安装包只包含自己的架构，已安装的副本也只会用对应架构的安装包自我更新。"
 
-[segments.799b19e83028]
+[segments.6425bba6d9f7]
 pages = ["download-macos"]
 fact = true
-src = "<strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm</code> installs the newest stable release; update it with <code>brew upgrade --cask myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg. From the first release with an Intel package, the cask installs the package for your Mac's processor."
-tgt = "<strong>Homebrew：</strong><code>brew install --cask adramelech/tap/myxterm</code> 会安装最新的稳定版；用 <code>brew upgrade --cask myxterm</code> 更新。测试人员可以用 <code>brew install --cask adramelech/tap/myxterm@rc</code> 安装后续版本的候选版本。这些 cask 由 GitHub 上的 <code>v*</code> 发布版本生成，绝不来自预览版，因此从第一个带 .dmg 的此类发布版本起才有。从第一个带 Intel 安装包的发布版本起，cask 会安装与你 Mac 的处理器相匹配的安装包。"
+src = "<strong>Homebrew:</strong> <code>brew install --cask myxterm</code> installs the newest stable release; update it with <code>brew upgrade --cask myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg. From the first release with an Intel package, the cask installs the package for your Mac's processor."
+tgt = "<strong>Homebrew：</strong><code>brew install --cask myxterm</code> 会安装最新的稳定版；用 <code>brew upgrade --cask myxterm</code> 更新。测试人员可以用 <code>brew install --cask adramelech/tap/myxterm@rc</code> 安装后续版本的候选版本。这些 cask 由 GitHub 上的 <code>v*</code> 发布版本生成，绝不来自预览版，因此从第一个带 .dmg 的此类发布版本起才有。从第一个带 Intel 安装包的发布版本起，cask 会安装与你 Mac 的处理器相匹配的安装包。"
 
 [segments.2f29814166e0]
 pages = ["download-macos"]
@@ -31239,17 +31239,17 @@ pages = ["articles/is-myxterm-safe-to-install", "articles/myxterm-on-macos"]
 src = "Homebrew"
 tgt = "Homebrew"
 
-[segments.4328ac50e8be]
+[segments.f0be5b58f6f7]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "Many Mac users would rather install with Homebrew. The project's tap has a cask that installs the stable release on Apple silicon Macs:"
-tgt = "许多 Mac 用户更愿意用 Homebrew 安装。项目的 tap 中有一个 cask，可在 Apple 芯片的 Mac 上安装稳定版："
+src = "Many Mac users would rather install with Homebrew. MyXterm is in the official Homebrew cask repository, for Apple silicon and Intel Macs:"
+tgt = "许多 Mac 用户更愿意用 Homebrew 安装。MyXterm 已收录在 Homebrew 官方 cask 仓库中，支持 Apple 芯片和 Intel 芯片的 Mac："
 
-[segments.f86d229280fa]
+[segments.61bffbca2f58]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "Homebrew checks the download against the SHA-256 written in the cask, and macOS still checks the signature and notarization of the app as described above. The cask can lag a little behind the newest release on GitHub; <code>brew info --cask adramelech/tap/myxterm</code> shows the version it installs. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>."
-tgt = "Homebrew 会用 cask 中写明的 SHA-256 校验下载的文件，而 macOS 仍会按上文所述检查应用的签名和公证。cask 可能略微落后于 GitHub 上的最新版本；<code>brew info --cask adramelech/tap/myxterm</code> 会显示它安装的版本。测试人员可以用 <code>brew install --cask adramelech/tap/myxterm@rc</code> 安装后续版本的候选版本。"
+src = "Homebrew checks the download against the SHA-256 written in the cask, and macOS still checks the signature and notarization of the app as described above. The cask can lag a little behind the newest release on GitHub; <code>brew info --cask myxterm</code> shows the version it installs. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>."
+tgt = "Homebrew 会用 cask 中写明的 SHA-256 校验下载的文件，而 macOS 仍会按上文所述检查应用的签名和公证。cask 可能略微落后于 GitHub 上的最新版本；<code>brew info --cask myxterm</code> 会显示它安装的版本。测试人员可以用 <code>brew install --cask adramelech/tap/myxterm@rc</code> 安装后续版本的候选版本。"
 
 [segments.027d229a7b5a]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -31315,11 +31315,11 @@ fact = true
 src = "Can I install MyXterm with Homebrew?"
 tgt = "可以用 Homebrew 安装 MyXterm 吗？"
 
-[segments.8199ca08cd63]
+[segments.9e16316e28b3]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "Yes, on Apple silicon Macs: brew install --cask adramelech/tap/myxterm installs the stable release. The cask can lag a little behind the newest release on GitHub. Testers can install release candidates of later versions with brew install --cask adramelech/tap/myxterm@rc."
-tgt = "可以，在 Apple 芯片的 Mac 上：brew install --cask adramelech/tap/myxterm 会安装稳定版。cask 可能略微落后于 GitHub 上的最新版本。测试人员可以用 brew install --cask adramelech/tap/myxterm@rc 安装后续版本的候选版本。"
+src = "Yes, on Apple silicon and Intel Macs: brew install --cask myxterm installs the stable release. The cask can lag a little behind the newest release on GitHub. Testers can install release candidates of later versions with brew install --cask adramelech/tap/myxterm@rc."
+tgt = "可以，在 Apple 芯片和 Intel 芯片的 Mac 上：brew install --cask myxterm 会安装稳定版。cask 可能略微落后于 GitHub 上的最新版本。测试人员可以用 brew install --cask adramelech/tap/myxterm@rc 安装后续版本的候选版本。"
 
 [segments.c78d47074bf1]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -46204,11 +46204,11 @@ pages = ["articles/myxterm-on-macos"]
 src = "Set up MyXterm on a Mac: install, first session, SSH, Keychain and Homebrew"
 tgt = "在 Mac 上设置 MyXterm：安装、首个会话、SSH、钥匙串和 Homebrew"
 
-[segments.b810ab3cf3f0]
+[segments.888c6215583f]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "<strong>Short answer.</strong> MyXterm is a free, open-source SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the <code>.dmg</code> or with <code>brew install --cask adramelech/tap/myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Updated for version 1.0.0 on 27 December 2026."
-tgt = "<strong>简短回答。</strong>MyXterm 是一款免费开源的 SSH 客户端，带标签页和 SFTP 浏览器，适用于 Apple 芯片或 Intel 的 Mac，两种架构各有单独的安装包。可从 <code>.dmg</code> 安装，也可用 <code>brew install --cask adramelech/tap/myxterm</code> 安装。应用已用 Developer ID 签名并经 Apple 公证，所以 Gatekeeper 只会询问一次是否打开。SSH 默认使用系统的 OpenSSH、<code>~/.ssh/config</code> 和 SSH 代理，密码保存到“登录”钥匙串，快捷键使用 <kbd>⌘</kbd>，远程桌面在标签页中打开。已于2026年12月27日按 1.0.0 版更新。"
+src = "<strong>Short answer.</strong> MyXterm is a free, open-source SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the <code>.dmg</code> or with <code>brew install --cask myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Updated for version 1.0.0 on 27 December 2026."
+tgt = "<strong>简短回答。</strong>MyXterm 是一款免费开源的 SSH 客户端，带标签页和 SFTP 浏览器，适用于 Apple 芯片或 Intel 的 Mac，两种架构各有单独的安装包。可从 <code>.dmg</code> 安装，也可用 <code>brew install --cask myxterm</code> 安装。应用已用 Developer ID 签名并经 Apple 公证，所以 Gatekeeper 只会询问一次是否打开。SSH 默认使用系统的 OpenSSH、<code>~/.ssh/config</code> 和 SSH 代理，密码保存到“登录”钥匙串，快捷键使用 <kbd>⌘</kbd>，远程桌面在标签页中打开。已于2026年12月27日按 1.0.0 版更新。"
 
 [segments.300336ddb630]
 pages = ["articles/myxterm-on-macos"]
@@ -46432,11 +46432,11 @@ fact = true
 src = "Yes. Builds from 3 December 2026 on are signed with a Developer ID and notarized, so macOS only asks once whether to open an app downloaded from the internet."
 tgt = "是的。自 2026年12月3日起的构建已用 Developer ID 签名并经公证，因此 macOS 只会询问一次是否打开从互联网下载的应用。"
 
-[segments.f0efab5961dd]
+[segments.8afa35159f3c]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "Yes: <code>brew install --cask adramelech/tap/myxterm</code>, and <code>brew upgrade --cask myxterm</code> to update."
-tgt = "可以：<code>brew install --cask adramelech/tap/myxterm</code>，更新用 <code>brew upgrade --cask myxterm</code>。"
+src = "Yes: <code>brew install --cask myxterm</code>, and <code>brew upgrade --cask myxterm</code> to update."
+tgt = "可以：<code>brew install --cask myxterm</code>，更新用 <code>brew upgrade --cask myxterm</code>。"
 
 [segments.293a5972487c]
 pages = ["articles/myxterm-on-macos"]
