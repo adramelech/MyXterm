@@ -1595,7 +1595,10 @@ impl KeysView {
                                                         color::TEXT
                                                     },
                                                 ))
-                                                .child(list_text(HOSTS, r, hosts_label(&l.hosts))),
+                                                .child(
+                                                    list_text(HOSTS, r, hosts_label(&l.hosts))
+                                                        .of(self.shown.len()),
+                                                ),
                                         ),
                                 )
                                 .child(
@@ -2317,7 +2320,7 @@ mod tests {
         // Beside the keys, or in the app's own folder (portable, App Store edition).
         let hosts = known_hosts_path().expect("home");
         std::fs::create_dir_all(hosts.parent().expect("folder")).expect("its folder");
-        std::fs::write(hosts, format!("web1.example {key}\n")).expect("hosts");
+        std::fs::write(&hosts, format!("web1.example {key}\n")).expect("hosts");
         cx.update(crate::select_text::init);
         let (view, cx) =
             cx.add_window_view(|_, cx| KeysView::new(std::rc::Rc::new(|_| Vec::new()), cx));
@@ -2330,6 +2333,15 @@ mod tests {
         let line = format!("{}   {}", info.sha256, info.md5);
         assert_eq!(mark_and_copy(&line, cx), line);
         assert_eq!(mark_and_copy("web1.example", cx), "web1.example");
+        // One host is all of them. Of many only those on screen are drawn, and that is said.
+        assert!(!crate::select_text::testing::copy_all("web1.example", cx).1);
+        let many: String = (1..=200)
+            .map(|n| format!("web{n}.example {key}\n"))
+            .collect();
+        std::fs::write(&hosts, many).expect("hosts");
+        view.update(cx, |v, cx| v.reload_hosts(cx));
+        let (lines, left_out) = crate::select_text::testing::copy_all("web1.example", cx);
+        assert!(lines < 200 && left_out, "{lines}");
         // Old unfinished key files that stay are named, also where there is no other key.
         let files = ["a", "b"].map(|n| keys::NotRemoved {
             path: dir.join(format!("{n}.keytmp-0123456789abcdef")),
