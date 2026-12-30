@@ -160,6 +160,12 @@ pub(crate) fn guard(root: gpui::Div) -> gpui::Div {
     .capture_any_mouse_down(|_, _, cx| cx.default_global::<Keys>().released())
 }
 
+/// Ctrl+D, on macOS too: the end of input.
+pub(crate) fn ctrl_d(k: &gpui::Keystroke) -> bool {
+    let m = &k.modifiers;
+    k.key == "d" && m.control && !(m.shift || m.alt || m.platform || m.function)
+}
+
 /// The first press of a chord that asks and whose second press answers, where nobody says whether a key-down is a
 /// repeat: the second counts after something was released, or after a pause no key repeat makes.
 #[derive(Clone, Copy, Debug)]

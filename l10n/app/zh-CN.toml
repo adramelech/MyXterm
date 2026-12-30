@@ -6080,6 +6080,11 @@ src = "Unavailable"
 tgt = "不可用"
 draft = "machine"
 
+[msg.30f1d35ba7c6bd1e]
+src = "Still open: its files were being copied or edited"
+tgt = "仍保持打开：其文件当时正在复制或编辑"
+draft = "machine"
+
 [msg.311f1e7ddc0661d6]
 src_one = "{n} session was published."
 src_other = "{n} sessions were published."
@@ -9995,6 +10000,12 @@ draft = "machine"
 [msg.4f8bb768250d4e9b]
 src = "This restart also installs MyXterm {v}."
 tgt = "这次重启还会安装 MyXterm {v}。"
+draft = "machine"
+
+[msg.4fa9433b1c143190]
+ctx = "setting search words"
+src = "ctrl+d, exit, logout, disconnect, ended, close, tab, shell, powershell"
+tgt = "ctrl+d, exit, logout, 断开连接, 结束, 退出, 注销, 关闭, 标签页, shell, powershell, disconnect, ended, close, tab"
 draft = "machine"
 
 [msg.4fd317e289c107b0]
@@ -18006,6 +18017,11 @@ src = "Requests from this agent on this host appear here."
 tgt = "此代理在此主机上的请求显示在这里。"
 draft = "machine"
 
+[msg.9257f0a4dd6e31b4]
+src = "Close the tab when you end the session"
+tgt = "结束会话时关闭标签页"
+draft = "machine"
+
 [msg.9266bd4a0a525114]
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
@@ -18594,6 +18610,11 @@ draft = "machine"
 [msg.96ce56d9520e7903]
 src = "a port or a program, or empty for all"
 tgt = "端口或程序，留空表示全部"
+draft = "machine"
+
+[msg.96d17e34ddb183ca]
+src = "Ctrl+D, exit or logout in the last shell closes the tab (in a split, the pane). It stays open when the connection is lost, when the session ends without you, and if its files were being copied or edited. Off: the tab stays open with its output."
+tgt = "在最后一个 Shell 中按 Ctrl+D 或输入 exit、logout 会关闭标签页（拆分时关闭窗格）。如果连接中断、会话并非由你结束，或者其文件正在复制或编辑，则保持打开。关：标签页保持打开并保留输出。"
 draft = "machine"
 
 [msg.96d3be5a4c2682b6]

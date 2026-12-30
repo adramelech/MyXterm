@@ -3210,4 +3210,272 @@ pub(super) mod ui_tests {
             assert!(!ws.read_with(cx, |ws, _| ws.pending_quit || ws.pending_pane.is_some()));
         }
     }
+
+    /// SESS-138, discussion #464: a tab whose session the user leaves.
+    mod leaving {
+        use super::*;
+        use myxterm_terminal::end::EndKind::{self, *};
+
+        /// A key goes down, or repeats; `marked`: the platform says that it does (not on X11).
+        fn key_down(key: &'static str, marked: bool, cx: &mut VisualTestContext) {
+            cx.simulate_event(gpui::KeyDownEvent {
+                keystroke: gpui::Keystroke::parse(key).expect("a key"),
+                is_held: marked,
+                prefer_character_input: false,
+            });
+            cx.run_until_parked();
+        }
+
+        fn key_up(key: &'static str, cx: &mut VisualTestContext) {
+            let keystroke = gpui::Keystroke::parse(key).expect("a key");
+            cx.simulate_event(gpui::KeyUpEvent { keystroke });
+            cx.run_until_parked();
+        }
+
+        fn press(key: &'static str, cx: &mut VisualTestContext) {
+            key_down(key, false, cx);
+            key_up(key, cx);
+        }
+
+        /// The tab of `v` comes to the front of the main window, and `v` has the keyboard.
+        fn type_in(ws: &Entity<Workspace>, v: &Entity<TerminalView>, cx: &mut VisualTestContext) {
+            in_main_window(ws, cx, |ws, window, cx| {
+                window.activate_window();
+                let has =
+                    |t: &Tab| matches!(t, Tab::Terminal(t) if t.panes.iter().any(|p| &p.view == v));
+                let ti = ws.tabs.iter().position(has).expect("an open tab");
+                if let Some(Tab::Terminal(t)) = ws.tabs.get_mut(ti) {
+                    t.focused = t.panes.iter().position(|p| &p.view == v).unwrap_or(0);
+                }
+                ws.activate(ti, window, cx);
+                let f = v.read(cx).focus_handle(cx);
+                window.focus(&f, cx);
+            });
+            cx.run_until_parked();
+        }
+
+        /// What the session behind `s` got so far, once its writer thread had time; from now on it counts anew.
+        fn got(s: &Scripted, cx: &mut VisualTestContext) -> String {
+            for _ in 0..15 {
+                cx.run_until_parked();
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            let got = std::mem::take(&mut *s.written.lock().expect("written"));
+            String::from_utf8_lossy(&got).into_owned()
+        }
+
+        /// The session of `v` ends as [`TerminalView::end_for_test`] says.
+        fn end(v: &Entity<TerminalView>, kind: EndKind, reason: &str, cx: &mut VisualTestContext) {
+            v.update(cx, |v, cx| v.end_for_test(kind, reason, cx));
+            cx.run_until_parked();
+        }
+
+        #[test]
+        fn a_tab_closes_when_its_session_is_left_if_the_user_wants_that() {
+            in_profile("workspace::tab_window::ui_tests::leaving::at_once");
+        }
+
+        #[gpui::test]
+        #[ignore = "runs in a throw-away profile, started by a_tab_closes_when_its_session_is_left_if_the_user_wants_that"]
+        fn at_once(cx: &mut TestAppContext) {
+            cx.executor().allow_parking();
+            let (ws, cx) = open(cx, 0);
+            let ctrl_d = |cx: &mut VisualTestContext| press("ctrl-d", cx);
+            let mut closes =
+                |on: bool, kind, reason: &str, leave: &dyn Fn(&mut VisualTestContext)| {
+                    let s = scripted_tab(&ws, cx);
+                    type_in(&ws, &s.view, cx);
+                    // The tab before this one closed long ago.
+                    ws.update(cx, |ws, _| (ws.close_on_exit, ws.rests) = (on, None));
+                    leave(cx);
+                    let sent = got(&s, cx);
+                    let typed = sent.ends_with(['\r', '\u{4}']);
+                    assert_eq!(typed, !sent.is_empty(), "{sent:?}");
+                    end(&s.view, kind, reason, cx);
+                    (typed, !is_open(&ws, &s.view, cx))
+                };
+            let done = "exit code 130";
+            // (something was typed there, the tab closed)
+            let (stays, gone) = ((true, false), (true, true));
+            assert_eq!(
+                closes(false, Exited, done, &ctrl_d),
+                stays,
+                "off by default"
+            );
+            assert_eq!(closes(true, Exited, done, &ctrl_d), gone, "any status");
+            let exit = |cx: &mut VisualTestContext| {
+                cx.simulate_keystrokes("e x i t");
+                press("enter", cx);
+            };
+            assert_eq!(closes(true, Exited, done, &exit), gone, "exit");
+            let line = |cx: &mut VisualTestContext| {
+                cx.simulate_keystrokes("l s");
+                press("enter", cx);
+            };
+            assert_eq!(closes(true, Exited, done, &line), stays, "any other line");
+            let timeout = closes(true, Exited, done, &|_| {});
+            assert_eq!(timeout, (false, false), "the server's idle timeout");
+            for (kind, reason) in [
+                (Exited, "killed by signal 9"),
+                (Exited, "the remote shell was killed by HUP"),
+                (Lost, "connection lost"),
+                (Failed, "failed"),
+                (ByUser, "disconnected"),
+            ] {
+                assert_eq!(closes(true, kind, reason, &ctrl_d), stays, "{reason}");
+            }
+            // The switch is written, and a new start has it on.
+            ws.update(cx, |ws, _| ws.save_settings());
+            assert!(crate::app_settings::load().0.close_tab_on_exit);
+            let next = in_main_window(&ws, cx, |_, window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            });
+            assert!(next.read_with(cx, |ws, _| ws.close_on_exit));
+            drop(next);
+            // Only that pane of a split.
+            let (_, a, b) = split_tab(&ws, cx);
+            type_in(&ws, &a, cx);
+            a.update(cx, |v, _| v.typed_for_test());
+            end(&a, Exited, done, cx);
+            assert!(!is_open(&ws, &a, cx) && is_open(&ws, &b, cx));
+        }
+
+        #[test]
+        fn a_tab_that_is_still_needed_stays_open() {
+            in_profile("workspace::tab_window::ui_tests::leaving::but_needed");
+        }
+
+        /// Its files are copied or edited, an interrupted download waits for Retry, it isn't in front, its window isn't, or the
+        /// last key is long ago: nothing closes by itself.
+        #[gpui::test]
+        #[ignore = "runs in a throw-away profile, started by a_tab_that_is_still_needed_stays_open"]
+        fn but_needed(cx: &mut TestAppContext) {
+            let (ws, cx) = open(cx, 0);
+            ws.update(cx, |ws, _| ws.close_on_exit = true);
+            for why in [
+                "upload",
+                "edited",
+                "interrupted",
+                "cut",
+                "waits",
+                "another tab",
+                "another window",
+                "long ago",
+                "nothing",
+            ] {
+                let (_, v) = quiet_tab(&ws, cx);
+                let files = matches!(why, "upload" | "edited" | "interrupted" | "cut" | "waits");
+                let conn = files.then(|| files_at_work(&ws, &v, cx));
+                let other = quiet_tab(&ws, cx).1;
+                type_in(&ws, if why == "another tab" { &other } else { &v }, cx);
+                if why == "another window" {
+                    cx.deactivate_window();
+                    cx.run_until_parked();
+                }
+                v.update(cx, |v, _| v.typed_for_test());
+                // The built-in engine's link goes before the terminal says that it ended.
+                let gone = myxterm_files::Event::Unavailable {
+                    reason: "the SSH connection ended".into(),
+                };
+                if let Some(conn) = &conn {
+                    conn.update(cx, |c, cx| match why {
+                        "edited" => {
+                            c.transfers = Default::default();
+                            let origin = crate::edit_copy::Origin {
+                                host: c.label.clone(),
+                                server_name: None,
+                            };
+                            c.edits
+                                .start("/etc/a.conf", "a.conf", origin)
+                                .expect("copy");
+                        }
+                        "interrupted" => {
+                            c.transfers.active.clear();
+                            c.interrupted_for_test(40 << 30);
+                            c.transfers.last_end = None;
+                        }
+                        "cut" => c.event_for_test(gone, cx),
+                        "waits" => {
+                            c.transfers.active.clear();
+                            c.in_place.push(crate::file_conn::InPlaceAsk {
+                                id: 1,
+                                name: "a.cfg".into(),
+                                target: "/cfg/a.cfg".into(),
+                                reason: "SCP writes straight onto the file name".into(),
+                                local: "a.cfg".into(),
+                                remote_dir: "/cfg".into(),
+                            });
+                            c.event_for_test(gone, cx);
+                        }
+                        _ => {}
+                    });
+                }
+                if why == "long ago" {
+                    v.update(cx, |v, _| v.long_since_typed_for_test());
+                }
+                end(&v, Exited, "exit code 0", cx);
+                assert_eq!(is_open(&ws, &v, cx), why != "nothing", "{why}");
+                let asks = ws.read_with(cx, |ws, _| {
+                    ws.pending_close.is_some() || ws.edits_guard.is_some()
+                });
+                assert!(!asks, "{why}: nor does it ask");
+                let note = v.read_with(cx, |v, _| v.strip_note_for_test());
+                assert_eq!(note.is_some(), files, "{why}: {note:?}");
+            }
+        }
+
+        #[test]
+        fn a_key_that_closed_a_tab_does_nothing_in_the_next() {
+            in_profile("workspace::tab_window::ui_tests::leaving::twice");
+        }
+
+        /// Ctrl+D ended a session and closed its tab. Its repeats, and another one or Enter right after, are still about that tab.
+        #[gpui::test]
+        #[ignore = "runs in a throw-away profile, started by a_key_that_closed_a_tab_does_nothing_in_the_next"]
+        fn twice(cx: &mut TestAppContext) {
+            cx.executor().allow_parking();
+            let (ws, cx) = open(cx, 1);
+            ws.update(cx, |ws, _| ws.close_on_exit = true);
+            let next = scripted_tab(&ws, cx);
+            let left = scripted_tab(&ws, cx);
+            type_in(&ws, &left.view, cx);
+            key_down("ctrl-d", false, cx);
+            end(&left.view, Exited, "exit code 0", cx);
+            assert!(!is_open(&ws, &left.view, cx), "closed at once");
+            ws.read_with(cx, |ws, _| match &ws.tabs[ws.active_of(MAIN_STRIP)] {
+                Tab::Terminal(t) => assert_eq!(t.pane().view, next.view, "in front now"),
+                _ => panic!("a terminal"),
+            });
+            key_down("ctrl-d", true, cx);
+            key_up("ctrl-d", cx);
+            press("ctrl-d", cx);
+            press("enter", cx);
+            assert_eq!(got(&next, cx), "");
+            press("escape", cx);
+            assert_eq!(got(&next, cx), "\u{1b}", "other keys come through");
+            // Neither does Enter connect the host that is highlighted on the Hosts page.
+            let id = ws.read_with(cx, |ws, _| ws.saved_entries()[0].id.clone());
+            in_main_window(&ws, cx, |ws, window, cx| {
+                ws.activate(0, window, cx);
+                ws.set_cursor(Some(crate::session_tree::Key::Session(id)));
+            });
+            cx.run_until_parked();
+            let tabs = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.tabs.len());
+            let before = tabs(cx);
+            ws.update(cx, |ws, _| ws.rests = Some(std::time::Instant::now()));
+            press("enter", cx);
+            assert_eq!(tabs(cx), before, "nothing was opened");
+            let long_ago = |cx: &mut VisualTestContext| {
+                let ago = std::time::Duration::from_secs(1);
+                ws.update(cx, |ws, _| ws.rests = Some(std::time::Instant::now() - ago));
+            };
+            long_ago(cx);
+            press("enter", cx);
+            assert_eq!(tabs(cx), before + 1, "a while later it does");
+            type_in(&ws, &next.view, cx);
+            long_ago(cx);
+            press("ctrl-d", cx);
+            assert_eq!(got(&next, cx), "\u{4}", "a while later");
+        }
+    }
 }

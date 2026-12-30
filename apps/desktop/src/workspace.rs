@@ -1294,6 +1294,10 @@ pub struct Workspace {
     /// "Confirm closing live sessions" (issue #227), on by default. Off: non-PROD live sessions close without the
     /// close sheet (see [`Self::close_asks`]).
     confirm_close: bool,
+    /// "Close the tab when you end the session" (SESS-138).
+    close_on_exit: bool,
+    /// When a tab closed that way: Ctrl+D and Enter are still for that one ([`Self::rest_keys`]).
+    rests: Option<std::time::Instant>,
     /// A single click on an open session in the sidebar goes to its tab (issue #466).
     click_goes_to_tab: bool,
     /// "Ctrl+C copies the selection" and "Ctrl+V pastes" (TERM-127), app-wide, both off by default.
@@ -1950,6 +1954,8 @@ impl Workspace {
                 settings.alt_digits_switch_tabs
             },
             confirm_close: settings.confirm_close_live,
+            close_on_exit: settings.close_tab_on_exit,
+            rests: None,
             click_goes_to_tab: settings.click_goes_to_tab,
             ctrl_c_copies: {
                 crate::terminal_view::set_ctrl_c_copies(settings.ctrl_c_copies);
@@ -3620,7 +3626,20 @@ impl Workspace {
                     }
                     ws.refresh_members_of(view, cx);
                     ws.queue_event(window, cx);
-                    cx.notify()
+                    cx.notify();
+                    // Only the pane the user is in: an end in the background moves neither tabs nor the keyboard.
+                    if matches!(ev, TerminalEvent::Exited)
+                        && ws.close_on_exit
+                        && view.read(cx).has_keyboard(window)
+                        && let Some(left) = view.read(cx).left_by_user()
+                    {
+                        if ws.files_need(view, left, cx) {
+                            view.clone().update(cx, |v, cx| v.stays_open(cx));
+                        } else {
+                            ws.rests = Some(std::time::Instant::now());
+                            ws.request_close_pane(view.clone(), window, cx);
+                        }
+                    }
                 }
                 // The pane's Files panel subscribes to this itself (ensure_files), but a tmux tab's goes from pane to
                 // pane.
@@ -5289,6 +5308,22 @@ impl Workspace {
                     p.view.update(cx, |v, _| v.set_output_watch(watch));
                 }
             }
+        }
+    }
+
+    /// A tab closed because the user left its session: the rest of a held Ctrl+D or Enter, and an impatient second press,
+    /// are not for what is in front now (another session, or a host in the list that Enter would connect).
+    fn rest_keys(&mut self, ev: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
+        const IMPATIENT: std::time::Duration = std::time::Duration::from_millis(800);
+        let Some(closed) = self.rests else { return };
+        let held = crate::held_key::held(ev, cx);
+        if !held && closed.elapsed() >= IMPATIENT {
+            self.rests = None;
+            return;
+        }
+        let k = &ev.keystroke;
+        if k.key == "enter" || crate::held_key::ctrl_d(k) {
+            cx.stop_propagation();
         }
     }
 
@@ -8480,6 +8515,7 @@ impl Workspace {
             .capture_any_mouse_down(cx.listener(|ws, ev: &MouseDownEvent, window, cx| {
                 ws.drop_second_press(ev, window, cx)
             }))
+            .capture_key_down(cx.listener(Self::rest_keys))
             // Escape cancels a tree drag wherever focus is; nothing changes (R1 §2.2).
             .capture_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                 // Any key press clears a two-step multi-input include, including keys a terminal takes and stops
@@ -11690,6 +11726,7 @@ impl Workspace {
             alt_digits_switch_tabs: self.alt_digit_tabs,
             shift_arrows: self.shift_arrows,
             confirm_close_live: self.confirm_close,
+            close_tab_on_exit: self.close_on_exit,
             click_goes_to_tab: self.click_goes_to_tab,
             ctrl_c_copies: self.ctrl_c_copies,
             ctrl_v_pastes: self.ctrl_v_pastes,

@@ -55,8 +55,8 @@ pub use search::{
     SearchResults, build_pattern,
 };
 pub use stream::{
-    INPUT_QUEUE, NoControl, OwnLine, Port, PortLines, READ_BUFFER, Stream, StreamControl,
-    StreamSpec,
+    CLOSED_BY_REMOTE, INPUT_QUEUE, NoControl, OwnLine, Port, PortLines, READ_BUFFER, Stream,
+    StreamControl, StreamSpec,
 };
 pub use tee::{InputLock, OutputSink};
 pub use times::{LineTimes, RowTime};

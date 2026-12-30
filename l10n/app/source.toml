@@ -6073,6 +6073,11 @@ ctx = "text field menu"
 src = "Unavailable"
 files = ["apps/desktop/src/text_input.rs"]
 
+[msg.30f1d35ba7c6bd1e]
+kind = "plain"
+src = "Still open: its files were being copied or edited"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.311f1e7ddc0661d6]
 kind = "plain"
 src_one = "{n} session was published."
@@ -9990,6 +9995,12 @@ files = ["apps/desktop/src/preview_view.rs"]
 kind = "safety"
 src = "This restart also installs MyXterm {v}."
 files = ["apps/desktop/src/settings_restart.rs"]
+
+[msg.4fa9433b1c143190]
+kind = "plain"
+ctx = "setting search words"
+src = "ctrl+d, exit, logout, disconnect, ended, close, tab, shell, powershell"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.4fd317e289c107b0]
 kind = "plain"
@@ -18008,6 +18019,11 @@ kind = "plain"
 src = "Requests from this agent on this host appear here."
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.9257f0a4dd6e31b4]
+kind = "plain"
+src = "Close the tab when you end the session"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.9266bd4a0a525114]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -18597,6 +18613,11 @@ files = ["apps/desktop/src/keybinds.rs"]
 kind = "plain"
 src = "a port or a program, or empty for all"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.96d17e34ddb183ca]
+kind = "plain"
+src = "Ctrl+D, exit or logout in the last shell closes the tab (in a split, the pane). It stays open when the connection is lost, when the session ends without you, and if its files were being copied or edited. Off: the tab stays open with its output."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.96d3be5a4c2682b6]
 kind = "plain"

@@ -6214,6 +6214,11 @@ src = "Unavailable"
 tgt = "Indisponível"
 draft = "machine"
 
+[msg.30f1d35ba7c6bd1e]
+src = "Still open: its files were being copied or edited"
+tgt = "Ainda aberta: arquivos dela estavam sendo copiados ou editados"
+draft = "machine"
+
 [msg.311f1e7ddc0661d6]
 src_one = "{n} session was published."
 src_other = "{n} sessions were published."
@@ -10201,6 +10206,12 @@ draft = "machine"
 [msg.4f8bb768250d4e9b]
 src = "This restart also installs MyXterm {v}."
 tgt = "Este reinício também instala o MyXterm {v}."
+draft = "machine"
+
+[msg.4fa9433b1c143190]
+ctx = "setting search words"
+src = "ctrl+d, exit, logout, disconnect, ended, close, tab, shell, powershell"
+tgt = "ctrl+d, exit, logout, desconectar, encerrada, sair, fechar, aba, shell, powershell, disconnect, ended, close, tab"
 draft = "machine"
 
 [msg.4fd317e289c107b0]
@@ -18366,6 +18377,11 @@ src = "Requests from this agent on this host appear here."
 tgt = "As solicitações deste agente neste host aparecem aqui."
 draft = "machine"
 
+[msg.9257f0a4dd6e31b4]
+src = "Close the tab when you end the session"
+tgt = "Fechar a aba quando você encerrar a sessão"
+draft = "machine"
+
 [msg.9266bd4a0a525114]
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
@@ -18964,6 +18980,11 @@ draft = "machine"
 [msg.96ce56d9520e7903]
 src = "a port or a program, or empty for all"
 tgt = "uma porta ou um programa; vazio para todos"
+draft = "machine"
+
+[msg.96d17e34ddb183ca]
+src = "Ctrl+D, exit or logout in the last shell closes the tab (in a split, the pane). It stays open when the connection is lost, when the session ends without you, and if its files were being copied or edited. Off: the tab stays open with its output."
+tgt = "Ctrl+D, exit ou logout no último shell fecha a aba (em uma divisão, o painel). Ela continua aberta se a conexão cair, se a sessão terminar sem você e se arquivos dela estavam sendo copiados ou editados. Desativado: a aba continua aberta com a sua saída."
 draft = "machine"
 
 [msg.96d3be5a4c2682b6]
