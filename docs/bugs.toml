@@ -7092,3 +7092,14 @@ status = "fixed"
 # Root cause: the SECURITY extension refuses limited programs the cut buffers on the root window (ChangeProperty) and
 # the bell (Bell) with BadAccess, and Xlib ends a program at an error it doesn't handle.
 notes = "xterm closed when text was marked, Xfce's terminal at a paste with nothing to paste. The server now drops both requests without an error (patches 25-no-cut-buffers and 26-quiet-bell): limited programs still can't ring or write to the shared buffers. X server build number 2. Hand test on Windows 11 with the new build (2026-12-28): marking, pasting, the bell, xclock and zenity all leave the programs running."
+
+[[bug]]
+id = "BUG-324"
+title = "MobaXterm import leaves out SSH bookmarks with user@host in the host field"
+source = "GitHub issue #538, 2026-12-29"
+report_date = "2026-12-29"
+affected_version = "up to 1.0.1"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+notes = "check_host refused every host with '@' before the user name was looked at. A login in the host field now becomes the user name when that field is empty, <default> or the same; another user or several '@' leave the bookmark out with the reason. Test: a_login_in_the_host_field_becomes_the_user."
