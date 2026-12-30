@@ -14,6 +14,8 @@ cmd-shift-] NextTab
 cmd-shift-[ PrevTab
 ctrl-tab NextTab
 ctrl-shift-tab PrevTab
+shift-right NextTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
+shift-left PrevTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
 cmd-k OpenPalette
 cmd-o OpenPalette
 cmd-c Copy
@@ -88,6 +90,8 @@ ctrl-pagedown NextTab
 ctrl-pageup PrevTab
 ctrl-tab NextTab
 ctrl-shift-tab PrevTab
+shift-right NextTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
+shift-left PrevTab ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode
 ctrl-shift-k OpenPalette
 ctrl-shift-o OpenPalette
 ctrl-shift-c Copy

@@ -24,6 +24,12 @@ const CONTROLS: &str = "Workspace && !Terminal && !TextInput && !SecureInput && 
 /// binding Tab runs before every key handler and moved the focus out of the card.
 pub(crate) const CARD_KEYS: &str = "CardKeys"; // l10n: not-ui key context
 
+/// The root's key context while "Shift+arrow keys switch tabs and scroll" is on.
+pub(crate) const SHIFT_ARROWS: &str = "ShiftArrows"; // l10n: not-ui key context
+/// Where the keys work then: never in a field, also not in one that does nothing with them, nor in the session list,
+/// where they move long names. A web page may have a field anywhere, and in copy mode every key is copy mode's.
+const SHIFT_ARROW_KEYS: &str = "ShiftArrows && !TextInput && !SecureInput && !FindBar && !SessionTree && !WebTab && !copy_mode"; // l10n: not-ui key context
+
 /// Keeps a command's chords out of some places. Not a [`Command::place`]: the command still counts as working
 /// everywhere, so nothing else gets its chord.
 #[derive(Clone, Copy)]
@@ -452,6 +458,17 @@ pub(crate) fn bindings_of(map: &Keymap, mac: bool) -> Vec<KeyBinding> {
         "shift-tab",
         FocusPrevControl,
         Some(CONTROLS),
+    ));
+    // Settings > "Shift+arrow keys switch tabs and scroll": beside the tab commands' own chords, whatever those are.
+    b.push(KeyBinding::new(
+        "shift-right",
+        NextTab,
+        Some(SHIFT_ARROW_KEYS),
+    ));
+    b.push(KeyBinding::new(
+        "shift-left",
+        PrevTab,
+        Some(SHIFT_ARROW_KEYS),
     ));
     if !mac {
         // Issue #201: with "Ctrl+PgUp / Ctrl+PgDn switch tabs" off, a terminal's context carries the flag and these

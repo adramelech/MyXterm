@@ -8399,6 +8399,11 @@ src = "Drag to resize · double-click for the default height"
 tgt = "Arrastre para cambiar la altura · doble clic para la altura predeterminada"
 draft = "machine"
 
+[msg.42d511d9bb88783f]
+src = "Shift+arrow keys switch tabs and scroll"
+tgt = "Shift+teclas de flecha cambian de pestaña y desplazan el terminal"
+draft = "machine"
+
 [msg.42d66aa02e45b39a]
 ctx = "transfers"
 src = "Show"
@@ -14161,6 +14166,11 @@ draft = "machine"
 [msg.7095b18c7afeff4a]
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
 tgt = "Se pide a su sistema que se apague; quienes trabajan en ella pierden la conexión."
+draft = "machine"
+
+[msg.70a031c700ccb921]
+src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
+tgt = "Como en Xshell: Shift+Izquierda y Shift+Derecha van a la pestaña anterior y a la siguiente; Shift+Arriba y Shift+Abajo desplazan el terminal una línea. Desactivado, las teclas van al programa del terminal (vim, mc, tmux). En los campos de texto siempre seleccionan texto."
 draft = "machine"
 
 [msg.70a044a4414ce900]
@@ -29047,6 +29057,12 @@ draft = "machine"
 ctx = "network tools"
 src = "Choose…"
 tgt = "Elegir…"
+draft = "machine"
+
+[msg.e4b216a16dbfb489]
+ctx = "setting search words"
+src = "arrow keys, cursor keys, tabs, next tab, previous tab, scroll, line, xshell, shortcut, keyboard"
+tgt = "teclas de flecha, teclas de cursor, pestañas, pestaña siguiente, pestaña anterior, desplazar, línea, xshell, atajo, teclado, arrow keys, shortcut, keyboard"
 draft = "machine"
 
 [msg.e4b96adaa6fa7ca2]

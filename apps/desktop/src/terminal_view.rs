@@ -284,7 +284,15 @@ fn offset_for_thumb_top(history: usize, top: f32, track: f32, thumb_h: f32) -> u
     ((1.0 - frac) * history as f32).round() as usize
 }
 
-/// Shift+PgUp / Shift+PgDn (issue #175): how many lines to scroll the view (positive = back into history), or `None`
+/// "Shift+arrow keys switch tabs and scroll", app-wide, off by default.
+static SHIFT_ARROWS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) fn set_shift_arrows(on: bool) {
+    SHIFT_ARROWS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Shift+PgUp / Shift+PgDn (issue #175), and Shift+Up / Shift+Down by a line if that is chosen (SESS-126): how many
+/// lines to scroll the view (positive = back into history), or `None`
 /// when the key is not one of them and goes on as usual. Only on the primary screen: on the alternate screen (vim,
 /// less, htop) the keys go to the program. Shift+Home / Shift+End are left alone (PSReadLine selects with them).
 fn scroll_key(key: &str, mods: Mods, platform: bool, alt_screen: bool, rows: u16) -> Option<i32> {
@@ -295,6 +303,9 @@ fn scroll_key(key: &str, mods: Mods, platform: bool, alt_screen: bool, rows: u16
     match key {
         "pageup" => Some(page),
         "pagedown" => Some(-page),
+        "up" | "down" if SHIFT_ARROWS.load(std::sync::atomic::Ordering::Relaxed) => {
+            Some(if key == "up" { 1 } else { -1 })
+        }
         _ => None,
     }
 }
@@ -7535,6 +7546,7 @@ impl Render for TerminalView {
                             alt_digit_tabs(),
                             snapshot.sideways.is_some(),
                             suggest_view::mode() != myxterm_suggest::Mode::Off,
+                            snapshot.copy_mode,
                         );
                         if self.link.prod() && !self.exited {
                             kc.add(crate::select_text::PROD_TERMINAL);
@@ -8292,13 +8304,14 @@ fn alt_digit_tabs() -> bool {
 }
 
 /// The terminal's key context: `Terminal`, plus [`CTRL_PAGE_TO_PROGRAM`] and [`ALT_DIGITS_TO_PROGRAM`] while those tab
-/// keys are turned off, [`long_lines::CONTEXT`] while the view can move sideways, and [`suggest_view::FLAG`] while
-/// command suggestions are on.
+/// keys are turned off, [`long_lines::CONTEXT`] while the view can move sideways, [`suggest_view::FLAG`] while
+/// command suggestions are on, and `copy_mode`.
 fn terminal_key_context(
     ctrl_page_tabs: bool,
     alt_digit_tabs: bool,
     long_lines: bool,
     suggestions: bool,
+    copy_mode: bool,
 ) -> gpui::KeyContext {
     let mut kc = gpui::KeyContext::default();
     kc.add("Terminal"); // l10n: not-ui key context name
@@ -8313,6 +8326,9 @@ fn terminal_key_context(
     }
     if suggestions {
         kc.add(suggest_view::FLAG);
+    }
+    if copy_mode {
+        kc.add("copy_mode"); // l10n: not-ui key context name
     }
     kc
 }
@@ -12101,6 +12117,18 @@ mod scrollbar_tests {
             shift: true,
             ..Default::default()
         };
+        // Shift+Up / Shift+Down: a line, if chosen, and never on the alternate screen.
+        for (on, up, down) in [
+            (false, None, None),
+            (true, Some(1), Some(-1)),
+            (false, None, None),
+        ] {
+            set_shift_arrows(on);
+            assert_eq!(scroll_key("up", shift, false, false, 30), up);
+            assert_eq!(scroll_key("down", shift, false, false, 30), down);
+            assert_eq!(scroll_key("up", shift, false, true, 30), None);
+            assert_eq!(scroll_key("up", Mods::default(), false, false, 30), None);
+        }
         assert_eq!(scroll_key("pageup", shift, false, false, 30), Some(30));
         assert_eq!(scroll_key("pagedown", shift, false, false, 30), Some(-30));
         assert_eq!(
@@ -13812,12 +13840,14 @@ mod ctrl_page_tests {
 
     #[test]
     fn the_flag_joins_the_terminal_context_only_when_turned_off() {
-        let on = terminal_key_context(true, true, false, false);
-        let off = terminal_key_context(false, true, false, false);
+        let on = terminal_key_context(true, true, false, false, false);
+        let off = terminal_key_context(false, true, false, false, false);
         assert!(on.contains("Terminal") && !on.contains(CTRL_PAGE_TO_PROGRAM));
         assert!(off.contains("Terminal") && off.contains(CTRL_PAGE_TO_PROGRAM));
         assert!(!off.contains(ALT_DIGITS_TO_PROGRAM));
-        assert!(terminal_key_context(true, false, false, false).contains(ALT_DIGITS_TO_PROGRAM));
+        assert!(
+            terminal_key_context(true, false, false, false, false).contains(ALT_DIGITS_TO_PROGRAM)
+        );
     }
 }
 
