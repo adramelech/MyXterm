@@ -205,6 +205,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("files-narrower", "a-files-narrower", [], [], NarrowFiles),
         def!("transfers-taller", "a-transfers-taller", [], [], TallerTransfers),
         def!("transfers-shorter", "a-transfers-shorter", [], [], ShorterTransfers),
+        def!("transfers-fold", "a-transfers-fold", [], [], FoldTransfers),
         def!("commands-panel", "a-history-panel", [], [], ToggleHistoryPanel),
         def!("files-automatically", "a-files-auto", [], [], ToggleFilesAuto),
         def!("edit-file", "a-files-edit", [], [], EditInLocalEditor),

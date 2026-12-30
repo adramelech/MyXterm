@@ -13,6 +13,7 @@ use crate::nettools_view::{NettoolsEvent, NettoolsView};
 use crate::run_on_view::RunOnView;
 use crate::select_text::page_text;
 use crate::session_editor::{EditorEvent, SessionEditor};
+use crate::session_icons::Glyph;
 use crate::splits::Splits;
 use crate::terminal_view::{Identity, Launch, PaneAction, TerminalEvent, TerminalView};
 use crate::text_input::TextInput;
@@ -1206,8 +1207,8 @@ pub struct Workspace {
     monitor_bar: bool,
     /// The Files panel's width, set by the user (side_handle.rs).
     files_width: Option<f32>,
-    /// The heights of the transfers, as [`crate::transfers_pane`] keeps them.
-    transfers_heights: crate::transfers_pane::Heights,
+    /// The heights and folds of the transfers, as [`crate::transfers_pane`] keeps them.
+    transfers: [crate::transfers_pane::Kept; 2],
     /// The handle of the session list or of a Files panel is being dragged: terminals keep their grid size until it ends.
     side_drag: Option<side_handle::SideDrag>,
     arrows_at: side_handle::ArrowsAt,
@@ -1670,11 +1671,18 @@ impl Workspace {
             let note = import.not_imported_summary();
             (import.entries, note)
         };
-        let transfers_heights = [
-            settings.transfers_height.map(f32::from),
-            settings.commander_transfers_height.map(f32::from),
+        let rows = |height: Option<u16>, folded| crate::transfers_pane::Kept {
+            height: height.map(f32::from),
+            folded,
+        };
+        let transfers = [
+            rows(settings.transfers_height, settings.transfers_folded),
+            rows(
+                settings.commander_transfers_height,
+                settings.commander_transfers_folded,
+            ),
         ];
-        crate::transfers_pane::keep_all(transfers_heights, cx);
+        crate::transfers_pane::keep_all(transfers, cx);
         let mut ws = Workspace {
             tabs: strips::Tabs::new(),
             editor: None,
@@ -1851,7 +1859,7 @@ impl Workspace {
                 cx,
             ),
             files_width: settings.files_width.map(f32::from),
-            transfers_heights,
+            transfers,
             side_drag: None,
             arrows_at: Default::default(),
             panel_closed: Vec::new(),
@@ -1989,7 +1997,7 @@ impl Workspace {
         });
         ws._subs.push(sub);
         let sub = crate::transfers_pane::on_change(cx, |ws, cx| {
-            ws.transfers_heights = crate::transfers_pane::all(cx);
+            ws.transfers = crate::transfers_pane::all(cx);
             ws.save_settings();
             // Every Files panel and Commander has them.
             cx.refresh_windows();
@@ -8949,10 +8957,13 @@ impl Workspace {
                 ws.step_files(-sidebar_size::STEP, window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &TallerTransfers, window, cx| {
-                ws.step_transfers(crate::transfers_pane::STEP, window, cx)
+                ws.change_transfers(Some(crate::transfers_pane::STEP), window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &ShorterTransfers, window, cx| {
-                ws.step_transfers(-crate::transfers_pane::STEP, window, cx)
+                ws.change_transfers(Some(-crate::transfers_pane::STEP), window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &FoldTransfers, window, cx| {
+                ws.change_transfers(None, window, cx)
             }))
             .on_action(Self::unasked(
                 cx,
@@ -9475,7 +9486,7 @@ pub(crate) fn hop_chain_in(label: &str, jump: Option<&str>, host_col: u32) -> gp
 }
 
 /// [`hop_chain_in`] with its texts, numbered from 0, drawn by `piece`.
-fn hop_chain_of(
+pub(crate) fn hop_chain_of(
     label: &str,
     jump: Option<&str>,
     host_col: u32,
@@ -10105,13 +10116,8 @@ impl Workspace {
         let light = theme::theme() == theme::Theme::Light;
         let entry = e.clone();
         let edge = card_edge(e.environment.as_deref());
-        let (own_icon, own_mark) = match e.look.session_icon() {
-            Some(i) => (
-                Some(crate::session_icons::session_asset(i)),
-                crate::session_icons::protocol_mark(e.kind),
-            ),
-            None => (None, None),
-        };
+        let own_icon = crate::session_icons::chosen_glyph(e);
+        let own_mark = own_icon.and_then(|_| crate::session_icons::protocol_mark(e.kind));
         focusable(div().id(("host-card", key)))
             .debug_selector(move || format!("host-card-{key}"))
             .w(px(width))
@@ -10201,7 +10207,7 @@ impl Workspace {
                             .gap_2()
                             // Issue #343 (B-S14): a session with its own icon shows it, and keeps its protocol.
                             .when_some(own_icon, |d, glyph| {
-                                d.child(icon(glyph, 16.0, color::TEXT_TERTIARY))
+                                d.child(glyph.draw(16.0, color::TEXT_TERTIARY))
                             })
                             .child(
                                 div()
@@ -11047,7 +11053,7 @@ impl Workspace {
                             .overflow_hidden()
                             // Every list row has its glyph (R1 §3.3: a column with holes reads as missing data): the
                             // session's own icon, with its protocol kept beside the name (issue #343, B-M1, B-S14).
-                            .child(icon(glyph, 16.0, color::TEXT_TERTIARY))
+                            .child(glyph.draw(16.0, color::TEXT_TERTIARY))
                             .child(
                                 div()
                                     .min_w_0()
@@ -11642,7 +11648,7 @@ impl Workspace {
     }
 
     fn save_settings(&mut self) {
-        let [dock, commander] = self.transfers_heights;
+        let [dock, commander] = self.transfers;
         // Line times (TERM-123) are in the zone of the session logs' time stamps.
         crate::line_times::set_utc(
             self.log_settings.timestamps == crate::app_settings::LogStamps::Utc,
@@ -11657,8 +11663,10 @@ impl Workspace {
             sidebar_hidden: !self.sidebar_open,
             sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
             files_width: self.files_width.map(|w| w.round() as u16),
-            transfers_height: dock.map(|h| h.round() as u16),
-            commander_transfers_height: commander.map(|h| h.round() as u16),
+            transfers_height: dock.height.map(|h| h.round() as u16),
+            transfers_folded: dock.folded,
+            commander_transfers_height: commander.height.map(|h| h.round() as u16),
+            commander_transfers_folded: commander.folded,
             sidebar_right: self.sidebar_right,
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
@@ -11843,7 +11851,9 @@ impl Workspace {
                 Some(command_bar::files_needs_ssh())
             }
             "a-ssh-config" => settings_page::Policy::current().lock_of("show_ssh_config"),
-            "a-transfers-taller" | "a-transfers-shorter" => self.transfers_blocked(s, cx),
+            "a-transfers-taller" | "a-transfers-shorter" | "a-transfers-fold" => {
+                self.transfers_blocked(s, cx)
+            }
             "a-term-scheme" => term_settings::scheme_locked(),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),
@@ -14226,12 +14236,12 @@ impl Workspace {
             // icon · label · "open" · plate · detail (mono, right) · shortcut keycaps
             let mut keys: &'static str = "";
             let mut open = false;
-            let (icon_name, label, detail, env): (&'static str, String, String, Option<String>) =
+            let (icon_name, label, detail, env): (Glyph, String, String, Option<String>) =
                 match item {
                     PaletteItem::Command(i) => {
                         let c = &cmds[*i];
                         keys = c.shortcut;
-                        (c.icon, c.label.to_string(), String::new(), None)
+                        (c.icon.into(), c.label.to_string(), String::new(), None)
                     }
                     PaletteItem::Host(id) => match self.entry_by_id(id) {
                         Some(e) => {
@@ -14258,19 +14268,29 @@ impl Workspace {
                                 }
                                 _ => String::new(),
                             };
-                            (t.icon(cx), self.tab_title(t, cx), host, self.tab_env(t, cx))
+                            (
+                                t.icon(cx).into(),
+                                self.tab_title(t, cx),
+                                host,
+                                self.tab_env(t, cx),
+                            )
                         }
                         None => continue,
                     },
                     PaletteItem::Setting(i) => match settings_page::SETTINGS.get(*i) {
                         Some(d) => {
                             let section = settings_page::section_title(d.section);
-                            ("gear", d.label.t().into_owned(), section.to_owned(), None)
+                            (
+                                "gear".into(),
+                                d.label.t().into_owned(),
+                                section.to_owned(),
+                                None,
+                            )
                         }
                         None => continue,
                     },
                     PaletteItem::Connect(t) => (
-                        "bolt",
+                        "bolt".into(),
                         tr!("Connect to {target}", target = t),
                         String::new(),
                         None,
@@ -14279,7 +14299,7 @@ impl Workspace {
                         match self.palette_snippets().iter().find(|s| s.id == *id) {
                             Some(s) => {
                                 let first = s.text.lines().next().unwrap_or_default();
-                                ("terminal", s.name.clone(), first.to_owned(), None)
+                                ("terminal".into(), s.name.clone(), first.to_owned(), None)
                             }
                             None => continue,
                         }
@@ -14289,7 +14309,7 @@ impl Workspace {
                         match self
                             .palette_workspace_row(id, matches!(item, PaletteItem::Template(_)))
                         {
-                            Some(r) => r,
+                            Some((icon, label, detail, env)) => (icon.into(), label, detail, env),
                             None => continue,
                         }
                     }
@@ -14332,8 +14352,7 @@ impl Workspace {
                             ws.run_palette_item(item, m.shift, m.secondary(cx), window, cx);
                         }
                     }))
-                    .child(icon(
-                        icon_name,
+                    .child(icon_name.draw(
                         16.0,
                         if on {
                             color::TEXT_SECONDARY

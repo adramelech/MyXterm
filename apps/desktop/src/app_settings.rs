@@ -352,9 +352,14 @@ pub struct Settings {
     /// up to a limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transfers_height: Option<u16>,
+    /// They are folded to their title row.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub transfers_folded: bool,
     /// The same for the Commander.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub commander_transfers_height: Option<u16>,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub commander_transfers_folded: bool,
     /// The saved workspace that opens at start, instead of the last session's tabs (discussion #464). Its id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_workspace: Option<String>,
@@ -884,7 +889,9 @@ impl Default for Settings {
             sidebar_width: None,
             files_width: None,
             transfers_height: None,
+            transfers_folded: false,
             commander_transfers_height: None,
+            commander_transfers_folded: false,
             start_workspace: None,
             history_panel: false,
             history_panel_height: None,

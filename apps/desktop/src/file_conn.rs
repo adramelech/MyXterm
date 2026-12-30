@@ -213,6 +213,8 @@ pub(crate) struct Finished {
     /// It arrived, and some of its files are others by now where they came from: those, as far as they can be asked
     /// for again.
     pub changed: Option<Vec<(String, Again)>>,
+    /// A folder of which something is missing that was to arrive: not only links and answers that left files out.
+    pub lost: bool,
 }
 
 impl Finished {
@@ -522,6 +524,10 @@ impl TransferModel {
                     return self.end(*id, Outcome::Failed(why));
                 }
                 let ended = self.end(*id, Outcome::Folder(at.clone(), line, summary.complete()));
+                if let Some(f) = self.history.iter_mut().find(|f| f.id == *id) {
+                    f.lost = summary.failed + summary.unknown + summary.names_skipped > 0
+                        || summary.stopped.is_some();
+                }
                 if summary.changed > 0 {
                     let again = |f: &ChangedFile| {
                         let again = if *upload {
@@ -685,6 +691,7 @@ impl TransferModel {
             again: t.again.clone(),
             open: None,
             changed: None,
+            lost: false,
         });
         self.history.truncate(HISTORY_CAP);
         let last_into_dir = !self
@@ -751,6 +758,7 @@ impl TransferModel {
             again: None,
             open: None,
             changed: None,
+            lost: false,
         });
         self.history.truncate(HISTORY_CAP);
     }
@@ -778,6 +786,7 @@ impl TransferModel {
                 again: t.again,
                 open: open.then(|| why.to_string()),
                 changed: None,
+                lost: false,
             });
         }
         // The next connection starts with nothing held.

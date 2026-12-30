@@ -116,6 +116,11 @@ src = "This session"
 tgt = "此会话"
 draft = "machine"
 
+[msg.01101cd6522f6eaf]
+src = "Can't use this picture as an icon: {why}."
+tgt = "无法将此图片用作图标：{why}。"
+draft = "machine"
+
 [msg.0118db173bbc0d97]
 src = "Transfers are verified with SHA-256 (click for size + date only)"
 tgt = "传输使用 SHA-256 校验（点击后仅校验大小和日期）"
@@ -390,6 +395,11 @@ draft = "machine"
 [msg.03312d372b6ac663]
 src = "End this tmux pane?"
 tgt = "结束此 tmux 窗格？"
+draft = "machine"
+
+[msg.03354ecaffa9fa3f]
+src = "it is more than 8192 pixels wide or high"
+tgt = "宽度或高度超过 8192 像素"
 draft = "machine"
 
 [msg.03361efebd205c06]
@@ -2243,6 +2253,11 @@ src_other = "{n} sign in in the terminal: check each before Start"
 tgt_other = "{n} 个在终端中登录：按“开始”前请逐个检查"
 draft = "machine"
 
+[msg.12ede7d653ba867a]
+src = "there are 1000 icons already"
+tgt = "已有 1000 个图标"
+draft = "machine"
+
 [msg.12efe91df8e49328]
 src = "Timestamps"
 tgt = "时间戳"
@@ -3491,6 +3506,11 @@ draft = "machine"
 [msg.1cc829c80e22c36f]
 src = "gtk-launch isn't installed, so the default text editor can't be started: set {setting}"
 tgt = "未安装 gtk-launch，因此无法启动默认文本编辑器：请设置 {setting}"
+draft = "machine"
+
+[msg.1cd602fb1936542e]
+src = "Unfold the transfers"
+tgt = "展开传输"
 draft = "machine"
 
 [msg.1cde677b9f717096]
@@ -7375,6 +7395,13 @@ src = "Save tunnel"
 tgt = "保存隧道"
 draft = "machine"
 
+[msg.3c6555f3a809a379]
+ctx = "transfers header"
+src_one = "{n} QUESTION"
+src_other = "{n} QUESTIONS"
+tgt_other = "{n} 个问题"
+draft = "machine"
+
 [msg.3c6af0e29c505334]
 src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to “{via}”, then unencrypted to {address}; the session after it is readable on that network."
 tgt = "通过 SSH 隧道到“{via}”只发送密码的弱（DES）证明，随后未加密地发送到 {address}；之后的会话在该网络上是可读的。"
@@ -7605,6 +7632,11 @@ draft = "machine"
 [msg.3e285d73e4b69abd]
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
 tgt = "用于存放已编辑副本的文件夹是一个链接；MyXterm 不会跟随它（请删除该链接后重试）"
+draft = "machine"
+
+[msg.3e56f26dd096b5df]
+src = "it uses a pattern or a filter, which an icon can't have"
+tgt = "它使用了图案或滤镜，图标不支持这些"
 draft = "machine"
 
 [msg.3e600c377276dd0d]
@@ -8935,6 +8967,11 @@ draft = "machine"
 [msg.47ddcae32aa4acb1]
 src = "This host has no file channel, so nothing was uploaded: {why}"
 tgt = "此主机没有文件通道，因此没有上传任何文件：{why}"
+draft = "machine"
+
+[msg.47e49ed70eb245a6]
+src = "it has to be a PNG, JPG, ICO, BMP or SVG file"
+tgt = "必须是 PNG、JPG、ICO、BMP 或 SVG 文件"
 draft = "machine"
 
 [msg.47fa3d6c84aa4f79]
@@ -11782,6 +11819,11 @@ src = "Reconnect"
 tgt = "重新连接"
 draft = "machine"
 
+[msg.5edf18ee231b069d]
+src = "Use as icon"
+tgt = "用作图标"
+draft = "machine"
+
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "批准此命令，并在以下时间内无需卡片即可再次运行同一命令："
@@ -11841,6 +11883,11 @@ draft = "machine"
 [msg.5f88a2d79dc68ea4]
 src = "Not exported: {e}."
 tgt = "未导出：{e}。"
+draft = "machine"
+
+[msg.5f8d9f1f94bdaefd]
+src = "Fold the transfers"
+tgt = "折叠传输"
 draft = "machine"
 
 [msg.5fa12b9e9cdcd8a2]
@@ -12352,6 +12399,11 @@ draft = "machine"
 [msg.6366039b9e7e80c0]
 src = "is inside a folder"
 tgt = "位于文件夹内"
+draft = "machine"
+
+[msg.636c597287a879fc]
+src = "an SVG file can have 1 MB at most"
+tgt = "SVG 文件最大为 1 MB"
 draft = "machine"
 
 [msg.6377fc0241ebf898]
@@ -12871,6 +12923,12 @@ draft = "machine"
 [msg.67c66af7a13c0b9e]
 src = "Apply to the rest (A); on PROD each overwrite is still asked"
 tgt = "应用于其余项（A）；在 PROD 上每次覆盖仍会询问"
+draft = "machine"
+
+[msg.67cddd422350d21c]
+ctx = "transfers header"
+src = "{n} CHANGED"
+tgt = "{n} 个有改动"
 draft = "machine"
 
 [msg.67e7926075555bc6]
@@ -17085,6 +17143,11 @@ src = "Other computers use {folder}. Type the passphrase that MyXterm showed on 
 tgt = "其他计算机正在使用 {folder}。请输入 MyXterm 在第一台计算机上显示的密码短语。在那里可从“设置 > 同步”中查看。"
 draft = "machine"
 
+[msg.8ab9f58930ceac85]
+src = "the file is damaged"
+tgt = "文件已损坏"
+draft = "machine"
+
 [msg.8ac8ef5105795a3f]
 src = "Disconnected: reconnect the terminal to use Files again."
 tgt = "已断开连接：请重新连接终端以再次使用文件功能。"
@@ -18001,6 +18064,11 @@ src = "Refresh"
 tgt = "刷新"
 draft = "machine"
 
+[msg.930dd0d26b244349]
+src = "Own icon that isn't here (kept)"
+tgt = "此处缺少的自定义图标（已保留）"
+draft = "machine"
+
 [msg.931fb36285f6fcad]
 src = "Only the first {max} items are shown."
 tgt = "仅显示前 {max} 项。"
@@ -18205,6 +18273,12 @@ draft = "machine"
 [msg.94d41342c3b5667b]
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 tgt = "放大窗口中的所有内容：侧边栏、标签页、菜单、对话框、设置和终端（其字号以此为基准）。立即应用于所有窗口。由操作系统绘制的部分保持原大小：菜单栏、文件对话框和标题栏。窗口小于新尺寸时会自动增大；手动缩小的下限在下次启动时生效。"
+draft = "machine"
+
+[msg.94dee33105e6b555]
+ctx = "transfers header"
+src = "{n} UNFINISHED"
+tgt = "{n} 未完成"
 draft = "machine"
 
 [msg.94e600cad9df507f]
@@ -20461,6 +20535,11 @@ src = "Flow control"
 tgt = "流控制"
 draft = "machine"
 
+[msg.a652c287e0e87af5]
+src = "Fold or unfold transfers"
+tgt = "折叠或展开传输"
+draft = "machine"
+
 [msg.a653e05789904066]
 src = "Shut down {what} on the node {node}?"
 tgt = "关闭节点 {node} 上的 {what}？"
@@ -22049,6 +22128,11 @@ draft = "machine"
 [msg.b3042b361b05ebc8]
 src = "Full screen"
 tgt = "全屏"
+draft = "machine"
+
+[msg.b313b77d07dad482]
+src = "it refers to something outside itself"
+tgt = "它引用了自身以外的内容"
 draft = "machine"
 
 [msg.b31d68b5c4651e96]
@@ -24183,6 +24267,11 @@ src_other = "{n} were already open"
 tgt_other = "{n} 个已处于打开状态"
 draft = "machine"
 
+[msg.c374cf1df7ef743e]
+src = "there is no data folder"
+tgt = "没有数据文件夹"
+draft = "machine"
+
 [msg.c37e15063f5fca58]
 ctx = "window control"
 src = "Minimize"
@@ -25771,6 +25860,11 @@ src = "Network Level Authentication"
 tgt = "网络级别身份验证 (NLA)"
 draft = "machine"
 
+[msg.cfd310a71da48315]
+src = "The pictures of your own icons"
+tgt = "您自己的图标的图片"
+draft = "machine"
+
 [msg.cfd4f819a16b2204]
 src = "The saved session of this shortcut no longer exists."
 tgt = "此快捷方式对应的已保存会话已不存在。"
@@ -26918,6 +27012,11 @@ src = "Waiting for you"
 tgt = "等待你的决定"
 draft = "machine"
 
+[msg.d818284ae763f960]
+src = "Own icon"
+tgt = "自定义图标"
+draft = "machine"
+
 [msg.d8238666a8aba25a]
 ctx = "drag out"
 src = "{dir} isn't a folder here; nothing was saved."
@@ -27339,9 +27438,19 @@ src = "remote command is too long (max {max} characters)"
 tgt = "远程命令过长（最多 {max} 个字符）"
 draft = "machine"
 
+[msg.dbdc9921b0e92679]
+src = "This system has no file picker."
+tgt = "此系统没有文件选择器。"
+draft = "machine"
+
 [msg.dbe163f6c424b9f3]
 src = "The figures are the host's, not the container's, so they are only in the panel."
 tgt = "这些数值属于主机而非容器，因此只在面板中显示。"
+draft = "machine"
+
+[msg.dbffb937dc03de00]
+src = "there is nothing to see in it"
+tgt = "图片中没有可见内容"
 draft = "machine"
 
 [msg.dc09adf126c57493]
@@ -27654,6 +27763,11 @@ draft = "machine"
 [msg.de21b3fa7d4d5619]
 src = "user@host, ssh command, or a saved name"
 tgt = "user@host、ssh 命令或已保存的名称"
+draft = "machine"
+
+[msg.de2c093df2512022]
+src = "the file is larger than 16 MB"
+tgt = "文件大于 16 MB"
 draft = "machine"
 
 [msg.de5d821cfa7f7ddd]
@@ -29792,6 +29906,11 @@ src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't le
 tgt = "此主机上的 sudo 需要密码、不允许 tcpdump，或不允许 MyXterm 再结束它。未启动任何程序。管理员可以在该主机上允许免密码运行 tcpdump；如果还不够，再允许 kill。"
 draft = "machine"
 
+[msg.edf1535549c12821]
+src = "Add your own…"
+tgt = "添加自定义图标…"
+draft = "machine"
+
 [msg.edfddc3a7c5f1e4f]
 src = "defaults to user@host"
 tgt = "默认为 user@host"
@@ -31768,6 +31887,12 @@ draft = "machine"
 [msg.fd82db73b0f259e5]
 src = "Downloads from this tab go to {dir}. Click to choose another folder (Shift+Enter: choose, then download the selection)"
 tgt = "此标签页的下载保存到 {dir}。点击可选择其他文件夹（Shift+Enter：选择后下载所选内容）"
+draft = "machine"
+
+[msg.fd8555d64ae01b8d]
+ctx = "transfers header"
+src = "{n} FAILED"
+tgt = "{n} 个失败"
 draft = "machine"
 
 [msg.fda97c5fa80712df]

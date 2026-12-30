@@ -1,7 +1,8 @@
 //! The built-in icons a saved session or folder can show instead of its default glyph (issue #343; review
-//! FABLE_TINT_ICONS_2026-12-19 B-M2, B-M3, B-M5). Only these: no file, no URL, no name typed by the user is ever
-//! drawn. A stored id is data: it is matched against this list and nothing else, so a value this build doesn't know
-//! (a newer MyXterm's icon, a hand edit, `../x`) draws the default glyph and is kept as written.
+//! FABLE_TINT_ICONS_2026-12-19 B-M2, B-M3, B-M5), and the ids of the user's own pictures ([`OwnIcon`], SESS-127). A
+//! stored id is data: it is matched against this list, or read as the number of a picture in MyXterm's own `icons`
+//! folder, and nothing else. It is never a path, so a value this build doesn't know (a newer MyXterm's icon, a hand
+//! edit, `../x`) draws the default glyph and is kept as written.
 //!
 //! Sessions get stroked device glyphs; folders get filled place glyphs (ENV_COLOUR_R1 §7.2: filled = folder,
 //! stroked = session). The two lists are separate even where a word repeats (`cloud`).
@@ -80,6 +81,27 @@ icon_set!(
     }
 );
 
+/// A picture the user added (SESS-127), by a number made from its content: the same picture always has the same id,
+/// so a sessions file copied to another computer finds it again there once it is added.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct OwnIcon(pub u64);
+
+impl OwnIcon {
+    const PREFIX: &str = "own-";
+
+    /// The id written to the sessions file: `own-` and 16 hex digits.
+    pub fn id(self) -> String {
+        format!("{}{:016x}", Self::PREFIX, self.0)
+    }
+
+    /// The icon with this exact id; `None` for anything else.
+    pub fn parse(id: &str) -> Option<OwnIcon> {
+        let hex = id.strip_prefix(Self::PREFIX)?;
+        let icon = OwnIcon(u64::from_str_radix(hex, 16).ok()?);
+        (icon.id() == id).then_some(icon)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -102,6 +124,30 @@ mod tests {
             SessionIcon::ALL.len() <= 14,
             "B-M5: at most 14 session glyphs"
         );
+    }
+
+    #[test]
+    fn an_own_icon_is_only_its_number() {
+        for n in [0, 1, 0x0123_4567_89ab_cdef, u64::MAX] {
+            let id = OwnIcon(n).id();
+            assert!(well_formed(&id), "{id}");
+            assert_eq!(OwnIcon::parse(&id), Some(OwnIcon(n)));
+            assert_eq!(SessionIcon::parse(&id), None);
+            assert_eq!(FolderIcon::parse(&id), None);
+        }
+        for odd in [
+            "",
+            "own-",
+            "own-1",
+            "own-0123456789ABCDEF",
+            "own-+123456789abcdef",
+            "own-0123456789abcdef0",
+            "own-0123456789abcde/",
+            "own-../../etc/passwd",
+            "0123456789abcdef",
+        ] {
+            assert_eq!(OwnIcon::parse(odd), None, "{odd:?}");
+        }
     }
 
     #[test]

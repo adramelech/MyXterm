@@ -1201,7 +1201,7 @@ acceptance = '''
 
 [[feature]]
 id = "SFTP-114"
-name = "The transfers under the files have a height of the user's: a strip on the line above them"
+name = "The transfers under the files have a height of the user's: a strip on the line above them, and they fold to their title row"
 area = "sftp"
 tier = "P2"
 status = "implemented"
@@ -1211,7 +1211,9 @@ acceptance = '''
 1. A strip of 8 px is between the files and the title row of the transfers, in the Files panel and in the Commander. Without transfers there is none. [all]
 2. Dragging it sets the height of the rows, kept across restarts (settings.toml `transfers_height`, `commander_transfers_height`; without them they are as high as they need, up to a limit). A double click goes back to that. The Commander shows the last five that ended, at a height of the user's the last 50 and the number of the rest. The mouse on it takes no keyboard. [all]
 3. Two transfers and four files stay in sight; where a window is too low, the transfers give way first, then files down to one, and the toolbar's second row last. [all]
-4. The command box has Taller transfer list and Shorter transfer list. [all]
+4. Dragged to the bottom, or with a click on the arrow (24 x 24 px), only the title row stays, with the count, Pause and Retry; the height before comes back. Folded, it says how many questions wait, how many transfers failed, folders of which files are missing included, how many changed while they were copied, and how many uploads are unfinished on the server; a click there unfolds. [all]
+5. A question that is folded away takes no key. One about files that the user just uploaded from the panel unfolds the list. The Commander's questions have their own card. [all]
+6. The command box has Taller transfer list, Shorter transfer list, and Fold or unfold transfers. [all]
 '''
 notes = "apps/desktop/src/transfers_pane.rs. Tests: transfers_tests.rs."
 
@@ -3588,6 +3590,24 @@ acceptance = '''
 notes = "2026-12-19: implemented (review docs/reviews/ui/FABLE_TINT_ICONS_2026-12-19.md, local; B-M1..B-M8 applied, B-S9 list picker with an icon column, B-S10 bounded look table shared with TERM-128, B-S13/14 duplicate, import and Hosts/palette carry the icon; MobaXterm icon numbers not mapped, no OS logos, no tab icons). Glyphs drawn for the project; contact sheet checked at 16 and 32 px on the dark, light and HC row planes in a browser (CSS mask, same alpha-mask rendering as GPUI), not in the app. Tests: sessions icon::tests, look::tests::odd_icon_values_*, tests::session_icons_*, folder_icons_*, clearing_an_empty_folders_icon_keeps_the_folder; desktop session_icons::tests (embedded, filled/stroked, protocol mark, search words, 3:1), session_editor the_icon_is_picked_from_the_keyboard_and_saved / an_unknown_icon_is_kept_on_save, sidebar_tree icons_are_changed_from_the_tree_menu (throw-away profile). Not checked by hand: the rendered tree, picker and cards on macOS, Windows and Linux at 100 and 150 %."
 
 [[feature]]
+id = "SESS-127"
+name = "Own icons for sessions and folders: a picture file (PNG, JPG, ICO, BMP, SVG), kept as a small copy"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "GitHub issue #343 (\"for custom image files please open a new request\"); user request, 2026-12-24"
+acceptance = '''
+1. Every icon list (tree menu "Change icon…" on sessions or folders, Edit session > Bookmark > Icon) has "Add your own…": the system's file dialog, then the picture is the icon. It is in the list from then on, for every session and folder. [all]
+2. The picture is read once. MyXterm keeps a copy of at most 64 x 64 pixels in the `icons` folder of its data folder; the original may be moved or deleted, and a portable copy takes its icons along. [all]
+3. An own icon is drawn in its own colours in the tree, the Hosts list and cards, the palette and the lists; a non-SSH session keeps its protocol visible (as in SESS-123). [all]
+4. The sessions file holds only `own-` and 16 hex digits made from the picture's content, never a path; an unknown number draws the default icon and is kept. [all]
+5. A file that isn't such a picture, is larger than 16 MB or 8192 pixels, or can't be read changes nothing, and the reason is shown. An SVG that refers to anything outside itself is refused. [all]
+6. A picture file can't end the program or keep it busy: it is read on a thread of its own with room for deeply nested drawings, and an SVG of more than 1 MB, or with a pattern or a filter, is refused with the reason. [all]
+'''
+notes = "No new dependency: the image and SVG code that GPUI brings along. An icon can't be removed from the list yet; deleting its file in the `icons` folder does it. Tests: own_icons::tests, sidebar_tree an_own_picture_is_added_and_used, session_editor an_own_icon_is_added_in_the_form, sessions an_own_icon_is_stored_on_sessions_and_folders, icon an_own_icon_is_only_its_number."
+
+[[feature]]
 id = "SESS-124"
 name = "Folder choice in the session window: a searchable list of all folders, preset from the highlight in the tree"
 area = "sessions"
@@ -4626,7 +4646,7 @@ acceptance = '''
 4. A notification stays while its text is selected. With "Copy on select" the mouse is enough. [all]
 5. The texts of a page belong together: titles, values and explanations. What stands on one line is copied as one line. A link still opens by a click, but not at the end of a drag. [all]
 '''
-notes = "select_text.rs. Used by the close, tree and unsaved-edits questions, toasts, banners, the pane's notes and reconnect bar, sign-in, host-key, RDP, VNC and file cards; the pages About and Settings, the status bar and the identity strip. Not: rows that act on a click, buttons, plates. Tests: select_text::tests, workspace questions_and_notifications_can_be_copied, terminal_view ctrl_c_interrupts_in_prod_whatever_text_is_selected, about the_version_can_be_selected_and_copied, settings_page texts_of_the_page_can_be_selected_and_copied, terminal_view the_host_can_be_selected_and_copied."
+notes = "select_text.rs. Used by the close, tree and unsaved-edits questions, toasts, banners, the pane's notes and reconnect bar, sign-in, host-key, RDP, VNC and file cards; the pages About, Settings, SSH keys, Credentials, Tunnels, Network tools, Run on hosts, Updates with the restart sheet, Workspaces and a tab that isn't connected, the status bar and the identity strip. Not: rows that act on a click, buttons, plates. Tests: select_text::tests, workspace questions_and_notifications_can_be_copied, terminal_view ctrl_c_interrupts_in_prod_whatever_text_is_selected, about the_version_can_be_selected_and_copied, settings_page, keys_view, credentials_view, tunnels_view, nettools_view, run_on_view, update_view and workspaces_view: the texts of each page, terminal_view the_host_can_be_selected_and_copied."
 
 [[feature]]
 id = "TERM-145"
