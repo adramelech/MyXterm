@@ -5,9 +5,42 @@
   <id>tag:myxterm.org,2026:news-ar</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ar/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news"/>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>قريبًا في MyXterm: اتصال RDP بخادم Windows Server 2012 R2 وجلسات SSH للملفات فقط</title>
+    <id>tag:myxterm.org,2026-12-30:ar/news/rdp-old-windows-files-only-ssh</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news/rdp-old-windows-files-only-ssh"/>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>دُمج بعد MyXterm 1.0.1: سطح المكتب البعيد لخوادم Windows القديمة، وجلسات SSH تفتح الملفات فقط، واستبدال شهادة تغيّرت.</summary>
+    <content type="html">&lt;p&gt;بعد ثلاثة أيام من &lt;a href=&quot;https://myxterm.org/ar/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; طالت قائمة الإصدار التالي. كتب @bolausson جزءًا كبيرًا منها. ولم يدخل أي منها بعد في إصدار منشور: ما زال 1.0.1 هو الأحدث.&lt;/p&gt;
+&lt;h2 id=&quot;أ-ضيف&quot;&gt;أُضيف&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;جلسات SSH تفتح الملفات فقط&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). يُسمح لبعض الحسابات بنقل الملفات دون الحصول على طرفية. كان MyXterm يطلب الطرفية أولًا، فتنتهي الجلسة بخطأ. الآن يفتح الخيار “Open as: Files only” في محرر الجلسة لوحتي الملفات مباشرة. وعندما يغلق الخادم الطرفية فورًا، تعرض علامة التبويب “Open files”.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;استبدال شهادة تغيّرت&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). يجدّد Windows شهادة سطح المكتب البعيد كل ستة أشهر تقريبًا. يتوقف MyXterm عندها، وهذا هو الصواب، لكن المتابعة كانت تتطلب تعديل ملف. الآن تحتوي البطاقة على “Replace certificate…”: تعرض البصمتين وتسأل مرة أخرى. ومع مضيف PROD تكتب نهاية البصمة الجديدة. يعمل ذلك مع RDP وRD Gateway وFTPS وS3.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;مساحة أكبر في النافذة&lt;/strong&gt;، من عمل @bolausson. لقائمة الجلسات ولوحة الملفات مقبض لإخفائهما أو تغيير عرضهما (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/522&quot;&gt;#522&lt;/a&gt;)، ولقائمة عمليات النقل ارتفاع خاص بها (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/531&quot;&gt;#531&lt;/a&gt;)، وتعرض قائمة الجلسات المضغوطة صفوفًا أكثر (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/533&quot;&gt;#533&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;بحث أقل&lt;/strong&gt;، من عمل @bolausson. تختار مجلد الجلسة وبيانات الدخول المحفوظة من قائمة قابلة للبحث (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/518&quot;&gt;#518&lt;/a&gt;)، وتجمع قائمة فرعية واحدة كل خيارات الاستيراد (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/519&quot;&gt;#519&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;نسخ نص الرسائل&lt;/strong&gt;، من عمل @bolausson: خطأ أو بصمة، من البطاقة مباشرة (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/532&quot;&gt;#532&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;أ-صلح&quot;&gt;أُصلح&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;سطح المكتب البعيد إلى Windows Server 2012 R2 و2008 R2&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/534&quot;&gt;#534&lt;/a&gt;). مع الشهادة التي ينشئها Windows بنفسه لا تعرض هذه الخوادم إلا خوارزميات تشفير قديمة، فكان الاتصال ينقطع أثناء مصافحة TLS. يعرض MyXterm الآن واحدة منها كخيار أخير، فتواصل الخوادم الأحدث استخدام الأفضل. وتعرض علامة التبويب عندها “Old cipher”. ويحتاج Windows Server 2008 R2 أيضًا إلى تحديث Microsoft رقم KB3080079.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;إغلاق علامة تبويب كان قد يقطع عملية نسخ&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/527&quot;&gt;#527&lt;/a&gt;)، أصلحه @bolausson. إذا انتهت الصدفة والملفات ما زالت تُنسخ، كانت علامة التبويب تُغلق دون سؤال. الآن تسأل.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ألوان مقروءة&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). النص على خلفية ملونة، كما في Midnight Commander أو htop، مقروء في كل أنظمة الألوان.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;لم-ي-ختبر-بعد&quot;&gt;لم يُختبر بعد&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;جُرّب إصلاح RDP مع Windows Server 2022 مقصور على خوارزميات 2012 R2، لا مع خادم 2012 R2 أو 2008 R2 حقيقي.&lt;/li&gt;
+&lt;li&gt;جُرّب استبدال الشهادة يدويًا مع FTPS وسطح المكتب البعيد، لا مع RD Gateway أو S3.&lt;/li&gt;
+&lt;li&gt;جُرّب ارتفاع قائمة النقل والقائمة المضغوطة والنسخ من الرسائل والسؤال قبل الإغلاق يدويًا على Windows 11 فقط.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;إلى-أن-يصدر-الإصدار-التالي&quot;&gt;إلى أن يصدر الإصدار التالي&lt;/h2&gt;
+&lt;p&gt;هل يقطع خادم Windows قديم الاتصال اليوم؟ اضغط “Open in system client” في علامة تبويب سطح المكتب البعيد: عندها يتصل برنامج نظامك. وإذا تغيّرت شهادة، فقارن البصمة أولًا. تذكر البطاقة السطر الذي يجب حذفه من &lt;code&gt;cert_pins.txt&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;هل سطح المكتب البعيد في MyXterm جديد عليك؟ اقرأ عن &lt;a href=&quot;https://myxterm.org/ar/articles/free-rdp-client-mac&quot;&gt;RDP على Mac&lt;/a&gt; أو &lt;a href=&quot;https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux&quot;&gt;عبر RD Gateway&lt;/a&gt;. وعن الملفات، اقرأ &lt;a href=&quot;https://myxterm.org/ar/articles/sftp-side-panel-ssh-terminal&quot;&gt;SFTP بجانب الطرفية&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;هل ما زال لديك خادم Windows Server 2012 R2 حقيقي؟ أخبرنا بالنتيجة في &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; أو &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;افتح issue&lt;/a&gt;. ونصلح الأمور عادةً خلال ساعات إلى أيام.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>بعد MyXterm 1.0.1: مفاتيح RSA على خوادم قديمة جدًا وقائمة جلسات أقصر</title>
     <id>tag:myxterm.org,2026-12-28:ar/news/after-1-0-1-old-servers-session-list</id>

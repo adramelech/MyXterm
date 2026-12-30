@@ -5,9 +5,42 @@
   <id>tag:myxterm.org,2026:news-uk</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/uk/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news"/>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Незабаром у MyXterm: RDP до Windows Server 2012 R2 і SSH-сеанси лише для файлів</title>
+    <id>tag:myxterm.org,2026-12-30:uk/news/rdp-old-windows-files-only-ssh</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/rdp-old-windows-files-only-ssh"/>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>Готово після MyXterm 1.0.1: віддалений робочий стіл на старих серверах Windows, SSH-сеанси лише для файлів і заміна зміненого сертифіката.</summary>
+    <content type="html">&lt;p&gt;Через три дні після &lt;a href=&quot;https://myxterm.org/uk/news/myxterm-1-0-1&quot;&gt;MyXterm 1.0.1&lt;/a&gt; список змін для наступної версії виріс. Багато в ньому написано @bolausson. У випущеній версії цього ще немає: найновіша досі 1.0.1.&lt;/p&gt;
+&lt;h2 id=&quot;додано&quot;&gt;Додано&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH-сеанси, які відкривають лише файли&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/516&quot;&gt;#516&lt;/a&gt;). Деяким обліковим записам дозволено передавати файли, але термінала вони не отримують. MyXterm спершу запитував термінал, і сеанс завершувався помилкою. Тепер «Відкривати як: Лише файли» в редакторі сеансу одразу відкриває дві файлові панелі. Якщо сервер негайно закриває термінал, вкладка пропонує відкрити файли.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Заміна зміненого сертифіката&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). Windows оновлює свій сертифікат віддаленого робочого стола приблизно раз на пів року. MyXterm тоді зупиняється, і це правильно, але щоб продовжити, доводилося редагувати файл. Тепер у повідомленні є «Замінити сертифікат…»: воно показує обидва відбитки й перепитує. Для хоста PROD треба ввести кінець нового відбитка. Працює для RDP, RD Gateway, FTPS і S3.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Більше місця у вікні&lt;/strong&gt;, автор @bolausson. Список сеансів і панель файлів мають ручку, яка ховає їх і змінює ширину (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/522&quot;&gt;#522&lt;/a&gt;), список передавань має власну висоту (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/531&quot;&gt;#531&lt;/a&gt;), а компактний список сеансів вміщує більше рядків (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/533&quot;&gt;#533&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Менше шукати&lt;/strong&gt;, автор @bolausson. Папку й збережений вхід вибирають зі списку з пошуком (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/518&quot;&gt;#518&lt;/a&gt;), а всі види імпорту зібрано в одному підменю (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/519&quot;&gt;#519&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Копіювання тексту повідомлень&lt;/strong&gt;, автор @bolausson: помилку чи відбиток можна взяти просто з повідомлення (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/532&quot;&gt;#532&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;виправлено&quot;&gt;Виправлено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Віддалений робочий стіл на Windows Server 2012 R2 і 2008 R2&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/534&quot;&gt;#534&lt;/a&gt;). Із сертифікатом, який Windows створює сама, ці сервери пропонують лише старі шифри, і з’єднання обривалося під час узгодження TLS. Тепер MyXterm пропонує один із них останнім у списку, тож новіші сервери й далі беруть кращі. На вкладці тоді видно «Старий шифр». Для Windows Server 2008 R2 потрібне ще оновлення Microsoft KB3080079.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Закриття вкладки могло обірвати копіювання&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/527&quot;&gt;#527&lt;/a&gt;), виправлення від @bolausson. Якщо оболонка вже завершилася, а файли ще копіювалися, вкладка закривалася без запитання. Тепер вона запитує.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Читабельні кольори&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/530&quot;&gt;#530&lt;/a&gt;). Текст на кольоровому тлі, наприклад у Midnight Commander чи htop, читається в кожній колірній схемі.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ще-не-перевірено&quot;&gt;Ще не перевірено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Виправлення для RDP перевірено з Windows Server 2022, якому лишили тільки шифри 2012 R2, але не зі справжнім 2012 R2 чи 2008 R2.&lt;/li&gt;
+&lt;li&gt;Заміну сертифіката пробували вручну з FTPS і віддаленим робочим столом, але не з RD Gateway і S3.&lt;/li&gt;
+&lt;li&gt;Висоту списку передавань, компактний список, копіювання з повідомлень і запитання під час закриття пробували вручну лише у Windows 11.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;до-наступної-версії&quot;&gt;До наступної версії&lt;/h2&gt;
+&lt;p&gt;Старий сервер Windows обриває з’єднання вже зараз? Натисніть «Відкрити в системному клієнті» на вкладці віддаленого робочого стола: тоді під’єднається програма вашої системи. Якщо змінився сертифікат, спершу звірте відбиток. У повідомленні вказано, який рядок видалити з &lt;code&gt;cert_pins.txt&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;Ще не користувалися віддаленим робочим столом у MyXterm? Почитайте про &lt;a href=&quot;https://myxterm.org/uk/articles/free-rdp-client-mac&quot;&gt;RDP на Mac&lt;/a&gt; або &lt;a href=&quot;https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux&quot;&gt;через RD Gateway&lt;/a&gt;. Про файли розповідає стаття &lt;a href=&quot;https://myxterm.org/uk/articles/sftp-side-panel-ssh-terminal&quot;&gt;SFTP поруч із терміналом&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;У вас ще працює справжній Windows Server 2012 R2? Розкажіть у &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;, що вийшло, або &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;створіть issue&lt;/a&gt;. Зазвичай ми виправляємо за кілька годин або днів.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Після MyXterm 1.0.1: ключі RSA на дуже старих серверах і коротший список сеансів</title>
     <id>tag:myxterm.org,2026-12-28:uk/news/after-1-0-1-old-servers-session-list</id>
