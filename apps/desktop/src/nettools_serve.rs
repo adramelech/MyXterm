@@ -526,13 +526,19 @@ impl ServeView {
                     .into_any_element(),
             ));
         }
+        // Two of them from one place: "port" is no text to copy (two would have the same id).
         let server = |box_: gpui::Stateful<gpui::Div>, port: &Entity<TextInput>| {
             div()
                 .flex()
                 .items_center()
                 .gap_2()
                 .child(box_)
-                .child(caption(tr!(ctx = "network tools form", "port")))
+                .child(
+                    div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(tr!(ctx = "network tools form", "port")),
+                )
                 .child(div().w(px(72.0)).flex_none().child(port.clone()))
         };
         // l10n: not-ui protocol names

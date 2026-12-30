@@ -3603,6 +3603,7 @@ acceptance = '''
 3. An own icon is drawn in its own colours in the tree, the Hosts list and cards, the palette and the lists; a non-SSH session keeps its protocol visible (as in SESS-123). [all]
 4. The sessions file holds only `own-` and 16 hex digits made from the picture's content, never a path; an unknown number draws the default icon and is kept. [all]
 5. A file that isn't such a picture, is larger than 16 MB or 8192 pixels, or can't be read changes nothing, and the reason is shown. An SVG that refers to anything outside itself is refused. [all]
+6. A picture file can't end the program or keep it busy: it is read on a thread of its own with room for deeply nested drawings, and an SVG of more than 1 MB, or with a pattern or a filter, is refused with the reason. [all]
 '''
 notes = "No new dependency: the image and SVG code that GPUI brings along. An icon can't be removed from the list yet; deleting its file in the `icons` folder does it. Tests: own_icons::tests, sidebar_tree an_own_picture_is_added_and_used, session_editor an_own_icon_is_added_in_the_form, sessions an_own_icon_is_stored_on_sessions_and_folders, icon an_own_icon_is_only_its_number."
 

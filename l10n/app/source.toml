@@ -7628,6 +7628,11 @@ kind = "plain"
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.3e56f26dd096b5df]
+kind = "plain"
+src = "it uses a pattern or a filter, which an icon can't have"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.3e600c377276dd0d]
 kind = "safety"
 src_one = "{n} of them is a shell running with administrator rights ({admin})."
@@ -12391,6 +12396,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "is inside a folder"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.636c597287a879fc]
+kind = "plain"
+src = "an SVG file can have 1 MB at most"
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.6377fc0241ebf898]
 kind = "plain"

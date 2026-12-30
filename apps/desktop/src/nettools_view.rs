@@ -1141,7 +1141,8 @@ pub(crate) fn form_card() -> gpui::Div {
         .gap_2()
 }
 
-/// One field with its label.
+/// One field with its label. (Its place in the source tells the labels apart, see [`page_text`].)
+#[track_caller]
 pub(crate) fn form_row(label: &'static str, control: gpui::AnyElement) -> gpui::Div {
     div()
         .flex()
@@ -1161,7 +1162,8 @@ pub(crate) fn form_row(label: &'static str, control: gpui::AnyElement) -> gpui::
         .child(div().flex_1().min_w(px(200.0)).child(control))
 }
 
-/// A quiet explanation.
+/// A quiet explanation. (Its place in the source tells the texts apart, see [`page_text`].)
+#[track_caller]
 pub(crate) fn caption(text: impl Into<gpui::SharedString>) -> gpui::Div {
     div()
         .debug_selector(|| "nt-caption".into())
@@ -1610,6 +1612,18 @@ mod tests {
             cx.notify();
         });
         assert_eq!(mark_and_copy("192.0.2.7", cx), "192.0.2.7");
+        // The labels of a form are texts of their own.
+        view.update(cx, |v, cx| {
+            v.tool = Tool::Ping;
+            cx.notify();
+        });
+        for label in ["Target", "Count"] {
+            assert_eq!(mark_and_copy(label, cx), label);
+        }
+        view.update(cx, |v, cx| {
+            v.tool = Tool::Dns;
+            cx.notify();
+        });
         assert_eq!(
             mark_and_copy("answered in 12.0 ms", cx),
             "answered in 12.0 ms"

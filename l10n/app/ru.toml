@@ -7780,6 +7780,11 @@ src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove
 tgt = "папка для изменяемых копий — это ссылка; MyXterm не переходит по ней (удалите ссылку и повторите)"
 draft = "machine"
 
+[msg.3e56f26dd096b5df]
+src = "it uses a pattern or a filter, which an icon can't have"
+tgt = "в нём есть узор или фильтр, а для значка это не подходит"
+draft = "machine"
+
 [msg.3e600c377276dd0d]
 src_one = "{n} of them is a shell running with administrator rights ({admin})."
 src_other = "{n} of them are shells running with administrator rights ({admin})."
@@ -12636,6 +12641,11 @@ draft = "machine"
 [msg.6366039b9e7e80c0]
 src = "is inside a folder"
 tgt = "находится внутри папки"
+draft = "machine"
+
+[msg.636c597287a879fc]
+src = "an SVG file can have 1 MB at most"
+tgt = "файл SVG может быть не больше 1 МБ"
 draft = "machine"
 
 [msg.6377fc0241ebf898]

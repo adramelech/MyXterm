@@ -21,6 +21,11 @@ const SIDE: u32 = 64;
 /// The largest file read when an icon is added, and the largest side of the picture in it.
 const MAX_FILE: u64 = 16 * 1024 * 1024;
 const MAX_SIDE: u32 = 8192;
+/// The largest SVG file: drawing one takes time and memory by what it says, not by its size on the screen.
+const MAX_SVG: usize = 1024 * 1024;
+/// The stack of the thread that reads a picture. The SVG reader calls itself for every nested element, up to 1024 deep:
+/// more than the threads of the background pool have. Only what is used of it takes memory.
+const READER_STACK: usize = 64 * 1024 * 1024;
 /// How many copies are listed, and how large one can be (a 64 x 64 PNG is far smaller).
 const MAX_ICONS: usize = 1000;
 const MAX_COPY: u64 = 64 * 1024;
@@ -152,6 +157,21 @@ fn decode(bytes: &[u8], format: ImageFormat, max_side: u32) -> Option<RgbaImage>
     Some(picture.into_rgba8())
 }
 
+/// [`picture`] on a thread of its own: a file that needs too much stack for the background pool, or that a decoder panics
+/// on, is a damaged file and not the end of the program.
+fn picture_apart(bytes: &[u8], svg: &SvgRenderer) -> Result<RgbaImage, String> {
+    std::thread::scope(|scope| {
+        std::thread::Builder::new()
+            .name("icon-reader".into())
+            .stack_size(READER_STACK)
+            .spawn_scoped(scope, || picture(bytes, svg))
+            .map_err(|e| e.to_string())?
+            .join()
+            .unwrap_or_else(|_| Err(tr!("the file is damaged")))
+            .map_err(str::to_string)
+    })
+}
+
 /// The picture in `bytes`, whatever the file is called, or why it can't be an icon.
 fn picture(bytes: &[u8], svg: &SvgRenderer) -> Result<RgbaImage, &'static str> {
     let damaged = || tr!("the file is damaged");
@@ -170,8 +190,16 @@ fn picture(bytes: &[u8], svg: &SvgRenderer) -> Result<RgbaImage, &'static str> {
         _ if !std::str::from_utf8(bytes).is_ok_and(|t| t.contains("<svg")) => {
             return Err(tr!("it has to be a PNG, JPG, ICO, BMP or SVG file"));
         }
+        _ if bytes.len() > MAX_SVG => {
+            return Err(tr!("an SVG file can have 1 MB at most"));
+        }
         _ if !stands_alone(bytes) => {
             return Err(tr!("it refers to something outside itself"));
+        }
+        _ if !cheap_to_draw(bytes) => {
+            return Err(tr!(
+                "it uses a pattern or a filter, which an icon can't have"
+            ));
         }
         _ => svg_picture(bytes, svg).ok_or_else(damaged)?,
     };
@@ -182,24 +210,24 @@ fn picture(bytes: &[u8], svg: &SvgRenderer) -> Result<RgbaImage, &'static str> {
     }
 }
 
-/// The largest PNG in an ICO file. The `image` crate takes only those with an alpha channel; Windows takes all.
+/// The largest PNG in an ICO file. The `image` crate takes only those with an alpha channel; Windows takes all. Of the
+/// others only the size is read.
 fn ico_pngs(ico: &[u8]) -> Option<RgbaImage> {
     let entries = ico.get(6..)?.as_chunks::<16>().0;
     let number = |b: &[u8]| Some(u32::from_le_bytes(b.try_into().ok()?) as usize);
     let png = |e: &[u8; 16]| {
         let (len, at) = (number(&e[8..12])?, number(&e[12..16])?);
-        decode(
-            ico.get(at..at.checked_add(len)?)?,
-            ImageFormat::Png,
-            MAX_SIDE,
-        )
+        let bytes = ico.get(at..at.checked_add(len)?)?;
+        let reader = image::ImageReader::with_format(Cursor::new(bytes), ImageFormat::Png);
+        Some((reader.into_dimensions().ok()?.0, bytes))
     };
     let count = u16::from_le_bytes([*ico.get(4)?, *ico.get(5)?]);
     let pngs = entries
         .iter()
         .take(usize::from(count.min(64)))
         .filter_map(png);
-    pngs.max_by_key(RgbaImage::width)
+    let (_, largest) = pngs.max_by_key(|(width, _)| *width)?;
+    decode(largest, ImageFormat::Png, MAX_SIDE)
 }
 
 /// Whether an SVG refers only to parts of itself (`href="#gradient"`). The renderer would open the files that others
@@ -219,6 +247,21 @@ fn stands_alone(svg: &[u8]) -> bool {
         value.next() == Some('#') && quote.is_some() && value.find(|c| !plain(c)) == quote
     };
     !text.contains("<!ENTITY") && text.split("href").skip(1).all(own)
+}
+
+/// Whether an SVG has no `<pattern>` and no `<filter>`. The renderer takes the size of a pattern's tile and the number of
+/// a filter's steps as the file says them: a line of text could ask for 400 GB, or for days. (Names of elements can't be
+/// written in another way: [`stands_alone`] refuses entities.)
+fn cheap_to_draw(svg: &[u8]) -> bool {
+    let Ok(text) = std::str::from_utf8(svg) else {
+        return false;
+    };
+    text.split('<').skip(1).all(|tag| {
+        let end = tag.find(|c: char| c.is_whitespace() || "/>".contains(c));
+        let name = &tag[..end.unwrap_or(tag.len())];
+        let name = name.rsplit(':').next().unwrap_or(name);
+        !matches!(name, "pattern" | "filter")
+    })
 }
 
 fn svg_picture(bytes: &[u8], svg: &SvgRenderer) -> Option<RgbaImage> {
@@ -313,7 +356,7 @@ pub fn add_file(file: &Path, svg: &SvgRenderer) -> Result<OwnIcon, String> {
     if bytes.len() as u64 > MAX_FILE {
         return Err(failed(tr!("the file is larger than 16 MB").into()));
     }
-    let picture = picture(&bytes, svg).map_err(|why| failed(why.into()))?;
+    let picture = picture_apart(&bytes, svg).map_err(failed)?;
     drop(bytes);
     let side = picture.width().max(picture.height()).min(SIDE);
     let picture = square(&picture, side);
@@ -582,6 +625,57 @@ pub(crate) mod tests {
         let entity =
             br#"<!DOCTYPE svg [<!ENTITY x "a">]><svg xmlns="http://www.w3.org/2000/svg"/>"#;
         assert!(picture(entity, &svg()).is_err());
+    }
+
+    /// Each of these is a small file that the renderer would need hundreds of gigabytes or days for.
+    #[test]
+    fn an_svg_with_a_pattern_or_a_filter_is_refused() {
+        let of = |inside: &str| {
+            let text = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg"
+                viewBox="0 0 10 10">{inside}<rect width="9" height="9" fill="url(#a)"/></svg>"##
+            );
+            picture_apart(text.as_bytes(), &svg()).map(|_| ())
+        };
+        let tile =
+            r#"width="50000" height="50000" patternUnits="userSpaceOnUse"><path d="M0 0h9v9z"/>"#;
+        for inside in [
+            format!(r#"<pattern id="a" {tile}</pattern>"#),
+            format!(r#"<s:pattern id="a" {tile}</s:pattern>"#),
+            r#"<filter id="a"><feTurbulence numOctaves="4000000000"/></filter>"#.to_string(),
+            "<filter\nid='a'><feTurbulence numOctaves='4000000000'/></filter>".to_string(),
+        ] {
+            let why = of(&inside).expect_err(&inside);
+            assert!(why.contains("pattern or a filter"), "{inside}: {why}");
+        }
+        let plain = r##"<linearGradient id="a"><stop stop-color="#c81e28"/></linearGradient>
+            <g id="filter" color-interpolation-filters="sRGB"/>"##;
+        assert_eq!(of(plain), Ok(()));
+        let long = format!("<svg><!--{}--></svg>", " ".repeat(MAX_SVG));
+        let why = picture_apart(long.as_bytes(), &svg()).expect_err("too long");
+        assert!(why.contains("1 MB"), "{why}");
+    }
+
+    /// As deep as the reader goes, and deeper: an answer and no stack overflow, also on a thread with a small stack as
+    /// those of the background pool.
+    #[test]
+    fn a_deeply_nested_svg_does_not_end_the_program() {
+        let ask = || {
+            for tag in ["g", "svg"] {
+                for depth in [1000, 100_000] {
+                    let text = format!(
+                        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">{}<rect
+                        width="9" height="9" fill="#c81e28"/>{}</svg>"##,
+                        format!("<{tag}>").repeat(depth),
+                        format!("</{tag}>").repeat(depth),
+                    );
+                    let read = picture_apart(text.as_bytes(), &svg());
+                    assert_eq!(read.is_ok(), depth == 1000, "{depth} x {tag}: {read:?}");
+                }
+            }
+        };
+        let small = std::thread::Builder::new().stack_size(512 * 1024);
+        small.spawn(ask).expect("a thread").join().expect("answers");
     }
 
     #[test]
