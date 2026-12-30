@@ -2179,6 +2179,12 @@ src = "Files and folders"
 tgt = "Dateien und Ordner"
 draft = "machine"
 
+[msg.122f44856b8797d2]
+ctx = "setting search words"
+src = "color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
+tgt = "farbe, farben, dunkel, hell, modus, darstellung, design, hoher kontrast, nacht, graphit, grau, gedämpft, weich, dark, light, theme, graphite"
+draft = "machine"
+
 [msg.12367f123bd49785]
 ctx = "palette search words"
 src = "k8s kubectl cluster containers"
@@ -2625,12 +2631,6 @@ draft = "machine"
 [msg.158a18a5b7b015ee]
 src = '"{label}" comes from a password manager, not used in runs yet'
 tgt = "„{label}“ stammt aus einem Passwortmanager und wird in Läufen noch nicht verwendet"
-draft = "machine"
-
-[msg.158e71c27d7dff00]
-ctx = "setting search words"
-src = "color, colour, dark, light, mode, appearance, high contrast, night"
-tgt = "Farbe, Farbschema, dunkel, hell, Modus, Darstellung, hoher Kontrast, Nacht"
 draft = "machine"
 
 [msg.1593dcf41b6bb667]
@@ -17632,6 +17632,11 @@ src = "The server's certificate is for another host: {names}."
 tgt = "Das Zertifikat des Servers gilt für einen anderen Host: {names}."
 draft = "machine"
 
+[msg.8d868c8cb989bf84]
+src = "Theme: follow system, dark, graphite, light, high contrast"
+tgt = "Design: System folgen, dunkel, Graphit, hell, hoher Kontrast"
+draft = "machine"
+
 [msg.8dbe66cee7edef24]
 src = "What changes in {path}:"
 tgt = "Was sich in {path} ändert:"
@@ -20219,11 +20224,6 @@ src = "recent, number, count, home page, hide, last used"
 tgt = "zuletzt, Anzahl, Startseite, ausblenden, zuletzt verwendet"
 draft = "machine"
 
-[msg.a259411ac35a3a4c]
-src = "Theme: follow system, dark, light, high contrast"
-tgt = "Design: System folgen, dunkel, hell, hoher Kontrast"
-draft = "machine"
-
 [msg.a269a030cbf817de]
 ctx = "card title"
 src = "Disconnected"
@@ -22673,6 +22673,11 @@ draft = "machine"
 [msg.b505930522058d81]
 src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
 tgt = "Der Server hat das gespeicherte Passwort abgelehnt ({reason}). Es wird erst wieder gesendet, wenn Sie es unter Zugangsdaten aktualisieren."
+draft = "machine"
+
+[msg.b50ae0cd67683daf]
+src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
+tgt = "Dem System folgen oder immer dunkel, Graphit (weichere Grautöne), hell oder hoher Kontrast."
 draft = "machine"
 
 [msg.b50e14a354124499]
@@ -25182,11 +25187,6 @@ draft = "machine"
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "{path} hat keine Labels."
-draft = "machine"
-
-[msg.c85a0cc9353cd679]
-src = "Follow the system, or always dark, light or high contrast."
-tgt = "Dem System folgen oder immer dunkel, hell oder mit hohem Kontrast."
 draft = "machine"
 
 [msg.c85e8f69cd79881f]
@@ -29944,6 +29944,12 @@ src = "Session actions…"
 tgt = "Sitzungsaktionen…"
 draft = "machine"
 
+[msg.ebe3b26148b60526]
+ctx = "theme"
+src = "Graphite"
+tgt = "Graphit"
+draft = "machine"
+
 [msg.ebe421b70a5a3c81]
 ctx = "session field"
 src = "Background colour"
@@ -30816,6 +30822,11 @@ draft = "machine"
 [msg.f2d3155c1919cedb]
 src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
 tgt = "Was die Glocke eines Programms bewirkt: eine Markierung am Tab, solange er im Hintergrund ist; dazu der Rand des Bereichs, der eine Sekunde leuchtet, wenn Sie ihn sehen; oder dazu der Ton Ihres Systems. Höchstens einmal pro Sekunde, egal wie oft sie läutet, und sie wechselt nie den Tab oder den Tastaturfokus. Eine Sitzung kann ihre eigene Einstellung haben: Sitzung bearbeiten > Terminal."
+draft = "machine"
+
+[msg.f2de70511ea5fae4]
+src = "Theme: graphite"
+tgt = "Design: Graphit"
 draft = "machine"
 
 [msg.f2e866caa87b54fe]

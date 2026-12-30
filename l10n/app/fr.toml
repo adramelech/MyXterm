@@ -2208,6 +2208,12 @@ src = "Files and folders"
 tgt = "Fichiers et dossiers"
 draft = "machine"
 
+[msg.122f44856b8797d2]
+ctx = "setting search words"
+src = "color, colour, dark, light, mode, appearance, high contrast, night, graphite, grey, gray, dim, soft"
+tgt = "couleur, couleurs, sombre, clair, mode, apparence, thème, contraste élevé, nuit, graphite, gris, atténué, doux, dark, light, theme"
+draft = "machine"
+
 [msg.12367f123bd49785]
 ctx = "palette search words"
 src = "k8s kubectl cluster containers"
@@ -2659,12 +2665,6 @@ draft = "machine"
 [msg.158a18a5b7b015ee]
 src = '"{label}" comes from a password manager, not used in runs yet'
 tgt = "« {label} » provient d’un gestionnaire de mots de passe, pas encore utilisé dans les exécutions"
-draft = "machine"
-
-[msg.158e71c27d7dff00]
-ctx = "setting search words"
-src = "color, colour, dark, light, mode, appearance, high contrast, night"
-tgt = "couleur, sombre, clair, mode, apparence, contraste élevé, nuit, thème"
 draft = "machine"
 
 [msg.1593dcf41b6bb667]
@@ -17808,6 +17808,11 @@ src = "The server's certificate is for another host: {names}."
 tgt = "Le certificat du serveur est destiné à un autre hôte : {names}."
 draft = "machine"
 
+[msg.8d868c8cb989bf84]
+src = "Theme: follow system, dark, graphite, light, high contrast"
+tgt = "Thème : suivre le système, sombre, graphite, clair, contraste élevé"
+draft = "machine"
+
 [msg.8dbe66cee7edef24]
 src = "What changes in {path}:"
 tgt = "Ce qui change dans {path} :"
@@ -20417,11 +20422,6 @@ src = "recent, number, count, home page, hide, last used"
 tgt = "récent, nombre, page d’accueil, masquer, dernier utilisé"
 draft = "machine"
 
-[msg.a259411ac35a3a4c]
-src = "Theme: follow system, dark, light, high contrast"
-tgt = "Thème : suivre le système, sombre, clair, contraste élevé"
-draft = "machine"
-
 [msg.a269a030cbf817de]
 ctx = "card title"
 src = "Disconnected"
@@ -22899,6 +22899,11 @@ draft = "machine"
 [msg.b505930522058d81]
 src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
 tgt = "Le serveur a refusé le mot de passe enregistré ({reason}). Il n’est plus envoyé tant que vous ne l’avez pas mis à jour dans Identifiants."
+draft = "machine"
+
+[msg.b50ae0cd67683daf]
+src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
+tgt = "Suivre le système, ou toujours sombre, graphite (gris plus doux), clair ou contraste élevé."
 draft = "machine"
 
 [msg.b50e14a354124499]
@@ -25435,11 +25440,6 @@ draft = "machine"
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "{path} ne contient aucune étiquette."
-draft = "machine"
-
-[msg.c85a0cc9353cd679]
-src = "Follow the system, or always dark, light or high contrast."
-tgt = "Suivre le système, ou toujours sombre, clair ou contraste élevé."
 draft = "machine"
 
 [msg.c85e8f69cd79881f]
@@ -30249,6 +30249,12 @@ src = "Session actions…"
 tgt = "Actions de la session…"
 draft = "machine"
 
+[msg.ebe3b26148b60526]
+ctx = "theme"
+src = "Graphite"
+tgt = "Graphite"
+draft = "machine"
+
 [msg.ebe421b70a5a3c81]
 ctx = "session field"
 src = "Background colour"
@@ -31126,6 +31132,11 @@ draft = "machine"
 [msg.f2d3155c1919cedb]
 src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
 tgt = "Ce que fait la cloche d’un programme : une marque sur son onglet quand il est en arrière-plan ; en plus, la bordure du volet, allumée une seconde si vous le voyez ; ou en plus, le son de votre système. Au plus une fois par seconde, même si elle sonne sans arrêt, et jamais elle ne change d’onglet ni ne déplace le clavier. Une session peut avoir son propre choix : Modifier la session > Terminal."
+draft = "machine"
+
+[msg.f2de70511ea5fae4]
+src = "Theme: graphite"
+tgt = "Thème : graphite"
 draft = "machine"
 
 [msg.f2e866caa87b54fe]

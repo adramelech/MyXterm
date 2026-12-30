@@ -294,6 +294,8 @@ week.
 - The video on the home page: one for each language. `scripts/website/video.py` holds the YouTube ids, lengths, titles
   and descriptions and fills the `i18n:video` region of `index.html`; covers are `assets/video/overview-1-0-<lang>.webp`
   (1120 × 630); `assets/video.js` puts the player in place of the cover. A new language needs a row and a cover there.
+  `/mobaxterm-alternative` has a second video, in English for every language: it is written in the page itself, with the
+  cover `assets/video/mobaxterm-for-mac-en.webp`.
 - No picture on the site may show a real login, host name or address. Look at every capture before it goes in.
 
 ## Editing pages
@@ -391,6 +393,7 @@ keywords in visible text. The facts stay as they are: no claim gets stronger to 
 | `/articles/move-putty-sessions-to-mac-linux` | move PuTTY sessions to a Mac or Linux (how-to intent; `/putty-alternative` keeps the comparison intent) | export putty sessions; putty sessions mac; convert .ppk to OpenSSH |
 | `/articles/ssh-jump-host-proxyjump` | ssh jump host / ProxyJump | ssh -J; bastion host ssh config; scp through jump host; channel 0: open failed: administratively prohibited; stdio forwarding failed |
 | `/articles/wrong-production-server-ssh` | ssh wrong server production | run command on wrong server; production safety terminal; prevent mistakes on production host |
+| `/articles/best-mobaxterm-alternatives` | MobaXterm alternatives, best MobaXterm alternatives (plural, list intent; `/mobaxterm-alternative` keeps the singular query, `/articles/mobaxterm-alternative-windows` Windows, `/articles/mobaxterm-for-mac` the Mac) | free MobaXterm alternatives; open-source MobaXterm alternatives; programs like MobaXterm; which programs import MobaXterm sessions |
 | `/articles/mobaxterm-alternative-windows` | MobaXterm alternative for Windows (switching intent; `/mobaxterm-alternative` keeps the feature comparison, `/articles/free-ssh-client-windows` the Windows client table) | open-source MobaXterm alternative for Windows; MobaXterm replacement with X server, RDP, serial; portable SSH client without admin rights |
 | `/articles/store-ssh-passwords-os-keychain` | store ssh passwords keychain | ssh client saved passwords; macOS Keychain ssh password; Credential Manager vs plain file; Linux Secret Service ssh |
 | `/articles/sftp-side-panel-ssh-terminal` | sftp side panel ssh terminal | sftp browser next to ssh terminal; edit remote file in local editor; sftp without second login; scp fallback network devices |
@@ -596,6 +599,8 @@ The goal is to be the accurate, citable source for questions about MyXterm, with
 - Every key page opens with a short self-contained answer (what it is, for whom, price, platforms, status) and a
   dated "Last updated" line; FAQ answers start with the direct answer. The home page has an "At a glance" fact list.
   Everything there must stay verifiable: no "best" or "fastest", no numbers without a source.
+  The one exception is the search phrase "best MobaXterm alternatives" for the list of ten programs, never for MyXterm
+  itself (`SAYS_SO` in `i18n.py` lets a translation say it only where the English does).
 - Structured data: one `@graph` on the home page with `Organization` (`#org`), the founder `Person` (`#founder`),
   `WebSite` (`#website`) and `SoftwareApplication` (`#app`), linked by `@id`. `sameAs` lists only profiles the project
   owns: the GitHub repository, SourceForge, AlternativeTo, Product Hunt, Mastodon and Bluesky (no personal email). No
@@ -622,7 +627,7 @@ When a page's content changes, update its "Last updated" date (and `dateModified
 
 - No third-party fonts. Cross-origin requests: Google Tag Manager and Google Analytics (see "Analytics") and the
   browser's call to `api.github.com` on `/download` and `/releases` (both explained on `/privacy`). YouTube's player
-  (`youtube-nocookie.com`, the only host in `frame-src`) loads on the home page after a click on the video's cover.
+  (`youtube-nocookie.com`, the only host in `frame-src`) loads on the home page and on `/mobaxterm-alternative` after a click on the video's cover.
 - `_headers` sets a CSP of `default-src 'none'` with `self` for scripts, styles, images and fonts,
   `www.googletagmanager.com` for scripts, Google Analytics hosts for beacons and `api.github.com`, plus `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: no-referrer`.
   No inline scripts or styles (the JSON-LD blocks are non-executable data).
