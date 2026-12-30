@@ -1808,8 +1808,10 @@ pub struct Imported {
 pub struct ImportPreview {
     pub counts: Imported,
     pub folders: Vec<Vec<String>>,
-    /// New sessions that bring port forwards, which start when they connect: name and rules.
-    pub forwards: Vec<(String, Vec<SessionForward>)>,
+    /// The new sessions that bring port forwards, which start when they connect: their places in the entries.
+    pub forwards: Vec<usize>,
+    /// New sessions whose port forwards the caller took out again, more than it can name.
+    pub forwards_left_out: usize,
 }
 
 /// The saved-session store.
@@ -2177,7 +2179,7 @@ impl Store {
             self.entries.iter().map(|e| e.id.as_str()).collect();
         let mut folders = std::collections::BTreeSet::new();
         let mut out = ImportPreview::default();
-        for e in entries {
+        for (i, e) in entries.iter().enumerate() {
             if !e.id.is_empty() && !seen.insert(e.id.as_str()) {
                 out.counts.duplicates += 1;
                 continue;
@@ -2187,7 +2189,7 @@ impl Store {
             }
             out.counts.added += 1;
             if !e.ssh.forwards.is_empty() {
-                (out.forwards).push((e.name.clone(), e.ssh.forwards.clone()));
+                out.forwards.push(i);
             }
             if !e.folder.is_empty() {
                 folders.insert(e.folder.clone());

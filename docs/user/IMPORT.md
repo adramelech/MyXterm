@@ -7,7 +7,10 @@ Nothing is saved before you have seen the summary and pressed Import. Importing 
 Passwords and private keys are never read from these files; the summary says how many passwords were there. Programs,
 start commands, proxies and port forwardings of a file are not taken over; the summary names them. One exception: local and
 SOCKS port forwardings of Xshell come along. They start with their session and listen on this computer only, whatever the
-file says, and the summary names them before you press Import.
+file says, and the summary names every one of them, session by session, before you press Import. One import brings at most
+500: the sessions above that come without theirs, and the summary says how many. To have them all, cancel, copy the Sessions
+folder a few times, leave some of the sub-folders in each copy, and import the copies one by one. The sub-folders on their own
+would lose their names, and a session that is saved already isn't changed by a second import.
 
 | Program | Where the file is | What comes over | What doesn't |
 |---|---|---|---|

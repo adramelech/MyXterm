@@ -141,9 +141,17 @@ fn session(b: &mut Builder, folder: &[String], name: &str, text: &str) {
     b.push(e);
 }
 
-/// The session's port forwards that MyXterm can run; what is left out is reported once per session.
+/// The session's port forwards that MyXterm can run; what is left out is reported once per session. A line above
+/// [`MAX_LINE_BYTES`] was never read ([`fields`]), so a count in one is as good as not there.
 fn forwards(b: &mut Builder, f: &Fields) -> Vec<SessionForward> {
-    let count = match f.get("connection:ssh|fwdreqcount").unwrap_or("") {
+    const COUNT: &str = "connection:ssh|fwdreqcount";
+    if f.unusable(&[COUNT]).is_some() {
+        b.unsupported(
+            "port forwardings: the file gives two numbers of them, or one that is too long",
+        );
+        return Vec::new();
+    }
+    let count = match f.get(COUNT).unwrap_or("") {
         "" => 0,
         n => n.parse().unwrap_or(usize::MAX),
     };
@@ -340,6 +348,31 @@ mod tests {
             assert_eq!(
                 imp.unsupported_fields,
                 ["port forwardings after the 16th (1 session)"]
+            );
+        }
+    }
+
+    #[test]
+    fn two_counts_of_forwards_bring_none() {
+        let rules = "FwdReq_0_Incoming=2\r\nFwdReq_0_Port=1080\r\n";
+        let same = with_forwards("1", &format!("{rules}FwdReqCount=1\r\n"));
+        assert_eq!(same.entries[0].ssh.forwards.len(), 1);
+        let long = "1".repeat(5000);
+        for (first, then) in [
+            ("1", "0"),
+            ("0", "1"),
+            ("1", "2"),
+            (&long, "1"),
+            ("1", &long),
+        ] {
+            let imp = with_forwards(then, &format!("{rules}FwdReqCount={first}\r\n"));
+            assert_eq!(imp.entries.len(), 1, "the session itself comes");
+            assert!(imp.entries[0].ssh.forwards.is_empty(), "{imp:?}");
+            assert_eq!(
+                imp.unsupported_fields,
+                [
+                    "port forwardings: the file gives two numbers of them, or one that is too long (1 session)"
+                ]
             );
         }
     }

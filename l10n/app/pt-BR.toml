@@ -18673,6 +18673,14 @@ src = "{label} · stopped"
 tgt = "{label} · parado"
 draft = "machine"
 
+[msg.94fe6eb252440655]
+src_one = "{n} new session brings port forwardings. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_one = "{n} nova sessão traz encaminhamentos de porta. Eles começam ao conectar e escutam só neste computador. Confira se você os quer."
+tgt_many = "{n} novas sessões trazem encaminhamentos de porta. Eles começam quando uma sessão se conecta e escutam só neste computador. Confira se você os quer."
+tgt_other = "{n} novas sessões trazem encaminhamentos de porta. Eles começam quando uma sessão se conecta e escutam só neste computador. Confira se você os quer."
+draft = "machine"
+
 [msg.9508387ed8c9891b]
 ctx = "setting search words"
 src = "shell history, commands, bash, zsh, tcsh, arrow up, HISTFILE, per tab"
@@ -24375,6 +24383,14 @@ src = "Copied."
 tgt = "Copiado."
 draft = "machine"
 
+[msg.c0c5f8a35b702dbd]
+src_one = "{n} session comes without its port forwardings: one import brings at most {max}."
+src_other = "{n} sessions come without their port forwardings: one import brings at most {max}."
+tgt_one = "{n} sessão vem sem seus encaminhamentos de porta: uma importação traz no máximo {max}."
+tgt_many = "{n} sessões vêm sem seus encaminhamentos de porta: uma importação traz no máximo {max}."
+tgt_other = "{n} sessões vêm sem seus encaminhamentos de porta: uma importação traz no máximo {max}."
+draft = "machine"
+
 [msg.c0c9f26af782608d]
 ctx = "palette group"
 src = "Open tabs"
@@ -28417,14 +28433,6 @@ draft = "machine"
 [msg.df157753f0231181]
 src = "FTP · not encrypted"
 tgt = "FTP · sem criptografia"
-draft = "machine"
-
-[msg.df20851ff3b6d8c1]
-src_one = "{n} new session brings port forwardings: {list}. They start when it connects and listen on this computer only. Check that you want them."
-src_other = "{n} new sessions bring port forwardings: {list}. They start when a session connects and listen on this computer only. Check that you want them."
-tgt_one = "{n} nova sessão traz encaminhamentos de porta: {list}. Eles começam ao conectar e escutam só neste computador. Confira se você os quer."
-tgt_many = "{n} novas sessões trazem encaminhamentos de porta: {list}. Eles começam quando uma sessão se conecta e escutam só neste computador. Confira se você os quer."
-tgt_other = "{n} novas sessões trazem encaminhamentos de porta: {list}. Eles começam quando uma sessão se conecta e escutam só neste computador. Confira se você os quer."
 draft = "machine"
 
 [msg.df2aa0c4d5ed2d27]
