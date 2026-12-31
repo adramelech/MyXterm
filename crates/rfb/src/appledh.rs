@@ -6,7 +6,8 @@
 //! causing a crash, a long computation or a constant key. They don't protect the password; `myxterm_vnc::policy` decides
 //! where this type may be used at all.
 //!
-//! Wire format, from public descriptions and other open clients' behaviour (not from Apple; a real Mac is a test by hand):
+//! Wire format, from public descriptions and other open clients' behaviour (not from Apple). macOS 15.8.3
+//! accepted such an answer (`tests/data/mac_15.txt`):
 //!
 //! ```text
 //! server: u16 generator, u16 length, prime[length], public key[length]
@@ -192,7 +193,8 @@ pub(crate) mod tests {
 
     /// The answers of an independent calculation (Python's own big numbers and MD5, OpenSSL's AES), whose simulated server
     /// read name and password back out of each. The second has a shared secret that begins with a zero byte, the third a
-    /// public key that does. No real Mac took part.
+    /// public key that does. A real Mac's exchange is in
+    /// `tests/handshake.rs`.
     #[test]
     fn known_answers() {
         let (p, y) = (unhex(PRIME), unhex(SERVER));

@@ -1362,6 +1362,51 @@ fn a_mac_account_signs_in() {
     }
 }
 
+/// What a real Mac sent and accepted, played back: our answer is the same byte for byte (`data/mac_15.txt` says where it is
+/// from). The refusal is the same Mac's, to a wrong password.
+#[test]
+fn a_real_mac_let_this_answer_in() {
+    let text = include_str!("data/mac_15.txt");
+    let field = |name: &str| {
+        text.lines()
+            .find_map(|l| l.strip_prefix(name)?.strip_prefix(' '))
+            .unwrap()
+    };
+    let bytes = |name: &str| -> Vec<u8> {
+        let hex = field(name);
+        (0..hex.len() / 2)
+            .map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap())
+            .collect()
+    };
+    let mut entropy = [0; appledh::ENTROPY];
+    let private = bytes("private");
+    entropy[..private.len()].copy_from_slice(&private);
+    entropy[appledh::MAX_LEN..].copy_from_slice(&bytes("fill"));
+    let secret = Secret::MacAccount {
+        user: field("user").as_bytes(),
+        password: field("word").as_bytes(),
+        entropy: &entropy,
+    };
+    let first = cat(&[b"RFB 003.889\n", &list(&bytes("types"))]);
+    let offer = mac_offer(2, &bytes("p"), &bytes("y"));
+    let name = [b'x'; 61];
+
+    let t = run(
+        accounts_first(),
+        &[&first, &offer, &cat(&[&bytes("init"), &name])],
+        Some(&secret),
+    );
+    assert_eq!(t.sent, cat(&[V38, &[30], &bytes("answer"), &[1]]));
+    assert!(matches!(t.end, End::Done { .. }), "{:?}", t.end);
+
+    let refusal = cat(&[
+        &u32be(1),
+        &reason(b"Authentication or authorization failure"),
+    ]);
+    let t = run(accounts_first(), &[&first, &offer, &refusal], Some(&secret));
+    assert_eq!(t.end, End::Failed(Error::AuthFailed { too_many: false }));
+}
+
 /// TLS before everything; the account before the VNC password only where the session names a user; and where nothing else
 /// is offered. Never with a version before 3.8 and never outside the allowed set.
 #[test]

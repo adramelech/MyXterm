@@ -55,8 +55,9 @@ There are two ways to sign in.
 
 ### With an account of the Mac
 
-**Not proven yet:** this was only tried against a test server of our own, never with a real Mac. If it fails, use a VNC
-password (below) or the Mac's own Screen Sharing.
+**Only partly tried:** a Mac with macOS 15.8 let accounts in and refused a wrong password, but that
+was a virtual Mac in a test, and no picture came. Nobody has worked on a Mac this way yet. If it fails, use a VNC password (below)
+or the Mac's own Screen Sharing.
 
 If the VNC session has a user name, or if the Mac offers nothing else, MyXterm asks for the name and password of an account of
 the Mac. On the Mac: System Settings >
