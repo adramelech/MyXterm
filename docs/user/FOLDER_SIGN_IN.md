@@ -88,4 +88,5 @@ a computer that is PROD in either session, MyXterm asks once more. The login is 
 - if a server refused it since MyXterm was started,
 - on a host whose key SSH doesn't know yet, or an RDP computer whose certificate you haven't trusted in MyXterm (one that
   only your system trusts doesn't count),
+- if the other RDP session insists on NLA and this one doesn't,
 - for sessions that ask who signs in every time.

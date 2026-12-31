@@ -2,7 +2,7 @@
 //! behind another gateway or proxy is another machine (GHSA-46cm-f6wh-mw2h).
 
 use myxterm_sessions::{
-    Engine, Entry, Kind, Offer, Origin, ProxyKind, Resolved, SessionsNow, SshOptions,
+    Engine, Entry, Kind, Offer, Origin, ProxyKind, RdpNla, Resolved, SessionsNow, SshOptions,
 };
 use myxterm_sshterm::broker::Still;
 use std::collections::HashSet;
@@ -195,7 +195,10 @@ fn is_twin(e: &Entry, t: &Entry) -> bool {
     let same_user = own == other || (e.kind == Kind::Rdp && own.is_none());
     let mut there = t.clone();
     there.user.clone_from(&e.user);
-    same_user && t.ssh.engine() == e.ssh.engine() && of(&there) == of(e)
+    // Kept for a session that insists on NLA: not for one that would take less from the server.
+    let weaker =
+        e.kind == Kind::Rdp && t.desktop.nla == RdpNla::Require && e.desktop.nla != RdpNla::Require;
+    same_user && !weaker && t.ssh.engine() == e.ssh.engine() && of(&there) == of(e)
 }
 
 /// Whether the login of `twin` may still go out for `e`: both sessions lead where they led when it was offered, `twin`'s is
@@ -546,6 +549,15 @@ mod tests {
         let win = rdp(&good, Some("LAB\\Ops"));
         assert_eq!(names(&rdp(&e, Some("lab\\ops")), win.clone()), ["c-1"]);
         assert_eq!(names(&rdp(&e, None), win.clone()), ["c-1"]);
+        // One that insists on NLA gives nothing to one that doesn't; the other way round is fine.
+        let strict = |mut e: Entry| {
+            e.desktop.nla = RdpNla::Require;
+            e
+        };
+        let (any, own) = (rdp(&e, Some("lab\\ops")), strict(win.clone()));
+        assert!(names(&any, own.clone()).is_empty());
+        assert_eq!(names(&strict(any.clone()), own), ["c-1"]);
+        assert_eq!(names(&strict(any), win.clone()), ["c-1"]);
         assert!(names(&rdp(&e, Some("admin")), win).is_empty());
     }
 
