@@ -65,6 +65,11 @@ src = "TLS · no NLA"
 tgt = "TLS · без NLA"
 draft = "machine"
 
+[msg.00979ecf4a86f11e]
+src = "This desktop doesn’t show the icon, so MyXterm stays in its windows."
+tgt = "Це середовище не показує значок, тому MyXterm залишається у своїх вікнах."
+draft = "machine"
+
 [msg.00a7f0349f299cd3]
 src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
 tgt = "Поки що нічого не запускається: Enter у терміналі натискаєте ви, а на хостах спершу буде попередній перегляд «Виконати команду на хостах»."
@@ -212,6 +217,12 @@ draft = "machine"
 [msg.01b7e909d60a6e95]
 src = """The SSH tunnel through "{via}" failed: {reason}. "{name}" wasn't opened (tunnels sign in with keys or the SSH agent only)."""
 tgt = "Тунель SSH через «{via}» не вдався: {reason}. «{name}» не відкрито (тунелі входять лише за ключами або через агент SSH)."
+draft = "machine"
+
+[msg.01be26c8c1f5d95f]
+ctx = "tray icon"
+src = "Show MyXterm"
+tgt = "Показати MyXterm"
 draft = "machine"
 
 [msg.01c2c884fdeffd17]
@@ -831,6 +842,11 @@ src_other = "Delete {what}, {n} items in all"
 tgt_one = "Видалити {what}, усього {n} елемент"
 tgt_few = "Видалити {what}, усього {n} елементи"
 tgt_many = "Видалити {what}, усього {n} елементів"
+draft = "machine"
+
+[msg.05dfcd7f1f56e21a]
+src = "Reading the picture…"
+tgt = "Читання зображення…"
 draft = "machine"
 
 [msg.05e8d1e907368878]
@@ -2043,6 +2059,11 @@ src = "certificate file is too long (max {max} characters)"
 tgt = "шлях до файлу сертифіката задовгий (не більше {max} символів)"
 draft = "machine"
 
+[msg.109e854e6c14318e]
+src = "Icon in the menu bar"
+tgt = "Значок у рядку меню"
+draft = "machine"
+
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "Читання файлу…"
@@ -2121,6 +2142,16 @@ draft = "machine"
 ctx = "state of a step"
 src = "done"
 tgt = "готово"
+draft = "machine"
+
+[msg.11405a547f0415e3]
+src = "This is no picture that MyXterm can read (PNG, JPEG, WebP, GIF or BMP)."
+tgt = "MyXterm не може прочитати це зображення (потрібен PNG, JPEG, WebP, GIF або BMP)."
+draft = "machine"
+
+[msg.11419162900ef72a]
+src = "The Hosts tab stays where it is"
+tgt = "Вкладка «Хости» залишається на своєму місці"
 draft = "machine"
 
 [msg.114a5ae2663b12ef]
@@ -2781,6 +2812,11 @@ src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use pro
 tgt = "«{name}» працює через проксі, а тунелі віддаленого робочого столу поки не можуть використовувати проксі. Виберіть для тунелю інший сеанс."
 draft = "machine"
 
+[msg.1626a3b1acb3d405]
+src = "Tabs as a list at the side"
+tgt = "Вкладки списком збоку"
+draft = "machine"
+
 [msg.162aee62b566acc9]
 src = "received, {size}"
 tgt = "прийнято, {size}"
@@ -2907,6 +2943,11 @@ draft = "machine"
 [msg.1716bef6d6029eb9]
 src = "On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH."
 tgt = "У Windows збережені паролі потребують вбудованого рушія SSH: увімкніть його в розділі «Розширений SSH»."
+draft = "machine"
+
+[msg.17419cc782877391]
+src = "No command found (needs shell integration, OSC 133)"
+tgt = "Команду не знайдено (потрібна інтеграція з оболонкою, OSC 133)"
 draft = "machine"
 
 [msg.17493c6db6d975a2]
@@ -3162,6 +3203,12 @@ draft = "machine"
 [msg.19336610e8c6d20e]
 src = "The page stopped"
 tgt = "Сторінку зупинено"
+draft = "machine"
+
+[msg.195fe1573b5fbe96]
+ctx = "tab group colour"
+src = "Grey"
+tgt = "Сірий"
 draft = "machine"
 
 [msg.1962087baacc23e1]
@@ -4372,6 +4419,11 @@ src = "The server's certificate isn't trusted: nothing was sent. Refresh the lis
 tgt = "Сертифікат сервера не є довіреним: нічого не надіслано. Оновіть список."
 draft = "machine"
 
+[msg.222447cb226a6108]
+src = "It was found in the terminal's text. Nothing connects until you choose, and then from this computer, not from the host in this pane."
+tgt = "Адресу знайдено в тексті термінала. Нічого не підключається, доки ви не виберете, і тоді з цього комп’ютера, а не з хоста в цій панелі."
+draft = "machine"
+
 [msg.222a3236f7deb668]
 src = "Split right: a new connection to {target} (PROD)  {keys}"
 tgt = "Розділити праворуч: нове підключення до {target} (PROD)  {keys}"
@@ -4478,6 +4530,12 @@ src = "Sharp picture on scaled displays"
 tgt = "Чітке зображення на екранах із масштабом"
 draft = "machine"
 
+[msg.2324361e4f67830d]
+ctx = "tray icon"
+src = "Quit MyXterm"
+tgt = "Вийти з MyXterm"
+draft = "machine"
+
 [msg.23328d9ce5d5cf40]
 ctx = "port state"
 src = "filtered"
@@ -4550,6 +4608,11 @@ draft = "machine"
 [msg.2395658e3a4c99a3]
 src = "PROD: press Connect again within {secs} s to connect to {address}."
 tgt = "PROD: натисніть «Підключитися» ще раз протягом {secs} с, щоб підключитися до {address}."
+draft = "machine"
+
+[msg.2395eb40fb2153d0]
+src = "There is no picture in the clipboard. Copy a screenshot of the QR code first."
+tgt = "У буфері обміну немає зображення. Спершу скопіюйте знімок екрана з QR-кодом."
 draft = "machine"
 
 [msg.239fe514b338c647]
@@ -4842,6 +4905,11 @@ draft = "machine"
 [msg.25532f7b843b41bf]
 src = "The sync folder can't be used: {e}."
 tgt = "Папку синхронізації не можна використати: {e}."
+draft = "machine"
+
+[msg.255809c83d1e6ad8]
+src = "Icon in the notification area"
+tgt = "Значок в області сповіщень"
 draft = "machine"
 
 [msg.25634389d0c54fb2]
@@ -6361,6 +6429,11 @@ src = "Full screen"
 tgt = "На весь екран"
 draft = "machine"
 
+[msg.319c877be819e1a4]
+src = "QR code from the clipboard"
+tgt = "QR-код із буфера обміну"
+draft = "machine"
+
 [msg.31a7520dd6c91f2a]
 src = "This session is PROD now: nothing more was sent. Connect starts again."
 tgt = "Цей сеанс тепер PROD: більше нічого не надіслано. «Підключитися» почне заново."
@@ -6702,6 +6775,12 @@ src = "MyXterm can't tell where its own program is."
 tgt = "MyXterm не може визначити, де лежить його програма."
 draft = "machine"
 
+[msg.342ead3988afd6d1]
+ctx = "tray icon"
+src = "Lock MyXterm"
+tgt = "Заблокувати MyXterm"
+draft = "machine"
+
 [msg.343a3443cc8f39e0]
 src = "MyXterm can't read which VNC hosts used TLS before ({file}): {e}. Without it MyXterm can't tell whether {address} may connect without TLS, so nothing was sent. Repair the file, or remove it to start over: MyXterm then forgets which hosts used TLS, so every VNC host may connect without TLS again until it uses TLS once more."
 tgt = "MyXterm не може прочитати, які хости VNC раніше використовували TLS ({file}): {e}. Без цього MyXterm не може визначити, чи може {address} підключатися без TLS, тому нічого не надіслано. Виправте файл або видаліть його, щоб почати заново: тоді MyXterm забуде, які хости використовували TLS, і будь-який хост VNC знову зможе підключатися без TLS, доки не скористається TLS ще раз."
@@ -6715,6 +6794,12 @@ draft = "machine"
 [msg.346cb459f35217fe]
 src = "{target} via {jump}"
 tgt = "{target} через {jump}"
+draft = "machine"
+
+[msg.34730cc7177b3b89]
+ctx = "tab menu"
+src = "Add to “{group}”"
+tgt = "Додати до «{group}»"
 draft = "machine"
 
 [msg.347dc6eaefb2d161]
@@ -7481,6 +7566,11 @@ src = "This is your whole home folder. MyXterm asks before each tab shares it."
 tgt = "Це вся ваша домашня папка. MyXterm питає в кожній вкладці, перш ніж відкрити до неї доступ."
 draft = "machine"
 
+[msg.3a7fd7b62740e89e]
+src = "A click on it hides the windows, also from the taskbar, and brings them back; its menu also locks and quits MyXterm. What runs in the tabs goes on while the windows are hidden. Windows may put the icon behind the arrow beside the clock."
+tgt = "Клацання на ньому ховає вікна, зокрема з панелі завдань, і повертає їх; через меню можна також заблокувати MyXterm і вийти. Усе, що працює у вкладках, триває, поки вікна сховано. Windows може помістити значок за стрілку біля годинника."
+draft = "machine"
+
 [msg.3a81502358d8a72f]
 src = "Sort folder by name"
 tgt = "Сортувати папку за назвою"
@@ -7607,6 +7697,11 @@ draft = "machine"
 [msg.3baad82d8084a8e7]
 src = "Slowly"
 tgt = "Повільно"
+draft = "machine"
+
+[msg.3bd44ca387b6a317]
+src = "Group name"
+tgt = "Назва групи"
 draft = "machine"
 
 [msg.3bdd7d1bdf6db093]
@@ -8582,6 +8677,11 @@ draft = "machine"
 ctx = "list name"
 src = "Colours of all terminals"
 tgt = "Кольори всіх терміналів"
+draft = "machine"
+
+[msg.42e4eb937267d311]
+src = "A click on it minimizes the windows and brings them back; its menu also locks and quits MyXterm. What runs in the tabs goes on meanwhile. Not every desktop shows such icons; GNOME needs an extension for them."
+tgt = "Клацання на ньому згортає вікна й повертає їх; через меню можна також заблокувати MyXterm і вийти. Усе, що працює у вкладках, при цьому триває. Не кожне середовище показує такі значки; для GNOME потрібне розширення."
 draft = "machine"
 
 [msg.42e6f788847a7e48]
@@ -11529,6 +11629,20 @@ src = "Connect restored tabs automatically"
 tgt = "Підключати відновлені вкладки автоматично"
 draft = "machine"
 
+[msg.586c928c079d9c76]
+src_one = "{name}: {n} tab"
+src_other = "{name}: {n} tabs"
+tgt_one = "{name}: {n} вкладка"
+tgt_few = "{name}: {n} вкладки"
+tgt_many = "{name}: {n} вкладок"
+draft = "machine"
+
+[msg.5873f2b7ce99c352]
+ctx = "tab menu"
+src = "Group ›"
+tgt = "Група ›"
+draft = "machine"
+
 [msg.587f42080b55ed58]
 ctx = "session field"
 src = "Proxy user"
@@ -11719,6 +11833,11 @@ tgt_few = "{n} сеанси тут мають той самий тип, хост
 tgt_many = "{n} сеансів тут мають той самий тип, хост, порт і користувача, що й сеанс у папці, але іншу назву чи папку."
 draft = "machine"
 
+[msg.59c28d3d23d59b52]
+src = "Icon in the panel"
+tgt = "Значок на панелі"
+draft = "machine"
+
 [msg.59d47c3a6ef3bca6]
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
 tgt = "«{credential}» запитує підтвердження перед кожним використанням. Надіслати як {user} на проксі {proxy}?"
@@ -11795,6 +11914,11 @@ draft = "machine"
 [msg.5a6c86035b7ff090]
 src = "Enter: send to sudo · Esc: cancel. It is not saved, and it isn't typed into the terminal."
 tgt = "Enter: надіслати sudo · Esc: скасувати. Відповідь не зберігається і не потрапляє в термінал."
+draft = "machine"
+
+[msg.5a6d76c10a3a6a3e]
+src = "The picture is too large. Cut out the QR code."
+tgt = "Зображення завелике. Виріжте QR-код."
 draft = "machine"
 
 [msg.5a78599049e41c96]
@@ -12917,6 +13041,14 @@ src = "Show report"
 tgt = "Показати звіт"
 draft = "machine"
 
+[msg.63a29ab8f37fc51a]
+src_one = "Copied the command and {n} line of output"
+src_other = "Copied the command and {n} lines of output"
+tgt_one = "Скопійовано команду та {n} рядок виводу"
+tgt_few = "Скопійовано команду та {n} рядки виводу"
+tgt_many = "Скопійовано команду та {n} рядків виводу"
+draft = "machine"
+
 [msg.63a2c16bf0d48735]
 src = "invalid WSL distribution name `{d}`"
 tgt = "недійсна назва дистрибутива WSL `{d}`"
@@ -13329,6 +13461,11 @@ src = "Explicit TLS on the usual FTP port. If the server doesn't offer it, MyXte
 tgt = "Явний TLS на звичайному порту FTP. Якщо сервер його не пропонує, MyXterm зупиняється: без шифрування він не продовжує ніколи."
 draft = "machine"
 
+[msg.670a06eaf0638af6]
+src = "The open tabs of every window stand in a list beside the terminal instead of in a bar above it: more of them fit, with longer names. Drag its edge for the width."
+tgt = "Відкриті вкладки кожного вікна стоять списком поруч із терміналом, а не смугою над ним: їх уміщається більше, і назви довші. Ширину можна змінити, потягнувши за край."
+draft = "machine"
+
 [msg.6710cad303b07325]
 src = "Recordings"
 tgt = "Записи"
@@ -13552,6 +13689,11 @@ draft = "machine"
 ctx = "where a shortcut works"
 src = "in the sessions list"
 tgt = "у списку сеансів"
+draft = "machine"
+
+[msg.68bf72bc556def68]
+src = "There are several setup codes in the picture. Cut out the one you want."
+tgt = "На зображенні кілька кодів налаштування. Виріжте потрібний."
 draft = "machine"
 
 [msg.68cd1e9a9feaf4d6]
@@ -14350,6 +14492,12 @@ src = "macOS keeps MyXterm from the local network. Allow it in System Settings >
 tgt = "macOS не пускає MyXterm у локальну мережу. Дозвольте це в «Системні параметри» > «Приватність і безпека» > «Локальна мережа»."
 draft = "machine"
 
+[msg.6f81b3d4ae8156f6]
+ctx = "tray icon"
+src = "Hide MyXterm"
+tgt = "Сховати MyXterm"
+draft = "machine"
+
 [msg.6f86744514fb6327]
 src = "This belongs to PROD."
 tgt = "Це належить до PROD."
@@ -14643,6 +14791,11 @@ src = "Every {m} min without input, the remote pointer moves one pixel and back,
 tgt = "Кожні {m} хв без введення вказівник на віддаленому комп’ютері зсувається на один піксель і назад, щоб віддалений сеанс не блокувався й не завершувався. Клавіші не надсилаються. Щоб вимкнути, змініть сеанс."
 draft = "machine"
 
+[msg.71b92cd8306669af]
+src = "No QR code was found in the picture. Take one that shows the whole code, sharp and straight."
+tgt = "На зображенні не знайдено QR-коду. Візьміть таке, де код видно повністю, різко й рівно."
+draft = "machine"
+
 [msg.71cd2e5a7447f3c4]
 ctx = "tab menu"
 src = "Open as administrator"
@@ -14907,6 +15060,12 @@ draft = "machine"
 [msg.73eb448b66fa07ff]
 src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM: віддалена програма чекає на файли"
+draft = "machine"
+
+[msg.740a1e8dd64020f9]
+ctx = "setting search words"
+src = "tabs, vertical, side, list, left, sidebar, tab bar, position"
+tgt = "вкладки, вертикально, збоку, список, ліворуч, бічна панель, панель вкладок, розташування"
 draft = "machine"
 
 [msg.740c3f81afdb72fc]
@@ -15654,6 +15813,12 @@ src = "autocomplete, autosuggestion, complete, completion, history, snippet, gre
 tgt = "автодоповнення, доповнення, підказка, підказки, історія, сніпет, сірий текст, запрошення, автозаповнення, autocomplete"
 draft = "machine"
 
+[msg.78f8258f3da7d9fb]
+ctx = "tab menu"
+src = "Colour ›"
+tgt = "Колір ›"
+draft = "machine"
+
 [msg.78fba50b47142826]
 src = "MyXterm is writing into a team folder. Try again in a moment."
 tgt = "MyXterm зараз записує в папку команди. Спробуйте трохи згодом."
@@ -15792,6 +15957,12 @@ draft = "machine"
 [msg.79ec7b506d5e571b]
 src = "connected to {ip} · host key {key}"
 tgt = "підключено до {ip} · ключ хоста {key}"
+draft = "machine"
+
+[msg.79ed9ff1be1b000c]
+ctx = "tab menu"
+src = "New group…"
+tgt = "Нова група…"
 draft = "machine"
 
 [msg.79f97227db0766fd]
@@ -16089,6 +16260,12 @@ tgt_few = "{n} сеанси цієї людини, якими ви корист�
 tgt_many = "{n} сеансів цієї людини, якими ви користуєтеся, ви підпишете заново."
 draft = "machine"
 
+[msg.7c81b2097b37128f]
+ctx = "tab menu"
+src = "Close the group's tabs ({count})"
+tgt = "Закрити вкладки групи ({count})"
+draft = "machine"
+
 [msg.7c86549e3f023a34]
 src = "Mirror only: {mirrors}"
 tgt = "Лише дзеркало: {mirrors}"
@@ -16257,6 +16434,12 @@ draft = "machine"
 ctx = "network tool"
 src = "DNS"
 tgt = "DNS"
+draft = "machine"
+
+[msg.7d9cbf39e3a50bac]
+ctx = "tab group colour"
+src = "Green"
+tgt = "Зелений"
 draft = "machine"
 
 [msg.7db54b491a27fccf]
@@ -16860,6 +17043,11 @@ src = "Downloads"
 tgt = "Завантаження"
 draft = "machine"
 
+[msg.82db9d2bc59dab35]
+src = "Fold or unfold tab group"
+tgt = "Згорнути або розгорнути групу вкладок"
+draft = "machine"
+
 [msg.82de40910e69d1bb]
 ctx = "keyboard hint"
 src = "not a Latin layout"
@@ -17121,6 +17309,12 @@ draft = "machine"
 [msg.84a801274837392b]
 src = "No hosts match “{f}”."
 tgt = "Немає хостів, що відповідають «{f}»."
+draft = "machine"
+
+[msg.84b529f35576ad2b]
+ctx = "name of a tab group"
+src = "Group {n}"
+tgt = "Група {n}"
 draft = "machine"
 
 [msg.84bc0dcb1d436d25]
@@ -17435,6 +17629,11 @@ draft = "machine"
 ctx = "VNC"
 src = "View only"
 tgt = "Лише перегляд"
+draft = "machine"
+
+[msg.8781c70feb91363b]
+src = "This tab is in no group"
+tgt = "Ця вкладка не входить до групи"
 draft = "machine"
 
 [msg.8791cc3f2bcba727]
@@ -17817,6 +18016,11 @@ draft = "machine"
 ctx = "host monitor"
 src = "Paused"
 tgt = "Пауза"
+draft = "machine"
+
+[msg.8af3e1da0f93ca78]
+src = "QR code from a file…"
+tgt = "QR-код із файлу…"
 draft = "machine"
 
 [msg.8af7ff8ae6b4e5f8]
@@ -18326,6 +18530,11 @@ src = "Settings…"
 tgt = "Налаштування…"
 draft = "machine"
 
+[msg.8facde11ad1c2b88]
+src = "Tab group actions…"
+tgt = "Дії з групою вкладок…"
+draft = "machine"
+
 [msg.8fbc5057fd18cd5a]
 ctx = "password field"
 src = "MobaXterm master password"
@@ -18754,9 +18963,20 @@ src = "lock screen, hide, cover the windows, away, password, privacy"
 tgt = "екран блокування, сховати, закрити вікна, відійшов, пароль, приватність"
 draft = "machine"
 
+[msg.92cf773df87f13a6]
+ctx = "tray icon"
+src = "Minimize MyXterm"
+tgt = "Згорнути MyXterm"
+draft = "machine"
+
 [msg.92d58121c4c3a634]
 src = "Every agent client is paused."
 tgt = "Усі клієнти агентів призупинено."
+draft = "machine"
+
+[msg.92ddad5fdf1c6f8f]
+src = "The QR code in the picture isn't for an authenticator app."
+tgt = "QR-код на зображенні не призначений для застосунку-автентифікатора."
 draft = "machine"
 
 [msg.92e362e1c207ff23]
@@ -18821,6 +19041,12 @@ draft = "machine"
 [msg.937d73ae79b6e4a4]
 src = "App setting (off)"
 tgt = "Налаштування застосунку (вимкнено)"
+draft = "machine"
+
+[msg.939815c3ec9912c3]
+ctx = "tab menu"
+src = "Fold group"
+tgt = "Згорнути групу"
 draft = "machine"
 
 [msg.93a2cdcdd5364f60]
@@ -19020,6 +19246,12 @@ draft = "machine"
 [msg.94e65efcacf20c54]
 src = "memory: {n}"
 tgt = "пам'ять: {n}"
+draft = "machine"
+
+[msg.94f020126f86fa72]
+ctx = "tab menu"
+src = "Rename group…"
+tgt = "Перейменувати групу…"
 draft = "machine"
 
 [msg.94f3a0812c6528d8]
@@ -19369,6 +19601,11 @@ src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM: отримання… (очікування віддаленої програми)"
 draft = "machine"
 
+[msg.9722f50d4c4e3767]
+src = "Copy command and its output"
+tgt = "Копіювати команду та її вивід"
+draft = "machine"
+
 [msg.977dd59cee066c48]
 src = "Your ssh config couldn't be asked about this name, so it wasn't published."
 tgt = "Не вдалося дізнатися про це ім’я з вашої конфігурації ssh, тому сеанс не опубліковано."
@@ -19556,6 +19793,11 @@ src_other = "Quit with {n} edited files not uploaded?"
 tgt_one = "Вийти, не вивантаживши {n} змінений файл?"
 tgt_few = "Вийти, не вивантаживши {n} змінені файли?"
 tgt_many = "Вийти, не вивантаживши {n} змінених файлів?"
+draft = "machine"
+
+[msg.98f039df2336d147]
+src = "Read from the picture: time-based codes with {n} digits. Now press Save setup key."
+tgt = "Із зображення прочитано коди за часом, цифр: {n}. Тепер натисніть «Зберегти ключ налаштування»."
 draft = "machine"
 
 [msg.98f04b84fbc160c9]
@@ -19977,6 +20219,12 @@ src = "Go to tab {n}"
 tgt = "Перейти до вкладки {n}"
 draft = "machine"
 
+[msg.9b93cddfac07e936]
+ctx = "tab menu"
+src = "Ungroup (the tabs stay)"
+tgt = "Розгрупувати (вкладки залишаться)"
+draft = "machine"
+
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "Забути пароль"
@@ -20312,6 +20560,11 @@ src = "Host names are resolved by the proxy (no local DNS lookup). With jump hos
 tgt = "Імена хостів розв’язує проксі (без локального пошуку DNS). З jump-хостами (лише вбудований рушій) перший хост обслуговує проксі."
 draft = "machine"
 
+[msg.9e247295e499cef9]
+src = "Its menu shows and hides MyXterm, locks it and quits it. What runs in the tabs goes on while MyXterm is hidden."
+tgt = "Через його меню можна показати й сховати MyXterm, заблокувати його та вийти. Усе, що працює у вкладках, триває, поки MyXterm сховано."
+draft = "machine"
+
 [msg.9e3e02fb35d63ff2]
 src = "Switch on TFTP, HTTP or both."
 tgt = "Увімкніть TFTP, HTTP або обидва."
@@ -20375,6 +20628,11 @@ draft = "machine"
 [msg.9eefc75083dc5e83]
 src = "First connection to {host}:{port} from this computer: its identity can't be checked yet. Compare the fingerprint with one from the host's owner before trusting it."
 tgt = "Перше підключення до {host}:{port} з цього комп’ютера: автентичність хоста поки не можна перевірити. Порівняйте відбиток із відбитком від власника хоста, перш ніж довіряти."
+draft = "machine"
+
+[msg.9ef25f869983857b]
+src = "A folded tab waits for you"
+tgt = "Згорнута вкладка чекає на вас"
 draft = "machine"
 
 [msg.9f113aaa36d2fe17]
@@ -21849,6 +22107,12 @@ src = "It is no longer as the list says: {state}. Refresh the list."
 tgt = "Стан уже не такий, як у списку: {state}. Оновіть список."
 draft = "machine"
 
+[msg.a9df3d88678f6ffb]
+ctx = "tab group colour"
+src = "Orange"
+tgt = "Помаранчевий"
+draft = "machine"
+
 [msg.a9e55d38ceef811a]
 src = "Sharing stopped. One change was being made at that moment and may still have been completed."
 tgt = "Спільний доступ зупинено. У цей момент виконувалася одна зміна, вона могла завершитися."
@@ -22433,6 +22697,12 @@ src = "proxy command: type the program and its arguments"
 tgt = "команда проксі: введіть програму та її аргументи"
 draft = "machine"
 
+[msg.aeb12ac1282596d7]
+ctx = "tab menu"
+src = "Take out of “{group}”"
+tgt = "Прибрати з «{group}»"
+draft = "machine"
+
 [msg.aeb625c701346995]
 src = "Do you trust this certificate?"
 tgt = "Довіряєте цьому сертифікату?"
@@ -22890,6 +23160,12 @@ src = "Show"
 tgt = "Показати"
 draft = "machine"
 
+[msg.b16de037d954e562]
+ctx = "tab group colour"
+src = "Violet"
+tgt = "Фіолетовий"
+draft = "machine"
+
 [msg.b16ec8049670f247]
 src_one = "{n} saved password in the file was not read: add it as a credential."
 src_other = "{n} saved passwords in the file were not read: add them as credentials."
@@ -23128,6 +23404,12 @@ draft = "machine"
 [msg.b3b72f5967cd4a5f]
 src = "Missing session"
 tgt = "Відсутній сеанс"
+draft = "machine"
+
+[msg.b3bb3333cb9457b0]
+ctx = "tab menu"
+src = "Pin, group or move tab ›"
+tgt = "Закріпити, згрупувати, перемістити ›"
 draft = "machine"
 
 [msg.b3c175929ae6da78]
@@ -23766,6 +24048,12 @@ draft = "machine"
 [msg.b872e401c37f8594]
 src = "{keys} belongs to the program in the terminal: shells and editors need it."
 tgt = "{keys} належить програмі в терміналі: воно потрібне оболонкам і редакторам."
+draft = "machine"
+
+[msg.b88c9bc8fc06a8ca]
+ctx = "tab menu"
+src = "Move group left"
+tgt = "Перемістити групу ліворуч"
 draft = "machine"
 
 [msg.b896d1ff8e7d2f6b]
@@ -24638,6 +24926,11 @@ tgt_few = "Відкрити вибране: {n}"
 tgt_many = "Відкрити вибране: {n}"
 draft = "machine"
 
+[msg.bf25efc6146fbed3]
+src = "Only with MyXterm’s icon, so that you find it again: Settings, Workspaces turns it on"
+tgt = "Лише зі значком MyXterm, щоб ви знайшли його знову: увімкніть його в «Налаштування», «Робочі області»"
+draft = "machine"
+
 [msg.bf2a0a7a2fc7943a]
 ctx = "tab title setting"
 src = "Program's title"
@@ -24866,6 +25159,12 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "Скопійовано."
+draft = "machine"
+
+[msg.c0b8d4f1129a58b7]
+ctx = "tab menu"
+src = "Move group right"
+tgt = "Перемістити групу праворуч"
 draft = "machine"
 
 [msg.c0c5f8a35b702dbd]
@@ -26291,6 +26590,12 @@ src = "paused by you"
 tgt = "призупинено вами"
 draft = "machine"
 
+[msg.ca9c9e684e7c74b0]
+ctx = "tab menu"
+src = "Unfold group"
+tgt = "Розгорнути групу"
+draft = "machine"
+
 [msg.caa1b42608ad96f2]
 src = "Any program running as you can use any paired client. Agents together can reach everything granted below."
 tgt = "Будь-яка програма, запущена від вашого імені, може використовувати будь-який під’єднаний клієнт. Усі агенти разом можуть звертатися до всього, що дозволено нижче."
@@ -27009,6 +27314,12 @@ src = "Add many sessions here…"
 tgt = "Додати сюди багато сеансів…"
 draft = "machine"
 
+[msg.d0449aabafc92371]
+ctx = "setting search words"
+src = "tray, system tray, notification area, menu bar, panel, icon, hide, minimize, background, status icon"
+tgt = "трей, системний трей, область сповіщень, рядок меню, панель, значок, сховати, згорнути, фон, значок стану"
+draft = "machine"
+
 [msg.d04a3451fa50a16e]
 src = "The list of one-time codes can't be read: {e}"
 tgt = "Не вдається прочитати список одноразових кодів: {e}"
@@ -27295,6 +27606,11 @@ src_other = "{n} targets ({prod} PROD or environment not set), {excluded} exclud
 tgt_one = "{n} ціль ({prod} PROD або середовище не задано), виключено: {excluded} · буде виконано на {running} (з них PROD: {running_prod}) · користувачі: {users}"
 tgt_few = "{n} цілі ({prod} PROD або середовище не задано), виключено: {excluded} · буде виконано на {running} (з них PROD: {running_prod}) · користувачі: {users}"
 tgt_many = "{n} цілей ({prod} PROD або середовище не задано), виключено: {excluded} · буде виконано на {running} (з них PROD: {running_prod}) · користувачі: {users}"
+draft = "machine"
+
+[msg.d1f8f30218aa7874]
+src = "Add tab to a group…"
+tgt = "Додати вкладку до групи…"
 draft = "machine"
 
 [msg.d1f94f1f41841692]
@@ -28118,6 +28434,12 @@ src = "The chain is broken in {file} at line {line}: {reason}"
 tgt = "Ланцюжок порушено в {file}, рядок {line}: {reason}"
 draft = "machine"
 
+[msg.d7c77a8e1d236ee8]
+ctx = "heading of the list of open tabs"
+src = "Tabs"
+tgt = "Вкладки"
+draft = "machine"
+
 [msg.d7cbdca63a829a0b]
 ctx = "agent log"
 src = "Waiting for you"
@@ -28508,6 +28830,12 @@ tgt_few = "{n} сеанси підписано людьми, яких більш
 tgt_many = "{n} сеансів підписано людьми, яких більше немає в команді. Нові учасники їх не отримують."
 draft = "machine"
 
+[msg.db425570a614b360]
+ctx = "tab menu"
+src = "Unpin tab"
+tgt = "Відкріпити вкладку"
+draft = "machine"
+
 [msg.db589eb8397c45a0]
 src = "This file holds keys of other programs too. Export only the MobaXterm key."
 tgt = "У цьому файлі є ключі й інших програм. Експортуйте лише ключ MobaXterm."
@@ -28546,6 +28874,11 @@ draft = "machine"
 [msg.db9402e223cba509]
 src = "Use the server's sign-in screen"
 tgt = "Використати власний екран входу сервера"
+draft = "machine"
+
+[msg.db9dece1ba4d6810]
+src = "Read from the picture: counter-based codes with {n} digits. Now press Save setup key."
+tgt = "Із зображення прочитано коди за лічильником, цифр: {n}. Тепер натисніть «Зберегти ключ налаштування»."
 draft = "machine"
 
 [msg.dba556bad48a1b97]
@@ -28638,6 +28971,12 @@ draft = "machine"
 [msg.dc55c22ca36ceb93]
 src = "If the server really got a new certificate, remove its old line (it begins with “proxmox {address}”) from cert_pins.txt in MyXterm's data folder, then connect again."
 tgt = "Якщо в сервера справді новий сертифікат, видаліть його старий рядок (він починається з «proxmox {address}») із cert_pins.txt у теці даних MyXterm і підключіться знову."
+draft = "machine"
+
+[msg.dc5bcdc7a4bf3cba]
+ctx = "a way to open an address"
+src = "Web page"
+tgt = "Вебсторінка"
 draft = "machine"
 
 [msg.dc5d75c08427409b]
@@ -30916,6 +31255,11 @@ src = "Download here"
 tgt = "Завантажити сюди"
 draft = "machine"
 
+[msg.ec3352c5f117373e]
+src = "The QR code can't be used: {e}."
+tgt = "QR-код не можна використати: {e}."
+draft = "machine"
+
 [msg.ec45ce4e00a9fc0d]
 src = "Signs in as {user} on {place}."
 tgt = "Вхід як {user} на {place}."
@@ -30934,6 +31278,11 @@ draft = "machine"
 [msg.ec5c31d198c78a1a]
 src = "Use a saved session instead"
 tgt = "Використати натомість збережений сеанс"
+draft = "machine"
+
+[msg.ec602b670489c3ba]
+src = "New tab group from this tab…"
+tgt = "Нова група вкладок із цією вкладкою…"
 draft = "machine"
 
 [msg.ec702852521d0d57]
@@ -31252,6 +31601,11 @@ src = "proxy.example or 192.0.2.1"
 tgt = "proxy.example або 192.0.2.1"
 draft = "machine"
 
+[msg.eef823741be5cfc8]
+src = "Pin or unpin tab"
+tgt = "Закріпити або відкріпити вкладку"
+draft = "machine"
+
 [msg.ef017bc51184ee17]
 ctx = "app lock"
 src = "Never"
@@ -31339,6 +31693,11 @@ draft = "machine"
 ctx = "identity strip: the new host key was"
 src = "accepted by you at this connect"
 tgt = "прийнятий вами під час цього підключення"
+draft = "machine"
+
+[msg.ef6e035151d4a580]
+src = "Open this address?"
+tgt = "Відкрити цю адресу?"
 draft = "machine"
 
 [msg.ef7dd2c8f8a565cd]
@@ -32302,6 +32661,12 @@ src = "unclosed {ch} in the proxy command"
 tgt = "незакрита {ch} у команді проксі"
 draft = "machine"
 
+[msg.f6db11815587e91d]
+ctx = "tab group colour"
+src = "Blue"
+tgt = "Синій"
+draft = "machine"
+
 [msg.f6df3fba21ce7537]
 src = "The labels couldn't be saved ({e}); nothing changed."
 tgt = "Не вдалося зберегти мітки ({e}); нічого не змінено."
@@ -32821,6 +33186,12 @@ draft = "machine"
 [msg.fa9b8c150be5ffad]
 src = "Delete template “{name}”?"
 tgt = "Видалити шаблон «{name}»?"
+draft = "machine"
+
+[msg.faa88d2c2735eb6d]
+ctx = "tab menu"
+src = "Pin tab"
+tgt = "Закріпити вкладку"
 draft = "machine"
 
 [msg.fab112af55a7b8a6]

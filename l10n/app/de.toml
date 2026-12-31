@@ -64,6 +64,11 @@ src = "TLS · no NLA"
 tgt = "TLS · ohne NLA"
 draft = "machine"
 
+[msg.00979ecf4a86f11e]
+src = "This desktop doesn’t show the icon, so MyXterm stays in its windows."
+tgt = "Diese Oberfläche zeigt das Symbol nicht an, daher bleibt MyXterm in seinen Fenstern."
+draft = "machine"
+
 [msg.00a7f0349f299cd3]
 src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
 tgt = "Noch wird nichts ausgeführt: Sie drücken Enter im Terminal oder gehen durch die Vorschau von „Befehl auf Hosts ausführen“."
@@ -209,6 +214,12 @@ draft = "machine"
 [msg.01b7e909d60a6e95]
 src = """The SSH tunnel through "{via}" failed: {reason}. "{name}" wasn't opened (tunnels sign in with keys or the SSH agent only)."""
 tgt = "Der SSH-Tunnel über „{via}“ ist fehlgeschlagen: {reason}. „{name}“ wurde nicht geöffnet (Tunnel melden sich nur mit Schlüsseln oder dem SSH-Agenten an)."
+draft = "machine"
+
+[msg.01be26c8c1f5d95f]
+ctx = "tray icon"
+src = "Show MyXterm"
+tgt = "MyXterm einblenden"
 draft = "machine"
 
 [msg.01c2c884fdeffd17]
@@ -818,6 +829,11 @@ src_one = "Delete {what}, {n} items in all"
 src_other = "Delete {what}, {n} items in all"
 tgt_one = "{what} löschen, insgesamt {n} Element"
 tgt_other = "{what} löschen, insgesamt {n} Elemente"
+draft = "machine"
+
+[msg.05dfcd7f1f56e21a]
+src = "Reading the picture…"
+tgt = "Bild wird gelesen…"
 draft = "machine"
 
 [msg.05e8d1e907368878]
@@ -2017,6 +2033,11 @@ src = "certificate file is too long (max {max} characters)"
 tgt = "Zertifikatsdatei ist zu lang (höchstens {max} Zeichen)"
 draft = "machine"
 
+[msg.109e854e6c14318e]
+src = "Icon in the menu bar"
+tgt = "Symbol in der Menüleiste"
+draft = "machine"
+
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "Datei wird gelesen…"
@@ -2093,6 +2114,16 @@ draft = "machine"
 ctx = "state of a step"
 src = "done"
 tgt = "fertig"
+draft = "machine"
+
+[msg.11405a547f0415e3]
+src = "This is no picture that MyXterm can read (PNG, JPEG, WebP, GIF or BMP)."
+tgt = "Das ist kein Bild, das MyXterm lesen kann (PNG, JPEG, WebP, GIF oder BMP)."
+draft = "machine"
+
+[msg.11419162900ef72a]
+src = "The Hosts tab stays where it is"
+tgt = "Der Tab „Hosts“ bleibt, wo er ist"
 draft = "machine"
 
 [msg.114a5ae2663b12ef]
@@ -2745,6 +2776,11 @@ src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use pro
 tgt = "„{name}“ läuft über einen Proxy, und Remotedesktop-Tunnel können noch keine Proxys nutzen. Wählen Sie für den Tunnel eine andere Sitzung."
 draft = "machine"
 
+[msg.1626a3b1acb3d405]
+src = "Tabs as a list at the side"
+tgt = "Tabs als Liste an der Seite"
+draft = "machine"
+
 [msg.162aee62b566acc9]
 src = "received, {size}"
 tgt = "empfangen, {size}"
@@ -2871,6 +2907,11 @@ draft = "machine"
 [msg.1716bef6d6029eb9]
 src = "On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH."
 tgt = "Unter Windows brauchen gespeicherte Passwörter die eingebaute SSH-Engine: aktivieren Sie sie unter Erweitertes SSH."
+draft = "machine"
+
+[msg.17419cc782877391]
+src = "No command found (needs shell integration, OSC 133)"
+tgt = "Kein Befehl gefunden (braucht Shell-Integration, OSC 133)"
 draft = "machine"
 
 [msg.17493c6db6d975a2]
@@ -3124,6 +3165,12 @@ draft = "machine"
 [msg.19336610e8c6d20e]
 src = "The page stopped"
 tgt = "Die Seite wurde beendet"
+draft = "machine"
+
+[msg.195fe1573b5fbe96]
+ctx = "tab group colour"
+src = "Grey"
+tgt = "Grau"
 draft = "machine"
 
 [msg.1962087baacc23e1]
@@ -4326,6 +4373,11 @@ src = "The server's certificate isn't trusted: nothing was sent. Refresh the lis
 tgt = "Dem Zertifikat des Servers wird nicht vertraut: Es wurde nichts gesendet. Aktualisieren Sie die Liste."
 draft = "machine"
 
+[msg.222447cb226a6108]
+src = "It was found in the terminal's text. Nothing connects until you choose, and then from this computer, not from the host in this pane."
+tgt = "Sie wurde im Text des Terminals gefunden. Nichts verbindet sich, bevor Sie wählen, und dann von diesem Computer aus, nicht vom Host in diesem Bereich."
+draft = "machine"
+
 [msg.222a3236f7deb668]
 src = "Split right: a new connection to {target} (PROD)  {keys}"
 tgt = "Rechts teilen: neue Verbindung zu {target} (PROD)  {keys}"
@@ -4431,6 +4483,12 @@ src = "Sharp picture on scaled displays"
 tgt = "Scharfes Bild auf skalierten Bildschirmen"
 draft = "machine"
 
+[msg.2324361e4f67830d]
+ctx = "tray icon"
+src = "Quit MyXterm"
+tgt = "MyXterm beenden"
+draft = "machine"
+
 [msg.23328d9ce5d5cf40]
 ctx = "port state"
 src = "filtered"
@@ -4503,6 +4561,11 @@ draft = "machine"
 [msg.2395658e3a4c99a3]
 src = "PROD: press Connect again within {secs} s to connect to {address}."
 tgt = "PROD: Klicken Sie innerhalb von {secs} s erneut auf „Verbinden“, um sich mit {address} zu verbinden."
+draft = "machine"
+
+[msg.2395eb40fb2153d0]
+src = "There is no picture in the clipboard. Copy a screenshot of the QR code first."
+tgt = "In der Zwischenablage ist kein Bild. Kopieren Sie zuerst einen Screenshot des QR-Codes."
 draft = "machine"
 
 [msg.239fe514b338c647]
@@ -4789,6 +4852,11 @@ draft = "machine"
 [msg.25532f7b843b41bf]
 src = "The sync folder can't be used: {e}."
 tgt = "Der Sync-Ordner kann nicht verwendet werden: {e}."
+draft = "machine"
+
+[msg.255809c83d1e6ad8]
+src = "Icon in the notification area"
+tgt = "Symbol im Infobereich"
 draft = "machine"
 
 [msg.25634389d0c54fb2]
@@ -6292,6 +6360,11 @@ src = "Full screen"
 tgt = "Vollbild"
 draft = "machine"
 
+[msg.319c877be819e1a4]
+src = "QR code from the clipboard"
+tgt = "QR-Code aus der Zwischenablage"
+draft = "machine"
+
 [msg.31a7520dd6c91f2a]
 src = "This session is PROD now: nothing more was sent. Connect starts again."
 tgt = "Diese Sitzung ist jetzt PROD: Es wurde nichts weiter gesendet. „Verbinden“ beginnt von vorn."
@@ -6631,6 +6704,12 @@ src = "MyXterm can't tell where its own program is."
 tgt = "MyXterm kann nicht feststellen, wo sein eigenes Programm liegt."
 draft = "machine"
 
+[msg.342ead3988afd6d1]
+ctx = "tray icon"
+src = "Lock MyXterm"
+tgt = "MyXterm sperren"
+draft = "machine"
+
 [msg.343a3443cc8f39e0]
 src = "MyXterm can't read which VNC hosts used TLS before ({file}): {e}. Without it MyXterm can't tell whether {address} may connect without TLS, so nothing was sent. Repair the file, or remove it to start over: MyXterm then forgets which hosts used TLS, so every VNC host may connect without TLS again until it uses TLS once more."
 tgt = "MyXterm kann nicht lesen, welche VNC-Hosts bisher TLS genutzt haben ({file}): {e}. Ohne diese Angabe kann MyXterm nicht feststellen, ob {address} ohne TLS verbinden darf, daher wurde nichts gesendet. Reparieren Sie die Datei oder entfernen Sie sie, um neu zu beginnen: MyXterm vergisst dann, welche Hosts TLS genutzt haben, und jeder VNC-Host darf wieder ohne TLS verbinden, bis er einmal TLS verwendet."
@@ -6644,6 +6723,12 @@ draft = "machine"
 [msg.346cb459f35217fe]
 src = "{target} via {jump}"
 tgt = "{target} über {jump}"
+draft = "machine"
+
+[msg.34730cc7177b3b89]
+ctx = "tab menu"
+src = "Add to “{group}”"
+tgt = "Zu „{group}“ hinzufügen"
 draft = "machine"
 
 [msg.347dc6eaefb2d161]
@@ -7404,6 +7489,11 @@ src = "This is your whole home folder. MyXterm asks before each tab shares it."
 tgt = "Das ist Ihr ganzer Benutzerordner. MyXterm fragt in jedem Tab, bevor er freigegeben wird."
 draft = "machine"
 
+[msg.3a7fd7b62740e89e]
+src = "A click on it hides the windows, also from the taskbar, and brings them back; its menu also locks and quits MyXterm. What runs in the tabs goes on while the windows are hidden. Windows may put the icon behind the arrow beside the clock."
+tgt = "Ein Klick darauf blendet die Fenster aus, auch aus der Taskleiste, und holt sie zurück; über das Menü lässt sich MyXterm auch sperren und beenden. Was in den Tabs läuft, läuft weiter, während die Fenster ausgeblendet sind. Windows legt das Symbol eventuell hinter den Pfeil neben der Uhr."
+draft = "machine"
+
 [msg.3a81502358d8a72f]
 src = "Sort folder by name"
 tgt = "Ordner nach Name sortieren"
@@ -7529,6 +7619,11 @@ draft = "machine"
 [msg.3baad82d8084a8e7]
 src = "Slowly"
 tgt = "Langsam"
+draft = "machine"
+
+[msg.3bd44ca387b6a317]
+src = "Group name"
+tgt = "Gruppenname"
 draft = "machine"
 
 [msg.3bdd7d1bdf6db093]
@@ -8491,6 +8586,11 @@ draft = "machine"
 ctx = "list name"
 src = "Colours of all terminals"
 tgt = "Farben aller Terminals"
+draft = "machine"
+
+[msg.42e4eb937267d311]
+src = "A click on it minimizes the windows and brings them back; its menu also locks and quits MyXterm. What runs in the tabs goes on meanwhile. Not every desktop shows such icons; GNOME needs an extension for them."
+tgt = "Ein Klick darauf minimiert die Fenster und holt sie zurück; über das Menü lässt sich MyXterm auch sperren und beenden. Was in den Tabs läuft, läuft währenddessen weiter. Nicht jede Oberfläche zeigt solche Symbole an; GNOME braucht dafür eine Erweiterung."
 draft = "machine"
 
 [msg.42e6f788847a7e48]
@@ -11414,6 +11514,19 @@ src = "Connect restored tabs automatically"
 tgt = "Wiederhergestellte Tabs automatisch verbinden"
 draft = "machine"
 
+[msg.586c928c079d9c76]
+src_one = "{name}: {n} tab"
+src_other = "{name}: {n} tabs"
+tgt_one = "{name}: {n} Tab"
+tgt_other = "{name}: {n} Tabs"
+draft = "machine"
+
+[msg.5873f2b7ce99c352]
+ctx = "tab menu"
+src = "Group ›"
+tgt = "Gruppe ›"
+draft = "machine"
+
 [msg.587f42080b55ed58]
 ctx = "session field"
 src = "Proxy user"
@@ -11602,6 +11715,11 @@ tgt_one = "{n} Sitzung hier hat denselben Typ, Host, Port und Benutzer wie eine 
 tgt_other = "{n} Sitzungen hier haben denselben Typ, Host, Port und Benutzer wie eine im Ordner, aber einen anderen Namen oder Ordner."
 draft = "machine"
 
+[msg.59c28d3d23d59b52]
+src = "Icon in the panel"
+tgt = "Symbol in der Leiste"
+draft = "machine"
+
 [msg.59d47c3a6ef3bca6]
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
 tgt = "„{credential}“ fragt vor jeder Verwendung nach Bestätigung. Als {user} an den Proxy {proxy} senden?"
@@ -11676,6 +11794,11 @@ draft = "machine"
 [msg.5a6c86035b7ff090]
 src = "Enter: send to sudo · Esc: cancel. It is not saved, and it isn't typed into the terminal."
 tgt = "Enter: an sudo senden · Esc: abbrechen. Es wird nicht gespeichert und nicht ins Terminal getippt."
+draft = "machine"
+
+[msg.5a6d76c10a3a6a3e]
+src = "The picture is too large. Cut out the QR code."
+tgt = "Das Bild ist zu groß. Schneiden Sie den QR-Code aus."
 draft = "machine"
 
 [msg.5a78599049e41c96]
@@ -12787,6 +12910,13 @@ src = "Show report"
 tgt = "Bericht anzeigen"
 draft = "machine"
 
+[msg.63a29ab8f37fc51a]
+src_one = "Copied the command and {n} line of output"
+src_other = "Copied the command and {n} lines of output"
+tgt_one = "Befehl und {n} Ausgabezeile kopiert"
+tgt_other = "Befehl und {n} Ausgabezeilen kopiert"
+draft = "machine"
+
 [msg.63a2c16bf0d48735]
 src = "invalid WSL distribution name `{d}`"
 tgt = "ungültiger WSL-Distributionsname `{d}`"
@@ -13195,6 +13325,11 @@ src = "Explicit TLS on the usual FTP port. If the server doesn't offer it, MyXte
 tgt = "Explizites TLS auf dem üblichen FTP-Port. Bietet der Server es nicht an, bricht MyXterm ab: Es macht nie ohne Verschlüsselung weiter."
 draft = "machine"
 
+[msg.670a06eaf0638af6]
+src = "The open tabs of every window stand in a list beside the terminal instead of in a bar above it: more of them fit, with longer names. Drag its edge for the width."
+tgt = "Die offenen Tabs jedes Fensters stehen in einer Liste neben dem Terminal statt in einer Leiste darüber: Es passen mehr hinein, mit längeren Namen. Ziehen Sie am Rand, um die Breite zu ändern."
+draft = "machine"
+
 [msg.6710cad303b07325]
 src = "Recordings"
 tgt = "Aufzeichnungen"
@@ -13417,6 +13552,11 @@ draft = "machine"
 ctx = "where a shortcut works"
 src = "in the sessions list"
 tgt = "in der Sitzungsliste"
+draft = "machine"
+
+[msg.68bf72bc556def68]
+src = "There are several setup codes in the picture. Cut out the one you want."
+tgt = "Das Bild enthält mehrere Einrichtungscodes. Schneiden Sie den gewünschten aus."
 draft = "machine"
 
 [msg.68cd1e9a9feaf4d6]
@@ -14203,6 +14343,12 @@ src = "macOS keeps MyXterm from the local network. Allow it in System Settings >
 tgt = "macOS lässt MyXterm nicht ins lokale Netzwerk. Erlauben Sie es unter Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk."
 draft = "machine"
 
+[msg.6f81b3d4ae8156f6]
+ctx = "tray icon"
+src = "Hide MyXterm"
+tgt = "MyXterm ausblenden"
+draft = "machine"
+
 [msg.6f86744514fb6327]
 src = "This belongs to PROD."
 tgt = "Das gehört zu PROD."
@@ -14492,6 +14638,11 @@ src = "Every {m} min without input, the remote pointer moves one pixel and back,
 tgt = "Alle {m} Min. ohne Eingabe bewegt sich der Zeiger auf dem Remotecomputer um einen Pixel und zurück, damit die Remotesitzung nicht sperrt oder abmeldet. Es werden keine Tasten gesendet. Bearbeiten Sie die Sitzung, um es auszuschalten."
 draft = "machine"
 
+[msg.71b92cd8306669af]
+src = "No QR code was found in the picture. Take one that shows the whole code, sharp and straight."
+tgt = "Im Bild wurde kein QR-Code gefunden. Nehmen Sie eines, das den ganzen Code scharf und gerade zeigt."
+draft = "machine"
+
 [msg.71cd2e5a7447f3c4]
 ctx = "tab menu"
 src = "Open as administrator"
@@ -14753,6 +14904,12 @@ draft = "machine"
 [msg.73eb448b66fa07ff]
 src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM: Das entfernte Programm wartet auf Dateien"
+draft = "machine"
+
+[msg.740a1e8dd64020f9]
+ctx = "setting search words"
+src = "tabs, vertical, side, list, left, sidebar, tab bar, position"
+tgt = "Tabs, vertikal, Seite, Liste, links, Seitenleiste, Tableiste, Position"
 draft = "machine"
 
 [msg.740c3f81afdb72fc]
@@ -15496,6 +15653,12 @@ src = "autocomplete, autosuggestion, complete, completion, history, snippet, gre
 tgt = "autovervollständigung, vervollständigen, vorschlag, vorschläge, verlauf, snippet, grauer text, prompt, vorhersage, autocomplete"
 draft = "machine"
 
+[msg.78f8258f3da7d9fb]
+ctx = "tab menu"
+src = "Colour ›"
+tgt = "Farbe ›"
+draft = "machine"
+
 [msg.78fba50b47142826]
 src = "MyXterm is writing into a team folder. Try again in a moment."
 tgt = "MyXterm schreibt gerade in einen Team-Ordner. Versuchen Sie es gleich noch einmal."
@@ -15632,6 +15795,12 @@ draft = "machine"
 [msg.79ec7b506d5e571b]
 src = "connected to {ip} · host key {key}"
 tgt = "verbunden mit {ip} · Hostschlüssel {key}"
+draft = "machine"
+
+[msg.79ed9ff1be1b000c]
+ctx = "tab menu"
+src = "New group…"
+tgt = "Neue Gruppe…"
 draft = "machine"
 
 [msg.79f97227db0766fd]
@@ -15925,6 +16094,12 @@ tgt_one = "{n} Sitzung von dieser Person, die Sie verwenden, wird von Ihnen neu 
 tgt_other = "{n} Sitzungen von dieser Person, die Sie verwenden, werden von Ihnen neu signiert."
 draft = "machine"
 
+[msg.7c81b2097b37128f]
+ctx = "tab menu"
+src = "Close the group's tabs ({count})"
+tgt = "Tabs der Gruppe schließen ({count})"
+draft = "machine"
+
 [msg.7c86549e3f023a34]
 src = "Mirror only: {mirrors}"
 tgt = "Nur Spiegel: {mirrors}"
@@ -16092,6 +16267,12 @@ draft = "machine"
 ctx = "network tool"
 src = "DNS"
 tgt = "DNS"
+draft = "machine"
+
+[msg.7d9cbf39e3a50bac]
+ctx = "tab group colour"
+src = "Green"
+tgt = "Grün"
 draft = "machine"
 
 [msg.7db54b491a27fccf]
@@ -16692,6 +16873,11 @@ src = "Downloads"
 tgt = "Downloads"
 draft = "machine"
 
+[msg.82db9d2bc59dab35]
+src = "Fold or unfold tab group"
+tgt = "Tab-Gruppe ein- oder ausklappen"
+draft = "machine"
+
 [msg.82de40910e69d1bb]
 ctx = "keyboard hint"
 src = "not a Latin layout"
@@ -16951,6 +17137,12 @@ draft = "machine"
 [msg.84a801274837392b]
 src = "No hosts match “{f}”."
 tgt = "Keine Hosts passen zu „{f}“."
+draft = "machine"
+
+[msg.84b529f35576ad2b]
+ctx = "name of a tab group"
+src = "Group {n}"
+tgt = "Gruppe {n}"
 draft = "machine"
 
 [msg.84bc0dcb1d436d25]
@@ -17263,6 +17455,11 @@ draft = "machine"
 ctx = "VNC"
 src = "View only"
 tgt = "Nur ansehen"
+draft = "machine"
+
+[msg.8781c70feb91363b]
+src = "This tab is in no group"
+tgt = "Dieser Tab ist in keiner Gruppe"
 draft = "machine"
 
 [msg.8791cc3f2bcba727]
@@ -17641,6 +17838,11 @@ draft = "machine"
 ctx = "host monitor"
 src = "Paused"
 tgt = "Pausiert"
+draft = "machine"
+
+[msg.8af3e1da0f93ca78]
+src = "QR code from a file…"
+tgt = "QR-Code aus einer Datei…"
 draft = "machine"
 
 [msg.8af7ff8ae6b4e5f8]
@@ -18148,6 +18350,11 @@ src = "Settings…"
 tgt = "Einstellungen…"
 draft = "machine"
 
+[msg.8facde11ad1c2b88]
+src = "Tab group actions…"
+tgt = "Aktionen für die Tab-Gruppe…"
+draft = "machine"
+
 [msg.8fbc5057fd18cd5a]
 ctx = "password field"
 src = "MobaXterm master password"
@@ -18573,9 +18780,20 @@ src = "lock screen, hide, cover the windows, away, password, privacy"
 tgt = "Sperrbildschirm, verbergen, Fenster verdecken, abwesend, Passwort, Privatsphäre"
 draft = "machine"
 
+[msg.92cf773df87f13a6]
+ctx = "tray icon"
+src = "Minimize MyXterm"
+tgt = "MyXterm minimieren"
+draft = "machine"
+
 [msg.92d58121c4c3a634]
 src = "Every agent client is paused."
 tgt = "Alle Agenten-Clients sind pausiert."
+draft = "machine"
+
+[msg.92ddad5fdf1c6f8f]
+src = "The QR code in the picture isn't for an authenticator app."
+tgt = "Der QR-Code im Bild ist nicht für eine Authenticator-App."
 draft = "machine"
 
 [msg.92e362e1c207ff23]
@@ -18639,6 +18857,12 @@ draft = "machine"
 [msg.937d73ae79b6e4a4]
 src = "App setting (off)"
 tgt = "App-Einstellung (aus)"
+draft = "machine"
+
+[msg.939815c3ec9912c3]
+ctx = "tab menu"
+src = "Fold group"
+tgt = "Gruppe einklappen"
 draft = "machine"
 
 [msg.93a2cdcdd5364f60]
@@ -18836,6 +19060,12 @@ draft = "machine"
 [msg.94e65efcacf20c54]
 src = "memory: {n}"
 tgt = "Speicher: {n}"
+draft = "machine"
+
+[msg.94f020126f86fa72]
+ctx = "tab menu"
+src = "Rename group…"
+tgt = "Gruppe umbenennen…"
 draft = "machine"
 
 [msg.94f3a0812c6528d8]
@@ -19182,6 +19412,11 @@ src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM: Empfang… (wartet auf das entfernte Programm)"
 draft = "machine"
 
+[msg.9722f50d4c4e3767]
+src = "Copy command and its output"
+tgt = "Befehl und seine Ausgabe kopieren"
+draft = "machine"
+
 [msg.977dd59cee066c48]
 src = "Your ssh config couldn't be asked about this name, so it wasn't published."
 tgt = "Ihre SSH-Konfiguration ließ sich zu diesem Namen nicht abfragen, deshalb wurde nichts veröffentlicht."
@@ -19366,6 +19601,11 @@ src_one = "Quit with {n} edited file not uploaded?"
 src_other = "Quit with {n} edited files not uploaded?"
 tgt_one = "Beenden, obwohl {n} bearbeitete Datei nicht hochgeladen wurde?"
 tgt_other = "Beenden, obwohl {n} bearbeitete Dateien nicht hochgeladen wurden?"
+draft = "machine"
+
+[msg.98f039df2336d147]
+src = "Read from the picture: time-based codes with {n} digits. Now press Save setup key."
+tgt = "Aus dem Bild gelesen: zeitbasierte Codes mit {n} Ziffern. Drücken Sie jetzt „Einrichtungsschlüssel speichern“."
 draft = "machine"
 
 [msg.98f04b84fbc160c9]
@@ -19785,6 +20025,12 @@ src = "Go to tab {n}"
 tgt = "Zu Tab {n}"
 draft = "machine"
 
+[msg.9b93cddfac07e936]
+ctx = "tab menu"
+src = "Ungroup (the tabs stay)"
+tgt = "Gruppierung aufheben (die Tabs bleiben)"
+draft = "machine"
+
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "Passwort vergessen"
@@ -20117,6 +20363,11 @@ src = "Host names are resolved by the proxy (no local DNS lookup). With jump hos
 tgt = "Hostnamen werden vom Proxy aufgelöst (keine lokale DNS-Abfrage). Bei Jump-Hosts (nur eingebaute Engine) trägt der Proxy den ersten."
 draft = "machine"
 
+[msg.9e247295e499cef9]
+src = "Its menu shows and hides MyXterm, locks it and quits it. What runs in the tabs goes on while MyXterm is hidden."
+tgt = "Über das Menü lässt sich MyXterm ein- und ausblenden, sperren und beenden. Was in den Tabs läuft, läuft weiter, während MyXterm ausgeblendet ist."
+draft = "machine"
+
 [msg.9e3e02fb35d63ff2]
 src = "Switch on TFTP, HTTP or both."
 tgt = "Schalten Sie TFTP, HTTP oder beides ein."
@@ -20180,6 +20431,11 @@ draft = "machine"
 [msg.9eefc75083dc5e83]
 src = "First connection to {host}:{port} from this computer: its identity can't be checked yet. Compare the fingerprint with one from the host's owner before trusting it."
 tgt = "Erste Verbindung zu {host}:{port} von diesem Computer: Die Identität kann noch nicht geprüft werden. Vergleichen Sie den Fingerabdruck mit dem des Host-Eigentümers, bevor Sie vertrauen."
+draft = "machine"
+
+[msg.9ef25f869983857b]
+src = "A folded tab waits for you"
+tgt = "Ein eingeklappter Tab wartet auf Sie"
 draft = "machine"
 
 [msg.9f113aaa36d2fe17]
@@ -21639,6 +21895,12 @@ src = "It is no longer as the list says: {state}. Refresh the list."
 tgt = "Es ist nicht mehr so, wie die Liste sagt: {state}. Aktualisieren Sie die Liste."
 draft = "machine"
 
+[msg.a9df3d88678f6ffb]
+ctx = "tab group colour"
+src = "Orange"
+tgt = "Orange"
+draft = "machine"
+
 [msg.a9e55d38ceef811a]
 src = "Sharing stopped. One change was being made at that moment and may still have been completed."
 tgt = "Freigabe beendet. In diesem Moment lief eine Änderung; sie wurde möglicherweise noch abgeschlossen."
@@ -22214,6 +22476,12 @@ src = "proxy command: type the program and its arguments"
 tgt = "Proxy-Befehl: Geben Sie das Programm und seine Argumente ein"
 draft = "machine"
 
+[msg.aeb12ac1282596d7]
+ctx = "tab menu"
+src = "Take out of “{group}”"
+tgt = "Aus „{group}“ herausnehmen"
+draft = "machine"
+
 [msg.aeb625c701346995]
 src = "Do you trust this certificate?"
 tgt = "Vertrauen Sie diesem Zertifikat?"
@@ -22666,6 +22934,12 @@ src = "Show"
 tgt = "Anzeigen"
 draft = "machine"
 
+[msg.b16de037d954e562]
+ctx = "tab group colour"
+src = "Violet"
+tgt = "Violett"
+draft = "machine"
+
 [msg.b16ec8049670f247]
 src_one = "{n} saved password in the file was not read: add it as a credential."
 src_other = "{n} saved passwords in the file were not read: add them as credentials."
@@ -22902,6 +23176,12 @@ draft = "machine"
 [msg.b3b72f5967cd4a5f]
 src = "Missing session"
 tgt = "Fehlende Sitzung"
+draft = "machine"
+
+[msg.b3bb3333cb9457b0]
+ctx = "tab menu"
+src = "Pin, group or move tab ›"
+tgt = "Anheften, gruppieren, verschieben ›"
 draft = "machine"
 
 [msg.b3c175929ae6da78]
@@ -23535,6 +23815,12 @@ draft = "machine"
 [msg.b872e401c37f8594]
 src = "{keys} belongs to the program in the terminal: shells and editors need it."
 tgt = "{keys} gehört dem Programm im Terminal: Shells und Editoren brauchen es."
+draft = "machine"
+
+[msg.b88c9bc8fc06a8ca]
+ctx = "tab menu"
+src = "Move group left"
+tgt = "Gruppe nach links verschieben"
 draft = "machine"
 
 [msg.b896d1ff8e7d2f6b]
@@ -24399,6 +24685,11 @@ tgt_one = "{n} Ausgewählte öffnen"
 tgt_other = "{n} Ausgewählte öffnen"
 draft = "machine"
 
+[msg.bf25efc6146fbed3]
+src = "Only with MyXterm’s icon, so that you find it again: Settings, Workspaces turns it on"
+tgt = "Nur mit dem Symbol von MyXterm, damit Sie es wiederfinden: Einstellungen, Workspaces schaltet es ein"
+draft = "machine"
+
 [msg.bf2a0a7a2fc7943a]
 ctx = "tab title setting"
 src = "Program's title"
@@ -24623,6 +24914,12 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "Kopiert."
+draft = "machine"
+
+[msg.c0b8d4f1129a58b7]
+ctx = "tab menu"
+src = "Move group right"
+tgt = "Gruppe nach rechts verschieben"
 draft = "machine"
 
 [msg.c0c5f8a35b702dbd]
@@ -26034,6 +26331,12 @@ src = "paused by you"
 tgt = "von Ihnen pausiert"
 draft = "machine"
 
+[msg.ca9c9e684e7c74b0]
+ctx = "tab menu"
+src = "Unfold group"
+tgt = "Gruppe ausklappen"
+draft = "machine"
+
 [msg.caa1b42608ad96f2]
 src = "Any program running as you can use any paired client. Agents together can reach everything granted below."
 tgt = "Jedes Programm, das unter Ihrem Konto läuft, kann jeden gekoppelten Client nutzen. Agenten zusammen erreichen alles, was unten freigegeben ist."
@@ -26746,6 +27049,12 @@ src = "Add many sessions here…"
 tgt = "Hier viele Sitzungen hinzufügen…"
 draft = "machine"
 
+[msg.d0449aabafc92371]
+ctx = "setting search words"
+src = "tray, system tray, notification area, menu bar, panel, icon, hide, minimize, background, status icon"
+tgt = "Tray, Systemtray, Infobereich, Menüleiste, Leiste, Symbol, ausblenden, minimieren, Hintergrund, Statussymbol"
+draft = "machine"
+
 [msg.d04a3451fa50a16e]
 src = "The list of one-time codes can't be read: {e}"
 tgt = "Die Liste der Einmalcodes kann nicht gelesen werden: {e}"
@@ -27028,6 +27337,11 @@ src_one = "{n} target ({prod} PROD or environment not set), {excluded} excluded 
 src_other = "{n} targets ({prod} PROD or environment not set), {excluded} excluded · will run on {running} ({running_prod} PROD) · users: {users}"
 tgt_one = "{n} Ziel ({prod} PROD oder Umgebung nicht gesetzt), {excluded} ausgeschlossen · läuft auf {running} ({running_prod} PROD) · Benutzer: {users}"
 tgt_other = "{n} Ziele ({prod} PROD oder Umgebung nicht gesetzt), {excluded} ausgeschlossen · läuft auf {running} ({running_prod} PROD) · Benutzer: {users}"
+draft = "machine"
+
+[msg.d1f8f30218aa7874]
+src = "Add tab to a group…"
+tgt = "Tab zu einer Gruppe hinzufügen…"
 draft = "machine"
 
 [msg.d1f94f1f41841692]
@@ -27844,6 +28158,12 @@ src = "The chain is broken in {file} at line {line}: {reason}"
 tgt = "Die Kette ist in {file} in Zeile {line} unterbrochen: {reason}"
 draft = "machine"
 
+[msg.d7c77a8e1d236ee8]
+ctx = "heading of the list of open tabs"
+src = "Tabs"
+tgt = "Tabs"
+draft = "machine"
+
 [msg.d7cbdca63a829a0b]
 ctx = "agent log"
 src = "Waiting for you"
@@ -28228,6 +28548,12 @@ tgt_one = "{n} Sitzung wurde von jemandem signiert, der nicht mehr im Team ist. 
 tgt_other = "{n} Sitzungen wurden von Personen signiert, die nicht mehr im Team sind. Neue Mitglieder erhalten sie nicht."
 draft = "machine"
 
+[msg.db425570a614b360]
+ctx = "tab menu"
+src = "Unpin tab"
+tgt = "Tab lösen"
+draft = "machine"
+
 [msg.db589eb8397c45a0]
 src = "This file holds keys of other programs too. Export only the MobaXterm key."
 tgt = "Diese Datei enthält auch Schlüssel anderer Programme. Exportieren Sie nur den Schlüssel von MobaXterm."
@@ -28265,6 +28591,11 @@ draft = "machine"
 [msg.db9402e223cba509]
 src = "Use the server's sign-in screen"
 tgt = "Anmeldebildschirm des Servers verwenden"
+draft = "machine"
+
+[msg.db9dece1ba4d6810]
+src = "Read from the picture: counter-based codes with {n} digits. Now press Save setup key."
+tgt = "Aus dem Bild gelesen: zählerbasierte Codes mit {n} Ziffern. Drücken Sie jetzt „Einrichtungsschlüssel speichern“."
 draft = "machine"
 
 [msg.dba556bad48a1b97]
@@ -28357,6 +28688,12 @@ draft = "machine"
 [msg.dc55c22ca36ceb93]
 src = "If the server really got a new certificate, remove its old line (it begins with “proxmox {address}”) from cert_pins.txt in MyXterm's data folder, then connect again."
 tgt = "Wenn der Server wirklich ein neues Zertifikat hat, entfernen Sie seine alte Zeile (sie beginnt mit „proxmox {address}“) aus cert_pins.txt im Datenordner von MyXterm und verbinden Sie sich dann erneut."
+draft = "machine"
+
+[msg.dc5bcdc7a4bf3cba]
+ctx = "a way to open an address"
+src = "Web page"
+tgt = "Webseite"
 draft = "machine"
 
 [msg.dc5d75c08427409b]
@@ -30610,6 +30947,11 @@ src = "Download here"
 tgt = "Hier herunterladen"
 draft = "machine"
 
+[msg.ec3352c5f117373e]
+src = "The QR code can't be used: {e}."
+tgt = "Der QR-Code ist nicht verwendbar: {e}."
+draft = "machine"
+
 [msg.ec45ce4e00a9fc0d]
 src = "Signs in as {user} on {place}."
 tgt = "Anmeldung als {user} auf {place}."
@@ -30628,6 +30970,11 @@ draft = "machine"
 [msg.ec5c31d198c78a1a]
 src = "Use a saved session instead"
 tgt = "Stattdessen eine gespeicherte Sitzung verwenden"
+draft = "machine"
+
+[msg.ec602b670489c3ba]
+src = "New tab group from this tab…"
+tgt = "Neue Tab-Gruppe aus diesem Tab…"
 draft = "machine"
 
 [msg.ec702852521d0d57]
@@ -30944,6 +31291,11 @@ src = "proxy.example or 192.0.2.1"
 tgt = "proxy.example oder 192.0.2.1"
 draft = "machine"
 
+[msg.eef823741be5cfc8]
+src = "Pin or unpin tab"
+tgt = "Tab anheften oder lösen"
+draft = "machine"
+
 [msg.ef017bc51184ee17]
 ctx = "app lock"
 src = "Never"
@@ -31031,6 +31383,11 @@ draft = "machine"
 ctx = "identity strip: the new host key was"
 src = "accepted by you at this connect"
 tgt = "von Ihnen bei dieser Verbindung akzeptiert"
+draft = "machine"
+
+[msg.ef6e035151d4a580]
+src = "Open this address?"
+tgt = "Diese Adresse öffnen?"
 draft = "machine"
 
 [msg.ef7dd2c8f8a565cd]
@@ -31983,6 +32340,12 @@ src = "unclosed {ch} in the proxy command"
 tgt = "nicht geschlossenes {ch} im Proxy-Befehl"
 draft = "machine"
 
+[msg.f6db11815587e91d]
+ctx = "tab group colour"
+src = "Blue"
+tgt = "Blau"
+draft = "machine"
+
 [msg.f6df3fba21ce7537]
 src = "The labels couldn't be saved ({e}); nothing changed."
 tgt = "Die Labels konnten nicht gespeichert werden ({e}); nichts wurde geändert."
@@ -32497,6 +32860,12 @@ draft = "machine"
 [msg.fa9b8c150be5ffad]
 src = "Delete template “{name}”?"
 tgt = "Vorlage „{name}“ löschen?"
+draft = "machine"
+
+[msg.faa88d2c2735eb6d]
+ctx = "tab menu"
+src = "Pin tab"
+tgt = "Tab anheften"
 draft = "machine"
 
 [msg.fab112af55a7b8a6]

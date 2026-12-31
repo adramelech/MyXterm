@@ -2079,11 +2079,11 @@ id = "APP-107"
 name = "System tray / menu-bar presence and global show/hide hotkey; start hidden"
 area = "app"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_3; https://mobaxterm.mobatek.net/documentation.html#5_4"
-notes = "MobaXterm Ctrl+M show/hide, -hideterm. Linux tray support varies by desktop (StatusNotifier); Wayland global hotkeys need portal support."
+notes = "2026-12-31: crates/tray (macOS NSStatusItem, Windows Shell_NotifyIcon on its own thread, Linux StatusNotifierItem through ksni), apps/desktop/src/tray_view.rs; off by default, hiding only while the system shows the icon. Windows hides the windows, macOS the program, Linux minimizes (Wayland can't hide). Not verified by hand on any system. Not done: a system-wide key for it (the drop-down terminal has one), start hidden (left out: no hidden program without the user knowing). MobaXterm Ctrl+M show/hide, -hideterm. Linux tray support varies by desktop (StatusNotifier); Wayland global hotkeys need portal support."
 
 [[feature]]
 id = "APP-108"
@@ -3276,7 +3276,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "none"
 source = "NyaTerm comparison (N3, owner 2026-12-21)"
-notes = "2026-12-25: crates/vault/src/otp.rs (RFC 6238, own record format, own index one-time-codes.toml, own keychain accounts), crates/sshterm/src/broker.rs (Fill code, Send saved password), apps/desktop/src/session_editor/code.rs (set up, replace, remove), Credentials page (list, remove). Built-in SSH engine only. Not done: counter-based codes, QR codes, export, showing a code. Known limits: a host whose key changes (also with every renewal of a certified host key) needs the code set up again; two MyXterm processes don't know of each other's last used code. A host trusted only through a certificate authority can't have a code; machines cloned with one host key behind different jump hosts count as one. 2026-12-25: a test through the broker signed in twice to OpenSSH 9.9 with pam_google_authenticator. Tried on Windows 11 (set up, fill in, the next code, remove, nothing in a session log)."
+notes = "2026-12-25: crates/vault/src/otp.rs (RFC 6238, own record format, own index one-time-codes.toml, own keychain accounts), crates/sshterm/src/broker.rs (Fill code, Send saved password), apps/desktop/src/session_editor/code.rs (set up, replace, remove), Credentials page (list, remove). Built-in SSH engine only. QR codes and counter-based codes: OTP-002. Not done: export, showing a code. Known limits: a host whose key changes (also with every renewal of a certified host key) needs the code set up again; two MyXterm processes don't know of each other's last used code. A host trusted only through a certificate authority can't have a code; machines cloned with one host key behind different jump hosts count as one. 2026-12-25: a test through the broker signed in twice to OpenSSH 9.9 with pam_google_authenticator. Tried on Windows 11 (set up, fill in, the next code, remove, nothing in a session log)."
 acceptance = '''
 1. A code is bound to user, host, port and the host's known keys, all shown before it is stored; a host whose key isn't known can't be set up. [all]
 2. A code is sent only after a press on the sign-in card, only as the answer to a single keyboard-interactive question of that host, at most two per hop and connection, and never the same one twice. [all]
@@ -3928,11 +3928,11 @@ id = "APP-126"
 name = "Tab groups, pinned tabs and a vertical list of tabs"
 area = "app"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "docs/research 2026-12-25; GitHub discussion #464"
-notes = "Kitty, iTerm2 and Warp have them. A pinned tab opens at start and stays in front."
+notes = "Kitty, iTerm2 and Warp have them. Order, folding and drops in crates/tab-groups (pure, tested); the bar and the list draw the same pills. Pinned tabs come back at start also with 'Restore last session' off. A folded group's label carries PROD, REC, multi-input, a waiting sign-in and new output. A whole group can't be moved to another window at once; its tabs move singly and leave it. Not tried by hand on any system yet."
 acceptance = '''
 1. Tabs can be pinned and put into named groups that fold; a workspace keeps both. [all]
 2. The tabs can stand as a list at the side. [all]
@@ -3957,11 +3957,11 @@ id = "TERM-148"
 name = "Copy a command together with its output"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "docs/research 2026-12-25 (OxideTerm)"
-notes = "Needs shell marks (OSC 133), like the copy of the last output today."
+notes = "Needs shell marks (OSC 133), like the copy of the last output. In the command box; the Edit menu is at its 12 rows. Without mark B the prompt is copied with the command."
 acceptance = '''
 1. One menu entry copies the command line and what it printed. [all]
 '''
@@ -4127,11 +4127,11 @@ id = "OTP-002"
 name = "One-time codes: add by a QR code, and counter-based codes"
 area = "vault"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Extends OTP-001. The picture is read on this computer and not kept."
+notes = "Extends OTP-001. The picture is read on this computer and not kept. 2026-12-31: crates/qr-read (rqrr, size limits, one code only), counters in crates/vault/src/otp.rs (the new count is stored before the code is given out), two buttons in apps/desktop/src/session_editor/code.rs. A counter needs the otpauth link or its QR code. Known limit: two MyXterm processes could use the same count at the same moment. Not verified by hand: screenshots from the clipboard on each system, a server that counts."
 acceptance = '''
 1. A picture with a QR code sets up the code of a host. [all]
 2. Counter-based codes (HOTP, RFC 4226) work like the time-based ones. [all]
@@ -4142,11 +4142,11 @@ id = "TERM-151"
 name = "Open an address in the terminal text as a new session"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Only by a press with the modifier key, and always through the quick connection card: remote text never connects by itself."
+notes = "Only by a press with the modifier key, and always through a card that shows each exact target (crates/terminal/src/address.rs): remote text never connects by itself. SSH goes on through the connection box, for the user name."
 acceptance = '''
 1. An IP address or host:port in the text offers SSH, Telnet, web page and ping. [all]
 '''
