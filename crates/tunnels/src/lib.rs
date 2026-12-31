@@ -157,6 +157,13 @@ impl SshVia {
     /// The carrier of a saved SSH session. It refuses one of a team that nobody here has opened, so that no caller can forget to.
     pub fn from_entry(e: &myxterm_sessions::Entry) -> Result<SshVia, ValidationError> {
         seen_once(e)?;
+        if e.ssh.knock.is_some() {
+            let e = format!(
+                "session `{}` knocks on ports before it connects, and this tunnel can't do that yet",
+                e.name
+            );
+            return Err(err(Field::Via, e));
+        }
         let host = e.host.trim();
         let host = if host.contains(':') {
             format!("[{host}]")

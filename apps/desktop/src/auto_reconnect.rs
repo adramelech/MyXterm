@@ -131,6 +131,8 @@ pub fn facts(setting_on: bool, locked_off: bool, s: &SessionFacts) -> Facts {
                     .is_some_and(|c| !c.trim().is_empty())
             }),
         legacy: e.is_some_and(|e| !e.ssh.legacy.is_off()),
+        knocks: (e.into_iter().chain(s.jumps))
+            .any(|e| crate::workspace::knock_first::used(e).is_some()),
         proxy_command: e.is_some_and(|e| !e.ssh.proxy_command.is_empty())
             || s.jumps.iter().any(|j| !j.ssh.proxy_command.is_empty()),
         builtin_engine: s.builtin_engine,
@@ -236,6 +238,11 @@ pub fn stop_text(s: Stop) -> String {
             "Automatic reconnect stopped: the computer slept. Press R."
         )
         .to_string(),
+        Stop::KnockedEnough => tr!(
+            ctx = "reconnect bar",
+            "Automatic reconnect stopped: more knocking on ports would look like a port scan. Press R."
+        )
+        .into(),
         Stop::GaveUp => tr!(
             ctx = "reconnect bar",
             "Automatic reconnect stopped: not reachable for 10 minutes. Press R."
@@ -531,6 +538,7 @@ mod tests {
         for s in [
             Slept,
             GaveUp,
+            KnockedEnough,
             Budget,
             HourlyCap,
             SignIn(Attempt::HostKey),

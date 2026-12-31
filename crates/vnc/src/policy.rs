@@ -665,6 +665,8 @@ pub enum TunnelEnd {
     ViaMissing,
     ViaNotSsh,
     ViaProxied,
+    /// It knocks on ports first (SSH-114).
+    ViaKnocks,
     /// The session asks who signs in on every connect (issue #465); a tunnel has nobody to ask.
     ViaAsks,
     ViaJump(JumpRefused),
@@ -799,6 +801,9 @@ pub fn tunnel_card(end: TunnelEnd, n: &TunnelNames) -> Card {
         )),
         TunnelEnd::ViaProxied => cant(format!(
             "\u{201c}{via}\u{201d} goes through a proxy, and tunnels can't use proxies yet. Edit the session."
+        )),
+        TunnelEnd::ViaKnocks => cant(format!(
+            "\u{201c}{via}\u{201d} knocks on ports before it connects, and tunnels can't do that yet. Edit the session."
         )),
         TunnelEnd::ViaAsks => cant(format!(
             "\u{201c}{via}\u{201d} asks who signs in on every connect, so a tunnel can't use it. Edit the session."
@@ -1452,6 +1457,11 @@ mod tests {
             ),
             (
                 TunnelEnd::ViaProxied,
+                "Tunnel can't be used",
+                vec![EditSession, Close],
+            ),
+            (
+                TunnelEnd::ViaKnocks,
                 "Tunnel can't be used",
                 vec![EditSession, Close],
             ),

@@ -413,6 +413,37 @@ fn unused_login<'a>(
     at.iter().find(|(_, plan)| plan.is_some()).map(|(e, _)| *e)
 }
 
+/// The saved session that is the first jump host of `e`, when it is one that knocks first.
+pub(crate) fn knocking_jump<'a>(e: &Entry, sessions: &'a [Entry]) -> Option<&'a Entry> {
+    e.jump.as_deref().filter(|j| !j.trim().is_empty())?;
+    let local = connect::local_user();
+    let t = connect::checked(e).ok()?.builtin(local.as_deref()).ok()?;
+    first_knocks(&t, sessions, local.as_deref())
+}
+
+fn first_knocks<'a>(
+    t: &myxterm_sshterm::Target,
+    sessions: &'a [Entry],
+    local: Option<&str>,
+) -> Option<&'a Entry> {
+    t.jumps.first()?;
+    let (e, _) = jump_session(t, 0, sessions, local)?;
+    crate::workspace::knock_first::used(e).map(|_| e)
+}
+
+/// The first jump host is knocked on as when its own saved session is opened: that way is direct.
+fn add_jump_knocks(t: &mut myxterm_sshterm::Target, sessions: &[Entry]) -> Result<(), String> {
+    use crate::workspace::knock_first;
+    let Some(e) = first_knocks(t, sessions, connect::local_user().as_deref()) else {
+        return Ok(());
+    };
+    knock_first::settled(e)?;
+    if let (Some(row), Some(hop)) = (knock_first::used(e), t.jumps.first_mut()) {
+        hop.knocks = Some(knock_first::knocks(row)?);
+    }
+    Ok(())
+}
+
 /// The key file each jump host's own saved session names is offered to that host, as when it is opened by itself
 /// (issue #460), or that of the only session with this address: a key is no secret that a server could keep, so the route
 /// doesn't have to be the same as for a password. The target's key never goes to a jump host.
@@ -426,7 +457,7 @@ fn add_jump_keys(t: &mut myxterm_sshterm::Target, sessions: &[Entry]) {
             };
             jump_session(t, i, sessions, local.as_deref())
                 .or_else(only)
-                .and_then(|(e, _)| connect::from_entry(e).ok())
+                .and_then(|(e, _)| connect::as_hop(e).ok())
         })
         .collect();
     for (hop, own) in t.jumps.iter_mut().zip(own) {
@@ -772,6 +803,7 @@ fn sign_in_parts(
         t.agent = target.agent_for(&t.hop, &e.name);
     }
     add_jump_keys(&mut t, sessions);
+    add_jump_knocks(&mut t, sessions)?;
     if let Some((mode, own)) = crate::own_x::chosen(&target.options, prod || is_prod(entry)) {
         (t.x11, t.x11_own) = (Some(mode), Some(own));
     }
@@ -813,6 +845,14 @@ fn sign_in_parts(
             proxy_credential(id, still).ok_or(tr!("the proxy's credential no longer exists"))?;
         let auth = broker.proxy_auth(cred, p.username.as_deref(), server)?;
         server.auth = Some(auth);
+    }
+    if let Some(e) = entry.filter(|e| e.ssh.knock.is_some())
+        && crate::workspace::knock_first::used(e).is_none()
+    {
+        broker.note(
+            NoteLevel::Warn,
+            tr!("Not knocked: this session goes through another host or a proxy, and the knocks would come from here."),
+        );
     }
     for text in other_route_notes(&t, sessions) {
         broker.note(NoteLevel::Info, text);
@@ -932,6 +972,7 @@ fn tunnel_ssh_target(
                 container: None,
                 team: false,
                 files: None,
+                knock_agreed: false,
             })
         }
         (myxterm_tunnels::Via::Session(_), None) => {

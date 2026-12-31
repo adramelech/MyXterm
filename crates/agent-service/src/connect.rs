@@ -204,6 +204,8 @@ pub fn hop_config(h: &HopPin) -> HopConfig {
             keyboard_interactive: methods.keyboard_interactive,
         },
         legacy: legacy(legacy_pin),
+        // A session that knocks first is never given to an agent (`agents_grant`).
+        knocks: None,
     }
 }
 

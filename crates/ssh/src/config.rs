@@ -164,6 +164,9 @@ pub struct HopConfig {
     pub identity_fingerprints: Vec<String>,
     pub methods: AuthMethods,
     pub legacy: LegacyAlgorithms,
+    /// Sent before the connection to this host, if that comes straight from this computer: never behind a proxy or
+    /// another host ([`crate::timeline::HopRecord::not_knocked`] says so then).
+    pub knocks: Option<crate::knock::Knocks>,
 }
 
 impl HopConfig {
@@ -178,6 +181,7 @@ impl HopConfig {
             identity_fingerprints: Vec::new(),
             methods: AuthMethods::default(),
             legacy: LegacyAlgorithms::default(),
+            knocks: None,
         }
     }
 

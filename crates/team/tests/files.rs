@@ -69,6 +69,12 @@ fn full() -> Entry {
             files_only: true,
             certificate_file: s("MARK/cert"),
             env: vec!["MARK_NAME=MARK".into()],
+            knock: Some(KnockRow {
+                ports: "MARK".into(),
+                pause_ms: Some(300),
+                wait_ms: Some(400),
+                only: Some(knock::IpKind::Ipv4),
+            }),
         },
         serial: SerialOptions {
             port: "MARK".into(),

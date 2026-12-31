@@ -44,6 +44,8 @@ pub(crate) enum Exclusion {
     Asks,
     /// A pane's session came new from a team folder, or the team has moved it (TEAM-001): a person decides first.
     Team,
+    /// A pane's session knocks on ports nobody here has agreed to (SSH-114).
+    Knock,
     /// A pane is an unsaved destination: nothing ever classified it (R1 M9).
     Unsaved,
     /// A remote desktop that opens in another application (the system RDP/VNC client): a background queue never
@@ -80,6 +82,12 @@ impl Exclusion {
                 one = "{n} with a question from your team",
                 other = "{n} with a question from your team"
             ),
+            Exclusion::Knock => trn!(
+                ctx = "restore bar",
+                n = n,
+                one = "{n} with ports to knock on",
+                other = "{n} with ports to knock on"
+            ),
             Exclusion::Asks => trn!(
                 ctx = "restore bar",
                 n = n,
@@ -114,6 +122,8 @@ pub(crate) struct PaneFacts {
     pub asks: bool,
     /// Its session has a question of a team folder open.
     pub team: bool,
+    /// Its session has a row of ports nobody here has agreed to.
+    pub knock: bool,
     pub unsaved: bool,
     /// Opening it may start the system RDP/VNC client.
     pub system_client: bool,
@@ -131,6 +141,8 @@ pub(crate) fn exclusion(panes: &[PaneFacts]) -> Option<Exclusion> {
         Some(Exclusion::StartupCommand)
     } else if panes.iter().any(|p| p.team) {
         Some(Exclusion::Team)
+    } else if panes.iter().any(|p| p.knock) {
+        Some(Exclusion::Knock)
     } else if panes.iter().any(|p| p.asks) {
         Some(Exclusion::Asks)
     } else if panes.iter().any(|p| p.unsaved) {
@@ -785,6 +797,7 @@ mod tests {
             missing,
             system_client: false,
             team: false,
+            knock: false,
         }
     }
 

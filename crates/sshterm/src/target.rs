@@ -19,6 +19,8 @@ pub struct Hop {
     pub default_identity_files: Vec<PathBuf>,
     /// Certificate files the session chose. With one, `-cert.pub` files beside the keys aren't looked for.
     pub certificate_files: Vec<PathBuf>,
+    /// Port knocking (SSH-114): only for the first host, when nothing is before it.
+    pub knocks: Option<myxterm_ssh::knock::Knocks>,
 }
 
 impl Hop {
@@ -30,6 +32,7 @@ impl Hop {
             identity_files: Vec::new(),
             default_identity_files: Vec::new(),
             certificate_files: Vec::new(),
+            knocks: None,
         }
     }
 
@@ -38,6 +41,7 @@ impl Hop {
         h.identity_files = self.identity_files.clone();
         h.default_identity_files = self.default_identity_files.clone();
         h.certificate_files = self.certificate_files.clone();
+        h.knocks = self.knocks.clone();
         h
     }
 

@@ -36,6 +36,11 @@ pub(crate) fn live_profile(
     }
     crate::connect::asks_each_time(e)?;
     crate::connect::team_settled(e)?;
+    if e.ssh.knock.is_some() {
+        return Err(
+            tr!("This session knocks on ports before it connects. Agents can't use it.").into(),
+        );
+    }
     let ssh = crate::connect::from_entry(e)?;
     if !ssh.is_builtin() {
         return Err(tr!("Only sessions on the built-in SSH engine can be used by agents.").into());
@@ -85,6 +90,8 @@ pub(crate) fn live_profile(
                 identity_files,
                 default_identity_files,
                 certificate_files,
+                // Sessions that knock first are refused above.
+                knocks: _,
             } = h;
             HopPin {
                 host,

@@ -26,6 +26,9 @@ pub struct SshTarget {
     /// value is this connection's own mark: it never shares one with a terminal tab, or with another files tab. Set only
     /// by [`Self::for_files`], never saved: what a tab is stays, whatever its session is set to meanwhile.
     pub files: Option<String>,
+    /// Somebody on this computer has agreed to the session's row of ports ([`crate::workspace::knock_first`]), or there is
+    /// none to send. Set only by [`from_entry`]; without it such a target makes no connection.
+    pub knock_agreed: bool,
 }
 
 /// A new mark for one files-only connection ([`SshTarget::files`]).
@@ -1163,6 +1166,15 @@ fn check_env(env: &[String]) -> Result<Vec<(&str, &str)>, String> {
 }
 
 pub fn from_entry(e: &Entry) -> Result<SshTarget, String> {
+    crate::workspace::knock_first::settled(e)?;
+    Ok(SshTarget {
+        knock_agreed: true,
+        ..as_hop(e)?
+    })
+}
+
+/// What saved session `e` says about its host, for another session that goes through it: no connection is made of this.
+pub(crate) fn as_hop(e: &Entry) -> Result<SshTarget, String> {
     seen_once(e)?;
     checked(e)
 }
@@ -1232,7 +1244,14 @@ pub(crate) fn checked(e: &Entry) -> Result<SshTarget, String> {
         container: None,
         team: e.team.is_some(),
         files: None,
+        knock_agreed: false,
     };
+    if let Some(row) = &t.options.knock {
+        crate::workspace::knock_first::knocks(row)?;
+        if !t.is_builtin() {
+            return Err(tr!("\"Knock first\" needs the built-in SSH engine: turn it on under Advanced SSH, or empty the field").into());
+        }
+    }
     if !t.is_builtin() {
         // ssh's own quoting differs between its versions, and newer ones fill in % and ${…} here.
         let odd = |v: &str| v.contains(['"', '\\', '%']) || v.contains("${");
@@ -1409,6 +1428,11 @@ pub fn mosh_session(e: &Entry) -> Result<(Command, String), String> {
         return Err(why);
     }
     seen_once(e)?;
+    if e.ssh.knock.is_some() {
+        return Err(
+            tr!("Mosh can't knock on ports first. Use an SSH session for this host.").into(),
+        );
+    }
     let mosh = crate::platform::find_program("mosh")
         .ok_or_else(|| mosh_install_hint(Os::HERE).to_string())?;
     let path = std::env::var("PATH").ok();
@@ -1612,6 +1636,20 @@ impl SshTarget {
         }
         crate::grants::used(&hop.identity_files);
         crate::grants::used(&hop.certificate_files);
+        if let Some(row) = &self.options.knock {
+            // With another host or a proxy before it the engine sends nothing and says so in the connection's details.
+            let direct = self.jump.is_none()
+                && self.options.proxy.is_none()
+                && self.options.proxy_command.is_empty();
+            if direct && !self.knock_agreed {
+                return Err(tr!(
+                    safety,
+                    "nobody has agreed to this session's row of ports on this computer yet: open it by hand once"
+                )
+                .into());
+            }
+            hop.knocks = Some(crate::workspace::knock_first::knocks(row)?);
+        }
         hop.default_identity_files = defaults.clone();
         // Portable mode: MyXterm's own data/ssh/known_hosts only, never the host computer's (APP-101, ADR-0010).
         let known = match myxterm_paths::known_hosts_override() {

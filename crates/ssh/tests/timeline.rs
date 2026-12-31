@@ -495,3 +495,80 @@ async fn nothing_secret_is_in_the_text() {
         }
     }
 }
+
+/// Port knocking (SSH-114, review K2, K14): only the way straight from here is knocked on. Behind another host or a proxy no
+/// packet leaves this computer for the row, and the record says why; how many ports there are and which is in no text.
+#[tokio::test(flavor = "multi_thread")]
+async fn only_the_direct_way_is_knocked_on() {
+    use myxterm_ssh::knock::{Family, Knock, Knocks, NotKnocked};
+    let (jump, target) = (
+        pw_server(1, ServerOpts::default()),
+        pw_server(2, ServerOpts::default()),
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let kh = dir.path().join("known_hosts");
+    for s in [&jump, &target] {
+        KnownHosts::add(&kh, HOST, s.port(), &s.host_key, false).unwrap();
+    }
+    let ear = TcpListener::bind((HOST, 0)).await.unwrap();
+    let port = ear.local_addr().unwrap().port();
+    let ms = Duration::from_millis;
+    let row = Knocks::new(vec![Knock::Tcp(port)], ms(50), ms(50), Family::Any);
+    let knocked = async || tokio::time::timeout(ms(300), ear.accept()).await.is_ok();
+
+    // Straight to it.
+    let mut c = cfg(hop(HOST, target.port()), None, &kh);
+    c.target.knocks = row.clone();
+    let rec = Recorder::new();
+    let conn = connect_recorded(c, ScriptBroker::new(vec![password("pw")]), rec.clone());
+    let conn = conn.await.unwrap();
+    assert!(knocked().await);
+    let a = rec.snapshot().unwrap();
+    assert_eq!(a.hops[0].steps[0].kind, StepKind::Knock);
+    assert!(a.hops[0].not_knocked.is_none());
+    let text = a.report(true);
+    assert!(
+        text.contains("port knocking") && !text.contains(&port.to_string()),
+        "{text}"
+    );
+    conn.disconnect().await;
+
+    // Behind a jump host: the target's row isn't sent.
+    let mut c = cfg(hop(HOST, target.port()), Some(&jump), &kh);
+    c.target.knocks = row.clone();
+    let rec = Recorder::new();
+    let broker = ScriptBroker::new(vec![password("pw"), password("pw")]);
+    let conn = connect_recorded(c, broker, rec.clone()).await.unwrap();
+    assert!(!knocked().await);
+    let a = rec.snapshot().unwrap();
+    assert_eq!(a.hops[1].not_knocked, Some(NotKnocked::Jump));
+    assert!(a.report(true).contains("not knocked"));
+    conn.disconnect().await;
+
+    // The jump host's own row is: that way is direct.
+    let mut c = cfg(hop(HOST, target.port()), Some(&jump), &kh);
+    c.jumps[0].knocks = row.clone();
+    let broker = ScriptBroker::new(vec![password("pw"), password("pw")]);
+    let conn = connect_recorded(c, broker, Recorder::new()).await.unwrap();
+    assert!(knocked().await);
+    conn.disconnect().await;
+
+    // Behind a proxy, also one that doesn't answer.
+    let mut c = cfg(hop(HOST, target.port()), None, &kh);
+    c.target.knocks = row;
+    c.proxy = Some(Proxy::Server(ProxyServer {
+        kind: ProxyKind::Socks5,
+        host: HOST.into(),
+        port: 1,
+        auth: None,
+    }));
+    let rec = Recorder::new();
+    let broker = ScriptBroker::new(vec![]);
+    assert!(connect_recorded(c, broker, rec.clone()).await.is_err());
+    assert!(!knocked().await);
+    let hops = rec.snapshot().unwrap().hops;
+    assert!(
+        hops.iter()
+            .any(|h| h.not_knocked == Some(NotKnocked::Proxy))
+    );
+}

@@ -38,6 +38,7 @@ pub mod deploy;
 mod error;
 mod forward;
 pub mod keys;
+pub mod knock;
 mod known_hosts;
 mod paths;
 pub mod proxy;

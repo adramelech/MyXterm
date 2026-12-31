@@ -197,6 +197,9 @@ pub(super) fn field_name(f: &str) -> &'static str {
         | "ssh.legacy.cbc_ciphers"
         | "ssh.legacy.hmac_sha1"
         | "ssh.legacy.rsa_sha1_signatures" => tr!(ctx = "session field", "Old, weak algorithms"),
+        "ssh.knock.ports" | "ssh.knock.pause_ms" | "ssh.knock.wait_ms" | "ssh.knock.only" => {
+            tr!(ctx = "session field", "Knock first")
+        }
         "ssh.no_auto_reconnect" => tr!("Never reconnect automatically"),
         "ssh.ask_sign_in" => tr!("Ask for credentials on connect"),
         "ssh.no_monitor" => tr!(ctx = "session field", "Doesn't show the host's load"),

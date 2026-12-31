@@ -70,10 +70,12 @@ pub async fn connect_recorded<B: Broker>(
     let mut handles = Vec::with_capacity(hops.len());
     let mut infos = Vec::with_capacity(hops.len());
     let mut ended = Vec::with_capacity(hops.len());
+    let mut opened = Vec::new();
     for h in hops {
         handles.push(Arc::new(h.handle));
         infos.push(h.info);
         ended.push(h.ended);
+        opened.extend(h.opened);
     }
     Ok(Connection {
         handles,
@@ -86,6 +88,7 @@ pub async fn connect_recorded<B: Broker>(
         limits: channel::Limits::of(&config),
         gate,
         timeline,
+        _opened: opened,
     })
 }
 
@@ -110,6 +113,8 @@ pub struct Connection {
     gate: Arc<InboundGate>,
     /// How this connection came up.
     timeline: Recorder,
+    /// The address knocked on counts as open while this is here.
+    _opened: Vec<crate::knock::Opened>,
 }
 
 fn say(m: &Mutex<Option<Reason>>) -> std::sync::MutexGuard<'_, Option<Reason>> {

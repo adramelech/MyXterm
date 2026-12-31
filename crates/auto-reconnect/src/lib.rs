@@ -132,6 +132,8 @@ pub struct Facts {
     pub passwords_allowed: bool,
     /// The pane signed in at least once (the engine's "shell open" event).
     pub was_up: bool,
+    /// Each try sends packets to a row of ports first (port knocking).
+    pub knocks: bool,
 }
 
 /// Whether a pane may reconnect by itself. PROD is named before anything else except the setting being off, so the
@@ -180,6 +182,8 @@ pub enum Stop {
     Slept,
     /// The server could not be reached for [`GIVE_UP_AFTER`].
     GaveUp,
+    /// [`KNOCK_TRIES`] tries in a row, each with its knocks, didn't reach the server.
+    KnockedEnough,
     /// [`SERVER_TRIES`] tries reached this destination in [`SERVER_WINDOW`] (Fable M6).
     Budget,
     /// [`HOURLY_CAP`] automatic reconnects of this pane came up in an hour (Fable M7).
@@ -208,6 +212,9 @@ pub const BACKOFF: [Duration; 4] = [
 ];
 /// Unreachable for this long after the drop: stop.
 pub const GIVE_UP_AFTER: Duration = Duration::from_secs(10 * 60);
+/// At most this many tries in a row when each one knocks on ports first: more looks like a port scan from the user's
+/// address, which a server may then shut out.
+pub const KNOCK_TRIES: usize = 4;
 /// At most this many tries that reach a destination's server...
 pub const SERVER_TRIES: usize = 3;
 /// ...in this window.
@@ -238,6 +245,7 @@ struct Wait {
     due: Instant,
     due_wall: SystemTime,
     tries: usize,
+    knocks: bool,
     in_flight: bool,
     /// When the running try started, by both clocks.
     started: Option<(Instant, SystemTime)>,
@@ -331,6 +339,7 @@ impl Scheduler {
                 due: now + wait,
                 due_wall: wall + wait,
                 tries: 0,
+                knocks: false,
                 in_flight: false,
                 started: None,
             },
@@ -493,9 +502,10 @@ impl Scheduler {
         facts: &Facts,
         revision_now: u64,
     ) -> Result<(), Option<Stop>> {
-        let Some(w) = self.waits.get(&pane).filter(|w| w.token == token) else {
+        let Some(w) = self.waits.get_mut(&pane).filter(|w| w.token == token) else {
             return Err(None);
         };
+        w.knocks = facts.knocks;
         let why = match eligible(facts) {
             Err(n) => Stop::Not(n),
             Ok(()) if w.revision != revision_now => Stop::Edited,
@@ -548,6 +558,10 @@ impl Scheduler {
                 Outcome::Stopped(vec![(pane, Stop::Slept)])
             }
             Attempt::Unreachable => {
+                if w.knocks && w.tries + 1 >= KNOCK_TRIES {
+                    self.waits.remove(&pane);
+                    return Outcome::Stopped(vec![(pane, Stop::KnockedEnough)]);
+                }
                 if now.saturating_duration_since(w.lost_at) >= GIVE_UP_AFTER {
                     self.waits.remove(&pane);
                     return Outcome::Stopped(vec![(pane, Stop::GaveUp)]);
@@ -799,6 +813,35 @@ mod tests {
             "{waits:?}"
         );
         assert!(!s.is_waiting(1));
+    }
+
+    /// Port knocking: a long row of knocks looks like a port scan, so there are few of them.
+    #[test]
+    fn knocking_tries_are_few() {
+        let (mut now, mut wall) = t0();
+        let mut s = Scheduler::new();
+        let (token, mut at) = s.lost(1, "u@h:22", 1, now, wall).unwrap();
+        let facts = Facts {
+            knocks: true,
+            ..ok_facts()
+        };
+        let mut tries = 0;
+        loop {
+            wall += at - now;
+            now = at;
+            assert_eq!(s.due(now, wall), [Due::Try { pane: 1, token }]);
+            s.fire_check(1, token, &facts, 1).unwrap();
+            tries += 1;
+            match s.attempt_ended(1, token, Attempt::Unreachable, now, wall) {
+                Outcome::Again(next) => at = next,
+                Outcome::Stopped(v) => {
+                    assert_eq!(v, [(1, Stop::KnockedEnough)]);
+                    break;
+                }
+                o => panic!("{o:?}"),
+            }
+        }
+        assert_eq!(tries, KNOCK_TRIES);
     }
 
     /// Fable M6 and code review 8: 30 panes to one host drop together: one try goes first (a probe) and the others

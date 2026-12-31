@@ -12,6 +12,7 @@ use crate::certs::{
 use crate::channel::ChannelStream;
 use crate::config::{AgentSource, ConnectConfig, HopConfig, LegacyAlgorithms};
 use crate::error::{Error, Result};
+use crate::knock::{self, NotKnocked};
 use crate::known_hosts::{HostKey, HostKeyCheck, HostKeyPin, KnownHosts};
 use crate::proxy::{self, Proxy};
 use crate::timeline::{Place, Reason, Recorder, StepKind};
@@ -530,15 +531,18 @@ impl client::Handler for ClientHandler {
             .filter(|b| b.is_ascii_graphic() || **b == b' ')
             .map(|&b| b as char)
             .collect();
+        let negotiated = Negotiated {
+            server_id,
+            kex: names.kex.as_ref().to_string(),
+            host_key: names.key.as_str().to_string(),
+            cipher: names.cipher.as_ref().to_string(),
+            mac: mac_in_use(&names.cipher, names.client_mac.as_ref()),
+            strict_kex: names.strict_kex(),
+        };
+        self.timeline
+            .terrapin(Place::Host(self.label.index), open_to_terrapin(&negotiated));
         if let Ok(mut s) = self.shared.lock() {
-            s.negotiated = Some(Negotiated {
-                server_id,
-                kex: names.kex.as_ref().to_string(),
-                host_key: names.key.as_str().to_string(),
-                cipher: names.cipher.as_ref().to_string(),
-                mac: mac_in_use(&names.cipher, names.client_mac.as_ref()),
-                strict_kex: names.strict_kex(),
-            });
+            s.negotiated = Some(negotiated);
         }
         Ok(())
     }
@@ -895,6 +899,14 @@ pub(crate) fn negotiated_legacy(n: &Negotiated) -> Vec<String> {
     v
 }
 
+/// Whether somebody on the way could cut messages at the start of the connection unseen (CVE-2023-48795): no strict key
+/// exchange, with one of the two ciphers it works against. The server's weakness, and most of these servers are only a
+/// few years old, so it is said in the connection details and not as a legacy algorithm.
+fn open_to_terrapin(n: &Negotiated) -> bool {
+    let cbc_etm = n.cipher.ends_with("-cbc") && n.mac.contains("-etm@");
+    !n.strict_kex && (cbc_etm || n.cipher == russh::cipher::CHACHA20_POLY1305.as_ref())
+}
+
 /// For "no common algorithm": which legacy switch of this session would add a name the server offers (never
 /// applied by itself, M5.6). `None` when no switch would help or it is already on.
 pub(crate) fn legacy_hint(e: &russh::Error, legacy: &LegacyAlgorithms) -> Option<String> {
@@ -1011,6 +1023,8 @@ pub(crate) struct ConnectedHop {
     pub handle: SshHandle,
     pub info: HopInfo,
     pub ended: watch::Receiver<bool>,
+    /// For a host that was knocked on.
+    pub opened: Option<crate::knock::Opened>,
 }
 
 pub(crate) async fn connect_chain(
@@ -1126,13 +1140,13 @@ struct HopCtx<'a> {
     timeline: &'a Recorder,
 }
 
-/// Looks the name up (an address needs no lookup) and connects: two steps, so a wrong name is told from a silent host.
-pub(crate) async fn open_tcp(
+/// Looks the name up; an address needs no lookup.
+async fn look_up(
     host: &str,
     port: u16,
     timeline: &Recorder,
     place: Place,
-) -> std::io::Result<tokio::net::TcpStream> {
+) -> std::io::Result<Vec<std::net::SocketAddr>> {
     let addrs: Vec<std::net::SocketAddr> = match host.parse::<std::net::IpAddr>() {
         Ok(ip) => vec![(ip, port).into()],
         Err(_) => {
@@ -1143,6 +1157,17 @@ pub(crate) async fn open_tcp(
     if addrs.is_empty() {
         return Err(std::io::Error::other("the name has no address"));
     }
+    Ok(addrs)
+}
+
+/// Looks the name up and connects: two steps, so a wrong name is told from a silent host.
+pub(crate) async fn open_tcp(
+    host: &str,
+    port: u16,
+    timeline: &Recorder,
+    place: Place,
+) -> std::io::Result<tokio::net::TcpStream> {
+    let addrs = look_up(host, port, timeline, place).await?;
     timeline.enter(place, StepKind::Tcp);
     tokio::net::TcpStream::connect(&addrs[..]).await
 }
@@ -1199,6 +1224,14 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
 
     // Only a direct TCP connection has a meaningful peer address; via a proxy it stays None.
     let mut peer_addr = None;
+    let mut opened = None;
+    if hop_cfg.knocks.is_some() {
+        match (prev, &cfg.proxy) {
+            (None, None) => {}
+            (None, Some(_)) => timeline.not_knocked(place, NotKnocked::Proxy),
+            (Some(_), _) => timeline.not_knocked(place, NotKnocked::Jump),
+        }
+    }
     let handshake = match (prev, &cfg.proxy) {
         (None, Some(Proxy::Server(p))) => {
             let what = format!("{} {}:{}", p.kind.name(), p.host, p.port);
@@ -1233,12 +1266,8 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
                 .await
         }
         (None, None) => {
-            let tcp = tokio::time::timeout(
-                cfg.timeout,
-                open_tcp(&hop_cfg.host, hop_cfg.port, timeline, place),
-            )
-            .await
-            .map_err(|_| Error::Timeout {
+            let (host, port) = (&hop_cfg.host, hop_cfg.port);
+            let late = || Error::Timeout {
                 hop: label.clone().into(),
                 // Both under the one timeout.
                 phase: match timeline.runs(place, StepKind::Dns) {
@@ -1246,11 +1275,33 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
                     false => "TCP connect",
                 },
                 timeout: cfg.timeout,
-            })?
-            .map_err(|source| Error::Network {
+            };
+            let failed = |source: std::io::Error| Error::Network {
                 hop: label.clone().into(),
                 source,
-            })?;
+            };
+            let tcp = match &hop_cfg.knocks {
+                None => tokio::time::timeout(cfg.timeout, open_tcp(host, port, timeline, place))
+                    .await
+                    .map_err(|_| late())?
+                    .map_err(failed)?,
+                // The timeout is for the lookup and for each connection: the knocks take their own time.
+                Some(k) => {
+                    let lookup = look_up(host, port, timeline, place);
+                    let addrs = tokio::time::timeout(cfg.timeout, lookup)
+                        .await
+                        .map_err(|_| late())?
+                        .map_err(failed)?;
+                    let (tcp, kept) = knock::connect(&addrs, k, cfg.timeout, timeline, place)
+                        .await
+                        .map_err(|e| match e.kind() {
+                            std::io::ErrorKind::TimedOut => late(),
+                            _ => failed(e),
+                        })?;
+                    opened = Some(kept);
+                    tcp
+                }
+            };
             let _ = tcp.set_nodelay(true);
             peer_addr = tcp.peer_addr().ok();
             phase(ConnectPhase::KeyExchange);
@@ -1408,6 +1459,7 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
     Ok(ConnectedHop {
         handle,
         ended,
+        opened,
         info: HopInfo {
             label,
             host_key,
@@ -3141,10 +3193,27 @@ mod tests {
                 .unwrap()
                 .contains("Terrapin")
         );
+        assert!(open_to_terrapin(&terrapin));
+        // ChaCha20-Poly1305 is open to it as well, but it isn't an old algorithm.
+        assert!(!open_to_terrapin(&modern));
+        let chacha = Negotiated {
+            strict_kex: false,
+            ..modern
+        };
+        assert!(open_to_terrapin(&chacha) && negotiated_legacy(&chacha).is_empty());
+        for (cipher, mac) in [
+            ("aes256-gcm@openssh.com", IMPLICIT_MAC),
+            ("aes256-ctr", "hmac-sha2-256-etm@openssh.com"),
+            ("aes256-cbc", "hmac-sha2-256"),
+        ] {
+            let other = n(&chacha.kex, "ssh-ed25519", cipher, mac, false);
+            assert!(!open_to_terrapin(&other), "{cipher}");
+        }
         let strict = Negotiated {
             strict_kex: true,
             ..terrapin
         };
+        assert!(!open_to_terrapin(&strict));
         assert!(
             !negotiated_legacy(&strict)
                 .iter()

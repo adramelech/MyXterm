@@ -450,12 +450,7 @@ impl Workspace {
         let win = self.strips[self.strip_in(window)].win;
         window.focus(focus, cx);
         let sub = self.hub_subscribe(&view, cx, |ws, _, _: &Closed, window, cx| {
-            match ws.sheet.take().and_then(|n| n.back) {
-                // Not to the command box it was opened from, nor to a pane that ended meanwhile.
-                Some(f) if f.is_rendered(window) => window.focus(&f, cx),
-                _ => ws.refocus_active(window, cx),
-            }
-            cx.notify();
+            ws.close_sheet(window, cx);
         });
         self._subs.push(sub);
         self.sheet = Some(OpenSheet {
@@ -467,6 +462,16 @@ impl Workspace {
             }),
             back,
         });
+        cx.notify();
+    }
+
+    /// The sheet goes, and with it what listens to it: an answer that a sheet emits after its [`Closed`] never arrives.
+    pub(super) fn close_sheet(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.sheet.take().and_then(|n| n.back) {
+            // Not to the command box it was opened from, nor to a pane that ended meanwhile.
+            Some(f) if f.is_rendered(window) => window.focus(&f, cx),
+            _ => self.refocus_active(window, cx),
+        }
         cx.notify();
     }
 

@@ -659,7 +659,7 @@ impl Workspace {
             .or_else(|| self.imported.iter().find(|e| e.id == id))
     }
 
-    fn pane_facts(&self, p: &SavedPane) -> PaneFacts {
+    pub(super) fn pane_facts(&self, p: &SavedPane) -> PaneFacts {
         match p.kind {
             PaneKind::Local => PaneFacts::default(),
             PaneKind::Ssh => PaneFacts {
@@ -680,6 +680,9 @@ impl Workspace {
                     }),
                     asks: e.is_some_and(|e| e.kind == Kind::Ssh && e.ssh.ask_sign_in),
                     team: e.is_some_and(|e| connect::team_settled(e).is_err()),
+                    knock: e.is_some_and(|e| {
+                        !self.knock_questions(std::slice::from_ref(&e.id)).is_empty()
+                    }),
                     unsaved: false,
                     system_client: e.is_some_and(|e| self.desktop_leaves_app(e)),
                     // Of the whole tab ([`Self::cold_exclusion`]).
@@ -1261,11 +1264,14 @@ impl Workspace {
                 .filter_map(|p| p.session.clone())
                 .filter(|id| !t.moves.contains_key(id))
                 .collect();
-            for id in ids {
+            for id in &ids {
                 let resume = teams_ask::Resume::Cold(uid);
-                if self.team_question(&id, resume, window, cx) {
+                if self.team_question(id, resume, window, cx) {
                     return false;
                 }
+            }
+            if self.knock_question(&ids, knock_first::Then::Cold(uid), window, cx) {
+                return false;
             }
         }
         let Some(Tab::Cold(t)) = self.tabs.get(i) else {
@@ -1881,6 +1887,16 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // SSH-114: one question for all of them. The ones that open without connecting ask at their own Connect.
+        if !self.open_many_cold {
+            let connect: Vec<String> = (ids.iter())
+                .filter(|id| self.entry_by_id(id).is_some_and(|e| !e.is_prod()))
+                .cloned()
+                .collect();
+            if self.knock_question(&connect, knock_first::Then::Many(ids.to_vec()), window, cx) {
+                return;
+            }
+        }
         self.web.disarm();
         // Web sessions get web tabs that wait for their own Load page (PROTO-008, tab review W13): they leave the
         // terminal path here.
