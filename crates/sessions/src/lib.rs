@@ -3767,7 +3767,7 @@ folder = "2026/december"
         s.apply(Op::CreateFolder(path(&["b"]))).expect("folder");
         let set = |p: &[&str]| Op::SetFolderRunbook {
             path: path(p),
-            id: Some("f-1".into()),
+            id: Some("f-0123456789abcdef".into()),
         };
         let undo = s.apply(set(&["a"])).expect("set").expect("changed");
         assert!(s.apply(set(&["nowhere"])).is_err());
@@ -3776,9 +3776,9 @@ folder = "2026/december"
             name: "c".into(),
         })
         .expect("rename");
-        assert_eq!(id(&s, &["c"]).as_deref(), Some("f-1"));
+        assert_eq!(id(&s, &["c"]).as_deref(), Some("f-0123456789abcdef"));
         let s = Store::load(dir.path().join("sessions.toml")).expect("load");
-        assert_eq!(id(&s, &["c"]).as_deref(), Some("f-1"));
+        assert_eq!(id(&s, &["c"]).as_deref(), Some("f-0123456789abcdef"));
         drop(undo);
     }
 

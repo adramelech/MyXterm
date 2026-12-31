@@ -160,10 +160,11 @@ impl Look {
         self.set(HEADING, text.map(Kept::Text));
     }
 
-    /// The id of the folder's runbook (AUTO-106).
+    /// The id of the folder's runbook (AUTO-106). Only one as they are made: another would be a session's note, or
+    /// another folder's.
     pub fn runbook(&self) -> Option<&str> {
         match self.other.get(RUNBOOK) {
-            Some(Kept::Text(t)) if short_word(t) => Some(t),
+            Some(Kept::Text(t)) if runbook_id(t) => Some(t),
             _ => None,
         }
     }
@@ -257,6 +258,11 @@ fn unknown(other: &BTreeMap<String, Kept>) -> usize {
 }
 
 /// A short word: ASCII letters, digits, `-` and `_`, 1 to [`MAX_KEY`] bytes.
+fn runbook_id(s: &str) -> bool {
+    let hex = |b: u8| b.is_ascii_digit() || (b'a'..=b'f').contains(&b);
+    (s.strip_prefix("f-")).is_some_and(|h| h.len() == 16 && h.bytes().all(hex))
+}
+
 fn short_word(s: &str) -> bool {
     (1..=MAX_KEY).contains(&s.len())
         && s.bytes()
@@ -327,6 +333,30 @@ mod tests {
         assert!(!text.contains("look"), "{text}");
         let back: Holder = toml::from_str("").expect("read");
         assert!(back.look.is_empty());
+    }
+
+    /// AUTO-106: a shared folder must not show, or write into, the note of a session or of another folder.
+    #[test]
+    fn only_a_folders_own_runbook_id_counts() {
+        let read = |id: &str| {
+            let mut l = Look::default();
+            l.set_runbook(Some(id.into()));
+            l.runbook().map(str::to_owned)
+        };
+        let good = "f-0123456789abcdef";
+        assert_eq!(read(good).as_deref(), Some(good));
+        for bad in [
+            "",
+            "f-",
+            "f-1",
+            "s-0123456789abcdef",
+            "0123456789abcdef",
+            "f-0123456789ABCDEF",
+            "f-0123456789abcdeg",
+            "f-0123456789abcdef0",
+        ] {
+            assert_eq!(read(bad), None, "{bad}");
+        }
     }
 
     #[test]

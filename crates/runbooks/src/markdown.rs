@@ -236,6 +236,9 @@ fn inline(text: &str) -> Vec<Span> {
         }
     };
     let mut rest = text;
+    // Where the last ")" is: a "[" behind it is no link, and isn't searched for one. Many of them would make the search
+    // as long as the text each time.
+    let last_close = text.rfind(')').unwrap_or(0);
     // Up to the next sign that may begin something.
     while let Some(i) = rest.find(['`', '*', '_', '[', '\\']) {
         let before = rest[..i].chars().next_back();
@@ -255,6 +258,7 @@ fn inline(text: &str) -> Vec<Span> {
                 add(&rest[1..1 + n], Style::Code);
                 n + 2
             }),
+            '[' if text.len() - rest.len() >= last_close => None,
             '[' => link(rest).map(|(shown, len)| {
                 add(&shown, Style::Plain);
                 len
@@ -282,10 +286,12 @@ fn inline(text: &str) -> Vec<Span> {
 
 /// `[words](address)` as "words (address)", and its length in the text.
 fn link(text: &str) -> Option<(String, usize)> {
-    let end = text.find("](")?;
+    // The words end before the next "[", which may begin the real one.
+    let words = text[1..].find('[').map_or(text, |n| &text[..n + 1]);
+    let end = words.find("](")?;
     let close = text[end..].find(')')? + end;
     let (words, address) = (&text[1..end], text[end + 2..close].trim());
-    if words.contains('[') || address.is_empty() {
+    if address.is_empty() {
         return None;
     }
     let shown = match words == address {
@@ -301,6 +307,19 @@ mod tests {
 
     fn text(spans: &[Span]) -> String {
         spans.iter().map(|s| s.text.as_str()).collect()
+    }
+
+    #[test]
+    fn many_brackets_are_read_once() {
+        let begun = std::time::Instant::now();
+        for t in [
+            "[".repeat(200_000),
+            format!("{}a](b) {}", "[".repeat(200_000), "[".repeat(200_000)),
+            "[](".repeat(60_000),
+        ] {
+            assert!(!rows(&t).is_empty());
+        }
+        assert!(begun.elapsed().as_secs() < 5, "{:?}", begun.elapsed());
     }
 
     fn commands(t: &str) -> Vec<String> {
