@@ -7623,6 +7623,7 @@ mod edit_ui_tests {
         let o = &mut open(cx, false);
         let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
         let seen = asked.clone();
+        o.fc.update(o.cx, |c, _| c.test_lists = true);
         let panel = o.panel.clone();
         o.cx.update(|_, cx| {
             cx.subscribe(&panel, move |_, ev: &FilesEvent, _| {
@@ -7641,7 +7642,7 @@ mod edit_ui_tests {
                     vec![entry("logs", true, 0), entry("a.png", false, 10), link],
                     None,
                 );
-                p.pending = Pending::Browse;
+                (p.pending, p.loading) = (Pending::Browse, false);
                 let row = p.list.position_of(name).expect("row");
                 for n in [1, 2] {
                     p.row_pressed(Side::Remote, row, n, Modifiers::default(), window, cx);

@@ -937,6 +937,9 @@ pub(crate) struct FileConn {
     pub test_uploads: Option<Vec<TestUpload>>,
     #[cfg(test)]
     pub test_previews: std::cell::RefCell<Vec<(String, u64)>>,
+    /// Tests: listings are taken, though nobody answers them.
+    #[cfg(test)]
+    pub test_lists: bool,
 }
 
 impl EventEmitter<ConnEvent> for FileConn {}
@@ -1019,6 +1022,8 @@ impl FileConn {
             test_uploads: None,
             #[cfg(test)]
             test_previews: Default::default(),
+            #[cfg(test)]
+            test_lists: false,
         }
     }
 
@@ -1064,6 +1069,8 @@ impl FileConn {
             test_uploads: Some(Vec::new()),
             #[cfg(test)]
             test_previews: Default::default(),
+            #[cfg(test)]
+            test_lists: false,
         }
     }
 
@@ -1487,6 +1494,8 @@ impl FileConn {
                 f.list(path, generation);
                 true
             }
+            #[cfg(test)]
+            None if self.test_lists => true,
             None => false,
         }
     }

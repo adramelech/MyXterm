@@ -11562,10 +11562,14 @@ mod type_ahead_tests {
         let long = at("strip-name", cx).expect("the name");
         assert!(long.right() <= px(900.0), "{long:?}");
         assert_eq!(at("strip-text", cx), Some(host));
-        // Too narrow for who and where: no name.
-        cx.simulate_resize(gpui::size(px(120.0), px(400.0)));
-        assert!(at("strip-name", cx).is_none());
-        assert!(at("strip-text", cx).is_some());
+        // In no width does the name cost the host anything.
+        for w in [400.0, 240.0, 160.0, 120.0, 90.0] {
+            cx.simulate_resize(gpui::size(px(w), px(400.0)));
+            term.update(cx, |t, cx| t.set_split_name(None, cx));
+            let alone = at("strip-text", cx);
+            term.update(cx, |t, cx| t.set_split_name(Some("x".repeat(300)), cx));
+            assert_eq!(at("strip-text", cx), alone, "{w}");
+        }
     }
 
     /// TAB_LOOK_R1 M1: "connecting", then nothing for a host whose key was known, "new host key" for one accepted at

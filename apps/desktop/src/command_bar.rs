@@ -903,7 +903,8 @@ impl Workspace {
         let edge = if self.strip_in(window) == MAIN_STRIP && (self.bar_pinned || self.bar_peek) {
             PAD
         } else {
-            4.0
+            // The tab bar's own 4 px and its end's.
+            8.0
         };
         div()
             .flex()

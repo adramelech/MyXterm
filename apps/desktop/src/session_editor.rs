@@ -3210,7 +3210,9 @@ impl SessionEditor {
             Kind::Ssh | Kind::Mosh => (&self.port, 22),
             Kind::Telnet => (&self.telnet_port, myxterm_sessions::TELNET_PORT),
             Kind::Rdp => (&self.rdp_port, myxterm_sessions::RDP_PORT),
-            _ => return false,
+            Kind::Local | Kind::Serial | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
+                return false;
+            }
         };
         let Some(typed) = typed_address(&self.text(&self.host, cx)) else {
             return false;
@@ -9796,6 +9798,8 @@ mod shell_ui_tests {
     #[gpui::test]
     fn a_pasted_address_fills_host_user_and_port(cx: &mut TestAppContext) {
         let (ed, cx) = open(cx, None, false);
+        // Leaving a field is only said in the active window.
+        cx.update(|window, _| window.activate_window());
         ed.update(cx, |e, cx| e.set_kind(Kind::Ssh, cx));
         cx.run_until_parked();
         let fields = |cx: &mut VisualTestContext| {
