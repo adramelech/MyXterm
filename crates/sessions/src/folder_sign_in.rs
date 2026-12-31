@@ -603,7 +603,10 @@ fn way(text: &mut String, e: &Entry) {
         Kind::Ssh if !system => Some(22),
         Kind::Rdp => Some(RDP_PORT),
         Kind::Telnet => Some(TELNET_PORT),
-        _ => None,
+        Kind::Ssh => None,
+        Kind::Local | Kind::Serial | Kind::Vnc | Kind::Mosh | Kind::Web | Kind::Ftp | Kind::S3 => {
+            None
+        }
     });
     part(text, Some(kind));
     part(text, Some(&e.host.trim().to_ascii_lowercase()));

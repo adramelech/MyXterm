@@ -77,7 +77,15 @@ pub(crate) fn leads_to(e: &Entry, session: &dyn Fn(&str) -> Option<Entry>) -> St
     let port = e.port.or(match e.kind {
         Kind::Ssh if !system => Some(22),
         Kind::Rdp => Some(myxterm_sessions::RDP_PORT),
-        _ => None,
+        Kind::Ssh => None,
+        Kind::Telnet
+        | Kind::Local
+        | Kind::Serial
+        | Kind::Vnc
+        | Kind::Mosh
+        | Kind::Web
+        | Kind::Ftp
+        | Kind::S3 => None,
     });
     let plain = teams_words::plain;
     // All of it: the end of a long name is the part that says whose it is.
@@ -597,7 +605,7 @@ impl Workspace {
                 Self::button_kind(id, "", answer_label(a), ButtonKind::Secondary)
                     .debug_selector(move || id.into())
                     .track_focus(focus)
-                    .when(on, |d| d.shadow(theme::focus_ring()))
+                    .when(on, |d| d.shadow(theme::focus_ring_inside()))
                     .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
                         // The keyboard answers below, and a click may be aimed at what was there before.
                         let now = cx.background_executor().now();
