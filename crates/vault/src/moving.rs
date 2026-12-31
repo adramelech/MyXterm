@@ -7,8 +7,10 @@
 //! 3. [`clear`]: the old copies go, each only if the new store has one under the same id.
 //! 4. The caller forgets that a move was under way.
 //!
-//! Stopped before 2: start again with [`copy`], which takes the old store's word for every difference. Stopped after 2: go on
-//! with [`clear`]. The caller keeps the list of ids for that, because a login deleted meanwhile is in no other list.
+//! Stopped before 2: start again with [`copy`], which takes the old store's word for every difference, also for a secret that
+//! is gone there. Stopped after 2: go on with [`clear`]. The caller keeps the list of ids for that, because a login deleted
+//! meanwhile is in no other list. At the switch the new store holds exactly the listed ids: what else a vault file of this
+//! profile has ([`crate::VaultFile::ids`]) is from an earlier try, and the caller deletes it before.
 
 use crate::{Error, Result, Secret, SecretStore};
 
@@ -17,11 +19,12 @@ use crate::{Error, Result, Secret, SecretStore};
 pub struct Copied {
     /// Written now. The others were there already, from a move that was stopped.
     pub written: usize,
-    /// Listed, but without a secret in the old store: nothing to move, as before the move.
+    /// Listed, but without a secret in the old store. The new one has none either now.
     pub without: Vec<String>,
 }
 
-/// Writes the secrets of `ids` into `to` and compares what `to` gives back. `from` stays as it is.
+/// Writes the secrets of `ids` into `to` and compares what `to` gives back. What an earlier try left in `to` and `from` doesn't
+/// have any more goes. `from` stays as it is.
 pub fn copy(from: &dyn SecretStore, to: &dyn SecretStore, ids: &[&str]) -> Result<Copied> {
     let mut done = Copied::default();
     let mut all: Vec<(&str, Secret)> = Vec::with_capacity(ids.len());
@@ -30,6 +33,10 @@ pub fn copy(from: &dyn SecretStore, to: &dyn SecretStore, ids: &[&str]) -> Resul
             Some(s) => all.push((id, s)),
             None => done.without.push((*id).to_string()),
         }
+    }
+    let gone: Vec<&str> = done.without.iter().map(String::as_str).collect();
+    if !gone.is_empty() {
+        to.delete_many(&gone)?;
     }
     let there: Vec<&str> = all.iter().map(|(id, _)| *id).collect();
     let before = to.get_many(&there)?;
@@ -101,7 +108,11 @@ mod tests {
     impl SecretStore for Stops {
         fn get(&self, id: &str) -> Result<Option<Secret>> {
             let s = self.inner.get(id)?;
-            Ok(if self.lies { s.map(|_| Secret::from_slice(b"x")) } else { s })
+            Ok(if self.lies {
+                s.map(|_| Secret::from_slice(b"x"))
+            } else {
+                s
+            })
         }
         fn set(&self, id: &str, secret: &Secret) -> Result<()> {
             self.step()?;
@@ -162,6 +173,19 @@ mod tests {
         from.set("c-2", &Secret::from_slice(b"newer")).unwrap();
         assert_eq!(copy(&from, &to, &IDS).unwrap().written, 1);
         assert_eq!(to.get("c-2").unwrap().unwrap().expose(), b"newer");
+    }
+
+    /// The same with a password that was removed: it doesn't come back with the switch.
+    #[test]
+    fn a_password_removed_between_two_tries_stays_removed() {
+        let (from, to) = (MemoryStore::new(), MemoryStore::new());
+        fill(&to);
+        fill(&from);
+        from.delete("c-2").unwrap();
+        let r = copy(&from, &to, &IDS).unwrap();
+        assert_eq!((r.written, r.without), (0, vec!["c-2".to_string()]));
+        assert!(to.get("c-2").unwrap().is_none());
+        assert_eq!(to.len(), 3);
     }
 
     #[test]

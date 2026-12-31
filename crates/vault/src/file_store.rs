@@ -6,11 +6,13 @@
 //! - **Writes** go through [`myxterm_paths::store`] (private temp file, sync, rename, writers' lock). Each write reads the
 //!   file again under that lock and changes one entry of what is there, so another MyXterm's change is never lost.
 //! - **`.bak`** is the version before the last write. When a secret is deleted or the password changes, it is
-//!   replaced by the new version, so that it doesn't keep what the person just took away.
-//! - **An older file** than the one last seen here (a restored backup, a synced folder) is told apart: nothing is
-//!   read from it or written to it until the person agrees ([`VaultFile::accept_older`]).
-//! - **[`VaultFile::lock`]** never waits for a running read or write. That call ends within its own file access and the
-//!   key is wiped with it; a secret it read is not handed out any more.
+//!   replaced by the new version, so that it doesn't keep what the person just took away. Interrupted in between, the next
+//!   unlock makes up for it.
+//! - **An older file** than the one last seen here (a restored backup, a synced folder), or another one with the same
+//!   number (written in two places at once), is told apart: nothing is read from it or written to it until the person
+//!   agrees ([`VaultFile::accept_older`]). A copy written elsewhere with a higher number isn't noticed.
+//! - **[`VaultFile::lock`]** wipes the key at once. It waits for a decryption that is running, never for a disk: reads and
+//!   writes take the key only between their file accesses. A secret that was being read is not handed out any more.
 //!
 //! Never a fallback: a missing, damaged or locked vault is an error, and nothing looks in the OS store instead.
 //! [`VaultFile::create`], [`VaultFile::unlock`], [`VaultFile::change_password`] and [`VaultFile::restore_backup`] run the
@@ -29,6 +31,8 @@ pub const FILE_NAME: &str = "passwords.myxvault";
 pub const MIN_PASSWORD_CHARS: usize = 12;
 /// How often a password change starts again because another MyXterm wrote meanwhile.
 const TRIES: usize = 3;
+/// How often a read starts again because this MyXterm wrote meanwhile.
+const READS: usize = 20;
 
 /// The random id of a vault; kept across password changes.
 pub type VaultId = [u8; 16];
@@ -44,6 +48,11 @@ pub enum Problem {
     OnlyBackup,
     /// [`VaultFile::create`]: there is a vault file already.
     Exists,
+    /// [`VaultFile::restore_backup`]: the vault file is whole, so nothing takes its place.
+    NotDamaged,
+    /// The secret is deleted or the password changed, but the backup beside the vault file still has the old state, and it
+    /// could be neither replaced nor removed ([`VaultFile::backup_path`]). The change itself is made.
+    BackupStale,
     NotAVault,
     Damaged,
     WrongPassword,
@@ -61,7 +70,8 @@ pub enum Problem {
     OtherVault,
     /// The master password was changed elsewhere since this vault was unlocked: unlock it again.
     Rekeyed,
-    /// The file is an older version than the one last seen on this computer.
+    /// The file is an older version than the one last seen on this computer. The same number twice: another version, written
+    /// in another place at the same time.
     Older {
         seen: u64,
         file: u64,
@@ -92,6 +102,10 @@ impl std::fmt::Display for Problem {
             Problem::Missing => "the vault file is missing",
             Problem::OnlyBackup => "the vault file is missing; its backup is there",
             Problem::Exists => "there is a vault file already",
+            Problem::NotDamaged => "the vault file isn't damaged; nothing was replaced",
+            Problem::BackupStale => {
+                "done, but the backup beside the vault file still has the old state and can't be replaced; delete it"
+            }
             Problem::NotAVault => "this is not a MyXterm vault file",
             Problem::Damaged => "the vault file is damaged",
             Problem::WrongPassword => "wrong master password",
@@ -108,6 +122,9 @@ impl std::fmt::Display for Problem {
             Problem::TooLarge => "the vault file is too large",
             Problem::OtherVault => "the file is another vault",
             Problem::Rekeyed => "the master password was changed elsewhere; unlock the vault again",
+            Problem::Older { seen, file } if seen == file => {
+                "the vault file was changed in two places at once; it isn't the version last used on this computer"
+            }
             Problem::Older { .. } => {
                 "the vault file is older than the one last used on this computer"
             }
@@ -256,8 +273,9 @@ fn too_simple(password: &str) -> bool {
         "qwerty",
         "secret",
     ];
-    let lower: Zeroizing<Vec<char>> =
-        Zeroizing::new(password.chars().flat_map(char::to_lowercase).collect());
+    // One buffer that never grows: a lower-case letter is at most three characters.
+    let mut lower: Zeroizing<Vec<char>> = Zeroizing::new(Vec::with_capacity(3 * password.len()));
+    lower.extend(password.chars().flat_map(char::to_lowercase));
     let mut kinds: Zeroizing<Vec<char>> = Zeroizing::new(lower.to_vec());
     kinds.sort_unstable();
     kinds.dedup();
@@ -327,6 +345,8 @@ pub struct VaultFile {
     /// Last seen generation per vault id. Beside the app's local state, not beside the vault.
     seen: PathBuf,
     slot: Mutex<Slot>,
+    /// Held from the moment a changed password's file is written until its key is in `slot`.
+    switch: Mutex<()>,
 }
 
 struct Slot {
@@ -337,12 +357,44 @@ struct Slot {
     open: Option<Arc<Mutex<Open>>>,
 }
 
+/// Held only while something is decrypted or encrypted, never over a file access, and never when the writers' lock is taken.
 struct Open {
-    vault: vf::Unlocked,
-    /// The highest generation seen of this vault, here or in an earlier run.
-    seen: u64,
-    /// The generation of the file when it is older than that: nothing goes in or out until the person agrees.
-    older: Option<u64>,
+    id: VaultId,
+    /// `None` once it is locked: the key is wiped, whoever still holds this.
+    vault: Option<vf::Unlocked>,
+    /// The latest version seen of this vault, here or in an earlier run.
+    seen: Version,
+    /// The file's version when it is older than that: nothing goes in or out until the person agrees.
+    older: Option<Version>,
+}
+
+/// One written state of the vault: its number, and what tells it from another one with the same number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Version {
+    generation: u64,
+    write: [u8; vf::NONCE_LEN],
+}
+
+impl Version {
+    fn of(bytes: &[u8]) -> Result<Version> {
+        Ok(Version {
+            generation: vf::peek(bytes).map_err(format_error)?.generation,
+            write: vf::write_id(bytes).map_err(format_error)?,
+        })
+    }
+
+    fn is_older_than(self, seen: Version) -> bool {
+        self.generation < seen.generation
+            || (self.generation == seen.generation && self.write != seen.write)
+    }
+
+    /// The question to the person.
+    fn older(self, seen: Version) -> Problem {
+        Problem::Older {
+            seen: seen.generation,
+            file: self.generation,
+        }
+    }
 }
 
 impl std::fmt::Debug for VaultFile {
@@ -378,26 +430,40 @@ impl From<Error> for Stop {
 }
 
 impl Open {
-    fn new(vault: vf::Unlocked, seen: u64, older: Option<u64>) -> Arc<Mutex<Open>> {
-        Arc::new(Mutex::new(Open { vault, seen, older }))
+    fn new(
+        id: VaultId,
+        vault: vf::Unlocked,
+        seen: Version,
+        older: Option<Version>,
+    ) -> Arc<Mutex<Open>> {
+        Arc::new(Mutex::new(Open {
+            id,
+            vault: Some(vault),
+            seen,
+            older,
+        }))
     }
 
-    /// Decrypts `bytes` and takes them as the present version, unless they are older than what was seen before.
-    fn take(&mut self, bytes: &[u8]) -> Result<vf::Payload> {
+    /// Decrypts `bytes` and takes them as the present version, unless they are older than what was seen before. `None`: they
+    /// were read before a newer version was written here (`before` is the number known when the reading began): read again.
+    fn take(&mut self, bytes: &[u8], before: u64) -> Result<Option<vf::Payload>> {
+        let vault = self.vault.as_mut().ok_or(Problem::Locked)?;
         // Authenticated first: only then is the header's generation true.
-        let payload = self.vault.read(bytes).map_err(format_error)?;
-        let info = vf::peek(bytes).map_err(format_error)?;
-        let (seen, file) = (self.seen, info.generation);
-        if file < seen {
+        let payload = vault.read(bytes).map_err(format_error)?;
+        let file = Version::of(bytes)?;
+        if file.is_older_than(self.seen) {
+            if (before..self.seen.generation).contains(&file.generation) {
+                return Ok(None);
+            }
             self.older = Some(file);
-            return Err(Problem::Older { seen, file }.into());
+            return Err(file.older(self.seen).into());
         }
         (self.seen, self.older) = (file, None);
-        if info == self.vault.info() {
-            return Ok(payload);
+        if vf::peek(bytes).map_err(format_error)? == vault.info() {
+            return Ok(Some(payload));
         }
         drop(payload);
-        self.vault.reload(bytes).map_err(format_error)
+        vault.reload(bytes).map(Some).map_err(format_error)
     }
 }
 
@@ -417,6 +483,7 @@ impl VaultFile {
                 epoch: 0,
                 open: None,
             }),
+            switch: Mutex::new(()),
         }
     }
 
@@ -443,19 +510,24 @@ impl VaultFile {
         let Some(open) = guard(&self.slot).open.clone() else {
             return LockState::Locked;
         };
-        // A running read or write holds it: then the vault is open, and nobody waits here for a disk.
+        // Something is just being decrypted: then the vault is open, and nobody waits here.
         let older = open.try_lock().ok().and_then(|o| Some((o.seen, o.older?)));
         older.map_or(LockState::Open, |(seen, file)| LockState::Older {
-            seen,
-            file,
+            seen: seen.generation,
+            file: file.generation,
         })
     }
 
-    /// Forgets the key. Returns at once, also while a read or write runs or somebody is just unlocking.
+    /// Wipes the key. Doesn't wait for a disk, also while a read or write runs or somebody is just unlocking.
     pub fn lock(&self) {
-        let mut slot = guard(&self.slot);
-        slot.epoch += 1;
-        slot.open = None;
+        let open = {
+            let mut slot = guard(&self.slot);
+            slot.epoch += 1;
+            slot.open.take()
+        };
+        if let Some(open) = open {
+            guard(&open).vault = None;
+        }
     }
 
     /// Makes a new, empty vault and opens it. Never over a file that is there. Runs the key derivation.
@@ -468,18 +540,17 @@ impl VaultFile {
         }
         let epoch = guard(&self.slot).epoch;
         let (bytes, vault) = vf::create(password, kdf, &mut vf::OsRng).map_err(format_error)?;
-        let id = vault.info().vault_id;
+        let (id, seen) = (vault.info().vault_id, Version::of(&bytes)?);
         store::save_checked(&self.path, Fingerprint::MISSING, false, |disk| match disk {
             OnDisk::Unchanged => Ok(bytes),
             OnDisk::Changed(_) => Err(Stop::Failed(Problem::Exists.into())),
         })
         .map_err(|e| self.stopped(e))?;
-        let seen = vault.generation();
         self.remember(&id, seen, false);
         let mut slot = guard(&self.slot);
         slot.expect = Some(id);
         if slot.epoch == epoch {
-            slot.open = Some(Open::new(vault, seen, None));
+            slot.open = Some(Open::new(id, vault, seen, None));
         }
         Ok(id)
     }
@@ -504,10 +575,10 @@ impl VaultFile {
         let secrets = table::entries(&payload)?.len();
         drop(payload);
         let id = info.vault_id;
-        let file = vault.generation();
-        let seen = self.last_seen(&id).max(file);
+        let file = Version::of(&bytes)?;
         let weak = vault.kdf_below_floor();
-        if seen == file {
+        let newer = self.last_seen(&id).filter(|s| file.is_older_than(*s));
+        if newer.is_none() {
             self.remember(&id, file, false);
             self.freshen_backup(&bytes, &info);
         }
@@ -516,29 +587,52 @@ impl VaultFile {
             return Err(Problem::Locked.into());
         }
         slot.expect = Some(id);
-        slot.open = Some(Open::new(vault, seen, (file < seen).then_some(file)));
+        let seen = newer.unwrap_or(file);
+        slot.open = Some(Open::new(id, vault, seen, newer.map(|_| file)));
         Ok(Unlocked {
             id,
             secrets,
-            older: (file < seen).then_some((seen, file)),
+            older: newer.map(|s| (s.generation, file.generation)),
             weak,
         })
     }
 
-    /// The person agreed to go on with the older file that is there now (a restored backup).
-    pub fn accept_older(&self) -> Result<()> {
+    /// The person agreed to go on with the older file (a restored backup) whose number [`Problem::Older`] gave. If another
+    /// one is there by now, that is asked first.
+    pub fn accept_older(&self, file: u64) -> Result<()> {
         let open = self.current()?;
-        let mut o = guard(&open);
         let bytes = self.present()?;
-        o.vault.reload(&bytes).map_err(format_error)?;
-        (o.seen, o.older) = (o.vault.generation(), None);
-        self.remember(&o.vault.info().vault_id, o.seen, true);
+        let (id, now) = {
+            let mut o = guard(&open);
+            let Open {
+                vault, seen, older, ..
+            } = &mut *o;
+            let vault = vault.as_mut().ok_or(Problem::Locked)?;
+            drop(vault.read(&bytes).map_err(format_error)?);
+            let now = Version::of(&bytes)?;
+            if now.is_older_than(*seen) && (now.generation != file || *older != Some(now)) {
+                *older = Some(now);
+                return Err(now.older(*seen).into());
+            }
+            drop(vault.reload(&bytes).map_err(format_error)?);
+            (*seen, *older) = (now, None);
+            (o.id, now)
+        };
+        self.remember(&id, now, true);
         Ok(())
     }
 
     /// Changes the master password: a new data key, so an old copy of the file with the old password opens nothing written
-    /// later. Asks for the old password again. Runs the key derivation twice, not under the writers' lock.
-    pub fn change_password(&self, old: &str, new: &str, kdf: vf::KdfParams) -> Result<()> {
+    /// later. Asks for the old password again; the vault is open afterwards, also when it was locked before. Runs the key
+    /// derivation twice, not under the writers' lock; `heavy_ok` as in [`VaultFile::unlock`]. With
+    /// [`Problem::BackupStale`] the password is changed.
+    pub fn change_password(
+        &self,
+        old: &str,
+        new: &str,
+        kdf: vf::KdfParams,
+        heavy_ok: bool,
+    ) -> Result<()> {
         // The same password again is how a weak key derivation is renewed; its length was the person's choice then.
         if new != old {
             check_new_password(new).map_err(Problem::Password)?;
@@ -553,17 +647,22 @@ impl VaultFile {
             if expect.is_some_and(|id| id != info.vault_id) {
                 return Err(Problem::OtherVault.into());
             }
+            if !heavy_ok && let Some(p) = heavy(&info.kdf) {
+                return Err(p.into());
+            }
             let (mut vault, payload) = vf::open(&bytes, old).map_err(format_error)?;
-            let (seen, file) = (self.last_seen(&info.vault_id), vault.generation());
-            if file < seen {
-                return Err(Problem::Older { seen, file }.into());
+            let file = Version::of(&bytes)?;
+            if let Some(seen) = (self.last_seen(&info.vault_id)).filter(|s| file.is_older_than(*s))
+            {
+                return Err(file.older(seen).into());
             }
             table::entries(&payload)?;
             let next = vault
                 .rekey(new, kdf, &payload, &mut vf::OsRng)
                 .map_err(format_error)?;
             drop(payload);
-            let written = next.clone();
+            let (written, seen) = (next.clone(), Version::of(&next)?);
+            let switch = guard(&self.switch);
             match store::save_checked(&self.path, Fingerprint::of(Some(&bytes)), false, |disk| {
                 match disk {
                     OnDisk::Unchanged => Ok(next),
@@ -574,49 +673,77 @@ impl VaultFile {
                 Err(Stop::Again) => continue,
                 Err(e) => return Err(self.stopped(e)),
             }
-            let seen = vault.generation();
-            self.remember(&info.vault_id, seen, false);
             let mut slot = guard(&self.slot);
             if slot.epoch == epoch {
-                slot.open = Some(Open::new(vault, seen, None));
+                slot.open = Some(Open::new(info.vault_id, vault, seen, None));
             }
-            drop(slot);
+            drop((slot, switch));
+            self.remember(&info.vault_id, seen, false);
             return self.renew_backup(&written);
         }
         Err(Problem::Busy.into())
     }
 
-    /// Puts the backup in the place of a missing or damaged vault file and opens it. The file that was there is kept as
-    /// `<name>.damaged`. Runs the key derivation.
-    pub fn restore_backup(&self, password: &str) -> Result<Unlocked> {
-        let backup = self.backup_path();
+    /// Puts the backup in the place of a missing or damaged vault file and opens it. The damaged file is kept beside it as
+    /// `<name>.damaged`, never over an earlier one. A whole file is left alone ([`Problem::NotDamaged`]), also one with
+    /// another password: the backup may be from before a password change. A backup more than one version behind the last one
+    /// seen here needs `older_ok` ([`Problem::Older`]). Runs the key derivation; `heavy_ok` as in [`VaultFile::unlock`].
+    pub fn restore_backup(
+        &self,
+        password: &str,
+        heavy_ok: bool,
+        older_ok: bool,
+    ) -> Result<Unlocked> {
+        let (epoch, expect) = {
+            let slot = guard(&self.slot);
+            (slot.epoch, slot.expect)
+        };
+        let path = self.real_path();
         let bytes = self
-            .read(&backup)?
+            .read(&store::backup_path(&path))?
             .ok_or(Error::VaultFile(Problem::Missing))?;
         let info = vf::peek(&bytes).map_err(format_error)?;
-        if guard(&self.slot)
-            .expect
-            .is_some_and(|id| id != info.vault_id)
-        {
+        let id = info.vault_id;
+        if expect.is_some_and(|e| e != id) {
             return Err(Problem::OtherVault.into());
         }
-        let (vault, payload) = vf::open(&bytes, password).map_err(format_error)?;
-        table::entries(&payload)?;
-        drop((vault, payload));
-        let io = |p: &Path| {
-            let p = p.to_path_buf();
-            move |e| Error::Io(p, e)
-        };
-        if let Some(bad) = self.read(&self.path)? {
-            let mut name = self.real_path().into_os_string();
-            name.push(".damaged");
-            let aside = PathBuf::from(name);
-            store::write_atomic(&aside, &bad, false).map_err(io(&aside))?;
+        if !heavy_ok && let Some(p) = heavy(&info.kdf) {
+            return Err(p.into());
         }
-        store::write_atomic(&self.path, &bytes, false).map_err(io(&self.path))?;
+        let (vault, payload) = vf::open(&bytes, password).map_err(format_error)?;
+        let secrets = table::entries(&payload)?.len();
+        drop(payload);
+        let file = Version::of(&bytes)?;
+        if !older_ok
+            && let Some(seen) = self.last_seen(&id)
+            && file.generation.saturating_add(1) < seen.generation
+        {
+            return Err(file.older(seen).into());
+        }
+        // One lock for the look, the copy aside and the new file: nobody's write falls in between.
+        store::save_beside(&path, |there| {
+            if let Some(bad) = there {
+                is_damaged(&bad, &vault)?;
+                keep_aside(&path, &bad)?;
+            }
+            Ok(bytes)
+        })
+        .map_err(|e| self.stopped(e))?;
         // The person chose this version: it is the last seen one now.
-        self.remember(&info.vault_id, info.generation, true);
-        self.unlock(password, true)
+        self.remember(&id, file, true);
+        let weak = vault.kdf_below_floor();
+        let mut slot = guard(&self.slot);
+        if slot.epoch != epoch {
+            return Err(Problem::Locked.into());
+        }
+        slot.expect = Some(id);
+        slot.open = Some(Open::new(id, vault, file, None));
+        Ok(Unlocked {
+            id,
+            secrets,
+            older: None,
+            weak,
+        })
     }
 
     /// The ids in the vault, in order.
@@ -638,24 +765,53 @@ impl VaultFile {
             .is_some_and(|o| Arc::ptr_eq(o, open))
     }
 
-    fn with_table<T>(&self, f: impl FnOnce(&[(&str, &[u8])]) -> Result<T>) -> Result<T> {
-        let open = self.current()?;
-        let found = {
-            let mut o = guard(&open);
-            let before = o.seen;
-            let bytes = self.present()?;
-            let payload = o.take(&bytes)?;
-            if o.seen > before {
-                self.remember(&o.vault.info().vault_id, o.seen, false);
+    /// Runs `op` on the open vault. If the password was changed or the vault unlocked again here meanwhile, `op` had an old key
+    /// and did nothing: once more with the new one.
+    fn with_open<T>(&self, op: impl Fn(&Arc<Mutex<Open>>) -> Result<T>) -> Result<T> {
+        let mut open = self.current()?;
+        for _ in 0..TRIES {
+            let done = op(&open);
+            if !matches!(
+                done,
+                Err(Error::VaultFile(Problem::Rekeyed | Problem::Locked))
+            ) {
+                return done;
             }
-            f(&table::entries(&payload)?)?
-        };
-        // Locked while the file was read: nothing leaves any more (a `Secret` is wiped as it is dropped).
-        if self.is_current(&open) {
-            Ok(found)
-        } else {
-            Err(Problem::Locked.into())
+            // The new file may be there while its key isn't in place yet.
+            drop(guard(&self.switch));
+            let now = self.current()?;
+            if Arc::ptr_eq(&now, &open) {
+                return done;
+            }
+            open = now;
         }
+        Err(Problem::Busy.into())
+    }
+
+    fn with_table<T>(&self, f: impl Fn(&[(&str, &[u8])]) -> Result<T>) -> Result<T> {
+        self.with_open(|open| {
+            for _ in 0..READS {
+                let before = guard(open).seen;
+                let bytes = self.present()?;
+                let (found, id, seen) = {
+                    let mut o = guard(open);
+                    let Some(payload) = o.take(&bytes, before.generation)? else {
+                        continue;
+                    };
+                    (f(&table::entries(&payload)?)?, o.id, o.seen)
+                };
+                if seen != before {
+                    self.remember(&id, seen, false);
+                }
+                // Locked meanwhile: nothing leaves any more (a `Secret` is wiped as it is dropped).
+                return if self.is_current(open) {
+                    Ok(found)
+                } else {
+                    Err(Problem::Locked.into())
+                };
+            }
+            Err(Problem::Busy.into())
+        })
     }
 
     /// Reads the file under the writers' lock, lets `change` make the new table of it, and writes that. `Ok(None)`: nothing
@@ -663,38 +819,45 @@ impl VaultFile {
     fn write(
         &self,
         keep_previous: bool,
-        change: impl FnOnce(&[(&str, &[u8])]) -> Result<Option<Zeroizing<Vec<u8>>>>,
+        change: impl Fn(&[(&str, &[u8])]) -> Result<Option<Zeroizing<Vec<u8>>>>,
     ) -> Result<Option<Vec<u8>>> {
-        let open = self.current()?;
-        let mut o = guard(&open);
-        let mut written = None;
-        // `MISSING` on purpose: whatever is there is handed over, and the change is made on top of it.
-        let saved = store::save_checked(&self.path, Fingerprint::MISSING, keep_previous, |disk| {
-            let bytes = match disk {
-                OnDisk::Changed(Some(bytes)) => bytes,
-                _ => return Err(Stop::Failed(self.gone())),
-            };
-            let payload = o.take(&bytes)?;
-            let entries = table::entries(&payload)?;
-            let Some(next) = change(&entries)? else {
-                return Err(Stop::Nothing);
-            };
-            let next = o
-                .vault
-                .seal(&next, &mut vf::OsRng)
-                .map_err(|e| Stop::Failed(format_error(e)))?;
-            written = Some(next.clone());
-            Ok(next)
-        });
-        match saved {
-            Ok(_) => {
-                o.seen = o.vault.generation();
-                self.remember(&o.vault.info().vault_id, o.seen, false);
-                Ok(written)
+        self.with_open(|open| {
+            let mut written = None;
+            // `MISSING` on purpose: whatever is there is handed over, and the change is made on top of it.
+            let saved =
+                store::save_checked(&self.path, Fingerprint::MISSING, keep_previous, |disk| {
+                    let bytes = match disk {
+                        OnDisk::Changed(Some(bytes)) => bytes,
+                        _ => return Err(Stop::Failed(self.gone())),
+                    };
+                    let mut o = guard(open);
+                    // Read under the lock: nothing newer can have been written since.
+                    let payload = o.take(&bytes, u64::MAX)?.ok_or_else(internal)?;
+                    let Some(next) = change(&table::entries(&payload)?)? else {
+                        return Err(Stop::Nothing);
+                    };
+                    let vault = o.vault.as_mut().ok_or_else(internal)?;
+                    let next = vault
+                        .seal(&next, &mut vf::OsRng)
+                        .map_err(|e| Stop::Failed(format_error(e)))?;
+                    written = Some((o.id, Version::of(&next)?, next.clone()));
+                    Ok(next)
+                });
+            match saved {
+                Ok(_) => {}
+                Err(Stop::Nothing) => return Ok(None),
+                Err(e) => return Err(self.stopped(e)),
             }
-            Err(Stop::Nothing) => Ok(None),
-            Err(e) => Err(self.stopped(e)),
-        }
+            let (id, version, bytes) = written.take().ok_or_else(internal)?;
+            {
+                let mut o = guard(open);
+                if o.seen.generation < version.generation {
+                    (o.seen, o.older) = (version, None);
+                }
+            }
+            self.remember(&id, version, false);
+            Ok(Some(bytes))
+        })
     }
 
     fn stopped(&self, stop: Stop) -> Error {
@@ -729,17 +892,29 @@ impl VaultFile {
         }
     }
 
-    /// The file itself when `path` is a link: temp, lock and backup files are beside it.
+    /// The file itself when `path` is a link: temp, lock and backup files are beside it. Also when the link's target is gone,
+    /// which is when the backup is needed.
     fn real_path(&self) -> PathBuf {
-        match std::fs::symlink_metadata(&self.path) {
-            Ok(m) if m.file_type().is_symlink() => {
-                std::fs::canonicalize(&self.path).unwrap_or_else(|_| self.path.clone())
-            }
-            _ => self.path.clone(),
+        let is_link =
+            |p: &Path| std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink());
+        if !is_link(&self.path) {
+            return self.path.clone();
         }
+        if let Ok(p) = std::fs::canonicalize(&self.path) {
+            return p;
+        }
+        let mut at = self.path.clone();
+        for _ in 0..40 {
+            let Ok(to) = std::fs::read_link(&at) else {
+                break;
+            };
+            at = at.parent().unwrap_or(Path::new("")).join(to);
+        }
+        at
     }
 
-    fn backup_path(&self) -> PathBuf {
+    /// The backup beside the vault file.
+    pub fn backup_path(&self) -> PathBuf {
         store::backup_path(&self.real_path())
     }
 
@@ -747,51 +922,60 @@ impl VaultFile {
         std::fs::symlink_metadata(self.backup_path()).is_ok()
     }
 
-    /// Makes the backup the version just written, because the one before holds what the person took away. If that
-    /// can't be done the old backup is removed; if that can't either, it is an error that names the file.
+    /// Makes the backup the version just written or opened, because the one before holds what the person took away. A newer
+    /// one, from somebody who wrote since, stays. If it can't be written the old backup is removed.
     fn renew_backup(&self, bytes: &[u8]) -> Result<()> {
+        let info = vf::peek(bytes).map_err(format_error)?;
         let backup = self.backup_path();
-        let Err(e) = store::write_atomic(&backup, bytes, false) else {
+        let done = store::save_beside(&backup, |there| {
+            let newer = there
+                .and_then(|b| vf::peek(&b).ok())
+                .is_some_and(|b| b.vault_id == info.vault_id && b.generation > info.generation);
+            if newer {
+                Err(Stop::Nothing)
+            } else {
+                Ok(bytes.to_vec())
+            }
+        });
+        if matches!(done, Ok(()) | Err(Stop::Nothing)) {
             return Ok(());
-        };
+        }
         match std::fs::remove_file(&backup) {
             Ok(()) => Ok(()),
             Err(gone) if gone.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(_) => Err(Error::Io(backup, e)),
+            Err(_) => Err(Problem::BackupStale.into()),
         }
     }
 
-    /// After a password change that was interrupted before [`VaultFile::renew_backup`]: the backup still opens with the
-    /// old password. `now` was just opened with the present one, so it is a good copy to put there.
+    /// After a delete or a password change that was interrupted before [`VaultFile::renew_backup`]: the backup still has the
+    /// secret, or opens with the old password. `now` was just opened, so it is a good copy to put there.
     fn freshen_backup(&self, now: &[u8], info: &vf::Info) {
         let Ok(Some(old)) = store::read(&self.backup_path()) else {
             return;
         };
-        if vf::peek(&old).is_ok_and(|o| {
-            o.vault_id == info.vault_id && o.key_id != info.key_id && o.generation < info.generation
-        }) {
+        if vf::peek(&old)
+            .is_ok_and(|o| o.vault_id == info.vault_id && o.generation < info.generation)
+        {
             let _ = self.renew_backup(now);
         }
     }
 
-    fn last_seen(&self, id: &VaultId) -> u64 {
-        // Unreadable counts as never seen: it is a warning against old copies, not a lock.
-        let bytes = store::read(&self.seen).ok().flatten().unwrap_or_default();
-        seen::parse(&bytes)
-            .into_iter()
-            .find(|(i, _)| i == id)
-            .map_or(0, |(_, g)| g)
+    /// Unreadable counts as never seen: it is a warning against old copies, not a lock.
+    fn last_seen(&self, id: &VaultId) -> Option<Version> {
+        let bytes = store::read(&self.seen).ok().flatten()?;
+        let mut all = seen::parse(&bytes).into_iter();
+        all.find(|(i, _)| i == id).map(|(_, v)| v)
     }
 
-    /// Notes the generation; lower than the noted one only with `force`. A failure is left: the vault itself is written,
-    /// and only the warning about an old copy could be missed.
-    fn remember(&self, id: &VaultId, generation: u64, force: bool) {
+    /// Notes the version; one that isn't newer than the noted one only with `force`. A failure is left: the vault itself is
+    /// written, and only the warning about an old copy could be missed.
+    fn remember(&self, id: &VaultId, version: Version, force: bool) {
         let _ = store::save_checked(&self.seen, Fingerprint::MISSING, false, |disk| {
             let now = match disk {
                 OnDisk::Changed(Some(b)) => b,
                 _ => Vec::new(),
             };
-            match seen::with(seen::parse(&now), id, generation, force) {
+            match seen::with(seen::parse(&now), id, version, force) {
                 Some(next) => Ok(next),
                 None => Err(Stop::Nothing),
             }
@@ -847,6 +1031,53 @@ impl SecretStore for VaultFile {
             None => Ok(false),
         }
     }
+}
+
+fn internal() -> Error {
+    Problem::Internal.into()
+}
+
+/// Whether a backup, just opened as `backup`, may take the place of `there`.
+fn is_damaged(there: &[u8], backup: &vf::Unlocked) -> Result<()> {
+    match vf::peek(there) {
+        Err(vf::Error::Damaged | vf::Error::NotAVault) => return Ok(()),
+        Err(e) => return Err(format_error(e)),
+        Ok(_) => {}
+    }
+    match backup.read(there) {
+        Err(vf::Error::Damaged) => Ok(()),
+        // It opens, or it is another vault, or it has another password: no way to tell, so it counts as whole.
+        _ => Err(Problem::NotDamaged.into()),
+    }
+}
+
+/// Copies a damaged vault file to a new name beside it.
+fn keep_aside(path: &Path, bytes: &[u8]) -> Result<()> {
+    use std::io::{ErrorKind, Write};
+    let mut name = path.as_os_str().to_os_string();
+    name.push(".damaged");
+    for n in 2..100 {
+        let mut o = std::fs::OpenOptions::new();
+        // Never over a file, nor through a link.
+        o.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            o.mode(0o600);
+        }
+        let made = o
+            .open(&name)
+            .and_then(|mut f| f.write_all(bytes).and_then(|()| f.sync_all()));
+        match made {
+            Ok(()) => return Ok(()),
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {
+                name = path.as_os_str().to_os_string();
+                name.push(format!(".damaged-{n}"));
+            }
+            Err(e) => return Err(Error::Io(name.into(), e)),
+        }
+    }
+    Err(Error::Io(name.into(), ErrorKind::AlreadyExists.into()))
 }
 
 /// Above what [`new_kdf`] can ever give.
@@ -937,7 +1168,11 @@ mod table {
         if all.len() > MemoryStore::MAX_ITEMS {
             return Err(Problem::TooLarge.into());
         }
-        let size = HEAD + all.iter().map(|(i, s)| 5 + i.len() + s.len()).sum::<usize>();
+        let size = HEAD
+            + all
+                .iter()
+                .map(|(i, s)| 5 + i.len() + s.len())
+                .sum::<usize>();
         let mut out = Zeroizing::new(Vec::with_capacity(size));
         out.extend_from_slice(&VERSION.to_le_bytes());
         out.extend_from_slice(&(all.len() as u32).to_le_bytes());
@@ -953,44 +1188,52 @@ mod table {
     }
 }
 
-/// The last seen generations: one line `<vault id in hex> <generation>` each, the one used last first.
+/// The last seen versions: one line `<vault id in hex> <generation> <write id in hex>` each, the one used last first.
 mod seen {
-    use super::VaultId;
+    use super::{VaultId, Version};
+    use data_encoding::HEXLOWER;
 
     /// More vaults than anybody uses; the oldest lines go.
-    const MAX: usize = 32;
+    pub(super) const MAX: usize = 32;
 
-    pub(super) fn parse(bytes: &[u8]) -> Vec<(VaultId, u64)> {
+    pub(super) fn parse(bytes: &[u8]) -> Vec<(VaultId, Version)> {
         String::from_utf8_lossy(bytes)
             .lines()
             .filter_map(|line| {
-                let (id, generation) = line.split_once(' ')?;
-                let id = data_encoding::HEXLOWER.decode(id.as_bytes()).ok()?;
-                Some((id.try_into().ok()?, generation.trim().parse().ok()?))
+                let mut parts = line.split_ascii_whitespace();
+                let id = HEXLOWER.decode(parts.next()?.as_bytes()).ok()?;
+                let generation = parts.next()?.parse().ok()?;
+                let write = HEXLOWER.decode(parts.next()?.as_bytes()).ok()?;
+                let write = write.try_into().ok()?;
+                Some((id.try_into().ok()?, Version { generation, write }))
             })
             .take(MAX)
             .collect()
     }
 
-    /// The new file, or `None` when the noted generation is at least as high and `force` isn't set.
+    /// The new file, or `None` when the noted version is at least as high and `force` isn't set.
     pub(super) fn with(
-        mut all: Vec<(VaultId, u64)>,
+        mut all: Vec<(VaultId, Version)>,
         id: &VaultId,
-        generation: u64,
+        version: Version,
         force: bool,
     ) -> Option<Vec<u8>> {
-        let before = all.iter().find(|(i, _)| i == id).map(|(_, g)| *g);
-        if before == Some(generation) || (!force && before.is_some_and(|b| b > generation)) {
+        let before = all.iter().find(|(i, _)| i == id).map(|(_, v)| *v);
+        if before == Some(version)
+            || (!force && before.is_some_and(|b| b.generation >= version.generation))
+        {
             return None;
         }
         all.retain(|(i, _)| i != id);
-        all.insert(0, (*id, generation));
+        all.insert(0, (*id, version));
         all.truncate(MAX);
         let mut out = String::new();
-        for (id, generation) in all {
+        for (id, v) in all {
             out.push_str(&format!(
-                "{} {generation}\n",
-                data_encoding::HEXLOWER.encode(&id)
+                "{} {} {}\n",
+                HEXLOWER.encode(&id),
+                v.generation,
+                HEXLOWER.encode(&v.write)
             ));
         }
         Some(out.into_bytes())

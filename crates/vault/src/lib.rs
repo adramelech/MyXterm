@@ -29,9 +29,9 @@ pub mod auto_lock;
 pub mod credentials;
 pub mod external;
 pub mod file_store;
-pub mod moving;
 #[cfg(target_os = "macos")]
 mod keychain;
+pub mod moving;
 pub mod otp;
 pub mod remember;
 #[cfg(target_os = "linux")]

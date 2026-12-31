@@ -41,11 +41,11 @@ impl AutoLock {
         }
     }
 
-    /// With a policy's longest time: a longer one, or none, becomes that.
-    pub fn at_most(self, longest: Duration) -> AutoLock {
+    /// What a policy leaves of the person's choice: the shorter time, and the lock before sleep if either asks for it.
+    pub fn under(self, policy: AutoLock) -> AutoLock {
         AutoLock {
-            idle: Some(self.idle.map_or(longest, |own| own.min(longest))),
-            ..self
+            idle: [self.idle, policy.idle].into_iter().flatten().min(),
+            sleep: self.sleep || policy.sleep,
         }
     }
 }
@@ -71,12 +71,16 @@ mod tests {
 
     #[test]
     fn a_policy_only_shortens() {
-        let own = |m: Option<u32>| AutoLock {
+        let lock = |m: Option<u32>, sleep| AutoLock {
             idle: m.map(|m| m * MIN),
-            sleep: false,
+            sleep,
         };
-        assert_eq!(own(Some(5)).at_most(10 * MIN), own(Some(5)));
-        assert_eq!(own(Some(30)).at_most(10 * MIN), own(Some(10)));
-        assert_eq!(own(None).at_most(10 * MIN), own(Some(10)));
+        let own = |m| lock(m, false);
+        assert_eq!(own(Some(5)).under(own(Some(10))), own(Some(5)));
+        assert_eq!(own(Some(30)).under(own(Some(10))), own(Some(10)));
+        assert_eq!(own(None).under(own(Some(10))), own(Some(10)));
+        assert_eq!(own(Some(30)).under(own(None)), own(Some(30)));
+        assert_eq!(own(None).under(lock(None, true)), lock(None, true));
+        assert_eq!(lock(None, true).under(own(None)), lock(None, true));
     }
 }

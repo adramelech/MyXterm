@@ -191,6 +191,15 @@ fn a_file_that_asks_for_much_is_opened_only_after_a_yes() {
         Problem::KdfHeavy { mib: 0, passes: 11 }
     );
     v.unlock(PW, true).unwrap();
+    // The same question before a password change and before a backup is opened.
+    let is = Problem::KdfHeavy { mib: 0, passes: 11 };
+    assert_eq!(problem(v.change_password(PW, PW2, kdf(), false)), is);
+    v.set("a", &s("one")).unwrap();
+    std::fs::write(p.path(), b"torn").unwrap();
+    assert_eq!(problem(v.restore_backup(PW, false, false)), is);
+    assert_eq!(p.bytes(), b"torn");
+    v.restore_backup(PW, true, false).unwrap();
+    v.change_password(PW, PW2, kdf(), true).unwrap();
 }
 
 #[test]
@@ -230,11 +239,135 @@ fn a_secret_read_while_the_vault_was_locked_is_not_handed_out() {
     let p = Place::new();
     let v = p.made();
     v.set("a", &s("one")).unwrap();
-    let r = v.with_table(|t| {
-        v.lock();
-        Ok(t.len())
+    std::thread::scope(|threads| {
+        let r = v.with_table(|t| {
+            threads.spawn(|| v.lock());
+            while v.state() != LockState::Locked {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            Ok(t.len())
+        });
+        assert_eq!(problem(r), Problem::Locked);
     });
-    assert_eq!(problem(r), Problem::Locked);
+}
+
+/// A disk that doesn't answer keeps nobody's key: the write waits for another MyXterm's lock while this one is locked.
+#[test]
+fn locking_wipes_the_key_while_a_write_waits() {
+    let p = Place::new();
+    let v = p.made();
+    v.set("a", &s("one")).unwrap();
+    let before = p.bytes();
+    let held = std::fs::File::options()
+        .read(true)
+        .write(true)
+        .open(p.path().with_file_name(format!(".{FILE_NAME}.lock")))
+        .unwrap();
+    held.lock().unwrap();
+    let open = v.current().unwrap();
+    std::thread::scope(|threads| {
+        let write = threads.spawn(|| v.set("a", &s("two")));
+        std::thread::sleep(Duration::from_millis(150));
+        v.lock();
+        assert!(guard(&open).vault.is_none());
+        assert!(!write.is_finished());
+        held.unlock().unwrap();
+        assert_eq!(problem(write.join().unwrap()), Problem::Locked);
+    });
+    assert_eq!(p.bytes(), before);
+}
+
+/// A lock during the key derivation of a new vault or a new password: the file is written, the vault stays locked.
+#[test]
+fn locking_wins_over_a_new_vault_and_a_new_password() {
+    let slow = || vf::KdfParams::insecure_for_tests(32 * 1024, 10, 1);
+    let p = Place::new();
+    let v = p.file();
+    let locked_while = |f: &(dyn Fn() + Sync)| {
+        std::thread::scope(|threads| {
+            let work = threads.spawn(f);
+            while !work.is_finished() {
+                v.lock();
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            work.join().unwrap();
+        });
+        assert_eq!(v.state(), LockState::Locked);
+    };
+    locked_while(&|| {
+        v.create(PW, slow()).unwrap();
+    });
+    locked_while(&|| v.change_password(PW, PW2, slow(), true).unwrap());
+    // Without a lock meanwhile it is open, also when it was locked before.
+    v.change_password(PW2, PW, kdf(), true).unwrap();
+    assert_eq!(v.state(), LockState::Open);
+}
+
+/// Reads and saves of this MyXterm go on while its password is changed: none is told that it was changed elsewhere.
+#[test]
+fn a_password_change_disturbs_nobody_in_this_process() {
+    let p = Place::new();
+    let v = p.made();
+    v.set("a", &s("one")).unwrap();
+    let done = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|threads| {
+        let work = threads.spawn(|| {
+            let mut n = 0;
+            while !done.load(std::sync::atomic::Ordering::Relaxed) {
+                n += 1;
+                v.set("n", &s(&n.to_string())).expect("set");
+                assert_eq!(text(&v, "n"), Some(n.to_string()));
+                for _ in 0..20 {
+                    assert_eq!(text(&v, "a").as_deref(), Some("one"));
+                }
+            }
+        });
+        let (mut now, mut next, mut changed) = (PW, PW2, 0);
+        for _ in 0..40 {
+            match v.change_password(now, next, kdf(), false) {
+                Ok(()) => {
+                    std::mem::swap(&mut now, &mut next);
+                    changed += 1;
+                }
+                r => assert_eq!(problem(r), Problem::Busy),
+            }
+        }
+        done.store(true, std::sync::atomic::Ordering::Relaxed);
+        work.join().expect("nothing failed");
+        assert!(changed > 0);
+    });
+}
+
+/// A write that failed after it was encrypted leaves everything usable, and the next one has the next number.
+#[test]
+fn a_failed_write_changes_nothing_and_the_next_one_works() {
+    let p = Place::new();
+    let v = p.made();
+    v.set("a", &s("one")).unwrap();
+    let before = p.bytes();
+    let generation = |b: &[u8]| vf::peek(b).unwrap().generation;
+    // A folder at the backup's name can't be replaced.
+    std::fs::remove_file(p.backup()).ok();
+    std::fs::create_dir(p.backup()).unwrap();
+    std::fs::write(p.backup().join("x"), b"").unwrap();
+    assert!(matches!(
+        v.set_many(&[("a", &s("two")), ("b", &s("2"))]),
+        Err(Error::Io(..))
+    ));
+    assert_eq!(p.bytes(), before);
+    assert_eq!(text(&v, "a").as_deref(), Some("one"));
+    // A delete is made, and says that the old backup is still there.
+    v.set("a", &s("one")).unwrap();
+    assert_eq!(problem(v.delete("a")), Problem::BackupStale);
+    assert_eq!(v.ids().unwrap().len(), 0);
+    assert_eq!(generation(&p.bytes()), generation(&before) + 1);
+    assert_eq!(
+        problem(v.change_password(PW, PW2, kdf(), false)),
+        Problem::BackupStale
+    );
+    std::fs::remove_dir_all(p.backup()).unwrap();
+    v.set("b", &s("2")).unwrap();
+    p.file().unlock(PW2, false).unwrap();
 }
 
 #[test]
@@ -257,10 +390,10 @@ fn a_password_changed_elsewhere_needs_a_new_unlock_and_loses_nothing() {
     a.set("a", &s("1")).unwrap();
     let b = p.second();
     assert_eq!(
-        problem(b.change_password("wrong password", PW2, kdf())),
+        problem(b.change_password("wrong password", PW2, kdf(), false)),
         Problem::WrongPassword
     );
-    b.change_password(PW, PW2, kdf()).unwrap();
+    b.change_password(PW, PW2, kdf(), false).unwrap();
     assert_eq!(text(&b, "a").as_deref(), Some("1"));
     assert_eq!(problem(a.get("a")), Problem::Rekeyed);
     let before = p.bytes();
@@ -271,7 +404,7 @@ fn a_password_changed_elsewhere_needs_a_new_unlock_and_loses_nothing() {
     a.set("z", &s("9")).unwrap();
     assert_eq!(b.ids().unwrap(), ["a", "z"]);
     // The same password again renews a weak derivation.
-    b.change_password(PW2, PW2, vf::KdfParams::insecure_for_tests(16, 2, 1))
+    b.change_password(PW2, PW2, vf::KdfParams::insecure_for_tests(16, 2, 1), false)
         .unwrap();
     assert_eq!(b.ids().unwrap(), ["a", "z"]);
 }
@@ -297,13 +430,25 @@ fn the_backup_keeps_neither_a_deleted_secret_nor_the_old_password() {
     v.delete("a").unwrap();
     assert_eq!(read(PW).unwrap(), ["b"]);
     let old = std::fs::read(p.backup()).unwrap();
-    v.change_password(PW, PW2, kdf()).unwrap();
+    v.change_password(PW, PW2, kdf(), false).unwrap();
     assert_eq!(read(PW), Err(vf::Error::WrongPassword));
     assert_eq!(read(PW2).unwrap(), ["b"]);
     // Interrupted between the password change and the backup: the next unlock makes up for it.
     std::fs::write(p.backup(), &old).unwrap();
     p.file().unlock(PW2, false).unwrap();
     assert_eq!(read(PW2).unwrap(), ["b"]);
+    // The same between a delete and the backup.
+    let old = p.bytes();
+    v.delete("b").unwrap();
+    std::fs::write(p.backup(), &old).unwrap();
+    p.file().unlock(PW2, false).unwrap();
+    assert!(read(PW2).unwrap().is_empty());
+    // Somebody wrote again meanwhile: their newer backup stays.
+    v.set("c", &s("3")).unwrap();
+    v.set("d", &s("4")).unwrap();
+    let newer = std::fs::read(p.backup()).unwrap();
+    v.renew_backup(&old).unwrap();
+    assert_eq!(std::fs::read(p.backup()).unwrap(), newer);
 }
 
 #[test]
@@ -319,7 +464,7 @@ fn an_older_file_waits_for_a_yes() {
     let is = Problem::Older { seen: 4, file: 2 };
     assert_eq!(problem(v.get("a")), is);
     assert_eq!(problem(v.set("c", &s("3"))), is);
-    assert_eq!(problem(v.change_password(PW, PW2, kdf())), is);
+    assert_eq!(problem(v.change_password(PW, PW2, kdf(), false)), is);
     assert_eq!(p.bytes(), old);
     assert_eq!(v.state(), LockState::Older { seen: 4, file: 2 });
     // And in the next run.
@@ -327,7 +472,9 @@ fn an_older_file_waits_for_a_yes() {
     assert_eq!(v.unlock(PW, false).unwrap().older, Some((4, 2)));
     assert_eq!(v.state(), LockState::Older { seen: 4, file: 2 });
     assert_eq!(problem(v.get("a")), is);
-    v.accept_older().unwrap();
+    // Only the one that was asked about.
+    assert_eq!(problem(v.accept_older(3)), is);
+    v.accept_older(2).unwrap();
     assert_eq!(v.state(), LockState::Open);
     assert_eq!(text(&v, "a").as_deref(), Some("old"));
     v.set("c", &s("3")).unwrap();
@@ -344,17 +491,206 @@ fn a_damaged_file_is_replaced_by_its_backup_and_kept_aside() {
     let v = p.file();
     assert_eq!(problem(v.unlock(PW, false)), Problem::Damaged);
     assert_eq!(
-        problem(v.restore_backup("not the password")),
+        problem(v.restore_backup("not the password", false, false)),
         Problem::WrongPassword
     );
     assert_eq!(p.bytes(), b"MYXVAULT torn");
-    let u = v.restore_backup(PW).unwrap();
+    let u = v.restore_backup(PW, false, false).unwrap();
     assert_eq!((u.secrets, u.older), (1, None));
     assert_eq!(text(&v, "a").as_deref(), Some("1"));
     let mut aside = p.path().into_os_string();
     aside.push(".damaged");
     assert_eq!(std::fs::read(aside).unwrap(), b"MYXVAULT torn");
     v.set("c", &s("3")).unwrap();
+}
+
+/// Two places wrote on top of the same version (a share without locks, two computers offline): the same number, but not what
+/// was seen here.
+#[test]
+fn another_version_with_the_same_number_waits_for_a_yes() {
+    let p = Place::new();
+    let v = p.made();
+    v.set("a", &s("1")).unwrap();
+    let base = p.bytes();
+    let elsewhere = Place::new();
+    std::fs::create_dir_all(elsewhere.path().parent().unwrap()).unwrap();
+    std::fs::write(elsewhere.path(), &base).unwrap();
+    elsewhere.second().set("b", &s("theirs")).unwrap();
+    v.set("b", &s("ours")).unwrap();
+    std::fs::write(p.path(), elsewhere.bytes()).unwrap();
+    let is = Problem::Older { seen: 3, file: 3 };
+    assert_eq!(problem(v.get("b")), is);
+    assert_eq!(problem(v.set("c", &s("3"))), is);
+    let v = p.file();
+    assert_eq!(v.unlock(PW, false).unwrap().older, Some((3, 3)));
+    v.accept_older(3).unwrap();
+    assert_eq!(text(&v, "b").as_deref(), Some("theirs"));
+    // Nothing to ask about: a yes changes nothing.
+    v.accept_older(1).unwrap();
+    v.set("c", &s("3")).unwrap();
+    assert_eq!(v.state(), LockState::Open);
+}
+
+#[test]
+fn a_whole_vault_file_is_never_replaced_by_the_backup() {
+    let p = Place::new();
+    let v = p.made();
+    v.set("a", &s("1")).unwrap();
+    v.set("b", &s("2")).unwrap();
+    let (old_backup, before) = (std::fs::read(p.backup()).unwrap(), p.bytes());
+    assert_eq!(
+        problem(v.restore_backup(PW, false, false)),
+        Problem::NotDamaged
+    );
+    assert_eq!(p.bytes(), before);
+    // Nor one whose password was changed since the backup, which looks like a wrong password to the person.
+    p.second().change_password(PW, PW2, kdf(), false).unwrap();
+    std::fs::write(p.backup(), &old_backup).unwrap();
+    let before = p.bytes();
+    for older_ok in [false, true] {
+        let r = problem(p.file().restore_backup(PW, false, older_ok));
+        let asks = Problem::Older { seen: 4, file: 2 };
+        assert_eq!(r, if older_ok { Problem::NotDamaged } else { asks });
+        assert_eq!(p.bytes(), before);
+    }
+    // Written by a newer MyXterm, or another vault.
+    let other = Place::new();
+    other.made();
+    std::fs::write(p.path(), other.bytes()).unwrap();
+    assert_eq!(
+        problem(p.file().restore_backup(PW, false, true)),
+        Problem::NotDamaged
+    );
+    let mine = VaultFile::new(p.path(), p.dir.path().join("seen"), Some([7; 16]));
+    assert_eq!(
+        problem(mine.restore_backup(PW, false, true)),
+        Problem::OtherVault
+    );
+    assert_eq!(
+        problem(mine.change_password(PW, PW2, kdf(), false)),
+        Problem::OtherVault
+    );
+}
+
+#[test]
+fn restoring_twice_keeps_every_damaged_file_and_asks_about_an_old_backup() {
+    let p = Place::new();
+    let v = p.made();
+    v.set("a", &s("1")).unwrap();
+    let old = p.bytes();
+    let aside = |suffix: &str| {
+        let mut name = p.path().into_os_string();
+        name.push(suffix);
+        std::fs::read(name).ok()
+    };
+    for (n, suffix) in [".damaged", ".damaged-2", ".damaged-3"].iter().enumerate() {
+        v.set("b", &s(&n.to_string())).unwrap();
+        let torn = format!("MYXVAULT torn {n}").into_bytes();
+        std::fs::write(p.path(), &torn).unwrap();
+        v.restore_backup(PW, false, false).unwrap();
+        assert_eq!(aside(suffix), Some(torn));
+    }
+    assert_eq!(aside(".damaged").unwrap(), b"MYXVAULT torn 0");
+    // Only the backup is there: nothing to keep aside.
+    v.set("c", &s("3")).unwrap();
+    std::fs::remove_file(p.path()).unwrap();
+    v.restore_backup(PW, false, false).unwrap();
+    assert_eq!(aside(".damaged-4"), None);
+    // Somebody put an old copy at the backup's place.
+    for n in 0..5 {
+        v.set("d", &s(&n.to_string())).unwrap();
+    }
+    std::fs::remove_file(p.path()).unwrap();
+    std::fs::write(p.backup(), &old).unwrap();
+    assert!(matches!(
+        problem(v.restore_backup(PW, false, false)),
+        Problem::Older { file: 2, .. }
+    ));
+    assert!(!p.path().exists());
+    v.restore_backup(PW, false, true).unwrap();
+    assert_eq!(v.ids().unwrap(), ["a"]);
+}
+
+/// The vault may be a link into a synced folder: everything happens beside the target, and nothing is written through a link
+/// that somebody put at the backup's place.
+#[cfg(unix)]
+#[test]
+fn a_linked_vault_and_planted_links() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let p = Place::new();
+    let shared = p.dir.path().join("shared");
+    std::fs::create_dir(&shared).unwrap();
+    std::fs::set_permissions(&shared, std::fs::Permissions::from_mode(0o755)).unwrap();
+    p.made().set("a", &s("1")).unwrap();
+    let target = shared.join("mine.myxvault");
+    std::fs::rename(p.path(), &target).unwrap();
+    std::fs::remove_file(p.backup()).unwrap();
+    symlink("../shared/mine.myxvault", p.path()).unwrap();
+    let v = p.second();
+    v.set("b", &s("2")).unwrap();
+    v.set("c", &s("3")).unwrap();
+    let backup = shared.join("mine.myxvault.bak");
+    assert_eq!(
+        v.backup_path().canonicalize().unwrap(),
+        backup.canonicalize().unwrap()
+    );
+    assert!(!p.backup().exists());
+    // The target is gone, the link is still there.
+    std::fs::remove_file(&target).unwrap();
+    assert_eq!(v.look().unwrap(), Look::OnlyBackup);
+    assert_eq!(problem(v.get("a")), Problem::OnlyBackup);
+    v.restore_backup(PW, false, false).unwrap();
+    assert_eq!(v.ids().unwrap(), ["a", "b"]);
+    assert!(target.exists());
+    assert!(std::fs::symlink_metadata(p.path()).unwrap().is_symlink());
+
+    let victim = p.dir.path().join("victim");
+    std::fs::write(&victim, b"mine").unwrap();
+    std::fs::remove_file(&backup).ok();
+    symlink(&victim, &backup).unwrap();
+    v.delete("a").unwrap();
+    assert!(std::fs::symlink_metadata(&backup).unwrap().is_file());
+    symlink(&victim, shared.join("mine.myxvault.damaged")).unwrap();
+    std::fs::write(&target, b"torn").unwrap();
+    v.restore_backup(PW, false, false).unwrap();
+    assert_eq!(std::fs::read(&victim).unwrap(), b"mine");
+    let mode = std::fs::metadata(&shared).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o755, "the folder is somebody else's choice");
+}
+
+#[test]
+fn what_was_seen_last() {
+    let at = |generation, write| Version {
+        generation,
+        write: [write; vf::NONCE_LEN],
+    };
+    let id = |n: u8| [n; 16];
+    let with = |now: &[u8], n, v, force| seen::with(seen::parse(now), &id(n), v, force);
+    let one = with(b"", 1, at(5, 1), false).unwrap();
+    assert_eq!(seen::parse(&one), [(id(1), at(5, 1))]);
+    // Never lower, nor another one with the same number, unless the person said so.
+    for lower in [at(4, 2), at(5, 2), at(5, 1)] {
+        assert_eq!(with(&one, 1, lower, false), None);
+    }
+    let forced = with(&one, 1, at(4, 2), true).unwrap();
+    assert_eq!(seen::parse(&forced), [(id(1), at(4, 2))]);
+    // The oldest lines go; what isn't such a line is left out.
+    let mut all = b"garbage\n00 5\n".to_vec();
+    for n in 0..40 {
+        all = with(&all, n, at(1, n), false).unwrap();
+    }
+    let kept = seen::parse(&all);
+    assert_eq!((kept.len(), kept[0].0), (seen::MAX, id(39)));
+
+    // Lost: like a computer that never saw the vault.
+    let p = Place::new();
+    let v = p.made();
+    v.set("a", &s("1")).unwrap();
+    let old = p.bytes();
+    v.set("a", &s("2")).unwrap();
+    std::fs::write(p.path(), &old).unwrap();
+    std::fs::remove_dir_all(p.dir.path().join("state")).unwrap();
+    assert_eq!(p.file().unlock(PW, false).unwrap().older, None);
 }
 
 /// REG-022: no byte of a secret, an id or the master password on disk, in any encoding a careless writer would use.
@@ -367,7 +703,7 @@ fn no_secret_id_or_password_is_readable_in_any_file() {
     v.set(id, &s(two)).unwrap();
     v.set("other", &s(one)).unwrap();
     v.delete("other").unwrap();
-    v.change_password(PW, PW2, kdf()).unwrap();
+    v.change_password(PW, PW2, kdf(), false).unwrap();
     v.set("other", &s(one)).unwrap();
     let mut files = Vec::new();
     all_files(p.dir.path(), &mut files);
@@ -477,7 +813,7 @@ fn new_master_passwords() {
     assert!(!p.path().exists());
     let v = p.made();
     assert_eq!(
-        problem(v.change_password(PW, "short", kdf())),
+        problem(v.change_password(PW, "short", kdf(), false)),
         Problem::Password(TooShort)
     );
 }
@@ -493,6 +829,9 @@ fn a_real_key_derivation_is_never_below_the_floor() {
 fn many_secrets_move_in_and_out_with_one_write() {
     let p = Place::new();
     let v = p.made();
+    // As the app holds it: a wrapper that forgot the calls for many would write 10,000 times.
+    let store: Box<Arc<&VaultFile>> = Box::new(Arc::new(&v));
+    let store: &dyn SecretStore = &store;
     let old = crate::MemoryStore::new();
     let ids: Vec<String> = (0..10_000).map(|n| format!("c-{n:05}")).collect();
     let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
@@ -502,16 +841,19 @@ fn many_secrets_move_in_and_out_with_one_write() {
     let generation = || vf::peek(&p.bytes()).unwrap().generation;
     let before = generation();
     let start = std::time::Instant::now();
-    assert_eq!(crate::moving::copy(&old, &v, &ids).unwrap().written, 10_000);
-    assert!(crate::moving::clear(&old, &v, &ids).unwrap().is_empty());
+    assert_eq!(
+        crate::moving::copy(&old, store, &ids).unwrap().written,
+        10_000
+    );
+    assert!(crate::moving::clear(&old, store, &ids).unwrap().is_empty());
     println!("10,000 in: {:?}", start.elapsed());
     assert_eq!(generation(), before + 1);
     assert!(old.is_empty());
     assert_eq!(text(&v, "c-09999").unwrap(), "c-09999");
 
     let start = std::time::Instant::now();
-    crate::moving::copy(&v, &old, &ids).unwrap();
-    crate::moving::clear(&v, &old, &ids).unwrap();
+    crate::moving::copy(store, &old, &ids).unwrap();
+    crate::moving::clear(store, &old, &ids).unwrap();
     println!("10,000 out: {:?}", start.elapsed());
     assert_eq!(generation(), before + 2);
     assert_eq!(old.len(), 10_000);
@@ -528,8 +870,14 @@ fn a_locked_vault_stops_a_move() {
     let old = crate::MemoryStore::new();
     old.set("c-1", &s("one")).unwrap();
     v.lock();
-    assert_eq!(problem(crate::moving::copy(&old, &v, &["c-1"])), Problem::Locked);
-    assert_eq!(problem(crate::moving::clear(&old, &v, &["c-1"])), Problem::Locked);
+    assert_eq!(
+        problem(crate::moving::copy(&old, &v, &["c-1"])),
+        Problem::Locked
+    );
+    assert_eq!(
+        problem(crate::moving::clear(&old, &v, &["c-1"])),
+        Problem::Locked
+    );
     assert_eq!(old.len(), 1);
 }
 
@@ -546,17 +894,33 @@ fn child() {
     };
     let dir = PathBuf::from(dir);
     let v = VaultFile::new(dir.join("vault").join(FILE_NAME), dir.join(&task), None);
-    v.unlock(PW, false).expect("unlock");
+    let mut now = (PW, PW2);
+    if v.unlock(PW, false).is_err() {
+        now = (PW2, PW);
+        v.unlock(PW2, false).expect("unlock");
+    }
+    let mark = || std::fs::write(dir.join("running"), b"").expect("mark");
     match task.as_str() {
         // The same number everywhere, one secret after another, until it is killed.
         "forever" => {
             let done: u32 = text(&v, "second").unwrap().parse().unwrap();
-            for n in done + 1.. {
+            for n in done + 1..=u32::MAX {
                 v.set("first", &s(&n.to_string())).expect("set");
                 v.set("second", &s(&n.to_string())).expect("set");
-                std::fs::write(dir.join("running"), b"").expect("mark");
+                mark();
             }
         }
+        "deletes" => loop {
+            v.set("gone", &s("taken away")).expect("set");
+            v.delete("gone").expect("delete");
+            mark();
+        },
+        "rekeys" => loop {
+            v.change_password(now.0, now.1, kdf(), false)
+                .expect("change");
+            now = (now.1, now.0);
+            mark();
+        },
         name => {
             for n in 0..25 {
                 v.set(&format!("{name}-{n}"), &s(name)).expect("set");
@@ -577,6 +941,48 @@ fn spawn(task: &str, dir: &Path) -> Child {
         .expect("another process")
 }
 
+/// Starts `task` in another process and kills it a little after its first round.
+fn killed(p: &Place, task: &str, after: Duration) {
+    let running = p.dir.path().join("running");
+    let _ = std::fs::remove_file(&running);
+    let mut c = spawn(task, p.dir.path());
+    let start = std::time::Instant::now();
+    while !running.exists() {
+        assert!(
+            start.elapsed() < Duration::from_secs(60),
+            "the child never wrote"
+        );
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    std::thread::sleep(after);
+    c.kill().expect("kill");
+    c.wait().expect("wait");
+}
+
+/// REG-013, REG-022: killed between a delete or a password change and the new backup, the next unlock puts it right.
+#[test]
+fn killed_while_taking_away_the_backup_keeps_nothing() {
+    let p = Place::new();
+    p.made().set("a", &s("1")).unwrap();
+    for round in 0..16u64 {
+        let task = ["deletes", "rekeys"][round as usize % 2];
+        killed(&p, task, Duration::from_micros(round * 2300));
+        let v = p.file();
+        let pw = match v.unlock(PW, false) {
+            Ok(_) => PW,
+            Err(_) => PW2,
+        };
+        v.unlock(pw, false).expect("opens after a kill");
+        assert_eq!(text(&v, "a").as_deref(), Some("1"));
+        let gone = text(&v, "gone").is_none();
+        if let Ok(backup) = std::fs::read(p.backup()) {
+            let (_, t) = vf::open(&backup, pw).expect("the backup has the present password");
+            let kept = table::entries(&t).unwrap();
+            assert!(!gone || kept.iter().all(|(id, _)| *id != "gone"), "{round}");
+        }
+    }
+}
+
 /// REG-013: killed at any moment, the vault is the old or the new version, never torn, never empty.
 #[test]
 fn killed_while_writing_the_vault_still_opens() {
@@ -587,19 +993,7 @@ fn killed_while_writing_the_vault_still_opens() {
     drop(v);
     let mut last = 0u64;
     for round in 0..12u64 {
-        let _ = std::fs::remove_file(p.dir.path().join("running"));
-        let mut c = spawn("forever", p.dir.path());
-        let start = std::time::Instant::now();
-        while !p.dir.path().join("running").exists() {
-            assert!(
-                start.elapsed() < Duration::from_secs(60),
-                "the child never wrote"
-            );
-            std::thread::sleep(Duration::from_millis(2));
-        }
-        std::thread::sleep(Duration::from_micros(round * 3700));
-        c.kill().expect("kill");
-        c.wait().expect("wait");
+        killed(&p, "forever", Duration::from_micros(round * 3700));
         let v = p.file();
         let u = v.unlock(PW, false).expect("opens after a kill");
         assert_eq!(u.secrets, 2);
