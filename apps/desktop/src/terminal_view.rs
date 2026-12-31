@@ -7676,7 +7676,10 @@ impl Render for TerminalView {
                     })
                     .on_drop(cx.listener(|v, paths: &gpui::ExternalPaths, window, cx| {
                         window.focus(&v.focus, cx);
-                        v.paste_files(paths.paths().to_vec(), true, cx);
+                        let paths = crate::drag_out::from_elsewhere(paths.paths().to_vec());
+                        if !paths.is_empty() {
+                            v.paste_files(paths, true, cx);
+                        }
                     }))
                     .on_action(cx.listener(Self::copy))
                     .on_action(cx.listener(Self::paste))

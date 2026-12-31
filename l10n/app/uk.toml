@@ -1531,6 +1531,12 @@ src = "This session's proxy settings do not resolve to one route."
 tgt = "Налаштування проксі цього сеансу не зводяться до одного маршруту."
 draft = "machine"
 
+[msg.0bcb9c451d012bc0]
+ctx = "drag out notice"
+src = "The server hadn't listed the folder yet when you let go, so nothing was saved."
+tgt = "Коли ви відпустили кнопку, сервер ще не перелічив вміст папки; нічого не збережено."
+draft = "machine"
+
 [msg.0bcbd8df5f7c404d]
 src = "Sessions here use this label."
 tgt = "Сеанси тут використовують цю мітку."
@@ -3226,6 +3232,12 @@ src = "Built-in SSH engine: the credential's login name is used when Username is
 tgt = "Вбудований рушій SSH: якщо «Ім’я користувача» порожнє, використовується ім’я для входу з облікових даних, а їхній пароль надсилається за вас один раз у відповідь на запит пароля цього хоста (jump-хост використовує облікові дані власного збереженого сеансу, ніколи не ці). Без облікових даних картка входу пропонує «Запам’ятати цей пароль»."
 draft = "machine"
 
+[msg.199ca84692c72313]
+ctx = "drag out notice"
+src = "More than {max} files and folders are too many for one drag, so nothing was saved."
+tgt = "Понад {max} файлів і папок за одне перетягування — забагато; нічого не збережено."
+draft = "machine"
+
 [msg.199f5b6557e06fdf]
 src = "MyXterm runs as administrator: every local shell it opens is ADMIN, and so is every program it starts."
 tgt = "MyXterm працює від імені адміністратора: кожна локальна оболонка, яку він відкриває, — це ADMIN, як і кожна програма, яку він запускає."
@@ -4523,6 +4535,12 @@ src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's tracerou
 tgt = "До 30 стрибків, 3 проби на стрибок, очікування 2 с, за допомогою traceroute цього комп’ютера."
 draft = "machine"
 
+[msg.2367bf0f637f9993]
+ctx = "drag out notice"
+src = "At most {size} can be dragged to another program on Wayland, so nothing was saved."
+tgt = "У Wayland до іншої програми можна перетягнути щонайбільше {size}; нічого не збережено."
+draft = "machine"
+
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "Їх більше, ніж показано в цьому списку."
@@ -5768,6 +5786,12 @@ draft = "machine"
 [msg.2c95004665eeb973]
 src = "{label}  ·  double-click or Enter to connect, ⇧ for a new tab"
 tgt = "{label}  ·  двічі клацніть або натисніть Enter, щоб підключитися, ⇧ — для нової вкладки"
+draft = "machine"
+
+[msg.2c981e8c44563001]
+ctx = "drag out notice"
+src = "The folder for the files of a drag can't be made, so nothing was saved: {why}"
+tgt = "Не вдалося створити папку для перетягуваних файлів; нічого не збережено: {why}"
 draft = "machine"
 
 [msg.2c9a44c084d287b0]
@@ -12797,6 +12821,12 @@ src = "Watch only (lock input)"
 tgt = "Лише перегляд (без вводу)"
 draft = "machine"
 
+[msg.62e0639a1f729110]
+ctx = "drag out notice"
+src = "The files weren't on this computer yet when the pointer left the window, so nothing was saved."
+tgt = "Коли вказівник залишив вікно, файлів ще не було на цьому комп’ютері; нічого не збережено."
+draft = "machine"
+
 [msg.62e37c81d7f2c3f2]
 ctx = "status bar hint"
 src = "Sessions"
@@ -13350,6 +13380,12 @@ draft = "machine"
 [msg.6727b142b92c6fd1]
 src = "Keep alive"
 tgt = "Підтримувати підключення"
+draft = "machine"
+
+[msg.6729544a60ae0845]
+ctx = "drag out notice"
+src = "Files of a PROD server aren't handed to other programs: their question about an existing file can't name the server. Nothing was saved."
+tgt = "Файли сервера PROD не передаються іншим програмам: у їхньому запитанні про наявний файл не можна назвати сервер. Нічого не збережено."
 draft = "machine"
 
 [msg.67474b3eee91168e]
@@ -15792,6 +15828,12 @@ src = '''the address can't contain a backslash (\)'''
 tgt = 'адреса не може містити зворотну косу риску (\)'
 draft = "machine"
 
+[msg.79d5fc98d364ee72]
+ctx = "drag out notice"
+src = "F5 copies to the folder in the other half."
+tgt = "F5 копіює до папки іншої половини."
+draft = "machine"
+
 [msg.79d8d7ceba9728e5]
 src = "Restart MyXterm?"
 tgt = "Перезапустити MyXterm?"
@@ -16631,6 +16673,12 @@ src = "What is sent"
 tgt = "Що надсилається"
 draft = "machine"
 
+[msg.805451a6061373cc]
+ctx = "drag out notice"
+src = "A path in it is too long for Explorer, so nothing was saved."
+tgt = "Один зі шляхів задовгий для Провідника; нічого не збережено."
+draft = "machine"
+
 [msg.80682c8f9b9a2830]
 src = "Still on the old passphrase. Type the new one on that computer."
 tgt = "Ще зі старою парольною фразою. Введіть нову на тому комп’ютері."
@@ -16703,6 +16751,12 @@ draft = "machine"
 [msg.815ca7978e106c19]
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 tgt = "Повторення не почалося. MyXterm не зміг прочитати {path}: {why}"
+draft = "machine"
+
+[msg.81616fe568419f44]
+ctx = "drag out notice"
+src = "Two of the names are the same name on Windows, so nothing was saved."
+tgt = "Два імені у Windows збігаються; нічого не збережено."
 draft = "machine"
 
 [msg.8165c35b1099dec0]
@@ -18791,6 +18845,12 @@ draft = "machine"
 [msg.931fb36285f6fcad]
 src = "Only the first {max} items are shown."
 tgt = "Показано лише перші {max} елементів."
+draft = "machine"
+
+[msg.933ca3e61ab1b0db]
+ctx = "drag out notice"
+src = "The program under the pointer doesn't take files from MyXterm, so nothing was saved."
+tgt = "Програма під вказівником не приймає файли з MyXterm; нічого не збережено."
 draft = "machine"
 
 [msg.934c62d9a088ee79]
@@ -21661,6 +21721,12 @@ src = "{key} pastes only outside PROD sessions:"
 tgt = "{key} вставляє лише поза PROD:"
 draft = "machine"
 
+[msg.a83ab60a5860beaf]
+ctx = "drag out notice"
+src = "The server took too long to list the folder, so nothing was saved."
+tgt = "Сервер надто довго перелічував вміст папки; нічого не збережено."
+draft = "machine"
+
 [msg.a83dc90a4d078e6a]
 src_one = "Contains {n} character outside ASCII"
 src_other = "Contains {n} characters outside ASCII"
@@ -23718,6 +23784,12 @@ draft = "machine"
 [msg.b7e37a84e7456c1a]
 src = "No suggestions while several panes get what you type"
 tgt = "Немає підказок, поки введення йде в кілька панелей"
+draft = "machine"
+
+[msg.b7e45008eb16e97c]
+ctx = "drag out notice"
+src = "The folder can't be listed, so nothing was saved: {why}"
+tgt = "Не вдалося отримати список вмісту папки; нічого не збережено: {why}"
 draft = "machine"
 
 [msg.b80ca2608f8354bf]
@@ -25831,12 +25903,6 @@ src = "Another MyXterm has connected this profile meanwhile."
 tgt = "Тим часом цей профіль під’єднав інший MyXterm."
 draft = "machine"
 
-[msg.c77d5dbdcfd08602]
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Linux yet."
-tgt = "Перетягування файлів із MyXterm у Linux поки не підтримується."
-draft = "machine"
-
 [msg.c7900868164cca2e]
 src = "Send code for {target}"
 tgt = "Надіслати код для {target}"
@@ -26628,6 +26694,12 @@ draft = "machine"
 [msg.cd52bf5cb84c3d10]
 src = "Skip passwords"
 tgt = "Пропустити"
+draft = "machine"
+
+[msg.cd6d3b70f62822c9]
+ctx = "drag out notice"
+src = "It has a name that Windows can't use, so nothing was saved."
+tgt = "Там є ім’я, неприпустиме у Windows; нічого не збережено."
 draft = "machine"
 
 [msg.cd6ece6b6035c56a]
@@ -30541,12 +30613,6 @@ src = "The host name has characters a shell would misread"
 tgt = "В імені хоста є символи, які оболонка може неправильно прочитати"
 draft = "machine"
 
-[msg.e96941439843c19f]
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Windows yet."
-tgt = "Перетягування файлів із MyXterm у Windows поки не підтримується."
-draft = "machine"
-
 [msg.e98fbb96234585a7]
 src = "Remember this key in the {store} (after a successful sign-in)"
 tgt = "Запам’ятати цей ключ у {store} (після успішного входу)"
@@ -31844,6 +31910,12 @@ src = "Region or internet"
 tgt = "Регіон або інтернет"
 draft = "machine"
 
+[msg.f37587ab1da6c812]
+ctx = "drag out notice"
+src = "The files couldn't be downloaded for the drag, so nothing was saved: {why}"
+tgt = "Не вдалося завантажити файли для перетягування; нічого не збережено: {why}"
+draft = "machine"
+
 [msg.f37da238a5565280]
 src = "macOS refused the clipboard update"
 tgt = "macOS відхилила оновлення буфера обміну"
@@ -32134,6 +32206,12 @@ draft = "machine"
 [msg.f579d8b99a45a643]
 src = "Hide the Files panel. {why}  {keys}"
 tgt = "Сховати панель «Файли». {why}  {keys}"
+draft = "machine"
+
+[msg.f57b36f73ef6407d]
+ctx = "drag out notice"
+src = "MyXterm runs as administrator, and Windows lets no other program take files from it. Nothing was saved."
+tgt = "MyXterm запущено від імені адміністратора, і Windows не дає іншим програмам брати з нього файли. Нічого не збережено."
 draft = "machine"
 
 [msg.f57d1b01d7896394]

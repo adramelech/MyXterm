@@ -53,6 +53,7 @@ mod conn_details;
 mod connect;
 mod credentials_view;
 mod downloads;
+mod drag_host;
 mod drag_out;
 mod edit_copy;
 mod edition;

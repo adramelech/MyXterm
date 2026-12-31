@@ -1491,6 +1491,12 @@ src = "This session's proxy settings do not resolve to one route."
 tgt = "此会话的代理设置无法确定唯一路由。"
 draft = "machine"
 
+[msg.0bcb9c451d012bc0]
+ctx = "drag out notice"
+src = "The server hadn't listed the folder yet when you let go, so nothing was saved."
+tgt = "松开鼠标时服务器尚未列出该文件夹，因此未保存任何内容。"
+draft = "machine"
+
 [msg.0bcbd8df5f7c404d]
 src = "Sessions here use this label."
 tgt = "此处有会话在使用该标签。"
@@ -3146,6 +3152,12 @@ src = "Built-in SSH engine: the credential's login name is used when Username is
 tgt = "内置 SSH 引擎：用户名为空时使用凭据的登录名，并在此主机自己的密码提示处为你发送一次密码（跳板机使用其自己已保存会话的凭据，绝不使用此凭据）。没有凭据时，登录卡片会提供“记住此密码”。"
 draft = "machine"
 
+[msg.199ca84692c72313]
+ctx = "drag out notice"
+src = "More than {max} files and folders are too many for one drag, so nothing was saved."
+tgt = "一次拖动超过 {max} 个文件和文件夹，数量过多，因此未保存任何内容。"
+draft = "machine"
+
 [msg.199f5b6557e06fdf]
 src = "MyXterm runs as administrator: every local shell it opens is ADMIN, and so is every program it starts."
 tgt = "MyXterm 以管理员身份运行：它打开的每个本地 Shell 都是 ADMIN，它启动的每个程序也是。"
@@ -4427,6 +4439,12 @@ src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's tracerou
 tgt = "最多 30 跳，每跳 3 次探测，等待 2 s，使用此计算机的 traceroute。"
 draft = "machine"
 
+[msg.2367bf0f637f9993]
+ctx = "drag out notice"
+src = "At most {size} can be dragged to another program on Wayland, so nothing was saved."
+tgt = "在 Wayland 上最多只能将 {size} 拖到其他程序，因此未保存任何内容。"
+draft = "machine"
+
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "数量超出此列表所显示的。"
@@ -5640,6 +5658,12 @@ draft = "machine"
 [msg.2c95004665eeb973]
 src = "{label}  ·  double-click or Enter to connect, ⇧ for a new tab"
 tgt = "{label}  ·  双击或按 Enter 连接，按住 ⇧ 在新标签页中打开"
+draft = "machine"
+
+[msg.2c981e8c44563001]
+ctx = "drag out notice"
+src = "The folder for the files of a drag can't be made, so nothing was saved: {why}"
+tgt = "无法为拖动的文件创建文件夹，因此未保存任何内容：{why}"
 draft = "machine"
 
 [msg.2c9a44c084d287b0]
@@ -12535,6 +12559,12 @@ src = "Watch only (lock input)"
 tgt = "仅查看（锁定输入）"
 draft = "machine"
 
+[msg.62e0639a1f729110]
+ctx = "drag out notice"
+src = "The files weren't on this computer yet when the pointer left the window, so nothing was saved."
+tgt = "指针离开窗口时文件尚未下载到此计算机，因此未保存任何内容。"
+draft = "machine"
+
 [msg.62e37c81d7f2c3f2]
 ctx = "status bar hint"
 src = "Sessions"
@@ -13078,6 +13108,12 @@ draft = "machine"
 [msg.6727b142b92c6fd1]
 src = "Keep alive"
 tgt = "保活"
+draft = "machine"
+
+[msg.6729544a60ae0845]
+ctx = "drag out notice"
+src = "Files of a PROD server aren't handed to other programs: their question about an existing file can't name the server. Nothing was saved."
+tgt = "PROD 服务器的文件不会交给其他程序：它们在询问已存在的文件时无法注明服务器。未保存任何内容。"
 draft = "machine"
 
 [msg.67474b3eee91168e]
@@ -15470,6 +15506,12 @@ src = '''the address can't contain a backslash (\)'''
 tgt = '地址不能包含反斜杠（\）'
 draft = "machine"
 
+[msg.79d5fc98d364ee72]
+ctx = "drag out notice"
+src = "F5 copies to the folder in the other half."
+tgt = "按 F5 可复制到另一半所示的文件夹。"
+draft = "machine"
+
 [msg.79d8d7ceba9728e5]
 src = "Restart MyXterm?"
 tgt = "重启 MyXterm？"
@@ -16293,6 +16335,12 @@ src = "What is sent"
 tgt = "发送的内容"
 draft = "machine"
 
+[msg.805451a6061373cc]
+ctx = "drag out notice"
+src = "A path in it is too long for Explorer, so nothing was saved."
+tgt = "其中有路径对资源管理器来说过长，因此未保存任何内容。"
+draft = "machine"
+
 [msg.80682c8f9b9a2830]
 src = "Still on the old passphrase. Type the new one on that computer."
 tgt = "仍在使用旧密码短语。请在那台计算机上输入新的。"
@@ -16365,6 +16413,12 @@ draft = "machine"
 [msg.815ca7978e106c19]
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 tgt = "重复未开始。MyXterm 无法读取 {path}：{why}"
+draft = "machine"
+
+[msg.81616fe568419f44]
+ctx = "drag out notice"
+src = "Two of the names are the same name on Windows, so nothing was saved."
+tgt = "其中两个名称在 Windows 上相同，因此未保存任何内容。"
 draft = "machine"
 
 [msg.8165c35b1099dec0]
@@ -18427,6 +18481,12 @@ draft = "machine"
 [msg.931fb36285f6fcad]
 src = "Only the first {max} items are shown."
 tgt = "仅显示前 {max} 项。"
+draft = "machine"
+
+[msg.933ca3e61ab1b0db]
+ctx = "drag out notice"
+src = "The program under the pointer doesn't take files from MyXterm, so nothing was saved."
+tgt = "指针下的程序不接受来自 MyXterm 的文件，因此未保存任何内容。"
 draft = "machine"
 
 [msg.934c62d9a088ee79]
@@ -21239,6 +21299,12 @@ src = "{key} pastes only outside PROD sessions:"
 tgt = "{key} 仅在非 PROD 会话中粘贴："
 draft = "machine"
 
+[msg.a83ab60a5860beaf]
+ctx = "drag out notice"
+src = "The server took too long to list the folder, so nothing was saved."
+tgt = "服务器列出该文件夹耗时过长，因此未保存任何内容。"
+draft = "machine"
+
 [msg.a83dc90a4d078e6a]
 src_one = "Contains {n} character outside ASCII"
 src_other = "Contains {n} characters outside ASCII"
@@ -23250,6 +23316,12 @@ draft = "machine"
 [msg.b7e37a84e7456c1a]
 src = "No suggestions while several panes get what you type"
 tgt = "多个窗格同时接收输入时没有建议"
+draft = "machine"
+
+[msg.b7e45008eb16e97c]
+ctx = "drag out notice"
+src = "The folder can't be listed, so nothing was saved: {why}"
+tgt = "无法列出该文件夹，因此未保存任何内容：{why}"
 draft = "machine"
 
 [msg.b80ca2608f8354bf]
@@ -25317,12 +25389,6 @@ src = "Another MyXterm has connected this profile meanwhile."
 tgt = "在此期间，另一个 MyXterm 已连接此配置文件。"
 draft = "machine"
 
-[msg.c77d5dbdcfd08602]
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Linux yet."
-tgt = "Linux 上暂不支持把文件从 MyXterm 拖出。"
-draft = "machine"
-
 [msg.c7900868164cca2e]
 src = "Send code for {target}"
 tgt = "为 {target} 发送验证码"
@@ -26104,6 +26170,12 @@ draft = "machine"
 [msg.cd52bf5cb84c3d10]
 src = "Skip passwords"
 tgt = "跳过密码"
+draft = "machine"
+
+[msg.cd6d3b70f62822c9]
+ctx = "drag out notice"
+src = "It has a name that Windows can't use, so nothing was saved."
+tgt = "其中有 Windows 无法使用的名称，因此未保存任何内容。"
 draft = "machine"
 
 [msg.cd6ece6b6035c56a]
@@ -29933,12 +30005,6 @@ src = "The host name has characters a shell would misread"
 tgt = "主机名包含 Shell 可能误解的字符"
 draft = "machine"
 
-[msg.e96941439843c19f]
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Windows yet."
-tgt = "Windows 上暂不支持把文件从 MyXterm 拖出。"
-draft = "machine"
-
 [msg.e98fbb96234585a7]
 src = "Remember this key in the {store} (after a successful sign-in)"
 tgt = "在{store}中记住此密钥（成功登录后）"
@@ -31214,6 +31280,12 @@ src = "Region or internet"
 tgt = "区域或互联网"
 draft = "machine"
 
+[msg.f37587ab1da6c812]
+ctx = "drag out notice"
+src = "The files couldn't be downloaded for the drag, so nothing was saved: {why}"
+tgt = "无法为拖动下载文件，因此未保存任何内容：{why}"
+draft = "machine"
+
 [msg.f37da238a5565280]
 src = "macOS refused the clipboard update"
 tgt = "macOS 拒绝了剪贴板更新"
@@ -31496,6 +31568,12 @@ draft = "machine"
 [msg.f579d8b99a45a643]
 src = "Hide the Files panel. {why}  {keys}"
 tgt = "隐藏文件面板。{why}  {keys}"
+draft = "machine"
+
+[msg.f57b36f73ef6407d]
+ctx = "drag out notice"
+src = "MyXterm runs as administrator, and Windows lets no other program take files from it. Nothing was saved."
+tgt = "MyXterm 正以管理员身份运行，Windows 不允许其他程序从中获取文件。未保存任何内容。"
 draft = "machine"
 
 [msg.f57d1b01d7896394]

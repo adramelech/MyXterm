@@ -240,3 +240,103 @@ fn a_question_is_answered_on_the_server_it_is_about(cx: &mut TestAppContext) {
     let now = t.v.read_with(t.cx, |v, _| v.ask_of);
     assert_eq!(now, first.other(), "then the other server's");
 }
+
+/// A drag of a server's files out of the window (SFTP-108) downloads from the server of the half it started in, also when
+/// that half shows something else by the time the system asks.
+#[gpui::test]
+fn a_drag_out_belongs_to_the_server_of_its_half(cx: &mut TestAppContext) {
+    use crate::drag_host::fake::FakeOs;
+    use crate::drag_out::{Answer, DragOutBackend, OsEvent};
+    use gpui::point;
+    use std::cell::RefCell;
+
+    let t = &mut two(cx, None, None);
+    let os = Rc::new(FakeOs {
+        hands_off: true,
+        ..FakeOs::default()
+    });
+    let backend: Rc<dyn DragOutBackend> = os.clone();
+    let outside = point(px(-30.0), px(120.0));
+    t.v.update_in(t.cx, |v, window, cx| {
+        v.out.backend = backend;
+        let drag = DraggedFiles {
+            side: Side::Local,
+            dir: "/srv/left".into(),
+            names: vec!["app.conf".into()],
+        };
+        v.dragged(&drag, window, cx);
+        v.drag_moved(outside, window, cx);
+        v.show_this_computer(cx);
+    });
+    assert_eq!(os.begun.borrow().len(), 1);
+    assert_eq!(os.begun.borrow()[0][0].remote_name, "app.conf");
+    let answer: Rc<RefCell<Option<Answer>>> = Rc::default();
+    let told = answer.clone();
+    let here = std::env::temp_dir();
+    (os.tx.borrow().as_ref().expect("a drag"))
+        .unbounded_send(OsEvent::Write {
+            index: 0,
+            dir: here.clone(),
+            done: Box::new(move |a| *told.borrow_mut() = Some(a)),
+        })
+        .expect("sent");
+    t.cx.run_until_parked();
+    let downloads = |fc: &Entity<FileConn>, cx: &VisualTestContext| {
+        fc.read_with(cx, |c, _| c.test_downloads.clone())
+    };
+    let asked = downloads(&t.left, t.cx);
+    assert_eq!(asked.len(), 1);
+    assert_eq!(asked[0].0[0].0, "/srv/left/app.conf");
+    assert_eq!(asked[0].1, here);
+    assert!(downloads(&t.right, t.cx).is_empty());
+    // The left half shows this computer by now; the end of the download is heard all the same.
+    t.left.update(t.cx, |_, cx| {
+        cx.emit(ConnEvent::TransferEnded(crate::file_conn::Ended {
+            id: 10_001,
+            upload: false,
+            dir: String::new(),
+            last_into_dir: false,
+            ok: true,
+            error: None,
+            cancelled: false,
+        }))
+    });
+    t.cx.run_until_parked();
+    assert_eq!(*answer.borrow(), Some(Answer::Done));
+}
+
+/// Files of this computer stay in the Commander; a release outside that nobody took says how to copy instead.
+#[gpui::test]
+fn a_drag_nobody_takes_says_how_to_copy(cx: &mut TestAppContext) {
+    use crate::drag_out::{DragOutBackend, NoOsDrag};
+    use gpui::point;
+
+    let t = &mut two(cx, None, None);
+    let backend: Rc<dyn DragOutBackend> = Rc::new(NoOsDrag);
+    t.v.update(t.cx, |v, _| v.out.backend = backend);
+    // Drawn last, so these are the rows of the right half: 0 `..`, 1 logs, 2 app.conf.
+    let at = (t.cx.debug_bounds("file-row-2").expect("drawn")).center();
+    t.cx.simulate_mouse_move(at, None, Modifiers::none());
+    t.cx.simulate_mouse_down(at, MouseButton::Left, Modifiers::none());
+    let moved = point(at.x + px(12.0), at.y + px(3.0));
+    t.cx.simulate_mouse_move(moved, MouseButton::Left, Modifiers::none());
+    let outside = point(px(-30.0), px(120.0));
+    t.cx.simulate_mouse_move(outside, MouseButton::Left, Modifiers::none());
+    t.cx.simulate_mouse_up(outside, MouseButton::Left, Modifiers::none());
+    t.cx.run_until_parked();
+    let notice =
+        t.v.read_with(t.cx, |v, _| v.notice.clone())
+            .expect("a notice");
+    assert!(notice.contains("F5 copies"), "{notice}");
+
+    t.v.update_in(t.cx, |v, window, cx| {
+        v.show_this_computer(cx);
+        let drag = DraggedFiles {
+            side: Side::Local,
+            dir: v.local.list.path.clone(),
+            names: vec!["x".into()],
+        };
+        v.dragged(&drag, window, cx);
+        assert!(v.out.gesture.is_none(), "this computer's files don't leave");
+    });
+}

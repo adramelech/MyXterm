@@ -1222,11 +1222,16 @@ id = "SFTP-108"
 name = "Files dock: drag files and folders out to Finder / Explorer / the desktop to download them"
 area = "files"
 tier = "P1"
-status = "in_progress"
+status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "GitHub issues #369, #326"
-notes = "2026-12-19: design docs/design/FILES_DRAG_OUT.md, Fable review docs/reviews/files/FABLE_FILES_DRAG_OUT_2026-12-19.md. Shared part: dock rows drag out a snapshot (folder, entries, connection binding); a release outside the window shows a notice whose Download to... downloads exactly that snapshot. macOS: file promises (crates/drag-out, NSFilePromiseProvider), written by the normal download into the drop folder. Windows virtual files (PR C) moved to 0.1.6. Not yet checked by hand."
+notes = "2026-12-31: out of the Files panel and out of a server's half of the Commander (drag_host.rs). macOS: file promises. Windows: virtual files (crates/drag-out/src/win.rs), folders listed first (crates/files/src/insides.rs), contents downloaded into a private folder after the drop and copied by Explorer. Linux X11: XDND with direct save (x11.rs, xds.rs): the file manager names the folder, MyXterm downloads into it. Linux Wayland: files already downloaded, up to 100 MiB. PROD: no hand-over on Windows and Wayland, where another program asks about existing files without naming the server. Everything else shows the notice with Download to... Not tried by hand with Explorer, a Linux file manager or a Wayland desktop, and not confirmed by hand with Finder. Design docs/design/FILES_DRAG_OUT.md, review docs/reviews/files/FABLE_FILES_DRAG_OUT_2026-12-19.md."
+acceptance = '''
+1. Files and folders dragged to Explorer, Finder or a Linux file manager arrive complete in the folder where they were dropped; a cancelled or failed one leaves no partial file there. [all]
+2. A drag the system or the program can't take saves nothing and offers Download to... for exactly the dragged entries. [all]
+3. Files of a PROD server never replace a local file without a question that names the server. [all]
+'''
 
 [[feature]]
 id = "XFER-001"

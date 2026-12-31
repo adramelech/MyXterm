@@ -1531,6 +1531,12 @@ src = "This session's proxy settings do not resolve to one route."
 tgt = "As configurações de proxy desta sessão não levam a uma única rota."
 draft = "machine"
 
+[msg.0bcb9c451d012bc0]
+ctx = "drag out notice"
+src = "The server hadn't listed the folder yet when you let go, so nothing was saved."
+tgt = "Quando você soltou, o servidor ainda não havia listado a pasta; nada foi salvo."
+draft = "machine"
+
 [msg.0bcbd8df5f7c404d]
 src = "Sessions here use this label."
 tgt = "Sessões daqui usam este rótulo."
@@ -3226,6 +3232,12 @@ src = "Built-in SSH engine: the credential's login name is used when Username is
 tgt = "Motor SSH integrado: o nome de login da credencial é usado quando Usuário está vazio, e a senha dela é enviada em seu nome uma vez, na solicitação de senha do próprio host (um jump host usa a credencial da própria sessão salva, nunca esta). Sem uma credencial, o card de login oferece “Lembrar esta senha”."
 draft = "machine"
 
+[msg.199ca84692c72313]
+ctx = "drag out notice"
+src = "More than {max} files and folders are too many for one drag, so nothing was saved."
+tgt = "Mais de {max} arquivos e pastas são demais para um só arraste; nada foi salvo."
+draft = "machine"
+
 [msg.199f5b6557e06fdf]
 src = "MyXterm runs as administrator: every local shell it opens is ADMIN, and so is every program it starts."
 tgt = "O MyXterm está sendo executado como administrador: todo shell local que ele abre é ADMIN, assim como todo programa que ele inicia."
@@ -4523,6 +4535,12 @@ src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's tracerou
 tgt = "Até 30 saltos, 3 sondagens por salto, espera de 2 s, usando o traceroute deste computador."
 draft = "machine"
 
+[msg.2367bf0f637f9993]
+ctx = "drag out notice"
+src = "At most {size} can be dragged to another program on Wayland, so nothing was saved."
+tgt = "No Wayland, é possível arrastar no máximo {size} para outro programa; nada foi salvo."
+draft = "machine"
+
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "Há mais do que esta lista mostra."
@@ -5768,6 +5786,12 @@ draft = "machine"
 [msg.2c95004665eeb973]
 src = "{label}  ·  double-click or Enter to connect, ⇧ for a new tab"
 tgt = "{label}  ·  clique duas vezes ou Enter para conectar, ⇧ para uma nova aba"
+draft = "machine"
+
+[msg.2c981e8c44563001]
+ctx = "drag out notice"
+src = "The folder for the files of a drag can't be made, so nothing was saved: {why}"
+tgt = "Não foi possível criar a pasta para os arquivos arrastados; nada foi salvo: {why}"
 draft = "machine"
 
 [msg.2c9a44c084d287b0]
@@ -12797,6 +12821,12 @@ src = "Watch only (lock input)"
 tgt = "Só observar (sem entrada)"
 draft = "machine"
 
+[msg.62e0639a1f729110]
+ctx = "drag out notice"
+src = "The files weren't on this computer yet when the pointer left the window, so nothing was saved."
+tgt = "Os arquivos ainda não estavam neste computador quando o ponteiro saiu da janela; nada foi salvo."
+draft = "machine"
+
 [msg.62e37c81d7f2c3f2]
 ctx = "status bar hint"
 src = "Sessions"
@@ -13350,6 +13380,12 @@ draft = "machine"
 [msg.6727b142b92c6fd1]
 src = "Keep alive"
 tgt = "Keep-alive"
+draft = "machine"
+
+[msg.6729544a60ae0845]
+ctx = "drag out notice"
+src = "Files of a PROD server aren't handed to other programs: their question about an existing file can't name the server. Nothing was saved."
+tgt = "Os arquivos de um servidor PROD não são entregues a outros programas: a pergunta deles sobre um arquivo existente não pode citar o servidor. Nada foi salvo."
 draft = "machine"
 
 [msg.67474b3eee91168e]
@@ -15792,6 +15828,12 @@ src = '''the address can't contain a backslash (\)'''
 tgt = 'o endereço não pode conter uma barra invertida (\)'
 draft = "machine"
 
+[msg.79d5fc98d364ee72]
+ctx = "drag out notice"
+src = "F5 copies to the folder in the other half."
+tgt = "F5 copia para a pasta da outra metade."
+draft = "machine"
+
 [msg.79d8d7ceba9728e5]
 src = "Restart MyXterm?"
 tgt = "Reiniciar o MyXterm?"
@@ -16631,6 +16673,12 @@ src = "What is sent"
 tgt = "O que é enviado"
 draft = "machine"
 
+[msg.805451a6061373cc]
+ctx = "drag out notice"
+src = "A path in it is too long for Explorer, so nothing was saved."
+tgt = "Há um caminho longo demais para o Explorador; nada foi salvo."
+draft = "machine"
+
 [msg.80682c8f9b9a2830]
 src = "Still on the old passphrase. Type the new one on that computer."
 tgt = "Ainda com a frase secreta antiga. Digite a nova nesse computador."
@@ -16703,6 +16751,12 @@ draft = "machine"
 [msg.815ca7978e106c19]
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 tgt = "A repetição não começou. O MyXterm não conseguiu ler {path}: {why}"
+draft = "machine"
+
+[msg.81616fe568419f44]
+ctx = "drag out notice"
+src = "Two of the names are the same name on Windows, so nothing was saved."
+tgt = "Dois dos nomes são iguais no Windows; nada foi salvo."
 draft = "machine"
 
 [msg.8165c35b1099dec0]
@@ -18791,6 +18845,12 @@ draft = "machine"
 [msg.931fb36285f6fcad]
 src = "Only the first {max} items are shown."
 tgt = "Somente os primeiros {max} itens são exibidos."
+draft = "machine"
+
+[msg.933ca3e61ab1b0db]
+ctx = "drag out notice"
+src = "The program under the pointer doesn't take files from MyXterm, so nothing was saved."
+tgt = "O programa sob o ponteiro não aceita arquivos do MyXterm; nada foi salvo."
 draft = "machine"
 
 [msg.934c62d9a088ee79]
@@ -21661,6 +21721,12 @@ src = "{key} pastes only outside PROD sessions:"
 tgt = "{key} cola apenas fora de sessões PROD:"
 draft = "machine"
 
+[msg.a83ab60a5860beaf]
+ctx = "drag out notice"
+src = "The server took too long to list the folder, so nothing was saved."
+tgt = "O servidor demorou demais para listar a pasta; nada foi salvo."
+draft = "machine"
+
 [msg.a83dc90a4d078e6a]
 src_one = "Contains {n} character outside ASCII"
 src_other = "Contains {n} characters outside ASCII"
@@ -23718,6 +23784,12 @@ draft = "machine"
 [msg.b7e37a84e7456c1a]
 src = "No suggestions while several panes get what you type"
 tgt = "Sem sugestões enquanto vários painéis recebem o que você digita"
+draft = "machine"
+
+[msg.b7e45008eb16e97c]
+ctx = "drag out notice"
+src = "The folder can't be listed, so nothing was saved: {why}"
+tgt = "Não foi possível listar a pasta; nada foi salvo: {why}"
 draft = "machine"
 
 [msg.b80ca2608f8354bf]
@@ -25831,12 +25903,6 @@ src = "Another MyXterm has connected this profile meanwhile."
 tgt = "Nesse meio-tempo, outro MyXterm conectou este perfil."
 draft = "machine"
 
-[msg.c77d5dbdcfd08602]
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Linux yet."
-tgt = "Arrastar arquivos para fora do MyXterm ainda não é compatível com o Linux."
-draft = "machine"
-
 [msg.c7900868164cca2e]
 src = "Send code for {target}"
 tgt = "Enviar código para {target}"
@@ -26628,6 +26694,12 @@ draft = "machine"
 [msg.cd52bf5cb84c3d10]
 src = "Skip passwords"
 tgt = "Pular senhas"
+draft = "machine"
+
+[msg.cd6d3b70f62822c9]
+ctx = "drag out notice"
+src = "It has a name that Windows can't use, so nothing was saved."
+tgt = "Há um nome que o Windows não pode usar; nada foi salvo."
 draft = "machine"
 
 [msg.cd6ece6b6035c56a]
@@ -30541,12 +30613,6 @@ src = "The host name has characters a shell would misread"
 tgt = "O nome do host tem caracteres que um shell interpretaria errado"
 draft = "machine"
 
-[msg.e96941439843c19f]
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Windows yet."
-tgt = "Arrastar arquivos para fora do MyXterm ainda não é compatível com o Windows."
-draft = "machine"
-
 [msg.e98fbb96234585a7]
 src = "Remember this key in the {store} (after a successful sign-in)"
 tgt = "Lembrar esta chave em {store} (após entrar com sucesso)"
@@ -31844,6 +31910,12 @@ src = "Region or internet"
 tgt = "Região ou internet"
 draft = "machine"
 
+[msg.f37587ab1da6c812]
+ctx = "drag out notice"
+src = "The files couldn't be downloaded for the drag, so nothing was saved: {why}"
+tgt = "Não foi possível baixar os arquivos para o arraste; nada foi salvo: {why}"
+draft = "machine"
+
 [msg.f37da238a5565280]
 src = "macOS refused the clipboard update"
 tgt = "O macOS recusou a atualização da área de transferência"
@@ -32134,6 +32206,12 @@ draft = "machine"
 [msg.f579d8b99a45a643]
 src = "Hide the Files panel. {why}  {keys}"
 tgt = "Ocultar o painel Arquivos. {why}  {keys}"
+draft = "machine"
+
+[msg.f57b36f73ef6407d]
+ctx = "drag out notice"
+src = "MyXterm runs as administrator, and Windows lets no other program take files from it. Nothing was saved."
+tgt = "O MyXterm está sendo executado como administrador, e o Windows não deixa outro programa receber arquivos dele. Nada foi salvo."
 draft = "machine"
 
 [msg.f57d1b01d7896394]

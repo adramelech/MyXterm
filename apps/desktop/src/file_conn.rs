@@ -883,6 +883,11 @@ pub(crate) enum ConnEvent {
         items: u64,
         truncated: bool,
     },
+    /// Answer to [`FileConn::insides`].
+    Insides {
+        generation: u64,
+        found: Result<std::sync::Arc<Vec<Vec<myxterm_files::Inside>>>, myxterm_files::NoInsides>,
+    },
     /// Answer to [`FileConn::preview`]. Shared: every view on the connection is told.
     Preview {
         generation: u64,
@@ -1509,6 +1514,10 @@ impl FileConn {
                 items,
                 truncated,
             }),
+            Event::Insides { generation, found } => cx.emit(ConnEvent::Insides {
+                generation,
+                found: found.map(std::sync::Arc::new),
+            }),
             Event::Preview { generation, result } => cx.emit(ConnEvent::Preview {
                 generation,
                 result: result.map(std::sync::Arc::new),
@@ -1684,6 +1693,20 @@ impl FileConn {
         if let Some(f) = self.files() {
             f.forget_preview(generation);
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn last_generation_for_test(&self) -> u64 {
+        self.next_generation
+    }
+
+    /// Asks what is inside the folders `names` of `dir`; answered by [`ConnEvent::Insides`] with this number.
+    pub(crate) fn insides(&mut self, dir: String, names: Vec<String>) -> u64 {
+        let generation = self.generation();
+        if let Some(f) = self.files() {
+            f.insides(dir, names, generation);
+        }
+        generation
     }
 
     pub(crate) fn count(&mut self, dir: String, names: Vec<String>, generation: u64) {

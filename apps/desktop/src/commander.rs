@@ -18,6 +18,7 @@
 //! and after own operations, ENGINEERING_RULES §4).
 
 use crate::assets::icon;
+use crate::drag_host::{DragStart, DragsOut, Outgoing};
 use crate::editor_view::Place as FilePlace;
 use crate::file_conn::{
     ConflictCard, Conn, ConnEvent, FileConn, HISTORY_SHOWN, Outcome, TransferModel,
@@ -45,8 +46,9 @@ mod login_card;
 #[path = "commander_queue.rs"]
 mod queue;
 use gpui::{
-    App, Context, Entity, FocusHandle, Focusable, FontWeight, KeyDownEvent, Modifiers, MouseButton,
-    MouseDownEvent, Subscription, WeakEntity, Window, canvas, div, prelude::*, px, relative,
+    App, Context, DragMoveEvent, Entity, FocusHandle, Focusable, FontWeight, KeyDownEvent,
+    Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, Subscription, WeakEntity, Window, canvas,
+    div, prelude::*, px, relative,
 };
 use myxterm_file_login::{Act, Refusal, Target, Transport, s3_refuses};
 use myxterm_files::compare::compare;
@@ -612,6 +614,8 @@ pub(crate) struct CommanderView {
     /// The queue: its height.
     pane: Pane,
     notice: Option<String>,
+    /// Files of a server on their way out of the window (SFTP-108).
+    out: Outgoing,
     /// Requests for local delete counts (their answers arrive from a background thread).
     local_count: u64,
     width: Rc<Cell<f32>>,
@@ -621,6 +625,30 @@ pub(crate) struct CommanderView {
     /// The Mac App Store edition, where this Mac's folders are closed until the user chooses one (tests set it).
     store: bool,
     _subs: Vec<Subscription>,
+}
+
+impl DragsOut for CommanderView {
+    fn outgoing(&mut self) -> &mut Outgoing {
+        &mut self.out
+    }
+}
+
+impl CommanderView {
+    /// A mouse button went up: a drag out of the window that nobody took leaves a notice.
+    fn drag_released(&mut self, e: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(n) = self.drag_ends(e, window, cx) else {
+            return;
+        };
+        let f5 = tr!(
+            ctx = "drag out notice",
+            "F5 copies to the folder in the other half."
+        );
+        self.notice = Some(match n.snapshot {
+            Some(_) => format!("{} {f5}", n.text),
+            None => n.text,
+        });
+        cx.notify();
+    }
 }
 
 impl ListHost for CommanderView {
@@ -642,6 +670,8 @@ impl ListHost for CommanderView {
         cx: &mut Context<Self>,
     ) {
         self.set_active(side, window, cx);
+        // A new press: an earlier drag is over.
+        self.out.over(cx);
         let list = &mut self.panel_mut(side).list;
         if (modifiers.platform || modifiers.control)
             && list.captions.is_none()
@@ -666,6 +696,31 @@ impl ListHost for CommanderView {
         cx: &mut Context<Self>,
     ) {
         self.drop_files(side, Some(dir_name), files, window, cx);
+    }
+
+    /// Files of a server may leave the window; this computer's go to the other half only.
+    fn dragged(&mut self, drag: &DraggedFiles, window: &mut Window, cx: &mut Context<Self>) {
+        self.out.over(cx);
+        let Some(server) = self.server(drag.side) else {
+            return;
+        };
+        let list = &self.panel(drag.side).list;
+        if drag.dir != list.path {
+            return;
+        }
+        let start = DragStart {
+            fc: server.fc.clone(),
+            label: server.label.to_string(),
+            prod: self.prod_of(drag.side),
+            dir: drag.dir.clone(),
+            entries: crate::drag_out::entries_named(&list.entries, &drag.names),
+            leaves: false,
+        };
+        self.drag_starts(start, window, cx);
+    }
+
+    fn files_to_hand_over(&mut self, cx: &mut Context<Self>) -> Option<Vec<(PathBuf, bool)>> {
+        self.staged_files(cx)
     }
 
     fn draggable(&self, side: Side) -> bool {
@@ -720,6 +775,7 @@ impl CommanderView {
                 v.on_conn(Side::Remote, ev, cx)
             }),
             cx.observe(&fc, |_, _, cx| cx.notify()),
+            cx.on_release(|v: &mut CommanderView, cx| v.out.stop(cx)),
         ];
         let label = fc.read(cx).label.clone();
         let mut v = CommanderView {
@@ -752,6 +808,7 @@ impl CommanderView {
             queue_keys: queue::QueueKeys::new(cx),
             pane: Pane::new(Place::Commander),
             notice: None,
+            out: Outgoing::new(),
             local_count: 0,
             width: Rc::new(Cell::new(1000.0)),
             #[cfg(test)]
@@ -1134,7 +1191,7 @@ impl CommanderView {
             ConnEvent::RemoteHost(_) | ConnEvent::TermFolder(_) | ConnEvent::TempFolder(_) => {}
             // Edits run from the Files dock; its notice line says these.
             // For the tab that asked (preview_view.rs).
-            ConnEvent::Preview { .. } | ConnEvent::TabEdit { .. } => {}
+            ConnEvent::Preview { .. } | ConnEvent::Insides { .. } | ConnEvent::TabEdit { .. } => {}
             ConnEvent::EditNotice(_) => {}
             ConnEvent::Notice(text) => self.notice = Some(text),
             // The workspace's (it owns the saved sessions).
@@ -4689,6 +4746,13 @@ impl Render for CommanderView {
         }
         div()
             .size_full()
+            .on_drag_move(
+                cx.listener(|v, e: &DragMoveEvent<DraggedFiles>, window, cx| {
+                    v.drag_moved(e.event.position, window, cx)
+                }),
+            )
+            .capture_any_mouse_up(cx.listener(Self::drag_released))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(Self::drag_released))
             .relative()
             .flex()
             .flex_col()

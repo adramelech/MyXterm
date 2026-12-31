@@ -1482,6 +1482,12 @@ kind = "plain"
 src = "This session's proxy settings do not resolve to one route."
 files = ["apps/desktop/src/agents_profiles.rs"]
 
+[msg.0bcb9c451d012bc0]
+kind = "plain"
+ctx = "drag out notice"
+src = "The server hadn't listed the folder yet when you let go, so nothing was saved."
+files = ["apps/desktop/src/drag_host.rs"]
+
 [msg.0bcbd8df5f7c404d]
 kind = "plain"
 src = "Sessions here use this label."
@@ -3137,6 +3143,12 @@ kind = "plain"
 src = "Built-in SSH engine: the credential's login name is used when Username is empty, and its password is sent for you once, at this host's own password prompt (a jump host uses its own saved session's credential, never this one). Without a credential, the sign-in card offers “Remember this password”."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.199ca84692c72313]
+kind = "plain"
+ctx = "drag out notice"
+src = "More than {max} files and folders are too many for one drag, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
+
 [msg.199f5b6557e06fdf]
 kind = "safety"
 src = "MyXterm runs as administrator: every local shell it opens is ADMIN, and so is every program it starts."
@@ -4420,6 +4432,12 @@ kind = "plain"
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.2367bf0f637f9993]
+kind = "plain"
+ctx = "drag out notice"
+src = "At most {size} can be dragged to another program on Wayland, so nothing was saved."
+files = ["apps/desktop/src/drag_host.rs"]
+
 [msg.2375462252324ec9]
 kind = "plain"
 src = "There are more than this list shows."
@@ -5635,6 +5653,12 @@ kind = "plain"
 src = "{label}  ·  double-click or Enter to connect, ⇧ for a new tab"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.2c981e8c44563001]
+kind = "plain"
+ctx = "drag out notice"
+src = "The folder for the files of a drag can't be made, so nothing was saved: {why}"
+files = ["apps/desktop/src/drag_out.rs"]
+
 [msg.2c9a44c084d287b0]
 kind = "plain"
 src = "Session tree unlocked."
@@ -6140,7 +6164,7 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "plain"
 ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.30b51e906d402035]
 kind = "plain"
@@ -12531,6 +12555,12 @@ kind = "plain"
 src = "Watch only (lock input)"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.62e0639a1f729110]
+kind = "plain"
+ctx = "drag out notice"
+src = "The files weren't on this computer yet when the pointer left the window, so nothing was saved."
+files = ["apps/desktop/src/drag_host.rs"]
+
 [msg.62e37c81d7f2c3f2]
 kind = "plain"
 ctx = "status bar hint"
@@ -13075,6 +13105,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Keep alive"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.6729544a60ae0845]
+kind = "plain"
+ctx = "drag out notice"
+src = "Files of a PROD server aren't handed to other programs: their question about an existing file can't name the server. Nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
 
 [msg.67474b3eee91168e]
 kind = "plain"
@@ -15468,6 +15504,12 @@ kind = "plain"
 src = '''the address can't contain a backslash (\)'''
 files = ["apps/desktop/src/web_session.rs"]
 
+[msg.79d5fc98d364ee72]
+kind = "plain"
+ctx = "drag out notice"
+src = "F5 copies to the folder in the other half."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.79d8d7ceba9728e5]
 kind = "safety"
 src = "Restart MyXterm?"
@@ -16291,6 +16333,12 @@ kind = "plain"
 src = "What is sent"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.805451a6061373cc]
+kind = "plain"
+ctx = "drag out notice"
+src = "A path in it is too long for Explorer, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
+
 [msg.80682c8f9b9a2830]
 kind = "plain"
 src = "Still on the old passphrase. Type the new one on that computer."
@@ -16364,6 +16412,12 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "safety"
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
+[msg.81616fe568419f44]
+kind = "plain"
+ctx = "drag out notice"
+src = "Two of the names are the same name on Windows, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
 
 [msg.8165c35b1099dec0]
 kind = "plain"
@@ -18431,6 +18485,12 @@ kind = "plain"
 src = "Only the first {max} items are shown."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.933ca3e61ab1b0db]
+kind = "plain"
+ctx = "drag out notice"
+src = "The program under the pointer doesn't take files from MyXterm, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
+
 [msg.934c62d9a088ee79]
 kind = "plain"
 ctx = "files menu"
@@ -19359,7 +19419,7 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "plain"
 ctx = "drag out"
 src = "Nothing here can be saved."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.9a235e5df20e1978]
 kind = "plain"
@@ -21240,6 +21300,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "safety"
 src = "{key} pastes only outside PROD sessions:"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.a83ab60a5860beaf]
+kind = "plain"
+ctx = "drag out notice"
+src = "The server took too long to list the folder, so nothing was saved."
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.a83dc90a4d078e6a]
 kind = "plain"
@@ -23253,6 +23319,12 @@ files = ["apps/desktop/src/slow_paste.rs"]
 kind = "plain"
 src = "No suggestions while several panes get what you type"
 files = ["apps/desktop/src/suggest_view.rs"]
+
+[msg.b7e45008eb16e97c]
+kind = "plain"
+ctx = "drag out notice"
+src = "The folder can't be listed, so nothing was saved: {why}"
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.b80ca2608f8354bf]
 kind = "plain"
@@ -25320,12 +25392,6 @@ kind = "plain"
 src = "Another MyXterm has connected this profile meanwhile."
 files = ["apps/desktop/src/sync_page.rs"]
 
-[msg.c77d5dbdcfd08602]
-kind = "plain"
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Linux yet."
-files = ["apps/desktop/src/drag_out.rs"]
-
 [msg.c7900868164cca2e]
 kind = "safety"
 src = "Send code for {target}"
@@ -26108,6 +26174,12 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "button"
 src = "Skip passwords"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.cd6d3b70f62822c9]
+kind = "plain"
+ctx = "drag out notice"
+src = "It has a name that Windows can't use, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
 
 [msg.cd6ece6b6035c56a]
 kind = "plain"
@@ -29937,12 +30009,6 @@ kind = "plain"
 src = "The host name has characters a shell would misread"
 files = ["apps/desktop/src/tab_menu.rs"]
 
-[msg.e96941439843c19f]
-kind = "plain"
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Windows yet."
-files = ["apps/desktop/src/drag_out.rs"]
-
 [msg.e98fbb96234585a7]
 kind = "plain"
 src = "Remember this key in the {store} (after a successful sign-in)"
@@ -31219,6 +31285,12 @@ ctx = "folder icon"
 src = "Region or internet"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.f37587ab1da6c812]
+kind = "plain"
+ctx = "drag out notice"
+src = "The files couldn't be downloaded for the drag, so nothing was saved: {why}"
+files = ["apps/desktop/src/drag_host.rs"]
+
 [msg.f37da238a5565280]
 kind = "plain"
 src = "macOS refused the clipboard update"
@@ -31502,6 +31574,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Hide the Files panel. {why}  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.f57b36f73ef6407d]
+kind = "plain"
+ctx = "drag out notice"
+src = "MyXterm runs as administrator, and Windows lets no other program take files from it. Nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
 
 [msg.f57d1b01d7896394]
 kind = "plain"

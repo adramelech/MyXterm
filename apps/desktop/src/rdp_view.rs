@@ -4336,7 +4336,10 @@ impl RdpView {
             .track_focus(&self.focus)
             .key_context("RemoteDesktop")
             .on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, _, cx| {
-                this.offer_paths(paths.paths().to_vec(), cx);
+                let paths = crate::drag_out::from_elsewhere(paths.paths().to_vec());
+                if !paths.is_empty() {
+                    this.offer_paths(paths, cx);
+                }
             }))
             .capture_key_down(cx.listener(Self::card_key_capture))
             .on_key_down(cx.listener(Self::key_down))

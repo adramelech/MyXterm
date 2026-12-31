@@ -201,6 +201,12 @@ pub(crate) trait ListHost: Sized + 'static {
     fn draggable(&self, _side: Side) -> bool {
         false
     }
+    /// Such a drag started: it may also leave the window (SFTP-108).
+    fn dragged(&mut self, _drag: &DraggedFiles, _window: &mut Window, _cx: &mut Context<Self>) {}
+    /// A drag is about to leave the window: the files for a system that takes only files that exist (Wayland).
+    fn files_to_hand_over(&mut self, _cx: &mut Context<Self>) -> Option<Vec<(PathBuf, bool)>> {
+        None
+    }
     /// Whether rows of `side` accept files dropped from the OS.
     fn accepts_external(&self, _side: Side) -> bool {
         false
@@ -894,6 +900,7 @@ impl FileList {
         cx: &mut Context<V>,
     ) -> Vec<AnyElement> {
         let host = cx.entity().downgrade();
+        let host_of_list = host.clone();
         let now = now_secs();
         let cols = Columns::for_width(if self.captions.is_some() { 0.0 } else { width });
         let name_cols = ((width - cols.fixed()) / UI_CHAR_PX).max(6.0) as usize;
@@ -1052,6 +1059,10 @@ impl FileList {
                             .unwrap_or_else(|_| DragOutChip::refused(String::new()));
                         cx.new(|_| chip)
                     });
+                    let host = host_of_list.clone();
+                    row = row.external_drag_payload(move |_: &DraggedRemote, _, cx| {
+                        handed_over(&host, cx)
+                    });
                 } else if draggable {
                     // Dragging a marked row drags every mark; an unmarked row drags itself.
                     let names: Vec<String> = if marked {
@@ -1064,7 +1075,9 @@ impl FileList {
                         dir: self.path.clone(),
                         names,
                     };
-                    row = row.on_drag(payload, |d: &DraggedFiles, _, _, cx| {
+                    let host = host.clone();
+                    row = row.on_drag(payload, move |d: &DraggedFiles, _, window, cx| {
+                        let _ = host.update(cx, |h, cx| h.dragged(d, window, cx));
                         let label = match d.names.as_slice() {
                             [one] => display_name(one).into_owned(),
                             many => trn!(
@@ -1076,11 +1089,26 @@ impl FileList {
                         };
                         cx.new(|_| DragFilesChip(label))
                     });
+                    let host = host_of_list.clone();
+                    row = row.external_drag_payload(move |_: &DraggedFiles, _, cx| {
+                        handed_over(&host, cx)
+                    });
                 }
                 Some(div().px(px(INSET_X)).child(row).into_any_element())
             })
             .collect()
     }
+}
+
+/// Asks the view of a drag that leaves the window for files to hand to the system.
+fn handed_over<V: ListHost>(
+    host: &gpui::WeakEntity<V>,
+    cx: &mut gpui::App,
+) -> Option<gpui::ExternalDragPayload> {
+    let files = host.update(cx, |h, cx| h.files_to_hand_over(cx)).ok()??;
+    Some(gpui::ExternalDragPayload::Files(gpui::FileDragPaths::new(
+        files,
+    )))
 }
 
 /// A row's selection look (see [`FileList::look`]).

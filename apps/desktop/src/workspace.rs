@@ -2122,8 +2122,11 @@ impl Workspace {
         // ...nor a run that ended without a clean quit: swept once per start, off the UI thread.
         static SWEPT: std::sync::Once = std::sync::Once::new();
         SWEPT.call_once(|| {
-            cx.background_spawn(async { crate::rdp_files::sweep_staging() })
-                .detach();
+            cx.background_spawn(async {
+                crate::rdp_files::sweep_staging();
+                crate::drag_out::sweep_staged_drags();
+            })
+            .detach();
             // Edited copies from an earlier run: clean ones go, changed ones are listed once in Files (R1 B3, M8).
             cx.background_spawn(async { crate::edit_copy::sweep_at_start() })
                 .detach();
