@@ -1733,6 +1733,19 @@ pub(crate) struct Listing {
     staging: Vec<String>,
 }
 
+impl Listing {
+    /// Its files and folders: name, whether it is a folder, size and time of change.
+    pub(crate) fn entries(self) -> impl Iterator<Item = (String, bool, u64, Option<u32>)> {
+        self.items.into_iter().map(|i| match i {
+            Item::Dir(name) => (name, true, 0, None),
+            Item::File(name, about) => {
+                let (size, mtime) = about.map_or((0, None), |a| (a.size, a.mtime));
+                (name, false, size, mtime)
+            }
+        })
+    }
+}
+
 /// One remote folder's entries, after checking it is still the real folder the walk built the path for (not a link
 /// swapped in: the walk only builds canonical paths, so a canonical path that differs means a link).
 pub(crate) async fn list_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> Result<Listing, String> {

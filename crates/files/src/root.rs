@@ -694,6 +694,11 @@ pub(crate) fn refuse(
             ask.refuse(WHY);
             None
         }
+        Request::Insides { generation, .. } => {
+            let found = Err(crate::NoInsides::Unreadable(WHY.into()));
+            notify(Event::Insides { generation, found });
+            None
+        }
         Request::Preview(_) | Request::Count { .. } | Request::RemoveUnfinished(_) => None,
     }
 }

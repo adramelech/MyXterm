@@ -24,6 +24,7 @@ pub mod drives;
 mod edit;
 mod ftp;
 pub mod ftp_signin;
+mod insides;
 mod kept;
 pub mod local;
 mod local_edit;
@@ -40,6 +41,7 @@ mod tree;
 
 pub use edit::{Contents, EditAnswer, EditBaseline, EditQuestionKind, EditRead, MAX_EDIT_BYTES};
 use edit::{EditApprovals, EditShown};
+pub use insides::{Inside, MAX_INSIDES, NoInsides};
 pub use kept::Kept;
 use kept::{Part, Rest, Stranded, Taken};
 pub use local_edit::{
@@ -333,6 +335,11 @@ pub enum Event {
         generation: u64,
         items: u64,
         truncated: bool,
+    },
+    /// Answer to [`Files::insides`].
+    Insides {
+        generation: u64,
+        found: Result<Vec<Vec<Inside>>, NoInsides>,
     },
     /// Answer to [`Files::preview`].
     Preview {
@@ -764,6 +771,12 @@ enum Request {
     RemoveUnfinished(UnfinishedUpload),
     /// Count what deleting `names` would remove (for the confirmation).
     Count {
+        dir: String,
+        names: Vec<String>,
+        generation: u64,
+    },
+    /// What is inside folders ([`Files::insides`]).
+    Insides {
         dir: String,
         names: Vec<String>,
         generation: u64,
@@ -1968,6 +1981,16 @@ impl Files {
     /// Removes the parts of an upload that never became a file ([`Event::UnfinishedUpload`], which also answers).
     pub fn remove_unfinished(&self, upload: UnfinishedUpload) {
         let _ = self.tx.send(Request::RemoveUnfinished(upload));
+    }
+
+    /// Everything inside the folders `names` of `dir`, one list each: names, sizes and times, no contents. Answered by
+    /// [`Event::Insides`] for `generation`.
+    pub fn insides(&self, dir: impl Into<String>, names: Vec<String>, generation: u64) {
+        let _ = self.tx.send(Request::Insides {
+            dir: dir.into(),
+            names,
+            generation,
+        });
     }
 
     /// Counts what deleting `names` in `dir` would remove; answered by `Event::Counted` for `generation`.
@@ -3419,6 +3442,14 @@ async fn serve<F: RemoteFs>(
                         items,
                         truncated,
                     });
+                }
+                Request::Insides {
+                    dir,
+                    names,
+                    generation,
+                } => {
+                    let found = insides::look(fs, &dir, &names).await;
+                    notify(Event::Insides { generation, found });
                 }
                 Request::Preview(ask) => {
                     if let Err(e) = preview_tx.try_send(ask)
@@ -8010,6 +8041,51 @@ mod tests {
         };
         assert!(entries.iter().any(|e| e.name == "c d.txt"));
         assert!(!h.dir.join("escape").exists());
+    }
+
+    #[test]
+    fn insides_lists_everything_below_and_follows_no_link() {
+        let Some(h) = Harness::start("insides") else {
+            return;
+        };
+        let tree = h.dir.join("remote/tree");
+        std::fs::create_dir_all(tree.join("sub/deeper")).expect("mkdir");
+        std::fs::create_dir_all(h.dir.join("remote/empty")).expect("mkdir");
+        std::fs::write(tree.join("f1"), b"1").expect("write");
+        std::fs::write(tree.join("sub/f2"), b"22").expect("write");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&h.dir, tree.join("link")).expect("symlink");
+        h.files
+            .insides(h.remote(), vec!["tree".into(), "empty".into()], 9);
+        let Event::Insides {
+            generation: 9,
+            found: Ok(found),
+        } = h.next()
+        else {
+            panic!("a list")
+        };
+        let short: Vec<Vec<(&str, bool, u64)>> = (found.iter())
+            .map(|f| {
+                f.iter()
+                    .map(|i| (i.path.as_str(), i.is_dir, i.size))
+                    .collect()
+            })
+            .collect();
+        let of_tree = vec![
+            ("f1", false, 1),
+            ("sub", true, 0),
+            ("sub/f2", false, 2),
+            ("sub/deeper", true, 0),
+        ];
+        assert_eq!(short, [of_tree, vec![]]);
+        h.files.insides(h.remote(), vec!["gone".into()], 10);
+        assert!(matches!(
+            h.next(),
+            Event::Insides {
+                generation: 10,
+                found: Err(NoInsides::Unreadable(_))
+            }
+        ));
     }
 
     #[test]
