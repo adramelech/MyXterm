@@ -28,6 +28,7 @@ pub mod external;
 #[cfg(target_os = "macos")]
 mod keychain;
 pub mod otp;
+pub mod queue;
 pub mod remember;
 #[cfg(target_os = "linux")]
 mod secret_service;
@@ -40,8 +41,8 @@ pub use credentials::{
 };
 pub use external::{
     BitwardenField, Cancel, CliProvider, CliText, ExecIdentity, ExternalRef, FetchContext,
-    FetchHandle, FetchOptions, FetchQueue, Problem, Provider, ProviderKind, Providers, TestHandle,
-    TestReport, TrustProblem, Untrusted, Version,
+    FetchHandle, FetchOptions, FetchQueue, Fetched, Problem, Provider, ProviderKind, Providers,
+    TestHandle, TestReport, TrustProblem, Untrusted, Version,
 };
 #[cfg(target_os = "macos")]
 pub use keychain::{KeychainStore, place as keychain_place};
@@ -210,6 +211,9 @@ pub enum Error {
     },
     /// The external password manager didn't answer in time; its process was killed.
     Timeout(String),
+    /// The login was changed or deleted between the first look and the last ([`CredentialStore::finish_release`]): what
+    /// was fetched isn't handed out.
+    ChangedMeanwhile(String),
     /// The fetch was cancelled (by the user or because the connection went away).
     Cancelled,
     /// The credential is never sent on an AI agent's connection (MCP-001), for this reason.
@@ -281,6 +285,10 @@ impl std::fmt::Display for Error {
                 provider, problem, ..
             } => f.write_str(&external::provider_message(*provider, *problem)),
             Error::Timeout(m) => f.write_str(m),
+            Error::ChangedMeanwhile(id) => write!(
+                f,
+                "credential `{id}` was changed or deleted while its password was being fetched; nothing was sent"
+            ),
             Error::Cancelled => f.write_str("cancelled; nothing was sent"),
         }
     }
@@ -294,6 +302,31 @@ impl Error {
         match self {
             Error::Locked { cli_text, .. } | Error::Provider { cli_text, .. } => cli_text.display(),
             _ => None,
+        }
+    }
+
+    /// The same failure for another request that waited for it.
+    pub(crate) fn for_another_waiter(&self) -> Error {
+        match self {
+            Error::Invalid(m) => Error::Invalid(m.clone()),
+            Error::NotInstalled(m) => Error::NotInstalled(m.clone()),
+            Error::Untrusted(u) => Error::Untrusted(u.clone()),
+            Error::Locked { provider, cli_text } => Error::Locked {
+                provider: *provider,
+                cli_text: cli_text.clone(),
+            },
+            Error::Provider {
+                provider,
+                problem,
+                cli_text,
+            } => Error::Provider {
+                provider: *provider,
+                problem: *problem,
+                cli_text: cli_text.clone(),
+            },
+            Error::Timeout(m) => Error::Timeout(m.clone()),
+            Error::Cancelled => Error::Cancelled,
+            other => Error::Backend(other.to_string()),
         }
     }
 }

@@ -31,8 +31,8 @@
 //! Windows has no process-tree kill without a Job Object (which needs `unsafe`), so external sources are disabled
 //! there ([`SUPPORTED`], F12).
 //!
-//! **Threads.** Fetches run on one worker thread per provider with a bounded serial queue ([`FetchQueue`]), never on
-//! the caller's thread or a shared pool (F23/F24). The caller gets a [`FetchHandle`], a future that can be cancelled.
+//! **Threads.** Fetches run on one worker thread per provider ([`crate::queue`]), never on the caller's thread or a
+//! shared pool (F23/F24). The caller gets a [`FetchHandle`], a future that can be cancelled.
 
 use crate::{Error, Result, Secret};
 #[cfg(unix)]
@@ -40,9 +40,12 @@ use myxterm_spawn_lock::SpawnAlone as _;
 use serde::{Deserialize, Serialize};
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::Mutex;
 use std::time::Duration;
+
+pub use crate::queue::{
+    Cancel, FetchHandle, FetchOptions, FetchQueue, Fetched, Go, HOLD, Handle, TestHandle, Turn,
+};
 
 /// External sources are available on this OS (Unix only for now: Windows needs a Job Object for tree kill). The Mac App
 /// Store edition starts no other programs.
@@ -60,8 +63,6 @@ pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(60);
 pub const PROBE_TIMEOUT: Duration = Duration::from_secs(10);
 /// After the CLI exits, how long helpers that still hold our pipes are waited for before we close them.
 pub const EXIT_GRACE: Duration = Duration::from_millis(250);
-/// Pending jobs per provider queue.
-const QUEUE_DEPTH: usize = 32;
 
 const MAX_OP_REF: usize = 512;
 const MAX_DB_PATH: usize = 1024;
@@ -172,7 +173,7 @@ impl ProviderKind {
         }
     }
 
-    fn index(self) -> usize {
+    pub(crate) fn index(self) -> usize {
         self.tag() as usize - 1
     }
 
@@ -536,7 +537,7 @@ pub(crate) fn locked_message(kind: ProviderKind) -> String {
     }
 }
 
-fn provider_err(kind: ProviderKind, problem: Problem) -> Error {
+pub(crate) fn provider_err(kind: ProviderKind, problem: Problem) -> Error {
     Error::Provider {
         provider: kind,
         problem,
@@ -613,7 +614,7 @@ impl ExecIdentity {
     }
 }
 
-fn untrusted(
+pub(crate) fn untrusted(
     kind: ProviderKind,
     problem: TrustProblem,
     found: Option<ExecIdentity>,
@@ -856,25 +857,11 @@ pub fn locate(names: &[String], dirs: &[PathBuf], path: Option<&OsStr>) -> Optio
 // Provider trait, fetch context
 // ---------------------------------------------------------------------------------------------------------------
 
-/// A cancellation flag shared with whoever may abort a fetch (tab closed, connect cancelled).
-#[derive(Debug, Clone, Default)]
-pub struct Cancel(Arc<AtomicBool>);
-
-impl Cancel {
-    pub fn new() -> Cancel {
-        Cancel::default()
-    }
-    pub fn cancel(&self) {
-        self.0.store(true, Ordering::SeqCst);
-    }
-    pub fn is_cancelled(&self) -> bool {
-        self.0.load(Ordering::SeqCst)
-    }
-}
-
 /// The broker's one-time masked prompt: `(provider, what is asked)` → the typed secret, or `None` if the user
 /// cancelled. Called at most once per fetch.
 pub type UnlockPrompt<'a> = &'a (dyn Fn(ProviderKind, &str) -> Option<Secret> + Sync);
+/// [`UnlockPrompt`], owned so it can move to a worker thread.
+pub type OwnedUnlockPrompt = Box<dyn Fn(ProviderKind, &str) -> Option<Secret> + Send + Sync>;
 
 /// Per-fetch options, borrowed (used on the worker thread).
 pub struct FetchContext<'a> {
@@ -942,6 +929,18 @@ pub trait Provider: Send + Sync {
             )),
         }
     }
+    /// Whether two equal requests may share one run. Not for a source that gives another secret each time. The queue
+    /// joins nothing for a provider that doesn't say so.
+    fn joinable(&self, _r: &ExternalRef) -> bool {
+        false
+    }
+    /// Which standing unlock the next fetch would use; requests with different ones are never joined.
+    fn unlock_context(&self) -> u64 {
+        0
+    }
+    /// The person asked to look for the program again (Test in Credentials). Trust doesn't follow: another file has to be
+    /// confirmed.
+    fn look_again(&self) {}
     /// Runs `--version` of the confirmed executable. Never touches a vault.
     fn available(&self) -> Result<Version>;
     /// Reads the secret `r` points to with the confirmed executable. The caller has already checked the scope.
@@ -961,7 +960,7 @@ pub fn test_source(
 
 /// The three providers, by kind.
 pub struct Providers {
-    list: [Box<dyn Provider>; 3],
+    list: [Box<dyn Provider>; ProviderKind::ALL.len()],
 }
 
 impl std::fmt::Debug for Providers {
@@ -1251,6 +1250,16 @@ impl Provider for CliProvider {
 
     fn set_confirmed(&self, identity: Option<ExecIdentity>) {
         *lock(&self.confirmed) = identity;
+    }
+
+    /// The same item gives the same password. What unlocks it is the manager's own app or the session key this process
+    /// was started with, one per run; a typed database password comes with its request, which is then never joined.
+    fn joinable(&self, _r: &ExternalRef) -> bool {
+        true
+    }
+
+    fn look_again(&self) {
+        self.forget();
     }
 
     fn available(&self) -> Result<Version> {
@@ -1686,284 +1695,6 @@ mod runner {
     }
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// Fetch queue: one serial worker thread per provider (F23, F24)
-// ---------------------------------------------------------------------------------------------------------------
-
-/// [`UnlockPrompt`], owned so it can move to a worker thread.
-pub type OwnedUnlockPrompt = Box<dyn Fn(ProviderKind, &str) -> Option<Secret> + Send + Sync>;
-
-/// Options for a queued fetch (owned: they move to the worker thread).
-pub struct FetchOptions {
-    pub timeout: Duration,
-    pub cancel: Cancel,
-    /// The one-time masked prompt (KeePassXC database password).
-    pub unlock: Option<OwnedUnlockPrompt>,
-}
-
-impl Default for FetchOptions {
-    fn default() -> Self {
-        FetchOptions {
-            timeout: DEFAULT_TIMEOUT,
-            cancel: Cancel::new(),
-            unlock: None,
-        }
-    }
-}
-
-struct Slot<T> {
-    state: Mutex<(Option<T>, bool, Option<std::task::Waker>)>,
-    cv: Condvar,
-}
-
-/// Fills a [`Slot`]; if dropped unfilled (worker panic, queue shut down) the waiter sees "abandoned".
-struct Filler<T>(Arc<Slot<T>>);
-
-impl<T> Filler<T> {
-    fn fill(self, value: T) {
-        let mut st = lock(&self.0.state);
-        st.0 = Some(value);
-        st.1 = true;
-        if let Some(w) = st.2.take() {
-            w.wake();
-        }
-        self.0.cv.notify_all();
-    }
-}
-
-impl<T> Drop for Filler<T> {
-    fn drop(&mut self) {
-        let mut st = lock(&self.0.state);
-        if !st.1 {
-            st.1 = true;
-            if let Some(w) = st.2.take() {
-                w.wake();
-            }
-            self.0.cv.notify_all();
-        }
-    }
-}
-
-/// The result of a queued job: a future (await it from any executor) or [`Handle::wait`] on a non-UI thread.
-/// Dropping it cancels the job.
-pub struct Handle<T> {
-    slot: Arc<Slot<T>>,
-    cancel: Cancel,
-    kind: ProviderKind,
-}
-
-impl<T> Handle<T> {
-    fn ready(kind: ProviderKind, value: T) -> Handle<T> {
-        let slot = Arc::new(Slot {
-            state: Mutex::new((Some(value), true, None)),
-            cv: Condvar::new(),
-        });
-        Handle {
-            slot,
-            cancel: Cancel::new(),
-            kind,
-        }
-    }
-
-    /// Asks the worker to stop (kills a running CLI within ~50 ms).
-    pub fn cancel(&self) {
-        self.cancel.cancel();
-    }
-
-    /// Blocks until done. Never call this on the UI thread.
-    pub fn wait(self) -> Result<T> {
-        let mut st = lock(&self.slot.state);
-        while !st.1 {
-            st = self.slot.cv.wait(st).unwrap_or_else(|p| p.into_inner());
-        }
-        st.0.take()
-            .ok_or_else(|| provider_err(self.kind, Problem::Internal))
-    }
-}
-
-impl<T> Drop for Handle<T> {
-    fn drop(&mut self) {
-        self.cancel.cancel();
-    }
-}
-
-impl<T> std::future::Future for Handle<T> {
-    type Output = Result<T>;
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let mut st = lock(&self.slot.state);
-        if st.1 {
-            return std::task::Poll::Ready(
-                st.0.take()
-                    .ok_or_else(|| provider_err(self.kind, Problem::Internal)),
-            );
-        }
-        st.2 = Some(cx.waker().clone());
-        std::task::Poll::Pending
-    }
-}
-
-/// A queued fetch: `Result<Secret>` when awaited.
-pub type FetchHandle = Handle<Result<Secret>>;
-/// A queued Test: `Result<TestReport>` when awaited.
-pub type TestHandle = Handle<Result<TestReport>>;
-
-impl<T> Handle<Result<T>> {
-    /// Awaitable and flattened.
-    pub async fn result(self) -> Result<T> {
-        self.await?
-    }
-
-    /// [`Handle::wait`], flattened.
-    pub fn wait_result(self) -> Result<T> {
-        self.wait()?
-    }
-}
-
-impl FetchHandle {
-    /// A handle that is already done (a stored secret: nothing to fetch).
-    pub fn done(kind: ProviderKind, value: Result<Secret>) -> FetchHandle {
-        Handle::ready(kind, value)
-    }
-}
-
-type Job = Box<dyn FnOnce(&dyn Provider) + Send>;
-
-/// One worker thread per provider, started on first use, with a bounded queue: one biometric prompt at a time, and
-/// a stuck CLI never occupies the caller's thread or a shared pool. Idle workers block in `recv` (no wake-ups).
-pub struct FetchQueue {
-    providers: Arc<Providers>,
-    senders: Mutex<[Option<std::sync::mpsc::SyncSender<Job>>; 3]>,
-}
-
-impl std::fmt::Debug for FetchQueue {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("FetchQueue")
-    }
-}
-
-impl FetchQueue {
-    pub fn new(providers: Arc<Providers>) -> FetchQueue {
-        FetchQueue {
-            providers,
-            senders: Mutex::new([None, None, None]),
-        }
-    }
-
-    pub fn providers(&self) -> &Arc<Providers> {
-        &self.providers
-    }
-
-    fn submit<T: Send + 'static>(
-        &self,
-        kind: ProviderKind,
-        cancel: Cancel,
-        work: impl FnOnce(&dyn Provider, &Cancel) -> Result<T> + Send + 'static,
-    ) -> Handle<Result<T>> {
-        let slot = Arc::new(Slot {
-            state: Mutex::new((None, false, None)),
-            cv: Condvar::new(),
-        });
-        let handle = Handle {
-            slot: slot.clone(),
-            cancel: cancel.clone(),
-            kind,
-        };
-        let filler = Filler(slot);
-        let job: Job = Box::new(move |p: &dyn Provider| {
-            let r = if cancel.is_cancelled() {
-                Err(Error::Cancelled)
-            } else {
-                work(p, &cancel)
-            };
-            filler.fill(r);
-        });
-        let mut senders = lock(&self.senders);
-        let tx = senders[kind.index()].get_or_insert_with(|| {
-            let (tx, rx) = std::sync::mpsc::sync_channel::<Job>(QUEUE_DEPTH);
-            let providers = self.providers.clone();
-            let name = format!(
-                "myxterm-fetch-{}",
-                kind.trust_item().trim_start_matches("trust.")
-            );
-            // If the thread can't start, the receiver is dropped with the closure: the send below fails and is
-            // reported as Internal.
-            let _ = std::thread::Builder::new().name(name).spawn(move || {
-                while let Ok(job) = rx.recv() {
-                    let p = providers.get(kind);
-                    // One bad job costs one fetch, not the worker (its Filler reports "abandoned").
-                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| job(p)));
-                }
-            });
-            tx
-        });
-        if let Err(e) = tx.try_send(job) {
-            let full = matches!(e, std::sync::mpsc::TrySendError::Full(_));
-            if !full {
-                senders[kind.index()] = None;
-            }
-            drop(e); // drops the job → Filler marks it abandoned; replace with a clear error:
-            return Handle::ready(
-                kind,
-                Err(provider_err(
-                    kind,
-                    if full {
-                        Problem::Busy
-                    } else {
-                        Problem::Internal
-                    },
-                )),
-            );
-        }
-        handle
-    }
-
-    /// Queues a fetch of `r` with its provider.
-    pub fn fetch(&self, r: ExternalRef, opts: FetchOptions) -> FetchHandle {
-        let kind = r.kind();
-        let FetchOptions {
-            timeout,
-            cancel,
-            unlock,
-        } = opts;
-        self.submit(kind, cancel, move |p, cancel| {
-            let unlock_ref = unlock.as_deref().map(|f| f as UnlockPrompt<'_>);
-            p.fetch(
-                &r,
-                &FetchContext {
-                    timeout,
-                    cancel: Some(cancel),
-                    unlock: unlock_ref,
-                },
-            )
-        })
-    }
-
-    /// Queues a Test (`--version`, then one fetch whose value is wiped at once).
-    pub fn test(&self, r: ExternalRef, opts: FetchOptions) -> TestHandle {
-        let kind = r.kind();
-        let FetchOptions {
-            timeout,
-            cancel,
-            unlock,
-        } = opts;
-        self.submit(kind, cancel, move |p, cancel| {
-            let unlock_ref = unlock.as_deref().map(|f| f as UnlockPrompt<'_>);
-            test_source(
-                p,
-                &r,
-                &FetchContext {
-                    timeout,
-                    cancel: Some(cancel),
-                    unlock: unlock_ref,
-                },
-            )
-        })
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2259,6 +1990,8 @@ mod tests {
         //! Fake provider CLIs: small `/bin/sh` scripts in a temp dir. They never touch a real vault.
         use super::*;
         use std::os::unix::fs::PermissionsExt;
+        use std::sync::Arc;
+        use std::sync::atomic::Ordering;
         use std::time::Instant;
 
         const CANARY: &str = "CANARY-SECRET-d41d8cd9";
@@ -2848,22 +2581,32 @@ mod tests {
             ));
             let q = FetchQueue::new(providers);
             let started = Instant::now();
-            let h1 = q.fetch(op_ref(), FetchOptions::default());
-            let h2 = q.fetch(op_ref(), FetchOptions::default());
+            let id = q
+                .providers()
+                .get(ProviderKind::OnePassword)
+                .identity()
+                .expect("identity");
+            let other = ExternalRef::OnePassword {
+                item_ref: "op://Lab/Other/password".into(),
+            };
+            let h1 = q.fetch(op_ref(), id.clone(), FetchOptions::default());
+            let h2 = q.fetch(other.clone(), id.clone(), FetchOptions::default());
             assert!(
                 started.elapsed() < Duration::from_millis(200),
                 "submit blocked the caller"
             );
-            assert_eq!(h1.wait_result().expect("1").expose(), CANARY.as_bytes());
-            assert_eq!(h2.wait_result().expect("2").expose(), CANARY.as_bytes());
+            for h in [h1, h2] {
+                let got = h.wait_result().expect("fetched");
+                assert_eq!(got.secret.expose(), CANARY.as_bytes());
+            }
             assert!(
                 started.elapsed() >= Duration::from_millis(600),
                 "jobs ran in parallel"
             );
 
             // Cancel before the worker gets to it.
-            let blocker = q.fetch(op_ref(), FetchOptions::default());
-            let h = q.fetch(op_ref(), FetchOptions::default());
+            let blocker = q.fetch(op_ref(), id.clone(), FetchOptions::default());
+            let h = q.fetch(other, id, FetchOptions::default());
             h.cancel();
             assert!(matches!(h.wait_result(), Err(Error::Cancelled)));
             drop(blocker.wait_result());
