@@ -4,6 +4,25 @@ use super::hosts_ui_tests::{in_profile_with, open};
 use super::*;
 use gpui::{TestAppContext, VisualTestContext};
 
+/// Credentials in memory, and a file of trusted certificates in the throw-away profile.
+const WITH_PINS: &[(&str, &str)] = &[("MYXTERM_DEMO", "1"), ("MYXTERM_TEST_PINS", "1")];
+
+fn pins() -> myxterm_tlstrust::pins::PinStore {
+    let file = crate::rdp_view::pins_path().expect("a pin file");
+    myxterm_tlstrust::pins::PinStore::open(&file).expect("pins")
+}
+
+/// The computer's certificate is trusted already.
+fn trust(host: &str, port: u16) {
+    let new = pins().insert_new(
+        myxterm_rdp::PIN_SCOPE,
+        host,
+        port,
+        myxterm_tlstrust::pins::CertPin([7; 32]),
+    );
+    assert!(new.expect("a pin"));
+}
+
 #[test]
 fn the_box_starts_as_the_setting_says() {
     in_profile_with(
@@ -89,10 +108,7 @@ fn the_box(cx: &mut TestAppContext) {
 
 #[test]
 fn another_sessions_password_is_offered_by_name() {
-    in_profile_with(
-        "workspace::rdp_remember_tests::another_session",
-        &[("MYXTERM_DEMO", "1")],
-    );
+    in_profile_with("workspace::rdp_remember_tests::another_session", WITH_PINS);
 }
 
 /// The second session for a computer whose password is saved with the first: named, not ticked; used after the tick; the
@@ -111,6 +127,7 @@ fn another_session(cx: &mut TestAppContext) {
         dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
             .expect("credential")
     };
+    trust("127.0.0.1", 1);
     let add = |cx: &mut VisualTestContext, name: &str, change: &dyn Fn(&mut Entry)| {
         let mut e = Entry {
             name: name.into(),
@@ -228,7 +245,7 @@ fn the_store_is_asked_before_the_box_is_ticked() {
 fn an_edit_never_leaves_another_sessions_login_ticked() {
     in_profile_with(
         "workspace::rdp_remember_tests::edited_under_the_tick",
-        &[("MYXTERM_DEMO", "1")],
+        WITH_PINS,
     );
 }
 
@@ -249,6 +266,8 @@ fn edited_under_the_tick(cx: &mut TestAppContext) {
         dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
             .expect("credential")
     };
+    trust("127.0.0.1", 1);
+    trust("127.0.0.2", 1);
     let add = |cx: &mut VisualTestContext, name: &str, host: &str, credential: Option<String>| {
         let mut e = Entry {
             name: name.into(),
@@ -334,6 +353,118 @@ fn edited_under_the_tick(cx: &mut TestAppContext) {
     only_named(cx, &v);
 }
 
+#[test]
+fn a_computer_nobody_trusted_yet_is_offered_no_login() {
+    in_profile_with("workspace::rdp_remember_tests::not_trusted_yet", WITH_PINS);
+}
+
+/// As with SSH (review SAME_LOGIN_CODE_R1, S1): another session's login is named only for a computer whose certificate is
+/// trusted, and a tick given before a question about the certificate doesn't outlive the answer.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_computer_nobody_trusted_yet_is_offered_no_login"]
+fn not_trusted_yet(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    cx.update(|window, _| window.activate_window());
+    let login = {
+        let mut dir = crate::credentials_view::open_store().expect("credentials");
+        let mut c = myxterm_vault::Credential::new("RDP first", myxterm_vault::Kind::Password);
+        c.username = Some("LAB\\ops".into());
+        c.hosts = vec!["127.0.0.1".into()];
+        dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
+            .expect("credential")
+    };
+    let add = |cx: &mut VisualTestContext, name: &str, credential: Option<String>| {
+        let mut e = Entry {
+            name: name.into(),
+            host: "127.0.0.1".into(),
+            port: Some(1),
+            kind: Kind::Rdp,
+            user: Some("LAB\\ops".into()),
+            credential,
+            ..Entry::default()
+        };
+        e.desktop.embed = Some(true);
+        ws.update(cx, |ws, _| {
+            ws.store.as_mut().expect("store").add(e).expect("add")
+        })
+    };
+    let settle = |cx: &mut VisualTestContext| {
+        for _ in 0..20 {
+            cx.run_until_parked();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        cx.run_until_parked();
+    };
+    let show = |cx: &mut VisualTestContext, id: &str| {
+        ws.update_in(cx, |ws, window, cx| {
+            let e = ws.entry_by_id(id).cloned().expect("entry");
+            ws.open_entry(&e, true, window, cx);
+        });
+        settle(cx);
+        ws.read_with(cx, |ws, _| match ws.tabs.last() {
+            Some(Tab::Rdp(v)) => v.clone(),
+            _ => panic!("an RDP tab"),
+        })
+    };
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let at = cx.debug_bounds(id).expect(id).center();
+        cx.simulate_click(at, gpui::Modifiers::default());
+        settle(cx);
+    };
+    add(cx, "first", Some(login.clone()));
+
+    // Nothing is trusted, and a certificate trusted for something else there says nothing about the computer.
+    pins()
+        .insert_new(
+            "ftps",
+            "127.0.0.1",
+            1,
+            myxterm_tlstrust::pins::CertPin([7; 32]),
+        )
+        .expect("a pin");
+    let second = add(cx, "second", None);
+    let v = show(cx, &second);
+    assert!(cx.debug_bounds("rdp-same-login").is_none());
+    assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
+
+    // Trusted: named. The certificate is forgotten under the tick: Connect uses nothing stored and dials nobody.
+    trust("127.0.0.1", 1);
+    let third = add(cx, "third", None);
+    let v = show(cx, &third);
+    click(cx, "rdp-use-cred");
+    assert_eq!(
+        v.read_with(cx, |v, _| v.login_id_for_test()),
+        Some(login.clone())
+    );
+    pins()
+        .remove(myxterm_rdp::PIN_SCOPE, "127.0.0.1", 1)
+        .expect("forgotten");
+    click(cx, "rdp-connect");
+    assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
+    assert!(!v.read_with(cx, |v, _| v.is_live()));
+    assert!(cx.debug_bounds("rdp-same-login").is_none(), "withdrawn");
+
+    // The question comes under the tick: after "Trust" the next Connect has nothing stored either.
+    trust("127.0.0.1", 1);
+    let fourth = add(cx, "fourth", None);
+    let v = show(cx, &fourth);
+    click(cx, "rdp-use-cred");
+    click(cx, "rdp-always");
+    pins()
+        .remove(myxterm_rdp::PIN_SCOPE, "127.0.0.1", 1)
+        .expect("forgotten");
+    v.update(cx, |v, cx| v.trust_for_test(cx));
+    settle(cx);
+    assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
+    assert!(!v.read_with(cx, |v, _| v.always_for_test()));
+    assert!(cx.debug_bounds("rdp-same-login").is_none(), "withdrawn");
+    // Trusted now: the next card names it again, not ticked.
+    let fifth = add(cx, "fifth", None);
+    let v = show(cx, &fifth);
+    assert!(cx.debug_bounds("rdp-same-login").is_some());
+    assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
+}
 
 impl Workspace {
     /// A second session for a computer whose login is saved with the first, with its sign-in card up.
@@ -353,6 +484,9 @@ impl Workspace {
                 .expect("credential")
         };
         crate::vault_io::read_details_blocking(std::slice::from_ref(&login)).expect("read");
+        if kind == Kind::Rdp {
+            trust("127.0.0.1", 9);
+        }
         let store = self.store.as_mut().expect("store");
         let mut add = |name: &str, credential: Option<String>, env: Option<&str>| {
             let mut e = Entry {

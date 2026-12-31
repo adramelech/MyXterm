@@ -86,4 +86,6 @@ a computer that is PROD in either session, MyXterm asks once more. The login is 
 - if its host list doesn't name this computer (a login for any host is not offered),
 - if the RDP session has no user name and there are saved logins of several accounts for the computer,
 - if a server refused it since MyXterm was started,
-- on a host whose key SSH doesn't know yet, and for sessions that ask who signs in every time.
+- on a host whose key SSH doesn't know yet, or an RDP computer whose certificate you haven't trusted in MyXterm (one that
+  only your system trusts doesn't count),
+- for sessions that ask who signs in every time.

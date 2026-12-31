@@ -541,7 +541,9 @@ pub(crate) fn prod_confirmed(armed: Option<std::time::Instant>, now: std::time::
 
 /// Where RDP certificate pins live: next to the sessions file. Not secrets.
 pub(crate) fn pins_path() -> Option<std::path::PathBuf> {
-    if std::env::var_os("MYXTERM_DEMO").is_some() {
+    // A test with credentials in memory that needs pins says so; its profile is a throw-away one.
+    let test = cfg!(test) && std::env::var_os("MYXTERM_TEST_PINS").is_some();
+    if std::env::var_os("MYXTERM_DEMO").is_some() && !test {
         return None;
     }
     myxterm_sessions::data_dir().map(|d| d.join("cert_pins.txt"))
@@ -1373,6 +1375,8 @@ impl Login {
         if credential.is_none()
             && asks()
             && let Some(same) = crate::same_login::find(entry, entry.user.as_deref())
+            // As with SSH: a computer nobody trusted yet isn't known to be the other session's.
+            && gateway::computer_pinned(entry)
         {
             return Login {
                 use_credential: false,
@@ -2924,6 +2928,16 @@ impl RdpView {
                 return;
             }
         };
+        // The trusted certificate was forgotten while the card was open: as if it had never been trusted.
+        if pin.is_none() && self.same.is_some() {
+            let ticked = self.use_credential;
+            self.withdraw_same();
+            if ticked {
+                self.focus_field = true;
+                cx.notify();
+                return;
+            }
+        }
         // Another session's login goes to a PROD computer only after a yes of its own, whatever this session says.
         let prod = self.prod
             || self.use_credential
@@ -3304,6 +3318,22 @@ impl RdpView {
     #[cfg(test)]
     pub(crate) fn asks_again_for_test(&self) -> bool {
         self.armed.is_some()
+    }
+
+    /// The computer showed a certificate nobody trusted yet, and the person trusts it.
+    #[cfg(test)]
+    pub(crate) fn trust_for_test(&mut self, cx: &mut Context<Self>) {
+        let cert = CertInfo {
+            subject: String::new(),
+            issuer: String::new(),
+            sans: Vec::new(),
+            not_before: None,
+            not_after: None,
+            sha256: [7; 32],
+            error: String::new(),
+        };
+        self.phase = Phase::Trust(Box::new(cert), Whose::Computer);
+        self.trust(cx);
     }
 
     #[cfg(test)]
@@ -3810,6 +3840,19 @@ impl RdpView {
     }
 
     /// Cancel or Back on a certificate's card: the sign-in card, for the computer the session leads to now.
+    /// Another session's login isn't offered any more: which computer this is was a question just now, and the tick was
+    /// given before the answer. It is offered again, unticked, when the session is opened or edited next.
+    fn withdraw_same(&mut self) {
+        if self.same.take().is_none() {
+            return;
+        }
+        self.credential = None;
+        self.still = Default::default();
+        (self.use_credential, self.always, self.pending_assign) = (false, false, false);
+        (self.credential_unproven, self.credential_users) = (false, 0);
+        self.disarm();
+    }
+
     fn leave_certificate(&mut self, cx: &mut Context<Self>) {
         self.phase = Phase::Card;
         self.settle_edit(cx);
@@ -3905,6 +3948,7 @@ impl RdpView {
             });
         self.phase = Phase::Card;
         self.settle_edit(cx);
+        self.withdraw_same();
         match saved {
             Ok(false) => {
                 self.card_error = Some(tr!(
@@ -3982,6 +4026,7 @@ impl RdpView {
         let events = cx.subscribe(&card, move |this, card, ev, cx| {
             this.leave_certificate(cx);
             if matches!(ev, CertReplaceEvent::Replaced) {
+                this.withdraw_same();
                 // As after the first trust: connecting is the user's next, explicit step, and not the second half of
                 // the press that replaced it.
                 this.card_error = Some(tr!(

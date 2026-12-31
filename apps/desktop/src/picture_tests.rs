@@ -418,7 +418,7 @@ fn rdp_tab(
 fn draw() {
     super::hosts_ui_tests::in_profile_with(
         "workspace::picture_tests::draw_child",
-        &[("MYXTERM_DEMO", "1")],
+        &[("MYXTERM_DEMO", "1"), ("MYXTERM_TEST_PINS", "1")],
     );
 }
 

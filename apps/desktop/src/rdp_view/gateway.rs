@@ -99,6 +99,13 @@ pub(super) fn computer_scope(gateway: Option<&RdpGateway>) -> String {
     }
 }
 
+/// Whether a certificate is trusted for the computer of `entry`, behind its gateway if it has one.
+pub(super) fn computer_pinned(entry: &Entry) -> bool {
+    let scope = computer_scope(entry.desktop.gateway.as_ref());
+    let port = entry.port.unwrap_or(super::RDP_PORT);
+    stored_pin(&scope, entry.host.trim(), port).is_ok_and(|pin| pin.is_some())
+}
+
 fn named(g: Option<&RdpGateway>) -> Named {
     crate::ssh_tab::credential_label(&Entry {
         credential: g.and_then(|g| g.credential.clone()),
