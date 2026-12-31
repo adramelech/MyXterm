@@ -1204,6 +1204,8 @@ impl Run {
     async fn quiet(&self) {
         let log = (std::env::var("MXSPIKE_NET").ok())
             .map(|f| format!("--log-net-log={f} --net-log-capture-mode=Everything --disable-quic"));
+        let more = std::env::var("MXSPIKE_ARGS").unwrap_or_default();
+        let log = log.map(|l| format!("{l} {more}"));
         let folder = Self::folder("quiet");
         let Some(env) = self.env(&folder, log.as_deref().unwrap_or("")).await else {
             return;

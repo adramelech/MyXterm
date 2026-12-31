@@ -1,5 +1,5 @@
-# Spike for web sessions on Windows (PROTO-008): builds spikes/web-sessions-windows, runs it on the runner's desktop
-# and keeps what it wrote down. Only on its own branch; this file goes away before anything of the branch is merged.
+# Web sessions on Windows (PROTO-008): the real engine on the runner's desktop, while the pages are switched off in every
+# build. Only on its own branch; this file goes away before anything of the branch is merged.
 name: web-spike
 
 on:
@@ -23,7 +23,8 @@ defaults:
     shell: bash
 
 jobs:
-  windows:
+  # The pages of `windows-pages` in the real engine. The spike's own rounds are through; its workflow is in the history.
+  pages:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -33,130 +34,34 @@ jobs:
       - name: Toolchain (from rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: Build
-        run: |
-          cargo build -p web-spike --features tls --locked
-          mkdir out && cp target/debug/web-spike.exe out/
-      - name: gpui_windows' own patch tests
-        run: cargo test -p gpui_windows --lib --locked -- myxterm_
-        continue-on-error: true
-      - name: Picture and layers
-        if: "!cancelled()"
-        working-directory: out
-        timeout-minutes: 5
-        run: ./web-spike.exe tree
-      - name: Keyboard
-        if: "!cancelled()"
-        working-directory: out
-        timeout-minutes: 5
-        run: ./web-spike.exe focus
+      - name: Lint
+        run: cargo clippy -p myxterm-webview --all-targets --features windows-pages --locked -- -D warnings
       - name: Rules
-        if: "!cancelled()"
-        working-directory: out
-        timeout-minutes: 10
-        run: ./web-spike.exe rules
-      - name: Files, programs, PDF, drag
-        if: "!cancelled()"
-        working-directory: out
-        timeout-minutes: 8
-        shell: pwsh
-        run: |
-          # A program for an address of its own, so that there is one to start. Only on this throw-away machine.
-          $mark = Join-Path $pwd 'program-started.txt'
-          $key = 'HKCU:\Software\Classes\mxspike'
-          New-Item "$key\shell\open\command" -Force | Out-Null
-          Set-ItemProperty $key '(default)' 'URL:mxspike'
-          Set-ItemProperty $key 'URL Protocol' ''
-          Set-ItemProperty "$key\shell\open\command" '(default)' "cmd.exe /c echo %1 > `"$mark`""
-          $env:MXSPIKE_PROGRAM = $mark
-          ./web-spike.exe more
-          exit $LASTEXITCODE
-      - name: Other scales
-        if: "!cancelled()"
-        working-directory: out
-        timeout-minutes: 8
-        run: ./web-spike.exe scale
-      - name: Whom the engine talks to
-        if: "!cancelled()"
-        working-directory: out
-        timeout-minutes: 12
-        shell: pwsh
-        run: |
-          # Pages from 127.0.0.1 only: every other connection of the engine is its own.
-          pktmon filter remove | Out-Null
-          pktmon filter add dns -p 53 | Out-Null
-          pktmon start --capture --pkt-size 0 --file-name dns.etl | Out-Null
-          Clear-DnsClientCache
-          $env:MXSPIKE_SECONDS = '240'
-          $env:MXSPIKE_NET = Join-Path $env:RUNNER_TEMP 'net.json'
-          $p = Start-Process ./web-spike.exe quiet -PassThru
-          $seen = @{}
-          while (-not $p.HasExited) {
-            $ids = (Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Id
-            if ($ids) {
-              Get-NetTCPConnection -OwningProcess $ids -ErrorAction SilentlyContinue |
-                Where-Object { $_.RemoteAddress -notin '127.0.0.1','::1','0.0.0.0','::' } |
-                ForEach-Object { $seen["$($_.RemoteAddress):$($_.RemotePort)"] = 1 }
-            }
-            Start-Sleep -Milliseconds 200
-          }
-          pktmon stop | Out-Null
-          pktmon etl2txt dns.etl -o dns.txt -v 3 | Out-Null
-          Remove-Item dns.etl
-          $names = @{}
-          Get-DnsClientCache | Where-Object Data | ForEach-Object { $names[$_.Data] = $_.Entry }
-          foreach ($a in $seen.Keys) {
-            $ip = $a.Substring(0, $a.LastIndexOf(':'))
-            Add-Content results.txt "INFO contacts: $a $($names[$ip])"
-          }
-          Add-Content results.txt "INFO contacts.count: $($seen.Count)"
-          python "$env:GITHUB_WORKSPACE/spikes/web-sessions-windows/sent.py" $env:MXSPIKE_NET >> results.txt
-          Get-Content results.txt -Tail 40
-      - name: Accounts under an administrator's policy
-        if: "!cancelled()"
-        working-directory: out
-        timeout-minutes: 6
-        shell: pwsh
-        run: |
-          # The policies that send Windows' account to every server, in both places the engine may look.
-          foreach ($k in 'HKLM:\SOFTWARE\Policies\Microsoft\Edge', 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2') {
-            New-Item $k -Force | Out-Null
-            Set-ItemProperty $k AuthServerAllowlist '*'
-            Set-ItemProperty $k AuthNegotiateDelegateAllowlist '*'
-            Set-ItemProperty $k AmbientAuthenticationInPrivateModesEnabled 3 -Type DWord
-          }
-          ./web-spike.exe policy
-          $code = $LASTEXITCODE
-          Remove-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Recurse
-          exit $code
-      - name: Numbers
-        if: "!cancelled()"
-        working-directory: out
-        timeout-minutes: 8
-        run: ./web-spike.exe numbers
-      # Last: from here on this machine types Chinese.
-      - name: Input method
-        if: "!cancelled()"
-        working-directory: out
+        run: cargo test -p myxterm-webview --features windows-pages --locked --lib --test windows_rules
+      - name: The engine
         timeout-minutes: 15
+        run: cargo test -p myxterm-webview --features windows-pages --locked --test engine_win
+      - name: The app with pages
+        if: "!cancelled()"
+        run: cargo clippy -p myxterm-desktop --features windows-pages --locked -- -D warnings
+      - name: Whom the engine talks to, and what stops it
+        if: "!cancelled()"
+        timeout-minutes: 25
         shell: pwsh
         run: |
-          Add-WindowsCapability -Online -Name Language.Basic~~~zh-CN~0.0.1.0
-          $l = New-WinUserLanguageList zh-CN
-          $l.Add('en-US')
-          Set-WinUserLanguageList $l -Force
-          Set-WinDefaultInputMethodOverride '0804:{81D4E9C9-1D3B-41BC-9E6C-4B40BF79E35E}{FA550B04-5AD7-411F-A5AC-CA038EC515D7}'
-          Start-Sleep 5
-          Start-Process ctfmon.exe
-          Start-Sleep 5
-          ./web-spike.exe ime
-          exit $LASTEXITCODE
-      - name: What it wrote down
-        if: "!cancelled()"
-        run: cat out/results.txt; rm -rf out/browser
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: "!cancelled()"
-        with:
-          name: web-spike
-          path: out
-          retention-days: 3
+          cargo build -p web-spike --locked
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory out | Out-Null
+          Set-Location out
+          $env:MXSPIKE_SECONDS = '120'
+          $n = 0
+          foreach ($more in '', '--disable-component-update', '--disable-background-networking') {
+            $n++
+            $env:MXSPIKE_ARGS = $more
+            $env:MXSPIKE_NET = Join-Path $env:RUNNER_TEMP "net$n.json"
+            Start-Process ../target/debug/web-spike.exe quiet -Wait
+            Add-Content results.txt "INFO contacts.with: '$more'"
+            python ../spikes/web-sessions-windows/sent.py $env:MXSPIKE_NET >> results.txt
+          }
+          Get-Content results.txt | Select-String 'contacts'
+          if (Select-String -Path results.txt -Pattern '^FAIL contacts' -Quiet) { exit 1 }
