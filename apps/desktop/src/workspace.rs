@@ -20166,8 +20166,8 @@ pub(crate) mod quit_tests {
         in_profile("workspace::quit_tests::guest_child");
     }
 
-    /// Code review R2 of the built-in servers, M1 and S5: the shell has only its terminal open, and the quit ends it although
-    /// nobody dropped it. `crates/net-servers-shell` tests the same for what the guest left behind.
+    /// Code review R2 of the built-in servers, M1 and S5: the shell has only its terminal open, and the quit
+    /// waits for its end. `crates/net-servers-shell` tests the same for what the guest left behind.
     #[cfg(unix)]
     #[gpui::test]
     #[ignore = "runs in a throw-away profile, started by a_guests_shell_gets_nothing_of_the_app_and_ends_with_it"]
@@ -20213,8 +20213,13 @@ pub(crate) mod quit_tests {
         }));
         let seen = seen.expect("an answer");
         assert_eq!(seen.trim(), "end", "open in the shell");
+        // As the end of the servers' run does it: on macOS nobody ends while the terminal holds unread output.
+        drop((guest.io, guest.resize));
+        let began = std::time::Instant::now();
         quit(cx);
         assert_eq!(shutdowns(), 1);
+        let took = began.elapsed();
+        assert!(took < super::SHELLS_END_AT_QUIT, "the quit took {took:?}");
         rt.block_on(tokio::time::timeout(wait, guest.over))
             .expect("the shell ended");
         assert!(matches!(start(2), Err(NoShell::Failed(_))));
