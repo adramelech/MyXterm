@@ -13584,8 +13584,41 @@ impl Workspace {
             )
     }
 
+    /// The name for the identity strip of a pane in a split (issue #342). `None` when it would say nothing new, or when
+    /// the session leads somewhere else by now than this pane does: a wrong name beside a host is worse than none.
+    fn split_name(entry: &Entry, identity: &Identity) -> Option<String> {
+        let to = |host: &str| entry.host.eq_ignore_ascii_case(host);
+        let (there, shown) = match identity {
+            Identity::Ssh(t) => (to(&t.host), t.label()),
+            Identity::Mosh { label, .. } => {
+                let host = label.rsplit_once('@').map_or(label.as_str(), |(_, h)| h);
+                let host = match host.rsplit_once(':') {
+                    Some((h, _)) if !h.contains(':') => h,
+                    _ => host,
+                };
+                (to(host), label.clone())
+            }
+            Identity::Telnet { host, .. } => (to(host), host.clone()),
+            Identity::Serial { port, .. } => (true, port.clone()),
+            Identity::Local { shell } => (true, shell.clone()),
+            Identity::Pod { .. } => return None,
+        };
+        let name = entry.name.trim();
+        let new = !name.is_empty() && name != shown && !to(name);
+        (there && new).then(|| name.to_owned())
+    }
+
     fn panes_view(&self, t: &TermTab, cx: &mut Context<Self>) -> gpui::AnyElement {
         let n = t.panes.len();
+        for p in &t.panes {
+            // The panes of a tmux tab are one session, which the tab's title names.
+            let saved = (n > 1 && t.tmux.is_none())
+                .then_some(p.session.as_deref())
+                .flatten();
+            let entry = saved.and_then(|id| self.entry_by_id(id));
+            let name = entry.and_then(|e| Self::split_name(e, p.view.read(cx).identity()));
+            p.view.update(cx, |v, cx| v.set_split_name(name, cx));
+        }
         let on = t.broadcast == Broadcast::On;
         if n == 1 && !on && t.tmux.is_none() {
             let view = t.panes[0].view.clone();
@@ -21011,6 +21044,32 @@ mod multi_input_ui_tests {
     use std::time::{Duration, Instant};
 
     const LATER: Duration = Duration::from_millis(600);
+
+    /// Issue #342: the name of the session, but never beside a host that isn't the session's (any more).
+    #[test]
+    fn a_split_pane_is_named_after_its_session_only_where_that_is_true() {
+        let mut e = myxterm_sessions::entry("Core switch", "192.0.2.7", Some("ops"), None);
+        let ssh = |host: &str| {
+            Identity::Ssh(SshTarget {
+                host: host.into(),
+                user: Some("ops".into()),
+                ..Default::default()
+            })
+        };
+        let name = |e: &Entry, i: &Identity| Workspace::split_name(e, i);
+        assert_eq!(name(&e, &ssh("192.0.2.7")).as_deref(), Some("Core switch"));
+        assert_eq!(name(&e, &ssh("192.0.2.8")), None);
+        let mosh = |label: &str| Identity::Mosh {
+            label: label.into(),
+            launch: Command::default(),
+        };
+        assert!(name(&e, &mosh("ops@192.0.2.7:2222")).is_some());
+        assert!(name(&e, &mosh("ops@192.0.2.77")).is_none());
+        for same in ["192.0.2.7", "ops@192.0.2.7", " "] {
+            e.name = same.into();
+            assert_eq!(name(&e, &ssh("192.0.2.7")), None, "{same}");
+        }
+    }
 
     /// A terminal tab of local panes (`true` = ADMIN), active, first pane focused. Returns its index and views.
     fn tab(
