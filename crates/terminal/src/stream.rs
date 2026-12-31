@@ -72,7 +72,7 @@ pub trait StreamControl: Send + Sync {
     fn send_break(&self, _duration: Duration) -> io::Result<()> {
         Err(io::Error::new(
             ErrorKind::Unsupported,
-            "BREAK is only available on serial sessions",
+            "this session can't send a BREAK",
         ))
     }
     /// The port's control lines now. May block briefly: not for the UI thread.

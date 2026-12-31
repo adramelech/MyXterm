@@ -412,7 +412,7 @@ pub(crate) fn extra(id: &str) -> Option<(&'static str, String)> {
         "tab-7" => (palette::PANE, tab(7)),
         "tab-8" => (palette::PANE, tab(8)),
         "last-tab" => (palette::PANE, tr!("Go to the last tab").into()),
-        "send-break" => (palette::PANE, tr!("Send BREAK (serial)").into()),
+        "send-break" => (palette::PANE, tr!("Send BREAK to the device").into()),
         "send-saved-password" => (palette::PANE, tr!("Send the saved password").into()),
         "web-tab-controls" => (
             palette::PANE,

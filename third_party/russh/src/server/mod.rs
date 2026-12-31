@@ -1,3 +1,4 @@
+// Modified by the MyXterm project, 2026-12: the BREAK request (RFC 4335); see MYXTERM_PATCH.md.
 // Copyright 2016 Pierre-Étienne Meunier
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -802,6 +803,20 @@ pub trait Handler: Sized {
         session: &mut Session,
     ) -> impl Future<Output = Result<(), Self::Error>> + Send {
         async { Ok(()) }
+    }
+
+    /// MyXterm: the client asks for a BREAK of `length` milliseconds (RFC 4335).
+    #[allow(unused_variables)]
+    fn break_request(
+        &mut self,
+        channel: ChannelId,
+        length: u32,
+        session: &mut Session,
+    ) -> impl Future<Output = Result<(), Self::Error>> + Send {
+        async move {
+            session.channel_failure(channel)?;
+            Ok(())
+        }
     }
 
     /// Used for reverse-forwarding ports, see

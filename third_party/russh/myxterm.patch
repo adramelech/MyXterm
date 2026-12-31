@@ -26,7 +26,7 @@ index d7f937c..395f7cb 100644
          &self.window_size
      }
 diff --git a/src/channels/mod.rs b/src/channels/mod.rs
-index 03e9ed2..4549926 100644
+index 03e9ed2..98a454c 100644
 --- a/src/channels/mod.rs
 +++ b/src/channels/mod.rs
 @@ -1,4 +1,6 @@
@@ -36,7 +36,19 @@ index 03e9ed2..4549926 100644
  
  use bytes::Bytes;
  use tokio::io::{AsyncRead, AsyncWrite};
-@@ -117,14 +119,26 @@ pub enum ChannelMsg {
+@@ -82,6 +84,11 @@ pub enum ChannelMsg {
+         pix_width: u32,
+         pix_height: u32,
+     },
++    /// MyXterm: RFC 4335 (client only). The length is in milliseconds; 0 leaves it to the server.
++    Break {
++        want_reply: bool,
++        length: u32,
++    },
+     /// (client only)
+     AgentForward {
+         want_reply: bool,
+@@ -117,14 +124,26 @@ pub enum ChannelMsg {
  pub(crate) struct WindowSizeRef {
      value: Arc<Mutex<u32>>,
      notifier: Arc<Notify>,
@@ -63,7 +75,7 @@ index 03e9ed2..4549926 100644
          }
      }
  
-@@ -140,6 +154,39 @@ impl WindowSizeRef {
+@@ -140,6 +159,39 @@ impl WindowSizeRef {
      }
  }
  
@@ -103,7 +115,7 @@ index 03e9ed2..4549926 100644
  /// A handle to the reading part of a session channel.
  ///
  /// Allows you to read from a channel without borrowing the session
-@@ -198,6 +245,11 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> ChannelWriteHalf<
+@@ -198,6 +250,11 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> ChannelWriteHalf<
              .min(*self.window_size.value.lock().await) as usize
      }
  
@@ -115,7 +127,20 @@ index 03e9ed2..4549926 100644
      pub fn id(&self) -> ChannelId {
          self.id
      }
-@@ -467,9 +519,10 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
+@@ -314,6 +371,12 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> ChannelWriteHalf<
+         .await
+     }
+ 
++    /// MyXterm: asks for a BREAK of `length` milliseconds on the far end's line (RFC 4335).
++    pub async fn send_break(&self, want_reply: bool, length: u32) -> Result<(), Error> {
++        self.send_msg(ChannelMsg::Break { want_reply, length })
++            .await
++    }
++
+     /// Inform the server that we will accept agent forwarding channels
+     pub async fn agent_forward(&self, want_reply: bool) -> Result<(), Error> {
+         self.send_msg(ChannelMsg::AgentForward { want_reply }).await
+@@ -467,9 +530,10 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
          max_packet_size: u32,
          window_size: u32,
          channel_buffer_size: usize,
@@ -127,7 +152,7 @@ index 03e9ed2..4549926 100644
          let read_half = ChannelReadHalf { receiver: rx };
          let write_half = ChannelWriteHalf {
              id,
-@@ -500,6 +553,12 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
+@@ -500,6 +564,12 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
          self.write_half.id()
      }
  
@@ -140,7 +165,19 @@ index 03e9ed2..4549926 100644
      /// Split this [`Channel`] into a [`ChannelReadHalf`] and a [`ChannelWriteHalf`], which can be
      /// used to read and write concurrently.
      pub fn split(self) -> (ChannelReadHalf, ChannelWriteHalf<S>) {
-@@ -831,7 +890,7 @@ mod tests {
+@@ -605,6 +675,11 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
+             .await
+     }
+ 
++    /// MyXterm: asks for a BREAK of `length` milliseconds on the far end's line (RFC 4335).
++    pub async fn send_break(&self, want_reply: bool, length: u32) -> Result<(), Error> {
++        self.write_half.send_break(want_reply, length).await
++    }
++
+     /// Inform the server that we will accept agent forwarding channels
+     pub async fn agent_forward(&self, want_reply: bool) -> Result<(), Error> {
+         self.write_half.agent_forward(want_reply).await
+@@ -831,7 +906,7 @@ mod tests {
      async fn channel_data_bytes_forwards_to_write_half() {
          let (sender, mut receiver) = mpsc::channel(8);
          let (channel, _reference) =
@@ -191,7 +228,7 @@ index 5b7a676..d702ff1 100644
  
                  let pending = crate::PendingChannelOpen {
 diff --git a/src/client/mod.rs b/src/client/mod.rs
-index 442f1c7..2a1dcb5 100644
+index 442f1c7..612130d 100644
 --- a/src/client/mod.rs
 +++ b/src/client/mod.rs
 @@ -1,3 +1,4 @@
@@ -361,7 +398,17 @@ index 442f1c7..2a1dcb5 100644
      fn process_disconnect(
          &mut self,
          pkt: &IncomingSshPacket,
-@@ -2785,6 +2820,17 @@ pub struct Config {
+@@ -1738,6 +1773,9 @@ impl Session {
+                     pix_height,
+                 },
+             ) => self.window_change(id, col_width, row_height, pix_width, pix_height)?,
++            Msg::Channel(id, ChannelMsg::Break { want_reply, length }) => {
++                self.send_break(id, want_reply, length)?
++            }
+             Msg::Channel(
+                 id,
+                 ChannelMsg::RequestX11 {
+@@ -2785,6 +2823,17 @@ pub struct Config {
      pub gex: GexParams,
      /// If active, invoke `set_nodelay(true)` on the ssh socket; disabled by default (i.e. Nagle's algorithm is active).
      pub nodelay: bool,
@@ -379,7 +426,7 @@ index 442f1c7..2a1dcb5 100644
  }
  
  impl Default for Config {
-@@ -2807,6 +2853,7 @@ impl Default for Config {
+@@ -2807,6 +2856,7 @@ impl Default for Config {
              anonymous: false,
              gex: Default::default(),
              nodelay: false,
@@ -387,6 +434,44 @@ index 442f1c7..2a1dcb5 100644
          }
      }
  }
+diff --git a/src/client/session.rs b/src/client/session.rs
+index b18c052..61685f4 100644
+--- a/src/client/session.rs
++++ b/src/client/session.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project, 2026-12: the BREAK request (RFC 4335); see MYXTERM_PATCH.md.
+ use log::error;
+ use ssh_encoding::Encode;
+ use tokio::sync::oneshot;
+@@ -304,6 +305,28 @@ impl Session {
+         Ok(())
+     }
+ 
++    /// MyXterm: asks for a BREAK of `length` milliseconds on the far end's line (RFC 4335, section 3).
++    pub fn send_break(
++        &mut self,
++        channel: ChannelId,
++        want_reply: bool,
++        length: u32,
++    ) -> Result<(), crate::Error> {
++        if let Some(ref mut enc) = self.common.encrypted
++            && let Some(channel) = enc.channels.get(&channel)
++        {
++            push_packet!(enc.write, {
++                msg::CHANNEL_REQUEST.encode(&mut enc.write)?;
++
++                channel.recipient_channel.encode(&mut enc.write)?;
++                "break".encode(&mut enc.write)?;
++                (want_reply as u8).encode(&mut enc.write)?;
++                length.encode(&mut enc.write)?;
++            });
++        }
++        Ok(())
++    }
++
+     /// Requests a TCP/IP forwarding from the server
+     ///
+     /// If `reply_channel` is not None, sets want_reply and returns the server's response via the channel,
 diff --git a/src/lib_inner.rs b/src/lib_inner.rs
 index 5bb73a1..a85d5b8 100644
 --- a/src/lib_inner.rs
@@ -417,7 +502,7 @@ index 5bb73a1..a85d5b8 100644
  mod parsing;
  mod session;
 diff --git a/src/server/encrypted.rs b/src/server/encrypted.rs
-index 559771e..9166346 100644
+index 559771e..9acbce4 100644
 --- a/src/server/encrypted.rs
 +++ b/src/server/encrypted.rs
 @@ -1,3 +1,4 @@
@@ -425,7 +510,20 @@ index 559771e..9166346 100644
  // Copyright 2016 Pierre-Étienne Meunier
  //
  // Licensed under the Apache License, Version 2.0 (the "License");
-@@ -2142,6 +2143,7 @@ impl Session {
+@@ -1921,6 +1922,12 @@ impl Session {
+                         debug!("handler.signal {channel_num:?} {signal:?}");
+                         handler.signal(channel_num, signal, self).await
+                     }
++                    "break" => {
++                        let length = map_err!(u32::decode(r))?;
++                        map_err!(ensure_end(r))?;
++                        debug!("handler.break_request {channel_num:?} {length}");
++                        handler.break_request(channel_num, length, self).await
++                    }
+                     x => {
+                         warn!("unknown channel request {x}");
+                         self.channel_failure(channel_num)?;
+@@ -2142,6 +2149,7 @@ impl Session {
              channel_params.recipient_maximum_packet_size,
              channel_params.recipient_window_size,
              self.common.config.channel_buffer_size,
@@ -433,6 +531,36 @@ index 559771e..9166346 100644
          );
  
          let pending = PendingChannelOpen {
+diff --git a/src/server/mod.rs b/src/server/mod.rs
+index 1a6279d..842df31 100644
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project, 2026-12: the BREAK request (RFC 4335); see MYXTERM_PATCH.md.
+ // Copyright 2016 Pierre-Étienne Meunier
+ //
+ // Licensed under the Apache License, Version 2.0 (the "License");
+@@ -804,6 +805,20 @@ pub trait Handler: Sized {
+         async { Ok(()) }
+     }
+ 
++    /// MyXterm: the client asks for a BREAK of `length` milliseconds (RFC 4335).
++    #[allow(unused_variables)]
++    fn break_request(
++        &mut self,
++        channel: ChannelId,
++        length: u32,
++        session: &mut Session,
++    ) -> impl Future<Output = Result<(), Self::Error>> + Send {
++        async move {
++            session.channel_failure(channel)?;
++            Ok(())
++        }
++    }
++
+     /// Used for reverse-forwarding ports, see
+     /// [RFC4254](https://tools.ietf.org/html/rfc4254#section-7).
+     /// If `port` is 0, you should set it to the allocated port number.
 diff --git a/src/session.rs b/src/session.rs
 index 882bb36..965cd0d 100644
 --- a/src/session.rs

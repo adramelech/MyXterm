@@ -84,6 +84,11 @@ pub enum ChannelMsg {
         pix_width: u32,
         pix_height: u32,
     },
+    /// MyXterm: RFC 4335 (client only). The length is in milliseconds; 0 leaves it to the server.
+    Break {
+        want_reply: bool,
+        length: u32,
+    },
     /// (client only)
     AgentForward {
         want_reply: bool,
@@ -364,6 +369,12 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> ChannelWriteHalf<
             pix_height,
         })
         .await
+    }
+
+    /// MyXterm: asks for a BREAK of `length` milliseconds on the far end's line (RFC 4335).
+    pub async fn send_break(&self, want_reply: bool, length: u32) -> Result<(), Error> {
+        self.send_msg(ChannelMsg::Break { want_reply, length })
+            .await
     }
 
     /// Inform the server that we will accept agent forwarding channels
@@ -662,6 +673,11 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
         self.write_half
             .window_change(col_width, row_height, pix_width, pix_height)
             .await
+    }
+
+    /// MyXterm: asks for a BREAK of `length` milliseconds on the far end's line (RFC 4335).
+    pub async fn send_break(&self, want_reply: bool, length: u32) -> Result<(), Error> {
+        self.write_half.send_break(want_reply, length).await
     }
 
     /// Inform the server that we will accept agent forwarding channels

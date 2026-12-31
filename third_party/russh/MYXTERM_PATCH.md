@@ -67,6 +67,14 @@ consumption, closed unmerged), issue #829 (open). Nothing was filed from this pr
 no RSA. MyXterm must tell them apart before it signs with SHA-1 (BUG-310), so the list itself can be asked for; the old
 method now uses it and behaves as before. File: `src/client/mod.rs`.
 
+## Third, small change: the `break` channel request (RFC 4335)
+
+Console servers pass a BREAK on to the device behind them, and russh had no call for it. New: `ChannelMsg::Break`,
+`send_break(want_reply, length)` on `Channel`, `ChannelWriteHalf` and the client's `Session`, written like
+`window_change`; and `server::Handler::break_request`, whose default answers "failure" as before, so that a test can see
+the request arrive. Files: `src/channels/mod.rs`, `src/client/mod.rs`, `src/client/session.rs`, `src/server/mod.rs`,
+`src/server/encrypted.rs`.
+
 ## Re-vendoring (new upstream version)
 
 1. `scripts/vendor/russh.sh update <version> <sha256-of-the-.crate>` (the SHA-256 from crates.io or from a

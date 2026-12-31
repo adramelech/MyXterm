@@ -989,15 +989,18 @@ async fn shell_echo_resize_exec_and_missing_sftp() {
     }
     assert_eq!(got, b"hello\n");
     shell.resize(100, 30).await.unwrap();
-    // Resize is fire-and-forget; give the server a moment.
+    let length = Duration::from_millis(1000);
+    shell.writer.send_break(length).await.unwrap();
+    // Both are fire-and-forget; give the server a moment.
     for _ in 0..50 {
-        if server.count("resize:100x30") == 1 {
+        if server.count("break:1000") == 1 {
             break;
         }
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
     assert_eq!(server.count("pty:xterm-256color:120x40"), 1);
     assert_eq!(server.count("resize:100x30"), 1);
+    assert_eq!(server.count("break:1000"), 1);
 
     let out = conn
         .exec_output(&["printf", "%s", "a b; $(id)"], 1 << 16)

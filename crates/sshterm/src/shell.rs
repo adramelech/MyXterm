@@ -695,6 +695,16 @@ impl StreamControl for Ctl {
             .block_on(async move { w.resize(u32::from(size.cols), u32::from(size.rows)).await });
     }
 
+    fn send_break(&self, length: Duration) -> io::Result<()> {
+        // OpenSSH's `~B` asks for a second, too.
+        let length = match length {
+            Duration::ZERO => Duration::from_secs(1),
+            l => l,
+        };
+        let w = self.writer.clone();
+        (self.rt.block_on(async move { w.send_break(length).await })).map_err(io::Error::other)
+    }
+
     fn set_read_timeout(&self, timeout: Option<Duration>) {
         *self.read_timeout.lock().unwrap_or_else(|p| p.into_inner()) = timeout;
     }

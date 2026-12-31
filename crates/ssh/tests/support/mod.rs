@@ -682,6 +682,16 @@ impl server::Handler for Handler {
         Ok(())
     }
 
+    async fn break_request(
+        &mut self,
+        _channel: ChannelId,
+        length: u32,
+        _session: &mut Session,
+    ) -> Result<(), Self::Error> {
+        self.log(format!("break:{length}"));
+        Ok(())
+    }
+
     async fn exec_request(
         &mut self,
         channel: ChannelId,

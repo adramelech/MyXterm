@@ -14200,6 +14200,11 @@ src = " cancel   · only the reference is saved, never the secret"
 tgt = " отмена   · сохраняется только ссылка, но не сам секрет"
 draft = "machine"
 
+[msg.69d20006a7897204]
+src = "Send BREAK to the device"
+tgt = "Отправить BREAK устройству"
+draft = "machine"
+
 [msg.69d6d1be1549c479]
 src = "Equal pane sizes"
 tgt = "Одинаковый размер панелей"

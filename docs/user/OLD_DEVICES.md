@@ -27,10 +27,10 @@ type into several terminals at once, each gets the code of its own session.
 ## BREAK
 
 **Send BREAK** (⌥⌘B, on Windows and Linux Ctrl+Shift+F9) holds a serial line in BREAK for the time set in the session. In
-a Telnet session it sends Telnet's own BREAK key, which a console server passes on to the device behind it. Be careful:
-many routers stop and go to their boot monitor when they get a BREAK on the console.
-
-SSH sessions can't send it yet.
+a Telnet session it sends Telnet's own BREAK key, and in an SSH session the BREAK request of SSH; a console server passes
+both on to the device behind it. A server that doesn't know the request ignores it, and MyXterm can't see which. With the
+system's own `ssh` instead of the built-in one it isn't possible. Be careful: many routers stop and go to their boot
+monitor when they get a BREAK on the console.
 
 ## Terminal type
 

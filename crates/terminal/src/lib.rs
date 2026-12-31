@@ -1137,7 +1137,7 @@ impl Session {
         match &self.io {
             Io::Pty { .. } => Err(std::io::Error::new(
                 std::io::ErrorKind::Unsupported,
-                "BREAK is only available on serial sessions",
+                "this session can't send a BREAK",
             )),
             Io::Stream(h) => h.send_break(duration),
         }

@@ -14218,6 +14218,11 @@ src = " cancel   · only the reference is saved, never the secret"
 tgt = " скасувати   · зберігається лише посилання, ніколи секрет"
 draft = "machine"
 
+[msg.69d20006a7897204]
+src = "Send BREAK to the device"
+tgt = "Надіслати BREAK пристрою"
+draft = "machine"
+
 [msg.69d6d1be1549c479]
 src = "Equal pane sizes"
 tgt = "Однакові розміри панелей"

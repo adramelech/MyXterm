@@ -14218,6 +14218,11 @@ src = " cancel   · only the reference is saved, never the secret"
 tgt = " cancelar   · só a referência é salva, nunca o segredo"
 draft = "machine"
 
+[msg.69d20006a7897204]
+src = "Send BREAK to the device"
+tgt = "Enviar BREAK ao dispositivo"
+draft = "machine"
+
 [msg.69d6d1be1549c479]
 src = "Equal pane sizes"
 tgt = "Painéis com tamanhos iguais"

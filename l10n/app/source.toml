@@ -13924,6 +13924,11 @@ ctx = "form hint"
 src = " cancel   · only the reference is saved, never the secret"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.69d20006a7897204]
+kind = "plain"
+src = "Send BREAK to the device"
+files = ["apps/desktop/src/keybinds.rs"]
+
 [msg.69d6d1be1549c479]
 kind = "plain"
 src = "Equal pane sizes"
@@ -24944,11 +24949,6 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "{name} can't be read: {why}"
 files = ["apps/desktop/src/paste_upload.rs"]
-
-[msg.bdd1d99e65555fc7]
-kind = "plain"
-src = "Send BREAK (serial)"
-files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.bde3b10aac1daf07]
 kind = "plain"

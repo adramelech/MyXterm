@@ -761,6 +761,16 @@ impl ChannelWriter {
             .map_err(|e| Error::Channel(e.to_string()))
     }
 
+    /// Asks the server for a BREAK on the line behind this channel (RFC 4335): console servers pass it on to the
+    /// device. No answer is asked for, like OpenSSH's `~B`: a server that doesn't know the request ignores it.
+    pub async fn send_break(&self, length: std::time::Duration) -> Result<()> {
+        let ms = u32::try_from(length.as_millis()).unwrap_or(u32::MAX);
+        self.tx()?
+            .send_break(false, ms)
+            .await
+            .map_err(|e| Error::Channel(e.to_string()))
+    }
+
     /// Half-closes: no more input from us.
     pub async fn eof(&self) -> Result<()> {
         self.tx()?

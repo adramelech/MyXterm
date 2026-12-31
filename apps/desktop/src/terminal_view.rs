@@ -5980,13 +5980,13 @@ impl TerminalView {
         Ok(())
     }
 
-    /// Send BREAK: on a serial line it holds the line for the session's length, after any queued input; over Telnet it
-    /// is the protocol's BREAK key, which a console server passes on. Runs on the session's writer thread, so the UI
+    /// Send BREAK: on a serial line it holds the line for the session's length, after any queued input; over Telnet and
+    /// with the built-in SSH it is the protocol's own request, which a console server passes on. Runs on the session's writer thread, so the UI
     /// never waits for it.
     fn send_break(&mut self, _: &SendBreak, _window: &mut Window, cx: &mut Context<Self>) {
         let break_len = match &self.identity {
             Identity::Serial { break_len, .. } => Some(*break_len),
-            Identity::Telnet { .. } => None,
+            Identity::Telnet { .. } | Identity::Ssh(_) => None,
             _ => return,
         };
         if self.exited || self.locked_out(cx) {

@@ -1,3 +1,4 @@
+// Modified by the MyXterm project, 2026-12: the BREAK request (RFC 4335); see MYXTERM_PATCH.md.
 use log::error;
 use ssh_encoding::Encode;
 use tokio::sync::oneshot;
@@ -299,6 +300,28 @@ impl Session {
                 row_height.encode(&mut enc.write)?;
                 pix_width.encode(&mut enc.write)?;
                 pix_height.encode(&mut enc.write)?;
+            });
+        }
+        Ok(())
+    }
+
+    /// MyXterm: asks for a BREAK of `length` milliseconds on the far end's line (RFC 4335, section 3).
+    pub fn send_break(
+        &mut self,
+        channel: ChannelId,
+        want_reply: bool,
+        length: u32,
+    ) -> Result<(), crate::Error> {
+        if let Some(ref mut enc) = self.common.encrypted
+            && let Some(channel) = enc.channels.get(&channel)
+        {
+            push_packet!(enc.write, {
+                msg::CHANNEL_REQUEST.encode(&mut enc.write)?;
+
+                channel.recipient_channel.encode(&mut enc.write)?;
+                "break".encode(&mut enc.write)?;
+                (want_reply as u8).encode(&mut enc.write)?;
+                length.encode(&mut enc.write)?;
             });
         }
         Ok(())

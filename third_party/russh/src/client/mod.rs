@@ -1773,6 +1773,9 @@ impl Session {
                     pix_height,
                 },
             ) => self.window_change(id, col_width, row_height, pix_width, pix_height)?,
+            Msg::Channel(id, ChannelMsg::Break { want_reply, length }) => {
+                self.send_break(id, want_reply, length)?
+            }
             Msg::Channel(
                 id,
                 ChannelMsg::RequestX11 {
