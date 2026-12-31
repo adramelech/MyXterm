@@ -3072,6 +3072,11 @@ src = "Bundled, default"
 tgt = "内置，默认"
 draft = "machine"
 
+[msg.190b1d0e79fe7a2d]
+src = "It can't be saved: {why}."
+tgt = "无法保存：{why}。"
+draft = "machine"
+
 [msg.1912ed802165b933]
 ctx = "connect stage"
 src = "Signing in…"
@@ -4431,6 +4436,12 @@ draft = "machine"
 [msg.2375462252324ec9]
 src = "There are more than this list shows."
 tgt = "数量超出此列表所显示的。"
+draft = "machine"
+
+[msg.237abeb39c1eb80d]
+ctx = "changed detail"
+src = "Save"
+tgt = "保存"
 draft = "machine"
 
 [msg.237d3048304376c5]
@@ -7876,6 +7887,11 @@ draft = "machine"
 [msg.3f435f0da9abcc86]
 src = "Cancel run"
 tgt = "取消运行"
+draft = "machine"
+
+[msg.3f48c6468ad96de5]
+src = "Can't change the session: {why}."
+tgt = "无法更改会话：{why}。"
 draft = "machine"
 
 [msg.3f5419b32d299b04]
@@ -19637,6 +19653,11 @@ src = "Forwards"
 tgt = "转发"
 draft = "machine"
 
+[msg.9d0f7f6c164d8a27]
+src = "tab to the other button, then ↩ · esc goes back to the field"
+tgt = "按 Tab 切换到另一个按钮，再按 ↩ · Esc 返回输入框"
+draft = "machine"
+
 [msg.9d17cee424d742dd]
 src = "The backups can't be listed: {e}."
 tgt = "无法列出备份：{e}。"
@@ -20451,6 +20472,12 @@ draft = "machine"
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "将输入的文件复制到“下载”文件夹"
+draft = "machine"
+
+[msg.a3d24ff5e136770a]
+ctx = "changed detail"
+src = "Discard"
+tgt = "丢弃"
 draft = "machine"
 
 [msg.a3d9e27a08bcbeba]
@@ -24755,6 +24782,11 @@ src_other = "{n} files aren't on this computer yet; the cloud app still has to b
 tgt_other = "有 {n} 个文件尚未到达此计算机；云应用还需将其下载。"
 draft = "machine"
 
+[msg.c4b00ccc2e8174a3]
+src = "Discard changes or save?"
+tgt = "丢弃更改还是保存？"
+draft = "machine"
+
 [msg.c4c9ceadb109cc0f]
 src = "Couldn't save preferences: {e}"
 tgt = "无法保存首选项：{e}"
@@ -25805,6 +25837,11 @@ draft = "machine"
 [msg.cc66db31f046f910]
 src = "Open in"
 tgt = "打开方式"
+draft = "machine"
+
+[msg.cc7fd9caa90ae458]
+src = "{field} of {name}: {old} → {new}"
+tgt = "{name} 的{field}：{old} → {new}"
 draft = "machine"
 
 [msg.cc827a4f560f66b7]
@@ -32534,6 +32571,11 @@ draft = "machine"
 [msg.ff557a01ced7866f]
 src = "Presets"
 tgt = "预设"
+draft = "machine"
+
+[msg.ff5f182d2ab9a54a]
+src = "Changed the details of {name}."
+tgt = "已更改 {name} 的详细信息。"
 draft = "machine"
 
 [msg.ff684617be458fb1]

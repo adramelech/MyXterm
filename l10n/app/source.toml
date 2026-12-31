@@ -3063,6 +3063,11 @@ kind = "plain"
 src = "Bundled, default"
 files = ["apps/desktop/src/term_fonts.rs"]
 
+[msg.190b1d0e79fe7a2d]
+kind = "plain"
+src = "It can't be saved: {why}."
+files = ["apps/desktop/src/session_details.rs"]
+
 [msg.1912ed802165b933]
 kind = "plain"
 ctx = "connect stage"
@@ -4425,6 +4430,12 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "There are more than this list shows."
 files = ["apps/desktop/src/kube_view.rs", "apps/desktop/src/tailnet_view.rs", "apps/desktop/src/virt_view.rs"]
+
+[msg.237abeb39c1eb80d]
+kind = "button"
+ctx = "changed detail"
+src = "Save"
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.237d3048304376c5]
 kind = "plain"
@@ -6963,7 +6974,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 ctx = "session field value"
 src = "none"
-files = ["apps/desktop/src/sync_page.rs"]
+files = ["apps/desktop/src/session_details.rs", "apps/desktop/src/sync_page.rs"]
 
 [msg.382157fef763c049]
 kind = "plain"
@@ -7871,6 +7882,11 @@ files = ["apps/desktop/src/ssh_tab.rs"]
 kind = "button"
 src = "Cancel run"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.3f48c6468ad96de5]
+kind = "plain"
+src = "Can't change the session: {why}."
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.3f5419b32d299b04]
 kind = "button"
@@ -19639,6 +19655,11 @@ kind = "plain"
 src = "Forwards"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.9d0f7f6c164d8a27]
+kind = "plain"
+src = "tab to the other button, then ↩ · esc goes back to the field"
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.9d17cee424d742dd]
 kind = "plain"
 src = "The backups can't be listed: {e}."
@@ -20454,6 +20475,12 @@ files = ["apps/desktop/src/removed_page.rs"]
 kind = "plain"
 src = "Copies the typed file into your Downloads folder"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.a3d24ff5e136770a]
+kind = "button"
+ctx = "changed detail"
+src = "Discard"
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.a3d9e27a08bcbeba]
 kind = "plain"
@@ -24758,6 +24785,11 @@ src_one = "{n} file isn't on this computer yet; the cloud app still has to bring
 src_other = "{n} files aren't on this computer yet; the cloud app still has to bring them."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.c4b00ccc2e8174a3]
+kind = "plain"
+src = "Discard changes or save?"
+files = ["apps/desktop/src/session_details.rs"]
+
 [msg.c4c9ceadb109cc0f]
 kind = "plain"
 src = "Couldn't save preferences: {e}"
@@ -25809,6 +25841,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Open in"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.cc7fd9caa90ae458]
+kind = "plain"
+src = "{field} of {name}: {old} → {new}"
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.cc827a4f560f66b7]
 kind = "safety"
@@ -32540,6 +32577,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Presets"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.ff5f182d2ab9a54a]
+kind = "plain"
+src = "Changed the details of {name}."
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.ff684617be458fb1]
 kind = "plain"
