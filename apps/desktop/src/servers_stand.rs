@@ -569,14 +569,12 @@ pub(crate) fn client_text(ip: std::net::IpAddr) -> String {
             "through {server}: {address}",
             server = server,
             address = address
-        )
-        .into(),
+        ),
         None => tr!(
             safety,
             "through {server}: address not known",
             server = server
-        )
-        .into(),
+        ),
     }
 }
 

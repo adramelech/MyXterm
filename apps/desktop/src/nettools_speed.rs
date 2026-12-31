@@ -45,6 +45,9 @@ enum Copied {
     Json,
 }
 
+/// Its text, whether it is chosen, and what a click on it (by its number) does.
+type Choice = (String, bool, fn(&mut SpeedView, usize));
+
 impl SpeedView {
     pub fn new(cx: &mut Context<Self>) -> SpeedView {
         let usual = speed::PORT.to_string();
@@ -163,7 +166,7 @@ impl SpeedView {
     fn choices(
         &self,
         id: &'static str,
-        all: Vec<(String, bool, fn(&mut Self, usize))>,
+        all: Vec<Choice>,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
         let mut row = div().flex().flex_wrap().gap_2();

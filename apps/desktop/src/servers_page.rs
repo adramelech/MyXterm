@@ -185,35 +185,35 @@ impl ServersView {
         self.telnet.read(cx).stand().stop();
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn syslog_for_test(&mut self, cx: &mut Context<Self>) {
         self.page = Page::Syslog;
         self.syslog.update(cx, |v, cx| v.show_for_test(cx));
         cx.notify();
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn ssh_for_test(&mut self, cx: &mut Context<Self>) {
         self.page = Page::Ssh;
         self.ssh.update(cx, |v, cx| v.show_for_test(true, cx));
         cx.notify();
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn shell_over_ssh_for_test(&mut self, cx: &mut Context<Self>) {
         self.ssh_for_test(cx);
         self.ssh.update(cx, |v, _| v.shell_for_test());
         assert_eq!(self.serving(cx).expect("it listens").shell, Some(1));
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn telnet_for_test(&mut self, cx: &mut Context<Self>) {
         self.page = Page::Telnet;
         self.telnet.update(cx, |v, cx| v.show_for_test(cx));
         cx.notify();
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn none_for_test(&mut self, cx: &mut Context<Self>) {
         let end = || myxterm_net_servers::Event::Ended(myxterm_net_servers::End::Stopped);
         self.files.update(cx, |v, cx| v.handle(end(), cx));

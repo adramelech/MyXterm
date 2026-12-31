@@ -362,7 +362,7 @@ impl SshView {
         Ok((self.stand.common(cx)?, wanted))
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn shell_for_test(&mut self) {
         self.shell = true;
     }
