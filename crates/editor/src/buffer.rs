@@ -62,6 +62,8 @@ pub enum Cannot {
     File,
     /// So would a line.
     Line,
+    /// It has a zero byte: the file would be taken for no text afterwards, here too.
+    Zero,
     /// The file's encoding doesn't have this character. So everything in here can always be written.
     Encoding(char),
 }
@@ -142,6 +144,7 @@ pub struct Buffer {
     size: usize,
     pub sel: Sel,
     undo: Vec<Step>,
+    /// Of all steps, also those that were taken back.
     undo_bytes: usize,
     redo: Vec<Step>,
     next: u64,
@@ -264,6 +267,13 @@ impl Buffer {
     pub fn bytes(&self) -> Vec<u8> {
         let mut out = Vec::with_capacity(self.size + 4);
         out.extend_from_slice(encoding::mark(self.encoding));
+        if matches!(self.encoding, Encoding::Utf8 | Encoding::Utf8Mark) {
+            for l in &self.lines {
+                out.extend_from_slice(l.text.as_bytes());
+                out.extend_from_slice(l.end.text().as_bytes());
+            }
+            return out;
+        }
         for l in &self.lines {
             for part in [l.text.as_str(), l.end.text()] {
                 // Whatever is put in was checked: see `room`.
@@ -286,6 +296,21 @@ impl Buffer {
     /// The file has none of the texts of here.
     pub fn unsaved(&mut self) {
         self.saved = None;
+    }
+
+    /// The first byte that is no UTF-8, counted from 1 as `cmp` does, and its line.
+    pub fn wrong_byte(&self) -> Option<(usize, usize)> {
+        if self.encoding != Encoding::Utf8Broken {
+            return None;
+        }
+        let mut before = 0;
+        for (n, l) in self.lines.iter().enumerate() {
+            if let Some(at) = l.text.find(|c| encoding::raw_byte(c).is_some()) {
+                return Some((before + at + 1, n + 1));
+            }
+            before += l.text.len() + l.end.text().len();
+        }
+        None
     }
 
     /// Whether new lines end in CR LF.
@@ -378,6 +403,9 @@ impl Buffer {
 
     /// Whether `new` fits in place of `from..to`.
     fn room(&self, from: Pos, to: Pos, removed: usize, new: &str) -> Result<(), Cannot> {
+        if new.contains('\0') {
+            return Err(Cannot::Zero);
+        }
         if let Err(what) = encoding::encode(new, self.encoding, &mut Vec::new()) {
             return Err(Cannot::Encoding(what));
         }
@@ -408,7 +436,9 @@ impl Buffer {
         self.size = self.size - gone + new.len();
         self.sel = Sel::at(after);
         self.want = None;
-        self.redo.clear();
+        for s in self.redo.drain(..) {
+            self.undo_bytes -= size_of(&s.change.removed) + size_of(&s.change.inserted);
+        }
         let id = self.next;
         self.next += 1;
         self.undo_bytes += gone + new.len();
@@ -1070,6 +1100,10 @@ mod tests {
                 }
                 let now = text(&b);
                 assert_eq!(b.size, now.len(), "round {round}");
+                let all: usize = (b.undo.iter().chain(&b.redo))
+                    .map(|s| size_of(&s.change.removed) + size_of(&s.change.inserted))
+                    .sum();
+                assert_eq!(b.undo_bytes, all, "round {round}");
                 assert_eq!(b.sel.head, b.fit(b.sel.head));
                 assert_eq!(b.sel.anchor, b.fit(b.sel.anchor));
                 assert_eq!(known.entry(b.state()).or_insert(now.clone()), &now);
@@ -1078,5 +1112,25 @@ mod tests {
             assert_eq!(text(&b), start, "round {round}");
             assert!(!b.dirty());
         }
+    }
+
+    #[test]
+    fn a_zero_byte_is_not_put_in() {
+        let mut b = open("a\n");
+        assert_eq!(b.insert("x\0y"), Err(Cannot::Zero));
+        assert_eq!(text(&b), "a\n");
+    }
+
+    #[test]
+    fn the_first_wrong_byte_is_named_and_all_go_back() {
+        let data = b"\xd0\x9f\xd1\x80\xd0\xb8\n\xd0\xb2 \xff\xfe\n";
+        let mut b = Buffer::open(data).expect("a text");
+        assert_eq!(
+            (b.encoding(), b.wrong_byte()),
+            (Encoding::Utf8Broken, Some((11, 2)))
+        );
+        assert_eq!(b.bytes(), data);
+        b.type_text("ж").expect("room");
+        assert_eq!(b.bytes(), [&b"\xd0\xb6"[..], data].concat());
     }
 }

@@ -149,7 +149,7 @@ impl Part {
 /// The bytes of a character at the end that isn't whole.
 fn cut_character(data: &[u8], as_: Encoding) -> usize {
     match as_ {
-        Encoding::Utf8 | Encoding::Utf8Mark => {
+        Encoding::Utf8 | Encoding::Utf8Mark | Encoding::Utf8Broken => {
             let tail = &data[data.len().saturating_sub(4)..];
             (1..=tail.len())
                 .find(|n| tail[tail.len() - n] & 0xc0 != 0x80)
@@ -273,7 +273,7 @@ mod tests {
         let mut first = "\u{17e}".repeat(1000).into_bytes();
         first.pop();
         assert_eq!(encoding_of(&first, false), Ok(Encoding::Utf8));
-        assert_eq!(encoding_of(&first, true), Ok(Encoding::western()));
+        assert_eq!(encoding_of(&first, true), Ok(Encoding::Utf8Broken));
         assert_eq!(encoding_of(b"\xff\xfea\0b", false), Ok(Encoding::Utf16Le));
         assert_eq!(encoding_of(b"a\0b", false), Err(Refused::NotText));
         assert_eq!(encoding_of(b"\xff\xfe", false), Ok(Encoding::Utf16Le));

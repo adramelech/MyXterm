@@ -1,5 +1,6 @@
 //! A line as it is drawn: tabs as spaces up to the next stop, control and hidden characters as signs.
 
+use crate::encoding::raw_byte;
 use std::ops::Range;
 use unicode_width::UnicodeWidthChar;
 
@@ -22,7 +23,9 @@ pub struct Shown {
 
 /// Direction and invisible characters that make a text look like another one.
 fn is_hidden(c: char) -> bool {
-    matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}' | '\u{61c}' | '\u{ad}')
+    matches!(c, '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}' | '\u{61c}' | '\u{ad}'
+        | '\u{180e}' | '\u{115f}' | '\u{1160}' | '\u{3164}' | '\u{ffa0}' | '\u{fff9}'..='\u{fffb}' | '\u{e0000}'..='\u{e007f}')
+        || raw_byte(c).is_some()
 }
 
 impl Shown {
@@ -56,7 +59,10 @@ impl Shown {
                     column += 1;
                 }
                 c if c.is_control() || is_hidden(c) => {
-                    let code = format!("<U+{:04X}>", u32::from(c));
+                    let code = match raw_byte(c) {
+                        Some(b) => format!("<{b:02X}>"),
+                        None => format!("<U+{:04X}>", u32::from(c)),
+                    };
                     s.text.push_str(&code);
                     column += code.len();
                 }
@@ -118,5 +124,10 @@ mod tests {
         assert_eq!((plain.from_line(8), plain.to_line(8)), (8, 8));
         // Stops count cells, not bytes: a wide character has two.
         assert_eq!(Shown::of("漢\tx").text, "漢      x");
+        // A byte that is no character, and one that nobody would see.
+        assert_eq!(
+            Shown::of("a\u{f7ff}\u{e0041}\u{2028}").text,
+            "a<FF><U+E0041><U+2028>"
+        );
     }
 }

@@ -7,6 +7,8 @@ pub enum Encoding {
     Utf8,
     /// With the mark in front that some Windows programs write.
     Utf8Mark,
+    /// With bytes in it that aren't: each is a character of its own here (see `NONE`) and goes back as it was.
+    Utf8Broken,
     Utf16Le,
     Utf16Be,
     /// One of the older ones. Windows-1252 unless somebody chose: every byte has its own character there.
@@ -48,7 +50,7 @@ impl Encoding {
     /// Its name, the same in every language.
     pub fn name(self) -> &'static str {
         match self {
-            Encoding::Utf8 => "UTF-8",
+            Encoding::Utf8 | Encoding::Utf8Broken => "UTF-8",
             Encoding::Utf8Mark => "UTF-8 BOM",
             Encoding::Utf16Le | Encoding::Utf16Be => "UTF-16",
             Encoding::Old(e) => e.name(),
@@ -59,6 +61,44 @@ impl Encoding {
 /// A byte that a one-byte encoding has no character for is this and its number (a private character, as in the WHATWG's
 /// x-user-defined), so that it goes back as it was.
 const NONE: u32 = 0xf700;
+
+/// The byte that `c` stands for, if it is one of those.
+pub(crate) fn raw_byte(c: char) -> Option<u8> {
+    u32::from(c)
+        .checked_sub(NONE)
+        .and_then(|b| u8::try_from(b).ok())
+        .filter(|b| *b >= 0x80)
+}
+
+/// `data` as UTF-8 with every wrong byte as a character of its own. So are the three bytes of a real character that means
+/// such a byte here. Also how many longer characters and how many wrong bytes there are.
+fn from_broken(data: &[u8]) -> (String, usize, usize) {
+    let raw = |b: &u8| char::from_u32(NONE + u32::from(*b)).unwrap_or('\u{fffd}');
+    let mut text = String::with_capacity(data.len() + 64);
+    let (mut long, mut wrong) = (0, 0);
+    for piece in data.utf8_chunks() {
+        for c in piece.valid().chars() {
+            if raw_byte(c).is_some() {
+                text.extend(c.encode_utf8(&mut [0; 4]).as_bytes().iter().map(raw));
+                continue;
+            }
+            long += usize::from(!c.is_ascii());
+            text.push(c);
+        }
+        wrong += piece.invalid().len();
+        text.extend(piece.invalid().iter().map(raw));
+    }
+    (text, long, wrong)
+}
+
+fn to_broken(text: &str, out: &mut Vec<u8>) {
+    for c in text.chars() {
+        match raw_byte(c) {
+            Some(b) => out.push(b),
+            None => out.extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes()),
+        }
+    }
+}
 
 fn from_old(e: &'static encoding_rs::Encoding, data: &[u8]) -> Result<String, Refused> {
     if !e.is_single_byte() {
@@ -139,11 +179,15 @@ pub(crate) fn decode(data: &[u8]) -> Result<(String, Encoding), Refused> {
     };
     let (text, encoding) = match std::str::from_utf8(rest) {
         Ok(t) => (t.to_owned(), plain),
-        // The mark, if there is one, is three characters then, and goes back as three bytes.
-        Err(_) => (
-            from_old(encoding_rs::WINDOWS_1252, data)?,
-            Encoding::western(),
-        ),
+        Err(_) => match from_broken(data) {
+            // More real characters than wrong bytes: they are UTF-8 by no chance.
+            (text, long, wrong) if long > wrong => (text, Encoding::Utf8Broken),
+            // The mark, if there is one, is three characters then, and goes back as three bytes.
+            _ => (
+                from_old(encoding_rs::WINDOWS_1252, data)?,
+                Encoding::western(),
+            ),
+        },
     };
     // Compressed or encrypted data rarely has no zero byte, but it is full of these.
     if is_noise(&text) {
@@ -168,6 +212,8 @@ pub(crate) fn decode_as(data: &[u8], as_: Encoding) -> Result<String, Refused> {
         Encoding::Utf8 | Encoding::Utf8Mark => {
             (std::str::from_utf8(rest).map(str::to_owned)).map_err(|_| Refused::NotInEncoding)
         }
+        Encoding::Utf8Broken if rest.contains(&0) => Err(Refused::NotText),
+        Encoding::Utf8Broken => Ok(from_broken(rest).0),
         Encoding::Utf16Le => utf16(rest, u16::from_le_bytes),
         Encoding::Utf16Be => utf16(rest, u16::from_be_bytes),
         Encoding::Old(e) => from_old(e, rest),
@@ -183,7 +229,9 @@ pub(crate) fn decode_part(data: &[u8], as_: Encoding) -> String {
             .collect()
     };
     match as_ {
-        Encoding::Utf8 | Encoding::Utf8Mark => String::from_utf8_lossy(data).into_owned(),
+        Encoding::Utf8 | Encoding::Utf8Mark | Encoding::Utf8Broken => {
+            String::from_utf8_lossy(data).into_owned()
+        }
         Encoding::Utf16Le => wide(u16::from_le_bytes),
         Encoding::Utf16Be => wide(u16::from_be_bytes),
         Encoding::Old(e) => e.decode_without_bom_handling(data).0.into_owned(),
@@ -194,6 +242,7 @@ pub(crate) fn decode_part(data: &[u8], as_: Encoding) -> String {
 pub(crate) fn encode(text: &str, as_: Encoding, out: &mut Vec<u8>) -> Result<(), char> {
     match as_ {
         Encoding::Utf8 | Encoding::Utf8Mark => out.extend_from_slice(text.as_bytes()),
+        Encoding::Utf8Broken => to_broken(text, out),
         Encoding::Utf16Le => out.extend(text.encode_utf16().flat_map(u16::to_le_bytes)),
         Encoding::Utf16Be => out.extend(text.encode_utf16().flat_map(u16::to_be_bytes)),
         Encoding::Old(e) => return to_old(e, text, out),
@@ -206,7 +255,7 @@ pub(crate) fn mark(as_: Encoding) -> &'static [u8] {
         Encoding::Utf8Mark => b"\xef\xbb\xbf",
         Encoding::Utf16Le => b"\xff\xfe",
         Encoding::Utf16Be => b"\xfe\xff",
-        Encoding::Utf8 | Encoding::Old(_) => b"",
+        Encoding::Utf8 | Encoding::Utf8Broken | Encoding::Old(_) => b"",
     }
 }
 
@@ -229,6 +278,32 @@ mod tests {
                 encode(&c.to_string(), Encoding::Old(e), &mut Vec::new()).expect("there");
             }
         }
+    }
+
+    /// Two characters and one byte that is none: still UTF-8, and all of it goes back. So does a private character that means
+    /// a byte here.
+    #[test]
+    fn a_wrong_byte_in_utf8_stays_what_it_is() {
+        let data = b"\xef\xbb\xbf# \xd0\x9f\xd1\x80\xff\xef\x9f\xbf\xe2\x82\n";
+        let (text, e) = decode(data).expect("a text");
+        assert_eq!(e, Encoding::western(), "as many wrong ones as right ones");
+        assert_eq!(text.chars().count(), data.len());
+        let data = [&data[..], "привет".as_bytes()].concat();
+        let (text, e) = decode(&data).expect("a text");
+        assert_eq!(e, Encoding::Utf8Broken);
+        assert!(text.contains("Пр\u{f7ff}\u{f7ef}\u{f79f}\u{f7bf}\u{f7e2}\u{f782}\n"));
+        let mut back = Vec::new();
+        encode(&text, e, &mut back).expect("all there");
+        assert_eq!(back, data);
+        // A Western text: hardly two of its letters look like one of UTF-8.
+        assert_eq!(
+            decode(b"caf\xe9 \xc3\xa9t\xe9").expect("a text").1,
+            Encoding::western()
+        );
+        assert_eq!(
+            decode_as(b"a\xff", Encoding::Utf8Broken).as_deref(),
+            Ok("a\u{f7ff}")
+        );
     }
 
     #[test]

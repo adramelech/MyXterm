@@ -1876,6 +1876,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "editor-text"
+version = "0.1.0"
+dependencies = [
+ "myxterm-editor",
+]
+
+[[package]]
 name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4156,6 +4163,7 @@ dependencies = [
  "gpui_apple",
  "gpui_macos",
  "gpui_platform",
+ "gpui_windows",
  "image",
  "jiff",
  "myxterm-agent-pipe",
@@ -4615,6 +4623,7 @@ dependencies = [
 name = "myxterm-replace-file"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "tempfile",
  "windows-sys 0.61.2",
 ]

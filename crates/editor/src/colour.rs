@@ -1398,15 +1398,20 @@ impl Changed {
     }
 }
 
-/// So many lines behind a change are gone through at once; what is further away when it is shown.
-const AT_ONCE: usize = 2_000;
+/// So many bytes behind a change are gone through at once: well under a millisecond.
+const AT_ONCE: usize = 32 << 10;
 
 /// The colours of a text.
 #[derive(Debug, Clone)]
 pub struct Colours {
     language: Language,
-    /// What each line starts in, as far as it is known. Never empty.
+    /// What each line starts in, and what the last one ends in.
     starts: Vec<State>,
+    /// So many of them are right; the others are from before a change.
+    sure: usize,
+    /// Those from here on follow from each other, up to `to`: once one is right, all are.
+    from: usize,
+    to: usize,
 }
 
 impl Colours {
@@ -1417,49 +1422,70 @@ impl Colours {
             let next = line(language, text, starts.last().unwrap_or(&State::Plain)).1;
             starts.push(next);
         }
-        Colours { language, starts }
+        let n = starts.len();
+        Colours {
+            language,
+            starts,
+            sure: n,
+            from: 0,
+            to: n,
+        }
     }
 
     pub fn language(&self) -> Language {
         self.language
     }
 
-    /// After a change; `get` gives a line of the text as it is now.
-    pub fn changed<'a>(&mut self, c: Changed, get: impl Fn(usize) -> &'a str, lines: usize) {
-        if c.from + 1 > self.starts.len() {
-            return;
-        }
-        // What the lines behind the change started in.
-        let behind = match self.starts.len() > c.old {
-            true => self.starts.split_off(c.old),
-            false => Vec::new(),
-        };
-        self.starts.truncate(c.from + 1);
-        let mut behind = behind.into_iter();
-        let mut old = behind.next();
-        for i in c.from..lines.min(c.new + AT_ONCE) {
-            // From here on it is as it was.
-            if i >= c.new {
-                if old.is_some() && old == self.starts.last().cloned() {
-                    self.starts.extend(behind);
-                    return;
-                }
-                old = behind.next();
-            }
-            let state = self.starts.last().unwrap_or(&State::Plain);
-            let next = line(self.language, get(i), state).1;
-            self.starts.push(next);
-        }
+    /// After a change; `get` gives a line of the text as it is now. `false`: more lines may have other colours now, see
+    /// [`Colours::go_on`].
+    pub fn changed<'a>(&mut self, c: Changed, get: impl Fn(usize) -> &'a str) -> bool {
+        self.changed_by(c, AT_ONCE, get)
     }
 
-    /// The pieces of line `i` that have a colour, in order.
-    pub fn of<'a>(&mut self, i: usize, get: impl Fn(usize) -> &'a str) -> Vec<Span> {
-        while self.starts.len() <= i {
-            let at = self.starts.len() - 1;
-            let next = line(self.language, get(at), &self.starts[at]).1;
-            self.starts.push(next);
+    fn changed_by<'a>(&mut self, c: Changed, bytes: usize, get: impl Fn(usize) -> &'a str) -> bool {
+        let moved = |i: usize| i + c.new - c.old;
+        if c.old < self.sure {
+            (self.from, self.to) = (c.new, moved(self.sure));
+        } else if c.old < self.to {
+            (self.from, self.to) = (moved(self.from.max(c.old)), moved(self.to));
+        } else if c.from < self.to {
+            self.to = c.from + 1;
         }
-        line(self.language, get(i), &self.starts[i]).0
+        self.sure = self.sure.min(c.from + 1);
+        let guess = self.starts[c.from].clone();
+        let new = std::iter::repeat_n(guess, c.new - c.from - 1);
+        self.starts.splice(c.from + 1..c.old, new);
+        self.go_on(bytes, get)
+    }
+
+    /// Goes through so many more bytes. `true`: all is right again.
+    pub fn go_on<'a>(&mut self, bytes: usize, get: impl Fn(usize) -> &'a str) -> bool {
+        let mut done = 0;
+        while self.sure < self.starts.len() {
+            if done >= bytes {
+                return false;
+            }
+            let i = self.sure;
+            let text = get(i - 1);
+            // An empty line is work, too.
+            done += text.len() + 16;
+            let next = line(self.language, text, &self.starts[i - 1]).1;
+            if (self.from..self.to).contains(&i) && next == self.starts[i] {
+                self.sure = self.to;
+                continue;
+            }
+            self.starts[i] = next;
+            self.sure += 1;
+        }
+        true
+    }
+
+    /// The pieces of line `i` that have a colour, in order. Until all is right again they may be those from before.
+    pub fn of(&self, i: usize, text: &str) -> Vec<Span> {
+        match self.starts.get(i) {
+            Some(start) => line(self.language, text, start).0,
+            None => Vec::new(),
+        }
     }
 }
 
@@ -1471,10 +1497,10 @@ mod tests {
     /// The pieces of every line, as text.
     fn inks(language: Language, text: &str) -> Vec<Vec<(String, Ink)>> {
         let lines: Vec<&str> = text.split('\n').collect();
-        let mut c = Colours::new(language, lines.iter().copied());
+        let c = Colours::new(language, lines.iter().copied());
         (0..lines.len())
             .map(|i| {
-                (c.of(i, |l| lines[l]).into_iter())
+                (c.of(i, lines[i]).into_iter())
                     .map(|s| (lines[i][s.at].to_owned(), s.ink))
                     .collect()
             })
@@ -1713,10 +1739,10 @@ mod tests {
         for language in ALL {
             for _ in 0..300 {
                 let lines: Vec<String> = (0..6).map(|_| random(&mut seed)).collect();
-                let mut c = Colours::new(language, lines.iter().map(String::as_str));
+                let c = Colours::new(language, lines.iter().map(String::as_str));
                 for (i, text) in lines.iter().enumerate() {
                     let mut last = 0;
-                    for s in c.of(i, |l| &lines[l]) {
+                    for s in c.of(i, text) {
                         assert!(
                             s.at.start >= last && s.at.end > s.at.start,
                             "{language:?} {lines:?}"
@@ -1752,17 +1778,16 @@ mod tests {
                     lines.splice(from..old, new);
                     all = Some(all.map_or(one, |a| a.then(one)));
                 }
-                c.changed(all.expect("one at least"), |l| &lines[l], lines.len());
-                let fresh = Colours::new(language, lines.iter().map(String::as_str));
-                let mut again = fresh.clone();
-                for i in 0..lines.len() {
-                    assert_eq!(
-                        c.of(i, |l| &lines[l]),
-                        again.of(i, |l| &lines[l]),
-                        "{language:?} {i} {lines:?}"
-                    );
+                let all = all.expect("one at least");
+                let done = c.changed_by(all, rng(&mut seed) % 60, |l| &lines[l]);
+                assert_eq!(c.starts.len(), lines.len() + 1);
+                // Not always gone through to the end before the next change.
+                if !done && !rng(&mut seed).is_multiple_of(3) {
+                    continue;
                 }
-                assert!(c.starts.len() <= lines.len() + 1);
+                assert!(c.go_on(usize::MAX, |l| &lines[l]));
+                let again = Colours::new(language, lines.iter().map(String::as_str));
+                assert_eq!(c.starts, again.starts, "{language:?} {lines:?}");
             }
         }
     }
