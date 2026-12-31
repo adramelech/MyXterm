@@ -36,6 +36,7 @@ impl TerminalView {
             cx.notify();
         }
         self.options = options;
+        self.apply_device(cx);
     }
 
     pub(super) fn bell_notice(&mut self, cx: &mut Context<Self>) {

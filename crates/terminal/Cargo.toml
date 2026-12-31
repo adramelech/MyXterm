@@ -18,6 +18,8 @@ memchr = "2"
 unicode-width = "0.2"
 # Pinned (design review OSC8_OSC133_R1 S10): the PTY tap parses inside alacritty 0.26's pty_read (lease-only during read).
 alacritty_terminal = "=0.26.0"
+# Charsets other than UTF-8 (TERM-016; already in the graph through myxterm-sessions and the editor).
+encoding_rs = "0.8"
 # Issue #360: whether the local shell this session started runs elevated (the ADMIN class). Its own crate: the only
 # unsafe is that token read.
 myxterm-elevation = { path = "../elevation" }

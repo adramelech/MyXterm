@@ -92,6 +92,12 @@ fn has_term_type(k: Kind) -> bool {
     }
 }
 
+/// Session types with a device or a server at the other end that may not speak UTF-8 or xterm's keys (TERM-016). Mosh
+/// is UTF-8 only, and so are the programs of this computer.
+fn has_device_text(k: Kind) -> bool {
+    matches!(k, Kind::Ssh | Kind::Telnet | Kind::Serial)
+}
+
 /// Session types with a terminal: they can log, and have the Terminal page.
 fn has_terminal_page(k: Kind) -> bool {
     matches!(
@@ -340,6 +346,9 @@ enum Check {
     X11Own,
     X11Full,
     LinesOff,
+    /// Terminal page: what Backspace and Delete send (TERM-016).
+    BackspaceCtrlH,
+    DeleteDel,
     Engine,
     Favorite,
     LegacyKex,
@@ -387,6 +396,8 @@ impl Check {
             Check::X11Own => "o-x11-own",
             Check::X11Full => "o-x11-full",
             Check::LinesOff => "o-lines-off",
+            Check::BackspaceCtrlH => "o-backspace",
+            Check::DeleteDel => "o-delete",
             Check::Engine => "o-engine",
             Check::Favorite => "o-fav",
             Check::LegacyKex => "o-legacy-kex",
@@ -438,6 +449,8 @@ enum Button {
     PickLogFolder,
     /// Terminal page: the session's own background image.
     PickPicture,
+    /// Terminal page: the list of character sets.
+    Charset,
     LogPutty,
     /// RDP: "Add folder…", and "Remove" of a shared folder by its place in the list (PROTO-107).
     ShareAdd,
@@ -849,6 +862,10 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                     o.push(F::TermOther.into());
                 }
             }
+            if has_device_text(s.kind) {
+                o.push(B::Charset.into());
+                o.extend([C::BackspaceCtrlH, C::DeleteDel].map(Stop::Check));
+            }
             o.push(G::Tint.into());
             if s.tint_own {
                 o.push(F::TintColour.into());
@@ -1239,6 +1256,10 @@ pub struct SessionEditor {
     paste_block: Entity<TextInput>,
     paste_pause: Entity<TextInput>,
     paste_wait: PasteWait,
+    /// TERM-016: the character set's stored name (one this version doesn't know is kept), Backspace and Delete.
+    charset: Option<String>,
+    backspace_ctrl_h: bool,
+    delete_del: bool,
     /// Bookmark page (issue #343): the icon id as stored (one this build doesn't draw is kept as it is).
     icon: Option<String>,
     /// The icon picker, while open.
@@ -2119,6 +2140,9 @@ impl SessionEditor {
             paste_block,
             paste_pause,
             paste_wait: e.terminal.paste_wait,
+            charset: e.terminal.charset.clone(),
+            backspace_ctrl_h: e.terminal.backspace_ctrl_h,
+            delete_del: e.terminal.delete_del,
             icon: icon_id,
             icon_picker: None,
             folder_list: None,
@@ -2400,6 +2424,7 @@ impl SessionEditor {
             tr!("Pause after each line (ms)"),
             tr!("Pause after them (ms)"),
         );
+        let device = has_device_text(self.kind);
         Ok(TerminalOptions {
             bell: self.bell,
             paste_line_ms: number(line, &self.paste_line, PASTE_PAUSE_MAX)?,
@@ -2410,6 +2435,9 @@ impl SessionEditor {
             )?,
             paste_block_ms: number(pause, &self.paste_pause, PASTE_PAUSE_MAX)?,
             paste_wait: self.paste_wait,
+            charset: self.charset.clone().filter(|_| device),
+            backspace_ctrl_h: self.backspace_ctrl_h && device,
+            delete_del: self.delete_del && device,
             picture: match self.picture_pick {
                 PicturePick::Settings => None,
                 PicturePick::Nothing => Some(Picture::default()),
@@ -4538,6 +4566,7 @@ impl SessionEditor {
                         })
                         .child(Self::hint_line(hint))
                 })
+                    .when(has_device_text(self.kind), |d| d.child(self.device_rows(cx)))
                     .child(Self::row(
                         tr!("Background tint"),
                         self.chip_row(
@@ -5541,6 +5570,125 @@ impl SessionEditor {
             }
             cx.notify();
         }
+    }
+
+    /// Terminal page: the other side's character set, and what Backspace and Delete send (TERM-016).
+    fn device_rows(&self, cx: &mut Context<Self>) -> gpui::Div {
+        use myxterm_terminal::charset::Charset;
+        let label = match self.charset.as_deref() {
+            None => Self::charset_label(Charset::default()),
+            Some(name) => match Charset::named(name) {
+                Some(c) => Self::charset_label(c),
+                None => tr!("{name}, unknown here: read as UTF-8", name = name),
+            },
+        };
+        let open = (self.login_list.as_ref()).filter(|(w, _)| *w == Button::Charset);
+        let list = self.drop_down(
+            Button::Charset,
+            "se-charset",
+            None,
+            label.into(),
+            open.map(|(_, list)| list),
+            Self::toggle_charsets,
+            cx,
+        );
+        let boxes = div()
+            .pl(px(162.0))
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(self.checkbox(
+                Check::BackspaceCtrlH,
+                self.backspace_ctrl_h,
+                tr!("Backspace sends Ctrl+H"),
+                None,
+                |t| t.backspace_ctrl_h = !t.backspace_ctrl_h,
+                cx,
+            ))
+            .child(self.checkbox(
+                Check::DeleteDel,
+                self.delete_del,
+                tr!("Delete sends DEL (127)"),
+                None,
+                |t| t.delete_del = !t.delete_del,
+                cx,
+            ));
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(Self::row(tr!("Character set"), div().w(px(280.0)).child(list), None))
+            .child(Self::hint_line(tr!(
+                "For devices that don't speak UTF-8. Letters it doesn't have aren't sent, and the terminal says so."
+            )))
+            .child(boxes)
+            .child(Self::hint_line(tr!(
+                "For devices that print ^? or ^H, or do nothing, when you delete a character."
+            )))
+    }
+
+    /// Opens the list of character sets under its button, or closes it.
+    fn charset_label(c: myxterm_terminal::charset::Charset) -> String {
+        use myxterm_terminal::charset::Region;
+        let letters = match c.region() {
+            Region::All => return c.label().into(),
+            Region::Us => tr!(ctx = "character set", "US"),
+            Region::Western => tr!(ctx = "character set", "Western Europe"),
+            Region::Central => tr!(ctx = "character set", "Central Europe"),
+            Region::Cyrillic => tr!(ctx = "character set", "Cyrillic"),
+            Region::Greek => tr!(ctx = "character set", "Greek"),
+            Region::Turkish => tr!(ctx = "character set", "Turkish"),
+            Region::Baltic => tr!(ctx = "character set", "Baltic"),
+            Region::Russian => tr!(ctx = "character set", "Russian"),
+            Region::Ukrainian => tr!(ctx = "character set", "Ukrainian"),
+            Region::ChineseSimplified => tr!(ctx = "character set", "Chinese, simplified"),
+            Region::ChineseTraditional => tr!(ctx = "character set", "Chinese, traditional"),
+            Region::Japanese => tr!(ctx = "character set", "Japanese"),
+            Region::Korean => tr!(ctx = "character set", "Korean"),
+        };
+        format!("{} ({letters})", c.label())
+    }
+
+    fn toggle_charsets(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use myxterm_terminal::charset::Charset;
+        if self.login_list.is_some() {
+            return self.close_logins(window, cx);
+        }
+        let items = Charset::all()
+            .map(|c| crate::list_picker::PickItem {
+                id: c.name().into(),
+                label: Self::charset_label(c).into(),
+                detail: None,
+                swatch: None,
+                font: None,
+                icon: None,
+                words: Some(c.name().into()),
+            })
+            .collect();
+        let now = self
+            .charset
+            .as_deref()
+            .map_or(Some(Charset::default()), Charset::named);
+        let now = now.map_or("", Charset::name);
+        let name = tr!("Character set");
+        let list =
+            cx.new(|cx| crate::list_picker::ListPicker::new(name, items, now.into(), true, cx));
+        let sub = cx.subscribe_in(
+            &list,
+            window,
+            |this, _, ev: &crate::list_picker::PickerEvent, window, cx| {
+                this.close_logins(window, cx);
+                if let crate::list_picker::PickerEvent::Picked(id) = ev {
+                    let set = Charset::named(id).filter(|c| !c.is_utf8());
+                    this.charset = set.map(|c| c.name().to_string());
+                    this.confirm = None;
+                    cx.notify();
+                }
+            },
+        );
+        window.focus(&list.read(cx).focus_handle(cx), cx);
+        self.login_list = Some((Button::Charset, (list, sub)));
+        cx.notify();
     }
 
     fn pick_login(
@@ -9086,6 +9234,8 @@ mod tests {
                 C::Monitor,
                 C::Blank,
                 C::LinesOff,
+                C::BackspaceCtrlH,
+                C::DeleteDel,
                 C::Anonymous,
             ]
             .map(Stop::Check),
@@ -9118,6 +9268,7 @@ mod tests {
                 B::ProxyCred,
                 B::PickLogFolder,
                 B::PickPicture,
+                B::Charset,
                 B::LogPutty,
                 B::ShareAdd,
                 B::ShareRemove(0),
@@ -9921,6 +10072,45 @@ mod env_custom_ui_tests {
         assert_eq!(saved(cx).bell, Some(BellMode::Sound));
         cx.simulate_keystrokes("home");
         assert!(saved(cx).is_default());
+    }
+
+    /// TERM-016: the character set from a list, and the keys that delete; a name from a newer version is kept.
+    #[gpui::test]
+    fn a_session_picks_its_character_set_and_erase_keys(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("sw1", "192.0.2.7", None, None);
+        e.terminal.charset = Some("utf-9".into());
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            let mut ed =
+                SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx);
+            ed.page = Page::Terminal;
+            ed
+        });
+        cx.simulate_resize(gpui::size(px(1200.0), px(900.0)));
+        let saved = |cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            cx.update(|_, cx| ed.read(cx).build(cx).expect("form").terminal)
+        };
+        assert_eq!(saved(cx).charset.as_deref(), Some("utf-9"));
+        focus(&ed, Stop::Button(Button::Charset), cx);
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        cx.simulate_input("437");
+        cx.simulate_keystrokes("enter");
+        assert_eq!(saved(cx).charset.as_deref(), Some("cp437"));
+        focus(&ed, Stop::Check(Check::BackspaceCtrlH), cx);
+        cx.simulate_keystrokes("space");
+        focus(&ed, Stop::Check(Check::DeleteDel), cx);
+        cx.simulate_keystrokes("space");
+        assert!(saved(cx).backspace_ctrl_h && saved(cx).delete_del);
+        cx.simulate_keystrokes("space");
+        focus(&ed, Stop::Check(Check::BackspaceCtrlH), cx);
+        cx.simulate_keystrokes("space");
+        focus(&ed, Stop::Button(Button::Charset), cx);
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        cx.simulate_input("utf-8");
+        cx.simulate_keystrokes("enter");
+        assert!(saved(cx).is_default(), "UTF-8 needs no word in the file");
     }
 
     /// APP-123: a session's own picture: as in Settings, none, or a file, with its size and strength.

@@ -11,6 +11,7 @@
 
 pub mod address;
 pub mod alerts;
+pub mod charset;
 pub mod copy_mode;
 pub mod end;
 pub mod export;
@@ -375,6 +376,7 @@ impl CaptureSource {
 #[cfg(unix)]
 struct PtyObserver {
     filter: filter::FilterReader,
+    charset: charset::CharsetReader,
     osc7: Osc7Watcher,
     tee: tee::TeeReader,
     feed: Option<PtyFeed>,
@@ -407,7 +409,7 @@ impl myxterm_pty_tap::Observer for PtyObserver {
         if self.dead {
             return Verdict::Taken;
         }
-        let rest = &bytes[..keep];
+        let rest = self.charset.read(&bytes[..keep]);
         // This runs on the session's own I/O thread: a panic here must end this session visibly, not kill the
         // thread and leave a tab that looks alive.
         let observed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -517,6 +519,11 @@ pub struct Session {
     account: Option<String>,
     /// Output filter mailbox (in-band transfers, XFER-101); `None` where output can't be filtered (Windows PTY).
     filter: Option<Arc<filter::FilterSlot>>,
+    /// The other side's character set (TERM-016); `None` where output can't be changed (Windows PTY).
+    charset: Option<Arc<charset::CharsetSlot>>,
+    /// Characters that weren't sent because that charset lacks them ([`Session::take_unsent`]).
+    unsent: Mutex<Option<char>>,
+    erase: Mutex<keys::EraseKeys>,
     gate: Arc<filter::WireGate>,
     /// The PTY tap's feeder (local PTYs on Unix), for flushing a synchronized update from the UI.
     feeder: Option<Arc<Mutex<Feeder>>>,
@@ -637,6 +644,8 @@ impl Session {
         #[cfg(unix)]
         let filter_slot = Arc::new(filter::FilterSlot::default());
         #[cfg(unix)]
+        let charset = Arc::new(charset::CharsetSlot::default());
+        #[cfg(unix)]
         let (feeder, links, times) = if own_pty_parser() {
             let links = Arc::new(LinkTable::new());
             let times = Arc::new(LineTimes::default());
@@ -657,6 +666,7 @@ impl Session {
             let watcher = Osc7Watcher::new(cwd.clone(), Arc::new(move || notify(Notice::Cwd)));
             let observer = PtyObserver {
                 filter: filter::FilterReader::new(filter_slot.clone()),
+                charset: charset::CharsetReader::new(charset.clone()),
                 osc7: watcher,
                 tee: tee::TeeReader::new(tee.clone()),
                 feed: feeder.clone().map(|feeder| PtyFeed {
@@ -675,9 +685,9 @@ impl Session {
         let pty = myxterm_pty_tap::SettlePty::new(pty);
         // Windows: the ConPTY reader can't be wrapped (see myxterm-pty-tap), so its output can't be observed yet.
         #[cfg(unix)]
-        let (tee, filter_slot) = (Some(tee), Some(filter_slot));
+        let (tee, filter_slot, charset) = (Some(tee), Some(filter_slot), Some(charset));
         #[cfg(not(unix))]
-        let (tee, filter_slot) = (None, None);
+        let (tee, filter_slot, charset) = (None, None, None);
         let event_loop = EventLoop::new(term.clone(), listener, pty, true, false)?;
         let sender = event_loop.channel();
         let _ = sender_cell.set(ReplySink::Pty(sender.clone()));
@@ -699,6 +709,9 @@ impl Session {
             token,
             account,
             filter: filter_slot,
+            charset,
+            unsent: Mutex::new(None),
+            erase: Default::default(),
             gate,
             feeder,
             links,
@@ -761,6 +774,7 @@ impl Session {
         let reader_tee = tee::TeeReader::new(tee.clone());
         let filter_slot = Arc::new(filter::FilterSlot::default());
         let reader_filter = filter::FilterReader::new(filter_slot.clone());
+        let charset = Arc::new(charset::CharsetSlot::default());
         let links = Arc::new(LinkTable::new());
         let times = Arc::new(LineTimes::default());
         let cwd = CwdSlot::new();
@@ -786,6 +800,7 @@ impl Session {
             rx,
             stream::OutputSide {
                 filter: reader_filter,
+                charset: charset::CharsetReader::new(charset.clone()),
                 tee: reader_tee,
                 osc7,
                 links: links.clone(),
@@ -809,6 +824,9 @@ impl Session {
             token: Token::NotRead,
             account: None,
             filter: Some(filter_slot),
+            charset: Some(charset),
+            unsent: Mutex::new(None),
+            erase: Default::default(),
             gate,
             feeder: None,
             links: Some(links),
@@ -842,12 +860,60 @@ impl Session {
         true
     }
 
-    /// Writes user input (keystrokes, paste) to the child or stream. Dropped while the input lock is set.
+    /// The other side's character set from now on (TERM-016): what it sends is read in it, and what is typed is sent
+    /// in it. `false` where that isn't possible (programs in a Windows console, which speak UTF-8).
+    pub fn set_charset(&self, charset: charset::Charset) -> bool {
+        match &self.charset {
+            Some(slot) => {
+                slot.set(charset);
+                true
+            }
+            None => charset.is_utf8(),
+        }
+    }
+
+    pub fn charset(&self) -> charset::Charset {
+        self.charset.as_ref().map(|c| c.get()).unwrap_or_default()
+    }
+
+    /// The character for which the last input was held back: the charset has no code for it. Once.
+    pub fn take_unsent(&self) -> Option<char> {
+        self.unsent.lock().unwrap_or_else(|e| e.into_inner()).take()
+    }
+
+    /// The first character of `text` that can't be sent in this charset: a paste asks before its first line goes out.
+    pub fn cannot_send(&self, text: &str) -> Option<char> {
+        self.charset().encode(text.as_bytes().into()).err()
+    }
+
+    /// What Backspace and Delete send from now on (TERM-016).
+    pub fn set_erase_keys(&self, keys: keys::EraseKeys) {
+        *self.erase.lock().unwrap_or_else(|e| e.into_inner()) = keys;
+    }
+
+    /// `bytes` as this device wants its keys, in the other side's charset; `None` when they can't be said in it, and then none of them go out.
+    fn coded(&self, bytes: Cow<'static, [u8]>) -> Option<Cow<'static, [u8]>> {
+        let keys = *self.erase.lock().unwrap_or_else(|e| e.into_inner());
+        let bytes = keys.sent(&bytes).map_or(bytes, Cow::Owned);
+        match self.charset().encode(bytes) {
+            Ok(bytes) => Some(bytes),
+            Err(c) => {
+                *self.unsent.lock().unwrap_or_else(|e| e.into_inner()) = Some(c);
+                None
+            }
+        }
+    }
+
+    /// Writes user input (keystrokes, paste) to the child or stream. Dropped while the input lock is set, and when it
+    /// has a character the other side's charset lacks ([`Session::take_unsent`]).
     pub fn write(&self, bytes: impl Into<Cow<'static, [u8]>>) {
         let bytes = bytes.into();
         if !self.admits(&bytes) {
             return;
         }
+        let Some(bytes) = self.coded(bytes) else {
+            return;
+        };
         match &self.io {
             Io::Pty { sender, .. } => {
                 let _ = sender.send(Msg::Input(bytes));
@@ -863,9 +929,12 @@ impl Session {
         if !self.admits(&bytes) {
             return false;
         }
+        let Some(bytes) = self.coded(bytes.into()) else {
+            return false;
+        };
         match &self.io {
-            Io::Pty { sender, .. } => sender.send(Msg::Input(bytes.into())).is_ok(),
-            Io::Stream(h) => h.offer(bytes.into()),
+            Io::Pty { sender, .. } => sender.send(Msg::Input(bytes)).is_ok(),
+            Io::Stream(h) => h.offer(bytes),
         }
     }
 

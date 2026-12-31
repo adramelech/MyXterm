@@ -38,6 +38,8 @@ pub(crate) use paste_kept::Kept;
 pub(crate) mod long_lines;
 #[path = "pane_bell.rs"]
 mod pane_bell;
+#[path = "pane_charset.rs"]
+mod pane_charset;
 pub(crate) use pane_bell::REST as BELL_REST;
 #[path = "copy_view.rs"]
 mod copy_view;
@@ -2649,6 +2651,7 @@ impl TerminalView {
         self.title = identity.default_title();
         self.notes = initial_notes(&identity);
         self.identity = identity;
+        self.apply_device(cx);
         self.x_offer = false;
         self.look_for_x_server(cx);
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
@@ -2924,6 +2927,7 @@ impl TerminalView {
                     }
                     self.line_buf.poison();
                     self.session.write(bytes);
+                    self.tell_unsent(cx);
                 }
                 if over > 0 {
                     self.add_note(
@@ -3396,6 +3400,7 @@ impl TerminalView {
         }
         self.line_buf.poison();
         self.session.write(bytes.to_vec());
+        self.tell_unsent(cx);
         cx.notify();
     }
 
@@ -3553,6 +3558,7 @@ impl TerminalView {
         self.written.extend_from_slice(&bytes);
         self.inputs += 1;
         self.session.write(bytes);
+        self.tell_unsent(cx);
         if let Some(text) = command {
             cx.emit(TerminalEvent::Command { text, here });
         }
@@ -5920,13 +5926,15 @@ impl TerminalView {
         Ok(())
     }
 
-    /// Send BREAK (serial tabs): holds the line in BREAK for the session's length, after any queued input. Runs on
-    /// the session's writer thread, so the UI never waits for it.
+    /// Send BREAK: on a serial line it holds the line for the session's length, after any queued input; over Telnet it
+    /// is the protocol's BREAK key, which a console server passes on. Runs on the session's writer thread, so the UI
+    /// never waits for it.
     fn send_break(&mut self, _: &SendBreak, _window: &mut Window, cx: &mut Context<Self>) {
-        let Identity::Serial { break_len, .. } = &self.identity else {
-            return;
+        let break_len = match &self.identity {
+            Identity::Serial { break_len, .. } => Some(*break_len),
+            Identity::Telnet { .. } => None,
+            _ => return,
         };
-        let break_len = *break_len;
         if self.exited || self.locked_out(cx) {
             return;
         }
@@ -5935,9 +5943,14 @@ impl TerminalView {
             return cx.notify();
         }
         self.break_note = Some(
-            match self.session.send_break(break_len) {
+            match self.session.send_break(break_len.unwrap_or_default()) {
                 Ok(()) => (
-                    myxterm_l10n::tr!("BREAK sent ({ms} ms)", ms = break_len.as_millis()),
+                    match break_len {
+                        Some(d) => {
+                            myxterm_l10n::tr!("BREAK sent ({ms} ms)", ms = d.as_millis())
+                        }
+                        None => myxterm_l10n::tr!("BREAK sent").into(),
+                    },
                     false,
                 ),
                 Err(e) => (myxterm_l10n::tr!("BREAK failed: {e}", e = e), true),
@@ -14758,6 +14771,42 @@ mod ctrl_clip_tests {
         cx.simulate_keystrokes("enter");
         settle(cx);
         assert_eq!(take(&wire), "\r", "Enter is Enter again");
+    }
+
+    /// TERM-016: a session's own character set and Backspace. What the set has no code for isn't sent at all, neither
+    /// typed nor pasted, and the pane says so.
+    #[gpui::test]
+    fn a_device_gets_its_own_characters_and_keys(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx);
+        let options = myxterm_sessions::terminal::TerminalOptions {
+            charset: Some("cp850".into()),
+            backspace_ctrl_h: true,
+            ..Default::default()
+        };
+        term.update(cx, |t, cx| t.set_options(options, cx));
+        settle(cx);
+        take(&wire);
+        let raw = |wire: &Wire| std::mem::take(&mut *wire.0.lock().expect("wire"));
+        let notes = |cx: &mut VisualTestContext| term.read_with(cx, |t, _| t.notes.len());
+        let before = notes(cx);
+        cx.simulate_input("é");
+        cx.simulate_keystrokes("backspace");
+        settle(cx);
+        assert_eq!(raw(&wire), [0x82, 0x08]);
+        assert_eq!(notes(cx), before);
+        cx.simulate_input("я");
+        settle(cx);
+        assert_eq!(raw(&wire), b"");
+        assert_eq!(notes(cx), before + 1);
+        term.update(cx, |t, cx| t.paste_now("show €", cx));
+        settle(cx);
+        assert_eq!(raw(&wire), b"", "not even its first words");
+        assert_eq!(notes(cx), before + 2);
+        term.update(cx, |t, cx| t.set_options(Default::default(), cx));
+        cx.simulate_input("я");
+        cx.simulate_keystrokes("backspace");
+        settle(cx);
+        assert_eq!(raw(&wire), "я\x7f".as_bytes());
     }
 
     /// UI_SPEC §5: in a PROD pane Ctrl+C is always ^C. The selection stays and a note names Ctrl+Shift+C; without a

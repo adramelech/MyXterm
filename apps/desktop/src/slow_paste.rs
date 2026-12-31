@@ -54,6 +54,10 @@ impl TerminalView {
             job.full |= !job.paced.follow_text(text, bracketed);
             return cx.notify();
         }
+        // The whole paste or nothing: half of one would run as other commands.
+        if let Some(c) = self.session.cannot_send(text) {
+            return self.note_unsent(c, cx);
+        }
         let pace = pace(&self.options);
         if !pace.is_on() {
             if !self.tmux_paste(text) {
@@ -99,6 +103,11 @@ impl TerminalView {
                         return None;
                     }
                     if !self.session.offer(bytes) {
+                        // Typed in another pane of the group while the paste ran here.
+                        if self.tell_unsent(cx) {
+                            self.stop_slow(cx);
+                            return None;
+                        }
                         return Some(AGAIN);
                     }
                     job.paced.sent(now);

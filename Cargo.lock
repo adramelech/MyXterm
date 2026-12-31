@@ -4968,6 +4968,7 @@ name = "myxterm-terminal"
 version = "0.1.0"
 dependencies = [
  "alacritty_terminal",
+ "encoding_rs",
  "memchr",
  "myxterm-alloc-count",
  "myxterm-elevation",

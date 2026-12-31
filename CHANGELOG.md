@@ -39,6 +39,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Your own icons for sessions and folders (SESS-127)**, by @bolausson: "Change icon…" and Edit session > Bookmark > Icon have **Add your own…** for a PNG, JPG, ICO, BMP or SVG file. MyXterm keeps a small copy (at most 64 x 64) in the `icons` folder beside your settings, so the original may go. The sessions file holds only a number made from the picture. Backups and sync don't have the pictures.
 - **Compact session list (APP-117)**, by @bolausson: Settings > Appearance > Session list > **Compact** makes the rows of the sidebar 24 px high instead of 28, so that more sessions fit. Roomy is as before.
 - **Shift+arrow keys switch tabs and scroll (SESS-126)**, by @bolausson: a switch in Settings > Terminal, off by default. Left and right change the tab, up and down scroll the terminal by a line; in full-screen programs up and down go to the program.
+- **Character sets, Backspace and BREAK for old devices (TERM-016)**: SSH, Telnet and serial sessions can use another character set than UTF-8, for example CP437, ISO 8859-1, KOI8-R or Shift_JIS. It counts for what the device sends and for what you type, and can be changed while the session is open. If you type something the set doesn't have, nothing is sent and the terminal says why. Backspace can send Ctrl+H and Delete DEL, and *Send BREAK* now works over Telnet, too. See [Old devices](docs/user/OLD_DEVICES.md).
 
 ### Changed
 

@@ -148,6 +148,16 @@ pub struct TerminalOptions {
     /// The session's own background picture (APP-123); one without a file: none here, whatever Settings say.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<Picture>,
+    /// The other side's character set by its name ("cp437", TERM-016); UTF-8 if left out. A name this version doesn't
+    /// know is kept and read as UTF-8.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub charset: Option<String>,
+    /// Backspace sends Ctrl+H instead of DEL.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub backspace_ctrl_h: bool,
+    /// Delete sends DEL instead of ESC [ 3 ~.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub delete_del: bool,
 }
 
 fn is_nothing(w: &PasteWait) -> bool {
@@ -188,6 +198,9 @@ mod tests {
             (o.paste_line_ms, o.paste_wait),
             (Some(200), PasteWait::Prompt)
         );
+        assert_eq!(toml::to_string(&o).expect("write"), text);
+        let text = "charset = \"cp437\"\nbackspace_ctrl_h = true\ndelete_del = true\n";
+        let o: TerminalOptions = toml::from_str(text).expect("read");
         assert_eq!(toml::to_string(&o).expect("write"), text);
     }
 

@@ -12,6 +12,8 @@ pub const DO: u8 = 253;
 pub const WONT: u8 = 252;
 pub const WILL: u8 = 251;
 pub const SB: u8 = 250;
+/// The BREAK key of a terminal (RFC 854): a console server turns it into a BREAK on the device's line.
+pub const BRK: u8 = 243;
 pub const SE: u8 = 240;
 
 /// Option codes this client knows.

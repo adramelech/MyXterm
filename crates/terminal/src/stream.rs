@@ -297,6 +297,8 @@ impl Handle {
 /// session-log tee and the OSC 8 link table.
 pub(crate) struct OutputSide {
     pub filter: crate::filter::FilterReader,
+    /// Then the other side's charset: everything after it reads UTF-8.
+    pub charset: crate::charset::CharsetReader,
     pub tee: crate::tee::TeeReader,
     pub osc7: crate::Osc7Watcher,
     pub links: Arc<LinkTable>,
@@ -388,6 +390,7 @@ fn reader(
 ) {
     let OutputSide {
         mut filter,
+        mut charset,
         mut tee,
         mut osc7,
         links,
@@ -472,12 +475,13 @@ fn reader(
                 // anything; the output tee (session logging) sees exactly what the parser gets, before it.
                 let keep = filter.filter(&mut buf[..n]);
                 if keep > 0 {
-                    tee.observe(&buf[..keep]);
-                    osc7.observe(&buf[..keep]);
+                    let text = charset.read(&buf[..keep]);
+                    tee.observe(text);
+                    osc7.observe(text);
                     let mut t = term.lock();
                     // A bug in the feeder ends this session with a reason instead of a silently dead tab (R2 S7).
                     let fed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                        parser.feed(&mut *t, &buf[..keep]);
+                        parser.feed(&mut *t, text);
                     }));
                     drop(t);
                     if fed.is_err() {
@@ -487,7 +491,7 @@ fn reader(
                         ));
                     }
                     // Unless every byte went into an open synchronized update, the screen changed.
-                    if parser.sync_bytes_count() < keep {
+                    if parser.sync_bytes_count() < text.len() {
                         listener.send_event(Event::Wakeup);
                     }
                 }
@@ -871,6 +875,40 @@ mod tests {
             damage |= n == Notice::Damage;
         }
         assert!(damage, "damage was reported for the redraw");
+    }
+
+    /// TERM-016: another charset than UTF-8, both ways, changed while the session runs.
+    #[test]
+    fn the_charset_counts_for_what_comes_and_what_goes() {
+        use crate::charset::Charset;
+        let r = rig();
+        assert!(
+            r.session
+                .set_charset(Charset::named("cp437").expect("known"))
+        );
+        r.feed(b"\xc9\xcd\xbb caf\x82\r\n");
+        wait("the DOS frame", || screen(&r.session).contains("╔═╗ café"));
+        r.session
+            .set_charset(Charset::named("iso-8859-1").expect("known"));
+        r.feed(b"\x9b1mcaf\xe9!\r\n");
+        wait("Latin-1", || screen(&r.session).contains("café!"));
+
+        r.session.write("é\r".as_bytes().to_vec());
+        // The euro isn't in ISO 8859-1: nothing of the line goes out, and the view hears why.
+        assert_eq!(r.session.cannot_send("10 €"), Some('€'));
+        r.session.write("rm 10€\r".as_bytes().to_vec());
+        assert!(!r.session.offer("€".into()));
+        assert_eq!(r.session.take_unsent(), Some('€'));
+        assert_eq!(r.session.take_unsent(), None);
+        r.session.set_erase_keys(crate::keys::EraseKeys {
+            backspace_is_ctrl_h: true,
+            delete_is_del: true,
+        });
+        r.session.write(b"\x7f".to_vec());
+        r.session.write(b"\x1b[3~".to_vec());
+        wait("the input", || {
+            *r.sink.0.lock().expect("sink") == b"\xe9\r\x08\x7f"
+        });
     }
 
     #[test]

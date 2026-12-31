@@ -560,8 +560,8 @@ id = "TERM-016"
 name = "Special keys and terminal emulation settings (Break, keypad modes, backspace, TERM, charset)"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "DES-001 R2 §2d"
 acceptance = '''
@@ -573,6 +573,7 @@ Regression requirements: REG-040
 '''
 wave = 2
 notes = "2026-12-12 (TERM-126): acceptance 3 in part: per-session terminal type (Edit session > Terminal: xterm-256color default, xterm, vt220, vt100 or a typed name checked as [A-Za-z0-9][A-Za-z0-9._+-]{0,63}). Sent as TERM by system OpenSSH (from its own environment), the built-in engine's pty-req, mosh's env and telnet's TTYPE; local shells get TERM outside Windows. Unit-tested per route; not yet seen on a fixture server's $TERM. Answerback, keypad modes, backspace and charset still open."
+notes = "Done: 23 character sets per SSH, Telnet and serial session, both ways, live (docs/user/OLD_DEVICES.md); text a set can't say is held back whole; Backspace as Ctrl+H and Delete as DEL per session, also in multi-input; BREAK on serial lines and as Telnet's IAC BRK; the terminal type (TERM-126). Open: the SSH break request (RFC 4335; the SSH library has no call for it), Windows' own ssh.exe (its console gives UTF-8 only), answerback, function-key sets, and the keypad's application mode: GPUI doesn't tell a keypad key from the main one."
 
 [[feature]]
 id = "TERM-017"

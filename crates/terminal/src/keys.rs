@@ -245,6 +245,37 @@ fn ctrl_byte(key: &str) -> Option<u8> {
     }
 }
 
+/// What the Backspace and Delete keys send to a device that expects other codes than xterm's (TERM-016).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct EraseKeys {
+    /// Backspace is Ctrl+H (0x08), and Ctrl+Backspace is DEL (0x7F), instead of the other way round.
+    pub backspace_is_ctrl_h: bool,
+    /// Delete is DEL (0x7F) instead of ESC [ 3 ~.
+    pub delete_is_del: bool,
+}
+
+impl EraseKeys {
+    /// What goes out for `bytes`, which are one or more presses of one key. Anything else, text above all, stays as
+    /// it is: only a write that is nothing but the key is one. Each pane applies its own when several are typed into.
+    pub fn sent(self, bytes: &[u8]) -> Option<Vec<u8>> {
+        let only = |key: &[u8]| {
+            !bytes.is_empty()
+                && bytes.len().is_multiple_of(key.len())
+                && bytes.chunks(key.len()).all(|c| c == key)
+        };
+        if self.backspace_is_ctrl_h && (only(&[0x7f]) || only(&[0x08])) {
+            return Some(
+                bytes
+                    .iter()
+                    .map(|b| if *b == 0x08 { 0x7f } else { 0x08 })
+                    .collect(),
+            );
+        }
+        let delete = b"\x1b[3~";
+        (self.delete_is_del && only(delete)).then(|| vec![0x7f; bytes.len() / delete.len()])
+    }
+}
+
 /// Where the text an input method is composing is drawn: the column it starts in, and the part of it that is shown.
 /// It starts at the cursor, moves left when it wouldn't fit before the right edge, and when it is wider than the whole
 /// screen only its end is shown, where the person types.
@@ -310,6 +341,31 @@ mod tests {
         assert_eq!(preedit("ab", 3, 2), (0, "ab"));
         assert_eq!(preedit("", 3, 80), (3, ""));
         assert_eq!(preedit("漢", 0, 1), (0, ""));
+    }
+
+    #[test]
+    fn erase_keys_send_what_the_device_expects() {
+        let own = |backspace_is_ctrl_h, delete_is_del| EraseKeys {
+            backspace_is_ctrl_h,
+            delete_is_del,
+        };
+        let both = own(true, true);
+        for (bytes, want) in [
+            (&b"\x7f"[..], &b"\x08"[..]),
+            (b"\x7f\x7f\x7f", b"\x08\x08\x08"),
+            (b"\x08", b"\x7f"),
+            (b"\x1b[3~", b"\x7f"),
+            (b"\x1b[3~\x1b[3~", b"\x7f\x7f"),
+        ] {
+            assert_eq!(both.sent(bytes).as_deref(), Some(want));
+            assert_eq!(EraseKeys::default().sent(bytes), None);
+        }
+        // Text that only holds such a byte, Delete with Shift, an arrow.
+        for bytes in [&b""[..], b"a\x7f", b"\x1b[3;2~", b"\x1b[A", b"\x1b\x7f"] {
+            assert_eq!(both.sent(bytes), None, "{bytes:?}");
+        }
+        assert_eq!(own(false, true).sent(b"\x7f"), None);
+        assert_eq!(own(true, false).sent(b"\x1b[3~"), None);
     }
 
     #[test]

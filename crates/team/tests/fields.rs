@@ -140,6 +140,9 @@ fn full() -> Entry {
                 fit: terminal::PictureFit::Tile,
                 strength: terminal::PictureStrength::Strong,
             }),
+            charset: s("cp437"),
+            backspace_ctrl_h: true,
+            delete_del: true,
         },
         term: s("xterm"),
         order: Some(3),
@@ -179,6 +182,10 @@ fn leaves(prefix: &str, v: &Value, out: &mut BTreeMap<String, Value>) {
 
 /// What stays at a host the team has chosen, and why it gives that host nothing. Whatever isn't here has to go off.
 const STAYS: &[(&str, &str)] = &[
+    (
+        "how its keys and letters are written",
+        "terminal.charset terminal.backspace_ctrl_h terminal.delete_del",
+    ),
     (
         "the team's own word, or the same as before",
         "id name folder port jump user environment notes team.id team.team",

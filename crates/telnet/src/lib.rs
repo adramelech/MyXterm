@@ -226,6 +226,13 @@ impl Control {
         self.shared.flush_replies(&mut lock(&self.scratch))
     }
 
+    /// Sends the BREAK key. How long the line is held is the other side's business.
+    pub fn send_break(&self) -> io::Result<()> {
+        let mut out = lock(&self.shared.out);
+        out.write_all(&[protocol::IAC, protocol::BRK])?;
+        out.flush()
+    }
+
     /// Bounds blocking reads (`None` = block).
     pub fn set_read_timeout(&self, timeout: Option<Duration>) -> io::Result<()> {
         // A zero duration is an error for std; the caller's intent is "return as soon as possible".
@@ -269,6 +276,22 @@ mod tests {
 
     fn contains(hay: &[u8], needle: &[u8]) -> bool {
         hay.windows(needle.len()).any(|w| w == needle)
+    }
+
+    /// TERM-016: BREAK is a command of the protocol, not data: its bytes aren't escaped.
+    #[test]
+    fn break_is_sent_as_the_protocols_own_key() {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
+        let mut cfg = Config::new("127.0.0.1", listener.local_addr().expect("addr").port());
+        cfg.passive = true;
+        let mut c = connect(&cfg).expect("connect");
+        let (mut s, _) = listener.accept().expect("accept");
+        c.writer.write_all(b"a\xff").expect("data");
+        c.control.send_break().expect("break");
+        c.writer.write_all(b"b").expect("data");
+        let mut got = Vec::new();
+        read_until(&mut s, &mut got, |g| g.ends_with(b"b"));
+        assert_eq!(got, [b'a', IAC, IAC, IAC, protocol::BRK, b'b']);
     }
 
     #[test]

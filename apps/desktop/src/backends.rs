@@ -110,6 +110,9 @@ pub fn serial_spec(o: &SerialOptions) -> StreamSpec {
 struct TelnetCtl(myxterm_telnet::Control);
 
 impl StreamControl for TelnetCtl {
+    fn send_break(&self, _duration: Duration) -> std::io::Result<()> {
+        self.0.send_break()
+    }
     fn resize(&self, size: Size) {
         // A failed NAWS write means the socket is gone; the reader reports the disconnect.
         let _ = self.0.resize(size.cols, size.rows);

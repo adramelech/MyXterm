@@ -130,6 +130,9 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("terminal.paste_block", Col::Free),
     ("terminal.paste_block_ms", Col::Free),
     ("terminal.paste_wait", Col::Free),
+    ("terminal.charset", Col::Free),
+    ("terminal.backspace_ctrl_h", Col::Free),
+    ("terminal.delete_del", Col::Free),
     // A file of this computer.
     ("terminal.picture", Col::Local),
     ("term", Col::Free),
