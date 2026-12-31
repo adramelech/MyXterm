@@ -104,6 +104,9 @@ myxterm-sessionlog = { path = "../../crates/sessionlog" }
 myxterm-recording = { path = "../../crates/recording" }
 # "Lock MyXterm" (APP-110): when it opens again, and the question to the operating system.
 myxterm-app-lock = { path = "../../crates/app-lock" }
+myxterm-qr-read = { path = "../../crates/qr-read" }
+myxterm-tray = { path = "../../crates/tray" }
+myxterm-tab-groups = { path = "../../crates/tab-groups" }
 myxterm-os-unlock = { path = "../../crates/os-unlock" }
 # A file on the desktop that opens a session (SESS-103).
 myxterm-shortcut = { path = "../../crates/shortcut" }
@@ -198,6 +201,8 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", 
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
 # The loopback S3 server of the S3 session tests (PROTO-007).
 myxterm-s3-mock = { path = "../../crates/s3-mock" }
+# QR codes for the test that reads one (OTP-002).
+qrcode = { version = "0.14", default-features = false }
 myxterm-virt = { path = "../../crates/virt", features = ["test-support"] }
 tempfile = "3"
 proptest = { version = "1", default-features = false, features = ["std"] }
