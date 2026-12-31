@@ -78,6 +78,11 @@ MyXterm project" line (Apache-2.0 section 4(b)).
    digits. Unit test
    (`myxterm_alt_code_tests`, Windows CI): which presses count.
 
+6. **`src/myxterm_before_end.rs` (new), `src/platform.rs`, `src/gpui_windows.rs`, `Cargo.toml`: a question before the session
+   ends** (EDIT-001). Upstream answers every `WM_QUERYENDSESSION` with yes. `myxterm_before_end` gives the app a say: with a
+   reason it answers no and shows the reason (`ShutdownBlockReasonCreate`); MyXterm uses it for text that isn't saved.
+   Without the call nothing changes. Not verified on a real sign-out yet.
+
 ## Re-vendoring
 
 When GPUI's revision changes in `apps/desktop/Cargo.toml`: set `ZED_REV` in `scripts/vendor/gpui_windows.env`, copy the
