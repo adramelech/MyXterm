@@ -9587,6 +9587,11 @@ src = "the saved password isn't valid text"
 tgt = "das gespeicherte Passwort ist kein gültiger Text"
 draft = "machine"
 
+[msg.4a4f354289ed105a]
+src = "No answer for a minute is a no. From the keyboard: “Answer SSH agent question” in the command palette"
+tgt = "Eine Minute ohne Antwort heißt Nein. Mit der Tastatur: „SSH-Agenten-Frage beantworten“ in der Befehlspalette"
+draft = "machine"
+
 [msg.4a7160110e3bd158]
 src = "This session is no longer saved"
 tgt = "Diese Sitzung ist nicht mehr gespeichert"
@@ -10490,6 +10495,11 @@ draft = "machine"
 [msg.51bf0b24277ad08b]
 src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop Gateway. Open it in a MyXterm tab."
 tgt = "MyXterm kann Remmina oder FreeRDP das Remotedesktopgateway der Sitzung nicht mitteilen. Öffnen Sie sie in einem MyXterm-Tab."
+draft = "machine"
+
+[msg.51c50e8d3281d0fc]
+src = "Answer SSH agent question"
+tgt = "SSH-Agenten-Frage beantworten"
 draft = "machine"
 
 [msg.51dfe1f2c80176a6]

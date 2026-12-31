@@ -9466,6 +9466,11 @@ kind = "plain"
 src = "the saved password isn't valid text"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
+[msg.4a4f354289ed105a]
+kind = "plain"
+src = "No answer for a minute is a no. From the keyboard: “Answer SSH agent question” in the command palette"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.4a7160110e3bd158]
 kind = "plain"
 src = "This session is no longer saved"
@@ -10365,6 +10370,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop Gateway. Open it in a MyXterm tab."
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.51c50e8d3281d0fc]
+kind = "plain"
+src = "Answer SSH agent question"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.51dfe1f2c80176a6]
 kind = "plain"
@@ -13650,11 +13660,6 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "safety"
 src = "This folder belongs to another team than the invitation."
 files = ["apps/desktop/src/teams_words.rs"]
-
-[msg.6cb0e53e3cb4cdb7]
-kind = "plain"
-src = "No answer for a minute is a no. From the keyboard: “Answer the SSH agent question” in the command palette"
-files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.6cb1045895964fa4]
 kind = "safety"
@@ -20788,11 +20793,6 @@ kind = "plain"
 ctx = "tab menu"
 src = "This tab is already in the main window"
 files = ["apps/desktop/src/tab_window.rs"]
-
-[msg.a5f2cde2f0ce503d]
-kind = "plain"
-src = "Answer the SSH agent question"
-files = ["apps/desktop/src/palette.rs"]
 
 [msg.a5f5abdcc47c367a]
 kind = "plain"

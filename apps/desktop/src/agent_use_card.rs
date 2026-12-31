@@ -3,7 +3,7 @@
 //!
 //! Who is asked, and when nobody is, is decided in `myxterm_ssh::agent_forward`. Here: the card over the grid (it never
 //! resizes the terminal) and its keys. It comes up without taking the keyboard, Enter and Space never answer it, and no
-//! button works in its first moments. The palette's "Answer the SSH agent question" is the way to it from the keyboard.
+//! button works in its first moments. The palette's "Answer SSH agent question" is the way to it from the keyboard.
 
 use super::zmodem_card::button;
 use super::{Identity, TerminalView};
@@ -467,7 +467,7 @@ impl TerminalView {
             tr!("Nobody waits for the answer any more. Esc: back to the terminal")
         } else if !here {
             tr!(
-                "No answer for a minute is a no. From the keyboard: \u{201c}Answer the SSH agent question\u{201d} in the command palette"
+                "No answer for a minute is a no. From the keyboard: \u{201c}Answer SSH agent question\u{201d} in the command palette"
             )
         } else if a.prod {
             tr!("1: allow once   ·   2: allow for 10 minutes   ·   Esc: refuse")

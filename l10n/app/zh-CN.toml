@@ -9487,6 +9487,11 @@ src = "the saved password isn't valid text"
 tgt = "已保存的密码不是有效文本"
 draft = "machine"
 
+[msg.4a4f354289ed105a]
+src = "No answer for a minute is a no. From the keyboard: “Answer SSH agent question” in the command palette"
+tgt = "一分钟内无答复即为拒绝。使用键盘：命令面板中的“回答 SSH 代理的询问”"
+draft = "machine"
+
 [msg.4a7160110e3bd158]
 src = "This session is no longer saved"
 tgt = "此会话已不再保存"
@@ -10385,6 +10390,11 @@ draft = "machine"
 [msg.51bf0b24277ad08b]
 src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop Gateway. Open it in a MyXterm tab."
 tgt = "MyXterm 无法把会话的远程桌面网关告知 Remmina 或 FreeRDP。请在 MyXterm 标签页中打开。"
+draft = "machine"
+
+[msg.51c50e8d3281d0fc]
+src = "Answer SSH agent question"
+tgt = "回答 SSH 代理的询问"
 draft = "machine"
 
 [msg.51dfe1f2c80176a6]

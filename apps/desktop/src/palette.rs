@@ -1033,7 +1033,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "a-agent",
             PANE,
             "key",
-            tr!("Answer the SSH agent question"),
+            tr!("Answer SSH agent question"),
             AnswerAgent
         ),
         c!("a-next", PANE, "chevron-right", tr!("Next pane"), NextPane),
