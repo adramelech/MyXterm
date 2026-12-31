@@ -47,19 +47,19 @@ pub(crate) fn is_there(agent: &AgentSource) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::Path;
 
-    #[cfg(unix)]
     #[test]
     fn the_config_names_the_agent_and_none_means_none() {
+        // An absolute path on every system; nothing is written there.
+        let home = std::env::temp_dir();
         let who = Who {
             alias: "web1",
             ..Who::default()
         };
-        let ask = |t: &str| from_config(t, Path::new("/home/me"), &who);
+        let ask = |t: &str| from_config(t, &home, &who);
         assert_eq!(
             ask("Host *\n IdentityAgent ~/.bitwarden-ssh-agent.sock\n"),
-            AgentSource::Path("/home/me/.bitwarden-ssh-agent.sock".into())
+            AgentSource::Path(home.join(".bitwarden-ssh-agent.sock"))
         );
         assert_eq!(
             ask("Host web1\n IdentityAgent none\n"),
@@ -68,7 +68,7 @@ mod tests {
         assert_eq!(ask("Host web2\n IdentityAgent none\n"), AgentSource::Env);
         assert_eq!(ask("IdentityAgent %C\n"), AgentSource::Env);
         assert!(!is_there(&AgentSource::Disabled));
-        assert!(!is_there(&AgentSource::Path("/nonexistent/agent".into())));
-        assert!(is_there(&AgentSource::Path("/".into())));
+        assert!(!is_there(&AgentSource::Path(home.join("no-such-agent"))));
+        assert!(is_there(&AgentSource::Path(home)));
     }
 }
