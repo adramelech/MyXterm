@@ -44,6 +44,10 @@ elsewhere. A session in "Open all" that goes to a PROD session's host asks in it
 The login's own list of hosts and the check of the host key stay as they are. If the login has no such list, the sheet says
 so: you can give it one on the Credentials page.
 
+If the login's password is in 1Password, Bitwarden or KeePassXC, the question says so: **Use it** gets the password from
+there and sends it. A PROD session asks once more before each sign-in. Remote desktops and the system's OpenSSH can't get a
+password from there yet: you type it.
+
 ## Where a folder's login isn't used
 
 - With nobody there (automatic reconnect, tunnels that start by themselves, reopened tabs, **Run on hosts**), only for

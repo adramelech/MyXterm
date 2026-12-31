@@ -1393,6 +1393,42 @@ fn from_a_manager(cx: &mut TestAppContext) {
     assert!(crate::ssh_tab::planned(&e).is_none());
 }
 
+in_demo!(the_answer_is_the_press_for_a_password_manager, one_press);
+
+/// FOLDER_SIGN_IN_CODE_R1, "For the merge", 6 and 8: "Use it" and the yes of "Open all" are a person's press on these tabs, so
+/// a password manager isn't asked about in one more card.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_answer_is_the_press_for_a_password_manager"]
+fn one_press(cx: &mut TestAppContext) {
+    use super::super::workspaces_view::{PARKED_PANES, PRESSED_SEEN};
+    use super::super::sidebar_tree::Stop;
+    cx.executor().allow_parking();
+    PARKED_PANES.with(|p| p.set(true));
+    let (ws, cx) = open(cx, 0);
+    ready(cx);
+    let ops = login("ops");
+    let ids = ["a", "b", "c"].map(|n| store(&ws, cx, |s| s.add(entry(n, "DC-East"))).expect("add"));
+    give(&ws, cx, "DC-East", &ops);
+    let seen = || PRESSED_SEEN.with(|p| std::mem::take(&mut *p.borrow_mut()));
+    open_saved(&ws, cx, &ids[0]);
+    pause(cx);
+    assert!(asks(&ws, cx).is_some() && seen().is_empty());
+    cx.simulate_keystrokes("tab enter");
+    settle(cx);
+    assert_eq!(seen(), [true], "its own answer");
+    ws.update_in(cx, |ws, window, cx| {
+        ws.request_open_many(ids[1..].to_vec(), "DC-East".into(), window, cx)
+    });
+    settle(cx);
+    assert!(ws.read_with(cx, |ws, _| ws.tree.confirm.is_some()) && seen().is_empty());
+    ws.update_in(cx, |ws, window, cx| {
+        ws.close_confirm(Stop::Confirm, window, cx)
+    });
+    settle(cx);
+    assert_eq!(seen(), [true, true], "one yes for both");
+    PARKED_PANES.with(|p| p.set(false));
+}
+
 #[cfg(all(unix, not(feature = "mac-app-store")))]
 in_demo!(
     where_a_password_manager_cant_be_asked_yet_it_is_said,
