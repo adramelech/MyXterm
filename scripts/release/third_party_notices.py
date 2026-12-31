@@ -68,6 +68,11 @@ def cargo_about(manifest: str) -> str:
     return out
 
 
+# The licence text of Microsoft's WebView2 loader, word for word from the SDK's own LICENSE.txt. The crate that brings
+# the library doesn't have it, so the release stops until the file is here.
+WEBVIEW2_LICENSE = ROOT / "packaging/licenses/WebView2-LICENSE.txt"
+
+
 def fenced(path: Path) -> str:
     text = path.read_text(encoding="utf-8", errors="replace").strip("\n")
     if not text.strip():
@@ -79,6 +84,8 @@ def fenced(path: Path) -> str:
 
 def generate(out: Path, xkb_license: Path) -> None:
     policy()
+    if not WEBVIEW2_LICENSE.is_file():
+        die(f"{WEBVIEW2_LICENSE.relative_to(ROOT)} is missing: copy LICENSE.txt of the NuGet package Microsoft.Web.WebView2")
     version = os.environ.get("MYXTERM_VERSION", "").strip()
     commit = os.environ.get("MYXTERM_COMMIT", "").strip()
     tool = subprocess.run(["cargo", "about", "--version"], stdout=subprocess.PIPE, text=True, check=True).stdout.strip()
@@ -122,6 +129,10 @@ def generate(out: Path, xkb_license: Path) -> None:
         "### libxcb, which libxcb-xkb is part of (X11)",
         "",
         fenced(ROOT / "packaging/licenses/libxcb-COPYING"),
+        "",
+        "### Microsoft Edge WebView2 loader (BSD-3-Clause)",
+        "",
+        fenced(WEBVIEW2_LICENSE),
         "",
     ]
     text = "\n".join(parts)
