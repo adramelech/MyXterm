@@ -545,6 +545,10 @@ pub struct Settings {
     /// Quick Connect asks for a user name when the address has none (issue #465); off = the local name, as before.
     #[serde(default = "yes")]
     pub ask_quick_user: bool,
+    /// "Login for new sessions" (SESS-002): the id of the saved login the editor starts a new SSH or RDP session with.
+    /// Nothing else reads it. One that was deleted counts as none.
+    #[serde(default)]
+    pub new_session_login: Option<String>,
     /// "Always type the fingerprint" (UI_SPEC §5): replacing or removing a recorded host key asks for the end of the
     /// fingerprint on every host, not only on PROD ones. Off by default.
     #[serde(default)]
@@ -958,6 +962,7 @@ impl Default for Settings {
             prod_socks_proxy: true,
             auto_reconnect: false,
             ask_quick_user: true,
+            new_session_login: None,
             always_type_fingerprint: false,
             offline: false,
             terminal_font: None,

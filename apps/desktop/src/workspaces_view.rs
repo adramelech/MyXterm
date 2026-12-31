@@ -1811,7 +1811,12 @@ impl Workspace {
         }
         let (n, ask) = cold::open_many_plan(total, sidebar_tree::OPEN_ALL_MAX);
         let ids: Vec<String> = ids.into_iter().take(n).collect();
-        if !ask {
+        // One question for all of them, before anything connects (SESS-002).
+        let offers = match self.open_many_cold {
+            true => Vec::new(),
+            false => self.offers_to_list(&ids),
+        };
+        if !ask && offers.is_empty() {
             self.open_many(&ids, window, cx);
             return;
         }
@@ -1840,6 +1845,9 @@ impl Workspace {
             .count();
         // Built inside the sheet's closure: the PROD line is safety text (a draft shows with its original).
         let cold_mode = self.open_many_cold;
+        let listed: Vec<String> = (self.store.iter())
+            .flat_map(|s| folder_login::list_lines(s, &offers))
+            .collect();
         let lines = || {
             let mut lines = cold::open_many_lines(n, prod, cold_mode, (total > n).then_some(total));
             if desktops > 0 {
@@ -1868,8 +1876,15 @@ impl Workspace {
                 lines.push(files_only_line(ssh_files));
             }
             lines.push(from.clone());
+            if !offers.is_empty() {
+                lines.push(
+                    tr!(safety, "These sessions can sign in with what their folder has. Allow it for the hosts in this list? Without it their tabs wait until you press Connect.").to_owned(),
+                );
+                lines.extend(listed.iter().cloned());
+            }
             lines
         };
+        let use_it = !offers.is_empty();
         self.ask_modal(
             || sidebar_tree::Confirm {
                 title: trn!(
@@ -1880,9 +1895,17 @@ impl Workspace {
                 ),
                 lines: lines(),
                 prod,
-                button: tr!(button, "Open {n}", n = n),
-                alt: None,
-                action: sidebar_tree::ConfirmAction::OpenAll(ids.clone()),
+                button: if use_it {
+                    tr!(button, "Use it and open {n}", n = n)
+                } else {
+                    tr!(button, "Open {n}", n = n)
+                },
+                alt: use_it.then(|| tr!(button, "Open without it").to_owned()),
+                action: if use_it {
+                    sidebar_tree::ConfirmAction::OpenWithLogin(ids.clone(), offers.clone())
+                } else {
+                    sidebar_tree::ConfirmAction::OpenAll(ids.clone())
+                },
                 at: sidebar_tree::Stop::Cancel,
             },
             window,

@@ -83,6 +83,8 @@ pub(super) type DragPayload = (Key, Vec<(String, Vec<String>)>, Vec<Vec<String>>
 pub(super) enum ConfirmAction {
     /// Open these sessions (ids), at most [`OPEN_ALL_MAX`].
     OpenAll(Vec<String>),
+    /// The same, and the folders' logins may be used for what was listed (SESS-002). The second choice opens them without.
+    OpenWithLogin(Vec<String>, Vec<myxterm_sessions::Offer>),
     /// Open these terminal sessions as one split tab (and these remote desktops in their own tabs);
     /// `shared`: multi-input Ready when it connects (MULTI_HOST_SPLIT.md §3a). `move_open`: the confirm button is
     /// "Move them here" (sessions open in other tabs move into it); the second choice opens second connections.
@@ -123,6 +125,7 @@ impl ConfirmAction {
             | ConfirmAction::Restore(_)
             | ConfirmAction::ForgetRemoved => ButtonKind::Danger,
             ConfirmAction::OpenAll(_)
+            | ConfirmAction::OpenWithLogin(..)
             | ConfirmAction::OpenSplit { .. }
             | ConfirmAction::Import(_)
             | ConfirmAction::PickImport(..)
@@ -148,6 +151,7 @@ impl ConfirmAction {
             | ConfirmAction::Restore(_)
             | ConfirmAction::ForgetRemoved
             | ConfirmAction::OpenAll(_)
+            | ConfirmAction::OpenWithLogin(..)
             | ConfirmAction::OpenSplit { .. } => tr!(button, ctx = "session tree", "Cancel"),
             ConfirmAction::LeftDetail(_) => tr!(button, ctx = "changed detail", "Discard"),
         }
@@ -223,6 +227,8 @@ pub(super) struct TreeState {
     /// Undoable tree operations, oldest first.
     pub undo: Vec<UndoItem>,
     undo_seq: u64,
+    /// The sessions of the last move that can use their new folder's login, for the toast of that operation.
+    pub(super) moved_in: (u64, Vec<String>),
     /// Multi-selection (empty or one row = just the cursor) and the Shift anchor (R1 §2.1).
     pub sel: HashSet<Key>,
     pub anchor: Option<Key>,
@@ -288,6 +294,7 @@ impl TreeState {
             pressed: Default::default(),
             undo: Vec::new(),
             undo_seq: 0,
+            moved_in: Default::default(),
             sel: HashSet::new(),
             anchor: None,
             pending_collapse: None,
@@ -946,6 +953,10 @@ impl Workspace {
                 self.menu = None;
                 self.open_add_many(Some(path.to_vec()), window, cx);
             }
+            "g" => {
+                self.menu = None;
+                self.open_folder_sheet(path, window, cx);
+            }
             "n" => {
                 self.menu = None;
                 self.start_new_folder(Some(path.to_vec()), window, cx);
@@ -1215,6 +1226,7 @@ impl Workspace {
                     shared,
                     ..
                 } => self.open_split_now(&terminals, &desktops, shared, false, window, cx),
+                ConfirmAction::OpenWithLogin(ids, _) => self.open_many(&ids, window, cx),
                 ConfirmAction::Import(p) => self.import_next_encoding(*p, window, cx),
                 ConfirmAction::PickImport(ImportSource::Csv, _) => self.save_csv_template(cx),
                 ConfirmAction::PickImport(source, _) => self.pick_import(source, true, cx),
@@ -1229,6 +1241,9 @@ impl Workspace {
         } else if answer == Stop::Confirm {
             match c.action {
                 ConfirmAction::OpenAll(ids) => self.open_many(&ids, window, cx),
+                ConfirmAction::OpenWithLogin(ids, offers) => {
+                    self.open_with_login(&ids, offers, window, cx)
+                }
                 ConfirmAction::OpenSplit {
                     terminals,
                     desktops,
@@ -2359,6 +2374,7 @@ impl Workspace {
         let Some(store) = self.store.as_mut() else {
             return Ok(false);
         };
+        let moved = folder_login::Moved::before(&op, store);
         match store.apply(op) {
             Ok(None) => Ok(false),
             Ok(Some(undo)) => {
@@ -2375,7 +2391,12 @@ impl Workspace {
                 if self.tree.undo.len() > UNDO_MAX {
                     self.tree.undo.remove(0);
                 }
-                self.push_toast_with(done, Some(toasts::ToastAction::Undo(seq)), cx);
+                let (hint, ids) = moved.map(|m| m.after(store)).unwrap_or_default();
+                let toast =
+                    self.push_toast_with(done + &hint, Some(toasts::ToastAction::Undo(seq)), cx);
+                if !ids.is_empty() {
+                    self.offer_in_toast(toast, seq, ids);
+                }
                 Ok(true)
             }
             Err(e) => Err(e.to_string()),
@@ -3295,6 +3316,16 @@ impl Workspace {
                 cx,
             ))
             .child(sep())
+            // SESS-002.
+            .child(entry(
+                "f-sign-in",
+                "key",
+                tr!("Sign-in for this folder…").into(),
+                "g",
+                false,
+                true,
+                cx,
+            ))
             .child(entry(
                 "f-move",
                 "arrow-right",

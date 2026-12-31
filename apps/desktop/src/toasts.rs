@@ -73,6 +73,8 @@ impl LangToast {
 pub(crate) enum ToastAction {
     /// Undo the tree operation with this sequence number (only while it is still the latest one).
     Undo(u64),
+    /// The sessions that this tree operation brought into a folder with a sign-in: their list (SESS-002).
+    UseFolders(u64),
     /// Open (or switch to) the Updates tab.
     UpdateDetails,
     /// The disclosure's "Turn off": update checks off.
@@ -111,6 +113,7 @@ impl ToastAction {
             ToastAction::RestartNow => tr!(ctx = "toast action", "Restart now"),
             ToastAction::Quit => tr!(ctx = "toast action", "Quit MyXterm"),
             ToastAction::Undo(_) => tr!(ctx = "toast action", "Undo"),
+            ToastAction::UseFolders(_) => tr!(ctx = "toast action", "Use the login\u{2026}"),
             ToastAction::UpdateDetails => tr!(ctx = "toast action", "Details"),
             ToastAction::UpdatesOff => tr!(ctx = "toast action", "Turn off"),
             ToastAction::UpdatesOk => tr!(ctx = "toast action", "OK"),
@@ -131,6 +134,7 @@ impl ToastAction {
             ToastAction::LanguageLater => 7,
             ToastAction::RestartNow => 8,
             ToastAction::Quit => 9,
+            ToastAction::UseFolders(_) => 10,
         }
     }
 }
@@ -499,6 +503,12 @@ impl Workspace {
         self.close_toast(id, cx);
         match action {
             ToastAction::Undo(seq) => self.tree_undo(Some(seq), cx),
+            ToastAction::UseFolders(seq) => {
+                if self.tree.moved_in.0 == seq {
+                    let ids = std::mem::take(&mut self.tree.moved_in.1);
+                    self.open_these_sheet(ids, window, cx);
+                }
+            }
             // Only on this click: the toast itself never opens a tab or moves focus.
             ToastAction::UpdateDetails => self.open_updates(window, cx),
             ToastAction::UpdatesOff => self.updates_turn_off(cx),

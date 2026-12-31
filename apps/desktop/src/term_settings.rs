@@ -52,6 +52,8 @@ impl TermLook {
 pub(crate) enum PickerFor {
     Font,
     Scheme,
+    /// "Login for new sessions".
+    Login,
 }
 
 /// The fixed-width font scan: started by the first open of the font picker, once per process.
@@ -75,6 +77,7 @@ pub(crate) struct TermUi {
     pub font_state: Option<Option<bool>>,
     pub font_button: FocusHandle,
     pub scheme_button: FocusHandle,
+    pub login_button: FocusHandle,
     pub generation: u32,
     /// The picker closed by a press outside it, and when: the press on its own button then doesn't reopen it.
     pub closed: Option<(PickerFor, std::time::Instant)>,
@@ -93,6 +96,7 @@ impl TermUi {
             font_state: None,
             font_button: cx.focus_handle(),
             scheme_button: cx.focus_handle(),
+            login_button: cx.focus_handle(),
             generation: 0,
             closed: None,
             subs: Vec::new(),
@@ -620,6 +624,24 @@ impl Workspace {
             PickerFor::Scheme => {
                 self.scheme_picker(tr!(ctx = "list name", "Colour scheme"), false, cx)
             }
+            PickerFor::Login => {
+                let row = |id: &str, label: &str, icon| crate::list_picker::PickItem {
+                    id: id.to_owned().into(),
+                    label: label.to_owned().into(),
+                    detail: None,
+                    swatch: None,
+                    font: None,
+                    icon,
+                    words: None,
+                };
+                let mut logins = crate::credentials_view::labels();
+                logins.sort_by_key(|(_, label)| label.to_lowercase());
+                let mut items = vec![row("", tr!(ctx = "login for new sessions", "None"), None)];
+                items.extend(logins.iter().map(|(id, l)| row(id, l, Some("key".into()))));
+                let now = self.new_session_login.clone().unwrap_or_default();
+                let name = tr!(ctx = "list name", "Login");
+                cx.new(|cx| ListPicker::new(name, items, now.into(), true, cx))
+            }
         };
         let sub = self.hub_subscribe(&picker, cx, move |ws, _, ev: &PickerEvent, window, cx| {
             if let PickerEvent::Picked(id) = ev {
@@ -629,6 +651,10 @@ impl Workspace {
                         ws.set_term_font(family, cx);
                     }
                     PickerFor::Scheme => ws.set_term_scheme(scheme_of_id(id), cx),
+                    PickerFor::Login => {
+                        ws.new_session_login = (!id.is_empty()).then(|| id.to_string());
+                        ws.save_settings();
+                    }
                 }
             }
             ws.close_term_picker(window, cx);
@@ -707,6 +733,7 @@ impl Workspace {
             let button = match which {
                 PickerFor::Font => self.term_ui.font_button.clone(),
                 PickerFor::Scheme => self.term_ui.scheme_button.clone(),
+                PickerFor::Login => self.term_ui.login_button.clone(),
             };
             window.focus(&button, cx);
             cx.notify();
@@ -768,6 +795,7 @@ impl Workspace {
         let (id, focus) = match which {
             PickerFor::Font => ("set-term-font", self.term_ui.font_button.clone()),
             PickerFor::Scheme => ("set-term-scheme", self.term_ui.scheme_button.clone()),
+            PickerFor::Login => ("set-new-login", self.term_ui.login_button.clone()),
         };
         let open = self
             .term_ui
@@ -849,6 +877,43 @@ impl Workspace {
                 ),
             )
         })
+    }
+
+    /// "Login for new sessions" (SESS-002): one of the saved logins. A deleted one is said, and counts as none.
+    pub(super) fn new_login_control(
+        &self,
+        enabled: bool,
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
+        let none = tr!(ctx = "login for new sessions", "None");
+        let login = self.new_session_login.as_deref();
+        let name = login.and_then(super::folder_login::login_name);
+        let gone = login.is_some() && name.is_none();
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(self.picker_button(
+                PickerFor::Login,
+                None,
+                None,
+                name.unwrap_or_else(|| none.to_owned()),
+                enabled,
+                cx,
+            ))
+            .when(gone, |d| {
+                d.child(
+                    div()
+                        .max_w(px(crate::list_picker::WIDTH - 40.0))
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::WARN))
+                        .child(setting_value(
+                            "new_session_login",
+                            tr!("The login you chose here was deleted, so new sessions start without one."),
+                        )),
+                )
+            })
+            .into_any_element()
     }
 
     pub(super) fn term_font_control(

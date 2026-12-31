@@ -1,7 +1,9 @@
 //! Where a saved session leads: the machine and the way to it. A saved login belongs to both. The same private address
 //! behind another gateway or proxy is another machine (GHSA-46cm-f6wh-mw2h).
 
-use myxterm_sessions::{Engine, Entry, Kind, Origin, ProxyKind, Resolved, SessionsNow, SshOptions};
+use myxterm_sessions::{
+    Engine, Entry, Kind, Offer, Origin, ProxyKind, Resolved, SessionsNow, SshOptions,
+};
 use myxterm_sshterm::broker::Still;
 use std::sync::RwLock;
 
@@ -44,6 +46,18 @@ pub(crate) fn signs_all<'a>(
     (all.into_iter())
         .map(|e| (e, signs_as(e, e.ssh.engine(), now.remove(&e.id))))
         .collect()
+}
+
+/// What the person has to agree to before `e` takes it from its folder, with the session and its sign-in from the same
+/// state of the file. `None` as well when the saved session leads elsewhere than `e`.
+pub(crate) fn offered(e: &Entry) -> Option<(Entry, Resolved, Offer)> {
+    let found = is_saved(e).then(now).flatten()?.offered(&e.id)?;
+    (of(&found.0) == of(e)).then_some(found)
+}
+
+/// Saved session `id` as the file has it now.
+pub(crate) fn saved(id: &str) -> Option<Entry> {
+    now()?.get(id)
 }
 
 fn is_saved(e: &Entry) -> bool {

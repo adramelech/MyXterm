@@ -139,6 +139,24 @@ pub(crate) fn set_usage(counts: HashMap<String, usize>) {
     *usage().lock().unwrap_or_else(|p| p.into_inner()) = counts;
 }
 
+type FolderUse = HashMap<String, Vec<(String, usize)>>;
+
+fn folders() -> &'static Mutex<FolderUse> {
+    static F: OnceLock<Mutex<FolderUse>> = OnceLock::new();
+    F.get_or_init(Mutex::default)
+}
+
+/// The folders that give each credential to their sessions, and to how many (SESS-002); counted with [`set_usage`].
+pub(crate) fn set_folders(uses: FolderUse) {
+    *folders().lock().unwrap_or_else(|p| p.into_inner()) = uses;
+}
+
+/// The folders that have credential `id`, by name, each with its number of sessions.
+pub(crate) fn folders_using(id: &str) -> Vec<(String, usize)> {
+    let uses = folders().lock().unwrap_or_else(|p| p.into_inner());
+    uses.get(id).cloned().unwrap_or_default()
+}
+
 /// Saved sessions that use credential `id` (see [`set_usage`]).
 pub(crate) fn sessions_using(id: &str) -> usize {
     usage()

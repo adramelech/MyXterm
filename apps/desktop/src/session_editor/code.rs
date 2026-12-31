@@ -56,7 +56,9 @@ impl SessionEditor {
         let user = Some(self.text(&self.user, cx).trim().to_string())
             .filter(|u| !u.is_empty())
             .or_else(|| {
-                (self.credential.as_deref())
+                (self.credential.clone())
+                    .or_else(|| self.login_from_folder(cx))
+                    .as_deref()
                     .and_then(crate::vault_io::cached)
                     .and_then(|c| c.username)
             })

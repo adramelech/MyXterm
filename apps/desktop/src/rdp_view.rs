@@ -24,6 +24,7 @@
 //!   to fit, aspect kept.
 
 mod folders;
+mod from_folder;
 mod gateway;
 mod monitors;
 #[cfg(test)]
@@ -350,6 +351,9 @@ fn nla_needs_user() -> &'static str {
 /// The sign-in card's Tab stops, in screen order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CardStop {
+    /// "Use it" and "Never for this session" of the folder's login (SESS-002).
+    FolderUse,
+    FolderNever,
     /// The Remote Desktop Gateway's fields, as the computer's below.
     GatewayUser,
     GatewayCredential,
@@ -370,6 +374,8 @@ pub(crate) enum CardStop {
 /// What the sign-in card shows, as far as Tab is concerned.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct CardShape {
+    /// The question about the folder's login shows.
+    pub folder: bool,
     /// A gateway with its own user name and password.
     pub gateway: Option<GatewayShape>,
     /// The session has a saved credential (its checkbox shows).
@@ -387,6 +393,9 @@ pub(crate) struct CardShape {
 /// Every control of the card, top to bottom then left to right (BUG-053, BUG-082).
 pub(crate) fn card_stops(s: CardShape) -> Vec<CardStop> {
     let mut v = Vec::new();
+    if s.folder {
+        v.extend([CardStop::FolderUse, CardStop::FolderNever]);
+    }
     if let Some(g) = s.gateway {
         v.push(CardStop::GatewayUser);
         if g.credential {
@@ -650,6 +659,11 @@ pub enum RdpEvent {
         label: String,
         /// The password is the one of this gateway (`host:port`), not the computer's.
         gateway: Option<String>,
+    },
+    /// The question about the folder's login was answered (SESS-002): used here, or never for this session.
+    FolderLogin {
+        offer: Box<myxterm_sessions::Offer>,
+        use_it: bool,
     },
 }
 
@@ -1073,6 +1087,8 @@ pub struct RdpView {
     edited: Option<Box<Entry>>,
     /// What signed it in when it was looked at last, with what its folder gives (SESS-002).
     signs: myxterm_sessions::Resolved,
+    /// The question about it on the card.
+    folder: from_folder::FromFolder,
     /// It was imported, and no server has accepted it yet (read when the tab opens).
     credential_unproven: bool,
     /// It was never used on the way this session takes (a gateway): offered, not ticked.
@@ -1425,7 +1441,9 @@ impl RdpView {
             this.focus_card_field(window, cx)
         });
         let gateway = Gateway::new(entry, cx);
+        let signs = crate::place::signs(entry);
         RdpView {
+            folder: from_folder::FromFolder::new(entry, &signs, cx),
             gateway,
             endpoint: Endpoint::of(entry),
             entry: entry.clone(),
@@ -1462,7 +1480,7 @@ impl RdpView {
             still: still_of(entry, &login.credential),
             drawing: std::cell::Cell::new(None),
             credential: login.credential,
-            signs: crate::place::signs(entry),
+            signs,
             edited: None,
             phase: Phase::Card,
             card_error: None,
@@ -1662,6 +1680,7 @@ impl RdpView {
         self.still = still_of(&entry, &login.credential);
         self.credential = login.credential;
         self.signs = crate::place::signs(&entry);
+        self.folder.set(&entry, &self.signs, cx);
         self.entry = *entry;
         cx.notify();
     }
@@ -2990,6 +3009,7 @@ impl RdpView {
     /// What the sign-in card shows, as far as Tab is concerned.
     fn card_shape(&self) -> CardShape {
         CardShape {
+            folder: self.folder.asks(),
             gateway: self.gateway_shape(),
             credential: self.login().is_some(),
             // With the saved credential ticked the password's place is the hint, not a field.
@@ -3002,6 +3022,8 @@ impl RdpView {
 
     fn card_handle(&self, stop: CardStop, cx: &App) -> FocusHandle {
         match stop {
+            CardStop::FolderUse => self.folder.use_it.clone(),
+            CardStop::FolderNever => self.folder.never.clone(),
             CardStop::GatewayUser => self.gateway.user.read(cx).focus_handle(cx),
             CardStop::GatewayCredential => self.gateway.credential_focus.clone(),
             CardStop::GatewayPassword => self.gateway.password.read(cx).focus_handle(cx),
@@ -4705,6 +4727,7 @@ impl RdpView {
     fn sign_in_card(&self, cx: &mut Context<Self>) -> gpui::Div {
         let mut body = div().flex().flex_col().gap_2();
         {
+            body = body.children(self.folder_question(cx));
             body = body.children(self.gateway_fields(cx));
             body = body.child(self.user.clone());
             let refused = self.refused_credential().cloned();
@@ -5945,6 +5968,7 @@ mod tests {
             v
         };
         let plain = CardShape {
+            folder: false,
             gateway: None,
             credential: false,
             password: true,
@@ -5969,6 +5993,7 @@ mod tests {
         assert_eq!(card_tab(&stops, None, false), Some(User));
         assert_eq!(card_tab(&stops, None, true), Some(SystemClient));
         let saved = card_stops(CardShape {
+            folder: false,
             gateway: None,
             credential: true,
             password: false,
@@ -5978,6 +6003,7 @@ mod tests {
         });
         assert_eq!(saved, [User, UseCredential, Connect, SystemClient]);
         let typed = card_stops(CardShape {
+            folder: false,
             gateway: None,
             credential: true,
             password: true,
@@ -5998,6 +6024,7 @@ mod tests {
             ]
         );
         let tunnelled = card_stops(CardShape {
+            folder: false,
             gateway: None,
             credential: false,
             password: true,

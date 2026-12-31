@@ -252,7 +252,138 @@ pub(super) fn list_lines(store: &Store, offers: &[Offer]) -> Vec<String> {
     out
 }
 
+/// The sessions that an operation of the tree moves, as they were before it: what a move changes about signing in is said.
+pub(super) struct Moved {
+    ids: Vec<String>,
+    offers: Vec<Offer>,
+    logins: usize,
+}
+
+impl Moved {
+    /// `None`: it moves nothing, or no folder has a sign-in.
+    pub(super) fn before(op: &Op, store: &Store) -> Option<Moved> {
+        fn ids(op: &Op, store: &Store, out: &mut Vec<String>) {
+            match op {
+                Op::Move { ids, .. } | Op::Arrange { ids, .. } => out.extend(ids.iter().cloned()),
+                Op::MoveFolder { path, .. } | Op::Ungroup(path) => {
+                    out.extend(store.in_folder(path));
+                }
+                Op::Batch(ops) => ops.iter().for_each(|op| ids_of(op, store, out)),
+                _ => {}
+            }
+        }
+        use ids as ids_of;
+        if store.folder_sign_ins().is_empty() {
+            return None;
+        }
+        let mut found = Vec::new();
+        ids(op, store, &mut found);
+        if found.is_empty() {
+            return None;
+        }
+        Some(Moved {
+            offers: store.offers_of(found.iter().map(String::as_str)),
+            logins: Self::logins(&found, store),
+            ids: found,
+        })
+    }
+
+    /// How many get a login from a folder, allowed or not.
+    fn logins(ids: &[String], store: &Store) -> usize {
+        let ids: std::collections::HashSet<&str> = ids.iter().map(String::as_str).collect();
+        (store.entries().iter())
+            .filter(|e| ids.contains(e.id.as_str()))
+            .filter(|e| {
+                let from = store.resolve(e).sign_in;
+                matches!(
+                    from,
+                    Source::Folder {
+                        value: SignInWith::Login(_),
+                        ..
+                    }
+                )
+            })
+            .count()
+    }
+
+    /// What to add to the operation's own sentence, and the sessions that can use what their new folder has.
+    pub(super) fn after(self, store: &Store) -> (String, Vec<String>) {
+        let new: Vec<String> = (store.offers_of(self.ids.iter().map(String::as_str)))
+            .into_iter()
+            .filter(|o| !self.offers.contains(o))
+            .map(|o| o.id)
+            .collect();
+        let gone = self.logins.saturating_sub(Self::logins(&self.ids, store));
+        let mut hint = String::new();
+        if !new.is_empty() {
+            hint.push(' ');
+            hint += &trn!(
+                n = new.len(),
+                one = "{n} session can sign in with what its new folder has. MyXterm asks before the first use.",
+                other = "{n} sessions can sign in with what their new folder has. MyXterm asks before the first use."
+            );
+        }
+        if gone > 0 {
+            hint.push(' ');
+            hint += &trn!(
+                n = gone,
+                one = "{n} session no longer gets a login from its folder.",
+                other = "{n} sessions no longer get a login from their folder."
+            );
+        }
+        (hint, new)
+    }
+}
+
 impl Workspace {
+    /// The toast of a move, with the way to the list of what may be allowed for these sessions.
+    pub(super) fn offer_in_toast(&mut self, toast: u64, seq: u64, ids: Vec<String>) {
+        if let Some(t) = self.toasts.iter_mut().find(|t| t.id == toast) {
+            t.actions.push(toasts::ToastAction::UseFolders(seq));
+            self.tree.moved_in = (seq, ids);
+        }
+    }
+
+    /// What "Open all" can ask about at once: never PROD, which asks in its own tab, no login that was deleted, and no
+    /// host that a login's own list leaves out, as far as it was read in this run (the broker refuses those anyway).
+    pub(super) fn offers_to_list(&self, ids: &[String]) -> Vec<Offer> {
+        let Some(store) = &self.store else {
+            return Vec::new();
+        };
+        let mut known: HashMap<String, bool> = HashMap::new();
+        (store.offers_of(ids.iter().map(String::as_str)).into_iter())
+            .filter(|o| !o.prod)
+            .filter(|o| {
+                let login = (o.credential.as_deref()).and_then(crate::vault_io::cached);
+                login.is_none_or(|c| {
+                    (store.get(&o.id)).is_some_and(|e| c.allows_host(e.host.trim()))
+                })
+            })
+            .filter(|o| {
+                (o.credential.as_ref()).is_none_or(|id| {
+                    *(known.entry(id.clone())).or_insert_with(|| login_name(id).is_some())
+                })
+            })
+            .collect()
+    }
+
+    /// "Use it and open": the tabs open only when the agreement is saved.
+    pub(super) fn open_with_login(
+        &mut self,
+        ids: &[String],
+        offers: Vec<Offer>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match self.folder_agree(offers, false) {
+            Ok(()) => self.open_many(ids, window, cx),
+            Err(why) => {
+                self.banner = Some(tr!("Nothing was opened: {why}", why = why));
+                cx.notify();
+            }
+        }
+    }
+
     /// What signs a saved session in, from the list this window shows: for display, and to decide what waits for a person.
     /// Whatever connects asks [`crate::place::signs`].
     pub(super) fn signs_shown(&self, e: &Entry) -> Resolved {

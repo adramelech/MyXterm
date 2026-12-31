@@ -152,6 +152,8 @@ mod external_tools;
 pub(crate) mod folder_login;
 #[path = "folder_menu.rs"]
 mod folder_menu;
+#[path = "folder_sheet.rs"]
+mod folder_sheet;
 #[path = "ftp_open.rs"]
 mod ftp_open;
 #[path = "kube_view.rs"]
@@ -1140,6 +1142,8 @@ pub struct Workspace {
     auto_reconnect: bool,
     /// Settings > Hosts > "Ask for the user name of a typed host" (issue #465).
     ask_quick_user: bool,
+    /// Settings, "Login for new sessions" (SESS-002).
+    new_session_login: Option<String>,
     /// The names that signed in on hosts that ask, in this run.
     who_names: crate::who::Names,
     /// "Always type the fingerprint" (host_key_rule.rs).
@@ -1820,6 +1824,7 @@ impl Workspace {
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
             ask_quick_user: settings.ask_quick_user,
+            new_session_login: settings.new_session_login.clone(),
             who_names: Default::default(),
             always_type_fingerprint: settings.always_type_fingerprint,
             // Before the updater below, which reads it.
@@ -3395,27 +3400,38 @@ impl Workspace {
         let view = cx.new(|cx| crate::rdp_view::RdpView::new(entry, saved, window, cx));
         let last = self.watch_last(&view, &entry.id, crate::rdp_view::RdpView::link_now, cx);
         self._subs.push(last);
-        let sub =
-            self.hub_subscribe(
-                &view,
-                cx,
-                |ws, _, ev: &crate::rdp_view::RdpEvent, _, cx| match ev {
-                    // Asked for from the tab itself: a missing client is reported, never answered with another tab.
-                    crate::rdp_view::RdpEvent::OpenInSystemClient(e) => {
-                        ws.open_in_system_client(e, false, cx)
+        let sub = self.hub_subscribe(
+            &view,
+            cx,
+            |ws, view, ev: &crate::rdp_view::RdpEvent, _, cx| match ev {
+                crate::rdp_view::RdpEvent::FolderLogin { offer, use_it } => {
+                    let done = match use_it {
+                        // Asked for this one session, by name, with its environment in sight.
+                        true => ws.folder_agree(vec![(**offer).clone()], offer.prod),
+                        false => ws.folder_never(offer),
+                    };
+                    if let Err(why) = done {
+                        view.update(cx, |v, cx| v.folder_refused(why, cx));
                     }
-                    crate::rdp_view::RdpEvent::AssignCredential {
-                        session,
-                        made_for,
-                        credential,
-                        label,
-                        gateway,
-                    } => {
-                        let at = gateway.as_deref();
-                        ws.assign_login(session, made_for, credential, label, at, cx)
-                    }
-                },
-            );
+                    // The open tabs follow the saved sessions before the next picture.
+                    cx.notify();
+                }
+                // Asked for from the tab itself: a missing client is reported, never answered with another tab.
+                crate::rdp_view::RdpEvent::OpenInSystemClient(e) => {
+                    ws.open_in_system_client(e, false, cx)
+                }
+                crate::rdp_view::RdpEvent::AssignCredential {
+                    session,
+                    made_for,
+                    credential,
+                    label,
+                    gateway,
+                } => {
+                    let at = gateway.as_deref();
+                    ws.assign_login(session, made_for, credential, label, at, cx)
+                }
+            },
+        );
         self._subs.push(sub);
         self.rdp_ids.insert(view.entity_id(), entry.id.clone());
         Ok(view)
@@ -6281,9 +6297,14 @@ impl Workspace {
     fn credential_usage(&self) -> std::collections::HashMap<String, usize> {
         let mut m = credential_usage_of(self.store.iter().flat_map(|s| s.entries()));
         // A session that gets the login from its folder uses it as well (SESS-002).
-        for (id, _, n) in (self.store.iter()).flat_map(|s| s.folder_logins()) {
-            *m.entry(id).or_insert(0) += n;
+        let mut folders: std::collections::HashMap<String, Vec<(String, usize)>> =
+            std::collections::HashMap::new();
+        for (id, path, n) in (self.store.iter()).flat_map(|s| s.folder_logins()) {
+            *m.entry(id.clone()).or_insert(0) += n;
+            let name = folder_login::folder_name(&path);
+            folders.entry(id).or_default().push((name, n));
         }
+        crate::vault_io::set_folders(folders);
         crate::vault_io::set_usage(m.clone());
         m
     }
@@ -11273,8 +11294,14 @@ impl Workspace {
         let agents_on = self.agents_enabled;
         let update_checks = self.upd.checks_by_itself();
         let team_notes = entry.as_ref().and_then(|e| self.team_notes_text(e));
+        let sign_ins = (self.store.as_ref())
+            .map(|s| s.folder_sign_ins().to_vec())
+            .unwrap_or_default();
+        let creds = crate::credentials_view::labels();
+        // One that was deleted counts as none.
+        let start_login = (self.new_session_login.clone())
+            .filter(|id| entry.is_none() && creds.iter().any(|(c, _)| c == id));
         let editor = cx.new(|cx| {
-            let creds = crate::credentials_view::labels();
             let mut ed = SessionEditor::new(entry.as_ref(), folder, folders, creds, window, cx);
             ed.set_key_passphrases(crate::credentials_view::key_passphrases());
             ed.set_tunnel_hosts(ssh_hosts, cx);
@@ -11289,16 +11316,18 @@ impl Workspace {
             if entry.as_ref().is_some_and(|e| e.id.is_empty()) {
                 ed.mark_new();
             }
+            ed.set_folder_sign_ins(sign_ins, start_login, cx);
             ed
         });
         let sub = self.hub_subscribe(
             &editor,
             cx,
-            |ws, _, ev: &EditorEvent, window, cx| match ev {
+            |ws, ed, ev: &EditorEvent, window, cx| match ev {
                 EditorEvent::Cancel => ws.close_editor(window, cx),
                 EditorEvent::CredentialsChanged => ws.credentials_changed(cx),
                 EditorEvent::Save { entry, connect } => {
                     let entry = (**entry).clone();
+                    let shown = ed.read(cx).agrees(&entry, cx);
                     let Some(store) = ws.store.as_mut() else {
                         return;
                     };
@@ -11310,6 +11339,15 @@ impl Workspace {
                     match result {
                         Ok(id) => {
                             ws.sync_unbind(&id);
+                            // SESS-002: the form named the folder's login and the way to the host. Whatever it didn't
+                            // show, or a failure here, is asked in the pane.
+                            if let Some(shown) = shown
+                                && let Some(offer) = (ws.folder_offer(&id))
+                                    .filter(|o| (&o.credential, &o.root) == (&shown.0, &shown.1))
+                                && let Err(e) = ws.folder_agree(vec![offer], false)
+                            {
+                                eprintln!("myxterm: a folder's login stays unused: {e}"); // l10n: not-ui stderr log
+                            }
                             // Issue #335: network listeners ticked in the editor are allowed on this machine only.
                             if ws.forward_consent.set_session(&id, &entry.ssh.forwards)
                                 && let Err(e) = ws.forward_consent.save()
@@ -11816,6 +11854,7 @@ impl Workspace {
             prod_socks_proxy: self.prod_socks_proxy,
             auto_reconnect: self.auto_reconnect,
             ask_quick_user: self.ask_quick_user,
+            new_session_login: self.new_session_login.clone(),
             always_type_fingerprint: self.always_type_fingerprint,
             offline: self.offline,
             terminal_font: self.term_look.font.clone(),
