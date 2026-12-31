@@ -630,7 +630,7 @@ fn s2_a_new_session_of_a_lab_here_waits() {
 fn s3_a_deletion_waits_when_the_session_matters_here() {
     let cloud = Cloud::default();
     let (mut a, mut b) = Pc::pair(&cloud);
-    let ids = ["plain", "prod", "cred", "start", "forward", "key"];
+    let ids = ["plain", "prod", "cred", "start", "rsh", "forward", "key"];
     a.edit(|l| {
         for id in ids {
             l.sessions.push(ssh(id, id, "192.0.2.1"));
@@ -642,6 +642,7 @@ fn s3_a_deletion_waits_when_the_session_matters_here() {
     b.pass();
     b.edit_session("cred", |e| e.credential = Some("c".into()));
     b.edit_session("start", |e| e.ssh.remote_command = Some("top".into()));
+    b.edit_session("rsh", |e| e.rlogin.command = Some("uptime".into()));
     b.edit_session("key", |e| e.identity_file = Some("~/.ssh/id".into()));
     b.edit_session("forward", |e| {
         e.ssh.forwards = vec![myxterm_sessions::SessionForward {
@@ -658,13 +659,13 @@ fn s3_a_deletion_waits_when_the_session_matters_here() {
     let r = b.pass();
     let mut waits: Vec<_> = r.rows.iter().map(|r| r.name.as_str()).collect();
     waits.sort_unstable();
-    assert_eq!(waits, ["cred", "forward", "prod", "start"]);
+    assert_eq!(waits, ["cred", "forward", "prod", "rsh", "start"]);
     assert!(
         r.rows
             .iter()
             .all(|r| r.reasons == [Reason::GoneInUse] && r.single)
     );
-    assert_eq!(b.disk.local.borrow().sessions.len(), 5);
+    assert_eq!(b.disk.local.borrow().sessions.len(), 6);
 }
 
 #[test]

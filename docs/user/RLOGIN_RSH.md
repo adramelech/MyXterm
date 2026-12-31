@@ -28,6 +28,9 @@ host, the port, a name, the command, or the SSH server on the way changes.
 rlogin and rsh sessions open one at a time from the session list. They aren't opened again by themselves with the last
 window, and they aren't part of **Run on several** or of typing into several tabs. No password is saved for them.
 
+A synced folder carries such a session without its command and without the user name on this computer. On the other computer
+an rsh session is an rlogin session until you type the command there.
+
 ## The server refuses
 
 Most servers accept rlogin and rsh only from a port below 1024 of your computer.
