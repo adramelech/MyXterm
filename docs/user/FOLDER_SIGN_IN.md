@@ -8,8 +8,9 @@ change it in one place.
 1. Right-click a folder in the session list > **Sign-in for this folder…** (or press **G** in the open menu).
 2. **Sign in with**: a saved login, or keys and the SSH agent only.
 3. **Become root after sign-in**: `su -` or `sudo -i`, for SSH. **No** switches off what a folder further up says.
-4. The list shows every session that would use it, with its host, port and the way there. Untick those that shouldn't.
-   PROD sessions are never ticked by themselves.
+4. The list shows every session that would use it: its host and port, the user and the way there. Untick those that
+   shouldn't. PROD sessions are never ticked by themselves, nor is a session that leads to the host of a PROD session or
+   goes through it. A long way is written out below the list for the row you are on.
 5. **Use for N sessions** saves it. **Save without using it yet** saves only the folder's setting; each session then asks
    once when you connect.
 
@@ -37,16 +38,23 @@ again when the session's host, port, user name, jump host, proxy or SSH engine c
 Saving a new session in the session window, or one whose host, port or way there you changed there, counts as the answer.
 Not for PROD, and not for details you edit below the session list.
 
-The login's own list of hosts and the check of the host key stay as they are.
+The question names the user, says when the session is PROD, and when your ssh config can lead the system's OpenSSH
+elsewhere. A session in "Open all" that goes to a PROD session's host asks in its own tab, too.
+
+The login's own list of hosts and the check of the host key stay as they are. If the login has no such list, the sheet says
+so: you can give it one on the Credentials page.
 
 ## Where a folder's login isn't used
 
 - With nobody there (automatic reconnect, tunnels that start by themselves, reopened tabs, **Run on hosts**), only for
   sessions you have already allowed.
+- Only with the SSH engine you allowed it for. The system's OpenSSH reads your ssh config and may reach another computer
+  than the built-in engine. A tunnel or the Files panel on the other engine asks for the password and says why.
 - Never for AI agents.
 - Never for a jump host: it signs in with its own session's login.
 - Not for an RDP session that sends the same password to its Remote Desktop Gateway.
 - Not in Mosh, Telnet, VNC, FTP and other sessions.
+- After **Restore from a file**: MyXterm asks again before the first use. The file may come from another computer.
 - Folders' logins are not synced and not shared with a team. On another computer you set them there.
 
 ## Forget a login
