@@ -16,10 +16,10 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::Shell::{BHID_SFUIObject, IShellItem, SHCreateItemFromParsingName};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetWindowRect, HWND_TOPMOST,
-    MSG, PM_REMOVE, PeekMessageW, RegisterClassW, SM_CXSCREEN, SM_CYSCREEN, SWP_SHOWWINDOW,
-    SetForegroundWindow, SetWindowPos, TranslateMessage, WINDOW_EX_STYLE, WM_LBUTTONDOWN,
-    WNDCLASSW, WS_POPUP, WS_VISIBLE,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, EnumWindows, GetClassNameW,
+    GetWindowRect, GetWindowTextW, HWND_TOPMOST, IsWindowVisible, MSG, PM_REMOVE, PeekMessageW,
+    RegisterClassW, SM_CXSCREEN, SM_CYSCREEN, SWP_SHOWWINDOW, SetForegroundWindow, SetWindowPos,
+    TranslateMessage, WINDOW_EX_STYLE, WM_CLOSE, WM_LBUTTONDOWN, WNDCLASSW, WS_POPUP, WS_VISIBLE,
 };
 use windows::core::w;
 
@@ -222,6 +222,32 @@ fn a_cancelled_drag_answers_who_waits() {
     unsafe { OleUninitialize() };
 }
 
+/// Closes what this process shows, as a person would: Explorer's own code asks here when a file fails. Class and title
+/// of each. (One process for each test: nextest.)
+fn close_dialogs() -> Vec<String> {
+    extern "system" fn each(h: HWND, all: LPARAM) -> BOOL {
+        // SAFETY: `all` is the list below, which lives through the call that calls this.
+        let all = unsafe { &mut *(all.0 as *mut Vec<String>) };
+        let (mut pid, mut class, mut title) = (0, [0; 128], [0; 128]);
+        // SAFETY: the places live through the calls.
+        unsafe {
+            GetWindowThreadProcessId(h, Some(&mut pid));
+            if pid == std::process::id() && IsWindowVisible(h).as_bool() {
+                let c = GetClassNameW(h, &mut class) as usize;
+                let t = GetWindowTextW(h, &mut title) as usize;
+                let text = |s: &[u16]| String::from_utf16_lossy(s);
+                all.push(format!("{} {}", text(&class[..c]), text(&title[..t])));
+                let _ = PostMessageW(Some(h), WM_CLOSE, WPARAM(0), LPARAM(0));
+            }
+        }
+        true.into()
+    }
+    let mut all = Vec::new();
+    // SAFETY: `all` lives through the call.
+    let _ = unsafe { EnumWindows(Some(each), LPARAM((&raw mut all) as isize)) };
+    all
+}
+
 /// Drops `items` on a new folder with Explorer's own code: the folder and what the app was asked for.
 fn drop_on_a_folder(items: Vec<Item>) -> (Dir, Vec<String>) {
     // SAFETY: undone at the end, after the objects are gone.
@@ -246,7 +272,16 @@ fn drop_on_a_folder(items: Vec<Item>) -> (Dir, Vec<String>) {
         onto.Drop(&data, MK_LBUTTON, at, &mut effect).expect("drop");
     }
     drop(data);
-    assert!(pump(|| app.is_finished()), "Explorer finished");
+    let (mut shown, mut looked) = (Vec::new(), Instant::now());
+    let over = pump(|| {
+        if looked.elapsed() > Duration::from_millis(500) {
+            looked = Instant::now();
+            shown.extend(close_dialogs());
+        }
+        app.is_finished()
+    });
+    eprintln!("closed: {shown:?}");
+    assert!(over, "Explorer finished");
     let asked = app.join().expect("the app");
     // SAFETY: see above.
     unsafe { OleUninitialize() };
@@ -291,7 +326,6 @@ fn explorer_copies_what_was_dropped_on_a_folder() {
 }
 
 /// A file that couldn't be downloaded gives an error and no contents, however often it is asked for; the others arrive.
-/// What Explorer makes of the error (a dialog that waits for a person) is a test by hand.
 #[test]
 fn a_failed_download_gives_an_error_and_no_contents() {
     // SAFETY: undone at the end, after the objects are gone.
@@ -310,6 +344,14 @@ fn a_failed_download_gives_an_error_and_no_contents() {
     assert_eq!(app.join().expect("the app"), ["lost.txt", "whole.bin"]);
     // SAFETY: see above.
     unsafe { OleUninitialize() };
+}
+
+/// The same with Explorer's own code: nothing is under the name.
+#[test]
+fn a_failed_download_leaves_nothing_in_the_folder() {
+    let (target, asked) = drop_on_a_folder(vec![file("lost.txt", 10)]);
+    assert_eq!(asked, ["lost.txt"]);
+    assert!(!target.0.join("lost.txt").exists());
 }
 
 /// A window that takes a drop, and what it saw.

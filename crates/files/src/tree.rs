@@ -165,21 +165,19 @@ pub(super) async fn run<F: RemoteFs>(
                 continue;
             }
             let mut next = l.rerun.pop_front();
-            if next.is_none() {
-                if l.ready.is_empty() {
-                    match beside(&mut running, &mut done, heap(|| l.walk_next())).await {
-                        Walked::File(t) => next = Some(*t),
-                        Walked::Batch => continue,
-                        Walked::End => {
-                            next = l.backlog.pop_front();
-                            if let Some(t) = &next {
-                                ctx.control.left(1);
-                                (l.ctx.notify)(Event::TransferStarted { id: t.id() });
-                            }
+            // While a batch is ready it waits for the one that runs, and what was asked for later waits for both.
+            if next.is_none() && l.ready.is_empty() {
+                match beside(&mut running, &mut done, heap(|| l.walk_next())).await {
+                    Walked::File(t) => next = Some(*t),
+                    Walked::Batch => continue,
+                    Walked::End => {
+                        next = l.backlog.pop_front();
+                        if let Some(t) = &next {
+                            ctx.control.left(1);
+                            (l.ctx.notify)(Event::TransferStarted { id: t.id() });
                         }
                     }
                 }
-                // Else the next batch waits for the one that runs, and what was asked for later waits for both.
             }
             if let Some(t) = next {
                 if l.must_wait(&t) {
