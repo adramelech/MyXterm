@@ -1113,7 +1113,13 @@ mod tests {
                     _ => None,
                 })
                 .collect();
-            for want in ["::LockApp", "::HideApp", "::HideOthers", "::ShowAll", "::Quit"] {
+            for want in [
+                "::LockApp",
+                "::HideApp",
+                "::HideOthers",
+                "::ShowAll",
+                "::Quit",
+            ] {
                 assert!(
                     names.iter().any(|n| n.ends_with(want)),
                     "{want} in {names:?}"
