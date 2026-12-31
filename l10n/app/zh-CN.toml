@@ -600,6 +600,11 @@ src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 tgt = "已允许在 PROD 中右键粘贴（设置 > 终端）"
 draft = "machine"
 
+[msg.04af645060e6738d]
+src = "Shows this desktop in full screen on this monitor, in a Space of its own: swipe to change between desktops."
+tgt = "在此显示器上以全屏显示该桌面，并使用独立的 Space：轻扫即可在桌面之间切换。"
+draft = "machine"
+
 [msg.04b2cd24d0d79f50]
 src = "it takes data"
 tgt = "可接收数据"
@@ -886,6 +891,11 @@ draft = "machine"
 [msg.06b77a9242d15427]
 src = "Connecting to the Remote Desktop Gateway…"
 tgt = "正在连接远程桌面网关…"
+draft = "machine"
+
+[msg.06e309e91b30aa3e]
+src = "Full screen, from the next connection. MyXterm tab only. For several monitors the computer must be Windows 8.1, Server 2012 R2 or later."
+tgt = "全屏，从下次连接起生效。仅限 MyXterm 标签页。使用多台显示器时，该计算机必须是 Windows 8.1、Server 2012 R2 或更高版本。"
 draft = "machine"
 
 [msg.06f38015332e45a1]
@@ -2743,6 +2753,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Again"
 tgt = "再次输入"
+draft = "machine"
+
+[msg.16670cf02589c835]
+src = "This desktop is in full screen now."
+tgt = "该桌面现在处于全屏。"
 draft = "machine"
 
 [msg.166f78d68d20a398]
@@ -4792,11 +4807,6 @@ src_other = "{n} snippets"
 tgt_other = "{n} 个命令片段"
 draft = "machine"
 
-[msg.264f68d71fc31faf]
-src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
-tgt = "全屏显示，从下次连接起生效。仅限 MyXterm 标签页；远程计算机须为 Windows 8.1、Server 2012 R2 或更高版本。"
-draft = "machine"
-
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "BREAK 时长"
@@ -4884,6 +4894,11 @@ draft = "machine"
 [msg.271ec5aeb04a8fa7]
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 tgt = "请至少选择两台已连接的显示器，否则桌面仍显示在此窗口中。"
+draft = "machine"
+
+[msg.27266fd26dc0b6d1]
+src = "Show it"
+tgt = "显示"
 draft = "machine"
 
 [msg.27341a8abf125146]
@@ -8699,6 +8714,11 @@ src = "environment variables: a quotation mark isn't closed"
 tgt = "环境变量：引号没有闭合"
 draft = "machine"
 
+[msg.464883a9d056550a]
+src = "Full screen, from the next connection. MyXterm tab only. Several monitors don't work on Linux yet."
+tgt = "全屏，从下次连接起生效。仅限 MyXterm 标签页。Linux 上暂不支持多台显示器。"
+draft = "machine"
+
 [msg.464eb5f998aa449d]
 src = "What you type, send and share goes to the hosts you connect to, and to nobody else."
 tgt = "您输入、发送和共享的内容只会到达您连接的主机，不会给其他任何人。"
@@ -11796,6 +11816,11 @@ draft = "machine"
 [msg.5daeb68704d60e45]
 src = "start folder: a full path that starts with /"
 tgt = "起始文件夹：以 / 开头的完整路径"
+draft = "machine"
+
+[msg.5daf45775c824fc2]
+src = "Shows this desktop in full screen on this monitor."
+tgt = "在此显示器上以全屏显示该桌面。"
 draft = "machine"
 
 [msg.5db0548cb2b8fc07]
@@ -17739,11 +17764,6 @@ draft = "machine"
 ctx = "zmodem"
 src = "Choose files…"
 tgt = "选择文件…"
-draft = "machine"
-
-[msg.8f1e27cbc8b3ef18]
-src = "This window. Several monitors don't work on Linux yet."
-tgt = "此窗口。Linux 上暂不支持多显示器。"
 draft = "machine"
 
 [msg.8f31315dcdfbdb71]
@@ -23994,6 +24014,11 @@ draft = "machine"
 [msg.c022bb100baa1c77]
 src = "The parts of the unfinished upload of {name} were removed from the server."
 tgt = "{name} 未完成上传的分段已从服务器删除。"
+draft = "machine"
+
+[msg.c02d4b857e377f58]
+src = "One monitor, full screen"
+tgt = "一台显示器，全屏"
 draft = "machine"
 
 [msg.c02e6910b10e1dd9]

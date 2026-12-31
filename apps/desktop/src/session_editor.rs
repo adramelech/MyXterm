@@ -543,9 +543,8 @@ struct Shape {
     shares: Option<(u8, u8)>,
     /// RDP: a gateway is on, and with the computer's own user.
     gateway: (bool, bool),
-    /// RDP: how many monitors are listed to choose from (0 while the choice is another one). `None`: several monitors
-    /// don't work on this system (PROTO-105).
-    monitors: Option<u8>,
+    /// RDP: how many monitors are listed to choose from (0 while the choice is another one; PROTO-105).
+    monitors: u8,
     /// RDP: the remote computer's keyboard layout counts, so the list of layouts shows.
     layouts: bool,
 }
@@ -641,10 +640,8 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                     C::LegacyGraphics.into(),
                     C::Sound.into(),
                 ]);
-                if let Some(listed) = s.monitors {
-                    o.push(G::Monitors.into());
-                    o.extend((0..listed).map(|i| Stop::from(C::Screen(i))));
-                }
+                o.push(G::Monitors.into());
+                o.extend((0..s.monitors).map(|i| Stop::from(C::Screen(i))));
                 o.extend([Stop::from(G::Sharp), G::RdpKeyboard.into()]);
                 if s.layouts {
                     o.push(B::RdpLayout.into());
@@ -8405,7 +8402,7 @@ mod tests {
             tls_forget: false,
             shares: Some((0, 0)),
             gateway: (false, false),
-            monitors: Some(0),
+            monitors: 0,
             layouts: false,
             term_other: false,
             tint_own: false,
@@ -8908,8 +8905,7 @@ mod tests {
                             ),
                             // Only RDP reads it, and not these bits.
                             gateway: (bit(6), bit(9)),
-                            monitors: [None, Some(0), Some(2), Some(16)]
-                                [usize::from(bit(5)) + 2 * usize::from(bit(4))],
+                            monitors: [0, 1, 2, 16][usize::from(bit(5)) + 2 * usize::from(bit(4))],
                             layouts: bit(11),
                         };
                         let o = tab_order(&s);
@@ -10309,13 +10305,15 @@ mod env_custom_ui_tests {
             all.into_iter().map(|d| d.key).collect::<Vec<_>>()
         });
         assert_eq!((keys.len(), saved(cx)), (2, None));
+        focus(&ed, Stop::Group(Group::Monitors), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(RdpMonitors::One));
         if !myxterm_displays::SUPPORTED {
-            // Linux: a sentence stands there, and Tab has nothing to stop at.
-            let order = cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)));
-            assert!(!order.contains(&Stop::Group(Group::Monitors)));
+            // Linux: the choice ends there.
+            cx.simulate_keystrokes("right");
+            assert_eq!(saved(cx), None);
             return;
         }
-        focus(&ed, Stop::Group(Group::Monitors), cx);
         cx.simulate_keystrokes("right");
         assert_eq!(saved(cx), Some(RdpMonitors::All));
         cx.simulate_keystrokes("right");

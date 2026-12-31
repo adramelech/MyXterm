@@ -932,11 +932,14 @@ fn is_prefer(n: &RdpNla) -> bool {
     *n == RdpNla::Prefer
 }
 
-/// RDP in a tab (PROTO-105): the monitors that show the desktop, full screen. In the file `"all"` or a list of ids.
+/// RDP in a tab (PROTO-105): the monitors that show the desktop, full screen. In the file `"all"`, `"one"` or
+/// a list of ids.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "MonitorsFile", into = "MonitorsFile")]
 pub enum RdpMonitors {
     All,
+    /// The one MyXterm's window is on (issue #561).
+    One,
     /// Ids of this computer's monitors. Those that aren't connected are left out.
     These(Vec<String>),
 }
@@ -958,7 +961,10 @@ impl TryFrom<MonitorsFile> for RdpMonitors {
     fn try_from(f: MonitorsFile) -> Result<RdpMonitors, String> {
         match f {
             MonitorsFile::Word(w) if w == "all" => Ok(RdpMonitors::All),
-            MonitorsFile::Word(w) => Err(format!("monitors: \"all\" or a list, not {w:?}")),
+            MonitorsFile::Word(w) if w == "one" => Ok(RdpMonitors::One),
+            MonitorsFile::Word(w) => {
+                Err(format!("monitors: \"all\", \"one\" or a list, not {w:?}"))
+            }
             MonitorsFile::Ids(mut ids) => {
                 ids.retain(|i| !i.is_empty() && i.len() <= MAX_MONITOR_ID);
                 ids.truncate(MAX_MONITOR_IDS);
@@ -972,6 +978,7 @@ impl From<RdpMonitors> for MonitorsFile {
     fn from(m: RdpMonitors) -> MonitorsFile {
         match m {
             RdpMonitors::All => MonitorsFile::Word("all".into()),
+            RdpMonitors::One => MonitorsFile::Word("one".into()),
             RdpMonitors::These(ids) => MonitorsFile::Ids(ids),
         }
     }
@@ -4935,7 +4942,7 @@ folder = "2026/december"
             ..Default::default()
         });
         let these = RdpMonitors::These(vec!["a-1".into(), "b-2".into()]);
-        for m in [RdpMonitors::All, these] {
+        for m in [RdpMonitors::All, RdpMonitors::One, these] {
             rdp.desktop.monitors = Some(m.clone());
             let id = s.add(rdp.clone()).expect("add");
             let r = Store::load(&p).expect("reload");

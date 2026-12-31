@@ -375,3 +375,117 @@ fn a_handover_starts_the_wait_for_monitors_anew(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(windows(&rdp, cx).len(), 2);
 }
+
+/// In full screen on one monitor, drawn once.
+fn on_one(cx: &mut TestAppContext, prod: bool) -> Tab<'_> {
+    let (rdp, _, cx) = connected(cx);
+    with(&rdp, cx, |v, cx| {
+        v.prod = prod;
+        v.sharp = RdpSharp::Always;
+        v.full_screen_on_one(cx);
+    });
+    settle(cx);
+    let (width, height, _) = with(&rdp, cx, |v, _| v.requested);
+    event(&rdp, Event::DesktopSize { width, height }, cx);
+    (rdp, cx)
+}
+
+/// Issue #561: one window in full screen, the remote gets its size and keeps one monitor; a click and the way back.
+#[gpui::test]
+fn a_desktop_fills_one_monitor_and_comes_back(cx: &mut TestAppContext) {
+    let (rdp, cx) = on_one(cx, false);
+    let all = windows(&rdp, cx);
+    assert_eq!((all.len(), open_windows(cx)), (1, 2));
+    let said = sent(&rdp, cx);
+    assert!(said.iter().any(|c| c.starts_with("Resize")), "{said:?}");
+    assert!(!said.iter().any(|c| c.starts_with("Monitors")), "{said:?}");
+    with(&rdp, cx, |v, _| {
+        let seen = v.monitors.shown[0].seen.get();
+        assert_eq!(seen.picture.size, seen.window, "the picture is all of it");
+        assert!(v.monitors_exact());
+    });
+    let mut w = of(all[0], cx);
+    assert!(w.update(|window, _| window.is_fullscreen()));
+    w.simulate_click(gpui::point(px(0.0), px(400.0)), gpui::Modifiers::none());
+    w.run_until_parked();
+    with(&rdp, cx, |v, _| {
+        assert!(v.captured);
+        assert_eq!(v.last_pointer.map(|p| p.0), Some(0));
+    });
+    // Another tab in front changes nothing; the answer of a server without other sizes neither.
+    cx.update(|window, cx| rdp.update(cx, |v, cx| v.set_visible(false, window, cx)));
+    event(&rdp, Event::ResizeUnavailable, cx);
+    assert_eq!(windows(&rdp, cx).len(), 1);
+    cx.update(|window, cx| rdp.update(cx, |v, cx| v.set_visible(true, window, cx)));
+    with(&rdp, cx, |v, cx| v.leave_monitors(None, cx));
+    assert_eq!((windows(&rdp, cx).len(), open_windows(cx)), (0, 1));
+    with(&rdp, cx, |v, _| {
+        assert!(v.is_live() && !v.captured && !v.monitors.one);
+    });
+}
+
+/// The strip gives way only while the desktop has the keyboard, a line stays, and the upper edge brings it back. The
+/// picture never changes its size for it.
+#[gpui::test]
+fn the_strip_rests_while_a_full_screen_desktop_is_used(cx: &mut TestAppContext) {
+    let (rdp, cx) = on_one(cx, false);
+    let mut w = of(windows(&rdp, cx)[0], cx);
+    let shows = |w: &mut VisualTestContext| {
+        w.run_until_parked();
+        let strip = w.debug_bounds("rdp-strip-over").is_some();
+        assert_ne!(strip, w.debug_bounds("rdp-edge").is_some());
+        strip
+    };
+    assert!(shows(&mut w), "before the click it says where one is");
+    sent(&rdp, cx);
+    w.simulate_click(gpui::point(px(500.0), px(400.0)), gpui::Modifiers::none());
+    assert!(!shows(&mut w));
+    let to = |w: &mut VisualTestContext, y: f32| {
+        w.simulate_mouse_move(gpui::point(px(500.0), px(y)), None, gpui::Modifiers::none());
+    };
+    to(&mut w, 0.0);
+    assert!(shows(&mut w));
+    to(&mut w, 60.0);
+    assert!(
+        shows(&mut w),
+        "the menu bar covers it until the pointer is lower"
+    );
+    to(&mut w, 300.0);
+    assert!(!shows(&mut w));
+    with(&rdp, cx, |v, cx| v.release_keyboard(cx));
+    assert!(shows(&mut w));
+    let said = sent(&rdp, cx);
+    assert!(!said.iter().any(|c| c.starts_with("Resize")), "{said:?}");
+}
+
+/// PROD: the strip keeps its place above the picture, whoever has the keyboard.
+#[gpui::test]
+fn the_strip_of_a_prod_desktop_never_rests(cx: &mut TestAppContext) {
+    let (rdp, cx) = on_one(cx, true);
+    let mut w = of(windows(&rdp, cx)[0], cx);
+    w.simulate_click(gpui::point(px(500.0), px(400.0)), gpui::Modifiers::none());
+    w.run_until_parked();
+    assert!(with(&rdp, cx, |v, _| v.captured));
+    assert!(w.debug_bounds("rdp-edge").is_none() && w.debug_bounds("rdp-strip-over").is_none());
+    let seen = with(&rdp, cx, |v, _| v.monitors.shown[0].seen.get());
+    assert!(f32::from(seen.picture.origin.y) >= size::IDENTITY_STRIP);
+}
+
+/// The session's own choice opens it after Connected, and its monitor going away ends it.
+#[gpui::test]
+fn full_screen_opens_by_itself_and_ends_with_its_monitor(cx: &mut TestAppContext) {
+    let (rdp, _, cx) = connected(cx);
+    with(&rdp, cx, |v, cx| {
+        v.monitors.own = Some(RdpMonitors::One);
+        v.monitors_at_start(cx);
+    });
+    settle(cx);
+    assert_eq!(windows(&rdp, cx).len(), 1);
+    with(&rdp, cx, |v, cx| {
+        assert!(v.monitors.one);
+        v.monitors.shown[0].display.id = DisplayId::new(77);
+        v.displays_changed(cx);
+    });
+    assert_eq!((windows(&rdp, cx).len(), open_windows(cx)), (0, 1));
+    assert!(with(&rdp, cx, |v, _| v.notice.is_some()));
+}

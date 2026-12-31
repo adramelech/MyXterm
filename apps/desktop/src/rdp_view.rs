@@ -10,6 +10,8 @@
 //!   wiped here. Nothing is written anywhere else.
 //! - **Identity strip** above the desktop, outside the remote's pixels (UI_SPEC §5): environment plate, host,
 //!   security (NLA / TLS only), keyboard state, and the band. PROD: Connect needs a second press; closing asks.
+//!   In full screen on one monitor (issue #561) it lies over the picture and rests as a coloured line while a desktop
+//!   that isn't PROD has the keyboard (`monitors.rs`).
 //! - **Keyboard** (Q4): *released* until a click in the desktop or Enter; *captured* then: every key goes to the
 //!   remote (an app-level keystroke interceptor runs before the keymap) except the release chord
 //!   ([`RELEASE_CHORD`]) and the OS's own (⌘Q, ⌘Tab, ⌘H, ⌘M on macOS). Focus loss releases every key. Text keys
@@ -2784,7 +2786,7 @@ impl RdpView {
     }
 
     fn full_screen(&self, window: &Window) -> bool {
-        window.is_fullscreen() || self.monitors.on()
+        window.is_fullscreen() || self.monitors.several()
     }
 
     /// The window went into or out of full screen while the desktop has the keyboard ([`RdpSystemKeys::FullScreen`]).
@@ -4178,16 +4180,20 @@ impl RdpView {
                     return;
                 }
                 let want = v.pane_desktop(myxterm_ui_scale::current(cx));
-                if v.requested != want && matches!(v.phase, Phase::Connected) {
-                    v.requested = want;
-                    v.send(&[Command::Resize {
-                        width: want.0,
-                        height: want.1,
-                        scale: want.2,
-                    }]);
-                }
+                v.ask_size(want);
             });
         }));
+    }
+
+    fn ask_size(&mut self, want: (u16, u16, u16)) {
+        if self.requested != want && matches!(self.phase, Phase::Connected) {
+            self.requested = want;
+            self.send(&[Command::Resize {
+                width: want.0,
+                height: want.1,
+                scale: want.2,
+            }]);
+        }
     }
 
     /// The tiles as the remote's picture is now, whichever window asks first.
@@ -4635,7 +4641,7 @@ impl RdpView {
                     })
                     .children(self.shares_mark(cx))
                     .children(self.gateway_marks())
-                    .children(self.monitors_button(cx))
+                    .children(self.monitors_buttons(cx))
                     .when(self.resize_unavailable && connected, |d| {
                         d.child(
                             div()

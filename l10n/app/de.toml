@@ -608,6 +608,11 @@ src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 tgt = "Einfügen per Rechtsklick ist in PROD erlaubt (Einstellungen > Terminal)"
 draft = "machine"
 
+[msg.04af645060e6738d]
+src = "Shows this desktop in full screen on this monitor, in a Space of its own: swipe to change between desktops."
+tgt = "Zeigt diesen Desktop im Vollbild auf diesem Monitor, in einem eigenen Space: Streichen wechselt zwischen den Desktops."
+draft = "machine"
+
 [msg.04b2cd24d0d79f50]
 src = "it takes data"
 tgt = "es nimmt Daten an"
@@ -900,6 +905,11 @@ draft = "machine"
 [msg.06b77a9242d15427]
 src = "Connecting to the Remote Desktop Gateway…"
 tgt = "Verbindung zum Remotedesktopgateway…"
+draft = "machine"
+
+[msg.06e309e91b30aa3e]
+src = "Full screen, from the next connection. MyXterm tab only. For several monitors the computer must be Windows 8.1, Server 2012 R2 or later."
+tgt = "Vollbild, ab der nächsten Verbindung. Nur im MyXterm-Tab. Für mehrere Monitore muss auf dem Computer Windows 8.1, Server 2012 R2 oder neuer laufen."
 draft = "machine"
 
 [msg.06f38015332e45a1]
@@ -2779,6 +2789,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Again"
 tgt = "Erneut"
+draft = "machine"
+
+[msg.16670cf02589c835]
+src = "This desktop is in full screen now."
+tgt = "Dieser Desktop ist jetzt im Vollbild."
 draft = "machine"
 
 [msg.166f78d68d20a398]
@@ -4846,11 +4861,6 @@ tgt_one = "{n} Snippet"
 tgt_other = "{n} Snippets"
 draft = "machine"
 
-[msg.264f68d71fc31faf]
-src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
-tgt = "Im Vollbild, ab der nächsten Verbindung. Nur im MyXterm-Tab; der Computer braucht Windows 8.1, Server 2012 R2 oder neuer."
-draft = "machine"
-
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "BREAK-Dauer"
@@ -4939,6 +4949,11 @@ draft = "machine"
 [msg.271ec5aeb04a8fa7]
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 tgt = "Wählen Sie mindestens zwei angeschlossene; sonst bleibt der Desktop in diesem Fenster."
+draft = "machine"
+
+[msg.27266fd26dc0b6d1]
+src = "Show it"
+tgt = "Anzeigen"
 draft = "machine"
 
 [msg.27341a8abf125146]
@@ -8795,6 +8810,11 @@ src = "environment variables: a quotation mark isn't closed"
 tgt = "Umgebungsvariablen: Ein Anführungszeichen ist nicht geschlossen"
 draft = "machine"
 
+[msg.464883a9d056550a]
+src = "Full screen, from the next connection. MyXterm tab only. Several monitors don't work on Linux yet."
+tgt = "Vollbild, ab der nächsten Verbindung. Nur im MyXterm-Tab. Mehrere Monitore funktionieren unter Linux noch nicht."
+draft = "machine"
+
 [msg.464eb5f998aa449d]
 src = "What you type, send and share goes to the hosts you connect to, and to nobody else."
 tgt = "Was Sie tippen, senden und freigeben, geht an die Hosts, mit denen Sie sich verbinden, und an niemanden sonst."
@@ -11918,6 +11938,11 @@ draft = "machine"
 [msg.5daeb68704d60e45]
 src = "start folder: a full path that starts with /"
 tgt = "Startordner: ein vollständiger Pfad, der mit / beginnt"
+draft = "machine"
+
+[msg.5daf45775c824fc2]
+src = "Shows this desktop in full screen on this monitor."
+tgt = "Zeigt diesen Desktop im Vollbild auf diesem Monitor."
 draft = "machine"
 
 [msg.5db0548cb2b8fc07]
@@ -17916,11 +17941,6 @@ draft = "machine"
 ctx = "zmodem"
 src = "Choose files…"
 tgt = "Dateien wählen…"
-draft = "machine"
-
-[msg.8f1e27cbc8b3ef18]
-src = "This window. Several monitors don't work on Linux yet."
-tgt = "Dieses Fenster. Mehrere Monitore funktionieren unter Linux noch nicht."
 draft = "machine"
 
 [msg.8f31315dcdfbdb71]
@@ -24233,6 +24253,11 @@ draft = "machine"
 [msg.c022bb100baa1c77]
 src = "The parts of the unfinished upload of {name} were removed from the server."
 tgt = "Die Teile des unvollständigen Uploads von {name} wurden vom Server entfernt."
+draft = "machine"
+
+[msg.c02d4b857e377f58]
+src = "One monitor, full screen"
+tgt = "Ein Monitor, Vollbild"
 draft = "machine"
 
 [msg.c02e6910b10e1dd9]

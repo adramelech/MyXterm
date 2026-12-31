@@ -591,6 +591,11 @@ kind = "safety"
 src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.04af645060e6738d]
+kind = "plain"
+src = "Shows this desktop in full screen on this monitor, in a Space of its own: swipe to change between desktops."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.04b2cd24d0d79f50]
 kind = "plain"
 src = "it takes data"
@@ -878,6 +883,11 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 src = "Connecting to the Remote Desktop Gateway…"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.06e309e91b30aa3e]
+kind = "plain"
+src = "Full screen, from the next connection. MyXterm tab only. For several monitors the computer must be Windows 8.1, Server 2012 R2 or later."
+files = ["apps/desktop/src/session_editor/monitors.rs"]
 
 [msg.06f38015332e45a1]
 kind = "plain"
@@ -2735,6 +2745,11 @@ kind = "plain"
 ctx = "credential form"
 src = "Again"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.16670cf02589c835]
+kind = "plain"
+src = "This desktop is in full screen now."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.166f78d68d20a398]
 kind = "plain"
@@ -4785,11 +4800,6 @@ src_one = "{n} snippet"
 src_other = "{n} snippets"
 files = ["apps/desktop/src/backup_page.rs"]
 
-[msg.264f68d71fc31faf]
-kind = "plain"
-src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
-files = ["apps/desktop/src/session_editor/monitors.rs"]
-
 [msg.265009eccacba41c]
 kind = "plain"
 src = "BREAK length"
@@ -4878,6 +4888,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Choose at least two that are connected; otherwise the desktop stays in this window."
 files = ["apps/desktop/src/session_editor/monitors.rs"]
+
+[msg.27266fd26dc0b6d1]
+kind = "plain"
+src = "Show it"
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.27341a8abf125146]
 kind = "button"
@@ -8693,6 +8708,11 @@ kind = "plain"
 src = "environment variables: a quotation mark isn't closed"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.464883a9d056550a]
+kind = "plain"
+src = "Full screen, from the next connection. MyXterm tab only. Several monitors don't work on Linux yet."
+files = ["apps/desktop/src/session_editor/monitors.rs"]
+
 [msg.464eb5f998aa449d]
 kind = "plain"
 src = "What you type, send and share goes to the hosts you connect to, and to nobody else."
@@ -11792,6 +11812,11 @@ kind = "plain"
 src = "start folder: a full path that starts with /"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.5daf45775c824fc2]
+kind = "plain"
+src = "Shows this desktop in full screen on this monitor."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.5db0548cb2b8fc07]
 kind = "plain"
 src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm started with defaults and won't save preferences in this run: session logging is off unless a session turns it on."
@@ -13873,7 +13898,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 ctx = "view menu"
 src = "Full screen"
-files = ["apps/desktop/src/palette.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.6f579be4d43309ef]
 kind = "plain"
@@ -17742,11 +17767,6 @@ kind = "button"
 ctx = "zmodem"
 src = "Choose files…"
 files = ["apps/desktop/src/zmodem_card.rs"]
-
-[msg.8f1e27cbc8b3ef18]
-kind = "plain"
-src = "This window. Several monitors don't work on Linux yet."
-files = ["apps/desktop/src/session_editor/monitors.rs"]
 
 [msg.8f31315dcdfbdb71]
 kind = "plain"
@@ -23998,6 +24018,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "The parts of the unfinished upload of {name} were removed from the server."
 files = ["apps/desktop/src/ftp_conn.rs"]
+
+[msg.c02d4b857e377f58]
+kind = "plain"
+src = "One monitor, full screen"
+files = ["apps/desktop/src/session_editor/monitors.rs"]
 
 [msg.c02e6910b10e1dd9]
 kind = "plain"
