@@ -7061,6 +7061,7 @@ async fn upload_in_place<F: RemoteFs>(
 mod tests {
     use super::*;
 
+    mod limit_tests;
     mod relay_tests;
 
     /// Counts the copies that move data at once.

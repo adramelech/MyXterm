@@ -6,7 +6,8 @@ others wait.
 ## Order
 
 A transfer that waits has three buttons at the end of its row: copy it next, one place up, one place down. What already runs stays
-where it is and is finished first.
+where it is and is finished first. When a transfer starts or is cancelled at the same moment, the list shows the order that really
+counts.
 
 In the Commander the keyboard does it too: **Shift+Tab** goes to the transfers, the arrows choose one.
 
@@ -30,7 +31,10 @@ and SCP it is finished first.
 copy that runs. The title row of the transfers shows it.
 
 - The limit is for the contents of the files. What SSH and the network add comes on top.
-- Previews, lists of files, checksums and saving in the editor aren't limited.
+- Previews, lists of files, checksums and saving in the editor aren't limited, nor are files copied inside an RDP or VNC window.
+- An upload to S3 is limited on average: it is sent in parts, and each part goes at full speed.
+- A download asks the server for its next pieces ahead, up to 16 MiB for each file. What was asked for before you set the limit still
+  arrives at full speed; then the copy waits until it is back within the limit.
 - While there is a limit, folders with many small files are copied file by file and not as one stream. A stream that runs already ends as
   it began.
 

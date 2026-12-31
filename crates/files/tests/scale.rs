@@ -1548,7 +1548,29 @@ fn queue_cap(t: &Target) {
     eprintln!("queue cap: {n} submitted, {ok} done, {refused} refused with a message");
 }
 
-/// `MYXTERM_SCALE_ONLY=big,small,cancel,kill,queue` runs only those scenarios (default: all).
+/// XFER-001: a download with a speed limit comes near it on a far server too, and doesn't go over it. One request at a time would
+/// reach 1.3 MiB/s at 200 ms.
+fn limited(t: &Target) {
+    const RATE: u64 = 5 * MIB;
+    const SIZE: u64 = 30 * MIB;
+    let src = t.local_dir("limited-src").join("limited.bin");
+    let hash = generate(&src, SIZE, 0x11417);
+    let (files, rx) = t.files();
+    let id = files.upload(src, &t.remote);
+    let (at, _) = done(&rx, id, 600);
+
+    files.set_limiter(Arc::new(myxterm_files::Limiter::new(RATE)));
+    let t0 = Instant::now();
+    let id = files.download(at, t.local_dir("limited-back"));
+    let (got, _) = done(&rx, id, 600);
+    let took = t0.elapsed();
+    assert_eq!(sha256_file(Path::new(&got)), hash, "downloaded bytes");
+    report(t.name, "download, limit 5 MiB/s", SIZE, 1, took, None);
+    let rate = SIZE as f64 / took.as_secs_f64() / RATE as f64;
+    assert!((0.5..1.1).contains(&rate), "{rate:.2} of the limit");
+}
+
+/// `MYXTERM_SCALE_ONLY=big,small,limited,cancel,kill,queue` runs only those scenarios (default: all).
 fn wanted(scenario: &str) -> bool {
     std::env::var("MYXTERM_SCALE_ONLY").map_or(true, |v| v.split(',').any(|x| x.trim() == scenario))
 }
@@ -1569,6 +1591,9 @@ fn transfers_at_scale_against_every_available_server() {
         }
         if wanted("small") {
             many_small(&t, &s);
+        }
+        if wanted("limited") {
+            limited(&t);
         }
         if wanted("cancel") {
             cancel_mid_file(&t, &s);

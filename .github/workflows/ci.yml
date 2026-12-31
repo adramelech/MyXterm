@@ -342,7 +342,7 @@ jobs:
 
   # SFTP-001 / XFER-001 / XFER-002: transfers at scale against a real OpenSSH sshd on this runner (loopback only, a
   # throwaway key pair made in this job), with OpenSSH sftp/scp on the same server as the baseline; then the same at
-  # 50 ms RTT (netem on lo). Results go to the job summary. Correctness is asserted; throughput is reported, not gated.
+  # 50 ms RTT (netem on lo), and a download with a speed limit at 200 ms. Results go to the job summary. Correctness is asserted; throughput is reported, not gated.
   sftp-scale:
     name: sftp-scale (OpenSSH sshd + netem, ubuntu-24.04)
     runs-on: ubuntu-24.04
@@ -402,13 +402,23 @@ jobs:
       - name: Transfers at 50 ms RTT (netem on lo, sshd only)
         env:
           MYXTERM_SCALE_TARGETS: ssh
-          MYXTERM_SCALE_ONLY: big,small
+          MYXTERM_SCALE_ONLY: big,small,limited
           MYXTERM_SCALE_BIG_MIB: "128"
           MYXTERM_SCALE_SMALL_FILES: "30"
         run: |
           sudo modprobe sch_netem || true
           sudo tc qdisc add dev lo root netem delay 25ms
           echo "| (netem: 25 ms each way on lo, 50 ms RTT) | | | | | | | |" >> "$MYXTERM_SCALE_OUT"
+          cargo test --profile fast --locked -p myxterm-files --test scale transfers_at_scale -- --nocapture
+          sudo tc qdisc del dev lo root
+      # XFER-001: with a speed limit less is asked for ahead; it still has to be enough for a far server.
+      - name: A speed limit at 200 ms RTT (netem on lo, sshd only)
+        env:
+          MYXTERM_SCALE_TARGETS: ssh
+          MYXTERM_SCALE_ONLY: limited
+        run: |
+          sudo tc qdisc add dev lo root netem delay 100ms
+          echo "| (netem: 100 ms each way on lo, 200 ms RTT) | | | | | | | |" >> "$MYXTERM_SCALE_OUT"
           cargo test --profile fast --locked -p myxterm-files --test scale transfers_at_scale -- --nocapture
           sudo tc qdisc del dev lo root
       - name: Results
