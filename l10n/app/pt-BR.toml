@@ -2113,6 +2113,12 @@ src = "{forward} · not running"
 tgt = "{forward} · não está em execução"
 draft = "machine"
 
+[msg.114d95e489df5a18]
+ctx = "syslog"
+src = "Messages"
+tgt = "Mensagens"
+draft = "machine"
+
 [msg.114eb1564786c6fc]
 src = "Sign-in question"
 tgt = "Pergunta de login"
@@ -3308,6 +3314,14 @@ src = "a file with this name is there already"
 tgt = "já existe um arquivo com este nome"
 draft = "machine"
 
+[msg.1ac6151631d5621d]
+src_one = "{n} came too fast and was only counted."
+src_other = "{n} came too fast and were only counted."
+tgt_one = "{n} chegou rápido demais e só foi contada."
+tgt_many = "{n} chegaram rápido demais e só foram contadas."
+tgt_other = "{n} chegaram rápido demais e só foram contadas."
+draft = "machine"
+
 [msg.1ac73c9209536239]
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
 tgt = "o nome do host só pode conter letras a-z, dígitos, pontos, hífens e sublinhados"
@@ -3762,6 +3776,12 @@ draft = "machine"
 [msg.1e20aa18025bd8e3]
 src = "Change saved password"
 tgt = "Alterar senha salva"
+draft = "machine"
+
+[msg.1e2141c6bb7c0831]
+ctx = "syslog"
+src = "Use port 1514"
+tgt = "Usar a porta 1514"
 draft = "machine"
 
 [msg.1e36d4dced783bba]
@@ -4236,6 +4256,14 @@ src = "Approve this command, and the same command again without a card while {pa
 tgt = "Aprovar este comando, e o mesmo comando de novo sem cartão enquanto {path} não tiver mudado no início de cada execução, por:"
 draft = "machine"
 
+[msg.216d464d0673a2ae]
+src_one = "{n} message shown."
+src_other = "{n} messages shown."
+tgt_one = "{n} mensagem exibida."
+tgt_many = "{n} mensagens exibidas."
+tgt_other = "{n} mensagens exibidas."
+draft = "machine"
+
 [msg.217cb00e66ac7192]
 src = "waits for R even when Settings reconnects lost sessions"
 tgt = "aguarda R mesmo que as Configurações reconectem sessões perdidas"
@@ -4547,6 +4575,11 @@ draft = "machine"
 [msg.23b54f269a88da40]
 src = "Keep this search"
 tgt = "Guardar esta busca"
+draft = "machine"
+
+[msg.23b94c781b931526]
+src = "No message matches."
+tgt = "Nenhuma mensagem corresponde."
 draft = "machine"
 
 [msg.23bb3b91576f897b]
@@ -5264,6 +5297,12 @@ src = "Read the card first: removal is possible 5 seconds after it opens."
 tgt = "Leia o card primeiro: a remoção só é possível 5 segundos depois que ele abre."
 draft = "machine"
 
+[msg.29171c7eae577232]
+ctx = "syslog"
+src = "Also in"
+tgt = "Também em"
+draft = "machine"
+
 [msg.2918dc22c60c7936]
 src = "Looked at {date}. Last change from the team: {when}."
 tgt = "Consultado em {date}. Última alteração da equipe: {when}."
@@ -5733,6 +5772,20 @@ src = "MyXterm's servers can be reached from the network: {address}. Click for t
 tgt = "Os servidores do MyXterm podem ser acessados pela rede: {address}. Clique para abrir a página que os para."
 draft = "machine"
 
+[msg.2cc73957f82108fc]
+src_one = "{n} received syslog message (not saved)"
+src_other = "{n} received syslog messages (not saved)"
+tgt_one = "{n} mensagem syslog recebida (não salva)"
+tgt_many = "{n} mensagens syslog recebidas (não salvas)"
+tgt_other = "{n} mensagens syslog recebidas (não salvas)"
+draft = "machine"
+
+[msg.2ccb1494da562a64]
+ctx = "syslog"
+src = "Also write them to a new file"
+tgt = "Gravar também em um arquivo novo"
+draft = "machine"
+
 [msg.2cd875403403d9a0]
 src = "Untrusted (the default) limits what remote X programs can see and needs the xauth program; some programs only work trusted. Needs a local X server: XQuartz on macOS, VcXsrv or X410 on Windows."
 tgt = "Não confiável (o padrão) limita o que programas X remotos podem ver e exige o programa xauth; alguns programas só funcionam no modo confiável. Exige um servidor X local: XQuartz no macOS, VcXsrv ou X410 no Windows."
@@ -5783,6 +5836,12 @@ draft = "machine"
 [msg.2d0cf4115b6bad87]
 src = "Tailscale's answer can't be read. Is Tailscale running?"
 tgt = "Não é possível ler a resposta do Tailscale. Ele está em execução?"
+draft = "machine"
+
+[msg.2d0e4a6ce345d16f]
+ctx = "syslog"
+src = "Save…"
+tgt = "Salvar…"
 draft = "machine"
 
 [msg.2d0f5f86e9aecf55]
@@ -10784,6 +10843,12 @@ src = "tab to the other button, then ↩ · esc cancels"
 tgt = "tab para o outro botão, depois ↩ · esc cancela"
 draft = "machine"
 
+[msg.53e6929c150a845b]
+ctx = "syslog"
+src = "Errors"
+tgt = "Erros"
+draft = "machine"
+
 [msg.53ee2445d6c5ae51]
 src = "it is more than the clipboard takes"
 tgt = "é mais do que a área de transferência aceita"
@@ -13469,6 +13534,11 @@ src = "Use it"
 tgt = "Usar"
 draft = "machine"
 
+[msg.696c107a08144416]
+src = "Everybody who reaches {ip} can send messages here, also under a false name and address. Nothing is encrypted, and messages may hold names and passwords."
+tgt = "Qualquer um que alcance {ip} pode enviar mensagens para cá, também com nome e endereço falsos. Nada é criptografado, e as mensagens podem conter nomes e senhas."
+draft = "machine"
+
 [msg.6976a19fc23c7ce7]
 ctx = "tunnels"
 src = "Delete"
@@ -14089,6 +14159,11 @@ draft = "machine"
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "Se nada foi alterado nesse servidor de propósito, algo na rede pode estar interferindo: cancele. Continue só se você souber que o servidor foi reconfigurado."
+draft = "machine"
+
+[msg.6eb8ccda8ce9a954]
+src = "No message has come yet. Set the address above as the syslog server of the device. If nothing comes, look at this computer's firewall."
+tgt = "Nenhuma mensagem chegou ainda. Defina o endereço acima como servidor syslog do dispositivo. Se nada chegar, verifique o firewall deste computador."
 draft = "machine"
 
 [msg.6ebb3e4a62c1a776]
@@ -16338,6 +16413,12 @@ src = "{reason}. The built-in engine can't validate this host's key yet; the sys
 tgt = "{reason}. O motor integrado ainda não consegue validar a chave deste host; o ssh do sistema talvez consiga."
 draft = "machine"
 
+[msg.7fdc9ac8f4129071]
+ctx = "syslog"
+src = "Clear"
+tgt = "Limpar"
+draft = "machine"
+
 [msg.7fe836c5abf665f7]
 src = "The text and the link go to different places"
 tgt = "O texto e o link vão para lugares diferentes"
@@ -17108,6 +17189,11 @@ draft = "machine"
 [msg.8625e375e9251d43]
 src = "Opened: {path}"
 tgt = "Aberto: {path}"
+draft = "machine"
+
+[msg.863e1e882473ec2b]
+src = "Messages are being received"
+tgt = "Recebendo mensagens"
 draft = "machine"
 
 [msg.864873e454f952fd]
@@ -18454,6 +18540,12 @@ draft = "machine"
 [msg.920b041f7ead77c2]
 src = "SSH to {via}, then UNENCRYPTED"
 tgt = "SSH até {via}, depois SEM CRIPTOGRAFIA"
+draft = "machine"
+
+[msg.9225583e2d5fa8a7]
+ctx = "network tools form"
+src = "Port"
+tgt = "Porta"
 draft = "machine"
 
 [msg.92283c9d78fa853d]
@@ -20331,6 +20423,12 @@ draft = "machine"
 [msg.a0b87c6a86576e19]
 src = "The text of the snippet is another one."
 tgt = "O texto do snippet é outro."
+draft = "machine"
+
+[msg.a0b94ffc21531f16]
+ctx = "syslog"
+src = "Text in the message"
+tgt = "Texto na mensagem"
 draft = "machine"
 
 [msg.a0baaffff5fb59e0]
@@ -24231,6 +24329,12 @@ src = "If the server's certificate was really replaced: Edit session > Forget TL
 tgt = "Se o certificado do servidor realmente foi substituído: Editar sessão > Esquecer registro TLS…"
 draft = "machine"
 
+[msg.be8cb0aeb2e554eb]
+ctx = "syslog"
+src = "Only from this sender"
+tgt = "Só deste remetente"
+draft = "machine"
+
 [msg.be8cc76a50bf5ced]
 src = "Setting up the desktop…"
 tgt = "Configurando a área de trabalho…"
@@ -25702,6 +25806,12 @@ src = "The server now asks for something else."
 tgt = "O servidor agora pede outra coisa."
 draft = "machine"
 
+[msg.c8d31e8f0aa7a401]
+ctx = "syslog"
+src = "Only {ip} ×"
+tgt = "Só {ip} ×"
+draft = "machine"
+
 [msg.c8da961981e73abe]
 src = "Check for Updates…"
 tgt = "Verificar atualizações…"
@@ -26096,6 +26206,12 @@ draft = "machine"
 [msg.cbdfeb8682e1c5c0]
 src = "open it again from the list of pods"
 tgt = "abra-o de novo pela lista de pods"
+draft = "machine"
+
+[msg.cbeebbdaa4760053]
+ctx = "syslog"
+src = "Warnings and errors"
+tgt = "Avisos e erros"
 draft = "machine"
 
 [msg.cbf90d6037be7d50]
@@ -26847,6 +26963,14 @@ src = "This replaces the grant this client already has for this profile."
 tgt = "Isto substitui a permissão que este cliente já tem para este perfil."
 draft = "machine"
 
+[msg.d15a6b57ee409f30]
+src_one = "{n} older one is gone."
+src_other = "{n} older ones are gone."
+tgt_one = "{n} mais antiga já não está aqui."
+tgt_many = "{n} mais antigas já não estão aqui."
+tgt_other = "{n} mais antigas já não estão aqui."
+draft = "machine"
+
 [msg.d177dba7716159f8]
 src = "Start directory"
 tgt = "Diretório inicial"
@@ -27116,6 +27240,11 @@ draft = "machine"
 [msg.d36890f9e5e5068f]
 src = "tab between the buttons, then ↩ · esc cancels"
 tgt = "tab entre os botões, depois ↩ · esc cancela"
+draft = "machine"
+
+[msg.d36ba12a1878c025]
+src = "The devices must be told this port, too."
+tgt = "Esta porta também precisa ser informada aos dispositivos."
 draft = "machine"
 
 [msg.d37a90ad86ff9f9f]
@@ -29001,6 +29130,12 @@ draft = "machine"
 ctx = "identity strip"
 src = "Send saved password “{label}”"
 tgt = "Enviar senha salva “{label}”"
+draft = "machine"
+
+[msg.e20a23bdce48fe87]
+ctx = "syslog"
+src = "All"
+tgt = "Todas"
 draft = "machine"
 
 [msg.e21b4ff03225c760]
@@ -31221,6 +31356,11 @@ src = "Everybody who reaches {ip} can read this folder and put files into it: TF
 tgt = "Quem alcançar {ip} pode ler esta pasta e colocar arquivos nela: TFTP e HTTP não têm login nem criptografia."
 draft = "machine"
 
+[msg.f1e00fbb42489dbe]
+src = "Switch on UDP, TCP or both."
+tgt = "Ative UDP, TCP ou ambos."
+draft = "machine"
+
 [msg.f20d055b964a427b]
 src = "Sends the files you pick into the typed folder"
 tgt = "Envia os arquivos escolhidos para a pasta digitada"
@@ -32764,6 +32904,11 @@ draft = "machine"
 ctx = "transfers header"
 src = "{n} FAILED"
 tgt = "{n} COM FALHA"
+draft = "machine"
+
+[msg.fda71c5f08e4a2ef]
+src = "Programs and web pages on this computer can send messages here, too. MyXterm never answers one. The newest 50,000 are kept until this tab is closed."
+tgt = "Programas e páginas web neste computador também podem enviar mensagens para cá. O MyXterm nunca responde. As 50.000 mais recentes são mantidas até esta aba ser fechada."
 draft = "machine"
 
 [msg.fda97c5fa80712df]

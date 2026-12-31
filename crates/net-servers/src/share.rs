@@ -40,6 +40,8 @@ pub enum Refusal {
     Full,
     /// [`MAX_FILES`] or [`MAX_BYTES`].
     Limit,
+    /// The right password from a second address, where only the first one may use it.
+    PasswordTaken,
     /// The client went silent.
     NoAnswer,
     /// The system doesn't let the answer out: no route, a firewall, or macOS without the Local Network permission.
@@ -49,6 +51,8 @@ pub enum Refusal {
     /// Something that isn't the protocol, or a part of it that isn't here.
     Protocol,
     TooLong,
+    /// A piece of a file that doesn't follow the one before.
+    Gap,
     Disk,
     /// The servers were stopped.
     Stopped,
@@ -90,6 +94,24 @@ pub struct Share {
     overwrite: bool,
     /// Files and bytes that uploads may still leave here.
     left: Mutex<(u32, u64)>,
+    /// What this run took in, no more than [`MAX_FILES`].
+    own: Mutex<Vec<Own>>,
+}
+
+/// A file as the file system knows it, whatever it is called. Unix gives a deleted file's number to a new one, so there
+/// it must also look as it did when it came.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Own((u64, u64), i64, u64);
+
+impl Own {
+    fn of(folder: &Folder, node: &Node) -> Result<Own, Status> {
+        let id = folder.id(node)?;
+        if cfg!(windows) {
+            return Ok(Own(id, 0, 0));
+        }
+        let m = folder.meta(node)?;
+        Ok(Own(id, m.written, m.size))
+    }
 }
 
 /// An open file, or a folder, for reading.
@@ -104,6 +126,20 @@ pub struct Item {
     pub name: String,
     pub folder: bool,
     pub size: u64,
+    /// Unix time of the last change.
+    pub changed: i64,
+}
+
+impl Item {
+    fn new(name: String, m: &Meta) -> Item {
+        Item {
+            name,
+            folder: m.directory,
+            size: if m.directory { 0 } else { m.size },
+            // From 100 ns since 1601.
+            changed: m.written / 10_000_000 - 11_644_473_600,
+        }
+    }
 }
 
 /// Never handed out and never taken. A name that starts with a dot is not what somebody meant to share. Nor is one that
@@ -125,6 +161,23 @@ pub fn split(path: &str) -> Result<Vec<String>, Refusal> {
         out.push(name.to_string());
     }
     Ok(out)
+}
+
+/// A path as a client means it that is in the folder `from`: `.` and `..` are taken apart as text, and `/` is the shared
+/// folder. That is safe because no link is ever followed. What is left passes the rules for names.
+pub fn resolve(from: &[String], path: &str) -> Result<Vec<String>, Refusal> {
+    let mut out: Vec<&str> = match path.starts_with('/') {
+        true => Vec::new(),
+        false => from.iter().map(String::as_str).collect(),
+    };
+    for part in path.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => drop(out.pop()),
+            p => out.push(p),
+        }
+    }
+    split(&out.join("/"))
 }
 
 impl Share {
@@ -155,6 +208,7 @@ impl Share {
             uploads: uploads && opened.changes,
             overwrite,
             left: Mutex::new((MAX_FILES, MAX_BYTES)),
+            own: Mutex::default(),
             folder: opened.into_folder(),
         })
     }
@@ -167,6 +221,11 @@ impl Share {
         let (node, _) = self.folder.open(names, READ)?;
         let meta = self.folder.meta(&node)?;
         Ok(Open { node, meta })
+    }
+
+    /// What an open file or folder is; `name`: how it is called to the client.
+    pub fn item(&self, o: &Open, name: &str) -> Item {
+        Item::new(name.to_string(), &o.meta)
     }
 
     /// 0: the end.
@@ -185,14 +244,61 @@ impl Share {
             if out.len() == MAX_LIST {
                 return Ok((out, true));
             }
-            out.push(Item {
-                name: e.name,
-                folder: e.meta.directory,
-                size: e.meta.size,
-            });
+            out.push(Item::new(e.name, &e.meta));
         }
         out.sort_by_cached_key(|i| (!i.folder, i.name.to_lowercase()));
         Ok((out, false))
+    }
+
+    /// The last part of a name for something new.
+    fn leaf(name: &[String]) -> Result<&String, Refusal> {
+        let leaf = name.last().ok_or(Refusal::BadName)?;
+        match names::creatable(leaf) {
+            true => Ok(leaf),
+            false => Err(Refusal::BadName),
+        }
+    }
+
+    /// Counts as one of the run's files.
+    pub fn make_folder(self: &Arc<Self>, name: &[String]) -> Result<(), Refusal> {
+        if !self.uploads {
+            return Err(Refusal::ReadOnly);
+        }
+        Self::leaf(name)?;
+        let mut room = Room::new(self, 0)?;
+        let new = Want {
+            kind: Kind::Folder,
+            make: Make::New,
+            ..READ
+        };
+        self.folder.open(name, new)?;
+        room.kept = true;
+        Ok(())
+    }
+
+    fn remember(&self, own: Own) {
+        self.own.lock().unwrap_or_else(|p| p.into_inner()).push(own);
+    }
+
+    /// Gives another name to a file that this run took in, and to no other: clients write to a name of their own first.
+    pub fn rename_own(&self, from: &[String], to: &[String]) -> Result<(), Refusal> {
+        if !self.uploads {
+            return Err(Refusal::ReadOnly);
+        }
+        Self::leaf(to)?;
+        let want = Want {
+            kind: Kind::File,
+            delete: true,
+            ..READ
+        };
+        let (node, _) = self.folder.open(from, want)?;
+        let it = Own::of(&self.folder, &node)?;
+        let known = self.own.lock().unwrap_or_else(|p| p.into_inner());
+        if !known.contains(&it) {
+            return Err(Refusal::Denied);
+        }
+        drop(known);
+        Ok(self.folder.rename(&node, from, to, self.overwrite)?)
     }
 }
 
@@ -203,6 +309,8 @@ pub struct Incoming {
     node: Node,
     part: Vec<String>,
     name: Vec<String>,
+    /// Where the next new byte goes.
+    end: u64,
     placed: bool,
     // After the file: it is deleted first.
     room: Room,
@@ -258,10 +366,8 @@ impl Incoming {
         if !share.uploads {
             return Err(Refusal::ReadOnly);
         }
-        let (leaf, way) = name.split_last().ok_or(Refusal::BadName)?;
-        if !names::creatable(leaf) {
-            return Err(Refusal::BadName);
-        }
+        Share::leaf(&name)?;
+        let way = &name[..name.len() - 1];
         if size.is_some_and(|s| s > MAX_UPLOAD) {
             return Err(Refusal::TooBig);
         }
@@ -284,6 +390,7 @@ impl Incoming {
             node,
             part,
             name,
+            end: 0,
             placed: false,
             room,
         })
@@ -317,11 +424,17 @@ impl Incoming {
         }
     }
 
-    /// One piece after the other.
+    /// One piece after the other, or over what is there. A gap would make a file that is huge on the disk and counts as
+    /// a few bytes here.
     pub fn write(&mut self, offset: u64, data: &[u8]) -> Result<(), Refusal> {
-        if offset.saturating_add(data.len() as u64) > MAX_UPLOAD {
+        let end = offset.saturating_add(data.len() as u64);
+        if end > MAX_UPLOAD {
             return Err(Refusal::TooBig);
         }
+        if offset > self.end {
+            return Err(Refusal::Gap);
+        }
+        self.end = self.end.max(end);
         self.room.take(data.len() as u64)?;
         Ok(self.share.folder.write(&self.node, offset, data)?)
     }
@@ -335,6 +448,9 @@ impl Incoming {
         match f.rename(&self.node, &self.part, &self.name, self.share.overwrite) {
             Ok(()) => {
                 (self.placed, self.room.kept) = (true, true);
+                if let Ok(own) = Own::of(f, &self.node) {
+                    self.share.remember(own);
+                }
                 Ok(())
             }
             // A memory stick's file system may not know "only if nothing is there": a new file and a copy do.
@@ -361,7 +477,9 @@ impl Incoming {
                 f.write(&to, at, &buf[..n])?;
                 at += n as u64;
             }
-            f.flush(&to)
+            f.flush(&to)?;
+            self.share.remember(Own::of(f, &to)?);
+            Ok(())
         };
         run().map_err(|e| {
             let _ = f.delete(&to, &self.name);
@@ -430,6 +548,87 @@ mod tests {
         assert_eq!(
             split("\\\\server\\share\\x").expect("names"),
             ["server", "share", "x"]
+        );
+    }
+
+    #[test]
+    fn dots_are_text_and_never_lead_out() {
+        for (from, path, want) in [
+            ("", "", ""),
+            ("", ".", ""),
+            ("", "/../../..", ""),
+            ("", "a/./b/../c", "a/c"),
+            ("a/b", "", "a/b"),
+            ("a/b", "..", "a"),
+            ("a/b", "../../../c", "c"),
+            ("a/b", "/c", "c"),
+            ("a", "/ios//fw.bin", "ios/fw.bin"),
+        ] {
+            let from = split(from).expect("folder");
+            let got = resolve(&from, path).map(|n| n.join("/"));
+            assert_eq!(got, Ok(want.into()), "{path}");
+        }
+        for bad in [
+            "/.ssh/id",
+            "a\\..\\..\\b",
+            "C:/x",
+            "flash:x",
+            "a/\0",
+            "a/b:c",
+            "a/.../b",
+        ] {
+            assert!(resolve(&[], bad).is_err(), "{bad:?}");
+        }
+    }
+
+    /// Far behind the end is a file of any size made of nothing.
+    #[test]
+    fn a_gap_is_refused_and_a_rewrite_is_not() {
+        let dir = crate::tests::ordinary();
+        let share = Share::open(dir.path(), &Env::default(), true, false).expect("open");
+        let mut f = Incoming::new(&Arc::new(share), vec!["a".into()], None).expect("new");
+        f.write(0, b"0123").expect("first");
+        assert_eq!(f.write(5, b"x"), Err(Refusal::Gap));
+        assert_eq!(f.write(1 << 31, b"x"), Err(Refusal::Gap));
+        f.write(4, b"4567").expect("next");
+        f.write(2, b"ab").expect("over");
+        f.place().expect("whole");
+        let whole = std::fs::read(dir.path().join("a")).expect("read");
+        assert_eq!(whole, b"01ab4567");
+    }
+
+    #[test]
+    fn only_a_file_that_came_in_gets_another_name() {
+        let dir = crate::tests::ordinary();
+        let at = |n: &str| dir.path().join(n);
+        std::fs::write(at("mine"), b"mine").expect("file");
+        std::fs::write(at("other"), b"other").expect("file");
+        let share = Arc::new(Share::open(dir.path(), &Env::default(), true, false).expect("open"));
+        let go = |a: &str, b: &str| share.rename_own(&split(a)?, &split(b)?);
+        let mut f = Incoming::new(&share, vec!["came.part".into()], None).expect("new");
+        f.write(0, b"came").expect("write");
+        f.place().expect("whole");
+        assert_eq!(go("mine", "x"), Err(Refusal::Denied));
+        assert_eq!(go("came.part", "mine"), Err(Refusal::Exists));
+        assert_eq!(go("came.part", ".hidden"), Err(Refusal::BadName));
+        assert_eq!(go("came.part", "CON"), Err(Refusal::BadName));
+        assert_eq!(go("gone", "x"), Err(Refusal::NotFound));
+        assert_eq!(share.make_folder(&["new".into()]), Ok(()));
+        assert_eq!(share.make_folder(&["new".into()]), Err(Refusal::Exists));
+        assert_eq!(go("new", "x"), Err(Refusal::Denied), "a folder");
+        go("came.part", "new/came").expect("own");
+        go("new/came", "again").expect("known by its number, not by its name");
+        // Somebody else's file under the name of ours is not ours.
+        std::fs::remove_file(at("again")).expect("remove");
+        std::fs::write(at("again"), b"theirs").expect("file");
+        assert_eq!(go("again", "x"), Err(Refusal::Denied));
+        assert_eq!(std::fs::read(at("mine")).expect("read"), b"mine");
+        let closed =
+            Arc::new(Share::open(dir.path(), &Env::default(), false, false).expect("open"));
+        assert_eq!(closed.make_folder(&["y".into()]), Err(Refusal::ReadOnly));
+        assert_eq!(
+            closed.rename_own(&["again".into()], &["y".into()]),
+            Err(Refusal::ReadOnly)
         );
     }
 

@@ -628,11 +628,13 @@ impl Connection {
         spec: RemoteForward,
         visitors: Option<Arc<dyn forward::Visitors>>,
     ) -> Result<RemoteForwardHandle> {
+        let label = &self.hops[self.hops.len() - 1].label;
         forward::start_remote(forward::RemoteCtx {
             handle: self.target().clone(),
             gate: self.gate.clone(),
             spec,
             visitors,
+            server: (label.host.clone(), label.port),
             open_timeout: self.request_timeout,
             limits: self.limits,
             rt: self.rt.clone(),

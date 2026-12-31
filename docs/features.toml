@@ -1897,7 +1897,7 @@ Open: no real switch yet; Windows from another computer not tried (its firewall 
 tests.
 Since 2026-12-31 one frame for all built-in servers (Network tools > Servers): who may ask, the chosen address and card, places
 for connections, the end and one hour more, a question before the first start on a network address. Tests in the crate and in
-nettools_serve_tests.rs. FTP, SSH, syslog and iperf3 are being built on it.
+nettools_serve_tests.rs. FTP, SSH and iperf3 are being built on it; syslog is SRV-102.
 '''
 
 [[feature]]
@@ -2758,6 +2758,23 @@ test_status = "none"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_1"
 notes = "MobaXterm SSH/SFTP server in Services (docs §2.1, 6.1)."
+
+[[feature]]
+id = "SRV-102"
+name = "Syslog receiver to watch devices while working on them (UDP, TCP), off by default"
+area = "servers"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+source = "docs/design/BUILT_IN_SERVERS.md"
+acceptance = '''
+1. Off until a person presses Start; never answers a message; only clients that may come are heard. Tests: syslog::tests.
+2. RFC 3164, RFC 5424 and Cisco's own form are read; what isn't understood stays as text. Tests: syslog::parse.
+3. At most 50,000 messages or 32 MiB, 8 KiB for one, 5,000 a second; a loud sender pushes only its own messages out. Tests: syslog::store.
+4. A message is one line of plain text in the list, in a copy and in a file, and no formula in a CSV file. Tests: syslog::parse, syslog::keep.
+5. Closing the tab with messages that were not saved asks first. Test: close_sheet::tests::received_messages_that_nobody_saved_ask.
+Built 2026-12-31 (crates/net-servers/src/syslog, apps/desktop/src/servers_syslog.rs). Open: no real switch or firewall yet, no TLS.
+'''
 
 [[feature]]
 id = "TOOL-101"

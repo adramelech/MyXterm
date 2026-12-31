@@ -2,7 +2,11 @@
 //! for a shift beside another for a quarter of an hour. While any listens the status bar says SERVING in every window.
 
 use crate::nettools_serve::ServeView;
+use crate::servers_ftp::FtpView;
+use crate::servers_speed::SpeedServerView;
+use crate::servers_ssh::SshView;
 use crate::servers_stand::{self, ServeChanged, Served, chip};
+use crate::servers_syslog::SyslogView;
 use crate::theme::{c, color};
 use gpui::{App, Context, Entity, EventEmitter, Window, div, prelude::*, px};
 use myxterm_l10n::tr;
@@ -10,14 +14,22 @@ use myxterm_l10n::tr;
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Page {
     Files,
+    Ssh,
+    Ftp,
+    Syslog,
+    Speed,
 }
 
-const PAGES: [Page; 1] = [Page::Files];
+const PAGES: [Page; 5] = [Page::Files, Page::Ssh, Page::Ftp, Page::Syslog, Page::Speed];
 
 impl Page {
     fn name(self) -> &'static str {
         match self {
             Page::Files => tr!(ctx = "built-in server", "Files (TFTP, HTTP)"),
+            Page::Ssh => tr!(ctx = "built-in server", "SSH (SFTP, scp)"),
+            Page::Ftp => "FTP",       // l10n: not-ui a protocol
+            Page::Syslog => "Syslog", // l10n: not-ui a protocol
+            Page::Speed => tr!(ctx = "built-in server", "Speed test (iperf3)"),
         }
     }
 }
@@ -32,6 +44,10 @@ pub struct Serving {
 pub struct ServersView {
     page: Page,
     files: Entity<ServeView>,
+    ssh: Entity<SshView>,
+    ftp: Entity<FtpView>,
+    syslog: Entity<SyslogView>,
+    speed: Entity<SpeedServerView>,
 }
 
 impl EventEmitter<ServeChanged> for ServersView {}
@@ -47,9 +63,25 @@ impl ServersView {
         let files = cx.new(ServeView::new);
         cx.subscribe(&files, |_, _, _: &ServeChanged, cx| Self::changed(cx))
             .detach();
+        let ssh = cx.new(SshView::new);
+        cx.subscribe(&ssh, |_, _, _: &ServeChanged, cx| Self::changed(cx))
+            .detach();
+        let ftp = cx.new(FtpView::new);
+        cx.subscribe(&ftp, |_, _, _: &ServeChanged, cx| Self::changed(cx))
+            .detach();
+        let syslog = cx.new(SyslogView::new);
+        cx.subscribe(&syslog, |_, _, _: &ServeChanged, cx| Self::changed(cx))
+            .detach();
+        let speed = cx.new(SpeedServerView::new);
+        cx.subscribe(&speed, |_, _, _: &ServeChanged, cx| Self::changed(cx))
+            .detach();
         ServersView {
             page: Page::Files,
             files,
+            ssh,
+            ftp,
+            syslog,
+            speed,
         }
     }
 
@@ -61,6 +93,10 @@ impl ServersView {
     fn open_at(&self, page: Page, cx: &App) -> Vec<(String, bool)> {
         match page {
             Page::Files => lines(&self.files, cx),
+            Page::Ssh => lines(&self.ssh, cx),
+            Page::Ftp => lines(&self.ftp, cx),
+            Page::Syslog => lines(&self.syslog, cx),
+            Page::Speed => lines(&self.speed, cx),
         }
     }
 
@@ -76,22 +112,68 @@ impl ServersView {
 
     pub fn running(&self, cx: &App) -> bool {
         self.files.read(cx).stand().running()
+            || self.ssh.read(cx).stand().running()
+            || self.ftp.read(cx).stand().running()
+            || self.syslog.read(cx).stand().running()
+            || self.speed.read(cx).stand().running()
     }
 
     /// Transfers with devices going on: closing the tab would break them off.
     pub fn busy(&self, cx: &App) -> usize {
         self.files.read(cx).busy()
+            + self.ssh.read(cx).busy()
+            + self.ftp.read(cx).busy()
+            + self.speed.read(cx).busy()
+    }
+
+    /// Received messages that are nowhere but in the page.
+    pub fn unsaved(&self, cx: &App) -> usize {
+        self.syslog.read(cx).unsaved()
     }
 
     pub fn shown(&mut self, cx: &mut Context<Self>) {
         match self.page {
             Page::Files => self.files.update(cx, servers_stand::shown),
+            Page::Ssh => self.ssh.update(cx, servers_stand::shown),
+            Page::Ftp => self.ftp.update(cx, servers_stand::shown),
+            Page::Syslog => self.syslog.update(cx, servers_stand::shown),
+            Page::Speed => self.speed.update(cx, servers_stand::shown),
         }
     }
 
     /// The window goes: nothing listens without a sign of it.
     pub fn stop_all(&self, cx: &App) {
         self.files.read(cx).stand().stop();
+        self.ssh.read(cx).stand().stop();
+        self.ftp.read(cx).stand().stop();
+        self.syslog.read(cx).stand().stop();
+        self.speed.read(cx).stand().stop();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn syslog_for_test(&mut self, cx: &mut Context<Self>) {
+        self.page = Page::Syslog;
+        self.syslog.update(cx, |v, cx| v.show_for_test(cx));
+        cx.notify();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn ssh_for_test(&mut self, cx: &mut Context<Self>) {
+        self.page = Page::Ssh;
+        self.ssh.update(cx, |v, cx| v.show_for_test(true, cx));
+        cx.notify();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn none_for_test(&mut self, cx: &mut Context<Self>) {
+        let end = || myxterm_net_servers::Event::Ended(myxterm_net_servers::End::Stopped);
+        self.files.update(cx, |v, cx| v.handle(end(), cx));
+        self.ssh
+            .update(cx, |v, cx| servers_stand::handle(v, end(), cx));
+        self.ftp
+            .update(cx, |v, cx| servers_stand::handle(v, end(), cx));
+        self.syslog
+            .update(cx, |v, cx| servers_stand::handle(v, end(), cx));
     }
 
     #[cfg(test)]
@@ -130,6 +212,10 @@ impl Render for ServersView {
             .child(kinds)
             .map(|d| match self.page {
                 Page::Files => d.child(self.files.clone()),
+                Page::Ssh => d.child(self.ssh.clone()),
+                Page::Ftp => d.child(self.ftp.clone()),
+                Page::Syslog => d.child(self.syslog.clone()),
+                Page::Speed => d.child(self.speed.clone()),
             })
     }
 }

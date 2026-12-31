@@ -5,17 +5,20 @@
 //! its network card, is dropped unread ([`UdpDoor`]), and the address of every TCP connection is looked at ([`TcpDoor`]). Tying the socket to
 //! the card (`IP_BOUND_IF`) alone is not enough.
 
+use crate::doors::{self, Listed};
 use crate::guest::{Guest, Places};
 use crate::hub::{Hub, whom};
-use crate::{Kind, Refusal, StartError};
-use socket2::{Domain, Protocol, Socket, Type};
+use crate::{Kind, Refusal, StartError, clients};
+use socket2::{Domain, Protocol, SockRef, Socket, Type};
 use std::collections::HashMap;
 use std::io::{self, ErrorKind};
 use std::net::{IpAddr, SocketAddr};
+use std::ops::RangeInclusive;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
-use tokio::net::{TcpListener, UdpSocket};
+use tokio::net::{TcpListener, TcpStream, UdpSocket};
 use tokio::sync::Semaphore;
+use tokio::time::Instant;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Via {
@@ -95,6 +98,15 @@ fn make(ip: IpAddr, via: Via) -> io::Result<Socket> {
     Ok(s)
 }
 
+/// Buffers of about `bytes` in the system, 16 MiB at most; 0: its own choice. It may give less.
+pub(crate) fn deep(s: &TcpStream, bytes: u32) {
+    if bytes > 0 {
+        let (s, n) = (SockRef::from(s), bytes.min(16 << 20) as usize);
+        let _ = s.set_recv_buffer_size(n);
+        let _ = s.set_send_buffer_size(n);
+    }
+}
+
 /// `true`: open on all addresses, because the system gives this port only so.
 fn socket(ip: IpAddr, port: u16, card: &str, via: Via) -> io::Result<(Socket, bool)> {
     let s = make(ip, via)?;
@@ -142,6 +154,9 @@ fn card_number(card: &str) -> Option<std::num::NonZeroU32> {
         .and_then(std::num::NonZeroU32::new)
 }
 
+/// Connections without a sign-in at one door, all clients together. Each costs the most memory a stranger can take.
+const UNSIGNED: usize = 6;
+
 /// What a server lets one client have before it signed in.
 #[derive(Clone, Copy, Debug)]
 pub struct SignIn {
@@ -169,10 +184,18 @@ pub struct Limits {
 struct Marks(Mutex<HashMap<IpAddr, Arc<()>>>);
 
 impl Marks {
-    /// `None`: this client has `most` already.
-    fn take(&self, whom: IpAddr, most: usize) -> Option<Arc<()>> {
+    /// `None`: this client has `most` already, or everybody together `all`.
+    fn take(&self, whom: IpAddr, most: usize, together: usize) -> Option<Arc<()>> {
         let mut all = self.0.lock().unwrap_or_else(|p| p.into_inner());
         all.retain(|_, m| Arc::strong_count(m) > 1);
+        if all
+            .values()
+            .map(|m| Arc::strong_count(m) - 1)
+            .sum::<usize>()
+            >= together
+        {
+            return None;
+        }
         let mark = Arc::clone(all.entry(whom).or_default());
         (Arc::strong_count(&mark) <= most + 1).then_some(mark)
     }
@@ -229,11 +252,11 @@ impl TcpDoor {
                 hub.refused(self.kind, ip, "", false, Refusal::Outside);
                 continue;
             }
-            let Some(own) = self.each.take(whom(ip), limits.each) else {
+            let Some(own) = self.each.take(whom(ip), limits.each, limits.all) else {
                 continue;
             };
             let unsigned = match &limits.sign_in {
-                Some(s) => match self.unsigned.take(whom(ip), s.each) {
+                Some(s) => match self.unsigned.take(whom(ip), s.each, UNSIGNED) {
                     Some(m) => Some(m),
                     None => continue,
                 },
@@ -246,6 +269,70 @@ impl TcpDoor {
             };
             return Ok(Guest::new(hub, self.kind, ip, stream, *limits, places));
         }
+    }
+}
+
+/// How long one more door is open.
+const EXTRA: Duration = Duration::from_secs(10);
+
+/// One more port for one connection of one client, as FTP needs it. It opens on the chosen address only.
+pub(crate) struct ExtraDoor {
+    listener: TcpListener,
+    client: IpAddr,
+    until: Instant,
+    port: u16,
+    _listed: Listed,
+}
+
+impl ExtraDoor {
+    /// The first port of `ports` that is free, all of them above 1023.
+    pub fn open(
+        hub: &Hub,
+        kind: Kind,
+        client: IpAddr,
+        mut ports: RangeInclusive<u16>,
+    ) -> io::Result<ExtraDoor> {
+        let one = |port| -> io::Result<TcpListener> {
+            let s = make(hub.ip, Via::Tcp)?;
+            s.bind(&SocketAddr::new(hub.ip, port).into())?;
+            s.listen(1)?;
+            TcpListener::from_std(s.into())
+        };
+        let listener = ports
+            .find_map(|p| one(p).ok())
+            .ok_or(ErrorKind::AddrInUse)?;
+        let at = listener.local_addr()?;
+        Ok(ExtraDoor {
+            listener,
+            client: clients::plain(client),
+            until: Instant::now() + EXTRA,
+            port: at.port(),
+            _listed: doors::list(kind, at, &hub.tunnels),
+        })
+    }
+
+    pub fn port(&self) -> u16 {
+        self.port
+    }
+
+    /// When nobody may come any more.
+    pub fn until(&self) -> Instant {
+        self.until
+    }
+
+    /// The client's connection. Others are turned away and take nothing from its time.
+    pub async fn accept(self) -> io::Result<TcpStream> {
+        let mine = async {
+            loop {
+                let (s, from) = self.listener.accept().await?;
+                if clients::plain(from.ip()) == self.client {
+                    return Ok(s);
+                }
+            }
+        };
+        tokio::time::timeout_at(self.until, mine)
+            .await
+            .unwrap_or_else(|_| Err(ErrorKind::TimedOut.into()))
     }
 }
 
@@ -274,6 +361,20 @@ impl UdpDoor {
 
     pub fn local_addr(&self) -> io::Result<SocketAddr> {
         self.sock.local_addr()
+    }
+
+    /// Asks the system to hold more packets while nobody reads. It may give less than that.
+    pub(crate) fn make_deep(&self) {
+        let _ = SockRef::from(&self.sock).set_recv_buffer_size(4 << 20);
+    }
+
+    /// From this very port. Not when the system gave it only on all addresses: the packet would leave by another one.
+    pub(crate) async fn send_to(&self, p: &[u8], to: SocketAddr) -> io::Result<usize> {
+        #[cfg(target_os = "macos")]
+        if self.only.is_some() {
+            return Err(ErrorKind::Unsupported.into());
+        }
+        self.sock.send_to(p, to).await
     }
 
     pub async fn recv_from(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
@@ -417,6 +518,21 @@ pub fn udp_everywhere(ip: IpAddr, card: &str) -> UdpDoor {
 mod tests {
     use super::*;
     use std::net::Ipv4Addr;
+
+    /// Review R1, S13: nobody fills the places of those who are not signed in, alone or with friends.
+    #[test]
+    fn marks_count_for_each_and_together() {
+        let m = Marks::default();
+        let ip = |n: u8| IpAddr::from([10, 0, 0, n]);
+        let mut held: Vec<_> = (1..=2).map(|_| m.take(ip(1), 2, 6)).collect();
+        assert!(held.iter().all(Option::is_some));
+        assert!(m.take(ip(1), 2, 6).is_none(), "two for each");
+        held.extend([2, 2, 3, 3].map(|n| m.take(ip(n), 2, 6)));
+        assert!(held.iter().all(Option::is_some));
+        assert!(m.take(ip(4), 2, 6).is_none(), "six together");
+        held.remove(0);
+        assert!(m.take(ip(4), 2, 6).is_some(), "one went");
+    }
 
     #[test]
     fn a_failed_open_says_what_to_do() {

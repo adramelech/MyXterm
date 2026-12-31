@@ -929,6 +929,27 @@ fn the_open_ports_are_known_while_they_are_open() {
     let mapped = SocketAddr::new(Ipv4Addr::LOCALHOST.to_ipv6_mapped().into(), up.http.port());
     assert_eq!(doors::at(any), Some(Kind::Http));
     assert_eq!(doors::at(mapped), Some(Kind::Http));
+    // Review R1, M9: a tunnel waits for the person's yes, which is for one far host and all servers of this run.
+    let nowhere = SocketAddr::from(([127, 0, 0, 1], 9));
+    assert!(doors::tunnel_may(nowhere, "far", 22));
+    assert!(up.run.tunnels().is_empty());
+    assert!(!doors::tunnel_may(up.http, "far", 22));
+    assert!(!doors::tunnel_may(any, "far", 22), "asked once, still no");
+    let waits = doors::Tunnel {
+        host: "far".into(),
+        port: 22,
+        kind: Kind::Http,
+        allowed: false,
+    };
+    assert_eq!(up.run.tunnels(), [waits]);
+    up.run.allow_tunnel("far", 22);
+    assert!(doors::tunnel_may(up.http, "far", 22) && doors::tunnel_may(up.tftp, "far", 22));
+    assert!(!doors::tunnel_may(up.http, "far", 2222), "another server");
+    assert!(!doors::tunnel_may(up.http, "other", 22));
+    for i in 0..100 {
+        assert!(!doors::tunnel_may(up.http, &format!("h{i}"), 22));
+    }
+    assert_eq!(up.run.tunnels().len(), 16, "the list has an end");
     up.run.stop();
     while !matches!(
         up.events.recv_timeout(Duration::from_secs(20)),
@@ -965,6 +986,7 @@ fn it_says_when_the_end_is_near_and_can_go_on() {
             let run = Run {
                 tell,
                 guests: Arc::default(),
+                tunnels: Arc::new(doors::Tunnels::new(|| {})),
             };
             let (tx, said) = channel();
             let notify: Notify = Arc::new(move |e| {

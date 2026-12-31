@@ -7,7 +7,7 @@
 use crate::hub::whom;
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use subtle::ConstantTimeEq;
 use tokio::time::Instant;
@@ -77,9 +77,45 @@ struct Bad {
     until: Option<Instant>,
 }
 
+/// Wrong ones of all together in [`MINUTE`] before all have to wait for one, where a sign-in gives a shell.
+const WRONG_ALL: u32 = 20;
+
 /// Who guessed wrong lately.
 #[derive(Default)]
-pub struct Tries(Mutex<HashMap<IpAddr, Bad>>);
+pub struct Tries {
+    each: Mutex<HashMap<IpAddr, Bad>>,
+    /// `None`: only each for itself is counted.
+    all: Option<Mutex<Bad>>,
+}
+
+impl Bad {
+    fn waits(&self) -> bool {
+        self.until.is_some_and(|u| u > Instant::now())
+    }
+
+    /// Whether it says anything any more.
+    fn counts(&self) -> bool {
+        match self.until {
+            Some(_) => self.waits(),
+            None => self.since + MINUTE > Instant::now(),
+        }
+    }
+
+    fn new() -> Bad {
+        Bad {
+            since: Instant::now(),
+            count: 0,
+            until: None,
+        }
+    }
+
+    fn one_more(&mut self, most: u32, wait: Duration) {
+        self.count += 1;
+        if self.count >= most {
+            self.until = Some(Instant::now() + wait);
+        }
+    }
+}
 
 impl Tries {
     fn key(table: &HashMap<IpAddr, Bad>, ip: IpAddr) -> IpAddr {
@@ -92,27 +128,111 @@ impl Tries {
 
     /// Whether `ip` may try to sign in now.
     pub fn may(&self, ip: IpAddr) -> bool {
-        let t = self.0.lock().unwrap_or_else(|p| p.into_inner());
-        let bad = t.get(&Self::key(&t, ip));
-        !bad.is_some_and(|b| b.until.is_some_and(|u| u > Instant::now()))
+        if let Some(all) = &self.all
+            && all.lock().unwrap_or_else(|p| p.into_inner()).waits()
+        {
+            return false;
+        }
+        let t = self.each.lock().unwrap_or_else(|p| p.into_inner());
+        !t.get(&Self::key(&t, ip)).is_some_and(Bad::waits)
     }
 
     pub fn wrong(&self, ip: IpAddr) {
-        let mut t = self.0.lock().unwrap_or_else(|p| p.into_inner());
-        let now = Instant::now();
-        t.retain(|_, b| match b.until {
-            Some(u) => u > now,
-            None => b.since + MINUTE > now,
-        });
+        if let Some(all) = &self.all {
+            let mut all = all.lock().unwrap_or_else(|p| p.into_inner());
+            if !all.counts() {
+                *all = Bad::new();
+            }
+            all.one_more(WRONG_ALL, MINUTE);
+        }
+        let mut t = self.each.lock().unwrap_or_else(|p| p.into_inner());
+        t.retain(|_, b| b.counts());
         let key = Self::key(&t, ip);
-        let b = t.entry(key).or_insert(Bad {
-            since: now,
-            count: 0,
-            until: None,
-        });
-        b.count += 1;
-        if b.count >= WRONG {
-            b.until = Some(now + WAIT);
+        t.entry(key).or_insert_with(Bad::new).one_more(WRONG, WAIT);
+    }
+}
+
+/// The sign-in of one server: its password now, and who guessed wrong.
+pub struct Gate {
+    password: Mutex<Arc<Password>>,
+    tries: Tries,
+    /// The password belongs to the first address that signs in with it.
+    first_only: bool,
+    first: Mutex<Option<IpAddr>>,
+}
+
+/// What came of a sign-in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Said {
+    Right,
+    Wrong,
+    /// Right, but it belongs to another address already: somebody may have read it on the way.
+    Taken,
+}
+
+impl Gate {
+    pub fn new(password: Password) -> Gate {
+        Gate {
+            password: Mutex::new(Arc::new(password)),
+            tries: Tries::default(),
+            first_only: false,
+            first: Mutex::default(),
+        }
+    }
+
+    /// For a sign-in that others can read on the way: what they read is of no use to them.
+    pub fn first_only(password: Password) -> Gate {
+        Gate {
+            first_only: true,
+            ..Gate::new(password)
+        }
+    }
+
+    /// For a sign-in that gives a shell: many who guess together have to wait, too.
+    #[must_use]
+    pub fn careful(mut self) -> Gate {
+        self.tries.all = Some(Mutex::new(Bad::new()));
+        self
+    }
+
+    /// The password now. For the page alone.
+    pub fn password(&self) -> Arc<Password> {
+        Arc::clone(&self.password.lock().unwrap_or_else(|p| p.into_inner()))
+    }
+
+    /// From now on only this one is right. Who signed in with the old one stays until
+    /// [`Run::disconnect`](crate::Run::disconnect).
+    pub fn renew(&self, password: Password) {
+        *self.password.lock().unwrap_or_else(|p| p.into_inner()) = Arc::new(password);
+        *self.first.lock().unwrap_or_else(|p| p.into_inner()) = None;
+    }
+
+    /// Whether `ip` may try at all.
+    pub fn may(&self, ip: IpAddr) -> bool {
+        self.tries.may(ip)
+    }
+
+    /// Whether this is the right name and password. A wrong one counts against `ip`; one that has to wait is always
+    /// wrong.
+    pub fn opens(&self, ip: IpAddr, user: &str, given: &[u8]) -> bool {
+        self.ask(ip, user, given) == Said::Right
+    }
+
+    pub fn ask(&self, ip: IpAddr, user: &str, given: &[u8]) -> Said {
+        if !self.tries.may(ip) {
+            return Said::Wrong;
+        }
+        if !(self.password().fits(given) & (user == USER)) {
+            self.tries.wrong(ip);
+            return Said::Wrong;
+        }
+        if !self.first_only {
+            return Said::Right;
+        }
+        let mut first = self.first.lock().unwrap_or_else(|p| p.into_inner());
+        match *first.get_or_insert(whom(ip)) == whom(ip) {
+            true => Said::Right,
+            false => Said::Taken,
         }
     }
 }
@@ -157,6 +277,49 @@ mod tests {
         }
     }
 
+    /// Review R1, S5: a password that was read on the way opens nothing from another computer.
+    #[test]
+    fn the_first_one_to_sign_in_owns_the_password() {
+        let made = || Password::made().expect("made");
+        let g = Gate::first_only(made());
+        let (a, b) = ("10.0.0.1", "10.0.0.2");
+        let (a, b): (IpAddr, IpAddr) = (a.parse().expect("ip"), b.parse().expect("ip"));
+        let ask = |ip| g.ask(ip, USER, g.password().show().as_bytes());
+        assert_eq!(g.ask(b, USER, b"wrong"), Said::Wrong);
+        assert_eq!(
+            g.ask(b, "root", g.password().show().as_bytes()),
+            Said::Wrong
+        );
+        assert_eq!(ask(a), Said::Right);
+        assert_eq!((ask(b), ask(a)), (Said::Taken, Said::Right));
+        g.renew(made());
+        assert_eq!((ask(b), ask(a)), (Said::Right, Said::Taken));
+        let g = Gate::new(made());
+        let ask = |ip| g.ask(ip, USER, g.password().show().as_bytes());
+        assert_eq!((ask(a), ask(b)), (Said::Right, Said::Right));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn many_who_guess_together_wait_for_a_minute() {
+        let ip = |n: u8| IpAddr::from([10, 0, 0, n]);
+        let made = || Password::made().expect("made");
+        for (gate, waits) in [
+            (Gate::new(made()), false),
+            (Gate::new(made()).careful(), true),
+        ] {
+            let p = gate.password();
+            for n in 1..=19 {
+                assert_eq!(gate.ask(ip(n), USER, b"wrong"), Said::Wrong);
+            }
+            assert!(gate.may(ip(50)));
+            assert_eq!(gate.ask(ip(20), USER, b"wrong"), Said::Wrong);
+            assert_eq!(gate.may(ip(50)), !waits);
+            assert_eq!(gate.opens(ip(50), USER, p.show().as_bytes()), !waits);
+            tokio::time::advance(MINUTE).await;
+            assert!(gate.opens(ip(50), USER, p.show().as_bytes()));
+        }
+    }
+
     #[test]
     fn a_typed_password_is_never_empty() {
         let typed = |t: &str| Password::typed(t.to_string().into());
@@ -196,7 +359,7 @@ mod tests {
         for i in 0..5000u32 {
             t.wrong(IpAddr::V4((0x0A00_0000 + i).into()));
         }
-        assert!(t.0.lock().expect("table").len() <= KNOWN + 1);
+        assert!(t.each.lock().expect("table").len() <= KNOWN + 1);
         assert!(!t.may(ip("10.9.9.9")), "unknown ones wait together now");
         assert!(t.may(ip("10.0.0.1")), "a known one doesn't");
     }

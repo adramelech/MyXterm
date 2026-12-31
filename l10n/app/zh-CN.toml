@@ -2057,6 +2057,12 @@ src = "{forward} · not running"
 tgt = "{forward} · 未运行"
 draft = "machine"
 
+[msg.114d95e489df5a18]
+ctx = "syslog"
+src = "Messages"
+tgt = "消息"
+draft = "machine"
+
 [msg.114eb1564786c6fc]
 src = "Sign-in question"
 tgt = "登录提问"
@@ -3228,6 +3234,12 @@ src = "a file with this name is there already"
 tgt = "已有同名文件"
 draft = "machine"
 
+[msg.1ac6151631d5621d]
+src_one = "{n} came too fast and was only counted."
+src_other = "{n} came too fast and were only counted."
+tgt_other = "{n} 条到达过快，仅计数。"
+draft = "machine"
+
 [msg.1ac73c9209536239]
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
 tgt = "主机名只能包含字母 a-z、数字、点、连字符和下划线"
@@ -3678,6 +3690,12 @@ draft = "machine"
 [msg.1e20aa18025bd8e3]
 src = "Change saved password"
 tgt = "更改已保存的密码"
+draft = "machine"
+
+[msg.1e2141c6bb7c0831]
+ctx = "syslog"
+src = "Use port 1514"
+tgt = "使用端口 1514"
 draft = "machine"
 
 [msg.1e36d4dced783bba]
@@ -4146,6 +4164,12 @@ src = "Approve this command, and the same command again without a card while {pa
 tgt = "批准此命令，并且在每次运行开始时 {path} 未改变的前提下，无需卡片即可再次运行同一命令，时长："
 draft = "machine"
 
+[msg.216d464d0673a2ae]
+src_one = "{n} message shown."
+src_other = "{n} messages shown."
+tgt_other = "显示 {n} 条消息。"
+draft = "machine"
+
 [msg.217cb00e66ac7192]
 src = "waits for R even when Settings reconnects lost sessions"
 tgt = "即使设置中会自动重连断开的会话，仍需按 R 键"
@@ -4449,6 +4473,11 @@ draft = "machine"
 [msg.23b54f269a88da40]
 src = "Keep this search"
 tgt = "保留此搜索"
+draft = "machine"
+
+[msg.23b94c781b931526]
+src = "No message matches."
+tgt = "没有匹配的消息。"
 draft = "machine"
 
 [msg.23bb3b91576f897b]
@@ -5148,6 +5177,12 @@ src = "Read the card first: removal is possible 5 seconds after it opens."
 tgt = "请先阅读卡片内容：卡片打开 5 秒后才能移除。"
 draft = "machine"
 
+[msg.29171c7eae577232]
+ctx = "syslog"
+src = "Also in"
+tgt = "同时写入"
+draft = "machine"
+
 [msg.2918dc22c60c7936]
 src = "Looked at {date}. Last change from the team: {when}."
 tgt = "查看时间：{date}。团队上次更改：{when}。"
@@ -5607,6 +5642,18 @@ src = "MyXterm's servers can be reached from the network: {address}. Click for t
 tgt = "可从网络访问 MyXterm 的服务器：{address}。单击可打开用于停止它们的页面。"
 draft = "machine"
 
+[msg.2cc73957f82108fc]
+src_one = "{n} received syslog message (not saved)"
+src_other = "{n} received syslog messages (not saved)"
+tgt_other = "{n} 条收到的 syslog 消息（未保存）"
+draft = "machine"
+
+[msg.2ccb1494da562a64]
+ctx = "syslog"
+src = "Also write them to a new file"
+tgt = "同时写入新文件"
+draft = "machine"
+
 [msg.2cd875403403d9a0]
 src = "Untrusted (the default) limits what remote X programs can see and needs the xauth program; some programs only work trusted. Needs a local X server: XQuartz on macOS, VcXsrv or X410 on Windows."
 tgt = "“不受信任”（默认）会限制远程 X 程序可见的内容，并需要 xauth 程序；部分程序只能在“受信任”下工作。需要本地 X 服务器：macOS 上用 XQuartz，Windows 上用 VcXsrv 或 X410。"
@@ -5657,6 +5704,12 @@ draft = "machine"
 [msg.2d0cf4115b6bad87]
 src = "Tailscale's answer can't be read. Is Tailscale running?"
 tgt = "无法读取 Tailscale 的回答。Tailscale 在运行吗？"
+draft = "machine"
+
+[msg.2d0e4a6ce345d16f]
+ctx = "syslog"
+src = "Save…"
+tgt = "保存…"
 draft = "machine"
 
 [msg.2d0f5f86e9aecf55]
@@ -10568,6 +10621,12 @@ src = "tab to the other button, then ↩ · esc cancels"
 tgt = "按 Tab 切换到另一个按钮，再按 ↩ · Esc 取消"
 draft = "machine"
 
+[msg.53e6929c150a845b]
+ctx = "syslog"
+src = "Errors"
+tgt = "错误"
+draft = "machine"
+
 [msg.53ee2445d6c5ae51]
 src = "it is more than the clipboard takes"
 tgt = "超出了剪贴板可容纳的大小"
@@ -13197,6 +13256,11 @@ src = "Use it"
 tgt = "使用"
 draft = "machine"
 
+[msg.696c107a08144416]
+src = "Everybody who reaches {ip} can send messages here, also under a false name and address. Nothing is encrypted, and messages may hold names and passwords."
+tgt = "任何能够访问 {ip} 的人都可以向此处发送消息，也可以使用虚假的名称和地址。没有任何加密，消息中可能包含名称和密码。"
+draft = "machine"
+
 [msg.6976a19fc23c7ce7]
 ctx = "tunnels"
 src = "Delete"
@@ -13795,6 +13859,11 @@ draft = "machine"
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "如果没有人有意更改该服务器，网络上可能有东西在干扰：请取消。只有在你确定服务器已被重新配置时才继续。"
+draft = "machine"
+
+[msg.6eb8ccda8ce9a954]
+src = "No message has come yet. Set the address above as the syslog server of the device. If nothing comes, look at this computer's firewall."
+tgt = "尚未收到消息。请将上面的地址设为设备的 syslog 服务器。如果仍收不到，请检查此计算机的防火墙。"
 draft = "machine"
 
 [msg.6ebb3e4a62c1a776]
@@ -16006,6 +16075,12 @@ src = "{reason}. The built-in engine can't validate this host's key yet; the sys
 tgt = "{reason}。内置引擎暂时无法验证此主机的密钥；系统 ssh 或许可以。"
 draft = "machine"
 
+[msg.7fdc9ac8f4129071]
+ctx = "syslog"
+src = "Clear"
+tgt = "清空"
+draft = "machine"
+
 [msg.7fe836c5abf665f7]
 src = "The text and the link go to different places"
 tgt = "文字和链接指向不同的位置"
@@ -16766,6 +16841,11 @@ draft = "machine"
 [msg.8625e375e9251d43]
 src = "Opened: {path}"
 tgt = "已打开：{path}"
+draft = "machine"
+
+[msg.863e1e882473ec2b]
+src = "Messages are being received"
+tgt = "正在接收消息"
 draft = "machine"
 
 [msg.864873e454f952fd]
@@ -18094,6 +18174,12 @@ draft = "machine"
 [msg.920b041f7ead77c2]
 src = "SSH to {via}, then UNENCRYPTED"
 tgt = "SSH 到 {via}，然后未加密"
+draft = "machine"
+
+[msg.9225583e2d5fa8a7]
+ctx = "network tools form"
+src = "Port"
+tgt = "端口"
 draft = "machine"
 
 [msg.92283c9d78fa853d]
@@ -19935,6 +20021,12 @@ draft = "machine"
 [msg.a0b87c6a86576e19]
 src = "The text of the snippet is another one."
 tgt = "该命令片段的文本已不同。"
+draft = "machine"
+
+[msg.a0b94ffc21531f16]
+ctx = "syslog"
+src = "Text in the message"
+tgt = "消息中的文本"
 draft = "machine"
 
 [msg.a0baaffff5fb59e0]
@@ -23757,6 +23849,12 @@ src = "If the server's certificate was really replaced: Edit session > Forget TL
 tgt = "如果服务器证书确实已被更换：编辑会话 > 忘记 TLS 记录…"
 draft = "machine"
 
+[msg.be8cb0aeb2e554eb]
+ctx = "syslog"
+src = "Only from this sender"
+tgt = "仅此发送方"
+draft = "machine"
+
 [msg.be8cc76a50bf5ced]
 src = "Setting up the desktop…"
 tgt = "正在设置桌面…"
@@ -25192,6 +25290,12 @@ src = "The server now asks for something else."
 tgt = "服务器现在要求的是别的内容。"
 draft = "machine"
 
+[msg.c8d31e8f0aa7a401]
+ctx = "syslog"
+src = "Only {ip} ×"
+tgt = "仅 {ip} ×"
+draft = "machine"
+
 [msg.c8da961981e73abe]
 src = "Check for Updates…"
 tgt = "检查更新…"
@@ -25582,6 +25686,12 @@ draft = "machine"
 [msg.cbdfeb8682e1c5c0]
 src = "open it again from the list of pods"
 tgt = "请从 Pod 列表中重新打开"
+draft = "machine"
+
+[msg.cbeebbdaa4760053]
+ctx = "syslog"
+src = "Warnings and errors"
+tgt = "警告和错误"
 draft = "machine"
 
 [msg.cbf90d6037be7d50]
@@ -26319,6 +26429,12 @@ src = "This replaces the grant this client already has for this profile."
 tgt = "这将替换此客户端对该配置文件已有的授权。"
 draft = "machine"
 
+[msg.d15a6b57ee409f30]
+src_one = "{n} older one is gone."
+src_other = "{n} older ones are gone."
+tgt_other = "{n} 条较早的消息已不在。"
+draft = "machine"
+
 [msg.d177dba7716159f8]
 src = "Start directory"
 tgt = "起始目录"
@@ -26582,6 +26698,11 @@ draft = "machine"
 [msg.d36890f9e5e5068f]
 src = "tab between the buttons, then ↩ · esc cancels"
 tgt = "按 Tab 在按钮之间切换，再按 ↩ · Esc 取消"
+draft = "machine"
+
+[msg.d36ba12a1878c025]
+src = "The devices must be told this port, too."
+tgt = "设备上也必须设置此端口。"
 draft = "machine"
 
 [msg.d37a90ad86ff9f9f]
@@ -28429,6 +28550,12 @@ draft = "machine"
 ctx = "identity strip"
 src = "Send saved password “{label}”"
 tgt = "发送已保存的密码“{label}”"
+draft = "machine"
+
+[msg.e20a23bdce48fe87]
+ctx = "syslog"
+src = "All"
+tgt = "全部"
 draft = "machine"
 
 [msg.e21b4ff03225c760]
@@ -30601,6 +30728,11 @@ src = "Everybody who reaches {ip} can read this folder and put files into it: TF
 tgt = "任何能访问 {ip} 的人都可以读取此文件夹并放入文件：TFTP 和 HTTP 没有登录，也没有加密。"
 draft = "machine"
 
+[msg.f1e00fbb42489dbe]
+src = "Switch on UDP, TCP or both."
+tgt = "请启用 UDP、TCP 或两者。"
+draft = "machine"
+
 [msg.f20d055b964a427b]
 src = "Sends the files you pick into the typed folder"
 tgt = "将你选择的文件发送到输入的文件夹"
@@ -32110,6 +32242,11 @@ draft = "machine"
 ctx = "transfers header"
 src = "{n} FAILED"
 tgt = "{n} 个失败"
+draft = "machine"
+
+[msg.fda71c5f08e4a2ef]
+src = "Programs and web pages on this computer can send messages here, too. MyXterm never answers one. The newest 50,000 are kept until this tab is closed."
+tgt = "此计算机上的程序和网页也可以向此处发送消息。MyXterm 从不回复。最新的 50,000 条会保留到此标签页关闭为止。"
 draft = "machine"
 
 [msg.fda97c5fa80712df]

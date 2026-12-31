@@ -2099,6 +2099,12 @@ src = "{forward} · not running"
 tgt = "{forward} · не запущен"
 draft = "machine"
 
+[msg.114d95e489df5a18]
+ctx = "syslog"
+src = "Messages"
+tgt = "Сообщения"
+draft = "machine"
+
 [msg.114eb1564786c6fc]
 src = "Sign-in question"
 tgt = "Вопрос при входе"
@@ -3294,6 +3300,14 @@ src = "a file with this name is there already"
 tgt = "файл с таким именем уже есть"
 draft = "machine"
 
+[msg.1ac6151631d5621d]
+src_one = "{n} came too fast and was only counted."
+src_other = "{n} came too fast and were only counted."
+tgt_one = "{n} пришло слишком быстро и только подсчитано."
+tgt_few = "{n} пришли слишком быстро и только подсчитаны."
+tgt_many = "{n} пришло слишком быстро и только подсчитано."
+draft = "machine"
+
 [msg.1ac73c9209536239]
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
 tgt = "имя хоста может содержать только буквы a-z, цифры, точки, дефисы и подчёркивания"
@@ -3745,6 +3759,12 @@ draft = "machine"
 [msg.1e20aa18025bd8e3]
 src = "Change saved password"
 tgt = "Изменить сохранённый пароль"
+draft = "machine"
+
+[msg.1e2141c6bb7c0831]
+ctx = "syslog"
+src = "Use port 1514"
+tgt = "Взять порт 1514"
 draft = "machine"
 
 [msg.1e36d4dced783bba]
@@ -4219,6 +4239,14 @@ src = "Approve this command, and the same command again without a card while {pa
 tgt = "Одобрить эту команду и ту же команду снова без карточки, пока {path} не изменился к началу каждого запуска, на:"
 draft = "machine"
 
+[msg.216d464d0673a2ae]
+src_one = "{n} message shown."
+src_other = "{n} messages shown."
+tgt_one = "Показано {n} сообщение."
+tgt_few = "Показано {n} сообщения."
+tgt_many = "Показано {n} сообщений."
+draft = "machine"
+
 [msg.217cb00e66ac7192]
 src = "waits for R even when Settings reconnects lost sessions"
 tgt = "ждёт R, даже если в настройках включено переподключение потерянных сессий"
@@ -4530,6 +4558,11 @@ draft = "machine"
 [msg.23b54f269a88da40]
 src = "Keep this search"
 tgt = "Сохранить этот поиск"
+draft = "machine"
+
+[msg.23b94c781b931526]
+src = "No message matches."
+tgt = "Подходящих сообщений нет."
 draft = "machine"
 
 [msg.23bb3b91576f897b]
@@ -5246,6 +5279,12 @@ src = "Read the card first: removal is possible 5 seconds after it opens."
 tgt = "Сначала прочитайте карточку: удаление возможно через 5 секунд после её открытия."
 draft = "machine"
 
+[msg.29171c7eae577232]
+ctx = "syslog"
+src = "Also in"
+tgt = "Также в"
+draft = "machine"
+
 [msg.2918dc22c60c7936]
 src = "Looked at {date}. Last change from the team: {when}."
 tgt = "Проверено: {date}. Последнее изменение от команды: {when}."
@@ -5715,6 +5754,20 @@ src = "MyXterm's servers can be reached from the network: {address}. Click for t
 tgt = "Серверы MyXterm доступны из сети: {address}. Нажмите, чтобы открыть страницу, где их можно остановить."
 draft = "machine"
 
+[msg.2cc73957f82108fc]
+src_one = "{n} received syslog message (not saved)"
+src_other = "{n} received syslog messages (not saved)"
+tgt_one = "{n} полученное сообщение syslog (не сохранено)"
+tgt_few = "{n} полученных сообщения syslog (не сохранены)"
+tgt_many = "{n} полученных сообщений syslog (не сохранены)"
+draft = "machine"
+
+[msg.2ccb1494da562a64]
+ctx = "syslog"
+src = "Also write them to a new file"
+tgt = "Записывать также в новый файл"
+draft = "machine"
+
 [msg.2cd875403403d9a0]
 src = "Untrusted (the default) limits what remote X programs can see and needs the xauth program; some programs only work trusted. Needs a local X server: XQuartz on macOS, VcXsrv or X410 on Windows."
 tgt = "Недоверенный режим (по умолчанию) ограничивает то, что видят удалённые программы X, и требует программу xauth; некоторые программы работают только в доверенном. Нужен локальный сервер X: XQuartz в macOS, VcXsrv или X410 в Windows."
@@ -5765,6 +5818,12 @@ draft = "machine"
 [msg.2d0cf4115b6bad87]
 src = "Tailscale's answer can't be read. Is Tailscale running?"
 tgt = "Не удалось прочитать ответ Tailscale. Tailscale запущен?"
+draft = "machine"
+
+[msg.2d0e4a6ce345d16f]
+ctx = "syslog"
+src = "Save…"
+tgt = "Сохранить…"
 draft = "machine"
 
 [msg.2d0f5f86e9aecf55]
@@ -10766,6 +10825,12 @@ src = "tab to the other button, then ↩ · esc cancels"
 tgt = "Tab — к другой кнопке, затем ↩ · Esc — отмена"
 draft = "machine"
 
+[msg.53e6929c150a845b]
+ctx = "syslog"
+src = "Errors"
+tgt = "Ошибки"
+draft = "machine"
+
 [msg.53ee2445d6c5ae51]
 src = "it is more than the clipboard takes"
 tgt = "это больше, чем принимает буфер обмена"
@@ -13451,6 +13516,11 @@ src = "Use it"
 tgt = "Использовать"
 draft = "machine"
 
+[msg.696c107a08144416]
+src = "Everybody who reaches {ip} can send messages here, also under a false name and address. Nothing is encrypted, and messages may hold names and passwords."
+tgt = "Любой, кому доступен {ip}, может отправлять сюда сообщения, в том числе под чужим именем и адресом. Ничего не шифруется, а в сообщениях могут быть имена и пароли."
+draft = "machine"
+
 [msg.6976a19fc23c7ce7]
 ctx = "tunnels"
 src = "Delete"
@@ -14071,6 +14141,11 @@ draft = "machine"
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "Если на этом сервере ничего не меняли намеренно, возможно, что-то в сети вмешивается: отмените. Продолжайте, только если знаете, что сервер перенастроили."
+draft = "machine"
+
+[msg.6eb8ccda8ce9a954]
+src = "No message has come yet. Set the address above as the syslog server of the device. If nothing comes, look at this computer's firewall."
+tgt = "Сообщений пока нет. Укажите адрес выше в устройстве как сервер syslog. Если ничего не приходит, проверьте брандмауэр этого компьютера."
 draft = "machine"
 
 [msg.6ebb3e4a62c1a776]
@@ -16320,6 +16395,12 @@ src = "{reason}. The built-in engine can't validate this host's key yet; the sys
 tgt = "{reason}. Встроенный движок пока не может проверить ключ этого хоста; системный ssh, возможно, сможет."
 draft = "machine"
 
+[msg.7fdc9ac8f4129071]
+ctx = "syslog"
+src = "Clear"
+tgt = "Очистить"
+draft = "machine"
+
 [msg.7fe836c5abf665f7]
 src = "The text and the link go to different places"
 tgt = "Текст и ссылка ведут в разные места"
@@ -17090,6 +17171,11 @@ draft = "machine"
 [msg.8625e375e9251d43]
 src = "Opened: {path}"
 tgt = "Открыт: {path}"
+draft = "machine"
+
+[msg.863e1e882473ec2b]
+src = "Messages are being received"
+tgt = "Сообщения принимаются"
 draft = "machine"
 
 [msg.864873e454f952fd]
@@ -18436,6 +18522,12 @@ draft = "machine"
 [msg.920b041f7ead77c2]
 src = "SSH to {via}, then UNENCRYPTED"
 tgt = "SSH до {via}, затем БЕЗ ШИФРОВАНИЯ"
+draft = "machine"
+
+[msg.9225583e2d5fa8a7]
+ctx = "network tools form"
+src = "Port"
+tgt = "Порт"
 draft = "machine"
 
 [msg.92283c9d78fa853d]
@@ -20313,6 +20405,12 @@ draft = "machine"
 [msg.a0b87c6a86576e19]
 src = "The text of the snippet is another one."
 tgt = "Текст сниппета другой."
+draft = "machine"
+
+[msg.a0b94ffc21531f16]
+ctx = "syslog"
+src = "Text in the message"
+tgt = "Текст в сообщении"
 draft = "machine"
 
 [msg.a0baaffff5fb59e0]
@@ -24213,6 +24311,12 @@ src = "If the server's certificate was really replaced: Edit session > Forget TL
 tgt = "Если сертификат сервера действительно заменили: «Изменить сессию» > «Забыть запись TLS…»"
 draft = "machine"
 
+[msg.be8cb0aeb2e554eb]
+ctx = "syslog"
+src = "Only from this sender"
+tgt = "Только от этого отправителя"
+draft = "machine"
+
 [msg.be8cc76a50bf5ced]
 src = "Setting up the desktop…"
 tgt = "Настройка рабочего стола…"
@@ -25684,6 +25788,12 @@ src = "The server now asks for something else."
 tgt = "Сервер теперь спрашивает что-то другое."
 draft = "machine"
 
+[msg.c8d31e8f0aa7a401]
+ctx = "syslog"
+src = "Only {ip} ×"
+tgt = "Только {ip} ×"
+draft = "machine"
+
 [msg.c8da961981e73abe]
 src = "Check for Updates…"
 tgt = "Проверить обновления…"
@@ -26078,6 +26188,12 @@ draft = "machine"
 [msg.cbdfeb8682e1c5c0]
 src = "open it again from the list of pods"
 tgt = "откройте его ещё раз из списка подов"
+draft = "machine"
+
+[msg.cbeebbdaa4760053]
+ctx = "syslog"
+src = "Warnings and errors"
+tgt = "Предупреждения и ошибки"
 draft = "machine"
 
 [msg.cbf90d6037be7d50]
@@ -26829,6 +26945,14 @@ src = "This replaces the grant this client already has for this profile."
 tgt = "Это заменит разрешение, которое у этого клиента уже есть для этого профиля."
 draft = "machine"
 
+[msg.d15a6b57ee409f30]
+src_one = "{n} older one is gone."
+src_other = "{n} older ones are gone."
+tgt_one = "{n} более старое удалено."
+tgt_few = "{n} более старых удалены."
+tgt_many = "{n} более старых удалено."
+draft = "machine"
+
 [msg.d177dba7716159f8]
 src = "Start directory"
 tgt = "Начальный каталог"
@@ -27098,6 +27222,11 @@ draft = "machine"
 [msg.d36890f9e5e5068f]
 src = "tab between the buttons, then ↩ · esc cancels"
 tgt = "Tab — между кнопками, затем ↩ · Esc — отмена"
+draft = "machine"
+
+[msg.d36ba12a1878c025]
+src = "The devices must be told this port, too."
+tgt = "Этот порт нужно указать и в устройствах."
 draft = "machine"
 
 [msg.d37a90ad86ff9f9f]
@@ -28983,6 +29112,12 @@ draft = "machine"
 ctx = "identity strip"
 src = "Send saved password “{label}”"
 tgt = "Отправить сохранённый пароль «{label}»"
+draft = "machine"
+
+[msg.e20a23bdce48fe87]
+ctx = "syslog"
+src = "All"
+tgt = "Все"
 draft = "machine"
 
 [msg.e21b4ff03225c760]
@@ -31203,6 +31338,11 @@ src = "Everybody who reaches {ip} can read this folder and put files into it: TF
 tgt = "Любой, кому доступен {ip}, может читать эту папку и класть в неё файлы: в TFTP и HTTP нет ни входа, ни шифрования."
 draft = "machine"
 
+[msg.f1e00fbb42489dbe]
+src = "Switch on UDP, TCP or both."
+tgt = "Включите UDP, TCP или оба."
+draft = "machine"
+
 [msg.f20d055b964a427b]
 src = "Sends the files you pick into the typed folder"
 tgt = "Отправляет выбранные файлы в указанную папку"
@@ -32746,6 +32886,11 @@ draft = "machine"
 ctx = "transfers header"
 src = "{n} FAILED"
 tgt = "ОШИБОК: {n}"
+draft = "machine"
+
+[msg.fda71c5f08e4a2ef]
+src = "Programs and web pages on this computer can send messages here, too. MyXterm never answers one. The newest 50,000 are kept until this tab is closed."
+tgt = "Программы и веб-страницы на этом компьютере тоже могут отправлять сюда сообщения. MyXterm никогда на них не отвечает. Последние 50 000 хранятся, пока не закрыта эта вкладка."
 draft = "machine"
 
 [msg.fda97c5fa80712df]

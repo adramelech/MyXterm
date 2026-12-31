@@ -4182,6 +4182,7 @@ dependencies = [
  "myxterm-moba-secrets",
  "myxterm-monitor",
  "myxterm-net-servers",
+ "myxterm-net-servers-ssh",
  "myxterm-nettools",
  "myxterm-open-running",
  "myxterm-output-watch",
@@ -4472,8 +4473,22 @@ dependencies = [
  "myxterm-rdp",
  "myxterm-rdp-folders",
  "nix 0.31.4",
+ "serde_json",
  "socket2",
  "subtle",
+ "tempfile",
+ "tokio",
+ "zeroize",
+]
+
+[[package]]
+name = "myxterm-net-servers-ssh"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "myxterm-alloc-cap",
+ "myxterm-net-servers",
+ "russh",
  "tempfile",
  "tokio",
  "zeroize",

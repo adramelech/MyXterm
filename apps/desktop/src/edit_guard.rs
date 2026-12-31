@@ -206,6 +206,7 @@ impl Workspace {
         for i in tabs.iter().filter(|_| pane.is_none()) {
             if let Some(Tab::NetTools(v)) = self.tabs.get(*i) {
                 work.transfers += v.read(cx).handing_out(cx);
+                work.messages += v.read(cx).unsaved(cx);
             }
         }
         // The terminal panes on connection `c` that close, or that stay.

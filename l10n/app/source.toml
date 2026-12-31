@@ -2048,6 +2048,12 @@ kind = "plain"
 src = "{forward} · not running"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.114d95e489df5a18]
+kind = "plain"
+ctx = "syslog"
+src = "Messages"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.114eb1564786c6fc]
 kind = "plain"
 src = "Sign-in question"
@@ -2115,7 +2121,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Copy"
-files = ["apps/desktop/src/servers_stand.rs"]
+files = ["apps/desktop/src/servers_stand.rs", "apps/desktop/src/servers_syslog.rs"]
 
 [msg.11caddb55cacb645]
 kind = "plain"
@@ -3219,6 +3225,12 @@ kind = "plain"
 src = "a file with this name is there already"
 files = ["apps/desktop/src/nettools_serve.rs"]
 
+[msg.1ac6151631d5621d]
+kind = "plain"
+src_one = "{n} came too fast and was only counted."
+src_other = "{n} came too fast and were only counted."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.1ac73c9209536239]
 kind = "plain"
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
@@ -3670,6 +3682,12 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "Change saved password"
 files = ["apps/desktop/src/password_change.rs"]
+
+[msg.1e2141c6bb7c0831]
+kind = "plain"
+ctx = "syslog"
+src = "Use port 1514"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.1e36d4dced783bba]
 kind = "plain"
@@ -4138,6 +4156,12 @@ kind = "safety"
 src = "Approve this command, and the same command again without a card while {path} is unchanged when each run starts, for:"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.216d464d0673a2ae]
+kind = "plain"
+src_one = "{n} message shown."
+src_other = "{n} messages shown."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.217cb00e66ac7192]
 kind = "plain"
 src = "waits for R even when Settings reconnects lost sessions"
@@ -4443,6 +4467,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "Keep this search"
 files = ["apps/desktop/src/saved_search.rs"]
+
+[msg.23b94c781b931526]
+kind = "plain"
+src = "No message matches."
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.23bb3b91576f897b]
 kind = "plain"
@@ -5141,6 +5170,12 @@ kind = "safety"
 src = "Read the card first: removal is possible 5 seconds after it opens."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.29171c7eae577232]
+kind = "plain"
+ctx = "syslog"
+src = "Also in"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.2918dc22c60c7936]
 kind = "plain"
 src = "Looked at {date}. Last change from the team: {when}."
@@ -5600,6 +5635,18 @@ kind = "plain"
 src = "MyXterm's servers can be reached from the network: {address}. Click for the page that stops them."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.2cc73957f82108fc]
+kind = "safety"
+src_one = "{n} received syslog message (not saved)"
+src_other = "{n} received syslog messages (not saved)"
+files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.2ccb1494da562a64]
+kind = "plain"
+ctx = "syslog"
+src = "Also write them to a new file"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.2cd875403403d9a0]
 kind = "plain"
 src = "Untrusted (the default) limits what remote X programs can see and needs the xauth program; some programs only work trusted. Needs a local X server: XQuartz on macOS, VcXsrv or X410 on Windows."
@@ -5651,6 +5698,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Tailscale's answer can't be read. Is Tailscale running?"
 files = ["apps/desktop/src/tailnet_view.rs"]
+
+[msg.2d0e4a6ce345d16f]
+kind = "plain"
+ctx = "syslog"
+src = "Save…"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.2d0f5f86e9aecf55]
 kind = "plain"
@@ -10562,6 +10615,12 @@ kind = "plain"
 src = "tab to the other button, then ↩ · esc cancels"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.53e6929c150a845b]
+kind = "plain"
+ctx = "syslog"
+src = "Errors"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.53ee2445d6c5ae51]
 kind = "plain"
 src = "it is more than the clipboard takes"
@@ -13193,6 +13252,11 @@ ctx = "s3 card"
 src = "Use it"
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.696c107a08144416]
+kind = "plain"
+src = "Everybody who reaches {ip} can send messages here, also under a false name and address. Nothing is encrypted, and messages may hold names and passwords."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.6976a19fc23c7ce7]
 kind = "button"
 ctx = "tunnels"
@@ -13793,6 +13857,11 @@ files = ["apps/desktop/src/notices.rs"]
 kind = "safety"
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.6eb8ccda8ce9a954]
+kind = "plain"
+src = "No message has come yet. Set the address above as the syslog server of the device. If nothing comes, look at this computer's firewall."
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.6ebb3e4a62c1a776]
 kind = "plain"
@@ -15937,7 +16006,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 [msg.7f28d61f8fa37947]
 kind = "plain"
 src = "Starting…"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.7f3b730102333c0f]
 kind = "plain"
@@ -16003,6 +16072,12 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "safety"
 src = "{reason}. The built-in engine can't validate this host's key yet; the system ssh may."
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.7fdc9ac8f4129071]
+kind = "plain"
+ctx = "syslog"
+src = "Clear"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.7fe836c5abf665f7]
 kind = "safety"
@@ -16767,6 +16842,11 @@ kind = "safety"
 src = "Opened: {path}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.863e1e882473ec2b]
+kind = "plain"
+src = "Messages are being received"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.864873e454f952fd]
 kind = "plain"
 src = "{m}. Edit the session."
@@ -17411,7 +17491,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Copied"
-files = ["apps/desktop/src/nettools_view.rs", "apps/desktop/src/servers_stand.rs"]
+files = ["apps/desktop/src/nettools_view.rs", "apps/desktop/src/servers_stand.rs", "apps/desktop/src/servers_syslog.rs"]
 
 [msg.8c873996119431ce]
 kind = "button"
@@ -18097,6 +18177,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "safety"
 src = "SSH to {via}, then UNENCRYPTED"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.9225583e2d5fa8a7]
+kind = "plain"
+ctx = "network tools form"
+src = "Port"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.92283c9d78fa853d]
 kind = "plain"
@@ -19938,6 +20024,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "The text of the snippet is another one."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.a0b94ffc21531f16]
+kind = "plain"
+ctx = "syslog"
+src = "Text in the message"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.a0baaffff5fb59e0]
 kind = "plain"
@@ -23759,6 +23851,12 @@ kind = "safety"
 src = "If the server's certificate was really replaced: Edit session > Forget TLS record…"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.be8cb0aeb2e554eb]
+kind = "plain"
+ctx = "syslog"
+src = "Only from this sender"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.be8cc76a50bf5ced]
 kind = "plain"
 src = "Setting up the desktop…"
@@ -24224,7 +24322,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.c1daef4d737e229a]
 kind = "plain"
 src = "Saved to {path}"
-files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs"]
+files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs", "apps/desktop/src/servers_syslog.rs"]
 
 [msg.c1e0bc7d3f592a6d]
 kind = "plain"
@@ -25195,6 +25293,12 @@ kind = "plain"
 src = "The server now asks for something else."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c8d31e8f0aa7a401]
+kind = "plain"
+ctx = "syslog"
+src = "Only {ip} ×"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.c8da961981e73abe]
 kind = "plain"
 src = "Check for Updates…"
@@ -25586,6 +25690,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "open it again from the list of pods"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.cbeebbdaa4760053]
+kind = "plain"
+ctx = "syslog"
+src = "Warnings and errors"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.cbf90d6037be7d50]
 kind = "plain"
@@ -26322,6 +26432,12 @@ kind = "plain"
 src = "This replaces the grant this client already has for this profile."
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.d15a6b57ee409f30]
+kind = "plain"
+src_one = "{n} older one is gone."
+src_other = "{n} older ones are gone."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.d177dba7716159f8]
 kind = "plain"
 src = "Start directory"
@@ -26586,6 +26702,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "tab between the buttons, then ↩ · esc cancels"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.d36ba12a1878c025]
+kind = "plain"
+src = "The devices must be told this port, too."
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.d37a90ad86ff9f9f]
 kind = "safety"
@@ -26914,7 +27035,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 [msg.d570c94929e82bee]
 kind = "plain"
 src = "Couldn't save {path}: {e}"
-files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs"]
+files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs", "apps/desktop/src/servers_syslog.rs"]
 
 [msg.d58612676ffbf4a7]
 kind = "plain"
@@ -28433,6 +28554,12 @@ kind = "safety"
 ctx = "identity strip"
 src = "Send saved password “{label}”"
 files = ["apps/desktop/src/strip_fit.rs"]
+
+[msg.e20a23bdce48fe87]
+kind = "plain"
+ctx = "syslog"
+src = "All"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.e21b4ff03225c760]
 kind = "safety"
@@ -30606,6 +30733,11 @@ kind = "plain"
 src = "Everybody who reaches {ip} can read this folder and put files into it: TFTP and HTTP have no sign-in and no encryption."
 files = ["apps/desktop/src/nettools_serve.rs"]
 
+[msg.f1e00fbb42489dbe]
+kind = "plain"
+src = "Switch on UDP, TCP or both."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.f20d055b964a427b]
 kind = "plain"
 src = "Sends the files you pick into the typed folder"
@@ -32116,6 +32248,11 @@ kind = "plain"
 ctx = "transfers header"
 src = "{n} FAILED"
 files = ["apps/desktop/src/transfers_pane.rs"]
+
+[msg.fda71c5f08e4a2ef]
+kind = "plain"
+src = "Programs and web pages on this computer can send messages here, too. MyXterm never answers one. The newest 50,000 are kept until this tab is closed."
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.fda97c5fa80712df]
 kind = "plain"
