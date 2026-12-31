@@ -2808,6 +2808,11 @@ kind = "safety"
 src = "Read the card first: the certificate can be replaced 5 seconds after the warning appeared."
 files = ["apps/desktop/src/cert_replace.rs"]
 
+[msg.169b52851d87e9bd]
+kind = "plain"
+src = "A window with administrator rights is still open. It isn't locked: close it, or lock the computer."
+files = ["apps/desktop/src/app_lock.rs"]
+
 [msg.16a59354f91f2224]
 kind = "plain"
 src = "{server} is still working on {what}. Refresh to see how it ends."
@@ -3071,6 +3076,11 @@ kind = "plain"
 ctx = "keyboard shortcuts"
 src = "None"
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.18fa556488cad6a4]
+kind = "plain"
+src = "Couldn't open a window again ({error}). Its tabs are in the main window."
+files = ["apps/desktop/src/window_restore.rs"]
 
 [msg.19057a9c4db94e08]
 kind = "plain"
@@ -4733,6 +4743,11 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "mosh can't use a proxy: its UDP traffic goes straight to the host"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.24df59f1504ad379]
+kind = "plain"
+src = "Middle click pastes the selection"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.24e610bd3600c137]
 kind = "button"
@@ -8320,6 +8335,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Written into the team's folder."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.412f402e2dd0b43a]
+kind = "plain"
+src = "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that."
+files = ["apps/desktop/src/app_lock.rs"]
 
 [msg.416b685fd3f4954c]
 kind = "plain"
@@ -14122,6 +14142,11 @@ ctx = "folder icon"
 src = "Home"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.6ef320f6802fc292]
+kind = "plain"
+src = "Reopens the tabs you had open, in their windows, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.6ef981274e190c19]
 kind = "plain"
 src = "{n} of the tab's panes couldn't start: {why}"
@@ -15605,6 +15630,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "Counts as PROD"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
+
+[msg.79d1ec5bc325a3f8]
+kind = "plain"
+src = "Whether MyXterm is locked"
+files = ["apps/desktop/src/data_page.rs"]
 
 [msg.79d4b6a16789fb9d]
 kind = "plain"
@@ -19089,6 +19119,12 @@ kind = "plain"
 src = "Copy on select"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.95fbb1443791fc5d]
+kind = "plain"
+ctx = "setting search words"
+src = "primary, primary selection, x11, middle click, middle button, mouse, copy, paste, select"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.960bfa24071f53e7]
 kind = "plain"
 src = "RDP in a tab only: the credential's password is sent for you inside Network Level Authentication, after the server's certificate is verified. The system client always asks itself."
@@ -21523,6 +21559,11 @@ kind = "plain"
 src = "“{name}”: {fields}"
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.a8705bdf3c37cae5]
+kind = "plain"
+src = "This system would unlock MyXterm without asking for a password: MyXterm runs as root, or an administrator set it so. Then the lock would keep nobody out."
+files = ["apps/desktop/src/app_lock.rs"]
+
 [msg.a87351cc4bd25d65]
 kind = "plain"
 ctx = "session details"
@@ -22651,6 +22692,11 @@ ctx = "network scan"
 src = "this computer"
 files = ["apps/desktop/src/nettools_scan.rs"]
 
+[msg.b102e2528e8d2f0b]
+kind = "plain"
+src = "A file dialog was open when MyXterm locked. What was chosen there was not used."
+files = ["apps/desktop/src/app_lock.rs"]
+
 [msg.b110d7aeee27f066]
 kind = "button"
 src = "Take them off the list"
@@ -23632,6 +23678,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "page title: {title}"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.b8eb94a944847aab]
+kind = "plain"
+src = 'As in other Linux programs: what you select with the mouse in a terminal can be pasted with a middle click, here and elsewhere, without touching the clipboard. Several lines or hidden characters still wait for Enter, and PROD sessions refuse it. If "Paste with the mouse" uses the middle click, that pastes the clipboard instead.'
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.b8f73e3d70cff0c9]
 kind = "plain"
@@ -25985,6 +26036,11 @@ kind = "plain"
 src = "The key was saved as “{label}”, but the session couldn't be updated: {e}. Pick the credential in the session editor."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.c9ce1e0b7b61ca5d]
+kind = "plain"
+src = "It was locked when it ended, or another window of MyXterm is locked."
+files = ["apps/desktop/src/app_lock.rs"]
+
 [msg.c9d75e049d2b4e91]
 kind = "plain"
 src = "Without a saved session a password can't be remembered: automatic starts and reconnects then wait for you to sign in."
@@ -26068,6 +26124,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "paused by you"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.ca8399bd20514437]
+kind = "plain"
+src = "Not unlocked. Try again. If this computer can't unlock MyXterm any more, quit: that ends every connection."
+files = ["apps/desktop/src/app_lock.rs"]
 
 [msg.ca9c9e684e7c74b0]
 kind = "plain"
@@ -30523,11 +30584,6 @@ files = ["apps/desktop/src/agents_ui.rs"]
 kind = "plain"
 src = "Disconnected by you. Press R or click Reconnect to connect again."
 files = ["apps/desktop/src/reconnect.rs"]
-
-[msg.ebb45dc7f14c4c50]
-kind = "plain"
-src = "Reopens the tabs you had open, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.ebc3547744518729]
 kind = "plain"

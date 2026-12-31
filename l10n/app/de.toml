@@ -2853,6 +2853,11 @@ src = "Read the card first: the certificate can be replaced 5 seconds after the 
 tgt = "Lesen Sie zuerst die Karte: Das Zertifikat kann 5 Sekunden nach Erscheinen der Warnung ersetzt werden."
 draft = "machine"
 
+[msg.169b52851d87e9bd]
+src = "A window with administrator rights is still open. It isn't locked: close it, or lock the computer."
+tgt = "Ein Fenster mit Administratorrechten ist noch offen. Es ist nicht gesperrt: Schließen Sie es, oder sperren Sie den Computer."
+draft = "machine"
+
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} arbeitet noch an {what}. Aktualisieren Sie, um zu sehen, wie es ausgeht."
@@ -3117,6 +3122,11 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "None"
 tgt = "Keine"
+draft = "machine"
+
+[msg.18fa556488cad6a4]
+src = "Couldn't open a window again ({error}). Its tabs are in the main window."
+tgt = "Ein Fenster konnte nicht wieder geöffnet werden ({error}). Seine Tabs sind im Hauptfenster."
 draft = "machine"
 
 [msg.19057a9c4db94e08]
@@ -4792,6 +4802,11 @@ draft = "machine"
 [msg.24d56d953fa0d5db]
 src = "mosh can't use a proxy: its UDP traffic goes straight to the host"
 tgt = "mosh kann keinen Proxy verwenden: Sein UDP-Verkehr geht direkt zum Host"
+draft = "machine"
+
+[msg.24df59f1504ad379]
+src = "Middle click pastes the selection"
+tgt = "Mittelklick fügt die Auswahl ein"
 draft = "machine"
 
 [msg.24e610bd3600c137]
@@ -8416,6 +8431,11 @@ src = "Written into the team's folder."
 tgt = "In den Ordner des Teams geschrieben."
 draft = "machine"
 
+[msg.412f402e2dd0b43a]
+src = "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that."
+tgt = "MyXterm sperrt sich nach einer Zeit ohne Eingabe, könnte aber nicht mehr entsperrt werden: Es bliebe nur das Beenden. {why} Schalten Sie die Sperre in den Einstellungen aus, oder beheben Sie das."
+draft = "machine"
+
 [msg.416b685fd3f4954c]
 src = "Recent hosts shown"
 tgt = "Anzahl zuletzt verwendeter Hosts"
@@ -9526,12 +9546,6 @@ draft = "machine"
 [msg.49661a00e164f7bb]
 src = "Formatted"
 tgt = "Formatiert"
-draft = "machine"
-
-[msg.496cb69cf9260d6c]
-ctx = "tab menu"
-src = "Move or split tab ›"
-tgt = "Tab verschieben oder teilen ›"
 draft = "machine"
 
 [msg.49717aa3afbfd803]
@@ -14280,6 +14294,11 @@ src = "Home"
 tgt = "Zuhause"
 draft = "machine"
 
+[msg.6ef320f6802fc292]
+src = "Reopens the tabs you had open, in their windows, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
+tgt = "Öffnet die Tabs, die Sie offen hatten, in ihren Fenstern wieder, ohne zu verbinden: Jeder wartet auf Verbinden. Merkt sich offene Tabs, auch nicht gespeicherte Hosts und Ordner, in last-session.toml; Ausschalten löscht die Datei."
+draft = "machine"
+
 [msg.6ef981274e190c19]
 src = "{n} of the tab's panes couldn't start: {why}"
 tgt = "{n} Bereiche des Tabs konnten nicht starten: {why}"
@@ -15773,6 +15792,11 @@ draft = "machine"
 [msg.79c9e142e9dbe0c8]
 src = "Counts as PROD"
 tgt = "Zählt als PROD"
+draft = "machine"
+
+[msg.79d1ec5bc325a3f8]
+src = "Whether MyXterm is locked"
+tgt = "Ob MyXterm gesperrt ist"
 draft = "machine"
 
 [msg.79d4b6a16789fb9d]
@@ -19281,6 +19305,12 @@ src = "Copy on select"
 tgt = "Beim Auswählen kopieren"
 draft = "machine"
 
+[msg.95fbb1443791fc5d]
+ctx = "setting search words"
+src = "primary, primary selection, x11, middle click, middle button, mouse, copy, paste, select"
+tgt = "primär, primäre Auswahl, primary selection, x11, Mittelklick, mittlere Maustaste, Maus, kopieren, einfügen, auswählen"
+draft = "machine"
+
 [msg.960bfa24071f53e7]
 src = "RDP in a tab only: the credential's password is sent for you inside Network Level Authentication, after the server's certificate is verified. The system client always asks itself."
 tgt = "Nur RDP im Tab: Das Passwort der Zugangsdaten wird für Sie innerhalb der Authentifizierung auf Netzwerkebene gesendet, nachdem das Zertifikat des Servers geprüft wurde. Der System-Client fragt immer selbst."
@@ -21739,6 +21769,11 @@ src = "“{name}”: {fields}"
 tgt = "„{name}“: {fields}"
 draft = "machine"
 
+[msg.a8705bdf3c37cae5]
+src = "This system would unlock MyXterm without asking for a password: MyXterm runs as root, or an administrator set it so. Then the lock would keep nobody out."
+tgt = "Dieses System würde MyXterm entsperren, ohne nach einem Passwort zu fragen: MyXterm läuft als root, oder ein Administrator hat es so eingestellt. Dann würde die Sperre niemanden abhalten."
+draft = "machine"
+
 [msg.a87351cc4bd25d65]
 ctx = "session details"
 src = "Edit session"
@@ -22881,6 +22916,11 @@ src = "this computer"
 tgt = "dieser Computer"
 draft = "machine"
 
+[msg.b102e2528e8d2f0b]
+src = "A file dialog was open when MyXterm locked. What was chosen there was not used."
+tgt = "Beim Sperren von MyXterm war ein Dateidialog offen. Was dort gewählt wurde, wurde nicht verwendet."
+draft = "machine"
+
 [msg.b110d7aeee27f066]
 src = "Take them off the list"
 tgt = "Von der Liste nehmen"
@@ -23868,6 +23908,11 @@ draft = "machine"
 [msg.b8e88455088d5616]
 src = "page title: {title}"
 tgt = "Seitentitel: {title}"
+draft = "machine"
+
+[msg.b8eb94a944847aab]
+src = 'As in other Linux programs: what you select with the mouse in a terminal can be pasted with a middle click, here and elsewhere, without touching the clipboard. Several lines or hidden characters still wait for Enter, and PROD sessions refuse it. If "Paste with the mouse" uses the middle click, that pastes the clipboard instead.'
+tgt = "Wie in anderen Linux-Programmen: Was Sie in einem Terminal mit der Maus auswählen, lässt sich mit einem Mittelklick einfügen, hier und anderswo, ohne die Zwischenablage zu verändern. Mehrere Zeilen oder verborgene Zeichen warten weiterhin auf Enter, und PROD-Sitzungen lehnen es ab. Wenn „Mit der Maus einfügen“ den Mittelklick verwendet, fügt dieser stattdessen die Zwischenablage ein."
 draft = "machine"
 
 [msg.b8f73e3d70cff0c9]
@@ -26247,6 +26292,11 @@ src = "The key was saved as “{label}”, but the session couldn't be updated: 
 tgt = "Der Schlüssel wurde als „{label}“ gespeichert, aber die Sitzung konnte nicht aktualisiert werden: {e}. Wählen Sie die Zugangsdaten im Sitzungseditor."
 draft = "machine"
 
+[msg.c9ce1e0b7b61ca5d]
+src = "It was locked when it ended, or another window of MyXterm is locked."
+tgt = "Es war gesperrt, als es beendet wurde, oder ein anderes Fenster von MyXterm ist gesperrt."
+draft = "machine"
+
 [msg.c9d75e049d2b4e91]
 src = "Without a saved session a password can't be remembered: automatic starts and reconnects then wait for you to sign in."
 tgt = "Ohne gespeicherte Sitzung kann kein Passwort gespeichert werden: Automatische Starts und Neuverbindungen warten dann auf Ihre Anmeldung."
@@ -26329,6 +26379,11 @@ draft = "machine"
 [msg.ca76748defa56a63]
 src = "paused by you"
 tgt = "von Ihnen pausiert"
+draft = "machine"
+
+[msg.ca8399bd20514437]
+src = "Not unlocked. Try again. If this computer can't unlock MyXterm any more, quit: that ends every connection."
+tgt = "Nicht entsperrt. Versuchen Sie es noch einmal. Wenn dieser Computer MyXterm nicht mehr entsperren kann, beenden Sie es: Das beendet jede Verbindung."
 draft = "machine"
 
 [msg.ca9c9e684e7c74b0]
@@ -30831,11 +30886,6 @@ draft = "machine"
 [msg.eba9680a2821085a]
 src = "Disconnected by you. Press R or click Reconnect to connect again."
 tgt = "Von Ihnen getrennt. Drücken Sie R oder klicken Sie auf Neu verbinden, um sich erneut zu verbinden."
-draft = "machine"
-
-[msg.ebb45dc7f14c4c50]
-src = "Reopens the tabs you had open, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
-tgt = "Öffnet die zuletzt offenen Tabs wieder, ohne zu verbinden: Jeder wartet auf „Verbinden“. Merkt sich offene Tabs, auch nicht gespeicherte Hosts und Ordner, in last-session.toml; beim Ausschalten wird sie gelöscht."
 draft = "machine"
 
 [msg.ebc3547744518729]

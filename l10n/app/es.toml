@@ -2889,6 +2889,11 @@ src = "Read the card first: the certificate can be replaced 5 seconds after the 
 tgt = "Lea primero la tarjeta: el certificado se puede reemplazar 5 segundos después de aparecer la advertencia."
 draft = "machine"
 
+[msg.169b52851d87e9bd]
+src = "A window with administrator rights is still open. It isn't locked: close it, or lock the computer."
+tgt = "Una ventana con derechos de administrador sigue abierta. No está bloqueada: ciérrela o bloquee el equipo."
+draft = "machine"
+
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} sigue trabajando en {what}. Actualice para ver cómo termina."
@@ -3155,6 +3160,11 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "None"
 tgt = "Ninguno"
+draft = "machine"
+
+[msg.18fa556488cad6a4]
+src = "Couldn't open a window again ({error}). Its tabs are in the main window."
+tgt = "No se pudo volver a abrir una ventana ({error}). Sus pestañas están en la ventana principal."
 draft = "machine"
 
 [msg.19057a9c4db94e08]
@@ -4845,6 +4855,11 @@ draft = "machine"
 [msg.24d56d953fa0d5db]
 src = "mosh can't use a proxy: its UDP traffic goes straight to the host"
 tgt = "mosh no puede usar un proxy: su tráfico UDP va directamente al host"
+draft = "machine"
+
+[msg.24df59f1504ad379]
+src = "Middle click pastes the selection"
+tgt = "El clic central pega la selección"
 draft = "machine"
 
 [msg.24e610bd3600c137]
@@ -8505,6 +8520,11 @@ src = "Written into the team's folder."
 tgt = "Escrito en la carpeta del equipo."
 draft = "machine"
 
+[msg.412f402e2dd0b43a]
+src = "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that."
+tgt = "MyXterm se bloquea tras un tiempo sin actividad, pero ya no se podría desbloquear: solo quedaría salir. {why} Desactive el bloqueo en Ajustes o corríjalo."
+draft = "machine"
+
 [msg.416b685fd3f4954c]
 src = "Recent hosts shown"
 tgt = "Hosts recientes mostrados"
@@ -9625,12 +9645,6 @@ draft = "machine"
 [msg.49661a00e164f7bb]
 src = "Formatted"
 tgt = "Con formato"
-draft = "machine"
-
-[msg.496cb69cf9260d6c]
-ctx = "tab menu"
-src = "Move or split tab ›"
-tgt = "Mover o dividir pestaña ›"
 draft = "machine"
 
 [msg.49717aa3afbfd803]
@@ -14429,6 +14443,11 @@ src = "Home"
 tgt = "Casa"
 draft = "machine"
 
+[msg.6ef320f6802fc292]
+src = "Reopens the tabs you had open, in their windows, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
+tgt = "Vuelve a abrir las pestañas que tenía abiertas, en sus ventanas, sin conectar: cada una espera a Conectar. Recuerda las pestañas abiertas, incluidos hosts y carpetas sin guardar, en last-session.toml; al desactivarlo se elimina."
+draft = "machine"
+
 [msg.6ef981274e190c19]
 src = "{n} of the tab's panes couldn't start: {why}"
 tgt = "{n} de los paneles de la pestaña no pudieron iniciarse: {why}"
@@ -15934,6 +15953,11 @@ draft = "machine"
 [msg.79c9e142e9dbe0c8]
 src = "Counts as PROD"
 tgt = "Cuenta como PROD"
+draft = "machine"
+
+[msg.79d1ec5bc325a3f8]
+src = "Whether MyXterm is locked"
+tgt = "Si MyXterm está bloqueado"
 draft = "machine"
 
 [msg.79d4b6a16789fb9d]
@@ -19469,6 +19493,12 @@ src = "Copy on select"
 tgt = "Copiar al seleccionar"
 draft = "machine"
 
+[msg.95fbb1443791fc5d]
+ctx = "setting search words"
+src = "primary, primary selection, x11, middle click, middle button, mouse, copy, paste, select"
+tgt = "selección primaria, primary selection, x11, clic central, botón central, ratón, copiar, pegar, seleccionar"
+draft = "machine"
+
 [msg.960bfa24071f53e7]
 src = "RDP in a tab only: the credential's password is sent for you inside Network Level Authentication, after the server's certificate is verified. The system client always asks itself."
 tgt = "Solo en RDP en una pestaña: la contraseña de la credencial se envía por usted dentro de la autenticación a nivel de red, después de verificar el certificado del servidor. El cliente del sistema siempre la pide por sí mismo."
@@ -21951,6 +21981,11 @@ src = "“{name}”: {fields}"
 tgt = "«{name}»: {fields}"
 draft = "machine"
 
+[msg.a8705bdf3c37cae5]
+src = "This system would unlock MyXterm without asking for a password: MyXterm runs as root, or an administrator set it so. Then the lock would keep nobody out."
+tgt = "Este sistema desbloquearía MyXterm sin pedir una contraseña: MyXterm se ejecuta como root o un administrador lo configuró así. Entonces el bloqueo no impediría el paso a nadie."
+draft = "machine"
+
 [msg.a87351cc4bd25d65]
 ctx = "session details"
 src = "Edit session"
@@ -23107,6 +23142,11 @@ src = "this computer"
 tgt = "este equipo"
 draft = "machine"
 
+[msg.b102e2528e8d2f0b]
+src = "A file dialog was open when MyXterm locked. What was chosen there was not used."
+tgt = "Había un cuadro de diálogo de archivos abierto cuando se bloqueó MyXterm. Lo que se eligió allí no se usó."
+draft = "machine"
+
 [msg.b110d7aeee27f066]
 src = "Take them off the list"
 tgt = "Quitar de la lista"
@@ -24101,6 +24141,11 @@ draft = "machine"
 [msg.b8e88455088d5616]
 src = "page title: {title}"
 tgt = "título de la página: {title}"
+draft = "machine"
+
+[msg.b8eb94a944847aab]
+src = 'As in other Linux programs: what you select with the mouse in a terminal can be pasted with a middle click, here and elsewhere, without touching the clipboard. Several lines or hidden characters still wait for Enter, and PROD sessions refuse it. If "Paste with the mouse" uses the middle click, that pastes the clipboard instead.'
+tgt = "Como en otros programas de Linux: lo que seleccione con el ratón en un terminal se puede pegar con un clic central, aquí y en otros programas, sin tocar el portapapeles. Varias líneas o caracteres ocultos siguen esperando a Intro, y las sesiones PROD lo rechazan. Si «Pegar con el ratón» usa el clic central, este pega el portapapeles."
 draft = "machine"
 
 [msg.b8f73e3d70cff0c9]
@@ -26506,6 +26551,11 @@ src = "The key was saved as “{label}”, but the session couldn't be updated: 
 tgt = "La clave se guardó como «{label}», pero no se pudo actualizar la sesión: {e}. Elija la credencial en el editor de sesiones."
 draft = "machine"
 
+[msg.c9ce1e0b7b61ca5d]
+src = "It was locked when it ended, or another window of MyXterm is locked."
+tgt = "Estaba bloqueado cuando se cerró, u otra ventana de MyXterm está bloqueada."
+draft = "machine"
+
 [msg.c9d75e049d2b4e91]
 src = "Without a saved session a password can't be remembered: automatic starts and reconnects then wait for you to sign in."
 tgt = "Sin una sesión guardada no se puede recordar una contraseña: los inicios automáticos y las reconexiones esperarán a que inicie sesión."
@@ -26588,6 +26638,11 @@ draft = "machine"
 [msg.ca76748defa56a63]
 src = "paused by you"
 tgt = "pausado por ti"
+draft = "machine"
+
+[msg.ca8399bd20514437]
+src = "Not unlocked. Try again. If this computer can't unlock MyXterm any more, quit: that ends every connection."
+tgt = "No desbloqueado. Inténtelo de nuevo. Si este equipo ya no puede desbloquear MyXterm, salga: eso termina todas las conexiones."
 draft = "machine"
 
 [msg.ca9c9e684e7c74b0]
@@ -31139,11 +31194,6 @@ draft = "machine"
 [msg.eba9680a2821085a]
 src = "Disconnected by you. Press R or click Reconnect to connect again."
 tgt = "Desconectado por usted. Pulse R o haga clic en Reconectar para conectar de nuevo."
-draft = "machine"
-
-[msg.ebb45dc7f14c4c50]
-src = "Reopens the tabs you had open, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
-tgt = "Reabre las pestañas que tenía abiertas, sin conectar: cada una espera a Conectar. Recuerda las pestañas abiertas, incluidos hosts y carpetas sin guardar, en last-session.toml; al desactivarlo se elimina."
 draft = "machine"
 
 [msg.ebc3547744518729]

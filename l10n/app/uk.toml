@@ -2889,6 +2889,11 @@ src = "Read the card first: the certificate can be replaced 5 seconds after the 
 tgt = "Спочатку прочитайте картку: замінити сертифікат можна через 5 секунд після появи попередження."
 draft = "machine"
 
+[msg.169b52851d87e9bd]
+src = "A window with administrator rights is still open. It isn't locked: close it, or lock the computer."
+tgt = "Вікно з правами адміністратора досі відкрите. Його не заблоковано: закрийте його або заблокуйте комп’ютер."
+draft = "machine"
+
 [msg.16a59354f91f2224]
 src = "{server} is still working on {what}. Refresh to see how it ends."
 tgt = "{server} ще зайнятий: {what}. Оновіть список, щоб побачити результат."
@@ -3155,6 +3160,11 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "None"
 tgt = "Немає"
+draft = "machine"
+
+[msg.18fa556488cad6a4]
+src = "Couldn't open a window again ({error}). Its tabs are in the main window."
+tgt = "Не вдалося знову відкрити вікно ({error}). Його вкладки в головному вікні."
 draft = "machine"
 
 [msg.19057a9c4db94e08]
@@ -4845,6 +4855,11 @@ draft = "machine"
 [msg.24d56d953fa0d5db]
 src = "mosh can't use a proxy: its UDP traffic goes straight to the host"
 tgt = "mosh не може використовувати проксі: його трафік UDP іде прямо до хоста"
+draft = "machine"
+
+[msg.24df59f1504ad379]
+src = "Middle click pastes the selection"
+tgt = "Середня кнопка миші вставляє виділене"
 draft = "machine"
 
 [msg.24e610bd3600c137]
@@ -8505,6 +8520,11 @@ src = "Written into the team's folder."
 tgt = "Записано до папки команди."
 draft = "machine"
 
+[msg.412f402e2dd0b43a]
+src = "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that."
+tgt = "MyXterm блокується після часу без введення, але розблокувати його вже було б неможливо: залишалося б лише вийти. {why} Вимкніть блокування в налаштуваннях або усуньте причину."
+draft = "machine"
+
 [msg.416b685fd3f4954c]
 src = "Recent hosts shown"
 tgt = "Скільки нещодавніх хостів показувати"
@@ -9625,12 +9645,6 @@ draft = "machine"
 [msg.49661a00e164f7bb]
 src = "Formatted"
 tgt = "З відступами"
-draft = "machine"
-
-[msg.496cb69cf9260d6c]
-ctx = "tab menu"
-src = "Move or split tab ›"
-tgt = "Перемістити або розділити ›"
 draft = "machine"
 
 [msg.49717aa3afbfd803]
@@ -14429,6 +14443,11 @@ src = "Home"
 tgt = "Дім"
 draft = "machine"
 
+[msg.6ef320f6802fc292]
+src = "Reopens the tabs you had open, in their windows, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
+tgt = "Знову відкриває вкладки, які були відкриті, у їхніх вікнах, не підключаючись: кожна чекає на «Підключити». Запам’ятовує відкриті вкладки, зокрема незбережені вузли й теки, у last-session.toml; вимкнення видаляє його."
+draft = "machine"
+
 [msg.6ef981274e190c19]
 src = "{n} of the tab's panes couldn't start: {why}"
 tgt = "Не вдалося запустити панелі вкладки ({n}): {why}"
@@ -15934,6 +15953,11 @@ draft = "machine"
 [msg.79c9e142e9dbe0c8]
 src = "Counts as PROD"
 tgt = "Вважається PROD"
+draft = "machine"
+
+[msg.79d1ec5bc325a3f8]
+src = "Whether MyXterm is locked"
+tgt = "Чи заблоковано MyXterm"
 draft = "machine"
 
 [msg.79d4b6a16789fb9d]
@@ -19469,6 +19493,12 @@ src = "Copy on select"
 tgt = "Копіювати під час виділення"
 draft = "machine"
 
+[msg.95fbb1443791fc5d]
+ctx = "setting search words"
+src = "primary, primary selection, x11, middle click, middle button, mouse, copy, paste, select"
+tgt = "первинне виділення, primary selection, x11, середня кнопка, коліщатко, миша, копіювати, вставити, виділити"
+draft = "machine"
+
 [msg.960bfa24071f53e7]
 src = "RDP in a tab only: the credential's password is sent for you inside Network Level Authentication, after the server's certificate is verified. The system client always asks itself."
 tgt = "Лише RDP у вкладці: пароль з облікових даних надсилається за вас у межах автентифікації на рівні мережі, після перевірки сертифіката сервера. Системний клієнт завжди запитує сам."
@@ -21951,6 +21981,11 @@ src = "“{name}”: {fields}"
 tgt = "«{name}»: {fields}"
 draft = "machine"
 
+[msg.a8705bdf3c37cae5]
+src = "This system would unlock MyXterm without asking for a password: MyXterm runs as root, or an administrator set it so. Then the lock would keep nobody out."
+tgt = "Ця система розблокувала б MyXterm без запиту пароля: MyXterm запущено від імені root або так налаштував адміністратор. Таке блокування нікого б не зупинило."
+draft = "machine"
+
 [msg.a87351cc4bd25d65]
 ctx = "session details"
 src = "Edit session"
@@ -23107,6 +23142,11 @@ src = "this computer"
 tgt = "цей комп’ютер"
 draft = "machine"
 
+[msg.b102e2528e8d2f0b]
+src = "A file dialog was open when MyXterm locked. What was chosen there was not used."
+tgt = "Коли MyXterm заблокувався, було відкрите вікно вибору файлу. Вибране в ньому не використано."
+draft = "machine"
+
 [msg.b110d7aeee27f066]
 src = "Take them off the list"
 tgt = "Прибрати зі списку"
@@ -24101,6 +24141,11 @@ draft = "machine"
 [msg.b8e88455088d5616]
 src = "page title: {title}"
 tgt = "заголовок сторінки: {title}"
+draft = "machine"
+
+[msg.b8eb94a944847aab]
+src = 'As in other Linux programs: what you select with the mouse in a terminal can be pasted with a middle click, here and elsewhere, without touching the clipboard. Several lines or hidden characters still wait for Enter, and PROD sessions refuse it. If "Paste with the mouse" uses the middle click, that pastes the clipboard instead.'
+tgt = "Як в інших програмах Linux: те, що ви виділили мишею в терміналі, можна вставити клацанням середньої кнопки тут і в інших програмах, не чіпаючи буфер обміну. Кілька рядків або приховані символи все одно чекають на Enter, а сеанси PROD відхиляють таке вставлення. Якщо для «Вставлення мишею» вибрано середню кнопку, вона вставляє вміст буфера обміну."
 draft = "machine"
 
 [msg.b8f73e3d70cff0c9]
@@ -26506,6 +26551,11 @@ src = "The key was saved as “{label}”, but the session couldn't be updated: 
 tgt = "Ключ збережено як «{label}», але сеанс не вдалося оновити: {e}. Виберіть облікові дані в редакторі сеансів."
 draft = "machine"
 
+[msg.c9ce1e0b7b61ca5d]
+src = "It was locked when it ended, or another window of MyXterm is locked."
+tgt = "MyXterm був заблокований, коли завершився, або заблоковано інше його вікно."
+draft = "machine"
+
 [msg.c9d75e049d2b4e91]
 src = "Without a saved session a password can't be remembered: automatic starts and reconnects then wait for you to sign in."
 tgt = "Без збереженого сеансу пароль не можна запам’ятати: автозапуск і перепідключення чекатимуть на ваш вхід."
@@ -26588,6 +26638,11 @@ draft = "machine"
 [msg.ca76748defa56a63]
 src = "paused by you"
 tgt = "призупинено вами"
+draft = "machine"
+
+[msg.ca8399bd20514437]
+src = "Not unlocked. Try again. If this computer can't unlock MyXterm any more, quit: that ends every connection."
+tgt = "Не розблоковано. Спробуйте ще раз. Якщо цей комп’ютер більше не може розблокувати MyXterm, вийдіть: це завершить усі підключення."
 draft = "machine"
 
 [msg.ca9c9e684e7c74b0]
@@ -31139,11 +31194,6 @@ draft = "machine"
 [msg.eba9680a2821085a]
 src = "Disconnected by you. Press R or click Reconnect to connect again."
 tgt = "Відключено вами. Натисніть R або клацніть «Перепідключити», щоб підключитися знову."
-draft = "machine"
-
-[msg.ebb45dc7f14c4c50]
-src = "Reopens the tabs you had open, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
-tgt = "Знову відкриває вкладки, що були відкриті, без підключення: кожна чекає на «Підключитися». Запам’ятовує відкриті вкладки, включно з незбереженими хостами та папками, у last-session.toml; вимкнення видаляє його."
 draft = "machine"
 
 [msg.ebc3547744518729]

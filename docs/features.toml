@@ -1488,7 +1488,7 @@ acceptance = '''
 Regression requirements: REG-024, REG-049
 '''
 wave = 2
-notes = "ARCH-001 (2026-11-27): narrowed. v1.0: workspace save/restore. P1: templates | 2026-12-02 (branch feature/workspaces, review WORKSPACES_R1): done = named workspaces in workspaces.toml (tabs, splits, layout, focused pane, renamed titles, active tab, local folders; session references only, versioned, read-only when newer or over a cap, fsync+rename), Workspaces page (open/rename/duplicate/delete, save as template), palette rows, Save workspace / Workspaces in Tools, cold tabs (nothing connects on restore or focus; PROD, startup commands, unsaved hosts and missing sessions never connect in bulk; deleted-session placeholder), restore last session (off by default, own file, deleted when turned off), connect queue (4 at a time, pause on a failed sign-in), templates (sessions only). Not yet: switching that parks live tabs (increment 2, R1 S1), windows and monitor placement (REG-049), tunnel groups, Files/sidebar state, export/import, layout presets, restore timing (acceptance 2), GPUI-level tests; UI not verified on screen. | 2026-12-03 (RC1 re-test S7.06, BUG-040): the cold card takes the workspace's Tab / Shift+Tab actions itself (FocusNextControl ran before its key handler and moved focus to New session), so on a PROD cold tab Tab reaches Connect and Enter connects; Enter alone still does nothing."
+notes = "ARCH-001 (2026-11-27): narrowed. v1.0: workspace save/restore. P1: templates | 2026-12-02 (branch feature/workspaces, review WORKSPACES_R1): done = named workspaces in workspaces.toml (tabs, splits, layout, focused pane, renamed titles, active tab, local folders; session references only, versioned, read-only when newer or over a cap, fsync+rename), Workspaces page (open/rename/duplicate/delete, save as template), palette rows, Save workspace / Workspaces in Tools, cold tabs (nothing connects on restore or focus; PROD, startup commands, unsaved hosts and missing sessions never connect in bulk; deleted-session placeholder), restore last session (off by default, own file, deleted when turned off), connect queue (4 at a time, pause on a failed sign-in), templates (sessions only). Not yet: switching that parks live tabs (increment 2, R1 S1), windows and monitor placement (REG-049), tunnel groups, Files/sidebar state, export/import, layout presets, restore timing (acceptance 2), GPUI-level tests; UI not verified on screen. | 2026-12-03 (RC1 re-test S7.06, BUG-040): the cold card takes the workspace's Tab / Shift+Tab actions itself (FocusNextControl ran before its key handler and moved focus to New session), so on a PROD cold tab Tab reaches Connect and Enter connects; Enter alone still does nothing. | 2026-12-31: windows beside the main one are saved with their place and come back, at the start and with a workspace (issue #342, apps/desktop/src/window_restore.rs); not verified by hand on several displays."
 
 [[feature]]
 id = "SAFE-001"
@@ -1937,7 +1937,7 @@ acceptance = '''
 3. Replay (speed, skip pauses, seek, copy) answers no query, opens no link, sets no clipboard; a foreign asciicast file is read in bounds. [all]
 4. A recording of MyXterm plays in asciinema, and one of asciinema in MyXterm (by hand). [all]
 '''
-notes = "2026-12-26: crates/recording (asciicast v2 written; v2 and v3 read as hostile input, bounded and streamed; player; the folder), crates/terminal replay.rs (a terminal without a session: no replies, nothing leaves it), the bounded queue, writer thread and private files of crates/sessionlog, apps/desktop/src/{pane_record,recordings_ws,recordings_view,replay_view}.rs, docs/user/RECORDINGS.md. Off by default; REC plate in the strip and on the tab; per session: Record every connection (never set by an import or by sync). 256 MB a file. No export to video. Not on Windows local shells. Not verified by hand on any system."
+notes = "2026-12-26: crates/recording (asciicast v2 written; v2 and v3 read as hostile input, bounded and streamed; player; the folder), crates/terminal replay.rs (a terminal without a session: no replies, nothing leaves it), the bounded queue, writer thread and private files of crates/sessionlog, apps/desktop/src/{pane_record,recordings_ws,recordings_view,replay_view}.rs, docs/user/RECORDINGS.md. Off by default; REC plate in the strip and on the tab; per session: Record every connection (never set by an import or by sync). 256 MB a file. No export to video. Not on Windows local shells. Not verified by hand on any system. 2026-12-31, after the code review: a large event is played in pieces, and a failure of the player is said in the tab."
 
 [[feature]]
 id = "API-001"
@@ -3255,7 +3255,7 @@ acceptance = '''
 2. Only the system's yes opens it; without a way to ask it can't be turned on. [all]
 3. Touch ID or password, Windows Hello and the account's password, polkit from the .deb and .rpm (by hand). [macOS, Windows, Linux]
 '''
-notes = "2026-12-26: crates/app-lock (when it is locked, only a yes to the last question opens it), crates/os-unlock (macOS LAContext, Windows Hello or the account's password, polkit with packaging/linux/org.myxterm.unlock.policy), apps/desktop/src/app_lock.rs (every window shows one card and nothing of its content, keys, titles, notifications, idle time, sleep), docs/user/APP_LOCK.md. Off by default; setting and policy id app_lock (forced: 15 minutes at most). No password of its own. Not in it: unlocking with a vault's master password and locking the vault, because the app has no vault with one yet (VAULT-003); the lock of the computer's screen, which the platform layer doesn't tell. Not verified by hand on any system: Touch ID, Windows Hello, polkit. 2026-12-31: merged with files-only sessions, session details, several windows and snippets: the lock also covers the monitor windows of a remote desktop, ends a snippet's key sequence and refuses to copy selected text; in the macOS app menu."
+notes = "2026-12-26: crates/app-lock (when it is locked, only a yes to the last question opens it), crates/os-unlock (macOS LAContext, Windows Hello or the account's password, polkit with packaging/linux/org.myxterm.unlock.policy), apps/desktop/src/app_lock.rs (every window shows one card and nothing of its content, keys, titles, notifications, idle time, sleep), docs/user/APP_LOCK.md. Off by default; setting and policy id app_lock (forced: 15 minutes at most). No password of its own. Not in it: unlocking with a vault's master password and locking the vault, because the app has no vault with one yet (VAULT-003); the lock of the computer's screen, which the platform layer doesn't tell. Not verified by hand on any system: Touch ID, Windows Hello, polkit. 2026-12-31: merged with files-only sessions, session details, several windows and snippets: the lock also covers the monitor windows of a remote desktop, ends a snippet's key sequence and refuses to copy selected text; in the macOS app menu. After the code review APP_LOCK_RECORDING_R1: a start after a lock begins locked (crates/app-lock/src/marker.rs), sleep locks whenever the lock is on, every way in from outside passes app_lock::way_in (source test), file dialogs opened before a lock are dropped (apps/desktop/src/system_dialog.rs), the pictures of minimized windows (crates/window-picture), polkit that says yes without asking is no way to unlock. The administrator window (Windows) is not covered; the card says when one is open."
 
 [[feature]]
 id = "AUTO-106"
@@ -4149,6 +4149,21 @@ source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
 notes = "Only by a press with the modifier key, and always through a card that shows each exact target (crates/terminal/src/address.rs): remote text never connects by itself. SSH goes on through the connection box, for the user name."
 acceptance = '''
 1. An IP address or host:port in the text offers SSH, Telnet, web page and ping. [all]
+'''
+
+[[feature]]
+id = "TERM-152"
+name = "Primary selection: select copies, middle click pastes"
+area = "terminal"
+tier = "P2"
+status = "in_progress"
+test_status = "partial"
+mobaxterm = "both"
+source = "Users' wish 2026-12-31"
+notes = "Linux only, as in the other programs there; a setting, on at first. The paste goes through the paste guard like any other, and PROD refuses it. With Paste with the mouse on the middle button, that pastes the clipboard. Not verified by hand on X11 or Wayland."
+acceptance = '''
+1. Text selected with the mouse can be pasted with a middle click here and in other programs, and the clipboard stays as it is. [Linux]
+2. Several lines and hidden characters wait for a yes; PROD refuses. [Linux]
 '''
 
 [[feature]]
