@@ -833,6 +833,12 @@ src = "Your ssh config adds {line} to this host, which your team has chosen. Cha
 tgt = "Su configuración de ssh añade {line} a este host, elegido por su equipo. Cambie la configuración o use el motor integrado en esta sesión."
 draft = "machine"
 
+[msg.05e9401696bb0327]
+ctx = "panel title"
+src = "Details"
+tgt = "Detalles"
+draft = "machine"
+
 [msg.06187dd75c40d536]
 ctx = "setting search words"
 src = "TERM, emulation, terminal type, vt100, vt220, xterm, xterm-256color"
@@ -1219,6 +1225,11 @@ draft = "machine"
 [msg.093af99bf1ab1c81]
 src = "Couldn't start XQuartz: {e}"
 tgt = "No se pudo iniciar XQuartz: {e}"
+draft = "machine"
+
+[msg.094464ca79675f60]
+src = "Select a session to see its details here."
+tgt = "Seleccione una sesión para ver aquí sus detalles."
 draft = "machine"
 
 [msg.0944c093ada5c895]
@@ -3831,6 +3842,12 @@ src = "Not accepted yet: another command of this agent is still running. The car
 tgt = "Aún no aceptado: otro comando de este agente sigue en ejecución. La tarjeta se queda."
 draft = "machine"
 
+[msg.1ea383e6ec495ddb]
+ctx = "session details"
+src = "Address"
+tgt = "Dirección"
+draft = "machine"
+
 [msg.1ea6a2f68ab1ca75]
 ctx = "snippet sheet"
 src = "Remove"
@@ -5438,6 +5455,12 @@ draft = "machine"
 [msg.2abaa47ee4095dac]
 src = "is a hidden file"
 tgt = "es un archivo oculto"
+draft = "machine"
+
+[msg.2add2fa490013b74]
+ctx = "session details"
+src = "Sessions"
+tgt = "Sesiones"
 draft = "machine"
 
 [msg.2ae535c54080a81d]
@@ -10384,6 +10407,12 @@ src = "Sessions sidebar"
 tgt = "Barra lateral de sesiones"
 draft = "machine"
 
+[msg.51722c64bb489dae]
+ctx = "session details"
+src = "Port"
+tgt = "Puerto"
+draft = "machine"
+
 [msg.51749cb36b1725cf]
 ctx = "card button"
 src = "Edit session…"
@@ -10784,6 +10813,12 @@ draft = "machine"
 [msg.54648eb9e6f3eeec]
 src = "Add to favorites"
 tgt = "Agregar a favoritos"
+draft = "machine"
+
+[msg.54754f992a7da1fe]
+ctx = "session details"
+src = "Name"
+tgt = "Nombre"
 draft = "machine"
 
 [msg.547691b58aec9379]
@@ -12389,6 +12424,12 @@ draft = "machine"
 [msg.61477103c2c4d7d7]
 src = "There are {n} tools, the most there can be."
 tgt = "Hay {n} herramientas, el máximo posible."
+draft = "machine"
+
+[msg.6149758a0bdd8f75]
+ctx = "session details"
+src = "Folder"
+tgt = "Carpeta"
 draft = "machine"
 
 [msg.615294d6a41db35c]
@@ -15078,6 +15119,12 @@ src = "Following the terminal folder (click to stop)"
 tgt = "Siguiendo la carpeta del terminal (clic para detener)"
 draft = "machine"
 
+[msg.76a499f10118174d]
+ctx = "session details"
+src = "Protocol"
+tgt = "Protocolo"
+draft = "machine"
+
 [msg.76c97f79553cb980]
 src = "MyXterm will forget that this host and port used TLS and its trusted certificate: a server that now offers no TLS is no longer stopped as a downgrade. Only do this if the server was really reconfigured."
 tgt = "MyXterm olvidará que este host y puerto usaron TLS y su certificado de confianza: un servidor que ahora no ofrezca TLS ya no se detendrá como degradación. Haga esto solo si el servidor se reconfiguró de verdad."
@@ -15172,6 +15219,11 @@ draft = "machine"
 ctx = "open all notes"
 src = "{all}."
 tgt = "{all}."
+draft = "machine"
+
+[msg.7794c95f686ba7bd]
+src = "Session details"
+tgt = "Detalles de la sesión"
 draft = "machine"
 
 [msg.7797cca602231b1b]
@@ -17829,6 +17881,12 @@ src = "What changes in {path}:"
 tgt = "Qué cambia en {path}:"
 draft = "machine"
 
+[msg.8dc7d535a0e87199]
+ctx = "session details"
+src = "Shell"
+tgt = "Shell"
+draft = "machine"
+
 [msg.8dd00ab8c7d67d76]
 src = "Security update {v} available, high severity"
 tgt = "Actualización de seguridad {v} disponible, gravedad alta"
@@ -19800,6 +19858,12 @@ src = "Background tint"
 tgt = "Tinte del fondo"
 draft = "machine"
 
+[msg.9d2e0aa5e532a7c7]
+ctx = "session details"
+src = "Host"
+tgt = "Host"
+draft = "machine"
+
 [msg.9d37cea1f001d558]
 src = "The shortcuts couldn't be saved: {e}"
 tgt = "No se pudieron guardar los atajos: {e}"
@@ -21274,6 +21338,12 @@ draft = "machine"
 [msg.a869cb01306b5edc]
 src = "“{name}”: {fields}"
 tgt = "«{name}»: {fields}"
+draft = "machine"
+
+[msg.a87351cc4bd25d65]
+ctx = "session details"
+src = "Edit session"
+tgt = "Editar sesión"
 draft = "machine"
 
 [msg.a875355fd1b89c39]
@@ -25337,6 +25407,12 @@ src = "mosh isn't installed. Install it with Homebrew (brew install mosh) or Mac
 tgt = "mosh no está instalado. Instálelo con Homebrew (brew install mosh) o MacPorts (sudo port install mosh)."
 draft = "machine"
 
+[msg.c7526fe52412e8dd]
+ctx = "session details"
+src = "User name"
+tgt = "Nombre de usuario"
+draft = "machine"
+
 [msg.c7592e79ac5a622c]
 src = "The chain is consistent: {records} records in {files} files."
 tgt = "La cadena es coherente: {records} registros en {files} archivos."
@@ -26032,6 +26108,12 @@ draft = "machine"
 [msg.cc84ffd8b7a3830d]
 src = "Choose the SSH server that carries the tunnel."
 tgt = "Elija el servidor SSH que lleva el túnel."
+draft = "machine"
+
+[msg.cc8eaf0cbd64023c]
+ctx = "session details"
+src = "Serial port"
+tgt = "Puerto serie"
 draft = "machine"
 
 [msg.ccaaede2a561029d]
@@ -31992,6 +32074,12 @@ src = "{label} · failed: {e}"
 tgt = "{label} · falló: {e}"
 draft = "machine"
 
+[msg.f8cd046267b9e5b1]
+ctx = "session details"
+src = "Description"
+tgt = "Descripción"
+draft = "machine"
+
 [msg.f8d406618f2a81c9]
 src = "Message from the gateway"
 tgt = "Mensaje de la puerta de enlace"
@@ -32290,6 +32378,14 @@ draft = "machine"
 ctx = "status bar figure, very short"
 src = "DISK"
 tgt = "DISCO"
+draft = "machine"
+
+[msg.fb30f7e8d469729e]
+src_one = "{n} item selected"
+src_other = "{n} items selected"
+tgt_one = "{n} elemento seleccionado"
+tgt_many = "{n} elementos seleccionados"
+tgt_other = "{n} elementos seleccionados"
 draft = "machine"
 
 [msg.fb40117a2c73c818]
