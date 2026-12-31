@@ -31,6 +31,12 @@ impl MoshOptions {
         *self == Self::default()
     }
 
+    /// The session leads to another host now. The path names a program that runs under the user's account, and the ports
+    /// are those of the host before (code review R2). Which client runs is about this computer and stays.
+    pub fn elsewhere(&mut self) {
+        (self.server, self.ports) = (None, None);
+    }
+
     /// Which client runs. `found`: this computer has a `mosh`; `can`: it can start programs (not on Windows, where there
     /// is none, nor in the App Store edition).
     pub fn runs(&self, found: bool, can: bool) -> MoshClient {

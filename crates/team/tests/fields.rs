@@ -211,10 +211,7 @@ const STAYS: &[(&str, &str)] = &[
         "ssh.proxy.host ssh.proxy.kind ssh.proxy.port ssh.proxy.username desktop.gateway.host desktop.gateway.port \
          desktop.gateway.user desktop.tunnel_via",
     ),
-    (
-        "which client, a program there by its path without arguments, UDP ports: gives the host nothing",
-        "mosh.client mosh.server mosh.ports",
-    ),
+    ("about this computer", "mosh.client"),
     (
         "writes on this computer only",
         "log.folder log.format log.if_exists log.mode log.template log.timestamps",

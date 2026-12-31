@@ -86,7 +86,7 @@ same host, whether your computer has a host key for it, and what your ssh config
 **When the team has moved a session** to another host, port, jump host or type, it shows the old and the new place and asks:
 
 - **Use the new place**: everything you had added that would give the new host power goes off for this session: the saved password,
-  agent and X11 forwarding, the start command, port forwards and more. The question names each. Tunnels that go through it stay at
+  agent and X11 forwarding, the start command, the path and UDP ports of mosh-server, port forwards and more. The question names each. Tunnels that go through it stay at
   the old place until then. One that is running stays there until you stop it; its next start goes to the new place. Settings › Teams lists what went off, with the new place, and can put it back.
 - **Connect to the old one**: this time. The question comes again.
 - **Keep the old place**: from now on, until the team moves it again.
