@@ -105,7 +105,7 @@ ctrl-- ZoomOut
 ctrl-0 ZoomReset
 ctrl-shift-b ToggleSidebar
 f11 ToggleFullScreen
-alt-shift-f11 ToggleFocusView
+ctrl-shift-f11 ToggleFocusView
 ctrl-shift-f12 LockApp
 ctrl-shift-m OpenCommander
 ctrl-shift-l ToggleFiles
@@ -481,7 +481,7 @@ fn a_chosen_key_has_no_guard_a_default_needs() {
     for (id, key) in [
         ("next-pane", "ctrl-shift-y"),
         ("session-actions", "ctrl-shift-f10"),
-        ("send-break", "ctrl-shift-f11"),
+        ("send-break", "ctrl-shift-f5"),
         ("move-tab-left", "ctrl-shift-f3"),
     ] {
         map.add(commands(mac), id, Chord::parse(key).unwrap(), false, mac)
@@ -503,10 +503,10 @@ fn a_chosen_key_has_no_guard_a_default_needs() {
         Some("SessionActions")
     );
     assert_eq!(
-        runs("ctrl-shift-f11", &terminal).as_deref(),
+        runs("ctrl-shift-f5", &terminal).as_deref(),
         Some("SendBreak")
     );
-    assert_eq!(runs("ctrl-shift-f11", &["Workspace"]), None);
+    assert_eq!(runs("ctrl-shift-f5", &["Workspace"]), None);
     assert_eq!(
         runs("ctrl-shift-f3", &["Workspace"]).as_deref(),
         Some("MoveTabLeft")
