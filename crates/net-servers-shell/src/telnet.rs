@@ -112,9 +112,7 @@ impl Keys {
         if n == 0 {
             return Err(ErrorKind::UnexpectedEof.into());
         }
-        let r = self
-            .wire
-            .feed(&some[..n], &mut self.ahead, &mut self.reply);
+        let r = self.wire.feed(&some[..n], &mut self.ahead, &mut self.reply);
         r.map_err(|_| io::Error::from(ErrorKind::InvalidData))?;
         if !self.reply.is_empty() {
             let mut to = self.to.lock().await;

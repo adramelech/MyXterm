@@ -207,8 +207,8 @@ mod tests {
     fn it_takes_the_size_and_the_type_and_refuses_the_rest() {
         let i = &mut Incoming::default();
         let answers = [
-            IAC, DO, ECHO, IAC, DO, SGA, IAC, WILL, TTYPE, IAC, WILL, NAWS, IAC, SB, NAWS, 0, 132, 0,
-            50, IAC, SE,
+            IAC, DO, ECHO, IAC, DO, SGA, IAC, WILL, TTYPE, IAC, WILL, NAWS, IAC, SB, NAWS, 0, 132,
+            0, 50, IAC, SE,
         ];
         let (keys, reply) = feed(i, &answers);
         assert!(keys.is_empty());
@@ -227,9 +227,7 @@ mod tests {
         let (_, reply) = feed(i, &[IAC, WILL, 39, IAC, DO, 39, IAC, WILL, 34, IAC, DO, 0]);
         assert_eq!(
             reply,
-            [
-                IAC, DONT, 39, IAC, WONT, 39, IAC, DONT, 34, IAC, WONT, 0
-            ]
+            [IAC, DONT, 39, IAC, WONT, 39, IAC, DONT, 34, IAC, WONT, 0]
         );
         // They come all the same.
         let (keys, reply) = feed(i, b"\xff\xfa\x27\0\0LD_PRELOAD\x01/tmp/x\xff\xf0k");
