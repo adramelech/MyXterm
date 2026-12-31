@@ -13007,6 +13007,11 @@ src = "You trusted another certificate for this host and port. The page wasn't l
 tgt = "Sie haben für diesen Host und Port einem anderen Zertifikat vertraut. Die Seite wurde nicht geladen: Möglicherweise fängt jemand die Verbindung ab. Wenn das Gerät wirklich ein neues Zertifikat hat, entfernen Sie den alten Eintrag aus cert_pins.txt im Datenordner von MyXterm und laden Sie die Seite erneut."
 draft = "machine"
 
+[msg.61f087854cc3798a]
+src = "Open ssh:// links here…"
+tgt = "ssh://-Links mit MyXterm öffnen…"
+draft = "machine"
+
 [msg.61f3a3d1bcda62df]
 src_one = "{n} selected session no longer exists and is skipped."
 src_other = "{n} selected sessions no longer exist and are skipped."

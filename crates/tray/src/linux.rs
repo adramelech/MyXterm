@@ -96,7 +96,8 @@ impl Icon {
             .name("tray".into())
             .spawn(move || {
                 let told = on.clone();
-                let item = Item { look, on }.spawn();
+                let item = Item { look, on };
+                let item = item.spawn();
                 let mut s = shared.lock().unwrap_or_else(PoisonError::into_inner);
                 match item {
                     Ok(item) if s.gone => item.shutdown().wait(),

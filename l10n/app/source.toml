@@ -12869,6 +12869,11 @@ kind = "safety"
 src = "You trusted another certificate for this host and port. The page wasn't loaded: someone may be intercepting the connection. If the device really got a new certificate, remove its old entry from cert_pins.txt in MyXterm's data folder, then load the page again."
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.61f087854cc3798a]
+kind = "plain"
+src = "Open ssh:// links here…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.61f3a3d1bcda62df]
 kind = "plain"
 src_one = "{n} selected session no longer exists and is skipped."
@@ -26536,11 +26541,6 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Clear all"
 files = ["apps/desktop/src/cmd_history.rs"]
-
-[msg.c9644b4a2059adf4]
-kind = "plain"
-src = "Open ssh:// links with MyXterm…"
-files = ["apps/desktop/src/palette.rs"]
 
 [msg.c9685eec8614fde9]
 kind = "safety"

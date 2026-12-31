@@ -6,7 +6,7 @@
 //! if nobody used MyXterm a moment ago; otherwise a message says that a link waits. Enter alone never connects, and a press
 //! right after the card came doesn't count.
 
-use super::app_lock::{Pass, WayIn};
+use super::app_lock;
 use super::notices::Closed;
 use super::toasts::ToastAction;
 use super::*;
@@ -311,7 +311,7 @@ impl Workspace {
 
     /// Links that came in, each as [`clean`] left it.
     pub(super) fn links_in(&mut self, links: Vec<String>, cx: &mut Context<Self>) {
-        if self.way_in(WayIn::Link, cx) != Pass::Go {
+        if self.way_in(app_lock::WayIn::Link, cx) != app_lock::Pass::Go {
             return self.lock_later(move |ws, _, cx| ws.links_in(links, cx));
         }
         let mut unread = false;

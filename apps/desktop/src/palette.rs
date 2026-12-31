@@ -471,7 +471,7 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "a-link-programs",
             SESSION,
             "link",
-            tr!("Open ssh:// links with MyXterm…"),
+            tr!("Open ssh:// links here…"),
             LinkPrograms
         ),
         p!(
@@ -986,6 +986,50 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Show drop-down terminal"),
             ToggleDropTerminal
         ),
+        // Palette only: the icon's own menu has it, too.
+        p!(
+            "a-tray-hide",
+            VIEW,
+            "minus",
+            crate::workspace::tray_view::hide_label(),
+            HideToIcon
+        ),
+        p!(
+            "a-tabs-side",
+            VIEW,
+            "sidebar",
+            tr!("Tabs as a list at the side"),
+            ToggleTabsSide
+        ),
+        // TERM-120, palette only: the View menu is at its cap.
+        p!(
+            "a-tiles-2",
+            VIEW,
+            "columns",
+            tr!("Tiles: two tabs side by side"),
+            TilesTwo
+        ),
+        p!(
+            "a-tiles-4",
+            VIEW,
+            "columns",
+            tr!("Tiles: four tabs as a grid"),
+            TilesFour
+        ),
+        p!(
+            "a-tiles-all",
+            VIEW,
+            "columns",
+            tr!("Tiles: all tabs of this window as a grid"),
+            TilesAll
+        ),
+        p!(
+            "a-tiles-apart",
+            VIEW,
+            "columns",
+            tr!("Tiles: back to tabs"),
+            TilesApart
+        ),
         c!(
             "a-split-r",
             PANE,
@@ -1185,50 +1229,6 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "list",
             tr!("Tab group actions…"),
             TabGroupActions
-        ),
-        // TERM-120, palette only: the View menu is at its cap.
-        p!(
-            "a-tiles-2",
-            VIEW,
-            "columns",
-            tr!("Tiles: two tabs side by side"),
-            TilesTwo
-        ),
-        p!(
-            "a-tiles-4",
-            VIEW,
-            "columns",
-            tr!("Tiles: four tabs as a grid"),
-            TilesFour
-        ),
-        p!(
-            "a-tiles-all",
-            VIEW,
-            "columns",
-            tr!("Tiles: all tabs of this window as a grid"),
-            TilesAll
-        ),
-        p!(
-            "a-tiles-apart",
-            VIEW,
-            "columns",
-            tr!("Tiles: back to tabs"),
-            TilesApart
-        ),
-        // Palette only: the icon's own menu has it, too.
-        p!(
-            "a-tray-hide",
-            VIEW,
-            "minus",
-            crate::workspace::tray_view::hide_label(),
-            HideToIcon
-        ),
-        p!(
-            "a-tabs-side",
-            VIEW,
-            "sidebar",
-            tr!("Tabs as a list at the side"),
-            ToggleTabsSide
         ),
         // Palette only (the Pane menu is full at 12 rows): also in the tab menu and on their shortcuts.
         p!(

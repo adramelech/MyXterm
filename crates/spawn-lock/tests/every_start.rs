@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 /// Things that are asked for one of these and are no program: file, what is asked, what
 /// it is.
 const NO_PROGRAM: &[(&str, &str, &str)] = &[
+    ("crates/tray/src/linux.rs", "item", "the icon's own thread"),
     (
         "apps/desktop/src/agents_page.rs",
         "h.service",
@@ -106,6 +107,7 @@ const ELSEWHERE: &[(&str, usize, &str)] = &[
     ("crates/zmodem/src/sink.rs", 1, "macOS only"),
     ("apps/desktop/src/rdp_files.rs", 2, "macOS only"),
     ("apps/desktop/src/about.rs", 1, "macOS only"),
+    ("apps/desktop/src/link_programs.rs", 1, "Linux (xdg-mime)"),
     ("apps/desktop/src/connect.rs", 1, "macOS, Linux (ssh -V)"),
     ("apps/desktop/src/shell_idle.rs", 1, "macOS only"),
     (
