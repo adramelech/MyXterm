@@ -453,10 +453,12 @@ jobs:
         env:
           SSH_CONNECTION: 127.0.0.1 1 127.0.0.1 22
         run: |
+          # Every line runs, whatever failed before it: one run shows all there is to see.
+          failed=0
           both() {
-            cargo test --locked -p myxterm-moshterm --test ssh -- --ignored --nocapture
+            cargo test --locked -p myxterm-moshterm --test ssh -- --ignored --nocapture "$@" || failed=1
             MYXTERM_MOSH_SERVER="$RUNNER_TEMP/mosh132" MYXTERM_MOSH_ON="docker exec mosh132" \
-              cargo test --locked -p myxterm-moshterm --test ssh -- --ignored --nocapture
+              cargo test --locked -p myxterm-moshterm --test ssh -- --ignored --nocapture "$@" || failed=1
           }
           echo "== no loss"; both
           sudo modprobe sch_netem || true
@@ -466,12 +468,11 @@ jobs:
           echo "== 10 % loss each way, 40 ms +- 20 ms: a paste of 30 KB, the original client and ours"
           sudo tc qdisc change dev lo parent 1:3 handle 30: netem delay 40ms 20ms loss 10%
           timeout 600 python3 crates/moshterm/tests/original_paste.py 9 || echo "the original client: not measured to the end"
-          paste() { cargo test --locked -p myxterm-moshterm --test ssh -- --ignored --nocapture a_real_paste; }
-          paste
-          MYXTERM_MOSH_SERVER="$RUNNER_TEMP/mosh132" MYXTERM_MOSH_ON="docker exec mosh132" paste
+          both a_real_paste
           sudo tc qdisc change dev lo parent 1:3 handle 30: netem delay 40ms 20ms loss 30%
           echo "== 30 % loss each way, 40 ms +- 20 ms"; both
           sudo tc -s qdisc show dev lo
+          exit $failed
 
   # UPD-001: a PR that changes what installed copies trust (the public keys, RELEASE_KEY_SEQ, the update source
   # constants) must carry the `update-keys` label, set by the owner (CODEOWNERS also requires the owner's review).

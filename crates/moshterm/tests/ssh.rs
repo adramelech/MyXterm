@@ -232,7 +232,10 @@ fn a_real_server() {
         }
         last
     };
-    // A size starts the server from a blank screen. The program is stopped meanwhile, so its picture stays.
+    // A size starts the server from a blank screen. The program is stopped meanwhile, so its picture stays. It runs below a
+    // second shell (`alone`): the interactive one would see its job stop, take the terminal back, say so and draw its
+    // prompt anew at each change of size.
+    let alone = |command: &str| format!("sh -c '{command}; :'\r");
     let same_as_repainted = |program: &str| {
         signal("STOP", program);
         let before = settled();
@@ -255,24 +258,29 @@ fn a_real_server() {
         "seq 1 5000 | sed 's/^/n /' > /tmp/mx.txt; cat /tmp/mx.txt; echo al''l\r",
         "all",
     );
-    say("vim -u NONE -c 'set nu nocp' /tmp/mx.txt\r", "5 n 5");
+    say(
+        &alone("vim -u NONE -c \"set nu nocp\" /tmp/mx.txt"),
+        "5 n 5",
+    );
     say("\x06\x06\x06", "70 n 70");
     say("yyppO\u{6f22}\u{5b57} new line\x1b", "new line");
     same_as_repainted("vim");
     say(":q!\r", "ready>");
-    say("less /tmp/mx.txt\r", "n 20");
+    say(&alone("less /tmp/mx.txt"), "n 20");
     say("/n 4321\r", "n 4330");
     same_as_repainted("less");
     say("q", "ready>");
     say(
-        "tmux -f /dev/null new -s mx \\; set status-interval 0 \\; split-window -h \\; split-window\r",
+        &alone(
+            "tmux -f /dev/null new -s mx \\; set status-interval 0 \\; split-window -h \\; split-window",
+        ),
         "[mx]",
     );
     say("clear; seq 100 130; echo do''ne\r", "done");
     same_as_repainted("tmux: client");
     say("\x02&", "kill-window");
     say("y", "ready>");
-    say("htop -d 100\r", "Load average");
+    say(&alone("htop -d 100"), "Load average");
     same_as_repainted("htop");
     say("q", "ready>");
     session.borrow().write(&b"exit\r"[..]);
