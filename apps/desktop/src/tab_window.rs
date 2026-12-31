@@ -41,6 +41,7 @@ impl TabWindow {
                 this.hub.update(cx, |ws, cx| {
                     ws.drop_active(win, active);
                     if active {
+                        crate::secret_copy::in_front(cx);
                         ws.sync_alerts(true, cx);
                         ws.check_all_edits(cx);
                     } else {
