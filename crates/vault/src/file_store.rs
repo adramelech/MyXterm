@@ -12,7 +12,9 @@
 //!   number (written in two places at once), is told apart: nothing is read from it or written to it until the person
 //!   agrees ([`VaultFile::accept_older`]). A copy written elsewhere with a higher number isn't noticed.
 //! - **[`VaultFile::lock`]** wipes the key at once. It waits for a decryption that is running, never for a disk: reads and
-//!   writes take the key only between their file accesses. A secret that was being read is not handed out any more.
+//!   writes take the key only between their file accesses. A secret that was being read is not handed out any more, unless
+//!   the vault was unlocked again by then. A new vault, a new password and a restore keep their new key until their one
+//!   write has ended.
 //!
 //! Never a fallback: a missing, damaged or locked vault is an error, and nothing looks in the OS store instead.
 //! [`VaultFile::create`], [`VaultFile::unlock`], [`VaultFile::change_password`] and [`VaultFile::restore_backup`] run the
@@ -563,38 +565,52 @@ impl VaultFile {
             let slot = guard(&self.slot);
             (slot.epoch, slot.expect)
         };
-        let bytes = self.present()?;
-        let info = vf::peek(&bytes).map_err(format_error)?;
-        if expect.is_some_and(|id| id != info.vault_id) {
-            return Err(Problem::OtherVault.into());
+        for _ in 0..TRIES {
+            let bytes = self.present()?;
+            let info = vf::peek(&bytes).map_err(format_error)?;
+            if expect.is_some_and(|id| id != info.vault_id) {
+                return Err(Problem::OtherVault.into());
+            }
+            if !heavy_ok && let Some(p) = heavy(&info.kdf) {
+                return Err(p.into());
+            }
+            let (vault, payload) = vf::open(&bytes, password).map_err(format_error)?;
+            let secrets = table::entries(&payload)?.len();
+            drop(payload);
+            let id = info.vault_id;
+            let file = Version::of(&bytes)?;
+            let weak = vault.kdf_below_floor();
+            let newer = self.last_seen(&id).filter(|s| file.is_older_than(*s));
+            if newer.is_some() && self.overtaken(file)? {
+                continue;
+            }
+            {
+                let mut slot = guard(&self.slot);
+                if slot.epoch != epoch {
+                    return Err(Problem::Locked.into());
+                }
+                slot.expect = Some(id);
+                let seen = newer.unwrap_or(file);
+                slot.open = Some(Open::new(id, vault, seen, newer.map(|_| file)));
+            }
+            // Only now, so that a lock never waits for these files with the key in hand.
+            if newer.is_none() {
+                self.remember(&id, file, false);
+                self.freshen_backup(&bytes, &info);
+            }
+            return Ok(Unlocked {
+                id,
+                secrets,
+                older: newer.map(|s| (s.generation, file.generation)),
+                weak,
+            });
         }
-        if !heavy_ok && let Some(p) = heavy(&info.kdf) {
-            return Err(p.into());
-        }
-        let (vault, payload) = vf::open(&bytes, password).map_err(format_error)?;
-        let secrets = table::entries(&payload)?.len();
-        drop(payload);
-        let id = info.vault_id;
-        let file = Version::of(&bytes)?;
-        let weak = vault.kdf_below_floor();
-        let newer = self.last_seen(&id).filter(|s| file.is_older_than(*s));
-        if newer.is_none() {
-            self.remember(&id, file, false);
-            self.freshen_backup(&bytes, &info);
-        }
-        let mut slot = guard(&self.slot);
-        if slot.epoch != epoch {
-            return Err(Problem::Locked.into());
-        }
-        slot.expect = Some(id);
-        let seen = newer.unwrap_or(file);
-        slot.open = Some(Open::new(id, vault, seen, newer.map(|_| file)));
-        Ok(Unlocked {
-            id,
-            secrets,
-            older: newer.map(|s| (s.generation, file.generation)),
-            weak,
-        })
+        Err(Problem::Busy.into())
+    }
+
+    /// Whether another MyXterm wrote while `file` was being opened: then it wasn't an old copy that was there.
+    fn overtaken(&self, file: Version) -> Result<bool> {
+        Ok(Version::of(&self.present()?)? != file)
     }
 
     /// The person agreed to go on with the older file (a restored backup) whose number [`Problem::Older`] gave. If another
@@ -654,6 +670,9 @@ impl VaultFile {
             let file = Version::of(&bytes)?;
             if let Some(seen) = (self.last_seen(&info.vault_id)).filter(|s| file.is_older_than(*s))
             {
+                if self.overtaken(file)? {
+                    continue;
+                }
                 return Err(file.older(seen).into());
             }
             table::entries(&payload)?;
@@ -800,15 +819,14 @@ impl VaultFile {
                     };
                     (f(&table::entries(&payload)?)?, o.id, o.seen)
                 };
+                // Locked meanwhile: nothing leaves any more (a `Secret` is wiped as it is dropped).
+                if !self.is_current(open) {
+                    return Err(Problem::Locked.into());
+                }
                 if seen != before {
                     self.remember(&id, seen, false);
                 }
-                // Locked meanwhile: nothing leaves any more (a `Secret` is wiped as it is dropped).
-                return if self.is_current(open) {
-                    Ok(found)
-                } else {
-                    Err(Problem::Locked.into())
-                };
+                return Ok(found);
             }
             Err(Problem::Busy.into())
         })
@@ -1054,9 +1072,15 @@ fn is_damaged(there: &[u8], backup: &vf::Unlocked) -> Result<()> {
 /// Copies a damaged vault file to a new name beside it.
 fn keep_aside(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::{ErrorKind, Write};
-    let mut name = path.as_os_str().to_os_string();
-    name.push(".damaged");
-    for n in 2..100 {
+    let name = |n: u32| {
+        let mut name = path.as_os_str().to_os_string();
+        name.push(".damaged");
+        if n > 1 {
+            name.push(format!("-{n}"));
+        }
+        PathBuf::from(name)
+    };
+    for n in 1..100 {
         let mut o = std::fs::OpenOptions::new();
         // Never over a file, nor through a link.
         o.write(true).create_new(true);
@@ -1066,18 +1090,15 @@ fn keep_aside(path: &Path, bytes: &[u8]) -> Result<()> {
             o.mode(0o600);
         }
         let made = o
-            .open(&name)
+            .open(name(n))
             .and_then(|mut f| f.write_all(bytes).and_then(|()| f.sync_all()));
         match made {
             Ok(()) => return Ok(()),
-            Err(e) if e.kind() == ErrorKind::AlreadyExists => {
-                name = path.as_os_str().to_os_string();
-                name.push(format!(".damaged-{n}"));
-            }
-            Err(e) => return Err(Error::Io(name.into(), e)),
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(Error::Io(name(n), e)),
         }
     }
-    Err(Error::Io(name.into(), ErrorKind::AlreadyExists.into()))
+    Err(Error::Io(name(1), ErrorKind::AlreadyExists.into()))
 }
 
 /// Above what [`new_kdf`] can ever give.

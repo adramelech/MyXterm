@@ -520,6 +520,16 @@ fn another_version_with_the_same_number_waits_for_a_yes() {
     std::fs::write(p.path(), elsewhere.bytes()).unwrap();
     let is = Problem::Older { seen: 3, file: 3 };
     assert_eq!(problem(v.get("b")), is);
+    // The question was about that one, not about a third that somebody put there since.
+    let theirs = elsewhere.bytes();
+    std::fs::write(elsewhere.path(), &base).unwrap();
+    elsewhere.file().unlock(PW, false).unwrap();
+    let third = VaultFile::new(elsewhere.path(), elsewhere.dir.path().join("seen"), None);
+    third.unlock(PW, false).unwrap();
+    third.set("b", &s("third")).unwrap();
+    std::fs::write(p.path(), elsewhere.bytes()).unwrap();
+    assert_eq!(problem(v.accept_older(3)), is);
+    std::fs::write(p.path(), theirs).unwrap();
     assert_eq!(problem(v.set("c", &s("3"))), is);
     let v = p.file();
     assert_eq!(v.unlock(PW, false).unwrap().older, Some((3, 3)));
@@ -529,6 +539,35 @@ fn another_version_with_the_same_number_waits_for_a_yes() {
     v.accept_older(1).unwrap();
     v.set("c", &s("3")).unwrap();
     assert_eq!(v.state(), LockState::Open);
+}
+
+/// Another MyXterm saves while the key derivation of this one runs: the file is no old copy, so nobody is asked.
+#[test]
+fn a_save_elsewhere_during_the_key_derivation_is_no_older_file() {
+    let slow = || vf::KdfParams::insecure_for_tests(32 * 1024, 10, 1);
+    let p = Place::new();
+    let other = p.file();
+    other.create(PW, slow()).unwrap();
+    let v = p.file();
+    std::thread::scope(|threads| {
+        let unlock = threads.spawn(|| v.unlock(PW, true).unwrap());
+        std::thread::sleep(Duration::from_millis(30));
+        assert!(!unlock.is_finished());
+        other.set("a", &s("1")).unwrap();
+        assert!(
+            !unlock.is_finished(),
+            "the derivation was too short for this test"
+        );
+        assert_eq!(unlock.join().unwrap().older, None);
+    });
+    assert_eq!(text(&v, "a").as_deref(), Some("1"));
+    std::thread::scope(|threads| {
+        let change = threads.spawn(|| v.change_password(PW, PW2, slow(), true));
+        std::thread::sleep(Duration::from_millis(30));
+        other.set("a", &s("2")).unwrap();
+        change.join().unwrap().unwrap();
+    });
+    assert_eq!(text(&v, "a").as_deref(), Some("2"));
 }
 
 /// Bytes that were read just before this MyXterm wrote a newer version are read again, not taken for an old copy.

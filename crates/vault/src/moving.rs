@@ -7,10 +7,11 @@
 //! 3. [`clear`]: the old copies go, each only if the new store has one under the same id.
 //! 4. The caller forgets that a move was under way.
 //!
-//! Stopped before 2: start again with [`copy`], which takes the old store's word for every difference, also for a secret that
-//! is gone there. Stopped after 2: go on with [`clear`]. The caller keeps the list of ids for that, because a login deleted
-//! meanwhile is in no other list. At the switch the new store holds exactly the listed ids: what else a vault file of this
-//! profile has ([`crate::VaultFile::ids`]) is from an earlier try, and the caller deletes it before.
+//! Stopped before 2: start again with [`copy`], which takes the old store's word for every secret that
+//! is there. What only the new store has ([`Copied::stale`]) was removed since the first try, or this isn't the store the move
+//! began with (another computer, a keychain that was reset) and it is the last copy: the caller knows which, not this module.
+//! Stopped after 2: go on with [`clear`]. The caller keeps the list of ids for that, because a login deleted meanwhile is in
+//! no other list. The switch comes right after a [`copy`] that found nothing to do, with no save in between.
 
 use crate::{Error, Result, Secret, SecretStore};
 
@@ -19,24 +20,36 @@ use crate::{Error, Result, Secret, SecretStore};
 pub struct Copied {
     /// Written now. The others were there already, from a move that was stopped.
     pub written: usize,
-    /// Listed, but without a secret in the old store. The new one has none either now.
+    /// Listed, but without a secret in either store.
     pub without: Vec<String>,
+    /// Listed, and only the new store has a secret. It stays until the caller has decided.
+    pub stale: Vec<String>,
 }
 
-/// Writes the secrets of `ids` into `to` and compares what `to` gives back. What an earlier try left in `to` and `from` doesn't
-/// have any more goes. `from` stays as it is.
+impl Copied {
+    /// Both stores have the same secrets under the listed ids, and had them before: now is the time to switch.
+    pub fn nothing_to_do(&self) -> bool {
+        self.written == 0 && self.stale.is_empty()
+    }
+}
+
+/// Writes the secrets of `ids` into `to` and compares what `to` gives back. Deletes nothing; `from` stays as it is.
 pub fn copy(from: &dyn SecretStore, to: &dyn SecretStore, ids: &[&str]) -> Result<Copied> {
     let mut done = Copied::default();
     let mut all: Vec<(&str, Secret)> = Vec::with_capacity(ids.len());
+    let mut gone: Vec<&str> = Vec::new();
     for (id, secret) in ids.iter().zip(from.get_many(ids)?) {
         match secret {
             Some(s) => all.push((id, s)),
-            None => done.without.push((*id).to_string()),
+            None => gone.push(id),
         }
     }
-    let gone: Vec<&str> = done.without.iter().map(String::as_str).collect();
-    if !gone.is_empty() {
-        to.delete_many(&gone)?;
+    for (id, there) in gone.iter().zip(to.get_many(&gone)?) {
+        let list = match there {
+            Some(_) => &mut done.stale,
+            None => &mut done.without,
+        };
+        list.push((*id).to_string());
     }
     let there: Vec<&str> = all.iter().map(|(id, _)| *id).collect();
     let before = to.get_many(&there)?;
@@ -175,17 +188,32 @@ mod tests {
         assert_eq!(to.get("c-2").unwrap().unwrap().expose(), b"newer");
     }
 
-    /// The same with a password that was removed: it doesn't come back with the switch.
+    /// The same with a password that was removed: the caller hears of it before the switch.
     #[test]
-    fn a_password_removed_between_two_tries_stays_removed() {
+    fn a_password_removed_between_two_tries_is_named() {
         let (from, to) = (MemoryStore::new(), MemoryStore::new());
         fill(&to);
         fill(&from);
+        assert!(copy(&from, &to, &IDS).unwrap().nothing_to_do());
         from.delete("c-2").unwrap();
+        to.delete("c-3").unwrap();
+        from.delete("c-3").unwrap();
         let r = copy(&from, &to, &IDS).unwrap();
-        assert_eq!((r.written, r.without), (0, vec!["c-2".to_string()]));
-        assert!(to.get("c-2").unwrap().is_none());
-        assert_eq!(to.len(), 3);
+        assert!(!r.nothing_to_do());
+        assert_eq!(
+            (r.stale, r.without),
+            (vec!["c-2".into()], vec!["c-3".into()])
+        );
+    }
+
+    /// The move goes on with another computer's keychain, or one that was reset: what was copied may be all there is.
+    #[test]
+    fn an_empty_old_store_takes_nothing_away() {
+        let (from, to) = (MemoryStore::new(), MemoryStore::new());
+        fill(&to);
+        let r = copy(&from, &to, &IDS).unwrap();
+        assert!(has_all(&to));
+        assert_eq!((r.stale.len(), r.nothing_to_do()), (IDS.len(), false));
     }
 
     #[test]
