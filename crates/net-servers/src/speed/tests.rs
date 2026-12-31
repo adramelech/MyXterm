@@ -101,10 +101,15 @@ fn tcp_both_ways() {
         assert!(received.bytes > 1_000_000 && sent.bytes >= received.bytes);
         assert!((1.5..3.5).contains(&received.seconds), "{received:?}");
         assert!(t.seconds.len() >= 2 && t.seconds[0].bytes > 0);
+        // The server hears "done" a moment after the client has said it.
+        let end = Instant::now() + Duration::from_secs(5);
+        while up.board.look(|all| !matches!(all[0].now, Now::Done { .. })) {
+            assert!(Instant::now() < end, "the server's page never says it");
+            std::thread::sleep(Duration::from_millis(10));
+        }
         up.board.look(|all| {
             assert_eq!(all[0].plan, plan);
             assert_eq!(all[0].peer, Some(up.at.ip()));
-            assert!(matches!(all[0].now, Now::Done { .. }));
         });
     }
 }

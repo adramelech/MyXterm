@@ -356,8 +356,10 @@ async fn listen(mut c: Channel<Msg>) -> (String, Option<u32>, Vec<bool>) {
             ChannelMsg::Close => break,
             _ => {}
         }
+        // The library never says "closed" to the side that closed.
         if granted.last() == Some(&false) {
-            let _ = c.close().await;
+            c.close().await.expect("close");
+            break;
         }
     }
     (String::from_utf8_lossy(&out).into(), code, granted)
@@ -797,7 +799,8 @@ mod openssh {
     #[test]
     fn a_person_may_mistype_twice() {
         let c = Client::new(false);
-        let to = "myxterm@127.0.0.1:fw 1.bin";
+        // With -O the client sends the name as it is, so the backslash is the person's.
+        let to = "myxterm@127.0.0.1:fw\\ 1.bin";
         fine(&c.run("scp", &["-O", to, "a"], 2));
         let o = c.run("ssh", &["myxterm@127.0.0.1"], 0);
         assert_eq!(o.status.code(), Some(1));

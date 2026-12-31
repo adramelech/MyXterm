@@ -510,7 +510,6 @@ fn tunnels_row<V: Served>(all: Vec<srv::Tunnel>, cx: &mut Context<V>) -> gpui::D
     )
 }
 
-/// `host`, with the port if it isn't the usual one.
 /// Every connection of every remote forward asks here first (review R1, M9).
 pub(crate) fn tunnel_comes(a: myxterm_ssh::Arrival<'_>) -> myxterm_ssh::May {
     use myxterm_ssh::May;
@@ -545,6 +544,7 @@ pub(crate) fn client_text(ip: std::net::IpAddr) -> String {
     }
 }
 
+/// `host`, with the port if it isn't the usual one.
 fn host_text(host: &str, port: u16, usual: u16) -> String {
     match port == usual {
         true => host.to_string(),

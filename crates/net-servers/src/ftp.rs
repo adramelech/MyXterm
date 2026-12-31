@@ -403,8 +403,12 @@ impl<W: AsyncWrite + Unpin> Session<W> {
     /// An answer, or something for a data connection.
     async fn command(&mut self, line: &str) -> Result<Result<Say, Job>, Gone> {
         let (command, arg) = parts(line);
-        // It counts for the very next command only.
-        let rest = std::mem::take(&mut self.rest);
+        // It counts for the next transfer. Some clients open the data connection between the two: to forget it there
+        // would hand out the whole file where the client asked for its end.
+        let rest = match command.as_str() {
+            "PASV" | "EPSV" | "PORT" | "EPRT" | "TYPE" | "NOOP" => self.rest,
+            _ => std::mem::take(&mut self.rest),
+        };
         let answer = match command.as_str() {
             "QUIT" => {
                 self.say(say(221, "Bye.")).await?;

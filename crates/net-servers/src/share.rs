@@ -478,6 +478,7 @@ impl Incoming {
                 at += n as u64;
             }
             f.flush(&to)?;
+            f.mark(&to);
             self.share.remember(Own::of(f, &to)?);
             Ok(())
         };
@@ -595,6 +596,40 @@ mod tests {
         f.place().expect("whole");
         let whole = std::fs::read(dir.path().join("a")).expect("read");
         assert_eq!(whole, b"01ab4567");
+    }
+
+    /// Review R1, S7. The App Store edition's files are marked by macOS itself; Linux has no such mark.
+    #[cfg(any(target_os = "macos", windows))]
+    #[test]
+    fn what_came_in_is_marked_as_from_elsewhere() {
+        let dir = crate::tests::ordinary();
+        let share = Arc::new(Share::open(dir.path(), &Env::default(), true, false).expect("open"));
+        let mark = |name: &str| {
+            let mut f = Incoming::new(&share, vec![name.into()], None).expect("new");
+            f.write(0, b"x").expect("write");
+            let copied = name == "b";
+            match copied {
+                true => f.copy().expect("a file system that can't rename"),
+                false => f.place().expect("whole"),
+            }
+            let at = dir.path().join(name);
+            #[cfg(target_os = "macos")]
+            {
+                let mut b = [0; 64];
+                let n = rustix::fs::getxattr(&at, "com.apple.quarantine", &mut b).expect("mark");
+                String::from_utf8_lossy(&b[..n]).into_owned()
+            }
+            #[cfg(windows)]
+            {
+                let mut at = at.into_os_string();
+                at.push(":Zone.Identifier");
+                std::fs::read_to_string(at).expect("mark")
+            }
+        };
+        for name in ["a", "b"] {
+            let m = mark(name);
+            assert!(m.starts_with("0081;") || m.contains("ZoneId=3"), "{m}");
+        }
     }
 
     #[test]

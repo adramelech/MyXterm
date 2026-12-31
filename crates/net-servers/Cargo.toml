@@ -33,4 +33,6 @@ tempfile = "3"
 tokio = { version = "1", features = ["test-util"] }
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
+# Reads the mark of a received file.
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
 nix = { version = "0.31", default-features = false, features = ["net"] }

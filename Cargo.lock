@@ -4473,6 +4473,7 @@ dependencies = [
  "myxterm-rdp",
  "myxterm-rdp-folders",
  "nix 0.31.4",
+ "rustix",
  "serde_json",
  "socket2",
  "subtle",

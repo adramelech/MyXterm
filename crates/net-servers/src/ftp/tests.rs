@@ -160,6 +160,9 @@ fn files_go_out_and_come_in() {
     c.ask("REST 199990", 350);
     assert_eq!(c.get("RETR fw 1.bin"), piece(200_000)[199_990..]);
     assert_eq!(c.get("RETR fw 1.bin").len(), 200_000, "only once");
+    c.ask("REST 199990", 350);
+    c.ask("PWD", 257);
+    assert_eq!(c.get("RETR fw 1.bin").len(), 200_000, "for a transfer");
     c.ask("CWD ios", 250);
     assert!(c.put("STOR sw.cfg", &piece(70_000)).starts_with("226"));
     let there = std::fs::read(up.dir.path().join("ios/sw.cfg")).expect("read");
