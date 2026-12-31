@@ -787,10 +787,8 @@ mod tests {
         assert_eq!(set.len(), all.len());
     }
 
-    /// One save at 10,000 sessions that all have an agreement; run by hand:
-    /// `cargo test -p myxterm-sessions --release -- --ignored --nocapture settle_cost`.
+    /// The look through 10,000 agreements that every save does. The numbers are in `docs/performance/PERFORMANCE_BUDGET.md`.
     #[test]
-    #[ignore]
     fn settle_cost_at_10k_sessions() {
         let folder = |i: usize| vec![format!("Site {}", i % 40), format!("Rack {}", i % 7)];
         let mut sign_ins: SignIns = (0..40)
@@ -816,7 +814,9 @@ mod tests {
         }
         let t = std::time::Instant::now();
         settle(&mut all, &sign_ins);
-        println!("10k agreements looked through in {:?}", t.elapsed());
+        let took = t.elapsed();
+        println!("10k agreements looked through in {took:?}");
+        crate::tests::costs_at_most(took, 20);
         assert!(all.iter().all(|e| e.agreed.is_some()));
     }
 }

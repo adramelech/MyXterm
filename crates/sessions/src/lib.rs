@@ -1743,6 +1743,11 @@ impl SessionsNow {
         self.tree().0.iter().find(|e| e.id == id).cloned()
     }
 
+    /// `f` of all sessions, from one state of the file.
+    pub fn look<R>(&self, f: impl FnOnce(&[Entry]) -> R) -> R {
+        f(&self.tree().0)
+    }
+
     /// The session as it is saved and what signs it in, with what its folders give (SESS-002), both from one state of the
     /// file.
     pub fn resolved(&self, id: &str) -> Option<(Entry, Resolved)> {
@@ -3266,6 +3271,32 @@ pub fn sessions_in(text: &str) -> Option<Vec<Entry>> {
     (file.version <= FILE_VERSION).then(|| file_state(file).0)
 }
 
+/// Whether a folder in the text of a `sessions.toml` has a sign-in for its sessions.
+pub fn has_folder_sign_in(text: &str) -> bool {
+    toml::from_str::<File>(text).is_ok_and(|f| f.folders.iter().any(|f| !f.sign_in.is_empty()))
+}
+
+/// The text of a `sessions.toml` from somewhere else, without what a person agreed to there ([`Entry::agreed`]): that a
+/// folder's login may go to a session's host is said on this computer (SESS-002). Everything else stays, also what this
+/// version doesn't know. `None`: it can't be read, so nobody can say what is in it.
+pub fn without_agreements(text: &str) -> Option<String> {
+    let mut file = text.parse::<toml::Table>().ok()?;
+    let mut found = false;
+    match file.get_mut("session") {
+        None => {}
+        Some(toml::Value::Array(all)) => {
+            for e in all {
+                found |= e.as_table_mut()?.remove("agreed").is_some();
+            }
+        }
+        Some(_) => return None,
+    }
+    if !found {
+        return Some(text.to_owned());
+    }
+    toml::to_string_pretty(&file).ok()
+}
+
 fn parse_file(path: &Path, bytes: &[u8]) -> Result<File, Error> {
     let text =
         std::str::from_utf8(bytes).map_err(|e| Error::Parse(path.to_path_buf(), e.to_string()))?;
@@ -3366,7 +3397,7 @@ pub(crate) fn test_unlock(p: &std::path::Path) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     #[test]
@@ -6250,10 +6281,18 @@ folder = "2026/december"
         );
     }
 
-    /// A move at 10,000 sessions that all use their folder's login (SESS-002, acceptance 4: at most 50 ms). By hand:
-    /// `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test -p myxterm-sessions -- --ignored --nocapture move_cost`.
+    /// `ms`: the most that it may cost on the reference computer (M1 Pro) in an optimized build. CI sets
+    /// `MYXTERM_COST_FACTOR` to what its computers need; without it this is a plain test run, unoptimized and beside others.
+    pub(crate) fn costs_at_most(took: std::time::Duration, ms: u64) {
+        let factor = std::env::var("MYXTERM_COST_FACTOR").ok();
+        let factor = factor.and_then(|f| f.parse::<u64>().ok()).unwrap_or(20);
+        let limit = std::time::Duration::from_millis(ms * factor);
+        assert!(took <= limit, "{took:?}, at most {limit:?}");
+    }
+
+    /// A move at 10,000 sessions that all use their folder's login (SESS-002, acceptance 4: at most 50 ms). The numbers are
+    /// in `docs/performance/PERFORMANCE_BUDGET.md`.
     #[test]
-    #[ignore]
     fn move_cost_at_10k_agreed_sessions() {
         let p = tmp("move-cost");
         let mut s = Store::load(&p).expect("load");
@@ -6307,5 +6346,6 @@ folder = "2026/december"
             times[times.len() / 2],
             times[times.len() - 1]
         );
+        costs_at_most(times[times.len() / 2], 50);
     }
 }
