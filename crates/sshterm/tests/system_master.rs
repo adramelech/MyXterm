@@ -12,6 +12,7 @@ use myxterm_sshterm::broker::{RememberOffer, RememberSlot, Reply, Request, SignI
 use myxterm_sshterm::sole::{Place, Turn};
 use myxterm_sshterm::system::{At, OpenSsh, Probe as _, SystemGuard, SystemSignIn};
 use myxterm_vault::{CredentialStore, Destination, MemoryStore};
+use std::io::{BufRead as _, BufReader, Write as _};
 use std::net::{TcpListener, TcpStream};
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -314,7 +315,8 @@ impl Tab {
             remember: vec![slot],
             ..SignIn::default()
         };
-        let list = cm.join(format!("credentials-{name}.toml"));
+        // Of this program alone: what another one keeps doesn't count here.
+        let list = cm.join(format!("credentials-{name}-{}.toml", std::process::id()));
         let store = CredentialStore::load(list, MemoryStore::new()).expect("store");
         let store: Arc<Store> = Arc::new(Mutex::new(store));
         let vault: Arc<dyn Vault> = store.clone();
@@ -554,4 +556,129 @@ fn two_tabs_at_a_dead_masters_socket_keep_nothing_and_say_so() {
     assert!(within(|| cm.path().join("a").exists().then_some(())).is_some());
     std::thread::sleep(Duration::from_secs(5));
     assert_eq!((first.stored(), second.stored()), (0, 0));
+}
+
+/// The folder that a second program of the same user shares with this one. Set: this process is that program.
+const SECOND: &str = "MXT_SECOND_PROGRAM";
+
+/// Not a test: another MyXterm of the same user ([`Program`]). It signs in at the common place, says so while its card is
+/// up, waits for a word, types a wrong password and then the right one, and says what it has kept.
+#[test]
+fn second_program() {
+    let Some(cm) = std::env::var_os(SECOND).map(PathBuf::from) else {
+        return;
+    };
+    let word = || std::io::stdin().read_line(&mut String::new()).expect("in");
+    let say = |text: &str| println!("\nMXT {text}");
+    let s = server(&cm);
+    let place = common(&cm);
+    let mut tab = Tab::open(&s, &cm, "a", alone(&place), NO_KEYS);
+    let seen = tab.run(&["wrong", &s.password], || {
+        say("card");
+        word();
+    });
+    assert_eq!((tab.stored(), seen.cards), (1, 2), "{seen:?}");
+    assert_eq!(tab.password(&s, &seen), s.password);
+    say("kept the right one");
+    word();
+}
+
+/// The place where both programs want to sign in.
+fn common(cm: &Path) -> Place {
+    Place::new(cm, format!("both {}", cm.display()))
+}
+
+struct Program {
+    child: Kill,
+    lines: std::io::Lines<BufReader<std::process::ChildStdout>>,
+}
+
+impl Program {
+    fn start(s: &Server, cm: &Path) -> Program {
+        let mut child = Command::new(std::env::current_exe().expect("exe"))
+            .args(["--exact", "second_program", "--nocapture"])
+            .env(SECOND, cm)
+            .env("MXT_SSHD_PORT", s.port.to_string())
+            .env("MXT_SSHD_USER", &s.user)
+            .env("MXT_SSHD_PASSWORD", &s.password)
+            .env("MXT_SSHD_KEY", &s.key)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .expect("a second program");
+        let lines = BufReader::new(child.stdout.take().expect("out")).lines();
+        Program {
+            child: Kill(child),
+            lines,
+        }
+    }
+
+    /// Reads on until it says `text`. It gives up by itself after 40 s, and then its output ends.
+    fn says(&mut self, text: &str) {
+        let said = (self.lines.by_ref()).any(|l| l.is_ok_and(|l| l == format!("MXT {text}")));
+        assert!(said, "the second program never said {text:?}");
+    }
+
+    fn go_on(&mut self) {
+        let mut to = self.child.0.stdin.as_ref().expect("in");
+        to.write_all(b"\n").expect("write");
+    }
+}
+
+/// Two programs of one user sign in to the same host at once. The one that comes second sees that the turn is taken and
+/// signs in at a place of its own, so neither counts the other's connection as the proof of its own password.
+#[test]
+fn two_programs_that_sign_in_at_once_keep_only_their_own_password() {
+    let cm = sockets();
+    let s = server(cm.path());
+    let mut other = Program::start(&s, cm.path());
+    other.says("card");
+    assert!(matches!(common(cm.path()).turn(), Turn::Busy));
+    // What `SshTarget::sign_in_at` does then.
+    let apart = Place::new(cm.path(), format!("apart {}", cm.path().display()));
+    let mut tab = Tab::open(&s, cm.path(), "b", alone(&apart), NO_KEYS);
+    let seen = tab.run(&[&s.password], || {});
+    assert!(seen.signed_in, "{seen:?}");
+    assert_eq!(tab.password(&s, &seen), s.password);
+    // This connection is up while the other program types a wrong password: it keeps the right one only.
+    other.go_on();
+    other.says("kept the right one");
+    other.go_on();
+}
+
+/// A program that is killed while it signs in leaves no turn behind, and its connection proves nothing here.
+#[test]
+fn a_program_that_is_killed_gives_its_turn_back() {
+    let cm = sockets();
+    let s = server(cm.path());
+    let mut other = Program::start(&s, cm.path());
+    other.says("card");
+    assert!(matches!(common(cm.path()).turn(), Turn::Busy));
+    drop(other);
+    let turn = within(|| Some(common(cm.path()).turn()).filter(|t| matches!(t, Turn::Sole(_))));
+    assert!(turn.is_some(), "the turn is free again");
+}
+
+/// The other program is signed in. This one can't know that and gets its turn, but `ssh` rides the connection that is
+/// there: it asks for no password, and none is kept.
+#[test]
+fn a_tab_beside_another_programs_connection_keeps_nothing() {
+    let cm = sockets();
+    let s = server(cm.path());
+    let mut other = Program::start(&s, cm.path());
+    other.says("card");
+    other.go_on();
+    other.says("kept the right one");
+    let mut tab = Tab::open(&s, cm.path(), "a", alone(&common(cm.path())), NO_KEYS);
+    let end = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < end {
+        match tab.requests.try_recv() {
+            Ok(Request::Card(_)) => panic!("ssh has nothing to ask"),
+            Ok(Request::Remembered { .. }) => panic!("nothing was typed"),
+            _ => std::thread::sleep(Duration::from_millis(20)),
+        }
+    }
+    assert!(matches!(tab.ssh.0.try_wait(), Ok(None)), "it is connected");
+    assert_eq!(tab.stored(), 0);
+    other.go_on();
 }

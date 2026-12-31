@@ -1351,8 +1351,8 @@ mod tests {
         if connect::control_dir().is_none() {
             return; // no private control directory on this machine: ssh asks in the terminal, nothing to check
         }
-        // Turns are taken in a folder of the test's own: other tests run beside it, in processes of their own. A short
-        // path, for the sockets in it.
+        // Turns are taken in a folder of the test's own, not in the one of a MyXterm that runs here. A short path, for the
+        // sockets in it.
         let dir = tempfile::Builder::new()
             .prefix("mxcm")
             .permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700))
@@ -1404,6 +1404,11 @@ mod tests {
             let p = args.iter().find(|a| a.starts_with("ControlPath="));
             p.expect("a socket").clone()
         };
+        if t.is_builtin() {
+            // The Mac App Store edition never starts the system's ssh: no common socket, so no turn at one.
+            assert!(plan.at.place.is_none() && plan.at.sole.is_none() && t.apart.is_none());
+            return;
+        }
         assert!(plan.at.sole.is_some() && t.apart.is_none());
         let mut second = t.clone();
         let mut cmd2 = second.command();
