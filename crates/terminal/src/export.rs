@@ -4,7 +4,7 @@
 //! The copy is taken in one go under the terminal lock (a torn copy is worse than a short stall; review
 //! SESSION_LOGGING_R1 Q6): the buffers are sized before the lock is taken and only raw cells are copied under it,
 //! everything else (colours, trimming, joining, escaping) happens after. It is bounded by the scrollback limit
-//! ([`crate::SCROLLBACK_LINES`] plus the screen). Encoding streams into any `Write`, so the file is never built in
+//! ([`crate::MAX_SCROLLBACK`] plus the screen). Encoding streams into any `Write`, so the file is never built in
 //! memory as a whole.
 //!
 //! Safety of the output (R1 Q5): every character goes through [`clean_char`] (controls, line/paragraph separators and

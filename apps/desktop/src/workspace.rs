@@ -1314,6 +1314,7 @@ pub struct Workspace {
     text_pointer: bool,
     /// TERM-146: long lines without wrapping, for panes without a switch of their own.
     long_lines: bool,
+    scrollback: crate::app_settings::Scrollback,
     mouse_paste: crate::app_settings::MousePaste,
     /// "Command suggestions" (TERM-147).
     suggestions: crate::app_settings::CommandSuggestions,
@@ -1982,6 +1983,10 @@ impl Workspace {
             text_pointer: {
                 crate::terminal_view::set_text_pointer(settings.text_pointer);
                 settings.text_pointer
+            },
+            scrollback: {
+                myxterm_terminal::set_scrollback(settings.scrollback.lines());
+                settings.scrollback
             },
             long_lines: {
                 crate::terminal_view::long_lines::set_default(settings.long_lines);
@@ -12143,6 +12148,7 @@ impl Workspace {
             primary_selection: self.primary_selection,
             text_pointer: self.text_pointer,
             long_lines: self.long_lines,
+            scrollback: self.scrollback,
             mouse_paste: self.mouse_paste,
             command_suggestions: self.suggestions,
             prod_right_paste: self.prod_right_paste,

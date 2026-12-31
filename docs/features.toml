@@ -349,8 +349,8 @@ id = "TERM-005"
 name = "Bounded scrollback: hot ring + compressed cold tier, optional encrypted disk spill"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "PERFORMANCE_BUDGET rule 4"
 acceptance = '''
@@ -362,7 +362,7 @@ acceptance = '''
 Regression requirements: REG-009, REG-037
 '''
 wave = 1
-notes = "ARCH-001 (2026-11-27): narrowed. v1.0: bounded ring + compressed cold tier. P1: encrypted disk spill | 2026-12-07 (issue #175, BUG-092): the scrollback has an overlay scrollbar (primary screen only, auto-hides after 1 s, drag and track paging) and Shift+PgUp / Shift+PgDn paging; the ring and cold tier are unchanged"
+notes = "ARCH-001 (2026-11-27): narrowed. v1.0: bounded ring + compressed cold tier. P1: encrypted disk spill | 2026-12-07 (issue #175, BUG-092): the scrollback has an overlay scrollbar (primary screen only, auto-hides after 1 s, drag and track paging) and Shift+PgUp / Shift+PgDn paging; the ring and cold tier are unchanged | 2026-12-31: the length is a setting (1,000 to 100,000, 10,000 by default), for open terminals only upwards; tmux panes keep their share. Open: the compressed cold tier, so memory is still about 25 MB per 10,000 lines at 100 columns, over the budget; reflow time at 100,000 lines not measured"
 
 [[feature]]
 id = "TERM-006"
@@ -3527,7 +3527,7 @@ tier = "P2"
 status = "planned"
 test_status = "none"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: WT #961 231 reactions, but storing terminal output on disk is a data-exposure risk, so it must be opt-in and encrypted"
+notes = "User research 2026-11-30: WT #961 231 reactions, but storing terminal output on disk is a data-exposure risk, so it must be opt-in and encrypted. 2026-12-31: planned for after the launch, as one design with the encrypted drafts of the editor (the same questions: the key in the keychain, off by default, expiry, PROD)"
 acceptance = '''
 1. Off by default; when on, restored tabs show a "restored output, not live" divider. [all]
 2. Stored encrypted with a keychain key, bounded size, purged on session delete. [all]

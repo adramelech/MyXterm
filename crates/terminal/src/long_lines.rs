@@ -102,6 +102,8 @@ pub(crate) struct State {
     block: Option<Block>,
     /// Rows the scrollback can hold.
     limit: usize,
+    /// The limit is this terminal's part of one for several ([`crate::GridHandle::keep`]).
+    pub(crate) shared: bool,
 }
 
 impl Default for State {
@@ -112,7 +114,8 @@ impl Default for State {
             hold: None,
             cut: None,
             block: None,
-            limit: crate::SCROLLBACK_LINES,
+            limit: crate::scrollback(),
+            shared: false,
         }
     }
 }

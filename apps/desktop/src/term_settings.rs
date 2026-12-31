@@ -100,6 +100,27 @@ impl TermUi {
     }
 }
 
+impl Workspace {
+    /// Settings > Terminal > Lines to scroll back (TERM-005). Open terminals get more room, never less: a click in the
+    /// settings throws no output away.
+    pub(super) fn set_scrollback(
+        &mut self,
+        to: crate::app_settings::Scrollback,
+        cx: &mut Context<Self>,
+    ) {
+        self.scrollback = to;
+        myxterm_terminal::set_scrollback(to.lines());
+        for t in &self.tabs {
+            if let Tab::Terminal(t) = t {
+                for p in &t.panes {
+                    p.view.read(cx).keep_more(to.lines());
+                }
+            }
+        }
+        cx.notify();
+    }
+}
+
 /// The Font size row's help, with the zoom chords taken from the table the bindings are made from
 /// (review M6), so the text can't drift from the bindings again.
 pub(crate) fn size_help() -> String {

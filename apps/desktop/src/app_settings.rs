@@ -108,6 +108,45 @@ impl SessionList {
     pub const ALL: [SessionList; 2] = [SessionList::Roomy, SessionList::Compact];
 }
 
+/// How many lines a terminal keeps above its screen (TERM-005).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "u32", into = "u32")]
+pub struct Scrollback(u32);
+
+impl Default for Scrollback {
+    fn default() -> Self {
+        Self(10_000)
+    }
+}
+
+impl From<u32> for Scrollback {
+    /// The nearest number of the list: a hand-written file never makes a terminal without a limit.
+    fn from(n: u32) -> Self {
+        let near = Self::ALL.into_iter().min_by_key(|s| s.0.abs_diff(n));
+        near.unwrap_or_default()
+    }
+}
+
+impl From<Scrollback> for u32 {
+    fn from(s: Scrollback) -> u32 {
+        s.0
+    }
+}
+
+impl Scrollback {
+    pub const ALL: [Scrollback; 5] = [
+        Scrollback(1_000),
+        Scrollback(5_000),
+        Scrollback(10_000),
+        Scrollback(50_000),
+        Scrollback(100_000),
+    ];
+
+    pub fn lines(self) -> usize {
+        self.0 as usize
+    }
+}
+
 fn is_builtin_vnc(c: &VncClient) -> bool {
     *c == VncClient::Builtin
 }
@@ -448,6 +487,9 @@ pub struct Settings {
     /// "Do not wrap long lines" (TERM-146) for the panes that have no switch of their own. Off by default.
     #[serde(default)]
     pub long_lines: bool,
+    /// "Scrollback" (TERM-005): the lines a terminal keeps.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub scrollback: Scrollback,
     /// "Paste with the mouse" (TERM-124). Off by default.
     #[serde(default)]
     pub mouse_paste: MousePaste,
@@ -948,6 +990,7 @@ impl Default for Settings {
             primary_selection: true,
             text_pointer: true,
             long_lines: false,
+            scrollback: Scrollback::default(),
             mouse_paste: MousePaste::Off,
             command_suggestions: CommandSuggestions::Off,
             prod_right_paste: false,
@@ -1652,6 +1695,26 @@ mod tests {
                 myxterm_suggest::Mode::Typing
             ]
         );
+    }
+
+    /// TERM-005: the usual number isn't written, and a number from a hand-edited file is one of the list.
+    #[test]
+    fn the_scrollback_is_always_one_of_the_list() {
+        let of = |n: &str| -> Settings {
+            toml::from_str(&format!("theme = \"dark\"\nscrollback = {n}")).expect("read")
+        };
+        for (n, want) in [
+            ("0", 1_000),
+            ("30000", 10_000),
+            ("50000", 50_000),
+            ("4000000000", 100_000),
+        ] {
+            assert_eq!(of(n).scrollback.lines(), want, "{n}");
+        }
+        assert_eq!(Settings::default().scrollback.lines(), 10_000);
+        let text = |s: &Settings| toml::to_string(s).expect("write");
+        assert!(!text(&Settings::default()).contains("scrollback"));
+        assert!(text(&of("50000")).contains("scrollback = 50000"));
     }
 
     #[test]

@@ -564,9 +564,24 @@ fn shell_token(handle: isize) -> Token {
     token
 }
 
-/// Lines of scrollback per session for the interim engine. `alacritty_terminal` stores ~24 bytes × columns per line,
-/// so 10k lines ≈ 28 MiB at 120 columns: over the 25 MB per-100k-line budget by design; ADR-0001's grid fixes it.
+/// Lines of scrollback per session unless the user chose another number ([`set_scrollback`]). `alacritty_terminal` stores
+/// ~24 bytes × columns per line, so 10k lines ≈ 28 MiB at 120 columns once they are written: over the 25 MB
+/// per-100k-line budget by design; ADR-0001's grid fixes it.
 pub const SCROLLBACK_LINES: usize = 10_000;
+/// The most a session can be told to keep.
+pub const MAX_SCROLLBACK: usize = 100_000;
+
+static SCROLLBACK: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(SCROLLBACK_LINES);
+
+/// What terminals keep that start from now on. Those that run: [`Session::keep_more`].
+pub fn set_scrollback(lines: usize) {
+    SCROLLBACK.store(lines.clamp(100, MAX_SCROLLBACK), Ordering::Relaxed);
+}
+
+pub fn scrollback() -> usize {
+    SCROLLBACK.load(Ordering::Relaxed)
+}
 
 impl Session {
     /// Starts `cmd` on a new PTY. `notify` is called from the I/O thread.
@@ -640,8 +655,9 @@ impl Session {
         };
         #[cfg(not(windows))]
         let (token, account) = (Token::NotRead, None);
+        let kept = scrollback();
         let config = Config {
-            scrolling_history: SCROLLBACK_LINES,
+            scrolling_history: kept,
             ..Config::default()
         };
         let term = Arc::new(FairMutex::new(Term::new(config, &size, listener.clone())));
@@ -774,8 +790,9 @@ impl Session {
             quiet: quiet.clone(),
             alerts: alerts.clone(),
         };
+        let kept = scrollback();
         let config = Config {
-            scrolling_history: SCROLLBACK_LINES,
+            scrolling_history: kept,
             ..Config::default()
         };
         let term = Arc::new(FairMutex::new(Term::new(config, &size, listener.clone())));
@@ -1138,7 +1155,7 @@ impl Session {
 
     /// Plain text of the scrollback and screen (soft-wrapped lines joined), for carrying into a reconnected
     /// session ([`reconnect_prelude`]). Colours and attributes are not kept. On the alternate screen (vim, less)
-    /// this is that screen only. Bounded by [`SCROLLBACK_LINES`].
+    /// this is that screen only. Bounded by [`MAX_SCROLLBACK`].
     pub fn transcript(&self) -> String {
         let t = self.term.lock();
         let history = i32::try_from(t.grid().history_size()).unwrap_or(i32::MAX);
@@ -1301,6 +1318,22 @@ impl Session {
         if delta != 0 {
             t.scroll_display(Scroll::Delta(delta));
         }
+    }
+
+    /// Room for `lines` of scrollback from now on. Never fewer than now: that would throw away what is there.
+    pub fn keep_more(&self, lines: usize) {
+        let lines = lines.min(MAX_SCROLLBACK);
+        let mut t = self.term.lock();
+        let mut long = self.long.state();
+        if long.shared || long.limit() >= lines {
+            return;
+        }
+        long.set_limit(lines);
+        // The only thing the sessions' own settings differ in from the engine's.
+        t.set_options(Config {
+            scrolling_history: lines,
+            ..Config::default()
+        });
     }
 
     pub fn clear_scrollback(&self) {

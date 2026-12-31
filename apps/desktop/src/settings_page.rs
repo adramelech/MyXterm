@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 89] = [
+pub(crate) const SETTINGS: [SettingDef; 90] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -677,6 +677,22 @@ pub(crate) const SETTINGS: [SettingDef; 89] = [
             tr!(
                 ctx = "setting search words",
                 "wrap, word wrap, line wrap, long lines, horizontal scroll, sideways, wide table, truncate"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // TERM-005.
+    SettingDef {
+        id: "scrollback",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Lines to scroll back").into()),
+        help: Msg(|| {
+            tr!("How many lines a terminal keeps above its screen. Memory is used as they fill: about 25 MB for 10,000 lines of a terminal 100 columns wide, so 250 MB for 100,000, in each tab. A larger number is for open terminals too, a smaller one for new ones. To keep everything, log the session.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "scrollback, history, buffer, lines, scroll, memory, unlimited"
             )
         }),
         needs: Needs::Now,
@@ -1846,6 +1862,7 @@ impl Workspace {
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
             "text_pointer" => self.text_pointer != d.text_pointer,
             "long_lines" => self.long_lines != d.long_lines,
+            "scrollback" => self.scrollback != d.scrollback,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "primary_selection" => self.primary_selection != d.primary_selection,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
@@ -1965,6 +1982,7 @@ impl Workspace {
                 self.text_pointer = d.text_pointer;
                 crate::terminal_view::set_text_pointer(self.text_pointer);
             }
+            "scrollback" => self.set_scrollback(d.scrollback, cx),
             "long_lines" => {
                 self.long_lines = d.long_lines;
                 crate::terminal_view::long_lines::set_default(self.long_lines);
@@ -3148,6 +3166,29 @@ impl Workspace {
                 .plus_opens_control(locked.is_none(), cx)
                 .into_any_element(),
             "vnc_viewer" => self.vnc_viewer_control(locked.is_none(), cx),
+            "scrollback" => {
+                use crate::app_settings::Scrollback;
+                let choice = Scrollback::ALL
+                    .iter()
+                    .position(|s| *s == self.scrollback)
+                    .unwrap_or(2);
+                self.segments_with(
+                    "set-scrollback",
+                    // 10 000, as every language here reads it.
+                    Scrollback::ALL
+                        .iter()
+                        .map(|s| format!("{}\u{a0}000", s.lines() / 1000).into())
+                        .collect(),
+                    choice,
+                    locked.is_none(),
+                    cx,
+                    |ws, i, _, cx| {
+                        ws.set_scrollback(Scrollback::ALL.get(i).copied().unwrap_or_default(), cx);
+                        ws.save_settings();
+                    },
+                )
+                .into_any_element()
+            }
             "session_list" => {
                 use crate::app_settings::SessionList;
                 let choice = SessionList::ALL

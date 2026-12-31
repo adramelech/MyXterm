@@ -105,11 +105,13 @@ impl Grid {
         }
     }
 
-    /// Keeps at most `lines` of scrollback (never more than [`crate::SCROLLBACK_LINES`]); the oldest ones go at once.
+    /// Keeps at most `lines` of scrollback (never more than the user wants); the oldest ones go at once.
     pub fn keep(&self, lines: usize) {
-        let lines = lines.min(crate::SCROLLBACK_LINES);
         let mut t = self.term.lock();
         let mut long = self.long.state();
+        long.shared = true;
+        // A number the user made smaller meanwhile is for new terminals.
+        let lines = lines.min(crate::scrollback().max(long.limit()));
         if long.limit() == lines {
             return;
         }

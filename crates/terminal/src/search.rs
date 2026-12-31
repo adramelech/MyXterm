@@ -1,7 +1,7 @@
 //! Scrollback search (TERM-006) on top of `alacritty_terminal`'s lazy-DFA regex search.
 //!
 //! Work is bounded so a search never stalls the UI thread or the PTY thread for long:
-//! - the scrollback itself is capped ([`crate::SCROLLBACK_LINES`]), so a full scan is O(10k lines);
+//! - the scrollback itself is capped ([`crate::MAX_SCROLLBACK`]), so a full scan is O(100k lines) at worst;
 //! - counting stops at [`MAX_MATCHES`] (the UI shows "1000+");
 //! - highlighting scans only the viewport plus [`HIGHLIGHT_MARGIN`] lines, never the whole history;
 //! - the pattern length is capped and the DFA has alacritty's size limits (a too-complex regex is an error, not a hang).

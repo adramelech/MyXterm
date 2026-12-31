@@ -113,6 +113,11 @@ pub(super) fn follow_drag(view: &Entity<TerminalView>, window: &mut Window) {
 }
 
 impl TerminalView {
+    /// Room for more scrollback (Settings > Terminal > Lines to scroll back).
+    pub(crate) fn keep_more(&self, lines: usize) {
+        self.session.keep_more(lines);
+    }
+
     /// Whether this pane is to show long lines without wrapping: its own switch, else the setting.
     pub(crate) fn long_lines(&self) -> bool {
         self.long_lines
