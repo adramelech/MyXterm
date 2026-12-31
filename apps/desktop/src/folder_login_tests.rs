@@ -854,3 +854,62 @@ fn a_desktop(cx: &mut TestAppContext) {
         );
     }
 }
+
+impl Workspace {
+    /// A folder "Rack 7" with a login of its own and what it leads to: `what` is the sheet, the editor, a pane, a remote
+    /// desktop, "open" (Open all) or the Credentials page.
+    #[cfg(target_os = "macos")]
+    pub(in super::super) fn folder_sign_in_for_picture(
+        &mut self,
+        what: &str,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        (self.editor, self.tree.confirm) = (None, None);
+        let path = vec!["Rack 7".to_owned()];
+        if !self.store.iter().any(|s| s.folders().contains(&path)) {
+            let ops = login("ops");
+            let store = self.store.as_mut().expect("store");
+            let hosts = [("db-1", None), ("db-2", None), ("pay", Some("PROD"))];
+            for (name, env) in hosts {
+                let mut e = entry(name, "Rack 7");
+                e.environment = env.map(Into::into);
+                e.jump = (name == "db-2").then(|| "bastion01".into());
+                store.add(e).expect("add");
+            }
+            let mut far = entry("backup", "Rack 7");
+            far.host = "192.0.2.44".into();
+            store.add(far).expect("add");
+            let mut win = entry("win", "Rack 7");
+            win.kind = Kind::Rdp;
+            win.ssh = Default::default();
+            win.desktop.embed = Some(true);
+            store.add(win).expect("add");
+            let sign_in = Some(FolderSignIn {
+                with: Some(SignInWith::Login(ops.clone())),
+                root: Some(BecomeRoot::Sudo),
+            });
+            let path = path.clone();
+            (store.apply(Op::SetFolderSignIn { path, sign_in })).expect("set");
+            crate::vault_io::read_details_blocking(&[ops]).expect("read");
+        }
+        let all: Vec<Entry> = (self.store.iter())
+            .flat_map(|s| s.entries())
+            .filter(|e| e.folder == path)
+            .cloned()
+            .collect();
+        let of = |name: &str| all.iter().find(|e| e.name == name).cloned().expect(name);
+        match what {
+            "sheet" => self.open_folder_sheet(&path, w, cx),
+            "editor" => self.edit(Some(of("db-1")), Vec::new(), w, cx),
+            "pane" => self.open_entry(&of("db-2"), true, w, cx),
+            "prod" => self.open_entry(&of("pay"), true, w, cx),
+            "rdp" => self.open_rdp_tab(&of("win"), w, cx),
+            "open" => {
+                let ids = all.iter().map(|e| e.id.clone()).collect();
+                self.request_open_many(ids, "Rack 7".into(), w, cx)
+            }
+            _ => self.open_credentials(w, cx),
+        }
+    }
+}
