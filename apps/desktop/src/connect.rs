@@ -1755,11 +1755,9 @@ mod tests {
             assert_eq!(a.iter().any(|x| x == NO_FORK), knows, "{a:?}");
         }
         assert!(!t.command().args.iter().any(|x| x == NO_FORK));
-        assert!(
-            !args
-                .iter()
-                .any(|a| a.contains("reboot") || a.contains("8080"))
-        );
+        // The socket's name holds a hash, which can contain any digits.
+        let mut said = args.iter().filter(|a| !a.starts_with("ControlPath="));
+        assert!(!said.any(|a| a.contains("reboot") || a.contains("8080")));
         assert_ne!(f.control_key(), t.control_key());
         let path = |t: &SshTarget| {
             let args = t.command().args;
