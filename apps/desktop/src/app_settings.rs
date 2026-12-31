@@ -335,6 +335,35 @@ pub struct ExternalTool {
     pub in_tab: bool,
 }
 
+/// Which panels are open, under a name of the user's (`panel_sets`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OwnPanels {
+    pub name: String,
+    pub sessions: bool,
+    /// What is open under the sessions: "commands", "monitor", "snippets", "details".
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub side: Option<String>,
+    /// Not there: as each session has it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub files: Option<bool>,
+    pub bar: bool,
+    pub figures: bool,
+}
+
+impl Default for OwnPanels {
+    fn default() -> Self {
+        OwnPanels {
+            name: String::new(),
+            sessions: true,
+            side: None,
+            files: None,
+            bar: true,
+            figures: true,
+        }
+    }
+}
+
 /// One rule of the user's own highlighting. `colour` is a `myxterm_highlight::Role` by name.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -451,6 +480,9 @@ pub struct Settings {
     /// Saved searches of the Sessions list (SESS-113), as typed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub saved_searches: Vec<String>,
+    /// The user's own panel sets (APP-010).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub panel_sets: Vec<OwnPanels>,
     /// The Kubernetes contexts marked as production (CONT-001); one whose name says so needs no mark.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prod_clusters: Vec<String>,
@@ -980,6 +1012,7 @@ impl Default for Settings {
             logging: LogSettings::default(),
             collapsed_folders: None,
             saved_searches: Vec::new(),
+            panel_sets: Vec::new(),
             prod_clusters: Vec::new(),
             folded_groups: Vec::new(),
             lock_arrangement: false,

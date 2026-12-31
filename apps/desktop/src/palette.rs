@@ -249,6 +249,10 @@ fn search_words(id: &str) -> Option<&'static str> {
         ),
         "a-split-d" => tr!(ctx = "palette search words", "horizontal rows"),
         "a-zoom-in" => tr!(ctx = "palette search words", "bigger font text size"),
+        "a-panel-sets" => tr!(
+            ctx = "palette search words",
+            "layout preset view focus workstation operations investigation file management arrange"
+        ),
         "a-pane-look" => tr!(
             ctx = "palette search words",
             "encoding utf-8 highlighting colour color scheme read-only this pane tab"
@@ -744,6 +748,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "maximize",
             tr!(ctx = "view menu", "Focus view"),
             ToggleFocusView
+        ),
+        // APP-010: palette only (View is at its 12-row cap).
+        p!(
+            "a-panel-sets",
+            VIEW,
+            "panel-right",
+            tr!("Panel sets\u{2026}"),
+            OpenPanelSets
         ),
         c!(
             "a-sidebar",

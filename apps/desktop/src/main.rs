@@ -193,6 +193,7 @@ actions!(
         Minimize,
         ToggleFullScreen,
         ToggleFocusView,
+        OpenPanelSets,
         ToggleSidebar,
         ToggleSshConfigHosts,
         FoldLocal,

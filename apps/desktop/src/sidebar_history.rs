@@ -52,7 +52,7 @@ impl Side {
         }
     }
 
-    fn title(self) -> &'static str {
+    pub fn title(self) -> &'static str {
         match self {
             Side::Commands => tr!(ctx = "panel title", "Commands"),
             Side::Monitor => tr!(ctx = "panel title", "Monitor"),

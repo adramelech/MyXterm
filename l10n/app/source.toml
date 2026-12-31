@@ -253,6 +253,12 @@ ctx = "Files panel of a tab that is in a container, after the host's name"
 src = "the host, not the container"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.0220b55e11bc2751]
+kind = "plain"
+ctx = "panel set"
+src = "Investigation"
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.0223e19b562daa2e]
 kind = "safety"
 src_one = '{n} PROD pane not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
@@ -559,6 +565,11 @@ ctx = "toast action"
 src = "OK"
 files = ["apps/desktop/src/toasts.rs"]
 
+[msg.0442dc1d57081746]
+kind = "plain"
+src = "Keep the open panels as “{name}” instead"
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.0457ec512edea29d]
 kind = "button"
 ctx = "password sheet"
@@ -829,6 +840,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Reading the picture…"
 files = ["apps/desktop/src/session_editor/code.rs"]
+
+[msg.05e0944b86bf47bc]
+kind = "plain"
+src = "Keep the open panels as “{name}”"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.05e8d1e907368878]
 kind = "safety"
@@ -2028,6 +2044,12 @@ kind = "plain"
 ctx = "text field menu"
 src = "Select all"
 files = ["apps/desktop/src/keybinds.rs", "apps/desktop/src/text_input.rs"]
+
+[msg.10791c9135e6e6c7]
+kind = "plain"
+ctx = "panel set"
+src = "Command bar"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.108b9dc41d48c2f7]
 kind = "plain"
@@ -4423,6 +4445,12 @@ src_one = "{n} hour"
 src_other = "{n} hours"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.22623a8ed8bfb4a8]
+kind = "plain"
+ctx = "panel set"
+src = "Files"
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.2269449dde278cd8]
 kind = "plain"
 ctx = "list"
@@ -4549,6 +4577,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.2365e847f0cbb587]
+kind = "plain"
+src = "There are {n} already. Remove one first."
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.2369a770ec2c739b]
 kind = "plain"
@@ -4925,6 +4958,12 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.25b685a6b6f6238d]
+kind = "plain"
+ctx = "palette search words"
+src = "layout preset view focus workstation operations investigation file management arrange"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.25ce22b4855b395f]
 kind = "plain"
@@ -5461,6 +5500,12 @@ src_one = "Disconnect “{name}” and {n} other host?"
 src_other = "Disconnect “{name}” and {n} other hosts?"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.29d9df718a05bef4]
+kind = "plain"
+ctx = "panel set"
+src = "Workstation"
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.29da26085f43c84a]
 kind = "plain"
 ctx = "this terminal"
@@ -5985,6 +6030,11 @@ src_one = "{n} row"
 src_other = "{n} rows"
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.2db9539f6ee2ab19]
+kind = "plain"
+src = "To keep the panels that are open now, type a name for them."
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.2dc06822ba237d87]
 kind = "plain"
 ctx = "text encoding"
@@ -6412,6 +6462,11 @@ kind = "plain"
 ctx = "session field"
 src = "Full screen"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.318e2063c4d29529]
+kind = "plain"
+src = "Kept as “{name}”."
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.319c877be819e1a4]
 kind = "plain"
@@ -6853,6 +6908,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "button"
 src = "Allow unencrypted?"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.34fddcc89bf22803]
+kind = "plain"
+src = "These panels are open now"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.350a748c1be74c40]
 kind = "plain"
@@ -8491,6 +8551,12 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that."
 files = ["apps/desktop/src/app_lock.rs"]
+
+[msg.41301be412136f76]
+kind = "button"
+ctx = "panel sets"
+src = "Remove"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.416b685fd3f4954c]
 kind = "plain"
@@ -11162,6 +11228,11 @@ kind = "plain"
 src = "The page says"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.5524fcd3ea6b0c65]
+kind = "plain"
+src = "Opens and closes panels. Tabs, panes and connections stay as they are."
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.5533b97dff295b55]
 kind = "plain"
 src = "Opens in Screen Sharing unless “Open in” or Settings > VNC client says the MyXterm tab. Screen Sharing asks for the password; MyXterm never stores or passes one."
@@ -11724,6 +11795,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "New subfolder"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.590adce22b7318ca]
+kind = "plain"
+src = "Panel sets…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.590dc1691074aa95]
 kind = "plain"
@@ -13329,6 +13405,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Connect: user@host, an ssh command, or a saved name  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.660737894fa72864]
+kind = "plain"
+ctx = "panel set"
+src = "Sessions"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.660f067a30fac1aa]
 kind = "plain"
@@ -17689,6 +17771,11 @@ src_one = "{n} item from {host}"
 src_other = "{n} items from {host}"
 files = ["apps/desktop/src/drag_out.rs"]
 
+[msg.87db0b2000b0fc45]
+kind = "plain"
+src = "Removed “{name}”."
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.87dffd4b78d72a68]
 kind = "plain"
 ctx = "workspace sheet"
@@ -19454,6 +19541,11 @@ kind = "plain"
 src = "Next prompt"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.95dfbb004c3f3d0a]
+kind = "plain"
+src = "Panel sets"
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.95e3626fbd5ab01f]
 kind = "plain"
 src = "The server refused."
@@ -20090,6 +20182,12 @@ files = ["apps/desktop/src/recordings_view.rs"]
 kind = "plain"
 src = "Press the new shortcut. Esc cancels."
 files = ["apps/desktop/src/drop_terminal.rs", "apps/desktop/src/keys_page.rs"]
+
+[msg.9a982b6888894622]
+kind = "plain"
+ctx = "panel set"
+src = "File management"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.9a9d0e9562e95d45]
 kind = "plain"
@@ -22057,6 +22155,12 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Session tree locked: no dragging, renaming or deleting."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.a943aa4a8c5403d7]
+kind = "plain"
+ctx = "panel set"
+src = "Operations"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.a94ac0cfadad5d5d]
 kind = "safety"
@@ -26986,6 +27090,11 @@ kind = "plain"
 src = "the session has no host"
 files = ["apps/desktop/src/ftp_conn.rs"]
 
+[msg.cdb4e08decf6ef43]
+kind = "plain"
+src = "This name is taken."
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.cdb99e047e50a2d9]
 kind = "safety"
 src = "Connect without sharing"
@@ -27804,6 +27913,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "tab between the buttons, then ↩ · esc cancels"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.d37179bfb410031b]
+kind = "plain"
+ctx = "panel set"
+src = "Focus"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.d37a90ad86ff9f9f]
 kind = "safety"
@@ -30230,6 +30345,11 @@ kind = "plain"
 src = "Upload {name} to {path} on {host}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.e56fd040d957216d]
+kind = "plain"
+src = "Only the terminals"
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.e57ab7b4e844e989]
 kind = "plain"
 src = "own connection"
@@ -32464,6 +32584,11 @@ kind = "plain"
 src = "The key was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
 files = ["apps/desktop/src/ftp_conn.rs"]
 
+[msg.f561bf7f3d92f985]
+kind = "plain"
+src = "Host figures in the status bar"
+files = ["apps/desktop/src/panel_sets.rs"]
+
 [msg.f565d5572a4ca673]
 kind = "plain"
 src = "Type the password"
@@ -32761,6 +32886,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Move divider right"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.f7a5d0472f1dfbd6]
+kind = "plain"
+src = "Use these panels"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.f7bd9909da3a155a]
 kind = "plain"
@@ -33251,6 +33381,11 @@ files = ["apps/desktop/src/session_details.rs"]
 kind = "plain"
 src = "The portable data folder is read-only, so logs can't be written there: choose a log folder in Settings."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.fb41045f95a05ce2]
+kind = "plain"
+src = "Files as each session has it"
+files = ["apps/desktop/src/panel_sets.rs"]
 
 [msg.fb4ba76a756c9b42]
 kind = "plain"

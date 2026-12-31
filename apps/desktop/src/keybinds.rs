@@ -203,6 +203,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         // (Windows Terminal, GNOME Terminal, MobaXterm, browsers): full-screen programs in a terminal don't use it.
         def!("full-screen", "a-fullscreen", ["ctrl-cmd-f"], ["f11"], ToggleFullScreen),
         def!("focus-view", "a-focus-view", ["ctrl-cmd-shift-f"], ["alt-shift-f11"], ToggleFocusView),
+        def!("panel-sets", "a-panel-sets", [], [], OpenPanelSets),
         def!("sessions-sidebar", "a-sidebar", ["cmd-b"], ["ctrl-shift-b"], ToggleSidebar),
         def!("ssh-config-hosts", "a-ssh-config", [], [], ToggleSshConfigHosts),
         def!("fold-local", "a-fold-local", [], [], FoldLocal),

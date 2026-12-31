@@ -270,6 +270,12 @@ src = "the host, not the container"
 tgt = "хост, а не контейнер"
 draft = "machine"
 
+[msg.0220b55e11bc2751]
+ctx = "panel set"
+src = "Investigation"
+tgt = "Розслідування"
+draft = "machine"
+
 [msg.0223e19b562daa2e]
 src_one = '{n} PROD pane not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
 src_other = '{n} PROD panes not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
@@ -584,6 +590,11 @@ src = "OK"
 tgt = "OK"
 draft = "machine"
 
+[msg.0442dc1d57081746]
+src = "Keep the open panels as “{name}” instead"
+tgt = "Замінити «{name}» відкритими панелями"
+draft = "machine"
+
 [msg.0457ec512edea29d]
 ctx = "password sheet"
 src = "Save new password"
@@ -863,6 +874,11 @@ draft = "machine"
 [msg.05dfcd7f1f56e21a]
 src = "Reading the picture…"
 tgt = "Читання зображення…"
+draft = "machine"
+
+[msg.05e0944b86bf47bc]
+src = "Keep the open panels as “{name}”"
+tgt = "Зберегти відкриті панелі як «{name}»"
 draft = "machine"
 
 [msg.05e8d1e907368878]
@@ -2088,6 +2104,12 @@ draft = "machine"
 ctx = "text field menu"
 src = "Select all"
 tgt = "Виділити все"
+draft = "machine"
+
+[msg.10791c9135e6e6c7]
+ctx = "panel set"
+src = "Command bar"
+tgt = "Панель команд"
 draft = "machine"
 
 [msg.108b9dc41d48c2f7]
@@ -4525,6 +4547,12 @@ tgt_few = "{n} години"
 tgt_many = "{n} годин"
 draft = "machine"
 
+[msg.22623a8ed8bfb4a8]
+ctx = "panel set"
+src = "Files"
+tgt = "Файли"
+draft = "machine"
+
 [msg.2269449dde278cd8]
 ctx = "list"
 src = "{list}, {item}"
@@ -4649,6 +4677,11 @@ draft = "machine"
 [msg.2365b5352468b137]
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 tgt = "До 30 стрибків, 3 проби на стрибок, очікування 2 с, за допомогою traceroute цього комп’ютера."
+draft = "machine"
+
+[msg.2365e847f0cbb587]
+src = "There are {n} already. Remove one first."
+tgt = "Їх уже {n}. Спершу видаліть один."
 draft = "machine"
 
 [msg.2369a770ec2c739b]
@@ -5037,6 +5070,12 @@ draft = "machine"
 [msg.25b239c96a3e6c66]
 src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
 tgt = "«Файли від root» завершено; запустіть його знову й натисніть «Вивантажити» (копію збережено)"
+draft = "machine"
+
+[msg.25b685a6b6f6238d]
+ctx = "palette search words"
+src = "layout preset view focus workstation operations investigation file management arrange"
+tgt = "макет розкладка набір вигляд фокус робоче місце експлуатація розслідування файли"
 draft = "machine"
 
 [msg.25ce22b4855b395f]
@@ -5586,6 +5625,12 @@ tgt_few = "Відключити «{name}» і ще {n} хости?"
 tgt_many = "Відключити «{name}» і ще {n} хостів?"
 draft = "machine"
 
+[msg.29d9df718a05bef4]
+ctx = "panel set"
+src = "Workstation"
+tgt = "Робоче місце"
+draft = "machine"
+
 [msg.29da26085f43c84a]
 ctx = "this terminal"
 src = "Character set"
@@ -6122,6 +6167,11 @@ tgt_few = "{n} рядки"
 tgt_many = "{n} рядків"
 draft = "machine"
 
+[msg.2db9539f6ee2ab19]
+src = "To keep the panels that are open now, type a name for them."
+tgt = "Щоб зберегти відкриті зараз панелі, введіть для них назву."
+draft = "machine"
+
 [msg.2dc06822ba237d87]
 ctx = "text encoding"
 src = "Korean"
@@ -6556,6 +6606,11 @@ draft = "machine"
 ctx = "session field"
 src = "Full screen"
 tgt = "На весь екран"
+draft = "machine"
+
+[msg.318e2063c4d29529]
+src = "Kept as “{name}”."
+tgt = "Збережено як «{name}»."
 draft = "machine"
 
 [msg.319c877be819e1a4]
@@ -7007,6 +7062,11 @@ draft = "machine"
 [msg.34f3bd9a0d57c92c]
 src = "Allow unencrypted?"
 tgt = "Дозволити без шифрування?"
+draft = "machine"
+
+[msg.34fddcc89bf22803]
+src = "These panels are open now"
+tgt = "Зараз відкриті ці панелі"
 draft = "machine"
 
 [msg.350a748c1be74c40]
@@ -8679,6 +8739,12 @@ draft = "machine"
 [msg.412f402e2dd0b43a]
 src = "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that."
 tgt = "MyXterm блокується після часу без введення, але розблокувати його вже було б неможливо: залишалося б лише вийти. {why} Вимкніть блокування в налаштуваннях або усуньте причину."
+draft = "machine"
+
+[msg.41301be412136f76]
+ctx = "panel sets"
+src = "Remove"
+tgt = "Видалити"
 draft = "machine"
 
 [msg.416b685fd3f4954c]
@@ -11395,6 +11461,11 @@ src = "The page says"
 tgt = "Сторінка повідомляє"
 draft = "machine"
 
+[msg.5524fcd3ea6b0c65]
+src = "Opens and closes panels. Tabs, panes and connections stay as they are."
+tgt = "Відкриває й закриває панелі. Вкладки, області та з’єднання лишаються як є."
+draft = "machine"
+
 [msg.5533b97dff295b55]
 src = "Opens in Screen Sharing unless “Open in” or Settings > VNC client says the MyXterm tab. Screen Sharing asks for the password; MyXterm never stores or passes one."
 tgt = "Відкривається в «Спільному доступі до екрана», якщо тільки «Відкрити в» або «Налаштування» > «Клієнт VNC» не вказують вкладку MyXterm. «Спільний доступ до екрана» запитує пароль; MyXterm ніколи його не зберігає й не передає."
@@ -11972,6 +12043,11 @@ draft = "machine"
 [msg.58ff677a46f3f49b]
 src = "New subfolder"
 tgt = "Нова підпапка"
+draft = "machine"
+
+[msg.590adce22b7318ca]
+src = "Panel sets…"
+tgt = "Набори панелей…"
 draft = "machine"
 
 [msg.590dc1691074aa95]
@@ -13609,6 +13685,12 @@ draft = "machine"
 [msg.66050625b690ed2e]
 src = "Connect: user@host, an ssh command, or a saved name  {keys}"
 tgt = "Підключитися: user@host, команда ssh або збережена назва  {keys}"
+draft = "machine"
+
+[msg.660737894fa72864]
+ctx = "panel set"
+src = "Sessions"
+tgt = "Сеанси"
 draft = "machine"
 
 [msg.660f067a30fac1aa]
@@ -18056,6 +18138,11 @@ tgt_few = "{n} елементи з {host}"
 tgt_many = "{n} елементів з {host}"
 draft = "machine"
 
+[msg.87db0b2000b0fc45]
+src = "Removed “{name}”."
+tgt = "Набір «{name}» видалено."
+draft = "machine"
+
 [msg.87dffd4b78d72a68]
 ctx = "workspace sheet"
 src = "Save"
@@ -19844,6 +19931,11 @@ src = "Next prompt"
 tgt = "Наступний запит"
 draft = "machine"
 
+[msg.95dfbb004c3f3d0a]
+src = "Panel sets"
+tgt = "Набори панелей"
+draft = "machine"
+
 [msg.95e3626fbd5ab01f]
 src = "The server refused."
 tgt = "Сервер відмовив."
@@ -20489,6 +20581,12 @@ draft = "machine"
 [msg.9a969814609405ab]
 src = "Press the new shortcut. Esc cancels."
 tgt = "Натисніть нове сполучення. Esc — скасувати."
+draft = "machine"
+
+[msg.9a982b6888894622]
+ctx = "panel set"
+src = "File management"
+tgt = "Робота з файлами"
 draft = "machine"
 
 [msg.9a9d0e9562e95d45]
@@ -22496,6 +22594,12 @@ draft = "machine"
 [msg.a92e19acafddf58f]
 src = "Session tree locked: no dragging, renaming or deleting."
 tgt = "Дерево сеансів заблоковано: без перетягування, перейменування чи видалення."
+draft = "machine"
+
+[msg.a943aa4a8c5403d7]
+ctx = "panel set"
+src = "Operations"
+tgt = "Експлуатація"
 draft = "machine"
 
 [msg.a94ac0cfadad5d5d]
@@ -27523,6 +27627,11 @@ src = "the session has no host"
 tgt = "у сеансі не вказано хост"
 draft = "machine"
 
+[msg.cdb4e08decf6ef43]
+src = "This name is taken."
+tgt = "Ця назва зайнята."
+draft = "machine"
+
 [msg.cdb99e047e50a2d9]
 src = "Connect without sharing"
 tgt = "Під’єднатися без доступу до папок"
@@ -28358,6 +28467,12 @@ draft = "machine"
 [msg.d36890f9e5e5068f]
 src = "tab between the buttons, then ↩ · esc cancels"
 tgt = "tab — між кнопками, потім ↩ · esc скасовує"
+draft = "machine"
+
+[msg.d37179bfb410031b]
+ctx = "panel set"
+src = "Focus"
+tgt = "Фокус"
 draft = "machine"
 
 [msg.d37a90ad86ff9f9f]
@@ -30839,6 +30954,11 @@ src = "Upload {name} to {path} on {host}"
 tgt = "Вивантажити {name} у {path} на {host}"
 draft = "machine"
 
+[msg.e56fd040d957216d]
+src = "Only the terminals"
+tgt = "Лише термінали"
+draft = "machine"
+
 [msg.e57ab7b4e844e989]
 src = "own connection"
 tgt = "власне підключення"
@@ -33111,6 +33231,11 @@ src = "The key was saved in Credentials as “{label}”, but not assigned: the 
 tgt = "Ключ збережено в облікових даних як «{label}», але не призначено: сеанс змінили або підключення перервали."
 draft = "machine"
 
+[msg.f561bf7f3d92f985]
+src = "Host figures in the status bar"
+tgt = "Показники хоста в рядку стану"
+draft = "machine"
+
 [msg.f565d5572a4ca673]
 src = "Type the password"
 tgt = "Введіть пароль"
@@ -33419,6 +33544,11 @@ draft = "machine"
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "Пересунути роздільник праворуч"
+draft = "machine"
+
+[msg.f7a5d0472f1dfbd6]
+src = "Use these panels"
+tgt = "Відкрити ці панелі"
 draft = "machine"
 
 [msg.f7bd9909da3a155a]
@@ -33917,6 +34047,11 @@ draft = "machine"
 [msg.fb40117a2c73c818]
 src = "The portable data folder is read-only, so logs can't be written there: choose a log folder in Settings."
 tgt = "Портативна папка даних доступна лише для читання, тому журнали туди записати не можна: виберіть папку журналів у налаштуваннях."
+draft = "machine"
+
+[msg.fb41045f95a05ce2]
+src = "Files as each session has it"
+tgt = "Файли як задано в сеансі"
 draft = "machine"
 
 [msg.fb4ba76a756c9b42]

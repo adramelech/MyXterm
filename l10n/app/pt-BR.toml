@@ -270,6 +270,12 @@ src = "the host, not the container"
 tgt = "o host, não o contêiner"
 draft = "machine"
 
+[msg.0220b55e11bc2751]
+ctx = "panel set"
+src = "Investigation"
+tgt = "Investigação"
+draft = "machine"
+
 [msg.0223e19b562daa2e]
 src_one = '{n} PROD pane not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
 src_other = '{n} PROD panes not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
@@ -584,6 +590,11 @@ src = "OK"
 tgt = "OK"
 draft = "machine"
 
+[msg.0442dc1d57081746]
+src = "Keep the open panels as “{name}” instead"
+tgt = "Guardar em vez disso os painéis abertos como “{name}”"
+draft = "machine"
+
 [msg.0457ec512edea29d]
 ctx = "password sheet"
 src = "Save new password"
@@ -863,6 +874,11 @@ draft = "machine"
 [msg.05dfcd7f1f56e21a]
 src = "Reading the picture…"
 tgt = "Lendo a imagem…"
+draft = "machine"
+
+[msg.05e0944b86bf47bc]
+src = "Keep the open panels as “{name}”"
+tgt = "Guardar os painéis abertos como “{name}”"
 draft = "machine"
 
 [msg.05e8d1e907368878]
@@ -2088,6 +2104,12 @@ draft = "machine"
 ctx = "text field menu"
 src = "Select all"
 tgt = "Selecionar tudo"
+draft = "machine"
+
+[msg.10791c9135e6e6c7]
+ctx = "panel set"
+src = "Command bar"
+tgt = "Barra de comandos"
 draft = "machine"
 
 [msg.108b9dc41d48c2f7]
@@ -4525,6 +4547,12 @@ tgt_many = "{n} horas"
 tgt_other = "{n} horas"
 draft = "machine"
 
+[msg.22623a8ed8bfb4a8]
+ctx = "panel set"
+src = "Files"
+tgt = "Arquivos"
+draft = "machine"
+
 [msg.2269449dde278cd8]
 ctx = "list"
 src = "{list}, {item}"
@@ -4649,6 +4677,11 @@ draft = "machine"
 [msg.2365b5352468b137]
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 tgt = "Até 30 saltos, 3 sondagens por salto, espera de 2 s, usando o traceroute deste computador."
+draft = "machine"
+
+[msg.2365e847f0cbb587]
+src = "There are {n} already. Remove one first."
+tgt = "Já existem {n}. Remova um primeiro."
 draft = "machine"
 
 [msg.2369a770ec2c739b]
@@ -5037,6 +5070,12 @@ draft = "machine"
 [msg.25b239c96a3e6c66]
 src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
 tgt = "“Arquivos como root” terminou; inicie de novo e pressione Enviar (a cópia foi mantida)"
+draft = "machine"
+
+[msg.25b685a6b6f6238d]
+ctx = "palette search words"
+src = "layout preset view focus workstation operations investigation file management arrange"
+tgt = "layout predefinição vista foco estação operações investigação gerenciamento de arquivos organizar"
 draft = "machine"
 
 [msg.25ce22b4855b395f]
@@ -5586,6 +5625,12 @@ tgt_many = "Desconectar “{name}” e mais {n} hosts?"
 tgt_other = "Desconectar “{name}” e mais {n} hosts?"
 draft = "machine"
 
+[msg.29d9df718a05bef4]
+ctx = "panel set"
+src = "Workstation"
+tgt = "Estação de trabalho"
+draft = "machine"
+
 [msg.29da26085f43c84a]
 ctx = "this terminal"
 src = "Character set"
@@ -6122,6 +6167,11 @@ tgt_many = "{n} linhas"
 tgt_other = "{n} linhas"
 draft = "machine"
 
+[msg.2db9539f6ee2ab19]
+src = "To keep the panels that are open now, type a name for them."
+tgt = "Para guardar os painéis abertos agora, digite um nome."
+draft = "machine"
+
 [msg.2dc06822ba237d87]
 ctx = "text encoding"
 src = "Korean"
@@ -6556,6 +6606,11 @@ draft = "machine"
 ctx = "session field"
 src = "Full screen"
 tgt = "Tela cheia"
+draft = "machine"
+
+[msg.318e2063c4d29529]
+src = "Kept as “{name}”."
+tgt = "Guardado como “{name}”."
 draft = "machine"
 
 [msg.319c877be819e1a4]
@@ -7007,6 +7062,11 @@ draft = "machine"
 [msg.34f3bd9a0d57c92c]
 src = "Allow unencrypted?"
 tgt = "Permitir sem criptografia?"
+draft = "machine"
+
+[msg.34fddcc89bf22803]
+src = "These panels are open now"
+tgt = "Estes painéis estão abertos agora"
 draft = "machine"
 
 [msg.350a748c1be74c40]
@@ -8679,6 +8739,12 @@ draft = "machine"
 [msg.412f402e2dd0b43a]
 src = "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that."
 tgt = "O MyXterm é bloqueado após um tempo sem atividade, mas não poderia mais ser desbloqueado: só restaria sair. {why} Desative o bloqueio nas configurações ou corrija isso."
+draft = "machine"
+
+[msg.41301be412136f76]
+ctx = "panel sets"
+src = "Remove"
+tgt = "Remover"
 draft = "machine"
 
 [msg.416b685fd3f4954c]
@@ -11395,6 +11461,11 @@ src = "The page says"
 tgt = "A página diz"
 draft = "machine"
 
+[msg.5524fcd3ea6b0c65]
+src = "Opens and closes panels. Tabs, panes and connections stay as they are."
+tgt = "Abre e fecha painéis. As abas, as divisões e as conexões ficam como estão."
+draft = "machine"
+
 [msg.5533b97dff295b55]
 src = "Opens in Screen Sharing unless “Open in” or Settings > VNC client says the MyXterm tab. Screen Sharing asks for the password; MyXterm never stores or passes one."
 tgt = "Abre no Compartilhamento de Tela, a menos que “Abrir em” ou Configurações > Cliente VNC indique a aba do MyXterm. O Compartilhamento de Tela pede a senha; o MyXterm nunca armazena nem repassa uma."
@@ -11972,6 +12043,11 @@ draft = "machine"
 [msg.58ff677a46f3f49b]
 src = "New subfolder"
 tgt = "Nova subpasta"
+draft = "machine"
+
+[msg.590adce22b7318ca]
+src = "Panel sets…"
+tgt = "Conjuntos de painéis…"
 draft = "machine"
 
 [msg.590dc1691074aa95]
@@ -13609,6 +13685,12 @@ draft = "machine"
 [msg.66050625b690ed2e]
 src = "Connect: user@host, an ssh command, or a saved name  {keys}"
 tgt = "Conectar: user@host, um comando ssh ou um nome salvo  {keys}"
+draft = "machine"
+
+[msg.660737894fa72864]
+ctx = "panel set"
+src = "Sessions"
+tgt = "Sessões"
 draft = "machine"
 
 [msg.660f067a30fac1aa]
@@ -18056,6 +18138,11 @@ tgt_many = "{n} itens de {host}"
 tgt_other = "{n} itens de {host}"
 draft = "machine"
 
+[msg.87db0b2000b0fc45]
+src = "Removed “{name}”."
+tgt = "“{name}” foi removido."
+draft = "machine"
+
 [msg.87dffd4b78d72a68]
 ctx = "workspace sheet"
 src = "Save"
@@ -19844,6 +19931,11 @@ src = "Next prompt"
 tgt = "Próximo prompt"
 draft = "machine"
 
+[msg.95dfbb004c3f3d0a]
+src = "Panel sets"
+tgt = "Conjuntos de painéis"
+draft = "machine"
+
 [msg.95e3626fbd5ab01f]
 src = "The server refused."
 tgt = "O servidor recusou."
@@ -20489,6 +20581,12 @@ draft = "machine"
 [msg.9a969814609405ab]
 src = "Press the new shortcut. Esc cancels."
 tgt = "Pressione o novo atalho. Esc cancela."
+draft = "machine"
+
+[msg.9a982b6888894622]
+ctx = "panel set"
+src = "File management"
+tgt = "Gerenciamento de arquivos"
 draft = "machine"
 
 [msg.9a9d0e9562e95d45]
@@ -22496,6 +22594,12 @@ draft = "machine"
 [msg.a92e19acafddf58f]
 src = "Session tree locked: no dragging, renaming or deleting."
 tgt = "Árvore de sessões bloqueada: sem arrastar, renomear nem excluir."
+draft = "machine"
+
+[msg.a943aa4a8c5403d7]
+ctx = "panel set"
+src = "Operations"
+tgt = "Operações"
 draft = "machine"
 
 [msg.a94ac0cfadad5d5d]
@@ -27523,6 +27627,11 @@ src = "the session has no host"
 tgt = "a sessão não tem host"
 draft = "machine"
 
+[msg.cdb4e08decf6ef43]
+src = "This name is taken."
+tgt = "Este nome já está em uso."
+draft = "machine"
+
 [msg.cdb99e047e50a2d9]
 src = "Connect without sharing"
 tgt = "Conectar sem compartilhar"
@@ -28358,6 +28467,12 @@ draft = "machine"
 [msg.d36890f9e5e5068f]
 src = "tab between the buttons, then ↩ · esc cancels"
 tgt = "tab entre os botões, depois ↩ · esc cancela"
+draft = "machine"
+
+[msg.d37179bfb410031b]
+ctx = "panel set"
+src = "Focus"
+tgt = "Foco"
 draft = "machine"
 
 [msg.d37a90ad86ff9f9f]
@@ -30839,6 +30954,11 @@ src = "Upload {name} to {path} on {host}"
 tgt = "Enviar {name} para {path} em {host}"
 draft = "machine"
 
+[msg.e56fd040d957216d]
+src = "Only the terminals"
+tgt = "Somente os terminais"
+draft = "machine"
+
 [msg.e57ab7b4e844e989]
 src = "own connection"
 tgt = "conexão própria"
@@ -33111,6 +33231,11 @@ src = "The key was saved in Credentials as “{label}”, but not assigned: the 
 tgt = "A chave foi salva em Credenciais como “{label}”, mas não atribuída: a sessão foi alterada ou a conexão foi abandonada."
 draft = "machine"
 
+[msg.f561bf7f3d92f985]
+src = "Host figures in the status bar"
+tgt = "Dados do host na barra de status"
+draft = "machine"
+
 [msg.f565d5572a4ca673]
 src = "Type the password"
 tgt = "Digite a senha"
@@ -33419,6 +33544,11 @@ draft = "machine"
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "Mover divisor para a direita"
+draft = "machine"
+
+[msg.f7a5d0472f1dfbd6]
+src = "Use these panels"
+tgt = "Usar estes painéis"
 draft = "machine"
 
 [msg.f7bd9909da3a155a]
@@ -33917,6 +34047,11 @@ draft = "machine"
 [msg.fb40117a2c73c818]
 src = "The portable data folder is read-only, so logs can't be written there: choose a log folder in Settings."
 tgt = "A pasta de dados portátil é somente leitura, então os logs não podem ser gravados nela: escolha uma pasta de logs nas configurações."
+draft = "machine"
+
+[msg.fb41045f95a05ce2]
+src = "Files as each session has it"
+tgt = "Arquivos conforme cada sessão"
 draft = "machine"
 
 [msg.fb4ba76a756c9b42]

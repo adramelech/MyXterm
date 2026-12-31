@@ -187,6 +187,8 @@ mod focus_view;
 mod list_sheet;
 #[path = "notices.rs"]
 pub(crate) mod notices;
+#[path = "panel_sets.rs"]
+mod panel_sets;
 #[path = "output_search_view.rs"]
 mod output_search_view;
 #[path = "own_rules.rs"]
@@ -1381,6 +1383,8 @@ pub struct Workspace {
     home_focus: FocusHandle,
     /// The two host search fields (sidebar, Hosts page) edit one filter, `filter` (R2 #12).
     saved_searches: Vec<String>,
+    /// The user's own panel sets (APP-010).
+    panel_sets: Vec<crate::app_settings::OwnPanels>,
     /// The Kubernetes contexts the user marked as production (CONT-001).
     prod_clusters: Vec<String>,
     /// This computer's own kubectl may be asked (a field, so that the App Store edition is tested in every build).
@@ -2066,6 +2070,7 @@ impl Workspace {
             filter_focus: side_filter.focus_handle(cx),
             home_focus: home_filter.focus_handle(cx),
             saved_searches: saved_search::checked(&settings.saved_searches),
+            panel_sets: panel_sets::checked(&settings.panel_sets),
             prod_clusters: kube_view::checked_marks(&settings.prod_clusters),
             kubectl_here: crate::platform::KUBECTL_HERE,
             side_filter: side_filter.clone(),
@@ -9311,6 +9316,9 @@ impl Workspace {
             .on_action(cx.listener(|_, _: &Minimize, window, _| window.minimize_window()))
             // Issue #337: the window's own full screen (macOS: its own Space). The layout follows the new size.
             .on_action(cx.listener(|_, _: &ToggleFullScreen, window, _| window.toggle_fullscreen()))
+            .on_action(Self::unasked(cx, |ws, _: &OpenPanelSets, window, cx| {
+                ws.open_panel_sets(window, cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleFocusView, window, cx| {
                 ws.toggle_focus_view(window, cx)
             }))
@@ -12165,6 +12173,7 @@ impl Workspace {
             logging: self.log_settings.clone(),
             collapsed_folders: self.tree.collapsed_for_settings(),
             saved_searches: self.saved_searches.clone(),
+            panel_sets: self.panel_sets.clone(),
             prod_clusters: self.prod_clusters.clone(),
             folded_groups: self.tree.folded.clone(),
             lock_arrangement: self.tree.locked,
