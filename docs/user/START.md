@@ -16,6 +16,7 @@ tells you: [SSH host keys](HOST_KEYS.md).
 ## Work in a tab
 
 - Equipment that speaks only Telnet behind a jump server: [Telnet through an SSH server](TELNET_THROUGH_SSH.md).
+- Windows computers and VNC desktops behind an SSH server: [RDP and VNC through an SSH server](DESKTOP_THROUGH_SSH.md).
 - The search box (⌘K / Ctrl+Shift+K) finds every command, open tab and saved session. You don't need to know where a
   command is in the menus.
 - Right-click a terminal for copy, paste, splitting and more. The [keyboard shortcuts](KEYBOARD_SHORTCUTS.md) can all

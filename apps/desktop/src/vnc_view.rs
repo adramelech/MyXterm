@@ -15,17 +15,19 @@ mod zoom;
 
 use crate::remote_view::capture::{is_release_chord, mods, os_reserved, plain_tab};
 use crate::remote_view::chrome::{self, strip_button};
+use crate::remote_view::sign_in::{self, SignInEvent, SshSignIn};
 #[cfg(test)]
 use crate::remote_view::tiles::tile_image;
 use crate::remote_view::tiles::{self, Tile};
 use crate::secure_input::SecureInput;
+use crate::ssh_inside::{self, How, NotStarted};
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::vnc_console::{ConsoleLink, End, Screen};
 use crate::workspace::{ButtonKind, Workspace, keeps_prod};
 use gpui::{
-    App, Bounds, ClickEvent, Context, ElementInputHandler, EntityInputHandler, EventEmitter,
-    FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
+    App, Bounds, ClickEvent, Context, ElementInputHandler, Entity, EntityInputHandler,
+    EventEmitter, FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
     ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
     RenderImage, Role, ScrollDelta, ScrollEvent, Subscription, Task, Toggled, UTF16Selection,
     Window, canvas, div, prelude::*, px, size as gsize,
@@ -33,15 +35,13 @@ use gpui::{
 use myxterm_l10n::tr;
 use myxterm_remote_display::framebuffer::Rect;
 use myxterm_remote_display::supervisor::Update;
-use myxterm_sessions::{Entry, Kind, VNC_PORT};
+use myxterm_sessions::{Entry, VNC_PORT};
 use myxterm_tlstrust::{CertInfo, CertPin};
-use myxterm_tunnels::SshVia;
-use myxterm_tunnels::stdio::relay::{Limits, Outcome, RelayTunnel};
-use myxterm_tunnels::stdio::{Lost, SshFailure, Unreachable};
+use myxterm_tunnels::stdio::StdioChild;
+use myxterm_tunnels::stdio::relay::{Limits, RelayTunnel};
 use myxterm_vnc::input::{Keyboard, Mouse, button as mouse_button, is_text_key};
 use myxterm_vnc::policy::{
-    self, Button, Card, CardKind, Narrowed, Path, Question, SshReach, TunnelEnd, TunnelLost,
-    TunnelNames,
+    self, Button, Card, CardKind, Narrowed, Path, Question, TunnelEnd, TunnelNames,
 };
 use myxterm_vnc::proto::{
     Auth, CredentialKind, DEFAULT_MAX_PIXELS, Event, FailKind, MAX_PIXELS, MAX_SIDE, Request,
@@ -374,6 +374,14 @@ pub enum VncEvent {
     EditSession(String),
     /// Open this saved SSH session in a terminal tab (the tunnel's via, to check and save its host key).
     OpenSshSession(String),
+    /// "Remember this password" in the sign-in of the SSH session on the way: the credential is already in the OS store and
+    /// belongs to that session.
+    AssignCredential {
+        session: String,
+        made_for: String,
+        credential: String,
+        label: String,
+    },
     /// Close this tab (through the workspace's close, which asks for a live session).
     Close,
 }
@@ -398,12 +406,13 @@ pub struct VncView {
     via_entry: Option<Entry>,
     /// The saved sessions of its jump hosts (their key files; only where the built-in engine carries the tunnel).
     via_jumps: Vec<Entry>,
-    /// How the built-in engine carries this attempt; `None`: the system's ssh does.
-    way: Option<crate::ssh_inside::Way>,
-    /// This attempt's SSH carrier (checked after the PROD arm) and the names its cards use; `None` on a direct
+    /// Who carries this attempt through SSH (checked after the PROD arm) and the names its cards use; `None` on a direct
     /// route. Kept for retries like `via`.
-    carrier: Option<SshVia>,
+    how: Option<How>,
     names: Option<TunnelNames>,
+    /// The SSH session's sign-in in this tab ([`How::Own`]); kept with the tunnel it opened, for a password that is still
+    /// being remembered.
+    sign_in: Option<(Entity<SshSignIn>, [gpui::Subscription; 2])>,
     /// This attempt's `ssh -W` (review VNC-TUNNEL-R1 M4) or console: one per attempt, never reused.
     tunnel: Option<Way>,
     /// The screen of a virtual machine instead of a VNC server with an address (VIRT-001): no saved session, no
@@ -522,6 +531,14 @@ pub struct VncView {
 }
 
 impl EventEmitter<VncEvent> for VncView {}
+
+fn edit_card(m: &str) -> Card {
+    ended_card(
+        tr!(ctx = "card title", "Can't connect"),
+        tr!("{m}. Edit the session.", m = m),
+        &[Button::EditSession, Button::Close],
+    )
+}
 
 fn cant_start_tunnel(e: &std::io::Error) -> Card {
     ended_card(
@@ -688,8 +705,8 @@ impl VncView {
             path: policy::Path::Direct,
             via_entry: None,
             via_jumps: Vec::new(),
-            way: None,
-            carrier: None,
+            how: None,
+            sign_in: None,
             names: None,
             tunnel: None,
             screen: None,
@@ -1201,42 +1218,44 @@ impl VncView {
         myxterm_paths::is_portable()
     }
 
-    /// Whether the tunnel session may carry this tab's tunnel (reviews VNC-TUNNEL-R1 M9, VNC-TUNNEL-R2 S4).
-    fn check_via(&self) -> Result<SshVia, TunnelEnd> {
-        let v = self.via_now().ok_or(TunnelEnd::ViaMissing)?;
-        if v.kind != Kind::Ssh {
-            return Err(TunnelEnd::ViaNotSsh);
-        }
-        // ssh would connect around the proxy.
-        if v.ssh.proxy.is_some() || !v.ssh.proxy_command.is_empty() {
-            return Err(TunnelEnd::ViaProxied);
-        }
-        if v.ssh.ask_sign_in || crate::connect::seen_once(v).is_err() {
-            return Err(TunnelEnd::ViaAsks);
-        }
-        let jump = v.jump.as_deref().is_some_and(|j| !j.trim().is_empty());
-        if let Some(w) = policy::jump_refused(cfg!(windows), self.portable(), jump) {
-            return Err(TunnelEnd::ViaJump(w));
-        }
-        SshVia::from_entry(v).map_err(|_| TunnelEnd::ViaAsks)
-    }
-
-    /// Spawns ssh, then the helper speaking through it, then the relay between them (review VNC-TUNNEL-R1 M4).
-    fn open_tunnel(&self, request: &Request) -> Result<(Box<dyn Pipe>, RelayTunnel), Card> {
-        let names = self.names.clone().unwrap_or_default();
-        let carrier = self
-            .carrier
-            .as_ref()
-            .ok_or_else(|| policy::tunnel_card(TunnelEnd::ViaMissing, &names))?;
+    /// Spawns the system's ssh, then the helper speaking through it, then the relay between them (review VNC-TUNNEL-R1
+    /// M4).
+    fn open_tunnel(
+        &self,
+        carrier: &myxterm_tunnels::SshVia,
+        request: &Request,
+    ) -> Result<(Box<dyn Pipe>, RelayTunnel), Card> {
         // A missing engine opens no SSH connection.
-        if matches!(self.dial, Dial::Engine) && myxterm_vnc::engine_path().is_none() {
+        if self.engine_missing() {
             return Err(engine_missing_card());
         }
-        let child = match &self.way {
-            Some(way) => crate::ssh_inside::open(way, &self.host, self.port)
-                .map_err(|e| cant_start_tunnel(&e))?,
-            None => self.start_ssh(carrier, &names)?,
-        };
+        let program = self.ssh_program();
+        let child = ssh_inside::start_system(program.as_deref(), carrier, &self.host, self.port)
+            .map_err(|e| match e {
+                NotStarted::Missing => policy::tunnel_card(
+                    TunnelEnd::SshMissing,
+                    &self.names.clone().unwrap_or_default(),
+                ),
+                NotStarted::Session(m) => edit_card(&m),
+                NotStarted::Failed(e) => ended_card(
+                    tr!("SSH tunnel failed"),
+                    tr!("Couldn't start ssh: {e}", e = e),
+                    &[Button::Reconnect, Button::Close],
+                ),
+            })?;
+        self.carry(child, request)
+    }
+
+    fn engine_missing(&self) -> bool {
+        matches!(self.dial, Dial::Engine) && myxterm_vnc::engine_path().is_none()
+    }
+
+    /// The helper, speaking through `child`.
+    fn carry(
+        &self,
+        child: StdioChild,
+        request: &Request,
+    ) -> Result<(Box<dyn Pipe>, RelayTunnel), Card> {
         let (pipe, relay) = match self.spawn_relayed(request) {
             Ok(p) => p,
             Err(card) => {
@@ -1258,38 +1277,93 @@ impl VncView {
         Ok((pipe, tunnel))
     }
 
-    /// The system's `ssh -W` to this tab's address.
-    fn start_ssh(
-        &self,
-        carrier: &SshVia,
-        names: &TunnelNames,
-    ) -> Result<myxterm_tunnels::stdio::StdioChild, Card> {
-        let program = self
-            .ssh_program()
-            .ok_or_else(|| policy::tunnel_card(TunnelEnd::SshMissing, names))?;
-        let cant = |m: String| {
-            ended_card(
-                tr!(ctx = "card title", "Can't connect"),
-                tr!("{m}. Edit the session.", m = m),
-                &[Button::EditSession, Button::Close],
-            )
+    /// The SSH session's own sign-in, in this tab (PROTO-113). The helper starts when the way is open.
+    fn sign_in(&mut self, request: Request, sequence: Sequence, cx: &mut Context<Self>) {
+        if self.engine_missing() {
+            return self.end(engine_missing_card(), None, cx);
+        }
+        let Some(via) = self.via_now().cloned() else {
+            return self.end_tunnel(TunnelEnd::ViaMissing, &[], cx);
         };
-        let known =
-            myxterm_tunnels::stdio::known_hosts_option().map_err(|e| cant(e.to_string()))?;
-        let args =
-            myxterm_tunnels::stdio::stdio_args(carrier, &self.host, self.port, known.as_deref())
-                .map_err(|e| cant(e.to_string()))?;
-        myxterm_tunnels::stdio::spawn_stdio(&program, &args).map_err(|e| {
-            if e.kind() == std::io::ErrorKind::NotFound {
-                policy::tunnel_card(TunnelEnd::SshMissing, names)
-            } else {
-                ended_card(
-                    tr!("SSH tunnel failed"),
-                    tr!("Couldn't start ssh: {e}", e = e),
-                    &[Button::Reconnect, Button::Close],
-                )
+        let tab = self.focus.clone();
+        match SshSignIn::start(&via, &self.via_jumps, &self.host, self.port, tab, cx) {
+            Ok(s) => {
+                let subs = [
+                    cx.subscribe(&s, Self::on_sign_in),
+                    cx.observe(&s, |_, _, cx| cx.notify()),
+                ];
+                self.sign_in = Some((s, subs));
+                self.pending = Some((request, sequence));
+                self.phase = Phase::Connecting(Stage::Connecting);
             }
-        })
+            Err(m) => self.end(edit_card(&m), None, cx),
+        }
+    }
+
+    fn on_sign_in(&mut self, s: Entity<SshSignIn>, ev: &SignInEvent, cx: &mut Context<Self>) {
+        match ev {
+            SignInEvent::Opened => {
+                let child = s.update(cx, |s, _| s.take());
+                if let (Some(child), Some((request, sequence))) = (child, self.pending.take()) {
+                    let carried = self.carry(child, &request);
+                    self.launched(
+                        carried.map(|(p, t)| (p, Way::Ssh(t))),
+                        request,
+                        sequence,
+                        cx,
+                    );
+                }
+            }
+            SignInEvent::Failed(why, text) => {
+                let end = ssh_inside::tunnel_end(*why, None);
+                self.end_tunnel(end, std::slice::from_ref(text), cx);
+            }
+            SignInEvent::Cancelled => self.disconnect(cx),
+            SignInEvent::Remembered {
+                session,
+                made_for,
+                credential,
+                label,
+            } => cx.emit(VncEvent::AssignCredential {
+                session: session.clone(),
+                made_for: made_for.clone(),
+                credential: credential.clone(),
+                label: label.clone(),
+            }),
+        }
+        cx.notify();
+    }
+
+    /// The SSH session's question is what the tab shows.
+    fn asks_ssh(&self, cx: &App) -> bool {
+        self.pending.is_some() && (self.sign_in.as_ref()).is_some_and(|(s, _)| s.read(cx).asks(cx))
+    }
+
+    /// The system's ssh couldn't sign in or doesn't know the server's key, and nobody chose it: MyXterm's own sign-in goes
+    /// on, which can ask.
+    fn goes_on(&mut self, end: TunnelEnd, cx: &mut Context<Self>) -> bool {
+        if !self.how.as_ref().is_some_and(|h| h.goes_on(end)) {
+            return false;
+        }
+        let Some(request) = self.request.clone() else {
+            return false;
+        };
+        if let Some(s) = &mut self.session {
+            s.disconnect();
+        }
+        self.session = None;
+        self.close_tunnel();
+        self.how = Some(How::Own);
+        let sequence = Sequence::new(request.clone(), self.route());
+        self.launch(request, sequence, cx);
+        true
+    }
+
+    fn route(&self) -> Route {
+        Route {
+            prod: self.prod,
+            path: self.path,
+        }
     }
 
     /// Starts the helper and, on a thread of its own, the console it speaks through.
@@ -1309,15 +1383,32 @@ impl VncView {
 
     /// The bytes go through the app: through `ssh` or a console.
     fn relayed(&self) -> bool {
-        self.carrier.is_some() || self.screen.is_some()
+        self.how.is_some() || self.screen.is_some()
     }
 
     /// Starts a relayed attempt now.
     fn launch(&mut self, request: Request, sequence: Sequence, cx: &mut Context<Self>) {
-        let opened = match &self.screen {
-            Some(s) => self.open_screen(s, &request),
-            None => (self.open_tunnel(&request)).map(|(pipe, t)| (pipe, Way::Ssh(t))),
+        let opened = match (&self.screen, &self.how) {
+            (Some(s), _) => self.open_screen(s, &request),
+            (None, Some(How::System { carrier, .. })) => {
+                (self.open_tunnel(carrier, &request)).map(|(pipe, t)| (pipe, Way::Ssh(t)))
+            }
+            (None, _) => {
+                self.sign_in(request, sequence, cx);
+                cx.notify();
+                return;
+            }
         };
+        self.launched(opened, request, sequence, cx);
+    }
+
+    fn launched(
+        &mut self,
+        opened: Result<(Box<dyn Pipe>, Way), Card>,
+        request: Request,
+        sequence: Sequence,
+        cx: &mut Context<Self>,
+    ) {
         match opened {
             Ok((pipe, tunnel)) => {
                 self.forget_picture();
@@ -1380,6 +1471,7 @@ impl VncView {
             t.mark_ending();
             self.closing.extend(t.close(self.limits()));
         }
+        self.sign_in = None;
         self.pending = None;
         self.launches += 1;
     }
@@ -1404,44 +1496,31 @@ impl VncView {
             self.end(screen_card(why), None, cx);
             return true;
         }
-        let Some(o) = self.tunnel.as_ref().and_then(|t| t.outcome()) else {
+        let Some(Way::Ssh(t)) = &self.tunnel else {
             return false;
         };
-        let (end, lines) = match o {
-            // ssh ended cleanly after server bytes: the helper got the end of the stream and reports it itself.
-            Outcome::Clean => return false,
-            Outcome::NoServerByte => (TunnelEnd::ForwardClosed, Vec::new()),
-            Outcome::NoAnswer => (TunnelEnd::NoAnswer, Vec::new()),
-            Outcome::Failed {
-                failure,
-                status,
-                lines,
-            } => (tunnel_end(failure, status), lines),
-            Outcome::Died { how, lines } => (
-                TunnelEnd::Died(match how {
-                    Lost::StoppedAnswering => TunnelLost::StoppedAnswering,
-                    Lost::ClosedByServer => TunnelLost::ClosedByServer,
-                    Lost::Lost => TunnelLost::Lost,
-                }),
-                lines,
-            ),
-        };
-        let lines = if lines.is_empty() {
-            self.tunnel.as_ref().map(|t| t.lines()).unwrap_or_default()
-        } else {
-            lines
+        let Some((end, lines)) = ssh_inside::ended(t) else {
+            return false;
         };
         if let Some(t) = self.tunnel.take() {
             self.closing.extend(t.stop());
         }
-        self.end_tunnel(end, &lines, cx);
+        if !self.goes_on(end, cx) {
+            self.end_tunnel(end, &lines, cx);
+        }
         true
     }
 
     /// Ends the attempt with a tunnel card; ssh's last lines go under Details only, escaped and capped (review
     /// VNC-TUNNEL-R1 M10).
     fn end_tunnel(&mut self, end: TunnelEnd, lines: &[String], cx: &mut Context<Self>) {
-        let card = policy::tunnel_card(end, &self.names.clone().unwrap_or_default());
+        let names = self.names.clone().unwrap_or_default();
+        let mut card = policy::tunnel_card(end, &names);
+        // MyXterm's own sign-in asks: what the card says about the system's ssh isn't so.
+        if self.how == Some(How::Own) && matches!(end, TunnelEnd::AuthFailed | TunnelEnd::Other(_))
+        {
+            card.body = sign_in::end_text(end, &names, true);
+        }
         let detail = (!lines.is_empty()).then(|| policy::ssh_details(lines));
         self.end(card, detail, cx);
         self.detail_from_ssh = true;
@@ -1480,8 +1559,7 @@ impl VncView {
             // The via identity (review VNC-TUNNEL-R1 B2): the tunnel session's `host:port`, read now and kept by
             // retries. Whether that session may carry the tunnel is checked after the PROD arm (M4).
             self.via = None;
-            self.carrier = None;
-            self.way = None;
+            self.how = None;
             self.names = None;
             if let Some(v) = self.via_now() {
                 let ssh = via_addr(&v.host, v.port.unwrap_or(22));
@@ -1503,15 +1581,7 @@ impl VncView {
             }
         }
         if let Err(m) = crate::remote_desktop::target(&self.entry) {
-            self.end(
-                ended_card(
-                    tr!(ctx = "card title", "Can't connect"),
-                    tr!("{m}. Edit the session.", m = m),
-                    &[Button::EditSession, Button::Close],
-                ),
-                None,
-                cx,
-            );
+            self.end(edit_card(&m), None, cx);
             cx.notify();
             return;
         }
@@ -1555,24 +1625,13 @@ impl VncView {
         }
         // After the PROD arm and before anything is spawned (review VNC-TUNNEL-R1 M4, M9; VNC-TUNNEL-R2 S4).
         if matches!(how, Attempt::New { .. }) && self.entry.desktop.tunnel_via.is_some() {
-            match self.check_via() {
-                Ok(carrier) => self.carrier = Some(carrier),
+            match ssh_inside::how(self.via_now(), self.portable()) {
+                Ok(how) if how.goes_on(TunnelEnd::SshMissing) && self.ssh_program().is_none() => {
+                    self.how = Some(How::Own)
+                }
+                Ok(how) => self.how = Some(how),
                 Err(end) => {
                     self.end_tunnel(end, &[], cx);
-                    cx.notify();
-                    return;
-                }
-            }
-            let way = (self.via_now()).map(|v| crate::ssh_inside::way(v, &self.via_jumps));
-            match way.transpose() {
-                Ok(way) => self.way = way.flatten(),
-                Err(m) => {
-                    let card = ended_card(
-                        tr!(ctx = "card title", "Can't connect"),
-                        tr!("{m}. Edit the session.", m = m),
-                        &[Button::EditSession, Button::Close],
-                    );
-                    self.end(card, None, cx);
                     cx.notify();
                     return;
                 }
@@ -1593,7 +1652,7 @@ impl VncView {
         // Review VNC-TUNNEL-GATE B6: a retry keeps the route it retries; a session whose route was edited since (a
         // tunnel added or removed) starts nothing until Reconnect reads the new one.
         if !matches!(how, Attempt::New { .. })
-            && self.entry.desktop.tunnel_via.is_some() != self.carrier.is_some()
+            && self.entry.desktop.tunnel_via.is_some() != self.how.is_some()
         {
             self.end(route_changed_card(), None, cx);
             cx.notify();
@@ -1698,11 +1757,7 @@ impl VncView {
         self.detail_from_ssh = false;
         self.record = record;
         self.narrowed = narrowed;
-        let route = Route {
-            prod: self.prod,
-            path: self.path,
-        };
-        let sequence = Sequence::new(request.clone(), route);
+        let sequence = Sequence::new(request.clone(), self.route());
         if self.relayed() {
             self.phase = Phase::Connecting(Stage::Connecting);
             self.remote = (0, 0);
@@ -2798,13 +2853,6 @@ enum Way {
 }
 
 impl Way {
-    fn outcome(&self) -> Option<Outcome> {
-        match self {
-            Way::Ssh(t) => t.outcome(),
-            Way::Console(_) => None,
-        }
-    }
-
     fn first_byte(&self) -> bool {
         match self {
             Way::Ssh(t) => t.first_byte(),
@@ -2816,13 +2864,6 @@ impl Way {
         match self {
             Way::Ssh(t) => t.mark_ending(),
             Way::Console(l) => l.mark_ending(),
-        }
-    }
-
-    fn lines(&self) -> Vec<String> {
-        match self {
-            Way::Ssh(t) => t.lines(),
-            Way::Console(_) => Vec::new(),
         }
     }
 
@@ -2906,25 +2947,6 @@ pub(crate) fn cut(s: &str, n: usize) -> String {
         s.chars().take(n - 1).collect::<String>() + "\u{2026}"
     } else {
         s.to_string()
-    }
-}
-
-/// The card for ssh's failed end before any server byte (review VNC-TUNNEL-R2 S3).
-fn tunnel_end(f: SshFailure, status: Option<i32>) -> TunnelEnd {
-    match f {
-        SshFailure::HostKeyUnknown => TunnelEnd::HostKeyUnknown,
-        SshFailure::HostKeyChanged => TunnelEnd::HostKeyChanged,
-        SshFailure::AuthFailed => TunnelEnd::AuthFailed,
-        SshFailure::ForwardClosed => TunnelEnd::ForwardClosed,
-        SshFailure::Unreachable(u) => TunnelEnd::SshUnreachable(match u {
-            Unreachable::NotFound => SshReach::NotFound,
-            Unreachable::Refused => SshReach::Refused,
-            Unreachable::TimedOut => SshReach::TimedOut,
-            Unreachable::NoRoute => SshReach::NoRoute,
-            Unreachable::NoReason => SshReach::NoReason,
-        }),
-        SshFailure::RefusedOptions => TunnelEnd::SshRefusedOptions,
-        SshFailure::Other => TunnelEnd::Other(status),
     }
 }
 
@@ -3668,6 +3690,9 @@ impl VncView {
         } else if !connected {
             match &self.phase {
                 Phase::Connecting(_) if self.screen.is_some() => None,
+                Phase::Connecting(_) if self.asks_ssh(cx) => {
+                    Some(tr!("Waiting for your SSH sign-in").to_string())
+                }
                 Phase::Connecting(_) if self.tunnel_opening() => {
                     Some(tr!("Opening the SSH tunnel…").to_string())
                 }
@@ -4132,6 +4157,9 @@ impl Render for VncView {
                 None
             }
             Phase::Start => Some(self.start_card(cx)),
+            Phase::Connecting(_) if self.asks_ssh(cx) => {
+                (self.sign_in.as_ref()).map(|(s, _)| div().max_w_full().child(s.clone()))
+            }
             Phase::Connecting(s) => Some(self.connecting_card(*s, cx)),
             Phase::Unencrypted => Some(self.unencrypted_card(cx)),
             Phase::Password(k) => Some(self.password_card(*k, cx)),
@@ -4316,7 +4344,7 @@ mod tests {
         assert!(same_session(open("a").as_ref(), "a"));
         assert!(!same_session(open("b").as_ref(), "a") && !same_session(None, "a"));
     }
-    use gpui::{Entity, TestAppContext, VisualTestContext};
+    use gpui::{TestAppContext, VisualTestContext};
     use myxterm_remote_display::supervisor::{Frame, TrySend};
     use myxterm_vnc::proto::{Command, FailPhase, Offered, allowed, connected_frame, failed_frame};
     use std::cell::RefCell;
@@ -5595,10 +5623,15 @@ mod tests {
         assert_eq!(lab.request(dials).host, "192.0.2.21");
     }
 
-    /// The tunnel session the tests use: SSH to a documentation address.
+    /// The tunnel session the tests use: SSH to a documentation address, with the system's ssh.
     #[cfg(unix)]
     fn via_entry(prod: bool) -> Entry {
+        let ssh = myxterm_sessions::SshOptions {
+            engine: Some(myxterm_sessions::Engine::System),
+            ..Default::default()
+        };
         Entry {
+            ssh,
             id: "s-ssh".into(),
             name: "gateway".into(),
             kind: myxterm_sessions::Kind::Ssh,
@@ -5781,9 +5814,9 @@ mod tests {
         assert_eq!(ended_title(&vnc, cx), "Disconnected");
     }
 
-    /// MAS-001: the App Store edition's own tunnel in the tab. Nothing starts before the PROD arm, the helper gets no
-    /// address, no program is started, and the failure is on the same card as ssh's.
-    #[cfg(feature = "mac-app-store")]
+    /// PROTO-113, MAS-001: MyXterm's own engine on the way. Nothing starts before the PROD arm, no program is started, the
+    /// helper waits for the open way, and the failure is on the same card as ssh's.
+    #[cfg(unix)]
     #[gpui::test]
     fn the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-inside");
@@ -5792,6 +5825,7 @@ mod tests {
         via.host = "127.0.0.1".into();
         via.port = Some(free.local_addr().unwrap().port());
         via.user = Some("nobody".into());
+        via.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
         drop(free);
         let (vnc, cx) = tunnel_view(
             cx,
@@ -5806,10 +5840,6 @@ mod tests {
         assert!(matches!(phase(&vnc, cx), Phase::Start), "one press arms");
         assert_eq!(lab.dialled(), 0, "nothing before the arm");
         press_enter(cx);
-        let r = lab.request(0);
-        assert_eq!(r.transport, Transport::Relay);
-        assert_eq!((r.host.as_str(), r.port), ("", 0));
-        assert_eq!(r.allowed, allowed::TLS);
         until(&vnc, cx, "the tunnel card", |v| {
             matches!(v.phase, Phase::Ended { .. })
         });
@@ -5820,8 +5850,56 @@ mod tests {
             "{}",
             card.body
         );
-        assert!(lab.helper(0).stopped.get());
+        assert_eq!(lab.dialled(), 0, "the way never opened");
         assert_eq!(ssh_runs(&lab).len(), 0, "no program");
+    }
+
+    /// PROTO-113: where nobody chose the system's ssh and it doesn't know the server's key, MyXterm's own sign-in goes on;
+    /// a key that changed ends it.
+    #[cfg(unix)]
+    #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
+    fn an_unchosen_ssh_goes_on_with_the_own_sign_in(cx: &mut TestAppContext) {
+        let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = free.local_addr().unwrap().port();
+        drop(free);
+        for (name, said, body) in [
+            (
+                "unknown",
+                "'Host key verification failed.'",
+                "refused the connection",
+            ),
+            (
+                "changed",
+                "'@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @' 'Host key verification failed.'",
+                "different host key",
+            ),
+        ] {
+            let lab = Lab::new(&format!("goes-on-{name}"));
+            let mut via = via_entry(false);
+            via.host = "127.0.0.1".into();
+            via.port = Some(port);
+            via.user = Some("nobody".into());
+            via.ssh.engine = None;
+            let (vnc, cx) = tunnel_view(
+                cx,
+                &lab,
+                tunnelled(false),
+                Some(via),
+                &format!("printf '%s\\n' {said} >&2; exit 255"),
+                Duration::from_secs(30),
+            );
+            show(&vnc, cx, true);
+            until(&vnc, cx, "the end", |v| {
+                matches!(v.phase, Phase::Ended { .. })
+            });
+            let (card, _) = ended_card_of(&vnc, cx);
+            assert!(card.body.contains(body), "{name}: {}", card.body);
+            assert_eq!(ssh_runs(&lab).len(), 1, "{name}");
+        }
     }
 
     /// Reviews VNC-TUNNEL-R1 M9 and VNC-TUNNEL-R2 S4: a tunnel session that is gone, not SSH or behind a proxy
@@ -5833,11 +5911,15 @@ mod tests {
         not_ssh.kind = myxterm_sessions::Kind::Rdp;
         let mut proxied = via_entry(false);
         proxied.ssh.proxy_command = vec!["nc".into(), "%h".into(), "%p".into()];
-        for (name, via, why) in [
+        let mut cases = vec![
             ("gone", None, "no longer exists"),
             ("not-ssh", Some(not_ssh), "is not an SSH session"),
-            ("proxied", Some(proxied), "goes through a proxy"),
-        ] {
+        ];
+        // MyXterm's own engine, the App Store edition's only one, goes through a proxy.
+        if !crate::edition::STORE {
+            cases.push(("proxied", Some(proxied), "goes through a proxy"));
+        }
+        for (name, via, why) in cases {
             let lab = Lab::new(&format!("via-{name}"));
             let (vnc, cx) = tunnel_view(
                 cx,

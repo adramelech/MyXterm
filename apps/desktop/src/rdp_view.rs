@@ -29,6 +29,7 @@ mod folders;
 mod gateway;
 mod keys;
 mod monitors;
+mod ssh;
 #[cfg(test)]
 pub(crate) use monitors::two_monitors_for_test;
 pub use monitors::{Display, displays};
@@ -397,7 +398,7 @@ pub(crate) struct CardShape {
     pub blank: bool,
     /// "Remember this password" shows.
     pub remember: bool,
-    /// Connect shows (never for a tunnelled session).
+    /// Connect shows.
     pub connect: bool,
 }
 
@@ -517,18 +518,6 @@ fn other_user_text(label: &str, of: &str, user: &str) -> String {
         of = of,
         user = user
     )
-}
-
-/// Whether a session can open in a tab now. A session set to go through an SSH tunnel can't: dialling its host
-/// directly could reach a different machine than the one behind the bastion (RDP_EMBED_R1 Q3.12).
-pub(crate) fn tab_supported(entry: &Entry) -> Result<(), String> {
-    if entry.desktop.tunnel_via.is_some() {
-        return Err(tr!(
-            "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't support yet: opened in the system client instead.",
-            name = entry.name
-        ));
-    }
-    Ok(())
 }
 
 /// How long a PROD first press stays armed.
@@ -1048,6 +1037,8 @@ pub(crate) struct ProdPaste {
 }
 
 pub struct RdpView {
+    /// The SSH session on the way, if the session goes through one (PROTO-113).
+    ssh: ssh::Ssh,
     entry: Entry,
     /// The endpoint this tab was opened for (the session as it was then).
     endpoint: Endpoint,
@@ -1451,6 +1442,7 @@ impl RdpView {
         let gateway = Gateway::new(entry, cx);
         RdpView {
             gateway,
+            ssh: ssh::Ssh::default(),
             endpoint: Endpoint::of(entry),
             entry: entry.clone(),
             host,
@@ -1619,7 +1611,9 @@ impl RdpView {
     /// so the settings of a running connection are the ones it was made with. Neither does the environment of a session
     /// that leads elsewhere take PROD off a running one ([`keeps_prod`]).
     pub fn set_entry(&mut self, entry: &Entry, cx: &mut Context<Self>) {
-        if !keeps_prod(self.prod, || self.leads_there(Some(entry))) {
+        if !keeps_prod(self.prod, || {
+            self.leads_there(Some(entry)) && !self.ssh.moves()
+        }) {
             self.set_environment(entry.environment.clone(), cx);
         }
         if self.entry.name != entry.name {
@@ -1640,6 +1634,14 @@ impl RdpView {
         self.settle_monitors(cx);
         if self.client.is_some() || !matches!(self.phase, Phase::Card | Phase::Ended { .. }) {
             return;
+        }
+        if self.ssh.settle() {
+            // The way leads through another server now: as for another computer.
+            self.password.update(cx, |p, cx| p.clear(cx));
+            self.card_error = None;
+            self.disarm();
+            self.settle_place();
+            cx.notify();
         }
         let Some(entry) = self.edited.take() else {
             return;
@@ -1688,6 +1690,7 @@ impl RdpView {
         self.still = still_of(&entry, &login.credential);
         self.credential = login.credential;
         self.entry = *entry;
+        self.settle_place();
         cx.notify();
     }
 
@@ -1717,9 +1720,9 @@ impl RdpView {
     }
 
     fn address_as(&self, user: &str) -> String {
-        let way = self
-            .gw()
-            .map(|g| format!("{} \u{203a} ", g.shown()))
+        let way = (self.ssh.shown())
+            .or_else(|| self.gw().map(|g| g.shown().to_string()))
+            .map(|w| format!("{w} \u{203a} "))
             .unwrap_or_default();
         let at = if user.is_empty() { "" } else { "@" };
         if self.host.contains(':') {
@@ -2887,15 +2890,10 @@ impl RdpView {
         self.pending_remember = None;
         self.vault_task = None;
         // An edit that waited: the card shows where the session leads now, and Connect is pressed for that.
-        let was = self.endpoint.clone();
+        let was = (self.endpoint.clone(), self.ssh.key());
         self.settle_edit(cx);
-        if self.endpoint != was {
+        if (&self.endpoint, self.ssh.key()) != (&was.0, was.1) {
             self.phase = Phase::Card;
-            cx.notify();
-            return;
-        }
-        if let Err(e) = tab_supported(&self.entry) {
-            self.card_error = Some(e);
             cx.notify();
             return;
         }
@@ -2921,7 +2919,15 @@ impl RdpView {
             return;
         }
         self.armed = None;
-        let Some(engine) = myxterm_rdp::engine_path() else {
+        if let Err(e) = self.choose_way() {
+            self.card_error = Some(e);
+            cx.notify();
+            return;
+        }
+        let engine = myxterm_rdp::engine_path();
+        #[cfg(test)]
+        let engine = self.ssh.engine_for_test.clone().or(engine);
+        let Some(engine) = engine else {
             self.phase = Phase::Ended {
                 text: tr!(
                     "The RDP engine ({engine}) isn't installed next to MyXterm. Use Open in system client.",
@@ -3007,10 +3013,21 @@ impl RdpView {
         self.old_cipher = false;
         self.mute_unsent = false;
         let legacy_graphics = self.legacy_graphics || std::mem::take(&mut self.legacy_once);
+        // Through SSH the helper gets no address at all, only the name its certificate must carry.
+        let relayed = self.ssh.on();
         let request = ConnectRequest {
+            relayed,
             // With a gateway nothing here ever dials the computer itself.
-            address_host: (gateway.as_ref()).map_or_else(|| self.host.clone(), |g| g.host.clone()),
-            address_port: gateway.as_ref().map_or(self.port, |g| g.port),
+            address_host: match &gateway {
+                _ if relayed => String::new(),
+                Some(g) => g.host.clone(),
+                None => self.host.clone(),
+            },
+            address_port: match &gateway {
+                _ if relayed => 0,
+                Some(g) => g.port,
+                None => self.port,
+            },
             server_name: self.host.clone(),
             width,
             height,
@@ -3082,7 +3099,7 @@ impl RdpView {
             password: !(self.use_credential && self.login().is_some()) && !self.signs_in_blank(),
             blank: self.offers_blank(),
             remember: self.refused_credential().is_some() || self.can_remember(),
-            connect: tab_supported(&self.entry).is_ok(),
+            connect: true,
         }
     }
 
@@ -3603,6 +3620,7 @@ impl RdpView {
     }
 
     fn end_attempt(&mut self) {
+        self.ssh.end();
         if let Some(cl) = self.client.take() {
             cl.kill();
         }
@@ -3924,6 +3942,9 @@ impl RdpView {
 
     /// Everything the helper sent since the last wake-up.
     fn pump(&mut self, cx: &mut Context<Self>) {
+        if self.ssh_ended(cx) {
+            return;
+        }
         let Some(cl) = &self.client else { return };
         let mut updates = Vec::new();
         cl.poll(&mut updates);
@@ -3954,6 +3975,9 @@ impl RdpView {
                 self.password_requested(source, nonce, nla, cx);
             }
             self.settle_remember(&u, cx);
+            if ssh::says_the_end(&u) {
+                self.ssh.ending();
+            }
             if matches!(u, Update::Event(Event::Connected { nla: true, .. }))
                 && self.gate.source() == Source::Credential
                 && let Some((id, _, _)) = self.login().cloned()
@@ -4129,6 +4153,7 @@ impl RdpView {
                         };
                     }
                     self.client = None;
+                    self.ssh.end();
                     self.forget_picture();
                     self.shares.end();
                     self.captured = false;
@@ -4870,10 +4895,17 @@ impl RdpView {
                         cx,
                     ));
                     if self.credential_new_place {
-                        let text = tr!(
-                            safety,
-                            "MyXterm hasn't signed in to this computer through this gateway yet, so the saved password isn't used unless you tick it."
-                        );
+                        let text = if self.ssh.on() {
+                            tr!(
+                                safety,
+                                "MyXterm hasn't signed in to this computer through this SSH session yet, so the saved password isn't used unless you tick it."
+                            )
+                        } else {
+                            tr!(
+                                safety,
+                                "MyXterm hasn't signed in to this computer through this gateway yet, so the saved password isn't used unless you tick it."
+                            )
+                        };
                         body = body.child(Self::note(text, color::WARN));
                     }
                     if on && self.credential_unproven {
@@ -5038,10 +5070,6 @@ impl RdpView {
                 ));
             }
         }
-        let tunnel = tab_supported(&self.entry).err();
-        if let Some(t) = &tunnel {
-            body = body.child(Self::note(t.clone(), color::WARN));
-        }
         if let Some(e) = &self.card_error {
             body = body.child(Self::note(
                 e.clone(),
@@ -5052,27 +5080,22 @@ impl RdpView {
                 },
             ));
         }
-        // A tunnelled session never gets a Connect button here: it would dial the host directly (M4).
         body = body.child(
             div()
                 .flex()
                 .flex_wrap()
                 .gap_2()
-                .when(tunnel.is_none(), |d| {
-                    d.child(
-                        crate::workspace::Workspace::button(
-                            "rdp-connect",
-                            "plug",
-                            tr!(button, ctx = "card button", "Connect"),
-                            true,
-                        )
-                        .track_focus(&self.card_focus.connect)
-                        .debug_selector(|| "rdp-connect".into())
-                        .on_click(
-                            cx.listener(|this, _, window, cx| this.press_connect(window, cx)),
-                        ),
+                .child(
+                    crate::workspace::Workspace::button(
+                        "rdp-connect",
+                        "plug",
+                        tr!(button, ctx = "card button", "Connect"),
+                        true,
                     )
-                })
+                    .track_focus(&self.card_focus.connect)
+                    .debug_selector(|| "rdp-connect".into())
+                    .on_click(cx.listener(|this, _, window, cx| this.press_connect(window, cx))),
+                )
                 .when(!crate::edition::STORE, |d| {
                     d.child(
                         self.system_client_button(tr!(button, "Open in system client"), false, cx)
@@ -5342,7 +5365,13 @@ impl RdpView {
             .flex()
             .flex_col()
             .gap_2()
-            .child(Self::note(stage_text(s), color::TEXT_SECONDARY))
+            .child(match self.ssh.opening() {
+                Some(via) => Self::note(
+                    tr!("Opening the SSH connection through “{via}”…", via = via),
+                    color::TEXT_SECONDARY,
+                ),
+                None => Self::note(stage_text(s), color::TEXT_SECONDARY),
+            })
             .child(
                 crate::workspace::Workspace::button(
                     "rdp-cancel",
@@ -5557,6 +5586,9 @@ impl Render for RdpView {
                 self.drawing.set(None);
                 self.gateway.draw(false);
                 Some(card)
+            }
+            Phase::Connecting(_) if self.ssh.asks(cx) => {
+                (self.ssh.sign_in()).map(|s| div().max_w_full().child(s))
             }
             Phase::Connecting(s) => Some(self.connecting_card(*s, cx)),
             Phase::Share(dial) => Some(self.share_card(dial, cx)),
@@ -5897,8 +5929,9 @@ mod tests {
         assert!(pin < body.find("self.open_folders(").unwrap());
         // The helper is started in one place, which reads the pin again (a question may have stood there).
         let dial = include_str!("rdp_view/folders.rs");
-        let dial = &dial[dial.find("    fn dial(").unwrap()..];
+        let dial = &dial[dial.find("    pub(super) fn launch(").unwrap()..];
         let pin = dial.find("self.stored_pins()").unwrap();
+        assert!(pin < dial.find("Client::spawn_relayed(").unwrap());
         assert!(pin < dial.find("Client::spawn_beside(").unwrap());
         assert!(pin < dial.find("Client::spawn(").unwrap());
     }
@@ -6655,20 +6688,6 @@ mod tests {
         assert!(!second.is_current(generation, nonce));
         assert!(!second.is_current(second.generation(), nonce));
         assert!(second.is_current(second.generation(), 78));
-    }
-
-    #[test]
-    fn tunnelled_sessions_never_open_in_a_tab() {
-        let mut e = Entry {
-            name: "behind-bastion".into(),
-            host: "10.0.0.5".into(),
-            kind: myxterm_sessions::Kind::Rdp,
-            ..Entry::default()
-        };
-        assert!(tab_supported(&e).is_ok());
-        e.desktop.tunnel_via = Some("s-bastion".into());
-        let err = tab_supported(&e).unwrap_err();
-        assert!(err.contains("system client"), "{err}");
     }
 
     #[test]

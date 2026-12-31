@@ -2698,7 +2698,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "https://blog.mobatek.net/post/ssh-tunnels-and-port-forwarding/"
-notes = "Done: RDP and VNC through a saved SSH session (SESS-111, ADR-0014) and, 2026-12-26, Telnet over the system's ssh -W with no local port (crates/tunnels stdio/carry.rs, telnet_via.rs): keys or agent only, host keys checked, never a direct connection instead. Not done: password or two-factor sign-in on that server, a proxy or (Windows, portable) a jump chain in the SSH session, serial over TCP, FTP, import of such sessions. MobaXterm 'Connect through SSH gateway' works for SSH, Telnet, RDP, VNC (docs §4.10, blog SSH tunnels; multi-hop 20.3)."
+notes = "Done: RDP and VNC through a saved SSH session (SESS-111, ADR-0014) and, 2026-12-26, Telnet over the system's ssh -W with no local port (crates/tunnels stdio/carry.rs, telnet_via.rs): keys or agent only, host keys checked, never a direct connection instead. RDP and VNC tabs sign in by themselves since PROTO-113. Not done for Telnet: password or two-factor sign-in on that server, a proxy or (Windows, portable) a jump chain in the SSH session. Not done: serial over TCP, FTP, import of such sessions. MobaXterm 'Connect through SSH gateway' works for SSH, Telnet, RDP, VNC (docs §4.10, blog SSH tunnels; multi-hop 20.3)."
 acceptance = "A Telnet session with a chosen SSH session connects only through it, says so in its strip, and says in words why it can't; by hand against real network equipment on every system."
 
 [[feature]]
@@ -3871,11 +3871,11 @@ id = "PROTO-113"
 name = "RDP and VNC tabs through a saved SSH session (jump host), with no tunnel to start by hand"
 area = "protocols"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "GitHub issue #521"
-notes = "Today an RDP session with an SSH session in front opens in the system client. Built-in SSH engine only; the stream goes straight to the tab, no local port."
+notes = "Done 2026-12-31: ssh_inside.rs decides who carries the stream (the SSH session's engine), remote_view/sign_in.rs shows the sign-in cards in the desktop's tab, the RDP helper (pipe version 19) gets counted bytes and no address, as the VNC helper does; certificate pins, NLA record and folder agreements are kept for the pair. No listener. Refused: an SSH session that asks who signs in, a gateway at the same time, a server redirection. Automatic tests only; not verified against real servers on any system."
 acceptance = '''
 1. An RDP session that names an SSH session opens in a tab through it; the identity strip shows both. [all]
 2. The SSH sign-in, one-time codes included, is asked on a card in that tab; no local port is opened. [all]

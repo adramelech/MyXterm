@@ -28,6 +28,7 @@ use std::sync::Arc;
 use std::task::{Context, Poll};
 use std::time::Duration;
 
+use myxterm_helper::wire::Ring;
 use myxterm_rfb::clipboard;
 use myxterm_rfb::messages;
 use myxterm_rfb::update::{self, Canvas, Decoder, Limits};
@@ -84,7 +85,7 @@ fn main() {
     myxterm_helper::start("myxterm-vnc-engine");
     let (tx, rx) = mpsc::channel::<Command>(COMMAND_QUEUE);
     let gone = Arc::new(tokio::sync::Notify::new());
-    let ring = relay::Ring::new();
+    let ring = Ring::new(proto::WIRE);
     {
         let gone = gone.clone();
         let ring = ring.clone();
@@ -94,7 +95,7 @@ fn main() {
             Command::decode,
             |c| matches!(c, Command::Disconnect),
             // Wire frames go into the ring, never into the queue; a broken wire rule ends the helper.
-            move |c| match ring.route(c) {
+            move |c| match relay::route(&ring, c) {
                 Ok(Some(c)) => offer(c),
                 Ok(None) => myxterm_helper::Offer::Sent,
                 Err(_) => myxterm_helper::Offer::Closed,
@@ -188,7 +189,7 @@ fn engine(phase: FailPhase, code: u32) -> End {
     Fail::new(phase, FailKind::Engine, &[code]).into()
 }
 
-async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out, ring: Arc<relay::Ring>) {
+async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out, ring: Arc<Ring>) {
     match rx.recv().await {
         Some(Command::Hello) => {
             out.event(&Event::HelloAck { version: VERSION });
@@ -671,7 +672,7 @@ async fn connect(
     rx: &mut mpsc::Receiver<Command>,
     out: &mut Out,
     pace: &mut Pace,
-    ring: Arc<relay::Ring>,
+    ring: Arc<Ring>,
 ) -> Result<Connected, End> {
     let mut reported = Reported(None);
     reported.stage(Stage::Connecting, out);
@@ -691,7 +692,7 @@ async fn connect(
             .await?;
             Raw::Relay(relay::RelayIo {
                 ring,
-                sink: out.w.0.clone(),
+                sink: out.w.clone(),
             })
         }
     };

@@ -17,7 +17,7 @@ use std::io::{self, Read, Write};
 use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
-pub const VERSION: u16 = 18;
+pub const VERSION: u16 = 19;
 // Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
 pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
 pub use myxterm_remote_display::pipe::{
@@ -32,6 +32,19 @@ pub const MAX_CONSENT: usize = 96 << 10;
 /// Smallest desktop (MS-RDPEDISP allows 200 px; the connection sequence takes less, but a pane smaller than this is
 /// shown scaled).
 pub const MIN_SIZE: u16 = 200;
+
+/// The wire messages of a session whose bytes the app carries ([`ConnectRequest::relayed`]). Their events never become an
+/// [`Event`]: the app's reader hands them to the relay.
+pub const WIRE: myxterm_remote_display::relay::WireSpec = myxterm_remote_display::relay::WireSpec {
+    data_cmd: tag::WIRE,
+    ack_cmd: tag::WIRE_ACK,
+    end_cmd: tag::WIRE_END,
+    data_event: tag::WIRE_EVENT,
+    ack_event: tag::WIRE_ACK_EVENT,
+    max: 16 << 10,
+    window_in: 1 << 20,
+    window_out: 64 << 10,
+};
 
 /// The largest height asked for at connect ([`MAX_PIXELS`] at the largest width).
 const MAX_ASKED_HEIGHT: u16 = 4320;
@@ -417,7 +430,10 @@ pub struct GatewayRequest {
 
 #[derive(Clone)]
 pub struct ConnectRequest {
-    /// Where the TCP connection goes (the tunnel's loopback end when tunnelled; the gateway with one).
+    /// The app carries the bytes (PROTO-113): the helper never dials and never learns an address, so `address_host` is
+    /// empty and `address_port` 0. Never together with `gateway`.
+    pub relayed: bool,
+    /// Where the TCP connection goes (the gateway with one).
     pub address_host: String,
     pub address_port: u16,
     /// The session's host: the name the certificate is checked against and the pin is stored for (Q3.12).
@@ -448,6 +464,7 @@ pub struct ConnectRequest {
 impl std::fmt::Debug for ConnectRequest {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ConnectRequest")
+            .field("relayed", &self.relayed)
             .field("address", &(&self.address_host, self.address_port))
             .field("server_name", &self.server_name)
             .field("size", &(self.width, self.height, self.scale))
@@ -583,6 +600,14 @@ pub enum Command {
     Folder(crate::folders::Reply),
     /// Withdraw the shared folders for the rest of this connection.
     StopFolders,
+    /// [`ConnectRequest::relayed`]: 1 to [`WIRE`]`.max` server bytes.
+    Wire(Vec<u8>),
+    /// This many of the helper's bytes went on to the server.
+    WireAck {
+        bytes: u32,
+    },
+    /// The server's side ended.
+    WireEnd,
 }
 
 /// Helper → app.
@@ -783,6 +808,9 @@ pub mod tag {
     pub const FILE_CHUNK: u8 = 0x45;
     pub const FOLDER_REPLY: u8 = 0x46;
     pub const STOP_FOLDERS: u8 = 0x47;
+    pub const WIRE: u8 = 0x48;
+    pub const WIRE_ACK: u8 = 0x49;
+    pub const WIRE_END: u8 = 0x4A;
 
     pub const HELLO_ACK: u8 = 0x81;
     pub const STAGE: u8 = 0x82;
@@ -818,6 +846,8 @@ pub mod tag {
     pub const GATEWAY_CONSENT: u8 = 0xA3;
     pub const GATEWAY_LIMITS: u8 = 0xA4;
     pub const OLD_CIPHER: u8 = 0xA5;
+    pub const WIRE_EVENT: u8 = 0xA6;
+    pub const WIRE_ACK_EVENT: u8 = 0xA7;
 }
 
 /// RDP's own field codecs on top of the shared [`Writer`]: chunks, clipboard text, certificates.
@@ -945,7 +975,8 @@ impl Command {
             }
             Command::Connect(r) => {
                 let mut w = Writer::new(CONNECT);
-                w.str(&r.address_host)
+                w.bool(r.relayed)
+                    .str(&r.address_host)
                     .u16(r.address_port)
                     .str(&r.server_name)
                     .u16(r.width)
@@ -1090,6 +1121,17 @@ impl Command {
                 w.finish()
             }
             Command::StopFolders => Writer::new(STOP_FOLDERS).finish(),
+            Command::Wire(b) => {
+                let mut w = Writer::new(WIRE);
+                w.bytes(b);
+                w.finish()
+            }
+            Command::WireAck { bytes } => {
+                let mut w = Writer::new(WIRE_ACK);
+                w.u32(*bytes);
+                w.finish()
+            }
+            Command::WireEnd => Writer::new(WIRE_END).finish(),
             Command::ClipboardText { id, text } => {
                 let mut w = Writer::new(CLIPBOARD_TEXT);
                 w.u32(*id).bool(text.is_some());
@@ -1106,6 +1148,7 @@ impl Command {
         let c = match tag {
             tag::HELLO => Command::Hello { version: r.u16()? },
             tag::CONNECT => {
+                let relayed = r.bool()?;
                 let address_host = r.str()?;
                 let address_port = r.u16()?;
                 let server_name = r.str()?;
@@ -1146,6 +1189,7 @@ impl Command {
                     None
                 };
                 Command::Connect(Box::new(ConnectRequest {
+                    relayed,
                     address_host,
                     address_port,
                     server_name,
@@ -1281,6 +1325,14 @@ impl Command {
                 Command::Folder(crate::folders::Reply::read(&mut r, payload.len())?)
             }
             tag::STOP_FOLDERS => Command::StopFolders,
+            tag::WIRE => {
+                if payload.is_empty() || payload.len() > self::WIRE.max as usize {
+                    return Err(DecodeError("wire frame size"));
+                }
+                Command::Wire(r.take(payload.len())?.to_vec())
+            }
+            tag::WIRE_ACK => Command::WireAck { bytes: r.u32()? },
+            tag::WIRE_END => Command::WireEnd,
             tag::CLIPBOARD_TEXT => {
                 let id = r.u32()?;
                 let text = if r.bool()? {
@@ -1672,6 +1724,7 @@ mod tests {
     #[test]
     fn commands_round_trip() {
         let req = ConnectRequest {
+            relayed: false,
             address_host: "127.0.0.1".into(),
             address_port: 40000,
             server_name: "win.example.test".into(),
@@ -1751,6 +1804,10 @@ mod tests {
             },
             Command::WithdrawFiles,
             Command::StopFolders,
+            Command::Wire(vec![3, 0, 0, 19]),
+            Command::Wire(vec![1; WIRE.max as usize]),
+            Command::WireAck { bytes: 70_000 },
+            Command::WireEnd,
             Command::FileChunk {
                 stream: 1,
                 data: None,
@@ -1765,6 +1822,20 @@ mod tests {
             let (tag, payload) = frame(&bytes);
             let back = Command::decode(tag, &payload).unwrap();
             assert_eq!(format!("{c:?}"), format!("{back:?}"));
+        }
+    }
+
+    /// PROTO-113: a relayed session names no address on the pipe, and a wire frame is never empty or past its limit.
+    #[test]
+    fn a_relayed_request_and_its_bytes_travel_and_nothing_larger() {
+        let empty = Command::Wire(Vec::new()).encode();
+        assert!(Command::decode(empty[4], &empty[5..]).is_err());
+        let over = Command::Wire(vec![0; WIRE.max as usize + 1]).encode();
+        assert!(Command::decode(over[4], &over[5..]).is_err());
+        for t in [tag::WIRE_EVENT, tag::WIRE_ACK_EVENT] {
+            assert!(WIRE.is_event(t));
+            assert!(!crate::folders::Assembler::is_message(t));
+            assert!(Event::decode(t, &[1, 0, 0, 0]).is_err(), "never an event");
         }
     }
 
@@ -1813,6 +1884,7 @@ mod tests {
     fn the_sound_mode_travels_with_the_request() {
         let bytes = |sound| {
             let req = ConnectRequest {
+                relayed: false,
                 address_host: "h".into(),
                 address_port: 1,
                 server_name: "h".into(),
@@ -1865,6 +1937,7 @@ mod tests {
                 ..gateway.clone()
             };
             let req = ConnectRequest {
+                relayed: false,
                 address_host: "gw.example.test".into(),
                 address_port: 443,
                 server_name: "pc.example.test".into(),
@@ -1962,6 +2035,7 @@ mod tests {
     #[test]
     fn connect_debug_never_shows_the_password() {
         let req = ConnectRequest {
+            relayed: false,
             address_host: "h".into(),
             address_port: 1,
             server_name: "h".into(),

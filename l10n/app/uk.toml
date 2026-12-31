@@ -626,6 +626,11 @@ src = "it takes data"
 tgt = "приймає дані"
 draft = "machine"
 
+[msg.04b6ac0cd2336fed]
+src = "This computer's ssh is too old for MyXterm's settings."
+tgt = "ssh на цьому комп’ютері застарий для налаштувань MyXterm."
+draft = "machine"
+
 [msg.04bee9e92d34bddd]
 src = "This computer waits for the approval of your tailnet's administrator."
 tgt = "Цей комп’ютер чекає на схвалення адміністратора вашої мережі Tailscale."
@@ -936,6 +941,11 @@ src = "Type the access key ID first."
 tgt = "Спочатку введіть ID ключа доступу."
 draft = "machine"
 
+[msg.06f9fb4484b3ed11]
+src = "The SSH server “{via}” ({ssh}) can't be reached."
+tgt = "SSH-сервер «{via}» ({ssh}) недоступний."
+draft = "machine"
+
 [msg.06ff3f3983c691ca]
 src = "open on every address ({v})"
 tgt = "відкритий на всіх адресах ({v})"
@@ -1199,6 +1209,11 @@ draft = "machine"
 ctx = "short strip hint"
 src = "{chord} releases"
 tgt = "{chord} — відпустити"
+draft = "machine"
+
+[msg.08d15e992298eb9d]
+src = "“{via}” is not an SSH session. Edit the session."
+tgt = "«{via}» — не SSH-сеанс. Змініть сеанс."
 draft = "machine"
 
 [msg.08dd3a1f428d60ad]
@@ -2189,6 +2204,11 @@ src = "Tint colour"
 tgt = "Колір відтінку"
 draft = "machine"
 
+[msg.119ebff581c5b190]
+src = "The SSH server “{via}” stopped answering. The remote desktop was disconnected."
+tgt = "SSH-сервер «{via}» перестав відповідати. Віддалений робочий стіл відключено."
+draft = "machine"
+
 [msg.11b3205a076de220]
 src = "A new team in {folder}."
 tgt = "Нова команда в {folder}."
@@ -2365,6 +2385,11 @@ draft = "machine"
 [msg.131782a99c71d66e]
 src = "Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once."
 tgt = "Поруч із деякими з цих файлів лежать ще два з тією самою назвою: із закінченням .bak (версія до останньої зміни) та із закінченням .lock (порожній, щоб два вікна не писали одночасно)."
+draft = "machine"
+
+[msg.131c5c80692363a5]
+src = "The tab signs in to that SSH session by itself, with its password, key or one-time code, and opens no port on this computer. The system app uses a local forward instead, with keys or the agent only."
+tgt = "Вкладка сама входить у цей SSH-сеанс, з його паролем, ключем або одноразовим кодом, і не відкриває портів на цьому комп’ютері. Системна програма використовує локальне переспрямування, лише з ключами або агентом."
 draft = "machine"
 
 [msg.1323fff674d65316]
@@ -3075,6 +3100,11 @@ draft = "machine"
 [msg.1884f97c65886a0a]
 src = "Only received output is logged, never what you type, so passwords never reach a log. Writes are flushed continuously. Applies to the next connection."
 tgt = "Журналюється лише отриманий вивід, ніколи не те, що ви вводите, тож паролі не потрапляють до журналу. Запис на диск виконується безперервно. Застосовується до наступного підключення."
+draft = "machine"
+
+[msg.18894f0fb9af5542]
+src = "The SSH server “{via}” ({ssh}) could not be found."
+tgt = "SSH-сервер «{via}» ({ssh}) не знайдено."
 draft = "machine"
 
 [msg.189409d53a11d0c1]
@@ -6639,6 +6669,11 @@ src = "There are lists of people in the folder that don't follow from each other
 tgt = "У теці є списки людей, що не продовжують один одного: {files}. З них нічого не береться; хибний видаляє власник."
 draft = "machine"
 
+[msg.33ec40d77a1c8f07]
+src = "The system's OpenSSH client isn't installed."
+tgt = "Системний клієнт OpenSSH не встановлено."
+draft = "machine"
+
 [msg.33ee5ea16ba1d7b0]
 src = "Use folder"
 tgt = "Використати папку"
@@ -7769,11 +7804,6 @@ src = "Skipped: {list} and {more} more."
 tgt = "Пропущено: {list} і ще {more}."
 draft = "machine"
 
-[msg.3da2f3997d3adeef]
-src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't support yet: opened in the system client instead."
-tgt = "«{name}» працює через тунель SSH, який RDP у вкладці поки не підтримує: відкрито в системному клієнті."
-draft = "machine"
-
 [msg.3db0bb466b618418]
 src = "No address, link, hash or path on the screen"
 tgt = "На екрані немає адрес, посилань, хешів і шляхів"
@@ -8372,6 +8402,11 @@ draft = "machine"
 [msg.41afea973f90d948]
 src = "{what} pane(s) excluded · include…"
 tgt = "Виключено панелей: {what} · включити…"
+draft = "machine"
+
+[msg.41bfc094d2a8df14]
+src = "The SSH connection through “{via}” could not be made. The details say why."
+tgt = "SSH-підключення через «{via}» не вдалося. Причину вказано в подробицях."
 draft = "machine"
 
 [msg.41ca9a73b753ab25]
@@ -9670,6 +9705,11 @@ src = "Connect to {address}?"
 tgt = "Підключитися до {address}?"
 draft = "machine"
 
+[msg.4b29a0586ad191ff]
+src = "The SSH server “{via}” ({ssh}) did not answer."
+tgt = "SSH-сервер «{via}» ({ssh}) не відповів."
+draft = "machine"
+
 [msg.4b2dcf1c55f8b690]
 src = "it connects through a proxy command"
 tgt = "він підключається через команду проксі"
@@ -9878,6 +9918,11 @@ draft = "machine"
 ctx = "sync"
 src = "Connect"
 tgt = "Підключитися"
+draft = "machine"
+
+[msg.4c76f1e4db381cdf]
+src = "“{via}” ({ssh}) presented a different host key than the one saved. This can mean an attack. MyXterm stopped; nothing was sent to the remote computer. Check with the server's owner first."
+tgt = "«{via}» ({ssh}) показав інший ключ хоста, не той, що збережено. Це може бути атака. MyXterm зупинився; віддаленому комп’ютеру нічого не надіслано. Спершу уточніть у власника сервера."
 draft = "machine"
 
 [msg.4c844342c6a7c4bb]
@@ -10958,6 +11003,11 @@ tgt_few = "{n} елементи — забагато, щоб завантажи�
 tgt_many = "{n} елементів — забагато, щоб завантажити одразу при {busy} передачах, що вже в черзі (не більше {max}); нічого не запущено. Виділіть їхню теку: тека — це одна передача."
 draft = "machine"
 
+[msg.54fdfa02f4589ed6]
+src = "The SSH server “{via}” ({ssh}) refused the connection."
+tgt = "SSH-сервер «{via}» ({ssh}) відхилив підключення."
+draft = "machine"
+
 [msg.55109577ce3414fb]
 src = "The path of the file"
 tgt = "Шлях до файлу"
@@ -11650,6 +11700,11 @@ tgt_few = "{n} сеанси тут мають той самий тип, хост
 tgt_many = "{n} сеансів тут мають той самий тип, хост, порт і користувача, що й сеанс у папці, але іншу назву чи папку."
 draft = "machine"
 
+[msg.59be8116f1ec6094]
+src = "MyXterm hasn't signed in to this computer through this SSH session yet, so the saved password isn't used unless you tick it."
+tgt = "MyXterm ще не входив на цей комп’ютер через цей SSH-сеанс, тому збережений пароль використовується, лише якщо ви його позначите."
+draft = "machine"
+
 [msg.59d47c3a6ef3bca6]
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
 tgt = "«{credential}» запитує підтвердження перед кожним використанням. Надіслати як {user} на проксі {proxy}?"
@@ -11966,6 +12021,11 @@ draft = "machine"
 [msg.5c63a1dcf47edb58]
 src = "▸ What the CLI printed"
 tgt = "▸ Вивід CLI"
+draft = "machine"
+
+[msg.5c63f9ca592ee0fd]
+src = "“{via}” accepted none of your SSH keys. The system's ssh asks for no password here: set the engine of that SSH session to Built-in to sign in with one."
+tgt = "«{via}» не прийняв жодного з ваших SSH-ключів. Системний ssh тут не питає пароль: щоб увійти з паролем, виберіть для цього SSH-сеансу вбудований рушій."
 draft = "machine"
 
 [msg.5c6ab4160880ffd7]
@@ -14039,6 +14099,11 @@ src = "The session editor has unsaved changes: save or close it before restartin
 tgt = "У редакторі сеансів є незбережені зміни: збережіть або закрийте його перед перезапуском."
 draft = "machine"
 
+[msg.6dc8cf2b1beb2e5a]
+src = "The SSH session on the way no longer exists. Edit the session."
+tgt = "SSH-сеансу, через який іде підключення, більше немає. Змініть сеанс."
+draft = "machine"
+
 [msg.6dd756692a99f06d]
 src_one = "{n} signing in"
 src_other = "{n} signing in"
@@ -14521,6 +14586,11 @@ src = "Close"
 tgt = "Закрити"
 draft = "machine"
 
+[msg.7197cf89c1ff2126]
+src = "For 30 s nothing arrived from {target} through “{via}”. The SSH server may be unable to reach that address, or a firewall drops the connection."
+tgt = "За 30 с від {target} через «{via}» нічого не надійшло. Можливо, SSH-серверу ця адреса недоступна або з’єднання відкидає міжмережевий екран."
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "Надіслати знову"
@@ -14921,6 +14991,11 @@ draft = "machine"
 [msg.74c1a1ada9997e3d]
 src = "No saved credentials yet"
 tgt = "Збережених облікових даних поки немає"
+draft = "machine"
+
+[msg.74c1c70829254ca7]
+src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab transfers no files. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "Вбудований (типово): сеанси VNC відкриваються у вкладці MyXterm зі смугою ідентифікації та входом у панелі; інший застосунок не потрібен. Файлів вкладка не передає. Системний застосунок: вони відкриваються в застосунку VNC цього комп’ютера (Screen Sharing, TigerVNC, Remmina). Якщо рушій VNC MyXterm не встановлено, відкривається системний застосунок. Власний вибір «Відкрити в» для сеансу має пріоритет. Через збережений SSH-сеанс вкладка входить туди сама."
 draft = "machine"
 
 [msg.74c7900a9cc057aa]
@@ -16547,11 +16622,6 @@ draft = "machine"
 ctx = "identity strip"
 src = "connecting"
 tgt = "підключення"
-draft = "machine"
-
-[msg.813bde881944fc13]
-src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet."
-tgt = "Вбудований: сеанси RDP відкриваються у вкладці MyXterm зі смугою ідентифікації та входом у панелі; інший застосунок не потрібен. Системний застосунок: вони відкриваються в застосунку RDP цього комп’ютера (Windows App, Remote Desktop Connection, Remmina, FreeRDP). Якщо вибраний недоступний, відкривається інший, і примітка про це повідомляє. Власний вибір «Відкрити в» для сеансу має пріоритет. Сеанс, що використовує тунель SSH, завжди відкривається в системному застосунку. У вбудованому клієнті поки немає дисків і звуку."
 draft = "machine"
 
 [msg.814074114713a73a]
@@ -20353,6 +20423,16 @@ src = "Delete"
 tgt = "Видалити"
 draft = "machine"
 
+[msg.a008454824f79bbc]
+src = "uses a jump host: needs the built-in SSH engine"
+tgt = "використовує проміжний хост: потрібен вбудований рушій SSH"
+draft = "machine"
+
+[msg.a009cf0db7dfecf8]
+src = "“{via}” did not accept the sign-in."
+tgt = "«{via}» не прийняв вхід."
+draft = "machine"
+
 [msg.a00eb46f93e392fd]
 ctx = "changed certificate card"
 src = "Replace certificate"
@@ -20872,11 +20952,6 @@ draft = "machine"
 [msg.a43618e3d1ed306d]
 src = "AI agents are not available while MyXterm runs as administrator."
 tgt = "ШІ-агенти недоступні, доки MyXterm запущено від імені адміністратора."
-draft = "machine"
-
-[msg.a43ea9a00360d96f]
-src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through an SSH tunnel the tab runs this computer’s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel’s SSH session must have been opened once so its host key is saved."
-tgt = "Вбудований (типово): сеанси VNC відкриваються у вкладці MyXterm зі смугою ідентифікації та входом у панелі; інший застосунок не потрібен. У вкладці поки немає буфера обміну чи передавання файлів. Системний застосунок: вони відкриваються в застосунку VNC цього комп’ютера (Screen Sharing, TigerVNC, Remmina). Якщо рушій VNC MyXterm не встановлено, відкривається системний застосунок. Власний вибір «Відкрити в» для сеансу має пріоритет. Через тунель SSH вкладка запускає клієнт OpenSSH цього комп’ютера з вашими ключами SSH або агентом (без запиту пароля); сеанс SSH тунелю потрібно один раз відкрити, щоб ключ хоста було збережено."
 draft = "machine"
 
 [msg.a43f2f380172dd07]
@@ -21424,6 +21499,11 @@ src = "The drop-down terminal is off: Settings, Terminal turns it on"
 tgt = "Випадний термінал вимкнено: увімкніть його в «Налаштування», «Термінал»"
 draft = "machine"
 
+[msg.a7cdff1763418433]
+src = "The host key of “{via}” ({ssh}) isn't saved yet. Open that SSH session once, check the fingerprint, then connect here again. Nothing was sent to the remote computer."
+tgt = "Ключ хоста «{via}» ({ssh}) ще не збережено. Відкрийте цей SSH-сеанс один раз, перевірте відбиток і підключіться тут знову. Віддаленому комп’ютеру нічого не надіслано."
+draft = "machine"
+
 [msg.a7f4238dbed6f08a]
 src = "The server's certificate changed: nothing was sent. Refresh the list."
 tgt = "Сертифікат сервера змінився: нічого не надіслано. Оновіть список."
@@ -21774,6 +21854,11 @@ src = "Turkish"
 tgt = "Турецьке"
 draft = "machine"
 
+[msg.aae875776dee743e]
+src = "Opening the SSH connection through “{via}”…"
+tgt = "Відкривається SSH-підключення через «{via}»…"
+draft = "machine"
+
 [msg.ab253f4d753e4961]
 src = "Pause after each line (ms)"
 tgt = "Пауза після рядка (мс)"
@@ -22055,11 +22140,6 @@ draft = "machine"
 [msg.ad53de9be68635d3]
 src = "Copy path"
 tgt = "Копіювати шлях"
-draft = "machine"
-
-[msg.ad5ebd2d02a20d27]
-src = "uses a jump host: not in the VNC tab on Windows yet"
-tgt = "використовує jump-хост: у вкладці VNC у Windows поки не підтримується"
 draft = "machine"
 
 [msg.ad6191bfb4081726]
@@ -26610,11 +26690,6 @@ src = "Off"
 tgt = "Вимк."
 draft = "machine"
 
-[msg.cf0fb7465b599c1b]
-src = "uses a jump host: not in the VNC tab of a portable install yet"
-tgt = "використовує jump-хост: у вкладці VNC портативного встановлення поки не підтримується"
-draft = "machine"
-
 [msg.cf23895f2f852a4a]
 src = "No access to {name}"
 tgt = "Немає доступу до {name}"
@@ -26810,6 +26885,11 @@ draft = "machine"
 [msg.d0794b5552432256]
 src = "Download to the folder from Settings again"
 tgt = "Знову завантажувати в теку з налаштувань"
+draft = "machine"
+
+[msg.d07d41501b5a4e96]
+src = "The SSH server “{via}” closed the connection. The remote desktop was disconnected."
+tgt = "SSH-сервер «{via}» закрив з’єднання. Віддалений робочий стіл відключено."
 draft = "machine"
 
 [msg.d08078c87100204d]
@@ -27870,6 +27950,11 @@ draft = "machine"
 ctx = "agent log"
 src = "Waiting for you"
 tgt = "Чекає на ваше рішення"
+draft = "machine"
+
+[msg.d7fde5451e7009e0]
+src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "Вбудований: сеанси RDP відкриваються у вкладці MyXterm зі смугою ідентифікації та входом у панелі; інший застосунок не потрібен. Системний застосунок: вони відкриваються в застосунку RDP цього комп’ютера (Windows App, Remote Desktop Connection, Remmina, FreeRDP). Якщо вибраний недоступний, відкривається інший, і примітка про це повідомляє. Власний вибір «Відкрити в» для сеансу має пріоритет. Через збережений SSH-сеанс вкладка входить туди сама."
 draft = "machine"
 
 [msg.d818284ae763f960]
@@ -29014,6 +29099,11 @@ src = "PROD {host}: press Send again to write these files on this host."
 tgt = "PROD {host}: натисніть «Надіслати» ще раз, щоб записати ці файли на цей хост."
 draft = "machine"
 
+[msg.e1272064a10093fa]
+src = "The SSH connection through “{via}” worked, but the connection on to {target} ended before anything arrived. Check the address and the port, that the remote desktop is running there, and that the SSH server allows forwarding (AllowTcpForwarding, PermitOpen). The name is looked up on the SSH server."
+tgt = "SSH-підключення через «{via}» встановлено, але з’єднання далі до {target} закрилося, перш ніж щось надійшло. Перевірте адресу й порт, чи працює там віддалений робочий стіл і чи дозволяє SSH-сервер переспрямування (AllowTcpForwarding, PermitOpen). Ім’я шукається на SSH-сервері."
+draft = "machine"
+
 [msg.e129edd3378191c2]
 src = "Environment labels couldn't be read ({e}); environments.toml was left untouched. Until it is fixed, every session with a custom label is treated as PROD."
 tgt = "Не вдалося прочитати мітки середовищ ({e}); environments.toml залишено без змін. Доки це не виправлено, кожен сеанс з власною міткою вважається PROD."
@@ -30059,6 +30149,11 @@ src = "download, date, time, modified, mtime, timestamp, server"
 tgt = "завантажити, завантаження, дата, час, змінено, мітка часу, сервер, mtime"
 draft = "machine"
 
+[msg.e8819ee37e7240ff]
+src = "Waiting for your SSH sign-in"
+tgt = "Очікується ваш вхід по SSH"
+draft = "machine"
+
 [msg.e88c623276e72c24]
 src = "The line was cut or changed on its way. Copy all of it."
 tgt = "Рядок дорогою обрізався або змінився. Скопіюйте його повністю."
@@ -30067,6 +30162,11 @@ draft = "machine"
 [msg.e88fb46f66ccb824]
 src = "Show fewer notes"
 tgt = "Показати менше приміток"
+draft = "machine"
+
+[msg.e89337db2d60a944]
+src = "The SSH connection through “{via}” was lost. The remote desktop was disconnected."
+tgt = "SSH-з’єднання через «{via}» втрачено. Віддалений робочий стіл відключено."
 draft = "machine"
 
 [msg.e894b5d2784b4c81]
@@ -30372,6 +30472,11 @@ draft = "machine"
 [msg.eaa3b1541d010cfd]
 src = "Stopping “{name}”…"
 tgt = "Зупинка «{name}»…"
+draft = "machine"
+
+[msg.eaa7c60917522c9f]
+src = "“{via}” goes through a proxy or a jump host, which the system's ssh can't do here. Set the engine of that SSH session to Built-in."
+tgt = "«{via}» іде через проксі або проміжний хост, чого системний ssh тут не вміє. Виберіть для цього SSH-сеансу вбудований рушій."
 draft = "machine"
 
 [msg.eaafc4f94cde5382]
@@ -31661,6 +31766,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "new host key"
 tgt = "новий ключ хоста"
+draft = "machine"
+
+[msg.f44dd2eecaa2039a]
+src = "“{via}” asks who signs in on every connect, so a remote desktop can't go through it. Edit the session."
+tgt = "«{via}» під час кожного підключення питає, хто входить, тому віддалений робочий стіл не може йти через нього. Змініть сеанс."
 draft = "machine"
 
 [msg.f450cc5297bf2859]

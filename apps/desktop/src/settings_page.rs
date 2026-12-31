@@ -1222,7 +1222,7 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("RDP client").into()),
         help: Msg(|| {
-            tr!("Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own \u{201c}Open in\u{201d} choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet.").into()
+            tr!("Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own \u{201c}Open in\u{201d} choice wins. Through a saved SSH session the tab signs in there by itself.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1237,7 +1237,7 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("VNC client").into()),
         help: Msg(|| {
-            tr!("Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm\u{2019}s VNC engine isn\u{2019}t installed, the system app opens. A session\u{2019}s own \u{201c}Open in\u{201d} choice wins. Through an SSH tunnel the tab runs this computer\u{2019}s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel\u{2019}s SSH session must have been opened once so its host key is saved.").into()
+            tr!("Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab transfers no files. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm\u{2019}s VNC engine isn\u{2019}t installed, the system app opens. A session\u{2019}s own \u{201c}Open in\u{201d} choice wins. Through a saved SSH session the tab signs in there by itself.").into()
         }),
         synonyms: Syns(|| {
             tr!(

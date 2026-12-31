@@ -522,6 +522,7 @@ pub(crate) fn connector_with(
 
 fn request(sound: SoundMode) -> myxterm_rdp::proto::ConnectRequest {
     myxterm_rdp::proto::ConnectRequest {
+        relayed: false,
         address_host: "127.0.0.1".into(),
         address_port: 1,
         server_name: "h".into(),

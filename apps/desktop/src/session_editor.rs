@@ -63,8 +63,10 @@ pub struct TunnelHost {
     /// It goes through a jump host: the VNC tab refuses it on Windows and in a portable install (review
     /// VNC-TUNNEL-R2 S4).
     pub jump: bool,
-    /// It is PROD: a VNC tab through it is PROD too (review VNC-TUNNEL-R1 M8).
+    /// It is PROD: a tab through it is PROD too (review VNC-TUNNEL-R1 M8).
     pub prod: bool,
+    /// It was set to the system's ssh, which goes through no proxy, and not always through a jump host.
+    pub system: bool,
 }
 
 /// A VNC identity as the record and the pin key it (review VNC-TUNNEL-R1 B2): the tunnel's SSH `host:port` (`None`
@@ -3319,37 +3321,21 @@ impl SessionEditor {
         self.kind == Kind::Vnc && self.vnc_tab_possible && self.embed != Some(false)
     }
 
-    /// A tunnel in the VNC tab or of a Telnet session: what the via picker says about a session (review VNC-TUNNEL-R1 §6, VNC-TUNNEL-R2
+    /// A tunnel in an RDP or VNC tab or of a Telnet session: what the via picker says about a session (review VNC-TUNNEL-R1 §6, VNC-TUNNEL-R2
     /// S4), or nothing.
     fn via_mark(&self, h: &TunnelHost) -> Option<&'static str> {
         if self.kind == Kind::Telnet && !h.proxied {
             return Self::telnet_jump_refused(h)
                 .then(|| tr!("uses a jump host: not possible here yet"));
         }
-        if !matches!(self.kind, Kind::Vnc | Kind::Telnet) {
+        let in_tab = self.desktop_in_tab();
+        if !in_tab && !matches!(self.kind, Kind::Vnc | Kind::Telnet) {
             return None;
         }
-        if h.proxied {
+        if h.proxied && (!in_tab || Self::by_system(h)) {
             Some(tr!("uses a proxy"))
-        } else if let Some(w) = self
-            .vnc_security_shown()
-            .then(|| {
-                myxterm_vnc::policy::jump_refused(
-                    cfg!(windows),
-                    myxterm_paths::is_portable(),
-                    h.jump,
-                )
-            })
-            .flatten()
-        {
-            Some(match w {
-                myxterm_vnc::policy::JumpRefused::Windows => {
-                    tr!("uses a jump host: not in the VNC tab on Windows yet")
-                }
-                myxterm_vnc::policy::JumpRefused::Portable => {
-                    tr!("uses a jump host: not in the VNC tab of a portable install yet")
-                }
-            })
+        } else if in_tab && Self::by_system(h) && Self::telnet_jump_refused(h) {
+            Some(tr!("uses a jump host: needs the built-in SSH engine"))
         } else if h.prod && !self.editor_prod() {
             // The tab and the system-app launcher both open it as PROD (review VNC-TUNNEL-R1 M8).
             Some(tr!(safety, "opens as PROD: its tunnel session is PROD"))
@@ -6590,6 +6576,7 @@ impl SessionEditor {
     /// Whether SSH session `h` can't carry this session: shown with the reason, never picked.
     fn via_refused(&self, h: &TunnelHost) -> bool {
         match self.kind {
+            Kind::Vnc | Kind::Rdp if self.desktop_in_tab() => h.proxied && Self::by_system(h),
             Kind::Vnc => h.proxied,
             Kind::Telnet => h.proxied || Self::telnet_jump_refused(h),
             Kind::Ssh
@@ -6601,6 +6588,16 @@ impl SessionEditor {
             | Kind::Ftp
             | Kind::S3 => false,
         }
+    }
+
+    /// An RDP or VNC session that may open in a MyXterm tab.
+    fn desktop_in_tab(&self) -> bool {
+        self.vnc_security_shown() || self.kind == Kind::Rdp && self.embed != Some(false)
+    }
+
+    /// Only the system's ssh carries a desktop through `h` (PROTO-113); else MyXterm's own engine can.
+    fn by_system(h: &TunnelHost) -> bool {
+        h.system && !crate::edition::STORE
     }
 
     /// Telnet through a session with a jump host of its own: the same limit as the VNC tab ([`crate::telnet_via`]).
@@ -6693,8 +6690,12 @@ impl SessionEditor {
             tr!("This session's tunnel host no longer exists. Pick another or Direct.")
         } else if self.tunnel_hosts.is_empty() {
             tr!("Save an SSH session first to tunnel through it.")
-        } else if self.vnc_security_shown() || self.kind == Kind::Telnet {
-            // The VNC tab and a Telnet session run `ssh -W` themselves (review VNC-TUNNEL-R1 §6.4).
+        } else if self.desktop_in_tab() {
+            tr!(
+                "The tab signs in to that SSH session by itself, with its password, key or one-time code, and opens no port on this computer. The system app uses a local forward instead, with keys or the agent only."
+            )
+        } else if self.kind == Kind::Telnet {
+            // A Telnet session runs `ssh -W` itself (review VNC-TUNNEL-R1 §6.4).
             tr!(
                 "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
             )
@@ -10720,6 +10721,7 @@ mod env_custom_ui_tests {
             proxied: false,
             jump: false,
             prod: false,
+            system: false,
         }
     }
 
@@ -10770,8 +10772,8 @@ mod env_custom_ui_tests {
     }
 
     /// Review VNC-TUNNEL-R1 §6 and M8/M9: through a tunnel in the VNC tab the security group shows, the note under
-    /// the host says which part is not encrypted, and the picker marks a session with a proxy (never picked) or a
-    /// PROD one.
+    /// the host says which part is not encrypted, and the picker marks a session with a proxy that the system's ssh would
+    /// have to carry (never picked) or a PROD one.
     #[gpui::test]
     fn a_tunnel_in_the_vnc_tab_shows_security_and_says_what_is_encrypted(cx: &mut TestAppContext) {
         let (ed, cx) = vnc_editor(cx, None);
@@ -10807,7 +10809,15 @@ mod env_custom_ui_tests {
         );
         ed.read_with(cx, |e, _| {
             assert_eq!(e.via_mark(&plain), None);
-            assert_eq!(e.via_mark(&proxied), Some("uses a proxy"));
+            // PROTO-113: MyXterm's own engine goes through a proxy, the system's ssh doesn't.
+            assert_eq!(e.via_mark(&proxied), None);
+            assert!(!e.via_refused(&proxied));
+            if !crate::edition::STORE {
+                let mut proxied = proxied.clone();
+                proxied.system = true;
+                assert_eq!(e.via_mark(&proxied), Some("uses a proxy"));
+                assert!(e.via_refused(&proxied));
+            }
             assert_eq!(
                 e.via_mark(&prod),
                 Some("opens as PROD: its tunnel session is PROD")

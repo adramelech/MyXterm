@@ -601,6 +601,11 @@ kind = "plain"
 src = "it takes data"
 files = ["apps/desktop/src/port_lines.rs"]
 
+[msg.04b6ac0cd2336fed]
+kind = "plain"
+src = "This computer's ssh is too old for MyXterm's settings."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.04bee9e92d34bddd]
 kind = "plain"
 src = "This computer waits for the approval of your tailnet's administrator."
@@ -899,6 +904,11 @@ kind = "plain"
 src = "Type the access key ID first."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.06f9fb4484b3ed11]
+kind = "plain"
+src = "The SSH server “{via}” ({ssh}) can't be reached."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.06ff3f3983c691ca]
 kind = "plain"
 src = "open on every address ({v})"
@@ -1161,6 +1171,11 @@ kind = "plain"
 ctx = "short strip hint"
 src = "{chord} releases"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.08d15e992298eb9d]
+kind = "plain"
+src = "“{via}” is not an SSH session. Edit the session."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.08dd3a1f428d60ad]
 kind = "plain"
@@ -2122,6 +2137,11 @@ kind = "plain"
 src = "Tint colour"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.119ebff581c5b190]
+kind = "plain"
+src = "The SSH server “{via}” stopped answering. The remote desktop was disconnected."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.11b3205a076de220]
 kind = "plain"
 src = "A new team in {folder}."
@@ -2291,6 +2311,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once."
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.131c5c80692363a5]
+kind = "plain"
+src = "The tab signs in to that SSH session by itself, with its password, key or one-time code, and opens no port on this computer. The system app uses a local forward instead, with keys or the agent only."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.1323fff674d65316]
 kind = "plain"
@@ -2991,6 +3016,11 @@ files = ["apps/desktop/src/tmux_tabs.rs"]
 kind = "plain"
 src = "Only received output is logged, never what you type, so passwords never reach a log. Writes are flushed continuously. Applies to the next connection."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.18894f0fb9af5542]
+kind = "plain"
+src = "The SSH server “{via}” ({ssh}) could not be found."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.189409d53a11d0c1]
 kind = "plain"
@@ -6491,6 +6521,11 @@ kind = "safety"
 src = "There are lists of people in the folder that don't follow from each other: {files}. Nothing is taken from them; an owner deletes the wrong one."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.33ec40d77a1c8f07]
+kind = "plain"
+src = "The system's OpenSSH client isn't installed."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.33ee5ea16ba1d7b0]
 kind = "plain"
 src = "Use folder"
@@ -7601,11 +7636,6 @@ kind = "plain"
 src = "Skipped: {list} and {more} more."
 files = ["apps/desktop/src/rdp_view.rs"]
 
-[msg.3da2f3997d3adeef]
-kind = "plain"
-src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't support yet: opened in the system client instead."
-files = ["apps/desktop/src/rdp_view.rs"]
-
 [msg.3db0bb466b618418]
 kind = "plain"
 src = "No address, link, hash or path on the screen"
@@ -8189,6 +8219,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "safety"
 src = "{what} pane(s) excluded · include…"
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.41bfc094d2a8df14]
+kind = "plain"
+src = "The SSH connection through “{via}” could not be made. The details say why."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.41ca9a73b753ab25]
 kind = "safety"
@@ -9462,6 +9497,11 @@ kind = "plain"
 src = "Connect to {address}?"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.4b29a0586ad191ff]
+kind = "plain"
+src = "The SSH server “{via}” ({ssh}) did not answer."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.4b2dcf1c55f8b690]
 kind = "plain"
 src = "it connects through a proxy command"
@@ -9669,6 +9709,11 @@ kind = "button"
 ctx = "sync"
 src = "Connect"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.4c76f1e4db381cdf]
+kind = "safety"
+src = "“{via}” ({ssh}) presented a different host key than the one saved. This can mean an attack. MyXterm stopped; nothing was sent to the remote computer. Check with the server's owner first."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.4c844342c6a7c4bb]
 kind = "plain"
@@ -10732,6 +10777,11 @@ src_one = "{n} item is too many to download at once next to the {busy} transfers
 src_other = "{n} items are too many to download at once next to the {busy} transfers already queued (at most {max}); nothing was started. Select their folder instead: a folder is one transfer."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.54fdfa02f4589ed6]
+kind = "plain"
+src = "The SSH server “{via}” ({ssh}) refused the connection."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.55109577ce3414fb]
 kind = "plain"
 src = "The path of the file"
@@ -11410,6 +11460,11 @@ src_one = "{n} session here has the same type, host, port and user as one in the
 src_other = "{n} sessions here have the same type, host, port and user as one in the folder, but another name or folder."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.59be8116f1ec6094]
+kind = "safety"
+src = "MyXterm hasn't signed in to this computer through this SSH session yet, so the saved password isn't used unless you tick it."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.59d47c3a6ef3bca6]
 kind = "safety"
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
@@ -11719,6 +11774,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/shells.rs"]
 kind = "plain"
 src = "▸ What the CLI printed"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.5c63f9ca592ee0fd]
+kind = "plain"
+src = "“{via}” accepted none of your SSH keys. The system's ssh asks for no password here: set the engine of that SSH session to Built-in to sign in with one."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.5c6ab4160880ffd7]
 kind = "plain"
@@ -13749,6 +13809,11 @@ kind = "safety"
 src = "The session editor has unsaved changes: save or close it before restarting."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.6dc8cf2b1beb2e5a]
+kind = "plain"
+src = "The SSH session on the way no longer exists. Edit the session."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.6dd756692a99f06d]
 kind = "safety"
 src_one = "{n} signing in"
@@ -14216,6 +14281,11 @@ ctx = "notifications"
 src = "Close"
 files = ["apps/desktop/src/list_sheet.rs", "apps/desktop/src/notices.rs", "apps/desktop/src/virt_view.rs"]
 
+[msg.7197cf89c1ff2126]
+kind = "plain"
+src = "For 30 s nothing arrived from {target} through “{via}”. The SSH server may be unable to reach that address, or a firewall drops the connection."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.71a7c4b7af3ba7ef]
 kind = "plain"
 src = "Send again"
@@ -14611,6 +14681,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "No saved credentials yet"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.74c1c70829254ca7]
+kind = "plain"
+src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab transfers no files. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.74c7900a9cc057aa]
 kind = "plain"
@@ -16212,11 +16287,6 @@ kind = "safety"
 ctx = "identity strip"
 src = "connecting"
 files = ["apps/desktop/src/strip_trust.rs"]
-
-[msg.813bde881944fc13]
-kind = "plain"
-src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet."
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.814074114713a73a]
 kind = "plain"
@@ -19961,6 +20031,16 @@ ctx = "delete sheet"
 src = "Delete"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.a008454824f79bbc]
+kind = "plain"
+src = "uses a jump host: needs the built-in SSH engine"
+files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a009cf0db7dfecf8]
+kind = "plain"
+src = "“{via}” did not accept the sign-in."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.a00eb46f93e392fd]
 kind = "button"
 ctx = "changed certificate card"
@@ -20477,11 +20557,6 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "AI agents are not available while MyXterm runs as administrator."
 files = ["apps/desktop/src/agents_ui.rs"]
-
-[msg.a43ea9a00360d96f]
-kind = "plain"
-src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through an SSH tunnel the tab runs this computer’s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel’s SSH session must have been opened once so its host key is saved."
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a43f2f380172dd07]
 kind = "plain"
@@ -21012,6 +21087,11 @@ kind = "plain"
 src = "The drop-down terminal is off: Settings, Terminal turns it on"
 files = ["apps/desktop/src/drop_terminal.rs"]
 
+[msg.a7cdff1763418433]
+kind = "safety"
+src = "The host key of “{via}” ({ssh}) isn't saved yet. Open that SSH session once, check the fingerprint, then connect here again. Nothing was sent to the remote computer."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.a7f4238dbed6f08a]
 kind = "plain"
 src = "The server's certificate changed: nothing was sent. Refresh the list."
@@ -21354,6 +21434,11 @@ ctx = "text encoding"
 src = "Turkish"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.aae875776dee743e]
+kind = "plain"
+src = "Opening the SSH connection through “{via}”…"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.ab253f4d753e4961]
 kind = "plain"
 src = "Pause after each line (ms)"
@@ -21624,11 +21709,6 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "plain"
 src = "Copy path"
 files = ["apps/desktop/src/paste_upload.rs"]
-
-[msg.ad5ebd2d02a20d27]
-kind = "plain"
-src = "uses a jump host: not in the VNC tab on Windows yet"
-files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.ad6191bfb4081726]
 kind = "plain"
@@ -22087,7 +22167,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.b061c20c30615b4c]
 kind = "plain"
 src = '"{name}": {why}; signing in without it.'
-files = ["apps/desktop/src/tunnels_view.rs", "apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/remote_view/sign_in.rs", "apps/desktop/src/tunnels_view.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.b06580bc496ffa99]
 kind = "safety"
@@ -24427,7 +24507,7 @@ files = ["apps/desktop/src/notices.rs"]
 [msg.c260da1636dbfb8d]
 kind = "plain"
 src = "Choose one way to the computer: a Remote Desktop Gateway or an SSH tunnel."
-files = ["apps/desktop/src/session_editor/gateway.rs"]
+files = ["apps/desktop/src/rdp_view/ssh.rs", "apps/desktop/src/session_editor/gateway.rs"]
 
 [msg.c26613d6e311f855]
 kind = "plain"
@@ -26089,11 +26169,6 @@ ctx = "vnc clipboard"
 src = "Off"
 files = ["apps/desktop/src/session_editor/vnc.rs"]
 
-[msg.cf0fb7465b599c1b]
-kind = "plain"
-src = "uses a jump host: not in the VNC tab of a portable install yet"
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.cf23895f2f852a4a]
 kind = "plain"
 src = "No access to {name}"
@@ -26290,6 +26365,11 @@ files = ["apps/desktop/src/nettools_scan.rs"]
 kind = "plain"
 src = "Download to the folder from Settings again"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.d07d41501b5a4e96]
+kind = "plain"
+src = "The SSH server “{via}” closed the connection. The remote desktop was disconnected."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.d08078c87100204d]
 kind = "button"
@@ -27328,6 +27408,11 @@ kind = "plain"
 ctx = "agent log"
 src = "Waiting for you"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.d7fde5451e7009e0]
+kind = "plain"
+src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.d818284ae763f960]
 kind = "plain"
@@ -28447,6 +28532,11 @@ kind = "safety"
 src = "PROD {host}: press Send again to write these files on this host."
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.e1272064a10093fa]
+kind = "plain"
+src = "The SSH connection through “{via}” worked, but the connection on to {target} ended before anything arrived. Check the address and the port, that the remote desktop is running there, and that the SSH server allows forwarding (AllowTcpForwarding, PermitOpen). The name is looked up on the SSH server."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
+
 [msg.e129edd3378191c2]
 kind = "safety"
 src = "Environment labels couldn't be read ({e}); environments.toml was left untouched. Until it is fixed, every session with a custom label is treated as PROD."
@@ -29473,6 +29563,11 @@ ctx = "setting search words"
 src = "download, date, time, modified, mtime, timestamp, server"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.e8819ee37e7240ff]
+kind = "plain"
+src = "Waiting for your SSH sign-in"
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.e88c623276e72c24]
 kind = "plain"
 src = "The line was cut or changed on its way. Copy all of it."
@@ -29482,6 +29577,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "Show fewer notes"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.e89337db2d60a944]
+kind = "plain"
+src = "The SSH connection through “{via}” was lost. The remote desktop was disconnected."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.e894b5d2784b4c81]
 kind = "plain"
@@ -29773,6 +29873,11 @@ files = ["apps/desktop/src/teams_run.rs"]
 kind = "plain"
 src = "Stopping “{name}”…"
 files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.eaa7c60917522c9f]
+kind = "plain"
+src = "“{via}” goes through a proxy or a jump host, which the system's ssh can't do here. Set the engine of that SSH session to Built-in."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.eaafc4f94cde5382]
 kind = "plain"
@@ -30679,7 +30784,7 @@ files = ["apps/desktop/src/tab_history.rs"]
 [msg.f18ec7e63bcdfa12]
 kind = "plain"
 src = "Couldn't start ssh: {e}"
-files = ["apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/rdp_view/ssh.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.f18f5f59aa705cc4]
 kind = "safety"
@@ -31045,6 +31150,11 @@ kind = "safety"
 ctx = "identity strip"
 src = "new host key"
 files = ["apps/desktop/src/strip_trust.rs"]
+
+[msg.f44dd2eecaa2039a]
+kind = "plain"
+src = "“{via}” asks who signs in on every connect, so a remote desktop can't go through it. Edit the session."
+files = ["apps/desktop/src/remote_view/sign_in.rs"]
 
 [msg.f450cc5297bf2859]
 kind = "plain"

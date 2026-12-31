@@ -455,6 +455,7 @@ fn request(
     legacy: bool,
 ) -> ConnectRequest {
     ConnectRequest {
+        relayed: false,
         address_host: host.to_string(),
         address_port: port,
         server_name: host.to_string(),

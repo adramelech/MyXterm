@@ -149,6 +149,7 @@ fn leg(port: u16) -> Leg {
 
 fn config() -> ironrdp_connector::Config {
     connector_config(&ConnectRequest {
+        relayed: false,
         address_host: "127.0.0.1".into(),
         address_port: 1,
         server_name: "server.example.test".into(),
@@ -204,9 +205,7 @@ fn an_old_cipher_is_used_and_told() {
         let h = handover_for(&target.der);
         let (port, server) = fake(target, mode);
         let kept = Arc::new(std::sync::Mutex::new(Vec::new()));
-        let mut out = Out {
-            w: BufWriter::new(Box::new(Kept(kept.clone()))),
-        };
+        let mut out = Out::new(Kept(kept.clone()));
         let _ = run_with(&mut out, port, &h);
         out.flush().unwrap();
         assert!(!server.join().unwrap().after_rdstls.is_empty());

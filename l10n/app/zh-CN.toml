@@ -610,6 +610,11 @@ src = "it takes data"
 tgt = "可接收数据"
 draft = "machine"
 
+[msg.04b6ac0cd2336fed]
+src = "This computer's ssh is too old for MyXterm's settings."
+tgt = "这台计算机的 ssh 版本过旧，不支持 MyXterm 的设置。"
+draft = "machine"
+
 [msg.04bee9e92d34bddd]
 src = "This computer waits for the approval of your tailnet's administrator."
 tgt = "此电脑正在等待您的 tailnet 管理员批准。"
@@ -908,6 +913,11 @@ src = "Type the access key ID first."
 tgt = "请先输入访问密钥 ID。"
 draft = "machine"
 
+[msg.06f9fb4484b3ed11]
+src = "The SSH server “{via}” ({ssh}) can't be reached."
+tgt = "无法访问 SSH 服务器“{via}”({ssh})。"
+draft = "machine"
+
 [msg.06ff3f3983c691ca]
 src = "open on every address ({v})"
 tgt = "在所有地址上开放（{v}）"
@@ -1169,6 +1179,11 @@ draft = "machine"
 ctx = "short strip hint"
 src = "{chord} releases"
 tgt = "{chord} 释放"
+draft = "machine"
+
+[msg.08d15e992298eb9d]
+src = "“{via}” is not an SSH session. Edit the session."
+tgt = "“{via}”不是 SSH 会话。请编辑会话。"
 draft = "machine"
 
 [msg.08dd3a1f428d60ad]
@@ -2131,6 +2146,11 @@ src = "Tint colour"
 tgt = "色调颜色"
 draft = "machine"
 
+[msg.119ebff581c5b190]
+src = "The SSH server “{via}” stopped answering. The remote desktop was disconnected."
+tgt = "SSH 服务器“{via}”停止响应。远程桌面已断开。"
+draft = "machine"
+
 [msg.11b3205a076de220]
 src = "A new team in {folder}."
 tgt = "在 {folder} 中新建团队。"
@@ -2299,6 +2319,11 @@ draft = "machine"
 [msg.131782a99c71d66e]
 src = "Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once."
 tgt = "其中一些文件旁边还有两个同名文件：以 .bak 结尾的是上次更改之前的版本；以 .lock 结尾的是空文件，用于防止两个窗口同时写入。"
+draft = "machine"
+
+[msg.131c5c80692363a5]
+src = "The tab signs in to that SSH session by itself, with its password, key or one-time code, and opens no port on this computer. The system app uses a local forward instead, with keys or the agent only."
+tgt = "标签页会自行登录该 SSH 会话，使用其密码、密钥或一次性验证码，并且不会在这台计算机上打开端口。系统应用则使用本地转发，仅限密钥或 SSH 代理。"
 draft = "machine"
 
 [msg.1323fff674d65316]
@@ -2999,6 +3024,11 @@ draft = "machine"
 [msg.1884f97c65886a0a]
 src = "Only received output is logged, never what you type, so passwords never reach a log. Writes are flushed continuously. Applies to the next connection."
 tgt = "仅记录收到的输出，从不记录你的输入，因此密码不会进入日志。写入会持续刷新。对下次连接生效。"
+draft = "machine"
+
+[msg.18894f0fb9af5542]
+src = "The SSH server “{via}” ({ssh}) could not be found."
+tgt = "找不到 SSH 服务器“{via}”({ssh})。"
 draft = "machine"
 
 [msg.189409d53a11d0c1]
@@ -6497,6 +6527,11 @@ src = "There are lists of people in the folder that don't follow from each other
 tgt = "文件夹中有互不衔接的人员名单：{files}。不会采用其中任何内容；请所有者删除错误的那份。"
 draft = "machine"
 
+[msg.33ec40d77a1c8f07]
+src = "The system's OpenSSH client isn't installed."
+tgt = "未安装系统的 OpenSSH 客户端。"
+draft = "machine"
+
 [msg.33ee5ea16ba1d7b0]
 src = "Use folder"
 tgt = "使用文件夹"
@@ -7607,11 +7642,6 @@ src = "Skipped: {list} and {more} more."
 tgt = "已跳过：{list}，以及另外 {more} 个。"
 draft = "machine"
 
-[msg.3da2f3997d3adeef]
-src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't support yet: opened in the system client instead."
-tgt = "“{name}”通过 SSH 隧道，而标签页中的 RDP 暂不支持：已改在系统客户端中打开。"
-draft = "machine"
-
 [msg.3db0bb466b618418]
 src = "No address, link, hash or path on the screen"
 tgt = "屏幕上没有地址、链接、哈希或路径"
@@ -8194,6 +8224,11 @@ draft = "machine"
 [msg.41afea973f90d948]
 src = "{what} pane(s) excluded · include…"
 tgt = "已排除 {what} 个窗格 · 包含…"
+draft = "machine"
+
+[msg.41bfc094d2a8df14]
+src = "The SSH connection through “{via}” could not be made. The details say why."
+tgt = "无法通过“{via}”建立 SSH 连接。原因见详细信息。"
 draft = "machine"
 
 [msg.41ca9a73b753ab25]
@@ -9468,6 +9503,11 @@ src = "Connect to {address}?"
 tgt = "连接到 {address}？"
 draft = "machine"
 
+[msg.4b29a0586ad191ff]
+src = "The SSH server “{via}” ({ssh}) did not answer."
+tgt = "SSH 服务器“{via}”({ssh}) 没有响应。"
+draft = "machine"
+
 [msg.4b2dcf1c55f8b690]
 src = "it connects through a proxy command"
 tgt = "它通过代理命令连接"
@@ -9674,6 +9714,11 @@ draft = "machine"
 ctx = "sync"
 src = "Connect"
 tgt = "连接"
+draft = "machine"
+
+[msg.4c76f1e4db381cdf]
+src = "“{via}” ({ssh}) presented a different host key than the one saved. This can mean an attack. MyXterm stopped; nothing was sent to the remote computer. Check with the server's owner first."
+tgt = "“{via}”({ssh}) 出示的主机密钥与已保存的不同。这可能意味着攻击。MyXterm 已停止，未向远程计算机发送任何内容。请先向服务器所有者核实。"
 draft = "machine"
 
 [msg.4c844342c6a7c4bb]
@@ -10738,6 +10783,11 @@ src_other = "{n} items are too many to download at once next to the {busy} trans
 tgt_other = "{n} 个项目太多，无法在已排队的 {busy} 个传输之外一次下载（最多 {max} 个）；未启动任何传输。请改为选择它们所在的文件夹：一个文件夹算一个传输。"
 draft = "machine"
 
+[msg.54fdfa02f4589ed6]
+src = "The SSH server “{via}” ({ssh}) refused the connection."
+tgt = "SSH 服务器“{via}”({ssh}) 拒绝了连接。"
+draft = "machine"
+
 [msg.55109577ce3414fb]
 src = "The path of the file"
 tgt = "文件的路径"
@@ -11416,6 +11466,11 @@ src_other = "{n} sessions here have the same type, host, port and user as one in
 tgt_other = "此处有 {n} 个会话的类型、主机、端口和用户与文件夹中的某个会话相同，但名称或文件夹不同。"
 draft = "machine"
 
+[msg.59be8116f1ec6094]
+src = "MyXterm hasn't signed in to this computer through this SSH session yet, so the saved password isn't used unless you tick it."
+tgt = "MyXterm 尚未通过此 SSH 会话登录过这台计算机，因此除非你勾选，否则不会使用已保存的密码。"
+draft = "machine"
+
 [msg.59d47c3a6ef3bca6]
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
 tgt = "“{credential}”每次使用前都要求确认。以 {user} 的身份发送给 {proxy} 代理？"
@@ -11724,6 +11779,11 @@ draft = "machine"
 [msg.5c63a1dcf47edb58]
 src = "▸ What the CLI printed"
 tgt = "▸ CLI 的输出"
+draft = "machine"
+
+[msg.5c63f9ca592ee0fd]
+src = "“{via}” accepted none of your SSH keys. The system's ssh asks for no password here: set the engine of that SSH session to Built-in to sign in with one."
+tgt = "“{via}”未接受你的任何 SSH 密钥。系统的 ssh 不会在此询问密码：若要用密码登录，请将该 SSH 会话的引擎设为“内置”。"
 draft = "machine"
 
 [msg.5c6ab4160880ffd7]
@@ -13753,6 +13813,11 @@ src = "The session editor has unsaved changes: save or close it before restartin
 tgt = "会话编辑器中有未保存的更改：重启前请先保存或关闭它。"
 draft = "machine"
 
+[msg.6dc8cf2b1beb2e5a]
+src = "The SSH session on the way no longer exists. Edit the session."
+tgt = "途经的 SSH 会话已不存在。请编辑会话。"
+draft = "machine"
+
 [msg.6dd756692a99f06d]
 src_one = "{n} signing in"
 src_other = "{n} signing in"
@@ -14219,6 +14284,11 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.7197cf89c1ff2126]
+src = "For 30 s nothing arrived from {target} through “{via}”. The SSH server may be unable to reach that address, or a firewall drops the connection."
+tgt = "30 秒内未通过“{via}”收到来自 {target} 的任何数据。SSH 服务器可能无法访问该地址，或者防火墙丢弃了连接。"
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "再次提交"
@@ -14613,6 +14683,11 @@ draft = "machine"
 [msg.74c1a1ada9997e3d]
 src = "No saved credentials yet"
 tgt = "还没有已保存的凭据"
+draft = "machine"
+
+[msg.74c1c70829254ca7]
+src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab transfers no files. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "内置（默认）：VNC 会话在 MyXterm 标签页中打开，带身份栏和窗格内登录；无需其他应用。标签页不传输文件。系统应用：在此计算机的 VNC 应用（屏幕共享、TigerVNC、Remmina）中打开。未安装 MyXterm 的 VNC 引擎时，将打开系统应用。会话自己的“打开方式”优先。经由已保存的 SSH 会话时，标签页会自行登录。"
 draft = "machine"
 
 [msg.74c7900a9cc057aa]
@@ -16213,11 +16288,6 @@ draft = "machine"
 ctx = "identity strip"
 src = "connecting"
 tgt = "正在连接"
-draft = "machine"
-
-[msg.813bde881944fc13]
-src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet."
-tgt = "内置：RDP 会话在 MyXterm 标签页中打开，带身份栏和窗格内登录；无需其他应用。系统应用：在此计算机的 RDP 应用（Windows App、远程桌面连接、Remmina、FreeRDP）中打开。若所选项不可用，则改用另一个，并有提示说明。会话自己的“打开方式”优先。使用 SSH 隧道的会话始终在系统应用中打开。内置客户端暂不支持驱动器和声音。"
 draft = "machine"
 
 [msg.814074114713a73a]
@@ -19959,6 +20029,16 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.a008454824f79bbc]
+src = "uses a jump host: needs the built-in SSH engine"
+tgt = "使用跳板机：需要内置 SSH 引擎"
+draft = "machine"
+
+[msg.a009cf0db7dfecf8]
+src = "“{via}” did not accept the sign-in."
+tgt = "“{via}”未接受登录。"
+draft = "machine"
+
 [msg.a00eb46f93e392fd]
 ctx = "changed certificate card"
 src = "Replace certificate"
@@ -20474,11 +20554,6 @@ draft = "machine"
 [msg.a43618e3d1ed306d]
 src = "AI agents are not available while MyXterm runs as administrator."
 tgt = "MyXterm 以管理员身份运行时无法使用 AI 代理。"
-draft = "machine"
-
-[msg.a43ea9a00360d96f]
-src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through an SSH tunnel the tab runs this computer’s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel’s SSH session must have been opened once so its host key is saved."
-tgt = "内置（默认）：VNC 会话在 MyXterm 标签页中打开，带身份栏和窗格内登录；无需其他应用。标签页暂不支持剪贴板和文件传输。系统应用：在此计算机的 VNC 应用（屏幕共享、TigerVNC、Remmina）中打开。未安装 MyXterm 的 VNC 引擎时，将打开系统应用。会话自己的“打开方式”优先。经 SSH 隧道时，标签页会使用此计算机的 OpenSSH 客户端和你的 SSH 密钥或 SSH 代理（不提示输入密码）；隧道的 SSH 会话必须已打开过一次，以便保存其主机密钥。"
 draft = "machine"
 
 [msg.a43f2f380172dd07]
@@ -21010,6 +21085,11 @@ src = "The drop-down terminal is off: Settings, Terminal turns it on"
 tgt = "下拉终端已关闭：可在“设置 > 终端”中打开"
 draft = "machine"
 
+[msg.a7cdff1763418433]
+src = "The host key of “{via}” ({ssh}) isn't saved yet. Open that SSH session once, check the fingerprint, then connect here again. Nothing was sent to the remote computer."
+tgt = "“{via}”({ssh}) 的主机密钥尚未保存。请先打开一次该 SSH 会话并核对指纹，然后在此重新连接。未向远程计算机发送任何内容。"
+draft = "machine"
+
 [msg.a7f4238dbed6f08a]
 src = "The server's certificate changed: nothing was sent. Refresh the list."
 tgt = "服务器的证书已更改：未发送任何内容。请刷新列表。"
@@ -21352,6 +21432,11 @@ src = "Turkish"
 tgt = "土耳其文"
 draft = "machine"
 
+[msg.aae875776dee743e]
+src = "Opening the SSH connection through “{via}”…"
+tgt = "正在通过“{via}”打开 SSH 连接…"
+draft = "machine"
+
 [msg.ab253f4d753e4961]
 src = "Pause after each line (ms)"
 tgt = "每行后暂停（毫秒）"
@@ -21621,11 +21706,6 @@ draft = "machine"
 [msg.ad53de9be68635d3]
 src = "Copy path"
 tgt = "复制路径"
-draft = "machine"
-
-[msg.ad5ebd2d02a20d27]
-src = "uses a jump host: not in the VNC tab on Windows yet"
-tgt = "使用跳板机：Windows 上的 VNC 标签页暂不支持"
 draft = "machine"
 
 [msg.ad6191bfb4081726]
@@ -26086,11 +26166,6 @@ src = "Off"
 tgt = "关闭"
 draft = "machine"
 
-[msg.cf0fb7465b599c1b]
-src = "uses a jump host: not in the VNC tab of a portable install yet"
-tgt = "使用跳板机：便携安装版的 VNC 标签页暂不支持"
-draft = "machine"
-
 [msg.cf23895f2f852a4a]
 src = "No access to {name}"
 tgt = "无法访问 {name}"
@@ -26286,6 +26361,11 @@ draft = "machine"
 [msg.d0794b5552432256]
 src = "Download to the folder from Settings again"
 tgt = "重新下载到设置中的文件夹"
+draft = "machine"
+
+[msg.d07d41501b5a4e96]
+src = "The SSH server “{via}” closed the connection. The remote desktop was disconnected."
+tgt = "SSH 服务器“{via}”关闭了连接。远程桌面已断开。"
 draft = "machine"
 
 [msg.d08078c87100204d]
@@ -27324,6 +27404,11 @@ draft = "machine"
 ctx = "agent log"
 src = "Waiting for you"
 tgt = "等待你的决定"
+draft = "machine"
+
+[msg.d7fde5451e7009e0]
+src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "内置：RDP 会话在 MyXterm 标签页中打开，带身份栏和窗格内登录；无需其他应用。系统应用：在此计算机的 RDP 应用（Windows App、远程桌面连接、Remmina、FreeRDP）中打开。若所选项不可用，则改用另一个，并有提示说明。会话自己的“打开方式”优先。经由已保存的 SSH 会话时，标签页会自行登录。"
 draft = "machine"
 
 [msg.d818284ae763f960]
@@ -28444,6 +28529,11 @@ src = "PROD {host}: press Send again to write these files on this host."
 tgt = "PROD {host}：请再按一次“发送”，将这些文件写入此主机。"
 draft = "machine"
 
+[msg.e1272064a10093fa]
+src = "The SSH connection through “{via}” worked, but the connection on to {target} ended before anything arrived. Check the address and the port, that the remote desktop is running there, and that the SSH server allows forwarding (AllowTcpForwarding, PermitOpen). The name is looked up on the SSH server."
+tgt = "通过“{via}”的 SSH 连接成功，但继续连接 {target} 时，在收到任何数据之前连接就已结束。请检查地址和端口、远程桌面是否在那里运行，以及 SSH 服务器是否允许转发（AllowTcpForwarding、PermitOpen）。名称由 SSH 服务器解析。"
+draft = "machine"
+
 [msg.e129edd3378191c2]
 src = "Environment labels couldn't be read ({e}); environments.toml was left untouched. Until it is fixed, every session with a custom label is treated as PROD."
 tgt = "无法读取环境标签（{e}），environments.toml 保持不变。在修复之前，所有带自定义标签的会话都按 PROD 处理。"
@@ -29469,6 +29559,11 @@ src = "download, date, time, modified, mtime, timestamp, server"
 tgt = "下载, 日期, 时间, 修改时间, 时间戳, 服务器, mtime"
 draft = "machine"
 
+[msg.e8819ee37e7240ff]
+src = "Waiting for your SSH sign-in"
+tgt = "等待你的 SSH 登录"
+draft = "machine"
+
 [msg.e88c623276e72c24]
 src = "The line was cut or changed on its way. Copy all of it."
 tgt = "该行在传送途中被截断或更改。请完整复制。"
@@ -29477,6 +29572,11 @@ draft = "machine"
 [msg.e88fb46f66ccb824]
 src = "Show fewer notes"
 tgt = "显示较少说明"
+draft = "machine"
+
+[msg.e89337db2d60a944]
+src = "The SSH connection through “{via}” was lost. The remote desktop was disconnected."
+tgt = "通过“{via}”的 SSH 连接已丢失。远程桌面已断开。"
 draft = "machine"
 
 [msg.e894b5d2784b4c81]
@@ -29768,6 +29868,11 @@ draft = "machine"
 [msg.eaa3b1541d010cfd]
 src = "Stopping “{name}”…"
 tgt = "正在停止“{name}”…"
+draft = "machine"
+
+[msg.eaa7c60917522c9f]
+src = "“{via}” goes through a proxy or a jump host, which the system's ssh can't do here. Set the engine of that SSH session to Built-in."
+tgt = "“{via}”需经过代理或跳板机，系统的 ssh 在此无法做到。请将该 SSH 会话的引擎设为“内置”。"
 draft = "machine"
 
 [msg.eaafc4f94cde5382]
@@ -31039,6 +31144,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "new host key"
 tgt = "新的主机密钥"
+draft = "machine"
+
+[msg.f44dd2eecaa2039a]
+src = "“{via}” asks who signs in on every connect, so a remote desktop can't go through it. Edit the session."
+tgt = "“{via}”每次连接都会询问由谁登录，因此远程桌面无法经由它连接。请编辑会话。"
 draft = "machine"
 
 [msg.f450cc5297bf2859]

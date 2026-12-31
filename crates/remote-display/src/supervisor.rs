@@ -22,7 +22,7 @@
 use crate::framebuffer::{Framebuffer, Rect};
 use crate::pipe::{self, DecodeError};
 use crate::relay::{Relay, Wire, WireSpec};
-use crate::side::Side;
+use crate::side::{Both, Side};
 use myxterm_spawn_lock::SpawnAlone as _;
 use std::collections::VecDeque;
 use std::io::{BufReader, Read, Write};
@@ -306,6 +306,20 @@ impl<P: Protocol> Client<P> {
         Ok((client, relay))
     }
 
+    /// As [`Client::spawn_relayed`] with a side service beside the relay ([`Client::spawn_beside`]).
+    pub fn spawn_relayed_beside(
+        engine: &Path,
+        request: P::Request,
+        notify: Box<dyn Fn() + Send + Sync>,
+        side: Arc<dyn Side>,
+    ) -> std::io::Result<(Client<P>, Relay)> {
+        let spec = P::WIRE.ok_or_else(|| std::io::Error::other("no wire messages"))?;
+        let relay = Relay(Arc::new(Wire::new(spec)));
+        let both = Both::new(relay.0.clone(), side);
+        let client = Self::start(engine, request, notify, Some(Arc::new(both)))?;
+        Ok((client, relay))
+    }
+
     /// As [`Client::spawn`] with a side service (shared folders): it gets the messages [`Protocol::side`] names.
     pub fn spawn_beside(
         engine: &Path,
@@ -360,7 +374,7 @@ impl<P: Protocol> Client<P> {
             .map_err(|_| std::io::Error::other("input queue closed"))?;
         let hangup = Arc::new(Hangup::default());
         if let Some(s) = &side {
-            s.nudge().set(Some(tx.clone()));
+            s.set_writer(Some(tx.clone()));
         }
         {
             let hangup = hangup.clone();
@@ -661,7 +675,7 @@ pub fn writer_beside(
         // An empty frame only wakes the writer for a side frame.
         if frame.is_empty() {
             if let Some(s) = side {
-                s.nudge().taken();
+                s.nudge_taken();
             }
             continue;
         }
@@ -672,7 +686,7 @@ pub fn writer_beside(
     // Queue closed (client dropped), disconnect, or a broken pipe: stdin closes here and the helper exits.
     drop(pipe);
     if let Some(s) = side {
-        s.nudge().set(None);
+        s.set_writer(None);
         s.writer_gone();
     }
     hangup.said.store(true, Ordering::Release);
@@ -738,7 +752,8 @@ pub fn reader_beside<P: Protocol>(
             if !hello {
                 return Err(DecodeError("no hello").into());
             }
-            if P::SIDE_NEEDS_DESKTOP && !desktop {
+            let relayed = P::WIRE.is_some_and(|w| w.is_event(tag));
+            if P::SIDE_NEEDS_DESKTOP && !desktop && !relayed {
                 return Err(DecodeError("a side message before the desktop").into());
             }
             s.event(tag, &scratch[..len])

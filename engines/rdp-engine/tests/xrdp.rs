@@ -47,6 +47,7 @@ fn env() -> Option<Env> {
 
 fn request(e: &Env, policy: NlaPolicy, pin: Option<[u8; 32]>) -> ConnectRequest {
     ConnectRequest {
+        relayed: false,
         address_host: e.host.clone(),
         address_port: e.port,
         server_name: e.host.clone(),

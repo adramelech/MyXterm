@@ -626,6 +626,11 @@ src = "it takes data"
 tgt = "aceita dados"
 draft = "machine"
 
+[msg.04b6ac0cd2336fed]
+src = "This computer's ssh is too old for MyXterm's settings."
+tgt = "O ssh deste computador é antigo demais para as configurações do MyXterm."
+draft = "machine"
+
 [msg.04bee9e92d34bddd]
 src = "This computer waits for the approval of your tailnet's administrator."
 tgt = "Este computador aguarda a aprovação do administrador da sua tailnet."
@@ -936,6 +941,11 @@ src = "Type the access key ID first."
 tgt = "Digite primeiro o ID da chave de acesso."
 draft = "machine"
 
+[msg.06f9fb4484b3ed11]
+src = "The SSH server “{via}” ({ssh}) can't be reached."
+tgt = "Não é possível alcançar o servidor SSH “{via}” ({ssh})."
+draft = "machine"
+
 [msg.06ff3f3983c691ca]
 src = "open on every address ({v})"
 tgt = "aberta em todos os endereços ({v})"
@@ -1199,6 +1209,11 @@ draft = "machine"
 ctx = "short strip hint"
 src = "{chord} releases"
 tgt = "{chord} libera"
+draft = "machine"
+
+[msg.08d15e992298eb9d]
+src = "“{via}” is not an SSH session. Edit the session."
+tgt = "“{via}” não é uma sessão SSH. Edite a sessão."
 draft = "machine"
 
 [msg.08dd3a1f428d60ad]
@@ -2189,6 +2204,11 @@ src = "Tint colour"
 tgt = "Cor da tonalidade"
 draft = "machine"
 
+[msg.119ebff581c5b190]
+src = "The SSH server “{via}” stopped answering. The remote desktop was disconnected."
+tgt = "O servidor SSH “{via}” parou de responder. A área de trabalho remota foi desconectada."
+draft = "machine"
+
 [msg.11b3205a076de220]
 src = "A new team in {folder}."
 tgt = "Uma nova equipe em {folder}."
@@ -2365,6 +2385,11 @@ draft = "machine"
 [msg.131782a99c71d66e]
 src = "Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once."
 tgt = "Ao lado de alguns destes arquivos há outros dois com o mesmo nome: um terminado em .bak, a versão anterior à última alteração, e outro terminado em .lock, vazio, que impede que duas janelas gravem ao mesmo tempo."
+draft = "machine"
+
+[msg.131c5c80692363a5]
+src = "The tab signs in to that SSH session by itself, with its password, key or one-time code, and opens no port on this computer. The system app uses a local forward instead, with keys or the agent only."
+tgt = "A aba entra por conta própria nessa sessão SSH, com a senha, a chave ou o código de uso único dela, e não abre nenhuma porta neste computador. O app do sistema usa um encaminhamento local, só com chaves ou o agente."
 draft = "machine"
 
 [msg.1323fff674d65316]
@@ -3075,6 +3100,11 @@ draft = "machine"
 [msg.1884f97c65886a0a]
 src = "Only received output is logged, never what you type, so passwords never reach a log. Writes are flushed continuously. Applies to the next connection."
 tgt = "Apenas a saída recebida é registrada, nunca o que você digita, então as senhas nunca chegam a um log. Os dados são gravados em disco continuamente. Vale para a próxima conexão."
+draft = "machine"
+
+[msg.18894f0fb9af5542]
+src = "The SSH server “{via}” ({ssh}) could not be found."
+tgt = "O servidor SSH “{via}” ({ssh}) não foi encontrado."
 draft = "machine"
 
 [msg.189409d53a11d0c1]
@@ -6639,6 +6669,11 @@ src = "There are lists of people in the folder that don't follow from each other
 tgt = "Há listas de pessoas na pasta que não seguem uma da outra: {files}. Nada é aproveitado delas; um proprietário apaga a errada."
 draft = "machine"
 
+[msg.33ec40d77a1c8f07]
+src = "The system's OpenSSH client isn't installed."
+tgt = "O cliente OpenSSH do sistema não está instalado."
+draft = "machine"
+
 [msg.33ee5ea16ba1d7b0]
 src = "Use folder"
 tgt = "Usar pasta"
@@ -7769,11 +7804,6 @@ src = "Skipped: {list} and {more} more."
 tgt = "Ignorados: {list} e mais {more}."
 draft = "machine"
 
-[msg.3da2f3997d3adeef]
-src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't support yet: opened in the system client instead."
-tgt = "“{name}” passa por um túnel SSH, que o RDP em uma aba ainda não suporta: aberto no cliente do sistema."
-draft = "machine"
-
 [msg.3db0bb466b618418]
 src = "No address, link, hash or path on the screen"
 tgt = "Nenhum endereço, link, hash ou caminho na tela"
@@ -8372,6 +8402,11 @@ draft = "machine"
 [msg.41afea973f90d948]
 src = "{what} pane(s) excluded · include…"
 tgt = "{what} painel(is) excluído(s) · incluir…"
+draft = "machine"
+
+[msg.41bfc094d2a8df14]
+src = "The SSH connection through “{via}” could not be made. The details say why."
+tgt = "Não foi possível fazer a conexão SSH por “{via}”. Os detalhes dizem o motivo."
 draft = "machine"
 
 [msg.41ca9a73b753ab25]
@@ -9670,6 +9705,11 @@ src = "Connect to {address}?"
 tgt = "Conectar a {address}?"
 draft = "machine"
 
+[msg.4b29a0586ad191ff]
+src = "The SSH server “{via}” ({ssh}) did not answer."
+tgt = "O servidor SSH “{via}” ({ssh}) não respondeu."
+draft = "machine"
+
 [msg.4b2dcf1c55f8b690]
 src = "it connects through a proxy command"
 tgt = "ela se conecta por um comando de proxy"
@@ -9878,6 +9918,11 @@ draft = "machine"
 ctx = "sync"
 src = "Connect"
 tgt = "Conectar"
+draft = "machine"
+
+[msg.4c76f1e4db381cdf]
+src = "“{via}” ({ssh}) presented a different host key than the one saved. This can mean an attack. MyXterm stopped; nothing was sent to the remote computer. Check with the server's owner first."
+tgt = "“{via}” ({ssh}) apresentou uma chave de host diferente da salva. Isso pode ser um ataque. O MyXterm parou; nada foi enviado ao computador remoto. Verifique antes com o responsável pelo servidor."
 draft = "machine"
 
 [msg.4c844342c6a7c4bb]
@@ -10958,6 +11003,11 @@ tgt_many = "{n} itens são demais para baixar de uma vez junto às {busy} transf
 tgt_other = "{n} itens são demais para baixar de uma vez junto às {busy} transferências já na fila (no máximo {max}); nada foi iniciado. Selecione a pasta deles: uma pasta é uma só transferência."
 draft = "machine"
 
+[msg.54fdfa02f4589ed6]
+src = "The SSH server “{via}” ({ssh}) refused the connection."
+tgt = "O servidor SSH “{via}” ({ssh}) recusou a conexão."
+draft = "machine"
+
 [msg.55109577ce3414fb]
 src = "The path of the file"
 tgt = "O caminho do arquivo"
@@ -11650,6 +11700,11 @@ tgt_many = "{n} sessões daqui têm o mesmo tipo, host, porta e usuário que uma
 tgt_other = "{n} sessões daqui têm o mesmo tipo, host, porta e usuário que uma da pasta, mas outro nome ou outra pasta."
 draft = "machine"
 
+[msg.59be8116f1ec6094]
+src = "MyXterm hasn't signed in to this computer through this SSH session yet, so the saved password isn't used unless you tick it."
+tgt = "O MyXterm ainda não entrou neste computador por esta sessão SSH, então a senha salva só é usada se você a marcar."
+draft = "machine"
+
 [msg.59d47c3a6ef3bca6]
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
 tgt = "“{credential}” pede confirmação antes de cada uso. Enviá-la como {user} ao proxy {proxy}?"
@@ -11966,6 +12021,11 @@ draft = "machine"
 [msg.5c63a1dcf47edb58]
 src = "▸ What the CLI printed"
 tgt = "▸ O que a CLI imprimiu"
+draft = "machine"
+
+[msg.5c63f9ca592ee0fd]
+src = "“{via}” accepted none of your SSH keys. The system's ssh asks for no password here: set the engine of that SSH session to Built-in to sign in with one."
+tgt = "“{via}” não aceitou nenhuma das suas chaves SSH. O ssh do sistema não pede senha aqui: defina o mecanismo dessa sessão SSH como “Integrado” para entrar com uma."
 draft = "machine"
 
 [msg.5c6ab4160880ffd7]
@@ -14039,6 +14099,11 @@ src = "The session editor has unsaved changes: save or close it before restartin
 tgt = "O editor de sessões tem alterações não salvas: salve-o ou feche-o antes de reiniciar."
 draft = "machine"
 
+[msg.6dc8cf2b1beb2e5a]
+src = "The SSH session on the way no longer exists. Edit the session."
+tgt = "A sessão SSH do caminho não existe mais. Edite a sessão."
+draft = "machine"
+
 [msg.6dd756692a99f06d]
 src_one = "{n} signing in"
 src_other = "{n} signing in"
@@ -14521,6 +14586,11 @@ src = "Close"
 tgt = "Fechar"
 draft = "machine"
 
+[msg.7197cf89c1ff2126]
+src = "For 30 s nothing arrived from {target} through “{via}”. The SSH server may be unable to reach that address, or a firewall drops the connection."
+tgt = "Por 30 s nada chegou de {target} por “{via}”. Talvez o servidor SSH não alcance esse endereço ou um firewall descarte a conexão."
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "Enviar de novo"
@@ -14921,6 +14991,11 @@ draft = "machine"
 [msg.74c1a1ada9997e3d]
 src = "No saved credentials yet"
 tgt = "Nenhuma credencial salva ainda"
+draft = "machine"
+
+[msg.74c1c70829254ca7]
+src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab transfers no files. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "Integrado (padrão): as sessões VNC abrem em uma aba do MyXterm, com a faixa de identidade e login no próprio painel; nenhum outro aplicativo é necessário. A aba não transfere arquivos. Aplicativo do sistema: elas abrem no aplicativo VNC deste computador (Compartilhamento de Tela, TigerVNC, Remmina). Onde o motor VNC do MyXterm não está instalado, o aplicativo do sistema é aberto. A escolha “Abrir em” da própria sessão prevalece. Por uma sessão SSH salva, a aba entra lá por conta própria."
 draft = "machine"
 
 [msg.74c7900a9cc057aa]
@@ -16547,11 +16622,6 @@ draft = "machine"
 ctx = "identity strip"
 src = "connecting"
 tgt = "conectando"
-draft = "machine"
-
-[msg.813bde881944fc13]
-src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet."
-tgt = "Integrado: as sessões RDP abrem em uma aba do MyXterm, com a faixa de identidade e login no próprio painel; nenhum outro aplicativo é necessário. Aplicativo do sistema: elas abrem no aplicativo RDP deste computador (Windows App, Conexão de Área de Trabalho Remota, Remmina, FreeRDP). Se o escolhido não estiver disponível, o outro abre e uma nota avisa. A escolha “Abrir em” da própria sessão prevalece. Uma sessão que usa um túnel SSH sempre abre no aplicativo do sistema. O cliente integrado ainda não tem unidades nem som."
 draft = "machine"
 
 [msg.814074114713a73a]
@@ -20353,6 +20423,16 @@ src = "Delete"
 tgt = "Excluir"
 draft = "machine"
 
+[msg.a008454824f79bbc]
+src = "uses a jump host: needs the built-in SSH engine"
+tgt = "usa um host de salto: precisa do mecanismo SSH integrado"
+draft = "machine"
+
+[msg.a009cf0db7dfecf8]
+src = "“{via}” did not accept the sign-in."
+tgt = "“{via}” não aceitou o login."
+draft = "machine"
+
 [msg.a00eb46f93e392fd]
 ctx = "changed certificate card"
 src = "Replace certificate"
@@ -20872,11 +20952,6 @@ draft = "machine"
 [msg.a43618e3d1ed306d]
 src = "AI agents are not available while MyXterm runs as administrator."
 tgt = "Agentes de IA não ficam disponíveis enquanto o MyXterm roda como administrador."
-draft = "machine"
-
-[msg.a43ea9a00360d96f]
-src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through an SSH tunnel the tab runs this computer’s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel’s SSH session must have been opened once so its host key is saved."
-tgt = "Integrado (padrão): as sessões VNC abrem em uma aba do MyXterm, com a faixa de identidade e login no próprio painel; nenhum outro aplicativo é necessário. A aba ainda não tem área de transferência nem transferência de arquivos. Aplicativo do sistema: elas abrem no aplicativo VNC deste computador (Compartilhamento de Tela, TigerVNC, Remmina). Onde o motor VNC do MyXterm não está instalado, o aplicativo do sistema é aberto. A escolha “Abrir em” da própria sessão prevalece. Por um túnel SSH, a aba executa o cliente OpenSSH deste computador com as suas chaves SSH ou o agente (sem solicitação de senha); a sessão SSH do túnel precisa ter sido aberta uma vez para que a chave de host dela fique salva."
 draft = "machine"
 
 [msg.a43f2f380172dd07]
@@ -21424,6 +21499,11 @@ src = "The drop-down terminal is off: Settings, Terminal turns it on"
 tgt = "O terminal suspenso está desativado: ative-o em Configurações, Terminal"
 draft = "machine"
 
+[msg.a7cdff1763418433]
+src = "The host key of “{via}” ({ssh}) isn't saved yet. Open that SSH session once, check the fingerprint, then connect here again. Nothing was sent to the remote computer."
+tgt = "A chave de host de “{via}” ({ssh}) ainda não está salva. Abra essa sessão SSH uma vez, confira a impressão digital e conecte aqui de novo. Nada foi enviado ao computador remoto."
+draft = "machine"
+
 [msg.a7f4238dbed6f08a]
 src = "The server's certificate changed: nothing was sent. Refresh the list."
 tgt = "O certificado do servidor mudou: nada foi enviado. Atualize a lista."
@@ -21774,6 +21854,11 @@ src = "Turkish"
 tgt = "Turco"
 draft = "machine"
 
+[msg.aae875776dee743e]
+src = "Opening the SSH connection through “{via}”…"
+tgt = "Abrindo a conexão SSH por “{via}”…"
+draft = "machine"
+
 [msg.ab253f4d753e4961]
 src = "Pause after each line (ms)"
 tgt = "Pausa após cada linha (ms)"
@@ -22055,11 +22140,6 @@ draft = "machine"
 [msg.ad53de9be68635d3]
 src = "Copy path"
 tgt = "Copiar caminho"
-draft = "machine"
-
-[msg.ad5ebd2d02a20d27]
-src = "uses a jump host: not in the VNC tab on Windows yet"
-tgt = "usa um jump host: ainda não na aba VNC no Windows"
 draft = "machine"
 
 [msg.ad6191bfb4081726]
@@ -26610,11 +26690,6 @@ src = "Off"
 tgt = "Não"
 draft = "machine"
 
-[msg.cf0fb7465b599c1b]
-src = "uses a jump host: not in the VNC tab of a portable install yet"
-tgt = "usa um jump host: ainda não na aba VNC de uma instalação portátil"
-draft = "machine"
-
 [msg.cf23895f2f852a4a]
 src = "No access to {name}"
 tgt = "Sem acesso a {name}"
@@ -26810,6 +26885,11 @@ draft = "machine"
 [msg.d0794b5552432256]
 src = "Download to the folder from Settings again"
 tgt = "Baixar de novo na pasta das Configurações"
+draft = "machine"
+
+[msg.d07d41501b5a4e96]
+src = "The SSH server “{via}” closed the connection. The remote desktop was disconnected."
+tgt = "O servidor SSH “{via}” fechou a conexão. A área de trabalho remota foi desconectada."
 draft = "machine"
 
 [msg.d08078c87100204d]
@@ -27870,6 +27950,11 @@ draft = "machine"
 ctx = "agent log"
 src = "Waiting for you"
 tgt = "Aguardando você"
+draft = "machine"
+
+[msg.d7fde5451e7009e0]
+src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
+tgt = "Integrado: as sessões RDP abrem em uma aba do MyXterm, com a faixa de identidade e login no próprio painel; nenhum outro aplicativo é necessário. Aplicativo do sistema: elas abrem no aplicativo RDP deste computador (Windows App, Conexão de Área de Trabalho Remota, Remmina, FreeRDP). Se o escolhido não estiver disponível, o outro abre e uma nota avisa. A escolha “Abrir em” da própria sessão prevalece. Por uma sessão SSH salva, a aba entra lá por conta própria."
 draft = "machine"
 
 [msg.d818284ae763f960]
@@ -29014,6 +29099,11 @@ src = "PROD {host}: press Send again to write these files on this host."
 tgt = "PROD {host}: pressione Enviar novamente para gravar estes arquivos neste host."
 draft = "machine"
 
+[msg.e1272064a10093fa]
+src = "The SSH connection through “{via}” worked, but the connection on to {target} ended before anything arrived. Check the address and the port, that the remote desktop is running there, and that the SSH server allows forwarding (AllowTcpForwarding, PermitOpen). The name is looked up on the SSH server."
+tgt = "A conexão SSH por “{via}” funcionou, mas a conexão até {target} terminou antes de chegar qualquer coisa. Verifique o endereço e a porta, se a área de trabalho remota está em execução lá e se o servidor SSH permite encaminhamento (AllowTcpForwarding, PermitOpen). O nome é resolvido no servidor SSH."
+draft = "machine"
+
 [msg.e129edd3378191c2]
 src = "Environment labels couldn't be read ({e}); environments.toml was left untouched. Until it is fixed, every session with a custom label is treated as PROD."
 tgt = "Não foi possível ler os rótulos de ambiente ({e}); environments.toml não foi alterado. Até que seja corrigido, toda sessão com um rótulo personalizado é tratada como PROD."
@@ -30059,6 +30149,11 @@ src = "download, date, time, modified, mtime, timestamp, server"
 tgt = "download, baixar, data, hora, modificado, carimbo de data, servidor, mtime"
 draft = "machine"
 
+[msg.e8819ee37e7240ff]
+src = "Waiting for your SSH sign-in"
+tgt = "Aguardando seu login SSH"
+draft = "machine"
+
 [msg.e88c623276e72c24]
 src = "The line was cut or changed on its way. Copy all of it."
 tgt = "A linha foi cortada ou alterada no caminho. Copie-a inteira."
@@ -30067,6 +30162,11 @@ draft = "machine"
 [msg.e88fb46f66ccb824]
 src = "Show fewer notes"
 tgt = "Mostrar menos notas"
+draft = "machine"
+
+[msg.e89337db2d60a944]
+src = "The SSH connection through “{via}” was lost. The remote desktop was disconnected."
+tgt = "A conexão SSH por “{via}” foi perdida. A área de trabalho remota foi desconectada."
 draft = "machine"
 
 [msg.e894b5d2784b4c81]
@@ -30372,6 +30472,11 @@ draft = "machine"
 [msg.eaa3b1541d010cfd]
 src = "Stopping “{name}”…"
 tgt = "Parando “{name}”…"
+draft = "machine"
+
+[msg.eaa7c60917522c9f]
+src = "“{via}” goes through a proxy or a jump host, which the system's ssh can't do here. Set the engine of that SSH session to Built-in."
+tgt = "“{via}” passa por um proxy ou host de salto, o que o ssh do sistema não consegue fazer aqui. Defina o mecanismo dessa sessão SSH como “Integrado”."
 draft = "machine"
 
 [msg.eaafc4f94cde5382]
@@ -31661,6 +31766,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "new host key"
 tgt = "chave de host nova"
+draft = "machine"
+
+[msg.f44dd2eecaa2039a]
+src = "“{via}” asks who signs in on every connect, so a remote desktop can't go through it. Edit the session."
+tgt = "“{via}” pergunta quem entra a cada conexão, então uma área de trabalho remota não pode passar por ela. Edite a sessão."
 draft = "machine"
 
 [msg.f450cc5297bf2859]

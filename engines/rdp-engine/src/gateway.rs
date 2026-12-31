@@ -25,6 +25,7 @@ pub mod ws;
 
 use crate::{Drain, Fail, Out, drain_early, engine_fail, new_nonce, socket};
 use http::{Identity, Method, ReadError, Response};
+use myxterm_helper::wire::Ring;
 use myxterm_rdp::proto::{
     Command, ConnectRequest, Event, FailKind, FailPhase, GatewayLimits, GatewayRequest,
     MAX_CONSENT, SecretText, Stage,
@@ -63,14 +64,52 @@ pub type GatewayTls = tokio_rustls::client::TlsStream<socket::Wire>;
 pub enum Line {
     Direct(socket::Wire),
     Gateway(Box<Tunnel<GatewayTls>>),
+    /// The app carries the bytes.
+    Relay(crate::relay::RelayIo),
+}
+
+/// What carries a [`Line`]'s bytes, for whoever wants to know how much still waits there.
+#[derive(Clone)]
+pub enum Under {
+    Socket(Arc<TcpStream>),
+    Relay(Arc<Ring>),
+}
+
+/// Bytes of a relayed session that may be on their way to the server when folder data adds to them. As little as the
+/// socket's limit (`socket::limit`): a key press waits behind them.
+const RELAY_WAITING: u32 = 4 << 10;
+
+impl Under {
+    /// Keeps the backlog small. The relay's is counted anyway.
+    pub fn limit(&self) {
+        if let Under::Socket(tcp) = self {
+            socket::limit(tcp);
+        }
+    }
+
+    /// Resolves when more can go without a backlog.
+    pub async fn room(&self) {
+        match self {
+            Under::Socket(tcp) => socket::room(tcp).await,
+            Under::Relay(ring) => ring.room(RELAY_WAITING).await,
+        }
+    }
 }
 
 impl Line {
-    /// The socket underneath.
-    pub fn tcp(&self) -> &Arc<TcpStream> {
+    pub fn under(&self) -> Under {
         match self {
-            Line::Direct(w) => &w.0,
-            Line::Gateway(t) => &t.get_ref().get_ref().0.0,
+            Line::Direct(w) => Under::Socket(w.0.clone()),
+            Line::Gateway(t) => Under::Socket(t.get_ref().get_ref().0.0.clone()),
+            Line::Relay(r) => Under::Relay(r.ring.clone()),
+        }
+    }
+
+    /// This computer's address on the line, which RDP tells the other one.
+    pub fn client_addr(&self) -> io::Result<std::net::SocketAddr> {
+        match self.under() {
+            Under::Socket(tcp) => tcp.local_addr(),
+            Under::Relay(_) => Ok(([127, 0, 0, 1], 0).into()),
         }
     }
 
@@ -103,6 +142,7 @@ impl AsyncRead for Line {
         match self.get_mut() {
             Line::Direct(w) => Pin::new(w).poll_read(cx, buf),
             Line::Gateway(t) => Pin::new(t).poll_read(cx, buf),
+            Line::Relay(r) => Pin::new(r).poll_read(cx, buf),
         }
     }
 }
@@ -116,18 +156,21 @@ impl AsyncWrite for Line {
         match self.get_mut() {
             Line::Direct(w) => Pin::new(w).poll_write(cx, data),
             Line::Gateway(t) => Pin::new(t).poll_write(cx, data),
+            Line::Relay(r) => Pin::new(r).poll_write(cx, data),
         }
     }
     fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
         match self.get_mut() {
             Line::Direct(w) => Pin::new(w).poll_flush(cx),
             Line::Gateway(t) => Pin::new(t).poll_flush(cx),
+            Line::Relay(r) => Pin::new(r).poll_flush(cx),
         }
     }
     fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
         match self.get_mut() {
             Line::Direct(w) => Pin::new(w).poll_shutdown(cx),
             Line::Gateway(t) => Pin::new(t).poll_shutdown(cx),
+            Line::Relay(r) => Pin::new(r).poll_shutdown(cx),
         }
     }
 }
