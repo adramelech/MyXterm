@@ -8,7 +8,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
-- **SSH server for files (SRV-101)**: Network tools > Servers > SSH hands out one folder over SFTP and scp, with a password made for each run or one public key. No shell, no commands, no tunnels. For now it runs only for programs on this computer. See `docs/user/SSH_SERVER.md`.
+- **SSH server (SRV-101)**: Network tools > Servers > SSH hands out one folder over SFTP and scp, with a password made for each run or one public key. With a second switch, off at each start, it gives a shell on this computer, too; the page says plainly what that means. No tunnels. It is off until you press Start, and for now it listens on this computer only. See `docs/user/SSH_SERVER.md`.
+- **Telnet server with a shell (SRV-105)**: Network tools > Servers > Telnet gives a shell on this computer to a client that has nothing better. Off until you press Start, and for now it listens on this computer only; every window shows SHELL OPEN as long as it runs. Never as administrator or root, and not in the App Store edition. See `docs/user/TELNET_SERVER.md`.
 - **FTP server for old devices (SRV-103)**: Network tools > Servers > FTP, active and passive, one folder. Nothing is encrypted, so the password works only for the first computer that signs in with it. Not yet tried with a real device. See `docs/user/FTP_SERVER.md`.
 - **Speed test (SRV-104, TOOL-107)**: test a line with iperf3's protocol, as the server (Network tools > Servers) and as the client (Network tools > Speed test): TCP and UDP, both directions. Not yet tried against the original iperf3. See `docs/user/SPEED_TEST.md`.
 - **Tunnels and your own servers (SRV-001)**: when a remote forward of one of your SSH sessions leads to a built-in server, the far host waits until you press **Let it in**, and its clients are shown as "through <server>: <address>".
@@ -34,7 +35,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Changed
 
-- **Network tools > Servers (SRV-001)**: the file server is now on a page for all built-in servers, as "Files (TFTP, HTTP)". The first start on a network address after MyXterm was opened asks once more, because nothing is encrypted. Five minutes before the chosen time is over the page offers one hour more, and on a network address the longest time is 8 hours at once. SERVING in the status bar has another color when only this computer can reach the server. It stops when the main window closes, also while a detached window stays open. Private addresses that come in over another network card than the chosen one get no answer.
+- **Network tools > Servers (SRV-001)**: the file server is now on a page for all built-in servers, as "Files (TFTP, HTTP)". The first start on a network address after MyXterm was opened asks once more, because nothing is encrypted. Five minutes before the chosen time is over the page offers one hour more, and on a network address the end is never more than 8 hours away. SERVING in the status bar has another color when only this computer can reach the server. It stops when the main window closes, also while a detached window stays open. Private addresses that come in over another network card than the chosen one get no answer.
+- **Sync (Settings > Sync)**: copying the passphrase asks the clipboard's history to leave it out on macOS and Windows, and it leaves the clipboard after a minute.
 - Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.
 
 ### Security

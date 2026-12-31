@@ -244,7 +244,8 @@ impl Share {
                 )
                 .on_click(cx.listener(|s, _, _, cx| {
                     if let Some(p) = s.password().cloned() {
-                        crate::secret_copy::copy(p.show(), cx);
+                        s.copied = Some(crate::secret_copy::copy(p.show(), cx));
+                        cx.notify();
                     }
                 })),
             )
@@ -252,12 +253,14 @@ impl Share {
                 Workspace::button("share-hide", "", tr!(ctx = "network tools", "Hide"), false)
                     .on_click(cx.listener(|s, _, _, cx| {
                         s.show = false;
+                        s.copied = None;
                         cx.notify();
                     })),
             )
             .child(caption(tr!(
                 "Guests see grey while a password is shown here."
             )))
+            .children((self.copied).map(|done| caption(crate::secret_copy::words(done))))
     }
 }
 

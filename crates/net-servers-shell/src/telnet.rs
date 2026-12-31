@@ -2,7 +2,9 @@
 
 use crate::wire::{HELLO, Incoming, Outgoing};
 use myxterm_net_servers::login::{Gate, Said};
-use myxterm_net_servers::shell::{Input, NoShell, Output, Over, Shells, Size, carry, term};
+use myxterm_net_servers::shell::{
+    Input, NoShell, Output, Over, Shells, Size, carry, farewell, term,
+};
 use myxterm_net_servers::{
     Door, Guest, Hub, Kind, Leash, Limits, Refusal, Service, Serving, SignIn, Stream, Via,
 };
@@ -53,6 +55,12 @@ impl Service for Telnet {
 
     fn wants(&self) -> Vec<(Via, u16)> {
         vec![(Via::Tcp, self.port)]
+    }
+
+    /// Not before the shell over SSH may be: the only way to a shell from elsewhere must not be the one that everybody can
+    /// read (code review R2, M2).
+    fn only_here(&self) -> bool {
+        true
     }
 
     fn serve(self: Box<Self>, mut doors: Vec<Door>, hub: Arc<Hub>) -> Serving {
@@ -252,14 +260,10 @@ async fn talk(
     let shell = match me.shells.start(ip, kind, size) {
         Ok(s) => s,
         Err(no) => {
-            let text = match no {
-                NoShell::Taken => "No more shells may be open now.\r\n".to_string(),
-                NoShell::Failed(e) => {
-                    hub.refused(Kind::Telnet, ip, "", false, Refusal::NoShell);
-                    format!("The shell can't be started: {e}\r\n")
-                }
-            };
-            return keys.say(&text).await;
+            if let NoShell::Failed(_) = no {
+                hub.refused(Kind::Telnet, ip, "", false, Refusal::NoShell);
+            }
+            return keys.say(&format!("{no}\r\n")).await;
         }
     };
     let mut screen = Screen {
@@ -268,9 +272,7 @@ async fn talk(
         out: Vec::new(),
     };
     if carry(shell, &mut keys, &mut screen, me.idle).await == Over::Idle {
-        let minutes = me.idle.as_secs() / 60;
-        let text = format!("\r\nNo key for {minutes} minutes: this is the end.\r\n");
-        keys.say(&text).await?;
+        keys.say(&format!("{}\r\n", farewell(me.idle))).await?;
     }
     let mut to = keys.to.lock().await;
     to.shutdown().await

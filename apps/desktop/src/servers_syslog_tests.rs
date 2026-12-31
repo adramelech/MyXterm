@@ -43,7 +43,7 @@ fn messages_are_shown_filtered_and_not_lost_silently(cx: &mut TestAppContext) {
             v.stand
                 .open
                 .iter()
-                .map(SyslogView::address)
+                .map(|at| v.address(at))
                 .collect::<Vec<_>>(),
             ["192.0.2.17 UDP", "192.0.2.17 TCP"]
         );

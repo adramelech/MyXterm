@@ -32,35 +32,61 @@ pub enum Door {
     Udp(UdpDoor),
 }
 
-impl Door {
-    pub(crate) fn local_addr(&self) -> io::Result<SocketAddr> {
-        match self {
-            Door::Tcp(d) => d.listener.local_addr(),
-            Door::Udp(d) => d.local_addr(),
-        }
-    }
+/// A port that is ours, but nobody gets through it yet: first it must be on the list of open ports. A tunnel of our own
+/// that found it open and not on the list would bring a far host in as "this computer" (code review R1, C-M3).
+pub(crate) struct Bound {
+    sock: Socket,
+    everywhere: bool,
+    kind: Kind,
+    via: Via,
+    pub addr: SocketAddr,
 }
 
-pub(crate) fn open(
+pub(crate) fn bind(
     ip: IpAddr,
     card: &str,
     kind: Kind,
     via: Via,
     port: u16,
-) -> Result<Door, StartError> {
-    let door = || match via {
-        Via::Udp => {
-            let (s, everywhere) = socket(ip, port, card, via)?;
-            Ok(Door::Udp(UdpDoor::new(s, ip, card, everywhere)?))
-        }
-        Via::Tcp => {
-            let (s, _) = socket(ip, port, card, via)?;
-            s.listen(64)?;
-            let listener = TcpListener::from_std(s.into())?;
-            Ok(Door::Tcp(TcpDoor::new(kind, listener)))
-        }
+) -> Result<Bound, StartError> {
+    let bound = || {
+        let (sock, everywhere) = socket(ip, port, card, via)?;
+        let port = local(&sock)?.port();
+        let addr = SocketAddr::new(ip, port);
+        Ok(Bound {
+            sock,
+            everywhere,
+            kind,
+            via,
+            addr,
+        })
     };
-    door().map_err(|e| why(e, kind, ip, port))
+    bound().map_err(|e| why(e, kind, ip, port))
+}
+
+fn local(s: &Socket) -> io::Result<SocketAddr> {
+    let at = s.local_addr()?.as_socket();
+    at.ok_or_else(|| ErrorKind::AddrNotAvailable.into())
+}
+
+impl Bound {
+    /// Opens it. `listed`: its entry on the list, which stays as long as the door.
+    pub fn listen(self, card: &str, listed: Listed) -> Result<Door, StartError> {
+        let (ip, kind, port) = (self.addr.ip(), self.kind, self.addr.port());
+        let door = || match self.via {
+            Via::Udp => {
+                let mut d = UdpDoor::new(self.sock, ip, card, self.everywhere)?;
+                d.listed = Some(listed);
+                Ok(Door::Udp(d))
+            }
+            Via::Tcp => {
+                self.sock.listen(64)?;
+                let listener = TcpListener::from_std(self.sock.into())?;
+                Ok(Door::Tcp(TcpDoor::new(kind, listener, listed)))
+            }
+        };
+        door().map_err(|e| why(e, kind, ip, port))
+    }
 }
 
 fn why(e: io::Error, kind: Kind, ip: IpAddr, port: u16) -> StartError {
@@ -98,10 +124,11 @@ fn make(ip: IpAddr, via: Via) -> io::Result<Socket> {
     Ok(s)
 }
 
-/// Buffers of about `bytes` in the system, 16 MiB at most; 0: its own choice. It may give less.
+/// Buffers of about `bytes` in the system, 2 MiB at most, because anybody near can ask for them; 0: its own choice. It may
+/// give less.
 pub(crate) fn deep(s: &TcpStream, bytes: u32) {
     if bytes > 0 {
-        let (s, n) = (SockRef::from(s), bytes.min(16 << 20) as usize);
+        let (s, n) = (SockRef::from(s), bytes.min(2 << 20) as usize);
         let _ = s.set_recv_buffer_size(n);
         let _ = s.set_send_buffer_size(n);
     }
@@ -208,16 +235,19 @@ pub struct TcpDoor {
     all: OnceLock<Arc<Semaphore>>,
     each: Marks,
     unsigned: Marks,
+    /// After the socket: it is closed first.
+    _listed: Listed,
 }
 
 impl TcpDoor {
-    fn new(kind: Kind, listener: TcpListener) -> TcpDoor {
+    fn new(kind: Kind, listener: TcpListener, listed: Listed) -> TcpDoor {
         TcpDoor {
             kind,
             listener,
             all: OnceLock::new(),
             each: Marks::default(),
             unsigned: Marks::default(),
+            _listed: listed,
         }
     }
 
@@ -251,7 +281,7 @@ impl TcpDoor {
             if !stream.local_addr().is_ok_and(|a| a.ip() == hub.ip) {
                 continue;
             }
-            let ip = doors::real(peer);
+            let ip = doors::take(peer);
             // Whoever comes through a tunnel was let in by a person.
             if !doors::stands_in(ip) && !hub.may_come(ip) {
                 hub.refused(self.kind, ip, "", false, Refusal::Outside);
@@ -297,22 +327,24 @@ impl ExtraDoor {
         client: IpAddr,
         mut ports: RangeInclusive<u16>,
     ) -> io::Result<ExtraDoor> {
-        let one = |port| -> io::Result<TcpListener> {
+        let one = |port| -> io::Result<(TcpListener, SocketAddr, Listed)> {
             let s = make(hub.ip, Via::Tcp)?;
             s.bind(&SocketAddr::new(hub.ip, port).into())?;
+            let at = local(&s)?;
+            // As in [`Bound`]: first the list, then the port.
+            let listed = doors::list(kind, at, &hub.tunnels);
             s.listen(1)?;
-            TcpListener::from_std(s.into())
+            Ok((TcpListener::from_std(s.into())?, at, listed))
         };
-        let listener = ports
+        let (listener, at, _listed) = ports
             .find_map(|p| one(p).ok())
             .ok_or(ErrorKind::AddrInUse)?;
-        let at = listener.local_addr()?;
         Ok(ExtraDoor {
             listener,
             client: clients::plain(client),
             until: Instant::now() + EXTRA,
             port: at.port(),
-            _listed: doors::list(kind, at, &hub.tunnels),
+            _listed,
         })
     }
 
@@ -330,7 +362,7 @@ impl ExtraDoor {
         let mine = async {
             loop {
                 let (s, from) = self.listener.accept().await?;
-                if clients::plain(doors::real(from)) == self.client {
+                if clients::plain(doors::take(from)) == self.client {
                     return Ok(s);
                 }
             }
@@ -344,6 +376,7 @@ impl ExtraDoor {
 /// A UDP port. It gives only what was sent to the chosen address.
 pub struct UdpDoor {
     sock: UdpSocket,
+    listed: Option<Listed>,
     #[cfg(target_os = "macos")]
     only: Option<only::Only>,
 }
@@ -359,6 +392,7 @@ impl UdpDoor {
         let _ = (ip, card, everywhere);
         Ok(UdpDoor {
             sock: UdpSocket::from_std(s.into())?,
+            listed: None,
             #[cfg(target_os = "macos")]
             only,
         })
@@ -522,6 +556,65 @@ pub fn udp_everywhere(ip: IpAddr, card: &str) -> UdpDoor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn nobody() -> Arc<doors::Tunnels> {
+        Arc::new(doors::Tunnels::new(|| {}))
+    }
+
+    fn open(ip: IpAddr, card: &str, kind: Kind, via: Via, port: u16) -> Result<Door, StartError> {
+        let b = bind(ip, card, kind, via, port)?;
+        let listed = doors::list(kind, b.addr, &nobody());
+        b.listen(card, listed)
+    }
+
+    fn addr(d: &Door) -> SocketAddr {
+        match d {
+            Door::Tcp(d) => d.listener.local_addr(),
+            Door::Udp(d) => d.local_addr(),
+        }
+        .expect("address")
+    }
+
+    /// Code review R1, C-M3: a tunnel that asks between the two steps gets "yes, it is not ours", so nobody may get
+    /// through yet; and as long as somebody can, it is on the list.
+    #[tokio::test]
+    async fn a_port_is_on_the_list_before_anybody_gets_through() {
+        let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
+        let come = |at| std::net::TcpStream::connect_timeout(&at, Duration::from_secs(5)).is_ok();
+        let b = bind(ip, "lo0", Kind::Http, Via::Tcp, 0).expect("port");
+        let at = b.addr;
+        assert!(!come(at), "bound and closed");
+        assert_eq!(doors::at(at), None);
+        let listed = doors::list(Kind::Http, at, &nobody());
+        assert!(
+            !come(at) && doors::at(at) == Some(Kind::Http),
+            "listed and closed"
+        );
+        let door = b.listen("lo0", listed).expect("door");
+        assert!(come(at) && doors::at(at) == Some(Kind::Http));
+        drop(door);
+        assert!(!come(at) && doors::at(at).is_none());
+    }
+
+    /// Code review R1, C-S6: 16 streams of nobody we know ask for as much as they like.
+    #[tokio::test]
+    async fn buffers_by_a_clients_wish_have_an_end() {
+        let l = TcpListener::bind("127.0.0.1:0").await.expect("port");
+        let at = l.local_addr().expect("address");
+        let s = TcpStream::connect(at).await.expect("connect");
+        deep(&s, 16 << 20);
+        let s = SockRef::from(&s);
+        // Linux says twice of what was asked for.
+        let most = if cfg!(target_os = "linux") {
+            4 << 20
+        } else {
+            2 << 20
+        };
+        for n in [s.recv_buffer_size(), s.send_buffer_size()] {
+            let n = n.expect("size");
+            assert!(n <= most, "{n}");
+        }
+    }
     use std::net::Ipv4Addr;
 
     /// Review R1, S13: nobody fills the places of those who are not signed in, alone or with friends.
@@ -579,7 +672,7 @@ mod tests {
         let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
         for via in [Via::Tcp, Via::Udp] {
             let door = open(ip, "lo0", Kind::Http, via, 0).expect("door");
-            let at = door.local_addr().expect("address");
+            let at = addr(&door);
             let s = make(ip, via).expect("socket");
             #[cfg(windows)]
             {

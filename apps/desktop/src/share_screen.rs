@@ -284,6 +284,8 @@ pub(crate) struct Share {
     pub note: Option<String>,
     /// The page shows the password.
     pub show: bool,
+    /// Whether the copied password came onto the clipboard, for the words beside it.
+    pub copied: Option<bool>,
     /// A page with a secret is in view in some window.
     secret: bool,
     bars: Vec<(WindowHandle<ShareBar>, DisplayId)>,
@@ -318,6 +320,7 @@ impl Share {
             error: None,
             note: None,
             show: false,
+            copied: None,
             secret: false,
             bars: Vec::new(),
             prod: 0,
@@ -401,6 +404,7 @@ impl Share {
         self.starting = true;
         self.stopped.set(false);
         self.show = true;
+        self.copied = None;
         cx.notify();
         self.open(PORT, cx);
     }
@@ -800,6 +804,7 @@ impl Share {
                 r.link.send(&Command::NewPassword(p.clone()));
                 r.password = Some(p);
                 self.show = true;
+                self.copied = None;
             }
             Err(e) => self.error = Some(e.to_string()),
         }

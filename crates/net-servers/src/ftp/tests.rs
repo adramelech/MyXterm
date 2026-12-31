@@ -15,6 +15,10 @@ struct Up {
 }
 
 fn up(uploads: bool, anonymous: bool) -> Up {
+    up_with(uploads, anonymous, false)
+}
+
+fn up_with(uploads: bool, anonymous: bool, active_here: bool) -> Up {
     let dir = ordinary();
     std::fs::write(dir.path().join("fw 1.bin"), piece(200_000)).expect("file");
     std::fs::write(dir.path().join(".secret"), b"secret").expect("file");
@@ -26,6 +30,7 @@ fn up(uploads: bool, anonymous: bool) -> Up {
         share: Arc::new(share),
         gate: Arc::clone(&gate),
         anonymous,
+        active_here,
     };
     let ip = IpAddr::from([127, 0, 0, 1]);
     let own = Net {
@@ -143,7 +148,7 @@ impl Client {
 
 #[test]
 fn files_go_out_and_come_in() {
-    let up = up(true, false);
+    let up = up_with(true, false, true);
     let mut c = Client::sign_in(&up);
     c.ask("SYST", 215);
     assert!(c.ask("FEAT", 211).contains("EPSV"));
@@ -218,6 +223,29 @@ fn text_mode_changes_line_ends_only_when_asked() {
         out.extend(from_text(&[*b], &mut cr));
     }
     assert_eq!(out, b"a\nb\rc");
+}
+
+/// Code review R1, C-M1: a client from this computer may be a far host behind a tunnel that nobody noticed. The ports of
+/// this computer's own programs are not for it.
+#[test]
+fn active_mode_never_leads_to_this_computer() {
+    let up = up(true, false);
+    let l = TcpListener::bind("127.0.0.1:0").expect("port");
+    l.set_nonblocking(true).expect("mode");
+    let p = l.local_addr().expect("address").port();
+    let [high, low] = p.to_be_bytes();
+    let mut c = Client::sign_in(&up);
+    for how in [
+        format!("PORT 127,0,0,1,{high},{low}"),
+        format!("EPRT |1|127.0.0.1|{p}|"),
+    ] {
+        c.ask(&how, 504);
+        c.ask("RETR fw 1.bin", 425);
+        c.ask("STOR request", 425);
+    }
+    let e = l.accept().map(|_| ()).expect_err("nobody knocked");
+    assert_eq!(e.kind(), std::io::ErrorKind::WouldBlock);
+    assert_eq!(c.get("RETR fw 1.bin").len(), 200_000, "passive mode");
 }
 
 /// Review R1, M8: a page in a browser posts lines to a port, and none of them does anything.

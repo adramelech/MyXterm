@@ -4,9 +4,8 @@ use super::flow::{Meter, Out, clock, drain, gone, noise, packets, pour, together
 use super::wire::{self, COOKIE, Cookie, Head, Plan};
 use super::{Board, Entry, Now, Why};
 use crate::bind::Limits;
-use crate::guest::{Guest, Stream};
-use crate::hub::whom;
-use crate::{Door, Event, Hub, Kind, Refusal, Service, Serving, TcpDoor, UdpDoor, Via};
+use crate::guest::{Guest, Leash, Stream};
+use crate::{Door, Event, Hub, Kind, Refusal, Service, Serving, TcpDoor, UdpDoor, Via, clients};
 use serde_json::Value;
 use std::io::{self, ErrorKind};
 use std::net::{IpAddr, SocketAddr};
@@ -73,19 +72,16 @@ impl Service for Speed {
     }
 }
 
-type Coming = mpsc::Receiver<(Cookie, IpAddr, Stream)>;
+type Come = (Cookie, IpAddr, Stream, Leash);
+type Coming = mpsc::Receiver<Come>;
 
 /// Every connection begins with the client's cookie.
-async fn greet(
-    door: TcpDoor,
-    hub: &Arc<Hub>,
-    tx: mpsc::Sender<(Cookie, IpAddr, Stream)>,
-) -> io::Error {
+async fn greet(door: TcpDoor, hub: &Arc<Hub>, tx: mpsc::Sender<Come>) -> io::Error {
     let mut open = JoinSet::new();
     loop {
         tokio::select! {
             g = door.accept(hub, &LIMITS) => {
-                let Guest { ip, mut stream, .. } = match g {
+                let Guest { ip, mut stream, leash } = match g {
                     Ok(g) => g,
                     Err(e) => return e,
                 };
@@ -93,7 +89,7 @@ async fn greet(
                 open.spawn(async move {
                     let mut c = [0; COOKIE];
                     if let Ok(Ok(_)) = timeout(STEP, stream.read_exact(&mut c)).await {
-                        let _ = tx.send((c, ip, stream)).await;
+                        let _ = tx.send((c, ip, stream, leash)).await;
                     }
                 });
             }
@@ -103,7 +99,7 @@ async fn greet(
 }
 
 async fn tests(s: &Speed, hub: &Arc<Hub>, udp: Arc<UdpDoor>, mut rx: Coming) -> io::Error {
-    while let Some((cookie, ip, mut control)) = rx.recv().await {
+    while let Some((cookie, ip, mut control, leash)) = rx.recv().await {
         let test = One {
             s,
             hub,
@@ -111,10 +107,14 @@ async fn tests(s: &Speed, hub: &Arc<Hub>, udp: Arc<UdpDoor>, mut rx: Coming) -> 
             ip,
             cookie,
         };
-        if test.run(&mut control, &mut rx).await.is_err() {
-            // It may hear the reason, or be gone.
-            let _ = timeout(STEP, wire::put(&mut control, wire::SERVER_GOES)).await;
-        }
+        // Not longer than [`LIMITS`] say, whatever the steps add up to.
+        let work = async {
+            if test.run(&mut control, &mut rx).await.is_err() {
+                // It may hear the reason, or be gone.
+                let _ = timeout(STEP, wire::put(&mut control, wire::SERVER_GOES)).await;
+            }
+        };
+        leash.hold(work).await;
         drop(control);
         hub.tell(Event::Fresh);
         sleep(BREAK).await;
@@ -152,6 +152,12 @@ struct One<'a> {
     udp: &'a Arc<UdpDoor>,
     ip: IpAddr,
     cookie: Cookie,
+}
+
+/// Exactly the same address. Everywhere else a client is its whole IPv6 network ([`crate::hub::whom`]), but where packets
+/// go must not be what a made-up sender claims (code review R1, C-M2).
+pub(super) fn same(a: IpAddr, b: IpAddr) -> bool {
+    clients::plain(a) == clients::plain(b)
 }
 
 /// A step that must not take long.
@@ -283,7 +289,7 @@ impl One<'_> {
                         }
                     }
                 }
-                Some((_, _, s)) = rx.recv() => busy(s),
+                Some((_, _, s, _)) = rx.recv() => busy(s),
                 () = &mut listen => {}
             }
         }
@@ -310,8 +316,8 @@ impl One<'_> {
     async fn streams(&self, rx: &mut Coming, plan: Plan) -> Result<Vec<Stream>, Why> {
         let mut all = Vec::new();
         while all.len() < plan.streams as usize {
-            let (cookie, ip, s) = rx.recv().await.ok_or(Why::Gone)?;
-            if cookie == self.cookie && whom(ip) == whom(self.ip) {
+            let (cookie, ip, s, _) = rx.recv().await.ok_or(Why::Gone)?;
+            if cookie == self.cookie && same(ip, self.ip) {
                 s.make_deep(plan.window);
                 all.push(s);
             } else {
@@ -327,14 +333,14 @@ impl One<'_> {
         let mut p = [0; 64];
         while from.len() < streams {
             tokio::select! {
-                Some((_, _, s)) = rx.recv() => busy(s),
+                Some((_, _, s, _)) = rx.recv() => busy(s),
                 got = self.udp.recv_from(&mut p) => {
                     let Ok((n, at)) = got else {
                         // An old packet nobody took: Windows tells it here.
                         tokio::task::yield_now().await;
                         continue;
                     };
-                    if whom(at.ip()) != whom(self.ip) || from.contains(&at) {
+                    if !same(at.ip(), self.ip) || from.contains(&at) {
                         continue;
                     }
                     if let Some(answer) = wire::hello_back(&p[..n])
@@ -372,3 +378,7 @@ impl One<'_> {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "total_tests.rs"]
+mod total_tests;

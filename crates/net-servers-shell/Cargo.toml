@@ -9,20 +9,18 @@ license.workspace = true
 
 [dependencies]
 myxterm-net-servers = { path = "../net-servers" }
-# Never a shell with administrator rights.
-myxterm-elevation = { path = "../elevation" }
 myxterm-spawn-lock = { path = "../spawn-lock" }
 tokio = { version = "1", features = ["rt", "net", "time", "io-util", "sync", "macros"] }
 zeroize = "1.8"
 
 [target.'cfg(unix)'.dependencies]
 rustix = { version = "1.1", default-features = false, features = ["fs", "process", "pty", "std", "stdio", "termios"] }
-
-[target.'cfg(target_os = "macos")'.dependencies]
-# The list of processes (`members.rs`).
+# The list of processes on macOS (`members.rs`), and `fcntl` between fork and exec.
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
+# Never a shell with administrator rights.
+myxterm-elevation = { path = "../elevation" }
 getrandom = "0.3"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",

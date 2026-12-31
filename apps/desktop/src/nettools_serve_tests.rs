@@ -101,7 +101,7 @@ fn reg_275_the_page_follows_its_servers(cx: &mut TestAppContext) {
             v.stand
                 .open
                 .iter()
-                .map(ServeView::address)
+                .map(|at| v.address(at))
                 .collect::<Vec<_>>(),
             ["tftp://192.0.2.5/", "http://192.0.2.5:8080/"]
         );

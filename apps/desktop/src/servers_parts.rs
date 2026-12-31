@@ -5,7 +5,7 @@ use crate::secure_input::SecureInput;
 use crate::servers_stand::{Served, chip, client_text};
 use crate::theme::{self, c, color, size};
 use crate::workspace::{ButtonKind, Workspace};
-use gpui::{ClipboardItem, Context, Entity, Task, div, prelude::*, px};
+use gpui::{Context, Entity, Task, div, prelude::*, px};
 use myxterm_l10n::{tr, trn};
 use myxterm_net_servers::login::{Gate, Password, USER};
 use myxterm_net_servers::{self as srv, Event, Inbox, Refusal, State, Transfer};
@@ -289,6 +289,7 @@ fn refusal(why: &Refusal) -> String {
         Refusal::Full => tr!("not enough room on this disk").into(),
         Refusal::Limit => tr!("the limit for received files is reached").into(),
         Refusal::PasswordTaken => tr!("signed in with the password of another computer: make a new one").into(),
+        Refusal::NoShell => tr!("the shell couldn't be started").into(),
         Refusal::NoAnswer => tr!("the device stopped answering").into(),
         Refusal::NoRoute if cfg!(target_os = "macos") => tr!("macOS didn't let the answer out. Allow MyXterm in System Settings > Privacy & Security > Local Network.").into(),
         Refusal::NoRoute => tr!("the answer couldn't be sent: no route, or a firewall").into(),
@@ -310,13 +311,30 @@ pub(crate) struct Access {
     gate: Option<Arc<Gate>>,
     /// It is on the page. Once hidden it never comes back: there is only a new one.
     shown: bool,
-    copied: bool,
+    /// The button was pressed, and whether that worked.
+    copied: Option<bool>,
+    /// The person's own one is short, and that is what they want.
+    weak: bool,
+}
+
+/// Who may use the password of a run.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Whose {
+    Anybody,
+    /// Others can read it on the way ([`Gate::first_only`]).
+    TheFirst,
+    /// It opens this computer, too ([`Gate::careful`]).
+    TheFirstToAShell,
+    /// The same, but nobody on the way can read it.
+    AnybodyToAShell,
 }
 
 /// A page of a server that has a sign-in.
 pub(crate) trait Guarded: Served {
     fn access(&self) -> &Access;
     fn access_mut(&mut self) -> &mut Access;
+    /// Who signs in gets a shell.
+    fn opens_a_shell(&self) -> bool;
 }
 
 impl Access {
@@ -328,46 +346,92 @@ impl Access {
             }),
             gate: None,
             shown: false,
-            copied: false,
+            copied: None,
+            weak: false,
         }
     }
 
-    /// For a new run. `first_only`: others can read the password on the way ([`Gate::first_only`]).
-    pub fn open(&mut self, first_only: bool, cx: &gpui::App) -> Result<Arc<Gate>, String> {
+    /// For a new run.
+    pub fn open(&mut self, whose: Whose, cx: &gpui::App) -> Result<Arc<Gate>, String> {
+        if self.short(cx) && !self.weak {
+            return Err(tr!(
+                safety,
+                "This password is short. Take 12 characters or more, or tick \u{201c}Use it anyway\u{201d}."
+            )
+            .into());
+        }
         let password = match self.own {
             true => Password::typed(self.typed.read(cx).copy_zeroizing())
                 .ok_or_else(|| tr!("Type a password first: a server never starts without one."))?,
             false => Password::made().map_err(|e| e.to_string())?,
         };
-        let gate = Arc::new(match first_only {
-            true => Gate::first_only(password),
-            false => Gate::new(password),
+        let gate = match whose {
+            Whose::Anybody | Whose::AnybodyToAShell => Gate::new(password),
+            Whose::TheFirst | Whose::TheFirstToAShell => Gate::first_only(password),
+        };
+        let shell = matches!(whose, Whose::TheFirstToAShell | Whose::AnybodyToAShell);
+        // A made one can't be guessed. One that a person thought of can, by many together (code review R1, C-S3).
+        let gate = Arc::new(match shell || self.own {
+            true => gate.careful(),
+            false => gate,
         });
         self.gate = Some(Arc::clone(&gate));
-        (self.shown, self.copied) = (!self.own, false);
+        (self.shown, self.copied) = (!self.own, None);
         Ok(gate)
     }
 
     /// The run is over: nothing of its password stays.
-    pub fn close(&mut self) {
+    pub fn close(&mut self, cx: &mut gpui::App) {
         self.gate = None;
+        self.weak = false;
         self.conceal();
+        crate::secret_copy::take_back(cx);
     }
 
     /// Takes the password from the page.
     pub fn conceal(&mut self) {
-        (self.shown, self.copied) = (false, false);
+        (self.shown, self.copied) = (false, None);
+    }
+
+    /// The person's own password is so short that it can be guessed.
+    pub fn short(&self, cx: &gpui::App) -> bool {
+        self.typed_length(cx).is_some_and(|n| n < 12)
+    }
+
+    fn typed_length(&self, cx: &gpui::App) -> Option<usize> {
+        let typed = self.typed.read(cx);
+        (self.own && !typed.is_empty()).then(|| typed.copy_zeroizing().chars().count())
     }
 
     #[cfg(test)]
-    pub fn choose_own_for_test(&mut self) {
+    pub fn choose_own_for_test(&mut self, text: &str, cx: &mut gpui::App) {
         self.own = true;
+        self.typed.update(cx, |t, cx| t.set_for_test(text, cx));
+    }
+
+    #[cfg(test)]
+    pub fn want_it_short_for_test(&mut self) {
+        self.weak = true;
     }
 
     #[cfg(test)]
     pub fn shown(&self) -> Option<String> {
         let gate = self.gate.as_ref().filter(|_| self.shown)?;
         Some(gate.password().show().to_string())
+    }
+}
+
+/// Beside "Use it anyway". The person decides (the owner's word, against the reviewer's: code review R2, S1).
+fn short_words(opens_all: bool) -> &'static str {
+    match opens_all {
+        true => tr!(
+            safety,
+            "Whoever guesses this password gets your account on this computer, and one as short as this is guessed soon. Take 12 characters or more."
+        ),
+        false => tr!(
+            safety,
+            "This password is short and can be guessed. Take 12 characters or more."
+        ),
     }
 }
 
@@ -383,7 +447,7 @@ pub(crate) fn access_form<V: Guarded>(v: &V, cx: &mut Context<V>) -> gpui::Div {
     {
         choice = choice.child(chip(("srv-password", i), a.own == own, label).on_click(
             cx.listener(move |v, _, _, cx| {
-                v.access_mut().own = own;
+                (v.access_mut().own, v.access_mut().weak) = (own, false);
                 v.stand_mut().error = None;
                 cx.notify();
             }),
@@ -401,6 +465,25 @@ pub(crate) fn access_form<V: Guarded>(v: &V, cx: &mut Context<V>) -> gpui::Div {
                     .child(caption(tr!(
                         "Never one that opens anything else. It isn't saved."
                     )))
+            })
+            .when(a.short(cx), |d| {
+                d.child(
+                    div()
+                        .debug_selector(|| "srv-short".into())
+                        .text_color(c(color::WARN))
+                        .child(short_words(
+                            v.opens_a_shell() && a.typed_length(cx).is_some_and(|n| n < 8),
+                        )),
+                )
+                .child(
+                    check_box("srv-weak", a.weak, tr!(safety, "Use it anyway"))
+                        .debug_selector(|| "srv-weak".into())
+                        .on_click(cx.listener(|v, _, _, cx| {
+                            v.access_mut().weak ^= true;
+                            v.stand_mut().error = None;
+                            cx.notify();
+                        })),
+                )
             })
             .into_any_element(),
     )
@@ -432,19 +515,24 @@ pub(crate) fn access_rows<V: Guarded>(v: &V, cx: &mut Context<V>) -> [gpui::Div;
             .child(
                 Workspace::button(
                     "srv-secret-copy",
-                    if a.copied { "check" } else { "copy" },
-                    if a.copied {
+                    if a.copied == Some(true) {
+                        "check"
+                    } else {
+                        "copy"
+                    },
+                    if a.copied == Some(true) {
                         tr!(ctx = "network tools", "Copied")
                     } else {
                         tr!(ctx = "network tools", "Copy")
                     },
                     false,
                 )
+                .debug_selector(|| "srv-secret-copy".into())
                 .on_click(cx.listener(|v, _, _, cx| {
                     if let Some(g) = &v.access().gate {
-                        let text = g.password().show().to_string();
-                        cx.write_to_clipboard(ClipboardItem::new_string(text));
-                        v.access_mut().copied = true;
+                        let password = g.password();
+                        let done = crate::secret_copy::copy(password.show(), cx);
+                        v.access_mut().copied = Some(done);
                         cx.notify();
                     }
                 })),
@@ -460,6 +548,10 @@ pub(crate) fn access_rows<V: Guarded>(v: &V, cx: &mut Context<V>) -> [gpui::Div;
                     v.access_mut().conceal();
                     cx.notify();
                 })),
+            )
+            .children(
+                a.copied
+                    .map(|done| caption(crate::secret_copy::words(done))),
             ),
         None => row
             .child(div().min_w_0().text_color(c(color::TEXT_TERTIARY)).child(
@@ -502,7 +594,7 @@ fn renew<V: Guarded>(v: &mut V) {
             gate.renew(p);
             v.stand().disconnect(None);
             let a = v.access_mut();
-            (a.shown, a.copied, a.own) = (true, false, false);
+            (a.shown, a.copied, a.own) = (true, None, false);
         }
         Err(e) => v.stand_mut().error = Some(e.to_string()),
     }

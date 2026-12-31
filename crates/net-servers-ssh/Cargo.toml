@@ -2,7 +2,7 @@
 name = "myxterm-net-servers-ssh"
 version = "0.1.0"
 publish = false
-description = "MyXterm built-in servers: SSH for files only (SFTP, scp), on russh. No type of russh leaves this crate. No UI here, and no program is started"
+description = "MyXterm built-in servers: SSH for files (SFTP, scp) and, if it is given one, a shell, on russh. No type of russh leaves this crate. No UI here, and no program is started by it"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -17,5 +17,6 @@ zeroize = "1.7"
 getrandom = { version = "0.4", features = ["sys_rng"] }
 
 [dev-dependencies]
+myxterm-net-servers-shell = { path = "../net-servers-shell" }
 myxterm-alloc-cap = { path = "../alloc-cap" }
 tempfile = "3"

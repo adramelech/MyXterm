@@ -145,12 +145,16 @@ impl Incoming {
     }
 
     fn told(&mut self) {
+        // Only its beginning was kept: that is not what the client said.
+        if self.sb.len() > MAX_SB {
+            return;
+        }
         match self.sb[..] {
             [NAWS, a, b, c, d] => {
                 let n = |a, b| u32::from(u16::from_be_bytes([a, b]));
                 self.size = Some(Size::of(n(a, b), n(c, d)));
             }
-            [TTYPE, 0, ref name @ ..] if name.len() < MAX_SB && name.is_ascii() => {
+            [TTYPE, 0, ref name @ ..] if name.is_ascii() => {
                 self.term = Some(String::from_utf8_lossy(name).into_owned());
             }
             _ => {}
@@ -250,7 +254,13 @@ mod tests {
         assert_eq!(size(b"\xff\xfa\x1f\0\x50\0\xff\xf0"), None, "too short");
         let long = [&b"\xff\xfa\x18\0"[..], &[b'x'; 1 << 20], b"\xff\xf0"].concat();
         feed(i, &long);
-        assert!(i.sb.len() <= MAX_SB + 1 && i.term.is_none());
+        assert!(i.sb.len() <= MAX_SB + 1);
+        assert_eq!(i.term, None, "a cut name is no name");
+        let name = |n: usize| [&b"\xff\xfa\x18\0"[..], &vec![b'x'; n], b"\xff\xf0"].concat();
+        feed(i, &name(MAX_SB - 1));
+        assert_eq!(i.term, None);
+        feed(i, &name(MAX_SB - 2));
+        assert_eq!(i.term.as_ref().map(String::len), Some(MAX_SB - 2));
     }
 
     #[test]

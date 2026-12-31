@@ -414,3 +414,15 @@ async fn a_rate_is_kept() {
     let bytes = m.second().bytes;
     assert!((9_900_000..10_100_000).contains(&bytes), "{bytes}");
 }
+
+/// Code review R1, C-M2: a neighbour in the same IPv6 network must not name somebody else as the one who gets the packets.
+#[test]
+fn packets_go_to_the_one_who_asked_and_to_no_neighbour() {
+    let same = |a: &str, b: &str| {
+        super::server::same(a.parse().expect("address"), b.parse().expect("address"))
+    };
+    assert!(same("2001:db8::1", "2001:db8::1"));
+    assert!(!same("2001:db8::1", "2001:db8::2"));
+    assert!(same("::ffff:192.0.2.1", "192.0.2.1"));
+    assert!(!same("192.0.2.1", "192.0.2.2"));
+}

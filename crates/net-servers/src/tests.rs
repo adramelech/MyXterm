@@ -1158,6 +1158,11 @@ async fn echo(s: &mut Stream, leash: &Leash) {
         if b.starts_with(b"stuck") {
             return std::future::pending().await;
         }
+        if b.starts_with(b"who") {
+            let who = s.peer().map(|a| a.to_string()).unwrap_or_default();
+            let _ = s.write_all(who.as_bytes()).await;
+            continue;
+        }
         let _ = s.write_all(&b[..n]).await;
     }
 }
@@ -1217,6 +1222,17 @@ impl EchoUp {
 
 fn answers(s: &mut TcpStream) -> bool {
     matches!(s.read(&mut [0; 100]), Ok(1..))
+}
+
+/// The program at the far end is found by its port.
+#[test]
+fn a_connection_knows_its_far_end() {
+    let up = echo_up();
+    let mut s = up.come(b"who");
+    let mut b = [0; 100];
+    let n = s.read(&mut b).expect("an answer");
+    let own = s.local_addr().expect("address").to_string();
+    assert_eq!(String::from_utf8_lossy(&b[..n]), own);
 }
 
 /// The end of a connection never waits for the one who serves it, and its place is free at once.

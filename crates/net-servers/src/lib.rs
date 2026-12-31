@@ -29,6 +29,7 @@ mod inbox;
 pub mod listing;
 pub mod login;
 pub mod share;
+pub mod shell;
 pub mod speed;
 pub mod syslog;
 pub mod tftp;
@@ -183,6 +184,8 @@ pub enum StartError {
     PortTaken(Kind, u16),
     /// [`Service::only_here`].
     OnlyHere(Kind),
+    /// MyXterm runs as administrator or root, and so would a guest.
+    Elevated,
     /// This computer doesn't have the address (any more).
     NoAddress(IpAddr),
     Other(String),
@@ -428,20 +431,16 @@ fn run(
         .map_err(|e| StartError::Other(e.to_string()))?;
     let end = rt.block_on(async {
         // All ports or none: nobody is served by half of what was asked for.
-        let (mut ready, mut open, mut listed) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut ready, mut open) = (Vec::new(), Vec::new());
         for s in services {
             let kind = s.kind();
             let mut doors = Vec::new();
             for (via, port) in s.wants() {
-                let door = bind::open(common.ip, &common.card, kind, via, port)?;
-                let port = door
-                    .local_addr()
-                    .map_err(|e| StartError::Other(e.to_string()))?
-                    .port();
-                let addr = SocketAddr::new(common.ip, port);
+                let door = bind::bind(common.ip, &common.card, kind, via, port)?;
+                let addr = door.addr;
+                let listed = doors::list(kind, addr, &tunnels);
                 open.push(At { kind, via, addr });
-                listed.push(doors::list(kind, addr, &tunnels));
-                doors.push(door);
+                doors.push(door.listen(&common.card, listed)?);
             }
             ready.push((s, doors));
         }
@@ -468,7 +467,6 @@ fn run(
             })),
         };
         serving.shutdown().await;
-        drop(listed);
         let quiet = hub.rest();
         if quiet > 0 {
             notify(Event::Quiet(quiet));

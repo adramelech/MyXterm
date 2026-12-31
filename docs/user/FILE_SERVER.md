@@ -17,7 +17,8 @@ files. It is off until you press **Start**, and nothing of it is saved: after a 
    Below it, every transfer is listed with the device's address, how far it is, and why one was refused.
 
 It stops with **Stop**, when the chosen time is over (an hour at first), when you close the Network tools tab, and with MyXterm.
-Five minutes before that end the page offers **One hour more**. On a network address it never runs longer than 8 hours at a time.
+Five minutes before that end the page offers **One hour more**. On a network address the end is never more than 8 hours away: each
+hour more needs somebody who presses the button.
 It also stops when this computer loses the chosen address or was asleep: it may be in another network then.
 While it listens, the status bar of every window says **SERVING**, in another color when only this computer can reach it; a click on it leads to the
 page. Closing the tab in the
@@ -30,7 +31,10 @@ middle of a transfer asks first.
 there**. One file can have 4 GB, and until you press Stop at most 1,000 files and 16 GB are taken. Over HTTP nothing can be sent.
 
 A file gets its name only when it is complete, and an upload that breaks off is deleted. Only if MyXterm itself is killed in the
-middle of one, a file `.myxterm-upload-...` stays in the folder; you can delete it.
+middle of one, a file `.myxterm-upload-...` stays in the folder. The next start with this folder and with uploads removes such files
+when they are older than a day. An upload that would leave less than 1 GB free on the disk is refused.
+
+What came in is marked as coming from elsewhere on macOS and Windows, so the system asks before such a program runs. Linux has no such mark.
 
 ## Who may ask
 

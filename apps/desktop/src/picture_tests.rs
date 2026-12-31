@@ -98,6 +98,16 @@ const PICTURES: &[(&str, Prepare)] = &[
             v.update(cx, |v, cx| v.ssh_server_for_test(cx));
         }
     }),
+    ("ssh-server-shell", |ws, _, cx| {
+        if let Some(v) = ws.nettools_page() {
+            v.update(cx, |v, cx| v.ssh_shell_for_test(cx));
+        }
+    }),
+    ("telnet-server", |ws, _, cx| {
+        if let Some(v) = ws.nettools_page() {
+            v.update(cx, |v, cx| v.telnet_for_test(cx));
+        }
+    }),
     ("syslog", |ws, _, cx| {
         if let Some(v) = ws.nettools_page() {
             v.update(cx, |v, cx| v.syslog_for_test(cx));

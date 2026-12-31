@@ -11,12 +11,11 @@ use crate::theme::{self, c, color, size};
 use crate::workspace::{ButtonKind, Workspace};
 use futures::{StreamExt, channel::mpsc};
 use gpui::{ClipboardItem, Context, Entity, EventEmitter, Render, Task, div, prelude::*, px};
-use myxterm_l10n::tr;
+use myxterm_l10n::{tr, trn};
 use myxterm_net_servers::{
     self as srv, At, Clients, Common, End, Event, Inbox, Kind, Run, Services, StartError,
 };
 use myxterm_nettools::own::{self, Own};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -32,9 +31,26 @@ pub(crate) trait Served: Render + EventEmitter<ServeChanged> + Sized {
     /// News of this kind of server alone.
     fn news(&mut self, e: Event, cx: &mut Context<Self>);
     /// What to type on the other side.
-    fn address(at: &At) -> String;
+    fn address(&self, at: &At) -> String;
     /// It can't be opened to a network yet.
     const ONLY_HERE: bool = false;
+    /// Asked before a start on a network address, and the button that says yes. It is asked once while MyXterm runs, or
+    /// before every start. `None`: nothing to ask.
+    fn question(&self) -> Option<Question> {
+        Some(Question {
+            text: tr!(
+                "Nothing is encrypted here. Whoever is on the way between this computer and the devices can read and change what is sent."
+            ),
+            yes: tr!("Start without encryption"),
+            always: false,
+        })
+    }
+}
+
+pub(crate) struct Question {
+    pub text: &'static str,
+    pub yes: &'static str,
+    pub always: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -73,7 +89,17 @@ impl After {
 }
 
 /// The first Start on a network address in this run of the program asks.
-static AGREED: AtomicBool = AtomicBool::new(false);
+/// The questions that were answered with yes: one yes says nothing about another question.
+static AGREED: Mutex<Vec<&str>> = Mutex::new(Vec::new());
+
+fn agreed_to(q: &Question) -> bool {
+    let all = AGREED.lock().unwrap_or_else(|p| p.into_inner());
+    !q.always && all.contains(&q.text)
+}
+
+fn agree(q: &'static str) {
+    AGREED.lock().unwrap_or_else(|p| p.into_inner()).push(q);
+}
 
 pub(crate) struct Stand {
     /// The first one is "this computer only".
@@ -91,6 +117,8 @@ pub(crate) struct Stand {
     soon: bool,
     /// Start waits for a yes.
     asks: bool,
+    /// The yes to it, for the next start alone.
+    agreed: bool,
     copied: Option<At>,
     #[cfg(test)]
     pub made_up: bool,
@@ -140,6 +168,7 @@ impl Stand {
             note: None,
             soon: false,
             asks: false,
+            agreed: false,
             copied: None,
             #[cfg(test)]
             made_up: false,
@@ -173,7 +202,7 @@ impl Stand {
     pub fn choose(&mut self, place: Own) {
         self.place = place;
         self.error = None;
-        self.asks = false;
+        (self.asks, self.agreed) = (false, false);
         if !After::offered(!self.on_a_network()).contains(&self.after) {
             self.after = After::Shift;
         }
@@ -268,6 +297,11 @@ impl Stand {
     }
 }
 
+#[cfg(test)]
+pub(crate) fn agree_for_test(q: &'static str) {
+    agree(q);
+}
+
 /// The page came up: looks which addresses this computer has now.
 pub(crate) fn shown<V: Served>(v: &mut V, cx: &mut Context<V>) {
     let look = cx.background_executor().spawn(async { own::addresses() });
@@ -287,8 +321,10 @@ pub(crate) fn begin<V: Served>(
     services: impl FnOnce() -> Result<Services, StartError> + Send + 'static,
     cx: &mut Context<V>,
 ) {
+    let open = v.question().is_none_or(|q| agreed_to(&q));
     let s = v.stand_mut();
-    if s.on_a_network() && !AGREED.load(Ordering::Relaxed) {
+    let agreed = std::mem::take(&mut s.agreed) || open;
+    if s.on_a_network() && !agreed {
         s.asks = true;
         cx.notify();
         return;
@@ -426,7 +462,7 @@ pub(crate) fn open_rows<V: Served>(v: &V, cx: &mut Context<V>) -> Vec<gpui::Div>
                     div()
                         .min_w_0()
                         .font_family(theme::MONO_FONT)
-                        .child(V::address(&at)),
+                        .child(v.address(&at)),
                 )
                 .child(
                     Workspace::button(
@@ -440,7 +476,7 @@ pub(crate) fn open_rows<V: Served>(v: &V, cx: &mut Context<V>) -> Vec<gpui::Div>
                         false,
                     )
                     .on_click(cx.listener(move |v, _, _, cx| {
-                        cx.write_to_clipboard(ClipboardItem::new_string(V::address(&at)));
+                        cx.write_to_clipboard(ClipboardItem::new_string(v.address(&at)));
                         v.stand_mut().copied = Some(at);
                         cx.notify();
                     })),
@@ -537,14 +573,12 @@ pub(crate) fn client_text(ip: std::net::IpAddr) -> String {
             "through {server}: {address}",
             server = server,
             address = address
-        )
-        .into(),
+        ),
         None => tr!(
             safety,
             "through {server}: address not known",
             server = server
-        )
-        .into(),
+        ),
     }
 }
 
@@ -614,14 +648,15 @@ pub(crate) fn foot<V: Served>(v: &V, body: gpui::Div, cx: &mut Context<V>) -> gp
                 ),
         )
     })
-    .when(s.asks && !running, |d| {
+    .when_some(v.question().filter(|_| s.asks && !running), |d, q| {
+        let (always, text) = (q.always, q.text);
         d.child(
             div()
                 .debug_selector(|| "srv-asks".into())
                 .flex()
                 .flex_col()
                 .gap_2()
-                .child(tr!("Nothing is encrypted here. Whoever is on the way between this computer and the devices can read and change what is sent."))
+                .child(q.text)
                 .when(cfg!(windows), |d| {
                     d.child(caption(tr!(
                         "Windows may ask whether MyXterm can be reached. Its answer counts for all of MyXterm, not only for this server."
@@ -636,12 +671,15 @@ pub(crate) fn foot<V: Served>(v: &V, body: gpui::Div, cx: &mut Context<V>) -> gp
                             Workspace::button(
                                 "srv-agree",
                                 "",
-                                tr!("Start without encryption"),
+                                q.yes,
                                 false,
                             )
                             .debug_selector(|| "serve-agree".into())
-                            .on_click(cx.listener(|v, _, _, cx| {
-                                AGREED.store(true, Ordering::Relaxed);
+                            .on_click(cx.listener(move |v, _, _, cx| {
+                                match always {
+                                    true => v.stand_mut().agreed = true,
+                                    false => agree(text),
+                                }
                                 pressed(v, cx);
                             })),
                         )
@@ -711,6 +749,7 @@ fn start_error(e: &StartError) -> String {
             "The {server} server runs only with the address \u{201c}This computer only\u{201d} for now.",
             server = p.name()
         ),
+        StartError::Elevated => tr!(safety, "MyXterm runs with administrator rights, and so would everybody who signs in. Start MyXterm without them.").into(),
         StartError::NoAddress(ip) => {
             tr!("This computer doesn't have the address {ip} any more.", ip = ip)
         }
@@ -733,6 +772,11 @@ pub(crate) fn host_port(at: std::net::SocketAddr, usual: u16) -> String {
         p if p == usual => host,
         p => format!("{host}:{p}"),
     }
+}
+
+/// The label of a choice.
+pub(crate) fn minutes(n: u32) -> String {
+    trn!(n = n, one = "{n} minute", other = "{n} minutes")
 }
 
 /// One of several choices.

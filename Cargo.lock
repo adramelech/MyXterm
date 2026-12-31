@@ -4182,6 +4182,7 @@ dependencies = [
  "myxterm-moba-secrets",
  "myxterm-monitor",
  "myxterm-net-servers",
+ "myxterm-net-servers-shell",
  "myxterm-net-servers-ssh",
  "myxterm-nettools",
  "myxterm-open-running",
@@ -4490,12 +4491,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-net-servers-shell"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "libc",
+ "myxterm-elevation",
+ "myxterm-net-servers",
+ "myxterm-spawn-lock",
+ "rustix",
+ "tempfile",
+ "tokio",
+ "windows-sys 0.61.2",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-net-servers-ssh"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.3",
  "myxterm-alloc-cap",
  "myxterm-net-servers",
+ "myxterm-net-servers-shell",
  "russh",
  "tempfile",
  "tokio",

@@ -541,6 +541,11 @@ src = "This command seems to run a file on the host, and MyXterm can't tell whic
 tgt = "Cette commande semble exécuter un fichier de l’hôte, et MyXterm ne peut pas savoir lequel. Il ne peut pas être vérifié, et la commande ne peut pas être répétée sans carte."
 draft = "machine"
 
+[msg.03d412eed4d0aadc]
+src = "the shell couldn't be started"
+tgt = "le shell n’a pas pu être démarré"
+draft = "machine"
+
 [msg.03ff36f336fc7443]
 ctx = "sign-in card"
 src = "Secret access key"
@@ -1048,6 +1053,11 @@ draft = "machine"
 [msg.079be4c6bbec440a]
 src = "These are the files of {host}, also when the terminal has gone on to another server."
 tgt = "Ce sont les fichiers de {host}, même si le terminal est passé sur un autre serveur."
+draft = "machine"
+
+[msg.07b5ab274a681e89]
+src = "Whoever signs in can do everything on this computer that you can do. Telnet has no encryption: others in the network can read the password and what is typed."
+tgt = "Quiconque se connecte peut faire sur cet ordinateur tout ce que vous pouvez faire. Telnet n’a aucun chiffrement : d’autres sur le réseau peuvent lire le mot de passe et ce qui est saisi."
 draft = "machine"
 
 [msg.07ca16b758ba2738]
@@ -1617,6 +1627,11 @@ src_other = "{n} approved in the last 5 minutes"
 tgt_one = "{n} approuvée ces 5 dernières minutes"
 tgt_many = "{n} approuvées ces 5 dernières minutes"
 tgt_other = "{n} approuvées ces 5 dernières minutes"
+draft = "machine"
+
+[msg.0c22d67359322916]
+src = "This password is short. Take 12 characters or more, or tick “Use it anyway”."
+tgt = "Ce mot de passe est court. Prenez 12 caractères ou plus, ou cochez « L’utiliser quand même »."
 draft = "machine"
 
 [msg.0c3e56dd93a63ee8]
@@ -2812,6 +2827,11 @@ src = "online"
 tgt = "en ligne"
 draft = "machine"
 
+[msg.162169230af61bac]
+src = "{who} signed in by SSH and can control this computer now."
+tgt = "{who} s’est connecté par SSH et peut maintenant contrôler cet ordinateur."
+draft = "machine"
+
 [msg.1623bb61aac360c1]
 src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use proxies yet. Pick another session for the tunnel."""
 tgt = "« {name} » passe par un proxy, et les tunnels de bureau à distance ne peuvent pas encore utiliser de proxys. Choisissez une autre session pour le tunnel."
@@ -3371,6 +3391,11 @@ draft = "machine"
 [msg.1a9dc64f7935a611]
 src = "Preview the selected file"
 tgt = "Aperçu du fichier choisi"
+draft = "machine"
+
+[msg.1aa35bb6f86f256d]
+src = "MyXterm runs with administrator rights, and so would everybody who signs in. Start MyXterm without them."
+tgt = "MyXterm s’exécute avec des droits d’administrateur, et quiconque se connecterait les aurait aussi. Démarrez MyXterm sans eux."
 draft = "machine"
 
 [msg.1aaf6411d5ac9eb2]
@@ -5141,6 +5166,11 @@ src = "{name} (read only)"
 tgt = "{name} (lecture seule)"
 draft = "machine"
 
+[msg.26f8c70ffa966241]
+src = "Also a shell on this computer"
+tgt = "Aussi un shell sur cet ordinateur"
+draft = "machine"
+
 [msg.271aa08db3ccf7d8]
 ctx = "hosts page title"
 src = "Hosts"
@@ -5766,6 +5796,11 @@ src = "Type in terminal"
 tgt = "Saisir dans le terminal"
 draft = "machine"
 
+[msg.2b7e14d44a6a42e3]
+src = "Then the connection ends."
+tgt = "La connexion se termine alors."
+draft = "machine"
+
 [msg.2b8da0580904e55d]
 ctx = "network tools form"
 src = "Password"
@@ -6234,6 +6269,12 @@ src = "No folder of this Mac is open yet"
 tgt = "Aucun dossier de ce Mac n'est encore ouvert"
 draft = "machine"
 
+[msg.2ef08aed696bbd5e]
+ctx = "network tools form"
+src = "Shell"
+tgt = "Shell"
+draft = "machine"
+
 [msg.2effebc8d6d9278c]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: not reachable for 10 minutes. Press R."
@@ -6492,6 +6533,11 @@ draft = "machine"
 [msg.31610b4250d7db00]
 src = "No new client id could be made. Try again."
 tgt = "Aucun nouvel identifiant de client n’a pu être créé. Réessayez."
+draft = "machine"
+
+[msg.316bb491e5337df2]
+src = "Use it anyway"
+tgt = "L’utiliser quand même"
 draft = "machine"
 
 [msg.316c34e242715fe5]
@@ -11138,6 +11184,16 @@ src = "it is more than the clipboard takes"
 tgt = "c’est plus que ce que le presse-papiers accepte"
 draft = "machine"
 
+[msg.53f90885f72e469e]
+src = "Whoever signs in can do everything on this computer that you can do, and whoever is on the way can read the password and take over the connection."
+tgt = "Quiconque se connecte peut faire sur cet ordinateur tout ce que vous pouvez faire, et quiconque se trouve sur le trajet peut lire le mot de passe et prendre le contrôle de la connexion."
+draft = "machine"
+
+[msg.53fc64393ce677a2]
+src = "It leaves the clipboard after a minute."
+tgt = "Il quitte le presse-papiers au bout d’une minute."
+draft = "machine"
+
 [msg.5402e32021d6689e]
 src = "Since this card came, {address} was marked as using TLS (it connected with TLS, a certificate was trusted for it, or Require TLS was turned on), and this attempt had no TLS. MyXterm stopped before sending a password or any input."
 tgt = "Depuis l’apparition de cette carte, {address} a été marqué comme utilisant TLS (il s’est connecté avec TLS, un certificat a été approuvé pour lui, ou « Exiger TLS » a été activé), et cette tentative n’avait pas de TLS. MyXterm s’est arrêté avant d’envoyer un mot de passe ou toute saisie."
@@ -11608,11 +11664,6 @@ draft = "machine"
 [msg.5754165373c5ed6e]
 src = "Connect to PROD {address}?"
 tgt = "Se connecter à PROD {address} ?"
-draft = "machine"
-
-[msg.575f50deb1f8769f]
-src = "Clients show this at their first sign-in. It is for this run only: there is no keychain to keep the key in."
-tgt = "Les clients affichent ceci à leur première connexion. Ne vaut que pour cette session : aucun trousseau ne peut conserver la clé."
 draft = "machine"
 
 [msg.57617b1101b1a625]
@@ -13586,6 +13637,11 @@ draft = "machine"
 [msg.6706aca4a3b8505b]
 src = "Explicit TLS on the usual FTP port. If the server doesn't offer it, MyXterm stops: it never goes on without encryption."
 tgt = "TLS explicite sur le port FTP habituel. Si le serveur ne le propose pas, MyXterm s’arrête : il ne continue jamais sans chiffrement."
+draft = "machine"
+
+[msg.6710cc7db0a03fc7]
+src = "This computer can be controlled from elsewhere"
+tgt = "Cet ordinateur peut être contrôlé depuis un autre endroit"
 draft = "machine"
 
 [msg.67176c17acebcca7]
@@ -16046,6 +16102,11 @@ src = "Counts as PROD"
 tgt = "Compte comme PROD"
 draft = "machine"
 
+[msg.79ce03420bb69a2b]
+src = "Clients show this at their first sign-in. It is for this run only: the keychain doesn't keep the key."
+tgt = "Les clients l’affichent à la première connexion. Elle ne vaut que pour cette exécution : le trousseau ne garde pas la clé."
+draft = "machine"
+
 [msg.79d4b6a16789fb9d]
 src = '''the address can't contain a backslash (\)'''
 tgt = 'l’adresse ne peut pas contenir de barre oblique inverse (\)'
@@ -16377,6 +16438,11 @@ src_other = "{n} sessions of theirs that you use will be signed again by you."
 tgt_one = "{n} de ses sessions que vous utilisez sera de nouveau signée par vous."
 tgt_many = "{n} de ses sessions que vous utilisez seront de nouveau signées par vous."
 tgt_other = "{n} de ses sessions que vous utilisez seront de nouveau signées par vous."
+draft = "machine"
+
+[msg.7c8636e29d67bd5d]
+src = "Hand out a folder, too"
+tgt = "Mettre aussi un dossier à disposition"
 draft = "machine"
 
 [msg.7c86549e3f023a34]
@@ -16999,6 +17065,11 @@ draft = "machine"
 [msg.8192f7b2e20cf921]
 src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
 tgt = "Telnet ne transporte que le terminal ; rien n’a donc été envoyé. Si l’hôte dispose de ZMODEM, lancez-y `rz` et choisissez le fichier."
+draft = "machine"
+
+[msg.81982b87934d7ef8]
+src = "It leaves the clipboard after a minute. A program that keeps a history of the clipboard may keep it."
+tgt = "Il quitte le presse-papiers au bout d’une minute. Un programme qui garde un historique du presse-papiers peut le conserver."
 draft = "machine"
 
 [msg.81b440b66846512f]
@@ -20660,6 +20731,11 @@ src = "First connection to {host}:{port} from this computer: its identity can't 
 tgt = "Première connexion à {host}:{port} depuis cet ordinateur : son identité ne peut pas encore être vérifiée. Comparez l’empreinte avec une empreinte fournie par le propriétaire de l’hôte avant de lui faire confiance."
 draft = "machine"
 
+[msg.9f0a71df2ba213e7]
+src = "{who} signed in by Telnet and controls this computer now."
+tgt = "{who} s’est connecté par Telnet et contrôle maintenant cet ordinateur."
+draft = "machine"
+
 [msg.9f113aaa36d2fe17]
 src = '"{via}" showed a different host key than the saved one. This can mean an attack. Nothing was sent to {target}'
 tgt = "« {via} » a présenté une autre clé d’hôte que celle enregistrée. Cela peut être une attaque. Rien n’a été envoyé à {target}"
@@ -21390,6 +21466,11 @@ draft = "machine"
 [msg.a47f077a44b67138]
 src = "↩ reverts when you quit · tab, then space to revert now · esc cancels"
 tgt = "↩ revient à la fermeture · Tab puis Espace pour revenir maintenant · Esc annule"
+draft = "machine"
+
+[msg.a4804af17cbfd9bb]
+src = "If MyXterm crashes or is killed, programs that a guest started can go on running."
+tgt = "Si MyXterm plante ou est tué, les programmes qu’un invité a lancés peuvent continuer à tourner."
 draft = "machine"
 
 [msg.a487df4f4a68b56b]
@@ -22157,6 +22238,12 @@ src = "Also verify transfers with SHA-256 (needs a shell on the server)"
 tgt = "Vérifier aussi les transferts avec SHA-256 (nécessite un shell sur le serveur)"
 draft = "machine"
 
+[msg.a9b26dece2f69167]
+ctx = "network tools form"
+src = "Without a key for"
+tgt = "Sans touche pendant"
+draft = "machine"
+
 [msg.a9b5a1f38bcd3c80]
 src = "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again."
 tgt = "Si le certificat du serveur a été remplacé volontairement, supprimez la ligne « {line} » de {file} et reconnectez-vous."
@@ -22328,6 +22415,11 @@ draft = "machine"
 [msg.ab3cf19601d01ce0]
 src = "another program"
 tgt = "autre programme"
+draft = "machine"
+
+[msg.ab5ea20c7861c1ee]
+src = "Use port 2323 for Telnet"
+tgt = "Utiliser le port 2323 pour Telnet"
 draft = "machine"
 
 [msg.ab6af5fe5ab3e3c5]
@@ -23344,6 +23436,11 @@ src = "Other programs…"
 tgt = "Autres programmes…"
 draft = "machine"
 
+[msg.b27b4e18b5b20d6a]
+src = "This computer can be controlled from elsewhere: {address}. Signed in now: {n}. Click for the page that stops it."
+tgt = "Cet ordinateur peut être contrôlé depuis un autre endroit : {address}. Connectés maintenant : {n}. Cliquez pour ouvrir la page qui l’arrête."
+draft = "machine"
+
 [msg.b2864a047d3a0484]
 src = "Bucket in the host name"
 tgt = "Bucket dans le nom d’hôte"
@@ -23778,6 +23875,11 @@ draft = "machine"
 [msg.b532b6b480a8fd6a]
 src = "Preferences were damaged ({why}) and were kept as {kept}. The previous version ({backup}) was loaded instead ({list} unreadable there): check Settings, including session logging."
 tgt = "Les préférences étaient endommagées ({why}) et ont été conservées sous {kept}. La version précédente ({backup}) a été chargée à la place ({list} illisibles dans cette copie) : vérifiez les paramètres, y compris la journalisation des sessions."
+draft = "machine"
+
+[msg.b53d89baa39503ec]
+src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection, and when you quit MyXterm."
+tgt = "Deux shells à la fois, un par adresse. Les programmes lancés dans un shell se terminent avec sa connexion, et quand vous quittez MyXterm."
 draft = "machine"
 
 [msg.b54bdb90dab6c27b]
@@ -24240,6 +24342,11 @@ draft = "machine"
 [msg.b95109d0626324cd]
 src = "Sign-in for tunnel “{name}”"
 tgt = "Connexion du tunnel « {name} »"
+draft = "machine"
+
+[msg.b96c281a074b786d]
+src = "It wasn't copied: the clipboard didn't take it as a secret. Try again, or type it from here."
+tgt = "Il n’a pas été copié : le presse-papiers ne l’a pas accepté comme secret. Réessayez, ou recopiez-le à la main."
 draft = "machine"
 
 [msg.b9708d97b8a7d486]
@@ -24956,6 +25063,11 @@ draft = "machine"
 [msg.bebcf7c29037fc36]
 src = "this copy does not update itself"
 tgt = "cette copie ne se met pas à jour elle-même"
+draft = "machine"
+
+[msg.bec7340cc9cb37cb]
+src = "Start a shell without encryption"
+tgt = "Démarrer un shell sans chiffrement"
 draft = "machine"
 
 [msg.bed508563270cca2]
@@ -27251,6 +27363,11 @@ src = "Older entries in the .ini file, ignored: {n}"
 tgt = "Anciennes entrées du fichier .ini, ignorées : {n}"
 draft = "machine"
 
+[msg.cef3c67e2c8a09a5]
+src = "Whoever signs in can do everything on this computer that you can do."
+tgt = "Quiconque se connecte peut faire sur cet ordinateur tout ce que vous pouvez faire."
+draft = "machine"
+
 [msg.cf0078be751d499a]
 src = "e.g. 00:11:22:33:44:55 or 0011.2233.4455"
 tgt = "p. ex. 00:11:22:33:44:55 ou 0011.2233.4455"
@@ -27329,6 +27446,11 @@ draft = "machine"
 ctx = "web"
 src = "Stop"
 tgt = "Arrêter"
+draft = "machine"
+
+[msg.cf8f2a51fea86656]
+src = "Whoever guesses this password gets your account on this computer, and one as short as this is guessed soon. Take 12 characters or more."
+tgt = "Quiconque devine ce mot de passe obtient votre compte sur cet ordinateur, et un mot de passe aussi court est vite deviné. Prenez 12 caractères ou plus."
 draft = "machine"
 
 [msg.cfa97e772107ad72]
@@ -31444,6 +31566,12 @@ src = "Heading (empty: none)"
 tgt = "Titre (vide : aucun)"
 draft = "machine"
 
+[msg.ec9762e563cc0cd0]
+ctx = "built-in server"
+src = "Telnet (a shell)"
+tgt = "Telnet (un shell)"
+draft = "machine"
+
 [msg.eca0771ae547d6d7]
 src = "Open a terminal, a new session, or a recent saved session"
 tgt = "Ouvrir un terminal, une nouvelle session ou une session enregistrée récente"
@@ -31907,6 +32035,11 @@ draft = "machine"
 [msg.f05be005d4759514]
 src = "“{name}” is in the team, but not here."
 tgt = "« {name} » est dans l’équipe, mais pas ici."
+draft = "machine"
+
+[msg.f067eda2dbde013c]
+src = "This password is short and can be guessed. Take 12 characters or more."
+tgt = "Ce mot de passe est court et peut être deviné. Prenez 12 caractères ou plus."
 draft = "machine"
 
 [msg.f0723e12766c10bd]
@@ -33269,6 +33402,11 @@ draft = "machine"
 [msg.f9d6ebc17bb18313]
 src = "Multi-input needs two or more panes: split the tab first."
 tgt = "La saisie multiple nécessite au moins deux volets : fractionnez d’abord l’onglet."
+draft = "machine"
+
+[msg.f9e11eae0244b474]
+src = "Start a shell for others"
+tgt = "Démarrer un shell pour d’autres"
 draft = "machine"
 
 [msg.f9e57b14cc761baf]

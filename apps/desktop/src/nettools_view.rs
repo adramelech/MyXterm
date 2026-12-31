@@ -343,17 +343,27 @@ impl NettoolsView {
         self.serve.read(cx).files_for_test()
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn syslog_for_test(&self, cx: &mut Context<Self>) {
         self.serve.update(cx, |v, cx| v.syslog_for_test(cx));
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn ssh_server_for_test(&self, cx: &mut Context<Self>) {
         self.serve.update(cx, |v, cx| v.ssh_for_test(cx));
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
+    pub(crate) fn ssh_shell_for_test(&self, cx: &mut Context<Self>) {
+        self.serve.update(cx, |v, cx| v.shell_over_ssh_for_test(cx));
+    }
+
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
+    pub(crate) fn telnet_for_test(&self, cx: &mut Context<Self>) {
+        self.serve.update(cx, |v, cx| v.telnet_for_test(cx));
+    }
+
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn speed_for_test(&mut self, cx: &mut Context<Self>) {
         self.tool = Tool::Speed;
         self.speed.update(cx, |v, cx| v.show_for_test(cx));
@@ -361,7 +371,7 @@ impl NettoolsView {
     }
 
     /// Those that were only made up are gone.
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
     pub(crate) fn no_servers_for_test(&self, cx: &mut Context<Self>) {
         self.serve.update(cx, |v, cx| v.none_for_test(cx));
     }

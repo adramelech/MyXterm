@@ -88,7 +88,7 @@ impl Served for SyslogView {
         }
     }
 
-    fn address(at: &At) -> String {
+    fn address(&self, at: &At) -> String {
         let via = if at.via == Via::Udp { "UDP" } else { "TCP" };
         format!("{} {via}", host_port(at.addr, syslog::PORT))
     }

@@ -45,7 +45,10 @@ fn serve(dir: &std::path::Path) -> (myxterm_net_servers::Run, String, Arc<Gate>)
     let gate = Arc::new(Gate::new(Password::made().expect("password")));
     let ssh = Ssh {
         port: 0,
-        share: Arc::new(Share::open(dir, &Env::default(), true, false).expect("open")),
+        share: Some(Arc::new(
+            Share::open(dir, &Env::default(), true, false).expect("open"),
+        )),
+        shell: None,
         gate: Arc::clone(&gate),
         key: None,
         host: HostKey::made().expect("key"),

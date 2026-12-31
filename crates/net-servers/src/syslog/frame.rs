@@ -6,6 +6,18 @@ use super::parse::MAX_MESSAGE;
 /// The digits of the biggest length somebody may announce.
 const DIGITS: usize = 7;
 
+/// One UDP packet is one message, but some senders put the length in front there as well (`logger --octet-count`).
+pub fn packet(all: &[u8]) -> &[u8] {
+    let end = all.iter().take(DIGITS + 1).position(|b| *b == b' ');
+    let rest = end.map_or(all, |e| &all[e + 1..]);
+    let digits = &all[..end.unwrap_or(0)];
+    let same = std::str::from_utf8(digits).is_ok_and(|d| d == rest.len().to_string());
+    match same && rest.starts_with(b"<") {
+        true => rest,
+        false => all,
+    }
+}
+
 #[derive(Default)]
 pub struct Frames {
     /// What came of a message that isn't complete.
@@ -88,6 +100,21 @@ impl Frames {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_packet_with_its_length_in_front() {
+        assert_eq!(packet(b"5 <1>ab"), b"<1>ab");
+        for as_it_is in [
+            &b"6 <1>ab"[..],
+            b"5 12345",
+            b"<1>5 <1>ab",
+            b" ",
+            b"",
+            b"05 <1>ab",
+        ] {
+            assert_eq!(packet(as_it_is), as_it_is);
+        }
+    }
 
     fn all(pieces: &[&[u8]]) -> Vec<(String, bool)> {
         let (mut f, mut out) = (Frames::default(), Vec::new());

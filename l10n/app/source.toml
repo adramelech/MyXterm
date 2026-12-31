@@ -516,6 +516,11 @@ kind = "safety"
 src = "This command seems to run a file on the host, and MyXterm can't tell which one. It can't be checked, and the command can't be repeated without a card."
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
+[msg.03d412eed4d0aadc]
+kind = "plain"
+src = "the shell couldn't be started"
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.03ff36f336fc7443]
 kind = "plain"
 ctx = "sign-in card"
@@ -1010,6 +1015,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "safety"
 src = "These are the files of {host}, also when the terminal has gone on to another server."
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.07b5ab274a681e89]
+kind = "safety"
+src = "Whoever signs in can do everything on this computer that you can do. Telnet has no encryption: others in the network can read the password and what is typed."
+files = ["apps/desktop/src/servers_telnet.rs"]
 
 [msg.07ca16b758ba2738]
 kind = "plain"
@@ -1563,6 +1573,11 @@ kind = "plain"
 src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.0c22d67359322916]
+kind = "safety"
+src = "This password is short. Take 12 characters or more, or tick “Use it anyway”."
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.0c3e56dd93a63ee8]
 kind = "plain"
@@ -2729,6 +2744,11 @@ ctx = "a device of a tailnet"
 src = "online"
 files = ["apps/desktop/src/tailnet_view.rs"]
 
+[msg.162169230af61bac]
+kind = "safety"
+src = "{who} signed in by SSH and can control this computer now."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.1623bb61aac360c1]
 kind = "plain"
 src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use proxies yet. Pick another session for the tunnel."""
@@ -3279,6 +3299,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Preview the selected file"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.1aa35bb6f86f256d]
+kind = "safety"
+src = "MyXterm runs with administrator rights, and so would everybody who signs in. Start MyXterm without them."
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.1aaf6411d5ac9eb2]
 kind = "button"
@@ -5016,6 +5041,11 @@ kind = "safety"
 src = "{name} (read only)"
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.26f8c70ffa966241]
+kind = "safety"
+src = "Also a shell on this computer"
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.271aa08db3ccf7d8]
 kind = "plain"
 ctx = "hosts page title"
@@ -5629,6 +5659,11 @@ kind = "button"
 src = "Type in terminal"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.2b7e14d44a6a42e3]
+kind = "plain"
+src = "Then the connection ends."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.2b8da0580904e55d]
 kind = "plain"
 ctx = "network tools form"
@@ -6085,6 +6120,12 @@ kind = "plain"
 src = "No folder of this Mac is open yet"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.2ef08aed696bbd5e]
+kind = "plain"
+ctx = "network tools form"
+src = "Shell"
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.2effebc8d6d9278c]
 kind = "plain"
 ctx = "reconnect bar"
@@ -6338,6 +6379,11 @@ files = ["apps/desktop/src/sync_page.rs", "apps/desktop/src/teams_words.rs"]
 kind = "plain"
 src = "No new client id could be made. Try again."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.316bb491e5337df2]
+kind = "safety"
+src = "Use it anyway"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.316c34e242715fe5]
 kind = "plain"
@@ -10906,6 +10952,16 @@ kind = "plain"
 src = "it is more than the clipboard takes"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.53f90885f72e469e]
+kind = "safety"
+src = "Whoever signs in can do everything on this computer that you can do, and whoever is on the way can read the password and take over the connection."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
+[msg.53fc64393ce677a2]
+kind = "plain"
+src = "It leaves the clipboard after a minute."
+files = ["apps/desktop/src/secret_copy.rs"]
+
 [msg.5402e32021d6689e]
 kind = "safety"
 src = "Since this card came, {address} was marked as using TLS (it connected with TLS, a certificate was trusted for it, or Require TLS was turned on), and this attempt had no TLS. MyXterm stopped before sending a password or any input."
@@ -11365,11 +11421,6 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "safety"
 src = "Connect to PROD {address}?"
 files = ["apps/desktop/src/vnc_view.rs"]
-
-[msg.575f50deb1f8769f]
-kind = "plain"
-src = "Clients show this at their first sign-in. It is for this run only: there is no keychain to keep the key in."
-files = ["apps/desktop/src/servers_ssh.rs"]
 
 [msg.57617b1101b1a625]
 kind = "plain"
@@ -13305,6 +13356,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "Explicit TLS on the usual FTP port. If the server doesn't offer it, MyXterm stops: it never goes on without encryption."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.6710cc7db0a03fc7]
+kind = "safety"
+src = "This computer can be controlled from elsewhere"
+files = ["apps/desktop/src/servers_ssh.rs", "apps/desktop/src/servers_telnet.rs"]
 
 [msg.67176c17acebcca7]
 kind = "safety"
@@ -15716,6 +15772,11 @@ kind = "plain"
 src = "Counts as PROD"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
 
+[msg.79ce03420bb69a2b]
+kind = "plain"
+src = "Clients show this at their first sign-in. It is for this run only: the keychain doesn't keep the key."
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.79d4b6a16789fb9d]
 kind = "plain"
 src = '''the address can't contain a backslash (\)'''
@@ -16038,6 +16099,11 @@ kind = "plain"
 src_one = "{n} session of theirs that you use will be signed again by you."
 src_other = "{n} sessions of theirs that you use will be signed again by you."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.7c8636e29d67bd5d]
+kind = "plain"
+src = "Hand out a folder, too"
+files = ["apps/desktop/src/servers_ssh.rs"]
 
 [msg.7c86549e3f023a34]
 kind = "plain"
@@ -16654,6 +16720,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.81982b87934d7ef8]
+kind = "plain"
+src = "It leaves the clipboard after a minute. A program that keeps a history of the clipboard may keep it."
+files = ["apps/desktop/src/secret_copy.rs"]
 
 [msg.81b440b66846512f]
 kind = "plain"
@@ -18643,7 +18714,7 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Port"
-files = ["apps/desktop/src/servers_ftp.rs", "apps/desktop/src/servers_speed.rs", "apps/desktop/src/servers_ssh.rs", "apps/desktop/src/servers_syslog.rs"]
+files = ["apps/desktop/src/servers_ftp.rs", "apps/desktop/src/servers_speed.rs", "apps/desktop/src/servers_ssh.rs", "apps/desktop/src/servers_syslog.rs", "apps/desktop/src/servers_telnet.rs"]
 
 [msg.92283c9d78fa853d]
 kind = "plain"
@@ -20260,6 +20331,11 @@ kind = "safety"
 src = "First connection to {host}:{port} from this computer: its identity can't be checked yet. Compare the fingerprint with one from the host's owner before trusting it."
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.9f0a71df2ba213e7]
+kind = "safety"
+src = "{who} signed in by Telnet and controls this computer now."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.9f113aaa36d2fe17]
 kind = "safety"
 src = '"{via}" showed a different host key than the saved one. This can mean an attack. Nothing was sent to {target}'
@@ -20981,6 +21057,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "↩ reverts when you quit · tab, then space to revert now · esc cancels"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.a4804af17cbfd9bb]
+kind = "plain"
+src = "If MyXterm crashes or is killed, programs that a guest started can go on running."
+files = ["apps/desktop/src/servers_telnet.rs"]
 
 [msg.a487df4f4a68b56b]
 kind = "plain"
@@ -21727,6 +21808,12 @@ kind = "plain"
 src = "Also verify transfers with SHA-256 (needs a shell on the server)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.a9b26dece2f69167]
+kind = "plain"
+ctx = "network tools form"
+src = "Without a key for"
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.a9b5a1f38bcd3c80]
 kind = "safety"
 src = "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again."
@@ -21895,6 +21982,11 @@ files = ["apps/desktop/src/agents_ui.rs"]
 kind = "plain"
 src = "another program"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.ab5ea20c7861c1ee]
+kind = "plain"
+src = "Use port 2323 for Telnet"
+files = ["apps/desktop/src/servers_telnet.rs"]
 
 [msg.ab6af5fe5ab3e3c5]
 kind = "plain"
@@ -22884,6 +22976,11 @@ ctx = "import source"
 src = "Other programs…"
 files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
 
+[msg.b27b4e18b5b20d6a]
+kind = "safety"
+src = "This computer can be controlled from elsewhere: {address}. Signed in now: {n}. Click for the page that stops it."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.b2864a047d3a0484]
 kind = "plain"
 src = "Bucket in the host name"
@@ -23313,6 +23410,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Preferences were damaged ({why}) and were kept as {kept}. The previous version ({backup}) was loaded instead ({list} unreadable there): check Settings, including session logging."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.b53d89baa39503ec]
+kind = "plain"
+src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection, and when you quit MyXterm."
+files = ["apps/desktop/src/servers_telnet.rs"]
 
 [msg.b54bdb90dab6c27b]
 kind = "plain"
@@ -23769,6 +23871,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Sign-in for tunnel “{name}”"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.b96c281a074b786d]
+kind = "plain"
+src = "It wasn't copied: the clipboard didn't take it as a secret. Try again, or type it from here."
+files = ["apps/desktop/src/secret_copy.rs"]
 
 [msg.b9708d97b8a7d486]
 kind = "plain"
@@ -24471,6 +24578,11 @@ files = ["apps/desktop/src/teams_ask.rs"]
 kind = "plain"
 src = "this copy does not update itself"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.bec7340cc9cb37cb]
+kind = "safety"
+src = "Start a shell without encryption"
+files = ["apps/desktop/src/servers_telnet.rs"]
 
 [msg.bed508563270cca2]
 kind = "plain"
@@ -25426,7 +25538,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src_one = "{n} minute"
 src_other = "{n} minutes"
-files = ["apps/desktop/src/servers_speed.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.c57d6110bd1186b5]
 kind = "plain"
@@ -26714,6 +26826,11 @@ kind = "plain"
 src = "Older entries in the .ini file, ignored: {n}"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.cef3c67e2c8a09a5]
+kind = "safety"
+src = "Whoever signs in can do everything on this computer that you can do."
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.cf0078be751d499a]
 kind = "plain"
 src = "e.g. 00:11:22:33:44:55 or 0011.2233.4455"
@@ -26793,6 +26910,11 @@ kind = "plain"
 ctx = "web"
 src = "Stop"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.cf8f2a51fea86656]
+kind = "safety"
+src = "Whoever guesses this password gets your account on this computer, and one as short as this is guessed soon. Take 12 characters or more."
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.cfa97e772107ad72]
 kind = "plain"
@@ -30819,6 +30941,12 @@ ctx = "session tree"
 src = "Heading (empty: none)"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.ec9762e563cc0cd0]
+kind = "plain"
+ctx = "built-in server"
+src = "Telnet (a shell)"
+files = ["apps/desktop/src/servers_page.rs"]
+
 [msg.eca0771ae547d6d7]
 kind = "plain"
 src = "Open a terminal, a new session, or a recent saved session"
@@ -31279,6 +31407,11 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "plain"
 src = "“{name}” is in the team, but not here."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.f067eda2dbde013c]
+kind = "safety"
+src = "This password is short and can be guessed. Take 12 characters or more."
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.f0723e12766c10bd]
 kind = "plain"
@@ -32607,6 +32740,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Multi-input needs two or more panes: split the tab first."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.f9e11eae0244b474]
+kind = "safety"
+src = "Start a shell for others"
+files = ["apps/desktop/src/servers_ssh.rs"]
 
 [msg.f9e57b14cc761baf]
 kind = "plain"

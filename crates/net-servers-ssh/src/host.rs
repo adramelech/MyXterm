@@ -1,8 +1,8 @@
 //! The keys: the one this server proves itself with, and the one a client may sign in with.
 
+use russh::keys::ssh_key::HashAlg;
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData, RsaKeypair};
-use russh::keys::ssh_key::{HashAlg, LineEnding};
-use russh::keys::{PrivateKey, PublicKey};
+use russh::keys::{Algorithm, PrivateKey, PublicKey};
 use std::net::{IpAddr, SocketAddr};
 use zeroize::Zeroizing;
 
@@ -30,18 +30,20 @@ impl HostKey {
         Ok(HostKey(key))
     }
 
-    /// For the keychain or the vault only.
-    pub fn text(&self) -> std::io::Result<Zeroizing<String>> {
-        self.0
-            .to_openssh(LineEnding::LF)
-            .map_err(std::io::Error::other)
+    /// For the keychain only. An RSA key as a text would be too long for the one of Windows.
+    pub fn bytes(&self) -> std::io::Result<Zeroizing<Vec<u8>>> {
+        self.0.to_bytes().map_err(std::io::Error::other)
     }
 
-    /// What [`HostKey::text`] gave. Anything else but an Ed25519 key without a passphrase: `None`.
-    pub fn from_text(text: &str) -> Option<HostKey> {
-        let key = PrivateKey::from_openssh(text).ok()?;
-        (key.algorithm() == russh::keys::Algorithm::Ed25519 && !key.is_encrypted())
-            .then_some(HostKey(key))
+    /// What [`HostKey::bytes`] gave. Anything else but an Ed25519 key, or with `rsa` an RSA key: `None`.
+    pub fn from_bytes(bytes: &[u8], rsa: bool) -> Option<HostKey> {
+        let key = PrivateKey::from_bytes(bytes).ok()?;
+        let fits = match key.algorithm() {
+            Algorithm::Ed25519 => !rsa,
+            Algorithm::Rsa { .. } => rsa,
+            _ => false,
+        };
+        (fits && !key.is_encrypted()).then_some(HostKey(key))
     }
 
     /// `SHA256:…`, as clients show it.
@@ -82,6 +84,17 @@ impl ClientKey {
 mod tests {
     use super::*;
 
+    /// Code review R1, C-S4: old devices know it again, too. The keychain of Windows takes 2,560 bytes.
+    #[test]
+    fn an_rsa_key_comes_back_and_is_short_enough() {
+        let key = HostKey::made_rsa().expect("key");
+        let bytes = key.bytes().expect("bytes");
+        assert!(bytes.len() <= 2500, "{}", bytes.len());
+        let back = HostKey::from_bytes(&bytes, true).expect("back");
+        assert_eq!(key.fingerprint(), back.fingerprint());
+        assert!(HostKey::from_bytes(&bytes, false).is_none());
+    }
+
     #[test]
     fn a_host_key_comes_back_as_it_was() {
         let key = HostKey::made().expect("key");
@@ -89,10 +102,11 @@ mod tests {
             key.fingerprint(),
             HostKey::made().expect("key").fingerprint()
         );
-        let text = key.text().expect("text");
-        let back = HostKey::from_text(&text).expect("back");
+        let bytes = key.bytes().expect("bytes");
+        let back = HostKey::from_bytes(&bytes, false).expect("back");
         assert_eq!(key.fingerprint(), back.fingerprint());
-        assert!(HostKey::from_text("").is_none());
+        assert!(HostKey::from_bytes(&bytes, true).is_none());
+        assert!(HostKey::from_bytes(b"", false).is_none());
         let line = |at: &str| key.known_hosts(at.parse().expect("address")).expect("line");
         let one = line("10.0.0.5:2222");
         assert!(one.starts_with("[10.0.0.5]:2222 ssh-ed25519 AAAA"), "{one}");
@@ -102,7 +116,8 @@ mod tests {
         let public = one.split_once(' ').expect("host").1;
         let client = ClientKey::parse(&format!("{public} me@example\n")).expect("key");
         assert_eq!(client.fingerprint(), key.fingerprint());
-        assert!(ClientKey::parse(&text).is_none(), "a private key");
+        let private = (key.0.to_openssh(russh::keys::ssh_key::LineEnding::LF)).expect("text");
+        assert!(ClientKey::parse(&private).is_none(), "a private key");
         assert!(ClientKey::parse("ssh-ed25519 AAAA").is_none());
     }
 }

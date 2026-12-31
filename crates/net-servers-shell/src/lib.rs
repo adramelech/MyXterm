@@ -12,6 +12,8 @@
 
 #[cfg(unix)]
 mod members;
+#[cfg(unix)]
+mod sessions;
 mod telnet;
 #[cfg(unix)]
 mod unix;
@@ -54,6 +56,24 @@ pub struct Program {
 pub struct LocalShell {
     program: Program,
     open: Arc<Mutex<HashSet<IpAddr>>>,
+}
+
+/// MyXterm ends: so does every guest's shell with everything in it, and no new one starts. It hangs them up, waits for at
+/// most `grace`, kills who is still there, and returns; `false` if somebody was there half a second later, still. At once
+/// when there is no shell.
+///
+/// If MyXterm is killed instead, or crashes, nobody does this. The system hangs up the terminal then, which ends the shell
+/// and what listens to it, but on Unix not a program that ignores that. (`PR_SET_PDEATHSIG` of Linux is no help: it reaches
+/// the shell alone, and that hears the hang-up anyway.)
+pub fn end_all(grace: Duration) -> bool {
+    #[cfg(unix)]
+    return sessions::end_all(grace);
+    // Windows does it by itself, also when MyXterm is killed: the job's last handle is closed with the process.
+    #[cfg(windows)]
+    {
+        let _ = grace;
+        true
+    }
 }
 
 /// Whether MyXterm runs as an administrator or as root.
@@ -121,10 +141,7 @@ fn environment(term: &str) -> Vec<(OsString, OsString)> {
     clean(std::env::vars_os(), term)
 }
 
-fn clean(
-    all: impl Iterator<Item = (OsString, OsString)>,
-    term: &str,
-) -> Vec<(OsString, OsString)> {
+fn clean(all: impl Iterator<Item = (OsString, OsString)>, term: &str) -> Vec<(OsString, OsString)> {
     // The terminal that MyXterm was started from is not the guest's.
     const NOT: [&str; 9] = [
         "BW_SESSION",

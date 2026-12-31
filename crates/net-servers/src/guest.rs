@@ -6,7 +6,7 @@ use crate::bind::Limits;
 use crate::{Event, Hub, Kind};
 use std::collections::HashMap;
 use std::io;
-use std::net::IpAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::task::{Context, Poll, Waker};
@@ -232,9 +232,15 @@ pub struct Stream {
 }
 
 impl Stream {
-    /// Buffers of about `bytes` in the system, 16 MiB at most; 0: its own choice.
+    /// Buffers of about `bytes` in the system: see [`crate::bind::deep`].
     pub(crate) fn make_deep(&self, bytes: u32) {
         crate::bind::deep(&self.sock, bytes);
+    }
+
+    /// The far end of the connection itself, with its port: for "this computer only" it tells which program that is. For
+    /// a guest of a tunnel it is the tunnel's own end, not [`Guest::ip`].
+    pub fn peer(&self) -> Option<SocketAddr> {
+        self.sock.peer_addr().ok()
     }
 
     /// Whether it may still be used. If so, the end wakes `cx`; `way`: 0 to read, 1 to write.
@@ -403,5 +409,71 @@ impl Guests {
         let mut all: Vec<_> = self.here().into_iter().filter_map(one).collect();
         all.sort_by_key(|g| g.id);
         all
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::clients::{Clients, Net};
+    use std::time::Duration;
+
+    /// Code review R2, S4: a client that is never silent is ended all the same.
+    #[tokio::test(start_paused = true)]
+    async fn the_longest_time_holds_for_the_busiest_client() {
+        let ip = IpAddr::from([127, 0, 0, 1]);
+        let own = Net {
+            addr: ip,
+            prefix: 8,
+        };
+        let hub = Hub::new(
+            Arc::new(|_| {}),
+            Clients::parse("", own, false).expect("clients"),
+            ip,
+            Arc::default(),
+            Arc::new(crate::doors::Tunnels::new(|| {})),
+        );
+        let all = Arc::new(tokio::sync::Semaphore::new(1));
+        let begin = Instant::now();
+        let of = Arc::new(Shared {
+            id: 1,
+            kind: Kind::Iperf,
+            ip,
+            hub: Arc::new(hub),
+            limits: Limits {
+                all: 1,
+                each: 1,
+                sign_in: None,
+                silent: Some(Duration::from_secs(5)),
+                total: Some(Duration::from_secs(3600)),
+            },
+            now: Mutex::new(Now {
+                places: Some(Places {
+                    _all: Arc::clone(&all).try_acquire_owned().expect("place"),
+                    _own: Arc::default(),
+                    unsigned: None,
+                }),
+                began: begin,
+                signed_in: None,
+                came: 0,
+                went: 0,
+                last_came: begin,
+                last: begin,
+                left: None,
+                wait: [None, None],
+            }),
+            look: Notify::new(),
+        });
+        let busy = async {
+            loop {
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                of.now().last = Instant::now();
+            }
+        };
+        let done: Option<()> = Leash(Arc::clone(&of)).hold(busy).await;
+        assert!(done.is_none());
+        assert_eq!(begin.elapsed().as_secs(), 3600);
+        assert_eq!(of.now().left, Some(Left::TooLong));
+        assert_eq!(all.available_permits(), 1, "its place is free");
     }
 }
