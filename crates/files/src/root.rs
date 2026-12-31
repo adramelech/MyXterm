@@ -482,7 +482,7 @@ impl Keeper {
 }
 
 /// The keeper's answer: one of its fixed sentences, or nothing.
-fn parse_kept(line: &str) -> Option<Vec<Lost>> {
+pub(crate) fn parse_kept(line: &str) -> Option<Vec<Lost>> {
     match line.strip_prefix("MYXKEEP1 ")? {
         "kept" => Some(Vec::new()),
         "cannot" => Some(vec![Lost::Unknown]),

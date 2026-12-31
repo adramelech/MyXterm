@@ -136,7 +136,13 @@ impl Lender {
             first,
             reply,
         });
-        (answer.await).unwrap_or_else(|_| Err(NoHash::ThisFile(GONE.into())))
+        // The lender has the same limit for its own work; more than that is a connection that hangs.
+        match tokio::time::timeout(hash_limit(size) + STALL_TIMEOUT, answer).await {
+            Ok(r) => r.unwrap_or_else(|_| Err(NoHash::ThisFile(GONE.into()))),
+            Err(_) => Err(NoHash::ThisFile(
+                "the server the files come from didn't answer in time".into(),
+            )),
+        }
     }
 }
 
@@ -316,16 +322,19 @@ const CHANGED_THERE: &str =
 
 /// Before a commit: the lent file is still the one whose `total` bytes were read. `true`: it grew, and what was read is
 /// its first part.
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn still_as_sent<F>(
     ctx: &Ctx<'_, F>,
     (from, path): (&Lender, &str),
+    strict: bool,
     was: Seen,
     done: u64,
     hasher: Option<&sha2::Sha256>,
     id: u64,
 ) -> Result<bool, Stop> {
     use sha2::Digest;
-    let now = held(ctx, id, from.look(path, true)).await??;
+    // In a folder also not a link that took its place.
+    let now = held(ctx, id, from.look(path, !strict)).await??;
     let since = was.since(now.seen());
     if done != was.size || !now.is_regular() || since == Since::Changed {
         return Err(Stop::Changed(CHANGED_THERE.into()));

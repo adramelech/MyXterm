@@ -39,13 +39,17 @@ mod sftp;
 mod tar;
 mod tree;
 
-pub use edit::{Contents, EditAnswer, EditBaseline, EditQuestionKind, EditRead, MAX_EDIT_BYTES};
+pub use edit::{
+    Contents, EditAnswer, EditBaseline, EditFound, EditQuestionKind, EditRead, EditStep,
+    MAX_EDIT_BYTES,
+};
 use edit::{EditApprovals, EditShown};
 pub use insides::{Inside, MAX_INSIDES, NoInsides};
 pub use kept::Kept;
 use kept::{Part, Rest, Stranded, Taken};
 pub use local_edit::{
-    LocalBaseline, LocalRead, LocalSaved, read_local, read_local_part, save_local,
+    LocalBaseline, LocalRead, LocalSave, LocalSaved, read_local, read_local_part, save_local,
+    sweep_local,
 };
 use myxterm_spawn_lock::SpawnAlone as _;
 pub use preview::{MAX_PART_BYTES, MAX_PREVIEW_BYTES, Preview, Want};
@@ -302,6 +306,17 @@ pub enum Event {
         remote_mtime: Option<u32>,
         /// The folder transfer (its id) this file belongs to, when it is part of one.
         folder: Option<u64>,
+        /// An upload of one file to a server that can't replace it in one step: the old one is renamed first, then the
+        /// new one takes its place, and between the two there is no file at `target`.
+        two_steps: bool,
+    },
+    /// The last connection of this tab ended while the file at `target` was replaced in two steps, and there is none
+    /// now. What of the two is there still: the old one and the upload, both under names of our own. Nothing was moved
+    /// or removed.
+    ReplaceCut {
+        target: String,
+        old: Option<String>,
+        new: Option<String>,
     },
     /// A folder transfer made progress: one more file of it finished (verified, skipped or failed).
     FolderProgress {
@@ -365,6 +380,11 @@ pub enum Event {
         verified: Verified,
         commit: Commit,
     },
+    /// A save from memory reaches the file itself now. If it doesn't end with [`Event::EditUploaded`] after this, nobody knows
+    /// what is there: [`Files::look_edit`].
+    EditBegins { id: u64, step: EditStep },
+    /// [`Files::look_edit`] or [`Files::put_back`] finished.
+    EditLooked { id: u64, found: EditFound },
     /// [`Files::read_edit`] finished.
     EditRead { id: u64, read: EditRead },
     /// An edit upload stopped before replacing anything and waits for [`Files::answer_edit`] (or [`Files::cancel`]); a
@@ -2289,8 +2309,35 @@ impl Files {
             id,
             contents,
             baseline: Box::new(baseline),
-            approvals: EditApprovals::default(),
+            approvals: EditApprovals::from_memory(),
         })));
+        id
+    }
+
+    /// After a save that nobody knows the end of ([`Event::EditBegins`]): is the file of `baseline` still that, or what was
+    /// `sent`? `aside`: where the old file was put. It changes nothing, but removes the old file when the new one is in its
+    /// place. Ends with [`Event::EditLooked`], `TransferFailed` or `TransferCancelled`.
+    pub fn look_edit(&self, baseline: EditBaseline, sent: Contents, aside: Option<String>) -> u64 {
+        let id = self.next_id(self.next_batch());
+        let _ = self.tx.send(Request::Edit(edit::Ask::Look(edit::Look {
+            id,
+            baseline: Box::new(baseline),
+            sent,
+            aside,
+        })));
+        id
+    }
+
+    /// Gives the old file at `aside` its name again, if nothing has it and it is the file of `baseline`. Ends as
+    /// [`Files::look_edit`], with [`EditFound::Old`].
+    pub fn put_back(&self, baseline: EditBaseline, aside: String) -> u64 {
+        let id = self.next_id(self.next_batch());
+        let baseline = Box::new(baseline);
+        let _ = self.tx.send(Request::Edit(edit::Ask::PutBack {
+            id,
+            baseline,
+            aside,
+        }));
         id
     }
 
@@ -2888,6 +2935,12 @@ async fn open_transport(
 /// a thread with the usual 2 MiB.
 #[inline(never)]
 pub(crate) fn heap<F: Future>(make: impl FnOnce() -> F) -> std::pin::Pin<Box<F>> {
+    const {
+        assert!(
+            size_of::<F>() <= 32 * 1024,
+            "a future this big needs a part of it on the heap by itself"
+        )
+    }
     Box::pin(make())
 }
 
@@ -3566,7 +3619,7 @@ async fn serve<F: RemoteFs>(
     let transfers = heap(|| tree::run(&ctx, queue_rx, answer_rx, &ended));
     let swept = async {
         tokio::select! {
-            () = sweep(fs, control) => {}
+            () = sweep(fs, control, notify) => {}
             () = control.handle_dropped() => {}
         }
     };
@@ -3618,7 +3671,7 @@ async fn serve<F: RemoteFs>(
 
 /// Removes what uploads of this tab's earlier connections left on the server: their own temporary names only. Never as
 /// root, who would follow somebody else's swapped folder.
-async fn sweep<F: RemoteFs>(fs: &F, control: &Control) {
+async fn sweep<F: RemoteFs>(fs: &F, control: &Control, notify: &(dyn Fn(Event) + Send + Sync)) {
     if fs.as_root().is_some() {
         return;
     }
@@ -3626,21 +3679,68 @@ async fn sweep<F: RemoteFs>(fs: &F, control: &Control) {
     for s in kept.stranded() {
         let again = s.clone();
         let work = async {
+            if let Rest::Replaced { .. } = &s.what {
+                return !settle(fs, &s, notify).await;
+            }
             let Ok(m) = fs.lstat(&s.path).await else {
                 // Gone, or the connection is: that ends this loop soon, and what is left then is only clutter.
                 return control.gone.load(Ordering::Relaxed);
             };
             match &s.what {
-                Rest::File => m.is_regular() && fs.remove(&s.path).await.is_err(),
                 Rest::Folder { marker, sizes } => {
                     !batch::clear_folder(fs, &s.path, s.owner, marker, sizes).await
                 }
+                _ => m.is_regular() && fs.remove(&s.path).await.is_err(),
             }
         };
         if tokio::time::timeout(CLEANUP_WAIT, work).await != Ok(false) {
             kept.strand(again);
         }
     }
+}
+
+/// Looks what became of a file whose replacement in two steps wasn't seen to its end. `false`: it couldn't look.
+async fn settle<F: RemoteFs>(fs: &F, s: &Stranded, notify: &(dyn Fn(Event) + Send + Sync)) -> bool {
+    let (
+        aside,
+        Rest::Replaced {
+            target,
+            part,
+            size,
+            told,
+        },
+    ) = (&s.path, &s.what)
+    else {
+        return true;
+    };
+    let (Ok(there), Ok(old), Ok(new)) = (
+        fs.exists(target).await,
+        fs.exists(aside).await,
+        fs.exists(part).await,
+    ) else {
+        return false;
+    };
+    match (there, old, new) {
+        // Both steps were done: the upload is in place, and the old file only wasn't removed yet.
+        (true, true, false) if !told => {
+            let done = fs.lstat(target).await;
+            if done.is_ok_and(|m| m.is_regular() && m.size.is_some() && m.size == *size) {
+                let _ = fs.remove(aside).await;
+            }
+        }
+        // Not begun, or taken back: the upload is of no use.
+        (true, false, true) if !told => {
+            let _ = fs.remove(part).await;
+        }
+        // The person was told that nothing is deleted.
+        (true, ..) => {}
+        (false, ..) => notify(Event::ReplaceCut {
+            target: target.to_string(),
+            old: old.then(|| aside.to_string()),
+            new: new.then(|| part.to_string()),
+        }),
+    }
+    true
 }
 
 /// What [`serve`] may run on the server besides file operations (helper commands on their own channels).
@@ -3675,6 +3775,7 @@ enum Helper {
     HashFirst,
     TermFolder,
     TempFolder,
+    Keep,
 }
 
 /// Runs a helper on the bound host through the terminal's connection: writes `stdin`, then EOF, and reads at most
@@ -3696,6 +3797,7 @@ async fn run_helper(
                 Helper::HashFirst => c.arg(format!("sh -c '{HASH_FIRST_SCRIPT}'")),
                 Helper::TermFolder => c.arg(format!("sh -c '{TERM_FOLDER_SCRIPT}'")),
                 Helper::TempFolder => c.arg(format!("sh -c '{TEMP_FOLDER_SCRIPT}'")),
+                Helper::Keep => c.arg(format!("sh -c '{KEEP_SCRIPT}'")),
             };
             c
         }
@@ -3709,6 +3811,7 @@ async fn run_helper(
                 Helper::HashFirst => vec!["sh".into(), "-c".into(), HASH_FIRST_SCRIPT.into()],
                 Helper::TermFolder => vec!["sh".into(), "-c".into(), TERM_FOLDER_SCRIPT.into()],
                 Helper::TempFolder => vec!["sh".into(), "-c".into(), TEMP_FOLDER_SCRIPT.into()],
+                Helper::Keep => vec!["sh".into(), "-c".into(), KEEP_SCRIPT.into()],
             };
             return ch.exec(argv, stdin.to_vec(), max).await;
         }
@@ -3722,6 +3825,7 @@ async fn run_helper(
                     Helper::HashFirst => HASH_FIRST_SCRIPT,
                     Helper::TermFolder => TERM_FOLDER_SCRIPT,
                     Helper::TempFolder => TEMP_FOLDER_SCRIPT,
+                    Helper::Keep => KEEP_SCRIPT,
                 })
                 .kill_on_drop(true);
             c
@@ -4707,6 +4811,31 @@ async fn hash_handle_to<F>(
 const HASH_SCRIPT: &str =
     r#"IFS= read -r p && { sha256sum -- "$p" 2>/dev/null || shasum -a 256 -- "$p"; }"#;
 
+/// Gives the file named in the second line the extended attributes, the ACL and the SELinux label of the one in the first
+/// line, as far as this account may, and says what is still missing in the words of `root::parse_kept`. Without the tools
+/// to tell it says "cannot". Made for GNU's tools; on macOS and the BSDs it only compares.
+const KEEP_SCRIPT: &str = concat!(
+    "set -f; LC_ALL=C; export LC_ALL; IFS= read -r a && IFS= read -r b || exit 2; ",
+    "one() { \"$@\" 2>/dev/null </dev/null; }; r=; ",
+    "end() { if [ -n \"$r\" ]; then echo MYXKEEP1 lost$r; else echo MYXKEEP1 kept; fi; exit 0; }; ",
+    "if [ -L \"$b\" ]; then echo MYXKEEP1 cannot; exit 0; fi; ",
+    "[ -f \"$a\" ] && [ -f \"$b\" ] || { echo MYXKEEP1 cannot; exit 0; }; ",
+    "case $(one uname) in ",
+    "Darwin) x=$(one xattr \"$a\" | grep -v com.apple.provenance); y=$(one xattr \"$b\" | grep -v com.apple.provenance); ",
+    "[ \"$x\" = \"$y\" ] || r=\"$r attributes\"; ",
+    "x=$(one ls -lde \"$a\" | tail -n +2); y=$(one ls -lde \"$b\" | tail -n +2); [ \"$x\" = \"$y\" ] || r=\"$r acl\"; ",
+    "[ \"$(one stat -f %l \"$a\")\" = 1 ] || r=\"$r links\"; end;; ",
+    "*BSD) case $(one ls -ld \"$a\") in ??????????+*) r=\"$r acl\";; esac; ",
+    "[ \"$(one stat -f %l \"$a\")\" = 1 ] || r=\"$r links\"; end;; esac; ",
+    "case $(one cp --help) in *--attributes-only*) ;; *) echo MYXKEEP1 cannot; exit 0;; esac; ",
+    "one cp --attributes-only --preserve=mode,xattr -- \"$a\" \"$b\" >/dev/null || r=\"$r attributes\"; ",
+    "x=$(one stat -c %C -- \"$a\"); y=$(one stat -c %C -- \"$b\"); ",
+    "[ \"$x\" = \"$y\" ] || { one chcon --reference=\"$a\" -- \"$b\" >/dev/null; ",
+    "y=$(one stat -c %C -- \"$b\"); [ \"$x\" = \"$y\" ] || r=\"$r label\"; }; ",
+    "x=$(one getfacl -cpn -- \"$a\"); y=$(one getfacl -cpn -- \"$b\"); [ \"$x\" = \"$y\" ] || r=\"$r acl\"; ",
+    "[ \"$(one stat -c %h -- \"$a\")\" = 1 ] || r=\"$r links\"; end"
+);
+
 /// The same for the first bytes of a file: their number, then the path.
 const HASH_FIRST_SCRIPT: &str = r#"IFS= read -r n && IFS= read -r p && head -c "$n" < "$p" | { sha256sum 2>/dev/null || shasum -a 256; }"#;
 
@@ -4968,6 +5097,8 @@ enum Resolved {
 struct Sides {
     source: Seen,
     existing: Seen,
+    /// See [`Event::Conflict`].
+    two_steps: bool,
 }
 
 /// Applies the conflict policy to an existing target. `answer` is the user's reply when this transfer was parked and
@@ -5004,6 +5135,7 @@ fn decide<F>(
             remote_size: remote.size,
             remote_mtime: remote.mtime,
             folder: ctx.control.parent_of(id),
+            two_steps: sides.two_steps,
         });
         return Err(Stop::Park(sides.existing));
     }
@@ -5097,6 +5229,8 @@ struct CommitError {
     appeared: bool,
     /// The server can't rename at all: only an explicitly chosen in-place write onto this target can upload (B6).
     direct: Option<String>,
+    /// It takes two steps here, and the caller didn't want that: nothing was replaced.
+    two_steps: bool,
 }
 
 impl CommitError {
@@ -5106,6 +5240,7 @@ impl CommitError {
             keep_part: false,
             appeared: true,
             direct: None,
+            two_steps: false,
         }
     }
 
@@ -5115,6 +5250,7 @@ impl CommitError {
             keep_part: false,
             appeared: false,
             direct: Some(target.to_string()),
+            two_steps: false,
         }
     }
 }
@@ -5126,6 +5262,7 @@ impl From<String> for CommitError {
             keep_part: false,
             appeared: false,
             direct: None,
+            two_steps: false,
         }
     }
 }
@@ -5145,15 +5282,18 @@ impl From<CommitError> for Stop {
     }
 }
 
-/// Moves a finished remote temporary file into place (see [`Commit`]).
+/// Moves a finished remote temporary file into place (see [`Commit`]). `begin` hears of each step right before it: what is
+/// at `target` is certain again only when that has ended. It may refuse one ([`CommitError::two_steps`]).
 async fn commit_remote<F: RemoteFs>(
     ctx: &Ctx<'_, F>,
     part: &str,
     target: &str,
     replace: bool,
+    begin: &dyn Fn(EditStep) -> TwoSteps,
 ) -> Result<Commit, CommitError> {
     let fs = ctx.fs;
     let caps = fs.caps();
+    begin(EditStep::Replace);
     if !replace {
         if ctx.options.hardlink && caps.noclobber_commit == NoclobberCommit::Link {
             match fs.commit_free(part, target).await {
@@ -5243,9 +5383,76 @@ async fn commit_remote<F: RemoteFs>(
     if fs.lstat(&aside).await.is_ok() {
         return Err(format!("{aside} exists; nothing was replaced").into());
     }
-    fs.rename(target, &aside)
-        .await
-        .map_err(|e| format!("couldn't move {target} aside: {e}; nothing was replaced"))?;
+    let left = match begin(EditStep::Aside(aside.clone())) {
+        TwoSteps::No => {
+            return Err(CommitError {
+                two_steps: true,
+                ..CommitError::from(format!(
+                    "this server can't replace {target} in one step; nothing was replaced"
+                ))
+            });
+        }
+        TwoSteps::Watched => None,
+        TwoSteps::Look => Some(Stranded {
+            path: aside.clone(),
+            owner: None,
+            what: Rest::Replaced {
+                target: target.to_string(),
+                part: part.to_string(),
+                size: fs.lstat(part).await.ok().and_then(|m| m.size),
+                told: false,
+            },
+        }),
+    };
+    // Known before the first step, so that the next connection looks when this one ends in between.
+    if let Some(l) = &left {
+        ctx.control.strand(l.clone());
+    }
+    let settled = || {
+        if let Some((l, k)) = left.as_ref().zip(ctx.control.kept()) {
+            k.settled(l);
+        }
+    };
+    // Whatever became of them: said by name, and the upload is kept (it may be the only copy of the new data).
+    let unsure = |why: String| {
+        settled();
+        if let Some(Stranded {
+            what: Rest::Replaced {
+                target, part, size, ..
+            },
+            ..
+        }) = &left
+        {
+            ctx.control.strand(Stranded {
+                path: aside.clone(),
+                owner: None,
+                what: Rest::Replaced {
+                    target: target.clone(),
+                    part: part.clone(),
+                    size: *size,
+                    told: true,
+                },
+            });
+        }
+        CommitError {
+            keep_part: true,
+            ..CommitError::from(format!(
+                "{why}. {target} may be missing now: then the old file is at {aside} and the upload at {part}; \
+                 nothing was deleted"
+            ))
+        }
+    };
+    if let Err(e) = fs.rename(target, &aside).await {
+        let why = format!("couldn't move {target} aside: {e}");
+        // An error can also be an answer that didn't come: only a file that is still there says that nothing happened.
+        return Err(match fs.exists(target).await {
+            Ok(true) => {
+                settled();
+                format!("{why}; nothing was replaced").into()
+            }
+            _ => unsure(why),
+        });
+    }
     #[cfg(test)]
     let second: Result<(), String> = if ctx.options.fail.second_rename {
         Err("injected failure".into())
@@ -5256,7 +5463,20 @@ async fn commit_remote<F: RemoteFs>(
     let second: Result<(), String> = fs.rename(part, target).await.map_err(|e| e.to_string());
     match second {
         Ok(()) => {
-            let _ = fs.remove(&aside).await;
+            // Before the old one goes: the new one is there.
+            match fs.exists(target).await {
+                Ok(true) => {
+                    let _ = fs.remove(&aside).await;
+                    settled();
+                }
+                Ok(false) => {
+                    return Err(unsure(format!(
+                        "{target} isn't there after it was replaced"
+                    )));
+                }
+                // It was moved there; the next connection looks and removes the old one.
+                Err(_) => {}
+            }
             Ok(Commit::ReplaceFallback)
         }
         Err(e) => {
@@ -5270,23 +5490,36 @@ async fn commit_remote<F: RemoteFs>(
             let restored: Result<(), String> =
                 fs.rename(&aside, target).await.map_err(|e| e.to_string());
             match restored {
-                Ok(()) => Err(format!(
-                    "couldn't replace {target}: {e}; the old file is back in place"
-                )
-                .into()),
-                // M2: the real state, and the upload is kept (it may be the only copy of the new data).
-                Err(e2) => Err(CommitError {
-                    direct: None,
-                    message: format!(
-                        "couldn't replace {target}: {e}; putting the old file back failed too ({e2}). \
-                         The old file is at {aside} and the upload at {part}; nothing was deleted"
-                    ),
-                    keep_part: true,
-                    appeared: false,
-                }),
+                Ok(()) => {
+                    settled();
+                    Err(
+                        format!("couldn't replace {target}: {e}; the old file is back in place")
+                            .into(),
+                    )
+                }
+                // M2: the real state.
+                Err(e2) => Err(unsure(format!(
+                    "couldn't replace {target}: {e}; putting the old file back failed too ({e2})"
+                ))),
             }
         }
     }
+}
+
+/// What the caller of [`commit_remote`] says to a replacement in two steps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TwoSteps {
+    /// Not without asking.
+    No,
+    /// It was agreed to, and the caller looks at the file itself after a loss.
+    Watched,
+    /// The next connection of the tab looks at the file after a loss ([`sweep`]).
+    Look,
+}
+
+/// Whether a file there is replaced in one step, as far as that is known.
+async fn replaces_at_once<F: RemoteFs>(ctx: &Ctx<'_, F>) -> bool {
+    ctx.options.posix_rename && ctx.fs.replaces_at_once().await
 }
 
 /// A remote target as it is now, for comparing with what the user approved.
@@ -5453,6 +5686,7 @@ async fn fetch<F: RemoteFs>(
         let sides = Sides {
             source: meta.seen(),
             existing: Seen::new(existing.len(), mtime_secs(&existing)),
+            two_steps: false,
         };
         let shown = final_path.display().to_string();
         match decide(ctx, id, name, false, &shown, sides, answer)? {
@@ -5737,6 +5971,7 @@ async fn fetch<F: RemoteFs>(
                     let sides = Sides {
                         source: meta.seen(),
                         existing,
+                        two_steps: false,
                     };
                     let shown = final_path.display().to_string();
                     match decide(ctx, id, name, false, &shown, sides, None) {
@@ -6031,6 +6266,7 @@ async fn send<F: RemoteFs>(
         let sides = Sides {
             source: Seen::new(facts.size, facts.mtime),
             existing: existing.seen(),
+            two_steps: !strict && !direct && !replaces_at_once(ctx).await,
         };
         match decide(ctx, id, name, true, &target, sides, answer)? {
             Resolved::Overwrite => {
@@ -6062,6 +6298,7 @@ async fn send<F: RemoteFs>(
         total,
         mtime: local_mtime,
         mode,
+        strict,
     };
     if caps.staged_upload {
         let to = StagedTarget {
@@ -6163,6 +6400,7 @@ async fn send<F: RemoteFs>(
                         let sides = Sides {
                             source: Seen::new(total, local_mtime),
                             existing,
+                            two_steps: !strict && !replaces_at_once(ctx).await,
                         };
                         // The policy covers the file as it is now; Ask parks and the transfer runs again when answered.
                         match decide(ctx, id, name, true, &target, sides, None)? {
@@ -6186,7 +6424,7 @@ async fn send<F: RemoteFs>(
                     }
                 }
             }
-            match commit_remote(ctx, &part, &target, replace).await {
+            match commit_remote(ctx, &part, &target, replace, &|_| TwoSteps::Look).await {
                 Err(e) if e.appeared && attempt < 3 => continue,
                 Err(e) => return Err(e.into()),
                 Ok(commit) => return Ok((verified, commit, changed)),
@@ -6243,6 +6481,8 @@ struct Source<'p> {
     total: u64,
     mtime: Option<u32>,
     mode: Option<u32>,
+    /// A file of a folder: links are not followed.
+    strict: bool,
 }
 
 impl Source<'_> {
@@ -6258,7 +6498,7 @@ impl Source<'_> {
             return Err("this file isn't on another server".into());
         };
         let was = Seen::new(self.total, self.mtime);
-        relay::still_as_sent(ctx, (peer, path), was, done, hasher, id).await
+        relay::still_as_sent(ctx, (peer, path), self.strict, was, done, hasher, id).await
     }
 
     /// Before a commit: the local file is still the one that was read (`done` bytes, hashed on the way). `true`: it
@@ -6439,6 +6679,7 @@ async fn look_again<F: RemoteFs>(
     let sides = Sides {
         source: Seen::new(source.total, source.mtime),
         existing: now.seen(),
+        two_steps: false,
     };
     match decide(ctx, id, to.name, true, &to.path, sides, None)? {
         Resolved::Overwrite => to.replace = Some(now.version),
@@ -6857,6 +7098,7 @@ mod tests {
                     Event::TransferProgress { .. }
                         | Event::RemoteHost { .. }
                         | Event::FolderProgress { .. }
+                        | Event::EditBegins { .. }
                 ) {
                     return e;
                 }
@@ -7995,6 +8237,7 @@ mod tests {
         for bad in ['\'', '\\', '!', '\n'] {
             assert!(!HASH_SCRIPT.contains(bad), "{bad:?} would need quoting");
             assert!(!HASH_FIRST_SCRIPT.contains(bad), "{bad:?}");
+            assert!(!KEEP_SCRIPT.contains(bad), "{bad:?}");
         }
     }
 
@@ -8848,6 +9091,113 @@ mod tests {
             assert!(message.contains(&name), "{message} names {name}");
             let data = h.remote_file(&name);
             assert!(data == b"original" || data == b"replacement");
+        }
+    }
+
+    /// One file that a person overwrites: the question says that there are two steps. Not for a file of a folder, nor where
+    /// one step does it.
+    #[test]
+    fn the_question_says_that_it_takes_two_steps() {
+        for (tag, posix_rename) in [("ask-one", true), ("ask-two", false)] {
+            let options = Options {
+                posix_rename,
+                ..Options::default()
+            };
+            let Some(h) = Harness::with(tag, options) else {
+                return;
+            };
+            let src = h.clash("r.txt", b"replacement", b"original");
+            h.files.upload(src, h.remote());
+            let Event::Conflict { id, two_steps, .. } = h.next() else {
+                panic!("a question")
+            };
+            assert_eq!(two_steps, !posix_rename);
+            h.files.resolve(id, ConflictChoice::Skip, false);
+            assert!(matches!(h.next(), Event::TransferSkipped { .. }));
+
+            let folder = h.dir.join("folder");
+            std::fs::create_dir_all(&folder).expect("mkdir");
+            std::fs::create_dir_all(h.dir.join("remote/folder")).expect("mkdir");
+            std::fs::write(folder.join("in"), b"new one").expect("write");
+            std::fs::write(h.dir.join("remote/folder/in"), b"old").expect("write");
+            h.files.upload(folder, h.remote());
+            let Event::Conflict { two_steps, .. } = h.next() else {
+                panic!("a question")
+            };
+            assert!(!two_steps);
+        }
+    }
+
+    /// The connection ends between the two steps: the next one looks, names what is there and removes nothing.
+    #[test]
+    fn the_next_connection_looks_at_a_replacement_that_was_cut() {
+        let fail = Fail {
+            second_rename: true,
+            restore: true,
+            ..Fail::default()
+        };
+        let Some(h) = fallback("fallback-cut", fail) else {
+            return;
+        };
+        let kept = Arc::new(Kept::default());
+        h.files.set_kept(kept.clone());
+        let src = h.clash("r.txt", b"replacement", b"original");
+        h.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        h.files.upload(src, h.remote());
+        assert!(matches!(h.next(), Event::TransferFailed { .. }));
+        assert_eq!(kept.len_stranded(), 1);
+        let again = || {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let server = Transport::Local(sftp_server().expect("there"));
+            let files = Files::spawn(server, "again".into(), Options::default(), move |e| {
+                let _ = tx.send(e);
+            });
+            files.set_kept(kept.clone());
+            (files, rx)
+        };
+        let (_first, rx) = again();
+        let cut = loop {
+            match rx.recv_timeout(Duration::from_secs(20)).expect("event") {
+                Event::ReplaceCut { target, old, new } => break (target, old, new),
+                _ => continue,
+            }
+        };
+        assert_eq!(cut.0, format!("{}/r.txt", h.remote()));
+        let read = |p: Option<String>| std::fs::read(p.expect("there")).expect("read");
+        assert_eq!(read(cut.1), b"original");
+        assert_eq!(read(cut.2), b"replacement");
+        assert_eq!((h.leftovers().len(), kept.len_stranded()), (2, 0));
+
+        // Nobody was told: what is of no use goes, as long as the file is there.
+        let at = |n: &str| format!("{}/{n}", h.remote());
+        let (target, old, part) = (at("s.txt"), at(".s.old"), at(".s.part"));
+        let replaced = |told| Stranded {
+            path: old.clone(),
+            owner: None,
+            what: Rest::Replaced {
+                target: target.clone(),
+                part: part.clone(),
+                size: Some(3),
+                told,
+            },
+        };
+        for (told, new, stays) in [
+            (false, &b"new"[..], false),
+            (true, b"new", true),
+            (false, b"other", true),
+        ] {
+            std::fs::write(&target, new).expect("write");
+            std::fs::write(&old, b"old").expect("write");
+            kept.strand(replaced(told));
+            assert_eq!(kept.replacing().len(), usize::from(!told));
+            let (_files, rx) = again();
+            while kept.len_stranded() > 0 {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            // It is taken off the list before the look.
+            std::thread::sleep(Duration::from_millis(500));
+            assert_eq!(std::path::Path::new(&old).exists(), stays, "{told} {new:?}");
+            assert!(!rx.try_iter().any(|e| matches!(e, Event::ReplaceCut { .. })));
         }
     }
 
@@ -10776,21 +11126,179 @@ mod tests {
             eprintln!("running as root: folder permissions don't apply; test skipped");
             return;
         }
-        h.files
-            .save_edit(Contents::new(b"new\n".to_vec()), b.clone());
-        let m = h.failed();
-        may(0o755);
-        assert!(m.contains("couldn't create"), "{m}");
+        // The file itself can be written: that is asked, and "go on" is no answer to it.
+        let new = |t: &str| Contents::new(t.as_bytes().to_vec());
+        h.files.save_edit(new("new\n"), b.clone());
+        let (id, kind, _) = h.edit_question();
+        assert_eq!(kind, EditQuestionKind::OnlyInPlace);
+        h.files.answer_save(id, EditAnswer::Proceed);
+        h.files.answer_save(id, EditAnswer::Keep);
+        assert_eq!(h.skipped(), id);
         assert_eq!(std::fs::read(&remote).expect("read"), b"old\n");
-        // And then it works, with the permissions the file had.
-        h.files.save_edit(Contents::new(b"new\n".to_vec()), b);
-        h.edit_up();
+        let mode = |mode| {
+            std::fs::set_permissions(&remote, std::fs::Permissions::from_mode(mode)).expect("chmod")
+        };
+        mode(0o440);
+        h.files.save_edit(new("new\n"), b.clone());
+        let m = h.failed();
+        assert!(m.contains("couldn't create"), "{m}");
+        mode(0o640);
+        h.files.save_edit(new("new\n"), b.clone());
+        let (id, ..) = h.edit_question();
+        h.files.answer_save(id, EditAnswer::InPlace);
+        let (b, _) = h.edit_up();
         assert_eq!(std::fs::read(&remote).expect("read"), b"new\n");
+        // Shorter, and not asked again.
+        h.files.save_edit(new("n"), b);
+        let (b, _) = h.edit_up();
+        assert_eq!(std::fs::read(&remote).expect("read"), b"n");
+        assert_eq!(b.size, 1);
+        may(0o755);
+        assert_eq!(Harness::names_in(&sub), ["hosts"]);
         let mode = std::fs::metadata(&remote)
             .expect("stat")
             .permissions()
             .mode();
         assert_eq!(mode & 0o777, 0o640);
+    }
+
+    /// Other names of a file, its ACL and its attributes: kept, or asked about.
+    #[cfg(unix)]
+    #[test]
+    fn a_save_from_memory_says_what_the_file_would_lose() {
+        let Some(h) = Harness::start("edit-memory-links") else {
+            return;
+        };
+        let remote = h.dir.join("remote/a.conf");
+        let other = h.dir.join("remote/b.conf");
+        std::fs::write(&remote, b"old\n").expect("write");
+        std::fs::hard_link(&remote, &other).expect("link");
+        let (_, b) = h.read_whole(&remote);
+        let new = |t: &str| Contents::new(t.as_bytes().to_vec());
+        h.files.save_edit(new("new\n"), b);
+        let (id, kind, _) = h.edit_question();
+        let lost = vec![crate::root::Lost::Links];
+        assert_eq!(kind, EditQuestionKind::AttributesLost { lost });
+        assert_eq!(std::fs::read(&remote).expect("read"), b"old\n");
+        h.files.answer_save(id, EditAnswer::InPlace);
+        let (b, _) = h.edit_up();
+        assert_eq!(std::fs::read(&other).expect("read"), b"new\n");
+        h.files.save_edit(new("newer\n"), b);
+        h.edit_up();
+        assert_eq!(std::fs::read(&other).expect("read"), b"newer\n");
+        assert!(h.leftovers().is_empty());
+    }
+
+    fn two_steps(fail: Fail) -> Options {
+        Options {
+            posix_rename: false,
+            fail,
+            ..Options::default()
+        }
+    }
+
+    #[test]
+    fn a_replacement_in_two_steps_is_asked_about_first() {
+        let Some(h) = Harness::with("edit-memory-two", two_steps(Fail::default())) else {
+            return;
+        };
+        let remote = h.dir.join("remote/app.conf");
+        std::fs::write(&remote, b"old\n").expect("write");
+        let (_, b) = h.read_whole(&remote);
+        let new = |t: &str| Contents::new(t.as_bytes().to_vec());
+        h.files.save_edit(new("new\n"), b.clone());
+        let (id, kind, _) = h.edit_question();
+        assert_eq!(kind, EditQuestionKind::TwoSteps);
+        assert_eq!(h.remote_file("app.conf"), b"old\n");
+        // It tidies up while the question is there already.
+        let since = std::time::Instant::now();
+        while !h.leftovers().is_empty() {
+            assert!(since.elapsed() < Duration::from_secs(20), "left behind");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        h.files.answer_save(id, EditAnswer::Proceed);
+        let mut steps = Vec::new();
+        let b = loop {
+            match h.rx.recv_timeout(Duration::from_secs(20)).expect("event") {
+                Event::EditBegins { step, .. } => steps.push(step),
+                Event::EditUploaded { baseline, .. } => break baseline,
+                Event::TransferProgress { .. } => {}
+                e => panic!("{e:?}"),
+            }
+        };
+        assert!(
+            matches!(&steps[..], [EditStep::Replace, EditStep::Aside(a)] if a.contains("app.conf")),
+            "{steps:?}"
+        );
+        // Once for each file.
+        h.files.save_edit(new("newer\n"), b);
+        h.edit_up();
+        assert_eq!(h.remote_file("app.conf"), b"newer\n");
+        assert!(h.leftovers().is_empty());
+    }
+
+    /// After a save that nobody knows the end of.
+    #[test]
+    fn a_look_tells_ours_from_the_old_one_and_puts_that_back() {
+        let fail = Fail {
+            second_rename: true,
+            restore: true,
+            ..Fail::default()
+        };
+        let Some(h) = Harness::with("edit-memory-look", two_steps(fail)) else {
+            return;
+        };
+        let looked = |h: &Harness| match h.next() {
+            Event::EditLooked { found, .. } => found,
+            e => panic!("{e:?}"),
+        };
+        let remote = h.dir.join("remote/app.conf");
+        std::fs::write(&remote, b"old\n").expect("write");
+        let (_, b) = h.read_whole(&remote);
+        let sent = Contents::new(b"new\n".to_vec());
+        h.files.look_edit(b.clone(), sent.clone(), None);
+        assert_eq!(looked(&h), EditFound::Old);
+        h.files.save_edit(sent.clone(), b.clone());
+        let (id, ..) = h.edit_question();
+        h.files.answer_save(id, EditAnswer::Proceed);
+        let aside = loop {
+            match h.rx.recv_timeout(Duration::from_secs(20)).expect("event") {
+                Event::EditBegins {
+                    step: EditStep::Aside(a),
+                    ..
+                } => break a,
+                Event::EditBegins { .. } | Event::TransferProgress { .. } => {}
+                e => panic!("{e:?}"),
+            }
+        };
+        h.failed();
+        assert!(!remote.exists());
+        h.files
+            .look_edit(b.clone(), sent.clone(), Some(aside.clone()));
+        let there = Some(aside.clone());
+        assert_eq!(looked(&h), EditFound::Missing { aside: there });
+        // Never over a file that came into being, and only the old file itself.
+        std::fs::write(&remote, b"theirs\n").expect("write");
+        h.files.put_back(b.clone(), aside.clone());
+        h.failed();
+        assert_eq!(h.remote_file("app.conf"), b"theirs\n");
+        h.files
+            .look_edit(b.clone(), sent.clone(), Some(aside.clone()));
+        assert_eq!(looked(&h), EditFound::Other);
+        std::fs::remove_file(&remote).expect("rm");
+        h.files.put_back(b.clone(), aside.clone());
+        assert_eq!(looked(&h), EditFound::Old);
+        assert_eq!(h.remote_file("app.conf"), b"old\n");
+        assert!(!Path::new(&aside).exists());
+        // Ours is there: the old one beside it goes.
+        std::fs::rename(&remote, &aside).expect("aside");
+        std::fs::write(&remote, b"new\n").expect("write");
+        h.files.look_edit(b, sent, Some(aside.clone()));
+        let EditFound::Ours(now) = looked(&h) else {
+            panic!("ours")
+        };
+        assert_eq!((now.size, now.sha256), (4, sha256_hex(b"new\n")));
+        assert!(!Path::new(&aside).exists());
     }
 
     #[test]

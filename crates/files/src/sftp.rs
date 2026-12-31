@@ -50,9 +50,14 @@ pub(crate) struct SftpFs<'a> {
     /// Checksum commands running at once, each on a channel of its own (M5).
     helpers: tokio::sync::Semaphore,
     root: Option<crate::root::AsRoot>,
+    /// Whether the server offers `posix-rename@openssh.com`, once asked.
+    at_once: std::cell::Cell<Option<bool>>,
     /// Commands may run beside it.
     commands: bool,
 }
+
+/// Copying the attributes of one file takes no longer.
+const KEEP_WAIT: Duration = Duration::from_secs(20);
 
 /// Servers allow few channels per connection (`MaxSessions`), and terminals need them too.
 const HELPERS: u32 = 2;
@@ -68,6 +73,7 @@ impl<'a> SftpFs<'a> {
             refusals: std::cell::Cell::new(0),
             helpers: tokio::sync::Semaphore::new(HELPERS as usize),
             root: None,
+            at_once: std::cell::Cell::new(None),
             commands: true,
         }
     }
@@ -356,6 +362,38 @@ impl RemoteFs for SftpFs<'_> {
         ))
     }
 
+    async fn open_existing(&self, path: &str) -> Result<(File, Meta), FsError> {
+        let flags = russh_sftp::protocol::OpenFlags::WRITE;
+        let file = self.asked(self.sftp.open_with_flags(path, flags)).await?;
+        let now = meta(&self.asked(file.metadata()).await?);
+        Ok((file, now))
+    }
+
+    async fn cut(&self, handle: &mut File, len: u64) -> Result<(), FsError> {
+        let mut attrs = Metadata::empty();
+        attrs.size = Some(len);
+        self.asked(handle.set_metadata(attrs)).await
+    }
+
+    async fn keep(&self, from: &str, to: &str) -> Option<Vec<crate::root::Lost>> {
+        if !self.commands
+            || self.root.is_some()
+            || [from, to].iter().any(|p| p.contains(['\n', '\0']))
+        {
+            return None;
+        }
+        // Never closed.
+        let _turn = self.helpers.acquire().await;
+        let both = format!("{from}\n{to}\n");
+        let run = run_helper(self.transport, Helper::Keep, both.as_bytes(), 200);
+        let said = tokio::time::timeout(KEEP_WAIT, run)
+            .await
+            .ok()?
+            .ok()?
+            .stdout;
+        crate::root::parse_kept(String::from_utf8(said).ok()?.trim_end())
+    }
+
     async fn finish(&self, handle: &mut File) -> Result<u64, FsError> {
         // B1: size by the open handle, not by a path someone else could swap.
         Ok(self.asked(handle.metadata()).await?.size.unwrap_or(0))
@@ -393,6 +431,16 @@ impl RemoteFs for SftpFs<'_> {
 
     async fn commit_free(&self, from: &str, to: &str) -> Result<bool, FsError> {
         self.asked(self.sftp.hardlink(from, to)).await
+    }
+
+    async fn replaces_at_once(&self) -> bool {
+        if self.at_once.get().is_none() {
+            // The session doesn't say what the server offers; it only refuses to ask. No file has these names.
+            let name = |c: char| format!(".myxterm-{}.{c}", crate::random_hex::<16>());
+            let asked = self.asked(self.sftp.posix_rename(name('a'), name('b')));
+            self.at_once.set(Some(!matches!(asked.await, Ok(false))));
+        }
+        self.at_once.get() != Some(false)
     }
 
     async fn commit_replace(&self, from: &str, to: &str) -> Result<bool, FsError> {

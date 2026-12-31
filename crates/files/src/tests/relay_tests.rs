@@ -228,3 +228,66 @@ fn a_cancelled_copy_leaves_nothing() {
     assert!(!b.dir.join("remote/big").exists());
     nothing_left([&a, &b]);
 }
+
+/// SFTP with everything it does, on half of the stack that a thread has: see `tests/stack.rs`, which does the same with
+/// FTP and S3.
+#[test]
+fn sftp_and_a_copy_between_servers_fit_on_a_small_stack() {
+    const CHILD: &str = "MYXTERM_TEST_SMALL_STACK";
+    const DEEP: usize = 60;
+    if std::env::var_os(CHILD).is_none() {
+        let name = concat!(
+            module_path!(),
+            "::sftp_and_a_copy_between_servers_fit_on_a_small_stack"
+        );
+        let name = name.split_once("::").expect("in the crate").1;
+        let out = std::process::Command::new(std::env::current_exe().expect("this test"))
+            .args(["--exact", name, "--nocapture", "--test-threads=1"])
+            .env("RUST_MIN_STACK", (1 << 20).to_string())
+            .env(CHILD, "1")
+            .output()
+            .expect("run");
+        let said = String::from_utf8_lossy(&out.stdout) + String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{}\n{said}", out.status);
+        assert!(said.contains("1 passed"), "{said}");
+        return;
+    }
+    let Some((a, b)) = two("small-stack") else {
+        return;
+    };
+    let deep = "d/".repeat(DEEP);
+    std::fs::create_dir_all(a.dir.join("remote/tree").join(&deep)).expect("mkdir");
+    a.puts("tree/f", &pattern(700_000));
+    a.puts(&format!("tree/{deep}last"), b"x");
+    b.takes(&a, &["tree"]);
+    let (_, _, s) = b.folder_done();
+    assert_eq!((s.files, s.failed), (2, 0), "{s:?}");
+    // Up and down again.
+    let here = b.local().join("up");
+    std::fs::create_dir_all(here.join("in")).expect("mkdir");
+    std::fs::write(here.join("in/f"), pattern(300_000)).expect("write");
+    b.files.upload(here, b.remote());
+    assert_eq!(b.folder_done().2.failed, 0);
+    let down = b.local().join("down");
+    std::fs::create_dir_all(&down).expect("mkdir");
+    b.files
+        .download_batch(vec![format!("{}/up", b.remote())], down);
+    assert_eq!(b.folder_done().2.failed, 0);
+    // Edited, asked about, and written over.
+    let remote = b.dir.join("remote/up/in/f");
+    let (_, baseline) = b.read_whole(&remote);
+    std::fs::write(&remote, b"theirs").expect("write");
+    let id = b.files.save_edit(Contents::new(pattern(9)), baseline);
+    b.edit_question();
+    b.files.answer_save(id, EditAnswer::Proceed);
+    assert!(matches!(b.next_quiet(), Event::EditUploaded { .. }));
+    assert_eq!(b.remote_file("up/in/f"), pattern(9));
+    // As deep as a delete goes.
+    let op = Op::Delete {
+        items: vec![DeleteItem::new("tree", true)],
+        recursive: true,
+    };
+    b.files.operate(b.remote(), op, 2);
+    assert!(matches!(b.next_quiet(), Event::Listing { .. }));
+    assert!(!b.dir.join("remote/tree").exists());
+}

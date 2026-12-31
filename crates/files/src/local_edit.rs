@@ -2,8 +2,9 @@
 //! server. A new file beside it, written through to the disk and read back, takes its place in one step; if the file isn't
 //! the one that was read, nothing is written and it asks. All of it blocks: not for the window's thread.
 //!
-//! The new file has the old one's permissions and group (Windows: everything the old one had, see `myxterm-replace-file`).
-//! Hard links and extended attributes of the old one aren't carried over on macOS and Linux.
+//! The new file has the old one's permissions, group, ACL and extended attributes (Windows: everything the old one had, see
+//! `myxterm-replace-file`). What it can't have is asked about, and so are other names of the file (not on Windows): then,
+//! and where no file can be made beside it, the text can go into the file itself.
 
 use crate::edit::{Contents, EditQuestionKind, MAX_EDIT_BYTES};
 use crate::{hex, mtime_secs};
@@ -33,7 +34,7 @@ pub enum LocalRead {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LocalSaved {
     Done(LocalBaseline),
-    /// Nothing was written. To go on, save again with this as `approved`.
+    /// Nothing was written. To go on, save again with this in `approved`.
     Asks(EditQuestionKind),
 }
 
@@ -139,25 +140,99 @@ fn differs(b: &LocalBaseline) -> Result<Option<EditQuestionKind>, String> {
 }
 
 /// A question that somebody said "go on" to covers just what it showed.
-fn covered(found: &EditQuestionKind, approved: Option<&EditQuestionKind>) -> bool {
-    !matches!(found, EditQuestionKind::Retargeted { .. }) && approved == Some(found)
+fn covered(found: &EditQuestionKind, approved: &[EditQuestionKind]) -> bool {
+    !matches!(found, EditQuestionKind::Retargeted { .. }) && approved.contains(found)
 }
 
 /// Removes the new file unless it has become the old one.
-struct Part(PathBuf);
+struct Part {
+    path: PathBuf,
+    _note: Option<Note>,
+}
 
 impl Drop for Part {
     fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.path);
+    }
+}
+
+/// Says where a new file lies until it has become the old one or is gone, in a file that is locked so long.
+struct Note(PathBuf, #[allow(dead_code)] std::fs::File);
+
+impl Note {
+    fn new(notes: &Path, part: &Path) -> Option<Note> {
+        std::fs::create_dir_all(notes).ok()?;
+        let path = notes.join(part.file_name()?).with_extension("note");
+        let mut file = (std::fs::OpenOptions::new().write(true).create_new(true))
+            .open(&path)
+            .ok()?;
+        file.lock().ok()?;
+        file.write_all(part.to_str()?.as_bytes()).ok()?;
+        file.sync_all().ok()?;
+        Some(Note(path, file))
+    }
+}
+
+impl Drop for Note {
+    fn drop(&mut self) {
+        // Windows lets nobody delete a locked file but by its own handle's rules: the lock goes first.
+        let _ = self.1.unlock();
         let _ = std::fs::remove_file(&self.0);
     }
+}
+
+/// Removes the files that a save left behind when the program ended in the middle of it, as `notes` has them. Not one of a
+/// save that runs, also in another MyXterm.
+pub fn sweep_local(notes: &Path) {
+    let Ok(all) = std::fs::read_dir(notes) else {
+        return;
+    };
+    for note in all.flatten().map(|e| e.path()) {
+        let Ok(mut file) = std::fs::File::open(&note) else {
+            continue;
+        };
+        if file.try_lock().is_err() {
+            continue;
+        }
+        let mut part = String::new();
+        let _ = (&mut file).take(64 << 10).read_to_string(&mut part);
+        let part = Path::new(&part);
+        // Only what a save makes.
+        let ours = part.is_absolute()
+            && (part.file_name().and_then(|n| n.to_str())).is_some_and(is_part_name)
+            && std::fs::symlink_metadata(part).is_ok_and(|m| m.is_file());
+        if ours && std::fs::remove_file(part).is_err() {
+            continue;
+        }
+        drop(file);
+        let _ = std::fs::remove_file(&note);
+    }
+}
+
+fn is_part_name(name: &str) -> bool {
+    (name.strip_prefix(".myxterm-"))
+        .and_then(|n| n.strip_suffix(".tmp"))
+        .is_some_and(|n| n.len() == 16 && n.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+/// How [`save_local`] writes.
+#[derive(Debug, Clone, Default)]
+pub struct LocalSave {
+    /// The questions that were agreed to.
+    pub approved: Vec<EditQuestionKind>,
+    /// Into the file itself instead of a new one in its place: if that is interrupted, it is part old, part new.
+    pub into: bool,
+    /// Where notes on unfinished saves are kept, for [`sweep_local`].
+    pub notes: Option<PathBuf>,
 }
 
 /// Writes `contents` in place of the file that `baseline` describes.
 pub fn save_local(
     contents: &Contents,
     baseline: &LocalBaseline,
-    approved: Option<&EditQuestionKind>,
+    how: &LocalSave,
 ) -> Result<LocalSaved, String> {
+    let approved = &how.approved;
     let path = &baseline.path;
     let named = |e: std::io::Error| format!("{}: {e}", path.display());
     let found = differs(baseline)?;
@@ -168,22 +243,49 @@ pub fn save_local(
         Some(EditQuestionKind::Missing) => None,
         // A file that may not be written isn't replaced either, though the folder would allow it.
         _ => {
-            let file = std::fs::OpenOptions::new().write(true).open(path);
-            Some(file.and_then(|f| f.metadata()).map_err(named)?)
+            let file = (std::fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .open(path))
+            .map_err(named)?;
+            let meta = file.metadata().map_err(named)?;
+            Some((file, meta))
         }
     };
-    let dir = path.parent().ok_or("it has no folder")?;
-    let (part, mut file) = create_beside(dir)?;
-    let part = Part(part);
-    if let Some(q) = (old.as_ref()).and_then(|old| owner_lost(&file, old))
-        && approved != Some(&q)
+    if let (true, Some((file, _))) = (how.into, &old) {
+        return write_into(file, contents, baseline);
+    }
+    if let Some(q) = old
+        .as_ref()
+        .and_then(|(_, m)| links_lost(m))
+        .filter(|q| !covered(q, approved))
     {
         return Ok(LocalSaved::Asks(q));
     }
-    let made = |e: std::io::Error| format!("couldn't write {}: {e}", part.0.display());
+    let dir = path.parent().ok_or("it has no folder")?;
+    let (part, mut file) = match create_beside(dir, old.is_some()) {
+        Ok(new) => new,
+        Err(_) if old.is_some() => return Ok(LocalSaved::Asks(EditQuestionKind::OnlyInPlace)),
+        Err(e) => return Err(e),
+    };
+    let part = Part {
+        _note: (how.notes.as_ref()).and_then(|n| Note::new(n, &part)),
+        path: part,
+    };
+    if let Some(q) = (old.as_ref()).and_then(|(_, old)| owner_lost(&file, old))
+        && !covered(&q, approved)
+    {
+        return Ok(LocalSaved::Asks(q));
+    }
+    let made = |e: std::io::Error| format!("couldn't write {}: {e}", part.path.display());
     file.write_all(contents.bytes()).map_err(made)?;
-    if let Some(old) = &old {
-        keep(&file, old).map_err(made)?;
+    if let Some((from, meta)) = &old {
+        keep(&file, meta).map_err(made)?;
+        let lost = vec![crate::root::Lost::Attributes];
+        let q = EditQuestionKind::AttributesLost { lost };
+        if myxterm_replace_file::keep(from, &file).is_err() && !covered(&q, approved) {
+            return Ok(LocalSaved::Asks(q));
+        }
     }
     file.sync_all().map_err(made)?;
     // What the disk has, not what was meant.
@@ -206,15 +308,19 @@ pub fn save_local(
         });
     }
     match old {
-        Some(_) => myxterm_replace_file::replace(&part.0, path).map_err(named)?,
+        Some((from, _)) => {
+            // Windows replaces no file that is open.
+            drop(from);
+            myxterm_replace_file::replace(&part.path, path).map_err(named)?
+        }
         // Never over a file that came into being just now.
         None => {
-            std::fs::hard_link(&part.0, path)
+            std::fs::hard_link(&part.path, path)
                 .or_else(|e| match e.kind() {
                     std::io::ErrorKind::AlreadyExists => Err(e),
                     _ if path.symlink_metadata().is_ok() => Err(e),
                     // A disk without hard links.
-                    _ => std::fs::rename(&part.0, path),
+                    _ => std::fs::rename(&part.path, path),
                 })
                 .map_err(named)?;
         }
@@ -231,18 +337,58 @@ pub fn save_local(
     }))
 }
 
-/// A new file of our own in `dir`, for nobody else to read.
-fn create_beside(dir: &Path) -> Result<(PathBuf, std::fs::File), String> {
+/// Writes `contents` into the open `file` itself.
+fn write_into(
+    mut file: &std::fs::File,
+    contents: &Contents,
+    baseline: &LocalBaseline,
+) -> Result<LocalSaved, String> {
+    let path = &baseline.path;
+    let size = contents.bytes().len() as u64;
+    let written = (|| {
+        file.seek(SeekFrom::Start(0))?;
+        file.write_all(contents.bytes())?;
+        file.set_len(size)?;
+        file.sync_all()?;
+        file.seek(SeekFrom::Start(0))?;
+        let mut back = Vec::with_capacity(contents.bytes().len());
+        file.take(MAX_EDIT_BYTES + 1).read_to_end(&mut back)?;
+        Ok::<_, std::io::Error>(back == contents.bytes())
+    })();
+    let half = |why: String| format!("{why}; {} may be part old and part new now", path.display());
+    if !written.map_err(|e| half(e.to_string()))? {
+        return Err(half("the file isn't what was written".into()));
+    }
+    Ok(LocalSaved::Done(LocalBaseline {
+        path: path.clone(),
+        size,
+        mtime: file.metadata().ok().as_ref().and_then(mtime_secs),
+        sha256: sha256(contents.bytes()),
+    }))
+}
+
+/// The file has other names: they would keep the old text.
+#[cfg(unix)]
+fn links_lost(old: &std::fs::Metadata) -> Option<EditQuestionKind> {
+    let more = std::os::unix::fs::MetadataExt::nlink(old) > 1;
+    more.then(|| EditQuestionKind::AttributesLost {
+        lost: vec![crate::root::Lost::Links],
+    })
+}
+
+#[cfg(not(unix))]
+fn links_lost(_: &std::fs::Metadata) -> Option<EditQuestionKind> {
+    None
+}
+
+/// A new file of our own in `dir`, for nobody else to read. `replaces`: it takes the place of one, whose rights it gets then.
+fn create_beside(dir: &Path, replaces: bool) -> Result<(PathBuf, std::fs::File), String> {
     let mut last = String::new();
     for _ in 0..8 {
         let mut b = [0u8; 8];
         getrandom::fill(&mut b).map_err(|e| e.to_string())?;
         let path = dir.join(format!(".myxterm-{}.tmp", hex(&b)));
-        let mut o = std::fs::OpenOptions::new();
-        o.read(true).write(true).create_new(true);
-        #[cfg(unix)]
-        std::os::unix::fs::OpenOptionsExt::mode(&mut o, 0o600);
-        match o.open(&path) {
+        match myxterm_replace_file::create(&path, replaces) {
             Ok(f) => return Ok((path, f)),
             Err(e) => last = e.to_string(),
         }
@@ -341,6 +487,13 @@ mod tests {
         }
     }
 
+    fn how(approved: &[&EditQuestionKind]) -> LocalSave {
+        LocalSave {
+            approved: approved.iter().map(|q| (*q).clone()).collect(),
+            ..LocalSave::default()
+        }
+    }
+
     fn of(data: &[u8]) -> Contents {
         Contents::new(data.to_vec())
     }
@@ -365,10 +518,10 @@ mod tests {
         let p = d.file("a.conf", b"one\n");
         let (text, b) = whole(&p);
         assert_eq!(text, b"one\n");
-        let b = done(save_local(&of(b"two!\n"), &b, None));
+        let b = done(save_local(&of(b"two!\n"), &b, &how(&[])));
         assert_eq!(std::fs::read(&p).expect("read"), b"two!\n");
         assert_eq!(whole(&p).1, b, "the baseline is what is there");
-        done(save_local(&of(b""), &b, None));
+        done(save_local(&of(b""), &b, &how(&[])));
         assert_eq!(std::fs::read(&p).expect("read"), b"");
         assert_eq!(d.names(), ["a.conf"]);
     }
@@ -380,7 +533,7 @@ mod tests {
         let (_, b) = whole(&p);
         // As long as before: only what is in it tells.
         d.file("a", b"uno\n");
-        let q = asks(save_local(&of(b"mine\n"), &b, None));
+        let q = asks(save_local(&of(b"mine\n"), &b, &how(&[])));
         assert!(
             matches!(q, EditQuestionKind::Changed { size: 4, .. }),
             "{q:?}"
@@ -388,20 +541,20 @@ mod tests {
         assert_eq!(std::fs::read(&p).expect("read"), b"uno\n");
         // The answer is for what the question showed.
         d.file("a", b"dos!\n");
-        let q = asks(save_local(&of(b"mine\n"), &b, Some(&q)));
-        let b = done(save_local(&of(b"mine\n"), &b, Some(&q)));
+        let q = asks(save_local(&of(b"mine\n"), &b, &how(&[&q])));
+        let b = done(save_local(&of(b"mine\n"), &b, &how(&[&q])));
         assert_eq!(std::fs::read(&p).expect("read"), b"mine\n");
         std::fs::remove_file(&p).expect("rm");
-        let q = asks(save_local(&of(b"back\n"), &b, None));
+        let q = asks(save_local(&of(b"back\n"), &b, &how(&[])));
         assert_eq!(q, EditQuestionKind::Missing);
         assert!(!p.exists());
-        done(save_local(&of(b"back\n"), &b, Some(&q)));
+        done(save_local(&of(b"back\n"), &b, &how(&[&q])));
         assert_eq!(std::fs::read(&p).expect("read"), b"back\n");
         assert_eq!(d.names(), ["a"]);
         // It was written again as it had been: nothing to ask.
         let (_, b) = whole(&p);
         d.file("a", b"back\n");
-        done(save_local(&of(b"x"), &b, None));
+        done(save_local(&of(b"x"), &b, &how(&[])));
     }
 
     #[test]
@@ -434,7 +587,7 @@ mod tests {
         std::os::unix::fs::symlink("real", &link).expect("link");
         let (_, b) = whole(&link);
         assert_eq!(b.path, p);
-        let b = done(save_local(&of(b"#!/bin/sh\necho\n"), &b, None));
+        let b = done(save_local(&of(b"#!/bin/sh\necho\n"), &b, &how(&[])));
         assert!(
             link.symlink_metadata()
                 .expect("stat")
@@ -448,9 +601,9 @@ mod tests {
         d.file("other", b"theirs\n");
         std::fs::remove_file(&p).expect("rm");
         std::os::unix::fs::symlink("other", &p).expect("link");
-        let q = asks(save_local(&of(b"x"), &b, None));
+        let q = asks(save_local(&of(b"x"), &b, &how(&[])));
         assert!(matches!(q, EditQuestionKind::Retargeted { .. }), "{q:?}");
-        asks(save_local(&of(b"x"), &b, Some(&q)));
+        asks(save_local(&of(b"x"), &b, &how(&[&q])));
         assert_eq!(std::fs::read(d.0.join("other")).expect("read"), b"theirs\n");
     }
 
@@ -466,8 +619,92 @@ mod tests {
             eprintln!("running as root: permissions don't apply; test skipped");
             return;
         }
-        assert!(save_local(&of(b"x"), &b, None).is_err());
+        assert!(save_local(&of(b"x"), &b, &how(&[])).is_err());
         assert_eq!(std::fs::read(&p).expect("read"), b"one\n");
         assert_eq!(d.names(), ["a"]);
+    }
+
+    /// Other names of the file and a folder that takes no new one: asked, and the text can go into the file itself.
+    #[cfg(unix)]
+    #[test]
+    fn into_the_file_itself_where_a_new_one_costs_something() {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
+        let d = Dir::new("into");
+        let p = d.file("a", b"one two\n");
+        std::fs::hard_link(&p, d.0.join("b")).expect("link");
+        let (_, b) = whole(&p);
+        let q = asks(save_local(&of(b"new\n"), &b, &how(&[])));
+        let lost = vec![crate::root::Lost::Links];
+        assert_eq!(q, EditQuestionKind::AttributesLost { lost });
+        let into = LocalSave {
+            into: true,
+            ..LocalSave::default()
+        };
+        let b = done(save_local(&of(b"new\n"), &b, &into));
+        assert_eq!(std::fs::read(d.0.join("b")).expect("read"), b"new\n");
+        assert_eq!(whole(&p).1, b);
+        done(save_local(&of(b"newer\n"), &b, &how(&[&q])));
+        assert_eq!(std::fs::read(d.0.join("b")).expect("read"), b"new\n");
+        assert_eq!(std::fs::metadata(&p).expect("stat").nlink(), 1);
+
+        let may = |mode| {
+            std::fs::set_permissions(&d.0, std::fs::Permissions::from_mode(mode)).expect("chmod");
+        };
+        let (_, b) = whole(&p);
+        may(0o555);
+        if std::fs::write(d.0.join("probe"), b"").is_ok() {
+            may(0o755);
+            eprintln!("running as root: folder permissions don't apply; test skipped");
+            return;
+        }
+        let q = save_local(&of(b"x"), &b, &how(&[]));
+        let saved = save_local(&of(b"x"), &b, &into);
+        may(0o755);
+        assert_eq!(asks(q), EditQuestionKind::OnlyInPlace);
+        done(saved);
+        assert_eq!(std::fs::read(&p).expect("read"), b"x");
+    }
+
+    /// What the program left behind when it ended in a save goes at the next start, and nothing else.
+    #[test]
+    fn leftovers_go_and_other_files_stay() {
+        let d = Dir::new("sweep");
+        let notes = d.0.join("notes");
+        let p = d.file("a", b"one\n");
+        let (_, b) = whole(&p);
+        let save = LocalSave {
+            notes: Some(notes.clone()),
+            ..LocalSave::default()
+        };
+        done(save_local(&of(b"two\n"), &b, &save));
+        assert_eq!(std::fs::read_dir(&notes).expect("notes").count(), 0);
+        let part = d.file(".myxterm-0123456789abcdef.tmp", b"secret");
+        let runs = d.file(".myxterm-00000000000000ff.tmp", b"secret");
+        let held = Note::new(&notes, &runs).expect("a note");
+        std::fs::write(notes.join("x.note"), part.to_str().expect("path")).expect("write");
+        std::fs::write(notes.join("y.note"), p.to_str().expect("path")).expect("write");
+        sweep_local(&notes);
+        assert!(!part.exists() && runs.exists() && p.exists());
+        assert_eq!(std::fs::read_dir(&notes).expect("notes").count(), 1);
+        drop(held);
+        assert_eq!(std::fs::read_dir(&notes).expect("notes").count(), 0);
+    }
+
+    /// Finder's tags and the like.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn attributes_and_the_acl_stay() {
+        let d = Dir::new("xattr");
+        let p = d.file("a", b"one\n");
+        let run = |cmd: &str, args: &[&str]| {
+            let out = std::process::Command::new(cmd).args(args).arg(&p).output();
+            String::from_utf8(out.expect("run").stdout).expect("text")
+        };
+        run("/usr/bin/xattr", &["-w", "org.example.tag", "red"]);
+        run("/bin/chmod", &["+a", "everyone allow read"]);
+        let (_, b) = whole(&p);
+        done(save_local(&of(b"two\n"), &b, &how(&[])));
+        assert_eq!(run("/usr/bin/xattr", &["-p", "org.example.tag"]), "red\n");
+        assert!(run("/bin/ls", &["-le"]).contains("everyone allow read"));
     }
 }

@@ -147,11 +147,7 @@ fn s3_child() {
         return;
     }
     let (m, _stop) = s3_open::server(s3_mock::Opts::default());
-    m.put(
-        "bucket",
-        &format!("deep/{}last", "d/".repeat(DEEP - 1)),
-        b"x",
-    );
+    m.put(&format!("deep/{}last", "d/".repeat(DEEP - 1)), b"x");
     let o = s3_open::Open::start(s3_open::login(m.config(), s3_open::vault()));
     let home = o.ready();
     everything(&o.files, &o.rx, &home, &s3_open::temp());

@@ -532,7 +532,9 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 }
                 Some((mut t, Shown::Edit(shown))) => {
                     let approved = match &mut t {
-                        TransferRequest::EditUpload { approvals, .. } => approvals.approve(&shown),
+                        TransferRequest::EditUpload { approvals, .. } => {
+                            approvals.approve(&shown, answer)
+                        }
                         _ => false,
                     };
                     if approved {
