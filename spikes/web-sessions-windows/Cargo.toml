@@ -1,0 +1,41 @@
+[package]
+name = "web-spike"
+version = "0.0.0"
+publish = false
+description = "Spike for PROTO-008 on Windows: WebView2 in GPUI's composition tree. Not part of MyXterm; goes away with its branch"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+anyhow = "1"
+gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
+gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["font-kit", "runtime_shaders"] }
+gpui_windows = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
+image = { version = "0.25", default-features = false, features = ["png"] }
+raw-window-handle = "0.6"
+webview2-com = "0.39"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_UI_Controls",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-core = "0.62"
+# TLS with a certificate nobody trusts. Behind a feature, because its C parts don't build on a Mac for Windows.
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"], optional = true }
+
+[features]
+tls = ["dep:rcgen", "dep:rustls"]
+
+[lints.rust]
+unsafe_code = "allow"

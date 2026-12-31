@@ -1,0 +1,71 @@
+# Spike for web sessions on Windows (PROTO-008): builds spikes/web-sessions-windows, runs it on the runner's desktop
+# and keeps what it wrote down. Only on its own branch; this file goes away before anything of the branch is merged.
+name: web-spike
+
+on:
+  push:
+    branches: [feature/web-sessions-windows]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-spike
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  RUSTFLAGS: -C target-feature=+crt-static
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build
+        run: |
+          cargo build -p web-spike --features tls --locked
+          mkdir out && cp target/debug/web-spike.exe out/
+      - name: gpui_windows' own patch tests
+        run: cargo test -p gpui_windows --lib --locked -- myxterm_
+        continue-on-error: true
+      - name: Picture and layers
+        if: "!cancelled()"
+        working-directory: out
+        timeout-minutes: 5
+        run: ./web-spike.exe tree
+      - name: Keyboard
+        if: "!cancelled()"
+        working-directory: out
+        timeout-minutes: 5
+        run: ./web-spike.exe focus
+      - name: Rules
+        if: "!cancelled()"
+        working-directory: out
+        timeout-minutes: 10
+        run: ./web-spike.exe rules
+      - name: Numbers
+        if: "!cancelled()"
+        working-directory: out
+        timeout-minutes: 8
+        run: ./web-spike.exe numbers
+      - name: What it wrote down
+        if: "!cancelled()"
+        run: cat out/results.txt; rm -rf out/browser
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: "!cancelled()"
+        with:
+          name: web-spike
+          path: out
+          retention-days: 3

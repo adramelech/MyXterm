@@ -15,6 +15,7 @@ mod events;
 mod keyboard;
 // Modified by the MyXterm project: title-bar presses and activation diagnostics (BUG-136), see MYXTERM_PATCH.md.
 mod myxterm_caption;
+mod myxterm_native_views;
 mod platform;
 mod system_notifications;
 mod system_settings;
@@ -41,6 +42,7 @@ pub(crate) use vsync::*;
 pub(crate) use window::*;
 pub(crate) use wrapper::*;
 
+pub use myxterm_native_views::{CompositedView, Host, keyboard_taken_back, lose_device};
 pub use platform::WindowsPlatform;
 
 pub(crate) use windows::Win32::Foundation::HWND;

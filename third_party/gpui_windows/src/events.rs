@@ -89,6 +89,7 @@ impl WindowsWindowInner {
         lparam: LPARAM,
     ) -> LRESULT {
         crate::myxterm_caption::trace(handle, msg, wparam, lparam);
+        self.mouse_for_page(msg, wparam, lparam);
         let handled = match msg {
             // `DefWindowProc` answers `MA_NOACTIVATE` for a left click on `HTCAPTION`.
             // The activation is only triggered when `DefWindowProc` handles the following `WM_NCLBUTTONDOWN`.
@@ -109,7 +110,14 @@ impl WindowsWindowInner {
             WM_GETMINMAXINFO => self.handle_get_min_max_info_msg(lparam),
             WM_ENTERSIZEMOVE | WM_ENTERMENULOOP => self.handle_size_move_loop(handle),
             WM_EXITSIZEMOVE | WM_EXITMENULOOP => self.handle_size_move_loop_exit(handle),
-            WM_TIMER => self.handle_timer_msg(handle, wparam),
+            WM_TIMER => self
+                .key_wait_is_over(wparam)
+                .or_else(|| self.handle_timer_msg(handle, wparam)),
+            // Windows hands the keyboard to the window itself when it is activated.
+            WM_SETFOCUS => {
+                self.settle_keyboard();
+                None
+            }
             WM_NCCALCSIZE => self.handle_calc_client_size(handle, wparam, lparam),
             WM_DPICHANGED => self.handle_dpi_changed_msg(handle, wparam, lparam),
             WM_DISPLAYCHANGE => self.handle_display_change_msg(handle),
@@ -186,6 +194,7 @@ impl WindowsWindowInner {
             self.state.scale_factor.get(),
         );
         self.state.origin.set(origin);
+        self.pages_moved();
         let size = self.state.logical_size.get();
         let center_x = origin.x.as_f32() + size.width.as_f32() / 2.;
         let center_y = origin.y.as_f32() + size.height.as_f32() / 2.;
@@ -433,7 +442,24 @@ impl WindowsWindowInner {
 
     // It's a known bug that you can't trigger `ctrl-shift-0`. See:
     // https://superuser.com/questions/1455762/ctrl-shift-number-key-combination-has-stopped-working-for-a-few-numbers
+    /// The key as GPUI gets it, for [`crate::myxterm_native_views`].
+    pub(crate) fn key_down_event(&self, wparam: WPARAM, lparam: LPARAM) -> Option<KeyDownEvent> {
+        match handle_key_event(wparam, lparam, &self.state, |keystroke, prefer| {
+            PlatformInput::KeyDown(KeyDownEvent {
+                keystroke,
+                is_held: lparam.0 & (0x1 << 30) > 0,
+                prefer_character_input: prefer,
+            })
+        })? {
+            PlatformInput::KeyDown(event) => Some(event),
+            _ => None,
+        }
+    }
+
     pub(crate) fn handle_keydown_msg(&self, wparam: WPARAM, lparam: LPARAM) -> Option<isize> {
+        if let Some(done) = self.waited_for_key(wparam, lparam) {
+            return Some(done);
+        }
         // MyXterm: Alt with the numeric keypad types a character by its code; Windows collects the digits itself, and
         // only for keys the application leaves alone.
         if is_alt_code_digit(VIRTUAL_KEY(wparam.loword()), current_modifiers()) {
@@ -1226,6 +1252,9 @@ impl WindowsWindowInner {
             )
         {
             return None;
+        }
+        if self.show_native_view_cursor() {
+            return Some(0);
         }
         let cursor = if self.state.cursor_visible.load(Ordering::Relaxed) {
             self.state.current_cursor.get()

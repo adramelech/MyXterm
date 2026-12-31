@@ -53,6 +53,8 @@ pub(crate) struct DirectXRenderer {
     /// In that case we want to discard the first frame that we draw as we got reset in the middle of a frame
     /// meaning we lost all the allocated gpu textures and scene resources.
     skip_draws: bool,
+    /// The composition tree waits for its commit.
+    pages_changed: bool,
 }
 
 /// Direct3D objects
@@ -90,6 +92,8 @@ struct DirectXRenderPipelines {
     mono_sprites: PipelineState<MonochromeSprite>,
     subpixel_sprites: PipelineState<SubpixelSprite>,
     poly_sprites: PipelineState<PolychromeSprite>,
+    /// The openings over pages: a quad that erases what is below it.
+    openings: PipelineState<Quad>,
 }
 
 struct DirectXGlobalElements {
@@ -117,6 +121,7 @@ struct DirectComposition {
     comp_device: IDCompositionDevice,
     comp_target: IDCompositionTarget,
     comp_visual: IDCompositionVisual,
+    pages: crate::myxterm_native_views::PageTree,
 }
 
 impl DirectXRendererDevices {
@@ -194,6 +199,7 @@ impl DirectXRenderer {
             width: 1,
             height: 1,
             skip_draws: false,
+            pages_changed: false,
         })
     }
 
@@ -358,7 +364,14 @@ impl DirectXRenderer {
             return Ok(());
         }
         self.render(scene, background_appearance)?;
-        self.present()
+        self.present()?;
+        if let Some(composition) = &self.direct_composition
+            && self.pages_changed
+        {
+            unsafe { composition.comp_device.Commit() }.context("Committing the pages")?;
+        }
+        self.pages_changed = false;
+        Ok(())
     }
 
     /// Clear the render target for `background_appearance` and encode every
@@ -438,8 +451,9 @@ impl DirectXRenderer {
                     self.draw_polychrome_sprites(texture_id, range.start, range.len())
                 }
                 PrimitiveBatch::Surfaces(range) => self.draw_surfaces(&scene.surfaces[range]),
-                // Native views are only composited on macOS.
-                PrimitiveBatch::NativeViews(_) => Ok(()),
+                PrimitiveBatch::NativeViews(range) => {
+                    self.draw_openings(&scene.native_views[range])
+                }
             }
             .with_context(|| {
                 format!(
@@ -553,6 +567,83 @@ impl DirectXRenderer {
                 .RSSetViewports(Some(slice::from_ref(&viewport)))
         };
         Ok(())
+    }
+
+    pub(crate) fn can_show_pages(&self) -> bool {
+        self.direct_composition.is_some()
+    }
+
+    /// See [`crate::myxterm_native_views::PageTree::arrange`]; committed after the next picture.
+    pub(crate) fn arrange_pages(
+        &mut self,
+        shown: &[crate::myxterm_native_views::Placement],
+    ) -> Result<Vec<(NativeViewId, IDCompositionVisual)>> {
+        let (Some(c), Some(d)) = (&mut self.direct_composition, &self.devices) else {
+            return Ok(Vec::new());
+        };
+        self.pages_changed = true;
+        Ok(c.pages.arrange(
+            &c.comp_device,
+            &c.comp_target,
+            &c.comp_visual,
+            &d.device_context,
+            shown,
+        )?)
+    }
+
+    pub(crate) fn has_page_tree(&self) -> bool {
+        (self.direct_composition.as_ref()).is_some_and(|c| c.pages.is_up())
+    }
+
+    pub(crate) fn commit_pages(&self) {
+        if let Some(c) = &self.direct_composition {
+            unsafe { c.comp_device.Commit() }.log_err();
+        }
+    }
+
+    pub(crate) fn forget_page(&mut self, id: NativeViewId) {
+        if let Some(c) = &mut self.direct_composition {
+            c.pages.forget(id);
+        }
+    }
+
+    /// Erases the picture over each page, where nothing painted later covers it. A page that isn't in the tree gets no
+    /// opening: there would be nothing behind it but the desktop.
+    fn draw_openings(&mut self, views: &[PaintNativeView]) -> Result<()> {
+        let quads: Vec<Quad> = views
+            .iter()
+            .filter(|v| {
+                let c = self.direct_composition.as_ref();
+                c.is_some_and(|c| c.pages.shows(v.id))
+            })
+            .map(|v| Quad {
+                order: v.order,
+                border_style: Default::default(),
+                bounds: v.bounds,
+                content_mask: v.content_mask,
+                // Half opaque, or the shader leaves it to the pass of the opaque ones.
+                background: gpui::black().opacity(0.5).into(),
+                border_color: gpui::transparent_black(),
+                corner_radii: Default::default(),
+                border_widths: Default::default(),
+            })
+            .collect();
+        if quads.is_empty() {
+            return Ok(());
+        }
+        let devices = self.devices.as_ref().context("devices missing")?;
+        self.pipelines
+            .openings
+            .update_buffer(&devices.device, &devices.device_context, &quads)?;
+        self.pipelines.openings.draw_range(
+            &devices.device_context,
+            self.globals
+                .batch_params_buffer
+                .as_ref()
+                .context("batch params buffer missing")?,
+            0,
+            quads.len() as u32,
+        )
     }
 
     fn draw_opaque_quads(&self, quad_count: usize) -> Result<()> {
@@ -1018,6 +1109,13 @@ impl DirectXRenderPipelines {
             create_blend_state(device)?,
         )?;
         let opaque_quad_pipeline = OpaqueQuadPipeline::new(device)?;
+        let openings = PipelineState::new(
+            device,
+            "openings",
+            ShaderModule::Quad,
+            4,
+            create_erasing_blend_state(device)?,
+        )?;
 
         Ok(Self {
             shadow_pipeline,
@@ -1030,6 +1128,7 @@ impl DirectXRenderPipelines {
             mono_sprites,
             subpixel_sprites,
             poly_sprites,
+            openings,
         })
     }
 }
@@ -1044,6 +1143,7 @@ impl DirectComposition {
             comp_device,
             comp_target,
             comp_visual,
+            pages: Default::default(),
         })
     }
 
@@ -1522,6 +1622,24 @@ fn create_blend_state(device: &ID3D11Device) -> Result<ID3D11BlendState> {
         let mut state = None;
         device.CreateBlendState(&desc, Some(&mut state))?;
         Ok(state.unwrap())
+    }
+}
+
+/// Whatever is drawn, nothing stays: the pixel becomes see-through.
+fn create_erasing_blend_state(device: &ID3D11Device) -> Result<ID3D11BlendState> {
+    let mut desc = D3D11_BLEND_DESC::default();
+    desc.RenderTarget[0].BlendEnable = true.into();
+    desc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+    desc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
+    desc.RenderTarget[0].SrcBlend = D3D11_BLEND_ZERO;
+    desc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ZERO;
+    desc.RenderTarget[0].DestBlend = D3D11_BLEND_ZERO;
+    desc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO;
+    desc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL.0 as u8;
+    unsafe {
+        let mut state = None;
+        device.CreateBlendState(&desc, Some(&mut state))?;
+        state.context("no blend state")
     }
 }
 
