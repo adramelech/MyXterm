@@ -2760,6 +2760,23 @@ source = "https://mobaxterm.mobatek.net/documentation.html#2_1"
 notes = "MobaXterm SSH/SFTP server in Services (docs §2.1, 6.1)."
 
 [[feature]]
+id = "SRV-102"
+name = "Share this computer's screen with a VNC program (look only; control for one guest by a press; own helper process)"
+area = "servers"
+tier = "P2"
+status = "in_progress"
+test_status = "partial"
+mobaxterm = "both"
+source = "https://mobaxterm.mobatek.net/documentation.html#2_1"
+acceptance = '''
+Built 2026-12-31, used by nothing yet (no listener, no page): crates/rfb-server (sign-in, reader, Raw, Hextile, ZRLE, CopyRect; sans-IO),
+crates/picture (what changed, tile by tile), crates/keysym, crates/screen (Windows: Desktop Duplication, GDI, SendInput and the rules
+around every event). Tests in the crates, also against MyXterm's own VNC client; fuzz targets in crates/rfb-server/fuzz.
+Open: the helper process, X11, the page, the bar, the question for each connection, real VNC programs, the hand tests of the
+security review.
+'''
+
+[[feature]]
 id = "TOOL-101"
 name = "LAN host discovery and TCP port scanner (rate-limited, MAC-vendor lookup, policy-disableable)"
 area = "toolbox"

@@ -2,6 +2,32 @@
 name = "myxterm-screen"
 version = "0.1.0"
 publish = false
+description = "MyXterm: this computer's own screen for a guest (SRV-102): its picture, and keys and mouse with the rules around every event. Runs only in the screen helper process, never in the app"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+
+[dependencies]
+myxterm-keysym = { path = "../keysym" }
+myxterm-picture = { path = "../picture" }
+
+# The version GPUI already brings.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_LibraryLoader",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
