@@ -2255,11 +2255,15 @@ id = "TERM-108"
 name = "Live per-pane overrides (font, charset, colours, highlighting, read-only) from the pane context menu without reconnect"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
-notes = "MobaXterm right-click menu reconfigures the running terminal (8.0); 'Live terminal configuration' (23.3)."
+acceptance = '''
+1. Font size, colour scheme, font, highlighting and character set of one running terminal change from its menu, at once and without a reconnect; other panes and the settings stay as they are. [all]
+2. The card takes the keyboard only when it is asked for, gives it back, sends nothing to the session and never resizes the terminal by itself. [all]
+'''
+notes = "MobaXterm right-click menu reconfigures the running terminal (8.0); 'Live terminal configuration' (23.3). 2026-12-31: 'This terminal' in the pane menu and the command box: a card over the pane (never resizes it) with font, size, scheme, highlighting, character set and watch only; kept over reconnects and window moves, never written to the session or Settings; an administrator's colour scheme stays locked. Open: a button that keeps the choices for the saved session; not hand-tested."
 
 [[feature]]
 id = "TERM-109"

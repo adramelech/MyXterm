@@ -888,6 +888,11 @@ impl Session {
         }
     }
 
+    /// Whether [`Self::set_charset`] can set another one than UTF-8.
+    pub fn takes_charset(&self) -> bool {
+        self.charset.is_some()
+    }
+
     pub fn charset(&self) -> charset::Charset {
         self.charset.as_ref().map(|c| c.get()).unwrap_or_default()
     }

@@ -340,6 +340,7 @@ actions!(
         CopyMode,
         PickText,
         ToggleLongLines,
+        ThisTerminal,
         ScrollLeft,
         ScrollRight,
         CopyWithTimes,

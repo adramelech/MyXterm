@@ -145,7 +145,7 @@ mod tab_split_drag;
 #[path = "tab_window.rs"]
 pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
-mod term_settings;
+pub(crate) mod term_settings;
 #[path = "tiles.rs"]
 mod tiles;
 #[path = "window_restore.rs"]
@@ -846,7 +846,7 @@ const CHECKED_COMMANDS: &[&str] = &[
 
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
 /// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
-const PANE_MENU: [Option<(&str, &str)>; 17] = [
+const PANE_MENU: [Option<(&str, &str)>; 18] = [
     Some(("a-copy", "pm-copy")),
     Some(("a-paste", "pm-paste")),
     None,
@@ -863,6 +863,7 @@ const PANE_MENU: [Option<(&str, &str)>; 17] = [
     Some(("a-pane-to-tab", "pm-to-tab")),
     None,
     Some(("a-long-lines", "pm-long")),
+    Some(("a-pane-look", "pm-look")),
     Some(("a-term-scheme", "pm-scheme")),
     None,
     Some(("a-close", "pm-close")),
@@ -12243,7 +12244,7 @@ impl Workspace {
                 }
             }
             "a-long-lines" | "a-scroll-left" | "a-scroll-right" | "a-lock-title" | "a-watch"
-            | "a-copy-mode" | "a-pick-text"
+            | "a-copy-mode" | "a-pick-text" | "a-pane-look"
                 if term.is_none() =>
             {
                 Some(tr!("Needs a terminal tab"))

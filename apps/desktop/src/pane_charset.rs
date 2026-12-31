@@ -6,17 +6,22 @@ use super::*;
 use myxterm_terminal::charset::Charset;
 
 impl TerminalView {
-    /// The saved session's choices count for the running session, and for the one after a reconnect.
-    pub(super) fn apply_device(&mut self, cx: &mut Context<Self>) {
-        let o = &self.options;
-        // Only for the other side's text: a program on this computer, tmux and mosh speak UTF-8.
-        let device = self.tmux.is_none()
+    /// The text comes from the other side: a program on this computer, tmux and mosh speak UTF-8.
+    pub(super) fn is_device(&self) -> bool {
+        self.tmux.is_none()
             && matches!(
                 self.identity,
                 Identity::Ssh(_) | Identity::Telnet { .. } | Identity::Serial { .. }
-            );
-        let charset = (o.charset.as_deref().filter(|_| device))
-            .and_then(Charset::named)
+            )
+    }
+
+    /// The saved session's choices, or this pane's own, count for the running session, and for the one after a reconnect.
+    pub(super) fn apply_device(&mut self, cx: &mut Context<Self>) {
+        let device = self.is_device();
+        let o = &self.options;
+        let saved = || o.charset.as_deref().and_then(Charset::named);
+        let charset = (self.look.charset.or_else(saved))
+            .filter(|_| device)
             .unwrap_or_default();
         self.session
             .set_erase_keys(myxterm_terminal::keys::EraseKeys {

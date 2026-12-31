@@ -37,6 +37,11 @@ impl TerminalView {
         self.watch.on
     }
 
+    /// An unlock waits for its second press.
+    pub(super) fn watch_asks(&self) -> bool {
+        self.watch.armed.is_some()
+    }
+
     /// Whether the pane is locked; then it says so. Every act of the user that would send something asks first.
     pub(super) fn locked_out(&mut self, cx: &mut Context<Self>) -> bool {
         if self.watch.on {

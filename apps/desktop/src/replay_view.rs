@@ -638,6 +638,7 @@ impl ReplayView {
                         &snapshot,
                         &palette,
                         roles,
+                        Default::default(),
                         g.grid,
                         (px(0.0), px(0.0)),
                         font,

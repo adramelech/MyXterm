@@ -245,6 +245,10 @@ fn search_words(id: &str) -> Option<&'static str> {
         ),
         "a-split-d" => tr!(ctx = "palette search words", "horizontal rows"),
         "a-zoom-in" => tr!(ctx = "palette search words", "bigger font text size"),
+        "a-pane-look" => tr!(
+            ctx = "palette search words",
+            "encoding utf-8 highlighting colour color scheme read-only this pane tab"
+        ),
         "a-find" => tr!(ctx = "palette search words", "search text"),
         "a-suggest" => tr!(
             ctx = "palette search words",
@@ -647,6 +651,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "arrow-right",
             tr!("Do not wrap long lines"),
             ToggleLongLines
+        ),
+        // TERM-108: also in the pane's right-click menu.
+        p!(
+            "a-pane-look",
+            EDIT,
+            "gear",
+            tr!("This terminal: font, colours, character set\u{2026}"),
+            ThisTerminal
         ),
         p!(
             "a-scroll-left",

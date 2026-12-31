@@ -225,7 +225,7 @@ pub(crate) fn font_items(found: &[String]) -> Vec<PickItem> {
 }
 
 /// Why the scheme can't be chosen here: an administrator's policy sets it.
-pub(super) fn scheme_locked() -> Option<&'static str> {
+pub(crate) fn scheme_locked() -> Option<&'static str> {
     super::settings_page::Policy::current().lock_of("terminal_scheme")
 }
 

@@ -9,7 +9,7 @@ use crate::{
     ClearScrollback, Copy, CopyCommandAndOutput, CopyLastOutput, CopyMode, CopyWithTimes,
     DismissPaneNotes, Find, FocusLinks, NextPrompt, Paste, PickText, PrevPrompt, ScrollLeft,
     ScrollRight, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz, SuggestCommand,
-    ToggleLineTimes, ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
+    ThisTerminal, ToggleLineTimes, ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -43,6 +43,8 @@ mod pane_bell;
 mod pane_charset;
 #[path = "pane_keys.rs"]
 mod pane_keys;
+#[path = "pane_look.rs"]
+pub(crate) mod pane_look;
 pub(crate) use pane_bell::REST as BELL_REST;
 #[path = "copy_view.rs"]
 mod copy_view;
@@ -659,6 +661,8 @@ pub struct TerminalView {
     font_size: f32,
     /// This pane's zoom, in points over or under the base size; ⌘0 / Ctrl+0 sets it back to 0.
     zoom: f32,
+    /// What this pane has of its own instead of Settings' and its session's (TERM-108); kept over a reconnect.
+    look: pane_look::Look,
     /// A local shell's own history file ([`Self::history`]).
     history: Option<std::rc::Rc<str>>,
     /// Line times are shown in this pane (TERM-123); kept over a reconnect.
@@ -1578,6 +1582,7 @@ impl TerminalView {
             exited: false,
             font_size: size::TERMINAL_FONT,
             zoom: 0.0,
+            look: Default::default(),
             history: None,
             line_times: false,
             long_lines: None,
@@ -7763,17 +7768,19 @@ impl Render for TerminalView {
         let look = crate::theme::terminal_look(cx);
         let key = PaletteKey {
             theme: crate::theme::theme(),
-            scheme: look.scheme,
-            colors: look.colors,
+            scheme: self.look.scheme.or(look.scheme),
+            // The colours of one's own belong to Settings' scheme.
+            colors: look.colors.filter(|_| self.look.scheme.is_none()),
             tint: look.tint,
             labels: myxterm_sessions::env_labels::generation(),
             tint_inputs: self.tint_inputs,
         };
         let (look_generation, base) = (look.generation, look.size);
-        let new_font = (self.look_generation != Some(look_generation)).then(|| look.font.clone());
+        let new_font = (self.look_generation != Some(look_generation))
+            .then(|| self.own_font().unwrap_or_else(|| look.font.clone()));
         if self.palette_key != Some(key) {
             self.palette_key = Some(key);
-            self.rebuild_palette(look, key);
+            self.rebuild_palette(key);
         }
         if let Some(font) = new_font {
             self.font = font;
@@ -7811,6 +7818,7 @@ impl Render for TerminalView {
         let picture =
             crate::term_picture::for_pane(self.plain_ground, self.options.picture.as_ref(), cx);
         let roles = self.roles;
+        let colouring = self.look.colouring;
         let focused = self.focus.is_focused(window);
         // The keyboard never stays on a multi-input control that went away or whose pane is now a member (a second
         // Enter there would take the pane straight out again; typing there would go nowhere): back to the terminal.
@@ -7883,8 +7891,9 @@ impl Render for TerminalView {
                         kc
                     })
                     .on_key_down(cx.listener(Self::key_down))
-                    .on_key_up(cx.listener(|v, _: &gpui::KeyUpEvent, _, _| {
-                        v.held_key.key_up(std::time::Instant::now())
+                    .on_key_up(cx.listener(|v, ev: &gpui::KeyUpEvent, _, cx| {
+                        v.held_key.key_up(std::time::Instant::now());
+                        v.key_let_go(ev, cx);
                     }))
                     .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))
                     .on_mouse_move(cx.listener(Self::mouse_move))
@@ -7926,6 +7935,7 @@ impl Render for TerminalView {
                     .on_action(cx.listener(Self::toggle_copy_mode))
                     .on_action(cx.listener(Self::pick_text))
                     .on_action(cx.listener(Self::toggle_long_lines))
+                    .on_action(cx.listener(Self::open_look))
                     .on_action(
                         cx.listener(|this, _: &ScrollLeft, _, cx| this.step_sideways(false, cx)),
                     )
@@ -7999,6 +8009,7 @@ impl Render for TerminalView {
                                     snapshot,
                                     &palette,
                                     roles,
+                                    colouring,
                                     bounds,
                                     pad,
                                     mono.clone(),
@@ -8126,6 +8137,7 @@ impl Render for TerminalView {
                     .when_some(self.auth.clone(), |d, a| d.child(a))
                     .when(self.x_offer, |d| d.child(self.x_offer_card(cx)))
                     .when_some(self.slow_card(cx), |d, card| d.child(card))
+                    .when_some(self.look_card(cx), |d, card| d.child(card))
                     // Overlay: absolutely positioned, so the canvas bounds (and the grid) stay the same.
                     .when_some(self.find.clone(), |d, bar| {
                         d.child(
@@ -8953,10 +8965,14 @@ impl TerminalView {
     /// The palette for `key`: the scheme with the custom colours, then the environment wash when Settings and the
     /// pane's session ask for it (never in high contrast), then the highlight colours for the result. Runs only
     /// when the key changes.
-    fn rebuild_palette(&mut self, look: &crate::theme::TerminalLook, key: PaletteKey) {
-        self.palette = look.palette_for(key.theme);
+    fn rebuild_palette(&mut self, key: PaletteKey) {
+        let scheme = (key.scheme).unwrap_or_else(|| crate::theme::theme_scheme(key.theme));
+        self.palette = match &key.colors {
+            Some(own) => scheme.palette().with_overrides(own),
+            None => scheme.palette(),
+        };
         self.palette_plain = self.palette.clone();
-        let hc_scheme = look.scheme_for(key.theme).is_high_contrast();
+        let hc_scheme = scheme.is_high_contrast();
         let allowed = crate::env_tint::allowed(key.theme, hc_scheme);
         let role = allowed
             .then(|| {
@@ -9083,6 +9099,7 @@ fn paint_grid(
     snap: &Snapshot,
     palette: &Palette,
     roles: myxterm_highlight::RoleColours,
+    colouring: pane_look::Colouring,
     bounds: Bounds<Pixels>,
     pad: (Pixels, Pixels),
     mono: gpui::Font,
@@ -9096,9 +9113,11 @@ fn paint_grid(
     let origin = point(bounds.origin.x + pad.0, bounds.origin.y + pad.1);
     let selection_bg = lit(palette.selection);
     // Full-screen apps (vim, htop) draw their own colours: no highlighting there (TERM-015 acceptance 3).
-    let highlight = HIGHLIGHT.load(std::sync::atomic::Ordering::Relaxed) && !snap.alt_screen;
+    let on = HIGHLIGHT.load(std::sync::atomic::Ordering::Relaxed);
     let rich = HIGHLIGHT_RICH.load(std::sync::atomic::Ordering::Relaxed);
-    let rules = highlight.then(|| highlighter(rich));
+    let rules = (colouring.resolve(on, rich))
+        .filter(|_| !snap.alt_screen)
+        .map(highlighter);
     let mut spans = Vec::new();
     let default_fg = lit(palette.foreground);
     let link_colour = lit(palette.link);

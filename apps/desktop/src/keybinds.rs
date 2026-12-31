@@ -167,6 +167,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         // Only while the pane doesn't wrap long lines (TERM-146): otherwise the chords go to the program as before. Off
         // macOS no arrows: Ctrl+Shift+←/→ select words in shells.
         def!("long-lines", "a-long-lines", [], [], ToggleLongLines),
+        def!("this-terminal", "a-pane-look", [], [], ThisTerminal),
         def!("scroll-left", "a-scroll-left", ["cmd-alt-left"], ["ctrl-shift-home"], ScrollLeft, TERMINAL, Guard::Defaults("Terminal && long_lines")), // l10n: not-ui key context
         def!("scroll-right", "a-scroll-right", ["cmd-alt-right"], ["ctrl-shift-end"], ScrollRight, TERMINAL, Guard::Defaults("Terminal && long_lines")), // l10n: not-ui key context
         // TERM-147: only while suggestions are on; else the program gets the key.

@@ -5617,7 +5617,7 @@ impl SessionEditor {
             .flex()
             .flex_col()
             .gap_2()
-            .child(Self::row(tr!("Character set"), div().w(px(280.0)).child(list), None))
+            .child(Self::row(Self::charset_title(), div().w(px(280.0)).child(list), None))
             .child(Self::hint_line(tr!(
                 "For devices that don't speak UTF-8. Letters it doesn't have aren't sent, and the terminal says so."
             )))
@@ -5627,8 +5627,12 @@ impl SessionEditor {
             )))
     }
 
+    fn charset_title() -> &'static str {
+        tr!("Character set")
+    }
+
     /// Opens the list of character sets under its button, or closes it.
-    fn charset_label(c: myxterm_terminal::charset::Charset) -> String {
+    pub(crate) fn charset_label(c: myxterm_terminal::charset::Charset) -> String {
         use myxterm_terminal::charset::Region;
         let letters = match c.region() {
             Region::All => return c.label().into(),
@@ -5670,7 +5674,7 @@ impl SessionEditor {
             .as_deref()
             .map_or(Some(Charset::default()), Charset::named);
         let now = now.map_or("", Charset::name);
-        let name = tr!("Character set");
+        let name = Self::charset_title();
         let list =
             cx.new(|cx| crate::list_picker::ListPicker::new(name, items, now.into(), true, cx));
         let sub = cx.subscribe_in(
