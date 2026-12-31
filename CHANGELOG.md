@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Import from Devolutions Remote Desktop Manager (SESS-107)**: Hosts > Import > Other programs… reads its JSON export: folders and RDP entries with host, port, user and description. Other kinds of entries are listed with their type; passwords are only counted.
 - SSH sessions can open files only: "Open as: Files only" in the session editor opens the two-panel Commander directly and never asks the server for a terminal, for accounts that may only transfer files. "Open files only" in a session's right-click menu and in the command palette does it once. Host-key check, sign-in, jump hosts, proxy and PROD rules are those of a terminal session. Nothing but the file transfer runs on the server, so copies over SFTP are checked by size, not by checksum. If you share a portable profile between two versions: once a session is set to "Files only", an older MyXterm can't read the sessions file (it leaves it as it is) until it is updated, too (SFTP-110).
 - **Right-click menu in password fields (APP-121)**: a right click, Shift+F10 or the Menu key opens a menu with **Paste**, in every password, passphrase and secret field. It pastes as ⌘V / Ctrl+V does: the first line only. There is no Copy or Cut: a password never leaves the field that way.
 - **Fold groups in the session list (SESS-137)**: a click on Local, Favorites or `~/.ssh/config` folds the group away; its count stays, a filter still finds its sessions, and the next start remembers it.

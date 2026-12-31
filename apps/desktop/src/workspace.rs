@@ -854,6 +854,7 @@ pub(crate) enum ImportSource {
     Electerm,
     Rdp,
     RdcMan,
+    Rdm,
 }
 
 impl ImportSource {
@@ -874,6 +875,7 @@ impl ImportSource {
             ImportSource::Electerm => "electerm",
             ImportSource::Rdp => tr!("Remote Desktop files"),
             ImportSource::RdcMan => "RDCMan", // l10n: not-ui product name
+            ImportSource::Rdm => "Remote Desktop Manager", // l10n: not-ui product name
         }
     }
 }

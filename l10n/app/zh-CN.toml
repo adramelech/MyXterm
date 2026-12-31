@@ -1788,6 +1788,11 @@ src = "Saved credentials and one-time codes in the keychain are not deleted. Und
 tgt = "不会删除钥匙串中已保存的凭据和一次性验证码。撤销可恢复全部内容；之后 30 天内也可在“设置 › 备份”中恢复。"
 draft = "machine"
 
+[msg.0eb94cb30d2fc2d2]
+src = "Devolutions Remote Desktop Manager: File > Export as .json, without a master key. RDP entries only."
+tgt = "Devolutions Remote Desktop Manager：文件 > 导出为 .json，不使用主密钥。仅限 RDP 条目。"
+draft = "machine"
+
 [msg.0eb9b5985aed206f]
 src = "a name that isn't handed out"
 tgt = "不提供此类名称"

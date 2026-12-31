@@ -29,6 +29,7 @@ pub mod mremoteng;
 pub mod putty;
 pub mod query;
 pub mod rdcman;
+pub mod rdm;
 pub mod rdp_file;
 pub mod remmina;
 pub mod removed;
