@@ -362,6 +362,9 @@ impl Workspace {
             return;
         };
         let s = self.strip_of(ti);
+        if self.tray_hidden() {
+            self.tray_show(true, cx);
+        }
         // TERM-101: its window is hidden, or closed until the next press.
         if self.strip_hidden(s) {
             if let Some((ti, pi)) = self.place_of(id) {

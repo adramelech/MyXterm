@@ -240,6 +240,8 @@ actions!(
         MoveTabToNewWindow,
         MoveTabToMainWindow,
         ToggleDropTerminal,
+        /// Off the screen until a press on MyXterm's icon (APP-107).
+        HideToIcon,
         NextPane,
         PrevPane,
         CycleLayout,

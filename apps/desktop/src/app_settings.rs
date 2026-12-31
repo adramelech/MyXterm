@@ -618,6 +618,15 @@ pub struct Settings {
     /// "Tab width" (issue #358). Normal by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_width: TabWidth,
+    /// MyXterm's icon in the menu bar, the notification area or the panel (APP-107). Off by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub tray_icon: bool,
+    /// "Tabs as a list at the side" (APP-126) instead of a bar over the window. Off by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub tabs_side: bool,
+    /// The width the user gave that list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tabs_width: Option<u16>,
     /// "Session list" (APP-117): roomy by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub session_list: SessionList,
@@ -982,6 +991,9 @@ impl Default for Settings {
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
+            tray_icon: false,
+            tabs_side: false,
+            tabs_width: None,
             session_list: SessionList::Roomy,
             tab_title: Default::default(),
             elevated_note_shown: false,

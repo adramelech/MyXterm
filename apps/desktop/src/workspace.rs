@@ -115,6 +115,8 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+#[path = "tray_view.rs"]
+pub(crate) mod tray_view;
 use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
@@ -1167,6 +1169,7 @@ pub struct Workspace {
     /// The automatic reconnect's scheduler and its one timer (workspace_auto.rs).
     auto: workspace_auto::AutoState,
     /// Settings → Terminal (TERM-126): the stored font, size and scheme, and the page's controls.
+    tray: tray_view::Tray,
     term_look: term_settings::TermLook,
     term_ui: term_settings::TermUi,
     /// The tabs of each window, in `tabs` order: the main window's first (issue #342, strips.rs).
@@ -1849,6 +1852,7 @@ impl Workspace {
             )],
             next_win: 1,
             main_sheet_open: false,
+            tray: tray_view::Tray::new(settings.tray_icon),
             history_win: strips::WinId::MAIN,
             banner,
             viewer_banner: None,
@@ -2075,6 +2079,7 @@ impl Workspace {
         // shows, a saved maximized / full-screen state is asked for (the window manager ignores it any earlier).
         let sub = cx.observe_window_visibility(window, |ws, visibility, window, cx| {
             if visibility.is_visible() {
+            ws.tray_active(strips::WinId::MAIN, active);
                 ws.geometry.shown(window);
                 ws.geometry
                     .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
@@ -2240,6 +2245,10 @@ impl Workspace {
         // MYXTERM_OPEN=updates-sheet also its restart sheet. UI only: nothing is checked, downloaded or installed.
         match std::env::var("MYXTERM_OPEN").as_deref() {
             Ok("updates") => ws.open_updates(window, cx),
+            // APP-107: the icon, if it is wanted.
+            if ws.tray.on {
+                ws.sync_tray(cx);
+            }
             // AUTO-002 layout check: the Run on hosts tab (nothing runs until its buttons are pressed).
             Ok("run-on") => ws.open_run_on(window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
@@ -5325,7 +5334,7 @@ impl Workspace {
     fn sync_output_watch(&mut self, cx: &mut Context<Self>) {
         self.sync_alerts(cx.active_window().is_some(), cx);
         for s in 0..self.strips.len() {
-            if self.strip_hidden(s) {
+            if self.strip_unseen(s) {
                 continue;
             }
             if let Some(k) = self.tabs.get(self.active_of(s)).map(Tab::key) {
@@ -8821,6 +8830,7 @@ impl Workspace {
             .on_action(Self::unasked(
                 cx,
                 |ws, _: &ReconnectAllDropped, window, cx| ws.reconnect_all_dropped(window, cx),
+            .on_action(cx.listener(|ws, _: &HideToIcon, _, cx| ws.tray_hide(cx)))
             ))
             .on_action(Self::unasked(cx, |ws, _: &OpenCredentials, window, cx| {
                 ws.open_credentials(window, cx)
@@ -11755,6 +11765,7 @@ impl Workspace {
         forced: bool,
         cx: &mut Context<Self>,
     ) {
+        self.tray_release();
         let entry = session.and_then(|id| self.entry_by_id(id)).cloned();
         let settings = crate::session_log::effective(
             &self.log_settings,
@@ -12055,6 +12066,7 @@ impl Workspace {
             cx.defer(move |cx| crate::set_menu_checks(on, cx));
         }
     }
+            tray_icon: self.tray.on,
 
     /// Check mark for toggle commands in the menus.
     fn command_checked(&self, s: usize, id: &str, cx: &App) -> bool {
@@ -12208,6 +12220,7 @@ impl Workspace {
     }
 
     fn files_menu_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+            "a-tray-hide" => self.tray_blocked(),
         match ev.keystroke.key.as_str() {
             "escape" => self.dismiss_tab_menu(window, cx),
             "up" => self.step_files_menu(-1, cx),

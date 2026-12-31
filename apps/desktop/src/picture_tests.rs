@@ -409,6 +409,34 @@ const PICTURES: &[(&str, Prepare)] = &[
             ed.update(cx, |ed, cx| ed.show_logging_for_picture(cx));
         }
     }),
+    ("tray-setting", |ws, w, cx| {
+        ws.open_settings_words("tray", w, cx)
+    }),
+    // A pinned tab, a group that is open and a folded one that hides a PROD tab.
+    ("tab-groups", |ws, w, cx| {
+        let keys = [
+            ("jump", "lab"),
+            ("web-1", "lab"),
+            ("web-2", "lab"),
+            ("db-1", "lab"),
+            ("db-2", "prod"),
+        ]
+        .map(|(name, env)| super::close_guard_ui_tests::live_tab(ws, name, Some(env), cx));
+        let at = |ws: &Workspace, n: usize| ws.tab_index(keys[n]).expect("open");
+        ws.activate(at(ws, 1), w, cx);
+        ws.toggle_pin(at(ws, 0), cx);
+        for (first, name) in [(1, "Web"), (3, "Databases")] {
+            ws.new_group(at(ws, first), w, cx);
+            ws.end_group_rename(true, true, w, cx);
+            let id = ws.groups.group_of(keys[first]).expect("grouped").id;
+            ws.groups.rename(id, name);
+            ws.join_group(at(ws, first + 1), id, cx);
+            if first == 3 {
+                ws.toggle_fold(id, cx);
+            }
+        }
+    }),
+    ("tab-list", |ws, _, cx| ws.set_tabs_side(true, cx)),
     // Last: nothing else is drawn any more.
     ("lock", |ws, _, cx| ws.lock_for_picture(false, cx)),
     ("lock-stuck", |ws, _, cx| ws.lock_for_picture(true, cx)),

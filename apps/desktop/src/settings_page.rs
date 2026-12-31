@@ -1317,6 +1317,36 @@ pub(crate) const SETTINGS: [SettingDef; 86] = [
         }),
         needs: Needs::Now,
     },
+    // APP-107.
+    SettingDef {
+        id: tray_view::SETTING,
+        section: "Workspaces", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tray_view::setting_label().into()),
+        help: Msg(|| tray_view::setting_help().into()),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "tray, system tray, notification area, menu bar, panel, icon, hide, minimize, background, status icon"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // APP-126.
+    SettingDef {
+        id: "tabs_side",
+        section: "Workspaces", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Tabs as a list at the side").into()),
+        help: Msg(|| {
+            tr!("The open tabs of every window stand in a list beside the terminal instead of in a bar above it: more of them fit, with longer names. Drag its edge for the width.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "tabs, vertical, side, list, left, sidebar, tab bar, position"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // Issue #358.
     SettingDef {
         id: "tab_width",
@@ -1836,6 +1866,10 @@ impl Workspace {
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
             "tab_width" => self.tab_width != d.tab_width,
+            tray_view::SETTING => self.tray.on != d.tray_icon,
+            "tabs_side" => {
+                self.tabs_side != d.tabs_side || self.tabs_width != d.tabs_width.map(f32::from)
+            }
             "session_list" => self.session_list != d.session_list,
             "tab_title" => self.title_from != d.tab_title,
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
@@ -2018,6 +2052,14 @@ impl Workspace {
             "session_list" => self.session_list = d.session_list,
             "tab_title" => self.title_from = d.tab_title,
             "log_sessions" => self.log_settings.enabled = d.logging.enabled,
+            tray_view::SETTING => {
+                self.tray.on = d.tray_icon;
+                self.sync_tray(cx);
+            }
+            "tabs_side" => {
+                self.tabs_side = d.tabs_side;
+                self.tabs_width = d.tabs_width.map(f32::from);
+            }
             "log_folder" | "log_template" => {
                 let folder = id == "log_folder";
                 let value = if folder {
@@ -2836,6 +2878,16 @@ impl Workspace {
             "restore_last_session" => self
                 .switch(
                     "set-restore-last",
+            tray_view::SETTING => self.tray_control(locked.is_none(), cx),
+            "tabs_side" => self
+                .switch(
+                    "set-tabs-side",
+                    self.tabs_side,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| ws.set_tabs_side(!ws.tabs_side, cx),
+                )
+                .into_any_element(),
                     self.restore_last,
                     locked.is_none(),
                     cx,
@@ -4210,6 +4262,8 @@ const SETTING_RESET_IDS: [&str; 86] = [
     "reset-tab-title",
     "reset-restore-last",
     "reset-tab-history",
+    "reset-tray-icon",
+    "reset-tabs-side",
     "reset-connect-restored",
     "reset-auto-reconnect",
     "reset-open-cold",

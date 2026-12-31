@@ -239,6 +239,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         // free Ctrl+Shift letter there).
         def!("tab-to-new-window", "a-tab-new-window", ["cmd-alt-n"], [], MoveTabToNewWindow),
         def!("tab-to-main-window", "a-tab-main-window", [], [], MoveTabToMainWindow),
+        def!("hide-to-icon", "a-tray-hide", [], [], HideToIcon),
         def!("drop-terminal", "a-drop-terminal", [], [], ToggleDropTerminal),
         def!("change-split-layout", "a-layout", [], [], CycleLayout),
         def!("equal-pane-sizes", "a-size-eq", [], [], EqualPaneSizes),

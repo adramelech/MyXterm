@@ -1108,6 +1108,57 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Lock tab title"),
             ToggleTitleLock
         ),
+        // APP-126: palette only, and in the tab menu (Pin, group or move tab ›).
+        p!(
+            "a-tab-pin",
+            PANE,
+            "pin",
+            tr!("Pin or unpin tab"),
+            TogglePinTab
+        ),
+        p!(
+            "a-group-new",
+            PANE,
+            "folder-plus",
+            tr!("New tab group from this tab…"),
+            NewTabGroup
+        ),
+        p!(
+            "a-group-add",
+            PANE,
+            "folder",
+            tr!("Add tab to a group…"),
+            AddTabToGroup
+        ),
+        p!(
+            "a-group-fold",
+            PANE,
+            "chevron-down",
+            tr!("Fold or unfold tab group"),
+            FoldTabGroup
+        ),
+        p!(
+            "a-group-actions",
+            PANE,
+            "list",
+            tr!("Tab group actions…"),
+            TabGroupActions
+        ),
+        // Palette only: the icon's own menu has it, too.
+        p!(
+            "a-tray-hide",
+            VIEW,
+            "minus",
+            crate::workspace::tray_view::hide_label(),
+            HideToIcon
+        ),
+        p!(
+            "a-tabs-side",
+            VIEW,
+            "sidebar",
+            tr!("Tabs as a list at the side"),
+            ToggleTabsSide
+        ),
         // Palette only (the Pane menu is full at 12 rows): also in the tab menu and on their shortcuts.
         p!(
             "a-tab-left",
