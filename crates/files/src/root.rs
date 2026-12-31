@@ -625,11 +625,16 @@ pub(crate) fn end(
     control: &crate::Control,
     notify: &(dyn Fn(crate::Event) + Send + Sync),
 ) {
-    if let crate::Request::Transfer(t) = request {
-        control.finish(t.id());
+    let was = match request {
+        crate::Request::Transfer(t) => Some((t.id(), t.name())),
+        crate::Request::Edit(ask) => ask.starts(),
+        _ => None,
+    };
+    if let Some((id, name)) = was {
+        control.finish(id);
         notify(crate::Event::TransferFailed {
-            id: t.id(),
-            name: t.name(),
+            id,
+            name,
             message: "Files as root had ended (not used for a while); nothing was written".into(),
         });
     }
@@ -645,7 +650,9 @@ pub(crate) fn refuse(
     use crate::{Event, Request};
     const WHY: &str = "Files as root only opens and saves single files";
     match request {
-        Request::List { .. } | Request::Answer(_) | Request::Ended(_) => Some(request),
+        Request::List { .. } | Request::Answer(_) | Request::Ended(_) | Request::Edit(_) => {
+            Some(request)
+        }
         #[cfg(test)]
         Request::KillTransport => Some(request),
         Request::Transfer(t) if t.is_edit() => Some(Request::Transfer(t)),

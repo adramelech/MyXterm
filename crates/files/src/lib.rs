@@ -26,6 +26,7 @@ mod ftp;
 pub mod ftp_signin;
 mod kept;
 pub mod local;
+mod local_edit;
 mod preview;
 mod remote;
 pub mod root;
@@ -36,12 +37,15 @@ mod sftp;
 mod tar;
 mod tree;
 
-pub use edit::{EditAnswer, EditBaseline, EditQuestionKind, MAX_EDIT_BYTES};
+pub use edit::{Contents, EditAnswer, EditBaseline, EditQuestionKind, EditRead, MAX_EDIT_BYTES};
 use edit::{EditApprovals, EditShown};
 pub use kept::Kept;
 use kept::{Part, Rest, Stranded, Taken};
+pub use local_edit::{
+    LocalBaseline, LocalRead, LocalSaved, read_local, read_local_part, save_local,
+};
 use myxterm_spawn_lock::SpawnAlone as _;
-pub use preview::{MAX_PREVIEW_BYTES, Preview, Want};
+pub use preview::{MAX_PART_BYTES, MAX_PREVIEW_BYTES, Preview, Want};
 pub use remote::{Caps, HashCap, NoclobberCommit, NotShown};
 use remote::{
     ErrorKind, FsError, Meta, NoHash, Onto, RemoteFs, Seal, Seen, Since, StageEnd, StageError,
@@ -352,7 +356,10 @@ pub enum Event {
         verified: Verified,
         commit: Commit,
     },
-    /// An edit upload stopped before replacing anything and waits for [`Files::answer_edit`] (or [`Files::cancel`]).
+    /// [`Files::read_edit`] finished.
+    EditRead { id: u64, read: EditRead },
+    /// An edit upload stopped before replacing anything and waits for [`Files::answer_edit`] (or [`Files::cancel`]); a
+    /// save from memory for [`Files::answer_save`] (or [`Files::cancel_save`]).
     /// Never answered by a conflict policy or an "apply to all" answer. `path` is the server path the save is for;
     /// `detail` a sentence naming what was found. [`EditQuestionKind::Retargeted`] accepts only "keep".
     EditQuestion {
@@ -761,6 +768,8 @@ enum Request {
     },
     /// Read the start of a file to look at it, or stop doing so.
     Preview(preview::Ask),
+    /// A file edited in memory.
+    Edit(edit::Ask),
     Transfer(TransferRequest),
     /// The user answered a parked conflict, or cancelled a transfer (forwarded to the transfer loop).
     Answer(Answer),
@@ -1686,6 +1695,25 @@ enum Stop {
     Ask(Box<EditShown>),
 }
 
+impl Stop {
+    /// What went wrong, for a transfer that isn't tried again.
+    fn into_message(self) -> String {
+        match self {
+            Stop::Skipped(m)
+            | Stop::Failed(m)
+            | Stop::Stalled(m)
+            | Stop::Cut(m)
+            | Stop::StartOver(m)
+            | Stop::Changed(m)
+            | Stop::FailedKeep(m)
+            | Stop::Unknown { message: m, .. }
+            | Stop::NeedsDirect { reason: m, .. } => m,
+            Stop::Cancelled => "cancelled".into(),
+            Stop::Park(_) | Stop::Ask(_) => "it waits for an answer".into(),
+        }
+    }
+}
+
 /// A step before any data was copied: worth another try when the server just didn't answer.
 fn not_yet(e: FsError) -> Stop {
     if e.kind == ErrorKind::TimedOut {
@@ -1932,7 +1960,17 @@ impl Files {
         let _ = self.tx.send(Request::Preview(preview::Ask::Read {
             path: path.into(),
             generation,
-            want,
+            what: preview::What::Start(want),
+        }));
+    }
+
+    /// At most `len` bytes of `path` from byte `from` on ([`MAX_PART_BYTES`]), for a file that is too big to be read whole.
+    /// Answered as [`Files::preview`]; only SFTP can start in the middle of a file.
+    pub fn preview_part(&self, path: impl Into<String>, from: u64, len: usize, generation: u64) {
+        let _ = self.tx.send(Request::Preview(preview::Ask::Read {
+            path: path.into(),
+            generation,
+            what: preview::What::Part { from, len },
         }));
     }
 
@@ -2149,6 +2187,43 @@ impl Files {
     /// ignored.
     pub fn answer_edit(&self, id: u64, answer: EditAnswer) {
         let _ = self.tx.send(Request::Answer(Answer::Edit { id, answer }));
+    }
+
+    /// Reads one regular remote file into memory to edit it here (EDIT-001): never a copy on this computer's disk. It
+    /// doesn't wait for the transfers of the queue, paused or not. Links are resolved, folders and special files refused.
+    /// Ends with [`Event::EditRead`], `TransferFailed` or `TransferCancelled`. FTP, SCP and S3 refuse it.
+    pub fn read_edit(&self, remote_path: impl Into<String>) -> u64 {
+        let id = self.next_id(self.next_batch());
+        let remote = remote_path.into();
+        let _ = self.tx.send(Request::Edit(edit::Ask::Read { id, remote }));
+        id
+    }
+
+    /// Writes `contents` onto `baseline.path` with the questions, checks and endings of [`Files::upload_edit`]; questions
+    /// are answered with [`Files::answer_save`].
+    pub fn save_edit(&self, contents: Contents, baseline: EditBaseline) -> u64 {
+        let id = self.next_id(self.next_batch());
+        let _ = self.tx.send(Request::Edit(edit::Ask::Save(edit::Save {
+            id,
+            contents,
+            baseline: Box::new(baseline),
+            approvals: EditApprovals::default(),
+        })));
+        id
+    }
+
+    /// Answers the [`Event::EditQuestion`] of a save from memory, by the rules of [`Files::answer_edit`].
+    pub fn answer_save(&self, id: u64, answer: EditAnswer) {
+        let _ = self
+            .tx
+            .send(Request::Edit(edit::Ask::Answer { id, answer }));
+    }
+
+    /// Stops a [`Files::read_edit`] or [`Files::save_edit`]: the file on the server stays as it was, unless the new one
+    /// is in its place already.
+    pub fn cancel_save(&self, id: u64) {
+        self.control.cancel(id);
+        let _ = self.tx.send(Request::Edit(edit::Ask::Cancel(id)));
     }
 
     /// Cancels a queued or running transfer (or one waiting on a conflict): it ends with `TransferCancelled` and
@@ -3213,6 +3288,7 @@ async fn serve<F: RemoteFs>(
     // extras are dropped).
     let (answer_tx, answer_rx) = mpsc::channel::<Answer>(MAX_QUEUED_TRANSFERS);
     let (preview_tx, preview_rx) = mpsc::channel::<preview::Ask>(2 * preview::MAX_WAITING);
+    let (edit_tx, edit_rx) = mpsc::channel::<edit::Ask>(edit::MAX_ASKS);
     let ended = std::cell::Cell::new(false);
     let (stop_host, host_stopped) = tokio::sync::oneshot::channel::<()>();
     let requests = async {
@@ -3294,6 +3370,15 @@ async fn serve<F: RemoteFs>(
                         notify(Event::Preview { generation, result });
                     }
                 }
+                Request::Edit(ask) => {
+                    if let Err(e) = edit_tx.try_send(ask)
+                        && let Some((id, name)) = e.into_inner().starts()
+                    {
+                        control.finish(id);
+                        let message = "too many files are being opened or saved".into();
+                        notify(Event::TransferFailed { id, name, message });
+                    }
+                }
                 Request::Transfer(t) => {
                     if let Err(e) = queue_tx.try_send(t) {
                         let t = match e {
@@ -3345,6 +3430,7 @@ async fn serve<F: RemoteFs>(
         drop(probe_tx);
         drop(temp_tx);
         drop(preview_tx);
+        drop(edit_tx);
     };
     let ctx = Ctx {
         fs,
@@ -3352,6 +3438,7 @@ async fn serve<F: RemoteFs>(
         notify,
         control,
         again: false,
+        holds: true,
     };
     // Transfers (files and folder walks) run in their own FIFO loop on this task (tree.rs).
     let transfers = tree::run(&ctx, queue_rx, answer_rx, &ended);
@@ -3387,7 +3474,14 @@ async fn serve<F: RemoteFs>(
     let previews = preview::run(fs, preview_rx, |generation, result| {
         notify(Event::Preview { generation, result })
     });
-    tokio::join!(requests, transfers, host, probes, temps, previews, swept);
+    let urgent = Ctx {
+        holds: false,
+        ..ctx
+    };
+    let edits = edit::serve(&urgent, edit_rx);
+    tokio::join!(
+        requests, transfers, host, probes, temps, previews, edits, swept
+    );
 }
 
 /// Removes what uploads of this tab's earlier connections left on the server: their own temporary names only. Never as
@@ -4081,6 +4175,8 @@ struct Ctx<'a, F> {
     control: &'a Control,
     /// The source changed while it was read the first time, so it is read again now.
     again: bool,
+    /// Pausing the queue holds it ([`Files::set_paused`]).
+    holds: bool,
 }
 
 impl<F> Clone for Ctx<'_, F> {
@@ -4247,7 +4343,7 @@ where
     } else {
         stall
     };
-    let holds = caps.concurrent_ops && !caps.in_place_new;
+    let holds = ctx.holds && caps.concurrent_ops && !caps.in_place_new;
     let mut buf = vec![0u8; CHUNK];
     let mut done = 0u64;
     let mut last = std::time::Instant::now();
@@ -10201,6 +10297,192 @@ mod tests {
             std::fs::read(&remote).expect("read"),
             b"127.0.0.1 localhost\n"
         );
+    }
+
+    // ---- EDIT-001: edited in memory. ----
+
+    impl Harness {
+        fn read_whole(&self, remote: &Path) -> (Vec<u8>, EditBaseline) {
+            self.files.read_edit(remote.display().to_string());
+            match self.next() {
+                Event::EditRead {
+                    read:
+                        EditRead::Whole {
+                            contents, baseline, ..
+                        },
+                    ..
+                } => (contents.bytes().to_vec(), *baseline),
+                other => panic!("expected EditRead, got {other:?}"),
+            }
+        }
+    }
+
+    /// Read, saved and saved again without a file on this computer, and the queue has no say in it.
+    #[test]
+    fn a_file_is_edited_in_memory_beside_a_paused_queue() {
+        let Some(h) = Harness::start("edit-memory") else {
+            return;
+        };
+        let remote = h.dir.join("remote/app.conf");
+        std::fs::write(&remote, b"key = 1\n").expect("write");
+        h.files.set_paused(true);
+        let (text, b) = h.read_whole(&remote);
+        assert_eq!(text, b"key = 1\n");
+        assert_eq!(b.path, remote.display().to_string());
+        assert_eq!(b.sha256, sha256_hex(b"key = 1\n"));
+        let id = (h.files).save_edit(Contents::new(b"key = 22\n".to_vec()), b);
+        let b = match h.next() {
+            Event::EditUploaded {
+                id: done, baseline, ..
+            } => {
+                assert_eq!(done, id);
+                baseline
+            }
+            other => panic!("expected EditUploaded, got {other:?}"),
+        };
+        assert_eq!(h.remote_file("app.conf"), b"key = 22\n");
+        // The new baseline is the file that is there: the next save asks nothing.
+        h.files.save_edit(Contents::new(Vec::new()), b);
+        let (b, _) = h.edit_up();
+        assert_eq!((h.remote_file("app.conf"), b.size), (Vec::new(), 0));
+        assert!(h.leftovers().is_empty());
+        assert_eq!(Harness::names_in(&h.local()), Vec::<String>::new());
+        assert_eq!(Harness::names_in(&h.dir), ["local", "remote"]);
+        assert!(!format!("{:?}", Contents::new(b"secret".to_vec())).contains("secret"));
+    }
+
+    #[test]
+    fn a_save_from_memory_asks_when_the_file_changed_and_takes_every_answer() {
+        let Some(h) = Harness::start("edit-memory-ask") else {
+            return;
+        };
+        let remote = h.dir.join("remote/app.conf");
+        std::fs::write(&remote, b"key = 1\n").expect("write");
+        let (_, b) = h.read_whole(&remote);
+        std::fs::write(&remote, b"key = theirs\n").expect("write");
+        let mine = Contents::new(b"key = mine\n".to_vec());
+        h.files.save_edit(mine.clone(), b.clone());
+        let (id, kind, _) = h.edit_question();
+        assert!(matches!(kind, EditQuestionKind::Changed { size: 13, .. }));
+        // The queue's answers are for the queue's questions.
+        h.files.answer_edit(id, EditAnswer::Proceed);
+        h.files.resolve(id, ConflictChoice::Overwrite, true);
+        // Another file is saved while this one waits.
+        let other = h.dir.join("remote/other.conf");
+        std::fs::write(&other, b"o\n").expect("write");
+        let (_, o) = h.read_whole(&other);
+        h.files.save_edit(Contents::new(b"p\n".to_vec()), o);
+        h.edit_up();
+        assert_eq!(h.remote_file("app.conf"), b"key = theirs\n");
+        h.files.answer_save(id, EditAnswer::Keep);
+        assert_eq!(h.skipped(), id);
+        // "Go on" is for what the question showed.
+        h.files.save_edit(mine.clone(), b.clone());
+        let (id, ..) = h.edit_question();
+        std::fs::write(&remote, b"key = theirs again\n").expect("write");
+        h.files.answer_save(id, EditAnswer::Proceed);
+        let (again, kind, _) = h.edit_question();
+        assert_eq!(again, id);
+        assert!(matches!(kind, EditQuestionKind::Changed { size: 19, .. }));
+        h.files.answer_save(id, EditAnswer::Proceed);
+        h.edit_up();
+        assert_eq!(h.remote_file("app.conf"), b"key = mine\n");
+        // Taken back while it asks; and the end of the connection ends the one that waits.
+        std::fs::remove_file(&remote).expect("rm");
+        h.files.save_edit(mine.clone(), b.clone());
+        let (id, kind, _) = h.edit_question();
+        assert_eq!(kind, EditQuestionKind::Missing);
+        h.files.cancel_save(id);
+        assert!(matches!(h.next(), Event::TransferCancelled { id: c, .. } if c == id));
+        assert!(!remote.exists() && h.leftovers().is_empty());
+        h.files.save_edit(mine, b);
+        let (id, ..) = h.edit_question();
+        h.files.answer_save(id, EditAnswer::Proceed);
+        h.edit_up();
+        assert_eq!(h.remote_file("app.conf"), b"key = mine\n");
+    }
+
+    #[test]
+    fn a_big_file_is_not_read_to_edit_but_in_parts() {
+        let Some(h) = Harness::start("edit-parts") else {
+            return;
+        };
+        let remote = h.dir.join("remote/big.log");
+        std::fs::write(&remote, b"start\n").expect("write");
+        std::fs::File::options()
+            .append(true)
+            .open(&remote)
+            .and_then(|f| f.set_len(MAX_EDIT_BYTES + 1))
+            .expect("grow");
+        let path = remote.display().to_string();
+        h.files.read_edit(path.clone());
+        match h.next() {
+            Event::EditRead {
+                read: EditRead::TooLarge { path: at, size },
+                ..
+            } => assert_eq!((at, size), (path.clone(), MAX_EDIT_BYTES + 1)),
+            other => panic!("expected TooLarge, got {other:?}"),
+        }
+        let part = |from: u64, len: usize| {
+            h.files.preview_part(path.clone(), from, len, 9);
+            match h.next() {
+                Event::Preview {
+                    generation: 9,
+                    result: Ok(p),
+                } => p,
+                e => panic!("{e:?}"),
+            }
+        };
+        let p = part(2, 5);
+        assert_eq!((&p.data[..], p.complete), (&b"art\n\0"[..], false));
+        assert_eq!(p.size, Some(MAX_EDIT_BYTES + 1));
+        let p = part(MAX_EDIT_BYTES - 1, 100);
+        assert_eq!((p.data.len(), p.complete), (2, true));
+        assert!(part(u64::MAX / 4, 100).data.is_empty());
+        for (name, says) in [("remote", "folder"), ("remote/none", "No such file")] {
+            (h.files).read_edit(h.dir.join(name).display().to_string());
+            let m = h.failed();
+            assert!(m.contains(says), "{m}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_save_from_memory_that_fails_leaves_the_file_as_it_was() {
+        use std::os::unix::fs::PermissionsExt;
+        let Some(h) = Harness::start("edit-memory-fail") else {
+            return;
+        };
+        let sub = h.dir.join("remote/locked");
+        std::fs::create_dir_all(&sub).expect("mkdir");
+        let remote = sub.join("hosts");
+        std::fs::write(&remote, b"old\n").expect("write");
+        std::fs::set_permissions(&remote, std::fs::Permissions::from_mode(0o640)).expect("chmod");
+        let (_, b) = h.read_whole(&remote);
+        let may = |mode| {
+            std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(mode)).expect("chmod");
+        };
+        may(0o555);
+        if std::fs::write(sub.join("probe"), b"").is_ok() {
+            may(0o755);
+            eprintln!("running as root: folder permissions don't apply; test skipped");
+            return;
+        }
+        h.files
+            .save_edit(Contents::new(b"new\n".to_vec()), b.clone());
+        let m = h.failed();
+        may(0o755);
+        assert!(m.contains("couldn't create"), "{m}");
+        assert_eq!(std::fs::read(&remote).expect("read"), b"old\n");
+        // And then it works, with the permissions the file had.
+        h.files.save_edit(Contents::new(b"new\n".to_vec()), b);
+        h.edit_up();
+        assert_eq!(std::fs::read(&remote).expect("read"), b"new\n");
+        let mode = std::fs::metadata(&remote)
+            .expect("stat")
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o640);
     }
 
     #[test]

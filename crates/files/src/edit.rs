@@ -15,6 +15,9 @@
 //!   snapshot of the local copy (R1 M10), and reports the new baseline from its own temporary file before the rename
 //!   (R1 M3). A failure never touches the local copy (R1 M11).
 //!
+//! A file edited in MyXterm itself (EDIT-001) takes the same way without the copy on this computer's disk: it is read into
+//! memory ([`crate::Files::read_edit`]) and written from there ([`crate::Files::save_edit`]), see [`serve`].
+//!
 //! Only SFTP can do this: FTP and SCP have no checked replace, so both requests are refused there.
 //!
 //! The check and the rename are separate SFTP requests: a write by someone else in that instant is not detected (SFTP
@@ -23,6 +26,7 @@
 
 use super::*;
 use crate::root::{AsRoot, Lost, only_roots_folders};
+use std::collections::VecDeque;
 
 /// Largest file [`crate::Files::download_edit`] copies: larger ones are refused ("download it instead"), by the size
 /// the server reports when the file is opened and by the bytes that actually arrive.
@@ -161,6 +165,96 @@ enum Verdict {
     },
 }
 
+/// The file an edit starts from.
+struct Opened<R> {
+    /// Its canonical path: links are resolved, never followed silently, so the baseline (and every later save) names the
+    /// real file.
+    path: String,
+    /// As it was once it was open (a growing log, `/proc`), not as a listing had it (R1 S5).
+    meta: Meta,
+    /// `None`: larger than [`MAX_EDIT_BYTES`].
+    src: Option<R>,
+}
+
+impl<R> Opened<R> {
+    fn size(&self) -> u64 {
+        self.meta.size.unwrap_or(0)
+    }
+
+    fn baseline(&self, sha256: String) -> EditBaseline {
+        EditBaseline {
+            path: self.path.clone(),
+            size: self.size(),
+            mtime: self.meta.mtime,
+            sha256,
+            uid: self.meta.uid,
+            gid: self.meta.gid,
+            permissions: self.meta.permissions,
+        }
+    }
+}
+
+async fn open_editable<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    remote: &str,
+) -> Result<Opened<F::Reader>, Stop> {
+    let fs = ctx.fs;
+    edit_capable(fs.caps())?;
+    let path = (fs.canonicalize(remote).await).map_err(|e| format!("{remote}: {e}"))?;
+    if let Some(root) = fs.as_root() {
+        only_roots_folders(fs, &path, root.uid).await?;
+    }
+    let named = |e: FsError| format!("{path}: {e}");
+    let meta = fs.lstat(&path).await.map_err(named)?;
+    refuse_unless_file(&path, &meta)?;
+    let small = |m: &Meta| m.size.unwrap_or(0) <= MAX_EDIT_BYTES;
+    if !small(&meta) {
+        let src = None;
+        return Ok(Opened { path, meta, src });
+    }
+    let src = fs.open_read(&path).await.map_err(named)?;
+    let meta = fs.lstat(&path).await.map_err(named)?;
+    refuse_unless_file(&path, &meta)?;
+    let src = small(&meta).then_some(src);
+    Ok(Opened { path, meta, src })
+}
+
+/// Reads all of `from` into `dst` and checks it: its size, that it didn't change meanwhile, and the server's own hash
+/// where it can compute one. The SHA-256 of what arrived.
+async fn fetch_editable<F: RemoteFs, W: tokio::io::AsyncWrite + Unpin>(
+    ctx: &Ctx<'_, F>,
+    from: &Opened<F::Reader>,
+    src: &mut F::Reader,
+    dst: &mut W,
+    id: u64,
+    name: &str,
+) -> Result<(String, Verified), Stop> {
+    use sha2::Digest;
+    let (fs, path, total) = (ctx.fs, from.path.as_str(), from.size());
+    let mut hasher = sha2::Sha256::new();
+    // Never more than one byte past the limit is read, whatever the server reported.
+    let done = {
+        let mut capped = (&mut *src).take(MAX_EDIT_BYTES + 1);
+        let hasher = Some(&mut hasher);
+        pump(ctx, &mut capped, dst, id, name, total, hasher, false).await?
+    };
+    if done > MAX_EDIT_BYTES {
+        return Err(too_large(path, done).into());
+    }
+    fs.finish_read(src).await.map_err(|e| e.to_string())?;
+    dst.flush().await.map_err(|e| e.to_string())?;
+    if done != total {
+        return Err(format!("size mismatch: got {done} bytes, server reports {total}").into());
+    }
+    let after = fs.lstat(path).await.map_err(|e| e.to_string())?;
+    if !after.is_regular() || after.size.unwrap_or(0) != total || after.mtime != from.meta.mtime {
+        return Err("the file changed on the server during the download; try again".into());
+    }
+    let ours = hex(&hasher.finalize());
+    let verified = check(ctx, &ours, path, total, id).await?;
+    Ok((ours, verified))
+}
+
 /// Copies one regular remote file (≤ [`MAX_EDIT_BYTES`]) to exactly `local_file` (exclusive create, 0600) and reports
 /// its [`EditBaseline`] in [`Done::edit`].
 pub(crate) async fn download_edit<F: RemoteFs>(
@@ -170,32 +264,11 @@ pub(crate) async fn download_edit<F: RemoteFs>(
     id: u64,
     name: &str,
 ) -> Result<Done, Stop> {
-    let fs = ctx.fs;
-    edit_capable(fs.caps())?;
-    // Links are resolved, never followed silently: the baseline (and every later save) names the real file.
-    let canon = fs
-        .canonicalize(remote)
-        .await
-        .map_err(|e| format!("{remote}: {e}"))?;
-    if let Some(root) = fs.as_root() {
-        only_roots_folders(fs, &canon, root.uid).await?;
-    }
-    let meta = fs
-        .lstat(&canon)
-        .await
-        .map_err(|e| format!("{canon}: {e}"))?;
-    refuse_unless_editable(&canon, &meta)?;
-    let mut src = fs
-        .open_read(&canon)
-        .await
-        .map_err(|e| format!("{canon}: {e}"))?;
-    // The size at open time (a growing log, `/proc`), not the listing's (R1 S5).
-    let meta = fs
-        .lstat(&canon)
-        .await
-        .map_err(|e| format!("{canon}: {e}"))?;
-    refuse_unless_editable(&canon, &meta)?;
-    let total = meta.size.unwrap_or(0);
+    let mut from = open_editable(ctx, remote).await?;
+    let total = from.size();
+    let Some(mut src) = from.src.take() else {
+        return Err(too_large(&from.path, total).into());
+    };
     let mut o = tokio::fs::OpenOptions::new();
     o.read(true).write(true).create_new(true);
     // Private from the first byte, whatever the remote mode (an executable script must not land executable, R1 B1).
@@ -212,49 +285,9 @@ pub(crate) async fn download_edit<F: RemoteFs>(
         .map_err(|e| e.to_string());
     let result: Result<(String, Verified), Stop> = async {
         let _ = ident.clone()?;
-        use sha2::Digest;
-        let mut hasher = sha2::Sha256::new();
-        // Never more than one byte past the limit is read, whatever the server reported.
-        let done = {
-            let mut capped = (&mut src).take(MAX_EDIT_BYTES + 1);
-            pump(
-                ctx,
-                &mut capped,
-                &mut dst,
-                id,
-                name,
-                total,
-                Some(&mut hasher),
-                false,
-            )
-            .await?
-        };
-        if done > MAX_EDIT_BYTES {
-            return Err(too_large(&canon, done).into());
-        }
-        fs.finish_read(&mut src).await.map_err(|e| e.to_string())?;
-        dst.flush().await.map_err(|e| e.to_string())?;
-        if done != total {
-            return Err(format!("size mismatch: got {done} bytes, server reports {total}").into());
-        }
-        let file = dst
-            .try_clone()
-            .await
-            .map_err(|e| e.to_string())?
-            .into_std()
-            .await;
-        tokio::task::spawn_blocking(move || file.sync_all())
-            .await
-            .map_err(|e| e.to_string())?
-            .map_err(|e| e.to_string())?;
-        let after = fs.lstat(&canon).await.map_err(|e| e.to_string())?;
-        if !after.is_regular() || after.size.unwrap_or(0) != total || after.mtime != meta.mtime {
-            return Err("the file changed on the server during the download; try again".into());
-        }
-        let ours = hex(&hasher.finalize());
-        // The server's own hash of the file, where it can compute one.
-        let verified = check(ctx, &ours, &canon, total, id).await?;
-        Ok((ours, verified))
+        let read = fetch_editable(ctx, &from, &mut src, &mut dst, id, name).await?;
+        dst.sync_all().await.map_err(|e| e.to_string())?;
+        Ok(read)
     }
     .await;
     drop(dst);
@@ -277,29 +310,17 @@ pub(crate) async fn download_edit<F: RemoteFs>(
         bytes: total,
         verified,
         commit: Commit::Local,
-        source: Seen::new(total, meta.mtime),
-        edit: Some(EditBaseline {
-            path: canon,
-            size: total,
-            mtime: meta.mtime,
-            sha256,
-            uid: meta.uid,
-            gid: meta.gid,
-            permissions: meta.permissions,
-        }),
+        source: Seen::new(total, from.meta.mtime),
+        edit: Some(from.baseline(sha256)),
     })
 }
 
-fn refuse_unless_editable(path: &str, meta: &Meta) -> Result<(), Stop> {
+fn refuse_unless_file(path: &str, meta: &Meta) -> Result<(), Stop> {
     if meta.is_dir() {
         return Err(format!("{path} is a folder; only files can be edited").into());
     }
     if !meta.is_regular() {
         return Err(format!("{path} isn't a regular file; it can't be edited").into());
-    }
-    let size = meta.size.unwrap_or(0);
-    if size > MAX_EDIT_BYTES {
-        return Err(too_large(path, size).into());
     }
     Ok(())
 }
@@ -661,14 +682,44 @@ pub(crate) async fn upload_edit<F: RemoteFs>(
         verdict(ctx, baseline, id).await?,
     )?;
     let snapshot = Snapshot::take(local).await?;
-    let result = upload_snapshot(ctx, &snapshot, baseline, approvals, landing, id, name).await;
+    let result = async {
+        let mut src = (tokio::fs::File::open(&snapshot.path).await).map_err(|e| e.to_string())?;
+        let what = (snapshot.len, snapshot.mtime);
+        put(ctx, &mut src, what, baseline, approvals, landing, id, name).await
+    }
+    .await;
     snapshot.remove().await;
     result
 }
 
-async fn upload_snapshot<F: RemoteFs>(
+/// Writes `contents` onto `baseline.path`, with the questions and checks of [`upload_edit`]. The time of the new file is
+/// the server's.
+async fn save_contents<F: RemoteFs>(
     ctx: &Ctx<'_, F>,
-    snapshot: &Snapshot,
+    contents: &Contents,
+    baseline: &EditBaseline,
+    approvals: &EditApprovals,
+    id: u64,
+    name: &str,
+) -> Result<Done, Stop> {
+    let fs = ctx.fs;
+    edit_capable(fs.caps())?;
+    if let Some(root) = fs.as_root() {
+        only_roots_folders(fs, &baseline.path, root.uid).await?;
+    }
+    let found = verdict(ctx, baseline, id).await?;
+    let landing = admit(ctx, id, name, baseline, approvals, found)?;
+    let mut src = contents.bytes();
+    let what = (src.len() as u64, None);
+    put(ctx, &mut src, what, baseline, approvals, landing, id, name).await
+}
+
+/// Uploads the `total` bytes of `src` onto `baseline.path`; `mtime`: the time the new file gets.
+#[allow(clippy::too_many_arguments)]
+async fn put<F: RemoteFs, R: tokio::io::AsyncRead + Unpin>(
+    ctx: &Ctx<'_, F>,
+    src: &mut R,
+    (total, mtime): (u64, Option<u32>),
     baseline: &EditBaseline,
     approvals: &EditApprovals,
     landing: Landing,
@@ -679,7 +730,6 @@ async fn upload_snapshot<F: RemoteFs>(
     let fs = ctx.fs;
     let target = &baseline.path;
     let dir = parent_remote(target);
-    let total = snapshot.len;
     // The replaced file's mode (else the baseline's), and its owner where the server lets us keep it (R1 M4).
     let mode = landing
         .as_ref()
@@ -691,13 +741,10 @@ async fn upload_snapshot<F: RemoteFs>(
         (Some(m), Some(_)) => m.uid.zip(m.gid),
         _ => baseline.uid.zip(baseline.gid),
     };
-    let mut src = tokio::fs::File::open(&snapshot.path)
-        .await
-        .map_err(|e| e.to_string())?;
     let (part, mut dst) = create_remote_part(fs, &dir, &basename(target)).await?;
     let result: Result<(Verified, Commit, EditBaseline), Stop> = async {
         let mut hasher = sha2::Sha256::new();
-        let done = pump(ctx, &mut src, &mut dst, id, name, total, Some(&mut hasher), true).await?;
+        let done = pump(ctx, src, &mut dst, id, name, total, Some(&mut hasher), true).await?;
         drain(ctx, &mut dst, id).await?;
         if done != total {
             return Err("the local copy changed during the upload; nothing was replaced".into());
@@ -707,7 +754,7 @@ async fn upload_snapshot<F: RemoteFs>(
             return Err(format!("size mismatch on the server: {written} of {total} bytes").into());
         }
         let seal = Seal {
-            mtime: snapshot.mtime,
+            mtime,
             mode,
             owner,
         };
@@ -721,7 +768,7 @@ async fn upload_snapshot<F: RemoteFs>(
             return Err("the temporary file changed on the server; nothing was replaced".into());
         }
         if times_set
-            && let (Some(got), Some(want)) = (m.mtime, snapshot.mtime)
+            && let (Some(got), Some(want)) = (m.mtime, mtime)
             && got.abs_diff(want) > 2
         {
             return Err(
@@ -798,7 +845,7 @@ async fn upload_snapshot<F: RemoteFs>(
             bytes: total,
             verified,
             commit,
-            source: Seen::new(total, snapshot.mtime),
+            source: Seen::new(total, mtime),
             edit: Some(next),
         }),
         Err(e) => {
@@ -825,6 +872,217 @@ async fn upload_snapshot<F: RemoteFs>(
             Err(e)
         }
     }
+}
+
+// ---- Files edited in this program (EDIT-001): never a copy on this computer's disk. ----
+
+/// The bytes of a file. They exist in memory only and never reach a log.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Contents(Arc<Vec<u8>>);
+
+impl Contents {
+    pub fn new(bytes: Vec<u8>) -> Contents {
+        Contents(Arc::new(bytes))
+    }
+
+    pub fn bytes(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for Contents {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Contents({} bytes)", self.0.len())
+    }
+}
+
+/// What [`crate::Files::read_edit`] found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EditRead {
+    /// All of the file, and what to compare it with when it is saved.
+    Whole {
+        contents: Contents,
+        baseline: Box<EditBaseline>,
+        verified: Verified,
+    },
+    /// More than [`MAX_EDIT_BYTES`]: nothing was read.
+    TooLarge {
+        /// The real file's path (links resolved).
+        path: String,
+        size: u64,
+    },
+}
+
+/// Requests for files edited in memory.
+#[derive(Debug)]
+pub(crate) enum Ask {
+    Read { id: u64, remote: String },
+    Save(Save),
+    Answer { id: u64, answer: EditAnswer },
+    Cancel(u64),
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct Save {
+    pub id: u64,
+    pub contents: Contents,
+    pub baseline: Box<EditBaseline>,
+    pub approvals: EditApprovals,
+}
+
+impl Ask {
+    /// The transfer it starts, and its name.
+    pub(crate) fn starts(&self) -> Option<(u64, String)> {
+        match self {
+            Ask::Read { id, remote } => Some((*id, basename(remote))),
+            Ask::Save(s) => Some((s.id, basename(&s.baseline.path))),
+            Ask::Answer { .. } | Ask::Cancel(_) => None,
+        }
+    }
+}
+
+/// Files waiting to be read or saved this way, per connection.
+pub(crate) const MAX_ASKS: usize = 64;
+
+/// Reads and saves files that are edited in memory, one after the other, beside the queue of transfers: a file someone
+/// waits for doesn't stand behind a long download, and pausing the queue doesn't hold it.
+pub(crate) async fn serve<F: RemoteFs>(ctx: &Ctx<'_, F>, mut asks: mpsc::Receiver<Ask>) {
+    let control = ctx.control;
+    let mut waiting: VecDeque<Ask> = VecDeque::new();
+    let mut parked: HashMap<u64, (Save, EditShown)> = HashMap::new();
+    let end = |id: u64, e: Event| {
+        control.finish(id);
+        (ctx.notify)(e);
+    };
+    let skipped = |s: &Save| Event::TransferSkipped {
+        id: s.id,
+        name: basename(&s.baseline.path),
+        reason: "kept your copy; nothing was written on the server".into(),
+    };
+    let cancelled = |id: u64, name: String| Event::TransferCancelled { id, name };
+    // What doesn't start anything is done at once.
+    let sort = |ask: Ask,
+                waiting: &mut VecDeque<Ask>,
+                parked: &mut HashMap<u64, (Save, EditShown)>| match ask {
+        Ask::Answer { id, answer } => {
+            let Some((mut s, shown)) = parked.remove(&id) else {
+                return;
+            };
+            if answer == EditAnswer::Keep {
+                end(id, skipped(&s));
+            } else if s.approvals.approve(&shown) {
+                waiting.push_front(Ask::Save(s));
+            } else {
+                parked.insert(id, (s, shown));
+            }
+        }
+        // One that waits or runs sees it by itself.
+        Ask::Cancel(id) => {
+            if let Some((s, _)) = parked.remove(&id) {
+                end(id, cancelled(id, basename(&s.baseline.path)));
+            }
+        }
+        ask => waiting.push_back(ask),
+    };
+    let mut open = true;
+    loop {
+        let Some(ask) = waiting.pop_front() else {
+            if !open {
+                break;
+            }
+            match asks.recv().await {
+                Some(ask) => sort(ask, &mut waiting, &mut parked),
+                None => open = false,
+            }
+            continue;
+        };
+        let Some((id, name)) = ask.starts() else {
+            continue;
+        };
+        if control.stopped(id) {
+            end(id, cancelled(id, name));
+            continue;
+        }
+        // Closed: the connection ended, or nobody listens any more.
+        if !open {
+            let message = "the SSH connection ended".into();
+            end(id, Event::TransferFailed { id, name, message });
+            continue;
+        }
+        let run = async {
+            match &ask {
+                Ask::Read { remote, .. } => {
+                    let read = read_contents(ctx, remote, id, &name).await?;
+                    Ok(Event::EditRead { id, read })
+                }
+                Ask::Save(s) => {
+                    let done =
+                        save_contents(ctx, &s.contents, &s.baseline, &s.approvals, id, &name)
+                            .await?;
+                    let baseline = done.edit.ok_or("the save ended without a result")?;
+                    Ok(Event::EditUploaded {
+                        id,
+                        name: name.clone(),
+                        baseline,
+                        verified: done.verified,
+                        commit: done.commit,
+                    })
+                }
+                Ask::Answer { .. } | Ask::Cancel(_) => Err(Stop::Cancelled),
+            }
+        };
+        let result = {
+            let mut run = std::pin::pin!(run);
+            loop {
+                tokio::select! {
+                    r = &mut run => break r,
+                    next = asks.recv(), if open => match next {
+                        Some(next) => sort(next, &mut waiting, &mut parked),
+                        None => open = false,
+                    },
+                }
+            }
+        };
+        match (result, ask) {
+            (Ok(e), _) => end(id, e),
+            (Err(Stop::Ask(shown)), Ask::Save(s)) => {
+                parked.insert(id, (s, *shown));
+            }
+            (Err(Stop::Cancelled), _) => end(id, cancelled(id, name)),
+            (Err(stop), _) => {
+                let message = stop.into_message();
+                end(id, Event::TransferFailed { id, name, message });
+            }
+        }
+    }
+    for (id, (s, _)) in parked {
+        let name = basename(&s.baseline.path);
+        let message = "the SSH connection ended".into();
+        end(id, Event::TransferFailed { id, name, message });
+    }
+}
+
+async fn read_contents<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    remote: &str,
+    id: u64,
+    name: &str,
+) -> Result<EditRead, Stop> {
+    let mut from = open_editable(ctx, remote).await?;
+    let size = from.size();
+    let Some(mut src) = from.src.take() else {
+        return Ok(EditRead::TooLarge {
+            path: from.path,
+            size,
+        });
+    };
+    let mut dst = std::io::Cursor::new(Vec::with_capacity(size as usize));
+    let (sha256, verified) = fetch_editable(ctx, &from, &mut src, &mut dst, id, name).await?;
+    Ok(EditRead::Whole {
+        contents: Contents::new(dst.into_inner()),
+        baseline: Box::new(from.baseline(sha256)),
+        verified,
+    })
 }
 
 #[cfg(test)]
