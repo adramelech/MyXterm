@@ -30,6 +30,7 @@ use myxterm_terminal::{Stream, StreamSpec};
 use net::Net;
 use run::{Core, Reader, Writer};
 use std::io::{self, ErrorKind};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
 use zeroize::Zeroizing;
@@ -147,6 +148,8 @@ struct Shown {
     server: Option<Server>,
     why: Option<Why>,
     late: Option<Late>,
+    /// Bytes that wait for a yes, and since when.
+    waits: Option<(usize, Millis)>,
     dropped: u64,
     /// Bytes of a paste that are still here, and of all of it.
     sending: usize,
@@ -175,6 +178,7 @@ enum Kind {
 pub struct Live {
     shown: Mutex<Shown>,
     core: Mutex<Weak<Core>>,
+    ask_before_late: AtomicBool,
     changed: Box<dyn Fn() + Send + Sync>,
 }
 
@@ -186,6 +190,7 @@ impl Live {
         Arc::new(Live {
             shown: Mutex::default(),
             core: Mutex::default(),
+            ask_before_late: AtomicBool::new(false),
             changed: Box::new(changed),
         })
     }
@@ -224,6 +229,38 @@ impl Live {
     /// Input that was delivered late, once.
     pub fn take_late(&self) -> Option<Late> {
         lock(&self.shown).late.take()
+    }
+
+    /// Whether input from before a gap of more than 30 seconds waits for [`Live::send_late`] instead of going out when
+    /// the host is back: for production.
+    pub fn ask_before_late(&self, ask: bool) {
+        self.ask_before_late.store(ask, Ordering::Release);
+    }
+
+    fn asks(&self) -> bool {
+        self.ask_before_late.load(Ordering::Acquire)
+    }
+
+    /// The host is back and didn't get this input. It goes out only after [`Live::send_late`]; ending the session keeps
+    /// it here.
+    pub fn waits_for_yes(&self) -> Option<Late> {
+        let s = lock(&self.shown);
+        let (bytes, since) = s.waits?;
+        let ago = Duration::from_millis(clock::now().0.saturating_sub(since.0));
+        Some(Late { bytes, ago })
+    }
+
+    /// The yes. `false`: nothing waited any more.
+    pub fn send_late(&self) -> bool {
+        lock(&self.shown).waits = None;
+        let core = lock(&self.core).upgrade();
+        core.is_some_and(|c| c.send_late())
+    }
+
+    fn waits(&self, w: Option<(usize, Duration)>, now: Millis) -> bool {
+        let w = w.map(|(n, ago)| (n, Millis(now.0.saturating_sub(ago.as_millis() as u64))));
+        let mut s = lock(&self.shown);
+        std::mem::replace(&mut s.waits, w).is_some() != w.is_some()
     }
 
     /// Bytes of input that weren't taken since the last call.

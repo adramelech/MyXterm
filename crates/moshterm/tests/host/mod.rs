@@ -3,7 +3,7 @@
 use myxterm_mosh::fake::Server;
 use myxterm_mosh::{Datagram, Millis, SessionKey};
 use std::net::{SocketAddr, UdpSocket};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -21,6 +21,8 @@ pub struct Host {
     pub mute: Arc<AtomicBool>,
     /// Where packets came from, each address once.
     pub callers: Arc<Mutex<Vec<SocketAddr>>>,
+    /// How many packets came, also while it is mute.
+    pub packets: Arc<AtomicUsize>,
     stop: Arc<AtomicBool>,
 }
 
@@ -35,16 +37,19 @@ impl Host {
             port: socket.local_addr().expect("an address").port(),
             mute: Arc::default(),
             callers: Arc::default(),
+            packets: Arc::default(),
             stop: Arc::default(),
         };
         let (server, mute) = (h.server.clone(), h.mute.clone());
         let (callers, stop) = (h.callers.clone(), h.stop.clone());
+        let packets = h.packets.clone();
         std::thread::spawn(move || {
             let began = Instant::now();
             let (mut buffer, mut out) = ([0; 4096], Datagram::default());
             let mut caller = None;
             while !stop.load(Ordering::Relaxed) {
                 let got = socket.recv_from(&mut buffer);
+                packets.fetch_add(usize::from(got.is_ok()), Ordering::Relaxed);
                 if mute.load(Ordering::Relaxed) {
                     continue;
                 }

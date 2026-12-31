@@ -271,6 +271,107 @@ fn a_paste_ends_with_an_outage() {
     wait_for("the next key", || t.host.keys().len() == cut.sent + 1);
 }
 
+/// Code review 2, M2: the lid was closed for 20 s in the middle of a paste, and the first packet after it confirms what was
+/// on its way. The writer comes before the loop's next turn, and nothing more of the paste goes out.
+#[test]
+fn a_paste_ends_with_a_short_sleep() {
+    use myxterm_mosh::{Datagram, Health, Millis, fake::Server};
+    let later = |ms: u64| Millis(clock::now().0 + ms);
+    let live = Live::new(|| {});
+    let client = Client::new(host::key(), 80, 24, clock::now());
+    let core = Core::new(client, live.clone());
+    let (mut server, mut p) = (Server::new(&host::key()), Datagram::default());
+    // Packets there at one time, and answers at another, if any.
+    let mut talk = |ms: u64, answer: Option<u64>| {
+        let mut c = core.client.lock().unwrap();
+        while c.send(later(ms), &mut p) {
+            server.receive(later(ms), &mut p.bytes().to_vec());
+        }
+        let sent = server.keys().len();
+        let answer = answer.map(&later);
+        while let Some(t) = answer
+            && server.send(t, &mut p)
+        {
+            c.receive(t, &mut p.bytes().to_vec());
+        }
+        let live = matches!(c.health(answer.unwrap_or(later(ms))), Health::Live { .. });
+        (sent, live)
+    };
+    wait_for("live", || talk(0, Some(300)).1);
+    let paste = vec![b'p'; 400_000];
+    let (writer, all) = (core.clone(), paste.clone());
+    let writer = std::thread::spawn(move || writer.type_in(&all));
+    let left = || core.left.load(Ordering::Acquire);
+    wait_for("a waiting writer", || left() > 300_000);
+    // Its packets go out before the sleep, their confirmation comes after it.
+    wait_for("its first packets", || talk(0, None).0 > 0);
+    let (sent, live_again) = talk(0, Some(20_000));
+    assert!(live_again);
+    core.room.notify_all();
+    writer.join().unwrap().unwrap();
+    let cut = live.take_cut().unwrap();
+    for i in 1..20 {
+        talk(20_000 + i * 500, Some(20_300 + i * 500));
+    }
+    let there = talk(40_000, Some(40_300)).0;
+    assert_eq!((there, cut.sent, cut.of), (sent, sent, paste.len()));
+}
+
+/// Code review 2, R1, as a pane sees it.
+#[test]
+fn late_input_waits_for_a_yes() {
+    let tabs = [tab(80, 24), tab(80, 24)];
+    for t in &tabs {
+        t.live.ask_before_late(true);
+        t.host.mute.store(true, Ordering::Relaxed);
+        t.session.write(&b"reboot\r"[..]);
+    }
+    std::thread::sleep(Duration::from_secs(32));
+    for t in &tabs {
+        assert_eq!((t.live.waits_for_yes(), t.live.send_late()), (None, false));
+        t.host.mute.store(false, Ordering::Relaxed);
+        // Not taken, but the host is asked at once.
+        t.session.write(&b"x"[..]);
+        wait_for("the question", || t.live.waits_for_yes().is_some());
+        let late = t.live.waits_for_yes().unwrap();
+        assert!(late.bytes == 7 && late.ago > Duration::from_secs(30));
+        assert!(!matches!(t.live.state(), State::Live { .. }));
+    }
+    let [yes, no] = tabs;
+    assert!(yes.live.send_late());
+    wait_for("the keys", || yes.host.keys() == b"reboot\r");
+    wait_for("live", || matches!(yes.live.state(), State::Live { .. }));
+    assert_eq!(yes.live.waits_for_yes(), None);
+    // The session ends, and the input stays here.
+    no.session.shut_down();
+    let server = no.host.server.clone();
+    wait_for("the end on the host", || server.lock().unwrap().over);
+    assert!(no.host.keys().is_empty());
+}
+
+/// Code review 2, S1: other addresses here are no reason for a packet while all is well.
+#[test]
+fn a_change_of_network_costs_a_live_tab_nothing() {
+    let t = tab(80, 24);
+    std::thread::sleep(Duration::from_millis(1_500));
+    let core = t.live.core.lock().unwrap().upgrade().unwrap();
+    let packets = || t.host.packets.load(Ordering::Relaxed);
+    let before = packets();
+    for _ in 0..20 {
+        core.moved.store(true, Ordering::Release);
+        core.wake.notify_one();
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(packets() - before <= 2, "{}", packets() - before);
+    // Not heard since: the host is asked, not only at the next slow step.
+    t.host.mute.store(true, Ordering::Relaxed);
+    wait_for("silent", || matches!(t.live.state(), State::Silent(_)));
+    let before = packets();
+    core.moved.store(true, Ordering::Release);
+    core.wake.notify_one();
+    wait_for("a question", || packets() > before);
+}
+
 /// Whatever ends the session here, the shell on the host is told: also when nobody took it over.
 #[test]
 fn a_reader_that_goes_ends_the_server() {

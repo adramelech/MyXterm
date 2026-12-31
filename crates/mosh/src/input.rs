@@ -52,7 +52,7 @@ struct Sent {
 }
 
 /// What a program gets around a paste when it asked for that (DECSET 2004). The text between has no ESC in it.
-const PASTE_BEGINS: &[u8; 6] = b"\x1b[200~";
+/// The begin mark differs in one place: a 0 for the 1.
 const PASTE_ENDS: &[u8; 6] = b"\x1b[201~";
 
 /// Whether what went out ends inside a bracketed paste.

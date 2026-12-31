@@ -19,20 +19,20 @@ const MANY: usize = 64;
 const TURN: Duration = Duration::from_millis(50);
 
 pub(crate) struct Core {
-    client: Mutex<Client>,
+    pub(crate) client: Mutex<Client>,
     /// Something for the loop to do: keys, a size, the end.
-    wake: Notify,
+    pub(crate) wake: Notify,
     /// Input was confirmed, or the state changed: for a writer that waits.
-    room: Condvar,
+    pub(crate) room: Condvar,
     size: Mutex<Option<(u16, u16)>>,
     grid: Mutex<Option<Grid>>,
     closed: AtomicBool,
     /// Its reader is gone: nothing more goes out.
     over: AtomicBool,
     /// This computer's network changed.
-    moved: AtomicBool,
+    pub(crate) moved: AtomicBool,
     /// How much of a paste its writer still has. Only changed with `client` locked.
-    left: AtomicUsize,
+    pub(crate) left: AtomicUsize,
     live: Arc<Live>,
 }
 
@@ -93,6 +93,13 @@ impl Core {
         n
     }
 
+    /// The yes to input that waits for one. `false`: nothing waited any more.
+    pub(crate) fn send_late(&self) -> bool {
+        let sent = lock(&self.client).send_late(clock::now());
+        self.wake.notify_one();
+        sent
+    }
+
     /// Runs until the end; without a grid only until the first packet (`None`).
     async fn run(&self, net: &mut Net, grid: Option<&Grid>) -> Option<End> {
         let mut buffer = vec![0u8; 2 * BUFFER];
@@ -100,14 +107,16 @@ impl Core {
         let (mut title, mut drawn, mut heard) = (None, 0, clock::now());
         let mut fresh = false;
         let mut events = Vec::new();
+        // Other addresses here since then, and no packet came after that.
+        let mut moved: Option<Millis> = None;
         loop {
             #[cfg(test)]
             TURNS.fetch_add(1, Ordering::Relaxed);
             let now = clock::now();
             if self.moved.swap(false, Ordering::AcqRel) {
-                net.moved(now);
-                lock(&self.client).ask(now);
+                moved = Some(now);
             }
+            moved = moved.filter(|t| heard <= *t);
             let mut news = false;
             let (due, frame, end) = {
                 let mut c = lock(&self.client);
@@ -117,6 +126,14 @@ impl Core {
                 if self.closed.load(Ordering::Acquire) {
                     c.close(now);
                 }
+                // A session that is well needs nothing: its socket isn't tied to an address, and its next beat tells the
+                // server the new one. Systems report a change also when only a lifetime was renewed.
+                if moved.is_some() && !matches!(c.health(now), Health::Live { .. }) {
+                    moved = None;
+                    net.moved(now);
+                    c.ask(now);
+                }
+                c.ask_before_late(self.live.asks());
                 while c.send(now, &mut out) {
                     net.send(out.bytes());
                 }
@@ -127,6 +144,7 @@ impl Core {
                 events.extend(c.events());
                 let health = c.health(now);
                 news |= self.live.health(&health, now, heard);
+                news |= self.live.waits(c.waits_for_yes(now), now);
                 let due = c.deadline(now);
                 // The server repeats its end until it is confirmed: that still goes out.
                 let end = match health {
@@ -230,7 +248,7 @@ impl Core {
     /// Takes the input or says that it didn't. A paste that is larger than what may wait goes on piece by piece. It waits
     /// while a line that loses packets confirms nothing, but once the link was lost, or after a sleep, nothing goes on by
     /// itself.
-    fn type_in(&self, bytes: &[u8]) -> io::Result<()> {
+    pub(crate) fn type_in(&self, bytes: &[u8]) -> io::Result<()> {
         let mut c = lock(&self.client);
         // An outage before this paste isn't one during it.
         let _ = c.keys(clock::now(), &[]);
@@ -245,10 +263,13 @@ impl Core {
             if matches!(c.health(now), Health::Ended(_)) {
                 return Err(ErrorKind::BrokenPipe.into());
             }
-            let n = left.len().min(c.room());
+            // First the outages, then the next piece: the packet that ended one may have come already.
+            let _ = c.keys(now, &[]);
+            let lost = c.outages() != outages;
+            let n = if lost { 0 } else { left.len().min(c.room()) };
             let taken = c.keys(now, &left[..n]);
             let begun = left.len() < bytes.len();
-            if taken == Taken::No && !begun || c.outages() != outages {
+            if taken == Taken::No && !begun || lost {
                 self.live.lost(c.dropped() + left.len());
                 break;
             }
