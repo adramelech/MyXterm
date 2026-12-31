@@ -220,6 +220,35 @@ mod virtual_port {
         assert!(e.to_string().contains("disconnected"), "{e}");
     }
 
+    /// A real QEMU: `MYXTERM_QEMU_SERIAL` is the socket of `-serial unix:…,server=on,wait=off`, and the machine sends
+    /// back what it gets.
+    #[test]
+    #[ignore = "needs a running QEMU"]
+    fn a_machine_in_qemu_answers() {
+        let path = std::env::var("MYXTERM_QEMU_SERIAL").expect("MYXTERM_QEMU_SERIAL");
+        let conn = open(&path, &LineSettings::default()).expect("open");
+        let (mut reader, mut writer) = (conn.reader, conn.writer);
+        let text: Vec<u8> = (0..4000u32).map(|n| b'a' + (n % 26) as u8).collect();
+        let sent = text.clone();
+        let typing = std::thread::spawn(move || writer.write_all(&sent).map(|()| writer));
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut got = Vec::new();
+            let mut buf = [0u8; 256];
+            while got.len() < 4000 {
+                match reader.read(&mut buf) {
+                    Ok(n) => got.extend_from_slice(&buf[..n]),
+                    Err(e) => panic!("{e}"),
+                }
+            }
+            tx.send(got)
+        });
+        let got = rx.recv_timeout(Duration::from_secs(30)).expect("the echo");
+        let _writer = typing.join().expect("typed").expect("write");
+        // What the firmware itself wrote may stand before it.
+        assert!(got.windows(100).any(|w| w == &text[..100]));
+    }
+
     #[test]
     fn closing_wakes_the_reader() {
         let dir = Dir::new("b");
