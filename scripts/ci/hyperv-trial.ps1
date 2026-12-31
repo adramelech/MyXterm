@@ -1,8 +1,10 @@
 # Runs what crates/virt/src/hyperv.rs sends on this computer's own Hyper-V, through cmd.exe as OpenSSH for Windows does,
 # and reads the answers with the same code (crates/virt/examples/hyperv.rs). It makes machines without a disk and removes
-# them: for a throw-away computer only.
+# those again, by their ID, and nothing else. Only on a runner of GitHub's own that has no machine yet.
 $ErrorActionPreference = 'Stop'
-if (-not $env:GITHUB_ACTIONS) { throw 'for a throw-away runner only' }
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'for a throw-away runner of GitHub only' }
+if (@(Get-VM).Count -ne 0) { throw 'this computer has virtual machines already: nothing was touched' }
+$made = [System.Collections.Generic.List[guid]]::new()
 $tool = 'target\debug\examples\hyperv.exe'
 $script:bad = 0
 
@@ -42,11 +44,16 @@ function Try-Act($act, $name) {
     "      $act $name -> code $script:code $script:said"
 }
 
-function New-Test($name) { New-VM -Name $name -NoVHD -Generation 2 -MemoryStartupBytes 64MB }
+function New-Test($name) {
+    $vm = New-VM -Name $name -NoVHD -Generation 2 -MemoryStartupBytes 64MB
+    $made.Add($vm.Id)
+    $vm
+}
 
 '--- no machine'
 Read-List
 Say ($code -eq 0 -and $list -match 'list: \[\]') 'an empty list'
+if ($code -ne 0) { Get-Content stderr.txt -Raw; throw 'the host does not read the program' }
 
 '--- one machine'
 $web = New-Test 'web'
@@ -72,7 +79,18 @@ Try-Act 'off' 'web'
 $now = State-Now $web
 Say ($code -eq 0 -and $now -eq 'Off') "off: $now"
 Try-Act 'off' 'web'
-"      a second time: $said"
+Say ($code -ne 0 -and $said -match 'OtherState') 'a second time: refused, the list is old'
+
+'--- saved since the list'
+Read-List
+Try-Act 'start' 'web'
+Read-List
+Get-VM -Id $web.Id | Save-VM
+Say ((State-Now $web) -eq 'Saved') 'saved by somebody else'
+Try-Act 'off' 'web'
+$now = State-Now $web
+Say ($code -ne 0 -and $said -match 'OtherState' -and $now -eq 'Saved') "its memory is kept: $now"
+Remove-VMSavedState -VMName 'web'
 
 '--- names'
 New-Test ("B" + [char]0xfc + "cher " + [char]0x4e2d) | Out-Null
@@ -89,7 +107,8 @@ Rename-VM -VM $web -NewName 'db'
 Try-Act 'start' 'web'
 Say ($code -ne 0 -and $said -match 'NotTheSame') 'another name: refused'
 Say ((Count-Now '$_.State -ne ''Off''') -eq 0) 'nothing started'
-Get-VM | Remove-VM -Force
+foreach ($id in $made) { Get-VM -Id $id | Remove-VM -Force }
+Say ((Count-Now '$true') -eq 0) 'only our own machines were here'
 Try-Act 'start' 'web'
 Say ($code -ne 0 -and $said -match 'NotTheSame') 'gone: refused'
 

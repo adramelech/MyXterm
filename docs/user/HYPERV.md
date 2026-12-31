@@ -27,7 +27,8 @@ never by a timer. Nothing is saved: the list belongs to that tab.
 
 Every change asks first and names the machine, the start of its ID and the host. On a PROD host its name is typed, also to
 start it; if two machines have the same name, the start of the ID is typed instead. If the machine was renamed or removed since
-the list was read, nothing is done. If the connection drops while the host is at it, MyXterm says that nobody knows whether it
+the list was read, or is in another state now, nothing is done: "Turn off" for a machine that a colleague saved meanwhile would
+throw its memory away. If the connection drops while the host is at it, MyXterm says that nobody knows whether it
 was done, and doesn't try again.
 
 Not in this version: a machine's screen, checkpoints, clusters, and the Hyper-V of your own computer without SSH. A replica has

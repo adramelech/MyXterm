@@ -3,8 +3,8 @@
 //!
 //! - One fixed program for Windows PowerShell 5.1, sent as `-EncodedCommand`: Base64 has no character that `cmd.exe`,
 //!   PowerShell or bash reads as anything but text, so the host's login shell doesn't matter.
-//! - Only two things ever go into it, both made here: a machine's GUID, written anew from its 16 bytes, and the SHA-256 of
-//!   the name that was shown, as hexadecimal digits. Never a text that came from anywhere.
+//! - Only three things ever go into it, all made here: a machine's GUID, written anew from its 16 bytes, the SHA-256 of
+//!   the name that was shown, as hexadecimal digits, and the number of its state. Never a text that came from anywhere.
 //! - The answer is Base64 of UTF-8 JSON between two marks: PowerShell prints in the console's code page otherwise, and a
 //!   profile or a greeting may print before it.
 //!
@@ -120,6 +120,9 @@ pub struct Machine {
     /// Of the name as the host has it: an act is refused when it was renamed meanwhile.
     name_sum: [u8; 32],
     pub state: State,
+    /// As the host said it: an act is refused when it changed meanwhile. "Turn off" for a machine that was saved since the
+    /// list would throw its memory away.
+    state_number: i64,
     pub processors: u32,
     /// Bytes; 0 while it doesn't run.
     pub memory: u64,
@@ -176,6 +179,8 @@ pub enum Trouble {
     NotAllowed,
     /// The machine is gone, or has another name than the one shown.
     NotTheSame,
+    /// The machine isn't in the state any more that was shown: started, stopped or saved by somebody else.
+    OtherState,
     /// `Stop-VM` had a question: the machine's own system can't be asked to shut down, or somebody works in it.
     CantBeAsked,
     /// The host's words.
@@ -183,7 +188,8 @@ pub enum Trouble {
 }
 
 // The last part: Hyper-V has no error of its own for an account without rights, only words in the host's language. So the
-// account's groups are looked at after an error: Hyper-V Administrators (578) and Administrators (544).
+// account's groups are looked at after an error: Hyper-V Administrators (578) and Administrators (544). If that fails, the
+// error is still told, without them.
 macro_rules! around {
     ($inside:expr) => {
         concat!(
@@ -192,9 +198,9 @@ macro_rules! around {
             "[Console]::Out.WriteLine('MYXHYPERV1 '+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($j))+' MYXHYPERV1')};",
             "try{",
             $inside,
-            "}catch{$e=$_;$p=[Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent();",
-            "$r=@('578','544'|Where-Object{$p.IsInRole([Security.Principal.SecurityIdentifier]('S-1-5-32-'+$_))});",
-            "Out-X @{ok=0;may=$r.Count;id=[string]$e.FullyQualifiedErrorId;text=[string]$e.Exception.Message}}"
+            "}catch{$e=$_;$r=$null;try{$p=[Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent();",
+            "$r=@('578','544'|Where-Object{$p.IsInRole([Security.Principal.SecurityIdentifier]('S-1-5-32-'+$_))}).Count}catch{};",
+            "Out-X @{ok=0;may=$r;id=[string]$e.FullyQualifiedErrorId;text=[string]$e.Exception.Message}}"
         )
     };
 }
@@ -212,6 +218,7 @@ const ACT: &str = around!(concat!(
     "$v=Get-VM -Id ([guid]'%ID%');",
     "$h=[Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes([string]$v.VMName));",
     "if([BitConverter]::ToString($h).Replace('-','') -ne '%SUM%'){Out-X @{ok=0;id='MYXRENAMED';text=''}}",
+    "elseif([int]$v.State -ne %STATE%){Out-X @{ok=0;id='MYXSTATE';text=''}}",
     "else{%DO%;Out-X @{ok=1}}"
 ));
 
@@ -239,10 +246,11 @@ fn program(act: Act, m: &Machine) -> String {
     };
     ACT.replace("%ID%", &m.id.to_string())
         .replace("%SUM%", &sum)
+        .replace("%STATE%", &m.state_number.to_string())
         .replace("%DO%", line)
 }
 
-/// Does `act` with exactly this machine, if it still has the name it was shown with; [`parse_act`] reads the answer.
+/// Does `act` with exactly this machine, if it still has the name and the state it was shown with; [`parse_act`] reads the answer.
 pub fn act(act: Act, m: &Machine) -> String {
     command(&program(act, m))
 }
@@ -301,6 +309,8 @@ fn said(output: &[u8]) -> Result<Said, Trouble> {
         // The words before the comma are Hyper-V's own, as Windows Server 2025 says them (the trial in CI).
         if id == "myxrenamed" || is("objectnotfound", "getvm") {
             Trouble::NotTheSame
+        } else if id == "myxstate" {
+            Trouble::OtherState
         } else if is("invalidoperation", "stopvm") {
             // It can't ask in a session that nobody sits at.
             Trouble::CantBeAsked
@@ -350,6 +360,7 @@ pub fn parse(output: &[u8]) -> Result<Machines, Trouble> {
             name: if name.is_empty() { id.short() } else { name },
             name_sum: Sha256::digest(r.n.as_bytes()).into(),
             state: State::of(r.s),
+            state_number: r.s,
             processors: u32::try_from(r.c).unwrap_or(0),
             memory: r.m.parse().unwrap_or(0),
             uptime: r.u.parse().unwrap_or(0),
@@ -441,6 +452,7 @@ mod tests {
             let p = decoded(&act(a, m));
             assert_eq!(p, program(a, m));
             assert!(p.contains(&format!("[guid]'{A}'")));
+            assert!(p.contains("[int]$v.State -ne 2)"));
             assert!(
                 !p.contains("Remove-VM") && !p.contains("calc") && !p.contains('%'),
                 "{p}"
@@ -451,6 +463,35 @@ mod tests {
         }
         assert_eq!(decoded(&list()), LIST);
         assert!(LIST.len() < MAX_PROGRAM && list().len() < 8000);
+    }
+
+    /// No PowerShell here to read the programs: at least every bracket and quote is closed (one wasn't, and only the trial
+    /// on a real host said so).
+    #[test]
+    fn every_bracket_of_a_program_is_closed() {
+        fn closed(p: &str) -> bool {
+            let (mut open, mut quoted) = (Vec::new(), false);
+            for c in p.chars() {
+                match c {
+                    '\'' => quoted = !quoted,
+                    _ if quoted => {}
+                    '(' => open.push(')'),
+                    '{' => open.push('}'),
+                    '[' => open.push(']'),
+                    ')' | '}' | ']' if open.pop() != Some(c) => return false,
+                    _ => {}
+                }
+            }
+            open.is_empty() && !quoted
+        }
+        assert!(!closed("$r=@(@('578').Count}") && !closed("'a"));
+        assert!(closed(LIST), "{LIST}");
+        let m = &parse(&answer(&format!(r#"{{"ok":1,"vms":[{}]}}"#, vm(A, "a"))))
+            .expect("a list")
+            .list[0];
+        for a in [Act::Start, Act::Shutdown, Act::TurnOff] {
+            assert!(closed(&program(a, m)), "{}", program(a, m));
+        }
     }
 
     #[test]
@@ -518,6 +559,13 @@ mod tests {
             Err(Trouble::Failed(String::new()))
         );
         assert_eq!(no("MYXRENAMED"), Err(Trouble::NotTheSame));
+        assert_eq!(no("MYXSTATE"), Err(Trouble::OtherState));
+        // The groups couldn't be read.
+        let unknown = format!(r#"{{"ok":0,"may":null,"id":"Unspecified,{get}","text":"why"}}"#);
+        assert_eq!(
+            parse_act(&answer(&unknown)),
+            Err(Trouble::Failed("why".into()))
+        );
         assert_eq!(
             no(&format!("ObjectNotFound,{get}")),
             Err(Trouble::NotTheSame)

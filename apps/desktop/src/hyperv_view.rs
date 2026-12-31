@@ -150,6 +150,10 @@ fn trouble_words(t: &Trouble) -> String {
             "This machine is gone or has another name now. Nothing was done. Look at the list again."
         )
         .to_string(),
+        Trouble::OtherState => tr!(
+            "This machine isn't in the state any more that the list showed. Nothing was done. Look at the list again."
+        )
+        .to_string(),
         Trouble::CantBeAsked => tr!(
             "Hyper-V had a question first, so nothing was done: the system in the machine can't be asked to shut down, or somebody is working in it."
         ).into(),
