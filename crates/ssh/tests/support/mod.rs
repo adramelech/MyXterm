@@ -42,6 +42,8 @@ pub struct ServerOpts {
     pub accepted_key: Option<PublicKey>,
     /// Let anyone in with `none`, as an interceptor would.
     pub accept_none: bool,
+    /// Wait this long before the first answer of the sign-in, as a server does that looks up the client's name (#555).
+    pub first_answer_after: Option<Duration>,
     /// One prompt per keyboard-interactive round: (prompt text, expected answer). Empty: every keyboard-interactive
     /// attempt fails at once, before any question.
     pub kbd_rounds: Vec<(String, String)>,
@@ -356,6 +358,9 @@ impl server::Handler for Handler {
 
     async fn auth_none(&mut self, _user: &str) -> Result<Auth, Self::Error> {
         self.log("auth:none");
+        if let Some(wait) = self.opts.first_answer_after {
+            tokio::time::sleep(wait).await;
+        }
         if self.opts.accept_none {
             return Ok(Auth::Accept);
         }
