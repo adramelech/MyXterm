@@ -4291,6 +4291,11 @@ src = "Click again to include {what} pane(s)"
 tgt = "Cliquez de nouveau pour inclure {what} volet(s)"
 draft = "machine"
 
+[msg.1d35f9e1917f1ecd]
+src = "The button presses Enter"
+tgt = "Le bouton appuie sur Entrée"
+draft = "machine"
+
 [msg.1d423a0406d7b4ea]
 src = "It is used in this tab. Add it to the session to keep it."
 tgt = "Il est utilisé dans cet onglet. Ajoutez-le à la session pour le conserver."
@@ -6390,6 +6395,11 @@ src = "As it is"
 tgt = "Tel quel"
 draft = "machine"
 
+[msg.2a9078eecff49565]
+src = "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
+tgt = "Un terminal vient de se fermer pendant que vous tapiez : rien n’a été inséré. Réessayez dans un instant."
+draft = "machine"
+
 [msg.2a9a29bc9822dc27]
 src = "S3-compatible server"
 tgt = "Serveur compatible S3"
@@ -7110,6 +7120,11 @@ src = "On by default: {frequency}. {disclosure}"
 tgt = "Activé par défaut : {frequency}. {disclosure}"
 draft = "machine"
 
+[msg.2f1bb001865c7e5a]
+src = "A click presses Enter, too, if an empty prompt waits."
+tgt = "Un clic appuie aussi sur Entrée si une invite vide attend."
+draft = "machine"
+
 [msg.2f2f9ec91ecae749]
 ctx = "files card"
 src = "Delete"
@@ -7247,6 +7262,12 @@ draft = "machine"
 [msg.307ce68b3d1e2b6e]
 src = "This pane is already in the multi-input group"
 tgt = "Ce volet fait déjà partie du groupe de saisie multiple"
+draft = "machine"
+
+[msg.30815440d8f38563]
+ctx = "setting search words"
+src = "snippet, button, run command, execute, return, auto enter, macro"
+tgt = "snippet, bouton, exécuter une commande, entrée, retour, entrée automatique, macro"
 draft = "machine"
 
 [msg.3089f87d60c6813c]
@@ -7655,6 +7676,11 @@ draft = "machine"
 [msg.330ea4d1a67493ef]
 src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."
 tgt = "KiTTY : son dossier Sessions ou une exportation du registre. SuperPuTTY : Sessions.XML."
+draft = "machine"
+
+[msg.331a44a98c93562e]
+src = "Only one line, and never in a PROD session or in a multi-input group: there it is inserted without Enter."
+tgt = "Une seule ligne, et jamais dans une session PROD ni dans un groupe de saisie multiple : là, le texte est inséré sans Entrée."
 draft = "machine"
 
 [msg.331a8525f1ffc356]
@@ -8251,6 +8277,11 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "Redirigez un port distant vers cet ordinateur (p. ex. une base de données ou une console web derrière un bastion), ou lancez un proxy SOCKS."
 draft = "machine"
 
+[msg.37f9cd279a4263e6]
+src = "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+tgt = "Inséré sans Entrée : MyXterm ne voit pas avec certitude qu’une invite vide attend. À une invite qu’il ne connaît pas encore, appuyez une fois vous-même sur Entrée."
+draft = "machine"
+
 [msg.380227938ce94b92]
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
 src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -8464,6 +8495,11 @@ draft = "machine"
 [msg.39341d02834e0e3a]
 src = "changed while being opened"
 tgt = "modifié pendant l’ouverture"
+draft = "machine"
+
+[msg.393c0638076da501]
+src = "For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD."
+tgt = "Pour les boutons de snippets qui appuient sur Entrée : une seule ligne, jamais dans une session PROD ni dans un groupe de saisie multiple, cela vaut toujours. Désactivé : Entrée arrive aussi après une ligne à moitié tapée, à une demande de mot de passe, dans un éditeur, dans un shell administrateur et sur un ordinateur atteint par ssh depuis ici, que MyXterm ne connaît pas comme PROD."
 draft = "machine"
 
 [msg.3946881994b6db04]
@@ -10094,6 +10130,11 @@ draft = "machine"
 [msg.44147df412f1a8f4]
 src = "saved credential {id}"
 tgt = "identifiant enregistré {id}"
+draft = "machine"
+
+[msg.44329138680bf161]
+src = "The button presses Enter: the command runs at once."
+tgt = "Le bouton appuie sur Entrée : la commande s’exécute aussitôt."
 draft = "machine"
 
 [msg.4449701d4173a0cf]
@@ -11962,6 +12003,12 @@ draft = "machine"
 [msg.50119d67f9438be4]
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "« {name} » n’a pas de nom d’utilisateur à copier. Modifiez la session pour en ajouter un."
+draft = "machine"
+
+[msg.501405ecc504a050]
+ctx = "snippet sheet"
+src = "Insert and press Enter"
+tgt = "Insérer et appuyer sur Entrée"
 draft = "machine"
 
 [msg.502d227ec732986e]
@@ -14165,6 +14212,11 @@ src = "The server opened no channel for it: {reason}"
 tgt = "Le serveur n'a pas ouvert de canal pour cela : {reason}"
 draft = "machine"
 
+[msg.5eb3236f8591cd51]
+src = "Only for one line at an empty prompt, and never in a PROD or administrator session or in a multi-input group: else it is inserted without Enter."
+tgt = "Seulement pour une ligne à une invite vide, et jamais dans une session PROD ou administrateur ni dans un groupe de saisie multiple : sinon, le texte est inséré sans Entrée."
+draft = "machine"
+
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "Importer depuis MobaXterm…"
@@ -15209,6 +15261,11 @@ draft = "machine"
 [msg.65d56791d37aeb02]
 src = "This can't be undone."
 tgt = "Cette action est irréversible."
+draft = "machine"
+
+[msg.65e2385f7c840e54]
+src = "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+tgt = "Inséré sans Entrée : un programme occupe le terminal, comme un éditeur, tmux, screen ou Mosh."
 draft = "machine"
 
 [msg.6600e17157d3b016]
@@ -19974,6 +20031,11 @@ src = "→ {path} (a number is added if it exists)"
 tgt = "→ {path} (un numéro est ajouté s’il existe)"
 draft = "machine"
 
+[msg.85e936a8a7c3e3b0]
+src = "Inserted without Enter: the text has a tab or more than one line."
+tgt = "Inséré sans Entrée : le texte contient une tabulation ou plus d’une ligne."
+draft = "machine"
+
 [msg.85ea59bdd7cac2e7]
 src = "Release candidates and other pre-release builds, checked against the same MyXterm signature. On by default while this copy is itself a pre-release; a stable copy gets stable releases only unless you turn this on."
 tgt = "Versions candidates et autres versions préliminaires, vérifiées avec la même signature MyXterm. Activé par défaut tant que cette copie est elle-même une préversion ; une copie stable ne reçoit que des versions stables, sauf si vous l’activez."
@@ -22839,6 +22901,11 @@ src = "Fullest disk: {path}, {used} of {total} used"
 tgt = "Disque le plus rempli : {path}, {used} sur {total} utilisés"
 draft = "machine"
 
+[msg.99e7841f1d3c0650]
+src = "This snippet changed since you ticked Enter for its button. Look at it and tick it again if it is right."
+tgt = "Ce snippet a changé depuis que vous avez coché Entrée pour son bouton. Vérifiez-le et cochez à nouveau s’il est correct."
+draft = "machine"
+
 [msg.99f17ab746a96a7f]
 src = "{frequency} (default)"
 tgt = "{frequency} (par défaut)"
@@ -25479,6 +25546,11 @@ draft = "machine"
 [msg.ab3cf19601d01ce0]
 src = "another program"
 tgt = "autre programme"
+draft = "machine"
+
+[msg.ab3f2c19d4f65272]
+src = "Without Enter: the terminal asks about this text first."
+tgt = "Sans Entrée : le terminal pose d’abord une question sur ce texte."
 draft = "machine"
 
 [msg.ab5ea20c7861c1ee]
@@ -29226,6 +29298,11 @@ src = "The team's list of people was written by a newer MyXterm. Update this one
 tgt = "La liste des personnes de l’équipe a été écrite par un MyXterm plus récent. Mettez celui-ci à jour."
 draft = "machine"
 
+[msg.c3faddd240e09aa9]
+src = "Whether the button presses Enter is locked by {origin}: {why}"
+tgt = "Le choix d’appuyer sur Entrée est verrouillé par {origin} : {why}"
+draft = "machine"
+
 [msg.c400d0746506a204]
 src = "VNC engine missing"
 tgt = "Moteur VNC manquant"
@@ -29267,6 +29344,11 @@ draft = "machine"
 [msg.c45a1645d35452d8]
 src = "Make a new server key. Clients that know the old one will warn."
 tgt = "Créer une nouvelle clé de serveur. Les clients qui connaissent l’ancienne afficheront un avertissement."
+draft = "machine"
+
+[msg.c45c9232fe323794]
+src = "Inserted without Enter: this pane is in a multi-input group."
+tgt = "Inséré sans Entrée : ce volet est dans un groupe de saisie multiple."
 draft = "machine"
 
 [msg.c45ed185a22ff952]
@@ -30270,6 +30352,11 @@ draft = "machine"
 [msg.ca9162f457f3824d]
 src = "it doesn't speak iperf3"
 tgt = "il ne parle pas iperf3"
+draft = "machine"
+
+[msg.ca92a16418e3d4b5]
+src = "Press Enter only at an empty prompt"
+tgt = "Appuyer sur Entrée seulement à une invite vide"
 draft = "machine"
 
 [msg.ca9c9e684e7c74b0]
@@ -32330,6 +32417,11 @@ src = "Add a client for:"
 tgt = "Ajouter un client pour :"
 draft = "machine"
 
+[msg.d7a86e2a483e615c]
+src = "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+tgt = "Inséré sans Entrée : le snippet a changé depuis que vous avez coché Entrée pour son bouton. Un clic droit sur le bouton l’affiche."
+draft = "machine"
+
 [msg.d7ac539dc60cca0d]
 ctx = "settings section"
 src = "Appearance"
@@ -33434,6 +33526,11 @@ draft = "machine"
 [msg.df4688fee7f10707]
 src = "App setting (plain)"
 tgt = "Paramètre de l’app (texte)"
+draft = "machine"
+
+[msg.df47980ecaf7f93d]
+src = "Inserted without Enter: you may be on another computer here."
+tgt = "Inséré sans Entrée : vous êtes peut-être sur un autre ordinateur ici."
 draft = "machine"
 
 [msg.df55f633bbddaf73]
@@ -36816,6 +36913,11 @@ src = "asking the host…"
 tgt = "interrogation de l’hôte…"
 draft = "machine"
 
+[msg.f4a2256c82c07075]
+src = "A click presses Enter, too."
+tgt = "Un clic appuie aussi sur Entrée."
+draft = "machine"
+
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "Ouvrir l’espace de travail : {name}"
@@ -37931,6 +38033,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "dossier des journaux : utilisez un chemin complet, ~/… ou un dossier dans le dossier des journaux de l’app"
+draft = "machine"
+
+[msg.fba016ff9ce11c73]
+src = "Inserted without Enter: this is a PROD or administrator session."
+tgt = "Inséré sans Entrée : c’est une session PROD ou administrateur."
 draft = "machine"
 
 [msg.fbb43d67d1ecce1d]

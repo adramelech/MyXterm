@@ -27,6 +27,11 @@ const CLIENTS: &[&str] = &[
     "tio",
     "cu",
     "wsl",
+    "enter-pssession",
+    "etsn",
+    "psexec",
+    "psexec64",
+    "winrs",
     "distrobox",
     "toolbox",
 ];
@@ -55,6 +60,8 @@ const SOMETIMES: &[&str] = &[
     "fly",
     "qm",
     "pct",
+    "tsh",
+    "tailscale",
 ];
 const ENTER: &[&str] = &[
     "exec",
@@ -219,6 +226,12 @@ mod tests {
             "wsl",
             "aws ssm start-session --target i-1",
             "if ssh web1",
+            "tsh ssh web1",
+            "tailscale ssh web1",
+            "Enter-PSSession web1",
+            "etsn web1",
+            "PsExec64.exe \\\\web1 cmd",
+            "winrs -r:web1 cmd",
         ] {
             assert!(leaves(l), "{l:?}");
         }
@@ -229,6 +242,8 @@ mod tests {
             "docker ps",
             "kubectl get pods",
             "ssh-keygen -t ed25519",
+            "tsh status",
+            "tailscale status",
             "cat ~/.ssh/config",
             "sudo systemctl restart nginx",
             "",

@@ -4201,6 +4201,11 @@ src = "Click again to include {what} pane(s)"
 tgt = "再点一次以包含 {what} 个窗格"
 draft = "machine"
 
+[msg.1d35f9e1917f1ecd]
+src = "The button presses Enter"
+tgt = "按钮会按 Enter"
+draft = "machine"
+
 [msg.1d423a0406d7b4ea]
 src = "It is used in this tab. Add it to the session to keep it."
 tgt = "它仅用于此标签页。要保留它，请将其添加到会话中。"
@@ -6258,6 +6263,11 @@ src = "As it is"
 tgt = "原样"
 draft = "machine"
 
+[msg.2a9078eecff49565]
+src = "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
+tgt = "您正在输入时有一个终端刚刚关闭：未插入任何内容。请稍后再试。"
+draft = "machine"
+
 [msg.2a9a29bc9822dc27]
 src = "S3-compatible server"
 tgt = "兼容 S3 的服务器"
@@ -6958,6 +6968,11 @@ src = "On by default: {frequency}. {disclosure}"
 tgt = "默认开启：{frequency}。{disclosure}"
 draft = "machine"
 
+[msg.2f1bb001865c7e5a]
+src = "A click presses Enter, too, if an empty prompt waits."
+tgt = "如果有空提示符在等待，点击时也会按 Enter。"
+draft = "machine"
+
 [msg.2f2f9ec91ecae749]
 ctx = "files card"
 src = "Delete"
@@ -7095,6 +7110,12 @@ draft = "machine"
 [msg.307ce68b3d1e2b6e]
 src = "This pane is already in the multi-input group"
 tgt = "此窗格已在同步输入组中"
+draft = "machine"
+
+[msg.30815440d8f38563]
+ctx = "setting search words"
+src = "snippet, button, run command, execute, return, auto enter, macro"
+tgt = "命令片段, 按钮, 运行命令, 执行, 回车, 自动回车, 宏"
 draft = "machine"
 
 [msg.3089f87d60c6813c]
@@ -7493,6 +7514,11 @@ draft = "machine"
 [msg.330ea4d1a67493ef]
 src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."
 tgt = "KiTTY：其 Sessions 文件夹或注册表导出文件。SuperPuTTY：Sessions.XML。"
+draft = "machine"
+
+[msg.331a44a98c93562e]
+src = "Only one line, and never in a PROD session or in a multi-input group: there it is inserted without Enter."
+tgt = "仅限一行，且绝不用于 PROD 会话或同步输入组：在那些地方插入时不按 Enter。"
 draft = "machine"
 
 [msg.331a8525f1ffc356]
@@ -8079,6 +8105,11 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "将远程端口转发到此计算机（例如堡垒机后面的数据库或 Web 控制台），或运行 SOCKS 代理。"
 draft = "machine"
 
+[msg.37f9cd279a4263e6]
+src = "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+tgt = "已插入，未按 Enter：MyXterm 无法确定是否有空提示符在等待。在它尚不认识的提示符处，请先自己按一次 Enter。"
+draft = "machine"
+
 [msg.380227938ce94b92]
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
 src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -8288,6 +8319,11 @@ draft = "machine"
 [msg.39341d02834e0e3a]
 src = "changed while being opened"
 tgt = "在打开期间发生了更改"
+draft = "machine"
+
+[msg.393c0638076da501]
+src = "For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD."
+tgt = "适用于会按 Enter 的命令片段按钮：仅限一行，绝不用于 PROD 会话或同步输入组，这始终有效。关闭时：在输入到一半的行后、询问密码时、编辑器中、管理员 shell 中，以及从此处通过 ssh 到达、MyXterm 不知道是 PROD 的计算机上，也会按 Enter。"
 draft = "machine"
 
 [msg.3946881994b6db04]
@@ -9884,6 +9920,11 @@ draft = "machine"
 [msg.44147df412f1a8f4]
 src = "saved credential {id}"
 tgt = "已保存的凭据 {id}"
+draft = "machine"
+
+[msg.44329138680bf161]
+src = "The button presses Enter: the command runs at once."
+tgt = "按钮会按 Enter：命令会立即运行。"
 draft = "machine"
 
 [msg.4449701d4173a0cf]
@@ -11726,6 +11767,12 @@ draft = "machine"
 [msg.50119d67f9438be4]
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "“{name}”没有可复制的用户名。编辑会话以添加一个。"
+draft = "machine"
+
+[msg.501405ecc504a050]
+ctx = "snippet sheet"
+src = "Insert and press Enter"
+tgt = "插入并按 Enter"
 draft = "machine"
 
 [msg.502d227ec732986e]
@@ -13887,6 +13934,11 @@ src = "The server opened no channel for it: {reason}"
 tgt = "服务器没有为此打开通道：{reason}"
 draft = "machine"
 
+[msg.5eb3236f8591cd51]
+src = "Only for one line at an empty prompt, and never in a PROD or administrator session or in a multi-input group: else it is inserted without Enter."
+tgt = "仅限空提示符处的一行，且绝不用于 PROD 或管理员会话或同步输入组：否则插入时不按 Enter。"
+draft = "machine"
+
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "从 MobaXterm 导入…"
@@ -14909,6 +14961,11 @@ draft = "machine"
 [msg.65d56791d37aeb02]
 src = "This can't be undone."
 tgt = "此操作无法撤销。"
+draft = "machine"
+
+[msg.65e2385f7c840e54]
+src = "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+tgt = "已插入，未按 Enter：有程序占满了终端，例如编辑器、tmux、screen 或 Mosh。"
 draft = "machine"
 
 [msg.6600e17157d3b016]
@@ -19584,6 +19641,11 @@ src = "→ {path} (a number is added if it exists)"
 tgt = "→ {path}（若已存在则加编号）"
 draft = "machine"
 
+[msg.85e936a8a7c3e3b0]
+src = "Inserted without Enter: the text has a tab or more than one line."
+tgt = "已插入，未按 Enter：文本含有制表符或不止一行。"
+draft = "machine"
+
 [msg.85ea59bdd7cac2e7]
 src = "Release candidates and other pre-release builds, checked against the same MyXterm signature. On by default while this copy is itself a pre-release; a stable copy gets stable releases only unless you turn this on."
 tgt = "候选发布版和其他预览版，使用同一 MyXterm 签名校验。当此副本本身是预览版时默认开启；稳定版副本只接收稳定版本，除非你开启此项。"
@@ -22399,6 +22461,11 @@ src = "Fullest disk: {path}, {used} of {total} used"
 tgt = "最满的磁盘：{path}，已用 {used}，共 {total}"
 draft = "machine"
 
+[msg.99e7841f1d3c0650]
+src = "This snippet changed since you ticked Enter for its button. Look at it and tick it again if it is right."
+tgt = "自您为其按钮勾选 Enter 以来，此命令片段已更改。请查看，确认无误后重新勾选。"
+draft = "machine"
+
 [msg.99f17ab746a96a7f]
 src = "{frequency} (default)"
 tgt = "{frequency}（默认）"
@@ -24987,6 +25054,11 @@ draft = "machine"
 [msg.ab3cf19601d01ce0]
 src = "another program"
 tgt = "其他程序"
+draft = "machine"
+
+[msg.ab3f2c19d4f65272]
+src = "Without Enter: the terminal asks about this text first."
+tgt = "未按 Enter：终端会先询问此文本。"
 draft = "machine"
 
 [msg.ab5ea20c7861c1ee]
@@ -28656,6 +28728,11 @@ src = "The team's list of people was written by a newer MyXterm. Update this one
 tgt = "团队人员名单由更新版本的 MyXterm 写入。请更新此版本。"
 draft = "machine"
 
+[msg.c3faddd240e09aa9]
+src = "Whether the button presses Enter is locked by {origin}: {why}"
+tgt = "按钮是否按 Enter 已被 {origin} 锁定：{why}"
+draft = "machine"
+
 [msg.c400d0746506a204]
 src = "VNC engine missing"
 tgt = "缺少 VNC 引擎"
@@ -28695,6 +28772,11 @@ draft = "machine"
 [msg.c45a1645d35452d8]
 src = "Make a new server key. Clients that know the old one will warn."
 tgt = "生成新的服务器密钥。知道旧密钥的客户端会发出警告。"
+draft = "machine"
+
+[msg.c45c9232fe323794]
+src = "Inserted without Enter: this pane is in a multi-input group."
+tgt = "已插入，未按 Enter：此窗格位于同步输入组中。"
 draft = "machine"
 
 [msg.c45ed185a22ff952]
@@ -29678,6 +29760,11 @@ draft = "machine"
 [msg.ca9162f457f3824d]
 src = "it doesn't speak iperf3"
 tgt = "对方不支持 iperf3"
+draft = "machine"
+
+[msg.ca92a16418e3d4b5]
+src = "Press Enter only at an empty prompt"
+tgt = "仅在空提示符处按 Enter"
 draft = "machine"
 
 [msg.ca9c9e684e7c74b0]
@@ -31700,6 +31787,11 @@ src = "Add a client for:"
 tgt = "添加客户端："
 draft = "machine"
 
+[msg.d7a86e2a483e615c]
+src = "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+tgt = "已插入，未按 Enter：自您为其按钮勾选 Enter 以来，该命令片段已更改。右键点击按钮可查看。"
+draft = "machine"
+
 [msg.d7ac539dc60cca0d]
 ctx = "settings section"
 src = "Appearance"
@@ -32780,6 +32872,11 @@ draft = "machine"
 [msg.df4688fee7f10707]
 src = "App setting (plain)"
 tgt = "应用设置（纯文本）"
+draft = "machine"
+
+[msg.df47980ecaf7f93d]
+src = "Inserted without Enter: you may be on another computer here."
+tgt = "已插入，未按 Enter：您在此处可能位于另一台计算机上。"
 draft = "machine"
 
 [msg.df55f633bbddaf73]
@@ -36100,6 +36197,11 @@ src = "asking the host…"
 tgt = "正在询问主机…"
 draft = "machine"
 
+[msg.f4a2256c82c07075]
+src = "A click presses Enter, too."
+tgt = "点击时也会按 Enter。"
+draft = "machine"
+
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "打开工作区：{name}"
@@ -37185,6 +37287,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "日志文件夹：请使用完整路径、~/…，或应用日志文件夹内的文件夹"
+draft = "machine"
+
+[msg.fba016ff9ce11c73]
+src = "Inserted without Enter: this is a PROD or administrator session."
+tgt = "已插入，未按 Enter：这是 PROD 或管理员会话。"
 draft = "machine"
 
 [msg.fbb43d67d1ecce1d]

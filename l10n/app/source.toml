@@ -4192,6 +4192,11 @@ kind = "safety"
 src = "Click again to include {what} pane(s)"
 files = ["apps/desktop/src/admin.rs"]
 
+[msg.1d35f9e1917f1ecd]
+kind = "plain"
+src = "The button presses Enter"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.1d423a0406d7b4ea]
 kind = "plain"
 src = "It is used in this tab. Add it to the session to keep it."
@@ -6246,6 +6251,11 @@ kind = "plain"
 src = "As it is"
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.2a9078eecff49565]
+kind = "plain"
+src = "A terminal has just closed while you were typing: nothing was inserted. Try again in a moment."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.2a9a29bc9822dc27]
 kind = "plain"
 src = "S3-compatible server"
@@ -6946,6 +6956,11 @@ kind = "plain"
 src = "On by default: {frequency}. {disclosure}"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.2f1bb001865c7e5a]
+kind = "plain"
+src = "A click presses Enter, too, if an empty prompt waits."
+files = ["apps/desktop/src/snippet_bar.rs"]
+
 [msg.2f2f9ec91ecae749]
 kind = "button"
 ctx = "files card"
@@ -7084,6 +7099,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "This pane is already in the multi-input group"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.30815440d8f38563]
+kind = "plain"
+ctx = "setting search words"
+src = "snippet, button, run command, execute, return, auto enter, macro"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3089f87d60c6813c]
 kind = "plain"
@@ -7483,6 +7504,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.331a44a98c93562e]
+kind = "plain"
+src = "Only one line, and never in a PROD session or in a multi-input group: there it is inserted without Enter."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.331a8525f1ffc356]
 kind = "plain"
@@ -8068,6 +8094,11 @@ kind = "plain"
 src = "Forward a remote port to this computer (e.g. a database or a web console behind a bastion), or run a SOCKS proxy."
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.37f9cd279a4263e6]
+kind = "plain"
+src = "Inserted without Enter: MyXterm doesn't see for sure that an empty prompt waits. At a prompt it doesn't know yet, press Enter once yourself."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.380227938ce94b92]
 kind = "safety"
 src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
@@ -8278,6 +8309,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "changed while being opened"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.393c0638076da501]
+kind = "plain"
+src = "For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3946881994b6db04]
 kind = "plain"
@@ -9859,6 +9895,11 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "plain"
 src = "saved credential {id}"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.44329138680bf161]
+kind = "safety"
+src = "The button presses Enter: the command runs at once."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.4449701d4173a0cf]
 kind = "plain"
@@ -11701,6 +11742,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 files = ["apps/desktop/src/web_session.rs"]
+
+[msg.501405ecc504a050]
+kind = "safety"
+ctx = "snippet sheet"
+src = "Insert and press Enter"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.502d227ec732986e]
 kind = "plain"
@@ -13857,6 +13904,11 @@ kind = "plain"
 src = "The server opened no channel for it: {reason}"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.5eb3236f8591cd51]
+kind = "plain"
+src = "Only for one line at an empty prompt, and never in a PROD or administrator session or in a multi-input group: else it is inserted without Enter."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.5eb3e885c49261df]
 kind = "plain"
 src = "Import from MobaXterm…"
@@ -14881,6 +14933,11 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "safety"
 src = "This can't be undone."
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/workspaces_view.rs"]
+
+[msg.65e2385f7c840e54]
+kind = "plain"
+src = "Inserted without Enter: a program fills the terminal, such as an editor, tmux, screen or Mosh."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.6600e17157d3b016]
 kind = "plain"
@@ -19558,6 +19615,11 @@ kind = "plain"
 src = "→ {path} (a number is added if it exists)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.85e936a8a7c3e3b0]
+kind = "plain"
+src = "Inserted without Enter: the text has a tab or more than one line."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.85ea59bdd7cac2e7]
 kind = "plain"
 src = "Release candidates and other pre-release builds, checked against the same MyXterm signature. On by default while this copy is itself a pre-release; a stable copy gets stable releases only unless you turn this on."
@@ -22365,6 +22427,11 @@ kind = "plain"
 src = "Fullest disk: {path}, {used} of {total} used"
 files = ["apps/desktop/src/status_monitor.rs"]
 
+[msg.99e7841f1d3c0650]
+kind = "plain"
+src = "This snippet changed since you ticked Enter for its button. Look at it and tick it again if it is right."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.99f17ab746a96a7f]
 kind = "plain"
 src = "{frequency} (default)"
@@ -24954,6 +25021,11 @@ files = ["apps/desktop/src/agents_ui.rs"]
 kind = "plain"
 src = "another program"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.ab3f2c19d4f65272]
+kind = "plain"
+src = "Without Enter: the terminal asks about this text first."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.ab5ea20c7861c1ee]
 kind = "plain"
@@ -28623,6 +28695,11 @@ kind = "plain"
 src = "The team's list of people was written by a newer MyXterm. Update this one."
 files = ["apps/desktop/src/teams_page.rs", "apps/desktop/src/teams_words.rs"]
 
+[msg.c3faddd240e09aa9]
+kind = "plain"
+src = "Whether the button presses Enter is locked by {origin}: {why}"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.c400d0746506a204]
 kind = "plain"
 src = "VNC engine missing"
@@ -28663,6 +28740,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Make a new server key. Clients that know the old one will warn."
 files = ["apps/desktop/src/servers_ssh.rs"]
+
+[msg.c45c9232fe323794]
+kind = "safety"
+src = "Inserted without Enter: this pane is in a multi-input group."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.c45ed185a22ff952]
 kind = "plain"
@@ -29641,6 +29723,11 @@ files = ["apps/desktop/src/app_lock.rs"]
 kind = "plain"
 src = "it doesn't speak iperf3"
 files = ["apps/desktop/src/speed_rows.rs"]
+
+[msg.ca92a16418e3d4b5]
+kind = "plain"
+src = "Press Enter only at an empty prompt"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.ca9c9e684e7c74b0]
 kind = "plain"
@@ -31662,6 +31749,11 @@ kind = "plain"
 src = "Add a client for:"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.d7a86e2a483e615c]
+kind = "plain"
+src = "Inserted without Enter: the snippet changed since you ticked Enter for its button. A right-click on the button shows it."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.d7ac539dc60cca0d]
 kind = "plain"
 ctx = "settings section"
@@ -32743,6 +32835,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "App setting (plain)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.df47980ecaf7f93d]
+kind = "safety"
+src = "Inserted without Enter: you may be on another computer here."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.df55f633bbddaf73]
 kind = "plain"
@@ -36064,6 +36161,11 @@ kind = "plain"
 src = "asking the host…"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.f4a2256c82c07075]
+kind = "plain"
+src = "A click presses Enter, too."
+files = ["apps/desktop/src/snippet_bar.rs"]
+
 [msg.f4ab5a5e48734f47]
 kind = "plain"
 src = "Open workspace: {name}"
@@ -37150,6 +37252,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fba016ff9ce11c73]
+kind = "safety"
+src = "Inserted without Enter: this is a PROD or administrator session."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.fbb43d67d1ecce1d]
 kind = "plain"

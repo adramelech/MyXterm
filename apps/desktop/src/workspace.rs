@@ -135,6 +135,7 @@ use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
 #[path = "snippet_bar.rs"]
 mod snippet_bar;
+pub(crate) use snippet_bar::{Enter, enter_lock, only_at_prompt};
 #[path = "status_monitor.rs"]
 mod status_monitor;
 pub(crate) use drop_terminal::{SETTING as DROP_SETTING, SWITCH as DROP_SWITCH};
@@ -12517,6 +12518,8 @@ impl Workspace {
             monitor_bar: self.monitor_bar,
             snippet_bar: self.snippet_bar.on,
             snippet_buttons: self.snippet_bar.saved(),
+            snippet_enter: self.snippet_bar.enter.clone(),
+            snippet_enter_prompt: self.enter_at_prompt(),
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,

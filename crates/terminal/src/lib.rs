@@ -555,6 +555,9 @@ fn shell_token(handle: isize) -> Token {
     token
 }
 
+/// So much of a line is looked at for a prompt, in characters.
+const PROMPT_LINE: usize = 1024;
+
 /// Lines of scrollback per session for the interim engine. `alacritty_terminal` stores ~24 bytes × columns per line,
 /// so 10k lines ≈ 28 MiB at 120 columns: over the 25 MB per-100k-line budget by design; ADR-0001's grid fixes it.
 pub const SCROLLBACK_LINES: usize = 10_000;
@@ -1481,6 +1484,23 @@ impl Session {
             },
             text_after: marks::text_after_cursor(&*t),
         })
+    }
+
+    /// Whether the shell of this session marks the end of its prompts, so that [`Session::at_prompt`] tells.
+    pub fn marks_prompts(&self) -> bool {
+        self.alerts.marks_prompts()
+    }
+
+    /// Batches of output so far.
+    pub fn outputs(&self) -> u64 {
+        self.pending.outputs.load(Ordering::Acquire)
+    }
+
+    /// The end of the text before the cursor on its line, soft wraps joined, and whether there is text behind it on the row.
+    /// `None` on the alternate screen.
+    pub fn cursor_line(&self) -> Option<(String, bool)> {
+        let line = self.typed_line(PROMPT_LINE)?;
+        Some((line, marks::text_after_cursor(&*self.term.lock())))
     }
 
     /// TERM-147: the command line at a marked prompt as the screen shows it, up to the end of the cursor's row (a

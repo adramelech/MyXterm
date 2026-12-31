@@ -2,9 +2,13 @@
 //! until the user turns it on, because it takes a line from the terminals.
 //!
 //! A button does what a double-click in the Snippets panel does ([`Workspace::use_snippet`]): the text goes into the
-//! terminal in front of its window and nowhere else, by the way of a paste, without Enter. So the paste card, PROD and
+//! terminal in front of its window and nowhere else, by the way of a paste, without Enter unless that is ticked. So the paste card, PROD and
 //! "Watch only" hold for it, and variables are asked for first. The bar has no texts of its own: which snippets have a
 //! button is a list of their ids in the settings of this computer.
+//!
+//! A button can press Enter, too, if that was ticked for it. The tick is for the snippet as it was then: the settings keep
+//! a hash of its name and text. Once another computer or program changed the snippet, a click only inserts it, until the
+//! user ticked it again.
 
 use super::*;
 use crate::snippet_sheet::SnippetSheet;
@@ -12,9 +16,22 @@ use gpui::SharedString;
 use myxterm_l10n::tr;
 use myxterm_paths::store::Fingerprint;
 use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub(super) const SETTING: &str = "snippet_bar";
+/// What an administrator's lock is for: no button presses Enter.
+pub(super) const ENTER: &str = "snippet_enter";
+/// "Press Enter only at an empty prompt", on unless the user turned it off. An administrator's lock counts as on.
+pub(super) const AT_PROMPT: &str = "snippet_enter_prompt";
+static ONLY_AT_PROMPT: AtomicBool = AtomicBool::new(true);
+
+pub(crate) fn only_at_prompt() -> bool {
+    let policy = settings_page::Policy::current();
+    ONLY_AT_PROMPT.load(Ordering::Relaxed) || policy.lock_of(AT_PROMPT).is_some()
+}
+
 /// Most buttons. More would be slower to look through than the panel's filter.
 pub(super) const MAX_BUTTONS: usize = 100;
 const HEIGHT: f32 = 30.0;
@@ -33,9 +50,30 @@ pub(super) struct SnippetBar {
     /// What a list written by hand has beyond the most snippets there can be. Kept for the settings file, and looked
     /// through at the next change.
     rest: Vec<String>,
+    /// The buttons that press Enter, by id: [`seal`] of the snippet for which that was ticked.
+    pub enter: BTreeMap<String, String>,
     /// The open menu of the buttons that didn't fit.
     menu: Option<More>,
     drawn: RefCell<Option<Drawn>>,
+}
+
+/// Whether a button presses Enter.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Enter {
+    No,
+    Yes,
+    /// It was ticked, but for another name or text.
+    Changed,
+}
+
+/// What the tick for Enter is for: the name on the button and the text behind it.
+fn seal(name: &str, text: &str) -> String {
+    use sha2::Digest as _;
+    let sum = sha2::Sha256::new()
+        .chain_update(name)
+        .chain_update([0])
+        .chain_update(text);
+    sum.finalize().iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// The buttons as they are drawn. The bar is in every frame of a terminal's output, so nothing is searched, measured or
@@ -49,10 +87,11 @@ struct Drawn {
 pub(super) struct Button {
     id: SharedString,
     name: SharedString,
-    text: SharedString,
     label: SharedString,
     /// From another computer, and not looked at yet: whose.
     new: Option<SharedString>,
+    enter: bool,
+    pub tip: SharedString,
     width: f32,
 }
 
@@ -75,8 +114,11 @@ fn fit<B>(buttons: &[B], width: impl Fn(&B) -> f32, room: f32) -> usize {
     (0..all).rev().find(|n| taken(*n) <= room).unwrap_or(0)
 }
 
-/// How wide the button of a snippet is, with the mark "New" or without.
-fn width(name: &str, new: bool, window: &Window) -> f32 {
+/// The sign of a button that presses Enter.
+const ENTER_SIGN: &str = "\u{21b5}";
+
+/// How wide the button of a snippet is, with the mark "New" and the sign for Enter or without.
+fn width(name: &str, new: bool, enter: bool, window: &Window) -> f32 {
     let measure = |text: SharedString, size: f32| {
         let run = gpui::TextRun {
             len: text.len(),
@@ -93,7 +135,12 @@ fn width(name: &str, new: bool, window: &Window) -> f32 {
         true => measure(tr!(ctx = "sync mark", "New").into(), size::CAPTION) + GAP,
         false => 0.0,
     };
-    (measure(name.to_owned().into(), size::UI_SECONDARY) + mark + 2.0 * BUTTON_PAD).min(BUTTON_MAX)
+    let sign = match enter {
+        true => measure(ENTER_SIGN.into(), size::UI_SECONDARY) + GAP,
+        false => 0.0,
+    };
+    (measure(name.to_owned().into(), size::UI_SECONDARY) + mark + sign + 2.0 * BUTTON_PAD)
+        .min(BUTTON_MAX)
 }
 
 /// Whether the administrator holds the setting.
@@ -102,10 +149,17 @@ fn locked() -> bool {
     policy.lock_of(SETTING).is_some()
 }
 
+/// Why no button may press Enter: who says so, and the reason.
+pub(crate) fn enter_lock() -> Option<(&'static str, &'static str)> {
+    let policy = settings_page::Policy::current();
+    policy.lock_of(ENTER).map(|why| (policy.origin, why))
+}
+
 impl SnippetBar {
     /// The settings file can have been written by hand: each id counts once. Which of them are drawn is decided when the
     /// snippets are read: ids of removed ones don't count, and nothing of the list is lost while they can't be read.
     pub fn new(settings: &crate::app_settings::Settings) -> SnippetBar {
+        ONLY_AT_PROMPT.store(settings.snippet_enter_prompt, Ordering::Relaxed);
         let mut seen = std::collections::HashSet::new();
         let mut ids = (settings.snippet_buttons.iter())
             .filter(|id| seen.insert(*id))
@@ -114,6 +168,7 @@ impl SnippetBar {
             on: settings.snippet_bar,
             buttons: ids.by_ref().take(myxterm_snippets::MAX_SNIPPETS).collect(),
             rest: ids.collect(),
+            enter: settings.snippet_enter.clone(),
             menu: None,
             drawn: RefCell::default(),
         }
@@ -122,6 +177,16 @@ impl SnippetBar {
     /// The list for the settings file.
     pub fn saved(&self) -> Vec<String> {
         [self.buttons.as_slice(), &self.rest].concat()
+    }
+
+    /// Whether the button of this snippet presses Enter. A lock by the administrator counts as "no".
+    pub fn enter_of(&self, s: &myxterm_snippets::Snippet) -> Enter {
+        match self.enter.get(&s.id) {
+            Some(_) if enter_lock().is_some() => Enter::No,
+            Some(old) if *old == seal(&s.name, &s.text) => Enter::Yes,
+            Some(_) => Enter::Changed,
+            None => Enter::No,
+        }
     }
 
     /// The marks of the snippets that are new from another computer changed.
@@ -150,6 +215,19 @@ impl Workspace {
         cx.notify();
     }
 
+    /// The switch as chosen, without a lock.
+    pub(super) fn enter_at_prompt(&self) -> bool {
+        ONLY_AT_PROMPT.load(Ordering::Relaxed)
+    }
+
+    pub(super) fn set_enter_at_prompt(&mut self, on: bool, cx: &mut Context<Self>) {
+        ONLY_AT_PROMPT.store(on, Ordering::Relaxed);
+        // Their tooltips say it.
+        self.snippet_bar.drawn.take();
+        self.save_settings();
+        cx.notify();
+    }
+
     /// Gives snippet `id` a button, or takes it away. A new button shows the bar: ticked and nowhere to be seen, it would
     /// look broken.
     pub(super) fn set_snippet_button(&mut self, id: &str, on: bool) {
@@ -164,13 +242,30 @@ impl Workspace {
         // Those of removed snippets go now, but not while the file can't be read.
         if let Some(store) = read {
             (self.snippet_bar.buttons).retain(|b| b == id || store.get(b).is_some());
+            (self.snippet_bar.enter).retain(|b, _| b == id || store.get(b).is_some());
         }
         if on {
             self.snippet_bar.buttons.push(id.to_owned());
             self.snippet_bar.on |= !locked();
         } else {
             self.snippet_bar.buttons.retain(|b| b != id);
+            self.snippet_bar.enter.remove(id);
         }
+        self.save_settings();
+    }
+
+    /// Whether the button of snippet `id` presses Enter, for this name and text of it, which the user has just seen.
+    pub(super) fn set_snippet_enter(&mut self, id: &str, on: bool, name: &str, text: &str) {
+        let bar = &mut self.snippet_bar;
+        let new = (on && bar.has(id)).then(|| seal(name, text));
+        if new.as_ref() == bar.enter.get(id) {
+            return;
+        }
+        match new {
+            Some(seal) => bar.enter.insert(id.to_owned(), seal),
+            None => bar.enter.remove(id),
+        };
+        bar.drawn.take();
         self.save_settings();
     }
 
@@ -189,7 +284,7 @@ impl Workspace {
             return self.snippet_says(why, window, cx);
         }
         self.open_snippet_sheet(window, cx, |w, cx| {
-            SnippetSheet::edit(None, "", "", true, w, cx)
+            SnippetSheet::edit(None, "", "", (true, Enter::No), w, cx)
         });
     }
 
@@ -213,13 +308,23 @@ impl Workspace {
             .take(MAX_BUTTONS)
             .map(|s| {
                 let new = self.sync_mark(myxterm_sync::item::What::Snippet, &s.id);
+                let enter = self.snippet_bar.enter_of(s) == Enter::Yes;
+                let tip = match (enter, only_at_prompt()) {
+                    (false, _) => s.text.clone(),
+                    (_, true) => {
+                        let says = tr!("A click presses Enter, too, if an empty prompt waits.");
+                        format!("{}\n{says}", s.text)
+                    }
+                    (_, false) => format!("{}\n{}", s.text, tr!("A click presses Enter, too.")),
+                };
                 Button {
                     id: s.id.clone().into(),
                     name: s.name.clone().into(),
-                    text: s.text.clone().into(),
-                    label: format!("{}: {}", s.name, s.text).into(), // l10n: not-ui the user's own words
+                    label: format!("{}: {tip}", s.name).into(), // l10n: not-ui the user's own words
                     new: new.map(|from| from.to_owned().into()),
-                    width: width(&s.name, new.is_some(), window),
+                    width: width(&s.name, new.is_some(), enter, window),
+                    enter,
+                    tip: tip.into(),
                 }
             })
             .collect();
@@ -240,7 +345,7 @@ impl Workspace {
     ) -> gpui::Stateful<gpui::Div> {
         let (id, edit) = (b.id.clone(), b.id.clone());
         base.aria_label(b.label.clone())
-            .tooltip(crate::files_panel::tip(b.text.clone(), &[]))
+            .tooltip(crate::files_panel::tip(b.tip.clone(), &[]))
             .cursor_pointer()
             .hover(|s| s.bg(c(color::HOVER)))
             .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
@@ -267,6 +372,14 @@ impl Workspace {
                     .text_ellipsis()
                     .child(b.name.clone()),
             )
+            .when(b.enter, |d| {
+                d.child(
+                    div()
+                        .flex_none()
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(ENTER_SIGN),
+                )
+            })
             .children(b.new.as_deref().map(sync_run::new_mark))
     }
 

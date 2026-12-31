@@ -232,7 +232,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 96] = [
+pub(crate) const SETTINGS: [SettingDef; 97] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -373,6 +373,21 @@ pub(crate) const SETTINGS: [SettingDef; 96] = [
             tr!(
                 ctx = "setting search words",
                 "quick commands, command buttons, macro, toolbar, bottom"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: snippet_bar::AT_PROMPT,
+        section: "Appearance", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Press Enter only at an empty prompt").into()),
+        help: Msg(|| {
+            tr!("For the snippet buttons that press Enter: one line only, never in a PROD session or in a multi-input group, that always holds. Off: Enter also comes behind a half typed line, at a question for a password, in an editor, in an administrator shell, and on a computer you reached by ssh from here, which MyXterm doesn't know as PROD.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "snippet, button, run command, execute, return, auto enter, macro"
             )
         }),
         needs: Needs::Now,
@@ -2043,6 +2058,7 @@ impl Workspace {
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
             snippet_bar::SETTING => self.snippet_bar.on != d.snippet_bar,
+            snippet_bar::AT_PROMPT => self.enter_at_prompt() != d.snippet_enter_prompt,
             "terminal_font" => self.term_look.font != d.terminal_font,
             "terminal_font_size" => self.term_look.size != d.terminal_font_size,
             "terminal_scheme" => self.term_look.scheme != d.terminal_scheme,
@@ -2184,6 +2200,7 @@ impl Workspace {
             sidebar_monitor::SETTING => self.monitor_prod = d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar = d.monitor_bar,
             snippet_bar::SETTING => self.snippet_bar.on = d.snippet_bar,
+            snippet_bar::AT_PROMPT => self.set_enter_at_prompt(d.snippet_enter_prompt, cx),
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
                 self.sync_host_key_rule(cx);
@@ -3266,6 +3283,15 @@ impl Workspace {
                     locked.is_none(),
                     cx,
                     |ws, _, cx| ws.toggle_snippet_bar(cx),
+                )
+                .into_any_element(),
+            snippet_bar::AT_PROMPT => self
+                .switch(
+                    "set-snippet-enter-prompt",
+                    snippet_bar::only_at_prompt(),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| ws.set_enter_at_prompt(!ws.enter_at_prompt(), cx),
                 )
                 .into_any_element(),
             sidebar_monitor::SETTING => self
@@ -4465,7 +4491,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 96] = [
+const SETTING_RESET_IDS: [&str; 97] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4476,6 +4502,7 @@ const SETTING_RESET_IDS: [&str; 96] = [
     "reset-ui-font",
     "reset-monitor-bar",
     "reset-snippet-bar",
+    "reset-snippet-enter-prompt",
     "reset-term-font",
     "reset-term-size",
     "reset-term-scheme",

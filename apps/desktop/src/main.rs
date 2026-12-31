@@ -60,6 +60,7 @@ mod drag_out;
 mod edit_copy;
 mod edition;
 mod editor_view;
+mod enter_rule;
 mod env_tint;
 mod file_conn;
 mod file_list;

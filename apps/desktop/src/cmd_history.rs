@@ -93,6 +93,17 @@ impl LineBuffer {
         }
     }
 
+    /// `text` was put on an empty line at `start`, and nothing else since.
+    pub fn known(&mut self, text: &str, start: Option<CellPoint>) {
+        *self = LineBuffer::default();
+        self.paste(text, || start);
+    }
+
+    /// Nothing was typed since the last Enter, but for a space that a pager took.
+    pub fn nothing_since(&self) -> bool {
+        self.sure_text().is_some_and(|t| t.trim().is_empty())
+    }
+
     /// The line as it stands, while the keys tell it completely.
     pub fn sure_text(&self) -> Option<&str> {
         (!self.unsure).then_some(self.text.as_str())
@@ -164,16 +175,17 @@ pub fn decide(f: &Finished, screen: &LineBeforeCursor) -> Option<String> {
     if echoed != text || screen.cells[have - n] < f.start {
         return None;
     }
-    if myxterm_suggest::secret::prompt_is_secret(prompt)
-        || myxterm_suggest::secret::line_is_secret(text)
-    {
+    if myxterm_suggest::secret::prompt_is_secret(prompt) {
         return None;
     }
+    worth_keeping(text)
+}
+
+/// A command as it is recorded; not one that looks like a secret or has something hidden in it.
+pub fn worth_keeping(text: &str) -> Option<String> {
     let check = crate::paste_guard::check(text);
-    if check.lines > 1 || check.breaks > 0 || check.hidden > 0 {
-        return None;
-    }
-    Some(text.trim_end().to_string())
+    let plain = check.lines <= 1 && check.breaks == 0 && check.hidden == 0;
+    (plain && !myxterm_suggest::secret::line_is_secret(text)).then(|| text.trim_end().to_string())
 }
 
 /// One recorded command.
@@ -710,7 +722,7 @@ mod tests {
             typed("lss\u{7f} -l\r", at),
             Some(Finished {
                 text: "ls -l".into(),
-                start: at
+                start: at,
             })
         );
         assert_eq!(typed("ls\x1b[A\r", at), None, "an arrow key");
@@ -791,7 +803,7 @@ mod tests {
             decide(
                 &Finished {
                     text: "ab".into(),
-                    start: p(10, 0)
+                    start: p(10, 0),
                 },
                 &stale
             ),
@@ -802,7 +814,7 @@ mod tests {
             decide(
                 &Finished {
                     text: "abc123".into(),
-                    start: p(10, 7)
+                    start: p(10, 7),
                 },
                 &screen("Token: ", "abc123", 10)
             ),
@@ -813,7 +825,7 @@ mod tests {
             decide(
                 &Finished {
                     text: l.into(),
-                    start: p(10, 2)
+                    start: p(10, 2),
                 },
                 &screen("$ ", l, 10)
             ),
@@ -823,7 +835,7 @@ mod tests {
             decide(
                 &Finished {
                     text: " ls".into(),
-                    start: p(10, 2)
+                    start: p(10, 2),
                 },
                 &screen("$ ", " ls", 10)
             ),
@@ -833,7 +845,7 @@ mod tests {
             decide(
                 &Finished {
                     text: "l".into(),
-                    start: p(10, 2)
+                    start: p(10, 2),
                 },
                 &screen("$ ", "l", 10)
             ),
@@ -845,7 +857,7 @@ mod tests {
             decide(
                 &Finished {
                     text: "git st".into(),
-                    start: p(10, 2)
+                    start: p(10, 2),
                 },
                 &screen("$ ", "git st", 10)
             ),
