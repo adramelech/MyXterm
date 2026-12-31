@@ -254,6 +254,27 @@ impl Workspace {
         work
     }
 
+    /// The user left `view`'s session at `left`, and its Files need the tab: something is still copied, or stopped or
+    /// ended since then (the connection can go before the terminal says so); an interrupted download waits for Retry; a
+    /// file is open in a local editor.
+    pub(super) fn files_need(
+        &self,
+        view: &Entity<TerminalView>,
+        left: std::time::Instant,
+        cx: &App,
+    ) -> bool {
+        let Some(ti) = self.tab_of_view(view) else {
+            return false;
+        };
+        !self.closing_work(&[ti], Some(view), cx).is_empty()
+            || self.file_conns_of(&[ti], Some(view), cx).iter().any(|c| {
+                let c = c.read(cx);
+                c.transfers.last_end.is_some_and(|at| at >= left)
+                    || !c.edits.items.is_empty()
+                    || c.keeps_downloads()
+            })
+    }
+
     /// Before a quit, a tab close or a pane close: when the connections it ends hold changed copies, the card asks
     /// and this returns `true` (the caller stops; the card goes on with `then`). After the card's own "keep" or
     /// "discard" the same request runs again and passes.

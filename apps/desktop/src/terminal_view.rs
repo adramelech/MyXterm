@@ -608,6 +608,10 @@ pub struct TerminalView {
     /// When you last typed in this pane (not input mirrored from another pane): a remote program's clipboard write
     /// (OSC 52) is applied only right after (TERM-020).
     typed_at: Option<std::time::Instant>,
+    /// When the user left the session: Ctrl+D, `exit` or `logout`. Any key or paste after that takes it back.
+    left_at: Option<std::time::Instant>,
+    /// The note on the strip says why the pane is still there ([`Self::stays_open`]).
+    stays: bool,
     palette: Palette,
     /// What `palette` was built from (TERM-126, #330): rebuilt only when one of these changes. `None` before the
     /// first frame.
@@ -1397,6 +1401,9 @@ struct LinkCard {
     action: LinkAction,
 }
 
+/// A session that ends this soon after Ctrl+D or `exit` was ended by the user.
+const ENDED_BY_USER: std::time::Duration = std::time::Duration::from_secs(3);
+
 impl EventEmitter<TerminalEvent> for TerminalView {}
 
 /// Whether a pane announces new output (issue #322).
@@ -1526,6 +1533,8 @@ impl TerminalView {
             tmux: None,
             focus: cx.focus_handle(),
             typed_at: None,
+            left_at: None,
+            stays: false,
             palette: crate::theme::terminal_palette(),
             palette_key: None,
             palette_plain: crate::theme::terminal_palette(),
@@ -2627,6 +2636,7 @@ impl TerminalView {
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
         self.relevel_command_note();
         self.exited = false;
+        self.left_at = None;
         self.suggest_reset();
         self.cwd = None;
         self.break_note = None;
@@ -3036,6 +3046,34 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// Tests: a line has just gone to the program.
+    #[cfg(test)]
+    pub(crate) fn typed_for_test(&mut self) {
+        self.typed_at = Some(std::time::Instant::now());
+        self.left_at = self.typed_at;
+    }
+
+    /// Tests: the last key is a while ago.
+    #[cfg(test)]
+    pub(crate) fn long_since_typed_for_test(&mut self) {
+        self.left_at = self.left_at.map(|at| at - ENDED_BY_USER);
+    }
+
+    /// Tests: the program ends like this.
+    #[cfg(test)]
+    pub(crate) fn end_for_test(
+        &mut self,
+        kind: myxterm_terminal::end::EndKind,
+        reason: &str,
+        cx: &mut Context<Self>,
+    ) {
+        self.end_for_test = Some(kind);
+        self.exited = true;
+        self.stays = false;
+        self.link.dropped(Some(reason.into()));
+        cx.emit(TerminalEvent::Exited);
+    }
+
     /// Tests: the connection drops as it does when the transport fails ("Connection lost"), without a real one.
     #[cfg(test)]
     pub(crate) fn drop_for_test(&mut self, cx: &mut Context<Self>) {
@@ -3403,9 +3441,10 @@ impl TerminalView {
     /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
     fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
         self.bar_guard.typed(std::time::Instant::now());
-        if self.tmux_holds() {
+        if self.tmux_holds() || crate::held_key::rests(cx) {
             return;
         }
+        self.left_at = None;
         if self.auto.holds_input() || self.unattended {
             // Issue #327 (Fable M1): around an automatic reconnect keys are dropped, never kept for the new shell.
             // Enter acknowledges a pane that came back by itself, after a second of quiet (Fable code review S9);
@@ -3470,12 +3509,22 @@ impl TerminalView {
         } else {
             None
         };
-        let command = finished.and_then(|f| {
-            let screen = self
-                .session
-                .line_before_cursor(crate::cmd_history::MAX_LINE)?;
-            crate::cmd_history::decide(&f, &screen)
-        });
+        let session = &self.session;
+        let screen = submitted
+            .then(|| session.line_before_cursor(crate::cmd_history::MAX_LINE))
+            .flatten();
+        if submitted {
+            // By the keys, because the echo can be late; by the screen, if the line came from the history.
+            let line = finished.as_ref().map(|f| f.text.as_str());
+            let shown = || screen.as_ref()?.text.split_whitespace().last();
+            let leaves = line.or_else(shown).is_some_and(crate::cmd_history::leaves);
+            self.left_at = self.typed_at.filter(|_| leaves);
+        } else if bytes == [4] {
+            self.left_at = self.typed_at;
+        }
+        let command = finished
+            .zip(screen)
+            .and_then(|(f, screen)| crate::cmd_history::decide(&f, &screen));
         #[cfg(test)]
         self.written.extend_from_slice(&bytes);
         self.inputs += 1;
@@ -3565,6 +3614,7 @@ impl TerminalView {
         }
         if got.contains(Notice::Exited) {
             self.exited = true;
+            self.stays = false;
             self.waiting = None;
             self.stop_slow(cx);
             self.stop_quiet_watch();
@@ -3810,6 +3860,53 @@ impl TerminalView {
         (x as u16, y.max(0.0) as u16, CellSide::at(x.fract()))
     }
 
+    /// When the user left this session, if it has just ended by that and in an orderly way: not a lost connection, a
+    /// program that was killed, or a sign-in that failed.
+    pub fn left_by_user(&self) -> Option<std::time::Instant> {
+        use myxterm_terminal::end::EndKind;
+        let at = self.left_at.filter(|at| at.elapsed() < ENDED_BY_USER)?;
+        // A full-screen program doesn't end the session it is in.
+        if self.session.alt_screen() {
+            return None;
+        }
+        let reason = self.link.reason().unwrap_or_default();
+        let killed = reason.contains("killed by "); // l10n: not-ui part of an end reason
+        // ssh reports a failure of its own with 255, mosh with anything but 0. A shell passes on the status of its last
+        // command.
+        let failed = match &self.identity {
+            Identity::Ssh(_) if !self.identity.is_stream() => reason.ends_with(" 255"),
+            Identity::Mosh { .. } => !reason.ends_with(" 0"),
+            _ => false,
+        };
+        let orderly = match self.end_kind() {
+            Some(EndKind::Exited) => !killed && !failed,
+            // Not a server that says why it hangs up: a shutdown, for example.
+            Some(EndKind::ClosedByPeer) => reason == myxterm_terminal::CLOSED_BY_REMOTE,
+            // Telnet doesn't classify its ends.
+            Some(EndKind::Unknown) => {
+                matches!(self.identity, Identity::Telnet { .. })
+                    && reason == myxterm_terminal::CLOSED_BY_REMOTE
+            }
+            Some(EndKind::Lost | EndKind::ByUser | EndKind::Failed) | None => false,
+        };
+        orderly.then_some(at)
+    }
+
+    /// The user is typing here: not in the find bar, on a card, in another tab or in another window.
+    pub fn has_keyboard(&self, window: &Window) -> bool {
+        self.focus.is_focused(window) && window.is_window_active()
+    }
+
+    /// The user ended the session, but the pane stays: says why. (With MyXterm's own SSH engine a copy ends with the session.)
+    pub fn stays_open(&mut self, cx: &mut Context<Self>) {
+        self.stays = true;
+        self.break_note = Some(StripNote::new(
+            myxterm_l10n::tr!("Still open: its files were being copied or edited"),
+            false,
+        ));
+        cx.notify();
+    }
+
     fn key_down(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let k = &ev.keystroke;
         self.bar_key_taken = false;
@@ -3817,6 +3914,8 @@ impl TerminalView {
             // Focus is in a child (the find bar): its keys must never reach the PTY.
             return;
         }
+        // Also one that types nothing, such as Shift+PgUp. [`Self::typed`] sets it again.
+        self.left_at = None;
         let held = crate::held_key::held(ev, cx);
         if self.held_key.drops(held, std::time::Instant::now()) {
             cx.stop_propagation();
@@ -5944,9 +6043,10 @@ impl TerminalView {
         if mouse {
             self.tmux_free();
         }
-        if self.tmux_holds() {
+        if self.tmux_holds() || crate::held_key::rests(cx) {
             return;
         }
+        self.left_at = None;
         // Nothing reaches the shell while a link card or the link list has the keyboard (R2 S3), and a paste
         // waiting on its card is never replaced or overtaken by another (issue #302 M4).
         if self.exited
@@ -6304,8 +6404,8 @@ impl TerminalView {
         let note = self
             .break_note
             .clone()
-            .or_else(|| self.key_replaced_note())
-            .filter(|_| !self.exited);
+            .filter(|_| !self.exited || self.stays)
+            .or_else(|| self.key_replaced_note().filter(|_| !self.exited));
         // What gives way, in the order of `strip_fit` (APP_REVIEW_R1 #5, BUG-087, APP-111 review M6), from the widths
         // of the strings shown, shaped: the plates, who and where and the note are never cut.
         let note_display = note.as_ref().map(StripNote::display);
@@ -8981,6 +9081,9 @@ impl EntityInputHandler for TerminalView {
         cx: &mut Context<Self>,
     ) {
         self.marked = None;
+        if crate::held_key::rests(cx) {
+            return;
+        }
         if self.exited {
             // Plain letters can reach an ended pane only as committed text: route them to the reconnect bar,
             // unless key_down already handled this keystroke.
@@ -9020,6 +9123,11 @@ impl EntityInputHandler for TerminalView {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Composing is typing, too.
+        if crate::held_key::rests(cx) {
+            return;
+        }
+        self.left_at = None;
         self.marked = (!new_text.is_empty()).then(|| new_text.to_string());
         self.session.follow_cursor();
         cx.notify();
@@ -14235,6 +14343,110 @@ mod ctrl_clip_tests {
             Some("kept"),
             "off: nothing copied"
         );
+    }
+
+    /// Telnet doesn't say how it ended, only why, and hangs up after a wrong password, too. System OpenSSH reports its own
+    /// failures with 255, Mosh with anything but 0.
+    #[gpui::test]
+    fn what_counts_as_an_end_by_the_user(cx: &mut TestAppContext) {
+        use myxterm_sessions::Engine;
+        use myxterm_terminal::CLOSED_BY_REMOTE as CLOSED;
+        use myxterm_terminal::end::EndKind::{self, *};
+        let telnet = || Identity::Telnet {
+            host: "127.0.0.1".into(),
+            port: 23,
+            via: None,
+        };
+        let ssh = |engine| {
+            let mut target = SshTarget {
+                host: "127.0.0.1".into(),
+                ..Default::default()
+            };
+            target.options.engine = Some(engine);
+            Identity::Ssh(target)
+        };
+        let mosh = || Identity::Mosh {
+            label: "ops@127.0.0.1".into(),
+            launch: Command::default(),
+        };
+        let mut ended = |id: Identity, output: &[u8], typed: &str, kind: EndKind, reason: &str| {
+            let (spec, _wire, _feed) = test_stream();
+            let (host, cx) = cx.add_window_view(|_, cx| {
+                Host(TerminalView::open_stream_seeded(spec, id, output, cx).expect("view"))
+            });
+            cx.run_until_parked();
+            let term = host.read_with(cx, |h, _| h.0.clone());
+            term.update(cx, |t, cx| {
+                for key in typed.bytes() {
+                    t.typed(vec![key], cx);
+                }
+                t.end_for_test(kind, reason, cx);
+                t.left_by_user().is_some()
+            })
+        };
+        const CTRL_D: &str = "\u{4}";
+        assert!(ended(telnet(), b"", CTRL_D, Unknown, CLOSED));
+        let reset = "Connection reset by peer";
+        assert!(!ended(telnet(), b"", CTRL_D, Unknown, reset));
+        // Only a word that leaves: not `su -` with a wrong password, not `reload` on a switch, no answer to a question.
+        // It counts by its keys, because the echo can be late, or by the screen, if it came from the history.
+        for (typed, left) in [
+            ("exit\r", true),
+            ("logout\r", true),
+            ("exit 3\r", true),
+            ("exit\rshow version\r", false),
+            // The end comes in the middle of the next line.
+            ("exit\rsh", false),
+            ("\u{4}y", false),
+            ("su -\rsecret\r", false),
+            ("reload\ry", false),
+            ("exits\r", false),
+            ("\r", false),
+        ] {
+            let is = ended(telnet(), b"", typed, Unknown, CLOSED);
+            assert_eq!(is, left, "{typed:?}");
+        }
+        assert!(ended(telnet(), b"sw> exit", "\x1b[A\r", Unknown, CLOSED));
+        let done = "exit code 0";
+        assert!(ended(ssh(Engine::Builtin), b"", "exit\r", Exited, done));
+        assert!(
+            !ended(ssh(Engine::Builtin), b"", "", Exited, done),
+            "a timeout"
+        );
+        let vim: &[u8] = b"\x1b[?1049h";
+        assert!(!ended(ssh(Engine::Builtin), vim, CTRL_D, Exited, done));
+        // Composing text with an input method is typing, too.
+        let composes = |cx: &mut TestAppContext| {
+            let (spec, _wire, _feed) = test_stream();
+            let (host, cx) = cx.add_window_view(|_, cx| {
+                Host(TerminalView::open_stream_seeded(spec, telnet(), b"", cx).expect("view"))
+            });
+            cx.run_until_parked();
+            let term = host.read_with(cx, |h, _| h.0.clone());
+            term.update_in(cx, |t, window, cx| {
+                t.typed(b"exit\r".to_vec(), cx);
+                gpui::EntityInputHandler::replace_and_mark_text_in_range(
+                    t, None, "k", None, window, cx,
+                );
+                t.end_for_test(Unknown, CLOSED, cx);
+                t.left_by_user().is_some()
+            })
+        };
+        let mut hangs_up = |why| ended(ssh(Engine::Builtin), b"", "exit\r", ClosedByPeer, why);
+        assert!(hangs_up(CLOSED));
+        assert!(!hangs_up("The system is going down for reboot NOW!"));
+        for (id, status, left) in [
+            // The App Store edition has the built-in engine only, whatever is saved.
+            (ssh(Engine::System), "exit code 255", crate::edition::STORE),
+            (ssh(Engine::System), "exit code 1", true),
+            (ssh(Engine::Builtin), "exit code 255", true),
+            (mosh(), "exit code 0", true),
+            (mosh(), "exit code 10", false),
+        ] {
+            let is = ended(id, b"", CTRL_D, Exited, status);
+            assert_eq!(is, left, "{status}");
+        }
+        assert!(!composes(cx));
     }
 
     /// UI_SPEC §5: in a PROD pane Ctrl+C is always ^C. The selection stays and a note names Ctrl+Shift+C; without a

@@ -314,6 +314,8 @@ fn continued_note(note: String, c: Option<Continued>) -> String {
 pub(crate) struct TransferModel {
     pub active: Vec<Transfer>,
     pub history: VecDeque<Finished>,
+    /// When the last one ended, in whatever way.
+    pub last_end: Option<std::time::Instant>,
     /// Questions about existing targets, oldest first.
     pub conflicts: Vec<ConflictCard>,
     /// "Apply to all in this batch" on the shown conflict card.
@@ -683,7 +685,7 @@ impl TransferModel {
                 None
             }
         };
-        self.history.push_front(Finished {
+        self.ended(Finished {
             id,
             name: t.name.clone(),
             upload: t.upload,
@@ -749,7 +751,7 @@ impl TransferModel {
 
     /// The rename that `r` was didn't end well. It stays on screen like a transfer.
     fn rename_ended(&mut self, r: SlowRename, why: String) {
-        self.history.push_front(Finished {
+        self.ended(Finished {
             // Transfers count up from one.
             id: u64::MAX - r.generation,
             name: r.name.clone(),
@@ -761,6 +763,12 @@ impl TransferModel {
             lost: false,
         });
         self.history.truncate(HISTORY_CAP);
+    }
+
+    /// Puts it on top of the history.
+    fn ended(&mut self, f: Finished) {
+        self.history.push_front(f);
+        self.last_end = Some(std::time::Instant::now());
     }
 
     /// The connection went away: everything still running failed, and nobody can answer the questions. `staged`: an
@@ -778,7 +786,7 @@ impl TransferModel {
             } else {
                 Outcome::Failed(why.to_string())
             };
-            self.history.push_front(Finished {
+            self.ended(Finished {
                 id: t.id,
                 name: t.name,
                 upload: t.upload,
@@ -1338,6 +1346,9 @@ impl FileConn {
                 let staged = self.staged();
                 self.transfers.connection_lost(&reason, staged);
                 self.edits_connection_lost(&reason);
+                if self.in_place.len() + self.ops.len() > 0 {
+                    self.transfers.last_end = Some(std::time::Instant::now());
+                }
                 self.in_place.clear();
                 self.upload_sources.clear();
                 self.renames_lost(&reason);
@@ -1869,11 +1880,41 @@ impl FileConn {
         }
     }
 
+    /// An interrupted download is in the list whose Retry goes on from what it had.
+    pub(crate) fn keeps_downloads(&self) -> bool {
+        self.transfers.history.iter().any(|f| match &f.again {
+            Some(Again::Download(remote, _, dir, _)) => self.kept.received(remote, dir).is_some(),
+            _ => false,
+        })
+    }
+
     pub(crate) fn clear_history(&mut self, cx: &mut Context<Self>) {
         self.transfers.history.clear();
         // Their Retry went with the list; one that is running keeps its own part.
         self.kept.clear();
         cx.notify();
+    }
+
+    /// Tests: a download that was interrupted, with `received` bytes that its Retry goes on with.
+    #[cfg(test)]
+    pub(crate) fn interrupted_for_test(&mut self, received: u64) {
+        let dir = std::env::temp_dir();
+        let m = &mut self.transfers;
+        m.started(
+            vec![(1, "image.iso".into(), received * 2)],
+            false,
+            Mode::Copy,
+            "/tmp".into(),
+        );
+        let again = Again::Download(
+            "/srv/image.iso".into(),
+            received * 2,
+            dir.clone(),
+            ExistingFolder::Merge,
+        );
+        m.remember(1, again);
+        m.connection_lost("the connection stalled", false);
+        self.kept.pretend("/srv/image.iso", &dir, received);
     }
 
     /// The app ends: parts of interrupted downloads don't stay in the user's folders.

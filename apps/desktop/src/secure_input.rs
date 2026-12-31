@@ -588,6 +588,9 @@ impl SecureInput {
     }
 
     fn paste_clipboard(&mut self, cx: &mut Context<Self>) {
+        if crate::held_key::rests(cx) {
+            return;
+        }
         let item = cx.read_from_clipboard();
         self.paste_item(item, cx);
     }
@@ -862,7 +865,7 @@ impl EntityInputHandler for SecureInput {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.focus.is_focused(window) {
+        if !self.focus.is_focused(window) || crate::held_key::rests(cx) {
             return;
         }
         // A commit ends any composition. A replacement anywhere but the end is never guessed at (review F1).

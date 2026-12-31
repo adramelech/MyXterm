@@ -6147,6 +6147,11 @@ src = "Unavailable"
 tgt = "Nicht verfügbar"
 draft = "machine"
 
+[msg.30f1d35ba7c6bd1e]
+src = "Still open: its files were being copied or edited"
+tgt = "Noch offen: Gerade wurden Dateien daraus kopiert oder bearbeitet"
+draft = "machine"
+
 [msg.311f1e7ddc0661d6]
 src_one = "{n} session was published."
 src_other = "{n} sessions were published."
@@ -10098,6 +10103,12 @@ draft = "machine"
 [msg.4f8bb768250d4e9b]
 src = "This restart also installs MyXterm {v}."
 tgt = "Dieser Neustart installiert außerdem MyXterm {v}."
+draft = "machine"
+
+[msg.4fa9433b1c143190]
+ctx = "setting search words"
+src = "ctrl+d, exit, logout, disconnect, ended, close, tab, shell, powershell"
+tgt = "ctrl+d, exit, logout, trennen, beendet, abmelden, schließen, tab, shell, powershell, disconnect, close"
 draft = "machine"
 
 [msg.4fd317e289c107b0]
@@ -18191,6 +18202,11 @@ src = "Requests from this agent on this host appear here."
 tgt = "Anfragen dieses Agenten auf diesem Host erscheinen hier."
 draft = "machine"
 
+[msg.9257f0a4dd6e31b4]
+src = "Close the tab when you end the session"
+tgt = "Tab schließen, wenn Sie die Sitzung beenden"
+draft = "machine"
+
 [msg.9266bd4a0a525114]
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
@@ -18791,6 +18807,11 @@ draft = "machine"
 [msg.96ce56d9520e7903]
 src = "a port or a program, or empty for all"
 tgt = "ein Port oder ein Programm, leer für alle"
+draft = "machine"
+
+[msg.96d17e34ddb183ca]
+src = "Ctrl+D, exit or logout in the last shell closes the tab (in a split, the pane). It stays open when the connection is lost, when the session ends without you, and if its files were being copied or edited. Off: the tab stays open with its output."
+tgt = "Ctrl+D, exit oder logout in der letzten Shell schließt den Tab (bei geteilter Ansicht den Bereich). Er bleibt offen, wenn die Verbindung abbricht, wenn die Sitzung ohne Ihr Zutun endet und wenn gerade Dateien daraus kopiert oder bearbeitet wurden. Aus: Der Tab bleibt mit seiner Ausgabe offen."
 draft = "machine"
 
 [msg.96d3be5a4c2682b6]

@@ -8,8 +8,12 @@
 //!   desktops, text fields (Space), Find (Enter goes on to the next hit), and only where the key went down: the Enter
 //!   that closed a sheet doesn't go on in the shell behind it.
 //! - A shortcut or a chord taken before the key listeners doesn't say that it repeats: [`Again`].
+//! - What is still typed for a session that has just closed its tab is not for what is in front now ([`rest`]).
 
-use gpui::{App, InteractiveElement as _, KeyDownEvent, WeakFocusHandle, Window};
+use gpui::{
+    App, InteractiveElement as _, KeyDownEvent, ParentElement as _, Styled as _, WeakFocusHandle,
+    Window,
+};
 use std::time::{Duration, Instant};
 
 /// X11 reports a held key as pairs of key-up and key-down with nothing between them; a person needs longer.
@@ -66,9 +70,14 @@ struct Keys {
     /// The key-down being handled is a repeat.
     repeat: bool,
     shortcut: Option<Again>,
+    /// A tab closed because the user left its session: when, or when something was typed last since.
+    rest: Option<Instant>,
 }
 
 impl gpui::Global for Keys {}
+
+/// Without a key for this long the user has seen that the tab is gone.
+const REST: Duration = Duration::from_millis(800);
 
 impl Keys {
     fn key_down(&mut self, ev: &KeyDownEvent, place: Option<WeakFocusHandle>, now: Instant) {
@@ -113,6 +122,83 @@ impl Keys {
             s.released();
         }
     }
+
+    /// Something is typed now; `held`: by a key that is still down.
+    fn rests(&mut self, held: bool, now: Instant) -> bool {
+        // A held key comes again later than that, the first time.
+        let within = if held { PAUSE } else { REST };
+        let typing = |t: Instant| now.saturating_duration_since(t) < within;
+        let rests = self.rest.is_some_and(typing);
+        if rests {
+            self.rest = Some(now);
+        }
+        rests
+    }
+}
+
+/// The tab the user was typing in has closed, and something else has the keyboard: the rest of the line must not run
+/// there, whatever it is. What is typed, composed or pasted gets nowhere until typing has paused, or a click. Only the
+/// app's shortcuts with Ctrl, Alt or Command work; they are typing, too. [`watch_keys`] and [`guard`] see to the keys;
+/// what comes past them asks [`rests`].
+pub(crate) fn rest(cx: &mut App) {
+    cx.default_global::<Keys>().rest = Some(Instant::now());
+}
+
+/// Text that comes now goes nowhere ([`rest`]).
+pub(crate) fn rests(cx: &mut App) -> bool {
+    cx.default_global::<Keys>().rests(false, Instant::now())
+}
+
+/// Whether typing hasn't paused yet ([`rest`]), without counting as typing.
+pub(crate) fn resting(cx: &App) -> bool {
+    let rest = cx.try_global::<Keys>().and_then(|k| k.rest);
+    rest.is_some_and(|t| t.elapsed() < REST)
+}
+
+/// Key bindings run before the listeners of [`guard`]: Tab, Backspace and the arrows on a page or in a field. Once, at
+/// start.
+pub(crate) fn watch_keys(cx: &mut App) {
+    cx.intercept_keystrokes(|ev, _, cx| {
+        let (k, m) = (&ev.keystroke, &ev.keystroke.modifiers);
+        if k.is_modifier_key() {
+            return;
+        }
+        let keys = cx.default_global::<Keys>();
+        let held = keys.down.as_ref().is_some_and(|d| d.key == k.key);
+        if keys.rests(held, Instant::now()) && !(m.control || m.alt || m.platform) {
+            cx.stop_propagation();
+        }
+    })
+    .detach();
+}
+
+/// Ends [`rest`] with a click anywhere in the window, also on what covers its root (a card).
+pub(crate) fn click_ends_rest() -> impl gpui::IntoElement {
+    gpui::canvas(
+        |_, _, _| {},
+        |_, _, window, _| {
+            window.on_mouse_event(|_: &gpui::MouseDownEvent, phase, _, cx| {
+                if phase.capture() {
+                    cx.default_global::<Keys>().rest = None;
+                }
+            })
+        },
+    )
+    .absolute()
+    .size_0()
+}
+
+/// Tests: nothing was typed for `ms` milliseconds.
+#[cfg(test)]
+pub(crate) fn quiet_for(ms: u64, cx: &mut App) {
+    let k = cx.default_global::<Keys>();
+    k.rest = k.rest.map(|t| t - Duration::from_millis(ms));
+}
+
+/// Tests: long enough.
+#[cfg(test)]
+pub(crate) fn rested(cx: &mut App) {
+    quiet_for(REST.as_millis() as u64, cx);
 }
 
 /// Whether `ev` is a repeat of a key that is still down, also where the platform doesn't say so (X11). For handlers
@@ -135,7 +221,7 @@ fn wants_repeats(key: &str, window: &Window) -> bool {
     ]) || key == "space" && within(&["TextInput", "SecureInput"])
 }
 
-/// Every window's root goes through this (see the module's text). Escape is not held back: it is the safe answer.
+/// Every window's root goes through this (see the module's text). The repeats of Escape are not held back: it is the safe answer.
 pub(crate) fn guard(root: gpui::Div) -> gpui::Div {
     root.capture_key_down(|ev, window, cx| {
         let unmarked = cx.compositor_name() == "X11";
@@ -143,7 +229,13 @@ pub(crate) fn guard(root: gpui::Div) -> gpui::Div {
         let k = cx.default_global::<Keys>();
         k.unmarked.get_or_insert(unmarked);
         let key = ev.keystroke.key.as_str();
-        k.key_down(ev, here.clone(), Instant::now());
+        let now = Instant::now();
+        k.key_down(ev, here.clone(), now);
+        if k.rests(k.repeat, now) {
+            cx.stop_propagation();
+            return;
+        }
+        k.rest = None;
         if !k.repeat || !matches!(key, "enter" | "space") {
             return;
         }
@@ -158,6 +250,7 @@ pub(crate) fn guard(root: gpui::Div) -> gpui::Div {
     })
     .on_modifiers_changed(|_, _, cx| cx.default_global::<Keys>().modifiers_changed())
     .capture_any_mouse_down(|_, _, cx| cx.default_global::<Keys>().released())
+    .child(click_ends_rest())
 }
 
 /// The first press of a chord that asks and whose second press answers, where nobody says whether a key-down is a
@@ -258,6 +351,21 @@ pub(crate) fn hold(key: &'static str, marked: bool, cx: &mut gpui::VisualTestCon
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn typing_on_prolongs_the_rest() {
+        let (mut k, t0) = (Keys::default(), Instant::now());
+        let at = |ms| t0 + Duration::from_millis(ms);
+        assert!(!k.rests(false, t0) && !k.rests(true, t0), "no tab closed");
+        k.rest = Some(t0);
+        for ms in [700, 1400, 2100] {
+            assert!(k.rests(false, at(ms)), "{ms}");
+        }
+        assert!(!k.rests(false, at(2900)), "a pause");
+        // A key that is still down comes again later than that, the first time; but not much later.
+        assert!(k.rests(true, at(3500)) && k.rests(false, at(4200)));
+        assert!(!k.rests(true, at(6300)), "long ago");
+    }
 
     #[test]
     fn a_repeat_is_known_with_and_without_the_platforms_word() {

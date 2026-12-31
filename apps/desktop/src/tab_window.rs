@@ -3210,4 +3210,365 @@ pub(super) mod ui_tests {
             assert!(!ws.read_with(cx, |ws, _| ws.pending_quit || ws.pending_pane.is_some()));
         }
     }
+
+    /// SESS-138, discussion #464: a tab whose session the user leaves.
+    mod leaving {
+        use super::*;
+        use myxterm_terminal::end::EndKind::{self, *};
+
+        /// A key goes down, or repeats; `marked`: the platform says that it does (not on X11).
+        fn key_down(key: &'static str, marked: bool, cx: &mut VisualTestContext) {
+            cx.simulate_event(gpui::KeyDownEvent {
+                keystroke: gpui::Keystroke::parse(key).expect("a key"),
+                is_held: marked,
+                prefer_character_input: false,
+            });
+            cx.run_until_parked();
+        }
+
+        fn key_up(key: &'static str, cx: &mut VisualTestContext) {
+            let keystroke = gpui::Keystroke::parse(key).expect("a key");
+            cx.simulate_event(gpui::KeyUpEvent { keystroke });
+            cx.run_until_parked();
+        }
+
+        fn press(key: &'static str, cx: &mut VisualTestContext) {
+            key_down(key, false, cx);
+            key_up(key, cx);
+        }
+
+        /// The tab of `v` comes to the front of the main window, and `v` has the keyboard.
+        fn type_in(ws: &Entity<Workspace>, v: &Entity<TerminalView>, cx: &mut VisualTestContext) {
+            in_main_window(ws, cx, |ws, window, cx| {
+                window.activate_window();
+                let has =
+                    |t: &Tab| matches!(t, Tab::Terminal(t) if t.panes.iter().any(|p| &p.view == v));
+                let ti = ws.tabs.iter().position(has).expect("an open tab");
+                if let Some(Tab::Terminal(t)) = ws.tabs.get_mut(ti) {
+                    t.focused = t.panes.iter().position(|p| &p.view == v).unwrap_or(0);
+                }
+                ws.activate(ti, window, cx);
+                let f = v.read(cx).focus_handle(cx);
+                window.focus(&f, cx);
+            });
+            cx.run_until_parked();
+        }
+
+        /// What the session behind `s` got so far, once its writer thread had time; from now on it counts anew.
+        fn got(s: &Scripted, cx: &mut VisualTestContext) -> String {
+            for _ in 0..15 {
+                cx.run_until_parked();
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            let got = std::mem::take(&mut *s.written.lock().expect("written"));
+            String::from_utf8_lossy(&got).into_owned()
+        }
+
+        /// The session of `v` ends as [`TerminalView::end_for_test`] says.
+        fn end(v: &Entity<TerminalView>, kind: EndKind, reason: &str, cx: &mut VisualTestContext) {
+            v.update(cx, |v, cx| v.end_for_test(kind, reason, cx));
+            cx.run_until_parked();
+        }
+
+        #[test]
+        fn a_tab_closes_when_its_session_is_left_if_the_user_wants_that() {
+            in_profile("workspace::tab_window::ui_tests::leaving::at_once");
+        }
+
+        #[gpui::test]
+        #[ignore = "runs in a throw-away profile, started by a_tab_closes_when_its_session_is_left_if_the_user_wants_that"]
+        fn at_once(cx: &mut TestAppContext) {
+            cx.executor().allow_parking();
+            let (ws, cx) = open(cx, 0);
+            let ctrl_d = |cx: &mut VisualTestContext| press("ctrl-d", cx);
+            let mut closes =
+                |on: bool, kind, reason: &str, leave: &dyn Fn(&mut VisualTestContext)| {
+                    let s = scripted_tab(&ws, cx);
+                    type_in(&ws, &s.view, cx);
+                    // The tab before this one closed long ago.
+                    ws.update(cx, |ws, cx| {
+                        ws.close_on_exit = on;
+                        crate::held_key::rested(cx);
+                    });
+                    leave(cx);
+                    let sent = got(&s, cx);
+                    let typed = sent.ends_with(['\r', '\u{4}']);
+                    assert_eq!(typed, !sent.is_empty(), "{sent:?}");
+                    end(&s.view, kind, reason, cx);
+                    (typed, !is_open(&ws, &s.view, cx))
+                };
+            let done = "exit code 130";
+            // (something was typed there, the tab closed)
+            let (stays, gone) = ((true, false), (true, true));
+            assert_eq!(
+                closes(false, Exited, done, &ctrl_d),
+                stays,
+                "off by default"
+            );
+            assert_eq!(closes(true, Exited, done, &ctrl_d), gone, "any status");
+            let exit = |cx: &mut VisualTestContext| {
+                cx.simulate_keystrokes("e x i t");
+                press("enter", cx);
+            };
+            assert_eq!(closes(true, Exited, done, &exit), gone, "exit");
+            let reads = |cx: &mut VisualTestContext| {
+                exit(cx);
+                press("shift-pageup", cx);
+            };
+            assert_eq!(closes(true, Exited, done, &reads), stays, "still reads");
+            let line = |cx: &mut VisualTestContext| {
+                cx.simulate_keystrokes("l s");
+                press("enter", cx);
+            };
+            assert_eq!(closes(true, Exited, done, &line), stays, "any other line");
+            let timeout = closes(true, Exited, done, &|_| {});
+            assert_eq!(timeout, (false, false), "the server's idle timeout");
+            for (kind, reason) in [
+                (Exited, "killed by signal 9"),
+                (Exited, "the remote shell was killed by HUP"),
+                (Lost, "connection lost"),
+                (Failed, "failed"),
+                (ByUser, "disconnected"),
+            ] {
+                assert_eq!(closes(true, kind, reason, &ctrl_d), stays, "{reason}");
+            }
+            // The switch is written, and a new start has it on.
+            ws.update(cx, |ws, _| ws.save_settings());
+            assert!(crate::app_settings::load().0.close_tab_on_exit);
+            let next = in_main_window(&ws, cx, |_, window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            });
+            assert!(next.read_with(cx, |ws, _| ws.close_on_exit));
+            drop(next);
+            // Only that pane of a split.
+            let (_, a, b) = split_tab(&ws, cx);
+            type_in(&ws, &a, cx);
+            a.update(cx, |v, _| v.typed_for_test());
+            end(&a, Exited, done, cx);
+            assert!(!is_open(&ws, &a, cx) && is_open(&ws, &b, cx));
+        }
+
+        #[test]
+        fn a_tab_that_is_still_needed_stays_open() {
+            in_profile("workspace::tab_window::ui_tests::leaving::but_needed");
+        }
+
+        /// Its files are copied or edited, an interrupted download waits for Retry, it isn't in front, its window isn't, or the
+        /// last key is long ago: nothing closes by itself.
+        #[gpui::test]
+        #[ignore = "runs in a throw-away profile, started by a_tab_that_is_still_needed_stays_open"]
+        fn but_needed(cx: &mut TestAppContext) {
+            let (ws, cx) = open(cx, 0);
+            ws.update(cx, |ws, _| ws.close_on_exit = true);
+            for why in [
+                "upload",
+                "edited",
+                "interrupted",
+                "cut",
+                "waits",
+                "another tab",
+                "another window",
+                "long ago",
+                "nothing",
+            ] {
+                let (_, v) = quiet_tab(&ws, cx);
+                let files = matches!(why, "upload" | "edited" | "interrupted" | "cut" | "waits");
+                let conn = files.then(|| files_at_work(&ws, &v, cx));
+                let other = quiet_tab(&ws, cx).1;
+                type_in(&ws, if why == "another tab" { &other } else { &v }, cx);
+                if why == "another window" {
+                    cx.deactivate_window();
+                    cx.run_until_parked();
+                }
+                v.update(cx, |v, _| v.typed_for_test());
+                // The built-in engine's link goes before the terminal says that it ended.
+                let gone = myxterm_files::Event::Unavailable {
+                    reason: "the SSH connection ended".into(),
+                };
+                if let Some(conn) = &conn {
+                    conn.update(cx, |c, cx| match why {
+                        "edited" => {
+                            c.transfers = Default::default();
+                            let origin = crate::edit_copy::Origin {
+                                host: c.label.clone(),
+                                server_name: None,
+                            };
+                            c.edits
+                                .start("/etc/a.conf", "a.conf", origin)
+                                .expect("copy");
+                        }
+                        "interrupted" => {
+                            c.transfers.active.clear();
+                            c.interrupted_for_test(40 << 30);
+                            c.transfers.last_end = None;
+                        }
+                        "cut" => c.event_for_test(gone, cx),
+                        "waits" => {
+                            c.transfers.active.clear();
+                            c.in_place.push(crate::file_conn::InPlaceAsk {
+                                id: 1,
+                                name: "a.cfg".into(),
+                                target: "/cfg/a.cfg".into(),
+                                reason: "SCP writes straight onto the file name".into(),
+                                local: "a.cfg".into(),
+                                remote_dir: "/cfg".into(),
+                            });
+                            c.event_for_test(gone, cx);
+                        }
+                        _ => {}
+                    });
+                }
+                if why == "long ago" {
+                    v.update(cx, |v, _| v.long_since_typed_for_test());
+                }
+                end(&v, Exited, "exit code 0", cx);
+                assert_eq!(is_open(&ws, &v, cx), why != "nothing", "{why}");
+                let asks = ws.read_with(cx, |ws, _| {
+                    ws.pending_close.is_some() || ws.edits_guard.is_some()
+                });
+                assert!(!asks, "{why}: nor does it ask");
+                let note = v.read_with(cx, |v, _| v.strip_note_for_test());
+                assert_eq!(note.is_some(), files, "{why}: {note:?}");
+            }
+        }
+
+        #[test]
+        fn what_is_typed_on_goes_nowhere() {
+            in_profile("workspace::tab_window::ui_tests::leaving::typed_on");
+        }
+
+        /// `exit` closed a tab, and the user, who thought they were in a shell within the shell, types on: no key, committed
+        /// text or paste is for the terminal in front now, until typing has paused, or a click.
+        #[gpui::test]
+        #[ignore = "runs in a throw-away profile, started by what_is_typed_on_goes_nowhere"]
+        fn typed_on(cx: &mut TestAppContext) {
+            cx.executor().allow_parking();
+            // As the program: key bindings run before the key listeners.
+            cx.update(|cx| {
+                crate::bindings(cx);
+                crate::text_input::bind_keys(cx);
+                crate::held_key::watch_keys(cx);
+            });
+            let (ws, cx) = open(cx, 1);
+            ws.update(cx, |ws, _| ws.close_on_exit = true);
+            let next = scripted_tab(&ws, cx);
+            let leave = |cx: &mut VisualTestContext| {
+                let left = scripted_tab(&ws, cx);
+                type_in(&ws, &left.view, cx);
+                key_down("ctrl-d", false, cx);
+                end(&left.view, Exited, "exit code 0", cx);
+                assert!(!is_open(&ws, &left.view, cx), "closed at once");
+                ws.read_with(cx, |ws, _| match &ws.tabs[ws.active_of(MAIN_STRIP)] {
+                    Tab::Terminal(t) => assert_eq!(t.pane().view, next.view, "in front now"),
+                    _ => panic!("a terminal"),
+                });
+            };
+            let rested =
+                |cx: &mut VisualTestContext| cx.update(|_, cx| crate::held_key::rested(cx));
+            leave(cx);
+            // The key that left is still down, and comes again.
+            key_down("ctrl-d", true, cx);
+            key_up("ctrl-d", cx);
+            press("ctrl-d", cx);
+            press("enter", cx);
+            cx.simulate_keystrokes("r m space x escape ctrl-c up tab");
+            // From an input method, without a key.
+            let commit = |cx: &mut VisualTestContext| {
+                next.view.update_in(cx, |v, window, cx| {
+                    gpui::EntityInputHandler::replace_text_in_range(v, None, "y", window, cx)
+                });
+            };
+            commit(cx);
+            // Composing is typing, too: the commit after it is still held.
+            let quiet =
+                |cx: &mut VisualTestContext| cx.update(|_, cx| crate::held_key::quiet_for(500, cx));
+            let compose = |cx: &mut VisualTestContext| {
+                next.view.update_in(cx, |v, window, cx| {
+                    use gpui::EntityInputHandler as _;
+                    v.replace_and_mark_text_in_range(None, "k", None, window, cx);
+                    v.marked_text_range(window, cx).is_some()
+                })
+            };
+            quiet(cx);
+            assert!(!compose(cx));
+            quiet(cx);
+            commit(cx);
+            cx.write_to_clipboard(gpui::ClipboardItem::new_string("z".into()));
+            let paste = |cx: &mut VisualTestContext| {
+                cx.dispatch_action(crate::Paste);
+                cx.run_until_parked();
+            };
+            paste(cx);
+            press("enter", cx);
+            assert_eq!(got(&next, cx), "");
+            // Typing has paused.
+            rested(cx);
+            cx.simulate_keystrokes("l s");
+            commit(cx);
+            paste(cx);
+            press("ctrl-d", cx);
+            assert_eq!(got(&next, cx), "lsyz\u{4}");
+            // A click says where the next key goes.
+            leave(cx);
+            cx.simulate_keystrokes("a");
+            let at = next.view.read_with(cx, |v, _| v.bounds_for_test());
+            cx.simulate_click(at.expect("drawn").center(), gpui::Modifiers::none());
+            cx.simulate_keystrokes("b");
+            assert_eq!(got(&next, cx), "b");
+            // Neither does Enter connect the host that is highlighted on the Hosts page.
+            let id = ws.read_with(cx, |ws, _| ws.saved_entries()[0].id.clone());
+            let hosts = |cx: &mut VisualTestContext| {
+                in_main_window(&ws, cx, |ws, window, cx| {
+                    ws.activate(0, window, cx);
+                    ws.set_cursor(Some(crate::session_tree::Key::Session(id.clone())));
+                });
+                cx.run_until_parked();
+            };
+            hosts(cx);
+            let tabs = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.tabs.len());
+            let before = tabs(cx);
+            cx.update(|_, cx| crate::held_key::rest(cx));
+            press("enter", cx);
+            // These have bindings, on a page or in its fields, and are typing all the same.
+            let filter = ws.read_with(cx, |ws, _| ws.home_filter.clone());
+            let field = filter.read_with(cx, |f, cx| f.focus_handle(cx));
+            filter.update(cx, |f, cx| f.set_text("ab", cx));
+            cx.update(|window, cx| window.focus(&field, cx));
+            cx.run_until_parked();
+            // So is what an input method composes and commits.
+            for _ in 0..2 {
+                quiet(cx);
+                filter.update_in(cx, |f, window, cx| {
+                    use gpui::EntityInputHandler as _;
+                    f.replace_and_mark_text_in_range(None, "k", None, window, cx);
+                    f.replace_text_in_range(None, "k", window, cx);
+                });
+            }
+            for key in ["backspace", "left", "tab", "ctrl-v", "enter"] {
+                quiet(cx);
+                press(key, cx);
+                assert!(cx.update(|_, cx| crate::held_key::resting(cx)), "{key}");
+                assert!(cx.update(|window, _| field.is_focused(window)), "{key}");
+                assert_eq!(filter.read_with(cx, |f, _| f.text()), "ab", "{key}");
+            }
+            assert_eq!(tabs(cx), before, "nothing was opened");
+            filter.update(cx, |f, cx| f.set_text("", cx));
+            // A click on what covers the window counts as well.
+            in_main_window(&ws, cx, |ws, window, cx| {
+                ws.request_quit(window, cx);
+            });
+            cx.run_until_parked();
+            assert!(cx.update(|_, cx| crate::held_key::resting(cx)));
+            let size = cx.update(|window, _| window.viewport_size());
+            let none = gpui::Modifiers::none();
+            cx.simulate_click(gpui::point(size.width / 2.0, size.height / 2.0), none);
+            assert!(!cx.update(|_, cx| crate::held_key::resting(cx)));
+            press("escape", cx);
+            hosts(cx);
+            cx.update(|_, cx| crate::held_key::rest(cx));
+            rested(cx);
+            press("enter", cx);
+            assert_eq!(tabs(cx), before + 1, "a while later it does");
+        }
+    }
 }

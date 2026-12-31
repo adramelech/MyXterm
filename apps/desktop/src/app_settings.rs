@@ -470,6 +470,9 @@ pub struct Settings {
     /// still ask (UI_SPEC §5).
     #[serde(default = "yes")]
     pub confirm_close_live: bool,
+    /// "Close the tab when you end the session" (SESS-138, discussion #464). Off by default.
+    #[serde(default)]
+    pub close_tab_on_exit: bool,
     /// "Click a connected session to go to its tab" (issue #466). On by default. A single click in the Sessions sidebar
     /// never connects; off: it only selects.
     #[serde(default = "yes")]
@@ -932,6 +935,7 @@ impl Default for Settings {
             alt_digits_switch_tabs: true,
             shift_arrows: false,
             confirm_close_live: true,
+            close_tab_on_exit: false,
             click_goes_to_tab: true,
             ctrl_c_copies: false,
             ctrl_v_pastes: false,
@@ -1461,6 +1465,17 @@ mod tests {
         let back: Settings = toml::from_str(&toml::to_string(&s).expect("ser")).expect("de");
         assert_eq!(back.option_as_meta, OptionAsMeta::Off);
         assert!(!back.alt_digits_switch_tabs);
+    }
+
+    /// Discussion #464: a tab closes with its session only if the user wants that; an older file keeps it open.
+    #[test]
+    fn a_tab_stays_when_its_session_ends_by_default_and_round_trips() {
+        assert!(!Settings::default().close_tab_on_exit);
+        let s: Settings = toml::from_str("theme = \"dark\"").expect("old file");
+        assert!(!s.close_tab_on_exit);
+        let s: Settings = toml::from_str("close_tab_on_exit = true").expect("on");
+        let back: Settings = toml::from_str(&toml::to_string(&s).expect("ser")).expect("de");
+        assert!(back.close_tab_on_exit);
     }
 
     /// Issue #227: closing a live session asks unless turned off; an older file keeps asking.

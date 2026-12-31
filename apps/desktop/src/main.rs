@@ -783,6 +783,7 @@ fn main() {
             keybinds::set_notice(keybinds::load());
             keybinds::bind(cx);
             reveal::watch_keys(cx);
+            held_key::watch_keys(cx);
             menus(cx);
             // The app menu's, on macOS only; without a window in front, too.
             cx.on_action(|_: &HideApp, cx| cx.hide());

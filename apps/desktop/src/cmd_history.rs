@@ -137,6 +137,12 @@ impl LineBuffer {
     }
 }
 
+/// Whether `line` leaves a shell or a device, whatever status it passes on (`exit 3`).
+pub fn leaves(line: &str) -> bool {
+    let word = line.split_whitespace().next().unwrap_or_default();
+    word == "exit" || word == "logout"
+}
+
 /// The record decision for a finished line against the text before the cursor at Enter. `Some(command)` to record.
 pub fn decide(f: &Finished, screen: &LineBeforeCursor) -> Option<String> {
     let text = f.text.as_str();

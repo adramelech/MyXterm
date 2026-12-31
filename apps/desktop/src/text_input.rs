@@ -1299,7 +1299,7 @@ impl TextInput {
     }
 
     fn lets_in(&self, cx: &mut Context<Self>) -> bool {
-        let ok = self.gate.as_ref().is_none_or(|g| g(cx));
+        let ok = !crate::held_key::rests(cx) && self.gate.as_ref().is_none_or(|g| g(cx));
         if !ok {
             cx.notify();
         }

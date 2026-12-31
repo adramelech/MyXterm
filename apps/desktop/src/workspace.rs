@@ -1295,6 +1295,8 @@ pub struct Workspace {
     /// "Confirm closing live sessions" (issue #227), on by default. Off: non-PROD live sessions close without the
     /// close sheet (see [`Self::close_asks`]).
     confirm_close: bool,
+    /// "Close the tab when you end the session" (SESS-138).
+    close_on_exit: bool,
     /// A single click on an open session in the sidebar goes to its tab (issue #466).
     click_goes_to_tab: bool,
     /// "Ctrl+C copies the selection" and "Ctrl+V pastes" (TERM-127), app-wide, both off by default.
@@ -1952,6 +1954,7 @@ impl Workspace {
                 settings.alt_digits_switch_tabs
             },
             confirm_close: settings.confirm_close_live,
+            close_on_exit: settings.close_tab_on_exit,
             click_goes_to_tab: settings.click_goes_to_tab,
             ctrl_c_copies: {
                 crate::terminal_view::set_ctrl_c_copies(settings.ctrl_c_copies);
@@ -3622,7 +3625,22 @@ impl Workspace {
                     }
                     ws.refresh_members_of(view, cx);
                     ws.queue_event(window, cx);
-                    cx.notify()
+                    cx.notify();
+                    // Only the pane the user is in: an end in the background moves neither tabs nor the keyboard.
+                    if matches!(ev, TerminalEvent::Exited)
+                        && ws.close_on_exit
+                        && view.read(cx).has_keyboard(window)
+                        // A tab of tmux stays in front on purpose when its window ends (`tmux_gone`).
+                        && view.read(cx).tmux().is_none()
+                        && let Some(left) = view.read(cx).left_by_user()
+                    {
+                        if ws.files_need(view, left, cx) {
+                            view.clone().update(cx, |v, cx| v.stays_open(cx));
+                        } else {
+                            crate::held_key::rest(cx);
+                            ws.request_close_pane(view.clone(), window, cx);
+                        }
+                    }
                 }
                 // The pane's Files panel subscribes to this itself (ensure_files), but a tmux tab's goes from pane to
                 // pane.
@@ -5389,7 +5407,7 @@ impl Workspace {
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
             Some(Tab::Agent(v)) => window.focus(&v.focus_handle(cx), cx),
-            Some(Tab::Web(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Web(v)) => window.focus(&v.read(cx).next_focus(cx), cx),
             Some(Tab::Cold(t)) => t.take_keyboard(window, cx),
             Some(Tab::Workspaces) => window.focus(&self.wsp.page_focus, cx),
             _ => window.focus(&self.root_focus(window), cx),
@@ -5555,7 +5573,7 @@ impl Workspace {
             Tab::Web(v) => {
                 // The page shown is the most recent (W14).
                 self.web_live.touch(v.entity_id().as_u64());
-                window.focus(&v.focus_handle(cx), cx)
+                window.focus(&v.read(cx).next_focus(cx), cx)
             }
             Tab::Updates => window.focus(&self.focus, cx),
             Tab::Workspaces => window.focus(&self.wsp.page_focus, cx),
@@ -11695,6 +11713,7 @@ impl Workspace {
             alt_digits_switch_tabs: self.alt_digit_tabs,
             shift_arrows: self.shift_arrows,
             confirm_close_live: self.confirm_close,
+            close_tab_on_exit: self.close_on_exit,
             click_goes_to_tab: self.click_goes_to_tab,
             ctrl_c_copies: self.ctrl_c_copies,
             ctrl_v_pastes: self.ctrl_v_pastes,
