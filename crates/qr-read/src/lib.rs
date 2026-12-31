@@ -1,12 +1,14 @@
 //! Reads the setup link of a one-time code from a picture (OTP-002): a file or the clipboard, never a camera. The
 //! picture comes from anywhere, so it is decoded with limits and a decoder that panics costs only this attempt. What it
-//! says is a secret: the grey copy and the texts are wiped, and no error repeats any of it.
+//! says is a secret: the decoded picture, its small and grey copies and the texts are wiped, and no error repeats any of
+//! it. Not wiped, because the libraries keep them to themselves: what a decoder holds while it works, and the black and
+//! white copy of the QR reader.
 
 #![forbid(unsafe_code)]
 
 use image::{DynamicImage, ImageDecoder, ImageReader, Limits};
 use std::io::Cursor;
-use zeroize::Zeroizing;
+use zeroize::{Zeroize as _, Zeroizing};
 
 /// The largest picture file read.
 pub const MAX_FILE: u64 = 32 * 1024 * 1024;
@@ -36,6 +38,32 @@ pub fn setup_link(picture: &[u8]) -> Result<Zeroizing<String>, Why> {
         return Err(Why::TooLarge);
     }
     std::panic::catch_unwind(|| read(picture)).unwrap_or(Err(Why::NotAPicture))
+}
+
+/// A decoded picture that is wiped when it goes, whichever way out is taken.
+struct Wiped(DynamicImage);
+
+impl Drop for Wiped {
+    fn drop(&mut self) {
+        wipe(&mut self.0);
+    }
+}
+
+fn wipe(img: &mut DynamicImage) {
+    match img {
+        DynamicImage::ImageLuma8(b) => b.as_mut().zeroize(),
+        DynamicImage::ImageLumaA8(b) => b.as_mut().zeroize(),
+        DynamicImage::ImageRgb8(b) => b.as_mut().zeroize(),
+        DynamicImage::ImageRgba8(b) => b.as_mut().zeroize(),
+        DynamicImage::ImageLuma16(b) => b.as_mut().zeroize(),
+        DynamicImage::ImageLumaA16(b) => b.as_mut().zeroize(),
+        DynamicImage::ImageRgb16(b) => b.as_mut().zeroize(),
+        DynamicImage::ImageRgba16(b) => b.as_mut().zeroize(),
+        DynamicImage::ImageRgb32F(b) => b.as_mut().zeroize(),
+        DynamicImage::ImageRgba32F(b) => b.as_mut().zeroize(),
+        // A kind of a later version of the library: the test below names it.
+        _ => {}
+    }
 }
 
 struct Grey {
@@ -104,11 +132,11 @@ fn read(picture: &[u8]) -> Result<Zeroizing<String>, Why> {
     if u64::from(w) * u64::from(h) * 4 > MAX_ALLOC || decoder.total_bytes() > MAX_ALLOC {
         return Err(Why::TooLarge);
     }
-    let whole = DynamicImage::from_decoder(decoder).map_err(refused)?;
-    let small = (w.max(h) > SMALL).then(|| whole.thumbnail(SMALL, SMALL));
+    let whole = Wiped(DynamicImage::from_decoder(decoder).map_err(refused)?);
+    let small = (w.max(h) > SMALL).then(|| Wiped(whole.0.thumbnail(SMALL, SMALL)));
     let mut other = false;
     for img in [Some(&whole), small.as_ref()].into_iter().flatten() {
-        let grey = Grey::of(img);
+        let grey = Grey::of(&img.0);
         for inverted in [false, true] {
             let mut links = Vec::new();
             for text in grey.texts(inverted) {
@@ -214,6 +242,29 @@ mod tests {
         ] {
             let got = setup_link(&file(img, ImageFormat::Png));
             assert_eq!(got.as_ref().map(|t| t.as_str()), Ok(LINK), "{name}");
+        }
+    }
+
+    #[test]
+    fn the_decoded_picture_is_wiped() {
+        use image::ColorType as C;
+        for color in [
+            C::L8,
+            C::La8,
+            C::Rgb8,
+            C::Rgba8,
+            C::L16,
+            C::La16,
+            C::Rgb16,
+            C::Rgba16,
+            C::Rgb32F,
+            C::Rgba32F,
+        ] {
+            let mut img = DynamicImage::new(3, 2, color);
+            image::imageops::invert(&mut img);
+            assert!(img.as_bytes().iter().any(|b| *b != 0), "{color:?}");
+            wipe(&mut img);
+            assert!(img.as_bytes().iter().all(|b| *b == 0), "{color:?}");
         }
     }
 

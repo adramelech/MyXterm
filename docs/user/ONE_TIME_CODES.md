@@ -15,7 +15,11 @@ Think first: with this, the password and the second factor are on the same compu
 3. **Save setup key**.
 
 The picture is read on this computer and not kept. MyXterm never uses the camera. If a picture shows several QR codes, cut
-out the one you mean: MyXterm doesn't guess. Delete the screenshot yourself afterwards; whoever has it can make your codes.
+out the one you mean: MyXterm doesn't guess.
+
+Whoever has the picture can make your codes. Delete the screenshot afterwards. After a picture from the clipboard MyXterm
+offers **Empty the clipboard**; it does so only if the picture is still in it. Windows, some Linux desktops and clipboard
+programs keep a history of the clipboard: delete the picture there, too.
 
 The key is stored in your system's keychain and can't be shown again. To move it to another computer, set it up there.
 

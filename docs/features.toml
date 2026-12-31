@@ -4138,7 +4138,7 @@ status = "in_progress"
 test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Extends OTP-001. The picture is read on this computer and not kept. 2026-12-31: crates/qr-read (rqrr, size limits, one code only), counters in crates/vault/src/otp.rs (the new count is stored before the code is given out), two buttons in apps/desktop/src/session_editor/code.rs. A counter needs the otpauth link or its QR code. Known limit: two MyXterm processes could use the same count at the same moment. Not verified by hand: screenshots from the clipboard on each system, a server that counts."
+notes = "Extends OTP-001. The picture is read on this computer and not kept. 2026-12-31: crates/qr-read (rqrr, size limits, one code only), counters in crates/vault/src/otp.rs (the new count is stored before the code is given out), two buttons in apps/desktop/src/session_editor/code.rs. A counter needs the otpauth link or its QR code. The decoded picture is wiped (not what the decoder and the QR reader keep inside); a button empties the clipboard after a picture from it. Known limit: two MyXterm processes could use the same count at the same moment. Not verified by hand: screenshots from the clipboard on each system, a server that counts."
 acceptance = '''
 1. A picture with a QR code sets up the code of a host. [all]
 2. Counter-based codes (HOTP, RFC 4226) work like the time-based ones. [all]

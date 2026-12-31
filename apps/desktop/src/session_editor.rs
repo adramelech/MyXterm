@@ -418,6 +418,7 @@ enum Button {
     CodeClipboard,
     CodeSave,
     CodeCancel,
+    CodeEmpty,
     TlsForget,
     EngineHint,
     PickKey,
@@ -741,7 +742,7 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
         if s.engine_hint {
             o.push(B::EngineHint.into());
         }
-        let (set_up, remove, fields) = s.code;
+        let (set_up, remove, fields, empty) = s.code;
         if set_up {
             o.push(B::CodeSet.into());
         }
@@ -756,6 +757,9 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                 B::CodeSave.into(),
                 B::CodeCancel.into(),
             ]);
+        }
+        if empty {
+            o.push(B::CodeEmpty.into());
         }
     }
     o.extend([Stop::from(F::Name), G::Env.into()]);
@@ -8408,7 +8412,7 @@ mod tests {
             pw_listed: false,
             pw_fields: false,
             engine_hint: false,
-            code: (false, false, false),
+            code: (false, false, false, false),
             x11: false,
             agent: false,
             own_x: OwnXShape::NotOffered,
@@ -8887,7 +8891,7 @@ mod tests {
                             pw_listed: bit(2),
                             pw_fields: bit(3),
                             engine_hint: bit(4),
-                            code: (bit(3), bit(4), bit(5)),
+                            code: (bit(3), bit(4), bit(5), bit(6)),
                             x11: bit(5),
                             agent: bit(6),
                             own_x: [
@@ -9100,6 +9104,7 @@ mod tests {
                 B::CodeClipboard,
                 B::CodeSave,
                 B::CodeCancel,
+                B::CodeEmpty,
                 B::TlsForget,
                 B::EngineHint,
                 B::PickKey,
