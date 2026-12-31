@@ -47,6 +47,8 @@ pub struct Look {
 /// arranged here loses nothing there.
 const ORDER: &str = "order";
 const HEADING: &str = "heading";
+/// Which note of `runbooks.toml` is this folder's (AUTO-106). It goes with the folder when that is renamed or moved.
+const RUNBOOK: &str = "runbook";
 /// Longest folder heading, in characters (so always within [`MAX_VALUE`]).
 pub const MAX_HEADING: usize = 64;
 
@@ -158,6 +160,18 @@ impl Look {
         self.set(HEADING, text.map(Kept::Text));
     }
 
+    /// The id of the folder's runbook (AUTO-106).
+    pub fn runbook(&self) -> Option<&str> {
+        match self.other.get(RUNBOOK) {
+            Some(Kept::Text(t)) if short_word(t) => Some(t),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn set_runbook(&mut self, id: Option<String>) {
+        self.set(RUNBOOK, id.map(Kept::Text));
+    }
+
     fn set(&mut self, key: &str, value: Option<Kept>) {
         match value {
             Some(v) => {
@@ -238,7 +252,7 @@ struct LookFile {
 fn unknown(other: &BTreeMap<String, Kept>) -> usize {
     other
         .keys()
-        .filter(|k| ![ORDER, HEADING].contains(&k.as_str()))
+        .filter(|k| ![ORDER, HEADING, RUNBOOK].contains(&k.as_str()))
         .count()
 }
 

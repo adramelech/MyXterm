@@ -4608,6 +4608,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-runbooks"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "myxterm-paths",
+ "serde",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
+]
+
+[[package]]
 name = "myxterm-runon"
 version = "0.1.0"
 dependencies = [

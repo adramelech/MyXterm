@@ -1901,6 +1901,11 @@ pub enum Op {
         path: Vec<String>,
         heading: Option<String>,
     },
+    /// Says which note is a folder's runbook (AUTO-106), by its id. It goes with the folder when that moves.
+    SetFolderRunbook {
+        path: Vec<String>,
+        id: Option<String>,
+    },
     /// Sets (`Some`, a [`icon::SessionIcon`] id) or clears (`None`) the icon of these sessions (issue #343). Only the
     /// icon changes; other look keys stay.
     SetIcon {
@@ -2796,6 +2801,12 @@ impl Store {
                     Some(Err(why)) => return Err(Error::Invalid(why)),
                 };
                 self.edit_look(&path, |l| l.set_heading(heading))
+            }
+            Op::SetFolderRunbook { path, id } => {
+                if path.is_empty() || !self.folder_exists(&path) {
+                    return invalid("That folder no longer exists.");
+                }
+                self.edit_look(&path, |l| l.set_runbook(id))
             }
             Op::Batch(ops) => {
                 let mut changed = false;
@@ -3741,6 +3752,36 @@ folder = "2026/december"
 
     /// Issue #448: folders keep a hand-made order and a heading, in the file and through moves; an older build keeps
     /// the keys it doesn't know.
+    /// AUTO-106: the note's id goes with a folder that is renamed or moved, and undo knows it.
+    #[test]
+    fn a_folder_keeps_its_runbook() {
+        let dir = tempfile::tempdir().expect("folder");
+        let mut s = Store::load(dir.path().join("sessions.toml")).expect("load");
+        let path = |p: &[&str]| p.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        let id = |s: &Store, p: &[&str]| {
+            (s.folder_looks().iter())
+                .find(|(q, _)| *q == path(p))
+                .and_then(|(_, l)| l.runbook().map(str::to_owned))
+        };
+        s.apply(Op::CreateFolder(path(&["a"]))).expect("folder");
+        s.apply(Op::CreateFolder(path(&["b"]))).expect("folder");
+        let set = |p: &[&str]| Op::SetFolderRunbook {
+            path: path(p),
+            id: Some("f-1".into()),
+        };
+        let undo = s.apply(set(&["a"])).expect("set").expect("changed");
+        assert!(s.apply(set(&["nowhere"])).is_err());
+        s.apply(Op::RenameFolder {
+            path: path(&["a"]),
+            name: "c".into(),
+        })
+        .expect("rename");
+        assert_eq!(id(&s, &["c"]).as_deref(), Some("f-1"));
+        let s = Store::load(dir.path().join("sessions.toml")).expect("load");
+        assert_eq!(id(&s, &["c"]).as_deref(), Some("f-1"));
+        drop(undo);
+    }
+
     #[test]
     fn folders_are_arranged_and_have_headings() {
         let file = tmp("folder-order");

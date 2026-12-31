@@ -29,12 +29,13 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 /// The files of the profile a backup holds.
-pub const FILES: [&str; 7] = [
+pub const FILES: [&str; 8] = [
     "sessions.toml",
     "tunnels.toml",
     "settings.toml",
     "workspaces.toml",
     "snippets.toml",
+    "runbooks.toml",
     "keys.toml",
     "environments.toml",
 ];
