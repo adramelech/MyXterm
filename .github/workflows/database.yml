@@ -75,23 +75,25 @@ jobs:
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends pgbouncer postgresql-client
           sudo systemctl stop pgbouncer || true
-          cd "$RUNNER_TEMP/db"
-          echo '"app" "app-password"' > users.txt
+          db="$RUNNER_TEMP/db"
+          echo '"app" "app-password"' > "$db/users.txt"
           printf '%s\n' '[databases]' 'postgres = host=127.0.0.1 port=5417' '[pgbouncer]' 'listen_addr = 127.0.0.1' \
-            'listen_port = 6432' 'unix_socket_dir =' 'auth_type = scram-sha-256' "auth_file = $PWD/users.txt" \
-            'pool_mode = transaction' 'default_pool_size = 1' > pool.ini
-          pgbouncer -d -q pool.ini || { pgbouncer pool.ini & sleep 2; }
-          sleep 1
-          MYX_DB_POOL=127.0.0.1:6432 cargo test -p myxterm-db --locked --test real -- --ignored --nocapture pooler
-          # The next client gets the same server connection, as it was.
+            'listen_port = 6432' 'unix_socket_dir =' 'auth_type = scram-sha-256' "auth_file = $db/users.txt" \
+            'pool_mode = transaction' 'default_pool_size = 1' > "$db/pool.ini"
+          pgbouncer "$db/pool.ini" &
           export PGPASSWORD=app-password
           ask() { psql -h 127.0.0.1 -p 6432 -U app -d postgres -Atc "$1"; }
-          for s in statement_timeout idle_in_transaction_session_timeout transaction_timeout lock_timeout; do
-            [ "$(ask "SHOW $s")" = 0 ] || { echo "::error::$s stayed"; exit 1; }
-          done
-          [ "$(ask 'SHOW default_transaction_read_only')" = off ]
-          [ "$(ask 'SHOW transaction_read_only')" = off ]
-          ask 'SHOW search_path' | grep -q public
+          for _ in $(seq 20); do ask 'SELECT 1' >/dev/null 2>&1 && break; sleep 1; done
+          names="statement_timeout idle_in_transaction_session_timeout transaction_timeout lock_timeout search_path
+            default_transaction_read_only transaction_read_only DateStyle extra_float_digits"
+          state() { ask 'SELECT pg_backend_pid()'; for s in $names; do echo "$s = $(ask "SHOW $s")"; done; }
+          state > "$db/before"
+          MYX_DB_POOL=127.0.0.1:6432 cargo test -p myxterm-db --locked --test real -- --ignored --nocapture pooler
+          # The next client gets the same server connection (its number is the first line), as it was.
+          state > "$db/after"
+          cat "$db/after"
+          [ "$(wc -l < "$db/after")" = 10 ]
+          diff "$db/before" "$db/after" || { echo '::error::the server connection is not as it was'; exit 1; }
       - name: Logs of the servers
         if: failure()
         run: for v in 10 14 17 18; do echo "== $v"; docker logs --tail 60 "pg$v" 2>&1 || true; done
