@@ -1,0 +1,97 @@
+# The database client (DB-001) against real PostgreSQL servers, old and new, and behind a pooler. Its unit tests and the
+# made-up hostile server run in ci.yml with the rest of the workspace.
+name: database
+
+on:
+  push:
+    branches: [main, "ci/**"]
+    paths: ["crates/db/**", ".github/workflows/database.yml"]
+  pull_request:
+    paths: ["crates/db/**", ".github/workflows/database.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  postgresql:
+    name: PostgreSQL 10, 14, 17, 18
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: database
+      - name: Build the tests
+        run: cargo test -p myxterm-db --locked --no-run
+      # The servers live as long as this job and listen on its loopback only; the password is a test's.
+      - name: Start the servers
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/db"; cd "$RUNNER_TEMP/db"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=db.example -addext subjectAltName=DNS:db.example \
+            -keyout server.key -out server.crt 2>/dev/null
+          openssl x509 -in server.crt -outform der -out server.der
+          start() {
+            local v=$1 image=$2 n="pg$1"
+            docker run -d --name "$n" -p "127.0.0.1:54$v:5432" -e POSTGRES_PASSWORD=app-password \
+              -e POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 -e POSTGRES_HOST_AUTH_METHOD=scram-sha-256 "$image" >/dev/null
+            # The first start prepares the folder on a socket only; the network answers when it is done.
+            for _ in $(seq 60); do docker exec "$n" pg_isready -q -h 127.0.0.1 -U postgres && break; sleep 1; done
+            docker cp server.crt "$n:/server.crt"; docker cp server.key "$n:/server.key"
+            docker exec "$n" sh -c 'chown postgres:postgres /server.crt /server.key; chmod 600 /server.key'
+            docker exec -i "$n" psql -q -v ON_ERROR_STOP=1 -U postgres < "$GITHUB_WORKSPACE/crates/db/tests/setup.sql"
+            docker exec "$n" psql -q -v ON_ERROR_STOP=1 -U postgres -c "ALTER SYSTEM SET ssl_cert_file='/server.crt'" \
+              -c "ALTER SYSTEM SET ssl_key_file='/server.key'" -c 'ALTER SYSTEM SET ssl=on' -c 'SELECT pg_reload_conf()'
+          }
+          start 10 postgres:10@sha256:b2baf8998630663d21370da06387c950e587071bdd307ee34e661cdcc7442bcc
+          start 14 postgres:14@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059
+          start 17 postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+          start 18 postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+          sleep 1
+      - name: Against the real servers
+        env:
+          MYX_DB_REAL: 10=127.0.0.1:5410 14=127.0.0.1:5414 17=127.0.0.1:5417 18=127.0.0.1:5418
+        run: |
+          MYX_DB_CERT="$RUNNER_TEMP/db/server.der" \
+            cargo test -p myxterm-db --locked --test real -- --ignored --nocapture --test-threads=1 --skip pooler
+      - name: Behind a pooler that lends by the transaction
+        run: |
+          set -euo pipefail
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends pgbouncer postgresql-client
+          sudo systemctl stop pgbouncer || true
+          cd "$RUNNER_TEMP/db"
+          echo '"app" "app-password"' > users.txt
+          printf '%s\n' '[databases]' 'postgres = host=127.0.0.1 port=5417' '[pgbouncer]' 'listen_addr = 127.0.0.1' \
+            'listen_port = 6432' 'unix_socket_dir =' 'auth_type = scram-sha-256' "auth_file = $PWD/users.txt" \
+            'pool_mode = transaction' 'default_pool_size = 1' > pool.ini
+          pgbouncer -d -q pool.ini || { pgbouncer pool.ini & sleep 2; }
+          sleep 1
+          MYX_DB_POOL=127.0.0.1:6432 cargo test -p myxterm-db --locked --test real -- --ignored --nocapture pooler
+          # The next client gets the same server connection, as it was.
+          export PGPASSWORD=app-password
+          ask() { psql -h 127.0.0.1 -p 6432 -U app -d postgres -Atc "$1"; }
+          for s in statement_timeout idle_in_transaction_session_timeout transaction_timeout lock_timeout; do
+            [ "$(ask "SHOW $s")" = 0 ] || { echo "::error::$s stayed"; exit 1; }
+          done
+          [ "$(ask 'SHOW default_transaction_read_only')" = off ]
+          [ "$(ask 'SHOW transaction_read_only')" = off ]
+          ask 'SHOW search_path' | grep -q public
+      - name: Logs of the servers
+        if: failure()
+        run: for v in 10 14 17 18; do echo "== $v"; docker logs --tail 60 "pg$v" 2>&1 || true; done
