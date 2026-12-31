@@ -5,6 +5,11 @@
 //! Whoever controls the account on the server can imitate the question. What is checked: that the line comes from the
 //! command MyXterm started ([`Mark`]), that it is the whole question of `su` or `sudo` and nothing else, that nobody has
 //! typed anything, and that it is still the same moment when the password goes out.
+//!
+//! Accepted (review ROOT_PASSWORD_R2): `sudo` that asks for no password starts root's shell at once. Another user of that
+//! host who reads the mark from the process list and may write to this terminal can then imitate the question, and a press
+//! types the password at root's prompt. That user doesn't get to read it, and an echo is blanked and kept out of the log, but
+//! it can end up in root's own command history.
 
 use myxterm_terminal::question::Question;
 use std::time::{Duration, Instant};

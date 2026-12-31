@@ -424,6 +424,15 @@ pub(super) fn summary_lines(
             other = "{n} log settings pointed outside the app's log folder: reset to it."
         ));
     }
+    let root = preview.counts.root_dropped;
+    if root > 0 {
+        lines.push(trn!(
+            safety,
+            n = root,
+            one = "{n} session would send a saved root password: left out. Choose it again in the session if you want it.",
+            other = "{n} sessions would send a saved root password: left out. Choose it again in each session if you want it."
+        ));
+    }
     lines.push(if p.offer.is_some() {
         tr!("Saved passwords: MyXterm asks about them in the next step.").to_string()
     } else if p.passwords > 0 {
@@ -1118,6 +1127,7 @@ mod tests {
                 added: 5,
                 duplicates: 1,
                 log_reset: 1,
+                root_dropped: 2,
             },
             folders: vec![
                 vec!["DC".into(), "Core".into()],
@@ -1136,6 +1146,7 @@ mod tests {
                 "3 skipped (2 FTP, 1 XDMCP): these session types aren't imported yet.",
                 "Not applied: X11 forwarding (2 sessions); Compression (1 session); Keepalive (4 sessions); and 1 more.",
                 "1 log setting pointed outside the app's log folder: reset to it.",
+                "2 sessions would send a saved root password: left out. Choose it again in each session if you want it.",
                 "2 saved passwords in the file were not read: add them as credentials.",
             ]
         );

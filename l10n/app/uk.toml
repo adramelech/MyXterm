@@ -14589,6 +14589,11 @@ src = "Close"
 tgt = "Закрити"
 draft = "machine"
 
+[msg.718d00d914a48dc8]
+src = "The server showed the password in the terminal. It was blanked on the screen, but a session log may have it: change the password."
+tgt = "Сервер показав пароль у терміналі. З екрана його стерто, але він міг потрапити до журналу сеансу: змініть пароль."
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "Надіслати знову"
@@ -28155,6 +28160,14 @@ draft = "machine"
 [msg.da02dc04356f467f]
 src = "Can't copy the ssh command: {why}"
 tgt = "Не вдається скопіювати команду ssh: {why}"
+draft = "machine"
+
+[msg.da079a5ab577e566]
+src_one = "{n} session would send a saved root password: left out. Choose it again in the session if you want it."
+src_other = "{n} sessions would send a saved root password: left out. Choose it again in each session if you want it."
+tgt_one = "{n} сеанс надсилав би збережений пароль root: його не перенесено. Якщо він потрібен, виберіть його в сеансі знову."
+tgt_few = "{n} сеанси надсилали б збережений пароль root: його не перенесено. Якщо він потрібен, виберіть його в кожному сеансі знову."
+tgt_many = "{n} сеансів надсилали б збережений пароль root: його не перенесено. Якщо він потрібен, виберіть його в кожному сеансі знову."
 draft = "machine"
 
 [msg.da0aeb49ac8cf7bc]

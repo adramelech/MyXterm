@@ -171,6 +171,17 @@ impl Tee {
         (g.echoed, g.secret.take().map(|(s, _)| s))
     }
 
+    /// The secret stood on the screen, and [`Self::judge`] didn't find it in what is held back: a program that draws its line
+    /// again, say. Then none of that goes out. `false`: some of it has gone already.
+    pub(crate) fn hide(&self) -> bool {
+        let mut g = self.guard();
+        if !g.flows {
+            g.held = Zeroizing::new(NOT_LOGGED.to_vec());
+            g.echoed = true;
+        }
+        !g.flows
+    }
+
     /// The secret isn't on the screen any more. The bytes go to the observers with the next output, or when the session
     /// ends.
     pub(crate) fn open(&self) {
@@ -424,6 +435,27 @@ mod tests {
             assert_eq!(text(&got).len(), more);
             r.observe(b"y");
             assert_eq!(text(&got).len(), more + 1);
+        }
+    }
+
+    /// ROOT_PASSWORD_R2, B1: the letters aren't in one run, but the screen shows the password.
+    #[test]
+    fn what_only_the_screen_shows_stays_out_of_the_log_too() {
+        for much in [false, true] {
+            let (tee, mut r, got) = logged();
+            r.observe(b"Password: ");
+            tee.hold(secret("hunter22"), LONG);
+            r.observe(b"hunter2\x08\x08r22\r\n");
+            if much {
+                r.observe(&vec![b'x'; HELD_MAX]);
+            }
+            assert!(!tee.judge().0, "not found in the bytes");
+            assert_eq!(tee.hide(), !much, "what has gone out can't come back");
+            tee.open();
+            r.observe(b"next");
+            if !much {
+                assert_eq!(text(&got), "Password: [not logged]next");
+            }
         }
     }
 

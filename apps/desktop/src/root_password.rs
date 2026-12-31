@@ -11,6 +11,7 @@
 
 use super::*;
 use myxterm_sshterm::root_step::{How, Mark, Moment, Outcome, Press, Pressed, RootStep, Why};
+use myxterm_terminal::Shown;
 use std::time::Duration;
 
 /// The administrator policy's id: locked = no root password is offered, chosen or released.
@@ -390,16 +391,19 @@ impl TerminalView {
     }
 
     fn root_echo_over(&mut self, cx: &mut Context<Self>) {
-        if self.session.secret_shown() {
-            self.break_note = Some(StripNote::new(
-                myxterm_l10n::tr!(
-                    safety,
-                    "The server showed the password in the terminal. It was blanked here; change it if others could see it."
-                ),
-                true,
-            ));
-            cx.notify();
-        }
+        let text = match self.session.secret_shown() {
+            Shown::No => return,
+            Shown::Blanked => myxterm_l10n::tr!(
+                safety,
+                "The server showed the password in the terminal. It was blanked here; change it if others could see it."
+            ),
+            Shown::MaybeLogged => myxterm_l10n::tr!(
+                safety,
+                "The server showed the password in the terminal. It was blanked on the screen, but a session log may have it: change the password."
+            ),
+        };
+        self.break_note = Some(StripNote::new(text, true));
+        cx.notify();
     }
 
     /// The end of the row that names the command: the button, or why there is none. The row is there from the start, so

@@ -60,6 +60,20 @@ pub use stream::{
     StreamControl, StreamSpec,
 };
 pub use tee::{InputLock, OutputSink};
+
+/// Whether the remote side showed a password that was sent ([`Session::secret_shown`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Shown {
+    No,
+    /// It was. It is blanked on the screen, and the session log has "[not logged]" instead.
+    Blanked,
+    /// The same, but some of the output had gone to the log before it was seen.
+    MaybeLogged,
+}
+
+/// The guard waits so much longer than the caller of [`Session::write_secret`] was told, so that output that comes just
+/// as the time is over doesn't slip out before the caller looks.
+const LATE: Duration = Duration::from_secs(1);
 pub use times::{LineTimes, RowTime};
 
 use alacritty_terminal::event::{Event, EventListener, WindowSize};
@@ -872,7 +886,7 @@ impl Session {
             return false;
         }
         if let (Some(time), Some(tee)) = (hold, &self.tee) {
-            tee.hold(zeroize::Zeroizing::new(secret.to_vec()), time);
+            tee.hold(zeroize::Zeroizing::new(secret.to_vec()), time + LATE);
         }
         let taken = h.secret(bytes);
         if !taken && let Some(tee) = &self.tee {
@@ -884,18 +898,23 @@ impl Session {
 
     /// The end of [`Self::write_secret`]'s hold: whether the remote side showed the password. Then it is blanked on the
     /// screen and in the scrollback just above it, and the log says "[not logged]" in its place.
-    pub fn secret_shown(&self) -> bool {
+    pub fn secret_shown(&self) -> Shown {
         let Some(tee) = &self.tee else {
-            return false;
+            return Shown::No;
         };
         let (echoed, secret) = tee.judge();
         let blanked = secret
             .as_ref()
             .and_then(|s| std::str::from_utf8(s).ok())
             .is_some_and(|s| question::blank(&mut self.term.lock(), s, echoed));
+        let clean = echoed || !blanked || tee.hide();
         // Only now: a recording that begins draws the screen.
         tee.open();
-        echoed || blanked
+        match (echoed || blanked, clean) {
+            (false, _) => Shown::No,
+            (true, true) => Shown::Blanked,
+            (true, false) => Shown::MaybeLogged,
+        }
     }
 
     /// The question the remote side seems to ask: the line the cursor is on. See [`question::Question`].

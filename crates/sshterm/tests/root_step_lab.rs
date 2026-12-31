@@ -83,7 +83,11 @@ fn try_it(dir: &Path, how: How, password: &str, random: u8) -> (Session, Outcome
         }
         step.outcome(&moment(&s), Instant::now())
     });
-    assert!(!s.secret_shown(), "su and sudo don't echo");
+    assert_eq!(
+        s.secret_shown(),
+        myxterm_terminal::Shown::No,
+        "su and sudo don't echo"
+    );
     assert!(!screen(&s).contains(password));
     (s, out)
 }

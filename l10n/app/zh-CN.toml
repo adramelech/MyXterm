@@ -14287,6 +14287,11 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.718d00d914a48dc8]
+src = "The server showed the password in the terminal. It was blanked on the screen, but a session log may have it: change the password."
+tgt = "服务器在终端中显示了密码。屏幕上已将其抹去，但会话日志中可能仍有：请更改密码。"
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "再次提交"
@@ -27605,6 +27610,12 @@ draft = "machine"
 [msg.da02dc04356f467f]
 src = "Can't copy the ssh command: {why}"
 tgt = "无法复制 ssh 命令：{why}"
+draft = "machine"
+
+[msg.da079a5ab577e566]
+src_one = "{n} session would send a saved root password: left out. Choose it again in the session if you want it."
+src_other = "{n} sessions would send a saved root password: left out. Choose it again in each session if you want it."
+tgt_other = "{n} 个会话会发送已保存的 root 密码：未导入。如需使用，请在会话中重新选择。"
 draft = "machine"
 
 [msg.da0aeb49ac8cf7bc]

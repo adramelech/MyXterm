@@ -767,6 +767,41 @@ mod tests {
         }
     }
 
+    /// ROOT_PASSWORD_R2, B1: whether the echo is found in the bytes or only on the screen, neither the log nor the screen
+    /// has the password afterwards.
+    #[test]
+    fn an_echoed_password_is_in_neither_the_log_nor_the_screen() {
+        for (echo, shown) in [
+            (&b"hunter22\r\n"[..], crate::Shown::Blanked),
+            (b"hunter2\x08\x08r22\r\n", crate::Shown::Blanked),
+            (b"\r\n", crate::Shown::No),
+        ] {
+            let r = rig();
+            let log = Arc::new(Mutex::new(Vec::new()));
+            let l = log.clone();
+            r.session
+                .set_output_sink(Some(Box::new(move |b: &[u8]| {
+                    l.lock().expect("log").extend_from_slice(b)
+                })))
+                .expect("sink");
+            r.feed(b"Password: ");
+            wait("question", || screen(&r.session).contains("Password:"));
+            assert!((r.session).write_secret(b"hunter22", Some(Duration::from_secs(60))));
+            r.feed(echo);
+            r.feed(b"root# ");
+            wait("prompt", || screen(&r.session).contains("root#"));
+            assert_eq!(r.session.secret_shown(), shown);
+            r.feed(b"the end");
+            wait("end", || screen(&r.session).contains("the end"));
+            let text = String::from_utf8_lossy(&log.lock().expect("log")).into_owned();
+            for t in [&text, &screen(&r.session)] {
+                assert!(!t.contains("r22") && !t.contains("hunt"), "{t:?}");
+            }
+            assert_eq!(text.contains("[not logged]"), shown != crate::Shown::No);
+            assert!(text.ends_with("the end"), "{text:?}");
+        }
+    }
+
     /// BUG-240: a shell behind a stream (SSH, Telnet) reports its folder like a local one, also in two reads, and
     /// nothing of the report is printed.
     #[test]

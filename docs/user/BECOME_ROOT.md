@@ -54,4 +54,5 @@ Some servers show a star for each character (`pwfeedback` of `sudo`). Then the l
 session log.
 
 If the server shows the password in the terminal although it shouldn't, MyXterm blanks it on the screen, writes `[not logged]` into the
-session log in its place and tells you.
+session log in its place and tells you. If the server sent so much meanwhile that some of it was in the log already, MyXterm says that,
+too: then change the password.

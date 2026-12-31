@@ -25,7 +25,8 @@ fn target(command: &str) -> crate::connect::SshTarget {
 struct Host(Entity<TerminalView>);
 impl Render for Host {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        div().size_full().child(self.0.clone())
+        // As every window's root (BUG-241).
+        crate::held_key::guard(div().size_full()).child(self.0.clone())
     }
 }
 
@@ -240,6 +241,65 @@ fn prod_asks_twice_and_early_presses_do_nothing(cx: &mut TestAppContext) {
     p.press();
     assert_eq!(armed(&p), Some(true), "a double-click is no second press");
     assert!(p.term.read_with(p.cx, |v, _| v.root.ask.is_none()));
+    assert_eq!(p.sent(), "");
+}
+
+/// ROOT_PASSWORD_R2, B4: Enter that stays down on the button asks and doesn't answer, however long it is held; also on
+/// X11, which reports a held key as pairs of up and down. A press of its own answers.
+#[gpui::test]
+fn on_prod_a_held_enter_is_one_press(cx: &mut TestAppContext) {
+    let mut p = Pane::new(true, cx);
+    p.term.update(p.cx, |v, cx| v.opened_by_hand(cx));
+    p.sign_in(KEY, true);
+    p.says(SUDO);
+    p.wait(600);
+    let armed =
+        |p: &Pane| (p.term).read_with(p.cx, |v, _| v.root.step.as_ref().and_then(|s| s.offered()));
+    // This session isn't saved, so what the second press comes to is a note.
+    let answered = |p: &Pane| (p.term).read_with(p.cx, |v, _| v.break_note.is_some());
+    let keystroke = gpui::Keystroke::parse("enter").expect("key");
+    let up = gpui::KeyUpEvent {
+        keystroke: keystroke.clone(),
+    };
+    let down = |held, p: &mut Pane| {
+        p.cx.simulate_event(gpui::KeyDownEvent {
+            keystroke: keystroke.clone(),
+            is_held: held,
+            prefer_character_input: false,
+        });
+        p.wait(100);
+    };
+    // The first press, from the keyboard: the button is the first stop that asks.
+    for _ in 0..20 {
+        p.cx.update(|window, cx| window.focus_next(cx));
+        p.cx.run_until_parked();
+        down(false, &mut p);
+        if armed(&p) == Some(true) {
+            break;
+        }
+        p.cx.simulate_event(up.clone());
+        p.cx.run_until_parked();
+        if armed(&p) == Some(true) {
+            break;
+        }
+    }
+    assert_eq!(armed(&p), Some(true), "it asks");
+    for pairs in [false, true] {
+        for _ in 0..20 {
+            down(true, &mut p);
+            if pairs {
+                p.cx.simulate_event(up.clone());
+            }
+        }
+        p.cx.simulate_event(up.clone());
+        p.cx.run_until_parked();
+        assert!(!answered(&p), "a repeat is no answer (pairs: {pairs})");
+    }
+    assert_eq!(armed(&p), Some(true));
+    down(false, &mut p);
+    p.cx.simulate_event(up);
+    p.cx.run_until_parked();
+    assert!(answered(&p), "a press of its own");
     assert_eq!(p.sent(), "");
 }
 

@@ -14438,6 +14438,11 @@ src = "Close"
 tgt = "Schließen"
 draft = "machine"
 
+[msg.718d00d914a48dc8]
+src = "The server showed the password in the terminal. It was blanked on the screen, but a session log may have it: change the password."
+tgt = "Der Server hat das Passwort im Terminal angezeigt. Auf dem Bildschirm wurde es unkenntlich gemacht, aber in einem Sitzungslog kann es stehen: Ändern Sie das Passwort."
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "Erneut senden"
@@ -27880,6 +27885,13 @@ draft = "machine"
 [msg.da02dc04356f467f]
 src = "Can't copy the ssh command: {why}"
 tgt = "ssh-Befehl kann nicht kopiert werden: {why}"
+draft = "machine"
+
+[msg.da079a5ab577e566]
+src_one = "{n} session would send a saved root password: left out. Choose it again in the session if you want it."
+src_other = "{n} sessions would send a saved root password: left out. Choose it again in each session if you want it."
+tgt_one = "{n} Sitzung würde ein gespeichertes Root-Passwort senden: weggelassen. Wählen Sie es bei Bedarf in der Sitzung neu."
+tgt_other = "{n} Sitzungen würden ein gespeichertes Root-Passwort senden: weggelassen. Wählen Sie es bei Bedarf in jeder Sitzung neu."
 draft = "machine"
 
 [msg.da0aeb49ac8cf7bc]
