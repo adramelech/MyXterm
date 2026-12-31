@@ -8,6 +8,7 @@
 
 mod buffer;
 mod colour;
+mod compare;
 mod encoding;
 mod find;
 mod part;
@@ -15,6 +16,7 @@ mod shown;
 
 pub use buffer::{Buffer, Cannot, Pos, Sel, TextId};
 pub use colour::{Changed, Colours, Ink, Language, Span};
+pub use compare::{Compared, Ignore, Row, compare, within};
 pub use encoding::{Encoding, OLD};
 pub use find::Query;
 pub use part::{PART, Part, Which, ask, encoding_of};
