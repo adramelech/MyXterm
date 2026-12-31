@@ -23404,6 +23404,11 @@ src = "Passwords can't be stored on this computer right now: {problem}."
 tgt = "Les mots de passe ne peuvent pas être stockés sur cet ordinateur pour le moment : {problem}."
 draft = "machine"
 
+[msg.b7b38a05ce2a99c8]
+src = "A virtual port has no BREAK: nothing was sent."
+tgt = "Un port virtuel n’a pas de BREAK : rien n’a été envoyé."
+draft = "machine"
+
 [msg.b7b55f8a3a94f386]
 ctx = "conflict card"
 src = "Newer only"

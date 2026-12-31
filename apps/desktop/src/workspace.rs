@@ -16025,6 +16025,29 @@ mod tests {
         assert!(is_scope_of(&pane, "serial:COM3"));
         assert!(!is_scope_of(&pane, "serial:COM4") && !is_scope_of(&pane, "COM3"));
         assert!(!is_scope_of(&pane, "serial:"));
+        // SER-101: a virtual port of the same name is another device, both ways.
+        let (wire, twin) = if cfg!(windows) {
+            ("COM3", r"\\.\pipe\COM3")
+        } else {
+            ("/dev/ttyUSB0", "/tmp/ttyUSB0")
+        };
+        let serial = |port: &str| {
+            let mut e = Entry {
+                kind: Kind::Serial,
+                ..Entry::default()
+            };
+            e.serial.port = port.into();
+            let scope = crate::terminal_view::saved_password_host(&e).expect("scope");
+            let pane = Identity::Serial {
+                port: port.into(),
+                settings: String::new(),
+                break_len: std::time::Duration::ZERO,
+            };
+            (scope, pane)
+        };
+        let ((wire_scope, wire), (twin_scope, twin)) = (serial(wire), serial(twin));
+        assert!(is_scope_of(&wire, &wire_scope) && is_scope_of(&twin, &twin_scope));
+        assert!(!is_scope_of(&wire, &twin_scope) && !is_scope_of(&twin, &wire_scope));
         // macOS opens the call-out twin of the saved device: the login is still this device's.
         e.serial.port = "/dev/tty.usb-1".into();
         let pane_of = |port: String| Identity::Serial {

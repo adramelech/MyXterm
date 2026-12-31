@@ -2711,6 +2711,12 @@ test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
 notes = "2026-12-31: crates/serial and crates/comport open a named pipe of this computer (Windows), a Unix socket or a pseudo-terminal (macOS, Linux); no speed, no BREAK, no lines there. Tested with pipes, sockets and terminals of the tests; not tried with a real Hyper-V, VMware or QEMU machine. MobaXterm 20.3 has the named pipe instead of a COM port."
+acceptance = '''
+1. A Serial session opens the named pipe of a virtual machine on this computer; a pipe of another computer is refused. [windows]
+2. A Serial session opens a Unix socket and a pseudo-terminal by its path. [macos, linux]
+3. The tab shows no speed for such a port, says that there is no BREAK, and ends when the machine is turned off. [all]
+4. Tried with a real Hyper-V, VMware or QEMU machine. [all]
+'''
 
 [[feature]]
 id = "PROTO-101"

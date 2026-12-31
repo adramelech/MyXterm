@@ -657,7 +657,8 @@ mod tests {
     use windows_sys::Win32::Foundation::ERROR_PIPE_CONNECTED;
     use windows_sys::Win32::Storage::FileSystem::PIPE_ACCESS_DUPLEX;
     use windows_sys::Win32::System::Pipes::{
-        ConnectNamedPipe, CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_TYPE_BYTE, PIPE_WAIT,
+        ConnectNamedPipe, CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_TYPE_BYTE, PIPE_TYPE_MESSAGE,
+        PIPE_WAIT,
     };
 
     /// (device end: a synchronous pipe server, reader, writer, control on the overlapped client end).
@@ -923,7 +924,7 @@ mod tests {
             CreateNamedPipeW(
                 wide.as_ptr(),
                 PIPE_ACCESS_DUPLEX,
-                PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
+                PIPE_TYPE_MESSAGE | PIPE_READMODE_BYTE | PIPE_WAIT,
                 1,
                 4096,
                 4096,
@@ -950,13 +951,20 @@ mod tests {
         let mut got = [0u8; 5];
         vm.read_exact(&mut got).expect("the machine reads");
         assert_eq!(&got, b"root\r");
-        // SAFETY: valid handle; nothing is written, so no buffer is read.
+        // A pipe of messages (the server chooses) also delivers an empty one.
+        let waiting = std::thread::spawn(move || {
+            let mut buf = [0u8; 64];
+            let n = r.read(&mut buf).expect("read");
+            (r, buf[..n].to_vec())
+        });
+        std::thread::sleep(Duration::from_millis(200));
         let mut n = 0u32;
+        // SAFETY: valid handle; nothing is written, so no buffer is read.
         unsafe { WriteFile(server, got.as_ptr(), 0, &mut n, std::ptr::null_mut()) };
+        std::thread::sleep(Duration::from_millis(100));
         vm.write_all(b"login: ").expect("the machine writes");
-        let mut buf = [0u8; 64];
-        let n = r.read(&mut buf).expect("read");
-        assert_eq!(&buf[..n], b"login: ");
+        let (mut r, seen) = waiting.join().expect("still reading");
+        assert_eq!(seen, b"login: ");
 
         for e in [
             c.set_break(true),
@@ -966,7 +974,7 @@ mod tests {
             assert_eq!(e.expect_err("no line").kind(), io::ErrorKind::Unsupported);
         }
         drop(vm);
-        assert!(r.read(&mut buf).is_err(), "the machine was turned off");
+        assert!(r.read(&mut [0; 8]).is_err(), "the machine was turned off");
         for bad in [r"\\host\pipe\vm", r"\\.\pipe\..\C:"] {
             let e = open_pipe(bad, Duration::from_secs(5)).err().expect(bad);
             assert_eq!(e.kind(), io::ErrorKind::InvalidInput);

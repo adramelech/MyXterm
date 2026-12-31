@@ -413,7 +413,8 @@ pub struct SavedPassword {
     pub id: String,
     pub label: String,
     /// The scope host the vault checks: the Telnet host, or `serial:` + the serial port's device name
-    /// ("serial:ttyUSB0", "serial:COM3").
+    /// ("serial:ttyUSB0", "serial:COM3"). The port of a virtual machine (SER-101) is named by its whole path: anybody
+    /// can make a socket called `ttyUSB0` somewhere.
     pub host: String,
     pub still: myxterm_sshterm::broker::Still,
 }
@@ -425,6 +426,9 @@ pub fn saved_password_host(e: &myxterm_sessions::Entry) -> Option<String> {
         // A namespace of its own, so a serial credential can never match a host name.
         myxterm_sessions::Kind::Serial => {
             let port = e.serial.port.trim();
+            if myxterm_serial::is_virtual(port) {
+                return Some(format!("serial:{port}"));
+            }
             format!("serial:{}", port.rsplit(['/', '\\']).next().unwrap_or(port))
         }
         // Only Telnet and serial send a saved password into the terminal (a web session never: review M6).
@@ -473,6 +477,9 @@ pub fn is_device_of(identity: &Identity, e: &myxterm_sessions::Entry) -> bool {
 pub(crate) fn is_scope_of(identity: &Identity, scope: &str) -> bool {
     match identity {
         Identity::Telnet { host, .. } => host.trim().eq_ignore_ascii_case(scope),
+        Identity::Serial { port, .. } if myxterm_serial::is_virtual(port) => {
+            scope.strip_prefix("serial:") == Some(port.as_str())
+        }
         Identity::Serial { port, .. } => scope.strip_prefix("serial:").is_some_and(|name| {
             // The scope has the name as saved, the pane the path it opened (macOS: `tty.X` is opened as `cu.X`).
             let (dir, open) = port.split_at(port.rfind(['/', '\\']).map_or(0, |i| i + 1));
@@ -5764,12 +5771,20 @@ impl TerminalView {
     /// Send BREAK (serial tabs): holds the line in BREAK for the session's length, after any queued input. Runs on
     /// the session's writer thread, so the UI never waits for it.
     fn send_break(&mut self, _: &SendBreak, _window: &mut Window, cx: &mut Context<Self>) {
-        let Identity::Serial { break_len, .. } = &self.identity else {
+        let Identity::Serial {
+            port, break_len, ..
+        } = &self.identity
+        else {
             return;
         };
-        let break_len = *break_len;
+        let (break_len, machine) = (*break_len, myxterm_serial::is_virtual(port));
         if self.exited || self.locked_out(cx) {
             return;
+        }
+        if machine {
+            let why = myxterm_l10n::tr!("A virtual port has no BREAK: nothing was sent.");
+            self.break_note = Some((why.to_owned(), true).into());
+            return cx.notify();
         }
         if self.slow.is_some() {
             self.break_note = Some(slow_paste::busy_note());
@@ -6395,7 +6410,9 @@ impl TerminalView {
             (failed, failed && l.settings.lock_input)
         });
         // The reason is on the reconnect bar under the terminal (SSH-012).
-        let serial_live = matches!(self.identity, Identity::Serial { .. }) && !self.exited;
+        // For the BREAK button: a virtual port has none.
+        let serial_live = !self.exited
+            && matches!(&self.identity, Identity::Serial { port, .. } if !myxterm_serial::is_virtual(port));
         let saved_live = self.saved_password.is_some()
             && !self.exited
             && matches!(

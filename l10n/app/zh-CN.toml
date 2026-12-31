@@ -22944,6 +22944,11 @@ src = "Passwords can't be stored on this computer right now: {problem}."
 tgt = "目前无法在此计算机上保存密码：{problem}。"
 draft = "machine"
 
+[msg.b7b38a05ce2a99c8]
+src = "A virtual port has no BREAK: nothing was sent."
+tgt = "虚拟串口没有 BREAK：未发送任何内容。"
+draft = "machine"
+
 [msg.b7b55f8a3a94f386]
 ctx = "conflict card"
 src = "Newer only"
