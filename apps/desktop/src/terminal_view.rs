@@ -52,6 +52,8 @@ mod watch_only;
 pub(crate) mod watch_words;
 pub(crate) use watch_only::TAG as LOCKED_TAG;
 
+#[path = "agent_use_card.rs"]
+mod agent_use_card;
 #[path = "find_bar.rs"]
 mod find_bar;
 #[path = "focus_report.rs"]
@@ -698,6 +700,8 @@ pub struct TerminalView {
     /// Where the link plate was drawn this frame: the pointer over it is not over the grid (no report).
     plate_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     pending_paste: Option<PendingPaste>,
+    /// What the server may do with the SSH agent, and its question (SSH-017).
+    agent: agent_use_card::PaneAgent,
     /// The text of the compose box closed without sending (AUTO-102). In memory only.
     compose_draft: Vec<String>,
     /// A short note in the identity strip: the last Send BREAK on a serial tab, prompt navigation, copy output.
@@ -1586,6 +1590,7 @@ impl TerminalView {
             focus_told: false,
             plate_bounds: Default::default(),
             pending_paste: None,
+            agent: agent_use_card::PaneAgent::default(),
             compose_draft: Vec::new(),
             break_note: None,
             key_replaced: None,
@@ -1713,6 +1718,7 @@ impl TerminalView {
         let (guard, requests) = plan.start(pid);
         self._system = Some(guard);
         self.attach_auth(requests, prod, true, cx);
+        self.agent_for_prod(prod);
     }
 
     /// A new sign-in pane for one connection attempt (the earlier one, with anything typed into it, is dropped).
@@ -1729,8 +1735,10 @@ impl TerminalView {
         self.built_in = !pty;
         // Type-ahead belongs to one connection attempt.
         self.drop_type_ahead(cx);
+        self.agent_reset();
         self._auth_events = Some(cx.subscribe(&auth, |this, _, ev: &AuthEvent, cx| match ev {
             AuthEvent::Changed => {
+                this.agent_changed(cx);
                 if let Some(a) = &this.auth {
                     let record = a.read(cx).timeline();
                     if record.is_some() && this.record.as_ref() != record {
@@ -1896,6 +1904,7 @@ impl TerminalView {
         self.relevel_command_note();
         if prod {
             self.saved_password = None;
+            self.agent_became_prod();
         }
         cx.notify();
     }
@@ -2853,6 +2862,7 @@ impl TerminalView {
         self.auth
             .as_ref()
             .is_some_and(|a| a.read(cx).needs_attention())
+            || self.agent_attention()
             || self.zmodem_attention()
     }
 
@@ -3270,6 +3280,7 @@ impl TerminalView {
                 v.tell_focus(window, cx);
             }));
         (self.mouse_subs).push(cx.on_focus(&self.focus, window, |v, window, cx| {
+            v.agent_focused();
             v.tell_focus(window, cx)
         }));
         self.mouse_subs
@@ -3932,6 +3943,9 @@ impl TerminalView {
         if self.held_key.drops(held, std::time::Instant::now()) {
             cx.stop_propagation();
             return;
+        }
+        if !held {
+            self.agent_typed();
         }
         // While connecting: a key pressed here may be meant for the shell, so no card gets a default button.
         if let Some(auth) = self.auth.clone().filter(|a| a.read(cx).blocks_input()) {
@@ -4796,6 +4810,14 @@ impl TerminalView {
             _ => return,
         }
         self.session.set_link_hover(Some(links[*idx].key.clone()));
+    }
+
+    /// A card of the pane's own is at its top.
+    fn card_on_top(&self) -> bool {
+        self.link_card.is_some()
+            || self.pending_paste.is_some()
+            || self.zmodem_attention()
+            || self.x_offer
     }
 
     /// "Show who and where" (palette; B45 review S1): the keyboard way to read the whole identity when
@@ -6307,6 +6329,8 @@ impl TerminalView {
         let mut legacy: Option<(&'static str, String)> = None;
         // Issue #335 (M6.4): LAN while a forward of this tab accepts connections from the network; never hidden.
         let lan = self.lan_mark(cx);
+        // SSH-017: AGENT while the server can use the SSH agent; never hidden.
+        let agent = self.agent_plate();
         // `text` (who and where) is never cut; the explanation of the confidence word gives way first when the pane is
         // narrow, so a note at the strip's end stays inside the pane (BUG-081). The word itself never goes: nothing
         // there means "host key verified" (TAB_LOOK_R1 M1, `strip_trust`).
@@ -6454,6 +6478,7 @@ impl TerminalView {
                 telnet: kind == "TELNET",
                 legacy: legacy.as_ref().map(|l| l.0),
                 lan: lan.as_ref().map(|l| l.0.as_str()),
+                agent: agent.as_ref().map(|l| l.0.as_str()),
                 state: state.map(|s| s.0),
                 log,
                 note: note.as_ref().zip(note_display.as_deref()).map(|(n, long)| {
@@ -6496,6 +6521,10 @@ impl TerminalView {
             }
         });
         let cut = fit.text.cut();
+        let agent = agent.map(|(l, tip)| match fit.compact {
+            true => (crate::strip_fit::AGENT_SHORT.to_string(), tip),
+            false => (l, tip),
+        });
         let (legacy, lan) = if fit.compact {
             (
                 legacy.map(|(l, tip)| (crate::strip_fit::LEGACY_SHORT, format!("{l} · {tip}"))),
@@ -6735,6 +6764,16 @@ impl TerminalView {
                             div()
                                 .id("strip-lan")
                                 .debug_selector(|| "strip-lan".into())
+                                .flex_none()
+                                .tooltip(crate::files_panel::tip(tip, &[]))
+                                .child(crate::workspace::plate(label, color::WARN, true)),
+                        )
+                    })
+                    .when_some(agent, |d, (label, tip)| {
+                        d.child(
+                            div()
+                                .id("strip-agent")
+                                .debug_selector(|| "strip-agent".into())
                                 .flex_none()
                                 .tooltip(crate::files_panel::tip(tip, &[]))
                                 .child(crate::workspace::plate(label, color::WARN, true)),
@@ -7746,6 +7785,7 @@ impl Render for TerminalView {
                     .on_action(cx.listener(Self::dismiss_notes))
                     .on_action(cx.listener(Self::start_xquartz))
                     .on_action(cx.listener(Self::show_identity))
+                    .on_action(cx.listener(Self::answer_agent))
                     .on_action(cx.listener(|this, _: &ZoomIn, _, cx| this.zoom(1.0, cx)))
                     .on_action(cx.listener(|this, _: &ZoomOut, _, cx| this.zoom(-1.0, cx)))
                     .on_action(cx.listener(|this, _: &ZoomReset, _, cx| this.zoom(0.0, cx)))
@@ -7919,6 +7959,10 @@ impl Render for TerminalView {
                     .when_some(self.overlay(cx), |d, o| d.child(o))
                     .when_some(self.zmodem_overlay(cx), |d, o| d.child(o))
                     .when_some(self.upload_overlay(cx), |d, o| d.child(o))
+                    .when_some(
+                        self.agent_overlay(self.card_on_top(), window, cx),
+                        |d, o| d.child(o),
+                    )
                     .when_some(self.link_status(), |d, o| d.child(o))
                     .when_some(self.copy_plate(), |d, o| d.child(o))
                     .when_some(self.suggest_overlay(cx), |d, o| d.child(o))

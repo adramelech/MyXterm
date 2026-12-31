@@ -329,6 +329,7 @@ actions!(
         CommandHistory,
         FocusLinks,
         ShowPaneIdentity,
+        AnswerAgent,
         SaveWorkspace,
         SaveTemplate,
         OpenWorkspaces,

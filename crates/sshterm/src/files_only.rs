@@ -61,6 +61,7 @@ pub fn stream_spec_files(target: &Target, broker: Arc<UiBroker>, link: EngineLin
                 withheld,
                 None, // sudo would be a command
                 rec,
+                None,
             );
             let (close_tx, close) = watch::channel(false);
             let ctl = Arc::new(Ctl {

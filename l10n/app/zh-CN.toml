@@ -310,6 +310,11 @@ src = "Read passwords"
 tgt = "读取密码"
 draft = "machine"
 
+[msg.02ac69a8263b107b]
+src = "An AI agent is working on this host, so it may be the one who asks."
+tgt = "有 AI 代理正在这台主机上工作，请求可能来自它。"
+draft = "machine"
+
 [msg.02babfa2881ee1dd]
 src = "#000000 #BB0000 #00BB00 … (16 colours, then foreground, background, cursor)"
 tgt = "#000000 #BB0000 #00BB00 …（16 种颜色，然后是前景色、背景色、光标）"
@@ -840,6 +845,11 @@ src = "PROD over FTP: delete one folder at a time, without other items marked."
 tgt = "通过 FTP 操作 PROD：一次删除一个文件夹，且不要同时标记其他项目。"
 draft = "machine"
 
+[msg.0673f596c84bc1cd]
+src = "refused: a key that isn't forwarded"
+tgt = "已拒绝：该密钥未被转发"
+draft = "machine"
+
 [msg.067cf560ace2f4f4]
 src = "SSH agent (off)"
 tgt = "SSH 代理（已关闭）"
@@ -954,6 +964,11 @@ draft = "machine"
 [msg.075593609cbbe137]
 src = "NLA preferred"
 tgt = "首选 NLA"
+draft = "machine"
+
+[msg.0756412e56f0dfe0]
+src = "Sign in as {user} with your key {key}, on a host that MyXterm doesn't know ({host})."
+tgt = "使用您的密钥 {key} 以 {user} 身份登录一台 MyXterm 不认识的主机（{host}）。"
 draft = "machine"
 
 [msg.0776094de8773d13]
@@ -2260,6 +2275,11 @@ src = "A tab holds at most {max} panes; {k} are selected. Select {max} or fewer,
 tgt = "一个标签页最多容纳 {max} 个窗格；已选择 {k} 个。请选择 {max} 个或更少，或使用“打开所选”。"
 draft = "machine"
 
+[msg.12bdeaf863cfea14]
+src = "Allow it only if you have just started this yourself. A server that was taken over can ask like this too."
+tgt = "仅当您刚刚亲自发起此操作时才允许。被入侵的服务器也可能这样询问。"
+draft = "machine"
+
 [msg.12be72e942261ec2]
 src = "Import passwords"
 tgt = "导入密码"
@@ -2437,6 +2457,11 @@ draft = "machine"
 [msg.1430564d0b013161]
 src = "Show in the file manager"
 tgt = "在文件管理器中显示"
+draft = "machine"
+
+[msg.1455b31634a82017]
+src = "This session asks before the server may use a key of your SSH agent, or forwards chosen keys only. The system's ssh can't do either, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off, or let it forward without asking."
+tgt = "此会话会在服务器使用您 SSH 代理中的密钥之前询问，或仅转发选定的密钥。系统的 ssh 两者都做不到，因此未建立任何连接。请在会话的高级设置中启用 MyXterm 的 SSH 引擎，或关闭代理转发，或允许不询问直接转发。"
 draft = "machine"
 
 [msg.14616d086abc42e0]
@@ -3376,6 +3401,11 @@ src = "{name} got a second connection: it was in the tab on screen."
 tgt = "{name} 使用了第二个连接：它在当前显示的标签页中。"
 draft = "machine"
 
+[msg.1baccb187183a54c]
+src = "You see each use and where it goes. A server that has been taken over can wait for the moment when you expect a question."
+tgt = "您会看到每次使用及其去向。被入侵的服务器可能会等到您预期会有询问的时刻再行动。"
+draft = "machine"
+
 [msg.1bc547d51f6ef069]
 src = "FTP (unencrypted)"
 tgt = "FTP（未加密）"
@@ -3571,6 +3601,11 @@ draft = "machine"
 [msg.1cea1ea6f60e07a2]
 src = "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
 tgt = "密码仅发送给这台计算机，在其证书验证通过后，通过网络级别身份验证传输。"
+draft = "machine"
+
+[msg.1cec94531b6ad55b]
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same. To only pass through this server, use a jump host."
+tgt = "在您保持连接期间，服务器可以使用您 SSH 代理中的密钥：以您的身份登录其他计算机、签署 git 提交。它无法复制这些密钥。在该服务器上拥有 root 权限的人也能这样做。如果只是要经过这台服务器，请使用跳板机。"
 draft = "machine"
 
 [msg.1cf60c9fa9ce5cdb]
@@ -3794,6 +3829,11 @@ draft = "machine"
 [msg.1eaa4889ad3668fe]
 src = "“{name}” was removed."
 tgt = "已移除“{name}”。"
+draft = "machine"
+
+[msg.1eb03e7954123edc]
+src = "Sign-in in the tab, stored passwords, and Files over the same connection. Of ~/.ssh/config it uses only IdentityAgent."
+tgt = "在标签页中登录、使用已保存的密码，并在同一连接上使用文件。在 ~/.ssh/config 中仅使用 IdentityAgent。"
 draft = "machine"
 
 [msg.1ebb2c2a43d3c341]
@@ -4828,6 +4868,11 @@ src = "New passphrase…"
 tgt = "新密码短语…"
 draft = "machine"
 
+[msg.267b6320850d0fcb]
+src = "sign in as {user} on {host}"
+tgt = "以 {user} 身份登录 {host}"
+draft = "machine"
+
 [msg.2689f4cac126f7c2]
 ctx = "empty folder"
 src = "Show hidden files"
@@ -5382,6 +5427,12 @@ draft = "machine"
 ctx = "session details"
 src = "Sessions"
 tgt = "会话"
+draft = "machine"
+
+[msg.2ae35ee004e3ed7d]
+ctx = "agent forwarding"
+src = "Chosen keys"
+tgt = "选定的密钥"
 draft = "machine"
 
 [msg.2ae535c54080a81d]
@@ -6710,6 +6761,11 @@ src = "“{name}” differs from the team: {fields}."
 tgt = "“{name}”与团队的不同：{fields}。"
 draft = "machine"
 
+[msg.3604e69d57f2b9b9]
+src = "a host the request doesn't name"
+tgt = "请求未指明的主机"
+draft = "machine"
+
 [msg.36148af993928675]
 src = "Copy lines for zsh"
 tgt = "复制 zsh 配置行"
@@ -6996,6 +7052,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Add grant…"
 tgt = "添加授权…"
+draft = "machine"
+
+[msg.3875575ff89e6629]
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same."
+tgt = "在您保持连接期间，服务器可以使用您 SSH 代理中的密钥：以您的身份登录其他计算机、签署 git 提交。它无法复制这些密钥。在该服务器上拥有 root 权限的人也能这样做。"
 draft = "machine"
 
 [msg.3877ebcfbfe42519]
@@ -7394,6 +7455,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
 tgt = "响铃, 蜂鸣, 声音, 噪音, 静音, 可视响铃, 闪烁, BEL, 提醒"
+draft = "machine"
+
+[msg.3b95b15c59a5c036]
+ctx = "SSH agent question"
+src = "Allow for 10 minutes"
+tgt = "允许 10 分钟"
 draft = "machine"
 
 [msg.3ba5d7839fe0e1e4]
@@ -7868,6 +7935,12 @@ draft = "machine"
 [msg.3f6104a7b25bc5ba]
 src = "a file"
 tgt = "一个文件"
+draft = "machine"
+
+[msg.3f6469a4e73932e6]
+ctx = "agent forwarding"
+src = "Without asking"
+tgt = "不询问"
 draft = "machine"
 
 [msg.3f68cca7ce6a4df9]
@@ -8463,6 +8536,11 @@ draft = "machine"
 src_one = "{n} new session came at once."
 src_other = "{n} new sessions came at once."
 tgt_other = "一次性收到 {n} 个新会话。"
+draft = "machine"
+
+[msg.43a9833f9a26e1a6]
+src = "The system's ssh can't ask or choose keys: it forwards all of them. With MyXterm's SSH engine you can be asked."
+tgt = "系统的 ssh 无法询问，也无法选择密钥：它会转发全部密钥。使用 MyXterm 的 SSH 引擎则可以先询问您。"
 draft = "machine"
 
 [msg.43bef8fa9d0cf863]
@@ -9127,6 +9205,12 @@ draft = "machine"
 [msg.485d71f0b11fe9cb]
 src = "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in."
 tgt = "在“设置 > 远程桌面 > VNC 客户端”设为“内置”之前，在系统 VNC 应用中打开。"
+draft = "machine"
+
+[msg.4862e72307570a18]
+ctx = "SSH agent"
+src = "signed"
+tgt = "已签名"
 draft = "machine"
 
 [msg.487461cfa7513871]
@@ -10381,6 +10465,11 @@ src = "The App Store edition doesn't hand sessions to another app. To reach this
 tgt = "App Store 版本不会将会话交给其他应用。要通过 SSH 服务器访问此桌面，请启动隧道并连接到其本地端口。"
 draft = "machine"
 
+[msg.5264777c12a9b832]
+src = "Sign in as {user} with your key {key}. The request doesn't say on which host."
+tgt = "使用您的密钥 {key} 以 {user} 身份登录。请求未说明是哪台主机。"
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -10943,6 +11032,11 @@ draft = "machine"
 [msg.5692d4974a91f03f]
 src = "This device has no SFTP, so its folders can't be listed. Files are copied one at a time over SCP."
 tgt = "此设备不支持 SFTP，因此无法列出其文件夹。文件通过 SCP 逐个复制。"
+draft = "machine"
+
+[msg.56932d06f22919cf]
+src = "refused: an old signature with SHA-1"
+tgt = "已拒绝：使用 SHA-1 的旧式签名"
 draft = "machine"
 
 [msg.569a4a397352f589]
@@ -13581,6 +13675,11 @@ src = "This folder belongs to another team than the invitation."
 tgt = "此文件夹所属的团队与邀请中的不同。"
 draft = "machine"
 
+[msg.6cb0e53e3cb4cdb7]
+src = "No answer for a minute is a no. From the keyboard: “Answer the SSH agent question” in the command palette"
+tgt = "一分钟内无答复即为拒绝。使用键盘：命令面板中的“回答 SSH 代理的询问”"
+draft = "machine"
+
 [msg.6cb1045895964fa4]
 src = "The owners of this team are to change. Ask an owner you know before you agree, and compare the codes: whoever wrote the list chose the names in it."
 tgt = "此团队的所有者即将更改。同意之前请询问您认识的所有者并核对代码：名单中的名字由编写者自行选择。"
@@ -14075,6 +14174,11 @@ src = "Container or cluster"
 tgt = "容器或集群"
 draft = "machine"
 
+[msg.70c00fa0377e3eb1]
+src = "{host} wants to use a key of your SSH agent"
+tgt = "{host} 想使用您 SSH 代理中的一个密钥"
+draft = "machine"
+
 [msg.70c03e7384894b7a]
 src = "remote command can't contain control characters"
 tgt = "远程命令不能包含控制字符"
@@ -14396,6 +14500,11 @@ src = "The credential's password is sent after the server's certificate is verif
 tgt = "凭据的密码在验证服务器证书后才发送；通过普通 FTP 时，仅当它在“凭据”中标记为“可明文发送”时才发送，且绝不用于 PROD。没有凭据时，连接时会询问密码。"
 draft = "machine"
 
+[msg.738e34b4e5c16bdb]
+src = "unknown data"
+tgt = "未知数据"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "跳板机 {n}/{total}：{address}"
@@ -14524,6 +14633,11 @@ draft = "machine"
 [msg.7450ad1ecfd6cbbf]
 src = "Always stops after 3 sign-in failures in a row, so a wrong key can't lock accounts."
 tgt = "连续 3 次登录失败后总会停止，因此错误的密钥不会导致账户被锁定。"
+draft = "machine"
+
+[msg.7471a29d78e49f2a]
+src = "refused: nobody has typed here since the tab reconnected by itself"
+tgt = "已拒绝：标签页自动重新连接后，还没有人在此输入过"
 draft = "machine"
 
 [msg.7472f819dc962919]
@@ -14715,6 +14829,11 @@ draft = "machine"
 ctx = "import source"
 src = "CSV table…"
 tgt = "CSV 表格…"
+draft = "machine"
+
+[msg.75ad1b5fb6e83595]
+src = "agent forwarding: no key is chosen"
+tgt = "代理转发：未选择密钥"
 draft = "machine"
 
 [msg.75b065d6257555d0]
@@ -14914,6 +15033,11 @@ draft = "machine"
 [msg.76df0ed838b7ff8c]
 src = "{n}. {title} — {what}{env}  (focused)"
 tgt = "{n}. {title} — {what}{env}（当前焦点）"
+draft = "machine"
+
+[msg.76f43cae202136f8]
+src = "Nothing asks for your SSH agent in this pane."
+tgt = "此窗格中没有对您 SSH 代理的请求。"
 draft = "machine"
 
 [msg.7707ad2791ca4ce5]
@@ -15340,6 +15464,11 @@ draft = "machine"
 [msg.7a1ae393542f665d]
 src = "The first shortcut of a command is the one menus and tooltips show. Keys that a shell or an editor needs can't be used. Saved in keys.toml beside the other settings."
 tgt = "菜单和工具提示显示命令的第一个快捷键。Shell 或编辑器需要的按键不能使用。保存在其他设置旁边的 keys.toml 中。"
+draft = "machine"
+
+[msg.7a3b37370dface77]
+src = "agent forwarding: “{key}” is no fingerprint (ssh-add -l shows them: SHA256:…)"
+tgt = "代理转发：“{key}”不是指纹（可用 ssh-add -l 查看：SHA256:…）"
 draft = "machine"
 
 [msg.7a42f28aee580986]
@@ -16060,6 +16189,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "主机密钥, 指纹, 已知主机, known_hosts, 密钥已更改, 替换密钥, 确认, host key, fingerprint"
 draft = "machine"
 
+[msg.7ffde9c60d9b4fe3]
+src = "refused: neither a sign-in nor a signature that MyXterm knows"
+tgt = "已拒绝：既不是登录，也不是 MyXterm 认识的签名"
+draft = "machine"
+
 [msg.80024a1f58d449eb]
 src = "Select text in the terminal first, then save it."
 tgt = "请先在终端中选择文本，然后再保存。"
@@ -16624,6 +16758,11 @@ src = "No tab closed in this window yet"
 tgt = "此窗口中还没有关闭过标签页"
 draft = "machine"
 
+[msg.84a7976f1f57f304]
+src = "The system's ssh forwards all your keys and asks nothing. That is set in this session or in your ssh config."
+tgt = "系统的 ssh 会转发您的全部密钥，且不作任何询问。这是在此会话或您的 ssh 配置中设置的。"
+draft = "machine"
+
 [msg.84a801274837392b]
 src = "No hosts match “{f}”."
 tgt = "没有与“{f}”匹配的主机。"
@@ -17035,6 +17174,11 @@ src = "PROD: press again"
 tgt = "PROD：请再按一次"
 draft = "machine"
 
+[msg.885bf2f9569aba91]
+src = "Your ssh config forwards the SSH agent to this host. MyXterm turned that off for this production session; you can turn it on in the session's Advanced settings."
+tgt = "您的 ssh 配置会将 SSH 代理转发到这台主机。MyXterm 已为此生产会话关闭该功能；您可以在会话的高级设置中将其打开。"
+draft = "machine"
+
 [msg.886ee2ba00885350]
 ctx = "data page"
 src = "folder"
@@ -17276,6 +17420,12 @@ src = "paused"
 tgt = "已暂停"
 draft = "machine"
 
+[msg.8aaaa6f6aa2e5bae]
+src_one = "Agent forwarding is off in {n} session that had it on: {names}. You can switch it on in the session."
+src_other = "Agent forwarding is off in {n} sessions that had it on: {names}. You can switch it on in each session."
+tgt_other = "有 {n} 个会话原本开启了代理转发，现已关闭：{names}。您可以在会话中将其打开。"
+draft = "machine"
+
 [msg.8aaec7a5e061135b]
 src = "Other computers use {folder}. Type the passphrase that MyXterm showed on the first one. There it is under Settings > Sync."
 tgt = "其他计算机正在使用 {folder}。请输入 MyXterm 在第一台计算机上显示的密码短语。在那里可从“设置 > 同步”中查看。"
@@ -17453,6 +17603,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: sign-in needs you. Press R."
 tgt = "自动重连已停止：登录需要您操作。按 R 键重连。"
+draft = "machine"
+
+[msg.8ca2474d95ed822b]
+src = "Nobody waits for the answer any more. Esc: back to the terminal"
+tgt = "已无人等待答复。Esc：返回终端"
 draft = "machine"
 
 [msg.8cb79f17d8ebefd6]
@@ -17804,6 +17959,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Cyrillic"
 tgt = "西里尔文"
+draft = "machine"
+
+[msg.8fe29093d1ea648a]
+src = "Sign in as {user} on {host} with your key {key}."
+tgt = "使用您的密钥 {key} 以 {user} 身份登录 {host}。"
 draft = "machine"
 
 [msg.8fe7a802ac266239]
@@ -18260,6 +18420,11 @@ src = "shared by another person"
 tgt = "由他人共享"
 draft = "machine"
 
+[msg.93c2fc9247c42fac]
+src = "your agent didn't sign"
+tgt = "您的代理未签名"
+draft = "machine"
+
 [msg.93c33ea1addf5656]
 src = "Replace {name} on {host}?"
 tgt = "替换 {host} 上的 {name}？"
@@ -18592,6 +18757,12 @@ draft = "machine"
 ctx = "session list"
 src = "Compact"
 tgt = "紧凑"
+draft = "machine"
+
+[msg.95b51431eb0fe69c]
+ctx = "agent forwarding"
+src = "All keys"
+tgt = "全部密钥"
 draft = "machine"
 
 [msg.95b5e910f9b2dbb3]
@@ -19521,6 +19692,12 @@ src = '"{credential}" is used only when you agree. Sign in to {address} with it?
 tgt = "仅在你同意时才使用“{credential}”。要用它登录 {address} 吗？"
 draft = "machine"
 
+[msg.9ce9200fd50eab23]
+ctx = "agent forwarding"
+src = "The key that signed in"
+tgt = "登录所用的密钥"
+draft = "machine"
+
 [msg.9cfef189aaeb4f8b]
 ctx = "edit state"
 src = "changed, not uploaded"
@@ -20406,6 +20583,12 @@ src = "connected"
 tgt = "已连接"
 draft = "machine"
 
+[msg.a442f224e8ef45b8]
+ctx = "SSH agent question"
+src = "Refuse"
+tgt = "拒绝"
+draft = "machine"
+
 [msg.a4487cb96e9e9af0]
 src = "Duplicated."
 tgt = "已复制。"
@@ -20635,6 +20818,11 @@ src = "This tab is already in the main window"
 tgt = "此标签页已在主窗口中"
 draft = "machine"
 
+[msg.a5f2cde2f0ce503d]
+src = "Answer the SSH agent question"
+tgt = "回答 SSH 代理的询问"
+draft = "machine"
+
 [msg.a5f5abdcc47c367a]
 src = "No session tabs to save: open a session or a local terminal first."
 tgt = "没有可保存的会话标签页：请先打开一个会话或本地终端。"
@@ -20700,6 +20888,11 @@ draft = "machine"
 ctx = "security plate"
 src = "TLS to {server}"
 tgt = "TLS 至 {server}"
+draft = "machine"
+
+[msg.a64a6fd8eaadc6f7]
+src = "1: allow once   ·   2: allow for 10 minutes   ·   Esc: refuse"
+tgt = "1：允许一次   ·   2：允许 10 分钟   ·   Esc：拒绝"
 draft = "machine"
 
 [msg.a64ad6ef15d02489]
@@ -22245,6 +22438,12 @@ src = "port must be 1–65535"
 tgt = "端口必须为 1–65535"
 draft = "machine"
 
+[msg.b230f7d1a0a31bbe]
+ctx = "session field"
+src = "Agent forwarding: ask or not"
+tgt = "代理转发：是否询问"
+draft = "machine"
+
 [msg.b23c83abb9a299ec]
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
 tgt = "已暂停：“{name}”在登录期间结束。其他标签页暂时等待，以免在每个标签页上都尝试错误的密码。"
@@ -22353,6 +22552,11 @@ draft = "machine"
 [msg.b3468adb670650eb]
 src = "System OpenSSH on Windows: the credential's login name is used when Username is empty; ssh asks for the password in the terminal, and stored or remembered passwords aren't used. The built-in SSH engine (Advanced) uses them."
 tgt = "Windows 上的系统 OpenSSH：用户名为空时使用凭据的登录名；ssh 在终端中询问密码，不使用已存储或已记住的密码。内置 SSH 引擎（高级）会使用它们。"
+draft = "machine"
+
+[msg.b35a6d69b9a4e9ec]
+src = "Sign a git commit or tag with your key {key}."
+tgt = "使用您的密钥 {key} 签署一个 git 提交或标签。"
 draft = "machine"
 
 [msg.b35c64cdb8d6f530]
@@ -22883,6 +23087,12 @@ draft = "machine"
 [msg.b708d933f9585f20]
 src = "Restart now…"
 tgt = "立即重启…"
+draft = "machine"
+
+[msg.b73d5fbe520043b9]
+ctx = "SSH agent"
+src = "refused by you, or not answered"
+tgt = "已被您拒绝或未得到答复"
 draft = "machine"
 
 [msg.b74d478d39225bed]
@@ -23717,6 +23927,11 @@ src = "{name} can't be read: {why}"
 tgt = "无法读取 {name}：{why}"
 draft = "machine"
 
+[msg.bdc651fce3a89e99]
+src = "SSH agent, used by this server:"
+tgt = "此服务器对 SSH 代理的使用："
+draft = "machine"
+
 [msg.bdd1d99e65555fc7]
 src = "Send BREAK (serial)"
 tgt = "发送 BREAK（串口）"
@@ -24187,6 +24402,11 @@ src = "A session's own image must be a file on this computer, not on a network s
 tgt = "会话自己的图片必须是本机上的文件，不能在网络共享上。"
 draft = "machine"
 
+[msg.c15168b3ce01eebd]
+src = "1: allow once   ·   2: allow for 10 minutes   ·   3: allow for this connection   ·   Esc: refuse"
+tgt = "1：允许一次   ·   2：允许 10 分钟   ·   3：在此连接中允许   ·   Esc：拒绝"
+draft = "machine"
+
 [msg.c153b934049f5d5d]
 ctx = "tab menu"
 src = "Copy SSH command"
@@ -24377,6 +24597,12 @@ src = "U, then U again: upload   ·   F: change the folder   ·   Esc: cancel"
 tgt = "按 U，再按一次 U：上传   ·   F：更改文件夹   ·   Esc：取消"
 draft = "machine"
 
+[msg.c2d395a1761cee6e]
+ctx = "SSH agent question"
+src = "Allow for this connection"
+tgt = "在此连接中允许"
+draft = "machine"
+
 [msg.c2dd4737d6f5c386]
 src = "“{name}” isn't a valid folder name"
 tgt = "“{name}”不是有效的文件夹名称"
@@ -24546,6 +24772,11 @@ draft = "machine"
 [msg.c3c73a22a4e617a6]
 src = "Previous prompt"
 tgt = "上一个提示符"
+draft = "machine"
+
+[msg.c3cbc2979d0dddd3]
+src = "This is your first connection to this host."
+tgt = "这是您第一次连接这台主机。"
 draft = "machine"
 
 [msg.c3ceceafe8fd6cec]
@@ -25466,6 +25697,11 @@ src = "paused by you"
 tgt = "已由你暂停"
 draft = "machine"
 
+[msg.ca9d02a91eb2c27e]
+src = "Sign a file for “{purpose}” with your key {key}."
+tgt = "使用您的密钥 {key} 为“{purpose}”签署一个文件。"
+draft = "machine"
+
 [msg.caa1b42608ad96f2]
 src = "Any program running as you can use any paired client. Agents together can reach everything granted below."
 tgt = "以你的身份运行的任何程序都可以使用任何已配对客户端。所有代理合计可访问下方授予的全部内容。"
@@ -26029,6 +26265,11 @@ draft = "machine"
 [msg.cf5a0a23af23909f]
 src = "Certificates and desktops you agreed to"
 tgt = "您已同意的证书和桌面"
+draft = "machine"
+
+[msg.cf756549176d2c7b]
+src = "refused: too many questions at once"
+tgt = "已拒绝：同时有太多询问"
 draft = "machine"
 
 [msg.cf89b789e2ae9057]
@@ -27848,6 +28089,11 @@ src = "The saved password is too long to send. Nothing was sent."
 tgt = "已保存的密码太长，无法发送。未发送任何内容。"
 draft = "machine"
 
+[msg.dd012c2fdfbf6809]
+src = "Signatures in this connection: {n}"
+tgt = "此连接中的签名次数：{n}"
+draft = "machine"
+
 [msg.dd16f5b59a76e143]
 src = "sends a probe when idle"
 tgt = "空闲时发送探测包"
@@ -28123,6 +28369,11 @@ src = "Left out, no password is saved for them: {names}"
 tgt = "已略过，没有为其保存密码：{names}"
 draft = "machine"
 
+[msg.df654c5a32ec1c17]
+src = "The system's ssh can't ask or choose keys, so this session won't connect. Turn on MyXterm's SSH engine below, or choose “Without asking” and not chosen keys."
+tgt = "系统的 ssh 无法询问，也无法选择密钥，因此此会话不会连接。请在下方启用 MyXterm 的 SSH 引擎，或选择“不询问”且不使用选定的密钥。"
+draft = "machine"
+
 [msg.df65cd4be2f64a13]
 src = "date unknown"
 tgt = "日期未知"
@@ -28223,6 +28474,12 @@ draft = "machine"
 src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
 tgt_other = "已打开“{name}”：添加了 {n} 个标签页，均未连接。"
+draft = "machine"
+
+[msg.e0135de3689fba2d]
+ctx = "agent forwarding"
+src = "Ask before each use"
+tgt = "每次使用前询问"
 draft = "machine"
 
 [msg.e0142c0dd4738496]
@@ -28633,6 +28890,11 @@ src = "Cancel"
 tgt = "取消"
 draft = "machine"
 
+[msg.e338a031f3a003b4]
+src = "a host whose name is hidden in your known_hosts"
+tgt = "名称在您的 known_hosts 中被隐藏的主机"
+draft = "machine"
+
 [msg.e33b45c2ce6842ac]
 src = "a quote in the command isn't closed"
 tgt = "命令中的引号未闭合"
@@ -29036,6 +29298,11 @@ draft = "machine"
 [msg.e5ed754215d60afa]
 src = "Close “{name}”?"
 tgt = "关闭“{name}”？"
+draft = "machine"
+
+[msg.e5fc98704d6d88a1]
+src = "Sign in as {user} with your key {key}, on a host that you know, but whose name is hidden in your known_hosts."
+tgt = "使用您的密钥 {key} 以 {user} 身份登录一台您已知的主机，但其名称在您的 known_hosts 中是隐藏的。"
 draft = "machine"
 
 [msg.e5ff41b6f96dad50]
@@ -30151,6 +30418,11 @@ src = "About MyXterm"
 tgt = "关于 MyXterm"
 draft = "machine"
 
+[msg.eda3cbaf42f76e98]
+src = "SSH agent, refused to this server:"
+tgt = "拒绝此服务器使用 SSH 代理："
+draft = "machine"
+
 [msg.eddcaffd1068a11c]
 src = "AI agents are off. Turn them on in Settings › AI agents."
 tgt = "AI 代理已关闭。请在“设置 › AI 代理”中开启。"
@@ -30818,6 +31090,11 @@ src = "Restore only a file you trust: a backup can hold commands and programs th
 tgt = "只还原您信任的文件：备份中可能包含 MyXterm 会运行的命令和程序。"
 draft = "machine"
 
+[msg.f32431ee021e89ca]
+src = "signature for {purpose}"
+tgt = "用于 {purpose} 的签名"
+draft = "machine"
+
 [msg.f33a91969dd0f81b]
 src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
 tgt = "在系统应用中打开 VNC 会话所用的 VNC 查看器的完整路径，例如从 .zip 解压的 TigerVNC（Windows 上为 .exe；脚本和快捷方式会被拒绝）。Windows 上的 TurboVNC 请填写其 vncviewer.bat：MyXterm 启动的是旁边的 Java 查看器，而不是该脚本。它优先于 MyXterm 自行查找的查看器，只接收地址（不带其他选项，绝不传递密码），每次启动时都会重新检查；启动说明中会注明它。留空：由 MyXterm 自行查找。连接 macOS 屏幕共享时：请在 Mac 上开启“VNC 查看器可使用密码控制屏幕”，或使用支持 Apple 登录的查看器。"
@@ -30831,6 +31108,11 @@ draft = "machine"
 [msg.f34b316a2da0a913]
 src = "type the characters shown"
 tgt = "请键入所示字符"
+draft = "machine"
+
+[msg.f364dfdbd4442118]
+src = "refused: MyXterm was locked"
+tgt = "已拒绝：MyXterm 处于锁定状态"
 draft = "machine"
 
 [msg.f36c6c9523e1f924]
@@ -31405,6 +31687,11 @@ src = "Move divider right"
 tgt = "分隔条右移"
 draft = "machine"
 
+[msg.f7b3a3677ad5a0b2]
+src = "The signature would use SHA-1, which is no longer safe."
+tgt = "该签名将使用已不再安全的 SHA-1。"
+draft = "machine"
+
 [msg.f7bd9909da3a155a]
 src = "What MyXterm knows of your teams can't be read, so nothing is changed: {file}. Put a backup of this file back, or move it away and join the teams again. Your sessions stay."
 tgt = "无法读取 MyXterm 保存的团队信息，因此未做任何更改：{file}。请恢复此文件的备份，或将其移走后重新加入团队。您的会话会保留。"
@@ -31814,6 +32101,11 @@ draft = "machine"
 [msg.fab72a40413bd27e]
 src = "key file can't contain control characters"
 tgt = "密钥文件不能包含控制字符"
+draft = "machine"
+
+[msg.facce873558ff528]
+src = "refused: forwarding is off for this connection"
+tgt = "已拒绝：此连接的转发已关闭"
 draft = "machine"
 
 [msg.fada4036b4303f73]
@@ -32438,6 +32730,12 @@ draft = "machine"
 [msg.ff83e7dd13058057]
 src = "Couldn't change “{label}”: {e}"
 tgt = "无法更改“{label}”：{e}"
+draft = "machine"
+
+[msg.ff84b94a7e9e8292]
+ctx = "SSH agent question"
+src = "Allow once"
+tgt = "允许一次"
 draft = "machine"
 
 [msg.ff855792c20017fa]

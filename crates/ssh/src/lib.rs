@@ -28,6 +28,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod agent_forward;
 mod broker;
 mod certs;
 mod channel;
@@ -74,7 +75,7 @@ pub use forward::{
 pub use known_hosts::{
     AddOutcome, BroughtOver, HostKey, HostKeyCheck, HostKeyPin, HostsView, KnownHostLine,
     KnownHosts, KnownHostsFile, LineRef, ReplaceError, ReplaceLine, ReplaceOutcome, ReplacePlan,
-    ReplaceRefusal, SkippedLine, lookup_name, remove_lines,
+    ReplaceRefusal, SkippedLine, key_blob_fingerprint, lookup_name, names_of_key, remove_lines,
 };
 pub use paths::{default_identity_files, default_known_hosts, default_ssh_dir};
 pub use proxy::{Proxy, ProxyAuth, ProxyKind, ProxyServer};

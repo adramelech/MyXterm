@@ -320,6 +320,11 @@ src = "Read passwords"
 tgt = "Ler senhas"
 draft = "machine"
 
+[msg.02ac69a8263b107b]
+src = "An AI agent is working on this host, so it may be the one who asks."
+tgt = "Um agente de IA está trabalhando neste host, então pode ser ele quem pede."
+draft = "machine"
+
 [msg.02babfa2881ee1dd]
 src = "#000000 #BB0000 #00BB00 … (16 colours, then foreground, background, cursor)"
 tgt = "#000000 #BB0000 #00BB00 … (16 cores, depois primeiro plano, plano de fundo, cursor)"
@@ -868,6 +873,11 @@ src = "PROD over FTP: delete one folder at a time, without other items marked."
 tgt = "PROD por FTP: exclua uma pasta por vez, sem outros itens marcados."
 draft = "machine"
 
+[msg.0673f596c84bc1cd]
+src = "refused: a key that isn't forwarded"
+tgt = "recusado: uma chave que não é encaminhada"
+draft = "machine"
+
 [msg.067cf560ace2f4f4]
 src = "SSH agent (off)"
 tgt = "agente SSH (desativado)"
@@ -984,6 +994,11 @@ draft = "machine"
 [msg.075593609cbbe137]
 src = "NLA preferred"
 tgt = "NLA preferido"
+draft = "machine"
+
+[msg.0756412e56f0dfe0]
+src = "Sign in as {user} with your key {key}, on a host that MyXterm doesn't know ({host})."
+tgt = "Entrar como {user} com a sua chave {key}, em um host que o MyXterm não conhece ({host})."
 draft = "machine"
 
 [msg.0776094de8773d13]
@@ -2324,6 +2339,11 @@ src = "A tab holds at most {max} panes; {k} are selected. Select {max} or fewer,
 tgt = "Uma aba comporta no máximo {max} painéis; {k} estão selecionados. Selecione {max} ou menos, ou use Abrir selecionados."
 draft = "machine"
 
+[msg.12bdeaf863cfea14]
+src = "Allow it only if you have just started this yourself. A server that was taken over can ask like this too."
+tgt = "Permita somente se você mesmo acabou de iniciar isso. Um servidor invadido também pode perguntar assim."
+draft = "machine"
+
 [msg.12be72e942261ec2]
 src = "Import passwords"
 tgt = "Importar senhas"
@@ -2505,6 +2525,11 @@ draft = "machine"
 [msg.1430564d0b013161]
 src = "Show in the file manager"
 tgt = "Mostrar no gerenciador de arquivos"
+draft = "machine"
+
+[msg.1455b31634a82017]
+src = "This session asks before the server may use a key of your SSH agent, or forwards chosen keys only. The system's ssh can't do either, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off, or let it forward without asking."
+tgt = "Esta sessão pergunta antes que o servidor possa usar uma chave do seu agente SSH, ou encaminha somente chaves escolhidas. O ssh do sistema não consegue fazer nem uma coisa nem outra, então nada foi conectado. Nas configurações avançadas da sessão, ligue o motor SSH do MyXterm, desligue o encaminhamento do agente ou deixe encaminhar sem perguntar."
 draft = "machine"
 
 [msg.14616d086abc42e0]
@@ -3456,6 +3481,11 @@ src = "{name} got a second connection: it was in the tab on screen."
 tgt = "{name} recebeu uma segunda conexão: estava na aba em exibição."
 draft = "machine"
 
+[msg.1baccb187183a54c]
+src = "You see each use and where it goes. A server that has been taken over can wait for the moment when you expect a question."
+tgt = "Você vê cada uso e para onde vai. Um servidor invadido pode esperar o momento em que você espera uma pergunta."
+draft = "machine"
+
 [msg.1bc547d51f6ef069]
 src = "FTP (unencrypted)"
 tgt = "FTP (sem criptografia)"
@@ -3653,6 +3683,11 @@ draft = "machine"
 [msg.1cea1ea6f60e07a2]
 src = "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
 tgt = "A senha vai apenas para este computador, dentro da autenticação em nível de rede, depois que o certificado dele é verificado."
+draft = "machine"
+
+[msg.1cec94531b6ad55b]
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same. To only pass through this server, use a jump host."
+tgt = "O servidor pode usar as chaves do seu agente SSH enquanto você estiver conectado: entrar em outros computadores como você, assinar commits do git. Ele não pode copiá-las. Quem for root lá pode fazer o mesmo. Para apenas passar por este servidor, use um jump host."
 draft = "machine"
 
 [msg.1cf60c9fa9ce5cdb]
@@ -3878,6 +3913,11 @@ draft = "machine"
 [msg.1eaa4889ad3668fe]
 src = "“{name}” was removed."
 tgt = "“{name}” foi removido."
+draft = "machine"
+
+[msg.1eb03e7954123edc]
+src = "Sign-in in the tab, stored passwords, and Files over the same connection. Of ~/.ssh/config it uses only IdentityAgent."
+tgt = "Login na aba, senhas armazenadas e Arquivos pela mesma conexão. De ~/.ssh/config, usa somente IdentityAgent."
 draft = "machine"
 
 [msg.1ebb2c2a43d3c341]
@@ -4936,6 +4976,11 @@ src = "New passphrase…"
 tgt = "Nova frase secreta…"
 draft = "machine"
 
+[msg.267b6320850d0fcb]
+src = "sign in as {user} on {host}"
+tgt = "login como {user} em {host}"
+draft = "machine"
+
 [msg.2689f4cac126f7c2]
 ctx = "empty folder"
 src = "Show hidden files"
@@ -5500,6 +5545,12 @@ draft = "machine"
 ctx = "session details"
 src = "Sessions"
 tgt = "Sessões"
+draft = "machine"
+
+[msg.2ae35ee004e3ed7d]
+ctx = "agent forwarding"
+src = "Chosen keys"
+tgt = "Chaves escolhidas"
 draft = "machine"
 
 [msg.2ae535c54080a81d]
@@ -6856,6 +6907,11 @@ src = "“{name}” differs from the team: {fields}."
 tgt = "“{name}” difere da equipe: {fields}."
 draft = "machine"
 
+[msg.3604e69d57f2b9b9]
+src = "a host the request doesn't name"
+tgt = "um host que o pedido não informa"
+draft = "machine"
+
 [msg.36148af993928675]
 src = "Copy lines for zsh"
 tgt = "Copiar linhas para zsh"
@@ -7148,6 +7204,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Add grant…"
 tgt = "Adicionar permissão…"
+draft = "machine"
+
+[msg.3875575ff89e6629]
+src = "The server can use the keys in your SSH agent while you are connected: sign in to other computers as you, sign git commits. It can't copy them. Whoever is root there can do the same."
+tgt = "O servidor pode usar as chaves do seu agente SSH enquanto você estiver conectado: entrar em outros computadores como você, assinar commits do git. Ele não pode copiá-las. Quem for root lá pode fazer o mesmo."
 draft = "machine"
 
 [msg.3877ebcfbfe42519]
@@ -7550,6 +7611,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
 tgt = "campainha, bipe, som, barulho, mudo, silencioso, campainha visual, piscar, BEL, alerta"
+draft = "machine"
+
+[msg.3b95b15c59a5c036]
+ctx = "SSH agent question"
+src = "Allow for 10 minutes"
+tgt = "Permitir por 10 minutos"
 draft = "machine"
 
 [msg.3ba5d7839fe0e1e4]
@@ -8040,6 +8107,12 @@ draft = "machine"
 [msg.3f6104a7b25bc5ba]
 src = "a file"
 tgt = "um arquivo"
+draft = "machine"
+
+[msg.3f6469a4e73932e6]
+ctx = "agent forwarding"
+src = "Without asking"
+tgt = "Sem perguntar"
 draft = "machine"
 
 [msg.3f68cca7ce6a4df9]
@@ -8647,6 +8720,11 @@ src_other = "{n} new sessions came at once."
 tgt_one = "{n} sessão nova chegou de uma vez."
 tgt_many = "{n} de sessões novas chegaram de uma vez."
 tgt_other = "{n} sessões novas chegaram de uma vez."
+draft = "machine"
+
+[msg.43a9833f9a26e1a6]
+src = "The system's ssh can't ask or choose keys: it forwards all of them. With MyXterm's SSH engine you can be asked."
+tgt = "O ssh do sistema não consegue perguntar nem escolher chaves: encaminha todas. Com o motor SSH do MyXterm, você pode ser perguntado."
 draft = "machine"
 
 [msg.43bef8fa9d0cf863]
@@ -9323,6 +9401,12 @@ draft = "machine"
 [msg.485d71f0b11fe9cb]
 src = "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in."
 tgt = "Abre no aplicativo VNC do sistema até que Configurações > Área de trabalho remota > Cliente VNC seja definido como Integrado."
+draft = "machine"
+
+[msg.4862e72307570a18]
+ctx = "SSH agent"
+src = "signed"
+tgt = "assinado"
 draft = "machine"
 
 [msg.487461cfa7513871]
@@ -10591,6 +10675,11 @@ src = "The App Store edition doesn't hand sessions to another app. To reach this
 tgt = "A edição da App Store não entrega sessões a outro app. Para chegar a esta área de trabalho por um servidor SSH, inicie um túnel e conecte-se à porta local dele."
 draft = "machine"
 
+[msg.5264777c12a9b832]
+src = "Sign in as {user} with your key {key}. The request doesn't say on which host."
+tgt = "Entrar como {user} com a sua chave {key}. O pedido não diz em qual host."
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -11167,6 +11256,11 @@ draft = "machine"
 [msg.5692d4974a91f03f]
 src = "This device has no SFTP, so its folders can't be listed. Files are copied one at a time over SCP."
 tgt = "Este dispositivo não tem SFTP, então suas pastas não podem ser listadas. Os arquivos são copiados um por vez via SCP."
+draft = "machine"
+
+[msg.56932d06f22919cf]
+src = "refused: an old signature with SHA-1"
+tgt = "recusado: uma assinatura antiga com SHA-1"
 draft = "machine"
 
 [msg.569a4a397352f589]
@@ -13861,6 +13955,11 @@ src = "This folder belongs to another team than the invitation."
 tgt = "Esta pasta pertence a uma equipe diferente da do convite."
 draft = "machine"
 
+[msg.6cb0e53e3cb4cdb7]
+src = "No answer for a minute is a no. From the keyboard: “Answer the SSH agent question” in the command palette"
+tgt = "Um minuto sem resposta é um não. Pelo teclado: “Responder à pergunta do agente SSH” na paleta de comandos"
+draft = "machine"
+
 [msg.6cb1045895964fa4]
 src = "The owners of this team are to change. Ask an owner you know before you agree, and compare the codes: whoever wrote the list chose the names in it."
 tgt = "Os proprietários desta equipe vão mudar. Antes de concordar, pergunte a um proprietário que você conhece e compare os códigos: quem escreveu a lista escolheu os nomes."
@@ -14377,6 +14476,11 @@ src = "Container or cluster"
 tgt = "Contêiner ou cluster"
 draft = "machine"
 
+[msg.70c00fa0377e3eb1]
+src = "{host} wants to use a key of your SSH agent"
+tgt = "{host} quer usar uma chave do seu agente SSH"
+draft = "machine"
+
 [msg.70c03e7384894b7a]
 src = "remote command can't contain control characters"
 tgt = "o comando remoto não pode conter caracteres de controle"
@@ -14702,6 +14806,11 @@ src = "The credential's password is sent after the server's certificate is verif
 tgt = "A senha da credencial é enviada depois que o certificado do servidor é verificado; por FTP simples, somente quando ela está marcada como “Pode ser enviada sem criptografia” em Credenciais, e nunca em PROD. Sem credencial, a senha é pedida ao conectar."
 draft = "machine"
 
+[msg.738e34b4e5c16bdb]
+src = "unknown data"
+tgt = "dados desconhecidos"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Jump host {n} de {total}: {address}"
@@ -14832,6 +14941,11 @@ draft = "machine"
 [msg.7450ad1ecfd6cbbf]
 src = "Always stops after 3 sign-in failures in a row, so a wrong key can't lock accounts."
 tgt = "Sempre para após 3 falhas de login seguidas, para que uma chave errada não bloqueie contas."
+draft = "machine"
+
+[msg.7471a29d78e49f2a]
+src = "refused: nobody has typed here since the tab reconnected by itself"
+tgt = "recusado: ninguém digitou aqui desde que a aba se reconectou sozinha"
 draft = "machine"
 
 [msg.7472f819dc962919]
@@ -15023,6 +15137,11 @@ draft = "machine"
 ctx = "import source"
 src = "CSV table…"
 tgt = "Tabela CSV…"
+draft = "machine"
+
+[msg.75ad1b5fb6e83595]
+src = "agent forwarding: no key is chosen"
+tgt = "encaminhamento do agente: nenhuma chave escolhida"
 draft = "machine"
 
 [msg.75b065d6257555d0]
@@ -15224,6 +15343,11 @@ draft = "machine"
 [msg.76df0ed838b7ff8c]
 src = "{n}. {title} — {what}{env}  (focused)"
 tgt = "{n}. {title} — {what}{env}  (em foco)"
+draft = "machine"
+
+[msg.76f43cae202136f8]
+src = "Nothing asks for your SSH agent in this pane."
+tgt = "Nada pede o seu agente SSH neste painel."
 draft = "machine"
 
 [msg.7707ad2791ca4ce5]
@@ -15660,6 +15784,11 @@ draft = "machine"
 [msg.7a1ae393542f665d]
 src = "The first shortcut of a command is the one menus and tooltips show. Keys that a shell or an editor needs can't be used. Saved in keys.toml beside the other settings."
 tgt = "Os menus e as dicas mostram o primeiro atalho de cada comando. Teclas de que um shell ou um editor precisa não podem ser usadas. Salvo em keys.toml, junto das outras configurações."
+draft = "machine"
+
+[msg.7a3b37370dface77]
+src = "agent forwarding: “{key}” is no fingerprint (ssh-add -l shows them: SHA256:…)"
+tgt = "encaminhamento do agente: “{key}” não é uma impressão digital (ssh-add -l as mostra: SHA256:…)"
 draft = "machine"
 
 [msg.7a42f28aee580986]
@@ -16394,6 +16523,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "chave de host, impressão digital, hosts conhecidos, known_hosts, chave alterada, substituir chave, confirmar, host key, fingerprint"
 draft = "machine"
 
+[msg.7ffde9c60d9b4fe3]
+src = "refused: neither a sign-in nor a signature that MyXterm knows"
+tgt = "recusado: não é um login nem uma assinatura que o MyXterm conheça"
+draft = "machine"
+
 [msg.80024a1f58d449eb]
 src = "Select text in the terminal first, then save it."
 tgt = "Primeiro selecione texto no terminal e depois salve."
@@ -16964,6 +17098,11 @@ src = "No tab closed in this window yet"
 tgt = "Nenhuma aba foi fechada nesta janela ainda"
 draft = "machine"
 
+[msg.84a7976f1f57f304]
+src = "The system's ssh forwards all your keys and asks nothing. That is set in this session or in your ssh config."
+tgt = "O ssh do sistema encaminha todas as suas chaves e não pergunta nada. Isso está definido nesta sessão ou na sua configuração de SSH."
+draft = "machine"
+
 [msg.84a801274837392b]
 src = "No hosts match “{f}”."
 tgt = "Nenhum host corresponde a “{f}”."
@@ -17381,6 +17520,11 @@ src = "PROD: press again"
 tgt = "PROD: pressione de novo"
 draft = "machine"
 
+[msg.885bf2f9569aba91]
+src = "Your ssh config forwards the SSH agent to this host. MyXterm turned that off for this production session; you can turn it on in the session's Advanced settings."
+tgt = "A sua configuração de SSH encaminha o agente SSH para este host. O MyXterm desligou isso nesta sessão de produção; você pode ligar nas configurações avançadas da sessão."
+draft = "machine"
+
 [msg.886ee2ba00885350]
 ctx = "data page"
 src = "folder"
@@ -17628,6 +17772,14 @@ src = "paused"
 tgt = "pausada"
 draft = "machine"
 
+[msg.8aaaa6f6aa2e5bae]
+src_one = "Agent forwarding is off in {n} session that had it on: {names}. You can switch it on in the session."
+src_other = "Agent forwarding is off in {n} sessions that had it on: {names}. You can switch it on in each session."
+tgt_one = "O encaminhamento do agente está desligado em {n} sessão que o tinha ligado: {names}. Você pode ligá-lo na sessão."
+tgt_many = "O encaminhamento do agente está desligado em {n} sessões que o tinham ligado: {names}. Você pode ligá-lo na sessão."
+tgt_other = "O encaminhamento do agente está desligado em {n} sessões que o tinham ligado: {names}. Você pode ligá-lo na sessão."
+draft = "machine"
+
 [msg.8aaec7a5e061135b]
 src = "Other computers use {folder}. Type the passphrase that MyXterm showed on the first one. There it is under Settings > Sync."
 tgt = "Outros computadores usam {folder}. Digite a frase secreta que o MyXterm mostrou no primeiro. Lá ela está em Configurações > Sincronização."
@@ -17805,6 +17957,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: sign-in needs you. Press R."
 tgt = "Reconexão automática interrompida: o login precisa de você. Pressione R."
+draft = "machine"
+
+[msg.8ca2474d95ed822b]
+src = "Nobody waits for the answer any more. Esc: back to the terminal"
+tgt = "Ninguém mais espera a resposta. Esc: voltar ao terminal"
 draft = "machine"
 
 [msg.8cb79f17d8ebefd6]
@@ -18158,6 +18315,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Cyrillic"
 tgt = "Cirílico"
+draft = "machine"
+
+[msg.8fe29093d1ea648a]
+src = "Sign in as {user} on {host} with your key {key}."
+tgt = "Entrar como {user} em {host} com a sua chave {key}."
 draft = "machine"
 
 [msg.8fe7a802ac266239]
@@ -18622,6 +18784,11 @@ src = "shared by another person"
 tgt = "compartilhado por outra pessoa"
 draft = "machine"
 
+[msg.93c2fc9247c42fac]
+src = "your agent didn't sign"
+tgt = "o seu agente não assinou"
+draft = "machine"
+
 [msg.93c33ea1addf5656]
 src = "Replace {name} on {host}?"
 tgt = "Substituir {name} em {host}?"
@@ -18962,6 +19129,12 @@ draft = "machine"
 ctx = "session list"
 src = "Compact"
 tgt = "Compacta"
+draft = "machine"
+
+[msg.95b51431eb0fe69c]
+ctx = "agent forwarding"
+src = "All keys"
+tgt = "Todas as chaves"
 draft = "machine"
 
 [msg.95b5e910f9b2dbb3]
@@ -19907,6 +20080,12 @@ src = '"{credential}" is used only when you agree. Sign in to {address} with it?
 tgt = "“{credential}” só é usada se você concordar. Entrar em {address} com ela?"
 draft = "machine"
 
+[msg.9ce9200fd50eab23]
+ctx = "agent forwarding"
+src = "The key that signed in"
+tgt = "A chave usada no login"
+draft = "machine"
+
 [msg.9cfef189aaeb4f8b]
 ctx = "edit state"
 src = "changed, not uploaded"
@@ -20804,6 +20983,12 @@ src = "connected"
 tgt = "conectado"
 draft = "machine"
 
+[msg.a442f224e8ef45b8]
+ctx = "SSH agent question"
+src = "Refuse"
+tgt = "Recusar"
+draft = "machine"
+
 [msg.a4487cb96e9e9af0]
 src = "Duplicated."
 tgt = "Duplicado."
@@ -21043,6 +21228,11 @@ src = "This tab is already in the main window"
 tgt = "Esta aba já está na janela principal"
 draft = "machine"
 
+[msg.a5f2cde2f0ce503d]
+src = "Answer the SSH agent question"
+tgt = "Responder à pergunta do agente SSH"
+draft = "machine"
+
 [msg.a5f5abdcc47c367a]
 src = "No session tabs to save: open a session or a local terminal first."
 tgt = "Nenhuma aba de sessão para salvar: abra antes uma sessão ou um terminal local."
@@ -21108,6 +21298,11 @@ draft = "machine"
 ctx = "security plate"
 src = "TLS to {server}"
 tgt = "TLS até {server}"
+draft = "machine"
+
+[msg.a64a6fd8eaadc6f7]
+src = "1: allow once   ·   2: allow for 10 minutes   ·   Esc: refuse"
+tgt = "1: permitir uma vez   ·   2: permitir por 10 minutos   ·   Esc: recusar"
 draft = "machine"
 
 [msg.a64ad6ef15d02489]
@@ -22693,6 +22888,12 @@ src = "port must be 1–65535"
 tgt = "a porta deve ser de 1 a 65535"
 draft = "machine"
 
+[msg.b230f7d1a0a31bbe]
+ctx = "session field"
+src = "Agent forwarding: ask or not"
+tgt = "Encaminhamento do agente: perguntar ou não"
+draft = "machine"
+
 [msg.b23c83abb9a299ec]
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
 tgt = "Pausado: “{name}” terminou durante o login. As outras abas aguardam para que uma senha errada não seja tentada em cada uma."
@@ -22803,6 +23004,11 @@ draft = "machine"
 [msg.b3468adb670650eb]
 src = "System OpenSSH on Windows: the credential's login name is used when Username is empty; ssh asks for the password in the terminal, and stored or remembered passwords aren't used. The built-in SSH engine (Advanced) uses them."
 tgt = "OpenSSH do sistema no Windows: o nome de login da credencial é usado quando Usuário está vazio; o ssh pede a senha no terminal, e senhas armazenadas ou lembradas não são usadas. O motor SSH integrado (Avançado) as usa."
+draft = "machine"
+
+[msg.b35a6d69b9a4e9ec]
+src = "Sign a git commit or tag with your key {key}."
+tgt = "Assinar um commit ou uma tag do git com a sua chave {key}."
 draft = "machine"
 
 [msg.b35c64cdb8d6f530]
@@ -23343,6 +23549,12 @@ draft = "machine"
 [msg.b708d933f9585f20]
 src = "Restart now…"
 tgt = "Reiniciar agora…"
+draft = "machine"
+
+[msg.b73d5fbe520043b9]
+ctx = "SSH agent"
+src = "refused by you, or not answered"
+tgt = "recusado por você ou sem resposta"
 draft = "machine"
 
 [msg.b74d478d39225bed]
@@ -24191,6 +24403,11 @@ src = "{name} can't be read: {why}"
 tgt = "Não é possível ler {name}: {why}"
 draft = "machine"
 
+[msg.bdc651fce3a89e99]
+src = "SSH agent, used by this server:"
+tgt = "Agente SSH, usado por este servidor:"
+draft = "machine"
+
 [msg.bdd1d99e65555fc7]
 src = "Send BREAK (serial)"
 tgt = "Enviar BREAK (serial)"
@@ -24675,6 +24892,11 @@ src = "A session's own image must be a file on this computer, not on a network s
 tgt = "A imagem própria de uma sessão deve ser um arquivo deste computador, não de um compartilhamento de rede."
 draft = "machine"
 
+[msg.c15168b3ce01eebd]
+src = "1: allow once   ·   2: allow for 10 minutes   ·   3: allow for this connection   ·   Esc: refuse"
+tgt = "1: permitir uma vez   ·   2: permitir por 10 minutos   ·   3: permitir nesta conexão   ·   Esc: recusar"
+draft = "machine"
+
 [msg.c153b934049f5d5d]
 ctx = "tab menu"
 src = "Copy SSH command"
@@ -24865,6 +25087,12 @@ src = "U, then U again: upload   ·   F: change the folder   ·   Esc: cancel"
 tgt = "U e depois U de novo: enviar   ·   F: mudar a pasta   ·   Esc: cancelar"
 draft = "machine"
 
+[msg.c2d395a1761cee6e]
+ctx = "SSH agent question"
+src = "Allow for this connection"
+tgt = "Permitir nesta conexão"
+draft = "machine"
+
 [msg.c2dd4737d6f5c386]
 src = "“{name}” isn't a valid folder name"
 tgt = "“{name}” não é um nome de pasta válido"
@@ -25038,6 +25266,11 @@ draft = "machine"
 [msg.c3c73a22a4e617a6]
 src = "Previous prompt"
 tgt = "Prompt anterior"
+draft = "machine"
+
+[msg.c3cbc2979d0dddd3]
+src = "This is your first connection to this host."
+tgt = "Esta é a sua primeira conexão a este host."
 draft = "machine"
 
 [msg.c3ceceafe8fd6cec]
@@ -25978,6 +26211,11 @@ src = "paused by you"
 tgt = "pausado por você"
 draft = "machine"
 
+[msg.ca9d02a91eb2c27e]
+src = "Sign a file for “{purpose}” with your key {key}."
+tgt = "Assinar um arquivo para “{purpose}” com a sua chave {key}."
+draft = "machine"
+
 [msg.caa1b42608ad96f2]
 src = "Any program running as you can use any paired client. Agents together can reach everything granted below."
 tgt = "Qualquer programa executado com o seu usuário pode usar qualquer cliente pareado. Juntos, os agentes alcançam tudo o que foi concedido abaixo."
@@ -26553,6 +26791,11 @@ draft = "machine"
 [msg.cf5a0a23af23909f]
 src = "Certificates and desktops you agreed to"
 tgt = "Certificados e áreas de trabalho que você aceitou"
+draft = "machine"
+
+[msg.cf756549176d2c7b]
+src = "refused: too many questions at once"
+tgt = "recusado: perguntas demais ao mesmo tempo"
 draft = "machine"
 
 [msg.cf89b789e2ae9057]
@@ -28410,6 +28653,11 @@ src = "The saved password is too long to send. Nothing was sent."
 tgt = "A senha salva é longa demais para enviar. Nada foi enviado."
 draft = "machine"
 
+[msg.dd012c2fdfbf6809]
+src = "Signatures in this connection: {n}"
+tgt = "Assinaturas nesta conexão: {n}"
+draft = "machine"
+
 [msg.dd16f5b59a76e143]
 src = "sends a probe when idle"
 tgt = "envia uma sondagem quando ocioso"
@@ -28689,6 +28937,11 @@ src = "Left out, no password is saved for them: {names}"
 tgt = "Deixadas de fora, não têm senha salva: {names}"
 draft = "machine"
 
+[msg.df654c5a32ec1c17]
+src = "The system's ssh can't ask or choose keys, so this session won't connect. Turn on MyXterm's SSH engine below, or choose “Without asking” and not chosen keys."
+tgt = "O ssh do sistema não consegue perguntar nem escolher chaves, então esta sessão não vai conectar. Ligue abaixo o motor SSH do MyXterm, ou escolha “Sem perguntar” e não chaves escolhidas."
+draft = "machine"
+
 [msg.df65cd4be2f64a13]
 src = "date unknown"
 tgt = "data desconhecida"
@@ -28795,6 +29048,12 @@ src_other = "Opened “{name}”: {n} tabs added, not connected."
 tgt_one = "“{name}” aberto: {n} aba adicionada, sem conectar."
 tgt_many = "“{name}” aberto: {n} abas adicionadas, sem conectar."
 tgt_other = "“{name}” aberto: {n} abas adicionadas, sem conectar."
+draft = "machine"
+
+[msg.e0135de3689fba2d]
+ctx = "agent forwarding"
+src = "Ask before each use"
+tgt = "Perguntar antes de cada uso"
 draft = "machine"
 
 [msg.e0142c0dd4738496]
@@ -29209,6 +29468,11 @@ draft = "machine"
 [msg.e335ea78c6acc403]
 src = "Cancel"
 tgt = "Cancelar"
+draft = "machine"
+
+[msg.e338a031f3a003b4]
+src = "a host whose name is hidden in your known_hosts"
+tgt = "um host cujo nome está oculto no seu known_hosts"
 draft = "machine"
 
 [msg.e33b45c2ce6842ac]
@@ -29626,6 +29890,11 @@ draft = "machine"
 [msg.e5ed754215d60afa]
 src = "Close “{name}”?"
 tgt = "Fechar “{name}”?"
+draft = "machine"
+
+[msg.e5fc98704d6d88a1]
+src = "Sign in as {user} with your key {key}, on a host that you know, but whose name is hidden in your known_hosts."
+tgt = "Entrar como {user} com a sua chave {key}, em um host que você conhece, mas cujo nome está oculto no seu known_hosts."
 draft = "machine"
 
 [msg.e5ff41b6f96dad50]
@@ -30765,6 +31034,11 @@ src = "About MyXterm"
 tgt = "Sobre o MyXterm"
 draft = "machine"
 
+[msg.eda3cbaf42f76e98]
+src = "SSH agent, refused to this server:"
+tgt = "Agente SSH, negado a este servidor:"
+draft = "machine"
+
 [msg.eddcaffd1068a11c]
 src = "AI agents are off. Turn them on in Settings › AI agents."
 tgt = "Os agentes de IA estão desativados. Ative-os em Configurações › Agentes de IA."
@@ -31440,6 +31714,11 @@ src = "Restore only a file you trust: a backup can hold commands and programs th
 tgt = "Restaure apenas um arquivo em que você confia: um backup pode conter comandos e programas que o MyXterm executa."
 draft = "machine"
 
+[msg.f32431ee021e89ca]
+src = "signature for {purpose}"
+tgt = "assinatura para {purpose}"
+draft = "machine"
+
 [msg.f33a91969dd0f81b]
 src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
 tgt = "O caminho completo do visualizador VNC que abre sessões VNC no aplicativo do sistema, por exemplo o TigerVNC extraído do seu .zip (no Windows, um .exe; scripts e atalhos são recusados). Para o TurboVNC no Windows, informe o vncviewer.bat dele: o MyXterm inicia o visualizador Java ao lado, não o script. Ele vem antes dos visualizadores que o MyXterm procura, recebe apenas o endereço (sem outras opções, nunca uma senha) e é verificado novamente a cada inicialização; a nota de abertura o nomeia. Vazio: o MyXterm procura um. Para conectar ao Compartilhamento de Tela do macOS: ative “Os visualizadores VNC podem controlar a tela com senha” no Mac, ou use um visualizador compatível com o login da Apple."
@@ -31453,6 +31732,11 @@ draft = "machine"
 [msg.f34b316a2da0a913]
 src = "type the characters shown"
 tgt = "digite os caracteres exibidos"
+draft = "machine"
+
+[msg.f364dfdbd4442118]
+src = "refused: MyXterm was locked"
+tgt = "recusado: o MyXterm estava bloqueado"
 draft = "machine"
 
 [msg.f36c6c9523e1f924]
@@ -32047,6 +32331,11 @@ src = "Move divider right"
 tgt = "Mover divisor para a direita"
 draft = "machine"
 
+[msg.f7b3a3677ad5a0b2]
+src = "The signature would use SHA-1, which is no longer safe."
+tgt = "A assinatura usaria SHA-1, que não é mais seguro."
+draft = "machine"
+
 [msg.f7bd9909da3a155a]
 src = "What MyXterm knows of your teams can't be read, so nothing is changed: {file}. Put a backup of this file back, or move it away and join the teams again. Your sessions stay."
 tgt = "Não é possível ler o que o MyXterm sabe das suas equipes, então nada é alterado: {file}. Restaure um backup deste arquivo, ou mova-o e entre nas equipes de novo. Suas sessões permanecem."
@@ -32462,6 +32751,11 @@ draft = "machine"
 [msg.fab72a40413bd27e]
 src = "key file can't contain control characters"
 tgt = "o arquivo de chave não pode conter caracteres de controle"
+draft = "machine"
+
+[msg.facce873558ff528]
+src = "refused: forwarding is off for this connection"
+tgt = "recusado: o encaminhamento está desligado nesta conexão"
 draft = "machine"
 
 [msg.fada4036b4303f73]
@@ -33096,6 +33390,12 @@ draft = "machine"
 [msg.ff83e7dd13058057]
 src = "Couldn't change “{label}”: {e}"
 tgt = "Não foi possível alterar “{label}”: {e}"
+draft = "machine"
+
+[msg.ff84b94a7e9e8292]
+ctx = "SSH agent question"
+src = "Allow once"
+tgt = "Permitir uma vez"
 draft = "machine"
 
 [msg.ff855792c20017fa]

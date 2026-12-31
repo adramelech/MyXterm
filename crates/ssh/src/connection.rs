@@ -1,3 +1,5 @@
+use crate::agent_forward::grant::AgentGuard;
+use crate::agent_forward::serve::{AgentForwarding, AgentOutcome};
 use crate::broker::{Broker, DynBroker, HostKeyStatus};
 use crate::channel::{self, ChannelStream, Exec, ExecOutput, Pty, Shell};
 use crate::client::{self, ClosedTx, HopInfo, SshHandle};
@@ -290,6 +292,32 @@ impl Connection {
         }
     }
 
+    /// Opens a shell, or `command`, on a PTY with what the session forwards. The agent goes to nothing else: a caller that
+    /// opens a connection for a run, a file or a check has no way to ask for it by accident.
+    pub async fn open_pty_with(
+        &self,
+        pty: Pty,
+        command: Option<&str>,
+        x11: Option<&X11Forwarding>,
+        agent: Option<&AgentForwarding>,
+    ) -> Result<(Shell, Option<X11Outcome>, Option<AgentOutcome>)> {
+        if let Some(c) = command {
+            check_command(c)?;
+        }
+        let rec = pty.timeline.clone();
+        let _guard = rec.guard();
+        let r = self
+            .open_pty_with_steps(pty, x11, agent, command, &rec)
+            .await;
+        rec.ended(r.as_ref().err());
+        r
+    }
+
+    /// How many channels to the agent were refused because nothing is forwarded.
+    pub fn refused_agent_channels(&self) -> u64 {
+        self.gate.agent.refused()
+    }
+
     /// Opens an interactive shell on a PTY with X11 forwarding (SSH-018): the request goes between the PTY and the
     /// shell, as OpenSSH sends it. X11 problems never fail the shell; they come back as [`X11Outcome::Unavailable`].
     /// The forwarding ends with this shell (its channel closing or its reader dropped), not with the Connection.
@@ -307,25 +335,25 @@ impl Connection {
         fwd: &X11Forwarding,
         command: Option<&str>,
     ) -> Result<(Shell, X11Outcome)> {
-        let rec = pty.timeline.clone();
-        let _guard = rec.guard();
-        let r = self.open_pty_x11_steps(pty, fwd, command, &rec).await;
-        rec.ended(r.as_ref().err());
-        r
+        let (shell, outcome, _) = self.open_pty_with(pty, command, Some(fwd), None).await?;
+        let none = || X11Outcome::Unavailable("internal error (no answer about X11)".into());
+        Ok((shell, outcome.unwrap_or_else(none)))
     }
 
-    async fn open_pty_x11_steps(
+    async fn open_pty_with_steps(
         &self,
         pty: Pty,
-        fwd: &X11Forwarding,
+        x11: Option<&X11Forwarding>,
+        agent: Option<&AgentForwarding>,
         command: Option<&str>,
         rec: &Recorder,
-    ) -> Result<(Shell, X11Outcome)> {
+    ) -> Result<(Shell, Option<X11Outcome>, Option<AgentOutcome>)> {
         // The xauth run may wait for a socket-activated X server; it needs nothing from the server, so start it now.
-        let mut prepared = {
-            let f = fwd.clone();
-            AbortOnDrop(self.rt.spawn(async move { x11::prepare(&f).await }))
-        };
+        let prepared = x11.map(|f| {
+            let own = f.clone();
+            let run = self.rt.spawn(async move { x11::prepare(&own).await });
+            (f, AbortOnDrop(run))
+        });
         rec.enter_target(StepKind::Channel);
         let mut ch = self.session_channel_or(|why| rec.fail(why)).await?;
         rec.enter_target(StepKind::Pty);
@@ -335,14 +363,85 @@ impl Connection {
             .map_err(|e| Error::Channel(e.to_string()))?;
         channel::wait_reply(&mut ch, &mut pending, "pty", self.request_timeout).await?;
         send_env(&ch, &pty).await?;
+        let (x11_guard, x11_outcome) = match prepared {
+            None => (None, None),
+            Some((fwd, run)) => {
+                let (g, o) = (self.request_x11(&mut ch, &mut pending, fwd, run, rec)).await?;
+                (g, Some(o))
+            }
+        };
+        let (agent_guard, agent_outcome) = match agent {
+            None => (None, None),
+            Some(fwd) => {
+                let (g, o) = self.request_agent(&mut ch, &mut pending, fwd).await?;
+                (g, Some(o))
+            }
+        };
+        rec.enter_target(StepKind::Shell);
+        self.start(&mut ch, &mut pending, command).await?;
+        let hooks: Vec<channel::OnEnd> = (x11_guard.iter().map(|g| g.end_hook()))
+            .chain(agent_guard.iter().map(|g| g.end_hook()))
+            .collect();
+        let end = (!hooks.is_empty()).then(|| {
+            let all: channel::OnEnd = Box::new(move || hooks.into_iter().for_each(|h| h()));
+            (
+                all,
+                Box::new((x11_guard, agent_guard)) as Box<dyn Send + Sync>,
+            )
+        });
+        let (reader, writer) =
+            channel::open_halves_with(ch.into_inner(), pending, self.limits, end, &self.rt);
+        Ok((Shell { reader, writer }, x11_outcome, agent_outcome))
+    }
+
+    /// Asks the server to forward the agent on this shell's channel. A server that says no costs the shell nothing.
+    async fn request_agent(
+        &self,
+        ch: &mut channel::Opening,
+        pending: &mut channel::Pending,
+        fwd: &AgentForwarding,
+    ) -> Result<(Option<AgentGuard>, AgentOutcome)> {
+        if fwd.source == crate::AgentSource::Disabled {
+            return Ok((None, AgentOutcome::NoAgent));
+        }
+        let signed_in = self.hops.last().and_then(|h| h.user_key.as_deref());
+        let Some(keys) = fwd.keys.for_connection(signed_in) else {
+            return Ok((None, AgentOutcome::NoKey));
+        };
+        let fwd = &AgentForwarding {
+            keys,
+            ..fwd.clone()
+        };
+        // The target's own key exchange, never a jump host's.
+        let (id, forwarded) = (self.gate.agent).install(fwd, self.target().agent_session_binding());
+        let guard = AgentGuard::new(&self.gate, id);
+        ch.agent_forward(true)
+            .await
+            .map_err(|e| Error::Channel(e.to_string()))?;
+        match channel::wait_reply(ch, pending, "agent", self.request_timeout).await {
+            Ok(()) => Ok((Some(guard), AgentOutcome::On(forwarded))),
+            // Dropping the guard ends the grant, with any channel opened meanwhile.
+            Err(Error::RequestRefused(_)) => Ok((None, AgentOutcome::Refused)),
+            Err(e) => Err(e),
+        }
+    }
+
+    async fn request_x11(
+        &self,
+        ch: &mut channel::Opening,
+        pending: &mut channel::Pending,
+        fwd: &X11Forwarding,
+        mut run: AbortOnDrop<std::result::Result<x11::Prepared, String>>,
+        rec: &Recorder,
+    ) -> Result<(Option<x11::GrantGuard>, X11Outcome)> {
         // The local xauth run is this computer's time.
         let waiting = rec.wait();
-        let prepared = match (&mut prepared.0).await {
+        let prepared = match (&mut run.0).await {
             Ok(r) => r,
             Err(e) => Err(format!("internal error: {e}")),
         };
         drop(waiting);
-        let (guard, outcome) = match prepared {
+        Ok(match prepared {
             Err(why) => (None, X11Outcome::Unavailable(why)),
             Ok(p) => {
                 // Our own server has its own cookie; nothing is looked for.
@@ -355,7 +454,7 @@ impl Connection {
                         ch.request_x11(true, false, "MIT-MAGIC-COOKIE-1", fake, fwd.display.screen)
                             .await
                             .map_err(|e| Error::Channel(e.to_string()))?;
-                        match channel::wait_reply(&mut ch, &mut pending, "x11", self.request_timeout).await {
+                        match channel::wait_reply(ch, pending, "x11", self.request_timeout).await {
                             Ok(()) => (
                                 Some(guard),
                                 X11Outcome::Active {
@@ -380,15 +479,7 @@ impl Connection {
                     }
                 }
             }
-        };
-        self.start(&mut ch, &mut pending, command).await?;
-        let end = guard.map(|g| {
-            let hook = g.end_hook();
-            (hook, Box::new(g) as Box<dyn Send + Sync>)
-        });
-        let (reader, writer) =
-            channel::open_halves_with(ch.into_inner(), pending, self.limits, end, &self.rt);
-        Ok((Shell { reader, writer }, outcome))
+        })
     }
 
     /// Runs a command given as argv (quoted for a POSIX remote shell, see [`crate::shell_quote`]). No PTY.

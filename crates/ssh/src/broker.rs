@@ -658,6 +658,9 @@ pub enum Notice {
         name: String,
         problem: CertFileProblem,
     },
+    /// The server opened a channel to the SSH agent, though nothing is forwarded to it: refused. Sent once for a
+    /// connection.
+    AgentChannelRefused,
 }
 
 /// Why a configured key file couldn't be used ([`Notice::KeyFileUnavailable`]).

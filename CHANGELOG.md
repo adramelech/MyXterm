@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Agent forwarding with MyXterm's own SSH engine (SSH-017, #521)**: programs on the server can use the keys of your SSH agent, for `git` or to go on to another computer. Off by default, for each session by itself. MyXterm asks before each use and says which key it is and where the sign-in goes; allow it once, for 10 minutes or for this connection. The server gets the key that signed in, chosen keys or all of them. `AGENT` in the pane's strip shows it, also when the system's `ssh` forwards the agent, and the connection details list each use. On PROD nothing is allowed for the whole connection. See [docs/user/AGENT_FORWARDING.md](docs/user/AGENT_FORWARDING.md).
 - SSH sessions can open files only: "Open as: Files only" in the session editor opens the two-panel Commander directly and never asks the server for a terminal, for accounts that may only transfer files. "Open files only" in a session's right-click menu and in the command palette does it once. Host-key check, sign-in, jump hosts, proxy and PROD rules are those of a terminal session. Nothing but the file transfer runs on the server, so copies over SFTP are checked by size, not by checksum. If you share a portable profile between two versions: once a session is set to "Files only", an older MyXterm can't read the sessions file (it leaves it as it is) until it is updated, too (SFTP-110).
 - **The SSH agent named in `~/.ssh/config` (SSH-005, #521)**: MyXterm's own SSH engine asks the agent of the `IdentityAgent` line for the host, as `ssh` does, for example the ones of Bitwarden and 1Password. Without such a line it is the usual agent, and `none` means none. The page SSH keys and Run on hosts use it too. If nothing answers there, the tab says so. See [docs/user/SSH_AGENT.md](docs/user/SSH_AGENT.md).
 - **Slim title bar on Windows**: Settings → Appearance → Slim title bar puts the menus, the buttons and the window's own buttons into one row and leaves the system's title bar out, from the next start. Off by default. As administrator the system's bar stays, because it says so.
@@ -39,6 +40,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Changed
 
+- A session that asks before each use of the SSH agent, or forwards chosen keys only, doesn't connect with the system's `ssh`, which can do neither; the pane says what to choose. For a PROD session whose switch is off, forwarding from your own ssh config is turned off, with a note. Imported sessions come with agent forwarding off; the import says which ones had it on (SSH-017).
 - Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.
 
 ### Security

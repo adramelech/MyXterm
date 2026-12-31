@@ -104,6 +104,8 @@ pub struct HopInfo {
     pub host_certificate: Option<HostCertificate>,
     /// The user certificate that signed in, if one did.
     pub user_certificate: Option<UserCertificate>,
+    /// Fingerprint (`SHA256:…`) of the key that signed in, or that was the first factor; a certificate's own key.
+    pub user_key: Option<String>,
 }
 
 /// Seconds since 1970; 0 for a clock set before that.
@@ -477,11 +479,28 @@ impl client::Handler for ClientHandler {
 
     async fn server_channel_open_agent_forward(
         &mut self,
-        _channel: russh::Channel<client::Msg>,
+        channel: russh::Channel<client::Msg>,
         reply: client::ChannelOpenHandle,
         _session: &mut client::Session,
     ) -> std::result::Result<(), Self::Error> {
-        refuse(reply).await;
+        // Only the target hop has a gate, and that only while a shell asked for it (SSH-017).
+        match self.inbound.as_ref().map(|g| (g, g.agent.admits())) {
+            Some((gate, Ok(()))) => {
+                reply.accept().await;
+                let rt = tokio::runtime::Handle::current();
+                let limits = crate::channel::Limits::for_agent();
+                let stream = ChannelStream::new(channel, limits, &rt);
+                gate.agent.spawn(stream, &rt);
+            }
+            Some((_, Err(say))) => {
+                refuse(reply).await;
+                if say {
+                    self.broker
+                        .notice_dyn(&self.label, Notice::AgentChannelRefused);
+                }
+            }
+            None => refuse(reply).await,
+        }
         Ok(())
     }
 
@@ -1419,6 +1438,7 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             peer_addr,
             host_certificate,
             user_certificate: done.certificate,
+            user_key: done.key,
         },
     })
 }
@@ -1512,6 +1532,8 @@ struct AuthState {
     refused_certificates: String,
     /// The certificate that signed in.
     certificate: Option<UserCertificate>,
+    /// Fingerprint of the key the server took.
+    key: Option<String>,
 }
 
 /// A certificate file chosen for the hop.
@@ -1578,6 +1600,11 @@ struct AuthDone {
     method: &'static str,
     legacy_used: Vec<String>,
     certificate: Option<UserCertificate>,
+    key: Option<String>,
+}
+
+fn fingerprint_of(key: &russh::keys::ssh_key::public::KeyData) -> String {
+    key.fingerprint(HashAlg::Sha256).to_string()
 }
 
 fn outcome_of(r: &AuthResult) -> AuthOutcome {
@@ -1625,6 +1652,7 @@ async fn authenticate(
                 method: "none",
                 legacy_used: Vec::new(),
                 certificate: None,
+                key: None,
             });
         }
         AuthResult::Failure {
@@ -1641,6 +1669,7 @@ async fn authenticate(
             refused_certificates: String::new(),
             refused_authorities: Vec::new(),
             certificate: None,
+            key: None,
         },
     };
     let done = |method: &'static str, st: AuthState| {
@@ -1648,6 +1677,7 @@ async fn authenticate(
             method,
             legacy_used: st.legacy_used,
             certificate: st.certificate,
+            key: st.key,
         })
     };
 
@@ -1874,12 +1904,14 @@ async fn offer_key_certificate(
     let described = UserCertificate::of(&cert, name, &hop.user, unix_now());
     st.tried.push(format!("certificate {}", described.source));
     st.take_key_offer();
+    let own = fingerprint_of(key.public_key().key_data());
     let res = handle
         .authenticate_certificate_with(hop.user.clone(), cert, hash, &mut KeySigner(key))
         .await;
     match res {
         Ok(AuthResult::Success) => {
             st.certificate = Some(described);
+            st.key = Some(own);
             Ok(Step::Done)
         }
         Ok(AuthResult::Failure {
@@ -1890,6 +1922,7 @@ async fn offer_key_certificate(
             if partial_success {
                 // Accepted, and another factor follows: the connected line still names it.
                 st.certificate = Some(described);
+                st.key = Some(own);
                 asker.after_partial_success = true;
                 return Ok(Step::Partial);
             }
@@ -1922,10 +1955,10 @@ fn remaining_text(st: &AuthState) -> String {
     }
 }
 
-type DynAgent = AgentClient<Box<dyn AgentStream + Send + Unpin + 'static>>;
+pub(crate) type DynAgent = AgentClient<Box<dyn AgentStream + Send + Unpin + 'static>>;
 
 /// Connects to the configured agent. Returns the client and a short name of which agent answered.
-async fn agent_client(src: &AgentSource) -> Option<(DynAgent, &'static str)> {
+pub(crate) async fn agent_client(src: &AgentSource) -> Option<(DynAgent, &'static str)> {
     match src {
         AgentSource::Disabled => None,
         #[cfg(unix)]
@@ -2289,6 +2322,7 @@ async fn offer_agent_key(
     cert: Option<(Certificate, String)>,
 ) -> Result<Step> {
     let id_fp = identity_fingerprint(&id);
+    let own = fingerprint_of(id.public_key().key_data());
     let alg = id.public_key().algorithm();
     if cfg.unattended && is_security_key(&alg) {
         st.tried.push(format!(
@@ -2351,6 +2385,7 @@ async fn offer_agent_key(
     match res {
         Ok(AuthResult::Success) => {
             st.certificate = described;
+            st.key = Some(own);
             Ok(Step::Done)
         }
         Ok(AuthResult::Failure {
@@ -2360,6 +2395,7 @@ async fn offer_agent_key(
             st.failed(remaining_methods);
             if partial_success {
                 st.certificate = described;
+                st.key = Some(own);
                 asker.after_partial_success = true;
                 return Ok(Step::Partial);
             }
@@ -2649,15 +2685,23 @@ async fn auth_key_file(
     }
 
     st.take_key_offer();
+    let own = fingerprint_of(key.public_key().key_data());
     match handle
         .authenticate_publickey(hop.user.clone(), PrivateKeyWithHashAlg::new(key, hash))
         .await
         .map_err(protocol(&asker.label))?
     {
-        AuthResult::Success => Ok(Step::Done),
+        AuthResult::Success => {
+            st.key = Some(own);
+            Ok(Step::Done)
+        }
         AuthResult::Failure {
-            remaining_methods, ..
+            remaining_methods,
+            partial_success,
         } => {
+            if partial_success {
+                st.key = Some(own);
+            }
             st.failed(remaining_methods);
             Ok(Step::Continue)
         }
@@ -2871,6 +2915,7 @@ mod tests {
             refused_certificates: String::new(),
             refused_authorities: Vec::new(),
             certificate: None,
+            key: None,
         };
         use MethodKind::{KeyboardInteractive as Kbd, Password};
         assert_eq!(

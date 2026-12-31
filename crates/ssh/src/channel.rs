@@ -195,6 +195,14 @@ pub(crate) struct Limits {
 }
 
 impl Limits {
+    /// A channel for the forwarded agent: one message at a time, so what comes ahead of it waits in the window.
+    pub(crate) fn for_agent() -> Limits {
+        Limits {
+            cap: WINDOW as usize * 2,
+            window: WINDOW,
+        }
+    }
+
     pub(crate) fn of(cfg: &crate::ConnectConfig) -> Limits {
         #[cfg(feature = "test-fixture")]
         let window = if cfg.test_receipt_window {

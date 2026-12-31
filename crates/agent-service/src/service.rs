@@ -884,6 +884,21 @@ impl Service {
         rx.recv_timeout(limit).unwrap_or(false)
     }
 
+    /// Whether an AI agent may run commands as `user` on `host` now, through any port: agents are allowed in this run and
+    /// a grant that hasn't ended names the place. A forwarded SSH agent there asks its person for every use (SSH-017).
+    pub fn may_work_at(&self, user: &str, host: &str) -> bool {
+        let st = lock(&self.inner.state);
+        let now = jiff::Timestamp::now();
+        st.allowed_this_run
+            && !st.stopped_by_user
+            && !st.stopped
+            && (st.grants.list().iter())
+                .filter(|g| !g.is_expired(now))
+                .flat_map(|g| &g.profiles)
+                .flat_map(ProfilePin::hops)
+                .any(|h| h.user == user && h.host.eq_ignore_ascii_case(host))
+    }
+
     /// Stopped by the human ([`Service::stop_all`]).
     pub fn is_stopped_by_user(&self) -> bool {
         lock(&self.inner.state).stopped_by_user

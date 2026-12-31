@@ -5,12 +5,15 @@
 //! duplicated on it, SESS-106), the connection's `Drop` disconnects every hop on the runtime.
 
 use crate::Target;
+use crate::agent_use::{AgentUse, AgentWish};
 use crate::broker::{NoteAction, NoteLevel, Step, UiBroker};
 use crate::files::{EngineLink, SharedConnection};
 use crate::replaced::Withheld;
 use bytes::Bytes;
-use myxterm_ssh::TransportEnd;
+use myxterm_ssh::agent_forward::rules::Rules;
+use myxterm_ssh::agent_forward::serve::{AgentForwarding, AgentOutcome};
 use myxterm_ssh::timeline::Recorder;
+use myxterm_ssh::{AgentSource, TransportEnd};
 use myxterm_ssh::{
     ChannelCloseReason, ChannelEvent, ChannelReader, ChannelWriter, Connection, HopLabel, Pty,
     X11Forwarding, X11Mode, X11Outcome, X11Status, X11Why,
@@ -43,6 +46,7 @@ pub fn stream_spec_linked(
     let (term, env) = (target.term.clone(), target.env.clone());
     let (x11, own) = (target.x11, target.x11_own.clone());
     let unattended = target.unattended;
+    let agent = AgentWished::of(target);
     let command = target.command.clone();
     let forwards = target.forwards.clone();
     let hop_count = target.jumps.len() + 1;
@@ -91,14 +95,17 @@ pub fn stream_spec_linked(
                 let withheld = b.withholds_acts(&conn);
                 let command = command.filter(|_| note_command(&b, withheld));
                 let x11 = x11.filter(|_| note_x11(&b, withheld));
+                let uses = AgentUse::new(&agent.user, &agent.host, agent.known_hosts.clone());
+                uses.join(&b);
+                let agent = agent.forwarding(&conn, &uses, &b, withheld);
                 let runs_command = command.is_some();
                 let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1)).with_env(env).recorded(&rec);
                 let shell = tokio::select! {
-                    r = open_shell(&conn, pty, x11, command.as_deref(), &b) => r,
+                    r = open_shell(&conn, pty, x11, agent.as_ref(), command.as_deref(), &b) => r,
                     () = b.pane_closed() => return Err(io::Error::new(ErrorKind::Interrupted, "cancelled: the tab was closed")),
                 };
                 match shell {
-                    Ok(s) => Ok((conn, s, runs_command, withheld)),
+                    Ok(s) => Ok((conn, s, runs_command, withheld, uses)),
                     Err(e) => {
                         note_refused(&b, &conn, runs_command, &e);
                         b.failed(&e);
@@ -106,7 +113,7 @@ pub fn stream_spec_linked(
                     }
                 }
             })?;
-            let (conn, shell, runs_command, withheld) = opened;
+            let (conn, shell, runs_command, withheld, uses) = opened;
             let conn = Arc::new(conn);
             // MCP-001: the keys this human connection verified are the only source of an agent grant's pins.
             crate::seen_keys::record(conn.hops());
@@ -132,6 +139,7 @@ pub fn stream_spec_linked(
                 banner,
                 broker,
                 timeline,
+                uses,
             );
             guard.disarm();
             Ok(stream)
@@ -153,6 +161,7 @@ fn into_stream(
     banner: String,
     broker: Arc<UiBroker>,
     timeline: Recorder,
+    agent: Arc<AgentUse>,
 ) -> Stream {
     let (reader, writer) = shell.split();
     let writer = Arc::new(writer);
@@ -172,6 +181,7 @@ fn into_stream(
         withheld,
         Some(broker.clone()),
         timeline,
+        Some(agent),
     );
     drop(conn); // the control holds this tab's strong reference
     let sent = Arc::new(AtomicBool::new(false));
@@ -243,6 +253,7 @@ pub fn stream_spec_shared(
     let label = target.label();
     let (term, env) = (target.term.clone(), target.env.clone());
     let x11 = target.x11.is_some();
+    let agent = AgentWished::of(target);
     let command = target.command.clone();
     let forwards = target.forwards.clone();
     let same = same_hops(&shared.conn, target);
@@ -284,7 +295,13 @@ pub fn stream_spec_shared(
                 rt,
                 shells,
                 withheld,
+                agent: uses,
             } = shared;
+            let uses = uses.unwrap_or_else(|| {
+                AgentUse::new(&agent.user, &agent.host, agent.known_hosts.clone())
+            });
+            uses.join(&broker);
+            let agent = agent.forwarding(&conn, &uses, &broker, withheld);
             let unreserve = |shells: &AtomicUsize| shells.fetch_sub(1, Ordering::AcqRel);
             let guard = EndOnDrop(Some(link.clone()));
             let b = broker.clone();
@@ -301,7 +318,7 @@ pub fn stream_spec_shared(
                     .with_env(env)
                     .recorded(&rec);
                 tokio::select! {
-                    r = open_shell(&c, pty, None, command.as_deref(), &b) => Some(r),
+                    r = open_shell(&c, pty, None, agent.as_ref(), command.as_deref(), &b) => Some(r),
                     () = b.pane_closed() => None,
                 }
             });
@@ -364,6 +381,7 @@ pub fn stream_spec_shared(
                 banner,
                 broker,
                 timeline,
+                uses,
             ))
         }),
     }
@@ -388,6 +406,88 @@ fn note_x11(b: &UiBroker, held: Withheld) -> bool {
         "Reconnect to use X11 programs.",
     )
     .is_none()
+}
+
+/// What a session wants of agent forwarding, and what it takes to do it.
+struct AgentWished {
+    wish: Option<AgentWish>,
+    source: AgentSource,
+    legacy_sha1: bool,
+    by_person: bool,
+    user: String,
+    host: String,
+    known_hosts: Vec<std::path::PathBuf>,
+}
+
+impl AgentWished {
+    fn of(target: &Target) -> AgentWished {
+        AgentWished {
+            wish: target.agent_forward.clone(),
+            source: target.agent.clone(),
+            legacy_sha1: target.legacy.rsa_sha1_user_sig,
+            by_person: !target.unattended,
+            user: target.hop.user.clone(),
+            host: target.hop.host.clone(),
+            known_hosts: target.known_hosts.clone(),
+        }
+    }
+
+    /// `None`: off, or withheld right after a replaced host key, with a note.
+    fn forwarding(
+        self,
+        conn: &Connection,
+        uses: &Arc<AgentUse>,
+        b: &UiBroker,
+        held: Withheld,
+    ) -> Option<Forwarding> {
+        let wish = self.wish?;
+        b.note_withheld(
+            held,
+            "Your SSH agent wasn't forwarded",
+            "Reconnect to forward it.",
+        )
+        .is_none()
+        .then(|| Forwarding {
+            what: AgentForwarding {
+                source: self.source,
+                keys: wish.keys,
+                rules: Rules {
+                    mode: wish.mode,
+                    prod: wish.prod,
+                    first_contact: (conn.hops().last())
+                        .is_none_or(|h| !h.host_key_status.verified_before()),
+                    legacy_sha1: self.legacy_sha1,
+                },
+                by_person: self.by_person,
+                person: uses.clone(),
+            },
+            uses: uses.clone(),
+        })
+    }
+}
+
+struct Forwarding {
+    what: AgentForwarding,
+    uses: Arc<AgentUse>,
+}
+
+/// Says what became of it, unless it is on: then the plate says it.
+fn note_agent(b: &UiBroker, f: &Forwarding, o: Option<AgentOutcome>) {
+    let text = match o {
+        Some(AgentOutcome::On(on)) => return f.uses.is_on(&on),
+        Some(AgentOutcome::Refused) => {
+            "This server doesn't allow agent forwarding, so your keys stay on this computer."
+        }
+        Some(AgentOutcome::NoAgent) => {
+            "Agent forwarding is on, but this session uses no SSH agent, so there is nothing to forward."
+        }
+        Some(AgentOutcome::NoKey) => {
+            "Agent forwarding wasn't set up: only the key you signed in with is forwarded, and this sign-in used none. Choose \
+             the keys in Edit session > Advanced."
+        }
+        None => return,
+    };
+    b.note(NoteLevel::Warn, text);
 }
 
 /// Why X11 forwarding can't be used.
@@ -502,17 +602,12 @@ async fn open_shell(
     conn: &Connection,
     pty: Pty,
     x11: Option<Result<X11Forwarding, X11Unavailable>>,
+    agent: Option<&Forwarding>,
     command: Option<&str>,
     b: &UiBroker,
 ) -> myxterm_ssh::Result<myxterm_ssh::Shell> {
-    let plain = |pty| async move {
-        match command {
-            None => conn.open_shell(pty).await,
-            Some(c) => conn.open_command(pty, c).await,
-        }
-    };
-    match x11 {
-        None => plain(pty).await,
+    let x11 = match x11 {
+        None => None,
         Some(Err(why)) => {
             let (line, action) = match why {
                 X11Unavailable::Found { reason, why } => {
@@ -522,25 +617,28 @@ async fn open_shell(
                 X11Unavailable::Unattended => (UNATTENDED_X.into(), Some(NoteAction::Reconnect)),
             };
             b.note_with(NoteLevel::Warn, line, action);
-            plain(pty).await
+            None
         }
-        Some(Ok(f)) => {
-            let (shell, outcome) = match command {
-                None => conn.open_shell_x11(pty, &f).await?,
-                Some(c) => conn.open_command_x11(pty, &f, c).await?,
-            };
-            let level = match &outcome {
-                X11Outcome::Active {
-                    cookie: true,
-                    remote_display: false,
-                    ..
-                } => NoteLevel::Info,
-                _ => NoteLevel::Warn,
-            };
-            b.note(level, outcome.line());
-            Ok(shell)
-        }
+        Some(Ok(f)) => Some(f),
+    };
+    let (shell, outcome, forwarded) = conn
+        .open_pty_with(pty, command, x11.as_ref(), agent.map(|a| &a.what))
+        .await?;
+    if let Some(o) = outcome {
+        let level = match &o {
+            X11Outcome::Active {
+                cookie: true,
+                remote_display: false,
+                ..
+            } => NoteLevel::Info,
+            _ => NoteLevel::Warn,
+        };
+        b.note(level, o.line());
     }
+    if let Some(a) = agent {
+        note_agent(b, a, forwarded);
+    }
+    Ok(shell)
 }
 
 /// "Connected to db (ssh-ed25519 SHA256:…, known host); signed in with publickey." Our text, from verified data.

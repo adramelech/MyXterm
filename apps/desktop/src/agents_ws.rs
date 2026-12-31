@@ -1140,6 +1140,11 @@ fn agents_prepare() -> Result<Prepared, NotServing> {
         },
         rt.handle().clone(),
     ));
+    // SSH-017: where an AI agent may run commands, a forwarded SSH agent asks for every use.
+    let of = Arc::downgrade(&service);
+    myxterm_sshterm::agent_use::ask_about_agents(move |user, host| {
+        (of.upgrade()).is_some_and(|s| s.may_work_at(user, host))
+    });
     for c in &clients {
         service.pair_client(&c.id);
     }

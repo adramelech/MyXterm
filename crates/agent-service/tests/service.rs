@@ -1651,3 +1651,21 @@ async fn page_actions_are_audited_and_a_replacing_grant_leaves_one() {
         Verdict::Consistent
     ));
 }
+
+/// SSH-017: a forwarded SSH agent asks for every use on a host where an AI agent may run commands, and only there.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn it_knows_where_an_agent_may_work() {
+    let r = rig();
+    let at = r.live.0.lock().unwrap().pin.target.clone();
+    let upper = at.host.to_ascii_uppercase();
+    assert!(r.service.may_work_at(&at.user, &upper));
+    assert!(!r.service.may_work_at("somebody", &at.host));
+    assert!(!r.service.may_work_at(&at.user, "elsewhere.example"));
+    let grants = r.service.grants();
+    r.service.set_grants(Grants::default());
+    assert!(!r.service.may_work_at(&at.user, &at.host), "no grant");
+    r.service.set_grants(grants);
+    assert!(r.service.may_work_at(&at.user, &at.host));
+    r.service.stop_all();
+    assert!(!r.service.may_work_at(&at.user, &at.host), "stopped");
+}

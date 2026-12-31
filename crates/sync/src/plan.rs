@@ -308,6 +308,8 @@ fn changes(what: What, here: Option<&Body>, was: Option<&Was>, new: &Body) -> Ve
         .collect()
 }
 
+const AGENT_USE: &str = "ssh.agent_forwarding_use";
+
 /// Whether the session goes elsewhere, and what would protect it less.
 fn route_and_guards(old: &Body, new: &Body) -> (bool, Vec<&'static str>) {
     let (a, b) = (item::leaves(old), item::leaves(new));
@@ -319,6 +321,15 @@ fn route_and_guards(old: &Body, new: &Body) -> (bool, Vec<&'static str>) {
             continue;
         }
         let set = |v: Option<&(Col, Value)>| v.is_some_and(|v| v.1 != Value::Bool(false));
+        if **k == *AGENT_USE {
+            // Not a switch but a word. "ask" is the careful one; "always" is a question of its own, also when it comes before
+            // the switch; without a word the system's ssh hands the agent on unasked.
+            let on = (b.get("ssh.agent_forwarding")).is_some_and(|v| v.1 == Value::Bool(true));
+            if y.map_or(on, |v| v.1 != "ask") {
+                weaker.push(*k);
+            }
+            continue;
+        }
         match x.or(y).map(|v| v.0) {
             Some(Col::Route) => route = true,
             Some(Col::On) if set(y) => weaker.push(*k),
@@ -1645,5 +1656,44 @@ impl Changes {
                 None => list.push(new),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    /// SSH-017: without the word the system's ssh hands the agent on unasked, so losing it is no less than "always".
+    #[test]
+    fn asking_about_each_use_of_the_agent_is_a_protection() {
+        let body = |on: bool, how: Option<&str>| -> Body {
+            let mut ssh = json!({ "agent_forwarding": on });
+            if let Some(h) = how {
+                ssh["agent_forwarding_use"] = json!(h);
+            }
+            match json!({ "ssh": ssh }) {
+                Value::Object(o) => o,
+                _ => unreachable!(),
+            }
+        };
+        let ask = body(true, Some("ask"));
+        for (old, new, waits) in [
+            (&ask, body(true, Some("always")), true),
+            (&ask, body(true, None), true),
+            (&ask, body(false, None), false),
+            (&body(false, None), body(false, Some("always")), true),
+            (&body(true, Some("always")), ask.clone(), false),
+            (&body(true, None), ask.clone(), false),
+            (&ask, ask.clone(), false),
+        ] {
+            let (route, weaker) = route_and_guards(old, &new);
+            assert!(!route);
+            assert_eq!(!weaker.is_empty(), waits, "{old:?} -> {new:?}: {weaker:?}");
+        }
+        assert_eq!(
+            route_and_guards(&body(false, None), &ask).1,
+            ["ssh.agent_forwarding"]
+        );
     }
 }
