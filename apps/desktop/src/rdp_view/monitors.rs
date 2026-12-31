@@ -179,6 +179,8 @@ fn chosen(own: &RdpMonitors, all: Vec<Display>) -> Vec<Display> {
 /// The root of a monitor's window.
 struct MonitorWindow {
     rdp: WeakEntity<RdpView>,
+    /// The window's title says only "MyXterm" (SRV-102: while this screen is shared).
+    neutral: bool,
     _subs: Vec<Subscription>,
 }
 
@@ -212,6 +214,7 @@ impl MonitorWindow {
         })
         .detach();
         MonitorWindow {
+            neutral: false,
             rdp: rdp.downgrade(),
             _subs: vec![
                 blur,
@@ -313,6 +316,14 @@ impl EntityInputHandler for MonitorWindow {
 impl Render for MonitorWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::share_lock::begin();
+        let neutral = crate::share_lock::sharing();
+        if std::mem::replace(&mut self.neutral, neutral) != neutral {
+            let title = self.rdp.read_with(cx, |v, _| v.title());
+            window.set_window_title(match (&title, neutral) {
+                (Ok(t), false) => t,
+                _ => crate::about::NAME,
+            });
+        }
         let me = cx.entity();
         let body = (self.rdp).update(cx, |v, cx| v.monitor(me, window, cx));
         div()
@@ -777,7 +788,11 @@ fn open_all(rdp: Entity<RdpView>, take: Vec<Display>, cx: &mut App) {
             window_bounds: Some(WindowBounds::Fullscreen(display.bounds)),
             display_id: Some(display.id),
             titlebar: Some(gpui::TitlebarOptions {
-                title: Some(title.clone().into()),
+                // Never the host for a moment, before the first drawing.
+                title: Some(match crate::share_lock::sharing() {
+                    true => crate::about::NAME.into(),
+                    false => title.clone().into(),
+                }),
                 appears_transparent: false,
                 traffic_light_position: None,
             }),

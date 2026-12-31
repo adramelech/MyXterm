@@ -82,6 +82,10 @@ fn sweep(owners: &Path) {
 /// The off-switch in the signed update data, as this computer saw it last. Read anew before every start: a check may have
 /// come in since, in this MyXterm or in another one.
 pub(crate) fn may_start(build: u32) -> Result<(), String> {
+    // Its windows belong to another process: they can't be kept out of the picture, nor from a guest's keys.
+    if crate::share_screen::on_the_way() {
+        return Err(tr!("Not while this computer's screen is shared: windows of programs on servers would be seen, too.").into());
+    }
     let learnt = *LEARNT.lock().unwrap_or_else(|p| p.into_inner());
     learnt
         .may_start(build)

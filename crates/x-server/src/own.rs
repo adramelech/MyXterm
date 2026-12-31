@@ -33,6 +33,11 @@ const STOPPED: &str = "MyXterm's X server stopped and its windows are closed; th
 
 static RUNNING: Semaphore = Semaphore::const_new(SERVERS);
 
+/// X servers of this process that run or are about to start.
+pub fn running() -> usize {
+    SERVERS - RUNNING.available_permits()
+}
+
 /// Every [`Own`] of the process, for [`end_all`].
 static ALL: StdMutex<Vec<Weak<Own>>> = StdMutex::new(Vec::new());
 

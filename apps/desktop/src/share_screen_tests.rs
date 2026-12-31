@@ -13,6 +13,7 @@ struct Fake {
     notify: RefCell<Option<Notify>>,
     /// The bar can't be seen.
     blind: Cell<bool>,
+    x_servers: Cell<usize>,
 }
 
 struct Ends(Rc<Fake>);
@@ -83,6 +84,9 @@ impl Here for Ends {
     fn walls(&self) -> Result<Rc<dyn Walls>, String> {
         self.0.log("walls");
         Ok(Rc::new(Ends(Rc::clone(&self.0))))
+    }
+    fn x_servers(&self) -> usize {
+        self.0.x_servers.get()
     }
 }
 
@@ -323,6 +327,31 @@ impl gpui::Render for Root {
             .child(self.0.clone())
             .children(share_lock::frame())
     }
+}
+
+/// Their windows are another process's: nothing here could hide them or keep a guest's keys from them.
+#[gpui::test]
+fn not_beside_windows_of_our_x_server(cx: &mut TestAppContext) {
+    let fake = Rc::new(Fake::default());
+    fake.x_servers.set(1);
+    let share = cx.new(|_| Share::with(Rc::new(Ends(Rc::clone(&fake)))));
+    share.update(cx, Share::start);
+    cx.run_until_parked();
+    assert_eq!(fake.took(), Vec::<String>::new());
+    assert!(share.read_with(cx, |s, _| s.error.is_some() && !s.running()));
+}
+
+#[gpui::test]
+fn control_is_gone_after_sleep(cx: &mut TestAppContext) {
+    let (fake, share) = with_control(cx);
+    assert!(fake.took().contains(&"Control(Some(7))".to_string()));
+    let long_ago = Instant::now().checked_sub(SLEPT).expect("a time");
+    share.update(cx, |s, _| s.run.as_mut().unwrap().looked = Some(long_ago));
+    cx.executor().advance_clock(LOOK);
+    cx.run_until_parked();
+    let log = fake.took();
+    assert!(log.contains(&"Control(None)".to_string()), "{log:?}");
+    assert!(share.read_with(cx, |s, _| s.sharing().in_control().is_none()));
 }
 
 #[gpui::test]

@@ -12278,6 +12278,11 @@ kind = "plain"
 src = "SHA-1 signatures with my RSA key (ssh-rsa)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.5f81b0b6e0295b63]
+kind = "plain"
+src = "Windows of a program on a server (X11) are open on this screen. Close those tabs first: a guest would see and reach these windows, too."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.5f88a2d79dc68ea4]
 kind = "plain"
 src = "Not exported: {e}."
@@ -25783,6 +25788,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Saved. Applies the next time MyXterm starts."
 files = ["apps/desktop/src/settings_restart.rs"]
+
+[msg.c879890362dfa27e]
+kind = "plain"
+src = "Not while this computer's screen is shared: windows of programs on servers would be seen, too."
+files = ["apps/desktop/src/own_x.rs"]
 
 [msg.c881aa1be90286a8]
 kind = "plain"

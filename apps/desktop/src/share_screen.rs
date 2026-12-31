@@ -32,6 +32,7 @@ use myxterm_window_guard::{Bar, Guard, Look};
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 /// After a page with a secret has gone, until its last frame has gone from the screen, too.
@@ -40,6 +41,8 @@ const GONE: Duration = Duration::from_millis(500);
 const SOON: Duration = Duration::from_millis(100);
 /// A new bar is looked for so often before control is given up.
 const TRIES: usize = 20;
+/// So long after a look that should have come after [`LOOK`].
+const SLEPT: Duration = Duration::from_secs(5);
 /// "More time", each press.
 const MORE: Duration = Duration::from_secs(30 * 60);
 
@@ -91,6 +94,12 @@ impl Walls for Guard {
 pub(crate) trait Here {
     fn helper(&self, first: First, notify: Notify) -> Result<Rc<dyn Link>, String>;
     fn walls(&self) -> Result<Rc<dyn Walls>, String>;
+    /// Our own X servers that run now.
+    fn x_servers(&self) -> usize {
+        0
+    }
+    /// For [`on_the_way`].
+    fn on_the_way(&self, _: bool) {}
 }
 
 struct System;
@@ -110,6 +119,14 @@ impl Here for System {
         let guard = Guard::start().map_err(|e| e.to_string())?;
         Ok(Rc::new(guard))
     }
+
+    fn x_servers(&self) -> usize {
+        myxterm_x_server::running()
+    }
+
+    fn on_the_way(&self, on: bool) {
+        ON_THE_WAY.store(on, Ordering::SeqCst);
+    }
 }
 
 /// Whether this build can share the screen here: the page is shown only then.
@@ -124,6 +141,13 @@ pub(crate) fn offered() -> bool {
 
 /// The port of our door, if one is open: tunnels of our own SSH sessions don't lead there ([`leads_to`]).
 static DOOR: Mutex<Option<u16>> = Mutex::new(None);
+
+/// From the press on Start until everything is let go. MyXterm's own X server doesn't start meanwhile (`own_x`).
+static ON_THE_WAY: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn on_the_way() -> bool {
+    ON_THE_WAY.load(Ordering::SeqCst)
+}
 
 fn door(port: Option<u16>) {
     *DOOR.lock().unwrap_or_else(|p| p.into_inner()) = port;
@@ -264,6 +288,11 @@ impl Share {
             return;
         }
         (self.error, self.note) = (None, None);
+        // First the word, then the look: a server that starts at the same moment sees the one or is seen by the other.
+        self.here.on_the_way(true);
+        if self.here.x_servers() > 0 {
+            return self.failed(tr!("Windows of a program on a server (X11) are open on this screen. Close those tabs first: a guest would see and reach these windows, too.").into(), cx);
+        }
         self.starting = true;
         self.stopped.set(false);
         self.show = true;
@@ -323,6 +352,7 @@ impl Share {
 
     fn failed(&mut self, why: String, cx: &mut Context<Self>) {
         self.starting = false;
+        self.here.on_the_way(false);
         self.error = Some(why);
         cx.emit(ServeChanged);
         cx.notify();
@@ -486,7 +516,10 @@ impl Share {
                 s.closing = false;
                 match next {
                     Some(port) if !s.stopped.get() => s.open(port, cx),
-                    _ => s.starting = false,
+                    _ => {
+                        s.starting = false;
+                        s.here.on_the_way(false);
+                    }
                 }
                 cx.emit(ServeChanged);
                 cx.notify();
@@ -768,7 +801,15 @@ impl Share {
         let now = Instant::now();
         let r = self.run.as_mut()?;
         if let Some(look) = look {
-            r.looked = Some(now);
+            let last = r.looked.replace(now);
+            // The computer slept, or the app hung: whoever comes back to it decides anew.
+            if last.is_some_and(|t| now.saturating_duration_since(t) >= SLEPT)
+                && let Some(back) = r.sharing.take_back(now)
+            {
+                r.link.send(&back);
+                self.note =
+                    Some(tr!(safety, "The guest doesn't control this computer any more.").into());
+            }
             if look.bars {
                 r.link.send(&Command::Beat);
             }
