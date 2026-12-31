@@ -171,7 +171,6 @@ impl Link {
 
     pub fn bind(&mut self, session: Option<String>, prod: bool) {
         self.session = session;
-        self.apply_pictures();
         self.prod = prod;
     }
 
