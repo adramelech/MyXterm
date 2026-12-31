@@ -27,6 +27,10 @@ struct Up {
     events: Receiver<Event>,
     at: SocketAddr,
     gate: Arc<Gate>,
+    #[cfg_attr(
+        not(unix),
+        expect(dead_code, reason = "only the tests with OpenSSH need it")
+    )]
     host: HostKey,
     dir: tempfile::TempDir,
 }
