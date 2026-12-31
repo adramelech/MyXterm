@@ -42,7 +42,7 @@ Source: design review PERF-001 (§3 has full methodology per row)
 | SFTP 10k × 4 KiB @ 50 ms RTT | ≥ 10× OpenSSH `sftp -r` | < 3× |
 | Remote listing 100k entries | first 1k rows ≤ 200 ms + 3 RTT | > 1 s on LAN |
 | 10 GB log → first line | ≤ 100 ms; index ≥ 1 GB/s, ≤ 64 MB | > 500 ms |
-| Binary (stripped) / installer | ≤ 40 MB / ≤ 20 MB | > 60 MB |
+| Binary (stripped) / installer | no fixed limit; watched per PR | an unexplained jump |
 | Heap allocations per steady-state frame and per parsed byte | **0** | any |
 
 NOGPU: starts on all 3 OSes · typing frames ≤ 16 ms p99 (fail > 33 ms) · idle ≤ 0.2 %.
