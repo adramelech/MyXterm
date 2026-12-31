@@ -41,10 +41,13 @@ impl Limiter {
 
     /// The new limit counts from now on; what is waiting under the old one goes on.
     pub fn set(&self, rate: u64) {
+        let Ok(mut free) = self.free.lock() else {
+            return;
+        };
+        // Under the lock, as in `paid`: nobody writes a debt at the old rate after this.
         if self.rate.swap(rate, Ordering::Relaxed) != rate {
-            if let Ok(mut free) = self.free.lock() {
-                *free = None;
-            }
+            *free = None;
+            drop(free);
             self.changed.notify_waiters();
         }
     }
@@ -70,14 +73,17 @@ impl Limiter {
         tokio::pin!(changed);
         // Registered before the look: a change between the two isn't missed.
         changed.as_mut().enable();
-        let rate = self.rate();
-        if rate == 0 {
+        if self.rate() == 0 {
             return;
         }
         let until = {
             let Ok(mut free) = self.free.lock() else {
                 return;
             };
+            let rate = self.rate();
+            if rate == 0 {
+                return;
+            }
             let now = Instant::now();
             let from = now.checked_sub(CREDIT).unwrap_or(now);
             let from = free.map_or(now, |f| f.max(from));

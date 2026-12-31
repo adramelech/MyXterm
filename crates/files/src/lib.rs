@@ -11132,38 +11132,41 @@ mod tests {
         assert!(h.leftovers().is_empty());
     }
 
-    /// XFER-001: what waits can be moved. The copies have the same target, so they run one after the other.
+    /// XFER-001: what waits can be moved. The copies have the same target, so they run one after the other. Ten times,
+    /// because a move that is asked for at once must never overtake the transfer it is about.
     #[test]
     fn waiting_transfers_run_in_the_order_they_were_put_in() {
         let Some(h) = Harness::start("order") else {
             return;
         };
         h.files.set_conflict_policy(ConflictPolicy::Overwrite);
-        h.files.set_paused(true);
-        let ids: Vec<u64> = (0..4)
-            .map(|i| {
-                let dir = h.local().join(i.to_string());
-                std::fs::create_dir(&dir).expect("dir");
-                std::fs::write(dir.join("x.txt"), i.to_string()).expect("write");
-                h.files.upload(dir.join("x.txt"), h.remote())
-            })
-            .collect();
-        h.files.move_waiting(ids[3], Turn::First);
-        h.files.move_waiting(ids[0], Turn::Later);
-        h.files.move_waiting(ids[2], Turn::Last);
-        h.files.move_waiting(u64::MAX, Turn::First);
-        // Queued: 3 0 1 2, then 3 1 0 2.
-        h.files.set_paused(false);
-        let mut done = Vec::new();
-        while done.len() < 4 {
-            match h.next() {
-                Event::TransferDone { id, .. } => done.push(id),
-                Event::TransferProgress { .. } => {}
-                other => panic!("{other:?}"),
+        for round in 0..10 {
+            h.files.set_paused(true);
+            let ids: Vec<u64> = (0..4)
+                .map(|i| {
+                    let dir = h.local().join(i.to_string());
+                    std::fs::create_dir_all(&dir).expect("dir");
+                    std::fs::write(dir.join("x.txt"), format!("{round} {i}")).expect("write");
+                    h.files.upload(dir.join("x.txt"), h.remote())
+                })
+                .collect();
+            h.files.move_waiting(ids[3], Turn::First);
+            h.files.move_waiting(ids[0], Turn::Later);
+            h.files.move_waiting(ids[2], Turn::Last);
+            h.files.move_waiting(u64::MAX, Turn::First);
+            // Queued: 3 0 1 2, then 3 1 0 2.
+            h.files.set_paused(false);
+            let mut done = Vec::new();
+            while done.len() < 4 {
+                match h.next() {
+                    Event::TransferDone { id, .. } => done.push(id),
+                    Event::TransferProgress { .. } => {}
+                    other => panic!("{other:?}"),
+                }
             }
+            assert_eq!(done, [ids[3], ids[1], ids[0], ids[2]], "{round}");
+            assert_eq!(h.remote_file("x.txt"), format!("{round} 2").as_bytes());
         }
-        assert_eq!(done, [ids[3], ids[1], ids[0], ids[2]]);
-        assert_eq!(h.remote_file("x.txt"), b"2");
     }
 
     /// Read, saved and saved again without a file on this computer, and the queue has no say in it.

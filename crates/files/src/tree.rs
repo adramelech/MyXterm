@@ -118,14 +118,14 @@ pub(super) async fn run<F: RemoteFs>(
                 beside(&mut running, &mut done, heap(|| l.answer(a))).await;
             }
         }
-        // What waits is in the backlog, where it can be moved and cancelled ([`Control::enters`] bounds it).
-        while let Ok(t) = queue_rx.try_recv() {
-            l.backlog.push_back(t);
-        }
+        take_in(&mut queue_rx, &mut l.backlog);
         // Answers that arrived while a transfer or a walk step ran.
         while answers_open {
             match answer_rx.try_recv() {
-                Ok(a) => beside(&mut running, &mut done, heap(|| l.answer(a))).await,
+                Ok(a) => {
+                    take_in(&mut queue_rx, &mut l.backlog);
+                    beside(&mut running, &mut done, heap(|| l.answer(a))).await;
+                }
                 Err(mpsc::error::TryRecvError::Empty) => break,
                 Err(mpsc::error::TryRecvError::Disconnected) => answers_open = false,
             }
@@ -145,7 +145,10 @@ pub(super) async fn run<F: RemoteFs>(
                         None => queue_open = false,
                     },
                     a = answer_rx.recv(), if answers_open => match a {
-                        Some(a) => beside(&mut running, &mut done, heap(|| l.answer(a))).await,
+                        Some(a) => {
+                            take_in(&mut queue_rx, &mut l.backlog);
+                            beside(&mut running, &mut done, heap(|| l.answer(a))).await;
+                        }
                         None => answers_open = false,
                     },
                 }
@@ -207,13 +210,24 @@ pub(super) async fn run<F: RemoteFs>(
                 None => queue_open = false,
             },
             a = answer_rx.recv(), if answers_open => match a {
-                Some(a) => beside(&mut running, &mut done, heap(|| l.answer(a))).await,
+                Some(a) => {
+                    take_in(&mut queue_rx, &mut l.backlog);
+                    beside(&mut running, &mut done, heap(|| l.answer(a))).await;
+                }
                 None => answers_open = false,
             },
             () = tokio::time::sleep_until(due.unwrap_or_else(tokio::time::Instant::now)), if due.is_some() => {}
         }
     }
     l.abandon().await;
+}
+
+/// What waits is in the backlog, where it can be moved and cancelled ([`Control::enters`] bounds it). Always before an
+/// answer: that one may be about a transfer that only just came, and must find it.
+fn take_in(queue: &mut mpsc::Receiver<TransferRequest>, backlog: &mut VecDeque<TransferRequest>) {
+    while let Ok(t) = queue.try_recv() {
+        backlog.push_back(t);
+    }
 }
 
 /// One folder of a walk: its path on both sides.
