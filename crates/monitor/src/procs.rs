@@ -27,10 +27,10 @@ const LIST: &str = concat!(
     r#"m a; grep "^cpu" stat; grep -H "" [0-9]*/stat; sleep 1; "#,
     r#"m b; grep "^cpu" stat; grep -H "" [0-9]*/stat; "#,
     r#"m own; stat -c "%n %u %U" [0-9]*; "#,
-    // Arguments are separated by a zero byte: GNU grep takes such a file for text only when told to, and busybox
-    // doesn't know how it is told.
-    r#"m cmd; g=; grep -a "" /dev/null; [ $? = 1 ] && g=-a; "#,
-    r#"grep $g -H "" [0-9]*/cmdline | cut -c 1-330; "#,
+    // Arguments are separated by a zero byte: GNU grep takes such a file for text only when told to. The one of busybox
+    // can't be told or makes a line of each argument, as its own command line shows; there each file is read by itself.
+    r#"m cmd; if [ "$(grep -a "" self/cmdline | wc -l)" -eq 1 ]; then grep -a -H "" [0-9]*/cmdline; else "#,
+    r#"for f in [0-9]*/cmdline; do printf %s: "$f"; tr "[:cntrl:]" " " <"$f"; echo; done; fi | cut -c 1-330; "#,
     r#"m end' myxterm-processes "#,
 );
 
