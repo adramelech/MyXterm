@@ -501,6 +501,7 @@ pub(crate) fn access_rows<V: Guarded>(v: &V, cx: &mut Context<V>) -> [gpui::Div;
                     },
                     false,
                 )
+                .debug_selector(|| "srv-secret-copy".into())
                 .on_click(cx.listener(|v, _, _, cx| {
                     if let Some(g) = &v.access().gate {
                         let password = g.password();
