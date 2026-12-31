@@ -44,14 +44,14 @@ pub(crate) fn fits(e: &Entry) -> bool {
 /// The address a yes is for: also as whom, and the way there, since a private address means another device behind another
 /// server. A pane's own: [`crate::terminal_view::is_place_of`].
 pub(crate) fn address(e: &Entry) -> String {
-    let port = match (e.kind, e.port) {
-        (_, Some(p)) => p,
-        (Kind::Telnet, None) => myxterm_sessions::TELNET_PORT,
-        (_, None) => 22,
+    let usual = match e.kind {
+        Kind::Serial => return format!("serial:{}", e.serial.port.trim()),
+        Kind::Telnet => myxterm_sessions::TELNET_PORT,
+        Kind::Ssh | Kind::Mosh => 22,
+        // Never kept awake ([`fits`]).
+        Kind::Local | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => 0,
     };
-    if e.kind == Kind::Serial {
-        return format!("serial:{}", e.serial.port.trim());
-    }
+    let port = e.port.unwrap_or(usual);
     let mut out = format!("{:?}:{}:{port}", e.kind, e.host.trim().to_lowercase());
     for (what, v) in [
         ("user", &e.user),

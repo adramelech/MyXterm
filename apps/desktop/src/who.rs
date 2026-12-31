@@ -255,6 +255,7 @@ mod tests {
             // Defines it; and tests only.
             ("apps/desktop/src/connect.rs", "fn asks_each_time"),
             ("apps/desktop/src/reconnect.rs", "mod tests"),
+            ("apps/desktop/src/knock_first_tests.rs", "in_profile"),
             ("apps/desktop/src/sync_page_tests.rs", "in_profile"),
             ("apps/desktop/src/teams_tests.rs", "in_profile"),
             ("apps/desktop/src/who.rs", ""),
