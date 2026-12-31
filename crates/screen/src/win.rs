@@ -9,7 +9,7 @@
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use myxterm_picture::{Move, Pointer, Rect, View, size_ok};
 use windows::Win32::Foundation::{
@@ -345,8 +345,12 @@ enum Way {
     /// To be opened. `true`: Desktop Duplication doesn't work here.
     Closed(bool),
     Copy(Box<Copied>),
-    Gdi(Box<Gdi>),
+    /// Until this time, when Desktop Duplication is only refused for now.
+    Gdi(Box<Gdi>, Option<Instant>),
 }
+
+/// GDI costs more. So long until the better way is tried again.
+const AGAIN: Duration = Duration::from_secs(3);
 
 impl Screen {
     pub fn new(monitor: Monitor) -> Screen {
@@ -374,7 +378,7 @@ impl Screen {
         match self.way {
             Way::Closed(_) => "none",
             Way::Copy(_) => "desktop duplication",
-            Way::Gdi(_) => "gdi",
+            Way::Gdi(..) => "gdi",
         }
     }
 
@@ -382,13 +386,19 @@ impl Screen {
         if monitor(HMONITOR(self.monitor.id as *mut c_void)).as_ref() != Some(&self.monitor) {
             return Err(Away::Changed);
         }
+        let mut until = None;
         if !only_gdi {
             match Copied::open(&self.monitor) {
                 Ok(Some(c)) => {
                     self.way = Way::Copy(Box::new(c));
                     return Ok(());
                 }
-                Err(e) if e.code() == E_ACCESSDENIED => return Err(Away::SecureDesktop),
+                // On the secure desktop; but also for some seconds on a screen that was off for long, where nothing
+                // is asked and GDI works.
+                Err(e) if e.code() == E_ACCESSDENIED => match away() {
+                    Some(why) => return Err(why),
+                    None => until = Some(Instant::now() + AGAIN),
+                },
                 Err(e) if e.code() == DXGI_ERROR_SESSION_DISCONNECTED => {
                     return Err(Away::OtherSession);
                 }
@@ -396,7 +406,7 @@ impl Screen {
                 Ok(None) | Err(_) => {}
             }
         }
-        self.way = Way::Gdi(Box::new(Gdi::open(&self.monitor)?));
+        self.way = Way::Gdi(Box::new(Gdi::open(&self.monitor)?), until);
         Ok(())
     }
 }
@@ -425,6 +435,9 @@ impl Source for Screen {
 
 impl Screen {
     fn look(&mut self, wait: Duration, into: &mut Picture) -> Result<(), Away> {
+        if matches!(self.way, Way::Gdi(_, Some(until)) if Instant::now() >= until) {
+            self.way = Way::Closed(false);
+        }
         if let Way::Closed(only_gdi) = self.way {
             self.open(only_gdi)?;
         }
@@ -443,7 +456,7 @@ impl Screen {
                     Err(Away::Failed(e.code().0))
                 }
             },
-            Way::Gdi(g) => {
+            Way::Gdi(g, _) => {
                 let r = g.next(wait, into);
                 if r.is_err() {
                     self.way = Way::Closed(false);
