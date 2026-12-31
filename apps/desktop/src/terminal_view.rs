@@ -570,6 +570,11 @@ pub enum TerminalEvent {
     /// TERM-107: Cmd/Ctrl-click on a host address in the output. The text comes from the remote side: it may be put into
     /// the connection box, never connected to.
     ConnectTo(String),
+    /// The user chose Telnet, the web page or ping for an address on its card (TERM-151).
+    OpenAddress(
+        myxterm_terminal::address::Address,
+        myxterm_terminal::address::How,
+    ),
     /// TERM-125: the user ran this command line here (echo-checked; see `cmd_history`). The workspace records it.
     /// `here`: the host it belongs to, when that is sure (TERM-147).
     Command {
@@ -4282,9 +4287,18 @@ impl TerminalView {
                 cx.notify();
                 return;
             }
-            // A host address goes into the connection box (TERM-107); nothing connects until Enter there.
-            if let Some(host) = line.as_ref().and_then(|(text, col)| host_at(text, *col)) {
-                cx.emit(TerminalEvent::ConnectTo(host));
+            // A host address (TERM-107, TERM-151): its card offers the ways to open it. The text is untrusted, so the
+            // card shows the exact target of each, and nothing opens until one is chosen.
+            if let Some(host) = line.as_ref().and_then(|(text, col)| host_at(text, *col))
+                && let Some(address) = myxterm_terminal::address::Address::parse(&host)
+            {
+                self.link_card = Some(LinkCard {
+                    text: host.clone(),
+                    uri: host,
+                    action: LinkAction::Address(address),
+                });
+                self.link_armed_at = Some(std::time::Instant::now());
+                cx.notify();
                 return;
             }
         }
@@ -4726,6 +4740,80 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// A way chosen on the card of an address.
+    fn open_address(&mut self, how: myxterm_terminal::address::How, cx: &mut Context<Self>) {
+        use myxterm_terminal::address::How;
+        // What is typed on, or the second click of a double one, must not choose.
+        let armed = (self.link_armed_at)
+            .is_none_or(|t| t.elapsed() >= std::time::Duration::from_millis(400));
+        if !armed {
+            return;
+        }
+        let Some(LinkCard {
+            action: LinkAction::Address(a),
+            uri,
+            ..
+        }) = self.link_card.take()
+        else {
+            return;
+        };
+        cx.emit(match how {
+            // Into the connection box: the user name is missing, and Enter there connects.
+            How::Ssh => TerminalEvent::ConnectTo(uri),
+            how => TerminalEvent::OpenAddress(a, how),
+        });
+        cx.notify();
+    }
+
+    /// The choices on the card of an address: key, name and exact target.
+    fn address_choices(
+        &self,
+        a: &myxterm_terminal::address::Address,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        use myxterm_terminal::address::How;
+        let rows = How::ALL.into_iter().map(|how| {
+            let name = match how {
+                How::Ssh => "SSH",       // l10n: not-ui protocol name
+                How::Telnet => "Telnet", // l10n: not-ui protocol name
+                How::Web => myxterm_l10n::tr!(ctx = "a way to open an address", "Web page"),
+                How::Ping => myxterm_l10n::tr!(ctx = "network tool", "Ping"),
+            };
+            let cap = match how {
+                How::Ssh => "↵",
+                How::Telnet => "T",
+                How::Web => "W",
+                How::Ping => "P",
+            };
+            div()
+                .id(("address-choice", how as usize))
+                .debug_selector(move || format!("address-choice-{}", how.key()))
+                .role(gpui::Role::Button)
+                .aria_label(name)
+                .w_full()
+                .min_h(px(28.0))
+                .px_2()
+                .flex()
+                .items_center()
+                .gap_2()
+                .rounded(px(size::R_SM))
+                .cursor_pointer()
+                .hover(|s| s.bg(c(color::HOVER)))
+                .on_click(cx.listener(move |v, _, _, cx| v.open_address(how, cx)))
+                .child(crate::workspace::keycap(cap))
+                .child(div().w(px(80.0)).flex_none().child(name))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .font_family(theme::MONO_FONT)
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(a.target(how)),
+                )
+        });
+        div().flex().flex_col().children(rows)
+    }
+
     /// Keys while a link card or link focus is up: nothing reaches the shell.
     fn link_key(&mut self, k: &gpui::Keystroke, cx: &mut Context<Self>) {
         let plain = !k.modifiers.control && !k.modifiers.alt && !k.modifiers.platform;
@@ -4734,6 +4822,14 @@ impl TerminalView {
             .link_armed_at
             .is_none_or(|t| t.elapsed() >= std::time::Duration::from_millis(400));
         if key == "enter" && !armed {
+            return;
+        }
+        if let Some(LinkAction::Address(_)) = self.link_card.as_ref().map(|c| &c.action)
+            && let Some(how) = myxterm_terminal::address::How::of_key(key)
+        {
+            if plain {
+                self.open_address(how, cx);
+            }
             return;
         }
         if let Some(card) = &self.link_card {
@@ -5121,6 +5217,27 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// TERM-148: a command as typed, and what it printed.
+    fn copy_command_and_output(
+        &mut self,
+        _: &CopyCommandAndOutput,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let note = match self.session.command_with_output() {
+            Some(b) => {
+                cx.write_to_clipboard(ClipboardItem::new_string(b.text));
+                myxterm_l10n::trn!(
+                    n = b.output_lines,
+                    one = "Copied the command and {n} line of output",
+                    other = "Copied the command and {n} lines of output"
+                )
+            }
+            None => myxterm_l10n::tr!("No command found (needs shell integration, OSC 133)").into(),
+        };
+        self.say(&note, cx);
+    }
+
     fn copy_last_output(
         &mut self,
         _: &CopyLastOutput,
@@ -5217,27 +5334,6 @@ impl TerminalView {
         // only: an ADMIN pane follows the setting. Both take the strict rule in `paste_text` (issue #360 M1).
         let prod = self.link.prod();
         let admin = self.admin();
-    /// TERM-148: a command as typed, and what it printed.
-    fn copy_command_and_output(
-        &mut self,
-        _: &CopyCommandAndOutput,
-        _window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let note = match self.session.command_with_output() {
-            Some(b) => {
-                cx.write_to_clipboard(ClipboardItem::new_string(b.text));
-                myxterm_l10n::trn!(
-                    n = b.output_lines,
-                    one = "Copied the command and {n} line of output",
-                    other = "Copied the command and {n} lines of output"
-                )
-            }
-            None => myxterm_l10n::tr!("No command found (needs shell integration, OSC 133)").into(),
-        };
-        self.say(&note, cx);
-    }
-
         let refused =
             crate::admin::mouse_paste_refused(prod, admin, right && right_paste_in_prod());
         // The second click of a double click, or the one after a copy, is not a paste of its own (review S7).
@@ -7307,6 +7403,16 @@ impl TerminalView {
                         myxterm_l10n::tr!(safety, "Enter: show   ·   C: copy address   ·   Esc: cancel")
                             .into(),
                     ),
+                    LinkAction::Address(_) => (
+                        myxterm_l10n::tr!(safety, "Open this address?").into(),
+                        myxterm_l10n::tr!(
+                            safety,
+                            "It was found in the terminal's text. Nothing connects until you choose, and then from this computer, not from the host in this pane."
+                        )
+                        .into(),
+                        None,
+                        myxterm_l10n::tr!(safety, "C: copy address   ·   Esc: close").into(),
+                    ),
                     LinkAction::Refuse(why) => (
                         myxterm_l10n::tr!(safety, "This link isn't opened").into(),
                         format!("{}{}.", why[..1].to_uppercase(), &why[1..]),
@@ -7370,6 +7476,10 @@ impl TerminalView {
                 Some(e) => self.paste_edit_element(e, cx),
                 None => crate::paste_guard::preview_element(&p.preview),
             });
+        let preview = match self.link_card.as_ref().map(|c| &c.action) {
+            Some(LinkAction::Address(a)) => Some(self.address_choices(a, cx).into_any_element()),
+            _ => preview.map(IntoElement::into_any_element),
+        };
         let editing = self
             .pending_paste
             .as_ref()
@@ -7746,6 +7856,7 @@ impl Render for TerminalView {
                         cx.listener(|this, _: &NextPrompt, _, cx| this.jump_prompt(false, cx)),
                     )
                     .on_action(cx.listener(Self::copy_last_output))
+                    .on_action(cx.listener(Self::copy_command_and_output))
                     .on_action(cx.listener(Self::toggle_line_times))
                     .on_action(cx.listener(Self::toggle_watch))
                     .on_action(cx.listener(Self::toggle_copy_mode))
@@ -7856,7 +7967,6 @@ impl Render for TerminalView {
                                             height: line_h,
                                         },
                                         (mono.clone(), font_size),
-                    .on_action(cx.listener(Self::copy_command_and_output))
                                         window,
                                         cx,
                                     );

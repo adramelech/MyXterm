@@ -3777,6 +3777,10 @@ impl Workspace {
         let options = self.session_options(session.as_deref());
         view.update(cx, |v, cx| {
             v.bind_session(session.clone(), prod, env);
+                TerminalEvent::OpenAddress(a, how) => {
+                    ws.follow_pane_focus(view, window, cx);
+                    ws.open_address(a, *how, window, cx);
+                }
             v.set_colours(colours, cx);
             v.set_options(options, cx);
         });
@@ -6515,30 +6519,14 @@ impl Workspace {
                     self.open_entry(&e, false, window, cx);
                 }
             }
-            OpenAs::Telnet => {
-                let host = f.ip.to_string();
-                let term = myxterm_sessions::DEFAULT_TERM;
-                let spec = crate::backends::telnet_spec(&host, f.port, term, (100, 30), None);
-                let identity = Identity::Telnet {
-                    host,
-                    port: f.port,
-                    via: None,
-                };
-                self.open_stream(spec, identity, None, window, cx);
-            }
+            OpenAs::Telnet => self.open_telnet_at(f.ip.to_string(), f.port, window, cx),
             OpenAs::Http | OpenAs::Https => {
                 let scheme = if f.how == OpenAs::Http {
                     "http"
                 } else {
                     "https"
                 };
-                let mut e = myxterm_sessions::entry(&at, "", None, None);
-                e.kind = Kind::Web;
-                e.web.url = format!("{scheme}://{at}/");
-                // Web tabs are told apart by their session; this one is none that is saved.
-                e.id = format!("found:{scheme}:{at}");
-                self.open_web(&e, window, cx);
-                self.web_ids.retain(|_, id| *id != e.id);
+                self.open_web_at(&at, format!("{scheme}://{at}/"), window, cx);
             }
         }
     }
@@ -6577,6 +6565,64 @@ impl Workspace {
     fn ssh_hosts(cx: &mut Context<Self>) -> crate::keys_view::TargetSource {
         let ws = cx.weak_entity();
         std::rc::Rc::new(move |cx: &App| {
+    fn open_telnet_at(
+        &mut self,
+        host: String,
+        port: u16,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let term = myxterm_sessions::DEFAULT_TERM;
+        let spec = crate::backends::telnet_spec(&host, port, term, (100, 30), None);
+        let identity = Identity::Telnet {
+            host,
+            port,
+            via: None,
+        };
+        self.open_stream(spec, identity, None, window, cx);
+    }
+
+    /// A web page that belongs to no saved session.
+    fn open_web_at(
+        &mut self,
+        name: &str,
+        url: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let mut e = myxterm_sessions::entry(name, "", None, None);
+        e.kind = Kind::Web;
+        // Web tabs are told apart by their session; this one is none that is saved.
+        e.id = format!("found:{url}");
+        e.web.url = url;
+        self.open_web(&e, window, cx);
+        self.web_ids.retain(|_, id| *id != e.id);
+    }
+
+    /// What the user chose on the card of an address in a terminal's text (TERM-151): exactly the target the card
+    /// showed, and nothing is saved.
+    fn open_address(
+        &mut self,
+        a: &myxterm_terminal::address::Address,
+        how: myxterm_terminal::address::How,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use myxterm_terminal::address::How;
+        match (how, a.port_for(how)) {
+            (How::Telnet, Some(port)) => self.open_telnet_at(a.host.clone(), port, window, cx),
+            (How::Web, _) => self.open_web_at(&a.host, a.target(how), window, cx),
+            (How::Ping, _) => {
+                self.open_nettools(window, cx);
+                if let Some(v) = self.nettools_page() {
+                    v.update(cx, |v, cx| v.fill_ping(&a.host, window, cx));
+                }
+            }
+            // SSH comes as `ConnectTo`: through the connection box.
+            _ => {}
+        }
+    }
+
             ws.upgrade()
                 .map(|w| w.read(cx).deploy_targets(cx))
                 .unwrap_or_default()

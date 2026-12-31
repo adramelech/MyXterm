@@ -1,6 +1,7 @@
 //! Long lines without wrapping (TERM-146) in a real pane: the switch, the bar, the wheel, the keys, and that nothing of
 //! it reaches the program or the grid's size.
 
+use super::super::TerminalEvent;
 use super::super::mouse_report_tests::at;
 use super::super::scrollbar_tests::{Wire, pane, pane_fed, settle};
 use super::*;
@@ -265,6 +266,71 @@ fn a_click_on_a_cut_address_means_the_whole_one(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let card = term.read_with(cx, |t, _| t.link_card.as_ref().map(|c| c.uri.clone()));
     assert_eq!(card, Some(url));
+}
+
+/// TERM-151: a click with the modifier on an address opens a card with every way and its exact target. What is typed on
+/// at once chooses nothing, and no key reaches the server.
+#[gpui::test]
+fn a_clicked_address_offers_its_ways_and_opens_none(cx: &mut TestAppContext) {
+    let (term, _wire, cx) = pane(cx, b"up 192.0.2.7:2222 again\r\n");
+    let told = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let seen = told.clone();
+    let _sub = cx.update(|_, cx| {
+        cx.subscribe(&term, move |_, ev: &TerminalEvent, _| match ev {
+            TerminalEvent::ConnectTo(t) => seen.borrow_mut().push(format!("connect {t}")),
+            TerminalEvent::OpenAddress(a, how) => {
+                (seen.borrow_mut()).push(format!("{} {}", how.key(), a.target(*how)))
+            }
+            _ => {}
+        })
+    });
+    let click = |cx: &mut VisualTestContext| {
+        let at = at(&term, cx, 6.0, 0.0);
+        let secondary = cx.update(|_, cx| Modifiers::secondary_key(cx));
+        cx.simulate_click(at, secondary);
+        cx.run_until_parked();
+    };
+    let card = |cx: &mut VisualTestContext| {
+        term.read_with(cx, |t, _| t.link_card.as_ref().map(|c| c.uri.clone()))
+    };
+    // Older than the time in which nothing chooses.
+    let armed = |cx: &mut VisualTestContext| {
+        term.update(cx, |t, _| {
+            t.link_armed_at =
+                std::time::Instant::now().checked_sub(std::time::Duration::from_secs(1))
+        })
+    };
+    click(cx);
+    assert_eq!(card(cx).as_deref(), Some("192.0.2.7:2222"));
+    for row in ["ssh", "telnet", "web", "ping"] {
+        let name: &'static str = Box::leak(format!("address-choice-{row}").into_boxed_str());
+        assert!(cx.debug_bounds(name).is_some(), "{row}");
+    }
+    // The second click of a double one, and what was typed on.
+    let row = cx.debug_bounds("address-choice-telnet").unwrap().center();
+    cx.simulate_click(row, Modifiers::none());
+    cx.simulate_keystrokes("w");
+    assert!(told.borrow().is_empty() && card(cx).is_some());
+
+    armed(cx);
+    cx.simulate_click(row, Modifiers::none());
+    cx.run_until_parked();
+    assert_eq!(told.borrow_mut().drain(..).collect::<Vec<_>>().len(), 1);
+    assert!(card(cx).is_none());
+    // Enter is SSH, which goes on in the connection box; Escape is nothing.
+    click(cx);
+    armed(cx);
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert_eq!(
+        told.borrow_mut().drain(..).collect::<Vec<_>>(),
+        ["connect 192.0.2.7:2222"]
+    );
+    click(cx);
+    armed(cx);
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert!(told.borrow().is_empty() && card(cx).is_none());
 }
 
 /// Typing, the input method's place and a reconnect.

@@ -9,6 +9,7 @@
 // The PTY tap's one unsafe forwarding lives in its own crate (`myxterm-pty-tap`), so this crate forbids unsafe.
 #![forbid(unsafe_code)]
 
+pub mod address;
 pub mod alerts;
 pub mod copy_mode;
 pub mod end;
@@ -1436,7 +1437,6 @@ impl Session {
         marks::last_output(&*self.term.lock())
     }
 
-    /// TERM-125: the cursor's cell as an absolute position (row counted from the oldest scrollback line), so a
     /// A command and its output (TERM-148): scrolled back, the one at the top of the view (where "Previous prompt"
     /// stops), else the last that ran.
     pub fn command_with_output(&self) -> Option<marks::CommandBlock> {
@@ -1447,6 +1447,7 @@ impl Session {
         marks::command_block(&*t, at)
     }
 
+    /// TERM-125: the cursor's cell as an absolute position (row counted from the oldest scrollback line), so a
     /// position taken earlier can be compared after output scrolled. `None` on the alternate screen.
     pub fn cursor_point(&self) -> Option<CellPoint> {
         let t = self.term.lock();

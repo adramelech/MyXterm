@@ -123,6 +123,8 @@ pub enum LinkAction {
     CopyFirst,
     /// A local file: reveal it in the file manager after confirming. Never opened or executed.
     Reveal(std::path::PathBuf),
+    /// A host address in the text (TERM-151): the card offers the ways to open it, each with its exact target.
+    Address(crate::address::Address),
     /// Never opened; the card says why (the address can still be copied).
     Refuse(&'static str),
 }

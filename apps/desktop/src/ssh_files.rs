@@ -253,6 +253,7 @@ impl Workspace {
             self.save_settings();
         }
         let handle = view.focus_handle(cx);
+        self.groups.rekey(uid, key.as_u64());
         self.forget_tab(uid);
         self.tabs[i] = Tab::Commander(view);
         // The tab keeps its place in the most-recently-used order under its new key.
@@ -327,6 +328,7 @@ impl Workspace {
                 | TerminalEvent::Pane(_)
                 | TerminalEvent::MultiInputPress(_)
                 | TerminalEvent::ConnectTo(_)
+                | TerminalEvent::OpenAddress(..)
                 | TerminalEvent::Command { .. } => {}
             },
         );
