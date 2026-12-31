@@ -2,6 +2,7 @@
 //! for a command. Paused or at the end it only waits: no timer, nothing to wake up for.
 
 use crate::read::{Event, Header, Problem, Reader, What};
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
@@ -14,6 +15,10 @@ pub const SPEEDS: [f64; 6] = [0.5, 1.0, 1.5, 2.0, 4.0, 8.0];
 pub const IDLE_LIMIT: Duration = Duration::from_secs(2);
 /// Events applied between two looks for a newer command while it runs to another place.
 const LOOK_EVERY: usize = 32;
+/// The same in bytes: one event can hold megabytes.
+const LOOK_BYTES: usize = 256 * 1024;
+/// What the screen gets at once. It draws each piece in one go, and whoever shows it waits that long at most.
+const PIECE: usize = 64 * 1024;
 
 /// Where it is drawn. Called on the player's thread.
 pub trait Screen: Send {
@@ -112,7 +117,12 @@ impl Player {
         std::thread::Builder::new()
             .name("myxterm-replay".into())
             .spawn(move || {
-                let failed = run(&path, screen, &rx, &s, &c).err();
+                // A panic costs this recording, and its tab says so.
+                let ran = AssertUnwindSafe(|| run(&path, screen, &rx, &s, &c));
+                let failed = match catch_unwind(ran) {
+                    Ok(done) => done.err(),
+                    Err(_) => Some(Problem::Io("internal error".into())),
+                };
                 if let Some(p) = failed {
                     let mut st = s.state();
                     (st.at, st.playing) = (st.place(), false);
@@ -183,6 +193,7 @@ fn length(path: &Path, closed: &AtomicBool) -> Option<Duration> {
 
 struct Run<'a> {
     path: &'a Path,
+    closed: &'a AtomicBool,
     reader: Reader<std::io::BufReader<std::io::Take<std::fs::File>>>,
     screen: Box<dyn Screen>,
     /// Read, not yet drawn.
@@ -206,12 +217,23 @@ impl Run<'_> {
         Ok(self.next.as_ref().map(|e| e.at))
     }
 
-    fn draw_next(&mut self) {
-        if let Some(e) = self.next.take() {
-            self.at = e.at;
-            match e.what {
-                What::Output(s) => self.screen.output(s.as_bytes()),
-                What::Resize(c, r) => self.screen.resize(c, r),
+    /// How many bytes it drew. It stops in the middle of an event when the player is closed.
+    fn draw_next(&mut self) -> usize {
+        let Some(e) = self.next.take() else { return 0 };
+        self.at = e.at;
+        match e.what {
+            What::Output(s) => {
+                for piece in s.as_bytes().chunks(PIECE) {
+                    if self.closed.load(Ordering::Acquire) {
+                        break;
+                    }
+                    self.screen.output(piece);
+                }
+                s.len()
+            }
+            What::Resize(c, r) => {
+                self.screen.resize(c, r);
+                0
             }
         }
     }
@@ -260,6 +282,7 @@ fn run(
     let header = reader.header().clone();
     let mut p = Run {
         path,
+        closed: &shared.closed,
         reader,
         screen,
         next: None,
@@ -341,16 +364,18 @@ fn seek(p: &mut Run, to: Duration, rx: &Receiver<Command>) -> Result<Option<Comm
     if to < p.at {
         p.rewind()?;
     }
-    let mut n = 0;
+    let (mut n, mut bytes) = (0, 0);
     while let Some(at) = p.peek()? {
         if at > to {
             break;
         }
-        p.draw_next();
+        bytes += p.draw_next();
         n += 1;
-        if n % LOOK_EVERY == 0
-            && let Ok(c) = rx.try_recv()
-        {
+        if n < LOOK_EVERY && bytes < LOOK_BYTES {
+            continue;
+        }
+        (n, bytes) = (0, 0);
+        if let Ok(c) = rx.try_recv() {
             p.stand_at(p.at);
             return Ok(Some(c));
         }
@@ -388,6 +413,7 @@ mod tests {
             self.0.lock().expect("drawn").size = (cols, rows);
         }
         fn output(&mut self, bytes: &[u8]) {
+            assert!(bytes.len() <= PIECE, "never much at once");
             let s = String::from_utf8_lossy(bytes);
             self.0.lock().expect("drawn").text.push_str(&s);
         }
@@ -493,6 +519,79 @@ mod tests {
         let at = r.player.state().place();
         assert!(at < Duration::from_secs(50), "{at:?}");
         assert_eq!(r.text(), "a");
+    }
+
+    /// Draws slowly, so that a large recording takes minutes.
+    struct Slow(Arc<AtomicBool>, Arc<std::sync::atomic::AtomicUsize>);
+
+    impl Screen for Slow {
+        fn reset(&mut self, _: u16, _: u16) {}
+        fn resize(&mut self, _: u16, _: u16) {}
+        fn output(&mut self, bytes: &[u8]) {
+            assert!(bytes != b"panic", "a test");
+            self.1.fetch_add(bytes.len(), Ordering::SeqCst);
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        fn show(&mut self) {}
+    }
+
+    impl Drop for Slow {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::SeqCst);
+        }
+    }
+
+    fn slow(body: &str) -> (Player, Slow, tempfile::TempDir) {
+        let dir = tempfile::tempdir().expect("tmp");
+        let path = dir.path().join("a.cast");
+        let head = "{\"version\": 2, \"width\": 80, \"height\": 24}\n";
+        std::fs::write(&path, format!("{head}{body}")).expect("write");
+        let (gone, bytes) = (Arc::default(), Arc::default());
+        let screen = Slow(Arc::clone(&gone), Arc::clone(&bytes));
+        let p = Player::open(path, Box::new(screen), || {}).expect("open");
+        (p, Slow(gone, bytes), dir)
+    }
+
+    fn wait(what: &str, ok: impl Fn() -> bool) {
+        let end = Instant::now() + Duration::from_secs(20);
+        while !ok() {
+            assert!(Instant::now() < end, "{what}");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    /// Large events: a command is looked for between them, and closing stops in the middle of one.
+    #[test]
+    fn a_large_event_keeps_nobody_waiting() {
+        let mb = "x".repeat(1 << 20);
+        let body: String = (1..=30)
+            .map(|i| format!("[{i}, \"o\", \"{mb}\"]\n"))
+            .collect();
+        // 30 MB in pieces of 64 KB, 20 ms each: about 10 s.
+        let (p, seen, _dir) = slow(&body);
+        p.seek(Duration::from_secs(30));
+        wait("it runs", || seen.1.load(Ordering::SeqCst) > 0);
+        p.pause();
+        wait("paused on the way", || !p.state().playing);
+        assert!(seen.1.load(Ordering::SeqCst) < 10 << 20);
+        p.seek(Duration::from_secs(30));
+        std::thread::sleep(Duration::from_millis(50));
+        let before = seen.1.load(Ordering::SeqCst);
+        drop(p);
+        wait("the thread ended", || seen.0.load(Ordering::SeqCst));
+        let more = seen.1.load(Ordering::SeqCst) - before;
+        assert!(more < 1 << 20, "in the middle of an event: {more}");
+    }
+
+    #[test]
+    fn a_panic_is_said_in_the_tab() {
+        let (p, seen, _dir) = slow("[0.01, \"o\", \"a\"]\n[0.02, \"o\", \"panic\"]\n");
+        wait("the problem", || p.state().problem.is_some());
+        assert_eq!(
+            p.state().problem,
+            Some(Problem::Io("internal error".into()))
+        );
+        assert!(!p.state().playing && seen.0.load(Ordering::SeqCst));
     }
 
     #[test]

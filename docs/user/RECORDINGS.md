@@ -19,8 +19,10 @@ MyXterm can record what a terminal shows, with the times, and play it again in a
   played, also after a crash or a power cut: at most the last line is lost.
 - Local shells on Windows can't be recorded yet.
 
-The files are in the `recordings` folder in MyXterm's log folder, readable for your account only. They are **not
-encrypted**: treat them as you treat the screen they show. Nothing deletes them by itself.
+The files are in the `recordings` folder in MyXterm's log folder. MyXterm makes them readable for your account only, where
+the disk supports that: a memory stick with FAT or exFAT has no such rights, and on Windows the files have the rights of the
+folder they are in. They are **not encrypted**: treat them as you treat the screen they show. Nothing deletes them by
+itself. Before you give one to somebody: it begins with the session's name, the user, the host and the port.
 
 ## Playing
 
@@ -40,6 +42,7 @@ recording that is wider than the window is drawn smaller.
 
 A recording is only a picture of a session: nothing you type there goes anywhere. A file from somebody else can draw and
 nothing more: it can't answer to a host, open a link, change the clipboard or the title of anything, or ring a bell, and
-its tab always says that it is a recording.
+its tab always says that it is a recording. Text you copy from it can hold characters you don't see, as from any
+terminal; MyXterm's question before pasting shows them.
 
 Not verified: files larger than a few MB from other programs; Windows and Linux by hand.
