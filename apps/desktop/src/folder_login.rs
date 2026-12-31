@@ -634,9 +634,11 @@ impl Workspace {
             return;
         }
         let read = crate::vault_io::spawn(move || crate::vault_io::read_details_blocking(&ids));
-        cx.spawn_in(window, async move |this, cx| {
+        // Answered in the window it was asked in, or in the main one when that has closed.
+        let win = self.strips[self.strip_in(window)].win;
+        cx.spawn(async move |this, cx| {
             if let Ok(Ok(())) = read.await {
-                let _ = this.update_in(cx, then);
+                let _ = this.update(cx, |ws, cx| ws.in_strip(win, cx, then));
             }
         })
         .detach();

@@ -33,7 +33,7 @@ Source: design review PERF-001 (§3 has full methodology per row)
 | Scrollback per 100k lines | ≤ 25 MB (stretch ≤ 10 MB compressed cold tier) | > 60 MB |
 | Session filter per keystroke, 10k sessions | p50 ≤ 3 ms · p99 ≤ 10 ms, same frame | p99 > 16 ms |
 | Session tree load 10k (off main thread) | ≤ 30 ms | > 100 ms |
-| Move of one session, 10k sessions that use their folder's login, incl. the save (dev host 2026-12-31: median 46 ms, max 48 ms; the look through the 10k agreements 9 ms; test `move_cost_at_10k_agreed_sessions`) | ≤ 50 ms | > 150 ms on the CI runner |
+| Move of one session, 10k sessions that use their folder's login, incl. the save (dev host 2026-12-31, two runs: median 46 and 48 ms, max 48 and 55 ms; the look through the 10k agreements 9 ms; test `move_cost_at_10k_agreed_sessions`) | ≤ 50 ms | > 150 ms on the CI runner |
 | Vault unlock: one Argon2id derivation, worker thread (proposed; `VAULT_KDF.md`) | ≥ 500 ms by design, ≤ 1.5 s on the dev host | any time on the UI thread |
 | Vault payload decrypt per credential release, 1 MiB vault (proposed) | ≤ 2 ms, off the UI thread | > 10 ms |
 | Frame build+submit under streaming | p50 ≤ 3 ms · p99 ≤ 8.3 ms · ≤ 0.5 % frames > 16.7 ms | p99 > 16.7 ms |
