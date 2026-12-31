@@ -2854,11 +2854,6 @@ src = "Now: {path}"
 tgt = "Agora: {path}"
 draft = "machine"
 
-[msg.16617705051b73b7]
-src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection."
-tgt = "Dois shells por vez, um por endereço. Os programas iniciados em um shell terminam com a conexão dele."
-draft = "machine"
-
 [msg.16640c832c1b34c0]
 src = "The last session couldn't be restored ({e}); the file was left untouched."
 tgt = "Não foi possível restaurar a última sessão ({e}); o arquivo não foi alterado."
@@ -21276,6 +21271,11 @@ src = "↩ reverts when you quit · tab, then space to revert now · esc cancels
 tgt = "↩ reverte ao sair · Tab e depois espaço para reverter agora · Esc cancela"
 draft = "machine"
 
+[msg.a4804af17cbfd9bb]
+src = "If MyXterm crashes or is killed, programs that a guest started can go on running."
+tgt = "Se o MyXterm falhar ou for encerrado à força, os programas que um convidado iniciou podem continuar em execução."
+draft = "machine"
+
 [msg.a487df4f4a68b56b]
 src = "{shown} of {total}"
 tgt = "{shown} de {total}"
@@ -23644,6 +23644,11 @@ src = "Preferences were damaged ({why}) and were kept as {kept}. The previous ve
 tgt = "As preferências estavam danificadas ({why}) e foram mantidas como {kept}. A versão anterior ({backup}) foi carregada no lugar ({list} ilegíveis lá): verifique as configurações, inclusive o registro de sessões."
 draft = "machine"
 
+[msg.b53d89baa39503ec]
+src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection, and when you quit MyXterm."
+tgt = "Dois shells ao mesmo tempo, um por endereço. Os programas iniciados num shell terminam com a conexão dele e quando você sai do MyXterm."
+draft = "machine"
+
 [msg.b54bdb90dab6c27b]
 src = "type a host, e.g. admin@10.0.0.1"
 tgt = "digite um host, por exemplo admin@10.0.0.1"
@@ -24099,6 +24104,11 @@ draft = "machine"
 [msg.b95109d0626324cd]
 src = "Sign-in for tunnel “{name}”"
 tgt = "Login do túnel “{name}”"
+draft = "machine"
+
+[msg.b96c281a074b786d]
+src = "It wasn't copied: the clipboard didn't take it as a secret. Try again, or type it from here."
+tgt = "Não foi copiada: a área de transferência não a aceitou como segredo. Tente de novo ou digite-a lendo daqui."
 draft = "machine"
 
 [msg.b9708d97b8a7d486]
@@ -27160,6 +27170,11 @@ draft = "machine"
 ctx = "web"
 src = "Stop"
 tgt = "Parar"
+draft = "machine"
+
+[msg.cf8f2a51fea86656]
+src = "Whoever guesses this password gets your account on this computer, and one as short as this is guessed soon. Take 12 characters or more."
+tgt = "Quem adivinhar esta senha obtém a sua conta neste computador, e uma tão curta é adivinhada depressa. Use 12 caracteres ou mais."
 draft = "machine"
 
 [msg.cfa97e772107ad72]

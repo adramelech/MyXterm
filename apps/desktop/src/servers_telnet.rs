@@ -86,6 +86,9 @@ impl Served for TelnetView {
         }
     }
 
+    /// Not before the shell over SSH may be (code review R2, M2).
+    const ONLY_HERE: bool = true;
+
     fn address(&self, at: &At) -> String {
         match at.addr.port() {
             PORT => format!("telnet {}", at.addr.ip()),
@@ -112,6 +115,10 @@ impl Guarded for TelnetView {
 
     fn access_mut(&mut self) -> &mut Access {
         &mut self.access
+    }
+
+    fn opens_a_shell(&self) -> bool {
+        true
     }
 }
 
@@ -144,6 +151,19 @@ pub(crate) fn idle_row<V: Served>(
             .child(caption(tr!("Then the connection ends.")))
             .into_any_element(),
     )
+}
+
+pub(crate) fn how_shells_end() -> gpui::AnyElement {
+    div()
+        .flex()
+        .flex_col()
+        .gap_1()
+        .child(caption(tr!("Two shells at once, one for each address. Programs that were started in a shell end with its connection, and when you quit MyXterm.")))
+        // Windows ends them with MyXterm, whatever happens to it.
+        .when(!cfg!(windows), |d| {
+            d.child(caption(tr!("If MyXterm crashes or is killed, programs that a guest started can go on running.")))
+        })
+        .into_any_element()
 }
 
 /// Seen from every tab, without taking the keyboard: somebody who wasn't in during this run (`seen`) is now.
@@ -222,11 +242,7 @@ impl TelnetView {
             .child(clients_row(self))
             .child(idle_row(self.idle, |v: &mut Self| &mut v.idle, cx))
             .child(after_row(self, cx))
-            .child(form_row(
-                "",
-                caption(tr!("Two shells at once, one for each address. Programs that were started in a shell end with its connection."))
-                    .into_any_element(),
-            ))
+            .child(form_row("", how_shells_end()))
     }
 
     fn listening(&self, cx: &mut Context<Self>) -> gpui::Div {

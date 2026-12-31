@@ -118,6 +118,10 @@ impl Guarded for FtpView {
     fn access_mut(&mut self) -> &mut Access {
         &mut self.access
     }
+
+    fn opens_a_shell(&self) -> bool {
+        false
+    }
 }
 
 impl FtpView {

@@ -2854,11 +2854,6 @@ src = "Now: {path}"
 tgt = "Зараз: {path}"
 draft = "machine"
 
-[msg.16617705051b73b7]
-src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection."
-tgt = "Дві оболонки одночасно, по одній на адресу. Програми, запущені в оболонці, завершуються разом із її з’єднанням."
-draft = "machine"
-
 [msg.16640c832c1b34c0]
 src = "The last session couldn't be restored ({e}); the file was left untouched."
 tgt = "Не вдалося відновити останній сеанс ({e}); файл залишено без змін."
@@ -21276,6 +21271,11 @@ src = "↩ reverts when you quit · tab, then space to revert now · esc cancels
 tgt = "↩ відкотити під час виходу · Tab, потім пробіл — відкотити зараз · Esc — скасувати"
 draft = "machine"
 
+[msg.a4804af17cbfd9bb]
+src = "If MyXterm crashes or is killed, programs that a guest started can go on running."
+tgt = "Якщо MyXterm аварійно завершиться або його буде примусово закрито, програми, які запустив гість, можуть працювати далі."
+draft = "machine"
+
 [msg.a487df4f4a68b56b]
 src = "{shown} of {total}"
 tgt = "{shown} із {total}"
@@ -23644,6 +23644,11 @@ src = "Preferences were damaged ({why}) and were kept as {kept}. The previous ve
 tgt = "Налаштування було пошкоджено ({why}), їх збережено як {kept}. Натомість завантажено попередню версію ({backup}): там не вдалося прочитати {list}. Перевірте налаштування, зокрема журналювання сеансів."
 draft = "machine"
 
+[msg.b53d89baa39503ec]
+src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection, and when you quit MyXterm."
+tgt = "Дві оболонки одночасно, по одній на адресу. Програми, запущені в оболонці, завершуються разом з її з’єднанням і під час виходу з MyXterm."
+draft = "machine"
+
 [msg.b54bdb90dab6c27b]
 src = "type a host, e.g. admin@10.0.0.1"
 tgt = "введіть хост, наприклад admin@10.0.0.1"
@@ -24099,6 +24104,11 @@ draft = "machine"
 [msg.b95109d0626324cd]
 src = "Sign-in for tunnel “{name}”"
 tgt = "Вхід для тунелю «{name}»"
+draft = "machine"
+
+[msg.b96c281a074b786d]
+src = "It wasn't copied: the clipboard didn't take it as a secret. Try again, or type it from here."
+tgt = "Не скопійовано: буфер обміну не прийняв пароль як секрет. Спробуйте ще раз або введіть його вручну."
 draft = "machine"
 
 [msg.b9708d97b8a7d486]
@@ -27160,6 +27170,11 @@ draft = "machine"
 ctx = "web"
 src = "Stop"
 tgt = "Зупинити"
+draft = "machine"
+
+[msg.cf8f2a51fea86656]
+src = "Whoever guesses this password gets your account on this computer, and one as short as this is guessed soon. Take 12 characters or more."
+tgt = "Хто вгадає цей пароль, отримає ваш обліковий запис на цьому комп’ютері, а такий короткий вгадати недовго. Візьміть 12 символів або більше."
 draft = "machine"
 
 [msg.cfa97e772107ad72]

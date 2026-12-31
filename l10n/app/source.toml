@@ -2773,11 +2773,6 @@ kind = "safety"
 src = "Now: {path}"
 files = ["apps/desktop/src/files_panel.rs"]
 
-[msg.16617705051b73b7]
-kind = "plain"
-src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection."
-files = ["apps/desktop/src/servers_ssh.rs", "apps/desktop/src/servers_telnet.rs"]
-
 [msg.16640c832c1b34c0]
 kind = "plain"
 src = "The last session couldn't be restored ({e}); the file was left untouched."
@@ -10872,7 +10867,7 @@ files = ["apps/desktop/src/servers_telnet.rs"]
 [msg.53fc64393ce677a2]
 kind = "plain"
 src = "It leaves the clipboard after a minute."
-files = ["apps/desktop/src/servers_parts.rs"]
+files = ["apps/desktop/src/secret_copy.rs"]
 
 [msg.5402e32021d6689e]
 kind = "safety"
@@ -16595,7 +16590,7 @@ files = ["apps/desktop/src/paste_upload.rs"]
 [msg.81982b87934d7ef8]
 kind = "plain"
 src = "It leaves the clipboard after a minute. A program that keeps a history of the clipboard may keep it."
-files = ["apps/desktop/src/servers_parts.rs"]
+files = ["apps/desktop/src/secret_copy.rs"]
 
 [msg.81b440b66846512f]
 kind = "plain"
@@ -20870,6 +20865,11 @@ kind = "plain"
 src = "↩ reverts when you quit · tab, then space to revert now · esc cancels"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.a4804af17cbfd9bb]
+kind = "plain"
+src = "If MyXterm crashes or is killed, programs that a guest started can go on running."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.a487df4f4a68b56b]
 kind = "plain"
 src = "{shown} of {total}"
@@ -23182,6 +23182,11 @@ kind = "plain"
 src = "Preferences were damaged ({why}) and were kept as {kept}. The previous version ({backup}) was loaded instead ({list} unreadable there): check Settings, including session logging."
 files = ["apps/desktop/src/app_settings.rs"]
 
+[msg.b53d89baa39503ec]
+kind = "plain"
+src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection, and when you quit MyXterm."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.b54bdb90dab6c27b]
 kind = "plain"
 src = "type a host, e.g. admin@10.0.0.1"
@@ -23632,6 +23637,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Sign-in for tunnel “{name}”"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.b96c281a074b786d]
+kind = "plain"
+src = "It wasn't copied: the clipboard didn't take it as a secret. Try again, or type it from here."
+files = ["apps/desktop/src/secret_copy.rs"]
 
 [msg.b9708d97b8a7d486]
 kind = "plain"
@@ -26628,6 +26638,11 @@ kind = "plain"
 ctx = "web"
 src = "Stop"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.cf8f2a51fea86656]
+kind = "safety"
+src = "Whoever guesses this password gets your account on this computer, and one as short as this is guessed soon. Take 12 characters or more."
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.cfa97e772107ad72]
 kind = "plain"

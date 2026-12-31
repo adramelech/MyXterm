@@ -2765,8 +2765,8 @@ acceptance = '''
 4. A client that hangs is ended from outside and its place is free. Tests: stuck, tests::a_client_that_never_reads_is_ended.
 5. Memory with the worst clients is bounded. Test: tests/memory.rs.
 6. OpenSSH's sftp and scp work both ways. Tests: tests::openssh.
-Built 2026-12-31 (crates/net-servers-ssh, apps/desktop/src/servers_ssh.rs). Listens on this computer's own address only; a network address comes after the second round of the code review.
-Open: that round, WinSCP and FileZilla by hand, Windows and Linux by hand.
+Built 2026-12-31 (crates/net-servers-ssh, apps/desktop/src/servers_ssh.rs). Listens on this computer's own address only; a network address comes later, for files first.
+Open: that, WinSCP and FileZilla by hand, Windows and Linux by hand.
 '''
 
 [[feature]]
@@ -2813,12 +2813,12 @@ test_status = "partial"
 mobaxterm = "both"
 source = "docs/design/BUILT_IN_SERVERS.md"
 acceptance = '''
-1. Off until a person presses Start, on this computer only at first; any other address asks before every start. Tests: servers_telnet::tests.
+1. Off until a person presses Start, and on this computer only until the shell over SSH may be reached from elsewhere, too. Tests: servers_telnet::tests, tests::it_listens_on_this_computer_only.
 2. Never as administrator or root, and only a shell given by its full path. Test: tests::never_with_administrator_rights_and_only_by_a_full_path.
 3. Nothing before the sign-in; three wrong ones end the connection, five in a minute stop the address, twenty from all stop everybody for a minute. Tests: tests::wrong_ones_get_no_shell, tests::three_wrong_ones_are_the_end_and_five_block, login::tests::many_who_guess_together_wait_for_a_minute.
-4. Every program started in the shell ends with the connection. Test: tests::unix::everything_ends_with_the_connection.
+4. Every program started in the shell ends with the connection and with MyXterm. Tests: tests::unix::everything_ends_with_the_connection, tests::unix::everything_ends_with_the_program.
 5. Every window shows SHELL OPEN as long as it runs.
-Built 2026-12-31 (crates/net-servers-shell, apps/desktop/src/servers_telnet.rs). Not in the App Store edition. Open: the code review, no real device yet, Windows and Linux by hand.
+Built 2026-12-31 (crates/net-servers-shell, apps/desktop/src/servers_telnet.rs). Not in the App Store edition. Open: a network address, no real device yet, Windows and Linux by hand.
 '''
 
 [[feature]]

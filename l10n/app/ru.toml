@@ -2840,11 +2840,6 @@ src = "Now: {path}"
 tgt = "Сейчас: {path}"
 draft = "machine"
 
-[msg.16617705051b73b7]
-src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection."
-tgt = "Две оболочки одновременно, по одной на адрес. Программы, запущенные в оболочке, завершаются вместе с её соединением."
-draft = "machine"
-
 [msg.16640c832c1b34c0]
 src = "The last session couldn't be restored ({e}); the file was left untouched."
 tgt = "Не удалось восстановить прошлую сессию ({e}); файл не тронут."
@@ -21259,6 +21254,11 @@ src = "↩ reverts when you quit · tab, then space to revert now · esc cancels
 tgt = "↩ откатить при выходе · Tab, затем Space — откатить сейчас · Esc — отмена"
 draft = "machine"
 
+[msg.a4804af17cbfd9bb]
+src = "If MyXterm crashes or is killed, programs that a guest started can go on running."
+tgt = "Если MyXterm аварийно завершится или будет принудительно закрыт, программы, запущенные гостем, могут продолжить работу."
+draft = "machine"
+
 [msg.a487df4f4a68b56b]
 src = "{shown} of {total}"
 tgt = "{shown} из {total}"
@@ -23627,6 +23627,11 @@ src = "Preferences were damaged ({why}) and were kept as {kept}. The previous ve
 tgt = "Настройки были повреждены ({why}) и сохранены как {kept}. Вместо них загружена предыдущая версия ({backup}) ({list} там нечитаемы): проверьте настройки, включая запись журнала сессий."
 draft = "machine"
 
+[msg.b53d89baa39503ec]
+src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection, and when you quit MyXterm."
+tgt = "Две оболочки одновременно, по одной на адрес. Программы, запущенные в оболочке, завершаются вместе с её соединением и при выходе из MyXterm."
+draft = "machine"
+
 [msg.b54bdb90dab6c27b]
 src = "type a host, e.g. admin@10.0.0.1"
 tgt = "введите хост, например admin@10.0.0.1"
@@ -24082,6 +24087,11 @@ draft = "machine"
 [msg.b95109d0626324cd]
 src = "Sign-in for tunnel “{name}”"
 tgt = "Вход для туннеля «{name}»"
+draft = "machine"
+
+[msg.b96c281a074b786d]
+src = "It wasn't copied: the clipboard didn't take it as a secret. Try again, or type it from here."
+tgt = "Не скопировано: буфер обмена не принял пароль как секрет. Попробуйте ещё раз или наберите его вручную."
 draft = "machine"
 
 [msg.b9708d97b8a7d486]
@@ -27143,6 +27153,11 @@ draft = "machine"
 ctx = "web"
 src = "Stop"
 tgt = "Стоп"
+draft = "machine"
+
+[msg.cf8f2a51fea86656]
+src = "Whoever guesses this password gets your account on this computer, and one as short as this is guessed soon. Take 12 characters or more."
+tgt = "Кто угадает этот пароль, получит вашу учётную запись на этом компьютере, а такой короткий угадать недолго. Возьмите 12 символов или больше."
 draft = "machine"
 
 [msg.cfa97e772107ad72]

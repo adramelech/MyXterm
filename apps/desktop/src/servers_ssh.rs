@@ -284,6 +284,10 @@ impl Guarded for SshView {
     fn access_mut(&mut self) -> &mut Access {
         &mut self.access
     }
+
+    fn opens_a_shell(&self) -> bool {
+        self.shell
+    }
 }
 
 impl SshView {
@@ -493,11 +497,10 @@ impl SshView {
             .child(after_row(self, cx))
             .child(form_row(
                 "",
-                caption(match self.shell {
-                    false => tr!("Only files: no shell, no commands and no tunnels. Files and folders whose name starts with a dot, and links, are never handed out."),
-                    true => tr!("Two shells at once, one for each address. Programs that were started in a shell end with its connection."),
-                })
-                .into_any_element(),
+                match self.shell {
+                    false => caption(tr!("Only files: no shell, no commands and no tunnels. Files and folders whose name starts with a dot, and links, are never handed out.")).into_any_element(),
+                    true => crate::servers_telnet::how_shells_end(),
+                },
             ))
     }
 

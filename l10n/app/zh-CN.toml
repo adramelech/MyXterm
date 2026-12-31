@@ -2782,11 +2782,6 @@ src = "Now: {path}"
 tgt = "当前：{path}"
 draft = "machine"
 
-[msg.16617705051b73b7]
-src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection."
-tgt = "最多同时两个 shell，每个地址一个。在 shell 中启动的程序会随其连接一起结束。"
-draft = "machine"
-
 [msg.16640c832c1b34c0]
 src = "The last session couldn't be restored ({e}); the file was left untouched."
 tgt = "无法恢复上次会话（{e}），文件保持不变。"
@@ -20868,6 +20863,11 @@ src = "↩ reverts when you quit · tab, then space to revert now · esc cancels
 tgt = "↩ 退出时回退 · Tab 后按空格立即回退 · Esc 取消"
 draft = "machine"
 
+[msg.a4804af17cbfd9bb]
+src = "If MyXterm crashes or is killed, programs that a guest started can go on running."
+tgt = "如果 MyXterm 崩溃或被强制终止，访客启动的程序可能会继续运行。"
+draft = "machine"
+
 [msg.a487df4f4a68b56b]
 src = "{shown} of {total}"
 tgt = "{shown} / {total}"
@@ -23180,6 +23180,11 @@ src = "Preferences were damaged ({why}) and were kept as {kept}. The previous ve
 tgt = "首选项已损坏（{why}），并保存为 {kept}。已改为加载上一版本（{backup}）（其中 {list} 无法读取）：请检查设置，包括会话日志。"
 draft = "machine"
 
+[msg.b53d89baa39503ec]
+src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection, and when you quit MyXterm."
+tgt = "最多同时两个 shell，每个地址一个。在 shell 中启动的程序会在其连接结束时以及您退出 MyXterm 时结束。"
+draft = "machine"
+
 [msg.b54bdb90dab6c27b]
 src = "type a host, e.g. admin@10.0.0.1"
 tgt = "键入主机，例如 admin@10.0.0.1"
@@ -23629,6 +23634,11 @@ draft = "machine"
 [msg.b95109d0626324cd]
 src = "Sign-in for tunnel “{name}”"
 tgt = "隧道“{name}”的登录"
+draft = "machine"
+
+[msg.b96c281a074b786d]
+src = "It wasn't copied: the clipboard didn't take it as a secret. Try again, or type it from here."
+tgt = "未复制：剪贴板未能将其作为机密内容接收。请重试，或照着这里手动输入。"
 draft = "machine"
 
 [msg.b9708d97b8a7d486]
@@ -26624,6 +26634,11 @@ draft = "machine"
 ctx = "web"
 src = "Stop"
 tgt = "停止"
+draft = "machine"
+
+[msg.cf8f2a51fea86656]
+src = "Whoever guesses this password gets your account on this computer, and one as short as this is guessed soon. Take 12 characters or more."
+tgt = "猜到此密码的人将获得您在这台计算机上的帐户，而这么短的密码很快就会被猜到。请使用 12 个或更多字符。"
 draft = "machine"
 
 [msg.cfa97e772107ad72]

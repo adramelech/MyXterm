@@ -4,6 +4,7 @@
 //! nothing beside it there, so a clipboard history gets no mark.
 
 use gpui::{App, ClipboardItem, Task};
+use myxterm_l10n::tr;
 use myxterm_secret_clip::Copied;
 use std::time::Duration;
 use zeroize::Zeroizing;
@@ -27,13 +28,29 @@ struct Last {
 
 impl gpui::Global for Last {}
 
-pub(crate) fn copy(secret: &str, cx: &mut App) {
+/// `false`: nothing was copied, because the clipboard didn't take it as a secret. Say so ([`words`]); the ordinary
+/// clipboard would keep it in its history (code review R2, S2).
+#[must_use]
+pub(crate) fn copy(secret: &str, cx: &mut App) -> bool {
     // A test has a clipboard of its own, and never touches the person's.
-    let marked = (!cfg!(test)).then(|| myxterm_secret_clip::copy(secret));
-    let held = marked.flatten().map(Held::Marked).unwrap_or_else(|| {
-        cx.write_to_clipboard(ClipboardItem::new_string(secret.to_string()));
-        Held::Plain(Zeroizing::new(secret.to_string()))
-    });
+    let marks = cfg!(any(target_os = "macos", windows)) && !cfg!(test);
+    put(secret, marks.then_some(&myxterm_secret_clip::copy), cx)
+}
+
+type Marked<'a> = &'a dyn Fn(&str) -> Option<Copied>;
+
+fn put(secret: &str, marked: Option<Marked>, cx: &mut App) -> bool {
+    let held = match marked {
+        // Twice: another program may have the clipboard for a moment.
+        Some(copy) => match copy(secret).or_else(|| copy(secret)) {
+            Some(c) => Held::Marked(c),
+            None => return false,
+        },
+        None => {
+            cx.write_to_clipboard(ClipboardItem::new_string(secret.to_string()));
+            Held::Plain(Zeroizing::new(secret.to_string()))
+        }
+    };
     let end = cx.spawn(async move |cx| {
         cx.background_executor().timer(STAYS).await;
         cx.update(take_back);
@@ -43,6 +60,22 @@ pub(crate) fn copy(secret: &str, cx: &mut App) {
         due: false,
         _end: Some(end),
     });
+    true
+}
+
+/// What to say beside the button after [`copy`].
+pub(crate) fn words(done: bool) -> &'static str {
+    if !done {
+        tr!(
+            "It wasn't copied: the clipboard didn't take it as a secret. Try again, or type it from here."
+        )
+    } else if cfg!(target_os = "linux") {
+        tr!(
+            "It leaves the clipboard after a minute. A program that keeps a history of the clipboard may keep it."
+        )
+    } else {
+        tr!("It leaves the clipboard after a minute.")
+    }
 }
 
 /// Empties the clipboard if the password still lies there.
@@ -89,9 +122,9 @@ mod tests {
     /// Code review R1 of the built-in servers, C-S2.
     #[gpui::test]
     fn a_copied_password_goes_after_a_minute(cx: &mut TestAppContext) {
-        cx.update(|cx| copy("first", cx));
+        assert!(cx.update(|cx| copy("first", cx)));
         cx.executor().advance_clock(Duration::from_secs(40));
-        cx.update(|cx| copy("second", cx));
+        assert!(cx.update(|cx| copy("second", cx)));
         cx.executor().advance_clock(Duration::from_secs(40));
         cx.run_until_parked();
         assert_eq!(there(cx).as_deref(), Some("second"), "a minute of its own");
@@ -104,7 +137,7 @@ mod tests {
     #[gpui::test]
     fn what_waited_is_done_when_a_window_is_in_front(cx: &mut TestAppContext) {
         cx.update(|cx| {
-            copy("secret", cx);
+            assert!(copy("secret", cx));
             in_front(cx);
         });
         assert_eq!(there(cx).as_deref(), Some("secret"), "not yet");
@@ -115,10 +148,92 @@ mod tests {
         assert!(there(cx).is_none_or(|t| t.is_empty()));
     }
 
+    /// Code review R2, S2: never in silence on the ordinary clipboard.
+    #[gpui::test]
+    fn what_cannot_be_marked_is_not_copied(cx: &mut TestAppContext) {
+        let asked = std::cell::Cell::new(0);
+        let none = |_: &str| {
+            asked.set(asked.get() + 1);
+            None
+        };
+        cx.write_to_clipboard(ClipboardItem::new_string("mine".into()));
+        assert!(!cx.update(|cx| put("secret", Some(&none), cx)));
+        assert_eq!(asked.get(), 2);
+        assert_eq!(there(cx).as_deref(), Some("mine"));
+        assert!(words(false) != words(true));
+    }
+
+    /// Code review R2, S3: a file that begins to copy is looked at by a person. Is it a password, a key, a code? Then
+    /// [`copy`]. Else it is added here.
+    #[test]
+    fn who_copies_to_the_ordinary_clipboard() {
+        const NO_SECRETS: &[&str] = &[
+            "about.rs",
+            "agents_page.rs",
+            "cmd_history.rs",
+            "conn_details_view.rs",
+            "copy_view.rs",
+            "data_page.rs",
+            "drop_terminal.rs",
+            "files_panel.rs",
+            "help_view.rs",
+            "keys_view.rs",
+            "moba_passwords.rs",
+            "nettools_speed.rs",
+            "nettools_view.rs",
+            "notices.rs",
+            "offline.rs",
+            "paste_upload.rs",
+            "preview_view.rs",
+            "rdp_view.rs",
+            "secure_input.rs",
+            "select_text.rs",
+            "servers_ssh.rs",
+            "servers_stand.rs",
+            "servers_syslog.rs",
+            "session_editor.rs",
+            "tab_history.rs",
+            "tab_menu_view.rs",
+            "tab_window.rs",
+            "teams_page.rs",
+            "terminal_view.rs",
+            "text_input.rs",
+            "update_view.rs",
+            "web_open.rs",
+            "web_tab.rs",
+            "who_view.rs",
+            "workspace.rs",
+            "zmodem_card.rs",
+        ];
+        let mut found = Vec::new();
+        let mut folders = vec![std::path::PathBuf::from(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/src"
+        ))];
+        while let Some(d) = folders.pop() {
+            for e in std::fs::read_dir(&d).expect("src").flatten() {
+                let (path, name) = (e.path(), e.file_name().to_string_lossy().into_owned());
+                if path.is_dir() {
+                    folders.push(path);
+                } else if name.ends_with(".rs")
+                    && !name.ends_with("_tests.rs")
+                    && name != "secret_copy.rs"
+                    && std::fs::read_to_string(&path)
+                        .expect("source")
+                        .contains("write_to_clipboard(")
+                {
+                    found.push(name);
+                }
+            }
+        }
+        found.sort();
+        assert_eq!(found, NO_SECRETS);
+    }
+
     #[gpui::test]
     fn what_the_person_copied_later_stays(cx: &mut TestAppContext) {
         cx.update(|cx| {
-            copy("secret", cx);
+            assert!(copy("secret", cx));
             cx.write_to_clipboard(ClipboardItem::new_string("mine".into()));
             take_back(cx);
         });

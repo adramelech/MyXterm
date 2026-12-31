@@ -30,8 +30,10 @@ Connect with `ssh -p 2222 myxterm@127.0.0.1`.
 - MyXterm must not run as administrator or root: then Start is refused, because every guest would be one, too.
 - While it runs, every window of MyXterm shows **SHELL OPEN**, in red with the number of guests while somebody is signed in.
 - Two shells at once, one for each address. A guest who presses no key for 15 minutes is sent away (5, 15 or 60 to choose).
-- When the connection ends, the programs started in it are ended. On macOS and Linux a program that leaves its session on purpose
-  (`setsid`) can stay.
+- When the connection ends, and when you quit MyXterm, the programs started in it are ended. On macOS and Linux a program that leaves
+  its session on purpose stays: `setsid`, `tmux`, `screen`, and what was handed to `launchd`, `systemd-run` or `cron`. On Windows that
+  is a scheduled task or a program started through WMI.
+- If MyXterm crashes or is killed, programs that a guest started can go on running on macOS and Linux. Windows ends them with MyXterm.
 - The App Store edition has no shell.
 
 ## What to keep in mind
@@ -43,6 +45,8 @@ Connect with `ssh -p 2222 myxterm@127.0.0.1`.
 - What came in is marked as coming from elsewhere on macOS and Windows; Linux has no such mark.
 - The weak algorithms for old devices (SHA-1, CBC) are off. Switch them on only for a device that can't do better. Such devices see
   another key, an RSA one; the page shows both fingerprints.
+- With "Use it anyway" a shorter password of your own is taken. For a shell think twice: whoever guesses it gets your account on this
+  computer.
 - **Copy** beside the password asks the clipboard's history to leave it out on macOS and Windows. After a minute, or when the server
   stops, it is gone from the clipboard, unless you copied something else. On Linux a program that keeps a history of the clipboard,
   such as Klipper, may keep it; delete it there. If another window is in front then, it goes when you come back to MyXterm.
