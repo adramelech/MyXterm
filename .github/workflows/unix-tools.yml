@@ -13,12 +13,12 @@ on:
   workflow_call:
     inputs:
       for_release:
-        description: Only the programs, as packaging/windows/unix-tools/in-release says; format, clippy and tests ran on the push
+        description: "Only the programs, as packaging/windows/unix-tools/in-release says; format, clippy and tests ran on the push"
         type: boolean
         default: false
     outputs:
       sha256:
-        description: The SHA-256 of myxterm-unix.exe in the artifact unix-tools-windows; the app is built with it. Empty: this release goes out without
+        description: "The SHA-256 of myxterm-unix.exe in the artifact unix-tools-windows; the app is built with it. Empty: this release goes out without"
         value: ${{ jobs.windows.outputs.sha256 }}
 
 permissions:
