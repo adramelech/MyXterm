@@ -10,8 +10,9 @@ use gpui::{App, AppContext, Entity, RenderImage, SharedString, SvgRenderer, Task
 use image::{ImageFormat, RgbaImage};
 use myxterm_l10n::tr;
 use myxterm_sessions::icon::OwnIcon;
+use myxterm_sync::pictures::{Kept, Picture};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
@@ -37,6 +38,8 @@ pub const ADD_ID: &str = "+own";
 
 struct Own {
     name: SharedString,
+    /// From another computer of the user, or from a backup file.
+    received: bool,
     picture: RgbaImage,
     /// The picture as it is drawn, by its size in device pixels.
     drawn: HashMap<u32, Arc<RenderImage>>,
@@ -46,6 +49,7 @@ impl Own {
     fn new(name: String, picture: RgbaImage) -> Own {
         Own {
             name: name.into(),
+            received: false,
             picture,
             drawn: HashMap::new(),
         }
@@ -74,7 +78,11 @@ fn folder() -> Option<PathBuf> {
 /// Reads the folder in the background, after the start and when a list of icons opens (another MyXterm may have changed
 /// it), and draws again if that changed something. Whether it did.
 pub fn load(cx: &App) -> Task<bool> {
-    let read = cx.background_spawn(async { folder().is_some_and(|dir| read(&dir)) });
+    let read = cx.background_spawn(async {
+        let Some(dir) = folder() else { return false };
+        tidy(&dir);
+        read(&dir)
+    });
     cx.spawn(async move |cx| {
         let changed = read.await;
         if changed {
@@ -88,6 +96,7 @@ pub fn load(cx: &App) -> Task<bool> {
 /// locked for the exchange only. Whether something changed.
 fn read(dir: &Path) -> bool {
     let known: HashSet<OwnIcon> = library().0.keys().copied().collect();
+    let received = received(dir);
     let (mut there, mut new) = (HashSet::new(), Vec::new());
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let Some((icon, name)) = e.file_name().to_str().and_then(parse_file_name) else {
@@ -100,7 +109,9 @@ fn read(dir: &Path) -> bool {
             there.insert(icon);
         } else if let Some(picture) = read_copy(&e.path()) {
             there.insert(icon);
-            new.push((icon, Own::new(name, picture)));
+            let mut own = Own::new(name, picture);
+            own.received = received.contains_key(&icon.id());
+            new.push((icon, own));
         }
     }
     let mut library = library();
@@ -146,6 +157,10 @@ fn decode(bytes: &[u8], format: ImageFormat, max_side: u32) -> Option<RgbaImage>
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(max_side);
     limits.max_image_height = Some(max_side);
+    if max_side <= SIDE {
+        // Can come from another computer: text and colour profiles in it get no room.
+        limits.max_alloc = Some(1 << 20);
+    }
     let mut reader = image::ImageReader::with_format(Cursor::new(bytes), format);
     reader.limits(limits);
     let mut decoder = reader.into_decoder().ok()?;
@@ -370,6 +385,11 @@ pub fn add_file(file: &Path, svg: &SvgRenderer) -> Result<OwnIcon, String> {
         (library.0.contains_key(&icon), library.0.len())
     };
     if there {
+        // Chosen by the person now, wherever it came from.
+        change_received(&dir, |r| r.remove(&icon.id()).is_some());
+        if let Some(own) = library().0.get_mut(&icon) {
+            own.received = false;
+        }
         return Ok(icon);
     }
     if count >= MAX_ICONS {
@@ -380,18 +400,222 @@ pub fn add_file(file: &Path, svg: &SvgRenderer) -> Result<OwnIcon, String> {
     Ok(icon)
 }
 
-/// Writes the copy in one step: a half written file never has an icon's name.
-fn write_copy(dir: &Path, icon: OwnIcon, name: &str, picture: &RgbaImage) -> std::io::Result<()> {
+/// The copies `sessions` names (the text of a sessions file), for a backup file. Blocking.
+pub fn used_in(sessions: &str) -> Vec<myxterm_backup::Icon> {
+    folder().map_or_else(Vec::new, |dir| used(&dir, sessions))
+}
+
+fn used(dir: &Path, sessions: &str) -> Vec<myxterm_backup::Icon> {
+    let copies = std::fs::read_dir(dir).into_iter().flatten().flatten();
+    let mut out: Vec<_> = copies
+        .filter_map(|e| {
+            let name = e.file_name().to_str()?.to_string();
+            let (icon, _) = parse_file_name(&name)?;
+            if !sessions.contains(&icon.id()) {
+                return None;
+            }
+            let picture = read_copy(&e.path())?;
+            (number(&picture) == icon).then_some(())?;
+            // The pixels and nothing else that is in the file.
+            let png = png(&picture).ok()?;
+            Some(myxterm_backup::Icon { name, png })
+        })
+        .collect();
+    out.sort_by(|a, b| a.name.cmp(&b.name));
+    out
+}
+
+/// Keeps the pictures of a restored backup that aren't here yet. The file can be somebody else's: each picture has to be
+/// one that MyXterm itself could have written, and none replaces another. Blocking.
+pub fn take_in(icons: Vec<myxterm_backup::Icon>) {
+    if let Some(dir) = folder().filter(|_| !icons.is_empty()) {
+        let _ = std::thread::Builder::new()
+            .name("icon-reader".into())
+            .spawn(move || keep(&dir, icons))
+            .map(|t| t.join());
+    }
+}
+
+/// The icons that have a copy in `dir`, by the names of the files.
+fn here<C: FromIterator<OwnIcon>>(dir: &Path) -> C {
+    (std::fs::read_dir(dir).into_iter().flatten().flatten())
+        .filter_map(|e| Some(parse_file_name(e.file_name().to_str()?)?.0))
+        .collect()
+}
+
+fn keep(dir: &Path, icons: Vec<myxterm_backup::Icon>) {
+    let mut here: HashSet<OwnIcon> = here(dir);
+    for i in icons {
+        let Some((icon, name)) = parse_file_name(&i.name) else {
+            continue;
+        };
+        if here.len() >= MAX_ICONS || here.contains(&icon) || i.png.len() as u64 > MAX_COPY {
+            continue;
+        }
+        if keep_one(dir, icon, &name, &i.png) == Kept::Yes {
+            here.insert(icon);
+        }
+    }
+}
+
+/// Keeps a picture that isn't from this computer, if it is the one of this number and one that MyXterm could have made
+/// itself from a file ([`picture`], [`square`]): a square with something to see in it. Its pixels, and nothing else that is
+/// in the file.
+fn keep_one(dir: &Path, icon: OwnIcon, name: &str, png: &[u8]) -> Kept {
+    // A picture on which the decoder panics costs that picture, not the others.
+    let read = std::panic::catch_unwind(|| decode(png, ImageFormat::Png, SIDE));
+    let good = |p: &RgbaImage| {
+        p.width() == p.height() && p.pixels().any(|p| p.0[3] > 0) && number(p) == icon
+    };
+    let Some(picture) = read.ok().flatten().filter(good) else {
+        return Kept::Bad;
+    };
+    if write_copy(dir, icon, name, &picture).is_err() {
+        return Kept::Later;
+    }
+    change_received(dir, |r| r.insert(icon.id(), None).is_none());
+    Kept::Yes
+}
+
+/// The pictures of this computer for sync (`myxterm_sync::pictures`). Blocking.
+pub struct Shelf;
+
+impl myxterm_sync::pictures::Library for Shelf {
+    fn have(&self) -> BTreeSet<OwnIcon> {
+        folder().map_or_else(BTreeSet::new, |dir| here(&dir))
+    }
+
+    fn get(&self, icon: OwnIcon) -> Option<Picture> {
+        let copies = std::fs::read_dir(folder()?).ok()?.flatten();
+        let (path, name) = copies.into_iter().find_map(|e| {
+            let (i, name) = parse_file_name(e.file_name().to_str()?)?;
+            (i == icon).then(|| (e.path(), name))
+        })?;
+        let picture = read_copy(&path).filter(|p| number(p) == icon)?;
+        Some(Picture {
+            name,
+            png: png(&picture).ok()?,
+        })
+    }
+
+    fn keep(&self, icon: OwnIcon, p: Picture) -> Kept {
+        let Some(dir) = folder() else {
+            return Kept::Later;
+        };
+        if here::<HashSet<_>>(&dir).len() >= MAX_ICONS {
+            return Kept::Later;
+        }
+        // A thread of its own, as for every picture that isn't ours.
+        let read = std::thread::Builder::new()
+            .name("icon-reader".into())
+            .spawn(move || keep_one(&dir, icon, &clean_name(&p.name), &p.png));
+        read.map_or(Kept::Later, |t| t.join().unwrap_or(Kept::Bad))
+    }
+}
+
+/// Beside the copies: those that came from elsewhere, each with the day since which nothing here has used it.
+const RECEIVED: &str = "received.json";
+/// They go after so many days. One the user added stays until the user deletes it.
+const UNUSED_DAYS: u64 = 30;
+type Received = BTreeMap<String, Option<u64>>;
+
+fn received(dir: &Path) -> Received {
+    let read = || {
+        let file = dir.join(RECEIVED);
+        let m = std::fs::symlink_metadata(&file).ok()?;
+        (m.is_file() && m.len() < 1 << 20).then_some(())?;
+        serde_json::from_slice(&std::fs::read(file).ok()?).ok()
+    };
+    read().unwrap_or_default()
+}
+
+/// `change` says whether there is something to write.
+fn change_received(dir: &Path, change: impl FnOnce(&mut Received) -> bool) {
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|p| p.into_inner());
+    let mut all = received(dir);
+    if change(&mut all)
+        && let Ok(bytes) = serde_json::to_vec(&all)
+        // Lost, the pictures count as the user's own and stay.
+        && let Err(e) = myxterm_paths::store::write_atomic(&dir.join(RECEIVED), &bytes, false)
+    {
+        eprintln!("myxterm: icons: {e}"); // l10n: not-ui stderr log
+    }
+}
+
+/// Removes pictures from elsewhere that nothing has used for a month, so that they can't fill the list for good. Blocking;
+/// nothing is read when none came from elsewhere.
+fn tidy(dir: &Path) {
+    if received(dir).is_empty() {
+        return;
+    }
+    let Some(data) = myxterm_sessions::data_dir() else {
+        return;
+    };
+    // Deleted sessions can come back for a while, with their icon.
+    let Some(used) = texts(
+        &data,
+        &["sessions.toml", "removed-sessions.toml", "teams.json"],
+    ) else {
+        return;
+    };
+    tidy_on(dir, &used, crate::file_list::now_secs() / 86_400);
+}
+
+/// The text of these files. `None`: one is there and can't be read, so nobody knows what is in use.
+fn texts(data: &Path, names: &[&str]) -> Option<Vec<String>> {
+    let mut out = Vec::new();
+    for n in names {
+        match std::fs::read(data.join(n)) {
+            Ok(b) => out.push(String::from_utf8_lossy(&b).into_owned()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => return None,
+        }
+    }
+    Some(out)
+}
+
+fn tidy_on(dir: &Path, used: &[String], today: u64) {
+    change_received(dir, |all| {
+        let before = all.clone();
+        all.retain(|id, since| {
+            if used.iter().any(|t| t.contains(id.as_str())) {
+                *since = None;
+                return true;
+            }
+            today.saturating_sub(*since.get_or_insert(today)) < UNUSED_DAYS
+        });
+        let gone: HashSet<_> = (before.keys().filter(|id| !all.contains_key(*id)))
+            .filter_map(|id| OwnIcon::parse(id))
+            .collect();
+        for e in
+            (std::fs::read_dir(dir).into_iter().flatten().flatten()).filter(|_| !gone.is_empty())
+        {
+            let icon = e.file_name().to_str().and_then(parse_file_name);
+            if icon.is_some_and(|(i, _)| gone.contains(&i)) {
+                let _ = std::fs::remove_file(e.path());
+            }
+        }
+        *all != before
+    });
+}
+
+fn png(picture: &RgbaImage) -> std::io::Result<Vec<u8>> {
     let mut png = Cursor::new(Vec::new());
     picture
         .write_to(&mut png, ImageFormat::Png)
         .map_err(std::io::Error::other)?;
+    Ok(png.into_inner())
+}
+
+/// Writes the copy in one step: a half written file never has an icon's name.
+fn write_copy(dir: &Path, icon: OwnIcon, name: &str, picture: &RgbaImage) -> std::io::Result<()> {
+    let png = png(picture)?;
     std::fs::create_dir_all(dir)?;
     let id = icon.id();
     let copy = dir.join(format!("{} {name}", id).trim_end().to_string() + ".png");
     let part = dir.join(format!("{id}.{}.part", std::process::id()));
-    let written =
-        std::fs::write(&part, png.into_inner()).and_then(|()| std::fs::rename(&part, &copy));
+    let written = std::fs::write(&part, png).and_then(|()| std::fs::rename(&part, &copy));
     if written.is_err() {
         let _ = std::fs::remove_file(&part);
     }
@@ -409,7 +633,8 @@ pub fn name(icon: OwnIcon) -> Option<SharedString> {
     Some(if name.is_empty() {
         tr!("Own icon").into()
     } else {
-        name
+        // It can come from elsewhere: nothing hides in it.
+        myxterm_sync::names::plain(&name, MAX_NAME).into()
     })
 }
 
@@ -452,7 +677,11 @@ pub fn with_own(mut items: Vec<PickItem>) -> Vec<PickItem> {
         .into_iter()
         .filter_map(|i| {
             let name = name(i)?;
-            Some((name.to_lowercase(), row(i.id().into(), name, i.into())))
+            let mut item = row(i.id().into(), name.clone(), i.into());
+            if library().0.get(&i).is_some_and(|o| o.received) {
+                item.detail = Some(tr!("not added on this computer").into());
+            }
+            Some((name.to_lowercase(), item))
         })
         .collect();
     own.sort_by(|a, b| (&a.0, &a.1.id).cmp(&(&b.0, &b.1.id)));
@@ -728,6 +957,115 @@ pub(crate) mod tests {
         for p in square(&half, 16).pixels().filter(|p| p.0[3] > 20) {
             assert!(p.0[0].abs_diff(RED.0[0]) <= 8, "{p:?}");
         }
+    }
+
+    /// #515: a backup file takes the pictures along that its sessions use, and only a picture that MyXterm could have
+    /// written itself is kept from one.
+    #[test]
+    fn pictures_travel_in_a_backup_file() {
+        let (from, to) = (
+            tempfile::tempdir().expect("dir"),
+            tempfile::tempdir().expect("dir"),
+        );
+        let picture = |c: u8| RgbaImage::from_pixel(SIDE, SIDE, Rgba([c, 0, 0, 255]));
+        let [a, b] = [picture(1), picture(2)];
+        write_copy(from.path(), number(&a), "Rack", &a).expect("write");
+        write_copy(from.path(), number(&b), "Other", &b).expect("write");
+        let sessions = format!("[[session]]\nicon = \"{}\"\n", number(&a).id());
+        let icons = used(from.path(), &sessions);
+        assert_eq!(icons.len(), 1, "only what is used");
+        assert_eq!(icons[0].name, format!("{} Rack.png", number(&a).id()));
+
+        let with = |name: String, png: Vec<u8>| myxterm_backup::Icon { name, png };
+        let good = icons[0].png.clone();
+        keep(
+            to.path(),
+            vec![
+                // Another picture's number, no picture, no icon's name, and a way out of the folder.
+                with(format!("{} Rack.png", number(&b).id()), good.clone()),
+                with(format!("{}.png", number(&b).id()), b"no picture".to_vec()),
+                with("notes.png".into(), good.clone()),
+                with(format!("../{} Rack.png", number(&a).id()), good.clone()),
+                with(format!("{} ../../Rack.png", number(&a).id()), good),
+            ],
+        );
+        // Beside the pictures there is only the note of which ones came from elsewhere, and its lock.
+        let pictures = || -> Vec<_> {
+            (std::fs::read_dir(to.path()).expect("dir").flatten())
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .filter(|n| !n.contains(RECEIVED))
+                .collect()
+        };
+        let one = [format!("{} .. .. Rack.png", number(&a).id())];
+        assert_eq!(pictures(), one);
+        assert_eq!(received(to.path()).len(), 1);
+        // One that is here stays as it is.
+        keep(to.path(), used(from.path(), &sessions));
+        assert_eq!(pictures(), one);
+    }
+
+    /// I5, I6: only a PNG crosses computers, and of it only the pixels.
+    #[test]
+    fn only_the_pixels_of_a_png_are_kept_from_elsewhere() {
+        let dir = tempfile::tempdir().expect("dir");
+        let p = RgbaImage::from_pixel(SIDE, SIDE, Rgba([9, 9, 9, 255]));
+        let icon = number(&p);
+        let written = |format| {
+            let mut out = Cursor::new(Vec::new());
+            image::DynamicImage::ImageRgba8(p.clone())
+                .to_rgb8()
+                .write_to(&mut out, format)
+                .expect("encode");
+            out.into_inner()
+        };
+        let svg = b"<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'/>".to_vec();
+        for other in [written(ImageFormat::Jpeg), written(ImageFormat::Bmp), svg] {
+            assert_eq!(keep_one(dir.path(), icon, "x", &other), Kept::Bad);
+        }
+        // Too large, no square, nothing to see: none of them is what adding a file makes.
+        for (w, h, a) in [(SIDE + 1, SIDE + 1, 255), (SIDE, 1, 255), (SIDE, SIDE, 0)] {
+            let odd = RgbaImage::from_pixel(w, h, Rgba([9, 9, 9, a]));
+            let bytes = png(&odd).expect("png");
+            let what = format!("{w} x {h}, {a}");
+            assert_eq!(
+                keep_one(dir.path(), number(&odd), "x", &bytes),
+                Kept::Bad,
+                "{what}"
+            );
+        }
+        assert!(here::<Vec<_>>(dir.path()).is_empty());
+
+        let mut bytes = png(&p).expect("png");
+        bytes.extend_from_slice(b"SOMETHING ELSE");
+        assert_eq!(keep_one(dir.path(), icon, "x", &bytes), Kept::Yes);
+        let kept = std::fs::read(dir.path().join(format!("{} x.png", icon.id()))).expect("copy");
+        assert!(!kept.windows(9).any(|w| w == b"SOMETHING"));
+    }
+
+    /// I11: what came from elsewhere goes a month after its last use; what the user added stays.
+    #[test]
+    fn unused_pictures_from_elsewhere_go() {
+        let dir = tempfile::tempdir().expect("dir");
+        let of = |c: u8| RgbaImage::from_pixel(SIDE, SIDE, Rgba([c, 0, 0, 255]));
+        let [mine, used, unused] = [of(1), of(2), of(3)];
+        write_copy(dir.path(), number(&mine), "Mine", &mine).expect("write");
+        for p in [&used, &unused] {
+            let bytes = png(p).expect("png");
+            assert_eq!(keep_one(dir.path(), number(p), "x", &bytes), Kept::Yes);
+        }
+        let texts = [format!("icon = \"{}\"", number(&used).id())];
+        let left = |day| {
+            tidy_on(dir.path(), &texts, day);
+            here::<BTreeSet<_>>(dir.path())
+        };
+        assert_eq!(left(100).len(), 3);
+        assert_eq!(left(129).len(), 3);
+        assert_eq!(left(130), BTreeSet::from([number(&mine), number(&used)]));
+        assert_eq!(received(dir.path()).len(), 1);
+        // Nobody knows what is in use: nothing goes.
+        std::fs::create_dir(dir.path().join("sessions.toml")).expect("not a file");
+        assert!(super::texts(dir.path(), &["sessions.toml"]).is_none());
+        assert_eq!(super::texts(dir.path(), &["none.toml"]), Some(vec![]));
     }
 
     #[test]

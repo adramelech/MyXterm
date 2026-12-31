@@ -10,6 +10,7 @@
 //! - [`state`]: what this computer remembers, the intent of a change on its way, the way back.
 //! - [`plan`]: merge, and what waits until a person has seen it.
 //! - [`folder`]: the storage.
+//! - [`pictures`]: the user's own icons, one sealed file each.
 //! - [`engine`]: one pass, in the order that survives a crash at any step.
 
 #![forbid(unsafe_code)]
@@ -18,6 +19,7 @@ pub mod engine;
 pub mod folder;
 pub mod item;
 pub mod names;
+pub mod pictures;
 pub mod plan;
 pub mod record;
 pub mod seal;

@@ -43,6 +43,8 @@ agents = ["dep:myxterm-mcp", "dep:myxterm-agent-policy", "dep:myxterm-agent-serv
 [dependencies]
 myxterm-spawn-lock = { path = "../../crates/spawn-lock" }
 myxterm-terminal = { path = "../../crates/terminal" }
+myxterm-screen-lock = { path = "../../crates/screen-lock" }
+myxterm-anti-idle = { path = "../../crates/anti-idle" }
 myxterm-auto-reconnect = { path = "../../crates/auto-reconnect" }
 # Changed keyboard shortcuts (APP-009): which chords an app may take, conflicts, keys.toml.
 myxterm-keymap = { path = "../../crates/keymap" }

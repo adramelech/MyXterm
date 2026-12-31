@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 88] = [
+pub(crate) const SETTINGS: [SettingDef; 90] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1164,6 +1164,36 @@ pub(crate) const SETTINGS: [SettingDef; 88] = [
         }),
         needs: Needs::Now,
     },
+    SettingDef {
+        id: "sessions_first",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Sessions and folders in the sidebar").into()),
+        help: Msg(|| {
+            tr!("What stands on top at every level of the session list: the folders, or the sessions beside them.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "order, sort, tree, folders first, sessions first, top, above, sidebar"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "hosts_by_path",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Groups on the Hosts page").into()),
+        help: Msg(|| {
+            tr!("The cards on the Hosts page have one group for each top folder, with everything below it, or one for each folder with its whole path as the heading.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "folder, path, subfolder, cards, group, tree, hosts page, heading"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // Issue #335 (Fable M9, MUST 5): the PROD two-step can be turned off; an administrator can lock it.
     // Issue #448.
     SettingDef {
@@ -1859,6 +1889,8 @@ impl Workspace {
             "show_ssh_config" => self.tree.show_ssh_config != d.show_ssh_config,
             "sidebar_right" => self.sidebar_right != d.sidebar_right,
             "files_left" => self.files_left != d.files_left,
+            "sessions_first" => self.tree.sessions_first != d.sessions_first,
+            "hosts_by_path" => self.hosts_by_path != d.hosts_by_path,
             "own_title_bar" => self.own_title_bar != d.own_title_bar,
             "prod_socks_proxy" => self.prod_socks_proxy != d.prod_socks_proxy,
             "rdp_client" => self.rdp_client != d.rdp_client,
@@ -2080,6 +2112,11 @@ impl Workspace {
             "show_ssh_config" => self.tree.show_ssh_config = d.show_ssh_config,
             "sidebar_right" => self.sidebar_right = d.sidebar_right,
             "files_left" => self.files_left = d.files_left,
+            "sessions_first" => {
+                self.tree.sessions_first = d.sessions_first;
+                self.refresh_tree();
+            }
+            "hosts_by_path" => self.hosts_by_path = d.hosts_by_path,
             "own_title_bar" => self.own_title_bar = d.own_title_bar,
             "prod_socks_proxy" => self.prod_socks_proxy = d.prod_socks_proxy,
             "lock_arrangement" => {
@@ -3082,6 +3119,35 @@ impl Workspace {
                     locked.is_none(),
                     cx,
                     |ws, i| ws.sidebar_right = i == 1,
+                )
+                .into_any_element(),
+            "sessions_first" => self
+                .segments(
+                    "set-sessions-first",
+                    &[
+                        tr!(ctx = "order in the session list", "Folders first"),
+                        tr!(ctx = "order in the session list", "Sessions first"),
+                    ],
+                    usize::from(self.tree.sessions_first),
+                    locked.is_none(),
+                    cx,
+                    |ws, i| {
+                        ws.tree.sessions_first = i == 1;
+                        ws.refresh_tree();
+                    },
+                )
+                .into_any_element(),
+            "hosts_by_path" => self
+                .segments(
+                    "set-hosts-by-path",
+                    &[
+                        tr!(ctx = "groups on the Hosts page", "Top folder"),
+                        tr!(ctx = "groups on the Hosts page", "Whole path"),
+                    ],
+                    usize::from(self.hosts_by_path),
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.hosts_by_path = i == 1,
                 )
                 .into_any_element(),
             "files_left" => self
@@ -4204,7 +4270,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 88] = [
+const SETTING_RESET_IDS: [&str; 90] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4265,6 +4331,8 @@ const SETTING_RESET_IDS: [&str; 88] = [
     "reset-click-goes-to-tab",
     "reset-tree-lock",
     "reset-ssh-config",
+    "reset-sessions-first",
+    "reset-hosts-by-path",
     "reset-sidebar-side",
     "reset-prod-socks",
     "reset-ask-quick-user",
@@ -4426,6 +4494,18 @@ mod tests {
             );
         }
         assert_eq!(SETTING_RESET_IDS.len(), SETTINGS.len());
+        // One at the wrong place shifts all that follow: a reset id has a word of its setting's id.
+        for (setting, reset) in SETTINGS.iter().zip(SETTING_RESET_IDS) {
+            let shared = setting
+                .id
+                .split(['_', '-', '.'])
+                .any(|w| reset.split('-').skip(1).any(|r| r == w));
+            assert!(
+                shared || (setting.id, reset) == ("command_bar_pinned", "reset-pin"),
+                "{} has {reset}",
+                setting.id
+            );
+        }
     }
 
     #[test]

@@ -87,6 +87,10 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("ssh.certificate_file", Col::Local),
     // Values can be private, and names such as BASH_ENV run something.
     ("ssh.env", Col::Local),
+    ("ssh.knock.ports", Col::Route),
+    ("ssh.knock.pause_ms", Col::Route),
+    ("ssh.knock.wait_ms", Col::Route),
+    ("ssh.knock.only", Col::Route),
     ("serial", Col::Local),
     ("working_dir", Col::Local),
     ("shell", Col::Local),
@@ -156,6 +160,7 @@ fn holds_fields(path: &str) -> bool {
         "ssh"
             | "ssh.proxy"
             | "ssh.legacy"
+            | "ssh.knock"
             | "desktop"
             | "desktop.gateway"
             | "web"
@@ -513,6 +518,12 @@ pub fn put_session(
     {
         // The proxy went, the credential for it is of no use.
         ssh.remove("proxy");
+    }
+    if let Some(Value::Object(ssh)) = all.get_mut("ssh")
+        && ssh.get("knock").is_some_and(|k| k.get("ports").is_none())
+    {
+        // One computer took the row away while another changed its times.
+        ssh.remove("knock");
     }
     if let Some(Value::Object(d)) = all.get_mut("desktop")
         && d.get("gateway").is_some_and(|g| g.get("host").is_none())

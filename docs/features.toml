@@ -658,7 +658,7 @@ status = "in_progress"
 test_status = "partial"
 mobaxterm = "both"
 source = "M06 T6.1; DES-001 R1 §2.26"
-notes = "2026-12-25: crates/ssh::timeline records every hop and step of a tab's attempts with typed reasons; the failure card and the reconnect bar name the hop and the step; 'Connection details' (palette, Details) lists them with bars, Copy for a ticket, five attempts kept. Fixtures at the target and at the second hop, and the secrets scan, pass on macOS. Not done: tunnels and Run on hosts show no steps; behind a jump host or proxy, lookup and TCP are one step. Tried on Windows 11 (four kinds of failure, Details, Copy with and without names). Not verified: Linux, a screen reader, real devices."
+notes = "2026-12-31: Connection details name servers without strict key exchange (Terrapin), built-in engine. 2026-12-25: crates/ssh::timeline records every hop and step of a tab's attempts with typed reasons; the failure card and the reconnect bar name the hop and the step; 'Connection details' (palette, Details) lists them with bars, Copy for a ticket, five attempts kept. Fixtures at the target and at the second hop, and the secrets scan, pass on macOS. Not done: tunnels and Run on hosts show no steps; behind a jump host or proxy, lookup and TCP are one step. Tried on Windows 11 (four kinds of failure, Details, Copy with and without names). Not verified: Linux, a screen reader, real devices."
 acceptance = '''
 1. Each connection records DNS, TCP, KEX, host key, auth, PTY, shell and SFTP phases with durations; fixtures for NXDOMAIN, TCP refused, no common KEX, auth denied and server close map 100 % to the expected phase and category (network/auth/protocol/server). [all]
 2. The timeline is shown as timing bars with an equivalent text list reachable by keyboard and screen reader. [all]
@@ -3604,8 +3604,9 @@ acceptance = '''
 4. The sessions file holds only `own-` and 16 hex digits made from the picture's content, never a path; an unknown number draws the default icon and is kept. [all]
 5. A file that isn't such a picture, is larger than 16 MB or 8192 pixels, or can't be read changes nothing, and the reason is shown. An SVG that refers to anything outside itself is refused. [all]
 6. A picture file can't end the program or keep it busy: it is read on a thread of its own with room for deeply nested drawings, and an SVG of more than 1 MB, or with a pattern or a filter, is refused with the reason. [all]
+7. Sync brings the pictures that synced sessions and folders use; each is checked against its number and stored anew from its pixels, PNG only, at most 64 x 64. One from elsewhere that nothing uses goes after 30 days. [all]
 '''
-notes = "No new dependency: the image and SVG code that GPUI brings along. An icon can't be removed from the list yet; deleting its file in the `icons` folder does it. Tests: own_icons::tests, sidebar_tree an_own_picture_is_added_and_used, session_editor an_own_icon_is_added_in_the_form, sessions an_own_icon_is_stored_on_sessions_and_folders, icon an_own_icon_is_only_its_number."
+notes = "2026-12-31 (#515): a backup file the user exports holds the pictures that sessions and folders use; a restore keeps the missing ones after checking each (test pictures_travel_in_a_backup_file). Sync carries them, one sealed file each (crates/sync/src/pictures.rs, review THREE_REQUESTS_R1). No new dependency: the image and SVG code that GPUI brings along. An icon can't be removed from the list yet; deleting its file in the `icons` folder does it. Tests: own_icons::tests, sidebar_tree an_own_picture_is_added_and_used, session_editor an_own_icon_is_added_in_the_form, sessions an_own_icon_is_stored_on_sessions_and_folders, icon an_own_icon_is_only_its_number."
 
 [[feature]]
 id = "SESS-128"
@@ -3941,6 +3942,21 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "SESS-139"
+name = "Sessions above the folders, and the Hosts page by the whole folder path"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User wishes 2026-12-27"
+acceptance = '''
+1. Settings > Hosts > Sessions and folders in the sidebar: at every level the sessions stand above the folders, also while filtering (settings.toml `sessions_first`, off by default). [all]
+2. Settings > Hosts > Groups on the Hosts page: the cards are grouped by the whole folder path, with the path as the heading, instead of the top folder (settings.toml `hosts_by_path`, off by default). [all]
+'''
+notes = "Tests: session_tree sessions_can_stand_above_the_folders, host_index the_hosts_page_groups_by_the_top_folder_or_the_whole_path."
+
+
+[[feature]]
 id = "TERM-148"
 name = "Copy a command together with its output"
 area = "terminal"
@@ -3994,6 +4010,39 @@ source = "docs/research 2026-12-25 (Oryxis)"
 notes = "A one-time forward of the port that the command waits on, offered, never set up without a press."
 acceptance = '''
 1. When a program on the host waits for a browser on a local port, MyXterm offers to forward that port and closes it afterwards. [all]
+'''
+
+[[feature]]
+id = "SSH-114"
+name = "Port knocking before the connection"
+area = "ssh"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "user request 2026-12"
+notes = "MyXterm's own SSH engine only: TCP knocks are connection attempts, UDP knocks empty datagrams, no raw packets. A session's row is sent only after a yes on this computer (knock-consent.toml), never through a jump host or proxy, and results are never shown. Not verified with a real knockd: hand test KNOCKING.md."
+acceptance = '''
+1. The ports of a session get one packet each, in their order, before every connection; the connection goes to the same address. [all]
+2. A row from an import, a copy or a sync folder is sent only after the user has seen host and ports. [all]
+3. Behind a jump host or a proxy nothing is sent, and the tab and the connection details say so. [all]
+'''
+
+[[feature]]
+id = "SSH-115"
+name = "Anti-idle for devices that log idle sessions out"
+area = "ssh"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "user request 2026-12"
+notes = "SSH, Telnet and serial. The setting is kept on this computer (anti-idle.toml), never in the session. Known: a prompt behind which three finished lines in a row stood. Linux can't tell that the screen is locked. No policy file exists yet; the paths are tested. What Cisco, Juniper, Palo Alto and FortiGate count as activity isn't verified: hand test ANTI_IDLE.md."
+acceptance = '''
+1. Keys go out only at a known prompt with nothing behind it, never into a question, a pager, a full-screen program or a half-typed line. [all]
+2. It ends after the chosen hours without a key of the person, after sleep, at the screen lock (macOS, Windows) and with the connection, and the pane says so. [all]
+3. The session log marks each time that no person pressed the key. [all]
+4. PROD needs its own yes for the host, Enter there a second one. [all]
 '''
 
 [[feature]]

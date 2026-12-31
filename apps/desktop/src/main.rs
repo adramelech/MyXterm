@@ -38,6 +38,7 @@ mod agents_profiles;
 mod agents_review;
 #[cfg(feature = "agents")]
 mod agents_ui;
+mod anti_idle_yes;
 mod app_settings;
 mod assets;
 mod auth_card;

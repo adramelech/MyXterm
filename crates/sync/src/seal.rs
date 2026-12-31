@@ -195,6 +195,21 @@ impl Keys {
         Ok(b)
     }
 
+    /// The key of the picture files' names: made from the data key with a label of its own, never the data key itself.
+    pub(crate) fn name_key(&self) -> Zeroizing<[u8; 32]> {
+        let mut out = Zeroizing::new([0u8; 32]);
+        // The data key is 32 random bytes, so nothing has to be extracted. 32 bytes are never too many to ask for.
+        if let Ok(h) = hkdf::Hkdf::<sha2::Sha256>::from_prk(&self.data_key()[..]) {
+            let _ = h.expand(b"myxterm sync: names of pictures, 1", &mut out[..]);
+        }
+        out
+    }
+
+    /// The content of a file that isn't a computer's.
+    pub(crate) fn open_bytes(&self, file: &[u8]) -> Option<vf::Payload> {
+        self.unlocked.read(file).ok()
+    }
+
     pub fn read(&self, file: &[u8]) -> Result<Payload, Unread> {
         let bytes = self.unlocked.read(file).map_err(|e| match e {
             vf::Error::OtherVault | vf::Error::StaleKey => {

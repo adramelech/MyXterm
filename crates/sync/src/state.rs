@@ -149,6 +149,8 @@ pub struct State {
     pub intent: Option<Intent>,
     /// The day of the last backup before incoming changes.
     pub backup_day: u64,
+    /// What this computer knows of the picture files.
+    pub pictures: crate::pictures::Known,
     /// Not connected before: everything here is offered to the folder and nothing of it is an edit.
     #[serde(skip)]
     pub first: bool,

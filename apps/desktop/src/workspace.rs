@@ -152,6 +152,8 @@ mod external_tools;
 mod folder_menu;
 #[path = "ftp_open.rs"]
 mod ftp_open;
+#[path = "knock_first.rs"]
+pub(crate) mod knock_first;
 #[path = "kube_view.rs"]
 mod kube_view;
 #[path = "ssh_files.rs"]
@@ -1189,6 +1191,8 @@ pub struct Workspace {
     sidebar_right: bool,
     /// The Files panel is on the left of the tab (issue #448). Saved.
     files_left: bool,
+    /// The Hosts page's cards are grouped by the whole folder path.
+    hosts_by_path: bool,
     /// "Slim title bar" as chosen; the running windows keep [`crate::platform::own_title_bar`].
     own_title_bar: bool,
     /// The Commands panel under the session tree (issue #202).
@@ -1572,7 +1576,8 @@ fn target_of(e: &Entry) -> Result<SshTarget, String> {
 pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
     connect::from_entry(e).or_else(|m| {
         // TEAM-001: a session that must ask first, and one whose place somebody else chose, never opens around its checks.
-        if e.team.is_some() {
+        // Nor one that knocks first: without it the server stays shut, and the reason is lost.
+        if e.team.is_some() || e.ssh.knock.is_some() {
             return Err(m);
         }
         if e.ssh.proxy.is_some() || !e.ssh.proxy_command.is_empty() {
@@ -1593,6 +1598,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
             container: None,
             team: false,
             files: None,
+            knock_agreed: false,
         })
     })
 }
@@ -1857,6 +1863,7 @@ impl Workspace {
             sidebar_width: settings.sidebar_width.map(f32::from),
             sidebar_right: settings.sidebar_right,
             files_left: settings.files_left,
+            hosts_by_path: settings.hosts_by_path,
             own_title_bar: settings.own_title_bar,
             monitor: sidebar_monitor::MonitorPanel::new(cx),
             tmux_pick: None,
@@ -2301,6 +2308,16 @@ impl Workspace {
             && self.team_question(
                 &entry.id,
                 teams_ask::Resume::Open(entry.id.clone(), force_new),
+                window,
+                cx,
+            )
+        {
+            return;
+        }
+        if (force_new || !self.is_open_live(&entry.id, cx))
+            && self.knock_question(
+                std::slice::from_ref(&entry.id),
+                knock_first::Then::Open(entry.id.clone(), force_new),
                 window,
                 cx,
             )
@@ -3761,10 +3778,12 @@ impl Workspace {
         };
         let colours = self.session_colours(session.as_deref());
         let options = self.session_options(session.as_deref());
+        let awake = self.session_awake(session.as_deref(), prod);
         view.update(cx, |v, cx| {
             v.bind_session(session.clone(), prod, env);
             v.set_colours(colours, cx);
             v.set_options(options, cx);
+            v.set_anti_idle(awake, cx);
         });
         // Telnet / serial: "Send saved password" for a credential the user marked "may be sent unencrypted" (index
         // hint; the vault re-checks the keychain record, the host and PROD at every press). Never on PROD.
@@ -7061,6 +7080,17 @@ impl Workspace {
             .unwrap_or_default()
     }
 
+    /// SSH-115: what somebody at this computer has said for this session; never in demo mode.
+    fn session_awake(
+        &self,
+        session: Option<&str>,
+        prod: bool,
+    ) -> Option<myxterm_anti_idle::Setting> {
+        (session.filter(|_| !self.demo))
+            .and_then(|id| self.entry_by_id(id))
+            .and_then(|e| crate::anti_idle_yes::of(e, prod))
+    }
+
     /// The environment of a saved session id (none for local panes and unsaved tabs).
     fn session_env(&self, session: Option<&str>) -> Option<String> {
         session
@@ -7615,9 +7645,12 @@ impl Workspace {
                 }));
                 let locked = matches!(tab, Tab::Terminal(t)
                     if t.panes.iter().any(|p| p.view.read(cx).watch_only()));
+                let awake = matches!(tab, Tab::Terminal(t)
+                    if t.panes.iter().any(|p| p.view.read(cx).kept_awake()));
                 Some(crate::tab_fit::Parts {
                     root,
                     locked,
+                    awake,
                     panes,
                     prod: match (prod, size.dot) {
                         (false, _) => crate::tab_fit::Prod::No,
@@ -7690,6 +7723,7 @@ impl Workspace {
             let admin = part.is_some_and(|p| p.admin);
             let root = part.is_some_and(|p| p.root);
             let locked = part.is_some_and(|p| p.locked);
+            let awake = part.is_some_and(|p| p.awake);
             let multi = part.and_then(|p| p.multi);
             let min_w = mins.get(i - base).copied().unwrap_or(size.min);
             let key = tab.key();
@@ -8016,6 +8050,14 @@ impl Workspace {
                         d.child(
                             plate(crate::terminal_view::LOCKED_TAG.into(), color::WARN, false)
                                 .debug_selector(move || format!("tab-locked-{i}")),
+                        )
+                    })
+                    .when(awake, |d| {
+                        d.child(
+                            div()
+                                .debug_selector(move || format!("tab-awake-{i}"))
+                                .flex_none()
+                                .child(icon("clock", 12.0, color::TEXT_SECONDARY)),
                         )
                     })
                     .when(root, |d| {
@@ -10530,9 +10572,11 @@ impl Workspace {
         let matched = order.len();
         let list_mode = self.home_list_mode();
 
-        // Cards: group by top-level folder; while searching, one flat result grid with the folder path on each
+        // Cards: group by top-level folder, or by the whole path; while searching, one flat result grid with the folder path on each
         // card. The saved sessions arrive sorted by folder, then name.
         let mut groups: Vec<(String, bool, Vec<&Entry>)> = Vec::new();
+        // The whole path as a heading (Settings → Hosts) instead of the top folder.
+        let by_path = self.hosts_by_path;
         let other_hosts = tr!(ctx = "hosts page group", "Other hosts");
         if !list_mode {
             let entries = self.saved_entries();
@@ -10582,7 +10626,8 @@ impl Workspace {
                     ));
                 }
                 for e in saved {
-                    let title = e.folder.first().map_or(other_hosts, |f| f.as_str());
+                    let title = crate::host_index::hosts_group(&e.folder, by_path, other_hosts);
+                    let title = title.as_ref();
                     // Sorted by folder, so a host almost always joins the group before it; the search through
                     // all groups only runs where a new top-level folder starts.
                     let at = match groups.last() {
@@ -11276,10 +11321,8 @@ impl Workspace {
             }
             ed
         });
-        let sub = self.hub_subscribe(
-            &editor,
-            cx,
-            |ws, _, ev: &EditorEvent, window, cx| match ev {
+        let sub = self.hub_subscribe(&editor, cx, |ws, editor, ev: &EditorEvent, window, cx| {
+            match ev {
                 EditorEvent::Cancel => ws.close_editor(window, cx),
                 EditorEvent::CredentialsChanged => ws.credentials_changed(cx),
                 EditorEvent::Save { entry, connect } => {
@@ -11304,6 +11347,22 @@ impl Workspace {
                                     e = e
                                 ));
                             }
+                            // SSH-115: before the panes of the session hear of the change.
+                            let idle = editor.read(cx).idle_yes(&entry).ok().flatten();
+                            if let Err(e) = crate::anti_idle_yes::say(&id, idle) {
+                                ws.banner = Some(tr!(
+                                    "Couldn't write down your answer on this computer: {e}",
+                                    e = e
+                                ));
+                            }
+                            // SSH-114: the row was typed here, or shown before this Save.
+                            let saved = ws.entry_by_id(&id).cloned();
+                            if let Err(e) = knock_first::agree(&saved) {
+                                ws.banner = Some(tr!(
+                                    "Couldn't write down your answer on this computer: {e}",
+                                    e = e
+                                ));
+                            }
                             ws.selected = Some(id.clone());
                             if entry.id.is_empty() {
                                 ws.show_folder(&entry.folder);
@@ -11323,8 +11382,8 @@ impl Workspace {
                         }
                     }
                 }
-            },
-        );
+            }
+        });
         self._subs.push(sub);
         self.editor = Some(editor);
         cx.notify();
@@ -11746,6 +11805,8 @@ impl Workspace {
             commander_transfers_folded: commander.folded,
             sidebar_right: self.sidebar_right,
             files_left: self.files_left,
+            hosts_by_path: self.hosts_by_path,
+            sessions_first: self.tree.sessions_first,
             own_title_bar: self.own_title_bar,
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
@@ -14952,14 +15013,16 @@ impl Workspace {
                         p.view.clone(),
                         self.session_colours(id),
                         self.session_options(id),
+                        self.session_awake(id, self.pane_is_prod(p, cx)),
                     ));
                 }
             }
         }
-        for (view, colours, options) in tints {
+        for (view, colours, options, awake) in tints {
             view.update(cx, |v, cx| {
                 v.set_colours(colours, cx);
                 v.set_options(options, cx);
+                v.set_anti_idle(awake, cx);
             });
         }
         // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.

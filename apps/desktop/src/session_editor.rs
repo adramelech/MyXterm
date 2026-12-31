@@ -5,6 +5,7 @@
 
 mod code;
 mod gateway;
+mod idle;
 mod monitors;
 mod shares;
 
@@ -21,6 +22,7 @@ use gpui::{
 };
 use myxterm_file_login::{Problem, Target, typed_server};
 use myxterm_l10n::tr;
+use myxterm_sessions::knock::{self, IpKind, KnockRow};
 use myxterm_sessions::s3::{S3Addressing, S3Options, S3Problem, S3Security, S3Service};
 use myxterm_sessions::terminal::{
     BellMode, PASTE_BLOCK_MAX, PASTE_PAUSE_MAX, PasteWait, Picture, TerminalOptions,
@@ -218,6 +220,10 @@ enum Field {
     Forwards,
     Jump,
     Timeout,
+    /// SSH-114: the ports to knock on first, and its two times.
+    Knock,
+    KnockPause,
+    KnockWait,
     ProxyCmd,
     ProxyHost,
     ProxyPort,
@@ -259,6 +265,8 @@ enum Group {
     Pages,
     Presets,
     ProxyMode,
+    /// SSH-114: IPv4, IPv6 or both.
+    KnockOnly,
     TermType,
     LogMode,
     LogExists,
@@ -271,6 +279,10 @@ enum Group {
     PictureStrength,
     Bell,
     PasteWait,
+    /// SSH-115: minutes, keys and hours of anti-idle.
+    IdleMinutes,
+    IdleKeys,
+    IdleHours,
     /// FTP sessions: FTPS or plain FTP.
     FtpMode,
     /// S3 sessions: Amazon's or another server.
@@ -303,6 +315,7 @@ impl Group {
             Group::Pages => "g-pages",
             Group::Presets => "g-presets",
             Group::ProxyMode => "g-proxy-mode",
+            Group::KnockOnly => "g-knock-only",
             Group::TermType => "g-term",
             Group::LogMode => "g-log-mode",
             Group::LogExists => "g-log-exists",
@@ -314,6 +327,9 @@ impl Group {
             Group::PictureStrength => "g-picture-strength",
             Group::Bell => "g-bell",
             Group::PasteWait => "g-paste-wait",
+            Group::IdleMinutes => "g-idle-minutes",
+            Group::IdleKeys => "g-idle-keys",
+            Group::IdleHours => "g-idle-hours",
             Group::FtpMode => "g-ftp-mode",
             Group::S3Service => "g-s3-service",
             Group::S3Security => "g-s3-security",
@@ -350,6 +366,10 @@ enum Check {
     LegacyRsaSig,
     NoAutoReconnect,
     AskSignIn,
+    /// SSH-115: anti-idle, its yes on PROD, and the one for Enter there.
+    Idle,
+    IdleProd,
+    IdleProdEnter,
     /// "Show the host's load" (MON-001).
     Monitor,
     /// RDP: "This account has no password" (issue #471).
@@ -394,6 +414,9 @@ impl Check {
             Check::LegacyRsaSig => "o-legacy-rsa-sig",
             Check::NoAutoReconnect => "o-no-auto-reconnect",
             Check::AskSignIn => "o-ask-sign-in",
+            Check::Idle => "o-idle",
+            Check::IdleProd => "o-idle-prod",
+            Check::IdleProdEnter => "o-idle-prod-enter",
             Check::Monitor => "o-monitor",
             Check::Blank => "o-blank-password",
             Check::Anonymous => "o-ftp-anonymous",
@@ -505,6 +528,9 @@ struct Shape {
     agent: bool,
     own_x: OwnXShape,
     builtin: bool,
+    /// There are ports to knock on: their times show.
+    knocks: bool,
+    idle: idle::IdleShape,
     proxy: ProxyMode,
     /// There are folders to choose from: the button of their list shows.
     folders: bool,
@@ -810,7 +836,15 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
             }
         }
         Page::Network => {
-            o.extend([Stop::from(F::Jump), F::Timeout.into(), G::ProxyMode.into()]);
+            o.extend([Stop::from(F::Jump), F::Timeout.into(), F::Knock.into()]);
+            if s.knocks {
+                o.extend([
+                    Stop::from(F::KnockPause),
+                    F::KnockWait.into(),
+                    G::KnockOnly.into(),
+                ]);
+            }
+            o.push(G::ProxyMode.into());
             match s.proxy {
                 ProxyMode::None => {}
                 ProxyMode::Command => o.push(F::ProxyCmd.into()),
@@ -857,6 +891,22 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
                 F::PastePause.into(),
                 G::PasteWait.into(),
             ]);
+            if s.idle.offered {
+                o.push(C::Idle.into());
+            }
+            if s.idle.on {
+                o.extend([
+                    Stop::from(G::IdleMinutes),
+                    G::IdleKeys.into(),
+                    G::IdleHours.into(),
+                ]);
+            }
+            if s.idle.prod {
+                o.push(C::IdleProd.into());
+            }
+            if s.idle.prod_enter {
+                o.push(C::IdleProdEnter.into());
+            }
         }
         Page::Logging => {
             o.extend([
@@ -1205,6 +1255,13 @@ pub struct SessionEditor {
     forward_consent: crate::session_forwards::Consent,
     jump: Entity<TextInput>,
     timeout: Entity<TextInput>,
+    /// Port knocking (SSH-114).
+    knock: Entity<TextInput>,
+    knock_pause: Entity<TextInput>,
+    knock_wait: Entity<TextInput>,
+    knock_only: Option<IpKind>,
+    /// Anti-idle (SSH-115).
+    idle: idle::Form,
     /// Proxy (SSH-010): mode, server fields, the ProxyCommand line and the proxy password's credential.
     proxy_mode: ProxyMode,
     proxy_host: Entity<TextInput>,
@@ -1596,6 +1653,17 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         env(old).as_deref(),
         env(new).as_deref(),
     );
+    let row = |e: &Entry| e.ssh.knock.as_ref().map(|r| r.consent_key("", "", 0));
+    let (ok, nk) = (row(old), row(new));
+    let plain = |k: &Option<String>| {
+        k.as_deref()
+            .map(|k| k.trim_start_matches("||0|").to_owned())
+    };
+    diff(
+        "knock first", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        plain(&ok).as_deref(),
+        plain(&nk).as_deref(),
+    );
     // Issue #335: a PROD session's forwards are part of what it reaches.
     let (of, nf) = (
         myxterm_sessions::forward_lines(&old.ssh.forwards),
@@ -1855,6 +1923,21 @@ impl SessionEditor {
             4,
             cx,
         );
+        let row = e.ssh.knock.as_ref();
+        let knock = field(
+            "7000 8000/udp 9000", // l10n: not-ui example values
+            row.map_or("", |r| r.ports.as_str()),
+            true,
+            200,
+            cx,
+        );
+        let mut ms = |v: Option<u32>, default: u32, cx: &mut Context<Self>| {
+            field(&default.to_string(), &num(v), true, 5, cx)
+        };
+        let knock_pause = ms(row.and_then(|r| r.pause_ms), knock::DEFAULT_PAUSE_MS, cx);
+        let knock_wait = ms(row.and_then(|r| r.wait_ms), knock::DEFAULT_WAIT_MS, cx);
+        let idle = idle::Form::of(&base);
+        let knock_only = row.and_then(|r| r.only);
         let px = e.ssh.proxy.as_ref();
         let proxy_host = field(
             tr!("proxy.example or 192.0.2.1"),
@@ -2232,6 +2315,11 @@ impl SessionEditor {
             forward_consent: Default::default(),
             jump,
             timeout,
+            knock,
+            knock_pause,
+            knock_wait,
+            knock_only,
+            idle,
             proxy_mode,
             proxy_credential,
             proxy_host,
@@ -2925,6 +3013,7 @@ impl SessionEditor {
                     tr!(ctx = "field named in an error", "connect timeout"),
                     &self.text(&self.timeout, cx),
                 )?;
+                e.ssh.knock = self.build_knock(cx)?;
                 self.build_proxy(&mut e, cx)?;
                 let t = connect::checked(&e)?;
                 if t.is_builtin()
@@ -3069,6 +3158,78 @@ impl SessionEditor {
     }
 
     /// The proxy fields into `e.ssh` (validated again by `connect::from_entry`).
+    fn build_knock(&self, cx: &App) -> Result<Option<KnockRow>, String> {
+        let ports = self.text(&self.knock, cx);
+        if ports.trim().is_empty() {
+            return Ok(None);
+        }
+        let ms = |what: &'static str, f: &Entity<TextInput>| parse_num(what, &self.text(f, cx));
+        let pause = ms(
+            tr!(ctx = "field named in an error", "pause between knocks"),
+            &self.knock_pause,
+        )?;
+        let wait = ms(
+            tr!(ctx = "field named in an error", "wait after the last knock"),
+            &self.knock_wait,
+        )?;
+        KnockRow::typed(&ports, pause, wait, self.knock_only)
+            .map(Some)
+            .map_err(|p| crate::workspace::knock_first::problem(&p))
+    }
+
+    /// Network page: the ports to knock on first, and why nothing is sent.
+    fn knock_group(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let shown = !self.knock.read(cx).text().trim().is_empty();
+        let field = Self::row(
+            tr!(ctx = "session field", "Knock first"),
+            self.input(Field::Knock),
+            Some(tr!(
+                "Ports that get a packet before the connection, for servers that open SSH only then"
+            )),
+        );
+        let g = div().flex().flex_col().gap_1().child(field);
+        if !shown {
+            return g;
+        }
+        let not = if self.engine == Engine::System {
+            Some(tr!(
+                "The system's ssh can't knock: turn on the built-in SSH engine under Advanced SSH."
+            ))
+        } else if self.proxy_mode != ProxyMode::None {
+            Some(tr!("Not knocked: the connection goes through a proxy."))
+        } else if !self.jump.read(cx).text().trim().is_empty() {
+            Some(tr!(
+                "Not knocked: the connection goes through another host. If that one needs it, put the ports into its own saved session."
+            ))
+        } else {
+            None
+        };
+        let only = self.chip_row(
+            Group::KnockOnly,
+            &[
+                (None, tr!(ctx = "address kind", "IPv4 or IPv6")),
+                (Some(IpKind::Ipv4), tr!(ctx = "address kind", "IPv4 only")),
+                (Some(IpKind::Ipv6), tr!(ctx = "address kind", "IPv6 only")),
+            ],
+            self.knock_only,
+            |t, v| t.knock_only = v,
+            cx,
+        );
+        let ms = |f| div().w(px(96.0)).child(self.input(f));
+        g.children(not.map(|t| {
+            Self::hint_line(t)
+                .debug_selector(|| "editor-not-knocked".into())
+                .text_color(c(color::WARN))
+        }))
+        .child(Self::row(tr!("Pause between knocks (ms)"), ms(Field::KnockPause), None))
+        .child(Self::row(tr!("Wait after the last (ms)"), ms(Field::KnockWait), None))
+        .child(Self::row(tr!("Addresses"), only, None))
+        .child(Self::hint_line(tr!(
+            safety,
+            "Hides a port from scanners. Anybody who can see your traffic can read the row and repeat it. It does not replace keys, passwords or updates."
+        )))
+    }
+
     fn build_proxy(&self, e: &mut Entry, cx: &App) -> Result<(), String> {
         e.ssh.proxy = None;
         e.ssh.proxy_command = Vec::new();
@@ -3199,6 +3360,14 @@ impl SessionEditor {
     fn risky_changes(&self, new: &Entry) -> Vec<String> {
         let mut out = risky_changes(&self.base, new, self.is_new);
         out.extend(new_network_listeners(new, &self.forward_consent));
+        // SSH-114: a row that came with the session is shown before Save agrees to it. One typed here needs no question.
+        if new.ssh.knock == self.base.ssh.knock
+            && crate::workspace::knock_first::open_question(new)
+            && let Some(row) = &new.ssh.knock
+        {
+            let to = crate::workspace::knock_first::line(new, row);
+            out.push(format!("knocks on ports before it connects: {to}")); // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        }
         out
     }
 
@@ -3252,6 +3421,10 @@ impl SessionEditor {
         }
         match self.build(cx) {
             Ok(entry) => {
+                if let Err(e) = self.idle_yes(&entry) {
+                    self.error = Some(e);
+                    return cx.notify();
+                }
                 let risky = self.risky_changes(&entry);
                 if needs_confirm(&risky, self.confirm.as_deref()) {
                     // The first Save shows exactly what changes; only a second Save of the same changes goes through
@@ -3320,6 +3493,7 @@ impl SessionEditor {
                 && pw_listed
                 && self.engine == Engine::System,
             code: self.code_shape(cx),
+            idle: self.idle_shape(),
             x11: self.x11,
             agent: self.agent,
             own_x: match self.x11_own {
@@ -3329,6 +3503,7 @@ impl SessionEditor {
                 Some(_) => OwnXShape::On,
             },
             builtin: self.engine == Engine::Builtin,
+            knocks: !self.knock.read(cx).text().trim().is_empty(),
             proxy: self.proxy_mode,
             folders: !self.folders.is_empty(),
             putty: myxterm_sessionlog::has_putty_codes(&self.text(&self.log_template, cx)),
@@ -3596,6 +3771,9 @@ impl SessionEditor {
             Field::Forwards => &self.forwards,
             Field::Jump => &self.jump,
             Field::Timeout => &self.timeout,
+            Field::Knock => &self.knock,
+            Field::KnockPause => &self.knock_pause,
+            Field::KnockWait => &self.knock_wait,
             Field::ProxyCmd => &self.proxy_cmd,
             Field::ProxyHost => &self.proxy_host,
             Field::ProxyPort => &self.proxy_port,
@@ -4460,7 +4638,19 @@ impl SessionEditor {
                 .into_any_element(),
             Page::Network => body
                 .child(Self::row(tr!("Jump hosts"), self.input(Field::Jump), Some(tr!("ProxyJump: every host of the chain, nearest first, with commas between them"))))
+                // Issue #460: `-J` hands the hosts on as they are typed.
+                .when(self.engine == Engine::System && !self.jump.read(cx).text().trim().is_empty(), |d| {
+                    d.child(Self::row(
+                        "",
+                        div()
+                            .text_size(px(size::UI_SECONDARY))
+                            .text_color(c(color::TEXT_SECONDARY))
+                            .child(tr!("The system's ssh doesn't use the key or password of a jump host's own saved session, only ~/.ssh/config, your agent and what you type. The built-in engine uses them.")),
+                        None,
+                    ))
+                })
                 .child(Self::row(tr!("Connect timeout (s)"), div().w(px(96.0)).child(self.input(Field::Timeout)), None))
+                .child(self.knock_group(cx))
                 .child(self.proxy_group(cx))
                 .into_any_element(),
             Page::Serial => {
@@ -4658,6 +4848,7 @@ impl SessionEditor {
                     .child(Self::hint_line(tr!(
                         "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
                     )))
+                    .children(self.idle_rows(cx))
                     .into_any_element()
             }
             Page::Logging => self.logging_page(cx),
@@ -8444,6 +8635,8 @@ mod tests {
             agent: false,
             own_x: OwnXShape::NotOffered,
             builtin: true,
+            knocks: false,
+            idle: idle::IdleShape::default(),
             proxy: ProxyMode::None,
             folders: false,
             putty: false,
@@ -8812,11 +9005,22 @@ mod tests {
             vec![
                 Stop::Field(F::Jump),
                 Stop::Field(F::Timeout),
+                Stop::Field(F::Knock),
                 Stop::Group(G::ProxyMode),
                 Stop::Field(F::ProxyHost),
                 Stop::Field(F::ProxyPort),
                 Stop::Field(F::ProxyUser),
                 Stop::Button(B::ProxyCred),
+            ]
+        );
+        s.knocks = true;
+        assert_eq!(
+            after(&s, Stop::Field(F::Knock))[..4],
+            [
+                Stop::Field(F::KnockPause),
+                Stop::Field(F::KnockWait),
+                Stop::Group(G::KnockOnly),
+                Stop::Group(G::ProxyMode),
             ]
         );
         s.builtin = false;
@@ -8928,6 +9132,15 @@ mod tests {
                                 OwnXShape::Asking,
                             ][usize::from(bit(1)) + 2 * usize::from(bit(0))],
                             builtin: bit(6),
+                            // Only the Network page of SSH reads it, and not this bit.
+                            knocks: bit(3),
+                            // Only the Terminal page reads it, and not these bits.
+                            idle: idle::IdleShape {
+                                offered: matches!(kind, Kind::Ssh | Kind::Telnet | Kind::Serial),
+                                on: bit(2),
+                                prod: bit(2) && bit(3),
+                                prod_enter: bit(2) && bit(3) && bit(4),
+                            },
                             proxy,
                             folders: bit(7),
                             putty: bit(8),
@@ -9017,6 +9230,9 @@ mod tests {
             F::Forwards,
             F::Jump,
             F::Timeout,
+            F::Knock,
+            F::KnockPause,
+            F::KnockWait,
             F::ProxyCmd,
             F::ProxyHost,
             F::ProxyPort,
@@ -9060,6 +9276,7 @@ mod tests {
                 G::Env,
                 G::Pages,
                 G::Presets,
+                G::KnockOnly,
                 G::ProxyMode,
                 G::TermType,
                 G::LogMode,
@@ -9073,6 +9290,9 @@ mod tests {
                 G::PictureStrength,
                 G::Bell,
                 G::PasteWait,
+                G::IdleMinutes,
+                G::IdleKeys,
+                G::IdleHours,
             ]
             .map(Stop::Group),
         )
@@ -9114,6 +9334,9 @@ mod tests {
                 C::Blank,
                 C::LinesOff,
                 C::Anonymous,
+                C::Idle,
+                C::IdleProd,
+                C::IdleProdEnter,
             ]
             .map(Stop::Check),
         )
@@ -9687,6 +9910,9 @@ mod agent_notes_ui_tests {
 }
 
 /// SSH-006: the session's own certificate file.
+#[cfg(test)]
+mod knock_tests;
+
 #[cfg(test)]
 mod certificate_tests {
     use super::*;

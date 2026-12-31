@@ -642,6 +642,8 @@ impl Sync {
         // Whoever comes back does so under the new key. Nobody of before keeps a place.
         st.forget_peers(&BTreeSet::new());
         st.unsent = true;
+        // Pictures have other names now, and none of them is there.
+        st.pictures = crate::pictures::Known::default();
         if let Err(e) = home.save(&st) {
             let _ = home.forget_secret(&id);
             return Err(Trouble::Here(e));

@@ -29,10 +29,9 @@ you press **Sync now**. In between it does nothing.
 | Synced | Stays on each computer |
 |---|---|
 | Sessions: name, folder, host, port, user, jump hosts, proxy address, environment, notes, look, and most options | Saved passwords, private keys, one-time codes, and which of them a session uses |
-| Folders with their icon and heading | Known hosts, certificates and everything you trusted |
+| Folders with their icon and heading, and the pictures of your own icons as far as a synced session or folder uses them | Known hosts, certificates and everything you trusted |
 | Environment labels | Port forwards, start commands, proxy commands, environment variables, key files, shared RDP folders, session logs |
 | Snippets | Local shells and serial sessions; settings, workspaces and tunnels |
-| | The pictures of your own icons: without its picture a session or folder shows the usual icon |
 | | What AI agents may do, and notes for them |
 
 So a session that arrives asks for the password once, or you pick a saved one in the session editor.
@@ -94,7 +93,8 @@ taken back there. After restoring a backup, look at Settings › Sync first.
 ## What the folder can and can't do to you
 
 The files are encrypted and can't be changed unnoticed. Whoever can see the folder learns that you use MyXterm, how many
-computers you have, roughly how much you have saved and when you save it.
+computers you have, roughly how much you have saved and when you save it, how many icons of your own you use and since when. The
+pictures are in its folder `Pictures`; their names and sizes don't tell which logos they are.
 
 Whoever has the passphrase **and** the folder can read everything that is synced and can write a file under any computer's name.
 That is why "from the file of Laptop" is what the file says and no proof, and why changes that matter wait for you. For a computer

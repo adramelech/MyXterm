@@ -72,6 +72,12 @@ fn full() -> Entry {
             files_only: true,
             certificate_file: s("MARK/cert"),
             env: vec!["MARK_NAME=MARK".into()],
+            knock: Some(KnockRow {
+                ports: "7000 8000/udp".into(),
+                pause_ms: Some(300),
+                wait_ms: Some(900),
+                only: Some(knock::IpKind::Ipv4),
+            }),
         },
         serial: SerialOptions {
             port: "MARK".into(),
@@ -222,6 +228,17 @@ fn only_the_table_leaves_and_only_the_table_comes_in() {
     assert_eq!(session_body(&new, &|_| None).expect("fit"), body);
 }
 
+/// SSH-114: one computer took the row away while another changed its times. What is left is no row, and no reason to refuse
+/// the session.
+#[test]
+fn a_knock_row_without_ports_is_none() {
+    let mut body = session_body(&full(), &|_| None).expect("fit");
+    let knock = body["ssh"]["knock"].as_object_mut().expect("knock");
+    assert!(knock.remove("ports").is_some());
+    let e = put_session(&ssh("x", "web", "192.0.2.1"), &body, &|_| None).expect("put");
+    assert_eq!(e.ssh.knock, None);
+}
+
 /// S8: another value here means that every item of every user looks edited after an update.
 #[test]
 fn the_hash_is_fixed() {
@@ -257,6 +274,12 @@ fn each_field_alone_waits_or_not_as_the_table_says() {
         port: 1080,
         username: None,
         credential: None,
+    });
+    bare.ssh.knock = Some(KnockRow {
+        ports: "9000".into(),
+        pause_ms: None,
+        wait_ms: None,
+        only: None,
     });
     let empty = session_body(&bare, &|_| None).expect("fit");
     let mut tried = 0;

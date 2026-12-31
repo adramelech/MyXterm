@@ -21,6 +21,7 @@ pub mod icon;
 #[cfg(test)]
 mod import_tests;
 pub mod kitty;
+pub mod knock;
 pub mod last;
 pub mod look;
 pub mod moba_saved;
@@ -48,6 +49,7 @@ mod yaml;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
 pub use gateway::{RDP_GATEWAY_PORT, RdpGateway};
+pub use knock::KnockRow;
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -345,6 +347,10 @@ pub struct SshOptions {
     /// its `AcceptEnv` allows. Plain text in this file. Checked by [`check_env`]. Written only when there are any.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub env: Vec<String>,
+    /// Port knocking before the connection (SSH-114). Sent only after somebody on this computer has agreed to this very
+    /// row. Written only when there is one: earlier versions refuse the file instead of connecting without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub knock: Option<KnockRow>,
 }
 
 /// What the remote X programs may do in MyXterm's own X server ([`SshOptions::x11_own`]).

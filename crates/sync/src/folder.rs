@@ -10,6 +10,12 @@ pub const EXT: &str = "mxsync";
 pub const NAME: &str = "MyXterm Sync";
 /// Most files looked at.
 pub const MAX_FILES: usize = 64;
+/// The sub-folder of the pictures and the ending of its files. Not [`EXT`]: every version takes files with that one for
+/// computers.
+pub const PICTURES: &str = "Pictures";
+pub const PICTURE_EXT: &str = "mxpicture";
+/// Most pictures looked at.
+pub const MAX_PICTURES: usize = 4096;
 
 /// A file in the storage.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,7 +29,7 @@ pub struct Object {
 }
 
 pub trait Storage {
-    /// Only files whose name ends in [`EXT`]. A folder that isn't there is [`io::ErrorKind::NotFound`].
+    /// Only files whose name ends in [`EXT`] (of the pictures: [`PICTURE_EXT`]). A folder that isn't there is [`io::ErrorKind::NotFound`].
     fn list(&self) -> io::Result<Vec<Object>>;
     /// Larger than `max` is an error, and so is a file that isn't a regular one.
     fn read(&self, name: &str, max: u64) -> io::Result<Vec<u8>>;
@@ -37,6 +43,8 @@ pub trait Storage {
 #[derive(Debug, Clone)]
 pub struct Folder {
     dir: PathBuf,
+    ext: &'static str,
+    max: usize,
 }
 
 /// Why a folder can't be used.
@@ -77,8 +85,8 @@ fn is_share(p: &Path) -> bool {
         if matches!(p.kind(), Prefix::UNC(..) | Prefix::VerbatimUNC(..)))
 }
 
-fn plain_name(name: &str) -> io::Result<()> {
-    let ok = !name.is_empty() && !name.contains(['/', '\\', ':', '\0']) && ends(name);
+fn plain_name(name: &str, ext: &str) -> io::Result<()> {
+    let ok = !name.is_empty() && !name.contains(['/', '\\', ':', '\0']) && ends(name, ext);
     if ok {
         Ok(())
     } else {
@@ -86,10 +94,10 @@ fn plain_name(name: &str) -> io::Result<()> {
     }
 }
 
-fn ends(name: &str) -> bool {
+fn ends(name: &str, ext: &str) -> bool {
     Path::new(name)
         .extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case(EXT))
+        .is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }
 
 /// The cloud's marks for "not on this computer yet".
@@ -144,7 +152,20 @@ fn stamp(m: &fs::Metadata) -> u64 {
 
 impl Folder {
     pub fn new(dir: impl Into<PathBuf>) -> Folder {
-        Folder { dir: dir.into() }
+        Folder {
+            dir: dir.into(),
+            ext: EXT,
+            max: MAX_FILES,
+        }
+    }
+
+    /// Where the pictures are. Older versions skip folders, so they never see it. It is made with the first picture.
+    pub fn pictures(&self) -> Folder {
+        Folder {
+            dir: self.dir.join(PICTURES),
+            ext: PICTURE_EXT,
+            max: MAX_PICTURES,
+        }
     }
 
     /// Makes the folder. Only when the person connects: later a missing one means a drive that isn't there.
@@ -179,7 +200,7 @@ impl Storage for Folder {
             };
             // `.name.mxsync.icloud`: a stub of an older macOS.
             if let Some(real) = (name.strip_prefix('.')).and_then(|n| n.strip_suffix(".icloud")) {
-                if ends(real) {
+                if ends(real, self.ext) {
                     out.push(Object {
                         name: real.to_owned(),
                         size: 0,
@@ -190,7 +211,7 @@ impl Storage for Folder {
                 continue;
             }
             // Our own half-written ones start with a dot.
-            if !ends(&name) || name.starts_with('.') {
+            if !ends(&name, self.ext) || name.starts_with('.') {
                 continue;
             }
             // `DirEntry::metadata` doesn't follow links.
@@ -205,12 +226,12 @@ impl Storage for Folder {
             }
         }
         out.sort_by(|a, b| b.stamp.cmp(&a.stamp).then_with(|| a.name.cmp(&b.name)));
-        out.truncate(MAX_FILES);
+        out.truncate(self.max);
         Ok(out)
     }
 
     fn read(&self, name: &str, max: u64) -> io::Result<Vec<u8>> {
-        plain_name(name)?;
+        plain_name(name, self.ext)?;
         let path = self.dir.join(name);
         let too_large = || io::Error::new(io::ErrorKind::InvalidData, "the file is too large");
         let fits = |m: fs::Metadata| {
@@ -235,8 +256,15 @@ impl Storage for Folder {
     }
 
     fn replace(&self, name: &str, bytes: &[u8]) -> io::Result<()> {
-        plain_name(name)?;
+        plain_name(name, self.ext)?;
         let id = crate::random_id().map_err(io::Error::other)?;
+        // Only its last step: the folder itself is made when the person connects.
+        if self.ext == PICTURE_EXT
+            && let Err(e) = fs::create_dir(&self.dir)
+            && e.kind() != io::ErrorKind::AlreadyExists
+        {
+            return Err(e);
+        }
         // Doesn't end in the extension, so nobody reads it before it is whole.
         let temp = self.dir.join(format!(".{id}.tmp"));
         let written = (|| {
@@ -261,7 +289,7 @@ impl Storage for Folder {
     }
 
     fn remove(&self, name: &str) -> io::Result<()> {
-        plain_name(name)?;
+        plain_name(name, self.ext)?;
         match fs::remove_file(self.dir.join(name)) {
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
             r => r,

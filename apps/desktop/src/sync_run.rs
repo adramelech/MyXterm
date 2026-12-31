@@ -36,6 +36,8 @@ pub(super) struct Core {
     stamp: Option<Stamp>,
     /// The folder when a pass asked a question instead: asked again only when something has changed.
     asked: Option<Vec<Object>>,
+    /// Icons came in that no window has drawn yet.
+    pictures: bool,
 }
 
 impl Core {
@@ -44,7 +46,14 @@ impl Core {
             sync,
             stamp: None,
             asked: None,
+            pictures: false,
         }
+    }
+
+    /// The user's own icons, after the items that name them. Nothing in it can fail the pass.
+    fn exchange_pictures(&mut self, disk: &Disk, folder: &Folder) {
+        let came = (self.sync).pictures(disk, &folder.pictures(), &crate::own_icons::Shelf);
+        self.pictures |= came > 0;
     }
 }
 
@@ -198,6 +207,11 @@ fn first_half(core: Option<Box<Core>>, job: &Job) -> Half {
                 && let Ok(objects) = folder.list()
                 && (quiet(&core.sync.state, &objects) || core.asked.as_ref() == Some(&objects))
             {
+                // The picture of an item can arrive after the item.
+                if core.asked.is_none() {
+                    core.exchange_pictures(&disk, &folder);
+                    stamp_of_state(&mut core, &disk);
+                }
                 return Half::Nothing(core);
             }
             core.asked = None;
@@ -223,9 +237,7 @@ fn first_half(core: Option<Box<Core>>, job: &Job) -> Half {
             for (what, id) in items {
                 core.sync.looked_at(&disk, *what, id);
             }
-            if let Some(s) = &mut core.stamp {
-                s[3] = disk.stamp()[3];
-            }
+            stamp_of_state(&mut core, &disk);
             Half::Nothing(core)
         }
         Job::Folder(picked) => {
@@ -262,6 +274,10 @@ fn first_half(core: Option<Box<Core>>, job: &Job) -> Half {
                     let cost = myxterm_sync::seal::cost();
                     core.sync.change_passphrase(&disk, &folder, cost)
                 });
+            if done.is_ok() {
+                // Nobody can read them any more. The next pass writes this computer's again.
+                myxterm_sync::pictures::clear(&folder.pictures());
+            }
             core.stamp = None;
             match done {
                 Ok(p) => Half::Key(core, p),
@@ -282,6 +298,10 @@ fn first_half(core: Option<Box<Core>>, job: &Job) -> Half {
         },
         Job::Stop { delete } => {
             let kept = *delete && folder.remove(&core.sync.state.file).is_err();
+            if *delete && folder.list().is_ok_and(|l| l.is_empty()) {
+                // The last computer takes the pictures along.
+                myxterm_sync::pictures::clear(&folder.pictures());
+            }
             if let Err(e) = disk.forget_state() {
                 return failed(core, Trouble::Here(e.to_string()));
             }
@@ -291,6 +311,13 @@ fn first_half(core: Option<Box<Core>>, job: &Job) -> Half {
             }
             Half::Off(Some((stopped_text(kept).into(), kept)))
         }
+    }
+}
+
+/// The state was saved here, which is no change from elsewhere.
+fn stamp_of_state(core: &mut Core, disk: &Disk) {
+    if let Some(s) = &mut core.stamp {
+        s[3] = disk.stamp()[3];
     }
 }
 
@@ -328,6 +355,9 @@ fn second_half(
     // Taken before the stores are read again: an edit made meanwhile makes a difference.
     let mut stamp = disk.stamp();
     let done = core.sync.finish(disk, &folder, p, applied);
+    if done.is_ok() {
+        core.exchange_pictures(disk, &folder);
+    }
     stamp[3] = disk.stamp()[3];
     drop(lock);
     match done {
@@ -473,7 +503,12 @@ impl Workspace {
         cx.notify();
     }
 
-    fn sync_done(&mut self, half: Half, job: &Job, cx: &mut Context<Self>) {
+    fn sync_done(&mut self, mut half: Half, job: &Job, cx: &mut Context<Self>) {
+        if let Half::Nothing(core) | Half::Done(core, _) = &mut half
+            && std::mem::take(&mut core.pictures)
+        {
+            crate::own_icons::load(cx).detach();
+        }
         let s = &mut self.syncs;
         s.busy = false;
         let by_hand = matches!(job, Job::Pass { by_hand: true, .. });
@@ -636,6 +671,7 @@ impl Workspace {
             if asked {
                 self.forward_consent.save()?;
             }
+            knock_first::forget(&ch.rerouted)?;
             let store = self.store.as_mut();
             let store = store.ok_or_else(|| tr!("The saved sessions can't be read.").to_owned())?;
             store
