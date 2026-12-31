@@ -68,8 +68,9 @@ for four minutes, and opens at most two new sockets without a change of network.
 (`benchmarks/mosh/run.sh`, `benchmarks/results/2026-12-31-mosh`): 1, 10 and 100 idle
 tabs used 0.006, 0.028 and 0.225 % of a core with 0.33, 3.3 and 33 turns of the loop a second; 100 tabs without a host 0.304 % in the
 first minute and 0.035 % from the fourth; 1.1 MiB for each tab of 200 x 50; a whole new screen of 200 x 50 takes 43 µs p50, one line
-4 µs. In an hour an idle session costs 105 KiB out and 103 KiB in, one without a host 72 packets, 6 KiB. **Not measured**: the app
-itself with Mosh tabs, Windows by hand; Windows and Linux run in GitHub Actions (`mosh-cost`), on shared machines.
+4 µs. In an hour an idle session costs 105 KiB out and 103 KiB in, one without a host 72 packets, 6 KiB. **Over the limit** on
+a shared Windows machine of GitHub (`mosh-cost`, one run): 100 idle tabs used 0.72 % of a core. **Not measured**: the app itself with Mosh
+tabs, a real Windows computer.
 
 **Web tabs (PROTO-008), proposed, not gated.** Hidden web pages add ≤ 0.1 % core to idle and make no periodic frame of
 ours; ≤ 80 MB RSS of engine processes per live page; at most 8 live pages (the cap is code). Cold start unchanged (WebKit

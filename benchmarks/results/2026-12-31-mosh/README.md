@@ -53,5 +53,16 @@ This is the simulated line and the fake server of the tests, with a clock of its
 when nothing was confirmed for a second: at 10 % loss 3 of 9 were cut off. Now a paste waits, and ends only after 6.5 s without a
 confirmation. Real servers, with the original client beside ours: job `mosh-interop`.
 
-Not measured: the app itself with Mosh tabs, drawing in the window, a real network, a battery. Windows and Linux: `mosh-cost` in
-GitHub Actions, on shared machines; its numbers aren't in this file.
+Not measured: the app itself with Mosh tabs, drawing in the window, a real network, a battery. Linux: `mosh-cost` in
+GitHub Actions; its numbers aren't in this file.
+
+## Windows, on a shared machine of GitHub (windows-2025, `mosh-cost`, commit f51046298, one run)
+
+| | |
+|---|---|
+| Idle, 1 / 10 / 100 tabs, 30 s | 0.000 / 0.053 / **0.720 %** of a core; 0.33 / 3.40 / 33.79 turns a second |
+| 100 tabs without a host | 0.544 % in the first minute, 0.051 % from the fourth |
+| Memory of a tab of 200 x 50 | 3.7 MiB (10 tabs), 3.1 MiB (100 tabs) |
+| A whole new screen, p50 / p99 | 80 x 24: 29 / 54 µs; 200 x 50: 119 / 161 µs; 500 x 200: 1.13 / 1.35 ms |
+
+100 idle tabs are over the 0.5 % of the budget there. Not measured on a real Windows computer.
