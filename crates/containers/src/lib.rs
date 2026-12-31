@@ -1,5 +1,5 @@
 //! The docker and podman containers of a host (PROTO-104, CONT-001), and the pods of a cluster ([`kube`]): list them, open a shell or the log of one, start,
-//! stop and restart one.
+//! stop and restart one; and what else the engines keep ([`stock`]).
 //!
 //! Pure text in, text out: the caller runs [`LIST`], [`look`] or [`act`] over the session's own connection and gives
 //! what they printed to [`parse`] or [`parse_act`]; [`Place::command`] is what a new tab runs instead of the login shell.
@@ -31,6 +31,8 @@ macro_rules! start {
         )
     };
 }
+
+pub mod stock;
 
 macro_rules! ps {
     () => {
