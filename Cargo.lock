@@ -4212,6 +4212,9 @@ dependencies = [
 [[package]]
 name = "myxterm-containers"
 version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+]
 
 [[package]]
 name = "myxterm-desktop"
@@ -4268,6 +4271,7 @@ dependencies = [
  "myxterm-rdp-folders",
  "myxterm-recording",
  "myxterm-remote-display",
+ "myxterm-runbooks",
  "myxterm-runon",
  "myxterm-s3",
  "myxterm-s3-mock",
@@ -4748,6 +4752,17 @@ dependencies = [
  "myxterm-alloc-count",
  "zeroize",
  "zune-jpeg",
+]
+
+[[package]]
+name = "myxterm-runbooks"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "myxterm-paths",
+ "serde",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
 ]
 
 [[package]]

@@ -96,6 +96,8 @@ mod reach_view;
 mod recordings_ws;
 #[path = "removed_page.rs"]
 mod removed_page;
+#[path = "runbook_panel.rs"]
+mod runbook_panel;
 #[cfg(test)]
 #[path = "serving_ui_tests.rs"]
 mod serving_ui_tests;
@@ -161,6 +163,8 @@ pub(crate) use term_settings::colour_sample;
 pub(crate) use term_settings::{picture_fit_labels, picture_strength_labels};
 #[path = "add_many.rs"]
 mod add_many;
+#[path = "board_view.rs"]
+mod board_view;
 #[path = "conn_details_view.rs"]
 mod conn_details_view;
 #[path = "containers_view.rs"]
@@ -204,8 +208,12 @@ mod own_rules;
 mod paste_history;
 #[path = "port_lines.rs"]
 mod port_lines;
+#[path = "processes_view.rs"]
+mod processes_view;
 #[path = "saved_search.rs"]
 mod saved_search;
+#[path = "stock_view.rs"]
+mod stock_view;
 #[path = "tailnet_view.rs"]
 mod tailnet_view;
 #[path = "teams_ask.rs"]
@@ -622,6 +630,8 @@ enum Tab {
     Keys(Entity<KeysView>),
     /// Run command on hosts (AUTO-002): one tab; a run never blocks the window.
     RunOn(Entity<RunOnView>),
+    /// The board of many hosts (MON-002): one tab; asks only while it is in front.
+    Board(Entity<board_view::Board>),
     /// The Settings page (APP-007), rendered by the workspace (it owns the settings).
     Settings,
     /// Two-panel Commander over an SSH tab's connection (SFTP-005).
@@ -680,6 +690,7 @@ impl Tab {
             Tab::NetTools(v) => v.entity_id().as_u64(),
             Tab::Keys(v) => v.entity_id().as_u64(),
             Tab::RunOn(v) => v.entity_id().as_u64(),
+            Tab::Board(v) => v.entity_id().as_u64(),
             Tab::Commander(v) => v.entity_id().as_u64(),
             Tab::Preview(v) => v.entity_id().as_u64(),
             Tab::Replay(v) => v.entity_id().as_u64(),
@@ -705,6 +716,7 @@ impl Tab {
             Tab::NetTools(_) => tr!(ctx = "tab title", "Network tools").into(),
             Tab::Keys(_) => tr!(ctx = "tab title", "SSH keys").into(),
             Tab::RunOn(_) => tr!(ctx = "tab title", "Run on hosts").into(),
+            Tab::Board(_) => tr!(ctx = "tab title", "Board of hosts").into(),
             Tab::Settings => tr!(ctx = "tab title", "Settings").into(),
             Tab::Updates => tr!(ctx = "tab title", "Updates").into(),
             Tab::Workspaces => tr!(ctx = "tab title", "Workspaces").into(),
@@ -733,6 +745,7 @@ impl Tab {
             Tab::NetTools(v) => Some(v.clone().into()),
             Tab::Keys(v) => Some(v.clone().into()),
             Tab::RunOn(v) => Some(v.clone().into()),
+            Tab::Board(v) => Some(v.clone().into()),
             Tab::Settings | Tab::Updates | Tab::Workspaces | Tab::Cold(_) => None,
             Tab::Commander(v) => Some(v.clone().into()),
             Tab::Preview(v) => Some(v.clone().into()),
@@ -759,6 +772,7 @@ impl Tab {
             Tab::NetTools(_) => "globe",
             Tab::Keys(_) => "lock",
             Tab::RunOn(_) => "server",
+            Tab::Board(_) => "pulse",
             Tab::Settings => "gear",
             Tab::Updates => "arrow-down",
             Tab::Workspaces => "grid",
@@ -842,6 +856,7 @@ const CHECKED_COMMANDS: &[&str] = &[
     "a-history-panel",
     "a-monitor-panel",
     "a-snippets-panel",
+    "a-runbook",
     "a-details",
     "a-line-times",
     "a-long-lines",
@@ -1282,8 +1297,13 @@ pub struct Workspace {
     containers_fake: Option<std::sync::Arc<dyn myxterm_files::Channels>>,
     /// And its third: saved commands (AUTO-001).
     snip: sidebar_snippets::SnippetsPanel,
+    runbook: runbook_panel::RunbookPanel,
     monitor_not: Vec<String>,
     monitor_prod: bool,
+    /// The sessions on the board of hosts, and from where on it marks a figure (MON-002).
+    board_hosts: Vec<String>,
+    board_limits: myxterm_monitor::board::Thresholds,
+    board_every: u16,
     /// Figures of the host in front in the status bar.
     monitor_bar: bool,
     /// The Files panel's width, set by the user (side_handle.rs).
@@ -1970,8 +1990,12 @@ impl Workspace {
             #[cfg(test)]
             containers_fake: None,
             snip: sidebar_snippets::SnippetsPanel::new(cx),
+            runbook: runbook_panel::RunbookPanel::new(cx),
             monitor_not: settings.monitor_not.clone(),
             monitor_prod: settings.monitor_prod,
+            board_hosts: settings.board_hosts.clone(),
+            board_limits: settings.board_limits(),
+            board_every: settings.board_every,
             monitor_bar: settings.monitor_bar,
             history: sidebar_history::HistoryPanel::new(
                 settings.history_panel,
@@ -2179,6 +2203,7 @@ impl Workspace {
                 cx.notify();
             } else {
                 ws.hide_monitor(cx);
+                ws.hide_board(cx);
             }
         });
         ws._subs.push(sub);
@@ -2347,6 +2372,7 @@ impl Workspace {
             Ok("updates") => ws.open_updates(window, cx),
             // AUTO-002 layout check: the Run on hosts tab (nothing runs until its buttons are pressed).
             Ok("run-on") => ws.open_run_on(window, cx),
+            Ok("board") => ws.open_board(Vec::new(), window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
             Ok("edition") if crate::edition::STORE => ws.open_edition(None, window, cx),
@@ -5614,6 +5640,7 @@ impl Workspace {
             Some(Tab::Help(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Keys(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::RunOn(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Board(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Commander(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Preview(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Replay(v)) => window.focus(&v.focus_handle(cx), cx),
@@ -5641,6 +5668,7 @@ impl Workspace {
                     | Tab::Help(_)
                     | Tab::Keys(_)
                     | Tab::RunOn(_)
+                    | Tab::Board(_)
                     | Tab::Workspaces
             )
         );
@@ -5776,6 +5804,7 @@ impl Workspace {
             }
             Tab::Keys(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::RunOn(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Board(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Settings => match &self.settings_search {
                 Some(s) => window.focus(&s.focus_handle(cx), cx),
                 None => window.focus(&self.focus, cx),
@@ -8754,6 +8783,7 @@ impl Workspace {
                 | Tab::NetTools(_)
                 | Tab::Keys(_)
                 | Tab::RunOn(_)
+                | Tab::Board(_)
                 | Tab::Settings
                 | Tab::Updates
                 | Tab::Workspaces
@@ -9319,6 +9349,9 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &RunOnHosts, window, cx| {
                 ws.open_run_on(window, cx)
             }))
+            .on_action(Self::unasked(cx, |ws, _: &BoardOfHosts, window, cx| {
+                ws.open_board(Vec::new(), window, cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &OpenSettings, window, cx| {
                 ws.open_settings(window, cx)
             }))
@@ -9359,6 +9392,12 @@ impl Workspace {
             ))
             .on_action(Self::unasked(cx, |ws, _: &HostContainers, window, cx| {
                 ws.open_containers(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &HostProcesses, window, cx| {
+                ws.open_processes(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &HostStock, window, cx| {
+                ws.open_stock(window, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &KubePods, window, cx| {
                 ws.open_kube(window, cx)
@@ -9477,6 +9516,9 @@ impl Workspace {
             }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleMonitorPanel, _, cx| {
                 ws.toggle_side_panel(sidebar_history::Side::Monitor, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleRunbookPanel, _, cx| {
+                ws.toggle_side_panel(sidebar_history::Side::Runbook, cx)
             }))
             .on_action(Self::unasked(cx, |ws, _: &ToggleSnippetsPanel, _, cx| {
                 ws.toggle_side_panel(sidebar_history::Side::Snippets, cx)
@@ -12258,6 +12300,11 @@ impl Workspace {
             side_panel: self.history.side.setting().to_owned(),
             monitor_not: self.monitor_not.clone(),
             monitor_prod: self.monitor_prod,
+            board_hosts: self.board_hosts.clone(),
+            board_cpu: self.board_limits.cpu,
+            board_memory: self.board_limits.memory,
+            board_disk: self.board_limits.disk,
+            board_every: self.board_every,
             monitor_bar: self.monitor_bar,
             home_list: self.home_list,
             highlight_output: self.highlight,
@@ -12494,6 +12541,7 @@ impl Workspace {
             "a-history-panel" => self.history.on && self.sidebar_open,
             "a-monitor-panel" => self.side_shown(sidebar_history::Side::Monitor),
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
+            "a-runbook" => self.side_shown(sidebar_history::Side::Runbook),
             "a-details" => self.side_shown(sidebar_history::Side::Details),
             "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
@@ -13453,6 +13501,21 @@ impl Workspace {
                             })
                         }),
                     );
+                let owner = crate::snippet_sheet::Owner::Session(id.clone());
+                items = items.child(
+                    sidebar_tree::with_access_key(
+                        Self::menu_item(
+                            "m-runbook",
+                            "",
+                            tr!(ctx = "session tree menu", "Runbook…").into(),
+                            false,
+                        ),
+                        "n",
+                    )
+                    .on_click(cx.listener(move |ws, _, window, cx| {
+                        ws.edit_runbook(owner.clone(), window, cx);
+                    })),
+                );
                 if !matches!(e.kind, Kind::Local | Kind::Serial) {
                     let (id, n) = (id.clone(), self.selection_size_with(id));
                     let label = match n {

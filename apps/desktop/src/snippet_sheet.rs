@@ -5,7 +5,7 @@
 
 use gpui::{
     App, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent,
-    ScrollHandle, WeakEntity, Window, div, prelude::*, px,
+    ScrollHandle, UniformListScrollHandle, WeakEntity, Window, div, prelude::*, px,
 };
 use myxterm_l10n::tr;
 use myxterm_snippets::{MAX_LINES, MAX_NAME, MAX_TEXT, Refused, Snippet, Var, clean, fill};
@@ -26,8 +26,17 @@ pub enum SheetEvent {
         text: String,
     },
     Remove(String),
+    /// Keep this as the runbook of that session or folder (AUTO-106); empty: there is none any more.
+    SaveRunbook(Owner, String),
     /// Filled in, for "Run command on hosts".
     RunOn(String),
+}
+
+/// Whose runbook it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Owner {
+    Session(String),
+    Folder(Vec<String>),
 }
 
 /// The terminal a snippet goes into.
@@ -50,6 +59,8 @@ enum Mode {
         /// `None`: a new one.
         id: Option<String>,
         name: Entity<TextInput>,
+        /// A runbook instead of a snippet, and what it is called. It has no name of its own.
+        runbook: Option<(Owner, String)>,
         lines: Vec<Entity<TextInput>>,
         /// The text that was already warned about: a second press saves it.
         warned: Option<String>,
@@ -72,6 +83,8 @@ pub struct SnippetSheet {
     note: Option<String>,
     focus: FocusHandle,
     scroll: ScrollHandle,
+    /// Of a runbook's lines.
+    rows: UniformListScrollHandle,
     subs: Vec<gpui::Subscription>,
 }
 
@@ -90,6 +103,7 @@ impl SnippetSheet {
             note: None,
             focus: cx.focus_handle(),
             scroll: ScrollHandle::new(),
+            rows: UniformListScrollHandle::new(),
             subs: Vec::new(),
         }
     }
@@ -113,6 +127,7 @@ impl SnippetSheet {
             Mode::Edit {
                 id,
                 name: field.clone(),
+                runbook: None,
                 lines: Vec::new(),
                 warned: None,
                 removing: false,
@@ -126,6 +141,43 @@ impl SnippetSheet {
             s.add_line(usize::MAX, l, cx);
         }
         s
+    }
+
+    /// Writing the runbook of a session or folder, which is called `of`.
+    pub fn runbook(
+        owner: Owner,
+        of: String,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> SnippetSheet {
+        let mut s = Self::edit(None, "", text, window, cx);
+        if let Mode::Edit { runbook, lines, .. } = &mut s.mode {
+            *runbook = Some((owner, of));
+            if let Some(l) = lines.first() {
+                window.focus(&l.focus_handle(cx), cx);
+            }
+        }
+        // What didn't fit into the room of a snippet.
+        for l in text.split('\n').skip(MAX_LINES) {
+            s.add_line(usize::MAX, l, cx);
+        }
+        s.note = None;
+        s
+    }
+
+    fn most_lines(&self) -> usize {
+        match &self.mode {
+            Mode::Edit {
+                runbook: Some(_), ..
+            } => myxterm_runbooks::MAX_LINES,
+            _ => MAX_LINES,
+        }
+    }
+
+    fn show_line(&self, at: usize) {
+        self.scroll.scroll_to_item(at);
+        self.rows.scroll_to_item(at, gpui::ScrollStrategy::Nearest);
     }
 
     /// Filling in the variables of `snippet`.
@@ -182,14 +234,22 @@ impl SnippetSheet {
     }
 
     fn add_line(&mut self, at: usize, text: &str, cx: &mut Context<Self>) -> Option<FocusHandle> {
-        let Mode::Edit { lines, .. } = &mut self.mode else {
+        let most = self.most_lines();
+        let Mode::Edit { lines, runbook, .. } = &mut self.mode else {
             return None;
         };
-        if lines.len() >= MAX_LINES {
-            self.note = Some(tr!("A snippet has at most {n} lines.", n = MAX_LINES));
+        if lines.len() >= most {
+            self.note = Some(match runbook {
+                Some(_) => tr!("A runbook has at most {n} lines.", n = most),
+                None => tr!("A snippet has at most {n} lines.", n = most),
+            });
             return None;
         }
-        let line = cx.new(|cx| TextInput::new("", text, cx).mono().max_len(MAX_TEXT));
+        let line = cx.new(|cx| {
+            TextInput::new("", text, cx)
+                .mono()
+                .max_len(myxterm_runbooks::MAX_TEXT)
+        });
         let handle = line.focus_handle(cx);
         lines.insert(at.min(lines.len()), line.clone());
         self.watch(&line, cx);
@@ -216,6 +276,14 @@ impl SnippetSheet {
         let Some((name, text)) = self.typed(cx) else {
             return;
         };
+        if let Mode::Edit {
+            runbook: Some((owner, _)),
+            ..
+        } = &self.mode
+        {
+            let owner = owner.clone();
+            return self.save_runbook(owner, &text, cx);
+        }
         let (name, text) = match clean(&name, &text) {
             Ok(both) => both,
             Err(why) => {
@@ -256,6 +324,38 @@ impl SnippetSheet {
         }
         let id = id.clone();
         cx.emit(SheetEvent::Save { id, name, text });
+    }
+
+    fn save_runbook(&mut self, owner: Owner, text: &str, cx: &mut Context<Self>) {
+        use myxterm_runbooks as rb;
+        cx.notify();
+        let text = match rb::clean(text) {
+            Ok(t) => t,
+            Err(rb::Refused::Long) => {
+                return self.note = Some(tr!(
+                    "The text is longer than {kb} KB or {n} lines.",
+                    kb = rb::MAX_TEXT / 1024,
+                    n = rb::MAX_LINES
+                ));
+            }
+            Err(rb::Refused::Control) => {
+                return self.note =
+                    Some(tr!("The text has a control character in it: type it again.").into());
+            }
+        };
+        let secret = (text.split('\n')).any(myxterm_suggest::secret::line_is_secret);
+        if let Mode::Edit { warned, .. } = &mut self.mode
+            && secret
+            && warned.as_ref() != Some(&text)
+        {
+            *warned = Some(text);
+            return self.note = Some(tr!(
+                safety,
+                "This looks like a password or a token. Runbooks are kept in a plain text file: put a variable such as {example} there, or save again to keep it as it is.",
+                example = "{{value}}"
+            ));
+        }
+        cx.emit(SheetEvent::SaveRunbook(owner, text));
     }
 
     fn remove(&mut self, cx: &mut Context<Self>) {
@@ -328,7 +428,15 @@ impl SnippetSheet {
         let plain = !k.modifiers.modified();
         let line = self.line_at(window, cx);
         let fields: Vec<Entity<TextInput>> = match &self.mode {
-            Mode::Edit { name, lines, .. } => std::iter::once(name).chain(lines).cloned().collect(),
+            Mode::Edit {
+                name,
+                lines,
+                runbook,
+                ..
+            } => (runbook.is_none().then_some(name).into_iter())
+                .chain(lines)
+                .cloned()
+                .collect(),
             Mode::Fill { vars, .. } => vars.iter().map(|(_, f)| f.clone()).collect(),
         };
         let at = (fields.iter()).position(|f| f.focus_handle(cx).is_focused(window));
@@ -371,7 +479,7 @@ impl SnippetSheet {
         if let Some(h) = to {
             window.focus(&h, cx);
             if let Some(l) = self.line_at(window, cx) {
-                self.scroll.scroll_to_item(l);
+                self.show_line(l);
             }
         }
         cx.stop_propagation();
@@ -390,7 +498,7 @@ impl SnippetSheet {
         lines.remove(at);
         let to = at.saturating_sub(1);
         window.focus(&lines[to].focus_handle(cx), cx);
-        self.scroll.scroll_to_item(to);
+        self.show_line(to);
         cx.stop_propagation();
         cx.notify();
     }
@@ -409,12 +517,16 @@ impl SnippetSheet {
             return;
         }
         cx.stop_propagation();
-        if text.len() > MAX_TEXT {
+        let (most, lines) = match self.most_lines() {
+            MAX_LINES => (MAX_TEXT, MAX_LINES),
+            n => (myxterm_runbooks::MAX_TEXT, n),
+        };
+        if text.len() > most {
             self.failed(
                 tr!(
                     "The text is longer than {kb} KB or {n} lines.",
-                    kb = MAX_TEXT / 1024,
-                    n = MAX_LINES
+                    kb = most / 1024,
+                    n = lines
                 ),
                 cx,
             );
@@ -440,13 +552,14 @@ impl SnippetSheet {
         cx.notify();
     }
 
-    fn edit_body(&self, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
-        let Mode::Edit { name, lines, .. } = &self.mode else {
-            return Vec::new();
+    /// Line `i` with its number and its cross.
+    fn line_row(&self, i: usize, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        let Mode::Edit { lines, .. } = &self.mode else {
+            return None;
         };
-        let many = lines.len() > 1;
-        let rows = lines.iter().enumerate().map(|(i, l)| {
-            let n = i + 1;
+        let (l, many) = (lines.get(i)?, lines.len() > 1);
+        let n = i + 1;
+        Some(
             div()
                 .flex()
                 .items_center()
@@ -494,8 +607,56 @@ impl SnippetSheet {
                                 cx.notify();
                             })),
                     )
-                })
-        });
+                }),
+        )
+    }
+
+    fn runbook_body(&self, count: usize, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
+        let list = gpui::uniform_list(
+            "runbook-lines",
+            count,
+            cx.processor(|this, range: std::ops::Range<usize>, _, cx| {
+                range
+                    .filter_map(|i| this.line_row(i, cx))
+                    .map(|d| d.pb_1())
+                    .collect()
+            }),
+        )
+        .track_scroll(&self.rows)
+        .h_full()
+        .pr(px(crate::page_scroll::ROOM));
+        vec![
+            crate::page_scroll::tracked_rows(
+                "runbook-lines-bar",
+                div().w_full().h(px(420.0)).min_h_0().flex().flex_col(),
+                &self.rows,
+                list,
+            )
+            .into_any_element(),
+            div()
+                .text_size(px(size::CAPTION))
+                .text_color(c(color::TEXT_TERTIARY))
+                .child(tr!("Markdown: # for a heading, - for a list. Each line between two lines of ``` is a command that a press puts into the terminal; it never runs by itself."))
+                .into_any_element(),
+        ]
+    }
+
+    fn edit_body(&self, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
+        let Mode::Edit {
+            name,
+            lines,
+            runbook,
+            ..
+        } = &self.mode
+        else {
+            return Vec::new();
+        };
+        if runbook.is_some() {
+            return self.runbook_body(lines.len(), cx);
+        }
+        let rows: Vec<_> = (0..lines.len())
+            .filter_map(|i| self.line_row(i, cx))
+            .collect();
         vec![
             name.clone().into_any_element(),
             crate::page_scroll::tracked("snippet-lines-bar", div().w_full().min_h_0().flex().flex_col(), &self.scroll, div()
@@ -603,6 +764,14 @@ impl SnippetSheet {
 impl gpui::Render for SnippetSheet {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let (title, target, body) = match &self.mode {
+            Mode::Edit {
+                runbook: Some((_, of)),
+                ..
+            } => (
+                tr!("Runbook of {name}", name = of),
+                None,
+                self.edit_body(cx),
+            ),
             Mode::Edit { id: None, .. } => (tr!("New snippet").into(), None, self.edit_body(cx)),
             Mode::Edit { .. } => (tr!("Edit snippet").into(), None, self.edit_body(cx)),
             Mode::Fill { snippet, to, .. } => {
@@ -646,6 +815,30 @@ impl gpui::Render for SnippetSheet {
                             .on_click(cx.listener(|this, _, _, cx| this.remove(cx))),
                     )
                 })
+                .when(
+                    matches!(
+                        &self.mode,
+                        Mode::Edit {
+                            runbook: Some(_),
+                            ..
+                        }
+                    ),
+                    |d| {
+                        d.child(
+                            Workspace::button_kind(
+                                "runbook-copy",
+                                "copy",
+                                tr!(ctx = "runbook", "Copy all"),
+                                ButtonKind::Secondary,
+                            )
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                if let Some((_, text)) = this.typed(cx) {
+                                    cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
+                                }
+                            })),
+                        )
+                    },
+                )
                 .child(div().flex_1())
                 .child(cancel)
                 .child(

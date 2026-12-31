@@ -97,7 +97,7 @@ pub struct ServerOpts {
     pub second_host_key: Option<PrivateKey>,
     /// End the connection instead of answering a password.
     pub hang_up_on_password: bool,
-    /// Take this long to answer a password.
+    /// Take this long to answer a password, as a slow directory or a fail delay does.
     pub password_answer_after: Option<Duration>,
     /// The right keyboard-interactive answers are only the first factor: `password` must follow.
     pub kbd_then_password: bool,

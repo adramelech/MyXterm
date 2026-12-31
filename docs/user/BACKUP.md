@@ -7,7 +7,7 @@ can be undone. Nothing is sent anywhere. The list is in **Settings › Backups**
 
 | In it | Never in it |
 |---|---|
-| Saved sessions and folders, tunnels, snippets, workspaces and templates, environment labels, changed shortcuts, settings | Passwords, passphrases, private keys, one-time code keys (they are in your system's keychain) |
+| Saved sessions and folders, tunnels, snippets, [runbooks](RUNBOOKS.md), workspaces and templates, environment labels, changed shortcuts, settings | Passwords, passphrases, private keys, one-time code keys (they are in your system's keychain) |
 | | The list of saved credentials, known host keys, certificate pins, and what AI agents may do |
 | | The pictures of your own icons (the folder `icons` beside your settings: copy it yourself) |
 

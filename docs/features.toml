@@ -3269,10 +3269,16 @@ id = "AUTO-106"
 name = "Runbooks: Markdown notes per session/folder with runnable snippet blocks (send via paste guard or Run-on-N, never auto-run)"
 area = "automation"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Warp notebooks (warp.dev/all-features)"
+notes = "2026-12-31: a side of the panel under the session list shows the notes of the session in front and of its folders; a press puts a command into the terminal without Enter (paste guard, PROD rules), or into Run on hosts. Kept in runbooks.toml, part of the backups, not part of sync. Unit and window tests; not tried by hand yet."
+acceptance = '''
+1. A session and a folder can have a note in Markdown; the notes of the session in front and of its folders are shown beside its terminal. [all]
+2. A press on a command line puts it into the terminal without Enter; nothing of a note ever runs by itself. [all]
+3. The note goes with a folder that is renamed or moved. [all]
+'''
 
 [[feature]]
 id = "OTP-001"
@@ -4020,11 +4026,11 @@ id = "MON-002"
 name = "Monitoring board: many hosts on one page, with history"
 area = "monitoring"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Built on the collectors of MON-001. Loads start with the page and stop with it: nothing is polled in the background unasked."
+notes = "Built on the collectors of MON-001. Loads start with the page and stop with it: nothing is polled in the background unasked. 2026-12-31: chosen sessions (up to 100), over open tabs or connections of its own with what needs no question, after a press; PROD hosts one press each; every 10, 30 or 60 s per host, only while the page is seen; 3 h in memory; marks from a percentage. Unit and window tests with made-up hosts; its questions and figures were tried over SSH on Rocky 9, Debian and Alpine, the page itself by nobody yet."
 acceptance = '''
 1. Hosts of a folder stand side by side with processor, memory, disk and network, and the last hours as a line. [all]
 2. A host that stops answering is marked and never holds up the others. [all]
@@ -4035,11 +4041,11 @@ id = "MON-003"
 name = "Processes of a host: list, sort, end or renice one"
 area = "monitoring"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Structured arguments only; PROD asks with the host and the name of the process."
+notes = "Structured arguments only; PROD asks with the host and the name of the process. 2026-12-31: SIGTERM, SIGKILL and renice through one constant script that compares the start time first. Unit and window tests; the script runs against a real /proc in the Linux CI job, and was run on Rocky Linux 9, in a Debian and in an Alpine container (BusyBox) over SSH; the window wasn't tried by hand."
 acceptance = '''
 1. The processes of an SSH host are listed and sorted; ending one asks first and names host, process and number. [all]
 '''
@@ -4049,11 +4055,11 @@ id = "MON-004"
 name = "Graphics cards of a host: load, memory and temperature (NVIDIA)"
 area = "monitoring"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "nvidia-smi over the monitor channel of MON-001; shown only where the host has it."
+notes = "nvidia-smi over the monitor channel of MON-001; shown only where the host has it. 2026-12-31: asked every 10 s, on the board every 60 s, never where nvidia-smi is missing. Tested with recorded output only; no NVIDIA host was at hand."
 acceptance = '''
 1. A host with NVIDIA cards shows each card with load, memory and temperature; other hosts show nothing. [all]
 '''
@@ -4063,11 +4069,11 @@ id = "CONT-002"
 name = "Docker images, volumes, networks and Compose projects"
 area = "containers"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Beside the containers of CONT-001. Everything that deletes asks first and names the host."
+notes = "Beside the containers of CONT-001. Everything that deletes asks first and names the host. 2026-12-31: list, details, remove (never forced), start, stop and restart of a project. The scripts are tested with a made-up engine and, by hand on 2026-12-31, with podman 5.8 on Rocky Linux 9; not tried against a real docker yet."
 acceptance = '''
 1. Images, volumes, networks and Compose projects of an SSH host are listed; a project can be started and stopped. [all]
 '''

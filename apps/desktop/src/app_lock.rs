@@ -797,6 +797,9 @@ impl Workspace {
                 });
             }
         }
+        // Nobody sees figures now: no host is asked for them (MON-001, MON-002). The next picture after it goes on.
+        self.hide_monitor(cx);
+        self.hide_board(cx);
         self.lock_look_admin(cx);
         self.forget_notifications(cx);
         self.sync_windows(cx);

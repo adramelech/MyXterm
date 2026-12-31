@@ -126,6 +126,8 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.open_keys(w, cx)
     }),
     ("run-on", |ws, w, cx| ws.open_run_on(w, cx)),
+    ("board-choice", |ws, w, cx| ws.open_board(Vec::new(), w, cx)),
+    ("board", |ws, w, cx| ws.board_for_picture(w, cx)),
     ("commander", |ws, w, cx| ws.open_commander(w, cx)),
     ("terminal", |ws, w, cx| {
         let out = b"$ ls -l\r\ntotal 2\r\n-rw-r--r-- 1 me me 120 notes.txt\r\n\x1b[32m$\x1b[0m ";
@@ -352,6 +354,7 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("monitor", |ws, _, cx| {
         ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx)
     }),
+    ("runbook", |ws, w, cx| ws.runbook_for_picture(w, cx)),
     ("rdp-certificate-changed", |ws, w, cx| {
         changed_certificate(ws, None, false, w, cx)
     }),

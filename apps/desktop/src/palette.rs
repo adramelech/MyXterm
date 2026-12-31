@@ -188,6 +188,18 @@ fn search_words(id: &str) -> Option<&'static str> {
             ctx = "palette search words",
             "broadcast type in all terminals multi-exec"
         ),
+        "a-processes" => tr!(
+            ctx = "palette search words",
+            "top htop ps kill renice task manager"
+        ),
+        "a-stock" => tr!(
+            ctx = "palette search words",
+            "docker podman compose volume network prune"
+        ),
+        "a-board" => tr!(
+            ctx = "palette search words",
+            "monitor many servers dashboard load cpu memory disk"
+        ),
         "a-run-on" => tr!(
             ctx = "palette search words",
             "broadcast batch script many servers"
@@ -201,6 +213,10 @@ fn search_words(id: &str) -> Option<&'static str> {
             "dark terminal light terminal colour scheme color theme palette background"
         ),
         "a-snippets-panel" => tr!(ctx = "palette search words", "macro saved command"),
+        "a-runbook" => tr!(
+            ctx = "palette search words",
+            "runbooks notes markdown documentation how to playbook"
+        ),
         "a-history-panel" => tr!(
             ctx = "palette search words",
             "macro snippets history cpu memory"
@@ -1266,6 +1282,20 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
         ),
         // Palette only: the Tools menu is full.
         p!(
+            "a-processes",
+            TOOLS,
+            "pulse",
+            tr!("Processes of this host\u{2026}"),
+            HostProcesses
+        ),
+        p!(
+            "a-stock",
+            TOOLS,
+            "dev-container",
+            tr!("Images, volumes, projects\u{2026}"),
+            HostStock
+        ),
+        p!(
             "a-kube",
             TOOLS,
             "dev-container",
@@ -1331,6 +1361,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Snippets"),
             ToggleSnippetsPanel
         ),
+        p!(
+            "a-runbook",
+            TOOLS,
+            "list",
+            tr!("Runbook of this session"),
+            ToggleRunbookPanel
+        ),
         // AUTO-002: opens the tab with the sidebar selection; nothing runs from here.
         c!(
             "a-run-on",
@@ -1338,6 +1375,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             "server",
             tr!("Run command on hosts…"),
             RunOnHosts
+        ),
+        // MON-002: palette only (Tools is at its 12-row cap); the folder menu has it too.
+        p!(
+            "a-board",
+            TOOLS,
+            "pulse",
+            tr!("Board of hosts"),
+            BoardOfHosts
         ),
         c!(
             "a-multi",
