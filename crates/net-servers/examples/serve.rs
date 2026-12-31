@@ -2,7 +2,7 @@
 //! `serve <folder> <address> [tftp-port|-] [http-port|-] [up] [overwrite] [card=<name>] [only=<list>]`. Ends with
 //! Enter or at the end of the input.
 
-use myxterm_net_servers::{Clients, Config, Env, Tftp, clients::Net, start};
+use myxterm_net_servers::{Clients, Common, Env, Files, Tftp, clients::Net, start};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -13,28 +13,27 @@ fn main() {
         .get(1)
         .and_then(|a| a.parse().ok())
         .expect("an address of this computer");
-    let config = Config {
-        folder: args.first().expect("a folder").into(),
-        env: Env::default(),
+    let own = Net {
+        addr: ip,
+        prefix: 24,
+    };
+    let common = Common {
         ip,
         card: value("card=").into(),
+        clients: Clients::parse(value("only="), own, false).expect("a list of addresses"),
+        stop_after: None,
+    };
+    let files = Files {
+        folder: args.first().expect("a folder").into(),
+        env: Env::default(),
         tftp: port(2).map(|port| Tftp {
             port,
             uploads: has("up"),
             overwrite: has("overwrite"),
         }),
         http: port(3),
-        clients: Clients::parse(
-            value("only="),
-            Net {
-                addr: ip,
-                prefix: 24,
-            },
-        )
-        .expect("a list of addresses"),
-        stop_after: None,
     };
-    let run = start(config, |e| println!("{e:?}")).expect("thread");
+    let run = start(common, || files.services(), |e| println!("{e:?}")).expect("thread");
     let _ = std::io::stdin().read_line(&mut String::new());
     run.stop();
     std::thread::sleep(std::time::Duration::from_secs(1));

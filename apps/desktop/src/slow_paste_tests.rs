@@ -51,7 +51,8 @@ impl<'a> Console<'a> {
     }
 
     fn paste(&mut self, text: &str) {
-        self.term.update(self.cx, |t, cx| t.pasted(text, false, cx));
+        self.term
+            .update(self.cx, |t, cx| t.pasted(text, false, false, cx));
         settle(self.cx);
     }
 
@@ -198,6 +199,125 @@ fn the_end_of_the_session_and_a_lock_end_it(cx: &mut TestAppContext) {
     settle(c.cx);
     assert_eq!((c.after(1500), c.state()), (String::new(), None));
     assert_eq!(c.last_note(), "The paste stopped after line 1 of 2.");
+}
+
+/// The whole group's paste is stopped in another pane: one that is for this pane alone isn't that one.
+#[gpui::test]
+fn the_stop_of_the_group_leaves_a_paste_of_its_own(cx: &mut TestAppContext) {
+    let mut c = Console::new(cx, every(100));
+    for alone in [true, false] {
+        c.term.update(c.cx, |t, cx| {
+            if alone {
+                t.pasted("one\ntwo\n", false, true, cx);
+            } else {
+                t.send_paste("one\ntwo\n", false, cx);
+            }
+            t.stop_group_paste(cx);
+        });
+        let want = if alone { "one\rtwo\r" } else { "one\r" };
+        assert_eq!(c.after(2000), want);
+    }
+}
+
+/// Text for this pane alone waits at its prompt until a line break runs it, or it is cancelled or deleted. At any pace, and
+/// not by a line break in a bracketed paste.
+#[gpui::test]
+fn a_line_for_this_pane_waits_until_it_is_run(cx: &mut TestAppContext) {
+    enum Do {
+        Here(&'static str),
+        All(&'static str),
+        Key(u8),
+        Other(u8),
+    }
+    use Do::*;
+    let mut c = Console::new(cx, every(0));
+    let steps = [
+        (Here("a"), true),
+        (All("b"), true),
+        (All("c\nd"), false),
+        (Here("a\nb\n"), false),
+        (Here("a\nb"), true),
+        (Key(b'x'), true),
+        (Key(21), false),
+        (Here("a"), true),
+        (Other(21), false),
+        (Here("a"), true),
+        (Key(b'\n'), false),
+        (Here("a"), true),
+        (Key(3), false),
+        (Here("a"), true),
+        (Other(b'\r'), false),
+    ];
+    let in_a_block = [
+        (Here("a\nb\n"), true),
+        (All("c\nd\n"), true),
+        (Key(b'\r'), false),
+    ];
+    for ms in [0, 10] {
+        c.term.update(c.cx, |t, cx| t.set_options(every(ms), cx));
+        for (mode, steps) in [("l", &steps[..]), ("h", &in_a_block)] {
+            c.says(&format!("\x1b[?2004{mode}"));
+            for (i, (what, waits)) in steps.iter().enumerate() {
+                c.term.update(c.cx, |t, cx| match *what {
+                    Here(text) => t.pasted(text, false, true, cx),
+                    All(text) => t.send_paste(text, false, cx),
+                    Key(k) => t.typed(vec![k], cx),
+                    Other(k) => t.send_input(&[k], cx),
+                });
+                c.after(200);
+                assert_eq!(c.state(), None);
+                let flag = c.term.read_with(c.cx, |t, _| t.alone_line_for_test());
+                assert_eq!(flag, *waits, "{ms} ms, {mode}, step {i}");
+            }
+        }
+    }
+    // Stopped: between two lines nothing waits, in a bracketed paste all of it does.
+    c.term.update(c.cx, |t, cx| t.set_options(every(1000), cx));
+    for (mode, waits) in [("l", false), ("h", true)] {
+        c.says(&format!("\x1b[?2004{mode}"));
+        let text = "one\ntwo\nthree\n";
+        c.term.update(c.cx, |t, cx| t.pasted(text, false, true, cx));
+        while c.state().is_some_and(|(line, ..)| line == 0) {
+            c.after(100);
+        }
+        c.term.update(c.cx, |t, cx| t.typed(vec![0x1b], cx));
+        assert_eq!(c.state(), None);
+        let flag = c.term.read_with(c.cx, |t, _| t.alone_line_for_test());
+        assert_eq!(flag, waits, "stopped, {mode}");
+    }
+}
+
+/// What the others typed goes with their paste that is stopped, and the pane says so. Once.
+#[gpui::test]
+fn what_is_dropped_with_the_groups_paste_is_said(cx: &mut TestAppContext) {
+    let mut c = Console::new(cx, every(100));
+    let dropped = "What came from the other panes during this paste was not sent here.";
+    let start = |c: &mut Console| {
+        c.term.update(c.cx, |t, cx| {
+            t.notes.clear();
+            t.pasted("one\ntwo\n", false, true, cx);
+        });
+    };
+    start(&mut c);
+    c.term.update(c.cx, |t, cx| t.stop_group_paste(cx));
+    assert_eq!(c.last_note(), "", "nothing waited");
+    c.term.update(c.cx, |t, cx| {
+        t.send_input(b"ls\r", cx);
+        t.send_input(b"\x03", cx);
+        t.send_input(b"\x03", cx);
+    });
+    assert_eq!(c.last_note(), dropped);
+    assert_eq!(c.after(2000), "one\rtwo\r");
+    // Stopped here, the group's goes, too.
+    start(&mut c);
+    c.term.update(c.cx, |t, cx| {
+        t.send_paste("three\nfour\n", false, cx);
+        t.typed(vec![0x1b], cx);
+    });
+    let notes = (c.term).read_with(c.cx, |t, _| {
+        t.notes.iter().map(|n| n.text.clone()).collect::<Vec<_>>()
+    });
+    assert_eq!(notes, ["The paste stopped after line 1 of 2.", dropped]);
 }
 
 /// Other panes of the group: their keys come after the paste, in order; their stop stops it here.

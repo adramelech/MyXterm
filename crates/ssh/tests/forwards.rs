@@ -4,7 +4,7 @@ mod support;
 
 use myxterm_ssh::{
     AgentSource, ConnectConfig, DynamicForward, Error, HopConfig, KnownHosts, RemoteForward,
-    connect,
+    Visitors, connect,
 };
 use russh::MethodKind;
 use std::time::Duration;
@@ -153,6 +153,78 @@ async fn remote_forward_carries_server_connections_back_and_stops_on_drop() {
         .await
         .unwrap();
     assert!(!echoes(&mut s, b"after drop").await);
+}
+
+/// A destination that must know its guests: it learns where the server says each one comes from and by which address of
+/// this machine it arrives; one that it refuses never gets here.
+#[tokio::test]
+async fn a_remote_forward_tells_who_comes() {
+    use std::net::SocketAddr;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Default)]
+    struct Near {
+        asked: Mutex<Vec<Option<SocketAddr>>>,
+        joined: Mutex<Vec<(Option<SocketAddr>, SocketAddr)>>,
+    }
+    impl Visitors for Near {
+        fn admit(&self, from: Option<SocketAddr>) -> bool {
+            self.asked.lock().unwrap().push(from);
+            from.is_some_and(|a| a.ip().is_loopback())
+        }
+        fn joined(&self, from: Option<SocketAddr>, through: SocketAddr) {
+            self.joined.lock().unwrap().push((from, through));
+        }
+    }
+
+    let server = TestServer::start(
+        44,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some("pw".into()),
+            remote_forward: true,
+            claims: vec!["203.0.113.7".into(), "somewhere".into(), "::1".into()],
+            ..Default::default()
+        },
+    );
+    let (conn, _d) = signed_in(&server).await;
+    let here = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let near = Arc::new(Near::default());
+    let to = here.local_addr().unwrap().port();
+    let fwd = conn
+        .forward_remote_for(RemoteForward::new(0, "127.0.0.1", to), near.clone())
+        .await
+        .unwrap();
+    for _ in 0..2 {
+        let mut s = tokio::net::TcpStream::connect(("127.0.0.1", fwd.port()))
+            .await
+            .unwrap();
+        assert!(!echoes(&mut s, b"from far away").await);
+    }
+    assert!(near.joined.lock().unwrap().is_empty());
+    let mut s = tokio::net::TcpStream::connect(("127.0.0.1", fwd.port()))
+        .await
+        .unwrap();
+    let from = s.local_addr().unwrap().port();
+    s.write_all(b"hello").await.unwrap();
+    let (mut guest, peer) = tokio::time::timeout(Duration::from_secs(5), here.accept())
+        .await
+        .unwrap()
+        .unwrap();
+    let mut buf = [0u8; 5];
+    guest.read_exact(&mut buf).await.unwrap();
+    assert_eq!(&buf, b"hello");
+    let origin = |ip: &str, p| Some(SocketAddr::new(ip.parse().unwrap(), p));
+    // Told before the first byte, so it is there by now.
+    assert_eq!(*near.joined.lock().unwrap(), [(origin("::1", from), peer)]);
+    let asked = near.asked.lock().unwrap();
+    assert_eq!(asked.len(), 3);
+    assert_eq!(
+        asked[0].unwrap().ip().to_string(),
+        "203.0.113.7",
+        "as the server said"
+    );
+    assert_eq!(asked[1], None);
 }
 
 /// A server that won't listen (AllowTcpForwarding no, port in use) is a typed error naming the bind, never a hang.

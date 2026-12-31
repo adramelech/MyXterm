@@ -299,6 +299,7 @@ pub(crate) struct StageError {
 }
 
 /// Why a remote checksum wasn't available.
+#[derive(Debug)]
 pub(crate) enum NoHash {
     /// The server can't compute one at all (SFTP-only account, tools missing, no HASH command): remembered for the
     /// session.
@@ -354,6 +355,12 @@ pub(crate) trait RemoteFs {
         self.open_read(path).await
     }
 
+    /// Whether an existing file is replaced in one step here, asked without touching one. `true` also where only the
+    /// attempt tells.
+    async fn replaces_at_once(&self) -> bool {
+        true
+    }
+
     /// Creates `path` for writing, exclusively where [`Caps::exclusive_create`] (an existing file is never opened).
     async fn create_temp(&self, path: &str) -> Result<Self::Handle, FsError>;
     /// Opens the **final** name for writing, replacing what is there: only for an in-place write the user chose
@@ -365,6 +372,28 @@ pub(crate) trait RemoteFs {
         size: u64,
         mode: Option<u32>,
     ) -> Result<Self::Handle, FsError>;
+    /// Opens the file that is there for writing, changing nothing yet: never creates one. With its attributes now.
+    async fn open_existing(&self, path: &str) -> Result<(Self::Handle, Meta), FsError> {
+        let _ = path;
+        Err(FsError::new(
+            ErrorKind::Unsupported,
+            "this server can't write into a file that is there",
+        ))
+    }
+    /// The file of `handle` ends after `len` bytes.
+    async fn cut(&self, handle: &mut Self::Handle, len: u64) -> Result<(), FsError> {
+        let _ = (handle, len);
+        Err(FsError::new(
+            ErrorKind::Unsupported,
+            "this server can't shorten a file",
+        ))
+    }
+    /// Gives the file `to` what `from` has and SFTP doesn't carry, as far as this account may. What it hasn't after that;
+    /// `None`: nobody can tell.
+    async fn keep(&self, from: &str, to: &str) -> Option<Vec<crate::root::Lost>> {
+        let _ = (from, to);
+        None
+    }
     /// After the last byte was written and flushed: the size the server reports for what this handle wrote.
     async fn finish(&self, handle: &mut Self::Handle) -> Result<u64, FsError>;
     /// Applies times, mode and owner (owner may fail silently: it needs privileges), makes the data durable and

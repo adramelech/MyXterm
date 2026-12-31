@@ -65,6 +65,8 @@ thread_local! {
     /// Tests: cold tabs connect into panes that start no process and no connection (no reader threads), so the
     /// real `connect_cold` path runs under the deterministic test scheduler.
     pub(super) static PARKED_PANES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// For each parked pane: whether a person's press started it.
+    pub(super) static PRESSED_SEEN: std::cell::RefCell<Vec<bool>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// Tells the gate of `handover` that a request was dealt with.
@@ -89,6 +91,9 @@ impl ColdTab {
 
     /// Where the keyboard goes when the tab is shown: Connect (one Enter) unless PROD, which needs Tab then Enter.
     pub fn default_focus(&self) -> FocusHandle {
+        if self.ask.folder.is_some() {
+            return self.body_focus.clone();
+        }
         if let Some(q) = &self.ask.who {
             return q.focus.clone();
         }
@@ -108,6 +113,12 @@ impl ColdTab {
         {
             q.restart(cx.background_executor().now());
         }
+        if let Some(q) = &self.ask.folder
+            && !focus.is_focused(window)
+            && !q.has_focus(window)
+        {
+            q.restart(cx.background_executor().now());
+        }
         window.focus(&focus, cx);
     }
 
@@ -124,12 +135,25 @@ pub(super) struct Closed {
     pub saved: SavedTab,
     /// The whole destination of an unsaved one that a saved address can't hold (jump host, key file). Memory only.
     pub quick: Option<who_view::Quick>,
+    /// The group it was in; it goes back there while there is one.
+    pub group: Option<myxterm_tab_groups::GroupId>,
 }
 
 impl From<SavedTab> for Closed {
     fn from(saved: SavedTab) -> Closed {
-        Closed { saved, quick: None }
+        Closed {
+            saved,
+            quick: None,
+            group: None,
+        }
     }
+}
+
+/// Leaves only the pinned tabs, which are in no group.
+fn keep_pinned(w: &mut SavedWorkspace) {
+    w.retain_tabs(|t| t.pinned);
+    w.groups.clear();
+    w.active = 0;
 }
 
 /// Whether a saved address would lose the way to `t`: without its jump host or key file the tab would come back
@@ -185,6 +209,10 @@ pub(super) struct WsState {
     again: std::collections::HashMap<u64, Vec<gpui::EntityId>>,
     /// Waiting tabs that Open all put there, with the sessions it was for: other panes of theirs stay as they are.
     pub(super) ended: std::collections::HashMap<u64, Vec<String>>,
+    /// Waiting tabs that a person's own press put into the queue (Open all, Connect all), until each starts.
+    pub(super) pressed: cold::Presses,
+    /// What opens now was named on the command line, maybe by a script: that is no press.
+    pub(super) by_command: bool,
     pub(super) queue_task: Option<gpui::Task<()>>,
     /// The restore bar is up (after a restore or a bulk open); dismissed by the user or when nothing is cold.
     pub(super) bar: bool,
@@ -215,6 +243,8 @@ impl WsState {
             queue: cold::ConnectQueue::default(),
             again: Default::default(),
             ended: Default::default(),
+            pressed: Default::default(),
+            by_command: false,
             queue_task: None,
             bar: false,
             sheet: None,
@@ -323,6 +353,11 @@ fn files_only_line(n: usize) -> String {
     )
 }
 
+/// Whether two saved tabs would open the same; a pin or a group makes no difference.
+fn same_tab(a: &SavedTab, b: &SavedTab) -> bool {
+    (&a.panes, &a.title, a.layout) == (&b.panes, &b.title, b.layout)
+}
+
 impl Workspace {
     // ---------------------------------------------------------------- files
 
@@ -423,7 +458,7 @@ impl Workspace {
     /// [`Self::snapshot`].
     pub(super) fn saved_tab_of(&self, tab: &Tab, transient: bool, cx: &App) -> Option<SavedTab> {
         let title = self.tab_names.get(&tab.key()).cloned();
-        let saved = match tab {
+        let mut saved = match tab {
             Tab::Terminal(t) => {
                 let mut focused = 0;
                 let mut panes = Vec::new();
@@ -448,6 +483,7 @@ impl Workspace {
                     layout: layout_to_saved(t.layout),
                     focused: if transient { focused } else { 0 },
                     panes,
+                    ..SavedTab::default()
                 }
             }
             Tab::Cold(t) => {
@@ -509,14 +545,18 @@ impl Workspace {
             // Tool tabs (Settings, Tunnels, …) are window-wide, not part of a workspace.
             _ => return None,
         };
+        saved.pinned = self.groups.is_pinned(tab.key());
+        // Of the workspace it was opened from; `snapshot` numbers both anew.
+        (saved.group, saved.window) = (None, None);
         (!saved.panes.is_empty()).then_some(saved)
     }
 
-    /// The window's tabs as a workspace. `transient`: also local folders and the active tab (a saved workspace and the
-    /// last session); a template takes neither.
+    /// The open tabs as a workspace. `transient`: also local folders, the active tab and the windows (a saved workspace
+    /// and the last session); a template takes none of them.
     pub(super) fn snapshot(&self, transient: bool, cx: &App) -> SavedWorkspace {
         let mut tabs = Vec::new();
         let mut active = 0;
+        let mut groups: Vec<myxterm_tab_groups::GroupId> = Vec::new();
         for (i, tab) in self.tabs.iter().enumerate() {
             if transient && matches!(tab, Tab::Cold(t) if t.handed) {
                 continue;
@@ -525,17 +565,40 @@ impl Workspace {
             if self.drop_shell_only(i, cx) {
                 continue;
             }
-            let Some(saved) = self.saved_tab_of(tab, transient, cx) else {
+            let Some(mut saved) = self.saved_tab_of(tab, transient, cx) else {
                 continue;
             };
+            if let Some(g) = self.groups.group_of(tab.key()).map(|g| g.id) {
+                let at = groups.iter().position(|x| *x == g).unwrap_or_else(|| {
+                    groups.push(g);
+                    groups.len() - 1
+                });
+                saved.group = Some(at);
+            }
             if i == self.active_of(MAIN_STRIP) && transient {
                 active = tabs.len();
             }
-            tabs.push(saved);
+            tabs.push((i, saved));
         }
+        let windows = if transient {
+            self.windows_of(&mut tabs)
+        } else {
+            Vec::new()
+        };
+        let tabs = tabs.into_iter().map(|(_, t)| t).collect();
+        let groups = (groups.into_iter())
+            .filter_map(|id| self.groups.group(id))
+            .map(|g| wsf::SavedGroup {
+                name: g.name.clone(),
+                colour: g.colour.id().into(),
+                folded: g.folded,
+            })
+            .collect();
         SavedWorkspace {
             active,
             tabs,
+            groups,
+            windows,
             ..SavedWorkspace::default()
         }
     }
@@ -554,7 +617,8 @@ impl Workspace {
             Some(saved) => Some(saved.into()),
             None => self.closed_whole(tab, cx),
         };
-        if let Some(closed) = closed {
+        if let Some(mut closed) = closed {
+            closed.group = self.groups.group_of(tab.key()).map(|g| g.id);
             crate::tab_menu::remember_closed(&mut self.wsp.closed, closed);
         }
     }
@@ -583,6 +647,7 @@ impl Workspace {
                 target,
                 save: false,
             }),
+            group: None,
         })
     }
 
@@ -625,14 +690,28 @@ impl Workspace {
     /// Reopen closed tab: the newest one comes back as a waiting tab at the end of the strip. Local shells start when
     /// it is shown (as a restored workspace's do); anything remote waits for its own Connect, PROD rules included.
     pub(super) fn reopen_closed_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(Closed { saved, quick }) = self.wsp.closed.pop() else {
+        let Some(Closed {
+            saved,
+            quick,
+            group,
+        }) = self.wsp.closed.pop()
+        else {
             self.info = Some(format!("{}.", crate::tab_menu::nothing_closed()));
             cx.notify();
             return;
         };
         let title = saved.title.clone();
+        let pinned = saved.pinned;
         let mut cold = self.new_cold(saved, cx);
         cold.ask.quick = quick;
+        match group {
+            _ if pinned => self.groups.set_pinned(cold.uid, true),
+            // Not into one that moved to another window.
+            Some(id) if (self.groups.among(&self.strip_keys(MAIN_STRIP))).contains(&id) => {
+                self.groups.join(cold.uid, id);
+            }
+            _ => {}
+        }
         if let Some(title) = title {
             self.tab_names.insert(cold.uid, title);
         }
@@ -669,17 +748,14 @@ impl Workspace {
             },
             PaneKind::Session => {
                 let e = p.session.as_deref().and_then(|id| self.saved_entry(id));
+                let command = e.and_then(|e| self.signs_shown(e).remote_command);
                 PaneFacts {
                     missing: e.is_none(),
                     prod: self.pane_prod(p),
-                    startup_command: e.is_some_and(|e| {
-                        e.ssh
-                            .remote_command
-                            .as_deref()
-                            .is_some_and(|c| !c.trim().is_empty())
-                    }),
+                    startup_command: command.is_some_and(|c| !c.trim().is_empty()),
                     asks: e.is_some_and(|e| e.kind == Kind::Ssh && e.ssh.ask_sign_in),
                     team: e.is_some_and(|e| connect::team_settled(e).is_err()),
+                    folder_login: e.is_some_and(|e| self.folder_offer(&e.id).is_some()),
                     unsaved: false,
                     system_client: e.is_some_and(|e| self.desktop_leaves_app(e)),
                     // Of the whole tab ([`Self::cold_exclusion`]).
@@ -862,12 +938,15 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Vec<u64> {
-        // Saved tabs open in the main window (issue #342: cold tabs don't move to other windows yet).
-        let first = self.strip_range(MAIN_STRIP).end;
         let mut keys = Vec::new();
+        // Every new tab's key, also of those that aren't cold, and the groups by their place in the file.
+        let mut all = Vec::new();
+        let mut groups = std::collections::HashMap::new();
+        let mut made = window_restore::Windows::default();
+        let mut by_place = vec![None; w.tabs.len()];
         let counts: Vec<usize> = w.tabs.iter().map(|t| t.panes.len()).collect();
         let (order, shown) = cold::restore_order(&counts, w.active);
-        for t in order.iter().map(|&i| &w.tabs[i]) {
+        for (at, t) in order.iter().map(|&i| (i, &w.tabs[i])) {
             // A saved web session comes back as its own web tab, cold: it loads only on its Load page (W13).
             if let [p] = t.panes.as_slice()
                 && p.kind == PaneKind::Session
@@ -879,6 +958,8 @@ impl Workspace {
                     .cloned()
             {
                 let v = self.web_tab_at_end(&e, window, cx);
+                all.push(v.entity_id().as_u64());
+                self.mark_restored(v.entity_id().as_u64(), t, w, &mut groups);
                 if let Some(title) = &t.title {
                     self.tab_names.insert(v.entity_id().as_u64(), title.clone());
                 }
@@ -895,6 +976,8 @@ impl Workspace {
                     .cloned()
                 && let Ok(v) = self.files_tab_at_end(&e, cx)
             {
+                all.push(v.entity_id().as_u64());
+                self.mark_restored(v.entity_id().as_u64(), t, w, &mut groups);
                 if let Some(title) = &t.title {
                     self.tab_names.insert(v.entity_id().as_u64(), title.clone());
                 }
@@ -905,19 +988,29 @@ impl Workspace {
                 self.tab_names.insert(cold.uid, title.clone());
             }
             keys.push(cold.uid);
-            self.push_tab(MAIN_STRIP, Tab::Cold(cold));
+            all.push(cold.uid);
+            self.mark_restored(cold.uid, t, w, &mut groups);
+            by_place[at] = Some(cold.uid);
+            let s = self.strip_back(t, w, &mut made);
+            self.push_tab(s, Tab::Cold(cold));
         }
-        if self.strip_range(MAIN_STRIP).end == first {
+        // In order again: a tab may have got its pin or group only after it was opened.
+        self.settle(MAIN_STRIP);
+        self.open_windows_back(w, made, &by_place, window, cx);
+        if all.is_empty() {
             return keys;
         }
         if !keys.is_empty() {
             self.wsp.bar = true;
         }
-        if activate {
-            self.activate(first + shown, window, cx);
+        if activate
+            && let Some(i) = all.get(shown).and_then(|k| self.tab_index(*k))
+            && self.strip_of(i) == MAIN_STRIP
+        {
+            self.activate(i, window, cx);
         }
         if queue {
-            self.enqueue_eligible(&keys, window, cx);
+            self.enqueue_eligible(&keys, false, window, cx);
         }
         cx.notify();
         keys
@@ -939,7 +1032,14 @@ impl Workspace {
         s
     }
 
-    fn enqueue_eligible(&mut self, keys: &[u64], window: &mut Window, cx: &mut Context<Self>) {
+    /// `pressed`: by a person's own press on these tabs or their sessions, not by a restore.
+    fn enqueue_eligible(
+        &mut self,
+        keys: &[u64],
+        pressed: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let eligible: Vec<u64> = keys
             .iter()
             .copied()
@@ -951,8 +1051,35 @@ impl Workspace {
         if eligible.is_empty() {
             return;
         }
-        self.wsp.queue.push(eligible);
+        self.wsp.queue.push(eligible.iter().copied());
+        if pressed {
+            self.note_pressed(&eligible);
+        }
         self.queue_run(window, cx);
+    }
+
+    /// A person's own press put these tabs into the queue: a password manager may be asked for them without another one.
+    fn note_pressed(&mut self, keys: &[u64]) {
+        if !self.wsp.by_command {
+            let now = std::time::Instant::now();
+            self.wsp.pressed.note(keys.iter().copied(), now);
+        }
+    }
+
+    /// Resume after a pause: a press, for the tabs that still wait.
+    pub(super) fn queue_resume(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.wsp.queue.resume();
+        let waiting: Vec<u64> = self.wsp.queue.waiting_keys().collect();
+        self.note_pressed(&waiting);
+        self.queue_run(window, cx);
+        cx.notify();
+    }
+
+    /// "Cancel the rest": the waiting tabs stay as they are.
+    pub(super) fn queue_cancel(&mut self, cx: &mut Context<Self>) {
+        self.wsp.queue.cancel();
+        self.wsp.pressed.clear();
+        cx.notify();
     }
 
     /// "Connect all eligible tabs" (restore bar, palette): the visible window's cold tabs that may connect in bulk.
@@ -964,7 +1091,8 @@ impl Workspace {
             return;
         }
         self.wsp.queue.resume();
-        self.wsp.queue.push(s.eligible);
+        self.wsp.queue.push(s.eligible.iter().copied());
+        self.note_pressed(&s.eligible);
         self.queue_run(window, cx);
         cx.notify();
     }
@@ -1053,6 +1181,7 @@ impl Workspace {
             |k| holds.get(&k).map(|h| h.1.clone()).unwrap_or_default(),
         );
         let queue = &self.wsp.queue;
+        self.wsp.pressed.after(queue, &start);
         self.wsp.again.retain(|k, _| queue.holds(*k));
         // Not those that start now: `reconnect_queued` takes them.
         (self.wsp.ended).retain(|k, _| queue.position(*k).is_some() || queue.holds(*k));
@@ -1071,9 +1200,26 @@ impl Workspace {
     fn start_queued(&mut self, keys: Vec<u64>, window: &mut Window, cx: &mut Context<Self>) {
         for k in keys {
             match self.tab_index(k) {
+                // Issue #342: its panes start in the window that shows them.
+                Some(i)
+                    if matches!(self.tabs.get(i), Some(Tab::Cold(_)))
+                        && self.strip_of(i) != MAIN_STRIP =>
+                {
+                    let win = self.strips[self.strip_of(i)].win;
+                    self.in_strip(win, cx, move |ws, window, cx| {
+                        let started = (ws.tab_index(k))
+                            .is_some_and(|i| ws.connect_cold(i, Why::Queue, window, cx));
+                        if !started {
+                            ws.wsp.queue.release(k);
+                            ws.queue_event(window, cx);
+                        }
+                    });
+                }
                 Some(i) if matches!(self.tabs.get(i), Some(Tab::Cold(_))) => {
                     if !self.connect_cold(i, Why::Queue, window, cx) {
                         self.wsp.queue.release(k);
+                        // It asks something first: whoever answers presses for it.
+                        self.wsp.pressed.take(k, std::time::Instant::now());
                     }
                 }
                 Some(i) if matches!(self.tabs.get(i), Some(Tab::Terminal(_))) => {
@@ -1256,6 +1402,30 @@ impl Workspace {
             return false;
         }
         let uid = t.uid;
+        // Issue #342: the session became one that only the main window shows (a desktop, files). It goes there first.
+        if self.strip_of(i) != MAIN_STRIP && !self.stays_beside(i) {
+            let tab = self.take_tab(i);
+            let at = self.push_tab(MAIN_STRIP, tab);
+            if why == Why::Asked {
+                self.set_active(MAIN_STRIP, at);
+            }
+            self.in_main(cx, move |ws, window, cx| {
+                let started =
+                    (ws.tab_index(uid)).is_some_and(|i| ws.connect_cold(i, why, window, cx));
+                if !started && why == Why::Queue {
+                    ws.wsp.queue.release(uid);
+                    ws.queue_event(window, cx);
+                }
+                if why == Why::Asked {
+                    window.activate_window();
+                }
+            });
+            cx.notify();
+            return true;
+        }
+        let Some(Tab::Cold(t)) = self.tabs.get(i) else {
+            return false;
+        };
         if why == Why::Asked {
             let ids: Vec<String> = (t.saved.panes.iter())
                 .filter_map(|p| p.session.clone())
@@ -1273,11 +1443,22 @@ impl Workspace {
         };
         let had_focus = t.connect_focus.is_focused(window)
             || t.body_focus.is_focused(window)
+            || t.ask.folder.as_ref().is_some_and(|q| q.has_focus(window))
             || t.ready_focus.is_focused(window)
             || t.ask
                 .who
                 .as_ref()
                 .is_some_and(|q| q.focus.is_focused(window));
+        // SESS-002: what a folder gives is used once the person has said so, on the card and before anything starts.
+        if why == Why::Asked {
+            let focus = cold::keyboard_follows(trigger, self.is_shown(i), had_focus);
+            if self.ask_folder(i, focus, None, window, cx) {
+                return false;
+            }
+        }
+        let Some(Tab::Cold(t)) = self.tabs.get(i) else {
+            return false;
+        };
         // Opened with shared input: Ready only from that act, its queue run or the card's own button (§3a step 7).
         let (ready_flag, ready_asked) = (t.ready_on_connect, t.ready_asked);
         let own_run = match why {
@@ -1308,6 +1489,8 @@ impl Workspace {
             let s = self.strip_of(i);
             let pos = self.active_pos(s);
             self.remove_tab(i);
+            // Its pin or group goes on with the tab that takes its place.
+            self.groups.rekey(uid, myxterm_tab_groups::IN_BETWEEN);
             self.forget_tab(uid);
             if pos > i - self.strip_start(s) || pos >= self.strip_range(s).len() {
                 self.set_active_pos(s, pos.saturating_sub(1));
@@ -1316,8 +1499,12 @@ impl Workspace {
             if self.tabs.len() == before {
                 // The new tab was pushed at the end of the strip (and activated): put it where the cold tab was.
                 let last = self.strip_range(s).end - 1;
+                let key = self.tabs[last].key();
+                self.groups.rekey(myxterm_tab_groups::IN_BETWEEN, key);
                 self.move_in_strip(last, i);
+                self.settle(s);
             } else {
+                self.groups.forget(myxterm_tab_groups::IN_BETWEEN);
                 let a = self.active_of(s);
                 self.activate(a, window, cx);
             }
@@ -1393,6 +1580,8 @@ impl Workspace {
         if let Some(Tab::Cold(t)) = self.tabs.get(i)
             && !t.logins_read
         {
+            // The built-in Unix shell is read off the UI thread, too (TOOL-105).
+            let shell = entries.iter().any(crate::shells::unix_shell_unread);
             let mut unread: Vec<(Entry, Vec<String>)> = Vec::new();
             for e in entries {
                 let ids = crate::vault_io::uncached_for(&e, &self.jump_sessions(e.jump.as_deref()));
@@ -1400,13 +1589,26 @@ impl Workspace {
                     unread.push((e, ids));
                 }
             }
-            if let Some((first, _)) = unread.first().cloned() {
-                let mut ids: Vec<String> = unread.into_iter().flat_map(|(_, ids)| ids).collect();
-                ids.sort();
-                ids.dedup();
-                self.read_credentials_then(first, ids, window, cx, move |ws, _, window, cx| {
-                    ws.cold_logins_read(uid, why, ready_asked, window, cx);
-                });
+            let first = unread.first().map(|(e, _)| e.clone());
+            let mut ids: Vec<String> = unread.into_iter().flat_map(|(_, ids)| ids).collect();
+            ids.sort();
+            ids.dedup();
+            let ids_empty = ids.is_empty();
+            let read = move |ws: &mut Self, window: &mut Window, cx: &mut Context<Self>| match first
+            {
+                Some(first) => {
+                    ws.read_credentials_then(first, ids, window, cx, move |ws, _, window, cx| {
+                        ws.cold_logins_read(uid, why, ready_asked, window, cx);
+                    });
+                }
+                None => ws.cold_logins_read(uid, why, ready_asked, window, cx),
+            };
+            if shell {
+                self.read_unix_shell_then(window, cx, read);
+                return true;
+            }
+            if !ids_empty {
+                read(self, window, cx);
                 return true;
             }
         }
@@ -1437,13 +1639,20 @@ impl Workspace {
         };
         if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
             t.ask.names.clear();
+            t.ask.not_now.clear();
         }
+        // What a password manager may be asked on without another press.
+        let noted = self.wsp.pressed.take(uid, std::time::Instant::now());
+        let pressed = noted || (why == Why::Asked && !self.wsp.by_command);
         // SFTP-110: its files, without a terminal.
         let files = matches!(self.tabs.get(i), Some(Tab::Cold(t)) if self.opens_files(t));
         if files && matches!(plans.as_slice(), [Some(Ok(_))]) {
             let focus = cold::keyboard_follows(trigger, self.is_shown(i), had_focus);
             for plan in plans.into_iter().flatten().flatten() {
-                if let Err(why) = self.files_into_cold(i, plan, focus, window, cx) {
+                self.pressed = pressed;
+                let opened = self.files_into_cold(i, plan, focus, window, cx);
+                self.pressed = false;
+                if let Err(why) = opened {
                     if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
                         t.errors = vec![Some(why)];
                     }
@@ -1468,6 +1677,7 @@ impl Workspace {
             };
             #[cfg(test)]
             if PARKED_PANES.with(std::cell::Cell::get) {
+                PRESSED_SEEN.with(|p| p.borrow_mut().push(pressed));
                 let session = match &plan {
                     Plan::Entry(e) => Some(e.id.clone()),
                     Plan::Named(_, id) => Some(id.clone()),
@@ -1482,6 +1692,7 @@ impl Workspace {
                 continue;
             }
             tab_history::next(saved.history.as_deref(), cx);
+            self.pressed = pressed;
             let made = match plan {
                 Plan::Entry(e) => {
                     opened.push(e.id.clone());
@@ -1507,6 +1718,7 @@ impl Workspace {
                         .map_err(|e| e.to_string())
                 }
             };
+            self.pressed = false;
             tab_history::next(None, cx);
             match made {
                 Ok(p) => slots.push(Ok(p)),
@@ -1693,6 +1905,7 @@ impl Workspace {
             }
             _ => return false,
         };
+        self.groups.rekey(uid, key);
         self.forget_tab(uid);
         self.tabs[i] = tab;
         // The tab keeps its place in the most-recently-used order under its new key.
@@ -1792,11 +2005,31 @@ impl Workspace {
             return;
         }
         let (n, ask) = cold::open_many_plan(total, sidebar_tree::OPEN_ALL_MAX);
+        let all = ids.clone();
         let ids: Vec<String> = ids.into_iter().take(n).collect();
-        if !ask {
+        // One question for all of them, before anything connects (SESS-002).
+        let offers = match self.open_many_cold {
+            true => Vec::new(),
+            false => self.offers_to_list(&ids),
+        };
+        if !ask && offers.is_empty() {
             self.open_many(&ids, window, cx);
             return;
         }
+        // The logins' records say who signs in and which hosts they are for: the question is asked anew with them, unless it
+        // was answered or another one took its place.
+        let (again, place) = ((ids.clone(), offers.clone()), from.clone());
+        self.read_offered(offers.iter(), window, cx, move |ws, window, cx| {
+            let same = matches!(
+                ws.tree.confirm.as_ref().map(|c| &c.action),
+                Some(sidebar_tree::ConfirmAction::OpenWithLogin(ids, offers))
+                    if (ids, offers) == (&again.0, &again.1)
+            );
+            // With nothing left to ask, asking anew would open them: the question stays, and the vault refuses.
+            if same && !ws.offers_to_list(&again.0).is_empty() {
+                ws.request_open_many(all, place, window, cx);
+            }
+        });
         let prod = ids
             .iter()
             .filter(|id| self.session_is_prod(Some(id)))
@@ -1822,6 +2055,7 @@ impl Workspace {
             .count();
         // Built inside the sheet's closure: the PROD line is safety text (a draft shows with its original).
         let cold_mode = self.open_many_cold;
+        let logins = folder_login::Logins::default();
         let lines = || {
             let mut lines = cold::open_many_lines(n, prod, cold_mode, (total > n).then_some(total));
             if desktops > 0 {
@@ -1850,26 +2084,42 @@ impl Workspace {
                 lines.push(files_only_line(ssh_files));
             }
             lines.push(from.clone());
+            if !offers.is_empty() {
+                lines.push(
+                    tr!(safety, "These sessions can sign in with what their folder has. Allow it for the hosts in this list? Without it their tabs wait until you press Connect.").to_owned(),
+                );
+                lines.extend(
+                    (self.store.iter()).flat_map(|s| folder_login::list_lines(s, &offers, &logins)),
+                );
+            }
             lines
         };
-        self.ask_modal(
-            || sidebar_tree::Confirm {
-                title: trn!(
-                    safety,
-                    n = n,
-                    one = "Open {n} session?",
-                    other = "Open {n} sessions?"
-                ),
-                lines: lines(),
-                prod,
-                button: tr!(button, "Open {n}", n = n),
-                alt: None,
-                action: sidebar_tree::ConfirmAction::OpenAll(ids.clone()),
-                at: sidebar_tree::Stop::Cancel,
+        let use_it = !offers.is_empty();
+        // As `ask_modal`: the text needs the sessions, which are free again after it.
+        let m = myxterm_l10n::modal(|| sidebar_tree::Confirm {
+            title: trn!(
+                safety,
+                n = n,
+                one = "Open {n} session?",
+                other = "Open {n} sessions?"
+            ),
+            lines: lines(),
+            prod,
+            button: if use_it {
+                tr!(button, "Use it and open {n}", n = n)
+            } else {
+                tr!(button, "Open {n}", n = n)
             },
-            window,
-            cx,
-        );
+            alt: use_it.then(|| tr!(button, "Open without it").to_owned()),
+            action: if use_it {
+                sidebar_tree::ConfirmAction::OpenWithLogin(ids.clone(), offers.clone())
+            } else {
+                sidebar_tree::ConfirmAction::OpenAll(ids.clone())
+            },
+            at: sidebar_tree::Stop::Cancel,
+        });
+        let original = m.original.map(|o| (Some(o.title), o.lines));
+        self.ask_with_original(m.text, original, window, cx);
     }
 
     /// Opens sessions as tabs at once (layout first): one settings write, one activation. Already open ones are
@@ -1959,7 +2209,7 @@ impl Workspace {
         }
         let connect = !self.open_many_cold;
         if tabs.is_empty() && connect && !split.cold.is_empty() {
-            self.enqueue_eligible(&split.cold, window, cx);
+            self.enqueue_eligible(&split.cold, true, window, cx);
         }
         if tabs.is_empty() {
             let notes = cold::with_startup(cold::open_many_notes(already, retried, 0), startup);
@@ -1984,7 +2234,7 @@ impl Workspace {
         let keys = self.add_cold_tabs(&w, true, false, window, cx);
         if connect {
             let all: Vec<u64> = keys.iter().chain(&split.cold).copied().collect();
-            self.enqueue_eligible(&all, window, cx);
+            self.enqueue_eligible(&all, true, window, cx);
         }
         let prod = keys
             .iter()
@@ -2176,7 +2426,7 @@ impl Workspace {
             if let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get_mut(i)) {
                 t.ready_queued = shared;
             }
-            self.enqueue_eligible(&[key], window, cx);
+            self.enqueue_eligible(&[key], true, window, cx);
         }
         cx.notify();
     }
@@ -2340,7 +2590,9 @@ impl Workspace {
             }
         }
         if !ids.is_empty() {
+            self.wsp.by_command = true;
             self.open_many(&ids, window, cx);
+            self.wsp.by_command = false;
         }
         if !said.is_empty() {
             self.banner = Some(said.join(" "));
@@ -2384,12 +2636,31 @@ impl Workspace {
     fn tab_is_there(&self, t: &SavedTab, cx: &App) -> bool {
         self.tabs
             .iter()
-            .any(|open| matches!(open, Tab::Cold(c) if c.saved == *t))
+            .any(|open| matches!(open, Tab::Cold(c) if same_tab(&c.saved, t)))
             || t.panes.iter().all(|p| {
                 p.session
                     .as_deref()
                     .is_some_and(|id| self.already_open(id, cx) != cold::AlreadyOpen::No)
             })
+    }
+
+    /// What this start is for: the command line's sessions, or the workspace of the start, the last tabs or the pinned
+    /// ones.
+    pub(super) fn begin(
+        &mut self,
+        after_restart: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(r) = crate::cli::asked() {
+            self.open_asked(r, window, cx);
+        } else if !self.demo && !self.after_settings_restart(after_restart, window, cx) {
+            if self.open_start_workspace(window, cx) || !self.restore_last {
+                self.restore_pinned(window, cx);
+            } else {
+                self.restore_last_session(window, cx);
+            }
+        }
     }
 
     /// Takes what other starts of MyXterm hand over, if this one listens. Called once, when the window is ready.
@@ -2406,17 +2677,9 @@ impl Workspace {
                 let up = ws.update(cx, |ws, cx| {
                     ws.in_main(cx, move |ws, window, cx| {
                         let _done = done;
-                        // One bad request costs itself, never the window and its sessions.
-                        let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                            if !r.open.is_empty() {
-                                ws.open_handed(&r.open, window, cx)
-                            }
-                            if r.drop_terminal {
-                                ws.drop_toggle(cx)
-                            }
-                        }));
-                        if ok.is_err() {
-                            eprintln!("myxterm: a request from the command line failed"); // l10n: not-ui stderr log
+                        match ws.way_in(app_lock::WayIn::HandedOver, cx) {
+                            app_lock::Pass::Go => ws.do_handed(&r, window, cx),
+                            _ => ws.lock_later(move |ws, window, cx| ws.do_handed(&r, window, cx)),
                         }
                     });
                 });
@@ -2426,6 +2689,29 @@ impl Workspace {
             }
         });
         self.wsp.handed = Some((inbox.listening, task));
+    }
+
+    fn do_handed(
+        &mut self,
+        r: &myxterm_open_running::Request,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // One bad request costs itself, never the window and its sessions.
+        let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            if !r.open.is_empty() {
+                self.open_handed(&r.open, window, cx)
+            }
+            if r.drop_terminal {
+                self.drop_toggle(cx)
+            }
+            if !r.links.is_empty() {
+                self.links_in(r.links.clone(), cx)
+            }
+        }));
+        if ok.is_err() {
+            eprintln!("myxterm: a request from the command line failed"); // l10n: not-ui stderr log
+        }
     }
 
     /// Another start of MyXterm named these (discussion #464, `handover`). They become tabs that wait for Connect,
@@ -2448,6 +2734,7 @@ impl Workspace {
         let room = MAX.saturating_sub(waiting);
         let (mut said, mut names) = (Vec::new(), Vec::new());
         let mut tabs: Vec<SavedTab> = Vec::new();
+        let mut groups = Vec::new();
         let (mut there, mut left_out) = (0, 0);
         for item in items {
             let asked = match item {
@@ -2459,7 +2746,14 @@ impl Workspace {
                     };
                     (crate::cli::path_of(e), vec![tab])
                 }),
-                Item::Workspace(name) => self.asked_workspace(name).map(|w| (w.name, w.tabs)),
+                // Its groups keep their place behind those of the workspaces before it.
+                Item::Workspace(name) => self.asked_workspace(name).map(|mut w| {
+                    for g in w.tabs.iter_mut().filter_map(|t| t.group.as_mut()) {
+                        *g += groups.len();
+                    }
+                    groups.append(&mut w.groups);
+                    (w.name, w.tabs)
+                }),
             };
             let (name, asked) = match asked {
                 Ok(a) => a,
@@ -2470,7 +2764,7 @@ impl Workspace {
             };
             let before = tabs.len();
             for t in asked {
-                if tabs.contains(&t) || self.tab_is_there(&t, cx) {
+                if tabs.iter().any(|o| same_tab(o, &t)) || self.tab_is_there(&t, cx) {
                     there += 1;
                 } else if tabs.len() == room {
                     left_out += 1;
@@ -2502,6 +2796,7 @@ impl Workspace {
             let at = self.strip_range(MAIN_STRIP).end;
             let w = SavedWorkspace {
                 tabs,
+                groups,
                 ..SavedWorkspace::default()
             };
             // Nobody here asked for them: the bar about waiting tabs, which moves the terminal, stays as it is.
@@ -2729,6 +3024,7 @@ impl Workspace {
         self.restore_last_with(false, window, cx);
         if !self.restore_last {
             self.set_restore_last(false);
+            self.tabs_changed(cx); // the pinned tabs stay remembered
         }
     }
 
@@ -2751,7 +3047,8 @@ impl Workspace {
 
     /// The tabs changed: write the last session a few seconds later (coalesced; nothing while the setting is off).
     pub(super) fn tabs_changed(&mut self, cx: &mut Context<Self>) {
-        if !self.restore_last || self.demo || self.wsp.apart || self.wsp.last_task.is_some() {
+        let not_ours = self.demo || self.wsp.apart || self.lock.start_waits;
+        if not_ours || self.wsp.last_task.is_some() {
             return;
         }
         self.wsp.last_task = Some(cx.spawn(async move |ws, cx| {
@@ -2766,11 +3063,15 @@ impl Workspace {
     /// Writes the last session now (skipped when the text is unchanged; an empty window removes the file).
     pub(super) fn write_last_session_now(&mut self, cx: &mut Context<Self>) {
         // "Restart now" for a setting brings the tabs back also without the setting.
-        if (!self.restore_last && self.after_restart.is_empty()) || self.wsp.apart {
+        if self.wsp.apart || self.lock.start_waits {
             return;
         }
         let Some(path) = self.last_path() else { return };
-        let w = self.snapshot(true, cx);
+        let mut w = self.snapshot(true, cx);
+        if !self.restore_last && self.after_restart.is_empty() {
+            // Only what the user pinned is kept without the setting.
+            keep_pinned(&mut w);
+        }
         if w.tabs.is_empty() {
             if self.wsp.last_written.is_some() || path.exists() {
                 let _ = wsf::delete_last(&path);
@@ -2788,7 +3089,27 @@ impl Workspace {
         }
     }
 
-    /// Settings → Restore last session. Off deletes the file (the list of hosts goes with it, R1 S2).
+    /// The tabs pinned when MyXterm was last used open at every start (APP-126), also without "Restore last session" and
+    /// beside a workspace of its own for the start; not twice when that one has the same tab pinned.
+    pub(super) fn restore_pinned(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(path) = self.last_path() else { return };
+        // A file that can't be read is said by `restore_last_session`, where it is about all tabs.
+        let Ok(Some(mut w)) = wsf::load_last(&path) else {
+            return;
+        };
+        keep_pinned(&mut w);
+        let here: Vec<Vec<SavedPane>> = (self.tabs.iter())
+            .filter(|t| self.groups.is_pinned(t.key()))
+            .filter_map(|t| Some(self.saved_tab_of(t, true, cx)?.panes))
+            .collect();
+        w.retain_tabs(|t| !here.contains(&t.panes));
+        if !w.tabs.is_empty() {
+            self.add_cold_tabs(&w, false, self.connect_restored, window, cx);
+        }
+    }
+
+    /// Settings → Restore last session. Off deletes the file (the list of hosts goes with it, R1 S2); the pinned tabs
+    /// are written into a new one.
     pub(super) fn set_restore_last(&mut self, on: bool) {
         self.restore_last = on;
         if !on {
@@ -2931,7 +3252,7 @@ impl Workspace {
         let result: Result<String, String> = match &mode {
             NameMode::SaveWorkspace => {
                 if let Some((id, _, _)) = pending_replace.filter(|_| replace) {
-                    ws.replace(&id, snapshot.tabs.clone(), snapshot.active)
+                    ws.replace(&id, snapshot.clone())
                         .map(|()| id)
                         .map_err(|e| e.to_string())
                 } else if let Some(existing) = ws.by_name(name.trim()) {
@@ -2950,7 +3271,7 @@ impl Workspace {
                     cx.notify();
                     return;
                 } else {
-                    ws.create(&name, snapshot.tabs.clone(), snapshot.active)
+                    ws.create_from(&name, snapshot.clone())
                         .map_err(|e| e.to_string())
                 }
             }
@@ -3287,28 +3608,18 @@ impl Workspace {
                     Self::button_kind("cold-resume", "", tr!("Resume"), ButtonKind::Secondary)
                         .debug_selector(|| "cold-resume".into())
                         .h(px(22.0))
-                        .on_click(cx.listener(|ws, _, window, cx| {
-                            ws.wsp.queue.resume();
-                            ws.queue_run(window, cx);
-                            cx.notify();
-                        })),
+                        .on_click(cx.listener(|ws, _, window, cx| ws.queue_resume(window, cx))),
                 )
                 .child(
                     Self::button_kind("cold-cancel", "", cancel_the_rest(), ButtonKind::Ghost)
                         .h(px(22.0))
-                        .on_click(cx.listener(|ws, _, _, cx| {
-                            ws.wsp.queue.cancel();
-                            cx.notify();
-                        })),
+                        .on_click(cx.listener(|ws, _, _, cx| ws.queue_cancel(cx))),
                 );
         } else if waiting > 0 {
             bar = bar.child(
                 Self::button_kind("cold-cancel", "", cancel_the_rest(), ButtonKind::Ghost)
                     .h(px(22.0))
-                    .on_click(cx.listener(|ws, _, _, cx| {
-                        ws.wsp.queue.cancel();
-                        cx.notify();
-                    })),
+                    .on_click(cx.listener(|ws, _, _, cx| ws.queue_cancel(cx))),
             );
         } else if eligible > 0 {
             bar = bar.child(
@@ -3350,6 +3661,12 @@ impl Workspace {
     /// leaves the card (RC2 S7.06). Enter then presses Connect only where Connect has the focus ring.
     fn cold_card_tab(&mut self, key: u64, back: bool, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) {
+            if let Some(q) = &t.ask.folder {
+                let to = q.next(back, window).unwrap_or_else(|| t.body_focus.clone());
+                window.focus(&to, cx);
+                self.tab_nav = true;
+                return cx.notify();
+            }
             let name = t.ask.who.as_ref().map(|q| q.focus.clone());
             let at = if name.as_ref().is_some_and(|f| f.is_focused(window)) {
                 cold::CardFocus::Name
@@ -3411,7 +3728,7 @@ impl Workspace {
                 ),
             };
             let cmd = entry
-                .and_then(|e| e.ssh.remote_command.clone())
+                .and_then(|e| self.signs_shown(e).remote_command)
                 .filter(|c| !c.trim().is_empty());
             let env = match entry {
                 Some(e) => e.environment.clone(),
@@ -3548,9 +3865,14 @@ impl Workspace {
                         }),
                 );
             }
+            let row = row.children(self.folder_question_row(t, j, window, cx));
             panes = panes.child(row.children(self.who_row(t, j, cx)));
         }
         let status = match queued {
+            _ if t.ask.folder.is_some() => {
+                tr!("Nothing has connected yet. Tab goes through the answers, esc goes back.")
+                    .to_owned()
+            }
             _ if t.ask.who.is_some() => {
                 if t.ask.who.as_ref().is_some_and(who_view::Question::must) {
                     tr!("Nothing has connected yet. Type the user name, then \u{21a9}.").to_owned()
@@ -3562,6 +3884,10 @@ impl Workspace {
             None if missing => tr!("Can't connect as saved: see below.").to_owned(),
             // Opened with shared input: Enter on Connect drops it, so the line says so (Fable MI-B S5).
             None if t.ready_on_connect => cold::ready_card_status(prod).to_owned(),
+            None if excl == Some(Exclusion::FolderLogin) && !prod => {
+                tr!("Not connected. \u{21a9} connects; its folder's login is asked about first.")
+                    .to_owned()
+            }
             None if prod => {
                 tr!("PROD: Tab to Connect, then \u{21a9}. Nothing connects by itself.").to_owned()
             }
@@ -3624,6 +3950,7 @@ impl Workspace {
                     // put on the card does, until it is answered.
                     if let Some(Tab::Cold(t)) = ws.tab_index(key).and_then(|i| ws.tabs.get_mut(i))
                         && t.ask.who.is_none()
+                        && t.ask.folder.is_none()
                     {
                         t.ready_asked = false;
                     }
@@ -3722,8 +4049,11 @@ impl Workspace {
                             .flex()
                             .items_center()
                             .gap_3()
-                            .child(connect.flex_none())
-                            .when_some(connect_ready, |d, b| d.child(b.flex_none()))
+                            // With a question about its folder's login up, one of the answers connects.
+                            .when(t.ask.folder.is_none(), |d| {
+                                d.child(connect.flex_none())
+                                    .when_some(connect_ready, |d, b| d.child(b.flex_none()))
+                            })
                             .child(
                                 div()
                                     .debug_selector(|| "cold-status".into())

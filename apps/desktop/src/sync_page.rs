@@ -208,9 +208,13 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "desktop.nla" => tr!(ctx = "session field", "Network Level Authentication"),
         "desktop.legacy_graphics" => tr!(ctx = "session field", "Old graphics mode"),
         "desktop.require_tls" => tr!(ctx = "session field", "Require TLS"),
+        "desktop.clipboard" => tr!(ctx = "session field", "Shared clipboard"),
+        "desktop.clipboard_on_click" => tr!("Clipboard text sent when you click in"),
+        "desktop.fast_picture" => tr!(ctx = "session field", "Picture"),
         "desktop.keep_alive_mins" => tr!(ctx = "session field", "Keep alive"),
         "desktop.blank_password" => tr!(ctx = "session field", "Blank password"),
         "desktop.sharp_picture" => tr!("Sharp picture on scaled displays"),
+        "desktop.keyboard" => tr!(ctx = "session field", "Keyboard layout"),
         "desktop.play_sound" => tr!("Play sound from the remote computer"),
         "desktop.gateway.host" => tr!(ctx = "session field", "Remote Desktop Gateway"),
         "desktop.gateway.port" => tr!(ctx = "session field", "Gateway port"),
@@ -968,8 +972,10 @@ impl Workspace {
                 tr!(ctx = "sync", "Copy"),
                 ButtonKind::Secondary,
                 cx,
-                move |_, cx| {
-                    cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.to_string()));
+                move |ws, cx| {
+                    let done = crate::secret_copy::copy(&copy, cx);
+                    ws.syncs.page.notice = Some((crate::secret_copy::words(done).into(), !done));
+                    cx.notify();
                 },
             ))
             .when(hide, |d| {

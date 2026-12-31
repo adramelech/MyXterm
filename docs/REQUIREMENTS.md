@@ -7,7 +7,7 @@ Counts and progress: `docs/PROJECT_STATUS.md` (generated). This document explain
 ## 1. Product scope
 A free, Apache-2.0, local-first workstation for people who manage infrastructure, native on macOS, Windows and Linux (x64 + ARM64),
 that replaces MobaXterm Professional for everyday work and beats it on speed, safety and cross-platform reach.
-Not in scope: a bundled X server, a Cygwin-style Unix userland, games, cloud sync, accounts, telemetry, paid tiers.
+Not in scope: a bundled X server, a Cygwin-style Unix userland (a native Windows shell with its commands is in: TOOL-105, ADR-0023), games, cloud sync, accounts, telemetry, paid tiers.
 
 ## 2. Tiers
 | Tier | Meaning | Features |
@@ -82,7 +82,7 @@ output triggers that send text obey the PROD defaults.
 
 ## 7. Accepted v1.0 losses (said plainly, in docs and release notes)
 Embedded RDP/VNC (system client instead) · X11 (needs a separately installed X server; Windows has no system X server, so that segment doesn't migrate yet) ·
-Kerberos/GSSAPI · macros and MultiExec (P1, first deliveries) · self-update (notify only) · a Unix userland on Windows (use WSL/Git Bash; none on locked-down PCs) · monitoring (imported settings say "not yet available").
+Kerberos/GSSAPI · macros and MultiExec (P1, first deliveries) · self-update (notify only) · a Unix userland on Windows (use WSL/Git Bash; none on locked-down PCs; since TOOL-105 a built-in Unix shell, as a beta) · monitoring (imported settings say "not yet available").
 
 ## 8. Open blockers outside the feature list
 - **Unsigned binaries** (owner decision, costs money): on managed Windows and current macOS, unsigned apps are blocked or need an admin. v1.0 is not "enterprise-ready" without signing.

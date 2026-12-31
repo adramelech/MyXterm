@@ -10,8 +10,10 @@ use crate::assets::icon;
 use crate::keys_view::TargetSource;
 use crate::nettools_capture::CaptureView;
 use crate::nettools_scan::{ScanOpen, ScanView};
-use crate::nettools_serve::{ServeChanged, ServeView};
+use crate::nettools_speed::SpeedView;
 use crate::select_text::{SelectText, list_text, page_text};
+use crate::servers_page::{ServersView, Serving};
+use crate::servers_stand::ServeChanged;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::workspace::{Workspace, keycap};
@@ -45,12 +47,13 @@ enum Tool {
     Sockets,
     Scan,
     Capture,
+    Speed,
     Serve,
 }
 
 /// Each tool: its name (a function, so it is looked up in the language shown when it is drawn) and its icon.
 type ToolName = fn() -> &'static str;
-const TOOLS: [(Tool, ToolName, &str); 9] = [
+const TOOLS: [(Tool, ToolName, &str); 10] = [
     (Tool::Ping, || tr!(ctx = "network tool", "Ping"), "clock"),
     (
         Tool::Ports,
@@ -84,9 +87,14 @@ const TOOLS: [(Tool, ToolName, &str); 9] = [
         "pulse",
     ),
     (
+        Tool::Speed,
+        || tr!(ctx = "network tool", "Speed test"),
+        "bolt",
+    ),
+    (
         Tool::Serve,
-        || tr!(ctx = "network tool", "File server"),
-        "folder",
+        || tr!(ctx = "network tool", "Servers"),
+        "server",
     ),
 ];
 
@@ -110,7 +118,7 @@ impl Tool {
 
     /// The tool has a view of its own.
     fn own_page(self) -> bool {
-        matches!(self, Tool::Scan | Tool::Capture | Tool::Serve)
+        matches!(self, Tool::Scan | Tool::Capture | Tool::Speed | Tool::Serve)
     }
 }
 
@@ -172,7 +180,8 @@ pub struct NettoolsView {
     states: [ToolState; 9],
     scan: Entity<ScanView>,
     capture: Entity<CaptureView>,
-    serve: Entity<ServeView>,
+    speed: Entity<SpeedView>,
+    serve: Entity<ServersView>,
     target: Entity<TextInput>,
     count: Entity<TextInput>,
     ports: Entity<TextInput>,
@@ -232,7 +241,7 @@ impl NettoolsView {
                     .max_len(max)
             })
         };
-        let serve = cx.new(ServeView::new);
+        let serve = cx.new(ServersView::new);
         // The mark of a running server is drawn by the window, not by this page.
         cx.subscribe(&serve, |_, _, _: &ServeChanged, cx| {
             cx.emit(NettoolsEvent::Serving);
@@ -248,12 +257,15 @@ impl NettoolsView {
         cx.observe(&scan, |_, _, cx| cx.notify()).detach();
         let capture = cx.new(|cx| CaptureView::new(hosts, cx));
         cx.observe(&capture, |_, _, cx| cx.notify()).detach();
+        let speed = cx.new(SpeedView::new);
+        cx.observe(&speed, |_, _, cx| cx.notify()).detach();
         NettoolsView {
             scroll: crate::page_scroll::PageScroll::new(),
             tool: Tool::Ping,
             states: Default::default(),
             scan,
             capture,
+            speed,
             serve,
             target: field(
                 tr!("host name or IP, e.g. 192.0.2.10 or switch01.lab.example"),
@@ -275,14 +287,24 @@ impl NettoolsView {
         }
     }
 
-    /// Whether files are being handed out to the network, and where.
-    pub fn serving(&self, cx: &App) -> Option<String> {
-        self.serve.read(cx).serving()
+    /// Whether a built-in server listens, and where.
+    pub fn serving(&self, cx: &App) -> Option<Serving> {
+        self.serve.read(cx).serving(cx)
     }
 
     /// Transfers with devices going on: closing the tab would break them off.
     pub fn handing_out(&self, cx: &App) -> usize {
-        self.serve.read(cx).busy()
+        self.serve.read(cx).busy(cx)
+    }
+
+    /// The kinds of the open servers, each once per page.
+    pub fn serving_kinds(&self, cx: &App) -> Vec<&'static str> {
+        self.serve.read(cx).kinds(cx)
+    }
+
+    /// Received messages that closing the tab would lose.
+    pub fn unsaved(&self, cx: &App) -> usize {
+        self.serve.read(cx).unsaved(cx)
     }
 
     /// Shows the page of the servers.
@@ -317,9 +339,46 @@ impl NettoolsView {
         }
     }
 
+    pub fn stop_servers(&self, cx: &App) {
+        self.serve.read(cx).stop_all(cx);
+    }
+
     #[cfg(test)]
-    pub(crate) fn serve_for_test(&self) -> Entity<ServeView> {
-        self.serve.clone()
+    pub(crate) fn serve_for_test(&self, cx: &App) -> Entity<crate::nettools_serve::ServeView> {
+        self.serve.read(cx).files_for_test()
+    }
+
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
+    pub(crate) fn syslog_for_test(&self, cx: &mut Context<Self>) {
+        self.serve.update(cx, |v, cx| v.syslog_for_test(cx));
+    }
+
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
+    pub(crate) fn ssh_server_for_test(&self, cx: &mut Context<Self>) {
+        self.serve.update(cx, |v, cx| v.ssh_for_test(cx));
+    }
+
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
+    pub(crate) fn ssh_shell_for_test(&self, cx: &mut Context<Self>) {
+        self.serve.update(cx, |v, cx| v.shell_over_ssh_for_test(cx));
+    }
+
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
+    pub(crate) fn telnet_for_test(&self, cx: &mut Context<Self>) {
+        self.serve.update(cx, |v, cx| v.telnet_for_test(cx));
+    }
+
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
+    pub(crate) fn speed_for_test(&mut self, cx: &mut Context<Self>) {
+        self.tool = Tool::Speed;
+        self.speed.update(cx, |v, cx| v.show_for_test(cx));
+        cx.notify();
+    }
+
+    /// Those that were only made up are gone.
+    #[cfg(all(test, target_os = "macos"))] // the picture tests
+    pub(crate) fn no_servers_for_test(&self, cx: &mut Context<Self>) {
+        self.serve.update(cx, |v, cx| v.none_for_test(cx));
     }
 
     #[cfg(test)]
@@ -337,6 +396,14 @@ impl NettoolsView {
         self.holder
             .update(cx, |i, cx| i.set_text(&port.to_string(), cx));
         self.start(cx);
+    }
+
+    /// Ping with `host` filled in, ready for Enter (TERM-151). A run under way keeps going, and is stopped by its own
+    /// button only.
+    pub fn fill_ping(&mut self, host: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.target.update(cx, |i, cx| i.set_text(host, cx));
+        self.suggestion = None;
+        self.select(Tool::Ping, window, cx);
     }
 
     /// Offers `host` (the selected session's) as a target when the tab is shown again. Never runs anything.
@@ -366,6 +433,11 @@ impl NettoolsView {
             }
             Tool::Capture => {
                 self.capture.update(cx, |v, cx| v.shown(cx));
+                window.focus(&self.focus, cx);
+                cx.notify();
+                return;
+            }
+            Tool::Speed => {
                 window.focus(&self.focus, cx);
                 cx.notify();
                 return;
@@ -417,7 +489,7 @@ impl NettoolsView {
             Tool::Trace => nt::traceroute(&target, self.resolve_names, notify),
             Tool::Wol => nt::wake_on_lan(&text(&self.mac, cx), &text(&self.broadcast, cx), notify),
             Tool::Sockets => nt::list_sockets(&text(&self.holder, cx), self.connections, notify),
-            Tool::Scan | Tool::Capture | Tool::Serve => return,
+            Tool::Scan | Tool::Capture | Tool::Speed | Tool::Serve => return,
         };
         match started {
             Err(e) => self.error = Some(e),
@@ -717,7 +789,7 @@ impl NettoolsView {
                             .into_any_element(),
                     ));
             }
-            Tool::Scan | Tool::Capture | Tool::Serve => {}
+            Tool::Scan | Tool::Capture | Tool::Speed | Tool::Serve => {}
         }
         let running = self.state().run.is_some();
         let has_rows = !self.state().rows.is_empty();
@@ -1358,7 +1430,7 @@ impl Render for NettoolsView {
                 )
                 // The others say on their own page what they do, and where: a capture may run on a host.
                 .when(
-                    !matches!(self.tool, Tool::Scan | Tool::Capture | Tool::Serve),
+                    !matches!(self.tool, Tool::Scan | Tool::Capture | Tool::Speed | Tool::Serve),
                     |d| {
                         d.child(
                             div()
@@ -1394,7 +1466,8 @@ impl Render for NettoolsView {
             let busy = match tool {
                 Tool::Scan => self.scan.read(cx).running(),
                 Tool::Capture => self.capture.read(cx).running(),
-                Tool::Serve => self.serve.read(cx).running(),
+                Tool::Speed => self.speed.read(cx).running(),
+                Tool::Serve => self.serve.read(cx).running(cx),
                 _ => self.states[i].run.is_some(),
             };
             segments = segments.child(
@@ -1463,6 +1536,7 @@ impl Render for NettoolsView {
                     .map(|d| match self.tool {
                         Tool::Scan => d.child(self.scan.clone()),
                         Tool::Capture => d.child(self.capture.clone()),
+                        Tool::Speed => d.child(self.speed.clone()),
                         Tool::Serve => d.child(self.serve.clone()),
                         _ => d.child(self.form(cx)).child(self.results()),
                     }),

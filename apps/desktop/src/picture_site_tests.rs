@@ -1128,8 +1128,8 @@ fn preview(s: &mut Stage) {
     let fc = s.ws(|ws, w, cx| {
         tab(ws, &[("web-02", WEB_02)], Layout::Columns, w, cx);
         let fc = connect_files(ws, cx);
-        let view = front(ws).view.clone();
-        ws.open_preview(&view, path, w, cx);
+        let place = crate::editor_view::Place::Remote(fc.clone());
+        ws.look_at(place, path, w, cx);
         fc
     });
     s.frame();

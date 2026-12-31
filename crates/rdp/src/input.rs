@@ -30,6 +30,11 @@
 //!   pane has seen that key pressed during this capture (so a key pressed before capture never leaks through).
 //! - Cmd (macOS) / Windows key → the remote Windows key.
 //!
+//! A session whose keyboard layout is the remote computer's (issue #544, [`Keyboard::by_key`]) sends the keys themselves:
+//! [`Keyboard::physical`] takes the scancode of the pressed key, whatever it types here, and the remote's layout makes
+//! the character. That is also what a remote desktop inside this one needs. Text that has no key (dictation, "Type the
+//! clipboard") goes as Unicode then: which key types it there is not known.
+//!
 //! Mouse: absolute positions in remote pixels, mapped through the letterboxed fit of the desktop in the pane.
 
 use crate::proto::Command;
@@ -40,6 +45,7 @@ pub use myxterm_remote_display::input::Mods;
 const LCTRL: u16 = 0x1D;
 const LSHIFT: u16 = 0x2A;
 const LALT: u16 = 0x38;
+const RALT: u16 = 0xE038;
 const LWIN: u16 = 0xE05B;
 const RWIN: u16 = 0xE05C;
 /// Shift, Ctrl and Alt by their own scancodes, left and right: which modifier, and its bit in [`Keyboard::raw_mods`].
@@ -60,7 +66,7 @@ enum Mod {
 }
 
 fn is_modifier(code: u16) -> bool {
-    matches!(code, LCTRL | LSHIFT | LALT | LWIN | RWIN)
+    matches!(code, LCTRL | LSHIFT | LALT | RALT | LWIN | RWIN)
 }
 
 /// Set-1 scancode (`0xE0xx` = extended) for a GPUI key name, and whether the name implies Shift (`"!"` is Shift+1).
@@ -277,11 +283,65 @@ pub struct Keyboard {
     /// The Cmd key held now was used on this computer (Cmd+H, Cmd+Tab): the remote hears no more of it until it is
     /// pressed again ([`Self::kept_here`]).
     here: bool,
+    /// The remote computer's layout makes the characters ([`Self::by_key`]).
+    by_key: bool,
+    /// The Alt held now is AltGr ([`Self::set_altgr`]), and whether the remote holds it.
+    altgr: bool,
+    /// Its Ctrl is the platform's own doing.
+    altgr_ctrl: bool,
+    remote_altgr: bool,
+    /// Caps Lock and Num Lock as the remote was last told ([`Self::locks`]).
+    locks: Option<(bool, bool)>,
 }
 
 impl Keyboard {
     pub fn new() -> Keyboard {
         Keyboard::default()
+    }
+
+    /// Whether the remote computer's layout makes the characters. Set before the desktop gets the keyboard.
+    pub fn by_key(&mut self, on: bool) {
+        self.by_key = on;
+    }
+
+    /// Whether the Alt that is held is AltGr, before the modifiers that name it: it is a key of its own for the remote's
+    /// layout. `with_ctrl`: the platform reports it as Ctrl and Alt.
+    pub fn set_altgr(&mut self, on: bool, with_ctrl: bool) {
+        self.altgr = on;
+        self.altgr_ctrl = with_ctrl;
+    }
+
+    /// The remote's Caps Lock and Num Lock follow this computer's, for keys that mean something else with them. Nothing
+    /// when the remote knows. The server takes this for "every key is up" (MS-RDPBCGR 2.2.8.1.1.3.1.1.5), so what is held
+    /// is pressed again.
+    pub fn locks(&mut self, caps: bool, num: bool) -> Vec<Command> {
+        if self.locks == Some((caps, num)) {
+            return Vec::new();
+        }
+        self.locks = Some((caps, num));
+        let mut out = vec![Command::SyncLocks {
+            caps,
+            num,
+            scroll: false,
+        }];
+        self.remote = Mods::default();
+        self.remote_altgr = false;
+        self.sync(self.local, &mut out);
+        out
+    }
+
+    /// One key-down by the key itself ([`Self::by_key`]). `m` as the platform reports it: Shift may be missing, a
+    /// character it made ("!") has it in its name already.
+    pub fn physical(&mut self, scancode: u16, key_char: Option<&str>, m: Mods) -> Vec<Command> {
+        let mut out = Vec::new();
+        self.lost_win(&mut out);
+        let mut m = self.with_raw(m);
+        m.shift |= self.local.shift;
+        self.sync(m, &mut out);
+        out.extend([true, false].map(|down| Command::Key { scancode, down }));
+        self.restore(&mut out);
+        self.sent_as_key = printable(key_char).map(str::to_string);
+        out
     }
 
     fn set(out: &mut Vec<Command>, held: &mut bool, want: bool, code: u16) {
@@ -294,7 +354,11 @@ impl Keyboard {
         }
     }
 
-    fn sync(&mut self, m: Mods, out: &mut Vec<Command>) {
+    fn sync(&mut self, mut m: Mods, out: &mut Vec<Command>) {
+        let altgr = m.alt && self.altgr;
+        m.alt &= !altgr;
+        m.control &= !(altgr && self.altgr_ctrl);
+        Self::set(out, &mut self.remote_altgr, altgr, RALT);
         Self::set(out, &mut self.remote.control, m.control, LCTRL);
         Self::set(out, &mut self.remote.alt, m.alt, LALT);
         Self::set(out, &mut self.remote.shift, m.shift, LSHIFT);
@@ -309,7 +373,7 @@ impl Keyboard {
         let (r, l) = (self.remote, self.local);
         let keep = Mods {
             control: r.control && l.control,
-            alt: r.alt && l.alt,
+            alt: (r.alt || self.remote_altgr) && l.alt,
             shift: r.shift && l.shift,
             platform: r.platform && l.platform,
         };
@@ -383,6 +447,25 @@ impl Keyboard {
         out
     }
 
+    /// Tab or Esc of a shortcut this computer's system keeps for itself (Alt+Tab, Ctrl+Esc), as the hook reports it: the
+    /// remote gets press and release at once, with the modifiers `m` that were held here. They stay down there until the
+    /// platform reports their release: the remote's window switcher needs Alt held between two presses of Tab.
+    pub fn system(&mut self, scancode: u16, m: Mods) -> Vec<Command> {
+        let mut out = Vec::new();
+        self.lost_win(&mut out);
+        self.local = m;
+        self.sync(m, &mut out);
+        for down in [true, false] {
+            out.push(Command::Key { scancode, down });
+        }
+        out
+    }
+
+    /// Whether the hook's Windows key is down there.
+    pub fn holds_raw(&self) -> bool {
+        self.raw_win
+    }
+
     fn raw_mod(&self, which: Mod) -> bool {
         RAW_MODS
             .iter()
@@ -440,6 +523,7 @@ impl Keyboard {
     pub fn begin_capture(&mut self) {
         self.pairing = Pairing::default();
         self.sent_as_key = None;
+        self.locks = None;
     }
 
     /// Every key-down the pane sees while captured, before it decides what to do with it (pairing for
@@ -476,7 +560,8 @@ impl Keyboard {
         self.lost_win(&mut out);
         let mut buf = [0u8; 4];
         for ch in text.chars().filter(|c| !c.is_control()) {
-            match scancode(ch.encode_utf8(&mut buf)) {
+            let key = scancode(ch.encode_utf8(&mut buf)).filter(|_| !self.by_key || ch == ' ');
+            match key {
                 Some((code, shift)) => {
                     self.sync(
                         Mods {
@@ -748,6 +833,132 @@ mod tests {
             keys(k.raw(0x13, true, false)).is_empty(),
             "a chord whose Windows key was dropped types nothing"
         );
+    }
+
+    /// Issue #544: with the remote computer's layout the key goes as it is, whatever it types here; the modifiers are the
+    /// ones held, and nothing stays down.
+    #[test]
+    fn the_remote_layout_gets_the_keys_themselves() {
+        let mut k = Keyboard::new();
+        k.by_key(true);
+        let none = Mods::default();
+        let shift = Mods {
+            shift: true,
+            ..none
+        };
+        let ctrl = Mods {
+            control: true,
+            ..none
+        };
+        // "ф" and "a" are one key.
+        for typed in ["ф", "a"] {
+            let out = k.physical(0x1E, Some(typed), none);
+            assert_eq!(keys(&out), [(0x1E, true), (0x1E, false)]);
+            assert!(chars(&out).is_empty());
+            assert!(k.text(typed).is_empty(), "not typed twice");
+        }
+        // "!" comes without Shift in its modifiers; Shift is held all the same.
+        assert_eq!(keys(&k.modifiers_changed(shift)), [(LSHIFT, true)]);
+        assert_eq!(
+            keys(&k.physical(0x02, Some("!"), none)),
+            [(0x02, true), (0x02, false)]
+        );
+        assert_eq!(keys(&k.modifiers_changed(none)), [(LSHIFT, false)]);
+        // Ctrl held nowhere (synthesized): let go of right after.
+        assert_eq!(
+            keys(&k.physical(0x2E, None, ctrl)),
+            [(LCTRL, true), (0x2E, true), (0x2E, false), (LCTRL, false)]
+        );
+        // What has no key here goes as the character it is, also those the US layout has.
+        let out = k.text("aф");
+        assert_eq!(chars(&out), "aф");
+        assert!(keys(&out).is_empty());
+    }
+
+    /// Issue #544: AltGr is the right Alt for the remote's layout, alone or with a key, and is let go of with the rest.
+    #[test]
+    fn altgr_is_a_key_of_its_own_for_the_remote_layout() {
+        let mut k = Keyboard::new();
+        k.by_key(true);
+        let alt = Mods {
+            alt: true,
+            ..Mods::default()
+        };
+        k.set_altgr(true, true);
+        assert_eq!(keys(&k.modifiers_changed(alt)), [(RALT, true)]);
+        assert_eq!(
+            keys(&k.physical(0x10, Some("@"), alt)),
+            [(0x10, true), (0x10, false)]
+        );
+        assert_eq!(keys(&k.release_all()), [(RALT, false)]);
+        k.modifiers_changed(alt);
+        assert_eq!(keys(&k.modifiers_changed(Mods::default())), [(RALT, false)]);
+        // Windows reports Ctrl with it.
+        let both = Mods {
+            control: true,
+            ..alt
+        };
+        assert_eq!(keys(&k.modifiers_changed(both)), [(RALT, true)]);
+        k.modifiers_changed(Mods::default());
+        k.set_altgr(false, true);
+        assert_eq!(keys(&k.modifiers_changed(alt)), [(LALT, true)]);
+    }
+
+    /// Issue #544: Caps Lock and Num Lock are told once per change; the server lets go of everything then, so what is held
+    /// is pressed again.
+    #[test]
+    fn lock_keys_are_told_when_they_change() {
+        let told = |out: &[Command]| -> Vec<(bool, bool)> {
+            out.iter()
+                .filter_map(|c| match c {
+                    Command::SyncLocks { caps, num, .. } => Some((*caps, *num)),
+                    _ => None,
+                })
+                .collect()
+        };
+        let mut k = Keyboard::new();
+        assert_eq!(told(&k.locks(false, true)), [(false, true)]);
+        assert!(k.locks(false, true).is_empty());
+        k.modifiers_changed(Mods {
+            shift: true,
+            ..Mods::default()
+        });
+        let out = k.locks(true, true);
+        assert_eq!(told(&out), [(true, true)]);
+        assert_eq!(keys(&out), [(LSHIFT, true)]);
+        k.begin_capture();
+        assert_eq!(told(&k.locks(true, true)), [(true, true)], "a new capture");
+    }
+
+    /// Issue #462: the system's shortcut goes with its modifiers, whether or not the platform reported them yet, and as a
+    /// whole press: its release can't get lost.
+    #[test]
+    fn a_shortcut_of_the_system_goes_as_a_whole_press() {
+        const TAB: u16 = 0x0F;
+        let none = Mods::default();
+        let alt = Mods { alt: true, ..none };
+        let mut k = Keyboard::new();
+        assert_eq!(
+            keys(&k.system(TAB, alt)),
+            [(LALT, true), (TAB, true), (TAB, false)]
+        );
+        assert!(keys(&k.modifiers_changed(alt)).is_empty());
+        let back = Mods { shift: true, ..alt };
+        assert_eq!(
+            keys(&k.system(TAB, back)),
+            [(LSHIFT, true), (TAB, true), (TAB, false)]
+        );
+        assert_eq!(
+            keys(&k.modifiers_changed(none)),
+            [(LALT, false), (LSHIFT, false)]
+        );
+        // A Windows key whose release was lost doesn't turn it into another shortcut.
+        k.raw(LWIN, true, false);
+        assert!(k.holds_raw());
+        let out = keys(&k.system(TAB, alt));
+        let at = |key| out.iter().position(|k| *k == key).expect("sent");
+        assert!(at((LWIN, false)) < at((TAB, true)), "{out:?}");
+        assert!(!k.holds_raw());
     }
 
     /// Review RDP_WIN_KEY_462_R1 B1: Ctrl pressed while the hook held the Windows key is still held when that is up

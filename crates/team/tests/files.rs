@@ -85,9 +85,13 @@ fn full() -> Entry {
             nla: RdpNla::Require,
             legacy_graphics: true,
             require_tls: true,
+            clipboard: Some(true),
+            clipboard_on_click: true,
+            fast_picture: true,
             keep_alive_mins: Some(4),
             blank_password: true,
             sharp_picture: Some(true),
+            keyboard: Some(RdpKeyboard::Remote),
             play_sound: true,
             monitors: Some(RdpMonitors::These(vec!["MARK".into()])),
             gateway: Some(RdpGateway {
@@ -126,6 +130,7 @@ fn full() -> Entry {
             if_exists: Some(LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: Some(LogStamps::Utc),
+            record: true,
         },
         terminal: terminal::TerminalOptions {
             bell: Some(terminal::BellMode::Flash),
@@ -157,6 +162,17 @@ fn full() -> Entry {
             ]
             .into(),
         },
+        own: Own {
+            sign_in: true,
+            root: true,
+        },
+        agreed: Some(Agreed {
+            v: 1,
+            credential: s("MARKagreed"),
+            root: Some(BecomeRoot::Sudo),
+            place: "MARK".into(),
+            prod: true,
+        }),
         origin: Origin::Saved,
     }
 }

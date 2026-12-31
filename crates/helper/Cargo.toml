@@ -7,9 +7,15 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# Linked only by the helper executables, never by the app (CI checks the app's tree). No tokio: each engine keeps
-# its own command channel and hands this crate closures. Also compiled under the RDP helper's own lockfile.
+[features]
+# A connection whose bytes the app carries (`wire`), for the engines that have one.
+wire = ["dep:tokio"]
+
+# Linked only by the helper executables, never by the app (CI checks the app's tree). No tokio but its two stream traits:
+# each engine keeps its own command channel and hands this crate closures. Also compiled under the RDP helper's own
+# lockfile.
 [dependencies]
+tokio = { version = "1.47", default-features = false, optional = true }
 myxterm-remote-display = { path = "../remote-display" }
 zeroize = "1.7"
 

@@ -7,7 +7,7 @@
 //!
 //! **The order things give way**, narrowest last:
 //!
-//! 1. Never: the environment plate (PROD, STG, a label) and LOCAL / ADMIN / TELNET / DOCKER / PODMAN / LOCKED. They
+//! 1. Never: the environment plate (PROD, STG, a label) and LOCAL / ADMIN / TELNET / DOCKER / PODMAN / LOCKED / REC. They
 //!    lead the strip; a pane narrower than they and the host's floor clips the strip's right end. Nor, while
 //!    multi-input is on, the pane's own control's mark and word ("● Receiving" / "○ Not receiving", or its armed
 //!    question): only its reason goes.
@@ -180,6 +180,10 @@ pub(crate) mod words {
     pub(crate) fn log() -> &'static str {
         "LOG" // l10n: not-ui a plate: English in every language
     }
+    /// The pane is recorded (REC-001); the tab shows the same.
+    pub(crate) fn recording() -> &'static str {
+        "REC" // l10n: not-ui a plate: English in every language
+    }
     pub(crate) fn log_failed() -> &'static str {
         "LOG FAILED" // l10n: not-ui a plate: English in every language
     }
@@ -270,6 +274,8 @@ pub(crate) struct Parts<'a> {
     pub container: Option<&'a str>,
     /// The plate of a pane that is watch only ("LOCKED", or the question before it is unlocked): never cut.
     pub locked: Option<&'a str>,
+    /// The pane is recorded (REC-001): never cut.
+    pub recording: bool,
     /// Who and where: the host (or the shell, the port, the line settings), in the terminal font.
     pub text: &'a str,
     /// "user@" before the host; it goes before the host is cut.
@@ -414,6 +420,13 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
             false,
         ),
         (p.locked, p.locked.unwrap_or_default(), Face::Semibold, true),
+        // REC-001: never gives way, at any width.
+        (
+            p.recording.then_some(""),
+            words::recording(),
+            Face::Semibold,
+            true,
+        ),
     ] {
         if on.is_some() {
             let w = plate(m, label, face, filled);
@@ -812,6 +825,22 @@ pub(crate) mod tests {
         let w = plate(&mut Fixed, "LOCKED", Face::Semibold, true) + GAP;
         assert_eq!(locked.base - open.base, w);
         assert_eq!(locked.lead - open.lead, w);
+    }
+
+    /// REC-001: the mark of a pane that records is never cut and never squeezes anything out unseen.
+    #[test]
+    fn a_recording_pane_keeps_room_for_its_mark() {
+        let quiet = measure(&mut Fixed, &prod_ssh("ops@db-01", None));
+        let recording = measure(
+            &mut Fixed,
+            &Parts {
+                recording: true,
+                ..prod_ssh("ops@db-01", None)
+            },
+        );
+        let w = plate(&mut Fixed, words::recording(), Face::Semibold, true) + GAP;
+        assert_eq!(recording.base - quiet.base, w);
+        assert_eq!(recording.lead - quiet.lead, w);
     }
 
     #[test]

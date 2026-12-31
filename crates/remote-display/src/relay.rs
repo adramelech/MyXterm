@@ -268,6 +268,8 @@ impl Wire {
             if !g.stopped {
                 g.queue.extend(payload);
             }
+        } else if tag != self.spec.ack_event {
+            return Err(Violation("a message nothing here asked for"));
         } else {
             let b: [u8; 4] = payload
                 .try_into()

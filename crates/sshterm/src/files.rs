@@ -283,6 +283,14 @@ impl EngineLink {
         }
     }
 
+    /// Whose connection this really is, whatever its tab or its session is called: the user, host and port of the last
+    /// hop. `None` while it isn't up.
+    pub fn signed_in_as(&self) -> Option<(String, String, u16)> {
+        let (conn, _) = self.conn().ok()?;
+        let hop = &conn.hops().last()?.label;
+        Some((hop.user.clone(), hop.host.clone(), hop.port))
+    }
+
     /// The account a deploy would add a key to: `user@host:port, host key SHA256:…` of the connection's target hop, read
     /// from the connection itself (not from the pane's title or the session), KEY_MANAGER_R1 B4.
     pub fn deploy_target(&self) -> Result<String, String> {
@@ -332,6 +340,13 @@ impl EngineLink {
             .await
             .unwrap_or_else(|_| Err("the deploy stopped".into()))
         }
+    }
+
+    /// The key of every host on the way, as this connection checked it, the server's last. `None` while it isn't up.
+    pub fn host_keys(&self) -> Option<Vec<String>> {
+        let (conn, _) = self.conn().ok()?;
+        let keys = conn.hops().iter().map(|h| h.host_key.fingerprint());
+        Some(keys.collect())
     }
 
     fn conn(&self) -> Result<(Arc<Connection>, Handle), String> {

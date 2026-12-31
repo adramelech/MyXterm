@@ -30,6 +30,10 @@ bytes = "1.7"
 tokio = { version = "1.47", features = ["rt", "rt-multi-thread", "sync", "time", "macros", "net", "io-util"] }
 zeroize = "1.7"
 
+# Whose processes and folders are this user's (BUG-340).
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", default-features = false, features = ["process", "std"] }
+
 [dev-dependencies]
 # The integration tests use the fault hooks (feature `test-hooks`).
 myxterm-sshterm = { path = ".", features = ["test-hooks"] }

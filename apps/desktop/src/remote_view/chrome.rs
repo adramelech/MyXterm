@@ -44,6 +44,30 @@ pub fn card_frame(prod: bool, title: String, body: gpui::Div) -> gpui::Div {
         .child(body)
 }
 
+/// How long a desktop's name stands out after it took the keyboard.
+pub const STANDS_OUT: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// The name of the computer in a desktop's strip. `stands_out`: on a fill of the environment's colour (without one: the
+/// accent); the room for it is always there, so nothing moves.
+pub fn who(stands_out: bool, env: Option<&str>, focused: bool) -> gpui::Div {
+    let name = div()
+        .px_1()
+        .rounded(px(size::R_SM))
+        .font_family(theme::MONO_FONT);
+    if stands_out {
+        let fill = crate::workspace::env_style(env).map_or(color::ACCENT, |(col, _)| col);
+        return name
+            .debug_selector(|| "stands-out".into())
+            .bg(c(fill))
+            .text_color(c(color::ON_FILL));
+    }
+    name.text_color(c(if focused {
+        color::TEXT
+    } else {
+        color::TEXT_TERTIARY
+    }))
+}
+
 /// `card` over the pane: in the middle, or, when it is higher than the pane, scrolled with a bar. Tab to a control out of
 /// sight scrolls to it.
 pub fn over_pane(scroll: &crate::page_scroll::PageScroll, card: gpui::Div) -> gpui::Div {

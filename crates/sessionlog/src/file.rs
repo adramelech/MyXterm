@@ -39,6 +39,12 @@ impl RealOpener {
         })
     }
 
+    /// The file's name ends in `.{extension}` instead of `.log`: a constant of the caller's code, never of a session.
+    pub(crate) fn ending(mut self, extension: &'static str) -> RealOpener {
+        self.rel.set_extension(extension);
+        self
+    }
+
     /// Sets the file-exists rule and, for a pane that is already logging, the file to continue. A `resume` path
     /// that isn't plainly below the root is ignored (the template is used).
     pub(crate) fn with(mut self, if_exists: IfExists, resume: Option<PathBuf>) -> RealOpener {
@@ -265,7 +271,7 @@ fn open_append(path: &Path) -> io::Result<Append> {
 /// On Windows shared for reading only, as an appended log is (issue #340): while it is open nobody can write it,
 /// delete it, rename it or remove or rename a folder it is in, so it can't go away under the writer (see
 /// [`RealFile::check`]).
-pub(crate) fn create_private(path: &Path) -> io::Result<File> {
+pub fn create_private(path: &Path) -> io::Result<File> {
     let mut o = OpenOptions::new();
     o.write(true).create_new(true);
     #[cfg(unix)]
@@ -291,6 +297,14 @@ fn create_dir_private(path: &Path, recursive: bool) -> io::Result<()> {
         b.mode(0o700);
     }
     b.create(path)
+}
+
+/// Creates a folder of MyXterm's own when it is missing: readable by this user only (0700; Windows: as its parent).
+pub fn private_folder(path: &Path) -> io::Result<()> {
+    if path.is_dir() {
+        return Ok(());
+    }
+    create_dir_private(path, true)
 }
 
 /// Creates `root` (when missing) and `rel` below it, one piece at a time; a piece that exists must be a real folder,

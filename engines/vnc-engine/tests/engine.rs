@@ -5,11 +5,12 @@
 use myxterm_remote_display::framebuffer::Framebuffer;
 use myxterm_remote_display::supervisor::Update;
 use myxterm_rfb::PixelFormat;
-use myxterm_rfb::messages::{self, ENCODINGS};
+use myxterm_rfb::clipboard;
+use myxterm_rfb::messages::{self, ENCODINGS, encodings};
 use myxterm_vnc::Client;
 use myxterm_vnc::proto::{
-    Auth, CloseReason, Command, CredentialKind, Event, FailKind, FailPhase, MAX_PIXELS, MAX_SIDE,
-    Request, Secret, Transport, allowed, engine_error, timeout_at,
+    Auth, ClipText, CloseReason, Command, CredentialKind, Event, FailKind, FailPhase, MAX_PIXELS,
+    MAX_SIDE, Request, Secret, Transport, allowed, engine_error, timeout_at,
 };
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 use std::io::{ErrorKind, Read, Write};
@@ -35,6 +36,8 @@ fn request(port: u16, allowed: u32, pin: Option<[u8; 32]>) -> Request {
         max_height: MAX_SIDE,
         max_pixels: 1920 * 1080,
         pin,
+        fast: false,
+        clipboard: false,
     }
 }
 
@@ -262,6 +265,10 @@ fn raw_update(x: u16, y: u16, w: u16, h: u16, bgrx: [u8; 4]) -> Vec<u8> {
 
 /// The server side of a 3.8 handshake with security type None, up to (and including) SetEncodings.
 fn none_38(s: &mut TcpStream, w: u16, h: u16) {
+    none_38_with(s, w, h, &ENCODINGS);
+}
+
+fn none_38_with(s: &mut TcpStream, w: u16, h: u16, asked: &[i32]) {
     s.write_all(b"RFB 003.008\n").unwrap();
     assert_eq!(read_n(s, 12), b"RFB 003.008\n");
     s.write_all(&[1, 1]).unwrap();
@@ -269,7 +276,192 @@ fn none_38(s: &mut TcpStream, w: u16, h: u16) {
     s.write_all(&[0, 0, 0, 0]).unwrap();
     assert_eq!(read_n(s, 1), [1], "ClientInit shared = 1");
     s.write_all(&server_init(w, h, b"desk")).unwrap();
-    assert_eq!(read_n(s, 52), after_init());
+    let mut v = messages::set_pixel_format(&PixelFormat::BGRX32).to_vec();
+    let (e, n) = messages::set_encodings(asked).unwrap();
+    v.extend_from_slice(&e[..n]);
+    assert_eq!(read_n(s, v.len()), v);
+}
+
+/// One clipboard message of the client, header included.
+fn cut_text(s: &mut TcpStream) -> Vec<u8> {
+    let mut v = read_n(s, 8);
+    assert_eq!(v[0], 6, "a ClientCutText");
+    let len = i32::from_be_bytes(v[4..8].try_into().unwrap()).unsigned_abs() as usize;
+    v.extend(read_n(s, len));
+    v
+}
+
+/// `m`, written by a client's encoder, as a server sends it.
+fn from_server(mut m: Vec<u8>) -> Vec<u8> {
+    m[0] = 3;
+    m
+}
+
+fn text(s: &str) -> ClipText {
+    ClipText::new(s.into()).unwrap()
+}
+
+/// PROTO-114: with the Extended Clipboard, text in any letters goes both ways, and this computer's only when the server
+/// asks for it.
+#[test]
+fn clipboard_text_crosses_in_utf8_and_only_when_asked_for() {
+    let (port, srv) = server(|mut s| {
+        none_38_with(&mut s, 8, 8, &encodings(false, true));
+        read_n(&mut s, 10);
+        s.write_all(&from_server(clipboard::caps())).unwrap();
+        assert_eq!(cut_text(&mut s), clipboard::caps(), "answers with its own");
+        assert_eq!(cut_text(&mut s), clipboard::notify(true), "no text yet");
+        s.write_all(&from_server(clipboard::request())).unwrap();
+        assert_eq!(cut_text(&mut s), clipboard::provide("Привет\n").unwrap());
+        s.write_all(&from_server(clipboard::notify(true))).unwrap();
+        assert_eq!(cut_text(&mut s), clipboard::request());
+        let there = clipboard::provide("один\nдва").unwrap();
+        s.write_all(&from_server(there)).unwrap();
+        drain(&mut s, 300)
+    });
+    let mut req = request(port, allowed::ALL, None);
+    req.clipboard = true;
+    let mut app = App::start(req);
+    connect_none(&mut app);
+    // Never "can't ask" first: the app may offer another way to send then.
+    let first = app.event("ready", |e| matches!(e, Event::ClipboardReady { .. }));
+    assert_eq!(*first, Event::ClipboardReady { asks: true });
+    app.send(Command::ClipboardAvailable);
+    app.event("NeedText", |e| *e == Event::NeedText);
+    app.send(Command::ClipboardText(Some(text("Привет\n"))));
+    let got = app.event("text", |e| matches!(e, Event::RemoteText(_)));
+    assert_eq!(*got, Event::RemoteText(text("один\nдва")));
+    assert!(srv.join().unwrap().is_empty());
+}
+
+/// PROTO-114: a server without the extension gets Latin-1, or nothing when the text has other letters.
+#[test]
+fn a_server_that_knows_latin1_only_never_gets_other_letters() {
+    let (port, srv) = server(|mut s| {
+        none_38_with(&mut s, 8, 8, &encodings(false, true));
+        read_n(&mut s, 10);
+        assert_eq!(cut_text(&mut s), clipboard::latin1("caf\u{e9}").unwrap());
+        s.write_all(&[3, 0, 0, 0, 0, 0, 0, 2, b'o', 0xe9]).unwrap();
+        // Too long: said, and the connection goes on.
+        s.write_all(&[3, 0, 0, 0, 0, 0x20, 0, 0]).unwrap();
+        s.write_all(&vec![b'a'; 0x20_0000]).unwrap();
+        s.write_all(&[2]).unwrap();
+        drain(&mut s, 300)
+    });
+    let mut req = request(port, allowed::ALL, None);
+    req.clipboard = true;
+    let mut app = App::start(req);
+    connect_none(&mut app);
+    app.event("ready", |e| *e == Event::ClipboardReady { asks: false });
+    app.send(Command::ClipboardText(Some(text("Привет"))));
+    app.event("not sent", |e| *e == Event::TextNotSent);
+    app.send(Command::ClipboardText(Some(text("caf\u{e9}"))));
+    // The newest wins, so either of the two may be seen first.
+    app.event("text", |e| {
+        *e == Event::RemoteText(text("o\u{e9}")) || *e == Event::RemoteTextTooLong
+    });
+    app.event("bell", |e| *e == Event::Bell);
+    assert!(srv.join().unwrap().is_empty());
+}
+
+/// A server with the extension that takes no text gets none, also not as Latin-1 (review REMOTE_DESKTOPS_CODE_R1 L6).
+#[test]
+fn a_server_that_takes_no_text_gets_none() {
+    let (port, srv) = server(|mut s| {
+        none_38_with(&mut s, 8, 8, &encodings(false, true));
+        read_n(&mut s, 10);
+        // Caps with the kind of data only, no action.
+        s.write_all(&[3, 0, 0, 0, 0xff, 0xff, 0xff, 0xf8, 1, 0, 0, 1, 0, 0, 0, 0])
+            .unwrap();
+        assert_eq!(cut_text(&mut s), clipboard::caps());
+        drain(&mut s, 600)
+    });
+    let mut req = request(port, allowed::ALL, None);
+    req.clipboard = true;
+    let mut app = App::start(req);
+    connect_none(&mut app);
+    app.event("ready", |e| *e == Event::ClipboardReady { asks: false });
+    app.send(Command::ClipboardText(Some(text("secret"))));
+    assert!(srv.join().unwrap().is_empty());
+}
+
+/// PROTO-114: without the session's leave the server's text is dropped and nothing of this computer's is sent.
+#[test]
+fn a_clipboard_that_is_off_passes_nothing() {
+    let (port, srv) = server(|mut s| {
+        none_38(&mut s, 8, 8);
+        read_n(&mut s, 10);
+        s.write_all(&[3, 0, 0, 0, 0, 0, 0, 2, b'o', b'k']).unwrap();
+        drain(&mut s, 600)
+    });
+    let mut app = App::start(request(port, allowed::ALL, None));
+    connect_none(&mut app);
+    app.send(Command::ClipboardAvailable);
+    app.send(Command::ClipboardText(Some(text("secret"))));
+    let got = app.event("dropped", |e| !matches!(e, Event::Stage(_)));
+    assert_eq!(*got, Event::CutTextDropped { count: 1, bytes: 2 });
+    assert!(srv.join().unwrap().is_empty());
+}
+
+/// Issue #288: the pointer goes one pixel aside and back, from the desktop's centre when it never moved; in a hidden tab
+/// too, and never while a button is held.
+#[test]
+fn a_nudge_moves_the_pointer_and_nothing_else() {
+    let (port, srv) = server(|mut s| {
+        none_38(&mut s, 64, 32);
+        read_n(&mut s, 10);
+        s.write_all(&raw_update(0, 0, 1, 1, [1, 2, 3, 0])).unwrap();
+        drain(&mut s, 900)
+    });
+    let mut app = App::start(request(port, allowed::ALL, None));
+    connect_none(&mut app);
+    app.picture("the first picture", |fb| pixel(fb, 0, 0) == [1, 2, 3, 255]);
+    app.send(Command::Nudge);
+    let at = |buttons, x, y| Command::Pointer { buttons, x, y };
+    app.send(at(0, 63, 5));
+    app.send(at(1, 63, 5));
+    app.send(Command::Nudge);
+    app.send(at(0, 63, 5));
+    app.send(Command::Visible {
+        shown: false,
+        epoch: 0,
+    });
+    app.send(Command::Nudge);
+    let sent = srv.join().unwrap();
+    let mut moves: Vec<(u8, u8, u8)> = Vec::new();
+    let mut rest = &sent[..];
+    while let Some(kind) = rest.first() {
+        // Requests for the next picture come in between.
+        let len = if *kind == 3 { 10 } else { 6 };
+        if *kind != 3 {
+            assert_eq!((*kind, rest[2], rest[4]), (5, 0, 0), "{sent:?}");
+            moves.push((rest[1], rest[3], rest[5]));
+        }
+        rest = &rest[len..];
+    }
+    assert_eq!(moves[..2], [(0, 33, 16), (0, 32, 16)]);
+    assert_eq!(moves[moves.len() - 2..], [(0, 62, 5), (0, 63, 5)]);
+    let held = moves.iter().filter(|m| m.0 == 1).count();
+    assert_eq!(held, 1, "no nudge in a drag: {moves:?}");
+}
+
+/// Issue #422: a session that asked for speed says so and draws the server's Tight rectangles.
+#[test]
+fn a_fast_session_asks_for_tight_and_draws_it() {
+    let (port, srv) = server(|mut s| {
+        none_38_with(&mut s, 64, 32, &encodings(true, false));
+        read_n(&mut s, 10);
+        let mut v = vec![0, 0, 0, 1, 0, 0, 0, 0, 0, 64, 0, 32, 0, 0, 0, 7];
+        v.extend([0x80, 200, 100, 50]);
+        s.write_all(&v).unwrap();
+        read_n(&mut s, 10);
+    });
+    let mut req = request(port, allowed::ALL, None);
+    req.fast = true;
+    let mut app = App::start(req);
+    connect_none(&mut app);
+    app.picture("the fill", |fb| pixel(fb, 63, 31) == [50, 100, 200, 255]);
+    srv.join().unwrap();
 }
 
 /// The app's side of [`none_38`] up to `Connected`.

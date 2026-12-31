@@ -58,13 +58,14 @@ check_installed_files() {
   done
   test -f /usr/share/applications/org.myxterm.MyXterm.desktop || fail "no desktop file"
   test -f /usr/share/metainfo/org.myxterm.MyXterm.metainfo.xml || fail "no AppStream file"
+  test -f /usr/share/polkit-1/actions/org.myxterm.unlock.policy || fail "no polkit action (Lock MyXterm)"
   test -f /usr/share/doc/myxterm/NOTICE || fail "no NOTICE"
   "$here/check-notices.sh" /usr/share/doc/myxterm/THIRD_PARTY_LICENSES.md
 }
 check_removed() {
   hash -r   # forget the remembered /usr/bin/myxterm
   if command -v myxterm > /dev/null 2>&1; then fail "myxterm is still on PATH after removal"; fi
-  for f in /usr/bin/myxterm /usr/bin/myxterm-rdp-engine /usr/bin/myxterm-vnc-engine /usr/share/applications/org.myxterm.MyXterm.desktop /usr/share/doc/myxterm/THIRD_PARTY_LICENSES.md; do
+  for f in /usr/bin/myxterm /usr/bin/myxterm-rdp-engine /usr/bin/myxterm-vnc-engine /usr/share/applications/org.myxterm.MyXterm.desktop /usr/share/polkit-1/actions/org.myxterm.unlock.policy /usr/share/doc/myxterm/THIRD_PARTY_LICENSES.md; do
     if [ -e "$f" ]; then fail "$f is left after removal"; fi
   done
   settings_kept "after removal"

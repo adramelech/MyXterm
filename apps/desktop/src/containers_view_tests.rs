@@ -175,7 +175,7 @@ fn list_child(cx: &mut TestAppContext) {
 
     // Tab goes round the buttons this container has and Refresh, and back to the search.
     let mut seen = Vec::new();
-    for _ in 0..6 {
+    for _ in 0..7 {
         cx.simulate_keystrokes("tab");
         seen.push(mark(cx));
     }
@@ -186,6 +186,7 @@ fn list_child(cx: &mut TestAppContext) {
             Some(Press::Logs),
             Some(Press::Restart),
             Some(Press::Stop),
+            Some(Press::Stock),
             Some(Press::Refresh),
             None
         ]

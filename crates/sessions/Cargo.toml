@@ -20,6 +20,8 @@ idna = "1.1"
 encoding_rs = "0.8"
 # WindTerm's session file (SESS-134). Already in the graph.
 serde_json = "1"
+# The place an agreement holds for (SESS-002). As in crates/team and crates/sync.
+sha2 = "0.10"
 
 [dev-dependencies]
 tempfile = "3"

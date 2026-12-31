@@ -1,0 +1,10 @@
+[package]
+name = "myxterm-tab-groups"
+version = "0.1.0"
+publish = false
+description = "MyXterm: pinned tabs and named tab groups (APP-126): what stands together, where a tab may go, what a folded group hides"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]

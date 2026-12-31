@@ -120,6 +120,7 @@ impl Workspace {
         self._subs.push(sub);
         let name = entry.name.clone();
         let view = cx.new(|cx| CommanderView::new_own(fc, name, cx));
+        self.wire_commander(&view, cx);
         self.files_ids.insert(view.entity_id(), entry.id.clone());
         self.push_tab(MAIN_STRIP, Tab::Commander(view.clone()));
         Ok(view)

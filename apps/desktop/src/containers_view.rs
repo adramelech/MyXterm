@@ -39,6 +39,7 @@ pub(super) enum PanelEvent {
     Closed,
     Open(Place),
     Act(Act, Container),
+    Stock,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -49,6 +50,8 @@ enum Press {
     Restart,
     Stop,
     Refresh,
+    /// The images, volumes, networks and projects beside them.
+    Stock,
 }
 
 /// The buttons for a container in this state, in order.
@@ -162,7 +165,7 @@ pub(super) fn silent() -> &'static str {
     tr!("The host didn't answer.")
 }
 
-fn trouble_words(e: Engine, t: &Trouble) -> String {
+pub(super) fn trouble_words(e: Engine, t: &Trouble) -> String {
     let engine = e.program();
     match t {
         Trouble::NoPermission => tr!(
@@ -306,6 +309,9 @@ impl Panel {
             self.said = None;
             return self.refresh(cx);
         }
+        if press == Press::Stock {
+            return cx.emit(PanelEvent::Stock);
+        }
         let Some(c) = self
             .highlighted()
             .filter(|_| self.offered().contains(&press))
@@ -324,7 +330,7 @@ impl Panel {
             Press::Start => self.ask(Act::Start, c, window, cx),
             Press::Restart => self.ask(Act::Restart, c, window, cx),
             Press::Stop => self.ask(Act::Stop, c, window, cx),
-            Press::Refresh => {}
+            Press::Refresh | Press::Stock => {}
         }
     }
 
@@ -456,7 +462,7 @@ impl Panel {
             // None (the search) is a stop too.
             let stops: Vec<Option<Press>> = std::iter::once(None)
                 .chain(self.offered().iter().copied().map(Some))
-                .chain([Some(Press::Refresh)])
+                .chain([Some(Press::Stock), Some(Press::Refresh)])
                 .collect();
             let i = stops.iter().position(|s| *s == self.mark).unwrap_or(0);
             self.mark = stops[(i + if back { stops.len() - 1 } else { 1 }) % stops.len()];
@@ -685,6 +691,11 @@ impl Panel {
                     tr!(ctx = "containers of a host", "Refresh"),
                     ButtonKind::Ghost,
                 ),
+                Press::Stock => (
+                    "containers-stock",
+                    tr!("Images and volumes\u{2026}"),
+                    ButtonKind::Ghost,
+                ),
             };
             Workspace::button_kind(id, "", label, kind)
                 .debug_selector(move || id.into())
@@ -703,6 +714,7 @@ impl Panel {
                 .child(text)
         };
         let refresh = button(Press::Refresh, cx);
+        let stock = button(Press::Stock, cx);
         let mut buttons = div().flex().flex_wrap().items_center().gap_2();
         for p in self.offered() {
             buttons = buttons.child(button(*p, cx));
@@ -729,6 +741,7 @@ impl Panel {
                             .text_color(c(color::TEXT))
                             .child(tr!("Containers of {host}", host = self.host)),
                     )
+                    .child(stock)
                     .child(refresh),
             )
             .child(self.search.clone())
@@ -999,6 +1012,11 @@ impl Workspace {
                 PanelEvent::Open(place) => {
                     if let Some(p) = ws.close_containers(window, cx) {
                         ws.open_container(&p.view, place.clone(), window, cx);
+                    }
+                }
+                PanelEvent::Stock => {
+                    if ws.close_containers(window, cx).is_some() {
+                        ws.open_stock(window, cx);
                     }
                 }
                 PanelEvent::Act(act, container) => {

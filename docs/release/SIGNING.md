@@ -33,6 +33,9 @@ What signing does **not** do: a brand-new certificate can still show a SmartScre
 downloads, until reputation accrues. The Store route avoids that. Never tell users to turn SmartScreen or Gatekeeper
 off; "More info → Run anyway" / "Open Anyway" is acceptable for preview builds only.
 
+**The Unix shell's three programs** (`myxterm-unix.exe`, `myxterm-awk.exe`, `myxterm-less.exe`) have to be signed before `myxterm.exe` is built,
+because it knows their sums. The order and the places in the workflow: `docs/release/UNIX_TOOLS.md`, "Signing".
+
 ## Owner steps
 
 ### 1. SignPath Foundation (Windows, free)
@@ -238,7 +241,8 @@ make a compromised dependency's output trustworthy (`cargo deny`, pinned and rev
   (administrative extraction and SHA-256 per file), and pass ICE validation; it is not installed again (that would
   run the program in the job that holds the certificate).
 - **Not signed on purpose:** `myxterm-xserver.exe`. `myxterm.exe` carries its SHA-256 and starts no other file
-  (`X_SERVER.md`); a signature would change it.
+  (`X_SERVER.md`); a signature would change it. The same for `myxterm-unix.exe` and, by the sums in that one,
+  `myxterm-awk.exe` and `myxterm-less.exe` (`UNIX_TOOLS.md`).
 - **Store**: done (ADR-0012): the release workflow's `msix` job packs the release `myxterm.exe` into an unsigned
   MSIX for Store upload and tests a test-signed copy on the runner; the publisher comes from
   `packaging/msix/store-identity.json` (step 2.3). The first submission is manual; later `v*` tags submit

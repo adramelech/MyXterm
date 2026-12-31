@@ -8,13 +8,16 @@ use std::sync::OnceLock;
 
 /// What `--help` prints. Every other argument is for MyXterm's own helpers.
 pub(crate) const HELP: &str = "\
-Usage: myxterm [--new] [--session <folder/name>]... [--workspace <name>]... [--folder <path>]...
+Usage: myxterm --link <address>
+       myxterm [--new] [--session <folder/name>]... [--workspace <name>]... [--folder <path>]...
                [--drop-terminal]
 
   --session <folder/name>  open a saved session; the name alone is enough if only one session has it.
                            For a name that starts with --, write --session=<name>.
   --workspace <name>       open a saved workspace
   --folder <path>          open a local terminal in that folder, always in a new window
+  --link <address>         ask in MyXterm whether to open an ssh:// or telnet:// link: for programs that hand
+                           over links. It counts only as the first option, and nothing after it is read.
   --new                    open them in a separate MyXterm, also when one is running
   --drop-terminal          show the drop-down terminal of the MyXterm that is running, or hide it: for a
                            shortcut of the desktop, where a program can't have a key of its own. It is
@@ -53,11 +56,13 @@ pub(crate) struct Request {
     pub incomplete: Vec<&'static str>,
     /// `--drop-terminal`: what the drop-down terminal's key does (TERM-101).
     pub drop_terminal: bool,
+    /// `--link`: the link as `link_card::clean` left it, empty if it can't be read.
+    pub link: Option<String>,
 }
 
 impl Request {
     pub fn is_empty(&self) -> bool {
-        !self.names() && !self.drop_terminal
+        !self.names() && !self.drop_terminal && self.link.is_none()
     }
 
     /// Whether this start needs a window of its own: `--new`, or a folder.
@@ -81,6 +86,11 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Request {
     ];
     let mut out = Request::default();
     let mut args = args.into_iter().peekable();
+    // A stranger wrote the link: whatever follows it is no option of the user's.
+    if args.next_if(|a| a == myxterm_links::OPTION).is_some() {
+        out.link = args.next().map(|l| crate::workspace::link_card::clean(&l));
+        return out;
+    }
     while let Some(a) = args.next() {
         if a == "--new" {
             out.new = true;
@@ -124,6 +134,11 @@ pub(crate) fn asked() -> Option<&'static Request> {
 /// Whether this process was started to show the drop-down terminal, with no MyXterm running that could.
 pub(crate) fn drop_asked() -> bool {
     REQUEST.get().is_some_and(|r| r.drop_terminal)
+}
+
+/// The link this process was started with, with no MyXterm running that took it.
+pub(crate) fn link_asked() -> Option<String> {
+    REQUEST.get().and_then(|r| r.link.clone())
 }
 
 /// `Folder/Sub/Name`, how a session is written on the command line.
@@ -200,6 +215,29 @@ mod tests {
         let r = read(&["--drop-terminal"]);
         assert!(r.drop_terminal && !r.is_empty() && !r.names());
         assert!(!read(&["--new"]).drop_terminal);
+    }
+
+    /// SESS-004: whoever wrote the link gives MyXterm no other option, whatever Windows makes of its quotes.
+    #[test]
+    fn after_a_link_nothing_is_read() {
+        let r = read(&[
+            "--link",
+            "ssh://ops:pw@web.example/",
+            "--folder",
+            "x",
+            "--new",
+        ]);
+        assert_eq!(r.link.as_deref(), Some("ssh://ops:@web.example:22"));
+        let only = Request {
+            link: r.link.clone(),
+            ..Request::default()
+        };
+        assert_eq!(r, only);
+        assert!(!r.is_empty() && !r.names() && !r.own_window());
+        assert_eq!(read(&["--link", "file:///x"]).link.as_deref(), Some(""));
+        assert_eq!(read(&["--link"]), Request::default(), "a start without one");
+        let r = read(&["--session", "a", "--link", "ssh://web.example"]);
+        assert_eq!((r.link, r.open.len()), (None, 1));
     }
 
     #[test]

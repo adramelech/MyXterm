@@ -386,9 +386,10 @@ pub(super) fn summary_lines(
         lines.extend(skipped_lines(&p.skipped));
     } else if !p.skipped.is_empty() {
         lines.extend(unreadable_line(&p.skipped));
-        // "2 Serial, 1 Telnet, 1 malformed", most first, then by name.
+        lines.extend(left_out_line(&p.skipped));
+        // "2 FTP, 1 XDMCP", most first, then by name.
         let mut kinds: std::collections::BTreeMap<&str, usize> = Default::default();
-        for s in p.skipped.iter().filter(|s| !unreadable(s)) {
+        for s in (p.skipped.iter()).filter(|s| !unreadable(s) && !s.is_for_itself()) {
             *kinds.entry(s.kind.as_str()).or_default() += 1;
         }
         let mut kinds: Vec<(&str, usize)> = kinds.into_iter().collect();
@@ -497,6 +498,19 @@ fn unreadable_line(skipped: &[Skipped]) -> Option<String> {
     })
 }
 
+/// Sessions of a type that is imported, left out for something of their own: the user can put it right and import again.
+fn left_out_line(skipped: &[Skipped]) -> Option<String> {
+    let own: Vec<&Skipped> = skipped.iter().filter(|s| s.is_for_itself()).collect();
+    (!own.is_empty()).then(|| {
+        trn!(
+            n = own.len(),
+            one = "{n} left out: {list}.",
+            other = "{n} left out: {list}.",
+            list = named(own.iter().copied())
+        )
+    })
+}
+
 /// The lines of a table that were left out, with the reason: the user can put them right and import again.
 fn skipped_lines(skipped: &[Skipped]) -> Option<String> {
     let list = named(skipped.iter());
@@ -592,7 +606,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let dir = crate::platform::home_dir().unwrap_or_else(std::env::temp_dir);
-        let rx = cx.prompt_for_new_path(&dir, Some(name));
+        let rx = crate::system_dialog::save_path(&dir, Some(name), cx);
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             let written = cx.background_spawn(save_file(path.clone(), bytes)).await;
@@ -687,12 +701,15 @@ impl Workspace {
             _ => tr!("Import from another program"),
         };
         let (files, directories) = pick_kinds(source, second, cx.can_select_mixed_files_and_dirs());
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files,
-            directories,
-            multiple: false,
-            prompt: Some(gpui::SharedString::new_static(prompt)),
-        });
+        let rx = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files,
+                directories,
+                multiple: false,
+                prompt: Some(gpui::SharedString::new_static(prompt)),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;
@@ -753,7 +770,11 @@ impl Workspace {
             );
             let why = match p.source {
                 ImportSource::Csv => skipped_lines(&p.skipped),
-                _ => unreadable_line(&p.skipped),
+                _ => {
+                    let why = [unreadable_line(&p.skipped), left_out_line(&p.skipped)];
+                    let why: Vec<String> = why.into_iter().flatten().collect();
+                    (!why.is_empty()).then(|| why.join(" "))
+                }
             };
             let m = match why {
                 Some(why) => format!("{m} {why}"),
@@ -858,25 +879,15 @@ impl Workspace {
                     one = "{n} unsupported setting not applied",
                     other = "{n} unsupported settings not applied"
                 );
-                let counts = if matches!(source, ImportSource::Csv) {
-                    tr!(
-                        "{source} import: {sessions}, {dup} already present, {skipped} left out, {unsupported}.",
-                        source = source.name(),
-                        sessions = added_text,
-                        dup = dup + known,
-                        skipped = skipped,
-                        unsupported = unsupported_text
-                    )
-                } else {
-                    tr!(
-                        "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}.",
-                        source = source.name(),
-                        sessions = added_text,
-                        dup = dup,
-                        skipped = skipped,
-                        unsupported = unsupported_text
-                    )
-                };
+                // Why something was left out stood on the card.
+                let counts = tr!(
+                    "{source} import: {sessions}, {dup} already present, {skipped} left out, {unsupported}.",
+                    source = source.name(),
+                    sessions = added_text,
+                    dup = dup + known,
+                    skipped = skipped,
+                    unsupported = unsupported_text
+                );
                 let tail = if offered {
                     String::new()
                 } else if passwords > 0 {
@@ -1088,7 +1099,12 @@ mod tests {
         let p = PendingImport {
             source: ImportSource::MobaXterm,
             entries: Vec::new(),
-            skipped: vec![skipped("Serial"), skipped("Telnet"), skipped("Serial")],
+            skipped: vec![
+                skipped("FTP"),
+                skipped("XDMCP"),
+                skipped("SSH"),
+                skipped("FTP"),
+            ],
             unsupported: vec![
                 "X11 forwarding (2 sessions)".into(),
                 "Compression (1 session)".into(),
@@ -1119,7 +1135,8 @@ mod tests {
             [
                 "5 new sessions in 4 folders: DC / Core, Lab, Lab / Old and 1 more.",
                 "1 already saved: left as it is.",
-                "3 skipped (2 Serial, 1 Telnet): these session types aren't imported yet.",
+                "1 left out: x (not SSH).",
+                "3 skipped (2 FTP, 1 XDMCP): these session types aren't imported yet.",
                 "Not applied: X11 forwarding (2 sessions); Compression (1 session); Keepalive (4 sessions); and 1 more.",
                 "1 log setting pointed outside the app's log folder: reset to it.",
                 "2 saved passwords in the file were not read: add them as credentials.",

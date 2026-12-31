@@ -16,6 +16,7 @@ tells you: [SSH host keys](HOST_KEYS.md).
 ## Work in a tab
 
 - Equipment that speaks only Telnet behind a jump server: [Telnet through an SSH server](TELNET_THROUGH_SSH.md).
+- Windows computers and VNC desktops behind an SSH server: [RDP and VNC through an SSH server](DESKTOP_THROUGH_SSH.md).
 - The search box (⌘K / Ctrl+Shift+K) finds every command, open tab and saved session. You don't need to know where a
   command is in the menus.
 - Right-click a terminal for copy, paste, splitting and more. The [keyboard shortcuts](KEYBOARD_SHORTCUTS.md) can all
@@ -26,6 +27,8 @@ tells you: [SSH host keys](HOST_KEYS.md).
 - Several commands at once: [write them first, then send them](SEVERAL_LINES.md).
 - Drag a tab out of the window and it gets a window of its own; drag it back when you like. Nothing reconnects. In a
   maximized window drop it on **New window** at the right end of the tabs.
+- Several tabs at once: [tiles](TILES.md) put them side by side, and make tabs of them again.
+- Links such as `ssh://web.example` in a browser [can open MyXterm](OPEN_LINKS.md).
 - Files of an SSH host: the Files panel at the right side of its tab. Drag files in, or
   [paste them into the terminal](PASTE_FILES.md).
 - A coloured strip above a terminal says which host it is. Mark a session as PROD when you edit it, and MyXterm asks

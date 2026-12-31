@@ -17,7 +17,7 @@ model for production. It also has to be visibly faster at everything. Breadth co
 Regions (**one command bar row**, amended by DES-006 / MENUBAR_R1: 36 px (DES-007), menu titles on Windows/Linux, ten labelled buttons in four groups, command search, pin; pinned by default on every OS; unpinned it takes no space and shows as an overlay only on an explicit act (☰ in the tab bar, palette, View menu), never on hover; narrow windows drop the labels group by group, then the search text, then fold the menus into ☰, then move buttons into »: never wrap or clip. Contextual actions still live at the right end of each identity strip, in tool-tab headers and in sidebar headers; DES-003 C2): **title row** (workspace switcher · the box · indicators: alerts / transfers / tunnels / broadcast / offline / policy) ·
 **rail** 40 px (Sessions, Open, Files, Tunnels, Snippets, Tools, Incident · Settings at the bottom) · **sidebar** (one view, default 260 px; amended 2026-12-25, issue #448: its inner edge is dragged from 180 to 720 px and at most 60 % of the window, because long device names need the room and small screens the space; Settings puts it on the right; a folder may have a heading row above it, which is no drop target for sessions; names that don't fit scroll sideways while the marks at the right edge stay; amended 2026-12-27, SESS-136: the edge is an 8 px strip with a 24 px arrow in its middle, the same beside the Files dock; a click hides or shows the panel, a drag below half of the least width closes it. The arrow takes the mouse in 24 x 24 px (of a closed panel over a terminal or a remote desktop in 8 x 48 px, so that the first and the last column stay selectable; the menu, the shortcut and the palette do the same) and stays in its place; while the mouse is on a terminal's scroll bar, a thumb under the arrow has the place. Closed, a line and the arrow lie over the content's edge, and only the arrow takes the mouse. The dock is 240 px (in a narrow window 45 %) to 60 % wide and leaves the terminals 320 px where it can; beside a tab without an SSH pane there is no strip) ·
 **work area** (tab bar → split tree of panes; each pane has an identity strip) · **docks** (right: Files; bottom: Transfers/Diagnostics/Search; closed by default) ·
-**status bar** 22 px.
+**snippet bar** 30 px, above the status bar (off at first; the user's own snippet buttons; a button types into one terminal only, without Enter, never into a multi-input group, and the pane of a group says so; what doesn't fit is in a menu behind », never wrapped or clipped) · **status bar** 22 px.
 
 | Chrome level | When | What changes |
 |---|---|---|
@@ -116,6 +116,14 @@ attended connection to it runs no remote command, sets up no X11 and starts no r
 so, and the next connection does them. The strip says "host key replaced HH:MM". Agent grants and run-on pins are not updated: they keep failing closed.
 Removing lines on "SSH keys and known hosts" follows the same rule: typed for a PROD host's line and for lines with a wildcard or a negation, otherwise the button
 after 5 s; Enter never confirms. A system-OpenSSH tab that ended with OpenSSH's changed-key warning gets one plain sentence naming that page, no button.
+**Recording** (amendment 2026-12-26, REC-001): a pane that records has the filled plate `REC` beside the environment plate, never cut and never hidden,
+in PROD and elsewhere, and the same mark on its tab. A tab that plays a recording has the plate `RECORDING`, the title "Recording: …" and no
+identity strip of its own: nothing in it is connected and no key goes anywhere.
+
+**Lock** (amendment 2026-12-26, APP-110): while MyXterm is locked every window draws one card and nothing of its content: no names, no
+environment colours, no toasts, and "MyXterm" as its title. This is the one state without identity strips, because no key reaches a session.
+Only the operating system's yes opens it. The card never offers to quit unless there is no way to unlock left.
+
 **Identity strip in a narrow pane** (amendment 2026-12-17, APP-111 review M6; `apps/desktop/src/strip_fit.rs`): every width is the shaped width
 of the text shown, in every UI language. What gives way, first to last: the engine detail (ellipsis) · the pane's split buttons · the note's long form
 (its short form, then its key on the next line) · Send saved password and Send BREAK · LOG (and a failed log's buttons) · EXITED/DISCONNECTED ·

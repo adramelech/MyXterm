@@ -7,7 +7,7 @@ can be undone. Nothing is sent anywhere. The list is in **Settings › Backups**
 
 | In it | Never in it |
 |---|---|
-| Saved sessions and folders, tunnels, snippets, workspaces and templates, environment labels, changed shortcuts, settings | Passwords, passphrases, private keys, one-time code keys (they are in your system's keychain) |
+| Saved sessions and folders, tunnels, snippets, [runbooks](RUNBOOKS.md), workspaces and templates, environment labels, changed shortcuts, settings | Passwords, passphrases, private keys, one-time code keys (they are in your system's keychain) |
 | | The list of saved credentials, known host keys, certificate pins, and what AI agents may do |
 | | The pictures of your own icons (the folder `icons` beside your settings: copy it yourself) |
 
@@ -48,7 +48,8 @@ sessions.
 
 **Export backup…** writes the present state to one `.json` file, for example to move to another computer. It has no
 passwords in it, but anyone who has the file can read host names, user names, notes and snippets. **Restore from a file…**
-works like a restore from the list. Do it only with a file you trust: a backup can hold commands and programs that MyXterm
+works like a restore from the list, except that it forgets which sessions may use the [login of their folder](FOLDER_SIGN_IN.md):
+MyXterm asks again. Do it only with a file you trust: a backup can hold commands and programs that MyXterm
 runs, for example an editor or a snippet.
 
 Backups with passwords and encrypted backups are not available yet. To keep several computers the same, use

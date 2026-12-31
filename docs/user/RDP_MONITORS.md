@@ -1,4 +1,23 @@
-# A remote desktop on several monitors
+# A remote desktop in full screen, on one monitor or several
+
+## On one monitor
+
+Press the button with the square in the strip above a connected desktop. The desktop opens in a window of its own and fills
+the monitor MyXterm is on; the tab stays, with **Show it** and **Back to one window**. For every connection: Edit session >
+**Show the desktop on** > **One monitor, full screen**.
+
+- **macOS**: each desktop is a Space of its own. Swipe with three or four fingers, or press Ctrl+Left / Ctrl+Right, to change
+  between your desktops and the remote ones; the remote computer doesn't get these gestures.
+- **The strip** with the computer's name always stays above the desktop, a little flatter than in a tab, with **Back to one
+  window** in it. For three seconds after the desktop took the keyboard the name stands out in the colour of the session's
+  environment, so that you see where you type when you swiped from one desktop to another.
+- Closing the window, leaving full screen with ⌃⌘F (macOS) or F11 while the keyboard is released, or **Back to one window**
+  brings the desktop back into its tab. It never disconnects.
+- It works with every server; one that can't change its size is shown scaled. It works on Linux too.
+
+Not tried by hand yet on any system: only the automated tests ran.
+
+## On several monitors
 
 An RDP tab can show one remote desktop on two or more of your monitors, full screen. Windows on the remote computer then
 sees them as real monitors: a maximized window fills one of them, and each has its own scale.

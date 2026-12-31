@@ -8,7 +8,8 @@ use gpui::{App, Entity};
 use myxterm_l10n::tr;
 use myxterm_sessions::{Entry, Kind};
 use myxterm_sshterm::{
-    CredentialPlan, EngineLink, JumpCredential, NoteLevel, RememberSlot, SignIn, UiBroker, Vault,
+    CredentialPlan, EngineLink, JumpCredential, Managers, NoteLevel, RememberSlot, SignIn,
+    UiBroker, Vault,
 };
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
@@ -176,9 +177,47 @@ impl Vault for AppVault {
             .release_code(id, to, now, pressed)
     }
 
+    fn prepare_external(
+        &self,
+        id: &str,
+        to: &myxterm_vault::Destination<'_>,
+        again: bool,
+    ) -> Result<myxterm_vault::PendingRelease, myxterm_vault::Error> {
+        myxterm_sshterm::broker::prepare_external_in(&opened_store()?, id, to, again)
+    }
+
+    fn fetches(&self) -> Option<Arc<myxterm_vault::FetchQueue>> {
+        Some(crate::credentials_view::fetches())
+    }
+
+    fn finish_external(
+        &self,
+        pending: myxterm_vault::PendingRelease,
+        secret: myxterm_vault::Secret,
+    ) -> Result<myxterm_vault::Release, myxterm_vault::Error> {
+        // A store opened now, with the marks of now: the fetch may have taken a minute.
+        opened_store()?.finish_release(pending, secret)
+    }
+
+    fn lift_rejected(&self, id: &str) {
+        clear_rejected(id);
+    }
+
     fn store_name(&self) -> String {
         crate::credentials_view::store_name().to_string()
     }
+}
+
+/// Whether this build and system can run a password manager's program at all.
+fn managers_here(wanted: Managers) -> Managers {
+    match managers_work() {
+        true => wanted,
+        false => Managers::Never,
+    }
+}
+
+pub(crate) fn managers_work() -> bool {
+    myxterm_vault::external::SUPPORTED && !crate::edition::STORE
 }
 
 /// The app's vault for FTP sign-in: the same store and the same process-wide rejected marks.
@@ -240,7 +279,7 @@ pub fn credential_label(entry: &Entry) -> Option<(String, String, Option<String>
 
 /// Whether a credential's host list actually restricts where it may go: a list of only wildcards (`*`, `**`) is the
 /// same as "any host" (SSH_PROXIES_R2 N1).
-fn restricts_hosts(hosts: &[String]) -> bool {
+pub(crate) fn restricts_hosts(hosts: &[String]) -> bool {
     hosts.iter().any(|h| {
         let h = h.trim();
         !h.is_empty() && !h.chars().all(|c| c == '*')
@@ -275,12 +314,45 @@ fn proxy_credential(
 /// keychain record. No secret is read here, and the keychain isn't touched: the record's details come from
 /// [`crate::vault_io::cached`], read off the UI thread before the connection was opened (BUG-019). Not cached yet
 /// (the read failed): the plan has no user name, and the vault re-reads the record at release anyway.
+///
+/// The login is the session's own or its folder's ([`crate::place::signs`]).
 fn plan_for(entry: &Entry) -> Option<CredentialPlan> {
-    // GHSA-46cm-f6wh-mw2h: the session may be edited while the sign-in is under way.
-    if entry.ssh.ask_sign_in {
-        return None; // issue #465: asked on every connect, the saved credential stays unused
-    }
-    let id = entry.credential.as_deref()?;
+    plan_on(entry, entry.ssh.engine())
+}
+
+/// [`plan_for`] for a connection on `engine`.
+fn plan_on(entry: &Entry, engine: myxterm_sessions::Engine) -> Option<CredentialPlan> {
+    // GHSA-46cm-f6wh-mw2h: the session may be edited while the sign-in is under way. Issue #465: one that asks on every
+    // connect has no login here, the saved credential stays unused.
+    let id = crate::place::signs_on(entry, engine).credential?;
+    plan_with(entry, engine, &id)
+}
+
+/// [`plan_for`] for a jump host's own session: only the login it names itself, never a folder's (SESS-002).
+fn plan_for_hop(entry: &Entry) -> Option<CredentialPlan> {
+    let id = myxterm_sessions::Resolved::own(entry).credential?;
+    plan_with(entry, entry.ssh.engine(), &id)
+}
+
+/// The login [`plan_for`] would send for `entry`.
+#[cfg(test)]
+pub(crate) fn planned_login(entry: &Entry) -> Option<String> {
+    plan_for(entry).map(|p| p.id)
+}
+
+/// The whole plan for a connection on the built-in engine.
+#[cfg(all(test, unix, not(feature = "mac-app-store")))]
+pub(crate) fn planned(entry: &Entry) -> Option<CredentialPlan> {
+    plan_on(entry, myxterm_sessions::Engine::Builtin)
+}
+
+/// The same for a jump host's session.
+#[cfg(test)]
+pub(crate) fn planned_login_as_hop(entry: &Entry) -> Option<String> {
+    plan_for_hop(entry).map(|p| p.id)
+}
+
+fn plan_with(entry: &Entry, engine: myxterm_sessions::Engine, id: &str) -> Option<CredentialPlan> {
     let store = crate::credentials_view::open_store().ok()?;
     // A key's passphrase is no login: the vault refuses to send it, so nothing is offered either.
     let row = store
@@ -297,7 +369,7 @@ fn plan_for(entry: &Entry) -> Option<CredentialPlan> {
         external: row
             .provider
             .or_else(|| details.and_then(|d| d.source).map(|s| s.kind())),
-        still: crate::place::still(entry, id),
+        still: crate::place::still_on(entry, engine, id),
     })
 }
 
@@ -332,7 +404,7 @@ fn sessions_at_hop<'a>(
         // engine doesn't read that file, and the hop's host key is checked before anything is sent.
         .filter(|e| e.port.unwrap_or(22) == hop.port)
         .filter_map(|e| {
-            let plan = plan_for(e);
+            let plan = plan_for_hop(e);
             let user = e
                 .user
                 .clone()
@@ -523,8 +595,17 @@ fn is_prod(entry: Option<&Entry>) -> bool {
 pub struct SystemPlan {
     sign_in: myxterm_sshterm::system::SystemSignIn,
     probe: myxterm_sshterm::system::OpenSsh,
+    at: myxterm_sshterm::system::At,
     plan: SignIn,
     pub prod: bool,
+}
+
+#[cfg(all(test, unix))]
+impl SystemPlan {
+    /// The stored login it would send for the target.
+    pub(crate) fn planned(self) -> Option<CredentialPlan> {
+        self.plan.target
+    }
 }
 
 #[cfg(unix)]
@@ -538,7 +619,7 @@ impl SystemPlan {
         tokio::sync::mpsc::Receiver<myxterm_sshterm::Request>,
     ) {
         let vault: Arc<dyn Vault> = Arc::new(AppVault);
-        self.sign_in.start(pid, self.probe, self.plan, Some(vault))
+        (self.sign_in).start(pid, self.probe, self.plan, self.at, Some(vault))
     }
 }
 
@@ -577,10 +658,11 @@ fn askpass_helper() -> Option<std::path::PathBuf> {
 /// Prepares "saved password" and "Remember this password" for a system-OpenSSH pane: adds the askpass variables to
 /// `cmd` and returns the plan, or why it can't (no private control directory, no executable path, a target ssh
 /// can't share): then ssh asks in the terminal as before, and the pane says so ([`unavailable_note`]). Reads the
-/// credential index only (no secret); no process is started here.
+/// credential index only (no secret); no process is started here. `target` may get a control socket of its own
+/// ([`SshTarget::sign_in_at`]), and `cmd` with it.
 #[cfg(unix)]
 pub fn system_sign_in(
-    target: &SshTarget,
+    target: &mut SshTarget,
     entry: Option<&Entry>,
     prod: bool,
     cmd: &mut myxterm_terminal::Command,
@@ -588,16 +670,34 @@ pub fn system_sign_in(
     let dir = connect::control_dir().ok_or(tr!(
         "MyXterm has no private folder for ssh's control socket"
     ))?;
+    system_sign_in_with(&dir, askpass_helper(), target, entry, prod, cmd)
+}
+
+#[cfg(unix)]
+fn system_sign_in_with(
+    dir: &std::path::Path,
+    helper: Option<std::path::PathBuf>,
+    target: &mut SshTarget,
+    entry: Option<&Entry>,
+    prod: bool,
+    cmd: &mut myxterm_terminal::Command,
+) -> Result<SystemPlan, String> {
+    let ready = helper
+        .ok_or(tr!("MyXterm's own program file changed or is no longer where it started (an update or an unmounted AppImage); restart MyXterm").to_string())
+        .and_then(|helper| {
+            let sign_in = myxterm_sshterm::system::SystemSignIn::bind(dir)
+                .map_err(|e| tr!("the sign-in helper couldn't start: {e}", e = e))?;
+            Ok((helper, sign_in))
+        });
+    // Nobody would hold this tab's turn at the common socket, so it doesn't sign in there.
+    let (helper, sign_in) = ready.inspect_err(|_| target.own_socket(cmd))?;
+    cmd.env.extend(sign_in.env(&helper));
+    let at = target.sign_in_at(dir, cmd);
     let remote = target.files_remote().ok_or(tr!(
         "this target's ssh options can't be shared with MyXterm's sign-in helper"
     ))?;
-    let helper = askpass_helper()
-        .ok_or(tr!("MyXterm's own program file changed or is no longer where it started (an update or an unmounted AppImage); restart MyXterm"))?;
-    let sign_in = myxterm_sshterm::system::SystemSignIn::bind(&dir)
-        .map_err(|e| tr!("the sign-in helper couldn't start: {e}", e = e))?;
-    cmd.env.extend(sign_in.env(&helper));
     let mut plan = SignIn {
-        target: entry.and_then(plan_for),
+        target: entry.and_then(|e| plan_on(e, myxterm_sessions::Engine::System)),
         prod,
         asks: entry.is_some_and(|e| !e.id.is_empty() && e.ssh.ask_sign_in),
         ..SignIn::default()
@@ -621,6 +721,7 @@ pub fn system_sign_in(
             options: remote.options,
             destination: remote.destination,
         },
+        at,
         plan,
         prod,
     })
@@ -631,7 +732,7 @@ pub fn system_sign_in(
 /// (nothing to remember into) when it has no credential either.
 pub fn unavailable_note(entry: Option<&Entry>, why: &str) -> Option<String> {
     let e = entry.filter(|e| remembers(e))?;
-    Some(if e.credential.is_some() {
+    Some(if crate::place::signs(e).credential.is_some() {
         tr!(
             "The stored password isn't sent in this tab: {why}. ssh asks for it in the terminal. The built-in SSH engine (session editor, Advanced) can use stored passwords.",
             why = why
@@ -653,6 +754,7 @@ pub fn open(
     entry: Option<&Entry>,
     sessions: &[Entry],
     prod: bool,
+    managers: Managers,
     tmux: Option<&myxterm_tmux_tabs::Client>,
     cx: &mut App,
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
@@ -664,7 +766,7 @@ pub fn open(
         prod,
         (100, 30),
         link.clone(),
-        false,
+        Some(managers),
     )?;
     Ok((started(target, spec, requests, prod, tmux, cx)?, link))
 }
@@ -702,7 +804,7 @@ pub fn prepare(
     prod: bool,
     size: (u16, u16),
     link: EngineLink,
-    unattended: bool,
+    by: Option<Managers>,
 ) -> Result<
     (
         SshTarget,
@@ -711,7 +813,7 @@ pub fn prepare(
     ),
     String,
 > {
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, unattended)?;
+    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, by)?;
     let spec = if target.files.is_some() {
         myxterm_sshterm::stream_spec_files(&t, broker, link)
     } else {
@@ -734,7 +836,8 @@ pub fn open_duplicate(
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
     let link = EngineLink::default();
     let size = (100, 30);
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, false)?;
+    let (target, t, broker, requests) =
+        sign_in_parts(target, entry, sessions, prod, Some(Managers::Ask))?;
     let fallback = myxterm_sshterm::stream_spec_linked(&t, broker.clone(), size, link.clone());
     let spec =
         myxterm_sshterm::stream_spec_shared(shared, &t, broker, size, link.clone(), fallback);
@@ -742,15 +845,15 @@ pub fn open_duplicate(
 }
 
 /// The engine target, broker and sign-in request queue for a new connection to `target` (see [`prepare`]).
-/// `prod`: the tab is PROD, whatever the session says now. `unattended`: nobody is there to answer (a tunnel's automatic
-/// attempt): the broker asks no question.
+/// `prod`: the tab is PROD, whatever the session says now. `by`: who is there: `None` = nobody
+/// (a tunnel's automatic attempt), and the broker asks no question; else what a password manager may be asked on.
 #[allow(clippy::type_complexity)]
 fn sign_in_parts(
     target: &SshTarget,
     entry: Option<&Entry>,
     sessions: &[Entry],
     prod: bool,
-    unattended: bool,
+    by: Option<Managers>,
 ) -> Result<
     (
         SshTarget,
@@ -760,13 +863,18 @@ fn sign_in_parts(
     ),
     String,
 > {
-    let plan = entry.and_then(plan_for);
+    let unattended = by.is_none();
+    let plan = entry.and_then(|e| plan_on(e, myxterm_sessions::Engine::Builtin));
     let mut target = target.clone();
     if target.user.is_none() {
         // The credential's login name, decided before connecting (VAULT_SESSION_EDITOR_R1 §3.3).
         target.user = plan.as_ref().and_then(|p| p.username.clone());
     }
     let mut t = target.builtin(connect::local_user().as_deref())?;
+    if let Some(e) = entry.filter(|e| e.origin == myxterm_sessions::Origin::SshConfig) {
+        // The file knows it by its `Host` name; its address is what that stands for.
+        t.agent = target.agent_for(&t.hop, &e.name);
+    }
     add_jump_keys(&mut t, sessions);
     if let Some((mode, own)) = crate::own_x::chosen(&target.options, prod || is_prod(entry)) {
         (t.x11, t.x11_own) = (Some(mode), Some(own));
@@ -792,7 +900,12 @@ fn sign_in_parts(
         return Err(tr!("it connects through a proxy command").into());
     }
     let vault: Arc<dyn Vault> = Arc::new(AppVault);
-    let plan = sign_in(&t, entry, plan, sessions, is_prod(entry));
+    let mut plan = sign_in(&t, entry, plan, sessions, is_prod(entry));
+    plan.managers = managers_here(match by.unwrap_or_default() {
+        // PROD asks each time, also where only the tab is PROD.
+        Managers::OnConnect if prod => Managers::Ask,
+        m => m,
+    });
     let (broker, requests) = if unattended {
         UiBroker::unattended(&t, plan, Some(vault))
     } else {
@@ -811,6 +924,12 @@ fn sign_in_parts(
         server.auth = Some(auth);
     }
     for text in other_route_notes(&t, sessions) {
+        broker.note(NoteLevel::Info, text);
+    }
+    if let Some(text) = entry.and_then(|e| {
+        let engine = myxterm_sessions::Engine::Builtin;
+        crate::workspace::folder_login::other_engine_text(e, engine)
+    }) {
         broker.note(NoteLevel::Info, text);
     }
     if target.options.compression {
@@ -891,6 +1010,7 @@ fn tunnel_ssh_target(
     match (&t.via, entry) {
         (myxterm_tunnels::Via::Session(_), Some(e)) => {
             connect::asks_each_time(e)?;
+            let signs = crate::place::signs_on(e, myxterm_sessions::Engine::Builtin);
             let mut e = e.clone();
             // Fable M7: a built-in tunnel over a system-engine session is built for the built-in engine.
             e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
@@ -901,7 +1021,7 @@ fn tunnel_ssh_target(
             e.ssh.remote_command = None;
             e.ssh.forwards.clear();
             if e.user.is_none()
-                && let Some(user) = e
+                && let Some(user) = signs
                     .credential
                     .as_deref()
                     .and_then(crate::vault_io::cached)
@@ -928,6 +1048,7 @@ fn tunnel_ssh_target(
                 container: None,
                 team: false,
                 files: None,
+                apart: None,
             })
         }
         (myxterm_tunnels::Via::Session(_), None) => {
@@ -937,12 +1058,13 @@ fn tunnel_ssh_target(
 }
 
 /// Whether a saved PROD SSH session is at this host and port. The login name isn't compared: it may live in the
-/// session's credential, and counting too much as PROD is the safe side (code review C2).
+/// session's credential, and counting too much as PROD is the safe side (code review C2). The host counts by what it
+/// means (`2130706433` is 127.0.0.1), but no name is looked up.
 pub(crate) fn hop_is_prod(host: &str, port: u16, sessions: &[Entry]) -> bool {
     sessions.iter().any(|e| {
         e.kind == Kind::Ssh
             && is_prod(Some(e))
-            && e.host.trim().eq_ignore_ascii_case(host.trim())
+            && myxterm_links::same_host(&e.host, host)
             && e.port.unwrap_or(22) == port
     })
 }
@@ -954,6 +1076,36 @@ fn tunnel_prod(t: &myxterm_sshterm::Target, entry: Option<&Entry>, sessions: &[E
         || std::iter::once(&t.hop)
             .chain(t.jumps.iter())
             .any(|h| hop_is_prod(&h.host, h.port, sessions))
+}
+
+/// Whether the way through SSH session `v` is PROD: by its own environment, or because it or a jump host on the way is at a
+/// PROD saved session's host and port (review REMOTE_DESKTOPS_CODE_R1 S8).
+pub(crate) fn way_is_prod(v: &Entry, sessions: &[Entry]) -> bool {
+    is_prod(Some(v))
+        || hop_is_prod(&v.host, v.port.unwrap_or(22), sessions)
+        || (v.jump.as_deref().unwrap_or_default().split(','))
+            .filter_map(|j| connect::parse_destination(j.trim()).ok())
+            .any(|(_, host, port)| hop_is_prod(&host, port.unwrap_or(22), sessions))
+}
+
+/// The environment `e` counts as wherever PROD is asked about, one rule for tabs, the board, the monitor and links from
+/// outside: a Telnet or RDP session that goes through the SSH session `via` has the more severe one of the two. The
+/// other kinds as they are; VNC does it in its own tab. A folder has no environment.
+pub(crate) fn guarded_env(e: &Entry, via: Option<&Entry>, sessions: &[Entry]) -> Option<String> {
+    let through = (via.filter(|_| matches!(e.kind, Kind::Telnet | Kind::Rdp))).and_then(|v| {
+        if !is_prod(Some(v)) && way_is_prod(v, sessions) {
+            return Some("prod".to_string());
+        }
+        v.environment.clone()
+    });
+    crate::workspace::most_severe_env([e.environment.clone(), through].into_iter())
+}
+
+/// [`guarded_env`] of a saved session among `sessions`.
+pub(crate) fn env_of(e: &Entry, sessions: &[Entry]) -> Option<String> {
+    let via = e.desktop.tunnel_via.as_deref();
+    let via = via.and_then(|id| sessions.iter().find(|v| v.id == id));
+    guarded_env(e, via, sessions)
 }
 
 /// Whether tunnel `t` is PROD by its carrier or any hop, for either engine (no autostart, no automatic reconnect,
@@ -996,7 +1148,8 @@ pub fn tunnel_plan(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> Result<Tu
         }
     };
     if let Some(e) = &entry {
-        add(e.credential.as_ref());
+        let signs = crate::place::signs_on(e, myxterm_sessions::Engine::Builtin);
+        add(signs.credential.as_ref());
         add(e.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref()));
     }
     for j in &jumps {
@@ -1006,8 +1159,21 @@ pub fn tunnel_plan(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> Result<Tu
     let make = move |unattended: bool| -> Result<TunnelAttempt, String> {
         // Built now, after the credentials' details were read: the login name may come from one (C1).
         let target = tunnel_ssh_target(&tunnel, entry.as_ref())?;
-        let (_, mut engine, broker, requests) =
-            sign_in_parts(&target, entry.as_ref(), &jumps, prod, unattended)?;
+        let (_, mut engine, broker, requests) = sign_in_parts(
+            &target,
+            entry.as_ref(),
+            &jumps,
+            prod,
+            // Not from a password manager yet: the terminal tabs come first (VAULT-102).
+            (!unattended).then_some(Managers::Never),
+        )?;
+        // SESS-002: why the password is asked for although the folder has a login. A pane says it by itself.
+        if let Some(e) = entry.as_ref().filter(|_| !unattended) {
+            use crate::workspace::folder_login::{Logins, unused_text};
+            if let Some(text) = unused_text(&crate::place::signs(e), &Logins::default()) {
+                broker.note(NoteLevel::Info, text);
+            }
+        }
         engine.forwards.clear();
         engine.x11 = None;
         engine.x11_own = None;
@@ -1203,8 +1369,14 @@ mod tests {
         );
         let target = connect::from_entry(&end).expect("target");
         for unattended in [false, true] {
-            let (_, t, _, _) =
-                sign_in_parts(&target, Some(&end), &sessions, false, unattended).expect("parts");
+            let (_, t, _, _) = sign_in_parts(
+                &target,
+                Some(&end),
+                &sessions,
+                false,
+                (!unattended).then_some(Managers::Ask),
+            )
+            .expect("parts");
             assert_eq!(files(&t), want);
         }
         let tunnel = myxterm_tunnels::Tunnel::new(
@@ -1219,7 +1391,8 @@ mod tests {
         // Two saved sessions match the first hop: neither key is used.
         let mut twice = sessions.clone();
         twice.push(key(ssh("a2", "bastion.lab", Some("ops"), None), "/keys/a2"));
-        let (_, t, _, _) = sign_in_parts(&target, Some(&end), &twice, false, false).expect("parts");
+        let (_, t, _, _) =
+            sign_in_parts(&target, Some(&end), &twice, false, Some(Managers::Ask)).expect("parts");
         assert!(t.jumps[0].identity_files.is_empty());
     }
 
@@ -1279,10 +1452,16 @@ mod tests {
         let mut via = ssh("v", "behind-mf3.lab.example", Some("root"), None);
         via.jump = Some(format!("ops@{HOST}:2222"));
         let sessions = [direct.clone(), via.clone()];
-        let replaced = |e: &Entry, unattended| {
+        let replaced = |e: &Entry, unattended: bool| {
             let target = connect::from_entry(e).expect("target");
-            let (_, t, _, _) = sign_in_parts(&target, Some(e), &sessions, false, unattended)
-                .expect("sign-in parts");
+            let (_, t, _, _) = sign_in_parts(
+                &target,
+                Some(e),
+                &sessions,
+                false,
+                (!unattended).then_some(Managers::Ask),
+            )
+            .expect("sign-in parts");
             t.replaced
         };
         let tunnel = |e: &Entry, unattended| {
@@ -1329,13 +1508,23 @@ mod tests {
         if connect::control_dir().is_none() {
             return; // no private control directory on this machine: ssh asks in the terminal, nothing to check
         }
-        let t = SshTarget {
+        // Turns are taken in a folder of the test's own, not in the one of a MyXterm that runs here. A short path, for the
+        // sockets in it.
+        let dir = tempfile::Builder::new()
+            .prefix("mxcm")
+            .permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700))
+            .tempdir_in("/tmp")
+            .unwrap();
+        let system_sign_in = |t: &mut SshTarget, e: Option<&Entry>, prod: bool, cmd: &mut _| {
+            system_sign_in_with(dir.path(), askpass_helper(), t, e, prod, cmd)
+        };
+        let mut t = SshTarget {
             user: Some("ops".into()),
             host: "db1.lab".into(),
             ..SshTarget::default()
         };
         let mut cmd = t.command();
-        let plan = system_sign_in(&t, None, true, &mut cmd).expect("plan");
+        let plan = system_sign_in(&mut t, None, true, &mut cmd).expect("plan");
         let env: std::collections::HashMap<_, _> = cmd.env.iter().cloned().collect();
         assert_eq!(env["SSH_ASKPASS_REQUIRE"], "force");
         assert_eq!(
@@ -1362,9 +1551,66 @@ mod tests {
 
         let entry = ssh("sess-9", "db1.lab", Some("ops"), None);
         let mut cmd = t.command();
-        let plan = system_sign_in(&t, Some(&entry), false, &mut cmd).expect("plan");
+        let plan = system_sign_in(&mut t, Some(&entry), false, &mut cmd).expect("plan");
         assert_eq!(plan.plan.remember.len(), 1);
         assert_eq!(plan.plan.remember[0].session, "sess-9");
+
+        // BUG-340: a second tab to the same host while the first one is still signing in has a socket of its own, for
+        // its ssh, its files, its sign-in helper and "Disconnect" alike.
+        let path = |args: &[String]| {
+            let p = args.iter().find(|a| a.starts_with("ControlPath="));
+            p.expect("a socket").clone()
+        };
+        if t.is_builtin() {
+            // The Mac App Store edition never starts the system's ssh: no common socket, so no turn at one.
+            assert!(plan.at.place.is_none() && plan.at.sole.is_none() && t.apart.is_none());
+            return;
+        }
+        assert!(plan.at.sole.is_some() && t.apart.is_none());
+        let mut second = t.clone();
+        let mut cmd2 = second.command();
+        let plan2 = system_sign_in(&mut second, Some(&entry), false, &mut cmd2).expect("plan");
+        assert!(plan2.at.sole.is_some() && second.apart.is_some());
+        assert_ne!(path(&cmd2.args), path(&cmd.args));
+        assert_eq!(path(&cmd2.args), path(&plan2.probe.options));
+        assert_eq!(path(&cmd2.args), path(&second.command().args));
+        assert_eq!(
+            path(&cmd2.args),
+            path(&second.control_exit_args().expect("exit"))
+        );
+        assert_ne!(second.control_key(), t.control_key());
+        // The first one is done or gone: the next tab has the usual socket again.
+        drop((plan, plan2));
+        let mut third = t.clone();
+        let mut cmd3 = third.command();
+        system_sign_in(&mut third, Some(&entry), false, &mut cmd3).expect("plan");
+        assert!(third.apart.is_none() && path(&cmd3.args) == path(&cmd.args));
+
+        // No helper, so nobody holds a turn for this tab: it signs in at a socket of its own, not at the common one.
+        let mut fourth = t.clone();
+        let mut cmd4 = fourth.command();
+        let none = system_sign_in_with(
+            dir.path(),
+            None,
+            &mut fourth,
+            Some(&entry),
+            false,
+            &mut cmd4,
+        );
+        assert!(none.is_err() && fourth.apart.is_some());
+        assert_ne!(path(&cmd4.args), path(&cmd.args));
+        assert_eq!(path(&cmd4.args), path(&fourth.shared_options()));
+
+        // The master outlives the tab, unless it runs the tab's forwards.
+        let mut fifth = t.clone();
+        let mut cmd5 = fifth.command();
+        let plan5 = system_sign_in(&mut fifth, Some(&entry), false, &mut cmd5).expect("plan");
+        assert!(plan5.at.persists && plan5.at.doubt.is_none());
+        drop(plan5);
+        let old = cmd5.args.iter_mut().find(|a| *a == "ControlPersist=15");
+        *old.expect("a lasting master") = "ControlPersist=no".into();
+        let plan5 = system_sign_in(&mut fifth, Some(&entry), false, &mut cmd5).expect("plan");
+        assert!(!plan5.at.persists);
     }
 
     #[test]

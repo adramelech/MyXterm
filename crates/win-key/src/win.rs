@@ -5,7 +5,7 @@
 
 #![allow(unsafe_code)]
 
-use crate::{Kept, Key, LWIN, RWIN, Verdict};
+use crate::{ESC, Held, Kept, Key, LWIN, RWIN, TAB, Verdict, Waiting};
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
@@ -78,6 +78,8 @@ const LLKHF_EXTENDED: u32 = 0x01;
 /// Sent by a program with fewer rights than this one.
 const LLKHF_LOWER_IL_INJECTED: u32 = 0x02;
 const VK_SHIFT: i32 = 0x10;
+const VK_CONTROL: i32 = 0x11;
+const VK_MENU: i32 = 0x12;
 const VK_PAUSE: u32 = 0x13;
 const VK_NUMLOCK: u32 = 0x90;
 const VK_RSHIFT: u32 = 0xA1;
@@ -95,6 +97,7 @@ struct State {
     /// Cleared before anything else when the grab ends, so a hook that can't be told to stop takes nothing more.
     live: Arc<AtomicBool>,
     kept: Kept,
+    waiting: Waiting,
     on_key: Box<dyn FnMut(Key) + Send>,
 }
 
@@ -128,6 +131,17 @@ fn scancode(e: &KbdLlHook) -> Option<u16> {
     u16::try_from(code).ok().filter(|c| *c != 0)
 }
 
+/// The modifiers down now, as the system saw them: a press kept from it isn't among them.
+fn held() -> Held {
+    // SAFETY: a plain value in and out.
+    let down = |vk| unsafe { GetAsyncKeyState(vk) } < 0;
+    Held {
+        control: down(VK_CONTROL),
+        alt: down(VK_MENU),
+        shift: down(VK_SHIFT),
+    }
+}
+
 /// One key event anywhere on the computer. Returns 1 to keep it from the system.
 unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize {
     // Not to be looked at (negative), or not a key: pass it on, as the documentation asks.
@@ -151,6 +165,11 @@ unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize
                 if !s.live.load(Ordering::Acquire) || event.flags & LLKHF_LOWER_IL_INJECTED != 0 {
                     return None;
                 }
+                if s.waiting.hangs(event.time) {
+                    // The app lets go of everything on the remote when it finds keys this old.
+                    s.kept.let_go(&mut |_| {});
+                    return None;
+                }
                 s.kept.tick(event.time, &mut s.on_key);
                 let mut key = Key::new(scancode(event)?, down);
                 // SAFETY: no arguments; the handle is compared, never used.
@@ -168,10 +187,16 @@ unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize
                     s.kept.one_language =
                         unsafe { GetKeyboardLayoutList(0, std::ptr::null_mut()) } == 1;
                 }
-                match s.kept.decide(&mut key, front) {
+                let held = if down && matches!(key.scancode, TAB | ESC) {
+                    held()
+                } else {
+                    Held::default()
+                };
+                match s.kept.decide(&mut key, front, held) {
                     Verdict::Pass => None,
                     Verdict::Keep(report) => {
                         if report {
+                            s.waiting.reported(event.time);
                             (s.on_key)(key);
                         }
                         Some(())
@@ -210,7 +235,11 @@ pub struct Hook {
 }
 
 impl Hook {
-    pub fn start(window: isize, on_key: Box<dyn FnMut(Key) + Send>) -> Option<Hook> {
+    pub fn start(
+        window: isize,
+        waiting: Waiting,
+        on_key: Box<dyn FnMut(Key) + Send>,
+    ) -> Option<Hook> {
         if window == 0 {
             return None;
         }
@@ -230,6 +259,7 @@ impl Hook {
                         window,
                         live: hook_live,
                         kept: Kept::default(),
+                        waiting,
                         on_key,
                     });
                 });
@@ -306,9 +336,9 @@ mod tests {
     /// Starts and ends without a desktop to type on. The number is no window's, so the hook takes nothing meanwhile.
     #[test]
     fn a_hook_starts_and_ends() {
-        assert!(Hook::start(0, Box::new(|_| {})).is_none());
+        assert!(Hook::start(0, Waiting::default(), Box::new(|_| {})).is_none());
         for _ in 0..3 {
-            drop(Hook::start(1, Box::new(|_| {})));
+            drop(Hook::start(1, Waiting::default(), Box::new(|_| {})));
         }
     }
 }

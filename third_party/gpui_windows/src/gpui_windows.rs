@@ -1,4 +1,4 @@
-// Modified by the MyXterm project: adds `myxterm_caption` (BUG-136), see MYXTERM_PATCH.md.
+// Modified by the MyXterm project: adds `myxterm_caption` (BUG-136) and `myxterm_before_end` (EDIT-001), see MYXTERM_PATCH.md.
 #![cfg(target_os = "windows")]
 
 mod clipboard;
@@ -14,6 +14,7 @@ mod display;
 mod events;
 mod keyboard;
 // Modified by the MyXterm project: title-bar presses and activation diagnostics (BUG-136), see MYXTERM_PATCH.md.
+mod myxterm_before_end;
 mod myxterm_caption;
 mod platform;
 mod system_notifications;
@@ -41,6 +42,7 @@ pub(crate) use vsync::*;
 pub(crate) use window::*;
 pub(crate) use wrapper::*;
 
+pub use myxterm_before_end::myxterm_before_end;
 pub use platform::WindowsPlatform;
 
 pub(crate) use windows::Win32::Foundation::HWND;

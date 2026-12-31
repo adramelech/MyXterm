@@ -17,6 +17,8 @@ tokio = { version = "1.47", features = ["rt", "net", "io-util", "time", "sync", 
 bytes = "1.7"
 thiserror = "2"
 zeroize = "1.7"
+# Checks that the numbers of an RSA key from Xshell belong together (SESS-133). The version ssh-key uses; MIT/Apache-2.0.
+rsa = "0.10"
 # Hashed known_hosts entries (`|1|salt|hash` = HMAC-SHA1). Same versions russh uses, so no duplicates.
 hmac = "0.13"
 sha1 = "0.11"
@@ -33,8 +35,13 @@ unicode-normalization = "0.1.25"
 [target.'cfg(unix)'.dependencies]
 # O_NONBLOCK when reading key files, so a FIFO planted in ~/.ssh can't hang a read (already in the graph).
 libc = "0.2"
-# Safe getuid() for the X socket owner check (X11_R1 S3). Already in the tree (through gethostname).
-rustix = { version = "1.1", default-features = false, features = ["std", "process"] }
+# Safe getuid() for the X socket owner check (X11_R1 S3), getxattr() for access lists (SESS-133). Already in the tree
+# (through gethostname).
+rustix = { version = "1.1", default-features = false, features = ["std", "process", "fs"] }
+
+[target.'cfg(windows)'.dependencies]
+# Who owns a folder that Xshell's keys are read from (SESS-133).
+myxterm-elevation = { path = "../elevation" }
 
 [features]
 # Builds the ProxyCommand test fixture below. Only this crate's own tests turn it on (through the self

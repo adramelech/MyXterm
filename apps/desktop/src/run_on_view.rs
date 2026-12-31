@@ -286,11 +286,8 @@ impl RunOnView {
         // The credentials' keychain records (login names) are read off the UI thread first (BUG-019); the preview
         // is built when they are in.
         let sessions = (self.sessions)(cx);
-        let unread: Vec<String> = sessions
-            .iter()
-            .filter(|e| self.selected.contains(&e.id))
-            .flat_map(|e| crate::vault_io::uncached_for(e, &[]))
-            .collect();
+        let selected = sessions.iter().filter(|e| self.selected.contains(&e.id));
+        let unread = crate::vault_io::uncached_of(&crate::place::signs_all(selected), &[]);
         if !unread.is_empty() {
             if self._read.is_some() {
                 return;
@@ -493,6 +490,7 @@ impl RunOnView {
             .collect();
         let command: Arc<str> = Arc::from(plan.command.as_str());
         let mut settings = ExecSettings::new(self.known_hosts.clone());
+        settings.agent = crate::which_agent::usual();
         settings.concurrency = self.flow.options.concurrency;
         settings.exec_timeout = self.flow.options.timeout;
         let (tx, mut rx) = futures::channel::mpsc::unbounded::<RunEvent>();
@@ -594,7 +592,7 @@ impl RunOnView {
         };
         let name = format!("run-{}.{}", plan.run_id, if json { "json" } else { "tsv" });
         let dir = crate::platform::home_dir().unwrap_or_else(std::env::temp_dir);
-        let rx = cx.prompt_for_new_path(&dir, Some(&name));
+        let rx = crate::system_dialog::save_path(&dir, Some(&name), cx);
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             let msg = match write_private(&path, body.as_bytes()) {
