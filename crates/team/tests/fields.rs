@@ -87,6 +87,7 @@ fn full() -> Entry {
             legacy_graphics: true,
             require_tls: true,
             clipboard: Some(true),
+            clipboard_on_click: true,
             fast_picture: true,
             keep_alive_mins: Some(4),
             blank_password: true,

@@ -329,6 +329,7 @@ fn powers(from: &Entry, to: &mut Entry) {
     if b.clipboard != Some(false) {
         b.clipboard = a.clipboard;
     }
+    b.clipboard_on_click = a.clipboard_on_click;
     b.shared_folders.clone_from(&a.shared_folders);
 }
 

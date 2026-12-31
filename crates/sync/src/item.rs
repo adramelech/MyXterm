@@ -99,6 +99,7 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("desktop.legacy_graphics", Col::Free),
     ("desktop.require_tls", Col::Off),
     ("desktop.clipboard", Col::On),
+    ("desktop.clipboard_on_click", Col::On),
     ("desktop.fast_picture", Col::Free),
     ("desktop.keep_alive_mins", Col::Free),
     ("desktop.blank_password", Col::On),

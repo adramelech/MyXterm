@@ -1054,6 +1054,10 @@ pub struct DesktopOptions {
     /// unless the session is PROD. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub clipboard: Option<bool>,
+    /// VNC in a tab (PROTO-114): a server that can't ask for text gets this computer's as soon as the desktop has the
+    /// keyboard, not only by a paste. Never on PROD or a line without encryption. Written only when chosen.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub clipboard_on_click: bool,
     /// VNC in a tab (issue #422): JPEG pictures, less exact and with less to send. Written only when chosen.
     #[serde(default, skip_serializing_if = "is_false")]
     pub fast_picture: bool,
@@ -1141,6 +1145,8 @@ struct DesktopOptionsFile {
     #[serde(default)]
     clipboard: Option<bool>,
     #[serde(default)]
+    clipboard_on_click: bool,
+    #[serde(default)]
     fast_picture: bool,
     #[serde(default)]
     keep_alive_mins: Option<u16>,
@@ -1181,6 +1187,7 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             legacy_graphics: f.legacy_graphics,
             require_tls: f.require_tls,
             clipboard: f.clipboard,
+            clipboard_on_click: f.clipboard_on_click,
             fast_picture: f.fast_picture,
             keep_alive_mins: f.keep_alive_mins,
             blank_password: f.blank_password,
@@ -5097,6 +5104,7 @@ folder = "2026/december"
         let text = std::fs::read_to_string(&p).expect("read");
         assert!(!text.contains("clipboard") && !text.contains("fast_picture"));
         vnc.desktop.clipboard = Some(false);
+        vnc.desktop.clipboard_on_click = true;
         vnc.desktop.fast_picture = true;
         let id = s.add(vnc.clone()).expect("add");
         let r = Store::load(&p).expect("reload");
