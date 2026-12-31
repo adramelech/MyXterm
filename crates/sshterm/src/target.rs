@@ -111,6 +111,18 @@ impl Target {
     }
 
     /// `user@host[:port]` plus ` via a,b` for a jump chain.
+    /// The target's own label in the chain, as the engine makes it.
+    pub(crate) fn hop_label(&self) -> myxterm_ssh::HopLabel {
+        let count = self.jumps.len() + 1;
+        myxterm_ssh::HopLabel {
+            index: count - 1,
+            count,
+            host: self.hop.host.clone(),
+            port: self.hop.port,
+            user: self.hop.user.clone(),
+        }
+    }
+
     pub fn label(&self) -> String {
         let mut s = self.hop.label();
         if !self.jumps.is_empty() {

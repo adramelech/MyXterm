@@ -4305,6 +4305,7 @@ dependencies = [
  "myxterm-x-launch",
  "myxterm-x-server",
  "myxterm-zmodem",
+ "nix 0.31.4",
  "proptest",
  "qrcode",
  "raw-window-handle",
@@ -4635,6 +4636,18 @@ version = "0.1.0"
 dependencies = [
  "myxterm-package-identity",
  "tempfile",
+]
+
+[[package]]
+name = "myxterm-pm-launch"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "myxterm-elevation",
+ "myxterm-spawn-lock",
+ "tempfile",
+ "windows-sys 0.61.2",
+ "zeroize",
 ]
 
 [[package]]
@@ -5118,6 +5131,7 @@ dependencies = [
  "hmac 0.13.0",
  "keyring-core",
  "myxterm-paths",
+ "myxterm-pm-launch",
  "myxterm-spawn-lock",
  "nix 0.31.4",
  "percent-encoding",

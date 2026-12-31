@@ -57,6 +57,21 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "names of variables passed through to password-manager CLIs; MyXterm writes nothing there",
     ),
     (
+        "crates/vault/src/external.rs",
+        "\"USERPROFILE\",",
+        "the same on Windows: a name in the list of what the CLI may get, never read as a folder here",
+    ),
+    (
+        "crates/vault/src/external.rs",
+        "\"APPDATA\",",
+        "the same on Windows: a name in the list of what the CLI may get, never read as a folder here",
+    ),
+    (
+        "crates/vault/src/external.rs",
+        "\"LOCALAPPDATA\",",
+        "the same on Windows: a name in the list of what the CLI may get, never read as a folder here",
+    ),
+    (
         "crates/sessions/src/putty.rs",
         "\"XDG_CONFIG_HOME\"",
         "reads PuTTY's own session folder for import (read-only, another program's files)",

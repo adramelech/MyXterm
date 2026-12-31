@@ -1,0 +1,374 @@
+# What keepassxc-cli, bw and op printed when they gave no password (VAULT-102, recorded 2026-12-31 in containers of our own).
+# Every name, path and reference is made up. `told` is the state MyXterm must show for it; "exit" = it doesn't know the words.
+# seen = "run": real output with the exit code. seen = "source": the sentence is in the program's source or file, the rest of the
+# line is ours, because the state needs an account.
+
+[[case]]
+name = "other letter case"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/servers.kdbx\nnetwork/CORE-SW"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/servers.kdbx: \nCould not find entry with path network/CORE-SW.\n"
+told = "no item"
+
+[[case]]
+name = "wrong password"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/servers.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/servers.kdbx: \nError while reading the database: Invalid credentials were provided, please try again.\nIf this reoccurs, then your database file may be corrupt.\n"
+told = "wrong password"
+
+[[case]]
+name = "missing entry"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/servers.kdbx\nNetwork/nope"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/servers.kdbx: \nCould not find entry with path Network/nope.\n"
+told = "no item"
+
+[[case]]
+name = "a group, not an entry"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/servers.kdbx\nNetwork"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/servers.kdbx: \nCould not find entry with path Network.\n"
+told = "no item"
+
+[[case]]
+name = "empty file"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/empty.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/empty.kdbx: \nError while reading the database: Failed to read database file.\n"
+told = "exit"
+
+[[case]]
+name = "a text file"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/text.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/text.kdbx: \nError while reading the database: Not a KeePass database.\n"
+told = "exit"
+
+[[case]]
+name = "cut in half"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/cut.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/cut.kdbx: \nError while reading the database: No root group\n"
+told = "exit"
+
+[[case]]
+name = "cut header"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/cuthead.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/cuthead.kdbx: \nError while reading the database: Invalid header field length: field \u0004\n"
+told = "exit"
+
+[[case]]
+name = "byte changed in the header"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/header.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/header.kdbx: \nSymmetricCipher: Invalid KeePass2 Cipher UUID {31c1f2e6-bf71-4350-be58-05216afc5a00}\nError while reading the database: Unsupported cipher\n"
+told = "exit"
+
+[[case]]
+name = "newer format"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/version.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/version.kdbx: \nError while reading the database: Unsupported KeePass 2 database version.\n"
+told = "exit"
+
+[[case]]
+name = "no permission to read"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/noperm.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Failed to open database file /home/mx/db/noperm.kdbx: not readable\n"
+told = "exit"
+
+[[case]]
+name = "key file missing"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/key.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/key.kdbx: \nError while reading the database: Invalid credentials were provided, please try again.\nIf this reoccurs, then your database file may be corrupt.\n"
+told = "wrong password"
+
+[[case]]
+name = "wrong password, long path"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/servers.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/servers.kdbx: \nError while reading the database: Invalid credentials were provided, please try again.\nIf this reoccurs, then your database file may be corrupt.\n"
+told = "wrong password"
+
+[[case]]
+name = "missing entry, long path"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/servers.kdbx\nNetwork/nope"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/deep-folder-name-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/servers.kdbx: \nCould not find entry with path Network/nope.\n"
+told = "no item"
+
+[[case]]
+name = "missing entry named like another message"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/servers.kdbx\nNetwork/invalid credentials"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/servers.kdbx: \nCould not find entry with path Network/invalid credentials.\n"
+told = "no item"
+
+[[case]]
+name = "wrong password, folder named like another message"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/servers.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Enter password to unlock /home/mx/db/servers.kdbx: \nError while reading the database: Invalid credentials were provided, please try again.\nIf this reoccurs, then your database file may be corrupt.\n"
+told = "wrong password"
+
+[[case]]
+name = "KeePassXC's own setting Language=ru: wrong password"
+program = "keepassxc-cli"
+version = "2.7.10"
+seen = "run"
+reference = "/home/mx/db/servers.kdbx\nNetwork/core-sw"
+exit = 1
+stderr = "Введите пароль для разблокировки /home/mx/db/servers.kdbx: \nОшибка при чтении базы данных: Вероятно, для входа были указанные неверные данные.\nПопробуйте ввести данные ещё раз, если ошибка повторится, возможно, файл базы данных повреждён.\n"
+told = "exit"
+
+[[case]]
+name = "signed out, no session: get"
+program = "bw"
+version = "2026.11.2"
+seen = "run"
+reference = "0b2c5f3e-1a2b-4c3d-9e8f-0123456789ab"
+exit = 1
+stderr = "You are not logged in."
+told = "exit"
+
+[[case]]
+name = "locked, no session: get"
+program = "bw"
+version = "2026.11.2"
+seen = "run"
+reference = "0b2c5f3e-1a2b-4c3d-9e8f-0123456789ab"
+exit = 1
+stderr = "Vault is locked."
+told = "exit"
+
+[[case]]
+name = "no such item"
+program = "bw"
+version = "2026.11.2"
+seen = "source"
+reference = "0b2c5f3e-1a2b-4c3d-9e8f-0123456789ab"
+exit = 1
+stderr = "Not found.\n"
+told = "no item"
+
+[[case]]
+name = "an item without a password"
+program = "bw"
+version = "2026.11.2"
+seen = "source"
+reference = "0b2c5f3e-1a2b-4c3d-9e8f-0123456789ab"
+exit = 1
+stderr = "No password available for this login.\n"
+told = "no password"
+
+[[case]]
+name = "a note"
+program = "bw"
+version = "2026.11.2"
+seen = "source"
+reference = "0b2c5f3e-1a2b-4c3d-9e8f-0123456789ab"
+exit = 1
+stderr = "Not a login.\n"
+told = "no password"
+
+[[case]]
+name = "no account"
+program = "op"
+version = "2.44.0"
+seen = "run"
+reference = "op://Lab/db/password"
+exit = 1
+stderr = "No accounts configured for use with 1Password CLI.\n\n - Turn on the 1Password desktop app integration to sign in with the accounts you've added to the app: https://www.1password.dev/cli/app-integration/ for details.\n - Add an account manually with 'op account add' and sign in by entering your password on the command line. See 'op account add --help' for details.\n - Authenticate using a 1Password service account by setting the 'OP_SERVICE_ACCOUNT_TOKEN' environment variable to your service account token. Learn more: https://www.1password.dev/service-accounts/\n - Use 1Password CLI with a Connect server by setting the 'OP_CONNECT_HOST' and 'OP_CONNECT_TOKEN' environment variables to your Connect host and token, respectively. Learn more: https://www.1password.dev/connect/\n[ERROR] 2026/12/31 09:51:48 could not read secret 'op://Lab/db/password': error initializing client: \n"
+told = "signed out"
+
+[[case]]
+name = "biometric on, no app"
+program = "op"
+version = "2.44.0"
+seen = "run"
+reference = "op://Lab/db/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 09:51:48 could not read secret 'op://Lab/db/password': error initializing client: connecting to desktop app: cannot connect to 1Password app, make sure it is running\n"
+told = "app closed"
+
+[[case]]
+name = "long reference, no app"
+program = "op"
+version = "2.44.0"
+seen = "run"
+reference = "op://Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault /db server db server db server db server db server db server db server db server db server db server db server db server db server db server db server db server db server db server /password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 09:53:19 could not read secret 'op://Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault Lab vault /db server db server db server db server db server db server db server db server db server db server db server db server db server db server db server db server db server db server /password': error initializing client: connecting to desktop app: cannot connect to 1Password app, make sure it is running\n"
+told = "app closed"
+
+[[case]]
+name = "a reference with 'denied' in it, no app"
+program = "op"
+version = "2.44.0"
+seen = "run"
+reference = "op://Lab/access denied hosts/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 09:53:19 could not read secret 'op://Lab/access denied hosts/password': error initializing client: connecting to desktop app: cannot connect to 1Password app, make sure it is running\n"
+told = "app closed"
+
+[[case]]
+name = "brackets in the title"
+program = "op"
+version = "2.44.0"
+seen = "run"
+reference = "op://Lab/db (old)/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 09:53:19 could not read secret 'op://Lab/db (old)/password': invalid secret reference 'op://Lab/db (old)/password': invalid character in secret reference: '('\n"
+told = "exit"
+
+[[case]]
+name = "prompt dismissed"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': error initializing client: authorization prompt dismissed, please try again\n"
+told = "denied"
+
+[[case]]
+name = "prompt not answered"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': error initializing client: authorization timeout\n"
+told = "not answered"
+
+[[case]]
+name = "app locked"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': error initializing client: 1Password app is locked. Please open 1Password, unlock it with your password, and then try again\n"
+told = "locked"
+
+[[case]]
+name = "account locked"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': the account Lab is locked, please unlock it in the 1Password app\n"
+told = "locked"
+
+[[case]]
+name = "not signed in"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': You are not currently signed in. Please run `op signin --help` for instructions\n"
+told = "signed out"
+
+[[case]]
+name = "no such item"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': \"core\" isn't an item in the \"Lab\" vault. Specify the item with its UUID, name, or domain.\n"
+told = "no item"
+
+[[case]]
+name = "no such vault"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': \"Lab\" isn't a vault in this account. Specify the vault with its ID or name.\n"
+told = "no item"
+
+[[case]]
+name = "no such field"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': item 'Lab/does not have a field' does not have a field 'password'\n"
+told = "no item"
+
+[[case]]
+name = "in the archive"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': could not find item core in vault Lab, because it has been deleted or archived\n"
+told = "no item"
+
+[[case]]
+name = "only the names of the request"
+program = "op"
+version = "2.44.0"
+seen = "source"
+reference = "op://Lab/does not have a field/password"
+exit = 1
+stderr = "[ERROR] 2026/12/31 11:00:00 could not read secret 'op://Lab/does not have a field/password': something new about \"does not have a field\"\n"
+told = "exit"

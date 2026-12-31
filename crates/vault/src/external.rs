@@ -15,7 +15,7 @@
 //! in the OS keychain). Before every run the file is checked again, and any change blocks it ([`Error::Untrusted`]).
 //!
 //! **What the program gets.** A confirmed CLI is fully trusted with that provider's vault: `bw` receives
-//! `BW_SESSION` (the key to the whole local vault), `op` receives `OP_ACCOUNT` / `OP_BIOMETRIC_UNLOCK_ENABLED` and
+//! `BW_SESSION` (the key to the whole local vault: from the start of MyXterm, or pasted by a person, one per process), `op` receives `OP_ACCOUNT` / `OP_BIOMETRIC_UNLOCK_ENABLED` and
 //! uses the 1Password app's authorization, `keepassxc-cli` receives the database's master password on stdin. The
 //! environment is cleared and rebuilt from an exact allowlist; `PATH` is rebuilt from the executable's own folder and
 //! the system folders; the working directory is `/`.
@@ -25,14 +25,16 @@
 //! it never appears in MyXterm's own messages ([`Error`]'s `Display`); it is offered separately as [`CliText`] and
 //! withheld entirely if it contains anything we know to be secret (F13, F15).
 //!
-//! **Processes.** Unix only. The CLI runs in its own process group; on timeout, cancel or oversized output the whole
+//! **Processes.** On Unix the CLI runs in a session of its own (no terminal to ask in, and a process group of its own) and
+//! inherits its three pipes and no other descriptor (`myxterm-pm-launch`); on timeout, cancel or oversized output the whole
 //! group is killed, but only while the CLI is not yet reaped, so the group id can't have been reused (F21). After the
 //! CLI exits, helpers that still hold our pipes get a short grace period and then our pipe ends are closed (F22).
-//! Windows has no process-tree kill without a Job Object (which needs `unsafe`), so external sources are disabled
-//! there ([`SUPPORTED`], F12).
+//! On Windows it runs inside a job that ends it with its helpers, with three handles of ours and no window; the file is held
+//! closed to changes from its check until it runs (`myxterm-pm-launch`, F12). The choice is still off there
+//! ([`SUPPORTED`]).
 //!
-//! **Threads.** Fetches run on one worker thread per provider with a bounded serial queue ([`FetchQueue`]), never on
-//! the caller's thread or a shared pool (F23/F24). The caller gets a [`FetchHandle`], a future that can be cancelled.
+//! **Threads.** Fetches run on one worker thread per provider ([`crate::queue`]), never on the caller's thread or a
+//! shared pool (F23/F24). The caller gets a [`FetchHandle`], a future that can be cancelled.
 
 use crate::{Error, Result, Secret};
 #[cfg(unix)]
@@ -40,17 +42,22 @@ use myxterm_spawn_lock::SpawnAlone as _;
 use serde::{Deserialize, Serialize};
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::Mutex;
 use std::time::Duration;
 
-/// External sources are available on this OS (Unix only for now: Windows needs a Job Object for tree kill). The Mac App
-/// Store edition starts no other programs.
-pub const SUPPORTED: bool = cfg!(unix) && !myxterm_paths::MAC_APP_STORE;
+pub use crate::queue::{
+    Cancel, FetchHandle, FetchOptions, FetchQueue, Fetched, Go, HOLD, Handle, TestHandle, Turn,
+};
+
+/// External sources are available on this system. The Mac App Store edition starts no other programs.
+pub const SUPPORTED: bool =
+    (cfg!(unix) || cfg!(windows) && ON_WINDOWS) && !myxterm_paths::MAC_APP_STORE;
+/// The one switch for Windows (then crates/sshterm/tests/managers.rs has to run there, too). The check and the start are written and tested there (`myxterm-pm-launch`); it goes on when
+/// they have been seen with the real programs on a real machine.
+const ON_WINDOWS: bool = false;
 /// Largest stdout accepted from a provider CLI; anything larger is rejected (a password is far smaller).
 pub const MAX_STDOUT: usize = 4 * 1024;
 /// stderr bytes kept (the rest is drained and dropped).
-#[cfg_attr(not(unix), allow(dead_code))]
 const MAX_STDERR: usize = 16 * 1024;
 /// Longest CLI text kept for the separate "what the CLI printed" block, in characters.
 pub const MAX_CLI_TEXT: usize = 300;
@@ -60,8 +67,6 @@ pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(60);
 pub const PROBE_TIMEOUT: Duration = Duration::from_secs(10);
 /// After the CLI exits, how long helpers that still hold our pipes are waited for before we close them.
 pub const EXIT_GRACE: Duration = Duration::from_millis(250);
-/// Pending jobs per provider queue.
-const QUEUE_DEPTH: usize = 32;
 
 const MAX_OP_REF: usize = 512;
 const MAX_DB_PATH: usize = 1024;
@@ -172,7 +177,7 @@ impl ProviderKind {
         }
     }
 
-    fn index(self) -> usize {
+    pub(crate) fn index(self) -> usize {
         self.tag() as usize - 1
     }
 
@@ -239,6 +244,16 @@ pub fn valid_op_ref(s: &str) -> bool {
     }
     let parts: Vec<&str> = rest.split('/').collect();
     (3..=4).contains(&parts.len()) && parts.iter().all(|p| !p.trim().is_empty())
+}
+
+/// Whether `op` can read `s` at all: in the names it takes letters and digits of English, `-`, `_`, `.` and spaces, and for
+/// everything else the ID (its page on secret references; seen with `op` 2.44.0). An attribute may follow (`?attribute=otp`).
+fn op_can_read(s: &str) -> bool {
+    let rest = s.strip_prefix("op://").unwrap_or(s);
+    let (names, attribute) = rest.split_once('?').unwrap_or((rest, ""));
+    let in_names = |c: char| c.is_ascii_alphanumeric() || "-_. /".contains(c);
+    names.chars().all(in_names)
+        && (attribute.chars()).all(|c| c.is_ascii_alphanumeric() || "-_=&".contains(c))
 }
 
 /// A UUID: 8-4-4-4-12 hex digits (Bitwarden item ids).
@@ -321,6 +336,13 @@ impl ExternalRef {
     /// Full validation for new input and before every fetch: syntax, and the KeePassXC database must exist.
     pub fn validate(&self) -> Result<()> {
         self.validate_syntax()?;
+        if let ExternalRef::OnePassword { item_ref } = self
+            && !op_can_read(item_ref)
+        {
+            return Err(Error::Invalid(
+                "1Password's op takes only English letters, digits, spaces and - _ . in the names of a reference. For a vault, item or field with another name, use its ID (`op item get <item> --format json` shows it)".into(),
+            ));
+        }
         if let ExternalRef::KeePassXc { database_path, .. } = self
             && !database_path.is_file()
         {
@@ -336,6 +358,9 @@ impl ExternalRef {
     }
 
     /// The CLI arguments (after the executable) that read this secret. Structured: each value is one argument.
+    ///
+    /// A KeePassXC entry always goes with its whole path from the root. Without the leading slash `keepassxc-cli` takes a lone
+    /// title for any entry of that name, the first it meets, one in the recycle bin too, and says nothing (seen with 2.7.10).
     pub fn argv(&self) -> Vec<OsString> {
         match self {
             ExternalRef::OnePassword { item_ref } => {
@@ -362,7 +387,10 @@ impl ExternalRef {
                 "-a".into(),
                 "password".into(),
                 database_path.into(),
-                entry_path.into(),
+                match entry_path.starts_with('/') {
+                    true => entry_path.into(),
+                    false => format!("/{entry_path}").into(),
+                },
             ],
         }
     }
@@ -435,12 +463,126 @@ pub enum Problem {
     TooLong,
     /// The CLI could not be started.
     Start,
+    /// The manager's own status says that nobody is signed in to its program.
+    SignedOut,
+    /// It ended with an error that MyXterm knows by its words.
+    Told(Told),
     /// External sources are not available on this OS yet.
     UnsupportedOs,
     /// Too many fetches are already queued for this provider.
     Busy,
     /// An internal error (worker gone, pipes missing).
     Internal,
+}
+
+/// What a manager's program said when it gave nothing: only sentences that were read in its own output or source
+/// (`tests/fixtures/managers.toml`). They choose between two sentences of ours and decide nothing else: they come from outside and
+/// can change with every version (F16).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Told {
+    /// No such item, vault, field or entry.
+    NoItem,
+    /// The item has no password.
+    NoPassword,
+    /// KeePassXC: the password of the database is wrong, or a key file is missing. It says the same for both.
+    WrongPassword,
+    /// The person refused in the manager's own window.
+    Denied,
+    /// Nobody answered in the manager's own window.
+    NotAnswered,
+    /// The manager's app has to run for this and doesn't.
+    AppClosed,
+}
+
+/// Which state the words on stderr mean. Read before anything is cut, line by line and without what we put in ourselves: a path
+/// or a reference can hold any words.
+fn told(r: &ExternalRef, stderr: &str) -> Option<Recognised> {
+    let said = without_our_own(r, stderr);
+    let line = |start: &str| said.lines().any(|l| l.trim_start().starts_with(start));
+    let any = |words: &[&str]| {
+        let low = said.to_lowercase();
+        words.iter().any(|w| low.contains(w))
+    };
+    use Recognised::*;
+    Some(match r.kind() {
+        ProviderKind::KeePassXc if line("Could not find entry with path") => As(Told::NoItem),
+        ProviderKind::KeePassXc
+            if line("Error while reading the database: Invalid credentials were provided") =>
+        {
+            As(Told::WrongPassword)
+        }
+        ProviderKind::Bitwarden if line("Not found.") => As(Told::NoItem),
+        ProviderKind::Bitwarden
+            if line("No password available for this login.") || line("Not a login.") =>
+        {
+            As(Told::NoPassword)
+        }
+        ProviderKind::OnePassword if any(&["authorization prompt dismissed"]) => As(Told::Denied),
+        ProviderKind::OnePassword if any(&["authorization timeout"]) => As(Told::NotAnswered),
+        ProviderKind::OnePassword if any(&["cannot connect to 1password app"]) => {
+            As(Told::AppClosed)
+        }
+        ProviderKind::OnePassword
+            if any(&["1password app is locked", "is locked, please unlock it"]) =>
+        {
+            Locked
+        }
+        ProviderKind::OnePassword
+            if any(&[
+                "no accounts configured",
+                "not currently signed in",
+                "account is not signed in",
+                "session expired, sign in",
+            ]) =>
+        {
+            SignedOut
+        }
+        ProviderKind::OnePassword
+            if any(&[
+                "isn't an item in",
+                "isn't a vault in",
+                "isn't a field in",
+                "does not have a field",
+                "could not find item",
+                "no item matched",
+            ]) =>
+        {
+            As(Told::NoItem)
+        }
+        _ => return None,
+    })
+}
+
+enum Recognised {
+    As(Told),
+    Locked,
+    SignedOut,
+}
+
+/// What the program printed without the parts of the request that it repeats: KeePassXC's prompt with the path of the database,
+/// 1Password's quotes of the reference. They also filled the few characters that a person gets to see.
+fn without_our_own(r: &ExternalRef, stderr: &str) -> String {
+    match r {
+        ExternalRef::KeePassXc { database_path, .. } => stderr.replace(
+            &format!("Enter password to unlock {}: ", database_path.display()),
+            "",
+        ),
+        ExternalRef::Bitwarden { .. } => stderr.to_string(),
+        ExternalRef::OnePassword { item_ref } => {
+            let names = item_ref.strip_prefix("op://").unwrap_or(item_ref);
+            let item = names.split('/').take(2).collect::<Vec<_>>().join("/");
+            let mut out = stderr.to_string();
+            for own in [item_ref.as_str(), &item]
+                .into_iter()
+                .chain(names.split('/'))
+            {
+                for q in ['\'', '"'] {
+                    out = out.replace(&format!("{q}{own}{q}"), &format!("{q}\u{2026}{q}"));
+                }
+            }
+            out
+        }
+    }
 }
 
 /// Why an executable may not run.
@@ -506,7 +648,7 @@ pub(crate) fn provider_message(kind: ProviderKind, problem: Problem) -> String {
                 }
                 ProviderKind::Bitwarden => "Check the item id (`bw list items --search <name>`)",
                 ProviderKind::KeePassXc => {
-                    "Wrong database password, a key file or hardware key is required (not supported yet), or the entry doesn't exist"
+                    "The database may be damaged, of a newer format or not readable"
                 }
             };
             format!("{cli} {status}. {hint}.")
@@ -520,6 +662,20 @@ pub(crate) fn provider_message(kind: ProviderKind, problem: Problem) -> String {
         ),
         Problem::TooLong => format!("{cli} returned a value too long for a password"),
         Problem::Start => format!("{cli} could not be started"),
+        Problem::SignedOut => match kind {
+            ProviderKind::Bitwarden => format!(
+                "nobody is signed in to the {cli}. Run `bw login` in a terminal"
+            ),
+            _ => format!("nobody is signed in to the {cli}"),
+        },
+        Problem::Told(told) => match told {
+            Told::NoItem => format!("{cli} has no such item"),
+            Told::NoPassword => format!("{cli} says that this item has no password"),
+            Told::WrongPassword => "Wrong database password, or the database needs a key file as well (not supported yet)".to_string(),
+            Told::Denied => format!("{cli} was told not to give the password"),
+            Told::NotAnswered => format!("{cli} asked in its own window and nobody answered"),
+            Told::AppClosed => format!("{cli} can't reach the {} app: it isn't running", kind.name()),
+        },
         Problem::UnsupportedOs => {
             "password managers as credential sources are not available on Windows yet (MyXterm can't stop a CLI and its helpers there yet)".to_string()
         }
@@ -530,13 +686,13 @@ pub(crate) fn provider_message(kind: ProviderKind, problem: Problem) -> String {
 
 pub(crate) fn locked_message(kind: ProviderKind) -> String {
     match kind {
-        ProviderKind::Bitwarden => "Bitwarden is locked or not logged in. Run `bw unlock` in a terminal and start MyXterm from that shell; MyXterm never asks for your Bitwarden master password.".into(),
+        ProviderKind::Bitwarden => "Bitwarden is locked. Run `bw unlock --raw` in a terminal; when a session with this login connects, its sign-in card has a field for the session key. MyXterm never asks for your Bitwarden master password.".into(),
         ProviderKind::OnePassword => "1Password is locked or not signed in. Unlock the 1Password app and turn on Settings > Developer > Integrate with 1Password CLI.".into(),
         ProviderKind::KeePassXc => "KeePassXC needs the database password, and no password prompt is available here.".into(),
     }
 }
 
-fn provider_err(kind: ProviderKind, problem: Problem) -> Error {
+pub(crate) fn provider_err(kind: ProviderKind, problem: Problem) -> Error {
     Error::Provider {
         provider: kind,
         problem,
@@ -562,7 +718,7 @@ pub struct ExecIdentity {
     pub executed: PathBuf,
     /// Found in a vendor's standard install folder (else on `PATH` or given explicitly).
     pub standard_dir: bool,
-    /// Owner uid (Unix); `None` on Windows (no owner check there yet).
+    /// Owner uid (Unix); `None` on Windows.
     pub owner_uid: Option<u32>,
     /// Owner name for display (not compared).
     #[serde(default)]
@@ -572,6 +728,11 @@ pub struct ExecIdentity {
     pub size: u64,
     pub mtime_secs: i64,
     pub mtime_nanos: i64,
+    /// Windows: the volume and file number, and the owner's SID.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_sid: Option<String>,
 }
 
 impl ExecIdentity {
@@ -587,6 +748,8 @@ impl ExecIdentity {
             && self.size == other.size
             && self.mtime_secs == other.mtime_secs
             && self.mtime_nanos == other.mtime_nanos
+            && self.file_id == other.file_id
+            && self.owner_sid == other.owner_sid
     }
 
     /// "root" / "you (pavel)" / "uid 501", for the confirmation card.
@@ -595,7 +758,14 @@ impl ExecIdentity {
             (Some(0), _) => "root".into(),
             (Some(_), Some(n)) => format!("you ({n})"),
             (Some(u), None) => format!("uid {u}"),
-            (None, _) => "not checked on this OS".into(),
+            (None, _) => match self.owner_sid.as_deref() {
+                Some("S-1-5-18") => "the system".into(),
+                Some("S-1-5-32-544") => "the administrators".into(),
+                Some(s) if s.starts_with("S-1-5-80-") => "Windows".into(),
+                // The check lets nobody else own it.
+                Some(_) => "you".into(),
+                None => "not checked on this OS".into(),
+            },
         }
     }
 
@@ -613,7 +783,7 @@ impl ExecIdentity {
     }
 }
 
-fn untrusted(
+pub(crate) fn untrusted(
     kind: ProviderKind,
     problem: TrustProblem,
     found: Option<ExecIdentity>,
@@ -633,6 +803,7 @@ fn unsafe_err(kind: ProviderKind, why: String) -> Error {
 
 /// Inspects `found` (nothing is run): owner and permissions of the file and of every folder above it and above the
 /// link, then the file identity.
+#[cfg(unix)]
 pub fn inspect(kind: ProviderKind, found: &Path, standard_dir: bool) -> Result<ExecIdentity> {
     if !found.is_absolute() {
         return Err(unsafe_err(kind, "its path is not absolute".into()));
@@ -653,86 +824,122 @@ pub fn inspect(kind: ProviderKind, found: &Path, standard_dir: bool) -> Result<E
     } else {
         canonical.clone()
     };
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::{MetadataExt, PermissionsExt};
-        let me = nix::unistd::getuid().as_raw();
-        let owner_ok = |uid: u32| uid == 0 || uid == me;
-        let mode = meta.permissions().mode();
-        if !owner_ok(meta.uid()) {
-            return Err(unsafe_err(
-                kind,
-                format!(
-                    "{} belongs to another user (uid {}); only files owned by you or root are run",
-                    canonical.display(),
-                    meta.uid()
-                ),
-            ));
-        }
-        if mode & 0o111 == 0 {
-            return Err(unsafe_err(
-                kind,
-                format!("{} is not executable", canonical.display()),
-            ));
-        }
-        if mode & 0o022 != 0 {
-            return Err(unsafe_err(
-                kind,
-                format!(
-                    "{} can be changed by other users (group/world-writable; fix with chmod go-w)",
-                    canonical.display()
-                ),
-            ));
-        }
-        // Folders above the file, and above the link (whoever can write there can swap the link).
-        let mut dirs: Vec<&Path> = canonical.ancestors().skip(1).collect();
-        if found != canonical {
-            dirs.extend(found.ancestors().skip(1));
-        }
-        for dir in dirs {
-            check_dir(kind, dir, &canonical, found, &owner_ok)?;
-        }
-        let owner_name = nix::unistd::User::from_uid(nix::unistd::Uid::from_raw(meta.uid()))
-            .ok()
-            .flatten()
-            .map(|u| u.name);
-        Ok(ExecIdentity {
-            provider: kind,
-            found_at: found.to_path_buf(),
-            canonical: canonical.clone(),
-            executed,
-            standard_dir,
-            owner_uid: Some(meta.uid()),
-            owner_name,
-            dev: meta.dev(),
-            ino: meta.ino(),
-            size: meta.size(),
-            mtime_secs: meta.mtime(),
-            mtime_nanos: meta.mtime_nsec(),
-        })
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    let me = nix::unistd::getuid().as_raw();
+    let owner_ok = |uid: u32| uid == 0 || uid == me;
+    let mode = meta.permissions().mode();
+    if !owner_ok(meta.uid()) {
+        return Err(unsafe_err(
+            kind,
+            format!(
+                "{} belongs to another user (uid {}); only files owned by you or root are run",
+                canonical.display(),
+                meta.uid()
+            ),
+        ));
     }
-    #[cfg(not(unix))]
-    {
-        let since = meta
-            .modified()
-            .ok()
-            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-            .unwrap_or_default();
-        Ok(ExecIdentity {
-            provider: kind,
-            found_at: found.to_path_buf(),
-            canonical: canonical.clone(),
-            executed,
-            standard_dir,
-            owner_uid: None,
-            owner_name: None,
-            dev: 0,
-            ino: 0,
-            size: meta.len(),
-            mtime_secs: since.as_secs() as i64,
-            mtime_nanos: i64::from(since.subsec_nanos()),
-        })
+    if mode & 0o111 == 0 {
+        return Err(unsafe_err(
+            kind,
+            format!("{} is not executable", canonical.display()),
+        ));
     }
+    if mode & 0o022 != 0 {
+        return Err(unsafe_err(
+            kind,
+            format!(
+                "{} can be changed by other users (group/world-writable; fix with chmod go-w)",
+                canonical.display()
+            ),
+        ));
+    }
+    // Folders above the file, and above the link (whoever can write there can swap the link).
+    let mut dirs: Vec<&Path> = canonical.ancestors().skip(1).collect();
+    if found != canonical {
+        dirs.extend(found.ancestors().skip(1));
+    }
+    for dir in dirs {
+        check_dir(kind, dir, &canonical, found, &owner_ok)?;
+    }
+    let owner_name = nix::unistd::User::from_uid(nix::unistd::Uid::from_raw(meta.uid()))
+        .ok()
+        .flatten()
+        .map(|u| u.name);
+    Ok(ExecIdentity {
+        provider: kind,
+        found_at: found.to_path_buf(),
+        canonical: canonical.clone(),
+        executed,
+        standard_dir,
+        owner_uid: Some(meta.uid()),
+        owner_name,
+        dev: meta.dev(),
+        ino: meta.ino(),
+        size: meta.size(),
+        mtime_secs: meta.mtime(),
+        mtime_nanos: meta.mtime_nsec(),
+        file_id: None,
+        owner_sid: None,
+    })
+}
+
+/// Inspects `found` (nothing is run): what it is, who may change it and every folder above it, then the file identity.
+#[cfg(windows)]
+pub fn inspect(kind: ProviderKind, found: &Path, standard_dir: bool) -> Result<ExecIdentity> {
+    held(kind, found, standard_dir).map(|(id, _)| id)
+}
+
+/// [`inspect`], with the file still held closed to changes.
+#[cfg(windows)]
+fn held(
+    kind: ProviderKind,
+    found: &Path,
+    standard_dir: bool,
+) -> Result<(ExecIdentity, myxterm_pm_launch::win::Checked)> {
+    use myxterm_pm_launch::{Refused, win};
+    let file = win::check(found).map_err(|r| match r {
+        Refused::Missing => untrusted(kind, TrustProblem::Missing, None, None),
+        Refused::NotAProgram => unsafe_err(
+            kind,
+            format!(
+                "{} is not a program file (.exe) on a drive of this computer; npm's bw.cmd and other scripts don't work",
+                found.display()
+            ),
+        ),
+        Refused::Starter(who) => unsafe_err(
+            kind,
+            format!(
+                "{} is only a starter that {who} made; MyXterm needs the program itself: {}",
+                found.display(),
+                kind.install_hint()
+            ),
+        ),
+        Refused::Unsafe(why) => unsafe_err(
+            kind,
+            format!("{why}; only you, the administrators and the system may be able to change it"),
+        ),
+    })?;
+    let since = file
+        .modified
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
+    let id = ExecIdentity {
+        provider: kind,
+        found_at: found.to_path_buf(),
+        canonical: file.path().to_path_buf(),
+        executed: file.path().to_path_buf(),
+        standard_dir,
+        owner_uid: None,
+        owner_name: None,
+        dev: 0,
+        ino: 0,
+        size: file.size,
+        mtime_secs: since.as_secs() as i64,
+        mtime_nanos: i64::from(since.subsec_nanos()),
+        file_id: Some(file.file.clone()),
+        owner_sid: Some(file.owner.clone()),
+    };
+    Ok((id, file))
 }
 
 /// A folder above the executable: owned by you or root and not group/world-writable. A root-owned sticky folder
@@ -794,15 +1001,14 @@ pub fn standard_dirs(kind: ProviderKind) -> Vec<PathBuf> {
             dirs.push("/snap/bin".into());
         }
         Os::Windows => {
-            // Not used while external sources are disabled on Windows (F7: these should come from the known-folder
-            // API, not the environment, before Windows is enabled).
-            let pf = std::env::var_os("ProgramFiles")
-                .map(PathBuf::from)
-                .unwrap_or_else(|| PathBuf::from(r"C:\Program Files"));
-            dirs.push(pf.join(match kind {
-                ProviderKind::OnePassword => "1Password CLI",
-                ProviderKind::Bitwarden => "Bitwarden CLI",
-                ProviderKind::KeePassXc => "KeePassXC",
+            // Asked of Windows, not read from the environment (F7).
+            #[cfg(windows)]
+            dirs.extend(myxterm_pm_launch::win::program_files_dir().map(|pf| {
+                pf.join(match kind {
+                    ProviderKind::OnePassword => "1Password CLI",
+                    ProviderKind::Bitwarden => "Bitwarden CLI",
+                    ProviderKind::KeePassXc => "KeePassXC",
+                })
             }));
         }
         Os::OtherUnix => {
@@ -815,17 +1021,13 @@ pub fn standard_dirs(kind: ProviderKind) -> Vec<PathBuf> {
 
 /// System folders always on the child's `PATH`.
 fn system_path_dirs() -> Vec<PathBuf> {
-    if cfg!(windows) {
-        let root = std::env::var_os("SystemRoot")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from(r"C:\Windows"));
-        vec![root.join("System32"), root]
-    } else {
-        ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]
-            .iter()
-            .map(PathBuf::from)
-            .collect()
-    }
+    #[cfg(windows)]
+    return myxterm_pm_launch::win::system_dir().into_iter().collect();
+    #[cfg(not(windows))]
+    ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]
+        .iter()
+        .map(PathBuf::from)
+        .collect()
 }
 
 /// First regular file named one of `names` in `dirs`, then in the absolute entries of `path` (relative and empty
@@ -856,25 +1058,11 @@ pub fn locate(names: &[String], dirs: &[PathBuf], path: Option<&OsStr>) -> Optio
 // Provider trait, fetch context
 // ---------------------------------------------------------------------------------------------------------------
 
-/// A cancellation flag shared with whoever may abort a fetch (tab closed, connect cancelled).
-#[derive(Debug, Clone, Default)]
-pub struct Cancel(Arc<AtomicBool>);
-
-impl Cancel {
-    pub fn new() -> Cancel {
-        Cancel::default()
-    }
-    pub fn cancel(&self) {
-        self.0.store(true, Ordering::SeqCst);
-    }
-    pub fn is_cancelled(&self) -> bool {
-        self.0.load(Ordering::SeqCst)
-    }
-}
-
 /// The broker's one-time masked prompt: `(provider, what is asked)` → the typed secret, or `None` if the user
 /// cancelled. Called at most once per fetch.
 pub type UnlockPrompt<'a> = &'a (dyn Fn(ProviderKind, &str) -> Option<Secret> + Sync);
+/// [`UnlockPrompt`], owned so it can move to a worker thread.
+pub type OwnedUnlockPrompt = Box<dyn Fn(ProviderKind, &str) -> Option<Secret> + Send + Sync>;
 
 /// Per-fetch options, borrowed (used on the worker thread).
 pub struct FetchContext<'a> {
@@ -942,6 +1130,29 @@ pub trait Provider: Send + Sync {
             )),
         }
     }
+    /// Whether two equal requests may share one run. Not for a source that gives another secret each time. The queue
+    /// joins nothing for a provider that doesn't say so.
+    fn joinable(&self, _r: &ExternalRef) -> bool {
+        false
+    }
+    /// Which standing unlock the next fetch would use; requests with different ones are never joined.
+    fn unlock_context(&self) -> u64 {
+        0
+    }
+    /// What can be known about the manager's lock without running anything ([`Error::Locked`]). Asked before a connection is
+    /// made: a server closes one that waits for an unlock.
+    fn ready(&self) -> Result<()> {
+        Ok(())
+    }
+    /// Whether a key that unlocks the manager is kept here (Bitwarden's session key).
+    fn has_session(&self) -> bool {
+        false
+    }
+    /// The key a person pasted ([`session_key`]), or `None` to forget the one that is kept, wherever it came from.
+    fn set_session(&self, _key: Option<Secret>) {}
+    /// The person asked to look for the program again (Test in Credentials). Trust doesn't follow: another file has to be
+    /// confirmed.
+    fn look_again(&self) {}
     /// Runs `--version` of the confirmed executable. Never touches a vault.
     fn available(&self) -> Result<Version>;
     /// Reads the secret `r` points to with the confirmed executable. The caller has already checked the scope.
@@ -961,7 +1172,7 @@ pub fn test_source(
 
 /// The three providers, by kind.
 pub struct Providers {
-    list: [Box<dyn Provider>; 3],
+    list: [Box<dyn Provider>; ProviderKind::ALL.len()],
 }
 
 impl std::fmt::Debug for Providers {
@@ -1027,10 +1238,21 @@ fn launch_session() -> Option<Secret> {
         .map(|s| Secret::from_slice(s.expose()))
 }
 
-/// Whether a Bitwarden session was present at launch (for the UI note).
-pub fn launch_session_present() -> bool {
-    capture_launch_session();
-    LAUNCH_SESSION.get().is_some_and(|s| s.is_some())
+/// Bitwarden's session key from what a person pasted: the key alone (`bw unlock --raw`) or a line with it, as `bw unlock` prints
+/// it. `None`: that is no such key. It is 64 bytes in base64; what is shorter could be a master password, which must not go
+/// into a program's environment.
+pub fn session_key(pasted: &str) -> Option<Secret> {
+    let after = pasted
+        .split_once("BW_SESSION=")
+        .map_or(pasted, |(_, k)| k)
+        .trim();
+    let key = match after.strip_prefix(['"', '\'']) {
+        Some(quoted) => quoted.split(['"', '\'']).next()?,
+        None => after,
+    };
+    let base64 = |b: u8| b.is_ascii_alphanumeric() || b"+/=".contains(&b);
+    ((64..=512).contains(&key.len()) && key.bytes().all(base64))
+        .then(|| Secret::from_slice(key.as_bytes()))
 }
 
 /// Variables every child MyXterm starts (local shells, `ssh`, tunnels, tools) gets blanked, so a session key from
@@ -1045,8 +1267,8 @@ pub const CHILD_ENV_BLANK: &[&str] = &["BW_SESSION"];
 enum Session {
     /// The `BW_SESSION` captured once at launch ([`capture_launch_session`]).
     Launch,
-    /// A fixed value (tests; later an in-app "paste session key" field).
-    Fixed(Option<Secret>),
+    /// What a person pasted, or nothing: forgotten, or Bitwarden said that it unlocks nothing any more.
+    Own(Option<Secret>),
 }
 
 /// A provider that runs the vendor CLI.
@@ -1057,7 +1279,10 @@ pub struct CliProvider {
     /// The executable found by the first lookup. Never re-searched on its own ([`CliProvider::forget`]).
     found: Mutex<Option<(PathBuf, bool)>>,
     confirmed: Mutex<Option<ExecIdentity>>,
-    session: Session,
+    /// One key per process, in memory only.
+    session: Mutex<Session>,
+    /// Counts the keys: a fetch with one is never joined with a fetch with another.
+    sessions: std::sync::atomic::AtomicU64,
 }
 
 impl std::fmt::Debug for CliProvider {
@@ -1081,7 +1306,8 @@ impl CliProvider {
             explicit: None,
             found: Mutex::new(None),
             confirmed: Mutex::new(None),
-            session: Session::Launch,
+            session: Mutex::new(Session::Launch),
+            sessions: Default::default(),
         }
     }
 
@@ -1094,8 +1320,8 @@ impl CliProvider {
     }
 
     /// Bitwarden only: use this session key instead of the one captured at launch (`None` = locked).
-    pub fn with_bitwarden_session(mut self, session: Option<Secret>) -> CliProvider {
-        self.session = Session::Fixed(session);
+    pub fn with_bitwarden_session(self, session: Option<Secret>) -> CliProvider {
+        self.set_session(session);
         self
     }
 
@@ -1113,9 +1339,19 @@ impl CliProvider {
     }
 
     fn bitwarden_session(&self) -> Option<Secret> {
-        match &self.session {
+        if self.kind != ProviderKind::Bitwarden {
+            return None;
+        }
+        match &*lock(&self.session) {
             Session::Launch => launch_session(),
-            Session::Fixed(s) => s.as_ref().map(|s| Secret::from_slice(s.expose())),
+            Session::Own(s) => s.as_ref().map(|s| Secret::from_slice(s.expose())),
+        }
+    }
+
+    /// Bitwarden says that `key` unlocks nothing: it isn't kept, unless another one came meanwhile.
+    fn drop_session(&self, key: &Secret) {
+        if (self.bitwarden_session()).is_some_and(|now| now.expose() == key.expose()) {
+            self.set_session(None);
         }
     }
 
@@ -1129,6 +1365,10 @@ impl CliProvider {
         }
         env.push(("LC_MESSAGES".into(), "C".into()));
         env.push(("LANGUAGE".into(), "C".into()));
+        if cfg!(windows) && self.kind == ProviderKind::KeePassXc {
+            // It would read and write in the console's old code page.
+            env.push(("ENCODING_OVERRIDE".into(), "UTF-8".into()));
+        }
         env
     }
 }
@@ -1163,6 +1403,7 @@ fn dir_is_safe(d: &Path) -> bool {
     }
     #[cfg(not(unix))]
     {
+        // Program Files and System32, from Windows itself.
         d.is_dir()
     }
 }
@@ -1190,6 +1431,20 @@ const ENV_KEEP: &[&str] = &[
     "SSL_CERT_FILE",
     "SSL_CERT_DIR",
 ];
+/// The same for Windows, where names are the same in any case. Without the first two hardly any program starts.
+const ENV_KEEP_WINDOWS: &[&str] = &[
+    "SYSTEMROOT",
+    "SYSTEMDRIVE",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "USERNAME",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "PROGRAMDATA",
+];
 
 pub(crate) fn keep_env(kind: ProviderKind, name: &OsStr) -> bool {
     let Some(name) = name.to_str() else {
@@ -1202,7 +1457,7 @@ pub(crate) fn keep_env(kind: ProviderKind, name: &OsStr) -> bool {
         } else {
             name == *k
         }
-    });
+    }) || cfg!(windows) && ENV_KEEP_WINDOWS.contains(&folded.as_str());
     common
         || match kind {
             ProviderKind::OnePassword => {
@@ -1253,6 +1508,41 @@ impl Provider for CliProvider {
         *lock(&self.confirmed) = identity;
     }
 
+    /// The same item gives the same password. What unlocks it is the manager's own app or the one session key of this process
+    /// ([`Provider::unlock_context`]); a typed database password comes with its request, which is then never joined.
+    fn joinable(&self, _r: &ExternalRef) -> bool {
+        true
+    }
+
+    /// Without a session key Bitwarden can't give anything.
+    fn ready(&self) -> Result<()> {
+        if self.kind == ProviderKind::Bitwarden && self.bitwarden_session().is_none() {
+            return Err(Error::Locked {
+                provider: self.kind,
+                cli_text: CliText::None,
+            });
+        }
+        Ok(())
+    }
+
+    fn has_session(&self) -> bool {
+        self.bitwarden_session().is_some()
+    }
+
+    fn set_session(&self, key: Option<Secret>) {
+        *lock(&self.session) = Session::Own(key);
+        self.sessions
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+
+    fn unlock_context(&self) -> u64 {
+        self.sessions.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    fn look_again(&self) {
+        self.forget();
+    }
+
     fn available(&self) -> Result<Version> {
         if !SUPPORTED {
             return Err(provider_err(self.kind, Problem::UnsupportedOs));
@@ -1273,7 +1563,7 @@ impl Provider for CliProvider {
             return Err(Error::Provider {
                 provider: self.kind,
                 problem: Problem::Exit(out.code),
-                cli_text: out.stderr,
+                cli_text: cli_text(&out.stderr, &[]),
             });
         }
         let first = out.stdout.split(|b| *b == b'\n').next().unwrap_or(&[]);
@@ -1309,6 +1599,7 @@ impl Provider for CliProvider {
         let id = self.verify()?;
         let mut env = self.child_env(&id);
         let mut stdin_secret: Option<Secret> = None;
+        let mut settings: Option<EnglishSettings> = None;
         let mut session: Option<Secret> = None;
         match r {
             ExternalRef::OnePassword { .. } => {}
@@ -1346,24 +1637,51 @@ impl Provider for CliProvider {
                     return Err(Error::Cancelled);
                 };
                 stdin_secret = Some(pw);
+                // Without them it would still work, but its messages may be in another language.
+                settings = EnglishSettings::new();
+                env.extend(settings.iter().flat_map(EnglishSettings::env));
             }
         }
         let out = runner::run(&id, &r.argv(), &env, stdin_secret.as_ref(), ctx, self.kind)?;
-        drop(stdin_secret);
+        drop(settings);
         if !out.status_ok {
-            // Classify without stderr (F16): for Bitwarden, a secret-free status probe.
-            if self.kind == ProviderKind::Bitwarden && bw_status_locked(&id, &env, ctx) {
-                return Err(Error::Locked {
-                    provider: self.kind,
-                    cli_text: out.stderr,
-                });
+            let stderr = zeroize::Zeroizing::new(String::from_utf8_lossy(&out.stderr).into_owned());
+            // No secret reaches the text a person may open: not the typed password, not Bitwarden's key, not what was printed.
+            let mut needles: Vec<&[u8]> = (stdin_secret.iter().chain(&session))
+                .map(|s| s.expose())
+                .collect();
+            if !out.stdout.is_empty() {
+                needles.push(&out.stdout);
             }
+            let shown = zeroize::Zeroizing::new(without_our_own(r, &stderr));
+            let shown = cli_text(shown.as_bytes(), &needles);
+            // For Bitwarden first what its status says, which needs no words (F16).
+            let status = (self.kind == ProviderKind::Bitwarden)
+                .then(|| bw_status(&id, &env, ctx))
+                .flatten();
+            if status.is_some()
+                && let Some(s) = &session
+            {
+                self.drop_session(s);
+            }
+            let problem = match status.or_else(|| told(r, &stderr)) {
+                Some(Recognised::Locked) => {
+                    return Err(Error::Locked {
+                        provider: self.kind,
+                        cli_text: shown,
+                    });
+                }
+                Some(Recognised::SignedOut) => Problem::SignedOut,
+                Some(Recognised::As(t)) => Problem::Told(t),
+                None => Problem::Exit(out.code),
+            };
             return Err(Error::Provider {
                 provider: self.kind,
-                problem: Problem::Exit(out.code),
-                cli_text: out.stderr,
+                problem,
+                cli_text: shown,
             });
         }
+        drop(stdin_secret);
         drop(session);
         let mut bytes = out.stdout;
         trim_one_newline(&mut bytes);
@@ -1377,12 +1695,48 @@ impl Provider for CliProvider {
     }
 }
 
-/// `bw status` (prints JSON, needs no secret beyond the session) says locked or unauthenticated.
-fn bw_status_locked(
+/// Settings of our own for one run of `keepassxc-cli`, in a folder only this user can open: English. The language in the person's
+/// KeePassXC settings, and on macOS and Windows the system's, counts for its messages more than the environment does (seen
+/// with 2.7.10).
+struct EnglishSettings(PathBuf);
+
+impl EnglishSettings {
+    fn new() -> Option<EnglishSettings> {
+        let mut name = [0u8; 16];
+        getrandom::fill(&mut name).ok()?;
+        let name: String = name.iter().map(|b| format!("{b:02x}")).collect();
+        let dir = std::env::temp_dir().join(format!("myxterm-kpxc-{name}"));
+        #[cfg_attr(not(unix), allow(unused_mut))]
+        let mut make = std::fs::DirBuilder::new();
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut make, 0o700);
+        // Fails if anything has that name already.
+        make.create(&dir).ok()?;
+        let own = EnglishSettings(dir);
+        std::fs::write(own.0.join("settings.ini"), "[GUI]\nLanguage=en\n").ok()?;
+        Some(own)
+    }
+
+    fn env(&self) -> [(OsString, OsString); 2] {
+        [
+            ("KPXC_CONFIG".into(), self.0.join("settings.ini").into()),
+            ("KPXC_CONFIG_LOCAL".into(), self.0.join("local.ini").into()),
+        ]
+    }
+}
+
+impl Drop for EnglishSettings {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// What `bw status` says (prints JSON, needs no secret beyond the session); `None`: neither of the two.
+fn bw_status(
     id: &ExecIdentity,
     env: &[(OsString, OsString)],
     ctx: &FetchContext<'_>,
-) -> bool {
+) -> Option<Recognised> {
     let probe = FetchContext {
         timeout: PROBE_TIMEOUT,
         cancel: ctx.cancel,
@@ -1396,11 +1750,17 @@ fn bw_status_locked(
         &probe,
         ProviderKind::Bitwarden,
     ) else {
-        return false;
+        return None;
     };
     let text = String::from_utf8_lossy(&out.stdout);
     let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
-    compact.contains("\"status\":\"locked\"") || compact.contains("\"status\":\"unauthenticated\"")
+    if compact.contains("\"status\":\"locked\"") {
+        Some(Recognised::Locked)
+    } else if compact.contains("\"status\":\"unauthenticated\"") {
+        Some(Recognised::SignedOut)
+    } else {
+        None
+    }
 }
 
 /// Removes one trailing `\n` (or `\r\n`), nothing else.
@@ -1465,26 +1825,74 @@ pub fn cli_text(raw: &[u8], needles: &[&[u8]]) -> CliText {
 // Process runner
 // ---------------------------------------------------------------------------------------------------------------
 
+fn too_slow(kind: ProviderKind, time: Duration) -> Error {
+    Error::Timeout(format!(
+        "{} didn't answer within {} s; it was stopped",
+        kind.cli_name(),
+        time.as_secs()
+    ))
+}
+
 struct RawOutput {
     status_ok: bool,
     code: Option<i32>,
     stdout: zeroize::Zeroizing<Vec<u8>>,
-    stderr: CliText,
+    /// As it was printed: [`cli_text`] makes what may be shown of it.
+    stderr: zeroize::Zeroizing<Vec<u8>>,
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
 mod runner {
     use super::*;
+    use myxterm_pm_launch::{Limits, Stop, win};
 
+    /// The same as on the other systems, by `myxterm-pm-launch`. The file is checked and compared once more here and held
+    /// closed to changes until its program runs.
     pub(super) fn run(
-        _id: &ExecIdentity,
-        _args: &[OsString],
-        _env: &[(OsString, OsString)],
-        _stdin_secret: Option<&Secret>,
-        _ctx: &FetchContext<'_>,
+        id: &ExecIdentity,
+        args: &[OsString],
+        env: &[(OsString, OsString)],
+        stdin_secret: Option<&Secret>,
+        ctx: &FetchContext<'_>,
         kind: ProviderKind,
     ) -> Result<RawOutput> {
-        Err(provider_err(kind, Problem::UnsupportedOs))
+        let (now, file) = held(kind, &id.found_at, id.standard_dir)?;
+        if !now.same_file(id) {
+            return Err(untrusted(
+                kind,
+                TrustProblem::Changed,
+                Some(now),
+                Some(id.clone()),
+            ));
+        }
+        let mut line = zeroize::Zeroizing::new(Vec::new());
+        if let Some(pw) = stdin_secret {
+            line.reserve_exact(pw.len() + 1);
+            line.extend_from_slice(pw.expose());
+            line.push(b'\n');
+        }
+        let limits = Limits {
+            time: ctx.timeout,
+            grace: EXIT_GRACE,
+            stdout: MAX_STDOUT,
+            stderr: MAX_STDERR,
+        };
+        let out =
+            win::run(&file, args, env, &line, &limits, &|| ctx.cancelled()).map_err(|stop| {
+                match stop {
+                    Stop::Start => provider_err(kind, Problem::Start),
+                    Stop::Timeout => too_slow(kind, ctx.timeout),
+                    Stop::Cancelled => Error::Cancelled,
+                    Stop::TooLarge => provider_err(kind, Problem::TooLarge),
+                    Stop::Internal => provider_err(kind, Problem::Internal),
+                }
+            })?;
+        Ok(RawOutput {
+            status_ok: out.code == 0,
+            code: Some(out.code),
+            stdout: out.stdout,
+            stderr: out.stderr,
+        })
     }
 }
 
@@ -1494,7 +1902,6 @@ mod runner {
     use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
     use std::io::{Read, Write};
     use std::os::fd::AsFd;
-    use std::os::unix::process::CommandExt;
     use std::process::{Child, Command, Stdio};
     use std::time::Instant;
     use zeroize::Zeroizing;
@@ -1549,9 +1956,10 @@ mod runner {
                 Stdio::null()
             })
             .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            // Own process group, so timeout/cancel kills the CLI and the helpers it started.
-            .process_group(0);
+            .stderr(Stdio::piped());
+        // Nothing of ours but the three pipes, no terminal to ask in, and a process group of its own, so that timeout and
+        // cancel kill the CLI and the helpers it started.
+        myxterm_pm_launch::unix::apart(&mut cmd);
         let mut child = spawn(&mut cmd, kind)?;
         drop(cmd);
         if let Some(mut stdin) = child.stdin.take()
@@ -1588,11 +1996,7 @@ mod runner {
             let now = Instant::now();
             if now >= deadline {
                 stop(&mut child, reaped);
-                return Err(Error::Timeout(format!(
-                    "{} didn't answer within {} s; it was stopped",
-                    kind.cli_name(),
-                    ctx.timeout.as_secs()
-                )));
+                return Err(too_slow(kind, ctx.timeout));
             }
             if exit.is_none() {
                 match child.try_wait() {
@@ -1671,295 +2075,11 @@ mod runner {
         let (status, _) = exit.expect("loop ends only after exit");
         let status_ok = status.success();
         let code = status.code();
-        // Never let a secret printed on stdout or the typed password reach the CLI text.
-        let mut needles: Vec<&[u8]> = stdin_secret.iter().map(|s| s.expose()).collect();
-        if !status_ok && !stdout.is_empty() {
-            needles.push(&stdout);
-        }
-        let stderr = cli_text(&stderr, &needles);
         Ok(RawOutput {
             status_ok,
             code,
             stdout,
             stderr,
-        })
-    }
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Fetch queue: one serial worker thread per provider (F23, F24)
-// ---------------------------------------------------------------------------------------------------------------
-
-/// [`UnlockPrompt`], owned so it can move to a worker thread.
-pub type OwnedUnlockPrompt = Box<dyn Fn(ProviderKind, &str) -> Option<Secret> + Send + Sync>;
-
-/// Options for a queued fetch (owned: they move to the worker thread).
-pub struct FetchOptions {
-    pub timeout: Duration,
-    pub cancel: Cancel,
-    /// The one-time masked prompt (KeePassXC database password).
-    pub unlock: Option<OwnedUnlockPrompt>,
-}
-
-impl Default for FetchOptions {
-    fn default() -> Self {
-        FetchOptions {
-            timeout: DEFAULT_TIMEOUT,
-            cancel: Cancel::new(),
-            unlock: None,
-        }
-    }
-}
-
-struct Slot<T> {
-    state: Mutex<(Option<T>, bool, Option<std::task::Waker>)>,
-    cv: Condvar,
-}
-
-/// Fills a [`Slot`]; if dropped unfilled (worker panic, queue shut down) the waiter sees "abandoned".
-struct Filler<T>(Arc<Slot<T>>);
-
-impl<T> Filler<T> {
-    fn fill(self, value: T) {
-        let mut st = lock(&self.0.state);
-        st.0 = Some(value);
-        st.1 = true;
-        if let Some(w) = st.2.take() {
-            w.wake();
-        }
-        self.0.cv.notify_all();
-    }
-}
-
-impl<T> Drop for Filler<T> {
-    fn drop(&mut self) {
-        let mut st = lock(&self.0.state);
-        if !st.1 {
-            st.1 = true;
-            if let Some(w) = st.2.take() {
-                w.wake();
-            }
-            self.0.cv.notify_all();
-        }
-    }
-}
-
-/// The result of a queued job: a future (await it from any executor) or [`Handle::wait`] on a non-UI thread.
-/// Dropping it cancels the job.
-pub struct Handle<T> {
-    slot: Arc<Slot<T>>,
-    cancel: Cancel,
-    kind: ProviderKind,
-}
-
-impl<T> Handle<T> {
-    fn ready(kind: ProviderKind, value: T) -> Handle<T> {
-        let slot = Arc::new(Slot {
-            state: Mutex::new((Some(value), true, None)),
-            cv: Condvar::new(),
-        });
-        Handle {
-            slot,
-            cancel: Cancel::new(),
-            kind,
-        }
-    }
-
-    /// Asks the worker to stop (kills a running CLI within ~50 ms).
-    pub fn cancel(&self) {
-        self.cancel.cancel();
-    }
-
-    /// Blocks until done. Never call this on the UI thread.
-    pub fn wait(self) -> Result<T> {
-        let mut st = lock(&self.slot.state);
-        while !st.1 {
-            st = self.slot.cv.wait(st).unwrap_or_else(|p| p.into_inner());
-        }
-        st.0.take()
-            .ok_or_else(|| provider_err(self.kind, Problem::Internal))
-    }
-}
-
-impl<T> Drop for Handle<T> {
-    fn drop(&mut self) {
-        self.cancel.cancel();
-    }
-}
-
-impl<T> std::future::Future for Handle<T> {
-    type Output = Result<T>;
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let mut st = lock(&self.slot.state);
-        if st.1 {
-            return std::task::Poll::Ready(
-                st.0.take()
-                    .ok_or_else(|| provider_err(self.kind, Problem::Internal)),
-            );
-        }
-        st.2 = Some(cx.waker().clone());
-        std::task::Poll::Pending
-    }
-}
-
-/// A queued fetch: `Result<Secret>` when awaited.
-pub type FetchHandle = Handle<Result<Secret>>;
-/// A queued Test: `Result<TestReport>` when awaited.
-pub type TestHandle = Handle<Result<TestReport>>;
-
-impl<T> Handle<Result<T>> {
-    /// Awaitable and flattened.
-    pub async fn result(self) -> Result<T> {
-        self.await?
-    }
-
-    /// [`Handle::wait`], flattened.
-    pub fn wait_result(self) -> Result<T> {
-        self.wait()?
-    }
-}
-
-impl FetchHandle {
-    /// A handle that is already done (a stored secret: nothing to fetch).
-    pub fn done(kind: ProviderKind, value: Result<Secret>) -> FetchHandle {
-        Handle::ready(kind, value)
-    }
-}
-
-type Job = Box<dyn FnOnce(&dyn Provider) + Send>;
-
-/// One worker thread per provider, started on first use, with a bounded queue: one biometric prompt at a time, and
-/// a stuck CLI never occupies the caller's thread or a shared pool. Idle workers block in `recv` (no wake-ups).
-pub struct FetchQueue {
-    providers: Arc<Providers>,
-    senders: Mutex<[Option<std::sync::mpsc::SyncSender<Job>>; 3]>,
-}
-
-impl std::fmt::Debug for FetchQueue {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("FetchQueue")
-    }
-}
-
-impl FetchQueue {
-    pub fn new(providers: Arc<Providers>) -> FetchQueue {
-        FetchQueue {
-            providers,
-            senders: Mutex::new([None, None, None]),
-        }
-    }
-
-    pub fn providers(&self) -> &Arc<Providers> {
-        &self.providers
-    }
-
-    fn submit<T: Send + 'static>(
-        &self,
-        kind: ProviderKind,
-        cancel: Cancel,
-        work: impl FnOnce(&dyn Provider, &Cancel) -> Result<T> + Send + 'static,
-    ) -> Handle<Result<T>> {
-        let slot = Arc::new(Slot {
-            state: Mutex::new((None, false, None)),
-            cv: Condvar::new(),
-        });
-        let handle = Handle {
-            slot: slot.clone(),
-            cancel: cancel.clone(),
-            kind,
-        };
-        let filler = Filler(slot);
-        let job: Job = Box::new(move |p: &dyn Provider| {
-            let r = if cancel.is_cancelled() {
-                Err(Error::Cancelled)
-            } else {
-                work(p, &cancel)
-            };
-            filler.fill(r);
-        });
-        let mut senders = lock(&self.senders);
-        let tx = senders[kind.index()].get_or_insert_with(|| {
-            let (tx, rx) = std::sync::mpsc::sync_channel::<Job>(QUEUE_DEPTH);
-            let providers = self.providers.clone();
-            let name = format!(
-                "myxterm-fetch-{}",
-                kind.trust_item().trim_start_matches("trust.")
-            );
-            // If the thread can't start, the receiver is dropped with the closure: the send below fails and is
-            // reported as Internal.
-            let _ = std::thread::Builder::new().name(name).spawn(move || {
-                while let Ok(job) = rx.recv() {
-                    let p = providers.get(kind);
-                    // One bad job costs one fetch, not the worker (its Filler reports "abandoned").
-                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| job(p)));
-                }
-            });
-            tx
-        });
-        if let Err(e) = tx.try_send(job) {
-            let full = matches!(e, std::sync::mpsc::TrySendError::Full(_));
-            if !full {
-                senders[kind.index()] = None;
-            }
-            drop(e); // drops the job → Filler marks it abandoned; replace with a clear error:
-            return Handle::ready(
-                kind,
-                Err(provider_err(
-                    kind,
-                    if full {
-                        Problem::Busy
-                    } else {
-                        Problem::Internal
-                    },
-                )),
-            );
-        }
-        handle
-    }
-
-    /// Queues a fetch of `r` with its provider.
-    pub fn fetch(&self, r: ExternalRef, opts: FetchOptions) -> FetchHandle {
-        let kind = r.kind();
-        let FetchOptions {
-            timeout,
-            cancel,
-            unlock,
-        } = opts;
-        self.submit(kind, cancel, move |p, cancel| {
-            let unlock_ref = unlock.as_deref().map(|f| f as UnlockPrompt<'_>);
-            p.fetch(
-                &r,
-                &FetchContext {
-                    timeout,
-                    cancel: Some(cancel),
-                    unlock: unlock_ref,
-                },
-            )
-        })
-    }
-
-    /// Queues a Test (`--version`, then one fetch whose value is wiped at once).
-    pub fn test(&self, r: ExternalRef, opts: FetchOptions) -> TestHandle {
-        let kind = r.kind();
-        let FetchOptions {
-            timeout,
-            cancel,
-            unlock,
-        } = opts;
-        self.submit(kind, cancel, move |p, cancel| {
-            let unlock_ref = unlock.as_deref().map(|f| f as UnlockPrompt<'_>);
-            test_source(
-                p,
-                &r,
-                &FetchContext {
-                    timeout,
-                    cancel: Some(cancel),
-                    unlock: unlock_ref,
-                },
-            )
         })
     }
 }
@@ -1999,6 +2119,56 @@ mod tests {
             assert!(!valid_op_ref(bad), "{bad:?}");
         }
         assert!(!valid_op_ref(&format!("op://v/i/{}", "f".repeat(600))));
+    }
+
+    /// Seen with op 2.44.0: "invalid character in secret reference".
+    #[test]
+    fn a_reference_that_op_cant_read_is_refused_when_it_is_saved() {
+        let r = |s: &str| ExternalRef::OnePassword { item_ref: s.into() };
+        for ok in [
+            "op://Private/Core switch/password",
+            "op://v_1/i-2/a.b/f",
+            "op://v/i/one-time password?attribute=otp",
+        ] {
+            r(ok).validate().expect(ok);
+        }
+        for bad in [
+            "op://Lab/core (old)/password",
+            "op://Lab/a:b/password",
+            "op://Lab/\u{440}\u{44f}\u{434}/password",
+            "op://Lab/i/f?x=/etc",
+        ] {
+            let e = r(bad).validate().expect_err(bad).to_string();
+            assert!(e.contains("use its ID"), "{e}");
+            // One that was saved before still opens in the editor.
+            r(bad).validate_syntax().expect(bad);
+        }
+    }
+
+    #[test]
+    fn only_a_session_key_is_taken_for_one() {
+        let key = format!("{}==", "aB3+/x9Z".repeat(10) + "abcdef");
+        assert_eq!(key.len(), 88);
+        for pasted in [
+            key.clone(),
+            format!("  {key}\n"),
+            format!("$ export BW_SESSION=\"{key}\""),
+            format!("BW_SESSION='{key}'\n"),
+            format!("$env:BW_SESSION=\"{key}\""),
+        ] {
+            let got = session_key(&pasted).expect("a key");
+            assert_eq!(got.expose(), key.as_bytes());
+        }
+        for not in [
+            "",
+            "my master password",
+            "CorrectHorseBatteryStaple1",
+            "export BW_SESSION=",
+            &format!("{key} {key}"),
+            &"a".repeat(513),
+        ] {
+            assert!(session_key(not).is_none(), "{not}");
+        }
     }
 
     #[test]
@@ -2100,7 +2270,7 @@ mod tests {
                 "-a",
                 "password",
                 "/home/me/My Vault.kdbx",
-                "Network/core switch; rm -rf ~"
+                "/Network/core switch; rm -rf ~"
             ]
             .map(OsString::from)
             .to_vec()
@@ -2224,16 +2394,15 @@ mod tests {
         assert!(!format!("{s:?}").contains(canary));
     }
 
+    /// On Windows: `on_windows::a_program_is_checked_run_and_never_run_when_it_is_another_one`.
+    #[cfg(unix)]
     #[test]
     fn exec_identity_round_trips_and_compares() {
+        use std::os::unix::fs::PermissionsExt;
         let dir = tmpdir("ident");
         let exe = dir.join("op");
         std::fs::write(&exe, "#!/bin/sh\n").expect("write");
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).expect("chmod");
-        }
+        std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).expect("chmod");
         let id = inspect(ProviderKind::OnePassword, &exe, false).expect("inspect");
         let back = ExecIdentity::decode(&id.encode().expect("encode")).expect("decode");
         assert!(back.same_file(&id));
@@ -2259,6 +2428,8 @@ mod tests {
         //! Fake provider CLIs: small `/bin/sh` scripts in a temp dir. They never touch a real vault.
         use super::*;
         use std::os::unix::fs::PermissionsExt;
+        use std::sync::Arc;
+        use std::sync::atomic::Ordering;
         use std::time::Instant;
 
         const CANARY: &str = "CANARY-SECRET-d41d8cd9";
@@ -2705,7 +2876,7 @@ mod tests {
             let locked = trusted(ProviderKind::Bitwarden, &exe).with_bitwarden_session(None);
             let e = locked.fetch(&r, &quick()).expect_err("locked");
             assert!(matches!(e, Error::Locked { .. }), "{e:?}");
-            assert!(e.to_string().contains("bw unlock"));
+            assert!(e.to_string().contains("bw unlock --raw"));
             assert!(!log.exists(), "the CLI must not run without a session");
 
             let p = trusted(ProviderKind::Bitwarden, &exe)
@@ -2759,7 +2930,7 @@ mod tests {
                      printf '%s\\n' \"$@\" > '{r}'\n\
                      printf 'Enter password to unlock %s: ' \"$5\" >&2\n\
                      IFS= read -r pw\n\
-                     if [ \"$pw\" = '{DB_PASS}' ]; then printf '%s\\n' '{CANARY}'; else echo \"Error: Invalid credentials were provided ($pw)\" >&2; exit 1; fi",
+                     if [ \"$pw\" = '{DB_PASS}' ]; then printf '%s\\n' '{CANARY}'; else echo \"Error while reading the database: Invalid credentials were provided, please try again. ($pw)\" >&2; exit 1; fi",
                     r = report.display()
                 ),
             );
@@ -2810,7 +2981,7 @@ mod tests {
             assert_eq!(
                 std::fs::read_to_string(&report).expect("argv"),
                 format!(
-                    "show\n-s\n-a\npassword\n{}\nNetwork/core switch\n",
+                    "show\n-s\n-a\npassword\n{}\n/Network/core switch\n",
                     db.display()
                 )
             );
@@ -2837,6 +3008,226 @@ mod tests {
             assert_clean(&e);
         }
 
+        #[derive(serde::Deserialize)]
+        struct Printed {
+            name: String,
+            program: String,
+            reference: String,
+            exit: i32,
+            stderr: String,
+            told: String,
+        }
+
+        /// A program that ends as a real one did (`tests/fixtures/managers.toml`), in a folder that may have to be a long one.
+        #[test]
+        fn what_the_real_programs_said_is_understood() {
+            #[derive(serde::Deserialize)]
+            struct All {
+                case: Vec<Printed>,
+            }
+            let all: All = toml::from_str(include_str!("../tests/fixtures/managers.toml"))
+                .expect("the fixtures");
+            assert!(all.case.len() > 25);
+            for (i, c) in all.case.iter().enumerate() {
+                let dir = tmpdir(&format!("real-{i}"));
+                std::fs::write(dir.join("said"), "").expect("write");
+                let kind = ProviderKind::ALL
+                    .into_iter()
+                    .find(|k| k.file_names(Os::current())[0] == c.program)
+                    .expect("a program");
+                let mut stderr = c.stderr.clone();
+                let r = match kind {
+                    ProviderKind::OnePassword => ExternalRef::OnePassword {
+                        item_ref: c.reference.clone(),
+                    },
+                    ProviderKind::Bitwarden => ExternalRef::Bitwarden {
+                        item_id: c.reference.clone(),
+                        field: BitwardenField::Password,
+                    },
+                    ProviderKind::KeePassXc => {
+                        // The same path, but below this test's folder, where there is a file.
+                        let (db, entry) = c.reference.split_once('\n').expect("two parts");
+                        let here = dir.join(db.trim_start_matches('/'));
+                        let made = here.parent().map(std::fs::create_dir_all);
+                        made.expect("a folder").expect("made");
+                        std::fs::write(&here, "x").expect("write");
+                        stderr = stderr.replace(db, &here.display().to_string());
+                        ExternalRef::KeePassXc {
+                            database_path: here,
+                            entry_path: entry.into(),
+                        }
+                    }
+                };
+                std::fs::write(dir.join("said"), &stderr).expect("write");
+                let exe = script(
+                    &dir,
+                    &c.program,
+                    &format!(
+                        "if [ \"$1\" = status ]; then exit 0; fi\ncat '{}' >&2\nexit {}",
+                        dir.join("said").display(),
+                        c.exit
+                    ),
+                );
+                let p = trusted(kind, &exe)
+                    .with_bitwarden_session(Some(Secret::from_slice(b"fake-session-key")));
+                // A password that is a word of the message hides the message, not its meaning.
+                for typed in ["typed-by-hand", "try"] {
+                    let unlock =
+                        |_: ProviderKind, _: &str| Some(Secret::from_slice(typed.as_bytes()));
+                    let ctx = FetchContext {
+                        unlock: Some(&unlock),
+                        ..quick()
+                    };
+                    let e = p.fetch(&r, &ctx).expect_err(&c.name);
+                    // Names that op can't read are refused before it runs.
+                    if matches!(&e, Error::Invalid(_)) {
+                        assert_eq!(c.told, "exit", "{}", c.name);
+                        assert!(kind == ProviderKind::OnePassword, "{}: {e}", c.name);
+                        continue;
+                    }
+                    let told = match &e {
+                        Error::Locked { .. } => "locked",
+                        Error::Provider { problem, .. } => match problem {
+                            Problem::SignedOut => "signed out",
+                            Problem::Exit(code) => {
+                                assert_eq!(*code, Some(c.exit), "{}", c.name);
+                                "exit"
+                            }
+                            Problem::Told(t) => match t {
+                                Told::NoItem => "no item",
+                                Told::NoPassword => "no password",
+                                Told::WrongPassword => "wrong password",
+                                Told::Denied => "denied",
+                                Told::NotAnswered => "not answered",
+                                Told::AppClosed => "app closed",
+                            },
+                            other => panic!("{}: {other:?}", c.name),
+                        },
+                        other => panic!("{}: {other:?}", c.name),
+                    };
+                    assert_eq!(told, c.told, "{}", c.name);
+                    let shown = e.cli_text().unwrap_or_default();
+                    assert!(!shown.contains("Enter password to unlock"), "{shown}");
+                }
+            }
+        }
+
+        /// PASSWORD_MANAGERS_CODE_R1, S7: a `bw` that prints its environment doesn't put the key on a card.
+        #[test]
+        fn bitwardens_key_is_never_in_the_text_that_is_shown() {
+            let dir = tmpdir("bw-env");
+            let exe = script(
+                &dir,
+                "bw",
+                "if [ \"$1\" = status ]; then echo '{\"status\":\"unlocked\"}'; exit 0; fi\necho \"error, env: BW_SESSION=$BW_SESSION\" >&2\nexit 1",
+            );
+            let r = ExternalRef::Bitwarden {
+                item_id: UUID.into(),
+                field: BitwardenField::Password,
+            };
+            let e = trusted(ProviderKind::Bitwarden, &exe)
+                .with_bitwarden_session(Some(Secret::from_slice(CANARY.as_bytes())))
+                .fetch(&r, &quick())
+                .expect_err("fails");
+            assert_eq!(
+                e.cli_text().as_deref(),
+                Some("(withheld: the CLI's message contained a secret)")
+            );
+            assert_clean(&e);
+        }
+
+        #[test]
+        fn a_key_that_unlocks_nothing_isnt_kept() {
+            let dir = tmpdir("bw-old");
+            let exe = script(
+                &dir,
+                "bw",
+                "if [ \"$1\" = status ]; then echo '{\"status\":\"locked\"}'; exit 0; fi\nif [ \"$BW_SESSION\" = new ]; then printf right; exit 0; fi\necho 'Vault is locked.' >&2; exit 1",
+            );
+            let r = ExternalRef::Bitwarden {
+                item_id: UUID.into(),
+                field: BitwardenField::Password,
+            };
+            let p = trusted(ProviderKind::Bitwarden, &exe)
+                .with_bitwarden_session(Some(Secret::from_slice(b"old")));
+            assert!(p.has_session() && p.ready().is_ok());
+            let before = p.unlock_context();
+            assert!(matches!(p.fetch(&r, &quick()), Err(Error::Locked { .. })));
+            assert!(!p.has_session());
+            assert!(matches!(p.ready(), Err(Error::Locked { .. })));
+            p.set_session(Some(Secret::from_slice(b"new")));
+            assert!(p.unlock_context() > before, "never joined with the old one");
+            assert_eq!(p.fetch(&r, &quick()).expect("fetch").expose(), b"right");
+            assert!(p.has_session(), "kept while it works");
+            p.set_session(None);
+            assert!(!p.has_session());
+        }
+
+        /// PASSWORD_MANAGERS_CODE_R1, S6 and M2: no terminal, and no file of ours but the three pipes.
+        #[test]
+        fn the_program_has_three_descriptors_and_no_terminal() {
+            let dir = tmpdir("apart");
+            let log = dir.join("log");
+            let exe = script(
+                &dir,
+                "op",
+                &format!(
+                    "/bin/ls /dev/fd > '{l}'\n(: </dev/tty) 2>/dev/null && echo tty >> '{l}'\n[ \"$(ps -o pgid= -p $$ | tr -d ' ')\" = $$ ] && echo leader >> '{l}'\nprintf x",
+                    l = log.display()
+                ),
+            );
+            // As a library opens it that doesn't think of other programs.
+            let ours = std::fs::File::open(&exe).expect("open");
+            nix::fcntl::fcntl(
+                &ours,
+                nix::fcntl::FcntlArg::F_SETFD(nix::fcntl::FdFlag::empty()),
+            )
+            .expect("inheritable");
+            let p = trusted(ProviderKind::OnePassword, &exe);
+            p.fetch(&op_ref(), &quick()).expect("fetch");
+            // From the fourth on they are `ls`'s own: the folder, on macOS the current one, too.
+            let own = if cfg!(target_os = "macos") { "4\n" } else { "" };
+            assert_eq!(
+                std::fs::read_to_string(&log).expect("log"),
+                format!("0\n1\n2\n3\n{own}leader\n")
+            );
+        }
+
+        #[test]
+        fn keepassxc_is_asked_for_english_with_settings_that_dont_stay() {
+            let dir = tmpdir("kpxc-en");
+            let db = dir.join("lab.kdbx");
+            std::fs::write(&db, b"fake").expect("db");
+            let log = dir.join("log");
+            let exe = script(
+                &dir,
+                "keepassxc-cli",
+                &format!(
+                    "{{ echo \"$KPXC_CONFIG\"; echo \"$KPXC_CONFIG_LOCAL\"; cat \"$KPXC_CONFIG\"; ls -ld \"${{KPXC_CONFIG%/*}}\"; }} > '{}'\nprintf x",
+                    log.display()
+                ),
+            );
+            let unlock = |_: ProviderKind, _: &str| Some(Secret::from_slice(b"x-typed"));
+            let r = ExternalRef::KeePassXc {
+                database_path: db,
+                entry_path: "Lab/db".into(),
+            };
+            let ctx = FetchContext {
+                unlock: Some(&unlock),
+                ..quick()
+            };
+            trusted(ProviderKind::KeePassXc, &exe)
+                .fetch(&r, &ctx)
+                .expect("fetch");
+            let log = std::fs::read_to_string(&log).expect("log");
+            let lines: Vec<&str> = log.lines().collect();
+            assert_eq!(lines[2..4], ["[GUI]", "Language=en"], "{log}");
+            assert!(lines[4].starts_with("drwx------"), "{log}");
+            let folder = Path::new(lines[0]).parent().expect("folder");
+            assert_eq!(Path::new(lines[1]).parent(), Some(folder));
+            assert!(!folder.exists(), "gone after the run");
+        }
+
         #[test]
         fn queue_runs_off_the_callers_thread_serially_and_cancels() {
             let dir = tmpdir("queue");
@@ -2848,22 +3239,32 @@ mod tests {
             ));
             let q = FetchQueue::new(providers);
             let started = Instant::now();
-            let h1 = q.fetch(op_ref(), FetchOptions::default());
-            let h2 = q.fetch(op_ref(), FetchOptions::default());
+            let id = q
+                .providers()
+                .get(ProviderKind::OnePassword)
+                .identity()
+                .expect("identity");
+            let other = ExternalRef::OnePassword {
+                item_ref: "op://Lab/Other/password".into(),
+            };
+            let h1 = q.fetch(op_ref(), id.clone(), FetchOptions::default());
+            let h2 = q.fetch(other.clone(), id.clone(), FetchOptions::default());
             assert!(
                 started.elapsed() < Duration::from_millis(200),
                 "submit blocked the caller"
             );
-            assert_eq!(h1.wait_result().expect("1").expose(), CANARY.as_bytes());
-            assert_eq!(h2.wait_result().expect("2").expose(), CANARY.as_bytes());
+            for h in [h1, h2] {
+                let got = h.wait_result().expect("fetched");
+                assert_eq!(got.secret.expose(), CANARY.as_bytes());
+            }
             assert!(
                 started.elapsed() >= Duration::from_millis(600),
                 "jobs ran in parallel"
             );
 
             // Cancel before the worker gets to it.
-            let blocker = q.fetch(op_ref(), FetchOptions::default());
-            let h = q.fetch(op_ref(), FetchOptions::default());
+            let blocker = q.fetch(op_ref(), id.clone(), FetchOptions::default());
+            let h = q.fetch(other, id, FetchOptions::default());
             h.cancel();
             assert!(matches!(h.wait_result(), Err(Error::Cancelled)));
             drop(blocker.wait_result());
@@ -2903,6 +3304,55 @@ mod tests {
                     Err(e) => eprintln!("{kind}: {e}"),
                 }
             }
+        }
+    }
+
+    /// The way from the check to the program's words, with a program every Windows has.
+    #[cfg(windows)]
+    mod on_windows {
+        use super::*;
+        use myxterm_pm_launch::win;
+
+        #[test]
+        fn a_program_is_checked_run_and_never_run_when_it_is_another_one() {
+            let kind = ProviderKind::OnePassword;
+            let path = win::system_dir().unwrap().join("whoami.exe");
+            let id = inspect(kind, &path, false).expect("the system's own");
+            assert!(id.same_file(&inspect(kind, &path, true).unwrap()));
+            assert!(id.file_id.is_some() && id.owner_sid.is_some());
+            assert_eq!(ExecIdentity::decode(&id.encode().unwrap()).unwrap(), id);
+            let env = CliProvider::system(kind).child_env(&id);
+            let ctx = FetchContext::default();
+            let out = runner::run(&id, &[], &env, None, &ctx, kind).expect("run");
+            assert!(out.status_ok && !out.stdout.is_empty());
+            for other in [
+                ExecIdentity {
+                    file_id: Some("0:0".into()),
+                    ..id.clone()
+                },
+                ExecIdentity {
+                    owner_sid: None,
+                    ..id.clone()
+                },
+                ExecIdentity {
+                    size: id.size + 1,
+                    ..id.clone()
+                },
+            ] {
+                assert!(matches!(
+                    runner::run(&other, &[], &env, None, &ctx, kind),
+                    Err(Error::Untrusted(u)) if u.problem == TrustProblem::Changed
+                ));
+            }
+        }
+
+        #[test]
+        fn a_script_is_refused_with_the_reason() {
+            let dir = tempfile::tempdir().unwrap();
+            let script = dir.path().join("bw.cmd");
+            std::fs::write(&script, "@echo off").unwrap();
+            let e = inspect(ProviderKind::Bitwarden, &script, false).unwrap_err();
+            assert!(e.to_string().contains("npm's bw.cmd"), "{e}");
         }
     }
 }

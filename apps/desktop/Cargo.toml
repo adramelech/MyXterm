@@ -222,6 +222,10 @@ myxterm-webview = { path = "../../crates/webview", features = ["test-support"] }
 # Zero-allocation tests (tests/l10n_alloc.rs: translated text handed to GPUI).
 myxterm-alloc-count = { path = "../../crates/alloc-count" }
 
+# A descriptor that a program would inherit (src/password_manager_tests.rs). Already in the graph through myxterm-vault.
+[target.'cfg(unix)'.dev-dependencies]
+nix = { version = "0.31", default-features = false, features = ["fs"] }
+
 # The identity strip's width test shapes with CoreText itself (APP-111 review M6.4): GPUI's Mac platform can only be
 # made on the main thread, its text system can be made anywhere. Already in the graph through gpui_platform.
 [target.'cfg(target_os = "macos")'.dev-dependencies]

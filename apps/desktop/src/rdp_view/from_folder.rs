@@ -3,7 +3,7 @@
 //! takes the login only when the saved sessions say that it may be used.
 
 use super::*;
-use crate::workspace::folder_login::{Logins, question, unused_text};
+use crate::workspace::folder_login::{Logins, kept_in_a_manager, question, unused_text};
 use myxterm_sessions::Offer;
 use std::time::Instant;
 
@@ -35,12 +35,14 @@ impl FromFolder {
     /// The sessions changed, or the tab is new.
     pub(super) fn set(&mut self, entry: &Entry, signs: &myxterm_sessions::Resolved, cx: &App) {
         let logins = Logins::default();
+        // A login in a password manager can't be used on this card (VAULT-102): it is said, agreed to or not, not asked.
+        let kept = kept_in_a_manager(signs, &logins);
         let now = crate::place::offered(entry).filter(|(_, _, o)| {
-            o.credential
-                .as_deref()
-                .is_some_and(|id| logins.name(id).is_some())
+            kept.is_none() && (o.credential.as_deref()).is_some_and(|id| logins.name(id).is_some())
         });
-        self.says = now.is_none().then(|| unused_text(signs, &logins)).flatten();
+        self.says = (now.is_none())
+            .then(|| kept.or_else(|| unused_text(signs, &logins)))
+            .flatten();
         self.error = None;
         let asks = now.map(|(e, signs, offer)| {
             let session = &crate::place::saved;

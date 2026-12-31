@@ -183,6 +183,18 @@ pub fn trusted(sid: &str) -> bool {
 
 /// The judgement on one object.
 pub fn judge_one(path: &Path, part: Part, sec: &Security) -> Result<(), Refusal> {
+    judge_one_for(path, part, sec, None)
+}
+
+/// [`judge_one`] for a program that runs with the rights of the person who uses MyXterm, not as administrator: that
+/// person (`me`, a string SID) may change it, nobody else but the system.
+pub fn judge_one_for(
+    path: &Path,
+    part: Part,
+    sec: &Security,
+    me: Option<&str>,
+) -> Result<(), Refusal> {
+    let trusted = |sid: &str| trusted(sid) || (!sid.is_empty() && me == Some(sid));
     if !trusted(&sec.owner) {
         return Err(Refusal::Owner {
             path: path.to_path_buf(),
@@ -301,6 +313,20 @@ pub fn start_path(program: &Path, canonical: &Path) -> Result<PathBuf, Refusal> 
 /// resolved. Returns the resolved path, the one to start ([`start_path`]). Windows reads the descriptors; elsewhere
 /// [`Refusal::NotWindows`].
 pub fn check_program(program: &Path) -> Result<PathBuf, Refusal> {
+    check_for(program, None)
+}
+
+/// [`check_program`] with the rule of [`judge_one_for`] for the person `me`.
+pub fn check_program_for(program: &Path, me: &str) -> Result<PathBuf, Refusal> {
+    check_for(program, Some(me))
+}
+
+/// The owner and access list of one file or folder. `Unsupported` off Windows.
+pub fn security_of(path: &Path) -> std::io::Result<Security> {
+    imp::security(path)
+}
+
+fn check_for(program: &Path, me: Option<&str>) -> Result<PathBuf, Refusal> {
     if !cfg!(windows) {
         return Err(Refusal::NotWindows);
     }
@@ -309,20 +335,20 @@ pub fn check_program(program: &Path) -> Result<PathBuf, Refusal> {
         error: e.to_string(),
     })?;
     let real = start_path(program, &canonical)?;
-    check_chain(program)?;
+    check_chain(program, me)?;
     if real != program {
-        check_chain(&real)?;
+        check_chain(&real, me)?;
     }
     Ok(real)
 }
 
-fn check_chain(program: &Path) -> Result<(), Refusal> {
+fn check_chain(program: &Path, me: Option<&str>) -> Result<(), Refusal> {
     for (path, part) in chain(program)? {
         let sec = imp::security(&path).map_err(|e| Refusal::Unreadable {
             path: path.clone(),
             error: e.to_string(),
         })?;
-        judge_one(&path, part, &sec)?;
+        judge_one_for(&path, part, &sec, me)?;
     }
     Ok(())
 }
@@ -610,6 +636,36 @@ mod tests {
                 },
             ],
         )
+    }
+
+    /// VAULT-102: a program that isn't elevated may lie in the person's own folders, but in nobody else's.
+    #[test]
+    fn the_persons_own_program_is_theirs_alone() {
+        let path = Path::new(r"C:\Users\me\bin\op.exe");
+        let own = |more: Option<Ace>| {
+            let mut aces = vec![
+                allow(SYSTEM, FULL),
+                allow(ADMINISTRATORS, FULL),
+                allow(SOME_USER, FULL),
+            ];
+            aces.extend(more);
+            sec(SOME_USER, aces)
+        };
+        for part in [Part::Program, Part::Folder, Part::Above] {
+            let ask = |s: &Security, me| judge_one_for(path, part, s, me);
+            assert_eq!(ask(&own(None), Some(SOME_USER)), Ok(()));
+            assert!(ask(&own(None), Some("S-1-5-21-1-2-3-1002")).is_err());
+            // The elevated check knows no "me".
+            assert!(judge_one(path, part, &own(None)).is_err());
+            for other in [USERS, AUTH_USERS, "S-1-1-0", "S-1-5-21-1-2-3-1002"] {
+                let shared = own(Some(allow(other, MODIFY)));
+                assert!(ask(&shared, Some(SOME_USER)).is_err(), "{other}");
+                let read = own(Some(allow(other, READ_EXECUTE)));
+                assert_eq!(ask(&read, Some(SOME_USER)), Ok(()));
+            }
+            // An empty name is nobody.
+            assert!(ask(&sec("", Vec::new()), Some("")).is_err());
+        }
     }
 
     fn installed() -> Vec<(PathBuf, Part, Security)> {

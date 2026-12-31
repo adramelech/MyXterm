@@ -131,6 +131,7 @@ fn card_line(card: &Card) -> String {
             format!("{k} hop{} attempt{}", p.hop.index, p.attempt)
         }
         Ask::ConfirmRelease { hop, .. } => format!("confirm hop{}", hop.index),
+        Ask::Manager(m) => format!("manager hop{} {:?}", m.hop.index, m.at.phase()),
         Ask::SystemPassword { hop } => format!("system-password {}@{}", hop.user, hop.host),
         Ask::ConfirmProxyRelease { proxy, user, .. } => format!("confirm-proxy {user}@{proxy}"),
         Ask::Sudo { hop, .. } => format!("sudo {}@{}", hop.user, hop.host),

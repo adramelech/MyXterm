@@ -341,6 +341,11 @@ src = "It is sent in clear text. It is not written to the sessions file."
 tgt = "它以明文发送。不会写入会话文件。"
 draft = "machine"
 
+[msg.02c87b1d8c37b2c9]
+src = "Nobody is signed in to {manager}. Sign in there, then try again."
+tgt = "没有人登录 {manager}。请先在那里登录，然后重试。"
+draft = "machine"
+
 [msg.02cc029aff91e3df]
 src = "the disk didn't keep up with the output"
 tgt = "磁盘跟不上输出速度"
@@ -722,6 +727,11 @@ src = "Open in"
 tgt = "打开方式"
 draft = "machine"
 
+[msg.0512c76e230c1f5c]
+src = "1Password may be asking for Touch ID in its own window."
+tgt = "1Password 可能正在它自己的窗口中请求触控 ID。"
+draft = "machine"
+
 [msg.051b34c2bc0749f6]
 ctx = "folder icon"
 src = "Site or building"
@@ -865,10 +875,21 @@ src = "Details"
 tgt = "详细信息"
 draft = "machine"
 
+[msg.06052c04c6b78a40]
+ctx = "password manager card"
+src = "Item"
+tgt = "条目"
+draft = "machine"
+
 [msg.06187dd75c40d536]
 ctx = "setting search words"
 src = "TERM, emulation, terminal type, vt100, vt220, xterm, xterm-256color"
 tgt = "TERM, 终端类型, 模拟, emulation, terminal type, vt100, vt220, xterm, xterm-256color"
+draft = "machine"
+
+[msg.061ac35745cbaa15]
+src = "{manager} hasn't answered yet. MyXterm waits up to a minute."
+tgt = "{manager} 尚未响应。MyXterm 最多等待一分钟。"
 draft = "machine"
 
 [msg.06213b03f4ca5105]
@@ -1728,6 +1749,11 @@ src = "Pattern (regular expression)"
 tgt = "模式（正则表达式）"
 draft = "machine"
 
+[msg.0cbe7f4a710f6314]
+src = "Enter: use the key · Esc: cancel this connection"
+tgt = "Enter：使用该密钥 · Esc：取消此次连接"
+draft = "machine"
+
 [msg.0cc5819ad2527908]
 ctx = "folder icon"
 src = "Security"
@@ -1859,6 +1885,11 @@ draft = "machine"
 [msg.0e3ed3d714e11aec]
 src = "A remote desktop can't share a tab"
 tgt = "远程桌面不能共用标签页"
+draft = "machine"
+
+[msg.0e4b92c05ccb5b40]
+src = "Unlock and sign in"
+tgt = "解锁并登录"
 draft = "machine"
 
 [msg.0e5ac2165fb35050]
@@ -2264,6 +2295,11 @@ draft = "machine"
 [msg.119ebff581c5b190]
 src = "The SSH server “{via}” stopped answering. The remote desktop was disconnected."
 tgt = "SSH 服务器“{via}”停止响应。远程桌面已断开。"
+draft = "machine"
+
+[msg.11ad2f8b044fac9b]
+src = "That isn't the password of the database {file}, or the database needs a key file as well, which MyXterm can't use yet. Nothing was sent."
+tgt = "这不是数据库 {file} 的密码，或者该数据库还需要密钥文件，而 MyXterm 目前还不能使用密钥文件。未发送任何内容。"
 draft = "machine"
 
 [msg.11b3205a076de220]
@@ -2735,6 +2771,12 @@ src = "System app"
 tgt = "系统应用"
 draft = "machine"
 
+[msg.1535c8dfb6366320]
+ctx = "sign-in card"
+src = "Session key of Bitwarden"
+tgt = "Bitwarden 会话密钥"
+draft = "machine"
+
 [msg.1540c04e188608ce]
 ctx = "agents review"
 src = "expired"
@@ -2991,6 +3033,11 @@ draft = "machine"
 [msg.16cf732dcf1ef609]
 src = "The system keeps port {port} ({server}) for administrators, or another service reserved it. MyXterm doesn't ask for more rights: choose another port."
 tgt = "系统将端口 {port}（{server}）保留给管理员，或已被其他服务保留。MyXterm 不会请求更多权限：请选择其他端口。"
+draft = "machine"
+
+[msg.16ea5e382d040e85]
+src = "Nobody is signed in to Bitwarden's program. Run `bw login`, then `bw unlock --raw`, in a terminal and paste here what the second one prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
+tgt = "没有人登录 Bitwarden 的程序。请在终端中先运行 `bw login`，再运行 `bw unlock --raw`，并将第二条命令的输出粘贴到此处。此会话密钥可解锁您的整个密码库：MyXterm 只将其保存在内存中直到退出，并且只提供给 Bitwarden 的程序。"
 draft = "machine"
 
 [msg.16f8e27ee1b25635]
@@ -3390,6 +3437,11 @@ draft = "machine"
 [msg.1a2466d9342bfd1e]
 src = "Updates come from the App Store."
 tgt = "更新来自 App Store。"
+draft = "machine"
+
+[msg.1a4508edbc1b710b]
+src = "No default: click a button, or Tab to one and press Enter · Esc: cancel this connection"
+tgt = "无默认项：点击某个按钮，或按 Tab 切换到它再按 Enter · Esc：取消此次连接"
 draft = "machine"
 
 [msg.1a4b1d278b4fa1fc]
@@ -3910,6 +3962,11 @@ draft = "machine"
 [msg.1da1285ff1aecdca]
 src = "{key} copy off in PROD:"
 tgt = "PROD 中 {key} 复制已关闭："
+draft = "machine"
+
+[msg.1da87483c588ca6e]
+src = "1Password may be asking you in its own window."
+tgt = "1Password 可能正在它自己的窗口中询问您。"
 draft = "machine"
 
 [msg.1db7b43f10ced241]
@@ -6326,6 +6383,11 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.2f3ef76e5fefb8e9]
+src = "{manager} has no such item. Nothing was sent."
+tgt = "{manager} 中没有此条目。未发送任何内容。"
+draft = "machine"
+
 [msg.2f5b6f0390279a5c]
 src = "Unlock with Touch ID, Apple Watch or your account's password."
 tgt = "使用 Touch ID、Apple Watch 或账户密码解锁。"
@@ -6518,6 +6580,11 @@ src = "The login you chose here was deleted, so new sessions start without one."
 tgt = "此处选择的凭据已删除，因此新会话开始时不带凭据。"
 draft = "machine"
 
+[msg.3112920db91d8ef9]
+src = "FROM THE PROGRAM · NOT CHECKED"
+tgt = "来自该程序 · 未经检查"
+draft = "machine"
+
 [msg.311f1e7ddc0661d6]
 src_one = "{n} session was published."
 src_other = "{n} sessions were published."
@@ -6658,6 +6725,11 @@ draft = "machine"
 [msg.321e74cf349494e0]
 src = "Couldn't export to {path}: {e}."
 tgt = "无法导出到 {path}：{e}。"
+draft = "machine"
+
+[msg.3225d1715929ab8f]
+src = "The program of {manager} ended with an error. Nothing was sent."
+tgt = "{manager} 的程序因错误结束。未发送任何内容。"
 draft = "machine"
 
 [msg.32275ea25c4c54d3]
@@ -7835,6 +7907,11 @@ src = "Slowly"
 tgt = "慢速"
 draft = "machine"
 
+[msg.3bc9bd7b5d8b44f1]
+src = "Password of the database {file}. It goes to {program} once and is not kept. MyXterm then gets the password of {user}@{host} from the database and sends it to this server."
+tgt = "数据库 {file} 的密码。它只会传给 {program} 一次，不会保留。随后 MyXterm 会从该数据库获取 {user}@{host} 的密码，并发送到此服务器。"
+draft = "machine"
+
 [msg.3bd44ca387b6a317]
 src = "Group name"
 tgt = "组名称"
@@ -7899,6 +7976,11 @@ draft = "machine"
 ctx = "commander"
 src = "This computer"
 tgt = "此计算机"
+draft = "machine"
+
+[msg.3c46cef7da70ae11]
+src = "The password is not shown and not kept."
+tgt = "密码不会显示，也不会保留。"
 draft = "machine"
 
 [msg.3c5a9a206c7b4c6a]
@@ -8833,6 +8915,11 @@ src = "Back"
 tgt = "返回"
 draft = "machine"
 
+[msg.430a9c2b255d42e6]
+src = "What the program printed"
+tgt = "程序输出的内容"
+draft = "machine"
+
 [msg.430e757323a6dc7a]
 src = "A monitor was disconnected: the desktop is in one window again."
 tgt = "一台显示器已断开：桌面已回到单个窗口。"
@@ -9445,6 +9532,11 @@ draft = "machine"
 ctx = "card button"
 src = "Disconnect"
 tgt = "断开连接"
+draft = "machine"
+
+[msg.4753c62d6bb5a403]
+src = "{manager} was told not to give the password. Nothing was sent."
+tgt = "{manager} 被告知不要提供密码。未发送任何内容。"
 draft = "machine"
 
 [msg.47557e4591ba7184]
@@ -10724,6 +10816,11 @@ src = "Sign in to the gateway as the same user as on the computer"
 tgt = "使用与计算机相同的用户登录网关"
 draft = "machine"
 
+[msg.50cdcd1b7aa22746]
+src = "No password from {manager}"
+tgt = "未从 {manager} 获取到密码"
+draft = "machine"
+
 [msg.50ceac117c274f18]
 src = "First connection to “{name}”"
 tgt = "首次连接到“{name}”"
@@ -11123,6 +11220,11 @@ src = "Keys are ignored while you type. Pause for a second, then press R."
 tgt = "正在输入时按键会被忽略。请停顿一秒，然后按 R。"
 draft = "machine"
 
+[msg.539a8f37e3db83cb]
+src = "Open Credentials"
+tgt = "打开凭据"
+draft = "machine"
+
 [msg.53afb40c0fdafb10]
 src = "No tmux session is running on this host."
 tgt = "此主机上没有正在运行的 tmux 会话。"
@@ -11267,6 +11369,11 @@ src = "Sessions sidebar"
 tgt = "会话侧边栏"
 draft = "machine"
 
+[msg.549e158eaec86e63]
+src = "The {manager} app isn't running. Start it, then try again."
+tgt = "{manager} 应用未运行。请先启动它，然后重试。"
+draft = "machine"
+
 [msg.549e77862e95090a]
 src = "The program itself can't hold a variable."
 tgt = "程序本身不能包含变量。"
@@ -11328,6 +11435,11 @@ draft = "machine"
 [msg.55239885a409d509]
 src = "The page says"
 tgt = "页面提示"
+draft = "machine"
+
+[msg.552b4c048bd6eae7]
+src = "Get its password from {manager} and send it to {place}? MyXterm hasn't used it there yet."
+tgt = "从 {manager} 获取其密码并发送到 {place}？MyXterm 尚未在那里使用过它。"
 draft = "machine"
 
 [msg.5533b97dff295b55]
@@ -12114,6 +12226,11 @@ src = "Files as root on {host}?"
 tgt = "在 {host} 上以 root 打开文件？"
 draft = "machine"
 
+[msg.5a823b4acbc872c7]
+src = "Another tab sent this password from {manager} and its server never said whether it is right, so it wasn't sent again. If you are sure of it, get it again."
+tgt = "另一个标签页已发送来自 {manager} 的此密码，但其服务器一直没有说明密码是否正确，因此没有再次发送。如果您确定密码正确，请重新获取。"
+draft = "machine"
+
 [msg.5a882a9ff8e68b47]
 src = 'User name (DOMAIN\user or user@domain)'
 tgt = '用户名（DOMAIN\user 或 user@domain）'
@@ -12368,6 +12485,11 @@ draft = "machine"
 [msg.5c9f2f2949386462]
 src = "Connected."
 tgt = "已连接。"
+draft = "machine"
+
+[msg.5ca04770ecc6a5ff]
+src = "Use this key"
+tgt = "使用此密钥"
 draft = "machine"
 
 [msg.5ca2c08bb5931970]
@@ -12971,11 +13093,6 @@ draft = "machine"
 [msg.61c41252cf5e3d19]
 src = "This system has no polkit, so MyXterm can't ask who you are."
 tgt = "此系统没有 polkit，因此 MyXterm 无法确认你的身份。"
-draft = "machine"
-
-[msg.61da823ff16ab989]
-src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
-tgt = "Windows 上暂不支持将密码管理器作为凭据来源：MyXterm 目前还无法在那里同时停止 CLI 及其启动的辅助进程。"
 draft = "machine"
 
 [msg.61dc57f470799e85]
@@ -13723,6 +13840,11 @@ src = "Reconnect"
 tgt = "重新连接"
 draft = "machine"
 
+[msg.67476ee503b888c4]
+src = "MyXterm hasn't been told to trust {program}, or it changed since. It wasn't run. Look at it in Credentials."
+tgt = "尚未允许 MyXterm 信任 {program}，或者该程序此后已更改。它没有被运行。请在“凭据”中检查它。"
+draft = "machine"
+
 [msg.674e73336184e28c]
 src = "Not saved: {e}."
 tgt = "未保存：{e}。"
@@ -14053,6 +14175,12 @@ src = "Gateway *"
 tgt = "网关 *"
 draft = "machine"
 
+[msg.69a951ace9937ea7]
+ctx = "sign-in card"
+src = "Try again"
+tgt = "重试"
+draft = "machine"
+
 [msg.69bd600675834f64]
 src = "The setup key is kept in your system's keyring. This computer then holds both the password and the second factor. While the keyring is unlocked, any program that runs under your account can read the key there, copy it and make codes for years, with no press and no trace."
 tgt = "设置密钥保存在系统的密钥环中。这样，这台计算机就同时拥有密码和第二因素。密钥环解锁期间，以您的帐户运行的任何程序都可以读取并复制该密钥，在多年内生成验证码，无需按键，也不留痕迹。"
@@ -14083,6 +14211,12 @@ draft = "machine"
 [msg.6a2854443c0e18f3]
 src = "Keyboard: input method — passwords need a Latin layout. Nothing was saved: switch to a Latin layout and type it again."
 tgt = "键盘：输入法 — 密码需要拉丁字母布局。未保存任何内容：请切换到拉丁字母布局后重新输入。"
+draft = "machine"
+
+[msg.6a32b0db2a0cf5d0]
+ctx = "sign-in card"
+src = "Password of the database"
+tgt = "数据库密码"
 draft = "machine"
 
 [msg.6a3ed2f4a1bfbc1b]
@@ -14279,6 +14413,11 @@ draft = "machine"
 [msg.6bd89f06efcc0c35]
 src = "One-time codes"
 tgt = "一次性验证码"
+draft = "machine"
+
+[msg.6be431c41ef3152a]
+src = "That is no session key of Bitwarden, so it went nowhere. Paste what `bw unlock --raw` prints."
+tgt = "这不是 Bitwarden 会话密钥，因此没有传给任何地方。请粘贴 `bw unlock --raw` 的输出。"
 draft = "machine"
 
 [msg.6c0fbe845bebeb5a]
@@ -14523,6 +14662,11 @@ draft = "machine"
 [msg.6dc5841511fe57ff]
 src = "The session editor has unsaved changes: save or close it before restarting."
 tgt = "会话编辑器中有未保存的更改：重启前请先保存或关闭它。"
+draft = "machine"
+
+[msg.6dc7bf9e022a9034]
+src = "The password of the login “{login}” of the folder “{folder}” is in {manager}. Remote desktops can't get it from there yet: type the password."
+tgt = "文件夹“{folder}”的凭据“{login}”的密码保存在 {manager} 中。远程桌面目前还无法从那里获取：请输入密码。"
 draft = "machine"
 
 [msg.6dc8cf2b1beb2e5a]
@@ -15157,6 +15301,11 @@ draft = "machine"
 [msg.729f899bbccfd81f]
 src = "Stopped: the file has the chosen size."
 tgt = "已停止：文件已达到所选大小。"
+draft = "machine"
+
+[msg.72aa2f7604ea57c6]
+src = "Another tab tries the same password first, so that a wrong one is sent only once."
+tgt = "另一个标签页会先尝试同一密码，这样错误的密码只会发送一次。"
 draft = "machine"
 
 [msg.72ac2ad88907c4d8]
@@ -17583,6 +17732,11 @@ src = "Files and forwards ›"
 tgt = "文件和转发 ›"
 draft = "machine"
 
+[msg.8428609769fdcb48]
+src = "{manager} didn't answer in {n} seconds. Nothing was sent."
+tgt = "{manager} 在 {n} 秒内没有响应。未发送任何内容。"
+draft = "machine"
+
 [msg.84295c991b9e9847]
 src = "Passphrase (recommended)"
 tgt = "密码短语（推荐）"
@@ -17627,6 +17781,12 @@ draft = "machine"
 [msg.84677b3e3598449d]
 src = "{name} got a second connection: its tab wasn't connected."
 tgt = "{name} 使用了第二个连接：它的标签页未连接。"
+draft = "machine"
+
+[msg.8467cc7a9452ad6c]
+ctx = "password manager card"
+src = "Login"
+tgt = "登录信息"
 draft = "machine"
 
 [msg.846f9b8f1667835d]
@@ -18103,6 +18263,11 @@ src = "folder"
 tgt = "文件夹"
 draft = "machine"
 
+[msg.887319f2750f9a89]
+src = "Read with the Bitwarden CLI (bw). When a session connects and Bitwarden is locked, its card asks for the session key that `bw unlock --raw` prints; MyXterm never asks for your master password. {state}"
+tgt = "通过 Bitwarden CLI（bw）读取。如果会话连接时 Bitwarden 已锁定，其卡片会要求提供 `bw unlock --raw` 输出的会话密钥；MyXterm 从不询问你的主密码。{state}"
+draft = "machine"
+
 [msg.8874592d9fb05d78]
 src = "the port isn't valid"
 tgt = "端口无效"
@@ -18138,6 +18303,11 @@ draft = "machine"
 [msg.88b27668d0bc151e]
 src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "在 MyXterm 打开时启动（PROD 会话永不启动）"
+draft = "machine"
+
+[msg.88bb9b483305a71e]
+src = "The server refused the password from {manager}. If it was changed there, get it again."
+tgt = "服务器拒绝了来自 {manager} 的密码。如果密码已在那里更改，请重新获取。"
 draft = "machine"
 
 [msg.88c38808467ce7cd]
@@ -18285,6 +18455,11 @@ draft = "machine"
 src_one = "{n} item goes from this computer into the folder."
 src_other = "{n} items go from this computer into the folder."
 tgt_other = "{n} 项将从此计算机写入文件夹。"
+draft = "machine"
+
+[msg.89d39b88e15ce5f1]
+src = "“{login}” wasn't sent: it was changed or deleted after this sign-in began."
+tgt = "未发送“{login}”：它在此次登录开始后被更改或删除。"
 draft = "machine"
 
 [msg.89f34d9816e43e93]
@@ -19436,6 +19611,11 @@ draft = "machine"
 [msg.93a517efad2a3913]
 src = "shared by another person"
 tgt = "由他人共享"
+draft = "machine"
+
+[msg.93b9868fa5241f64]
+src = "Get it again"
+tgt = "重新获取"
 draft = "machine"
 
 [msg.93c33ea1addf5656]
@@ -20670,6 +20850,11 @@ draft = "machine"
 [msg.9bf4faff38907fdd]
 src = "Stop and leave its file"
 tgt = "停止并保留其文件"
+draft = "machine"
+
+[msg.9bf97ddcfd8037cf]
+src = "The program of {manager} isn't on this computer: {program}."
+tgt = "此计算机上没有 {manager} 的程序：{program}。"
 draft = "machine"
 
 [msg.9bf9c4ebb02e76bb]
@@ -22063,6 +22248,11 @@ src = "folders aren't copied yet"
 tgt = "暂不复制文件夹"
 draft = "machine"
 
+[msg.a64dfcf7f04b9346]
+src = "MyXterm can't ask {manager} on this computer."
+tgt = "MyXterm 无法在此计算机上向 {manager} 请求密码。"
+draft = "machine"
+
 [msg.a65209117f73a2c8]
 src = "Flow control"
 tgt = "流控制"
@@ -22277,6 +22467,11 @@ draft = "machine"
 [msg.a7abaef62c9dbd1f]
 src = "Full path of the log folder"
 tgt = "日志文件夹的完整路径"
+draft = "machine"
+
+[msg.a7ad73dd3ec7396f]
+src = "Bitwarden is locked. Run `bw unlock --raw` in a terminal and paste here what it prints. This session key unlocks your whole vault: MyXterm keeps it in memory until it quits and gives it only to Bitwarden's program."
+tgt = "Bitwarden 已锁定。请在终端中运行 `bw unlock --raw`，并将其输出粘贴到此处。此会话密钥可解锁您的整个密码库：MyXterm 只将其保存在内存中直到退出，并且只提供给 Bitwarden 的程序。"
 draft = "machine"
 
 [msg.a7b70effaf1d6da0]
@@ -22583,6 +22778,12 @@ draft = "machine"
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING"
 tgt = "○ 未接收"
+draft = "machine"
+
+[msg.aa467c4a725f0d32]
+ctx = "sign-in card"
+src = "Type the password"
+tgt = "输入密码"
 draft = "machine"
 
 [msg.aa641e4fa69cbf4c]
@@ -22901,6 +23102,11 @@ draft = "machine"
 src_one = "Multi-input is on: typing goes to {receiving} of {n} pane in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
 src_other = "Multi-input is on: typing goes to {receiving} of {n} panes in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
 tgt_other = "同步输入已开启：输入将发送到此标签页 {n} 个窗格中的 {receiving} 个。PROD 窗格除非在栏中勾选，否则不包含在内。点击关闭。  {keys}"
+draft = "machine"
+
+[msg.acf2147b9904eb37]
+src = "Password from {manager}"
+tgt = "来自 {manager} 的密码"
 draft = "machine"
 
 [msg.acf3863e2c785150]
@@ -23452,6 +23658,11 @@ src = "Only when I ask"
 tgt = "仅在我要求时"
 draft = "machine"
 
+[msg.b077f78ec4867b45]
+src = "Its password is in {manager}. MyXterm can't get it from there for this session yet: you type it."
+tgt = "其密码保存在 {manager} 中。对于此会话，MyXterm 目前还无法从那里获取密码：需要您手动输入。"
+draft = "machine"
+
 [msg.b07c5a22805e2536]
 src = "No default: click Start, or Tab to it and press Enter · Esc: don't start it"
 tgt = "没有默认选项：点击“启动”，或按 Tab 移到该按钮后按 Enter · Esc：不启动"
@@ -23688,6 +23899,16 @@ draft = "machine"
 [msg.b1e2739fee8ee37e]
 src = "port must be 1–65535"
 tgt = "端口必须为 1–65535"
+draft = "machine"
+
+[msg.b1f097f413fbf708]
+src = "1Password's program has no account to ask. In the 1Password app, turn on Settings > Developer > Integrate with 1Password CLI, then try again."
+tgt = "1Password 的程序没有可查询的账户。请在 1Password 应用中打开 Settings > Developer > Integrate with 1Password CLI，然后重试。"
+draft = "machine"
+
+[msg.b1fd061c26bb7484]
+src = "Forget the session key"
+tgt = "忘记会话密钥"
 draft = "machine"
 
 [msg.b23c83abb9a299ec]
@@ -23994,6 +24215,11 @@ draft = "machine"
 [msg.b4700f5e652febd6]
 src = "“{name}” already exists on {host}"
 tgt = "“{name}”在 {host} 上已存在"
+draft = "machine"
+
+[msg.b472067837810fa2]
+src = "{manager} has no usable password for this login: it is empty, too long or has several lines."
+tgt = "{manager} 中没有可用于此登录信息的密码：密码为空、过长或包含多行。"
 draft = "machine"
 
 [msg.b4748278a1db6891]
@@ -24325,6 +24551,11 @@ draft = "machine"
 [msg.b690e98d815501fc]
 src = "Looking for fixed-width fonts…"
 tgt = "正在查找等宽字体…"
+draft = "machine"
+
+[msg.b693daf7683dbf7f]
+src = "A server refused this password from {manager} a while ago, so it wasn't sent again. If it was changed there, get it again."
+tgt = "不久前有服务器拒绝了来自 {manager} 的此密码，因此没有再次发送。如果密码已在那里更改，请重新获取。"
 draft = "machine"
 
 [msg.b69dfe3cccf7d5df]
@@ -26819,6 +27050,11 @@ src = "not a remote desktop session"
 tgt = "不是远程桌面会话"
 draft = "machine"
 
+[msg.c8a449cc37885619]
+src = "MyXterm has a session key of Bitwarden in memory. It unlocks your whole vault until you lock it with `bw lock`. MyXterm forgets it when it quits."
+tgt = "MyXterm 的内存中有一个 Bitwarden 会话密钥。在您用 `bw lock` 锁定之前，它可解锁您的整个密码库。MyXterm 退出时会忘记它。"
+draft = "machine"
+
 [msg.c8ac9493a678a218]
 src = "Own command history of local tabs, if you turned it on"
 tgt = "本地标签页各自的命令历史（如果您开启了）"
@@ -28268,6 +28504,11 @@ src = "Host key changed: not connecting"
 tgt = "主机密钥已更改：未连接"
 draft = "machine"
 
+[msg.d2d367a30f5b97b9]
+src = "That password was wrong, or the database needs a key file as well."
+tgt = "该密码不正确，或者该数据库还需要密钥文件。"
+draft = "machine"
+
 [msg.d2d683de710d6b37]
 src = "too many: the list ends here"
 tgt = "过多：列表到此为止"
@@ -28494,11 +28735,6 @@ draft = "machine"
 ctx = "sync: this computer adds"
 src = "a proxy command"
 tgt = "代理命令"
-draft = "machine"
-
-[msg.d47e678e78076fe3]
-src = "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start MyXterm from that shell; MyXterm never asks for your master password. {state}"
-tgt = "通过 Bitwarden CLI（bw）读取。请在终端中运行 `bw unlock`，并从该 Shell 启动 MyXterm；MyXterm 从不询问你的主密码。{state}"
 draft = "machine"
 
 [msg.d484e96e6295b397]
@@ -29210,6 +29446,11 @@ src = "Can't copy the ssh command: {why}"
 tgt = "无法复制 ssh 命令：{why}"
 draft = "machine"
 
+[msg.da0a177ab0a5fcc3]
+src = "Enter: unlock · Esc: cancel this connection"
+tgt = "Enter：解锁 · Esc：取消此次连接"
+draft = "machine"
+
 [msg.da0aeb49ac8cf7bc]
 src = "Reverting works the next time MyXterm starts normally (not as administrator)."
 tgt = "需在 MyXterm 下次正常启动（非管理员身份）时才能恢复旧版本。"
@@ -29737,6 +29978,11 @@ draft = "machine"
 [msg.ddbaef35c1159775]
 src = "AI agents you allowed, and what they may do"
 tgt = "您允许的 AI 代理及其权限"
+draft = "machine"
+
+[msg.ddd816136be54ded]
+src = "Get the password"
+tgt = "获取密码"
 draft = "machine"
 
 [msg.ddd94af1758b93b7]
@@ -31780,6 +32026,11 @@ src = "Type"
 tgt = "类型"
 draft = "machine"
 
+[msg.ec0d0120d1b84205]
+src = "Password managers as credential sources are not available on Windows yet: this part hasn't been tried on a real Windows computer."
+tgt = "Windows 上暂不支持将密码管理器作为凭据来源：此部分尚未在真实的 Windows 计算机上试用过。"
+draft = "machine"
+
 [msg.ec1037f914cfdeed]
 ctx = "identity strip: only the host's certificate vouches for it"
 src = "stored passwords and codes are not sent"
@@ -32557,6 +32808,11 @@ src = "Swap"
 tgt = "交换空间"
 draft = "machine"
 
+[msg.f1d01386bd7b5b6b]
+src = "{manager} is locked. Unlock it, then try again."
+tgt = "{manager} 已锁定。请将其解锁，然后重试。"
+draft = "machine"
+
 [msg.f1d1002b307a3943]
 ctx = "tab width"
 src = "Normal"
@@ -33091,6 +33347,11 @@ src = "Couldn't copy the files: {why}."
 tgt = "无法复制文件：{why}。"
 draft = "machine"
 
+[msg.f58398a046e04d77]
+src = "Too many passwords are being fetched at once. Try again in a moment."
+tgt = "同时获取的密码过多。请稍后重试。"
+draft = "machine"
+
 [msg.f58d2294d3871573]
 src = "Through SSH: a local forward to this host's port, then the client connects to 127.0.0.1. Keys or agent only."
 tgt = "通过 SSH：先本地转发到此主机的端口，客户端再连接到 127.0.0.1。仅限密钥或 SSH 代理。"
@@ -33217,6 +33478,11 @@ draft = "machine"
 [msg.f6747a5e7f64680d]
 src = "Couldn't forget: {e}"
 tgt = "无法忘记：{e}"
+draft = "machine"
+
+[msg.f683a2711bc0248b]
+src = "Get the password of {user}@{host} from {manager} and send it to this server?"
+tgt = "从 {manager} 获取 {user}@{host} 的密码并发送到此服务器？"
 draft = "machine"
 
 [msg.f6941e42e64159e0]
@@ -33446,6 +33712,11 @@ draft = "machine"
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "转到终端所在文件夹（此服务器未告知终端在哪个文件夹）"
+draft = "machine"
+
+[msg.f81c79f9fed6ea7a]
+src = "Getting the password of {user}@{host} from {manager}…"
+tgt = "正在从 {manager} 获取 {user}@{host} 的密码…"
 draft = "machine"
 
 [msg.f8234b01e264e5c8]

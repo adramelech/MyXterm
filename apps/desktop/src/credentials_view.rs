@@ -356,18 +356,18 @@ fn provider_note(kind: ProviderKind) -> String {
     }
     if !external::SUPPORTED {
         return tr!(
-            "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
+            "Password managers as credential sources are not available on Windows yet: this part hasn't been tried on a real Windows computer."
         )
         .into();
     }
     let note: String = match kind {
         ProviderKind::OnePassword => tr!("Read with the 1Password CLI (op) when a session connects. Turn on Settings > Developer > Integrate with 1Password CLI; the 1Password app asks for Touch ID / Windows Hello. MyXterm never sees your 1Password password.").into(),
         ProviderKind::Bitwarden => tr!(
-            "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start MyXterm from that shell; MyXterm never asks for your master password. {state}",
-            state = if external::launch_session_present() {
-                tr!("An unlocked session (BW_SESSION) was present when MyXterm started; only bw receives it.")
+            "Read with the Bitwarden CLI (bw). When a session connects and Bitwarden is locked, its card asks for the session key that `bw unlock --raw` prints; MyXterm never asks for your master password. {state}",
+            state = if fetches().providers().get(ProviderKind::Bitwarden).has_session() {
+                tr!("MyXterm has a session key now; only bw receives it.")
             } else {
-                tr!("No BW_SESSION when MyXterm started, so Bitwarden counts as locked.")
+                tr!("MyXterm has no session key now, so Bitwarden counts as locked.")
             }
         ),
         ProviderKind::KeePassXc => tr!("Read with keepassxc-cli. The database password is asked each time it's needed, goes straight to keepassxc-cli and is never stored. Databases that need a key file or hardware key aren't supported yet.").into(),
@@ -439,7 +439,18 @@ impl Focusable for CredentialsView {
 /// Opens the credential index next to the sessions file, backed by this platform's secret store.
 pub fn open_store() -> Result<Store, String> {
     let (dir, secrets) = store_place()?;
-    CredentialStore::load(dir.join("credentials.toml"), secrets).map_err(|e| e.to_string())
+    CredentialStore::load(dir.join("credentials.toml"), secrets)
+        .map(|s| s.with_queue(fetches()))
+        .map_err(|e| e.to_string())
+}
+
+/// The one queue of this process for password managers' programs, and the programs it confirmed. Every store shares it, so
+/// many tabs that need the same password get it from one run (VAULT-102). Nothing is looked up or started until first use.
+pub(crate) fn fetches() -> std::sync::Arc<external::FetchQueue> {
+    static ALL: std::sync::OnceLock<std::sync::Arc<external::FetchQueue>> =
+        std::sync::OnceLock::new();
+    ALL.get_or_init(|| std::sync::Arc::new(external::FetchQueue::new(Default::default())))
+        .clone()
 }
 
 /// The folder of the index files and the secret store that goes with it.
@@ -860,9 +871,9 @@ impl CredentialsView {
 
     /// Re-reads the index (no keychain access), keeping this view's providers (confirmed programs).
     fn reload_index(&mut self) {
-        let providers = self.store.as_ref().ok().map(|s| s.providers().clone());
-        self.store = open_store().map(|s| match providers {
-            Some(p) => s.with_providers(p),
+        let queue = self.store.as_ref().ok().map(|s| s.fetch_queue());
+        self.store = open_store().map(|s| match queue {
+            Some(q) => s.with_queue(q),
             None => s,
         });
     }
@@ -1111,10 +1122,12 @@ impl CredentialsView {
         let kind = r.kind();
         // The confirmed program lives in the OS store: read it on the vault thread (BUG-019), into the same providers
         // this view's store uses.
-        let providers = store.providers().clone();
+        let queue = store.fetch_queue();
         form.test = TestState::Running;
         let rx = crate::vault_io::spawn(move || {
-            open_store().map(|s| s.with_providers(providers).provider_status(kind))
+            // The person asked to look: a program installed or moved since the last look is found.
+            queue.providers().get(kind).look_again();
+            open_store().map(|s| s.with_queue(queue).provider_status(kind))
         });
         form._test = Some(cx.spawn(async move |this, cx| {
             let status = rx
@@ -1188,13 +1201,13 @@ impl CredentialsView {
         let found = (**found).clone();
         // Remembered in the OS store: written on the vault thread (BUG-019), into the same providers this view's
         // store uses.
-        let providers = store.providers().clone();
+        let queue = store.fetch_queue();
         form.test = TestState::Running;
         let f2 = found.clone();
         let rx = crate::vault_io::spawn(move || {
             let _one_at_a_time = crate::vault_io::write_lock();
             open_store().and_then(|s| {
-                s.with_providers(providers)
+                s.with_queue(queue)
                     .confirm_provider(&f2)
                     .map_err(|e| e.to_string())
             })
@@ -2498,6 +2511,45 @@ impl Render for CredentialsView {
                     )),
             );
         }
+        if fetches()
+            .providers()
+            .get(ProviderKind::Bitwarden)
+            .has_session()
+        {
+            // The key a person pasted on a sign-in card, or the one MyXterm was started with (VAULT-102).
+            body = body.child(
+                div()
+                    .px_3()
+                    .py_2()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .rounded(px(6.0))
+                    .bg(c(color::SURFACE))
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(div().flex_1().min_w_0().child(page_text(
+                        PAGE,
+                        tr!(
+                            safety,
+                            "MyXterm has a session key of Bitwarden in memory. It unlocks your whole vault until you lock it with `bw lock`. MyXterm forgets it when it quits."
+                        ),
+                    )))
+                    .child(
+                        Workspace::button(
+                            "cred-forget-session",
+                            "close",
+                            tr!(button, "Forget the session key"),
+                            false,
+                        )
+                        .debug_selector(|| "cred-forget-session".into())
+                        .on_click(cx.listener(|_, _, _, cx| {
+                            let queue = fetches();
+                            queue.providers().get(ProviderKind::Bitwarden).set_session(None);
+                            cx.notify();
+                        })),
+                    ),
+            );
+        }
         if let Some(b) = &self.busy {
             // The secret-store operation in progress (BUG-019): the window stays usable meanwhile.
             body = body.child(
@@ -2977,6 +3029,52 @@ mod tests {
         }
     }
 
+    fn view(
+        store: Store,
+        notice: Option<String>,
+        cx: &mut Context<CredentialsView>,
+    ) -> CredentialsView {
+        CredentialsView {
+            scroll: crate::page_scroll::PageScroll::new(),
+            store: Ok(store),
+            codes: Ok(Vec::new()),
+            confirm_code: None,
+            tokens: Ok(Vec::new()),
+            confirm_token: None,
+            confirm_unused: None,
+            usage: HashMap::new(),
+            form: None,
+            confirm_delete: None,
+            confirm_unencrypted: None,
+            notice,
+            busy: None,
+            failure: None,
+            _job: None,
+            keyring_problem: None,
+            focus: cx.focus_handle(),
+            _probe: None,
+        }
+    }
+
+    /// PASSWORD_MANAGERS_CODE_R1, S8: the pasted key is forgotten here, for the whole program.
+    #[gpui::test]
+    fn the_session_key_of_bitwarden_can_be_forgotten(cx: &mut gpui::TestAppContext) {
+        let dir = std::env::temp_dir().join(format!("myxterm-cred-bw-{}", std::process::id()));
+        let secrets = Box::new(myxterm_vault::MemoryStore::default()) as Box<dyn SecretStore>;
+        let store = CredentialStore::load(dir.join("credentials.toml"), secrets).expect("store");
+        let queue = fetches();
+        let bw = queue.providers().get(ProviderKind::Bitwarden);
+        bw.set_session(Some(Secret::new(b"made-up".to_vec())));
+        let (_, cx) = cx.add_window_view(|_, cx| view(store, None, cx));
+        cx.simulate_resize(gpui::size(px(1200.0), px(800.0)));
+        let at = cx.debug_bounds("cred-forget-session").expect("the button");
+        cx.simulate_click(at.center(), gpui::Modifiers::none());
+        assert!(!bw.has_session());
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("cred-forget-session").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// A credential's name can be marked and copied.
     #[gpui::test]
     fn a_name_can_be_selected_and_copied(cx: &mut gpui::TestAppContext) {
@@ -2990,26 +3088,8 @@ mod tests {
         store
             .add(cred, &Secret::new(b"x1".to_vec()))
             .expect("saved");
-        let (_, cx) = cx.add_window_view(|_, cx| CredentialsView {
-            scroll: crate::page_scroll::PageScroll::new(),
-            store: Ok(store),
-            codes: Ok(Vec::new()),
-            confirm_code: None,
-            tokens: Ok(Vec::new()),
-            confirm_token: None,
-            confirm_unused: None,
-            usage: HashMap::new(),
-            form: None,
-            confirm_delete: None,
-            confirm_unencrypted: None,
-            notice: Some("Saved to the keyring.".into()),
-            busy: None,
-            failure: None,
-            _job: None,
-            keyring_problem: None,
-            focus: cx.focus_handle(),
-            _probe: None,
-        });
+        let notice = Some("Saved to the keyring.".into());
+        let (_, cx) = cx.add_window_view(|_, cx| view(store, notice, cx));
         cx.simulate_resize(gpui::size(px(1200.0), px(800.0)));
         for text in ["Saved to the keyring.", "Lab switches"] {
             assert_eq!(mark_and_copy(text, cx), text);

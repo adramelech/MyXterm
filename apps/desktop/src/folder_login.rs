@@ -8,6 +8,7 @@ use super::*;
 use crate::who::BurstGuard;
 use myxterm_l10n::{Modal, tr, trn};
 use myxterm_sessions::{BecomeRoot, Offer, Op, Resolved, SignInWith, Source, State};
+use myxterm_vault::ProviderKind;
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 
@@ -64,7 +65,14 @@ pub(crate) fn folder_name(path: &[String]) -> String {
 /// A list, a form and a sheet keep one: a look per row or per picture would stop the window. Whoever keeps one takes a new
 /// one when the logins change ([`Workspace::credentials_changed`]).
 #[derive(Default)]
-pub(crate) struct Logins(OnceCell<HashMap<String, (String, bool)>>);
+pub(crate) struct Logins(OnceCell<HashMap<String, Listed>>);
+
+struct Listed {
+    label: String,
+    password: bool,
+    /// The password manager its password is in.
+    manager: Option<ProviderKind>,
+}
 
 #[cfg(test)]
 thread_local! {
@@ -80,7 +88,7 @@ impl Logins {
         l
     }
 
-    fn all(&self) -> &HashMap<String, (String, bool)> {
+    fn all(&self) -> &HashMap<String, Listed> {
         self.0.get_or_init(|| {
             #[cfg(test)]
             LOGIN_READS.with(|n| n.set(n.get() + 1));
@@ -89,8 +97,12 @@ impl Logins {
             };
             (store.list().iter())
                 .map(|c| {
-                    let password = c.kind == myxterm_vault::Kind::Password;
-                    (c.id.clone(), (c.label.clone(), password))
+                    let listed = Listed {
+                        label: c.label.clone(),
+                        password: c.kind == myxterm_vault::Kind::Password,
+                        manager: c.provider,
+                    };
+                    (c.id.clone(), listed)
                 })
                 .collect()
         })
@@ -98,7 +110,20 @@ impl Logins {
 
     /// The label of login `id`; `None`: it no longer exists.
     pub(crate) fn name(&self, id: &str) -> Option<&str> {
-        self.all().get(id).map(|(label, _)| label.as_str())
+        self.all().get(id).map(|l| l.label.as_str())
+    }
+
+    /// The password manager that has the password of login `id` (VAULT-102).
+    pub(crate) fn manager(&self, id: &str) -> Option<ProviderKind> {
+        self.all().get(id)?.manager
+    }
+
+    /// The label for a list of what is agreed to: "ops (1Password)".
+    pub(crate) fn with_manager(&self, id: &str) -> String {
+        match self.manager(id) {
+            Some(m) => format!("{} ({})", self.or_deleted(id), m.name()),
+            None => self.or_deleted(id),
+        }
     }
 
     /// The same for a list or a field that has to say something.
@@ -111,8 +136,8 @@ impl Logins {
     /// Ids and labels of those that sign in with a password, by label.
     pub(crate) fn passwords(&self) -> Vec<(String, String)> {
         let mut out: Vec<(String, String)> = (self.all().iter())
-            .filter(|(_, (_, password))| *password)
-            .map(|(id, (label, _))| (id.clone(), label.clone()))
+            .filter(|(_, l)| l.password)
+            .map(|(id, l)| (id.clone(), l.label.clone()))
             .collect();
         out.sort_by_cached_key(|(id, label)| (label.to_lowercase(), id.clone()));
         out
@@ -245,6 +270,25 @@ pub(crate) fn unused_text(signs: &Resolved, logins: &Logins) -> Option<String> {
     }
 }
 
+/// What a remote desktop says about a folder's login whose password is in a password manager; `None`: it isn't.
+pub(crate) fn kept_in_a_manager(signs: &Resolved, logins: &Logins) -> Option<String> {
+    let Source::Folder {
+        path,
+        value: SignInWith::Login(id),
+        ..
+    } = &signs.sign_in
+    else {
+        return None;
+    };
+    let manager = logins.manager(id)?;
+    Some(tr!(
+        "The password of the login \u{201c}{login}\u{201d} of the folder \u{201c}{folder}\u{201d} is in {manager}. Remote desktops can't get it from there yet: type the password.",
+        login = logins.or_deleted(id),
+        folder = folder_name(path),
+        manager = manager.name()
+    ))
+}
+
 /// Why the login that a person allowed for session `e` isn't used in a connection on `engine`: it was allowed for the
 /// session's own engine ([`crate::place::signs_on`]). `None`: it is used, or there is none.
 pub(crate) fn other_engine_text(e: &Entry, engine: myxterm_sessions::Engine) -> Option<String> {
@@ -335,7 +379,24 @@ fn question_lines(
     if prod {
         out.push(tr!(safety, "This is PROD. Check the host before you answer.").to_owned());
     }
-    out.push(if offer.credential.is_some() {
+    // VAULT-102: the yes starts another program, so the question says where the password comes from.
+    let manager = (offer.credential.as_deref()).and_then(|id| logins.manager(id));
+    let reach = managers_reach(e);
+    if let Some(m) = manager.filter(|_| !reach) {
+        out.push(tr!(
+            safety,
+            "Its password is in {manager}. MyXterm can't get it from there for this session yet: you type it.",
+            manager = m.name()
+        ));
+    }
+    out.push(if let Some(m) = manager.filter(|_| reach) {
+        tr!(
+            safety,
+            "Get its password from {manager} and send it to {place}? MyXterm hasn't used it there yet.",
+            manager = m.name(),
+            place = place
+        )
+    } else if offer.credential.is_some() {
         tr!(
             safety,
             "Send its password to {place}? MyXterm hasn't used it there yet.",
@@ -358,6 +419,13 @@ fn question_lines(
         );
     }
     out
+}
+
+/// Whether a sign-in of session `e` can get a password from a password manager: the built-in SSH engine's only so far.
+pub(crate) fn managers_reach(e: &Entry) -> bool {
+    crate::ssh_tab::managers_work()
+        && e.kind == Kind::Ssh
+        && e.ssh.engine() == myxterm_sessions::Engine::Builtin
 }
 
 /// The system's ssh reads its own config: what the session says may not be where it goes.
@@ -424,7 +492,7 @@ pub(super) fn list_lines(store: &Store, offers: &[Offer], logins: &Logins) -> Ve
                 n = lines.len(),
                 one = "The login \u{201c}{login}\u{201d} of its folder hasn't been used for {n} session yet:",
                 other = "The login \u{201c}{login}\u{201d} of their folder hasn't been used for {n} sessions yet:",
-                login = logins.or_deleted(&id)
+                login = logins.with_manager(&id)
             ),
             None => tr!("Become root as the folder says, not done there yet:").to_owned(),
         });

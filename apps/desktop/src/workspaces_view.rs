@@ -65,6 +65,8 @@ thread_local! {
     /// Tests: cold tabs connect into panes that start no process and no connection (no reader threads), so the
     /// real `connect_cold` path runs under the deterministic test scheduler.
     pub(super) static PARKED_PANES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// For each parked pane: whether a person's press started it.
+    pub(super) static PRESSED_SEEN: std::cell::RefCell<Vec<bool>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// Tells the gate of `handover` that a request was dealt with.
@@ -207,6 +209,10 @@ pub(super) struct WsState {
     again: std::collections::HashMap<u64, Vec<gpui::EntityId>>,
     /// Waiting tabs that Open all put there, with the sessions it was for: other panes of theirs stay as they are.
     pub(super) ended: std::collections::HashMap<u64, Vec<String>>,
+    /// Waiting tabs that a person's own press put into the queue (Open all, Connect all), until each starts.
+    pub(super) pressed: cold::Presses,
+    /// What opens now was named on the command line, maybe by a script: that is no press.
+    pub(super) by_command: bool,
     pub(super) queue_task: Option<gpui::Task<()>>,
     /// The restore bar is up (after a restore or a bulk open); dismissed by the user or when nothing is cold.
     pub(super) bar: bool,
@@ -237,6 +243,8 @@ impl WsState {
             queue: cold::ConnectQueue::default(),
             again: Default::default(),
             ended: Default::default(),
+            pressed: Default::default(),
+            by_command: false,
             queue_task: None,
             bar: false,
             sheet: None,
@@ -1002,7 +1010,7 @@ impl Workspace {
             self.activate(i, window, cx);
         }
         if queue {
-            self.enqueue_eligible(&keys, window, cx);
+            self.enqueue_eligible(&keys, false, window, cx);
         }
         cx.notify();
         keys
@@ -1024,7 +1032,14 @@ impl Workspace {
         s
     }
 
-    fn enqueue_eligible(&mut self, keys: &[u64], window: &mut Window, cx: &mut Context<Self>) {
+    /// `pressed`: by a person's own press on these tabs or their sessions, not by a restore.
+    fn enqueue_eligible(
+        &mut self,
+        keys: &[u64],
+        pressed: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let eligible: Vec<u64> = keys
             .iter()
             .copied()
@@ -1036,8 +1051,35 @@ impl Workspace {
         if eligible.is_empty() {
             return;
         }
-        self.wsp.queue.push(eligible);
+        self.wsp.queue.push(eligible.iter().copied());
+        if pressed {
+            self.note_pressed(&eligible);
+        }
         self.queue_run(window, cx);
+    }
+
+    /// A person's own press put these tabs into the queue: a password manager may be asked for them without another one.
+    fn note_pressed(&mut self, keys: &[u64]) {
+        if !self.wsp.by_command {
+            let now = std::time::Instant::now();
+            self.wsp.pressed.note(keys.iter().copied(), now);
+        }
+    }
+
+    /// Resume after a pause: a press, for the tabs that still wait.
+    pub(super) fn queue_resume(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.wsp.queue.resume();
+        let waiting: Vec<u64> = self.wsp.queue.waiting_keys().collect();
+        self.note_pressed(&waiting);
+        self.queue_run(window, cx);
+        cx.notify();
+    }
+
+    /// "Cancel the rest": the waiting tabs stay as they are.
+    pub(super) fn queue_cancel(&mut self, cx: &mut Context<Self>) {
+        self.wsp.queue.cancel();
+        self.wsp.pressed.clear();
+        cx.notify();
     }
 
     /// "Connect all eligible tabs" (restore bar, palette): the visible window's cold tabs that may connect in bulk.
@@ -1049,7 +1091,8 @@ impl Workspace {
             return;
         }
         self.wsp.queue.resume();
-        self.wsp.queue.push(s.eligible);
+        self.wsp.queue.push(s.eligible.iter().copied());
+        self.note_pressed(&s.eligible);
         self.queue_run(window, cx);
         cx.notify();
     }
@@ -1138,6 +1181,7 @@ impl Workspace {
             |k| holds.get(&k).map(|h| h.1.clone()).unwrap_or_default(),
         );
         let queue = &self.wsp.queue;
+        self.wsp.pressed.after(queue, &start);
         self.wsp.again.retain(|k, _| queue.holds(*k));
         // Not those that start now: `reconnect_queued` takes them.
         (self.wsp.ended).retain(|k, _| queue.position(*k).is_some() || queue.holds(*k));
@@ -1174,6 +1218,8 @@ impl Workspace {
                 Some(i) if matches!(self.tabs.get(i), Some(Tab::Cold(_))) => {
                     if !self.connect_cold(i, Why::Queue, window, cx) {
                         self.wsp.queue.release(k);
+                        // It asks something first: whoever answers presses for it.
+                        self.wsp.pressed.take(k, std::time::Instant::now());
                     }
                 }
                 Some(i) if matches!(self.tabs.get(i), Some(Tab::Terminal(_))) => {
@@ -1595,12 +1641,18 @@ impl Workspace {
             t.ask.names.clear();
             t.ask.not_now.clear();
         }
+        // What a password manager may be asked on without another press.
+        let noted = self.wsp.pressed.take(uid, std::time::Instant::now());
+        let pressed = noted || (why == Why::Asked && !self.wsp.by_command);
         // SFTP-110: its files, without a terminal.
         let files = matches!(self.tabs.get(i), Some(Tab::Cold(t)) if self.opens_files(t));
         if files && matches!(plans.as_slice(), [Some(Ok(_))]) {
             let focus = cold::keyboard_follows(trigger, self.is_shown(i), had_focus);
             for plan in plans.into_iter().flatten().flatten() {
-                if let Err(why) = self.files_into_cold(i, plan, focus, window, cx) {
+                self.pressed = pressed;
+                let opened = self.files_into_cold(i, plan, focus, window, cx);
+                self.pressed = false;
+                if let Err(why) = opened {
                     if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
                         t.errors = vec![Some(why)];
                     }
@@ -1625,6 +1677,7 @@ impl Workspace {
             };
             #[cfg(test)]
             if PARKED_PANES.with(std::cell::Cell::get) {
+                PRESSED_SEEN.with(|p| p.borrow_mut().push(pressed));
                 let session = match &plan {
                     Plan::Entry(e) => Some(e.id.clone()),
                     Plan::Named(_, id) => Some(id.clone()),
@@ -1639,6 +1692,7 @@ impl Workspace {
                 continue;
             }
             tab_history::next(saved.history.as_deref(), cx);
+            self.pressed = pressed;
             let made = match plan {
                 Plan::Entry(e) => {
                     opened.push(e.id.clone());
@@ -1664,6 +1718,7 @@ impl Workspace {
                         .map_err(|e| e.to_string())
                 }
             };
+            self.pressed = false;
             tab_history::next(None, cx);
             match made {
                 Ok(p) => slots.push(Ok(p)),
@@ -2154,7 +2209,7 @@ impl Workspace {
         }
         let connect = !self.open_many_cold;
         if tabs.is_empty() && connect && !split.cold.is_empty() {
-            self.enqueue_eligible(&split.cold, window, cx);
+            self.enqueue_eligible(&split.cold, true, window, cx);
         }
         if tabs.is_empty() {
             let notes = cold::with_startup(cold::open_many_notes(already, retried, 0), startup);
@@ -2179,7 +2234,7 @@ impl Workspace {
         let keys = self.add_cold_tabs(&w, true, false, window, cx);
         if connect {
             let all: Vec<u64> = keys.iter().chain(&split.cold).copied().collect();
-            self.enqueue_eligible(&all, window, cx);
+            self.enqueue_eligible(&all, true, window, cx);
         }
         let prod = keys
             .iter()
@@ -2371,7 +2426,7 @@ impl Workspace {
             if let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get_mut(i)) {
                 t.ready_queued = shared;
             }
-            self.enqueue_eligible(&[key], window, cx);
+            self.enqueue_eligible(&[key], true, window, cx);
         }
         cx.notify();
     }
@@ -2535,7 +2590,9 @@ impl Workspace {
             }
         }
         if !ids.is_empty() {
+            self.wsp.by_command = true;
             self.open_many(&ids, window, cx);
+            self.wsp.by_command = false;
         }
         if !said.is_empty() {
             self.banner = Some(said.join(" "));
@@ -3551,28 +3608,18 @@ impl Workspace {
                     Self::button_kind("cold-resume", "", tr!("Resume"), ButtonKind::Secondary)
                         .debug_selector(|| "cold-resume".into())
                         .h(px(22.0))
-                        .on_click(cx.listener(|ws, _, window, cx| {
-                            ws.wsp.queue.resume();
-                            ws.queue_run(window, cx);
-                            cx.notify();
-                        })),
+                        .on_click(cx.listener(|ws, _, window, cx| ws.queue_resume(window, cx))),
                 )
                 .child(
                     Self::button_kind("cold-cancel", "", cancel_the_rest(), ButtonKind::Ghost)
                         .h(px(22.0))
-                        .on_click(cx.listener(|ws, _, _, cx| {
-                            ws.wsp.queue.cancel();
-                            cx.notify();
-                        })),
+                        .on_click(cx.listener(|ws, _, _, cx| ws.queue_cancel(cx))),
                 );
         } else if waiting > 0 {
             bar = bar.child(
                 Self::button_kind("cold-cancel", "", cancel_the_rest(), ButtonKind::Ghost)
                     .h(px(22.0))
-                    .on_click(cx.listener(|ws, _, _, cx| {
-                        ws.wsp.queue.cancel();
-                        cx.notify();
-                    })),
+                    .on_click(cx.listener(|ws, _, _, cx| ws.queue_cancel(cx))),
             );
         } else if eligible > 0 {
             bar = bar.child(

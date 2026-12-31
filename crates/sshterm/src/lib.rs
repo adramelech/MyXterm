@@ -19,8 +19,8 @@
 //!   target's never to a jump hop), at most one release per hop per connection, only at a client-generated password
 //!   prompt or a keyboard-interactive round that is the attempt's first question with exactly one no-echo question,
 //!   first attempt, known host key, inside the credential's scope; never an any-host credential to PROD. A rejected
-//!   release is marked rejected and never re-sent. External password-manager sources are not used at sign-in yet
-//!   (VAULT_102_R1). "Remember this password" stores a typed answer only after that hop signed in ([`broker`]).
+//!   release is marked rejected and never re-sent. A login in a password manager is fetched at the moment of signing in,
+//!   for a connection a person asked for only ([`manager`], VAULT-102). "Remember this password" stores a typed answer only after that hop signed in ([`broker`]).
 
 #![forbid(unsafe_code)]
 
@@ -29,6 +29,7 @@ pub mod files;
 pub mod files_only;
 pub mod forwards;
 pub mod inside;
+pub mod manager;
 pub mod own_x;
 pub mod replaced;
 pub mod seen_keys;
@@ -51,6 +52,7 @@ pub use forwards::{
     ForwardCommand, ForwardControl, ForwardProbe, ForwardRule, ForwardState, ForwardStatus,
     Forwards, Listening, RuleKind,
 };
+pub use manager::{ManagerCard, Managers};
 #[cfg(feature = "test-hooks")]
 #[doc(hidden)]
 pub use shell::TEST_X11;

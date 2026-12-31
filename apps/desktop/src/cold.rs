@@ -667,6 +667,11 @@ impl ConnectQueue {
             .map(|i| (i + 1, self.waiting.len()))
     }
 
+    /// The tabs that wait, in order.
+    pub fn waiting_keys(&self) -> impl Iterator<Item = u64> {
+        self.waiting.iter().copied()
+    }
+
     /// Why the queue is paused, if it is.
     pub fn paused(&self) -> Option<&str> {
         self.paused.as_deref()
@@ -760,9 +765,77 @@ impl ConnectQueue {
     }
 }
 
+/// How long a press speaks for a tab that waits in the queue.
+const PRESS_COUNTS: Duration = Duration::from_secs(3 * 60);
+
+/// The waiting tabs that a person's own press put into the queue: a password manager may be asked for them without another
+/// one. Only while they wait, and not for long: whatever starts such a tab later is something else.
+#[derive(Debug, Default)]
+pub(crate) struct Presses(std::collections::HashMap<u64, Instant>);
+
+impl Presses {
+    pub fn note(&mut self, keys: impl IntoIterator<Item = u64>, now: Instant) {
+        self.0.extend(keys.into_iter().map(|k| (k, now)));
+    }
+
+    /// Whether `key` starts by a press. It counts once.
+    pub fn take(&mut self, key: u64, now: Instant) -> bool {
+        (self.0.remove(&key)).is_some_and(|at| now.saturating_duration_since(at) < PRESS_COUNTS)
+    }
+
+    /// After a [`ConnectQueue::step`] that starts `start`: a tab that waits no more has none, and a pause ends them all.
+    pub fn after(&mut self, queue: &ConnectQueue, start: &[u64]) {
+        self.0.retain(|k, _| {
+            start.contains(k) || (queue.paused().is_none() && queue.position(*k).is_some())
+        });
+    }
+
+    pub fn clear(&mut self) {
+        self.0.clear();
+    }
+
+    #[cfg(test)]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// PASSWORD_MANAGERS_CODE_R1, S3: a press doesn't speak for a tab hours later.
+    #[test]
+    fn a_press_counts_once_and_not_for_long() {
+        let now = Instant::now();
+        let mut p = Presses::default();
+        p.note([1, 2, 3], now);
+        assert!(p.take(1, now) && !p.take(1, now) && !p.take(9, now));
+        assert!(p.take(2, now + PRESS_COUNTS - Duration::from_secs(1)));
+        assert!(!p.take(3, now + PRESS_COUNTS) && p.is_empty());
+
+        let mut q = ConnectQueue::default();
+        q.push(1..=9);
+        p.note(1..=9, now);
+        p.note([77], now);
+        let start = q.step(now, |_| Slot::Busy, |_| String::new());
+        p.after(&q, &start);
+        assert!(!p.take(77, now), "it isn't in the queue");
+        assert!(p.take(start[0], now) && p.take(9, now));
+        // One fails: the others wait for a person, who presses again.
+        let failed = start[0];
+        let state = |k| {
+            if k == failed {
+                Slot::Failed
+            } else {
+                Slot::Busy
+            }
+        };
+        let start = q.step(now, state, |_| String::new());
+        assert!(q.paused().is_some() && start.is_empty());
+        p.after(&q, &start);
+        assert!(p.is_empty());
+    }
 
     /// Fable MI-B S5: a shared-input card says Enter connects without shared input, and the Tab count it names
     /// reaches "Connect, shared input ready" from where the keyboard starts.

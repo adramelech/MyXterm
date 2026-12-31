@@ -76,7 +76,7 @@ fn keys_label() -> &'static str {
 fn with_label(with: &SignInWith, logins: &Logins) -> String {
     match with {
         SignInWith::Keys => keys_label().to_owned(),
-        SignInWith::Login(id) => logins.or_deleted(id),
+        SignInWith::Login(id) => logins.with_manager(id),
     }
 }
 
@@ -209,7 +209,7 @@ impl FolderSheet {
                         ctx = "a place and the login for it",
                         "{place}, login {login}",
                         place = place,
-                        login = self.logins.or_deleted(id)
+                        login = self.logins.with_manager(id)
                     );
                 }
             }

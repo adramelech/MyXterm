@@ -1312,6 +1312,183 @@ fn a_desktop(cx: &mut TestAppContext) {
     }
 }
 
+/// VAULT-102: a login whose password is in 1Password.
+#[cfg(all(unix, not(feature = "mac-app-store")))]
+fn login_in_a_manager(user: &str) -> String {
+    let mut c = myxterm_vault::Credential::new(user, myxterm_vault::Kind::Password);
+    c.username = Some(user.into());
+    c.hosts = vec!["127.0.0.1".into()];
+    c.source = Some(super::super::password_manager_tests::item());
+    (crate::credentials_view::open_store().expect("credentials"))
+        .add_external(c)
+        .expect("added")
+}
+
+#[cfg(all(unix, not(feature = "mac-app-store")))]
+in_demo!(a_folders_login_in_a_password_manager, from_a_manager);
+
+/// FOLDER_SIGN_IN_CODE_R1, "For the merge": the question says which manager is asked, reading the login's record asks none,
+/// none is asked where nobody is there, and the plan holds only as long as the yes.
+#[cfg(all(unix, not(feature = "mac-app-store")))]
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_folders_login_in_a_password_manager"]
+fn from_a_manager(cx: &mut TestAppContext) {
+    use super::super::password_manager_tests::{first_card, first_question, known};
+    use super::super::ssh_files::tests::support::{ServerOpts, TestServer};
+    cx.executor().allow_parking();
+    let server = TestServer::start(
+        3,
+        ServerOpts {
+            methods: vec![russh::MethodKind::Password],
+            ..Default::default()
+        },
+    );
+    known(&server);
+    let (ws, cx) = open(cx, 0);
+    ready(cx);
+    let alice = login_in_a_manager("alice");
+    // No such program is confirmed here: asking it would be an error.
+    crate::vault_io::read_details_blocking(std::slice::from_ref(&alice)).expect("only the record");
+    let id = store(&ws, cx, |s| {
+        let mut e = entry("db", "DC-East");
+        e.port = Some(server.port());
+        s.add(e)
+    })
+    .expect("add");
+    give(&ws, cx, "DC-East", &alice);
+    open_saved(&ws, cx, &id);
+    let lines = asks(&ws, cx).expect("asks").join("\n");
+    let place = format!("127.0.0.1, port {}, as alice", server.port());
+    let want = format!("Get its password from 1Password and send it to {place}?");
+    assert!(lines.contains(&want), "{lines}");
+    assert!(!lines.contains("you type it"), "{lines}");
+    let e = store(&ws, cx, |s| s.get(&id).cloned()).expect("entry");
+    assert!(crate::ssh_tab::planned(&e).is_none(), "not before the yes");
+    // The list of "Open all" says it, too.
+    let offer = (ws.read_with(cx, |ws, _| ws.folder_offer(&id))).expect("waits");
+    let list = store(&ws, cx, |s| list_lines(s, &[offer], &Logins::default())).join("\n");
+    assert!(list.contains("alice (1Password)"), "{list}");
+
+    agree(&ws, cx, &id);
+    let plan = crate::ssh_tab::planned(&e).expect("after the yes");
+    assert_eq!(plan.id, alice);
+    assert_eq!(plan.external, Some(ProviderKind::OnePassword));
+    // One card more, the manager's own: nothing asks for the same yes again.
+    let card = first_card(&e, false);
+    let mut at = card.at.clone();
+    assert!(at.on(myxterm_vault::at_sign_in::Event::Again));
+    assert_eq!(at.phase(), myxterm_vault::at_sign_in::Phase::Working);
+    // With nobody there the attempt reaches the server and ends there: no card, no manager, no password.
+    let before = server.count("auth:none");
+    let alone = first_question(&e, false, None);
+    assert!(matches!(alone, Some(myxterm_sshterm::Request::Failed(_))));
+    assert!(server.count("auth:none") > before, "{:?}", server.events());
+    assert_eq!(server.count("auth:password"), 0);
+
+    // The manager is still being asked, and the folder gets another login: what comes back is for nobody.
+    assert!(plan.still.holds());
+    let other = login("other");
+    give(&ws, cx, "DC-East", &other);
+    assert!(!plan.still.holds());
+    assert!(crate::ssh_tab::planned(&e).is_none());
+}
+
+in_demo!(the_answer_is_the_press_for_a_password_manager, one_press);
+
+/// FOLDER_SIGN_IN_CODE_R1, "For the merge", 6 and 8: "Use it" and the yes of "Open all" are a person's press on these tabs, so
+/// a password manager isn't asked about in one more card.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_answer_is_the_press_for_a_password_manager"]
+fn one_press(cx: &mut TestAppContext) {
+    use super::super::sidebar_tree::Stop;
+    use super::super::workspaces_view::{PARKED_PANES, PRESSED_SEEN};
+    cx.executor().allow_parking();
+    PARKED_PANES.with(|p| p.set(true));
+    let (ws, cx) = open(cx, 0);
+    ready(cx);
+    let ops = login("ops");
+    let ids = ["a", "b", "c"].map(|n| store(&ws, cx, |s| s.add(entry(n, "DC-East"))).expect("add"));
+    give(&ws, cx, "DC-East", &ops);
+    let seen = || PRESSED_SEEN.with(|p| std::mem::take(&mut *p.borrow_mut()));
+    open_saved(&ws, cx, &ids[0]);
+    pause(cx);
+    assert!(asks(&ws, cx).is_some() && seen().is_empty());
+    cx.simulate_keystrokes("tab enter");
+    settle(cx);
+    assert_eq!(seen(), [true], "its own answer");
+    ws.update_in(cx, |ws, window, cx| {
+        ws.request_open_many(ids[1..].to_vec(), "DC-East".into(), window, cx)
+    });
+    settle(cx);
+    assert!(ws.read_with(cx, |ws, _| ws.tree.confirm.is_some()) && seen().is_empty());
+    ws.update_in(cx, |ws, window, cx| {
+        ws.close_confirm(Stop::Confirm, window, cx)
+    });
+    settle(cx);
+    assert_eq!(seen(), [true, true], "one yes for both");
+    PARKED_PANES.with(|p| p.set(false));
+}
+
+#[cfg(all(unix, not(feature = "mac-app-store")))]
+in_demo!(
+    where_a_password_manager_cant_be_asked_yet_it_is_said,
+    not_there_yet
+);
+
+/// The same for what can't ask a manager yet: a remote desktop has no question that would lead to nothing, agreed to or not,
+/// and that of a session on the system's ssh says that the password is typed.
+#[cfg(all(unix, not(feature = "mac-app-store")))]
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by where_a_password_manager_cant_be_asked_yet_it_is_said"]
+fn not_there_yet(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    ready(cx);
+    let alice = login_in_a_manager("alice");
+    let desktop = store(&ws, cx, |s| {
+        let mut e = entry("win", "Rack 7");
+        e.kind = Kind::Rdp;
+        e.ssh = Default::default();
+        e.desktop.embed = Some(true);
+        s.add(e)
+    })
+    .expect("add");
+    let system = store(&ws, cx, |s| {
+        let mut e = entry("db", "Rack 7");
+        e.ssh.engine = Some(Engine::System);
+        s.add(e)
+    })
+    .expect("add");
+    give(&ws, cx, "Rack 7", &alice);
+    for agreed in [false, true] {
+        if agreed {
+            agree(&ws, cx, &desktop);
+        }
+        ws.update_in(cx, |ws, window, cx| {
+            let e = ws.entry_by_id(&desktop).cloned().expect("entry");
+            ws.open_rdp_tab(&e, window, cx);
+        });
+        settle(cx);
+        let (lines, says) = ws.read_with(cx, |ws, cx| match ws.tabs.last() {
+            Some(Tab::Rdp(v)) => v.read(cx).folder_for_test(),
+            _ => panic!("an RDP tab"),
+        });
+        assert!(lines.is_empty(), "{lines:?}");
+        assert!(
+            says.as_ref().is_some_and(|s| s.contains("is in 1Password")),
+            "agreed {agreed}: {says:?}"
+        );
+    }
+    let offer = (ws.read_with(cx, |ws, _| ws.folder_offer(&system))).expect("waits");
+    let text = store(&ws, cx, |s| {
+        let e = s.get(&system).expect("entry");
+        question(e, &offer, &s.resolve(e), false, &|_| None).text
+    });
+    let text = text.join("\n");
+    assert!(text.contains("you type it") && text.contains("Send its password to"));
+    assert!(!text.contains("Get its password from"), "{text}");
+}
+
 impl Workspace {
     /// A folder "Rack 7" with a login of its own and what it leads to: `what` is the sheet, the editor, a pane, a remote
     /// desktop, "open" (Open all) or the Credentials page.
