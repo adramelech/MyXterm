@@ -2,7 +2,7 @@
 //! profile (its own `known_hosts`, no agent, no keychain). The engine is the real one.
 
 #[path = "../../../crates/ssh/tests/support/mod.rs"]
-mod support;
+pub(in crate::workspace) mod support;
 
 use super::super::hosts_ui_tests::{in_profile_with, open};
 use super::*;

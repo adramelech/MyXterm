@@ -2,10 +2,8 @@
 //! gets of an MyXterm that has terminals and connections open, and the question before a PROD server gets its password.
 //! No real manager and no real keychain.
 
-#[path = "../../../crates/ssh/tests/support/mod.rs"]
-mod support;
-
 use super::hosts_ui_tests::{in_profile_with, open};
+use super::ssh_files::tests::support::{ServerOpts, TestServer};
 use super::*;
 use gpui::TestAppContext;
 use myxterm_sshterm::{Ask, ManagerCard, Managers, Request};
@@ -18,7 +16,6 @@ use russh::MethodKind;
 use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use support::{ServerOpts, TestServer};
 
 fn known(server: &TestServer) {
     let file = crate::keys_view::known_hosts_path().expect("a home");

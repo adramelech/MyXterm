@@ -1706,6 +1706,7 @@ impl EnglishSettings {
         getrandom::fill(&mut name).ok()?;
         let name: String = name.iter().map(|b| format!("{b:02x}")).collect();
         let dir = std::env::temp_dir().join(format!("myxterm-kpxc-{name}"));
+        #[cfg_attr(not(unix), allow(unused_mut))]
         let mut make = std::fs::DirBuilder::new();
         #[cfg(unix)]
         std::os::unix::fs::DirBuilderExt::mode(&mut make, 0o700);
