@@ -393,7 +393,11 @@ impl TerminalView {
         let at = card.stops.iter().position(|s| s.is_focused(window));
         let at = at.unwrap_or(DONE);
         let next = match ev.keystroke.key.as_str() {
-            "escape" => return self.close_look(window, cx),
+            "escape" => {
+                // The terminal has the keyboard again: this Esc isn't for its program.
+                cx.stop_propagation();
+                return self.close_look(window, cx);
+            }
             "tab" if ev.keystroke.modifiers.shift => (at + STOPS - 1) % STOPS,
             "tab" | "down" => (at + 1) % STOPS,
             "up" => (at + STOPS - 1) % STOPS,

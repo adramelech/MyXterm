@@ -164,6 +164,8 @@ fn a_list_closes_before_the_card(cx: &mut TestAppContext) {
         assert!(card.list.is_none());
         assert!(card.stops[Row::Highlight.stop()].is_focused(window));
     });
+    // "Off" is a narrower button.
+    let at = (cx.debug_bounds("pane-look-highlight").expect("button")).center();
     cx.simulate_click(at, Modifiers::none());
     settle(cx);
     cx.simulate_keystrokes("escape");
