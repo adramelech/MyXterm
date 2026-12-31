@@ -2517,6 +2517,25 @@ impl Workspace {
             })
     }
 
+    /// What this start is for: the command line's sessions, or the workspace of the start, the last tabs or the pinned
+    /// ones.
+    pub(super) fn begin(
+        &mut self,
+        after_restart: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(r) = crate::cli::asked() {
+            self.open_asked(r, window, cx);
+        } else if !self.demo && !self.after_settings_restart(after_restart, window, cx) {
+            if self.open_start_workspace(window, cx) || !self.restore_last {
+                self.restore_pinned(window, cx);
+            } else {
+                self.restore_last_session(window, cx);
+            }
+        }
+    }
+
     /// Takes what other starts of MyXterm hand over, if this one listens. Called once, when the window is ready.
     pub(super) fn take_handed(&mut self, cx: &mut Context<Self>) {
         use futures::StreamExt as _;
@@ -2531,17 +2550,9 @@ impl Workspace {
                 let up = ws.update(cx, |ws, cx| {
                     ws.in_main(cx, move |ws, window, cx| {
                         let _done = done;
-                        // One bad request costs itself, never the window and its sessions.
-                        let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                            if !r.open.is_empty() {
-                                ws.open_handed(&r.open, window, cx)
-                            }
-                            if r.drop_terminal {
-                                ws.drop_toggle(cx)
-                            }
-                        }));
-                        if ok.is_err() {
-                            eprintln!("myxterm: a request from the command line failed"); // l10n: not-ui stderr log
+                        match ws.way_in(app_lock::WayIn::HandedOver, cx) {
+                            app_lock::Pass::Go => ws.do_handed(&r, window, cx),
+                            _ => ws.lock_later(move |ws, window, cx| ws.do_handed(&r, window, cx)),
                         }
                     });
                 });
@@ -2551,6 +2562,26 @@ impl Workspace {
             }
         });
         self.wsp.handed = Some((inbox.listening, task));
+    }
+
+    fn do_handed(
+        &mut self,
+        r: &myxterm_open_running::Request,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // One bad request costs itself, never the window and its sessions.
+        let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            if !r.open.is_empty() {
+                self.open_handed(&r.open, window, cx)
+            }
+            if r.drop_terminal {
+                self.drop_toggle(cx)
+            }
+        }));
+        if ok.is_err() {
+            eprintln!("myxterm: a request from the command line failed"); // l10n: not-ui stderr log
+        }
     }
 
     /// Another start of MyXterm named these (discussion #464, `handover`). They become tabs that wait for Connect,
@@ -2886,7 +2917,8 @@ impl Workspace {
 
     /// The tabs changed: write the last session a few seconds later (coalesced; nothing while the setting is off).
     pub(super) fn tabs_changed(&mut self, cx: &mut Context<Self>) {
-        if self.demo || self.wsp.apart || self.wsp.last_task.is_some() {
+        let not_ours = self.demo || self.wsp.apart || self.lock.start_waits;
+        if not_ours || self.wsp.last_task.is_some() {
             return;
         }
         self.wsp.last_task = Some(cx.spawn(async move |ws, cx| {
@@ -2901,7 +2933,7 @@ impl Workspace {
     /// Writes the last session now (skipped when the text is unchanged; an empty window removes the file).
     pub(super) fn write_last_session_now(&mut self, cx: &mut Context<Self>) {
         // "Restart now" for a setting brings the tabs back also without the setting.
-        if self.wsp.apart {
+        if self.wsp.apart || self.lock.start_waits {
             return;
         }
         let Some(path) = self.last_path() else { return };

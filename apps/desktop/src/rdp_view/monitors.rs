@@ -191,6 +191,10 @@ impl MonitorWindow {
         let here = window.window_handle().window_id();
         let weak = rdp.downgrade();
         window.on_window_should_close(cx, move |_, cx| {
+            // APP-110: as every other window.
+            if crate::workspace::app_lock::locked() {
+                return false;
+            }
             // The system closes this one.
             let _ = weak.update(cx, |v, cx| {
                 v.monitors.shown.retain(|s| s.window.window_id() != here);
@@ -772,8 +776,29 @@ fn close(windows: Vec<AnyWindowHandle>, cx: &mut App) {
     });
 }
 
+/// What the system calls a monitor's window: the session's name, and nothing of it while MyXterm is locked (APP-110).
+fn window_title(rdp: &RdpView) -> String {
+    match crate::workspace::app_lock::locked() {
+        true => "MyXterm".to_owned(), // l10n: not-ui the app's name
+        false => rdp.title(),
+    }
+}
+
+/// MyXterm was locked or unlocked.
+pub(crate) fn monitor_titles(cx: &mut App) {
+    for w in cx.windows() {
+        if let Some(w) = w.downcast::<MonitorWindow>() {
+            let _ = w.update(cx, |m, window, cx| {
+                if let Some(rdp) = m.rdp.upgrade() {
+                    window.set_window_title(&window_title(rdp.read(cx)));
+                }
+            });
+        }
+    }
+}
+
 fn open_all(rdp: Entity<RdpView>, take: Vec<Display>, cx: &mut App) {
-    let title = rdp.read(cx).title();
+    let title = window_title(rdp.read(cx));
     let mut shown: Vec<Shown> = Vec::with_capacity(take.len());
     let mut failed = None;
     for display in take {

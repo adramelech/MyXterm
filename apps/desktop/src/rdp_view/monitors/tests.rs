@@ -124,8 +124,20 @@ fn the_lock_covers_the_monitors(cx: &mut TestAppContext) {
         "the desktop has the keyboard"
     );
     sent(&rdp, cx);
+    let name = with(&rdp, cx, |v, _| v.title());
+    let titles = |cx: &mut VisualTestContext| {
+        cx.update(|_, cx| cx.defer(monitor_titles));
+        cx.run_until_parked();
+        let all = windows(&rdp, cx);
+        all.into_iter()
+            .map(|w| of(w, cx).window_title().unwrap_or_default())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(titles(cx), [name.clone(), name.clone()]);
     set_locked_for_test(true);
     let shown = drawn(cx);
+    let hidden = titles(cx);
+    let closed = of(first, cx).simulate_close();
     let mut there = of(first, cx);
     there.simulate_click(at, gpui::Modifiers::none());
     there.simulate_input("secret");
@@ -133,6 +145,9 @@ fn the_lock_covers_the_monitors(cx: &mut TestAppContext) {
     let got = sent(&rdp, cx);
     set_locked_for_test(false);
     assert!(!shown, "nothing of the tab is drawn");
+    assert_eq!(hidden, ["MyXterm", "MyXterm"], "nor named");
+    assert!(!closed && windows(&rdp, cx).len() == 2, "nor closed");
+    assert_eq!(titles(cx), [name.clone(), name]);
     assert!(
         got.is_empty(),
         "no click and no key goes to the computer: {got:?}"

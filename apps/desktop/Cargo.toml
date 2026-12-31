@@ -106,6 +106,8 @@ myxterm-recording = { path = "../../crates/recording" }
 myxterm-app-lock = { path = "../../crates/app-lock" }
 myxterm-qr-read = { path = "../../crates/qr-read" }
 myxterm-tray = { path = "../../crates/tray" }
+# While MyXterm is locked: no picture of a window in the taskbar or the Dock (APP-110). Its unsafe lives there.
+myxterm-window-picture = { path = "../../crates/window-picture" }
 myxterm-tab-groups = { path = "../../crates/tab-groups" }
 myxterm-os-unlock = { path = "../../crates/os-unlock" }
 # A file on the desktop that opens a session (SESS-103).

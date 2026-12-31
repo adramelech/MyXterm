@@ -592,7 +592,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let dir = crate::platform::home_dir().unwrap_or_else(std::env::temp_dir);
-        let rx = cx.prompt_for_new_path(&dir, Some(name));
+        let rx = crate::system_dialog::save_path(&dir, Some(name), cx);
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             let written = cx.background_spawn(save_file(path.clone(), bytes)).await;
@@ -687,12 +687,15 @@ impl Workspace {
             _ => tr!("Import from another program"),
         };
         let (files, directories) = pick_kinds(source, second, cx.can_select_mixed_files_and_dirs());
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files,
-            directories,
-            multiple: false,
-            prompt: Some(gpui::SharedString::new_static(prompt)),
-        });
+        let rx = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files,
+                directories,
+                multiple: false,
+                prompt: Some(gpui::SharedString::new_static(prompt)),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

@@ -2309,12 +2309,15 @@ impl FilesPanel {
         if self.conn != Conn::Ready {
             return;
         }
-        let rx = cx.prompt_for_paths(PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: true,
-            prompt: Some(tr!(ctx = "file dialog", "Upload").into()),
-        });
+        let rx = crate::system_dialog::open_paths(
+            PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: true,
+                prompt: Some(tr!(ctx = "file dialog", "Upload").into()),
+            },
+            cx,
+        );
         let remote_dir = self.list.path.clone();
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
@@ -4440,12 +4443,15 @@ impl FilesPanel {
             return;
         }
         self.notice = None;
-        let rx = cx.prompt_for_paths(PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: true,
-            prompt: Some(tr!(ctx = "file dialog", "Upload").into()),
-        });
+        let rx = crate::system_dialog::open_paths(
+            PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: true,
+                prompt: Some(tr!(ctx = "file dialog", "Upload").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

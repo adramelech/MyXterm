@@ -26,6 +26,7 @@
 mod folders;
 mod gateway;
 mod monitors;
+pub(crate) use monitors::monitor_titles;
 #[cfg(test)]
 pub(crate) use monitors::two_monitors_for_test;
 pub use monitors::{Display, displays};
@@ -2446,12 +2447,15 @@ impl RdpView {
     }
 
     fn send_files_dialog(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: true,
-            prompt: Some(tr!(ctx = "file dialog", "Copy to remote").into()),
-        });
+        let rx = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: true,
+                prompt: Some(tr!(ctx = "file dialog", "Copy to remote").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

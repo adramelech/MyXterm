@@ -479,12 +479,15 @@ pub fn picker(items: Vec<PickItem>, current: String, cx: &mut App) -> Entity<Lis
 
 /// The system's file dialog, then the chosen picture as an icon. `None`: nothing was chosen.
 pub fn choose(cx: &mut App) -> Task<Option<Result<OwnIcon, String>>> {
-    let chosen = cx.prompt_for_paths(gpui::PathPromptOptions {
-        files: true,
-        directories: false,
-        multiple: false,
-        prompt: Some(tr!("Use as icon").into()),
-    });
+    let chosen = crate::system_dialog::open_paths(
+        gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some(tr!("Use as icon").into()),
+        },
+        cx,
+    );
     let svg = cx.svg_renderer();
     cx.spawn(async move |cx| {
         let file = match chosen.await {

@@ -295,7 +295,7 @@ impl ScanView {
         let body = csv(self.found.values());
         let dir = crate::platform::downloads_dir();
         // l10n: not-ui a file name
-        let rx = cx.prompt_for_new_path(&dir, Some("network-scan.csv"));
+        let rx = crate::system_dialog::save_path(&dir, Some("network-scan.csv"), cx);
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             let done = myxterm_sessionlog::save_atomic(&path, |f| {

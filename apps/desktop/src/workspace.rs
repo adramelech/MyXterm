@@ -1847,7 +1847,11 @@ impl Workspace {
             bell: settings.bell,
             alert_mark: settings.alert_mark,
             alert_after: settings.alert_after,
-            lock: app_lock::Locking::new(settings.app_lock_minutes, cx),
+            lock: app_lock::Locking::new(
+                settings.app_lock_minutes,
+                myxterm_paths::config_dir().filter(|_| !demo),
+                cx,
+            ),
             alert_notify: settings.alert_notify,
             renaming: None,
             wsp: workspaces_view::WsState::new(cx),
@@ -2228,18 +2232,20 @@ impl Workspace {
         ws.push_tab(MAIN_STRIP, Tab::Home);
         ws.activate(0, window, cx);
         // WS-001: the last session's tabs come back cold (nothing connects; local shells start when looked at).
-        if let Some(r) = crate::cli::asked() {
-            ws.wsp.apart = true;
-            ws.open_asked(r, window, cx);
-        } else if !demo {
+        ws.wsp.apart = crate::cli::asked().is_some();
+        if !demo {
             ws.wsp.start = settings.start_workspace.clone();
-            if !ws.after_settings_restart(&settings.after_restart, window, cx) {
-                if ws.open_start_workspace(window, cx) || !ws.restore_last {
-                    ws.restore_pinned(window, cx);
-                } else {
-                    ws.restore_last_session(window, cx);
-                }
-            }
+        }
+        let after = settings.after_restart.clone();
+        // APP-110: nothing starts or connects behind the card.
+        if ws.way_in(app_lock::WayIn::Start, cx) == app_lock::Pass::Go {
+            ws.begin(&after, window, cx);
+        } else {
+            ws.lock.start_waits = true;
+            ws.lock_later(move |ws, window, cx| {
+                ws.lock.start_waits = false;
+                ws.begin(&after, window, cx);
+            });
         }
         ws.take_handed(cx);
         // The Hosts page lists the saved workspaces: read after the first frame. A file that can't be read is said
@@ -11843,7 +11849,7 @@ impl Workspace {
     /// operations are running (BUG-064: they used to stop without a question). True: nothing live, go ahead.
     fn request_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         // APP-110: whoever passes by doesn't end the connections.
-        if self.is_locked() {
+        if self.way_in(app_lock::WayIn::Quit, cx) != app_lock::Pass::Go {
             return false;
         }
         let window_close = self.closing_window;

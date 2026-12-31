@@ -13,7 +13,7 @@ type Answer = futures::channel::oneshot::Receiver<gpui::Result<Option<Vec<PathBu
 /// macOS's panel for something the app will need again after a restart.
 #[cfg(not(all(feature = "mac-app-store", target_os = "macos")))]
 pub(crate) fn pick(options: PathPromptOptions, cx: &mut App) -> Answer {
-    cx.prompt_for_paths(options)
+    crate::system_dialog::open_paths(options, cx)
 }
 
 /// How many picks are remembered.
@@ -53,7 +53,7 @@ mod store {
     }
 
     pub(crate) fn pick(options: PathPromptOptions, cx: &mut App) -> Answer {
-        let rx = cx.prompt_for_paths(options);
+        let rx = crate::system_dialog::open_paths(options, cx);
         let (tell, told) = futures::channel::oneshot::channel();
         cx.spawn(async move |cx| {
             let Ok(answer) = rx.await else { return };
@@ -179,7 +179,7 @@ mod tests {
             let Ok(text) = std::fs::read_to_string(&p) else {
                 continue;
             };
-            let n = text.matches("= cx.prompt_for_paths(").count();
+            let n = (text.matches("= crate::system_dialog::open_paths(")).count();
             if n > 0 {
                 found.push((name, n));
             }

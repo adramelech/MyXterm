@@ -4298,6 +4298,7 @@ dependencies = [
  "myxterm-vnc",
  "myxterm-webview",
  "myxterm-win-key",
+ "myxterm-window-picture",
  "myxterm-x-launch",
  "myxterm-x-server",
  "myxterm-zmodem",
@@ -5186,6 +5187,16 @@ name = "myxterm-win-key"
 version = "0.1.0"
 
 [[package]]
+name = "myxterm-window-picture"
+version = "0.1.0"
+dependencies = [
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-quartz-core 0.3.2",
+ "raw-window-handle",
+]
+
+[[package]]
 name = "myxterm-x-launch"
 version = "0.1.0"
 dependencies = [
@@ -5536,6 +5547,7 @@ dependencies = [
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-foundation 0.3.2",
+ "objc2-quartz-core 0.3.2",
  "objc2-uniform-type-identifiers",
 ]
 

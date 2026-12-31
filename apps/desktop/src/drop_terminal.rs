@@ -345,6 +345,9 @@ impl Workspace {
         if !self.drop_on() || self.shut_down {
             return;
         }
+        if self.way_in(app_lock::WayIn::DropKey, cx) != app_lock::Pass::Go {
+            return;
+        }
         let window = match self.drop_strip() {
             None => myxterm_quick_terminal::Window::None,
             Some(_) if !self.drop.shown => myxterm_quick_terminal::Window::Hidden,

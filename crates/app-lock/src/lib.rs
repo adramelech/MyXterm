@@ -6,6 +6,8 @@
 //! never does, and nothing else in the program can.
 #![forbid(unsafe_code)]
 
+pub mod marker;
+
 use std::time::{Duration, Instant};
 
 /// The choices in Settings, in minutes; 0 is "never".
@@ -31,6 +33,8 @@ pub enum Why {
     Hand,
     Idle,
     Sleep,
+    /// MyXterm was locked when it ended, or another one is ([`marker`]).
+    Start,
 }
 
 /// What the operating system answered.
@@ -212,6 +216,8 @@ mod tests {
         assert_eq!(l.idle(t + 1000 * MIN), Idle::Never);
         assert!(!l.lock(Why::Sleep) && !l.locked());
         assert!(l.lock(Why::Hand) && l.locked());
+        let mut l = AppLock::new(0, t);
+        assert!(l.lock(Why::Start), "a start after a lock, whatever is set");
     }
 
     #[test]

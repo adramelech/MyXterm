@@ -109,7 +109,7 @@ impl Workspace {
             myxterm_sessionlog::sanitize_piece(entry.name.trim(), myxterm_sessionlog::Os::CURRENT),
             Os::CURRENT.extension()
         );
-        let asked = cx.prompt_for_new_path(&dir, Some(&name));
+        let asked = crate::system_dialog::save_path(&dir, Some(&name), cx);
         cx.spawn(async move |ws, cx| {
             let Ok(Ok(Some(at))) = asked.await else {
                 return;

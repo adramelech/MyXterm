@@ -251,7 +251,7 @@ impl Workspace {
     }
 
     fn tray_told(&mut self, told: Told, cx: &mut Context<Self>) {
-        if self.shut_down {
+        if self.shut_down || self.way_in(app_lock::WayIn::Tray, cx) != app_lock::Pass::Go {
             return;
         }
         match told {

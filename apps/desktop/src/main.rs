@@ -127,6 +127,7 @@ mod ssh_tab;
 mod strip_fit;
 mod strip_trust;
 mod sync_disk;
+mod system_dialog;
 mod tab_fit;
 mod tab_look;
 mod tab_menu;
@@ -786,6 +787,8 @@ fn main() {
             cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
             // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
             cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
+            // Nor may the lock depend on which window is in front: a desktop on several monitors has windows of its own.
+            cx.on_action(|_: &LockApp, cx| workspace::app_lock::lock_app(cx));
             // One main window: closing it (after the live-session guard) quits, on every OS.
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {

@@ -355,6 +355,9 @@ impl Workspace {
     /// The user clicked a notification: its window comes to the front and shows that pane. The only way an alert
     /// moves anything, and it is the user's own act. A question or a name being typed there stays where it is.
     fn notification_clicked(&mut self, tag: &str, cx: &mut Context<Self>) {
+        if self.way_in(app_lock::WayIn::Notification, cx) != app_lock::Pass::Go {
+            return;
+        }
         let Some(id) = self.alerts.pane_of(tag) else {
             return;
         };

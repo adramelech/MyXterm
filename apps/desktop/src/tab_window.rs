@@ -535,7 +535,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        if self.is_locked() {
+        if self.way_in(app_lock::WayIn::Quit, cx) != app_lock::Pass::Go {
             return false;
         }
         let Some(s) = self.strip_ix(win) else {

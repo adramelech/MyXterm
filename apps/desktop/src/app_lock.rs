@@ -8,6 +8,9 @@
 //!   The few things that can be done without the content (Quit, a window's close button) refuse.
 //! - When it may open again is decided in `myxterm-app-lock`; the system is asked in `myxterm-os-unlock`, on a thread of
 //!   its own because it waits for a person. MyXterm has no password of its own for this.
+//! - What a start after a lock does is in `myxterm_app_lock::marker`: the card is there before the first tab, and what the
+//!   start was asked for waits until it is unlocked.
+//! - Everything that reaches the windows from outside them passes [`Workspace::way_in`].
 //! - Idle: one timer up to the moment the time is over, armed again with what is left. Nothing polls, and a key or a
 //!   move of the mouse only notes the time.
 //!
@@ -15,12 +18,14 @@
 
 use super::*;
 use gpui::{AnyWindowHandle, Bounds, FocusHandle, Pixels, Role, Task, canvas};
+use myxterm_app_lock::marker::{Held, Marker, On};
 use myxterm_app_lock::{Answer, AppLock, CHOICES, Idle, Said, Why, minutes};
 use myxterm_os_unlock::{NoWay, Way};
 use std::cell::Cell;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 /// The setting's id (settings_page.rs): a policy that locks it turns it on, with a short time.
 pub(super) const SETTING: &str = "app_lock";
@@ -28,30 +33,72 @@ pub(super) const SETTING: &str = "app_lock";
 /// The workspace, whose card also covers the windows that have another root (an RDP desktop on several monitors).
 struct Hub {
     ws: gpui::WeakEntity<Workspace>,
-    last_input: Rc<Cell<Instant>>,
+    last_input: Rc<Input>,
 }
 impl gpui::Global for Hub {}
+
+/// When something was typed or moved last, by two clocks: the first stands still while the computer sleeps (macOS and
+/// Linux), the second can be set.
+struct Input {
+    at: Cell<Instant>,
+    wall: Cell<SystemTime>,
+    /// The time without input after which it locks.
+    limit: Cell<Option<Duration>>,
+}
+
+impl Input {
+    fn new(now: Instant) -> Input {
+        Input {
+            at: Cell::new(now),
+            wall: Cell::new(SystemTime::now()),
+            limit: Cell::new(None),
+        }
+    }
+
+    fn set(&self, now: Instant) {
+        self.at.set(now);
+        self.wall.set(SystemTime::now());
+    }
+
+    /// An input. `false`: the time was over before it, by the clock on the wall. The timer couldn't tell yet (the computer
+    /// slept, and nobody said so); the input isn't noted and MyXterm locks.
+    fn note(&self, now: Instant, wall: SystemTime) -> bool {
+        let gone = wall.duration_since(self.wall.get()).unwrap_or_default();
+        if self.limit.get().is_some_and(|l| gone >= l) {
+            return false;
+        }
+        self.at.set(now);
+        self.wall.set(wall);
+        true
+    }
+}
 
 /// Notes the time of a click, the wheel or a move of the mouse anywhere in the window. Keys: `lock_start`.
 pub(crate) fn input_watch(cx: &App) -> Option<impl IntoElement + use<>> {
     cx.try_global::<Hub>().map(|h| watch(h.last_input.clone()))
 }
 
-fn watch(last: Rc<Cell<Instant>>) -> impl IntoElement {
+/// An input anywhere, whether or not it still counts as one.
+fn noted(last: &Input, cx: &mut App) {
+    if locked() || last.note(cx.background_executor().now(), SystemTime::now()) {
+        return;
+    }
+    // It doesn't reach what the card is about to replace.
+    cx.stop_propagation();
+    if let Some(ws) = cx.try_global::<Hub>().and_then(|h| h.ws.upgrade()) {
+        ws.update(cx, |ws, cx| ws.lock_auto(Why::Sleep, cx));
+    }
+}
+
+fn watch(last: Rc<Input>) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |_: Bounds<Pixels>, (), window, _| {
             let l = last.clone();
-            window.on_mouse_event(move |_: &gpui::MouseDownEvent, _, _, cx| {
-                l.set(cx.background_executor().now())
-            });
+            window.on_mouse_event(move |_: &gpui::MouseDownEvent, _, _, cx| noted(&l, cx));
             let l = last.clone();
-            window.on_mouse_event(move |_: &gpui::MouseMoveEvent, _, _, cx| {
-                l.set(cx.background_executor().now())
-            });
-            window.on_mouse_event(move |_: &gpui::ScrollEvent, _, _, cx| {
-                last.set(cx.background_executor().now())
-            });
+            window.on_mouse_event(move |_: &gpui::MouseMoveEvent, _, _, cx| noted(&l, cx));
+            window.on_mouse_event(move |_: &gpui::ScrollEvent, _, _, cx| noted(&last, cx));
         },
     )
     .absolute()
@@ -73,6 +120,51 @@ pub(crate) fn cover(cx: &App) -> Option<gpui::AnyElement> {
 thread_local! {
     /// For the few places without the workspace at hand. The interface has one thread.
     static LOCKED: Cell<bool> = const { Cell::new(false) };
+    /// How often it locked in this run.
+    static LOCKS: Cell<u64> = const { Cell::new(0) };
+}
+
+/// For a question that is asked outside our windows (`system_dialog`): whether MyXterm is and was unlocked since.
+#[derive(Clone, Copy)]
+pub(crate) struct Since(u64);
+
+pub(crate) fn since() -> Since {
+    Since(LOCKS.get())
+}
+
+impl Since {
+    pub(crate) fn unlocked(self) -> bool {
+        !locked() && self.0 == LOCKS.get()
+    }
+}
+
+/// The answer to such a question was thrown away: said when it is unlocked.
+pub(crate) fn say_dropped(cx: &mut App) {
+    if let Some(ws) = cx.try_global::<Hub>().and_then(|h| h.ws.upgrade()) {
+        ws.update(cx, |ws, cx| {
+            ws.lock.dropped = true;
+            ws.lock_say_dropped(cx);
+        });
+    }
+}
+
+/// "Lock MyXterm" from anywhere: the menu and the key work in every window, also in one whose root isn't the
+/// workspace's, and without a window in front.
+pub(crate) fn lock_app(cx: &mut App) {
+    // The action is dispatched while its window is being updated.
+    cx.defer(|cx| {
+        let Some(ws) = cx.try_global::<Hub>().and_then(|h| h.ws.upgrade()) else {
+            return;
+        };
+        let main = ws.read(cx).main;
+        let front = cx.active_window().unwrap_or(main);
+        let lock = |w: AnyWindowHandle, cx: &mut App| {
+            w.update(cx, |_, window, cx| {
+                ws.update(cx, |ws, cx| ws.lock_now(window, cx))
+            })
+        };
+        let _ = lock(front, cx).or_else(|_| lock(main, cx));
+    });
 }
 
 /// Whether the windows are locked.
@@ -84,15 +176,74 @@ pub(crate) fn locked() -> bool {
 #[cfg(test)]
 pub(crate) fn set_locked_for_test(on: bool) {
     LOCKED.set(on);
+    LOCKS.set(LOCKS.get() + u64::from(on));
 }
+
+/// The ways to what the windows show that don't begin in one of them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WayIn {
+    /// What this start was asked for (`--session`, `--workspace`, a folder), or the tabs of the last run.
+    Start,
+    /// Another start of MyXterm hands something over (`handover`).
+    HandedOver,
+    /// The system-wide key of the drop-down terminal, or `--drop-terminal`.
+    DropKey,
+    /// A click on a notification.
+    Notification,
+    /// The icon in the menu bar or the tray. It has no name of a session: show, hide, lock, quit.
+    Tray,
+    /// Quit, from a menu, the Dock, the tray or a window's close button.
+    Quit,
+}
+
+/// What such a way may do now.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[must_use]
+pub(crate) enum Pass {
+    Go,
+    /// Kept until it is unlocked: `lock_later`.
+    Later,
+    /// Not done. For what the user pressed the card is brought in view.
+    No,
+}
+
+impl WayIn {
+    #[cfg(test)]
+    pub(crate) const ALL: [WayIn; 6] = [
+        WayIn::Start,
+        WayIn::HandedOver,
+        WayIn::DropKey,
+        WayIn::Notification,
+        WayIn::Tray,
+        WayIn::Quit,
+    ];
+
+    fn while_locked(self) -> Pass {
+        match self {
+            WayIn::Start | WayIn::HandedOver => Pass::Later,
+            WayIn::DropKey | WayIn::Notification | WayIn::Quit => Pass::No,
+            // The windows it shows are the card.
+            WayIn::Tray => Pass::Go,
+        }
+    }
+}
+
+/// How much from outside waits at most.
+const LATER_MAX: usize = 32;
+type Later = Box<dyn FnOnce(&mut Workspace, &mut Window, &mut Context<Workspace>)>;
 
 /// What only the operating system can do. Tests have one of their own: none ever asks the person at the computer.
 pub(super) trait System: Send + Sync {
     /// Waits for a service.
     fn way(&self) -> Result<Way, NoWay>;
     /// Waits for a person.
-    fn ask(&self, reason: &str, window: Option<isize>) -> Answer;
+    fn ask(&self, way: Way, reason: &str, window: Option<isize>) -> Answer;
     fn idle(&self) -> Option<Duration>;
+    /// Whether the system shows its own old pictures of our windows, or none (`myxterm-window-picture`).
+    fn pictures(&self, hide: bool, cx: &mut gpui::AsyncApp);
+    /// Whether a shell with administrator rights is open in its own program (Windows), which this lock can't reach. Looks
+    /// through the processes.
+    fn admin_window(&self) -> bool;
 }
 
 #[cfg(not(test))]
@@ -103,11 +254,24 @@ impl System for Here {
     fn way(&self) -> Result<Way, NoWay> {
         myxterm_os_unlock::way()
     }
-    fn ask(&self, reason: &str, window: Option<isize>) -> Answer {
-        myxterm_os_unlock::ask(reason, window)
+    fn ask(&self, way: Way, reason: &str, window: Option<isize>) -> Answer {
+        myxterm_os_unlock::ask(way, reason, window)
     }
     fn idle(&self) -> Option<Duration> {
         myxterm_os_unlock::idle()
+    }
+    fn pictures(&self, hide: bool, cx: &mut gpui::AsyncApp) {
+        for w in cx.update(|cx| cx.windows()) {
+            let of = w.update(cx, |_, window, _| myxterm_window_picture::of(window));
+            // Between two updates: the window may draw in here.
+            if let Ok(Some(of)) = of {
+                myxterm_window_picture::conceal(of, hide);
+            }
+        }
+    }
+    fn admin_window(&self) -> bool {
+        crate::admin_launch::program_path()
+            .is_some_and(|p| myxterm_elevation::running::may_be_running(&p))
     }
 }
 
@@ -120,11 +284,15 @@ impl System for Nobody {
     fn way(&self) -> Result<Way, NoWay> {
         self.0.clone()
     }
-    fn ask(&self, _: &str, _: Option<isize>) -> Answer {
+    fn ask(&self, _: Way, _: &str, _: Option<isize>) -> Answer {
         Answer::No
     }
     fn idle(&self) -> Option<Duration> {
         None
+    }
+    fn pictures(&self, _: bool, _: &mut gpui::AsyncApp) {}
+    fn admin_window(&self) -> bool {
+        false
     }
 }
 
@@ -142,13 +310,26 @@ pub(super) struct Locking {
     system: Arc<dyn System>,
     /// How the system can be asked, once it was looked up.
     way: Option<Result<Way, NoWay>>,
-    /// The person unlocked something with it in this run.
-    proven: bool,
+    /// The person unlocked something this way in this run.
+    proven: Option<Way>,
+    /// The last question was refused in a way that never worked in this run: perhaps it can't.
+    doubtful: bool,
+    /// What the next start reads. `None`: no data folder (a demo).
+    marker: Option<Marker>,
+    held: Option<Held>,
+    /// What waits until it is unlocked.
+    later: Vec<Later>,
+    /// The tabs this start is to open are among it: the file of the last tabs stays as it is until then.
+    pub(super) start_waits: bool,
+    /// A file dialog's answer was thrown away.
+    dropped: bool,
+    /// The administrator shell's program runs.
+    admin_open: bool,
     /// The system is being asked or looked at for the setting or before the first lock.
     busy: bool,
     /// Under the row in Settings: why it can't be turned on.
     trouble: Option<String>,
-    last_input: Rc<Cell<Instant>>,
+    last_input: Rc<Input>,
     timer: Option<Task<()>>,
     focus: FocusHandle,
     /// What had the keyboard in each window.
@@ -159,7 +340,9 @@ pub(super) struct Locking {
 }
 
 impl Locking {
-    pub(super) fn new(saved: u16, cx: &App) -> Locking {
+    /// `data`: the data folder; `None` for a demo.
+    pub(super) fn new(saved: u16, data: Option<PathBuf>, cx: &App) -> Locking {
+        use myxterm_paths::places::{APP_LOCK, APP_LOCK_HELD};
         let now = cx.background_executor().now();
         #[cfg(not(test))]
         let system: Arc<dyn System> = Arc::new(Here);
@@ -171,10 +354,17 @@ impl Locking {
             minutes: saved,
             system,
             way: None,
-            proven: false,
+            proven: None,
+            doubtful: false,
+            marker: data.map(|d| Marker::new(d, APP_LOCK, APP_LOCK_HELD)),
+            held: None,
+            later: Vec::new(),
+            start_waits: false,
+            dropped: false,
+            admin_open: false,
             busy: false,
             trouble: None,
-            last_input: Rc::new(Cell::new(now)),
+            last_input: Rc::new(Input::new(now)),
             timer: None,
             focus: cx.focus_handle(),
             before: Vec::new(),
@@ -185,7 +375,7 @@ impl Locking {
 
     /// The person can unlock it, as far as anybody can know.
     fn sure(&self) -> bool {
-        matches!(&self.way, Some(Ok(w)) if w.sure() || self.proven)
+        matches!(&self.way, Some(Ok(w)) if w.sure() || self.proven == Some(*w))
     }
 }
 
@@ -225,6 +415,7 @@ fn no_way_text(e: &NoWay) -> String {
         NoWay::NoPassword => tr!("Your account on this computer has no password, so there would be no way to unlock.").into(),
         NoWay::NoPolkit => tr!("This system has no polkit, so MyXterm can't ask who you are.").into(),
         NoWay::NoAction => tr!("This copy of MyXterm wasn't installed from a .deb or .rpm package, so the system doesn't know how to ask for your password for it.").into(),
+        NoWay::NoQuestion => tr!("This system would unlock MyXterm without asking for a password: MyXterm runs as root, or an administrator set it so. Then the lock would keep nobody out.").into(),
         NoWay::NotHere => tr!("This system offers no way to ask who you are.").into(),
         NoWay::Failed(e) => tr!("The system can't ask who you are: {e}.", e = e),
     }
@@ -233,6 +424,14 @@ fn no_way_text(e: &NoWay) -> String {
 fn cant_lock(e: &NoWay) -> String {
     tr!(
         "MyXterm can't lock its windows after a time without input. {why}",
+        why = no_way_text(e)
+    )
+}
+
+/// It was switched on, and now this system can't ask.
+fn way_lost(e: &NoWay) -> String {
+    tr!(
+        "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that.",
         why = no_way_text(e)
     )
 }
@@ -281,7 +480,54 @@ impl Workspace {
         minutes(self.lock.minutes, Self::lock_forced())
     }
 
-    /// From the first window on: keys go through here, and the time without input counts if it is switched on.
+    /// The one check for what comes from outside the windows. A new way in belongs in [`WayIn`] and calls this first; the
+    /// test `every_way_in_passes_the_lock` lists where the system calls us.
+    pub(super) fn way_in(&mut self, way: WayIn, cx: &mut Context<Self>) -> Pass {
+        if !self.is_locked() {
+            return Pass::Go;
+        }
+        if matches!(way, WayIn::DropKey | WayIn::Notification) {
+            self.lock_in_view(cx);
+        }
+        way.while_locked()
+    }
+
+    /// The user pressed something of MyXterm's outside its windows: the main one comes to the front with the card.
+    fn lock_in_view(&mut self, cx: &mut Context<Self>) {
+        if self.tray_hidden() {
+            self.tray_show(true, cx);
+            return;
+        }
+        self.in_main(cx, |_, window, cx| {
+            cx.activate(true);
+            window.activate_window();
+        });
+    }
+
+    /// For [`Pass::Later`].
+    pub(super) fn lock_later(
+        &mut self,
+        work: impl FnOnce(&mut Workspace, &mut Window, &mut Context<Workspace>) + 'static,
+    ) {
+        if self.lock.later.len() < LATER_MAX {
+            self.lock.later.push(Box::new(work));
+        } else {
+            eprintln!("myxterm: too much waits for the lock; a request was dropped"); // l10n: not-ui stderr log
+        }
+    }
+
+    fn lock_say_dropped(&mut self, cx: &mut Context<Self>) {
+        if self.lock.dropped && !self.is_locked() {
+            self.lock.dropped = false;
+            self.info = Some(
+                tr!("A file dialog was open when MyXterm locked. What was chosen there was not used.")
+                    .into(),
+            );
+            cx.notify();
+        }
+    }
+
+    /// Before the first tab. From here on keys go through here, and the time without input counts if it is switched on.
     pub(super) fn lock_start(&mut self, cx: &mut Context<Self>) {
         let last = self.lock.last_input.clone();
         cx.set_global(Hub {
@@ -290,8 +536,8 @@ impl Workspace {
         });
         let ws = cx.weak_entity();
         let keys = cx.intercept_keystrokes(move |ev, window, cx| {
-            last.set(cx.background_executor().now());
             if !locked() {
+                noted(&last, cx);
                 return;
             }
             // Nothing else sees it: no command runs, nothing is typed or sent.
@@ -300,24 +546,60 @@ impl Workspace {
                 ws.lock_key(ev.keystroke.key.as_str(), window, cx)
             });
         });
+        // Both: a system may tell only one of them in time.
         let ws = cx.weak_entity();
         let slept = cx.on_system_sleep(move |cx| {
-            let _ = ws.update(cx, |ws, cx| {
-                if ws.lock.sure() {
-                    ws.lock_with(Why::Sleep, cx);
-                }
-            });
+            let _ = ws.update(cx, |ws, cx| ws.lock_auto(Why::Sleep, cx));
         });
-        self._subs.extend([keys, slept]);
+        let ws = cx.weak_entity();
+        let woke = cx.on_system_wake(move |cx| {
+            let _ = ws.update(cx, |ws, cx| ws.lock_auto(Why::Sleep, cx));
+        });
+        self._subs.extend([keys, slept, woke]);
+        let on = match (self.lock.minutes, self.lock_minutes()) {
+            (0, 0) => On::Off,
+            (0, _) => On::Policy,
+            _ => On::Chosen,
+        };
+        if (self.lock.marker.as_ref()).is_some_and(|m| m.begins_locked(on)) {
+            self.lock_with(Why::Start, cx);
+        }
+        if on == On::Off {
+            return;
+        }
+        self.lock_follow(cx);
+        self.lock_look(
+            |ws, _| {
+                if let Some(Err(e)) = &ws.lock.way {
+                    ws.banner = Some(match ws.lock_only_policy() {
+                        true => cant_lock(e),
+                        false => way_lost(e),
+                    });
+                }
+            },
+            cx,
+        );
+    }
+
+    /// Nobody chose it here, and so nobody tried whether this system can ask.
+    fn lock_only_policy(&self) -> bool {
+        self.lock.minutes == 0
+    }
+
+    /// The time is over, or the computer slept: it locks, also if the system could not be asked any more. The card says so
+    /// then and leaves Quit. Only where a policy alone wants the lock, on a computer that never could ask, it can't.
+    fn lock_auto(&mut self, why: Why, cx: &mut Context<Self>) {
         if self.lock_minutes() == 0 {
             return;
         }
+        if !self.lock_only_policy() || !matches!(self.lock.way, Some(Err(_))) {
+            self.lock_with(why, cx);
+            return;
+        }
         self.lock_look(
-            |ws, cx| match &ws.lock.way {
-                // It was tried when it was turned on.
-                Some(Ok(_)) => ws.lock_follow(cx),
+            move |ws, cx| match &ws.lock.way {
                 Some(Err(e)) => ws.banner = Some(cant_lock(e)),
-                None => {}
+                _ => ws.lock_with(why, cx),
             },
             cx,
         );
@@ -334,7 +616,9 @@ impl Workspace {
         cx.spawn(async move |this, cx| {
             let way = way.await;
             let _ = this.update(cx, |ws, cx| {
-                ws.lock.way = way;
+                if way.is_some() {
+                    ws.lock.way = way;
+                }
                 then(ws, cx);
                 cx.notify();
             });
@@ -354,12 +638,14 @@ impl Workspace {
         self.lock.last_input.set(now);
         let m = self.lock_minutes();
         self.lock.core.set_minutes(m, now);
+        let limit = (m > 0).then(|| Duration::from_secs(u64::from(m) * 60));
+        self.lock.last_input.limit.set(limit);
         self.lock_arm(cx);
     }
 
     /// One timer up to the moment the time is over.
     fn lock_arm(&mut self, cx: &mut Context<Self>) {
-        self.lock.core.input(self.lock.last_input.get());
+        self.lock.core.input(self.lock.last_input.at.get());
         self.lock.timer = match self.lock.core.idle(cx.background_executor().now()) {
             Idle::Never => None,
             Idle::In(left) => Some(cx.spawn(async move |this, cx| {
@@ -389,22 +675,7 @@ impl Workspace {
             });
             return;
         }
-        self.lock_look(
-            |ws, cx| match &ws.lock.way {
-                Some(Ok(_)) => {
-                    // Somebody came back while the system was looked at.
-                    ws.lock.core.input(ws.lock.last_input.get());
-                    match ws.lock.core.idle(cx.background_executor().now()) {
-                        Idle::Over => ws.lock_with(Why::Idle, cx),
-                        _ => ws.lock_arm(cx),
-                    }
-                }
-                // Not again until it is chosen again or MyXterm starts anew.
-                Some(Err(e)) => ws.banner = Some(cant_lock(e)),
-                None => {}
-            },
-            cx,
-        );
+        self.lock_auto(Why::Idle, cx);
     }
 
     fn web_page_in_front(&self, cx: &App) -> bool {
@@ -441,7 +712,7 @@ impl Workspace {
         let asked = apart(cx, move || {
             let way = system.way();
             let answer = match &way {
-                Ok(w) if !w.sure() && !proven => Some(system.ask(reason, window)),
+                Ok(w) if !w.sure() && proven != Some(*w) => Some(system.ask(*w, reason, window)),
                 _ => None,
             };
             (way, answer)
@@ -462,7 +733,7 @@ impl Workspace {
                         match answer {
                             None => Ok(()),
                             Some(Answer::Yes) => {
-                                ws.lock.proven = true;
+                                ws.lock.proven = Some(way);
                                 Ok(())
                             }
                             Some(Answer::No | Answer::Cancelled) => Err(tr!("The first time, the system has to say that it can unlock MyXterm for you.").into()),
@@ -483,12 +754,17 @@ impl Workspace {
             return;
         }
         LOCKED.set(true);
+        LOCKS.set(LOCKS.get() + 1);
+        self.lock.held = self.lock.marker.as_ref().and_then(Marker::lock);
         self.lock.timer = None;
+        self.lock.doubtful = false;
         self.lock.stop = Stop::Unlock;
         self.lock.quit_armed = false;
         self.menu = None;
         // A row of Settings that waits for a key would take the next one, from behind the card.
         self.keys_stop(cx);
+        self.drop_listen_stop(cx);
+        self.lock_look_admin(cx);
         self.forget_notifications(cx);
         self.sync_windows(cx);
         cx.notify();
@@ -507,8 +783,35 @@ impl Workspace {
                     window.refresh();
                 });
             }
+            crate::rdp_view::monitor_titles(cx);
             let _ = ws.update(cx, |ws, _| ws.lock.before = before);
         });
+        self.lock_pictures(cx);
+    }
+
+    /// After this update, when the windows know what they show.
+    fn lock_pictures(&self, cx: &mut Context<Self>) {
+        let system = self.lock.system.clone();
+        cx.spawn(async move |_, cx| system.pictures(locked(), cx))
+            .detach();
+    }
+
+    /// Whether the card has to say that an administrator's window isn't covered.
+    fn lock_look_admin(&mut self, cx: &mut Context<Self>) {
+        self.lock.admin_open = false;
+        if !cfg!(any(windows, test)) {
+            return;
+        }
+        let system = self.lock.system.clone();
+        let found = apart(cx, move || system.admin_window());
+        cx.spawn(async move |this, cx| {
+            let found = found.await.unwrap_or(false);
+            let _ = this.update(cx, |ws, cx| {
+                ws.lock.admin_open = found;
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// The person wants in: the system asks.
@@ -518,12 +821,30 @@ impl Workspace {
         };
         self.lock.quit_armed = false;
         let (system, window, reason) = (self.lock.system.clone(), native(window), reason());
-        let answer = apart(cx, move || system.ask(reason, window));
+        let answer = apart(cx, move || {
+            let way = system.way();
+            let answer = match &way {
+                Ok(w) => system.ask(*w, reason, window),
+                Err(e) => Answer::NoWay(format!("{e:?}")),
+            };
+            (way, answer)
+        });
         cx.spawn(async move |this, cx| {
-            let answer = answer.await.unwrap_or(Answer::Failed(String::new()));
+            let (way, answer) = match answer.await {
+                Some((way, answer)) => (Some(way), answer),
+                None => (None, Answer::Failed(String::new())),
+            };
             let _ = this.update(cx, |ws, cx| {
                 let now = cx.background_executor().now();
+                let used = way.as_ref().and_then(|w| w.as_ref().ok().copied());
+                // An account with a PIN only has no password that could be right, once Windows Hello is gone.
+                ws.lock.doubtful = matches!(answer, Answer::No | Answer::Cancelled)
+                    && used.is_some_and(|w| !w.sure() && ws.lock.proven != Some(w));
+                if way.is_some() {
+                    ws.lock.way = way;
+                }
                 if ws.lock.core.answered(asked, answer, now) {
+                    ws.lock.proven = used;
                     ws.lock_opened(cx);
                 }
                 cx.notify();
@@ -535,16 +856,24 @@ impl Workspace {
 
     fn lock_opened(&mut self, cx: &mut Context<Self>) {
         LOCKED.set(false);
-        self.lock.proven = true;
+        if let Some(m) = &self.lock.marker {
+            m.open(self.lock.held.take());
+        }
         self.lock_follow(cx);
         self.sync_windows(cx);
+        self.lock_say_dropped(cx);
         let before = std::mem::take(&mut self.lock.before);
         cx.defer(move |cx| {
             for (h, focus) in before {
                 let _ = h.update(cx, |_, window, cx| window.focus(&focus, cx));
             }
+            crate::rdp_view::monitor_titles(cx);
             cx.refresh_windows();
         });
+        self.lock_pictures(cx);
+        for work in std::mem::take(&mut self.lock.later) {
+            self.in_main(cx, work);
+        }
     }
 
     /// The only keys there are while it is locked.
@@ -565,16 +894,23 @@ impl Workspace {
         }
     }
 
-    /// Only without another way out: otherwise a passer-by could end the connections with a click.
+    /// Only without another way out: otherwise a passer-by could end the connections with a click. Locked since the start
+    /// there are none.
     fn lock_can_quit(&self) -> bool {
-        matches!(self.lock.core.said(), Some(Said::NoWay(_)))
+        self.lock.doubtful
+            || self.lock_since_start()
+            || matches!(self.lock.core.said(), Some(Said::NoWay(_)))
+    }
+
+    fn lock_since_start(&self) -> bool {
+        self.lock.core.why() == Some(Why::Start)
     }
 
     fn lock_quit(&mut self, cx: &mut Context<Self>) {
         if !self.lock_can_quit() {
             return;
         }
-        if std::mem::replace(&mut self.lock.quit_armed, true) {
+        if std::mem::replace(&mut self.lock.quit_armed, true) || self.lock_since_start() {
             App::defer(cx, quit_app);
         }
         cx.notify();
@@ -600,13 +936,22 @@ impl Workspace {
     fn lock_choice(&mut self, m: u16, cx: &mut Context<Self>) {
         self.lock.minutes = m;
         self.save_settings();
+        self.lock_mark_open();
         self.lock_follow(cx);
         cx.notify();
+    }
+
+    /// The setting changed, by somebody who is in: the next start knows it.
+    fn lock_mark_open(&self) {
+        if let Some(m) = self.lock.marker.as_ref().filter(|_| !self.is_locked()) {
+            m.open(None);
+        }
     }
 
     pub(super) fn lock_reset(&mut self, m: u16, cx: &mut Context<Self>) {
         self.lock.minutes = m;
         self.lock.trouble = None;
+        self.lock_mark_open();
         self.lock_follow(cx);
     }
 
@@ -671,11 +1016,19 @@ impl Workspace {
         }
         let asking = self.lock.core.asking();
         let said: Option<(String, bool)> = match self.lock.core.said() {
-            Some(Said::Refused) => Some((tr!("Not unlocked. Try again.").into(), false)),
-            Some(Said::NoWay(_)) => Some((
-                tr!("The system can't ask who you are any more, so MyXterm can't be unlocked. Try again, or quit: that ends every connection.").into(),
-                true,
+            _ if self.lock.doubtful && !asking => Some((
+                tr!("Not unlocked. Try again. If this computer can't unlock MyXterm any more, quit: that ends every connection.").into(),
+                false,
             )),
+            Some(Said::Refused) => Some((tr!("Not unlocked. Try again.").into(), false)),
+            Some(Said::NoWay(_)) => {
+                let text = tr!("The system can't ask who you are any more, so MyXterm can't be unlocked. Try again, or quit: that ends every connection.");
+                let why = match &self.lock.way {
+                    Some(Err(e)) => no_way_text(e),
+                    _ => String::new(),
+                };
+                Some((format!("{text} {why}").trim_end().to_owned(), true))
+            }
             Some(Said::Failed(e)) if e.is_empty() => {
                 Some((tr!("The system couldn't ask. Try again.").into(), true))
             }
@@ -750,8 +1103,21 @@ impl Workspace {
             .child(
                 div()
                     .text_color(c(color::TEXT_SECONDARY))
-                    .child(tr!("Connections go on in the background.")),
+                    .child(match self.lock_since_start() {
+                        true => tr!("It was locked when it ended, or another window of MyXterm is locked."),
+                        false => tr!("Connections go on in the background."),
+                    }),
             )
+            .when(self.lock.admin_open, |d| {
+                d.child(
+                    div()
+                        .debug_selector(|| "app-lock-admin".into())
+                        .max_w(px(420.0))
+                        .text_center()
+                        .text_color(c(color::WARN))
+                        .child(tr!("A window with administrator rights is still open. It isn't locked: close it, or lock the computer.")),
+                )
+            })
             .child(
                 Self::button_kind("app-lock-open", "", tr!("Unlock"), ButtonKind::Primary)
                     .debug_selector(|| "app-lock-open".into())

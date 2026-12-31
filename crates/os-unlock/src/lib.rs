@@ -53,6 +53,8 @@ pub enum NoWay {
     NoPolkit,
     /// polkit doesn't know our action: MyXterm wasn't installed by a package.
     NoAction,
+    /// It would say yes without asking anybody: for root, or by a rule of the administrator. Then a click unlocks.
+    NoQuestion,
     NotHere,
     Failed(String),
 }
@@ -62,13 +64,10 @@ pub fn way() -> Result<Way, NoWay> {
     sys::way()
 }
 
-/// Asks, and waits for the answer. `reason` is a sentence of ours in the system's window (not on Linux, where the text is
+/// Asks in the way [`way`] found just now, and waits for the answer. `reason` is a sentence of ours in the system's window (not on Linux, where the text is
 /// the one of the installed action); `window` the native handle of ours it belongs to (Windows).
-pub fn ask(reason: &str, window: Option<isize>) -> Answer {
-    match sys::way() {
-        Ok(way) => sys::ask(way, reason, window),
-        Err(e) => Answer::NoWay(format!("{e:?}")),
-    }
+pub fn ask(way: Way, reason: &str, window: Option<isize>) -> Answer {
+    sys::ask(way, reason, window)
 }
 
 /// How long ago anything was typed or moved in the whole session, where the system tells (not on Linux). For what MyXterm

@@ -163,12 +163,15 @@ impl SessionEditor {
     }
 
     fn code_from_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let chosen = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: false,
-            prompt: None,
-        });
+        let chosen = crate::system_dialog::open_paths(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: None,
+            },
+            cx,
+        );
         cx.spawn_in(window, async move |this, cx| {
             let path = match chosen.await {
                 Ok(Ok(paths)) => paths.and_then(|mut p| p.pop()).map(Ok),
