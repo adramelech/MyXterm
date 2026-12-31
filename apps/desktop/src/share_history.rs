@@ -63,7 +63,7 @@ fn told(v: &Visit) -> String {
     }
     let one = |(a, b): &(Unix, Unix)| format!("{} \u{2013} {}", at(*a, "%H:%M"), at(*b, "%H:%M"));
     let when = v.control.iter().map(one).collect::<Vec<_>>().join(", ");
-    tr!("had control: {when}", when = when).into()
+    tr!("had control: {when}", when = when)
 }
 
 impl Share {

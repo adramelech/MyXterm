@@ -141,7 +141,10 @@ impl Here for System {
         if let Some(o) = others.first() {
             let file =
                 (o.file.as_ref()).map_or_else(|| "myxterm.exe".into(), |f| f.display().to_string());
-            return Err(tr!("Another MyXterm is open: {file}. Close it first: a guest would see and reach it, too.", file = file).into());
+            return Err(tr!(
+                "Another MyXterm is open: {file}. Close it first: a guest would see and reach it, too.",
+                file = file
+            ));
         }
         Ok(Box::new(way))
     }
