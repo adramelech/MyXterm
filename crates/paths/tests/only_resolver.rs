@@ -113,6 +113,12 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "same environment block for the elevated shell (ADR-0015); never MyXterm data",
     ),
     (
+        "engines/unix-tools/src/shell.rs",
+        "var_os(\"HOME\")",
+        "the Unix shell on Windows (TOOL-105), a program of its own: its `~` and its start files are the user's, as in \
+         every shell; its history file comes from MyXterm",
+    ),
+    (
         "crates/update/src/policy.rs",
         "Library/Application Support",
         "the machine-wide, root-owned update policy an administrator sets (UPD-001); read-only, and it must not \
@@ -165,9 +171,11 @@ fn profile_directories_are_resolved_only_by_myxterm_paths() {
     }
     assert!(files.len() > 50, "scanned only {} files", files.len());
     let own = root.join("crates/paths");
+    // The Unix shell's copies of other projects' code: `HOME` and `~` of a shell, no data of MyXterm (TOOL-105).
+    let copies = root.join("engines/unix-tools/vendor");
     let mut bad = Vec::new();
     for f in &files {
-        if f.starts_with(&own) {
+        if f.starts_with(&own) || f.starts_with(&copies) {
             continue;
         }
         let rel = f

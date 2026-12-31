@@ -1,7 +1,8 @@
 # Builds MyXterm's Microsoft Store package (.msix, UNSIGNED: the Store signs it), ADR-0012.
 # Input: the folder of the release zip (myxterm.exe, myxterm-rdp-engine.exe, myxterm-vnc-engine.exe, LICENSE, NOTICE, THIRD_PARTY_LICENSES.md,
 # with myxterm-admin-shell.exe put beside them, which the zip itself never carries (ADR-0015),
-# and, when packaging/windows/x-server/in-release and in-store both say yes, myxterm-xserver.exe with X-SERVER-NOTICES.txt).
+# and, when packaging/windows/x-server/in-release and in-store both say yes, myxterm-xserver.exe with X-SERVER-NOTICES.txt; the same for
+# myxterm-unix.exe, myxterm-awk.exe and myxterm-less.exe with UNIX-TOOLS-NOTICES.txt and packaging/windows/unix-tools).
 # Steps: stage the files, write the logo images (scripts/release/msix_assets.py), fill in packaging/msix/AppxManifest.xml.in,
 # index the images with makepri (resources.pri) and pack with makeappx, which also validates the manifest against the
 # schema. Windows SDK tools only (preinstalled on GitHub's windows-latest); nothing is downloaded.
@@ -80,6 +81,14 @@ foreach ($f in @('in-release', 'in-store')) {
 }
 Write-Output "with the X server: $withX"
 if ($withX) { foreach ($f in $xserver) { $files[$f] = $f } }
+# The Unix shell, awk and less (docs/release/UNIX_TOOLS.md), the same way.
+$unix = @('myxterm-unix.exe', 'myxterm-awk.exe', 'myxterm-less.exe', 'UNIX-TOOLS-NOTICES.txt')
+$withUnix = $true
+foreach ($f in @('in-release', 'in-store')) {
+  if ((Get-Content -Raw (Join-Path $repo "packaging\windows\unix-tools\$f")).Trim() -ne 'yes') { $withUnix = $false }
+}
+Write-Output "with the Unix shell: $withUnix"
+if ($withUnix) { foreach ($f in $unix) { $files[$f] = $f } }
 if ($WithoutAdminShell) { $files.Remove('myxterm-admin-shell.exe') }
 foreach ($src in $files.Keys) {
   $from = Join-Path $AppDir $src
@@ -133,6 +142,9 @@ if ($entries | Where-Object { $_ -match 'MyXterm\.portable' }) { Fail 'the packa
 foreach ($f in $xserver) {
   if ($withX -and $entries -notcontains $f) { Fail "$f is not in the package" }
   if (-not $withX -and $entries -contains $f) { Fail "the package carries $f, and it should not" }
+}
+foreach ($f in $unix) {
+  if (($entries -contains $f) -ne $withUnix) { Fail "$f is not in the package as packaging/windows/unix-tools says" }
 }
 $size = (Get-Item $Out).Length
 Write-Output "built $Out ($([math]::Round($size / 1MB, 1)) MB, unsigned, for Store upload)"

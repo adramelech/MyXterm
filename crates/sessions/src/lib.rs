@@ -1319,7 +1319,8 @@ pub struct Entry {
     /// Local shell sessions: start directory.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub working_dir: Option<String>,
-    /// Local shell sessions: absolute path of the shell (TERM-111); `None` = the platform default.
+    /// Local shell sessions: absolute path of the shell (TERM-111), or `unix`, MyXterm's own on Windows (TOOL-105); `None` =
+    /// the platform default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shell: Option<String>,
     /// Local shell sessions on Windows: a WSL distribution, opened as `wsl.exe -d <name>`; wins over `shell`.
@@ -1540,6 +1541,8 @@ impl Entry {
             Kind::Local => {
                 let shell = match (&self.wsl_distro, &self.shell) {
                     (Some(d), _) => Some(format!("WSL {d}")),
+                    // `myxterm_unix_shell::SAVED_AS`
+                    (None, Some(s)) if s == "unix" => Some("Unix shell".into()),
                     (None, Some(s)) => Some(
                         s.rsplit(['/', '\\'])
                             .next()

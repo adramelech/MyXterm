@@ -4512,6 +4512,11 @@ tgt_one = "{n} Stunde"
 tgt_other = "{n} Stunden"
 draft = "machine"
 
+[msg.225c501f1838631c]
+src = "MyXterm's built-in Unix shell is only available on Windows"
+tgt = "die eingebaute Unix-Shell von MyXterm gibt es nur unter Windows"
+draft = "machine"
+
 [msg.2269449dde278cd8]
 ctx = "list"
 src = "{list}, {item}"
@@ -4830,6 +4835,11 @@ draft = "machine"
 [msg.24497bf3e9d5ab67]
 src = "Check that this is the host you mean before you sign in."
 tgt = "Prüfen Sie, ob das der Host ist, den Sie meinen, bevor Sie sich anmelden."
+draft = "machine"
+
+[msg.24529e44f153f5d3]
+src = "the Unix shell beside MyXterm can't be read ({error})"
+tgt = "die Unix-Shell neben MyXterm lässt sich nicht lesen ({error})"
 draft = "machine"
 
 [msg.24587d6234e08897]
@@ -9093,6 +9103,11 @@ draft = "machine"
 [msg.4522503140b8e893]
 src = "No file could be read yet. Let the cloud app finish, then try again."
 tgt = "Noch konnte keine Datei gelesen werden. Warten Sie, bis die Cloud-App fertig ist, und versuchen Sie es dann noch einmal."
+draft = "machine"
+
+[msg.452eeb2ce22ca0ea]
+src = "the Unix shell beside MyXterm belongs to another version; install MyXterm again to get the right one"
+tgt = "die Unix-Shell neben MyXterm gehört zu einer anderen Version; installieren Sie MyXterm neu, um die richtige zu bekommen"
 draft = "machine"
 
 [msg.45378a881bf3c37c]
@@ -14310,6 +14325,11 @@ src = "This folder belongs to another team than the invitation."
 tgt = "Dieser Ordner gehört zu einem anderen Team als die Einladung."
 draft = "machine"
 
+[msg.6cabb8194228168d]
+src = "Unix shell"
+tgt = "Unix-Shell"
+draft = "machine"
+
 [msg.6cb1045895964fa4]
 src = "The owners of this team are to change. Ask an owner you know before you agree, and compare the codes: whoever wrote the list chose the names in it."
 tgt = "Die Besitzer dieses Teams sollen sich ändern. Fragen Sie vor dem Zustimmen einen Besitzer, den Sie kennen, und vergleichen Sie die Codes: Wer die Liste geschrieben hat, hat die Namen darin gewählt."
@@ -14490,6 +14510,12 @@ draft = "machine"
 [msg.6de3d61aac3e8c97]
 src = "{host}:{port} has a certificate this computer doesn't trust"
 tgt = "{host}:{port} hat ein Zertifikat, dem dieser Computer nicht vertraut"
+draft = "machine"
+
+[msg.6e0fe331888f2eab]
+ctx = "shell list"
+src = "Unix shell (built in)"
+tgt = "Unix-Shell (eingebaut)"
 draft = "machine"
 
 [msg.6e13b322a85c6774]
@@ -26256,6 +26282,11 @@ src = "Save reference"
 tgt = "Referenz speichern"
 draft = "machine"
 
+[msg.c548beaa78a18e41]
+src = "Beta. bash's language with ls, grep, sed, awk, find and more than 80 other commands, part of MyXterm. It works with your Windows files; nothing is installed."
+tgt = "Beta. Die Sprache von bash mit ls, grep, sed, awk, find und über 80 weiteren Befehlen, ein Teil von MyXterm. Sie arbeitet mit Ihren Windows-Dateien; installiert wird nichts."
+draft = "machine"
+
 [msg.c54a8133e9a16fc7]
 src = "This credential is read by a password manager's program, and the App Store edition can't start programs. Choose the system keychain and type the password once."
 tgt = "Diese Anmeldedaten liest das Programm eines Passwortmanagers, und die App-Store-Ausgabe kann keine Programme starten. Wählen Sie den Schlüsselbund des Systems und geben Sie das Passwort einmal ein."
@@ -30020,6 +30051,11 @@ draft = "machine"
 ctx = "one-time code"
 src = "Remove"
 tgt = "Entfernen"
+draft = "machine"
+
+[msg.e0778e67048e6c8b]
+src = "the Unix shell isn't beside MyXterm; install MyXterm again to get it"
+tgt = "die Unix-Shell liegt nicht neben MyXterm; installieren Sie MyXterm neu, um sie zu bekommen"
 draft = "machine"
 
 [msg.e091071d106da298]

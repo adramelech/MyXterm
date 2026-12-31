@@ -2480,20 +2480,15 @@ impl Workspace {
             self.activate(i, window, cx);
             return;
         }
+        if crate::shells::unix_shell_unread(entry) {
+            let entry = entry.clone();
+            self.read_unix_shell_then(window, cx, move |ws, window, cx| {
+                ws.open_local_session(&entry, window, cx);
+            });
+            return;
+        }
         if entry.kind == Kind::Local {
-            // The session's shell or WSL distribution (TERM-111), re-checked now; a vanished shell falls back to
-            // the default with a notice.
-            let (cmd, shell, notice) = crate::shells::session_command(entry);
-            if notice.is_some() {
-                self.banner = notice;
-            }
-            self.open_terminal(
-                cmd,
-                Identity::Local { shell },
-                Some(entry.id.clone()),
-                window,
-                cx,
-            );
+            self.open_local_session(entry, window, cx);
             return;
         }
         // The credential's keychain record (login name, scope, source) is read off the UI thread first: the keychain
@@ -2636,6 +2631,40 @@ impl Workspace {
         if view.read(cx).link().is_down() {
             self.press_reconnect(&view, name, cx);
         }
+    }
+
+    /// Opens a saved local session in a new tab.
+    fn open_local_session(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
+        // The session's shell or WSL distribution (TERM-111), re-checked now; a vanished shell falls back to the default
+        // with a notice.
+        let (cmd, shell, notice) = crate::shells::session_command(entry);
+        if notice.is_some() {
+            self.banner = notice;
+        }
+        self.open_terminal(
+            cmd,
+            Identity::Local { shell },
+            Some(entry.id.clone()),
+            window,
+            cx,
+        );
+    }
+
+    /// Checks the built-in Unix shell off the UI thread (TOOL-105), then opens with `open` in the window it was asked in, or in
+    /// the main window if that one closed meanwhile.
+    pub(crate) fn read_unix_shell_then(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        open: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) {
+        let win = self.strips[self.strip_in(window)].win;
+        let read = cx.background_spawn(async { crate::shells::read_unix_shell() });
+        cx.spawn(async move |this, cx| {
+            read.await;
+            let _ = this.update(cx, |ws, cx| ws.in_strip(win, cx, open));
+        })
+        .detach();
     }
 
     /// Reads the keychain records a session's sign-in plan needs (on the vault thread), then opens it with `open`. A

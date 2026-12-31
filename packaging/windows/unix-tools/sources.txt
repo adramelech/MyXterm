@@ -1,0 +1,7 @@
+# sha256  name  address. The two programs beside the Unix shell (build.sh), and the compiler for the first.
+# goawk: Go's module archive of v1.34.0, the same files as the tag in git; its sum is also in sum.golang.org.
+# less: the author's archive; its signature (key AE27252BD6846E7D6EAE1DD6F153A7C833235259, from his site) was checked when
+# it was taken in, 2026-12-31. A new version: check the signature first, then change it here.
+174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  go     https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+01f49c35c59ed11ee1cb88044df9a45f40d761a5ec544b64d50f3b6a1ed17211  goawk  https://proxy.golang.org/github.com/benhoyt/goawk/@v/v1.34.0.zip
+d1008fb78dcae1323ddab664bcb352a61f022b1b131bd8018548e021d975ec7a  less   https://www.greenwoodsoftware.com/less/less-710.tar.gz
