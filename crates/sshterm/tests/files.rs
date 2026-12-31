@@ -48,9 +48,14 @@ fn wait_for(what: &str, mut f: impl FnMut() -> bool) {
 }
 
 fn server(sftp: Option<PathBuf>) -> TestServer {
+    server_that(sftp, false)
+}
+
+fn server_that(sftp: Option<PathBuf>, refuse_streams: bool) -> TestServer {
     TestServer::start(
         3,
         ServerOpts {
+            refuse_streams,
             methods: vec![MethodKind::Password],
             password: Some(PW.into()),
             sftp_server: sftp,
@@ -1088,4 +1093,73 @@ fn a_normal_end_offers_nothing() {
     wait_for("the end", || tab.session.exit_reason().is_some());
     std::thread::sleep(Duration::from_millis(200));
     assert_eq!(*offers.lock().unwrap(), Vec::<String>::new());
+}
+
+/// DB-001: a stream to another address goes through the tab's own connection, says why when it doesn't, and ends with the
+/// tab.
+#[test]
+fn a_stream_goes_through_the_tabs_connection_and_no_other() {
+    use myxterm_sshterm::through::NotThrough;
+    use std::io::ErrorKind;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let server = server_that(None, false);
+    let tab = open_tab(&server);
+    wait_for("the sign-in", || tab.link.is_up());
+    let t = tab.link.through().expect("up");
+    let [only] = t.way() else {
+        panic!("{:?}", t.way());
+    };
+    assert_eq!(
+        (only.user.as_str(), only.host.as_str(), only.port),
+        ("alice", "127.0.0.1", server.port())
+    );
+    assert_eq!(only.key, server.host_key.fingerprint());
+
+    let there = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = there.local_addr().unwrap().port();
+    let echo = std::thread::spawn(move || {
+        use std::io::{Read, Write};
+        let (mut s, _) = there.accept().unwrap();
+        let mut b = [0u8; 4];
+        s.read_exact(&mut b).unwrap();
+        s.write_all(&b).unwrap();
+        // The other side lets go.
+        assert_eq!(s.read(&mut b).unwrap(), 0);
+    });
+    t.runtime().block_on(async {
+        let mut s = t.open("127.0.0.1", port).await.expect("a stream");
+        s.write_all(b"ping").await.unwrap();
+        s.flush().await.unwrap();
+        let mut b = [0u8; 4];
+        s.read_exact(&mut b).await.unwrap();
+        assert_eq!(&b, b"ping");
+    });
+    echo.join().unwrap();
+    // Nobody listens there any more.
+    let no = t.runtime().block_on(t.open("127.0.0.1", port));
+    assert_eq!(
+        no.err().map(|e| e.kind()),
+        Some(ErrorKind::ConnectionRefused)
+    );
+    shell_echoes(&tab, "still-here");
+    assert_eq!(server.count("auth:password:alice:ok"), 1);
+
+    let link = tab.link.clone();
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    drop(tab);
+    wait_for("the end", || !t.is_open());
+    let no = rt.block_on(t.open("127.0.0.1", port));
+    assert_eq!(no.err().map(|e| e.kind()), Some(ErrorKind::NotConnected));
+    assert_eq!(link.through().err(), Some(NotThrough::NotUp));
+
+    let strict = server_that(None, true);
+    let tab = open_tab(&strict);
+    wait_for("the sign-in", || tab.link.is_up());
+    let t = tab.link.through().expect("up");
+    let no = t.runtime().block_on(t.open("127.0.0.1", port));
+    assert_eq!(
+        no.err().map(|e| e.kind()),
+        Some(ErrorKind::PermissionDenied)
+    );
+    shell_echoes(&tab, "still-here");
 }

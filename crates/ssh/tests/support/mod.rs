@@ -63,6 +63,8 @@ pub struct ServerOpts {
     pub sftp_bytes_per_second: Option<u64>,
     /// Run exec requests with the local `/bin/sh -c` (stdin and exit status forwarded) instead of the canned reply.
     pub exec_shell: bool,
+    /// Answers every wish for a stream to another address with "administratively prohibited" (`AllowTcpForwarding no`).
+    pub refuse_streams: bool,
     /// HOME for `exec_shell` commands (default: inherited). Tests that write under `~` set a temporary folder.
     pub exec_home: Option<PathBuf>,
     /// Offer only these ciphers (default: russh's list).
@@ -529,6 +531,12 @@ impl server::Handler for Handler {
         _session: &mut Session,
     ) -> Result<(), Self::Error> {
         self.log(format!("direct-tcpip:{host}:{port}"));
+        if self.opts.refuse_streams {
+            reply
+                .reject(russh::ChannelOpenFailure::AdministrativelyProhibited)
+                .await;
+            return Ok(());
+        }
         let target = format!("{host}:{port}");
         match tokio::net::TcpStream::connect(target).await {
             Ok(mut tcp) => {

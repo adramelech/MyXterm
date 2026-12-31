@@ -4199,6 +4199,7 @@ dependencies = [
  "myxterm-auto-reconnect",
  "myxterm-backup",
  "myxterm-containers",
+ "myxterm-db",
  "myxterm-displays",
  "myxterm-drag-out",
  "myxterm-elevation",

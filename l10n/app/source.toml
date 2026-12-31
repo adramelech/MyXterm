@@ -253,6 +253,11 @@ kind = "safety"
 src = "No signing keys in this build: it trusts no update data."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.0255f42e094c39e8]
+kind = "plain"
+src = "some bytes aren't valid text and were replaced"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.02625825eeed7cb5]
 kind = "plain"
 ctx = "transfers header"
@@ -872,7 +877,7 @@ files = ["apps/desktop/src/terminal_view.rs"]
 [msg.06a9b9376ac4e29b]
 kind = "plain"
 src = "The port is a number from 1 to 65535."
-files = ["apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/db_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.06b77a9242d15427]
 kind = "plain"
@@ -1119,6 +1124,11 @@ ctx = "program card"
 src = "Program"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.08a2c0f0eded4da0]
+kind = "plain"
+src = "Database"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.08ba5041b0358256]
 kind = "plain"
 ctx = "Explorer's menu"
@@ -1134,6 +1144,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "safety"
 src = "Saved passwords, keys, known host keys and what AI agents may do stay as they are."
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.08ca831ba5d5eed0]
+kind = "plain"
+src = "PostgreSQL through {host}"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.08cb3c8558974276]
 kind = "plain"
@@ -1259,6 +1274,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = '''couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like "C:\Program Files\Editor\editor.exe" or "/Applications/My Editor.app/Contents/MacOS/editor"'''
 files = ["apps/desktop/src/platform.rs"]
+
+[msg.09e08a71763d9f90]
+kind = "plain"
+src = "Stopped, by you or by the limit of {n} seconds."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.09e102d953c6f99a]
 kind = "plain"
@@ -1398,6 +1418,11 @@ kind = "safety"
 src = "Show this file in the file manager?"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.0acb97d58a21db83]
+kind = "plain"
+src = "Read the tables again"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.0ae42db7dbcd4c52]
 kind = "plain"
 src_one = "{n} file done of {total}"
@@ -1445,6 +1470,12 @@ files = ["apps/desktop/src/tmux_tabs.rs"]
 kind = "plain"
 src = "This session no longer exists."
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.0b4f4980c3ffd092]
+kind = "button"
+ctx = "database"
+src = "Disconnect"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.0b7cde0c965d9a5e]
 kind = "plain"
@@ -1784,6 +1815,11 @@ kind = "plain"
 src = "a name that isn't handed out"
 files = ["apps/desktop/src/nettools_serve.rs"]
 
+[msg.0ec9d876cb1388b0]
+kind = "plain"
+src = "Encrypted by SSH up to its host, not from there to the database."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.0ed1baecab6b9952]
 kind = "plain"
 ctx = "certificate"
@@ -2026,6 +2062,11 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Login password"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.113008c1bed9c2b8]
+kind = "plain"
+src = "The password isn't saved. Files such as .pgpass aren't read."
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.1133657c8dd55cce]
 kind = "plain"
@@ -2297,6 +2338,11 @@ kind = "safety"
 src = "Restarting stops what is running"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.1331b066d30ce0fd]
+kind = "plain"
+src = "PostgreSQL {version}"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.133ae247d89927e4]
 kind = "plain"
 src = "Namespace…"
@@ -2419,6 +2465,11 @@ kind = "plain"
 src = "Show in the file manager"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.1452df4f5ba4c47d]
+kind = "plain"
+src = "Asking the server to stop…"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.14616d086abc42e0]
 kind = "safety"
 src = "This is a whole disk. MyXterm asks before each tab shares it."
@@ -2476,6 +2527,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "Can't move: {why}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.14be44264cc14452]
+kind = "plain"
+src = "Database host"
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.14c16dac7ea5309a]
 kind = "plain"
@@ -2579,6 +2635,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Not connected. ↩ connects."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.15646a81319bc836]
+kind = "plain"
+ctx = "database tab"
+src = "Disconnected."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.156bb8c1ff0300df]
 kind = "plain"
@@ -3138,6 +3200,11 @@ kind = "plain"
 src = "the saved session for this tunnel no longer exists"
 files = ["apps/desktop/src/ssh_tab.rs"]
 
+[msg.19dfc77096516efe]
+kind = "safety"
+src = "This computer doesn't trust the certificate that {address} presented. No password was sent."
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.19e91ba50dbce150]
 kind = "plain"
 src = "Choose MobaXterm's exported .reg file"
@@ -3255,6 +3322,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Trusted: {fingerprint}"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.1aff28fab6a6375f]
+kind = "button"
+src = "Connect again…"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.1b000a49df5b91a9]
 kind = "plain"
@@ -3633,6 +3705,11 @@ kind = "plain"
 src = "Search tabs, hosts and commands, or type user@host"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.1d8a8f9ea2cec6df]
+kind = "safety"
+src = "The database server at {address} presented another certificate than the one you trusted. Nothing was sent."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.1d8cfcad837e4da3]
 kind = "plain"
 src = "{full} — click to open in file manager"
@@ -3845,6 +3922,11 @@ ctx = "reconnect bar"
 src = "Not automatic: only the built-in SSH engine reconnects by itself."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.1f38b4369f109178]
+kind = "safety"
+src = "This is a production database"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.1f4dbba1738ec91d]
 kind = "plain"
 src = "only the first {n} columns"
@@ -3913,6 +3995,12 @@ kind = "plain"
 ctx = "sign-in card title"
 src = "Key passphrase"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.1fc0484d5b18fad4]
+kind = "plain"
+src_one = "{n} row saved to {path}."
+src_other = "{n} rows saved to {path}."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.1fc0d2fe1a9ccf92]
 kind = "plain"
@@ -4043,6 +4131,11 @@ note = "{language} is the language's own name, in the nominative (Deutsch, Ру�
 src = "Switch to {language}"
 files = ["apps/desktop/src/toasts.rs"]
 
+[msg.20c719af67eec83e]
+kind = "safety"
+src = "The new certificate is trusted now. Connect again."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.20c8c0c224a8cad8]
 kind = "plain"
 src = "couldn't start the download"
@@ -4132,6 +4225,11 @@ kind = "safety"
 ctx = "settings"
 src = "The tab menu > Forwards > “Open a SOCKS proxy” on a PROD session. Ask twice: the first press only says what a second press does, which opens a proxy on 127.0.0.1 that every program on this computer can use to reach the network behind that host. Off: the row is greyed on PROD. Other sessions open it with one press."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.2167e914444020fb]
+kind = "plain"
+src = "Type a statement."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.216977b3f93276a0]
 kind = "safety"
@@ -4332,6 +4430,11 @@ kind = "plain"
 src = "Sharp picture on scaled displays"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
 
+[msg.232e7c2fc31fd3b1]
+kind = "plain"
+src = "The encrypted connection couldn't be set up: {e}"
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.23328d9ce5d5cf40]
 kind = "plain"
 ctx = "port state"
@@ -4518,6 +4621,11 @@ kind = "plain"
 src = "this tab has no files to open"
 files = ["apps/desktop/src/ssh_files.rs"]
 
+[msg.24268d9260eda668]
+kind = "plain"
+src = "{host} couldn't reach {address}."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.2426981ee0068d04]
 kind = "plain"
 src_one = "Delete {n} item in all"
@@ -4595,6 +4703,11 @@ kind = "plain"
 src = "Parity"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.24abc7d319a6264b]
+kind = "safety"
+src = "The host's key was replaced just now: connect the terminal again first."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.24ac194a0b8b0abe]
 kind = "plain"
 src = "tmux: end this window…"
@@ -4637,6 +4750,11 @@ kind = "plain"
 ctx = "agent card"
 src = "Real path then"
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
+[msg.24fd62803bacd004]
+kind = "plain"
+src = "The first {n} are shown: search for a name."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.2501b11548704a85]
 kind = "plain"
@@ -4867,6 +4985,11 @@ files = ["apps/desktop/src/session_editor/monitors.rs"]
 kind = "button"
 src = "Bring back the last sync…"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.27540dcf202355d0]
+kind = "plain"
+src = "Running…"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.27599ce0f5925b40]
 kind = "plain"
@@ -5541,6 +5664,11 @@ kind = "plain"
 src = "This tab is inside the container “{name}” on {host}, not on the host itself. Commands run as the container's own user, often root."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.2c45421c12382b9f]
+kind = "plain"
+src = "{user} (signed in as {login})"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.2c4674952b6b2e06]
 kind = "plain"
 src = "{name} will no longer count as production: its pods are deleted without typing a name, and new tabs aren't PROD. Tabs that are open stay PROD."
@@ -5720,6 +5848,11 @@ kind = "safety"
 src = "Sessions will be closed, not suspended. They reopen as cold tabs; nothing reconnects by itself."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.2d921e45df4625ff]
+kind = "button"
+src = "Show plan"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.2d950f1ab4941916]
 kind = "plain"
 src = "It stopped unexpectedly ({status})."
@@ -5741,6 +5874,11 @@ kind = "plain"
 ctx = "session field"
 src = "Favorite"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.2da19b279a2d5782]
+kind = "plain"
+src = "Type the database account."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.2da52fe3c7cf0f4a]
 kind = "plain"
@@ -6111,6 +6249,11 @@ files = ["apps/desktop/src/text_input.rs"]
 kind = "plain"
 src = "Still open: its files were being copied or edited"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.30fb73c536894587]
+kind = "plain"
+src = "in a way MyXterm doesn't know"
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.311f1e7ddc0661d6]
 kind = "plain"
@@ -6555,6 +6698,11 @@ kind = "plain"
 src = "Marked what is missing or older on the other side: {here} here, {there} on the server."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.351a52a6242542f1]
+kind = "plain"
+src = "The database didn't answer in time."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.35239bf3cfb8cf5c]
 kind = "plain"
 ctx = "session field"
@@ -6744,6 +6892,11 @@ kind = "plain"
 src = "To close without this question: Settings > Terminal > Confirm closing live sessions (PROD always asks)."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.36850302b6e3ca12]
+kind = "plain"
+src = "in clear text"
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.36887ce9c0a29448]
 kind = "plain"
 ctx = "toast action"
@@ -6807,6 +6960,12 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 src = "Use the selected session's host: {host}"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.3759435e61f3ed83]
+kind = "plain"
+ctx = "database form"
+src = "Database"
+files = ["apps/desktop/src/db_page.rs", "apps/desktop/src/db_view.rs"]
 
 [msg.375a158c47ad26b1]
 kind = "plain"
@@ -7423,6 +7582,11 @@ ctx = "commander"
 src = "This computer"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.3c415170f7f61a33]
+kind = "plain"
+src = "columns {first} to {last} of {all}"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.3c5a9a206c7b4c6a]
 kind = "plain"
 src = "Save tunnel"
@@ -7506,6 +7670,12 @@ kind = "plain"
 src = "kubectl failed."
 files = ["apps/desktop/src/kube_view.rs"]
 
+[msg.3cfbc9eef3d41241]
+kind = "plain"
+ctx = "database tree"
+src = "Nothing here"
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.3d0670d9fba3778a]
 kind = "safety"
 src = "Without encryption."
@@ -7520,6 +7690,11 @@ files = ["apps/desktop/src/updates.rs"]
 kind = "plain"
 src = "Labels on command bar buttons"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.3d33519bb26cd1c5]
+kind = "plain"
+src = "Connecting to {address} through {host}…"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.3d3af1c5f064fa03]
 kind = "plain"
@@ -8167,6 +8342,11 @@ kind = "safety"
 src = "{what} pane(s) excluded · include…"
 files = ["apps/desktop/src/admin.rs"]
 
+[msg.41be2dacc22b2c69]
+kind = "button"
+src = "Copy rows"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.41ca9a73b753ab25]
 kind = "safety"
 src_one = "Delete {what}, more than {n} items: too many to delete here"
@@ -8258,6 +8438,12 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "how it is called in this list; the address if left empty"
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.425cbe161961ef99]
+kind = "plain"
+ctx = "database form"
+src = "Port"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.4267112d3f32b0b3]
 kind = "safety"
@@ -8427,6 +8613,12 @@ ctx = "changed certificate card"
 src = "Trusted:   {fingerprint}"
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.43cdf7f643242d1a]
+kind = "plain"
+src_one = "{n} row copied."
+src_other = "{n} rows copied."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.43d22b983d220a19]
 kind = "plain"
 src = "Font size"
@@ -8574,6 +8766,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.455b6b927716dc15]
+kind = "plain"
+src = "The field holds at most {n} lines."
+files = ["apps/desktop/src/db_query.rs"]
 
 [msg.4564fe0094fb8a0d]
 kind = "plain"
@@ -8818,6 +9015,11 @@ kind = "plain"
 ctx = "credential kind"
 src = "login password"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.47143d8f9afe99a9]
+kind = "plain"
+src = "The database server wants a password."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.4719253be5c7ddf4]
 kind = "plain"
@@ -9339,6 +9541,12 @@ kind = "button"
 src = "Remove it for everybody"
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.4a1c06711a15e4c0]
+kind = "button"
+ctx = "database"
+src = "Stop"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.4a23068d5cff9466]
 kind = "safety"
 src = "If you trust it, the login and your files will be sent to this server. Compare the SHA-256 with the one its administrator sees. It is remembered for exactly this host and port."
@@ -9390,6 +9598,11 @@ kind = "plain"
 src = "Download and install when I quit"
 files = ["apps/desktop/src/updates.rs"]
 
+[msg.4ad3209f91d3d75d]
+kind = "plain"
+src = "The server was asked to stop. Waiting for its answer…"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.4ad7a9320b416430]
 kind = "plain"
 ctx = "web"
@@ -9422,6 +9635,11 @@ kind = "plain"
 src = "Connect to {address}?"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.4b251dd92a95bed3]
+kind = "safety"
+src = "The database server speaks as if this connection were encrypted, but it isn't: something on the way may have taken the encryption off. Nothing was sent. Turn encryption on."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.4b2dcf1c55f8b690]
 kind = "plain"
 src = "it connects through a proxy command"
@@ -9447,6 +9665,11 @@ files = ["apps/desktop/src/preview_view.rs"]
 kind = "plain"
 src = "Start folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.4b58974ef6122ac6]
+kind = "safety"
+src = "The database server wants the password {way}. MyXterm signs in with SCRAM-SHA-256 only. Nothing was sent."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.4b74b11e8c7069b7]
 kind = "plain"
@@ -9630,6 +9853,11 @@ ctx = "sync"
 src = "Connect"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.4c7d80dae71e1bcd]
+kind = "safety"
+src = "The certificate of the database server isn't trusted."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.4c844342c6a7c4bb]
 kind = "plain"
 src = "Asks the server for SFTP again on the same connection"
@@ -9712,6 +9940,11 @@ kind = "plain"
 src = "This tab is not connected: press Connect first, then split it."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.4ce3af35c4dc3160]
+kind = "safety"
+src = "Press again: trust it for this PROD database"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.4d0ebf3910788214]
 kind = "button"
 src = "Too many"
@@ -9785,6 +10018,12 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "network error ({step})"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.4d9b9b463dad7126]
+kind = "plain"
+src_one = "{n} more notice of the server isn't shown"
+src_other = "{n} more notices of the server aren't shown"
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.4d9f423dd268b8a2]
 kind = "plain"
@@ -9908,6 +10147,12 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 src = "Not checked, because something else connects for them (a jump host, a tunnel, a proxy) or they have no host: {n}."
 files = ["apps/desktop/src/reach_view.rs"]
+
+[msg.4e5100a93371fb81]
+kind = "plain"
+ctx = "database form"
+src = "Account"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.4e5488477bc10b6f]
 kind = "plain"
@@ -10821,6 +11066,11 @@ kind = "plain"
 src = "Your key files, your agent's keys and the hosts you trust. Shortcuts on this page: G generate, A ask the agent, F filter hosts."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.560603c3be6935bb]
+kind = "plain"
+src = "The connection to the database ended."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.5618694dc7b16ed0]
 kind = "plain"
 src = "Remove from tab"
@@ -10968,12 +11218,17 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 kind = "button"
 ctx = "card button"
 src = "Connect"
-files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/db_page.rs", "apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.570e33dc8be939b5]
 kind = "safety"
 src = "The server's certificate names no host."
 files = ["apps/desktop/src/auth_card/authority.rs"]
+
+[msg.5717ce50094cde8e]
+kind = "plain"
+src = "The terminal isn't signed in yet."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.57209b74d1f50b00]
 kind = "plain"
@@ -11124,6 +11379,12 @@ kind = "plain"
 src = "Edit in local editor: saving there offers to upload it back"
 files = ["apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
+[msg.582da4b5f35fb5ee]
+kind = "plain"
+ctx = "unfinished feature"
+src = "PREVIEW"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.582dfca874ef3010]
 kind = "plain"
 src = " from {manager}"
@@ -11155,6 +11416,12 @@ kind = "plain"
 src_one = "{n} to review"
 src_other = "{n} to review"
 files = ["apps/desktop/src/sync_page.rs", "apps/desktop/src/teams_page.rs"]
+
+[msg.5857b1a7b4cb236f]
+kind = "plain"
+ctx = "database tree"
+src = "partitioned table"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.585925dbc59b9ad2]
 kind = "plain"
@@ -11450,6 +11717,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Choose a host with an open SSH tab first."
 files = ["apps/desktop/src/nettools_capture.rs"]
+
+[msg.5ab2141c48be90b2]
+kind = "plain"
+src = "there may be more"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.5ab775b68139d0c6]
 kind = "plain"
@@ -11774,6 +12046,12 @@ kind = "plain"
 src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm started with defaults and won't save preferences in this run: session logging is off unless a session turns it on."
 files = ["apps/desktop/src/app_settings.rs"]
 
+[msg.5dbcd1de75857d0f]
+kind = "plain"
+ctx = "tab title"
+src = "Database"
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.5dc7ed8acbb4ae3d]
 kind = "plain"
 src = "Keep DTR and RTS off (for boards that restart when a port is opened)"
@@ -11967,6 +12245,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = '"{via}" stopped answering'
 files = ["apps/desktop/src/telnet_via.rs"]
+
+[msg.5fb3bcb13a562849]
+kind = "plain"
+src = "No value (NULL)"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.5fb7ccf53e4a11a3]
 kind = "plain"
@@ -12336,6 +12619,11 @@ ctx = "settings section"
 src = "AI agents"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.626fe4ef35ea54d6]
+kind = "plain"
+src = "The statement begins with EXPLAIN already: run it."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.6278f5745eb9cb25]
 kind = "safety"
 src_one = "{n} PROD not included"
@@ -12460,6 +12748,11 @@ kind = "plain"
 src = "The status bar and the Monitor panel read a host's load with one read-only shell command of their own. Off: never on PROD hosts."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.63647db5b6542301]
+kind = "safety"
+src = "The server asked for no password: it hasn't proved who it is."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.6366039b9e7e80c0]
 kind = "plain"
 src = "is inside a folder"
@@ -12557,7 +12850,7 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 ctx = "sign-in card"
 src = "Password"
-files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/db_view.rs", "apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.63f4aedce3f98a52]
 kind = "plain"
@@ -12579,6 +12872,11 @@ kind = "plain"
 src = "The box holds {max} lines."
 files = ["apps/desktop/src/compose.rs"]
 
+[msg.642bf1ecadf20dde]
+kind = "safety"
+src = "READ-ONLY GUARD · ADMIN ACCOUNT"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.6443ed87d12b9376]
 kind = "plain"
 src = "Files panel"
@@ -12589,6 +12887,11 @@ kind = "plain"
 src_one = "Saved template “{name}”. Left out: {n} unsaved host."
 src_other = "Saved template “{name}”. Left out: {n} unsaved hosts."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.64730914edf56205]
+kind = "safety"
+src = "The database server couldn't prove that it knows this password: it may not be the one you think. The connection was closed."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.647520cf49791bdc]
 kind = "plain"
@@ -12836,6 +13139,11 @@ files = ["apps/desktop/src/data_page.rs"]
 kind = "plain"
 src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.66ac82b2e9d7db1e]
+kind = "plain"
+src = "Next 1000 rows"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.66adf62a7f00903c]
 kind = "plain"
@@ -13203,6 +13511,11 @@ kind = "plain"
 src = "All monitors"
 files = ["apps/desktop/src/session_editor/monitors.rs"]
 
+[msg.698c84a14963d450]
+kind = "safety"
+src = "Trust it for this database"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.698f64740fccdb73]
 kind = "safety"
 src = "Its name is easily taken for “{other}”, which was here before."
@@ -13249,6 +13562,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Keyboard: input method — passwords need a Latin layout. Nothing was saved: switch to a Latin layout and type it again."
 files = ["apps/desktop/src/secure_input.rs"]
+
+[msg.6a2e45fbc147bd2b]
+kind = "plain"
+src = "A database can be opened from an SSH tab."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.6a3ed2f4a1bfbc1b]
 kind = "plain"
@@ -13986,6 +14304,11 @@ ctx = "sync row"
 src = "Environment label"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.708c678c3d4856bd]
+kind = "safety"
+src = "Something on the way put data in front of the encryption. The connection was closed; nothing was sent."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.7095b18c7afeff4a]
 kind = "plain"
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
@@ -14281,7 +14604,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "button"
 ctx = "session tree"
 src = "Cancel"
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_sheet.rs", "apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/teams_ask.rs", "apps/desktop/src/teams_page.rs", "apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/db_page.rs", "apps/desktop/src/list_sheet.rs", "apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/teams_ask.rs", "apps/desktop/src/teams_page.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.72f89cf81482e2e0]
 kind = "plain"
@@ -14454,6 +14777,11 @@ kind = "plain"
 src = "Table"
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.744711ce46f8738a]
+kind = "safety"
+src = "Another database server or account answered than at the sign-in. The connection was closed; the statement wasn't sent."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.7448977f20e649f1]
 kind = "plain"
 src = "This image can't be shown: the file is damaged."
@@ -14489,6 +14817,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Choose a folder on the drive, not the whole drive."
 files = ["apps/desktop/src/sync_page.rs", "apps/desktop/src/teams_words.rs"]
+
+[msg.74905b119defd35f]
+kind = "plain"
+src = "The answer wasn't one of a PostgreSQL server that MyXterm understands. The connection was closed."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.749e444a7600ad91]
 kind = "plain"
@@ -14854,6 +15187,11 @@ kind = "plain"
 src = "{n}. {title} — {what}{env}  (focused)"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.76ef526814bf94db]
+kind = "plain"
+src = "Database port"
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.7707ad2791ca4ce5]
 kind = "plain"
 ctx = "tab menu"
@@ -14869,6 +15207,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = 'Forwarded by the tab "{tab}"'
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.772f7aab1239ef03]
+kind = "safety"
+src = "The database didn't confirm that it only reads. The connection was closed; the statement wasn't sent."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.773721f4fd5d1b2d]
 kind = "safety"
@@ -15355,6 +15698,12 @@ ctx = "session menu"
 src = "Rename"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.7b0ababbc9293600]
+kind = "plain"
+ctx = "database tree"
+src = "Reading…"
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.7b13108d133b4f26]
 kind = "button"
 ctx = "snippet sheet"
@@ -15474,6 +15823,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Saved sessions and local shells only: no folders, no unsaved hosts. Tab names are kept."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.7c313c6a8f686b79]
+kind = "safety"
+src = "READ ONLY"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.7c332c7da79d1eda]
 kind = "plain"
@@ -15677,6 +16031,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "The invitation is on the clipboard. It holds no secret, but send it on a way you trust: a chat you already use, not a file in the folder."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.7d62bb39098dfce9]
+kind = "plain"
+ctx = "database column"
+src = "key"
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.7d6459f35f281129]
 kind = "plain"
@@ -16117,6 +16477,12 @@ kind = "plain"
 src = "SecureCRT (XML or folder)…"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.815027eff208ce43]
+kind = "plain"
+ctx = "database form"
+src = "Password"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.81551082b598ee1f]
 kind = "plain"
 src = "the previous host couldn't reach it"
@@ -16325,6 +16691,11 @@ kind = "plain"
 ctx = "commander bar"
 src = "Mark"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.82fe24669b2c3e28]
+kind = "plain"
+src = "The SSH server of {host} doesn't let connections through to other addresses (AllowTcpForwarding or PermitOpen in its settings)."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.8309f534c8b2343e]
 kind = "plain"
@@ -16929,6 +17300,12 @@ ctx = "workspace sheet"
 src = "Save"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.87e2254035b08a4e]
+kind = "plain"
+src_one = "{kind}, about {n} row"
+src_other = "{kind}, about {n} rows"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.87e37a9f7b98df53]
 kind = "plain"
 src = "It can reboot a Linux console."
@@ -17033,6 +17410,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "What happens when a program rings the bell, at most once a second."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.88e91c26b681a660]
+kind = "plain"
+src = "there may be more: the open result was closed, run the statement again"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.88fbae0b597ce776]
 kind = "plain"
@@ -18103,6 +18485,11 @@ kind = "plain"
 src = "Close the tab when you end the session"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.925a608f9e15e57f]
+kind = "plain"
+src = "Database account"
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.9266bd4a0a525114]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -18801,6 +19188,11 @@ kind = "plain"
 src = "applies to new sessions"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.98349a401741b9b8]
+kind = "plain"
+src = "The SSH connection to {host} that this tab used has ended. Open the database again from a connected terminal."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.9844c0ed2ea2115b]
 kind = "safety"
 src = "The saved password wasn't updated: without NLA MyXterm can't tell whether the new one was right."
@@ -18930,6 +19322,11 @@ ctx = "setting search words"
 src = "colour, color, colors, palette, ansi, 16 colours, vga, classic, mc, midnight commander, contrast, custom"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.9922f67027901a84]
+kind = "plain"
+src = "The database says: {message}"
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.99282f8bb9ed2d65]
 kind = "safety"
 src = "always on for PROD unless the host is 127.0.0.1, ::1 or localhost on the SSH server"
@@ -18990,6 +19387,11 @@ files = ["apps/desktop/src/own_x.rs"]
 kind = "safety"
 src = "Not connected: TLS required"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.998e3172672d0a53]
+kind = "plain"
+src = "This is PostgreSQL {version}. MyXterm needs version 10 or newer."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.99974c0c37b18214]
 kind = "plain"
@@ -19077,6 +19479,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "your file manager"
 files = ["apps/desktop/src/platform.rs"]
+
+[msg.9a10dce3f7235677]
+kind = "safety"
+src = "This account may do more than read tables, and reading alone can use it: write files, start programs or stop other sessions on the server ({powers}). For real protection use an account that may only read."
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.9a132d23593e29ec]
 kind = "plain"
@@ -19290,6 +19697,11 @@ files = ["apps/desktop/src/own_rules.rs"]
 kind = "plain"
 src = "8 hours"
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.9b7128f96bdee94b]
+kind = "plain"
+src = "The statement is longer than 1 MB or has a NUL character in it."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.9b7383bacffe82c4]
 kind = "plain"
@@ -20227,6 +20639,12 @@ ctx = "failure card"
 src = "Edit session…"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.a3198a2f539e392d]
+kind = "button"
+ctx = "database"
+src = "Run"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.a31cb2ca61543a11]
 kind = "plain"
 src = "it isn't a files session"
@@ -20326,6 +20744,17 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "No folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a41ac857e0fefbc8]
+kind = "plain"
+ctx = "database form"
+src = "Host"
+files = ["apps/desktop/src/db_page.rs"]
+
+[msg.a41f1f695fc763a0]
+kind = "plain"
+src = "The server couldn't be asked to stop. The statement ends at its time limit."
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.a4219133af202074]
 kind = "plain"
@@ -20562,6 +20991,11 @@ src_one = "{n} item"
 src_other = "{n} items"
 files = ["apps/desktop/src/file_list.rs"]
 
+[msg.a5ce5e3e07d3d492]
+kind = "safety"
+src = "{user} · {database} @ {address} via {host}"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.a5e92f97ade34059]
 kind = "plain"
 src = "connection refused"
@@ -20737,6 +21171,11 @@ ctx = "question about a team's session"
 src = "Connect"
 files = ["apps/desktop/src/teams_ask.rs"]
 
+[msg.a6ff9e20a91ab499]
+kind = "plain"
+src = "Empty text"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.a7010c4f82e110d3]
 kind = "plain"
 src = "Count: enter a number from 1 to 100."
@@ -20877,6 +21316,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "The drop-down terminal is off: Settings, Terminal turns it on"
 files = ["apps/desktop/src/drop_terminal.rs"]
+
+[msg.a7ea756965cdcc6f]
+kind = "plain"
+src = "the first {n} of {all} bytes"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.a7f4238dbed6f08a]
 kind = "plain"
@@ -21295,6 +21739,11 @@ kind = "plain"
 src = "Connect to this address"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.abdac2e82f3e066b]
+kind = "plain"
+src = "A statement changed how the server writes values: dates and numbers of that result may look different."
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.abdad47c925af356]
 kind = "plain"
 src_one = "ZMODEM: sent {n} file"
@@ -21432,6 +21881,11 @@ ctx = "connection details"
 src = "Copy"
 files = ["apps/desktop/src/conn_details_view.rs"]
 
+[msg.acdf1d58ae21a760]
+kind = "plain"
+src = "Exactly as stored"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.ace127e615935392]
 kind = "safety"
 src = "You haven't opened this session here, or it leads elsewhere here. Look at its place in Settings > Teams before you sign it."
@@ -21512,6 +21966,11 @@ kind = "plain"
 ctx = "menu title"
 src = "Session"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.ad78ee25ec0c81d1]
+kind = "plain"
+src = "Find a table"
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.ad835a2df2abca3b]
 kind = "plain"
@@ -21971,6 +22430,12 @@ ctx = "drag out"
 src = "The connection to {host} was lost; nothing more was saved."
 files = ["apps/desktop/src/drag_out.rs"]
 
+[msg.b09541b84405d271]
+kind = "plain"
+ctx = "database server"
+src = "REPLICA"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.b0a5bc49ae5bd94c]
 kind = "button"
 ctx = "sign-in card"
@@ -21981,6 +22446,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = " · imported, not confirmed by a server"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.b0ae4c9ffe8a8ccc]
+kind = "safety"
+src = "Encrypt from the SSH host to the database (TLS) and check its certificate"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.b0af985dc0faeb30]
 kind = "plain"
@@ -22056,6 +22526,11 @@ kind = "plain"
 ctx = "network scan"
 src = "this computer"
 files = ["apps/desktop/src/nettools_scan.rs"]
+
+[msg.b10469e1707d9250]
+kind = "plain"
+src = "At character {n} of the statement."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.b110d7aeee27f066]
 kind = "button"
@@ -22281,6 +22756,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "{path} ({place})"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.b339e5d65a6accfa]
+kind = "safety"
+src = "SSH protects the way to {host}. From there to the database nothing is encrypted."
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.b3468adb670650eb]
 kind = "plain"
@@ -22796,6 +23276,11 @@ kind = "plain"
 src = "Sessions with the same type, host, port and user are taken as one session."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.b6c848c24099707c]
+kind = "plain"
+src = "Result"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.b6cc5dc2409d7d02]
 kind = "plain"
 src = "Resume"
@@ -22816,6 +23301,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Restart now…"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.b72746ee953c1d4e]
+kind = "safety"
+ctx = "card title"
+src = "Unknown certificate"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.b74d478d39225bed]
 kind = "plain"
@@ -22858,6 +23349,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Join a team…"
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.b79b4d3ab5ec1b63]
+kind = "plain"
+src = "as an MD5 value, which is as good as the password"
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.b7a19b21a62de3e6]
 kind = "plain"
@@ -23321,6 +23817,11 @@ ctx = "setting search words"
 src = "putty, paste, copy, right click, middle click, mouse, clipboard, button, windows terminal"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.bb7f955208be3ba2]
+kind = "plain"
+src = "Done: {word}. It has no result, and it is undone already: each statement here runs alone and nothing of it stays."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.bb80413bcac8ecc1]
 kind = "plain"
 ctx = "password field"
@@ -23377,7 +23878,7 @@ files = ["apps/desktop/src/kube_view.rs"]
 [msg.bbc3afed5d915704]
 kind = "safety"
 src = "Couldn't save the trusted certificate: {e}"
-files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/db_view.rs", "apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.bbc48c1e8a72d9fa]
 kind = "safety"
@@ -23896,7 +24397,7 @@ files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/snippet_sheet.rs"]
 [msg.bfec5413c9882194]
 kind = "plain"
 src = "Save as CSV…"
-files = ["apps/desktop/src/nettools_scan.rs"]
+files = ["apps/desktop/src/db_page.rs", "apps/desktop/src/nettools_scan.rs"]
 
 [msg.bff9d3ebcdc292bb]
 kind = "plain"
@@ -24486,6 +24987,11 @@ kind = "plain"
 src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.c3e330c192d49e2f]
+kind = "safety"
+src = "ENVIRONMENT NOT SET"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.c3e5e0c942ba7943]
 kind = "plain"
 src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
@@ -24546,6 +25052,11 @@ files = ["apps/desktop/src/drop_terminal.rs"]
 kind = "plain"
 src = "The password could not be sent ({why})."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.c4993c921b9d9ce3]
+kind = "plain"
+src = "This result is closed: run the statement again."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.c49d7192de2eaf82]
 kind = "plain"
@@ -24624,6 +25135,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Clear"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.c4f671a76d1b2b51]
+kind = "safety"
+src = "This tab only reads."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.c503002a6d4a0b76]
 kind = "plain"
@@ -24839,6 +25355,12 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the try took too long. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.c6904284fca125fc]
+kind = "plain"
+src_one = "{n} long value is cut: only its beginning was loaded."
+src_other = "{n} long values are cut: only their beginning was loaded."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.c69163c4e1c0f692]
 kind = "plain"
 src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
@@ -24880,6 +25402,11 @@ kind = "safety"
 src = "Nobody has compared this team's code yet. Ask an owner to read theirs to you, and type it here; or paste the invitation. AI agents get none of its sessions until then."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.c6f03c61ee8150a8]
+kind = "plain"
+src = "The answer is larger than MyXterm takes. The connection was closed."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.c6fee4293a37e8bf]
 kind = "plain"
 src = "The process in this pane has exited."
@@ -24915,6 +25442,11 @@ files = ["apps/desktop/src/session_forwards.rs"]
 kind = "plain"
 src = "If the log file exists"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.c73fac63115440c6]
+kind = "safety"
+src = "Nobody can say whether the statement ended: the server may still be running it."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.c7402ba999b00c39]
 kind = "plain"
@@ -25152,6 +25684,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "AES-CBC ciphers"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.c8cc5cc5369c8dac]
+kind = "plain"
+src = "The database connection stopped unexpectedly."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.c8ceaa8e3ebb3555]
 kind = "plain"
@@ -25532,7 +26069,7 @@ files = ["apps/desktop/src/agents_page.rs"]
 [msg.cbc80393cfc5aff2]
 kind = "plain"
 src = "Couldn't open the save dialog: {e}"
-files = ["apps/desktop/src/terminal_view.rs"]
+files = ["apps/desktop/src/db_view.rs", "apps/desktop/src/terminal_view.rs"]
 
 [msg.cbcfb82a4cbb61d4]
 kind = "plain"
@@ -25554,6 +26091,12 @@ files = ["apps/desktop/src/reconnect.rs"]
 kind = "plain"
 src = "The saved sign-in of “{name}” isn't used for the jump host {host}: that session reaches this address another way, so it may be another machine."
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.cbfb06962c4b2941]
+kind = "plain"
+ctx = "database tree"
+src = "view"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.cbfb49a82c216753]
 kind = "plain"
@@ -25585,6 +26128,12 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "No links on screen"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.cc36a13b03e15300]
+kind = "plain"
+ctx = "database tree"
+src = "materialized view"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.cc388ddf01133688]
 kind = "plain"
@@ -25809,6 +26358,11 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "A port is a number from 1 to 65535."
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.ce1bf7383d8bec81]
+kind = "plain"
+src = "{column}: no value (NULL)"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.ce278be410e23aa0]
 kind = "plain"
@@ -26540,6 +27094,11 @@ kind = "plain"
 src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with {key}. Copying works there.'
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.d367706e17694232]
+kind = "plain"
+src = "only the first ones: a result ends at 100 000 rows or 64 MB"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.d36890f9e5e5068f]
 kind = "plain"
 src = "tab between the buttons, then ↩ · esc cancels"
@@ -26580,7 +27139,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 ctx = "data folder"
 src = "no data folder"
-files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs", "apps/desktop/src/web_tab.rs"]
+files = ["apps/desktop/src/db_view.rs", "apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs", "apps/desktop/src/web_tab.rs"]
 
 [msg.d3c2677296598103]
 kind = "safety"
@@ -26872,7 +27431,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 [msg.d570c94929e82bee]
 kind = "plain"
 src = "Couldn't save {path}: {e}"
-files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs"]
+files = ["apps/desktop/src/db_view.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs"]
 
 [msg.d58612676ffbf4a7]
 kind = "plain"
@@ -26980,6 +27539,11 @@ kind = "safety"
 src = "FTP unencrypted"
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.d65874dcc4e08b0e]
+kind = "plain"
+src = "Many database servers have a certificate they made themselves. Compare the SHA-256 value with the one your administrator gives you. It will be trusted only for this address through this SSH host."
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.d6589155340f22ae]
 kind = "plain"
 src = "Forget TLS record…"
@@ -27070,6 +27634,11 @@ files = ["apps/desktop/src/root_conn.rs"]
 kind = "safety"
 src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.d7268ef961839318]
+kind = "plain"
+src = "Encrypted; the sign-in is tied to the server's certificate."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.d726f0e65227f125]
 kind = "button"
@@ -27283,6 +27852,11 @@ src_one = "Copied {n} line"
 src_other = "Copied {n} lines"
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.d93c5daf5c187b9c]
+kind = "plain"
+src = "Each statement runs in a transaction of its own, which only reads and is always undone: BEGIN, COMMIT and the like aren't needed."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.d940c29d3573f020]
 kind = "button"
 ctx = "team folder"
@@ -27461,6 +28035,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Not enough room: a tab holds at most 9 panes"
 files = ["apps/desktop/src/pane_move.rs"]
+
+[msg.daa08938b1fdd8fe]
+kind = "plain"
+src = "Reads a PostgreSQL database that this SSH host can reach. The connection goes through the terminal's own SSH connection; no port is opened on this computer. This is a preview: it only reads."
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.daac89fce7411c9c]
 kind = "safety"
@@ -27925,6 +28504,11 @@ kind = "plain"
 src = "the file is larger than 16 MB"
 files = ["apps/desktop/src/own_icons.rs"]
 
+[msg.de44c61f7fc1abe1]
+kind = "plain"
+src = "{run}: run   ·   {back}: earlier statements of this tab"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.de5d821cfa7f7ddd]
 kind = "plain"
 src = "as this computer sees it"
@@ -28152,6 +28736,11 @@ kind = "plain"
 src = "the limit for received files is reached"
 files = ["apps/desktop/src/nettools_serve.rs"]
 
+[msg.e014715931333bbf]
+kind = "plain"
+src = "Encrypted."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.e01724d45c99fcd4]
 kind = "plain"
 src = "Was PROD when saved: treated as PROD here."
@@ -28315,6 +28904,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
 files = ["apps/desktop/src/kube_view.rs"]
+
+[msg.e188a06ad49e9f4e]
+kind = "plain"
+src = "Text that a spreadsheet would run as a formula gets an apostrophe in front."
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.e195dd6e8570d94f]
 kind = "plain"
@@ -29052,6 +29646,11 @@ kind = "plain"
 src = "Tailscale devices…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.e6ab032604ab42fd]
+kind = "plain"
+src = "Type the database's host as the SSH host knows it."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.e6ccc07385a3383f]
 kind = "button"
 ctx = "workspace row"
@@ -29470,6 +30069,11 @@ kind = "plain"
 src = "Grant ends at {time}"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.e93949bc766e3f3b]
+kind = "plain"
+src = "COPY isn't run here: it is about files on the server. Use Save as CSV for the rows you see."
+files = ["apps/desktop/src/db_view.rs"]
+
 [msg.e9416139916f7d4d]
 kind = "plain"
 ctx = "session list"
@@ -29584,6 +30188,12 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Generating…"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.ea8b3e2f0867492c]
+kind = "plain"
+ctx = "database tree"
+src = "foreign table"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.ea90f3df45b68378]
 kind = "plain"
@@ -29997,6 +30607,11 @@ kind = "plain"
 ctx = "s3 port field"
 src = "usual"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.ed1e7a2a9fe35a01]
+kind = "safety"
+src = "The database server doesn't offer encryption (TLS). Nothing was sent."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.ed243a769f19a586]
 kind = "safety"
@@ -30458,6 +31073,11 @@ kind = "plain"
 src = 'Blocked a "{scheme}:" address as a page of its own. Web tabs open http and https only.'
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.f10c1089edf7d896]
+kind = "plain"
+src = "SQL statement"
+files = ["apps/desktop/src/db_query.rs"]
+
 [msg.f1194708dd2b8f30]
 kind = "safety"
 src = "Compare the fingerprint with the server's own: Proxmox shows it under Node > System > Certificates, and “pvenode cert info” prints it. Trust it only when they are the same."
@@ -30537,6 +31157,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Fewer than two of the monitors chosen for this session are connected: the desktop stays in this tab."
 files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
+[msg.f1bc8bd89a2911b4]
+kind = "plain"
+ctx = "database tree"
+src = "table"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.f1c55e8c083b4e70]
 kind = "plain"
@@ -31491,6 +32117,11 @@ kind = "plain"
 src = "Connect in a new tab"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.f9030b9886cef4d5]
+kind = "plain"
+src = "Database of this host…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.f9050f5b49c79970]
 kind = "plain"
 ctx = "shell list"
@@ -31529,6 +32160,13 @@ kind = "plain"
 src = "Trust and save, the default: Enter"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.f922cdafdc0ba1b9]
+kind = "plain"
+ctx = "database"
+src_one = "{n} row"
+src_other = "{n} rows"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.f931563be8ed0a82]
 kind = "plain"
 src = "Protection"
@@ -31553,6 +32191,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "“{name}” on {host} was started."
 files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.f9602dc8acd5fbef]
+kind = "safety"
+src = "Another database server answers at this address than before. Nothing was run. Connect again if that is right."
+files = ["apps/desktop/src/db_view.rs"]
 
 [msg.f973d72af3bc81ba]
 kind = "plain"
@@ -31644,6 +32287,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "It said: {text}"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.fa1ad2f4a5a61e9a]
+kind = "button"
+src = "Back"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.fa24a3b25a6b5a88]
 kind = "plain"
@@ -32048,6 +32696,11 @@ ctx = "tab menu"
 src = "‹ Back"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.fd573640d7c398e0]
+kind = "plain"
+src = "Tables of this database"
+files = ["apps/desktop/src/db_page.rs"]
+
 [msg.fd575fd0117006f9]
 kind = "plain"
 src_one = "and {n} more that can't be read"
@@ -32237,6 +32890,12 @@ files = ["apps/desktop/src/teams_run.rs"]
 kind = "plain"
 src = "PROD profiles are never granted"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.feb937c472912d77]
+kind = "plain"
+ctx = "database tab"
+src = "NOT CONNECTED"
+files = ["apps/desktop/src/db_page.rs"]
 
 [msg.fec466b3632642b5]
 kind = "safety"

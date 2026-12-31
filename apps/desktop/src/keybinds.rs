@@ -184,6 +184,7 @@ pub(crate) fn table_of(store: bool, mac: bool) -> Vec<Def> {
         def!("paste-history", "a-paste-history", [], [], PasteHistory),
         def!("compose-text", "a-compose", [], [], ComposeText),
         def!("containers", "a-containers", [], [], HostContainers),
+        def!("database", "a-db", [], [], HostDatabase),
         def!("kube", "a-kube", [], [], KubePods),
         def!("tailnet", "a-tailnet", [], [], TailnetDevices),
         def!("virt", "a-virt", [], [], VirtualMachines),

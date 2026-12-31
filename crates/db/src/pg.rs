@@ -499,6 +499,10 @@ impl Client {
             .filter_map(|r| r.into_vec().into_iter().next().flatten())
             .map(|c| c.text.into_string())
             .collect();
+        // A superuser is a member of every role: that one word says it all.
+        if self.powers.iter().any(|p| p == "superuser") {
+            self.powers = vec!["superuser".into()];
+        }
         let number = "SELECT system_identifier::text FROM pg_control_system()";
         self.identity.system = match self.ask(number, &[], limits, 1).await {
             Ok(r) => (r.into_iter().next())

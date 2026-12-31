@@ -1147,6 +1147,13 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
         ),
         // Palette only: the Tools menu is full.
         p!(
+            "a-db",
+            TOOLS,
+            "dev-database",
+            tr!("Database of this host\u{2026}"),
+            HostDatabase
+        ),
+        p!(
             "a-kube",
             TOOLS,
             "dev-container",

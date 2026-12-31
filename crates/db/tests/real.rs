@@ -125,7 +125,7 @@ fn who_and_where() {
         );
         assert!(!c.identity.replica && c.identity.address.is_some());
         let admin = open(at, "postgres").await;
-        assert_eq!(admin.powers[..1], ["superuser"]);
+        assert_eq!(admin.powers, ["superuser"]);
         assert!(admin.identity.system.is_some());
         let reader = open(at, "reader").await;
         assert_eq!(
@@ -224,7 +224,14 @@ fn values_are_the_servers_own_text() {
                 "12345678901234567890.1234567890123456789",
             ),
             ("'NaN'::numeric", "NaN"),
-            ("0.1::float8 + 0.2::float8", "0.30000000000000004"),
+            (
+                "0.1::float8 + 0.2::float8",
+                // 17 digits, or the shortest that is exact from version 12 on.
+                match version {
+                    10 => "0.300000000000000044",
+                    _ => "0.30000000000000004",
+                },
+            ),
             ("'-Infinity'::float4", "-Infinity"),
             (
                 "'2026-12-31 23:59:59.123456+00'::timestamptz AT TIME ZONE 'UTC'",

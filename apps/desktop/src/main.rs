@@ -279,6 +279,7 @@ actions!(
         ComposeText,
         SerialLines,
         HostContainers,
+        HostDatabase,
         KubePods,
         TailnetDevices,
         VirtualMachines,

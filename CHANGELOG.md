@@ -26,6 +26,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Your own icons for sessions and folders (SESS-127)**, by @bolausson: "Change icon…" and Edit session > Bookmark > Icon have **Add your own…** for a PNG, JPG, ICO, BMP or SVG file. MyXterm keeps a small copy (at most 64 x 64) in the `icons` folder beside your settings, so the original may go. The sessions file holds only a number made from the picture. Backups and sync don't have the pictures.
 - **Compact session list (APP-117)**, by @bolausson: Settings > Appearance > Session list > **Compact** makes the rows of the sidebar 24 px high instead of 28, so that more sessions fit. Roomy is as before.
 - **Shift+arrow keys switch tabs and scroll (SESS-126)**, by @bolausson: a switch in Settings > Terminal, off by default. Left and right change the tab, up and down scroll the terminal by a line; in full-screen programs up and down go to the program.
+- **PostgreSQL behind an SSH host, read only (DB-001, preview)**: with an SSH tab in front, **Database of this host…** in the command box opens a database tab: schemas, tables and columns, one statement at a time with its plan, results in pages of 1000 rows, copy and CSV. The connection goes through the terminal's own SSH connection, no port is opened on your computer. Each statement runs in a read-only transaction that is always undone; the bar over the tab names the server by its own word and says when the account could do more than read. The password isn't saved. See [the guide](docs/user/DATABASE.md).
 
 ### Changed
 

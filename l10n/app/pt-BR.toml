@@ -272,6 +272,11 @@ src = "No signing keys in this build: it trusts no update data."
 tgt = "Este build não tem chaves de assinatura: ele não confia em nenhum dado de atualização."
 draft = "machine"
 
+[msg.0255f42e094c39e8]
+src = "some bytes aren't valid text and were replaced"
+tgt = "alguns bytes não são texto válido e foram substituídos"
+draft = "machine"
+
 [msg.02625825eeed7cb5]
 ctx = "transfers header"
 src = "Clear"
@@ -1158,6 +1163,11 @@ src = "Program"
 tgt = "Programa"
 draft = "machine"
 
+[msg.08a2c0f0eded4da0]
+src = "Database"
+tgt = "Banco de dados"
+draft = "machine"
+
 [msg.08ba5041b0358256]
 ctx = "Explorer's menu"
 src = "Open in MyXterm"
@@ -1172,6 +1182,11 @@ draft = "machine"
 [msg.08c13d48cf3aec4f]
 src = "Saved passwords, keys, known host keys and what AI agents may do stay as they are."
 tgt = "As senhas salvas, as chaves, as chaves de host conhecidas e o que os agentes de IA podem fazer ficam como estão."
+draft = "machine"
+
+[msg.08ca831ba5d5eed0]
+src = "PostgreSQL through {host}"
+tgt = "PostgreSQL por meio de {host}"
 draft = "machine"
 
 [msg.08cb3c8558974276]
@@ -1299,6 +1314,11 @@ draft = "machine"
 [msg.09aa8080204fc93c]
 src = '''couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like "C:\Program Files\Editor\editor.exe" or "/Applications/My Editor.app/Contents/MacOS/editor"'''
 tgt = 'não foi possível iniciar “{program}” ({e}); defina {setting}. Se o caminho do programa tiver espaços, coloque-o entre aspas duplas, como "C:\Program Files\Editor\editor.exe" ou "/Applications/My Editor.app/Contents/MacOS/editor"'
+draft = "machine"
+
+[msg.09e08a71763d9f90]
+src = "Stopped, by you or by the limit of {n} seconds."
+tgt = "Interrompida, por você ou pelo limite de {n} segundos."
 draft = "machine"
 
 [msg.09e102d953c6f99a]
@@ -1445,6 +1465,11 @@ src = "Show this file in the file manager?"
 tgt = "Mostrar este arquivo no gerenciador de arquivos?"
 draft = "machine"
 
+[msg.0acb97d58a21db83]
+src = "Read the tables again"
+tgt = "Ler as tabelas novamente"
+draft = "machine"
+
 [msg.0ae42db7dbcd4c52]
 src_one = "{n} file done of {total}"
 src_other = "{n} files done of {total}"
@@ -1493,6 +1518,12 @@ draft = "machine"
 [msg.0b4cdfac69d454bb]
 src = "This session no longer exists."
 tgt = "Esta sessão não existe mais."
+draft = "machine"
+
+[msg.0b4f4980c3ffd092]
+ctx = "database"
+src = "Disconnect"
+tgt = "Desconectar"
 draft = "machine"
 
 [msg.0b7cde0c965d9a5e]
@@ -1843,6 +1874,11 @@ src = "a name that isn't handed out"
 tgt = "um nome que não é servido"
 draft = "machine"
 
+[msg.0ec9d876cb1388b0]
+src = "Encrypted by SSH up to its host, not from there to the database."
+tgt = "Criptografado por SSH até o host, mas não dali até o banco de dados."
+draft = "machine"
+
 [msg.0ed1baecab6b9952]
 ctx = "certificate"
 src = "Valid"
@@ -2090,6 +2126,11 @@ draft = "machine"
 [msg.112ed7342482ed23]
 src = "Login password"
 tgt = "Senha de login"
+draft = "machine"
+
+[msg.113008c1bed9c2b8]
+src = "The password isn't saved. Files such as .pgpass aren't read."
+tgt = "A senha não é salva. Arquivos como .pgpass não são lidos."
 draft = "machine"
 
 [msg.1133657c8dd55cce]
@@ -2372,6 +2413,11 @@ src = "Restarting stops what is running"
 tgt = "Reiniciar interrompe o que está em execução"
 draft = "machine"
 
+[msg.1331b066d30ce0fd]
+src = "PostgreSQL {version}"
+tgt = "PostgreSQL {version}"
+draft = "machine"
+
 [msg.133ae247d89927e4]
 src = "Namespace…"
 tgt = "Namespace…"
@@ -2496,6 +2542,11 @@ src = "Show in the file manager"
 tgt = "Mostrar no gerenciador de arquivos"
 draft = "machine"
 
+[msg.1452df4f5ba4c47d]
+src = "Asking the server to stop…"
+tgt = "Pedindo ao servidor que pare…"
+draft = "machine"
+
 [msg.14616d086abc42e0]
 src = "This is a whole disk. MyXterm asks before each tab shares it."
 tgt = "É um disco inteiro. O MyXterm pergunta em cada aba antes de compartilhá-lo."
@@ -2552,6 +2603,11 @@ draft = "machine"
 [msg.14adc2f11ccb13d7]
 src = "Can't move: {why}."
 tgt = "Não é possível mover: {why}."
+draft = "machine"
+
+[msg.14be44264cc14452]
+src = "Database host"
+tgt = "Host do banco de dados"
 draft = "machine"
 
 [msg.14c16dac7ea5309a]
@@ -2655,6 +2711,12 @@ draft = "machine"
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "Não conectado. ↩ conecta."
+draft = "machine"
+
+[msg.15646a81319bc836]
+ctx = "database tab"
+src = "Disconnected."
+tgt = "Desconectado."
 draft = "machine"
 
 [msg.156bb8c1ff0300df]
@@ -3227,6 +3289,11 @@ src = "the saved session for this tunnel no longer exists"
 tgt = "a sessão salva deste túnel não existe mais"
 draft = "machine"
 
+[msg.19dfc77096516efe]
+src = "This computer doesn't trust the certificate that {address} presented. No password was sent."
+tgt = "Este computador não confia no certificado apresentado por {address}. Nenhuma senha foi enviada."
+draft = "machine"
+
 [msg.19e91ba50dbce150]
 src = "Choose MobaXterm's exported .reg file"
 tgt = "Escolher o arquivo .reg exportado do MobaXterm"
@@ -3343,6 +3410,11 @@ draft = "machine"
 [msg.1af57adaea0aee4c]
 src = "Trusted: {fingerprint}"
 tgt = "Confiável: {fingerprint}"
+draft = "machine"
+
+[msg.1aff28fab6a6375f]
+src = "Connect again…"
+tgt = "Conectar novamente…"
 draft = "machine"
 
 [msg.1b000a49df5b91a9]
@@ -3724,6 +3796,11 @@ src = "Search tabs, hosts and commands, or type user@host"
 tgt = "Pesquise abas, hosts e comandos, ou digite user@host"
 draft = "machine"
 
+[msg.1d8a8f9ea2cec6df]
+src = "The database server at {address} presented another certificate than the one you trusted. Nothing was sent."
+tgt = "O servidor de banco de dados em {address} apresentou um certificado diferente do que você aceitou. Nada foi enviado."
+draft = "machine"
+
 [msg.1d8cfcad837e4da3]
 src = "{full} — click to open in file manager"
 tgt = "{full} — clique para abrir no gerenciador de arquivos"
@@ -3938,6 +4015,11 @@ src = "Not automatic: only the built-in SSH engine reconnects by itself."
 tgt = "Não automática: só o mecanismo SSH integrado reconecta sozinho."
 draft = "machine"
 
+[msg.1f38b4369f109178]
+src = "This is a production database"
+tgt = "Este é um banco de dados de produção"
+draft = "machine"
+
 [msg.1f4dbba1738ec91d]
 src = "only the first {n} columns"
 tgt = "só as primeiras {n} colunas"
@@ -4005,6 +4087,14 @@ draft = "machine"
 ctx = "sign-in card title"
 src = "Key passphrase"
 tgt = "Frase secreta da chave"
+draft = "machine"
+
+[msg.1fc0484d5b18fad4]
+src_one = "{n} row saved to {path}."
+src_other = "{n} rows saved to {path}."
+tgt_one = "{n} linha salva em {path}."
+tgt_many = "{n} linhas salvas em {path}."
+tgt_other = "{n} linhas salvas em {path}."
 draft = "machine"
 
 [msg.1fc0d2fe1a9ccf92]
@@ -4139,6 +4229,11 @@ src = "Switch to {language}"
 tgt = "Mudar para {language}"
 draft = "machine"
 
+[msg.20c719af67eec83e]
+src = "The new certificate is trusted now. Connect again."
+tgt = "O novo certificado agora é confiável. Conecte novamente."
+draft = "machine"
+
 [msg.20c8c0c224a8cad8]
 src = "couldn't start the download"
 tgt = "não foi possível iniciar o download"
@@ -4229,6 +4324,11 @@ draft = "machine"
 ctx = "settings"
 src = "The tab menu > Forwards > “Open a SOCKS proxy” on a PROD session. Ask twice: the first press only says what a second press does, which opens a proxy on 127.0.0.1 that every program on this computer can use to reach the network behind that host. Off: the row is greyed on PROD. Other sessions open it with one press."
 tgt = "Menu da aba > Encaminhamentos > “Abrir um proxy SOCKS” em uma sessão PROD. Perguntar duas vezes: o primeiro clique só diz o que um segundo faz, que abre em 127.0.0.1 um proxy que qualquer programa deste computador pode usar para alcançar a rede por trás desse host. Desativado: a linha fica esmaecida em PROD. Outras sessões o abrem com um clique."
+draft = "machine"
+
+[msg.2167e914444020fb]
+src = "Type a statement."
+tgt = "Digite uma instrução."
 draft = "machine"
 
 [msg.216977b3f93276a0]
@@ -4433,6 +4533,11 @@ src = "Sharp picture on scaled displays"
 tgt = "Imagem nítida em telas com escala"
 draft = "machine"
 
+[msg.232e7c2fc31fd3b1]
+src = "The encrypted connection couldn't be set up: {e}"
+tgt = "Não foi possível estabelecer a conexão criptografada: {e}"
+draft = "machine"
+
 [msg.23328d9ce5d5cf40]
 ctx = "port state"
 src = "filtered"
@@ -4625,6 +4730,11 @@ src = "this tab has no files to open"
 tgt = "esta aba não tem arquivos para abrir"
 draft = "machine"
 
+[msg.24268d9260eda668]
+src = "{host} couldn't reach {address}."
+tgt = "{host} não conseguiu alcançar {address}."
+draft = "machine"
+
 [msg.2426981ee0068d04]
 src_one = "Delete {n} item in all"
 src_other = "Delete {n} items in all"
@@ -4706,6 +4816,11 @@ src = "Parity"
 tgt = "Paridade"
 draft = "machine"
 
+[msg.24abc7d319a6264b]
+src = "The host's key was replaced just now: connect the terminal again first."
+tgt = "A chave do host acabou de ser substituída: reconecte primeiro o terminal."
+draft = "machine"
+
 [msg.24ac194a0b8b0abe]
 src = "tmux: end this window…"
 tgt = "tmux: encerrar esta janela…"
@@ -4749,6 +4864,11 @@ draft = "machine"
 ctx = "agent card"
 src = "Real path then"
 tgt = "Caminho real na época"
+draft = "machine"
+
+[msg.24fd62803bacd004]
+src = "The first {n} are shown: search for a name."
+tgt = "São mostrados os primeiros {n}: pesquise um nome."
 draft = "machine"
 
 [msg.2501b11548704a85]
@@ -4983,6 +5103,11 @@ draft = "machine"
 [msg.27341a8abf125146]
 src = "Bring back the last sync…"
 tgt = "Trazer de volta a última sincronização…"
+draft = "machine"
+
+[msg.27540dcf202355d0]
+src = "Running…"
+tgt = "Em execução…"
 draft = "machine"
 
 [msg.27599ce0f5925b40]
@@ -5672,6 +5797,11 @@ src = "This tab is inside the container “{name}” on {host}, not on the host 
 tgt = "Esta aba está dentro do contêiner “{name}” em {host}, não no próprio host. Os comandos rodam como o usuário do contêiner, muitas vezes root."
 draft = "machine"
 
+[msg.2c45421c12382b9f]
+src = "{user} (signed in as {login})"
+tgt = "{user} (conectado como {login})"
+draft = "machine"
+
 [msg.2c4674952b6b2e06]
 src = "{name} will no longer count as production: its pods are deleted without typing a name, and new tabs aren't PROD. Tabs that are open stay PROD."
 tgt = "{name} deixa de contar como produção: os pods são excluídos sem digitar o nome e as novas abas não são PROD. As abas abertas continuam PROD."
@@ -5855,6 +5985,11 @@ src = "Sessions will be closed, not suspended. They reopen as cold tabs; nothing
 tgt = "As sessões serão fechadas, não suspensas. Elas reabrem como abas a frio; nada reconecta por conta própria."
 draft = "machine"
 
+[msg.2d921e45df4625ff]
+src = "Show plan"
+tgt = "Mostrar plano"
+draft = "machine"
+
 [msg.2d950f1ab4941916]
 src = "It stopped unexpectedly ({status})."
 tgt = "Ele parou inesperadamente ({status})."
@@ -5875,6 +6010,11 @@ draft = "machine"
 ctx = "session field"
 src = "Favorite"
 tgt = "Favorito"
+draft = "machine"
+
+[msg.2da19b279a2d5782]
+src = "Type the database account."
+tgt = "Digite a conta do banco de dados."
 draft = "machine"
 
 [msg.2da52fe3c7cf0f4a]
@@ -6251,6 +6391,11 @@ draft = "machine"
 [msg.30f1d35ba7c6bd1e]
 src = "Still open: its files were being copied or edited"
 tgt = "Ainda aberta: arquivos dela estavam sendo copiados ou editados"
+draft = "machine"
+
+[msg.30fb73c536894587]
+src = "in a way MyXterm doesn't know"
+tgt = "de uma forma que o MyXterm não conhece"
 draft = "machine"
 
 [msg.311f1e7ddc0661d6]
@@ -6705,6 +6850,11 @@ src = "Marked what is missing or older on the other side: {here} here, {there} o
 tgt = "Marcado o que falta ou é mais antigo no outro lado: {here} aqui, {there} no servidor."
 draft = "machine"
 
+[msg.351a52a6242542f1]
+src = "The database didn't answer in time."
+tgt = "O banco de dados não respondeu a tempo."
+draft = "machine"
+
 [msg.35239bf3cfb8cf5c]
 ctx = "session field"
 src = "FTP encryption"
@@ -6896,6 +7046,11 @@ src = "To close without this question: Settings > Terminal > Confirm closing liv
 tgt = "Para fechar sem esta pergunta: Configurações > Terminal > Confirmar o fechamento de sessões ativas (PROD sempre pergunta)."
 draft = "machine"
 
+[msg.36850302b6e3ca12]
+src = "in clear text"
+tgt = "em texto claro"
+draft = "machine"
+
 [msg.36887ce9c0a29448]
 ctx = "toast action"
 src = "Undo"
@@ -6960,6 +7115,12 @@ draft = "machine"
 [msg.37543b3eaa2b5888]
 src = "Use the selected session's host: {host}"
 tgt = "Usar o host da sessão selecionada: {host}"
+draft = "machine"
+
+[msg.3759435e61f3ed83]
+ctx = "database form"
+src = "Database"
+tgt = "Banco de dados"
 draft = "machine"
 
 [msg.375a158c47ad26b1]
@@ -7585,6 +7746,11 @@ src = "This computer"
 tgt = "Este computador"
 draft = "machine"
 
+[msg.3c415170f7f61a33]
+src = "columns {first} to {last} of {all}"
+tgt = "colunas {first} a {last} de {all}"
+draft = "machine"
+
 [msg.3c5a9a206c7b4c6a]
 src = "Save tunnel"
 tgt = "Salvar túnel"
@@ -7672,6 +7838,12 @@ src = "kubectl failed."
 tgt = "O kubectl falhou."
 draft = "machine"
 
+[msg.3cfbc9eef3d41241]
+ctx = "database tree"
+src = "Nothing here"
+tgt = "Nada aqui"
+draft = "machine"
+
 [msg.3d0670d9fba3778a]
 src = "Without encryption."
 tgt = "Sem criptografia."
@@ -7685,6 +7857,11 @@ draft = "machine"
 [msg.3d331da344262456]
 src = "Labels on command bar buttons"
 tgt = "Rótulos nos botões da barra de comandos"
+draft = "machine"
+
+[msg.3d33519bb26cd1c5]
+src = "Connecting to {address} through {host}…"
+tgt = "Conectando a {address} por meio de {host}…"
 draft = "machine"
 
 [msg.3d3af1c5f064fa03]
@@ -8351,6 +8528,11 @@ src = "{what} pane(s) excluded · include…"
 tgt = "{what} painel(is) excluído(s) · incluir…"
 draft = "machine"
 
+[msg.41be2dacc22b2c69]
+src = "Copy rows"
+tgt = "Copiar linhas"
+draft = "machine"
+
 [msg.41ca9a73b753ab25]
 src_one = "Delete {what}, more than {n} items: too many to delete here"
 src_other = "Delete {what}, more than {n} items: too many to delete here"
@@ -8445,6 +8627,12 @@ draft = "machine"
 [msg.42548a6a483ded8d]
 src = "how it is called in this list; the address if left empty"
 tgt = "como se chama nesta lista; o endereço se ficar vazio"
+draft = "machine"
+
+[msg.425cbe161961ef99]
+ctx = "database form"
+src = "Port"
+tgt = "Porta"
 draft = "machine"
 
 [msg.4267112d3f32b0b3]
@@ -8617,6 +8805,14 @@ src = "Trusted:   {fingerprint}"
 tgt = "Confiável:   {fingerprint}"
 draft = "machine"
 
+[msg.43cdf7f643242d1a]
+src_one = "{n} row copied."
+src_other = "{n} rows copied."
+tgt_one = "{n} linha copiada."
+tgt_many = "{n} linhas copiadas."
+tgt_other = "{n} linhas copiadas."
+draft = "machine"
+
 [msg.43d22b983d220a19]
 src = "Font size"
 tgt = "Tamanho da fonte"
@@ -8765,6 +8961,11 @@ draft = "machine"
 [msg.454a10a9a4ae8a65]
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "As senhas VNC usam apenas os primeiros 8 bytes; o resto é ignorado."
+draft = "machine"
+
+[msg.455b6b927716dc15]
+src = "The field holds at most {n} lines."
+tgt = "O campo aceita no máximo {n} linhas."
 draft = "machine"
 
 [msg.4564fe0094fb8a0d]
@@ -9017,6 +9218,11 @@ draft = "machine"
 ctx = "credential kind"
 src = "login password"
 tgt = "senha de login"
+draft = "machine"
+
+[msg.47143d8f9afe99a9]
+src = "The database server wants a password."
+tgt = "O servidor de banco de dados pede uma senha."
 draft = "machine"
 
 [msg.4719253be5c7ddf4]
@@ -9545,6 +9751,12 @@ src = "Remove it for everybody"
 tgt = "Remover para todos"
 draft = "machine"
 
+[msg.4a1c06711a15e4c0]
+ctx = "database"
+src = "Stop"
+tgt = "Parar"
+draft = "machine"
+
 [msg.4a23068d5cff9466]
 src = "If you trust it, the login and your files will be sent to this server. Compare the SHA-256 with the one its administrator sees. It is remembered for exactly this host and port."
 tgt = "Se você confiar nele, o login e os seus arquivos serão enviados a este servidor. Compare o SHA-256 com o que o administrador dele vê. Ele é lembrado exatamente para este host e porta."
@@ -9598,6 +9810,11 @@ src = "Download and install when I quit"
 tgt = "Baixar e instalar ao sair"
 draft = "machine"
 
+[msg.4ad3209f91d3d75d]
+src = "The server was asked to stop. Waiting for its answer…"
+tgt = "Foi pedido ao servidor que pare. Aguardando a resposta…"
+draft = "machine"
+
 [msg.4ad7a9320b416430]
 ctx = "web"
 src = "Copy link"
@@ -9630,6 +9847,11 @@ src = "Connect to {address}?"
 tgt = "Conectar a {address}?"
 draft = "machine"
 
+[msg.4b251dd92a95bed3]
+src = "The database server speaks as if this connection were encrypted, but it isn't: something on the way may have taken the encryption off. Nothing was sent. Turn encryption on."
+tgt = "O servidor de banco de dados responde como se esta conexão fosse criptografada, mas ela não é: algo no caminho pode ter removido a criptografia. Nada foi enviado. Ative a criptografia."
+draft = "machine"
+
 [msg.4b2dcf1c55f8b690]
 src = "it connects through a proxy command"
 tgt = "ela se conecta por um comando de proxy"
@@ -9654,6 +9876,11 @@ draft = "machine"
 [msg.4b43015e74fa4d2d]
 src = "Start folder"
 tgt = "Pasta inicial"
+draft = "machine"
+
+[msg.4b58974ef6122ac6]
+src = "The database server wants the password {way}. MyXterm signs in with SCRAM-SHA-256 only. Nothing was sent."
+tgt = "O servidor de banco de dados pede a senha {way}. O MyXterm só entra com SCRAM-SHA-256. Nada foi enviado."
 draft = "machine"
 
 [msg.4b74b11e8c7069b7]
@@ -9840,6 +10067,11 @@ src = "Connect"
 tgt = "Conectar"
 draft = "machine"
 
+[msg.4c7d80dae71e1bcd]
+src = "The certificate of the database server isn't trusted."
+tgt = "O certificado do servidor de banco de dados não é confiável."
+draft = "machine"
+
 [msg.4c844342c6a7c4bb]
 src = "Asks the server for SFTP again on the same connection"
 tgt = "Pede o SFTP ao servidor novamente na mesma conexão"
@@ -9922,6 +10154,11 @@ src = "This tab is not connected: press Connect first, then split it."
 tgt = "Esta aba não está conectada: pressione Conectar primeiro e depois divida-a."
 draft = "machine"
 
+[msg.4ce3af35c4dc3160]
+src = "Press again: trust it for this PROD database"
+tgt = "Pressione novamente: confiar para este banco PROD"
+draft = "machine"
+
 [msg.4d0ebf3910788214]
 src = "Too many"
 tgt = "Muitos"
@@ -9996,6 +10233,14 @@ draft = "machine"
 [msg.4d728d6ad61f3088]
 src = "network error ({step})"
 tgt = "erro de rede ({step})"
+draft = "machine"
+
+[msg.4d9b9b463dad7126]
+src_one = "{n} more notice of the server isn't shown"
+src_other = "{n} more notices of the server aren't shown"
+tgt_one = "{n} outro aviso do servidor não é mostrado"
+tgt_many = "{n} outros avisos do servidor não são mostrados"
+tgt_other = "{n} outros avisos do servidor não são mostrados"
 draft = "machine"
 
 [msg.4d9f423dd268b8a2]
@@ -10119,6 +10364,12 @@ draft = "machine"
 [msg.4e47d6536a836b6a]
 src = "Not checked, because something else connects for them (a jump host, a tunnel, a proxy) or they have no host: {n}."
 tgt = "Não verificadas, porque outra coisa conecta por elas (um host de salto, um túnel, um proxy) ou não têm host: {n}."
+draft = "machine"
+
+[msg.4e5100a93371fb81]
+ctx = "database form"
+src = "Account"
+tgt = "Conta"
 draft = "machine"
 
 [msg.4e5488477bc10b6f]
@@ -11051,6 +11302,11 @@ src = "Your key files, your agent's keys and the hosts you trust. Shortcuts on t
 tgt = "Seus arquivos de chave, as chaves do seu agente e os hosts em que você confia. Atalhos nesta página: G gerar, A perguntar ao agente, F filtrar hosts."
 draft = "machine"
 
+[msg.560603c3be6935bb]
+src = "The connection to the database ended."
+tgt = "A conexão com o banco de dados terminou."
+draft = "machine"
+
 [msg.5618694dc7b16ed0]
 src = "Remove from tab"
 tgt = "Remover da aba"
@@ -11203,6 +11459,11 @@ draft = "machine"
 [msg.570e33dc8be939b5]
 src = "The server's certificate names no host."
 tgt = "O certificado do servidor não indica nenhum host."
+draft = "machine"
+
+[msg.5717ce50094cde8e]
+src = "The terminal isn't signed in yet."
+tgt = "O terminal ainda não entrou."
 draft = "machine"
 
 [msg.57209b74d1f50b00]
@@ -11358,6 +11619,12 @@ src = "Edit in local editor: saving there offers to upload it back"
 tgt = "Editar no editor local: ao salvar lá, é oferecido enviá-lo de volta"
 draft = "machine"
 
+[msg.582da4b5f35fb5ee]
+ctx = "unfinished feature"
+src = "PREVIEW"
+tgt = "PRÉVIA"
+draft = "machine"
+
 [msg.582dfca874ef3010]
 src = " from {manager}"
 tgt = " de {manager}"
@@ -11390,6 +11657,12 @@ src_other = "{n} to review"
 tgt_one = "{n} para revisar"
 tgt_many = "{n} para revisar"
 tgt_other = "{n} para revisar"
+draft = "machine"
+
+[msg.5857b1a7b4cb236f]
+ctx = "database tree"
+src = "partitioned table"
+tgt = "tabela particionada"
 draft = "machine"
 
 [msg.585925dbc59b9ad2]
@@ -11693,6 +11966,11 @@ draft = "machine"
 [msg.5a9db283425ba1db]
 src = "Choose a host with an open SSH tab first."
 tgt = "Escolha primeiro um host com uma aba SSH aberta."
+draft = "machine"
+
+[msg.5ab2141c48be90b2]
+src = "there may be more"
+tgt = "pode haver mais"
 draft = "machine"
 
 [msg.5ab775b68139d0c6]
@@ -12024,6 +12302,12 @@ src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm
 tgt = "As preferências estavam danificadas ({why}) e não puderam ser separadas ({e}). O MyXterm iniciou com os padrões e não salvará preferências nesta execução: o registro de sessões fica desativado, a menos que uma sessão o ative."
 draft = "machine"
 
+[msg.5dbcd1de75857d0f]
+ctx = "tab title"
+src = "Database"
+tgt = "Banco de dados"
+draft = "machine"
+
 [msg.5dc7ed8acbb4ae3d]
 src = "Keep DTR and RTS off (for boards that restart when a port is opened)"
 tgt = "Manter DTR e RTS desligados (para placas que reiniciam ao abrir a porta)"
@@ -12217,6 +12501,11 @@ draft = "machine"
 [msg.5fb03d0d2e5a952a]
 src = '"{via}" stopped answering'
 tgt = '"{via}" parou de responder'
+draft = "machine"
+
+[msg.5fb3bcb13a562849]
+src = "No value (NULL)"
+tgt = "Sem valor (NULL)"
 draft = "machine"
 
 [msg.5fb7ccf53e4a11a3]
@@ -12594,6 +12883,11 @@ src = "AI agents"
 tgt = "Agentes de IA"
 draft = "machine"
 
+[msg.626fe4ef35ea54d6]
+src = "The statement begins with EXPLAIN already: run it."
+tgt = "A instrução já começa com EXPLAIN: execute-a."
+draft = "machine"
+
 [msg.6278f5745eb9cb25]
 src_one = "{n} PROD not included"
 src_other = "{n} PROD not included"
@@ -12724,6 +13018,11 @@ src = "The status bar and the Monitor panel read a host's load with one read-onl
 tgt = "A barra de status e o painel Monitor leem a carga de um host com um comando de shell próprio, somente leitura. Desligado: nunca em hosts PROD."
 draft = "machine"
 
+[msg.63647db5b6542301]
+src = "The server asked for no password: it hasn't proved who it is."
+tgt = "O servidor não pediu senha: ele não provou quem é."
+draft = "machine"
+
 [msg.6366039b9e7e80c0]
 src = "is inside a folder"
 tgt = "está dentro de uma pasta"
@@ -12843,6 +13142,11 @@ src = "The box holds {max} lines."
 tgt = "A caixa comporta {max} linhas."
 draft = "machine"
 
+[msg.642bf1ecadf20dde]
+src = "READ-ONLY GUARD · ADMIN ACCOUNT"
+tgt = "PROTEÇÃO SOMENTE LEITURA · CONTA ADMIN"
+draft = "machine"
+
 [msg.6443ed87d12b9376]
 src = "Files panel"
 tgt = "Painel Arquivos"
@@ -12854,6 +13158,11 @@ src_other = "Saved template “{name}”. Left out: {n} unsaved hosts."
 tgt_one = "Modelo “{name}” salvo. Deixado de fora: {n} host não salvo."
 tgt_many = "Modelo “{name}” salvo. Deixados de fora: {n} hosts não salvos."
 tgt_other = "Modelo “{name}” salvo. Deixados de fora: {n} hosts não salvos."
+draft = "machine"
+
+[msg.64730914edf56205]
+src = "The database server couldn't prove that it knows this password: it may not be the one you think. The connection was closed."
+tgt = "O servidor de banco de dados não conseguiu provar que conhece esta senha: talvez não seja o que você pensa. A conexão foi fechada."
 draft = "machine"
 
 [msg.647520cf49791bdc]
@@ -13107,6 +13416,11 @@ draft = "machine"
 [msg.66a2bc419bd4a616]
 src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
 tgt = "Marcado o que falta ou tem outro tamanho no outro lado: {here} aqui, {there} no servidor."
+draft = "machine"
+
+[msg.66ac82b2e9d7db1e]
+src = "Next 1000 rows"
+tgt = "Próximas 1000 linhas"
 draft = "machine"
 
 [msg.66adf62a7f00903c]
@@ -13479,6 +13793,11 @@ src = "All monitors"
 tgt = "Todos os monitores"
 draft = "machine"
 
+[msg.698c84a14963d450]
+src = "Trust it for this database"
+tgt = "Confiar para este banco de dados"
+draft = "machine"
+
 [msg.698f64740fccdb73]
 src = "Its name is easily taken for “{other}”, which was here before."
 tgt = "O nome é fácil de confundir com “{other}”, que estava aqui antes."
@@ -13524,6 +13843,11 @@ draft = "machine"
 [msg.6a2854443c0e18f3]
 src = "Keyboard: input method — passwords need a Latin layout. Nothing was saved: switch to a Latin layout and type it again."
 tgt = "Teclado: método de entrada — senhas exigem um layout latino. Nada foi salvo: mude para um layout latino e digite novamente."
+draft = "machine"
+
+[msg.6a2e45fbc147bd2b]
+src = "A database can be opened from an SSH tab."
+tgt = "Um banco de dados pode ser aberto a partir de uma aba SSH."
 draft = "machine"
 
 [msg.6a3ed2f4a1bfbc1b]
@@ -14291,6 +14615,11 @@ src = "Environment label"
 tgt = "Rótulo de ambiente"
 draft = "machine"
 
+[msg.708c678c3d4856bd]
+src = "Something on the way put data in front of the encryption. The connection was closed; nothing was sent."
+tgt = "Algo no caminho colocou dados antes da criptografia. A conexão foi fechada; nada foi enviado."
+draft = "machine"
+
 [msg.7095b18c7afeff4a]
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
 tgt = "O sistema dela é solicitado a desligar; todos que trabalham nela perdem a conexão."
@@ -14765,6 +15094,11 @@ src = "Table"
 tgt = "Tabela"
 draft = "machine"
 
+[msg.744711ce46f8738a]
+src = "Another database server or account answered than at the sign-in. The connection was closed; the statement wasn't sent."
+tgt = "Respondeu outro servidor ou outra conta que não a do início. A conexão foi fechada; a instrução não foi enviada."
+draft = "machine"
+
 [msg.7448977f20e649f1]
 src = "This image can't be shown: the file is damaged."
 tgt = "Não é possível mostrar esta imagem: o arquivo está danificado."
@@ -14799,6 +15133,11 @@ draft = "machine"
 [msg.748dea9af233a95c]
 src = "Choose a folder on the drive, not the whole drive."
 tgt = "Escolha uma pasta na unidade, não a unidade inteira."
+draft = "machine"
+
+[msg.74905b119defd35f]
+src = "The answer wasn't one of a PostgreSQL server that MyXterm understands. The connection was closed."
+tgt = "A resposta não era de um servidor PostgreSQL que o MyXterm entenda. A conexão foi fechada."
 draft = "machine"
 
 [msg.749e444a7600ad91]
@@ -15167,6 +15506,11 @@ src = "{n}. {title} — {what}{env}  (focused)"
 tgt = "{n}. {title} — {what}{env}  (em foco)"
 draft = "machine"
 
+[msg.76ef526814bf94db]
+src = "Database port"
+tgt = "Porta do banco de dados"
+draft = "machine"
+
 [msg.7707ad2791ca4ce5]
 ctx = "tab menu"
 src = "Move tab to main window"
@@ -15181,6 +15525,11 @@ draft = "machine"
 [msg.772b3872c113a6f1]
 src = 'Forwarded by the tab "{tab}"'
 tgt = "Encaminhado pela aba “{tab}”"
+draft = "machine"
+
+[msg.772f7aab1239ef03]
+src = "The database didn't confirm that it only reads. The connection was closed; the statement wasn't sent."
+tgt = "O banco de dados não confirmou que só lê. A conexão foi fechada; a instrução não foi enviada."
 draft = "machine"
 
 [msg.773721f4fd5d1b2d]
@@ -15677,6 +16026,12 @@ src = "Rename"
 tgt = "Renomear"
 draft = "machine"
 
+[msg.7b0ababbc9293600]
+ctx = "database tree"
+src = "Reading…"
+tgt = "Lendo…"
+draft = "machine"
+
 [msg.7b13108d133b4f26]
 ctx = "snippet sheet"
 src = "Really remove"
@@ -15795,6 +16150,11 @@ draft = "machine"
 [msg.7c1dc9c42c18a673]
 src = "Saved sessions and local shells only: no folders, no unsaved hosts. Tab names are kept."
 tgt = "Somente sessões salvas e shells locais: sem pastas, sem hosts não salvos. Os nomes das abas são mantidos."
+draft = "machine"
+
+[msg.7c313c6a8f686b79]
+src = "READ ONLY"
+tgt = "SOMENTE LEITURA"
 draft = "machine"
 
 [msg.7c332c7da79d1eda]
@@ -16008,6 +16368,12 @@ draft = "machine"
 [msg.7d512ef419b702bc]
 src = "The invitation is on the clipboard. It holds no secret, but send it on a way you trust: a chat you already use, not a file in the folder."
 tgt = "O convite está na área de transferência. Ele não contém nenhum segredo, mas envie-o por um caminho confiável: um chat que você já usa, não um arquivo na pasta."
+draft = "machine"
+
+[msg.7d62bb39098dfce9]
+ctx = "database column"
+src = "key"
+tgt = "chave"
 draft = "machine"
 
 [msg.7d6459f35f281129]
@@ -16453,6 +16819,12 @@ src = "SecureCRT (XML or folder)…"
 tgt = "SecureCRT (XML ou pasta)…"
 draft = "machine"
 
+[msg.815027eff208ce43]
+ctx = "database form"
+src = "Password"
+tgt = "Senha"
+draft = "machine"
+
 [msg.81551082b598ee1f]
 src = "the previous host couldn't reach it"
 tgt = "o host anterior não conseguiu alcançá-lo"
@@ -16662,6 +17034,11 @@ draft = "machine"
 ctx = "commander bar"
 src = "Mark"
 tgt = "Marcar"
+draft = "machine"
+
+[msg.82fe24669b2c3e28]
+src = "The SSH server of {host} doesn't let connections through to other addresses (AllowTcpForwarding or PermitOpen in its settings)."
+tgt = "O servidor SSH de {host} não deixa passar conexões para outros endereços (AllowTcpForwarding ou PermitOpen nas configurações dele)."
 draft = "machine"
 
 [msg.8309f534c8b2343e]
@@ -17276,6 +17653,14 @@ src = "Save"
 tgt = "Salvar"
 draft = "machine"
 
+[msg.87e2254035b08a4e]
+src_one = "{kind}, about {n} row"
+src_other = "{kind}, about {n} rows"
+tgt_one = "{kind}, cerca de {n} linha"
+tgt_many = "{kind}, cerca de {n} linhas"
+tgt_other = "{kind}, cerca de {n} linhas"
+draft = "machine"
+
 [msg.87e37a9f7b98df53]
 src = "It can reboot a Linux console."
 tgt = "Isso pode reiniciar um console Linux."
@@ -17378,6 +17763,11 @@ draft = "machine"
 [msg.88d93d7398d4ba36]
 src = "What happens when a program rings the bell, at most once a second."
 tgt = "O que acontece quando um programa toca a campainha, no máximo uma vez por segundo."
+draft = "machine"
+
+[msg.88e91c26b681a660]
+src = "there may be more: the open result was closed, run the statement again"
+tgt = "pode haver mais: o resultado aberto foi fechado, execute a instrução novamente"
 draft = "machine"
 
 [msg.88fbae0b597ce776]
@@ -18461,6 +18851,11 @@ src = "Close the tab when you end the session"
 tgt = "Fechar a aba quando você encerrar a sessão"
 draft = "machine"
 
+[msg.925a608f9e15e57f]
+src = "Database account"
+tgt = "Conta do banco de dados"
+draft = "machine"
+
 [msg.9266bd4a0a525114]
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
@@ -19175,6 +19570,11 @@ src = "applies to new sessions"
 tgt = "vale para novas sessões"
 draft = "machine"
 
+[msg.98349a401741b9b8]
+src = "The SSH connection to {host} that this tab used has ended. Open the database again from a connected terminal."
+tgt = "A conexão SSH com {host} que esta aba usava terminou. Abra o banco de dados novamente a partir de um terminal conectado."
+draft = "machine"
+
 [msg.9844c0ed2ea2115b]
 src = "The saved password wasn't updated: without NLA MyXterm can't tell whether the new one was right."
 tgt = "A senha salva não foi atualizada: sem NLA, o MyXterm não sabe dizer se a nova estava correta."
@@ -19306,6 +19706,11 @@ src = "colour, color, colors, palette, ansi, 16 colours, vga, classic, mc, midni
 tgt = "cor, cores, paleta, ansi, 16 cores, vga, clássico, mc, midnight commander, contraste, personalizado, colour, color, colors, palette, 16 colours, classic, contrast, custom"
 draft = "machine"
 
+[msg.9922f67027901a84]
+src = "The database says: {message}"
+tgt = "O banco de dados diz: {message}"
+draft = "machine"
+
 [msg.99282f8bb9ed2d65]
 src = "always on for PROD unless the host is 127.0.0.1, ::1 or localhost on the SSH server"
 tgt = "sempre ativado para PROD, a menos que o host seja 127.0.0.1, ::1 ou localhost no servidor SSH"
@@ -19365,6 +19770,11 @@ draft = "machine"
 [msg.99650f262875b875]
 src = "Not connected: TLS required"
 tgt = "Não conectado: TLS necessário"
+draft = "machine"
+
+[msg.998e3172672d0a53]
+src = "This is PostgreSQL {version}. MyXterm needs version 10 or newer."
+tgt = "Este é o PostgreSQL {version}. O MyXterm precisa da versão 10 ou mais nova."
 draft = "machine"
 
 [msg.99974c0c37b18214]
@@ -19454,6 +19864,11 @@ draft = "machine"
 [msg.9a033ac67e1ce16f]
 src = "your file manager"
 tgt = "seu gerenciador de arquivos"
+draft = "machine"
+
+[msg.9a10dce3f7235677]
+src = "This account may do more than read tables, and reading alone can use it: write files, start programs or stop other sessions on the server ({powers}). For real protection use an account that may only read."
+tgt = "Esta conta pode fazer mais do que ler tabelas, e uma simples leitura pode usar isso: gravar arquivos, iniciar programas ou encerrar outras sessões no servidor ({powers}). Para proteção real, use uma conta que só possa ler."
 draft = "machine"
 
 [msg.9a132d23593e29ec]
@@ -19669,6 +20084,11 @@ draft = "machine"
 [msg.9b69534556748c3c]
 src = "8 hours"
 tgt = "8 horas"
+draft = "machine"
+
+[msg.9b7128f96bdee94b]
+src = "The statement is longer than 1 MB or has a NUL character in it."
+tgt = "A instrução passa de 1 MB ou contém um caractere NUL."
 draft = "machine"
 
 [msg.9b7383bacffe82c4]
@@ -20623,6 +21043,12 @@ src = "Edit session…"
 tgt = "Editar sessão…"
 draft = "machine"
 
+[msg.a3198a2f539e392d]
+ctx = "database"
+src = "Run"
+tgt = "Executar"
+draft = "machine"
+
 [msg.a31cb2ca61543a11]
 src = "it isn't a files session"
 tgt = "não é uma sessão de arquivos"
@@ -20721,6 +21147,17 @@ draft = "machine"
 [msg.a40abbf0170a5916]
 src = "No folder"
 tgt = "Sem pasta"
+draft = "machine"
+
+[msg.a41ac857e0fefbc8]
+ctx = "database form"
+src = "Host"
+tgt = "Host"
+draft = "machine"
+
+[msg.a41f1f695fc763a0]
+src = "The server couldn't be asked to stop. The statement ends at its time limit."
+tgt = "Não foi possível pedir ao servidor que pare. A instrução termina no limite de tempo."
 draft = "machine"
 
 [msg.a4219133af202074]
@@ -20968,6 +21405,11 @@ tgt_many = "{n} itens"
 tgt_other = "{n} itens"
 draft = "machine"
 
+[msg.a5ce5e3e07d3d492]
+src = "{user} · {database} @ {address} via {host}"
+tgt = "{user} · {database} @ {address} via {host}"
+draft = "machine"
+
 [msg.a5e92f97ade34059]
 src = "connection refused"
 tgt = "conexão recusada"
@@ -21147,6 +21589,11 @@ src = "Connect"
 tgt = "Conectar"
 draft = "machine"
 
+[msg.a6ff9e20a91ab499]
+src = "Empty text"
+tgt = "Texto vazio"
+draft = "machine"
+
 [msg.a7010c4f82e110d3]
 src = "Count: enter a number from 1 to 100."
 tgt = "Quantidade: digite um número de 1 a 100."
@@ -21288,6 +21735,11 @@ draft = "machine"
 [msg.a7cc64f70d643fb0]
 src = "The drop-down terminal is off: Settings, Terminal turns it on"
 tgt = "O terminal suspenso está desativado: ative-o em Configurações, Terminal"
+draft = "machine"
+
+[msg.a7ea756965cdcc6f]
+src = "the first {n} of {all} bytes"
+tgt = "os primeiros {n} de {all} bytes"
 draft = "machine"
 
 [msg.a7f4238dbed6f08a]
@@ -21717,6 +22169,11 @@ src = "Connect to this address"
 tgt = "Conectar a este endereço"
 draft = "machine"
 
+[msg.abdac2e82f3e066b]
+src = "A statement changed how the server writes values: dates and numbers of that result may look different."
+tgt = "Uma instrução mudou a forma como o servidor escreve os valores: datas e números desse resultado podem aparecer diferentes."
+draft = "machine"
+
 [msg.abdad47c925af356]
 src_one = "ZMODEM: sent {n} file"
 src_other = "ZMODEM: sent {n} files"
@@ -21862,6 +22319,11 @@ src = "Copy"
 tgt = "Copiar"
 draft = "machine"
 
+[msg.acdf1d58ae21a760]
+src = "Exactly as stored"
+tgt = "Exatamente como armazenado"
+draft = "machine"
+
 [msg.ace127e615935392]
 src = "You haven't opened this session here, or it leads elsewhere here. Look at its place in Settings > Teams before you sign it."
 tgt = "Você não abriu esta sessão aqui, ou aqui ela leva a outro lugar. Veja o lugar dela em Configurações > Equipes antes de assiná-la."
@@ -21943,6 +22405,11 @@ draft = "machine"
 ctx = "menu title"
 src = "Session"
 tgt = "Sessão"
+draft = "machine"
+
+[msg.ad78ee25ec0c81d1]
+src = "Find a table"
+tgt = "Procurar uma tabela"
 draft = "machine"
 
 [msg.ad835a2df2abca3b]
@@ -22415,6 +22882,12 @@ src = "The connection to {host} was lost; nothing more was saved."
 tgt = "A conexão com {host} foi perdida; nada mais foi salvo."
 draft = "machine"
 
+[msg.b09541b84405d271]
+ctx = "database server"
+src = "REPLICA"
+tgt = "RÉPLICA"
+draft = "machine"
+
 [msg.b0a5bc49ae5bd94c]
 ctx = "sign-in card"
 src = "Cancel"
@@ -22424,6 +22897,11 @@ draft = "machine"
 [msg.b0a78f4ea5859da5]
 src = " · imported, not confirmed by a server"
 tgt = " · importada, não confirmada por um servidor"
+draft = "machine"
+
+[msg.b0ae4c9ffe8a8ccc]
+src = "Encrypt from the SSH host to the database (TLS) and check its certificate"
+tgt = "Criptografar do host SSH até o banco de dados (TLS) e verificar o certificado"
 draft = "machine"
 
 [msg.b0af985dc0faeb30]
@@ -22499,6 +22977,11 @@ draft = "machine"
 ctx = "network scan"
 src = "this computer"
 tgt = "este computador"
+draft = "machine"
+
+[msg.b10469e1707d9250]
+src = "At character {n} of the statement."
+tgt = "No caractere {n} da instrução."
 draft = "machine"
 
 [msg.b110d7aeee27f066]
@@ -22728,6 +23211,11 @@ draft = "machine"
 [msg.b32f30a7053f97ce]
 src = "{path} ({place})"
 tgt = "{path} ({place})"
+draft = "machine"
+
+[msg.b339e5d65a6accfa]
+src = "SSH protects the way to {host}. From there to the database nothing is encrypted."
+tgt = "O SSH protege o caminho até {host}. Dali até o banco de dados nada é criptografado."
 draft = "machine"
 
 [msg.b3468adb670650eb]
@@ -23254,6 +23742,11 @@ src = "Sessions with the same type, host, port and user are taken as one session
 tgt = "Sessões com o mesmo tipo, host, porta e usuário são tratadas como uma só."
 draft = "machine"
 
+[msg.b6c848c24099707c]
+src = "Result"
+tgt = "Resultado"
+draft = "machine"
+
 [msg.b6cc5dc2409d7d02]
 src = "Resume"
 tgt = "Retomar"
@@ -23273,6 +23766,12 @@ draft = "machine"
 [msg.b708d933f9585f20]
 src = "Restart now…"
 tgt = "Reiniciar agora…"
+draft = "machine"
+
+[msg.b72746ee953c1d4e]
+ctx = "card title"
+src = "Unknown certificate"
+tgt = "Certificado desconhecido"
 draft = "machine"
 
 [msg.b74d478d39225bed]
@@ -23315,6 +23814,11 @@ draft = "machine"
 [msg.b7908de5df98912d]
 src = "Join a team…"
 tgt = "Entrar em uma equipe…"
+draft = "machine"
+
+[msg.b79b4d3ab5ec1b63]
+src = "as an MD5 value, which is as good as the password"
+tgt = "como valor MD5, que vale tanto quanto a senha"
 draft = "machine"
 
 [msg.b7a19b21a62de3e6]
@@ -23785,6 +24289,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "putty, paste, copy, right click, middle click, mouse, clipboard, button, windows terminal"
 tgt = "putty, colar, copiar, clique direito, clique do meio, mouse, área de transferência, botão, windows terminal, paste, copy, right click, middle click, clipboard, button"
+draft = "machine"
+
+[msg.bb7f955208be3ba2]
+src = "Done: {word}. It has no result, and it is undone already: each statement here runs alone and nothing of it stays."
+tgt = "Concluído: {word}. Não há resultado e já foi desfeito: aqui cada instrução é executada sozinha e nada dela permanece."
 draft = "machine"
 
 [msg.bb80413bcac8ecc1]
@@ -24975,6 +25484,11 @@ src = "Sound from the remote computer plays here, also while another tab is in f
 tgt = "O som do computador remoto é reproduzido aqui, também enquanto outra aba está na frente. Silenciar vale só para esta aba."
 draft = "machine"
 
+[msg.c3e330c192d49e2f]
+src = "ENVIRONMENT NOT SET"
+tgt = "AMBIENTE NÃO DEFINIDO"
+draft = "machine"
+
 [msg.c3e5e0c942ba7943]
 src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
 tgt = "Vários monitores ainda não funcionam no Linux: a área de trabalho fica nesta aba."
@@ -25036,6 +25550,11 @@ draft = "machine"
 [msg.c489a4651b35a127]
 src = "The password could not be sent ({why})."
 tgt = "Não foi possível enviar a senha ({why})."
+draft = "machine"
+
+[msg.c4993c921b9d9ce3]
+src = "This result is closed: run the statement again."
+tgt = "Este resultado está fechado: execute a instrução novamente."
 draft = "machine"
 
 [msg.c49d7192de2eaf82]
@@ -25118,6 +25637,11 @@ draft = "machine"
 [msg.c4f0768790782cea]
 src = "Clear"
 tgt = "Limpar"
+draft = "machine"
+
+[msg.c4f671a76d1b2b51]
+src = "This tab only reads."
+tgt = "Esta aba só lê."
 draft = "machine"
 
 [msg.c503002a6d4a0b76]
@@ -25342,6 +25866,14 @@ src = "Automatic reconnect stopped: the try took too long. Press R."
 tgt = "Reconexão automática interrompida: a tentativa demorou demais. Pressione R."
 draft = "machine"
 
+[msg.c6904284fca125fc]
+src_one = "{n} long value is cut: only its beginning was loaded."
+src_other = "{n} long values are cut: only their beginning was loaded."
+tgt_one = "{n} valor longo está cortado: só o início foi carregado."
+tgt_many = "{n} valores longos estão cortados: só o início foi carregado."
+tgt_other = "{n} valores longos estão cortados: só o início foi carregado."
+draft = "machine"
+
 [msg.c69163c4e1c0f692]
 src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
 tgt = "variáveis de ambiente: `{name}` não é NOME=valor com um nome de letras, dígitos e _"
@@ -25383,6 +25915,11 @@ src = "Nobody has compared this team's code yet. Ask an owner to read theirs to 
 tgt = "Ninguém comparou o código desta equipe ainda. Peça a um proprietário que leia o dele para você e digite-o aqui, ou cole o convite. Até lá, os agentes de IA não recebem nenhuma das sessões dela."
 draft = "machine"
 
+[msg.c6f03c61ee8150a8]
+src = "The answer is larger than MyXterm takes. The connection was closed."
+tgt = "A resposta é maior do que o MyXterm aceita. A conexão foi fechada."
+draft = "machine"
+
 [msg.c6fee4293a37e8bf]
 src = "The process in this pane has exited."
 tgt = "O processo neste painel terminou."
@@ -25417,6 +25954,11 @@ draft = "machine"
 [msg.c7337260ac6153cd]
 src = "If the log file exists"
 tgt = "Se o arquivo de log existir"
+draft = "machine"
+
+[msg.c73fac63115440c6]
+src = "Nobody can say whether the statement ended: the server may still be running it."
+tgt = "Ninguém pode dizer se a instrução terminou: o servidor pode ainda estar executando-a."
 draft = "machine"
 
 [msg.c7402ba999b00c39]
@@ -25658,6 +26200,11 @@ draft = "machine"
 [msg.c8b27ecfe7f6f817]
 src = "AES-CBC ciphers"
 tgt = "cifras AES-CBC"
+draft = "machine"
+
+[msg.c8cc5cc5369c8dac]
+src = "The database connection stopped unexpectedly."
+tgt = "A conexão com o banco de dados parou inesperadamente."
 draft = "machine"
 
 [msg.c8ceaa8e3ebb3555]
@@ -26066,6 +26613,12 @@ src = "The saved sign-in of “{name}” isn't used for the jump host {host}: th
 tgt = "O login salvo de “{name}” não é usado para o jump host {host}: essa sessão chega a este endereço por outro caminho, então pode ser outra máquina."
 draft = "machine"
 
+[msg.cbfb06962c4b2941]
+ctx = "database tree"
+src = "view"
+tgt = "visão"
+draft = "machine"
+
 [msg.cbfb49a82c216753]
 src = "Explorer has “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
 tgt = "O Explorador tem “Abrir no MyXterm” no menu de contexto de pastas e unidades. O Windows 11 o mostra em “Mostrar mais opções”."
@@ -26095,6 +26648,12 @@ draft = "machine"
 [msg.cc31cd6743ecd2a4]
 src = "No links on screen"
 tgt = "Nenhum link na tela"
+draft = "machine"
+
+[msg.cc36a13b03e15300]
+ctx = "database tree"
+src = "materialized view"
+tgt = "visão materializada"
 draft = "machine"
 
 [msg.cc388ddf01133688]
@@ -26323,6 +26882,11 @@ draft = "machine"
 [msg.ce18d44e2b309fbb]
 src = "A port is a number from 1 to 65535."
 tgt = "Uma porta é um número de 1 a 65535."
+draft = "machine"
+
+[msg.ce1bf7383d8bec81]
+src = "{column}: no value (NULL)"
+tgt = "{column}: sem valor (NULL)"
 draft = "machine"
 
 [msg.ce278be410e23aa0]
@@ -27071,6 +27635,11 @@ src = 'A right click, a middle click or either pastes the clipboard into the ter
 tgt = "Um clique com o botão direito, um clique com o botão do meio ou qualquer um dos dois cola a área de transferência no terminal, como no PuTTY. “Direito: copiar ou colar” funciona como no Windows Terminal: um clique com o botão direito copia a seleção e a limpa, ou cola quando nada está selecionado; só selecionar não copia nada. Várias linhas ou caracteres ocultos ainda aguardam o Enter. Em sessões PROD, só o botão direito cola, e só com “Permitir colar com o clique direito em abas PROD” ativado; caso contrário, cole com {key}. Copiar funciona ali."
 draft = "machine"
 
+[msg.d367706e17694232]
+src = "only the first ones: a result ends at 100 000 rows or 64 MB"
+tgt = "só as primeiras: um resultado termina em 100 000 linhas ou 64 MB"
+draft = "machine"
+
 [msg.d36890f9e5e5068f]
 src = "tab between the buttons, then ↩ · esc cancels"
 tgt = "tab entre os botões, depois ↩ · esc cancela"
@@ -27519,6 +28088,11 @@ src = "FTP unencrypted"
 tgt = "FTP sem criptografia"
 draft = "machine"
 
+[msg.d65874dcc4e08b0e]
+src = "Many database servers have a certificate they made themselves. Compare the SHA-256 value with the one your administrator gives you. It will be trusted only for this address through this SSH host."
+tgt = "Muitos servidores de banco de dados têm um certificado criado por eles mesmos. Compare o valor SHA-256 com o que seu administrador fornecer. Ele será confiável somente para este endereço por meio deste host SSH."
+draft = "machine"
+
 [msg.d6589155340f22ae]
 src = "Forget TLS record…"
 tgt = "Esquecer registro TLS…"
@@ -27610,6 +28184,11 @@ draft = "machine"
 [msg.d7222389fd13ed52]
 src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
 tgt = "Enter: Confiar e salvar, que adiciona a chave ao known_hosts. Confiar uma vez vale somente para esta conexão · Esc: cancelar"
+draft = "machine"
+
+[msg.d7268ef961839318]
+src = "Encrypted; the sign-in is tied to the server's certificate."
+tgt = "Criptografado; a entrada está vinculada ao certificado do servidor."
 draft = "machine"
 
 [msg.d726f0e65227f125]
@@ -27828,6 +28407,11 @@ tgt_many = "{n} linhas copiadas"
 tgt_other = "{n} linhas copiadas"
 draft = "machine"
 
+[msg.d93c5daf5c187b9c]
+src = "Each statement runs in a transaction of its own, which only reads and is always undone: BEGIN, COMMIT and the like aren't needed."
+tgt = "Cada instrução é executada em sua própria transação, que só lê e é sempre desfeita: BEGIN, COMMIT e similares não são necessários."
+draft = "machine"
+
 [msg.d940c29d3573f020]
 ctx = "team folder"
 src = "Keep mine"
@@ -28011,6 +28595,11 @@ draft = "machine"
 [msg.da9b46ce2713ac07]
 src = "Not enough room: a tab holds at most 9 panes"
 tgt = "Sem espaço: uma aba comporta no máximo 9 painéis"
+draft = "machine"
+
+[msg.daa08938b1fdd8fe]
+src = "Reads a PostgreSQL database that this SSH host can reach. The connection goes through the terminal's own SSH connection; no port is opened on this computer. This is a preview: it only reads."
+tgt = "Lê um banco de dados PostgreSQL que este host SSH consegue alcançar. A conexão passa pela própria conexão SSH do terminal; nenhuma porta é aberta neste computador. Esta é uma prévia: ela só lê."
 draft = "machine"
 
 [msg.daac89fce7411c9c]
@@ -28486,6 +29075,11 @@ src = "the file is larger than 16 MB"
 tgt = "o arquivo tem mais de 16 MB"
 draft = "machine"
 
+[msg.de44c61f7fc1abe1]
+src = "{run}: run   ·   {back}: earlier statements of this tab"
+tgt = "{run}: executar   ·   {back}: instruções anteriores desta aba"
+draft = "machine"
+
 [msg.de5d821cfa7f7ddd]
 src = "as this computer sees it"
 tgt = "como este computador vê"
@@ -28719,6 +29313,11 @@ src = "the limit for received files is reached"
 tgt = "o limite de arquivos recebidos foi atingido"
 draft = "machine"
 
+[msg.e014715931333bbf]
+src = "Encrypted."
+tgt = "Criptografado."
+draft = "machine"
+
 [msg.e01724d45c99fcd4]
 src = "Was PROD when saved: treated as PROD here."
 tgt = "Era PROD quando foi salvo: tratado como PROD aqui."
@@ -28881,6 +29480,11 @@ draft = "machine"
 [msg.e18016946879fdb7]
 src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
 tgt = "O kubectl não está neste computador, ou não onde o MyXterm procura: nas pastas do PATH e nos lugares habituais."
+draft = "machine"
+
+[msg.e188a06ad49e9f4e]
+src = "Text that a spreadsheet would run as a formula gets an apostrophe in front."
+tgt = "Texto que uma planilha executaria como fórmula recebe um apóstrofo na frente."
 draft = "machine"
 
 [msg.e195dd6e8570d94f]
@@ -29636,6 +30240,11 @@ src = "Tailscale devices…"
 tgt = "Dispositivos do Tailscale…"
 draft = "machine"
 
+[msg.e6ab032604ab42fd]
+src = "Type the database's host as the SSH host knows it."
+tgt = "Digite o host do banco de dados como o host SSH o conhece."
+draft = "machine"
+
 [msg.e6ccc07385a3383f]
 ctx = "workspace row"
 src = "Delete…"
@@ -30064,6 +30673,11 @@ src = "Grant ends at {time}"
 tgt = "A permissão termina às {time}"
 draft = "machine"
 
+[msg.e93949bc766e3f3b]
+src = "COPY isn't run here: it is about files on the server. Use Save as CSV for the rows you see."
+tgt = "COPY não é executado aqui: trata de arquivos no servidor. Para as linhas que você vê, use Salvar como CSV."
+draft = "machine"
+
 [msg.e9416139916f7d4d]
 ctx = "session list"
 src = "Roomy"
@@ -30183,6 +30797,12 @@ draft = "machine"
 [msg.ea8ad23b43c133b3]
 src = "Generating…"
 tgt = "Gerando…"
+draft = "machine"
+
+[msg.ea8b3e2f0867492c]
+ctx = "database tree"
+src = "foreign table"
+tgt = "tabela externa"
 draft = "machine"
 
 [msg.ea90f3df45b68378]
@@ -30601,6 +31221,11 @@ draft = "machine"
 ctx = "s3 port field"
 src = "usual"
 tgt = "usual"
+draft = "machine"
+
+[msg.ed1e7a2a9fe35a01]
+src = "The database server doesn't offer encryption (TLS). Nothing was sent."
+tgt = "O servidor de banco de dados não oferece criptografia (TLS). Nada foi enviado."
 draft = "machine"
 
 [msg.ed243a769f19a586]
@@ -31067,6 +31692,11 @@ src = 'Blocked a "{scheme}:" address as a page of its own. Web tabs open http an
 tgt = 'Bloqueado um endereço "{scheme}:" como página própria. Abas web abrem só http e https.'
 draft = "machine"
 
+[msg.f10c1089edf7d896]
+src = "SQL statement"
+tgt = "Instrução SQL"
+draft = "machine"
+
 [msg.f1194708dd2b8f30]
 src = "Compare the fingerprint with the server's own: Proxmox shows it under Node > System > Certificates, and “pvenode cert info” prints it. Trust it only when they are the same."
 tgt = "Compare a impressão digital com a do próprio servidor: o Proxmox a mostra em Nó > Sistema > Certificados, e “pvenode cert info” a exibe. Confie somente se forem iguais."
@@ -31151,6 +31781,12 @@ draft = "machine"
 [msg.f1bc6829c0a31d7d]
 src = "Fewer than two of the monitors chosen for this session are connected: the desktop stays in this tab."
 tgt = "Menos de dois dos monitores escolhidos para esta sessão estão conectados: a área de trabalho fica nesta aba."
+draft = "machine"
+
+[msg.f1bc8bd89a2911b4]
+ctx = "database tree"
+src = "table"
+tgt = "tabela"
 draft = "machine"
 
 [msg.f1c55e8c083b4e70]
@@ -32132,6 +32768,11 @@ src = "Connect in a new tab"
 tgt = "Conectar em uma nova aba"
 draft = "machine"
 
+[msg.f9030b9886cef4d5]
+src = "Database of this host…"
+tgt = "Banco de dados deste host…"
+draft = "machine"
+
 [msg.f9050f5b49c79970]
 ctx = "shell list"
 src = "Another shell"
@@ -32170,6 +32811,15 @@ src = "Trust and save, the default: Enter"
 tgt = "Confiar e salvar, padrão: Enter"
 draft = "machine"
 
+[msg.f922cdafdc0ba1b9]
+ctx = "database"
+src_one = "{n} row"
+src_other = "{n} rows"
+tgt_one = "{n} linha"
+tgt_many = "{n} linhas"
+tgt_other = "{n} linhas"
+draft = "machine"
+
 [msg.f931563be8ed0a82]
 src = "Protection"
 tgt = "Proteção"
@@ -32193,6 +32843,11 @@ draft = "machine"
 [msg.f95e0fa30b6148da]
 src = "“{name}” on {host} was started."
 tgt = "“{name}” em {host} foi iniciado."
+draft = "machine"
+
+[msg.f9602dc8acd5fbef]
+src = "Another database server answers at this address than before. Nothing was run. Connect again if that is right."
+tgt = "Neste endereço responde outro servidor de banco de dados que antes. Nada foi executado. Conecte novamente se estiver certo."
 draft = "machine"
 
 [msg.f973d72af3bc81ba]
@@ -32284,6 +32939,11 @@ draft = "machine"
 [msg.fa14bc8174b01b12]
 src = "It said: {text}"
 tgt = "Ele respondeu: {text}"
+draft = "machine"
+
+[msg.fa1ad2f4a5a61e9a]
+src = "Back"
+tgt = "Voltar"
 draft = "machine"
 
 [msg.fa24a3b25a6b5a88]
@@ -32695,6 +33355,11 @@ src = "‹ Back"
 tgt = "‹ Voltar"
 draft = "machine"
 
+[msg.fd573640d7c398e0]
+src = "Tables of this database"
+tgt = "Tabelas deste banco de dados"
+draft = "machine"
+
 [msg.fd575fd0117006f9]
 src_one = "and {n} more that can't be read"
 src_other = "and {n} more that can't be read"
@@ -32887,6 +33552,12 @@ draft = "machine"
 [msg.feae0e3714b49641]
 src = "PROD profiles are never granted"
 tgt = "Perfis PROD nunca são concedidos"
+draft = "machine"
+
+[msg.feb937c472912d77]
+ctx = "database tab"
+src = "NOT CONNECTED"
+tgt = "NÃO CONECTADO"
 draft = "machine"
 
 [msg.fec466b3632642b5]

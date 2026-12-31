@@ -405,6 +405,26 @@ mod tests {
         assert!(ToolCall::parse("list_profiles", Some(&json!({"limit": 501}))).is_err());
     }
 
+    /// A database tab holds a signed-in account of a person (DB-001). An agent has no tool that names, reads or drives
+    /// one, nor one that reaches tabs in general. A new tool has to be weighed against that.
+    #[test]
+    fn no_tool_reaches_a_database_tab() {
+        let names = [
+            "list_profiles",
+            "run_command",
+            "command_status",
+            "cancel_command",
+        ];
+        let all = list();
+        let tools = all["tools"].as_array().expect("tools");
+        let have: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
+        assert_eq!(have, names);
+        let text = all.to_string().to_lowercase();
+        for word in ["database", "postgres", "sql", "\"tab", "tab_"] {
+            assert!(!text.contains(word), "{word}");
+        }
+    }
+
     #[test]
     fn request_ids() {
         assert!(valid_request_id("r-91c0"));

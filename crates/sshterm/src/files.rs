@@ -23,7 +23,7 @@ use tokio::runtime::Handle;
 use tokio::sync::watch;
 
 #[derive(Clone)]
-enum State {
+pub(crate) enum State {
     /// Signing in, or the shell isn't open yet.
     Connecting,
     Up {
@@ -49,7 +49,7 @@ enum State {
 /// Cheap to clone.
 #[derive(Clone)]
 pub struct EngineLink {
-    state: Arc<watch::Sender<State>>,
+    pub(crate) state: Arc<watch::Sender<State>>,
     own_x: Arc<Mutex<OwnXSeat>>,
 }
 

@@ -1002,6 +1002,7 @@ impl Workspace {
             Some(
                 t @ (Tab::Commander(_)
                 | Tab::Preview(_)
+                | Tab::Db(_)
                 | Tab::Rdp(_)
                 | Tab::Vnc(_)
                 | Tab::Web(_)

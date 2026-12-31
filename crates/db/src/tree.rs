@@ -7,7 +7,7 @@ use crate::rows::Row;
 /// Names of one branch.
 pub const MOST: usize = 10_000;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Branch {
     Schemas,
     /// Tables, views and the like of a schema whose name holds `find` (empty: all).
