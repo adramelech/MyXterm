@@ -11096,7 +11096,8 @@ mod tests {
         assert_eq!(p.size, Some(MAX_EDIT_BYTES + 1));
         let p = part(MAX_EDIT_BYTES - 1, 100);
         assert_eq!((p.data.len(), p.complete), (2, true));
-        assert!(part(u64::MAX / 4, 100).data.is_empty());
+        // Far past the end, but a place that every file system has: Linux refuses one of 4 EB.
+        assert!(part(MAX_EDIT_BYTES * 1000, 100).data.is_empty());
         for (name, says) in [("remote", "folder"), ("remote/none", "No such file")] {
             (h.files).read_edit(h.dir.join(name).display().to_string());
             let m = h.failed();
