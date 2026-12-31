@@ -110,6 +110,8 @@ pub(super) enum ConfirmAction {
     ForgetRemoved,
     /// After an import: copy by selecting, paste with a right click, as that program does.
     MouseHabits,
+    /// The field of a session's detail was left with another value (`session_details`): save it, or (Cancel) discard it.
+    LeftDetail(Box<session_details::Left>),
 }
 
 impl ConfirmAction {
@@ -124,8 +126,14 @@ impl ConfirmAction {
             | ConfirmAction::OpenSplit { .. }
             | ConfirmAction::Import(_)
             | ConfirmAction::PickImport(..)
+            | ConfirmAction::LeftDetail(_)
             | ConfirmAction::MouseHabits => ButtonKind::Primary,
         }
+    }
+
+    /// The confirm button is there, but does nothing: what it is about can't be done, and the question says why.
+    fn ok_off(&self) -> bool {
+        matches!(self, ConfirmAction::LeftDetail(l) if !l.valid)
     }
 
     /// The Cancel button, of the same kind as the confirm button beside it: one question never shows one button
@@ -141,6 +149,7 @@ impl ConfirmAction {
             | ConfirmAction::ForgetRemoved
             | ConfirmAction::OpenAll(_)
             | ConfirmAction::OpenSplit { .. } => tr!(button, ctx = "session tree", "Cancel"),
+            ConfirmAction::LeftDetail(_) => tr!(button, ctx = "changed detail", "Discard"),
         }
     }
 }
@@ -205,8 +214,12 @@ pub(super) struct TreeState {
     /// Where the text of `confirm` is scrolled to.
     pub confirm_scroll: gpui::ScrollHandle,
     pub confirm_focus: FocusHandle,
+    /// What is typed for something else while a question comes up doesn't answer it (`session_details`).
+    pub confirm_came_up: crate::held_key::CameUp,
     /// The inline create / rename row.
     pub edit: Option<TreeEdit>,
+    /// While a detail is edited: a mouse button is down ([`Workspace::details_mouse`]).
+    pub pressed: std::rc::Rc<std::cell::Cell<bool>>,
     /// Undoable tree operations, oldest first.
     pub undo: Vec<UndoItem>,
     undo_seq: u64,
@@ -270,7 +283,9 @@ impl TreeState {
             confirm_original: None,
             confirm_scroll: gpui::ScrollHandle::new(),
             confirm_focus: cx.focus_handle(),
+            confirm_came_up: Default::default(),
             edit: None,
+            pressed: Default::default(),
             undo: Vec::new(),
             undo_seq: 0,
             sel: HashSet::new(),
@@ -619,7 +634,7 @@ impl Workspace {
         cx.notify();
     }
 
-    fn scroll_to_cursor(&mut self) {
+    pub(super) fn scroll_to_cursor(&mut self) {
         if let Some(i) = self.cursor_row() {
             self.tree.scroll.scroll_to_item(i, ScrollStrategy::Nearest);
         }
@@ -1189,6 +1204,9 @@ impl Workspace {
             return;
         };
         window.focus(&self.tree.focus, cx);
+        if let ConfirmAction::LeftDetail(left) = c.action {
+            return self.left_answered(*left, answer == Stop::Confirm, window, cx);
+        }
         if answer == Stop::Alt {
             match c.action {
                 ConfirmAction::OpenSplit {
@@ -1205,6 +1223,7 @@ impl Workspace {
                 | ConfirmAction::ForgetRemoved
                 | ConfirmAction::DeleteWorkspace(_)
                 | ConfirmAction::MouseHabits
+                | ConfirmAction::LeftDetail(_)
                 | ConfirmAction::Delete { .. } => {}
             }
         } else if answer == Stop::Confirm {
@@ -1226,9 +1245,44 @@ impl Workspace {
                 ConfirmAction::PickImport(source, None) => self.pick_import(source, false, cx),
                 ConfirmAction::PickImport(source, Some(path)) => self.read_import(source, path, cx),
                 ConfirmAction::MouseHabits => self.use_mouse_habits(cx),
+                // Answered above.
+                ConfirmAction::LeftDetail(_) => {}
             }
         }
         cx.notify();
+    }
+
+    /// The open question came up because a detail's field was left. Escape and a click beside it go back to the field.
+    fn asks_about_left(&self) -> bool {
+        (self.tree.confirm.as_ref())
+            .is_some_and(|c| matches!(c.action, ConfirmAction::LeftDetail(_)))
+    }
+
+    /// Such a question comes up over what was clicked, a terminal for example: a key that is pressed before typing pauses is
+    /// for that, and answers nothing.
+    fn typed_for_another(&mut self, cx: &App) -> bool {
+        let now = cx.background_executor().now();
+        self.asks_about_left() && self.tree.confirm_came_up.takes_no_key(now)
+    }
+
+    /// A button of the question was pressed, with the mouse or a key.
+    fn press_confirm(
+        &mut self,
+        answer: Stop,
+        ev: &gpui::ClickEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let off = |c: &Confirm| answer == Stop::Confirm && c.action.ok_off();
+        let by_key = matches!(ev, gpui::ClickEvent::Keyboard(_));
+        if self.tree.confirm.as_ref().is_some_and(off)
+            || by_key && self.typed_for_another(cx)
+            // The second half of the double click that left the field.
+            || self.asks_about_left() && ev.click_count() > 1
+        {
+            return;
+        }
+        self.close_confirm(answer, window, cx)
     }
 
     /// The tree's confirmation sheet (Open all; Delete folder in slice 1).
@@ -1257,6 +1311,7 @@ impl Workspace {
         }
         let button: gpui::SharedString = conf.button.clone().into();
         let (ok_kind, cancel) = (conf.action.ok_kind(), conf.action.cancel_label());
+        let (left, off) = (self.asks_about_left(), conf.action.ok_off());
         // An import's lines can be hundreds: they give way first, down to two rows, and the English of its warning (three
         // rows and the caption) stays in sight.
         let import = matches!(conf.action, ConfirmAction::Import(_)) && original.is_some();
@@ -1283,13 +1338,28 @@ impl Workspace {
                         .track_focus(&self.tree.confirm_focus)
                         .debug_selector(|| "tree-confirm-sheet".into())
                         .key_context(crate::keybinds::CARD_KEYS)
+                        .when(left, |d| {
+                            d.on_mouse_down_out(cx.listener(
+                                |ws, ev: &MouseDownEvent, window, cx| {
+                                    if ev.click_count == 1 {
+                                        ws.back_to_detail(window, cx);
+                                    }
+                                },
+                            ))
+                        })
                         .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
+                            if ws.typed_for_another(cx) {
+                                return cx.stop_propagation();
+                            }
                             match ev.keystroke.key.as_str() {
+                                "escape" if ws.asks_about_left() => ws.back_to_detail(window, cx),
                                 "escape" => ws.close_confirm(Stop::Cancel, window, cx),
                                 k @ ("tab" | "left" | "right") => {
                                     let back =
                                         k == "left" || (k == "tab" && ev.keystroke.modifiers.shift);
-                                    if let Some(c) = ws.tree.confirm.as_mut() {
+                                    if let Some(c) =
+                                        ws.tree.confirm.as_mut().filter(|c| !c.action.ok_off())
+                                    {
                                         c.at = next_stop(c.at, c.alt.is_some(), back);
                                     }
                                     // Not on a button that was clicked.
@@ -1375,10 +1445,14 @@ impl Workspace {
                                 .flex_none()
                                 .text_size(px(size::CAPTION))
                                 .text_color(c(color::TEXT_TERTIARY))
-                                .child(if alt.is_some() {
-                                    tr!("tab between the buttons, then ↩ · esc cancels")
-                                } else {
-                                    tr!("tab to the other button, then ↩ · esc cancels")
+                                .child(match (alt.is_some(), left) {
+                                    (true, _) => {
+                                        tr!("tab between the buttons, then ↩ · esc cancels")
+                                    }
+                                    (_, true) => tr!(
+                                        "tab to the other button, then ↩ · esc goes back to the field"
+                                    ),
+                                    _ => tr!("tab to the other button, then ↩ · esc cancels"),
                                 }),
                         )
                         .child(
@@ -1393,8 +1467,8 @@ impl Workspace {
                                     Self::button("tree-confirm-cancel", "", cancel, false)
                                         .debug_selector(|| "tree-confirm-cancel".into())
                                         .when(at == Stop::Cancel, |d| d.shadow(theme::focus_ring()))
-                                        .on_click(cx.listener(|ws, _, window, cx| {
-                                            ws.close_confirm(Stop::Cancel, window, cx)
+                                        .on_click(cx.listener(|ws, ev, window, cx| {
+                                            ws.press_confirm(Stop::Cancel, ev, window, cx)
                                         })),
                                 )
                                 .when_some(alt, |d, alt| {
@@ -1420,6 +1494,7 @@ impl Workspace {
                                 })
                                 .child(
                                     Self::button_kind("tree-confirm-ok", "", button, ok_kind)
+                                        .when(off, |d| d.opacity(0.45).cursor_default())
                                         .when(prod, |d| {
                                             d.bg(c(color::PROD)).text_color(c(color::ON_FILL))
                                         })
@@ -1427,8 +1502,8 @@ impl Workspace {
                                         .when(at == Stop::Confirm, |d| {
                                             d.shadow(theme::focus_ring())
                                         })
-                                        .on_click(cx.listener(|ws, _, window, cx| {
-                                            ws.close_confirm(Stop::Confirm, window, cx)
+                                        .on_click(cx.listener(|ws, ev, window, cx| {
+                                            ws.press_confirm(Stop::Confirm, ev, window, cx)
                                         })),
                                 ),
                         ),
@@ -2186,6 +2261,8 @@ pub(super) enum EditTarget {
     RenameSession(String),
     /// The heading above this folder (issue #448).
     Heading(Vec<String>),
+    /// A value of this session in the pane below the list (`session_details`).
+    Detail(String, crate::session_editor::Detail),
 }
 
 pub(super) struct TreeEdit {
@@ -2469,7 +2546,7 @@ impl Workspace {
         }
     }
 
-    fn begin_edit(
+    pub(super) fn begin_edit(
         &mut self,
         target: EditTarget,
         text: &str,
@@ -2485,16 +2562,24 @@ impl Workspace {
             });
             return;
         }
+        // A field that is still open is left, not dropped.
+        let then = session_details::Then::Field(target.clone(), text.to_owned());
+        if self.detail_asks(then, window, cx) {
+            return;
+        }
+        self.commit_edit(true, window, cx);
         self.menu = None;
         let placeholder = match target {
             EditTarget::RenameSession(_) => tr!(ctx = "session tree", "Session name"),
             EditTarget::Heading(_) => tr!(ctx = "session tree", "Heading (empty: none)"),
+            EditTarget::Detail(..) => "",
             _ => tr!(ctx = "session tree", "Folder name"),
         };
-        let max = if matches!(target, EditTarget::RenameSession(_)) {
-            128
-        } else {
-            64
+        let max = match target {
+            EditTarget::RenameSession(_) => 128,
+            // As in the session window; the checks there say what is too long.
+            EditTarget::Detail(_, detail) => detail.max_len(),
+            _ => 64,
         };
         let input = cx.new(|cx| TextInput::new(placeholder, text, cx).bare().max_len(max));
         input.update(cx, |i, cx| i.select_whole(cx));
@@ -2536,6 +2621,7 @@ impl Workspace {
             EditTarget::Heading(p) => self
                 .row_of(&Key::Folder(p.clone()))
                 .and_then(|i| i.checked_sub(1)),
+            EditTarget::Detail(..) => None,
             // The row the rename started on (the cursor's: a folder row, a Favorites or a Local copy), else any.
             EditTarget::RenameSession(id) => self
                 .cursor_row()
@@ -2577,7 +2663,12 @@ impl Workspace {
         }
     }
 
-    fn end_edit(&mut self, from_blur: bool, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn end_edit(
+        &mut self,
+        from_blur: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.tree.edit = None;
         if !from_blur {
             window.focus(&self.tree.focus, cx);
@@ -2688,13 +2779,27 @@ impl Workspace {
                     Err(why) => fail(self, why, window, cx),
                 }
             }
+            // Only left: where a session leads isn't changed by a click elsewhere, nor is what was typed lost.
+            EditTarget::Detail(_, detail) if from_blur && detail.leads() => {
+                self.leave_detail(window, cx)
+            }
+            EditTarget::Detail(id, detail) => {
+                match self.commit_detail(&id, detail, &name, window, cx) {
+                    // The session window has the keyboard.
+                    Ok(()) if self.editor.is_some() && !from_blur => {}
+                    Ok(()) => self.end_edit(from_blur, window, cx),
+                    Err(why) => fail(self, why, window, cx),
+                }
+            }
         }
     }
 
     /// The inline name field, with the refusal reason when there is one.
-    fn edit_field(&self) -> Option<gpui::AnyElement> {
+    pub(super) fn edit_field(&self) -> Option<gpui::AnyElement> {
         let edit = self.tree.edit.as_ref()?;
         let err = edit.error.clone();
+        // There it stands above the field.
+        let beside = !matches!(edit.target, EditTarget::Detail(..));
         Some(
             div()
                 .id("tree-edit")
@@ -2719,16 +2824,18 @@ impl Workspace {
                 .when_some(err, |d, err| {
                     d.tooltip(crate::files_panel::tip(err.clone(), &[]))
                         .child(icon("warning", 12.0, color::ERROR))
-                        .child(
-                            div()
-                                .max_w(px(96.0))
-                                .overflow_hidden()
-                                .whitespace_nowrap()
-                                .text_ellipsis()
-                                .text_size(px(size::CAPTION))
-                                .text_color(c(color::ERROR))
-                                .child(err),
-                        )
+                        .when(beside, |d| {
+                            d.child(
+                                div()
+                                    .max_w(px(96.0))
+                                    .overflow_hidden()
+                                    .whitespace_nowrap()
+                                    .text_ellipsis()
+                                    .text_size(px(size::CAPTION))
+                                    .text_color(c(color::ERROR))
+                                    .child(err),
+                            )
+                        })
                 })
                 .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
                 .into_any_element(),
