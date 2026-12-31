@@ -1,0 +1,29 @@
+[package]
+name = "myxterm-mosh"
+version = "0.1.0"
+publish = false
+description = "The Mosh-compatible client's protocol (PROTO-112): datagrams, states and the screen the server means. No I/O, no clock, no threads"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# The server's side for tests: it seals with the other direction bit. Never in a shipped build (`FAKE_SERVER`).
+fake-server = []
+
+[dependencies]
+# AES-128-OCB3 (RFC 7253), pinned: never audited, so its source was read for this version (src/seal.rs, ADR-0022).
+ocb3 = { version = "=0.2.0", default-features = false }
+aes = { version = "0.9.4", features = ["zeroize"] }
+# zlib with bounded output. Already in the graph (RFB core).
+miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }
+# The widths alacritty_terminal uses.
+unicode-width = "0.2"
+zeroize = { version = "1.9", features = ["derive"] }
+
+[dev-dependencies]
+myxterm-alloc-count = { path = "../alloc-count" }
+
+[[test]]
+name = "no_alloc"
+required-features = ["fake-server"]

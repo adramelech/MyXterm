@@ -1,0 +1,69 @@
+//! How long the way there and back takes. Feeds the pace and what the user is shown, nothing that matters for safety.
+
+/// Samples above this are nonsense: the clock's 16 bits wrap after 65 s, and a sleep makes anything possible.
+const LONGEST: u64 = 10_000;
+
+/// Smoothed round trip and its spread, by TCP's formula. Milliseconds.
+#[derive(Debug, Default, Clone, Copy)]
+pub(crate) struct Rtt {
+    known: Option<(u64, u64)>,
+}
+
+impl Rtt {
+    pub(crate) fn sample(&mut self, ms: u64) {
+        if ms > LONGEST {
+            return;
+        }
+        // In eighths, so that small values don't round away.
+        let new = ms * 8;
+        self.known = Some(match self.known {
+            None => (new, new / 2),
+            Some((mean, spread)) => {
+                let off = mean.abs_diff(new);
+                ((mean * 7 + new) / 8, (spread * 3 + off) / 4)
+            }
+        });
+    }
+
+    pub(crate) fn mean(&self) -> Option<u64> {
+        self.known.map(|(m, _)| m / 8)
+    }
+
+    /// After this long an answer is late: 1 s before anything is known.
+    pub(crate) fn late(&self) -> u64 {
+        self.known
+            .map_or(1_000, |(m, s)| ((m + 4 * s) / 8).clamp(50, 3_000))
+    }
+
+    /// Between two packets with new input: half a round trip (W 8 has the original's pace).
+    pub(crate) fn pace(&self) -> u64 {
+        self.mean().map_or(20, |m| (m / 2).clamp(20, 250))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn follows_the_samples() {
+        let mut r = Rtt::default();
+        assert_eq!((r.mean(), r.late(), r.pace()), (None, 1_000, 20));
+        r.sample(200);
+        assert_eq!((r.mean(), r.late(), r.pace()), (Some(200), 600, 100));
+        for _ in 0..50 {
+            r.sample(200);
+        }
+        assert_eq!((r.mean(), r.late()), (Some(200), 200));
+        r.sample(60_000);
+        assert_eq!(r.mean(), Some(200));
+        for _ in 0..100 {
+            r.sample(0);
+        }
+        assert_eq!((r.mean(), r.late(), r.pace()), (Some(0), 50, 20));
+        for _ in 0..200 {
+            r.sample(9_999);
+        }
+        assert_eq!((r.late(), r.pace()), (3_000, 250));
+    }
+}
