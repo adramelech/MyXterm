@@ -3448,6 +3448,35 @@ mod tests {
         }
     }
 
+    /// The card was built from what the record said then; the press is checked against what it says now.
+    #[test]
+    fn a_login_that_lost_this_host_under_the_card_stays_here() {
+        let rt = rt();
+        let (b, rx, store, id) = offering("offer-host-gone", |_| {});
+        let pane = answer_next(rx, move |c| {
+            assert!(login_of(c).is_some());
+            let mut store = store.lock().unwrap();
+            let mut record = store.details(&id).unwrap();
+            record.hosts = vec!["other.lab".into()];
+            store.update(&id, record).unwrap();
+            Reply::UseOffered { always: true }
+        });
+        let next = std::thread::spawn(move || {
+            let (_, _, rx) = pane.join().unwrap();
+            let last = answer_next(rx, |c| {
+                assert_eq!(login_of(c), None);
+                assert!(c.note.is_some(), "why");
+                typed("typed-pw", false)
+            });
+            drop(last.join().unwrap());
+        });
+        match rt.block_on(b.prompt(prompt(0, 1, 1))) {
+            Answer::Secret(s) => assert_eq!(s.expose(), "typed-pw"),
+            other => panic!("{other:?}"),
+        }
+        next.join().unwrap();
+    }
+
     #[test]
     fn on_prod_the_press_is_asked_once_more() {
         let rt = rt();

@@ -205,19 +205,21 @@ fn is_twin(e: &Entry, t: &Entry) -> bool {
 /// still that login, and `e` got no other one meanwhile.
 pub(crate) fn still_twin(e: &Entry, twin: &Twin) -> Still {
     let (e, twin) = (e.clone(), twin.clone());
-    Still::new(move || {
-        now().is_some_and(|now| {
-            now.look(|all| {
-                let e_now = all.iter().find(|n| n.id == e.id);
-                e_now.is_some_and(|n| {
-                    of(n) == of(&e)
-                        && n.ssh.engine() == e.ssh.engine()
-                        && (n.credential.is_none()
-                            || n.credential.as_ref() == Some(&twin.credential))
-                        && twins_in(n, all)
-                            .iter()
-                            .any(|t| t.session == twin.session && t.credential == twin.credential)
-                })
+    Still::new(move || twin_holds(now(), &e, &twin))
+}
+
+/// [`still_twin`] with the sessions as they are now; without them nothing goes out.
+fn twin_holds(now: Option<SessionsNow>, e: &Entry, twin: &Twin) -> bool {
+    now.is_some_and(|now| {
+        now.look(|all| {
+            let e_now = all.iter().find(|n| n.id == e.id);
+            e_now.is_some_and(|n| {
+                of(n) == of(e)
+                    && n.ssh.engine() == e.ssh.engine()
+                    && (n.credential.is_none() || n.credential.as_ref() == Some(&twin.credential))
+                    && twins_in(n, all)
+                        .iter()
+                        .any(|t| t.session == twin.session && t.credential == twin.credential)
             })
         })
     })
@@ -440,7 +442,18 @@ mod tests {
         assert_eq!((&*from[0].name, &*from[0].credential), ("db", "c-1"));
         let still_offered = still_twin(&twin, &from[0]);
         assert!(still_offered.holds());
-        let edits: [(bool, bool, Edit); 8] = [
+        assert!(twin_holds(Some(store.now()), &twin, &from[0]));
+        assert!(
+            !twin_holds(None, &twin, &from[0]),
+            "no sessions file was read"
+        );
+        let other_engine: Edit = |e| {
+            e.ssh.engine = Some(match e.ssh.engine() {
+                Engine::Builtin => Engine::System,
+                Engine::System => Engine::Builtin,
+            })
+        };
+        let edits: [(bool, bool, Edit); 15] = [
             (false, true, |e| e.name = "renamed".into()),
             (false, false, |e| e.host = "10.0.0.6".into()),
             (false, false, |e| e.credential = Some("c-2".into())),
@@ -450,6 +463,14 @@ mod tests {
             (true, false, |e| e.credential = Some("c-2".into())),
             // What "always" saves: the connection it was pressed for goes on.
             (true, true, |e| e.credential = Some("c-1".into())),
+            // Asks who signs in each time, on either side (#465).
+            (true, false, |e| e.ssh.ask_sign_in = true),
+            (false, false, |e| e.ssh.ask_sign_in = true),
+            (true, false, other_engine),
+            (false, false, other_engine),
+            (true, false, |e| e.user = Some("root".into())),
+            (false, false, |e| e.user = Some("root".into())),
+            (false, false, |e| e.user = None),
         ];
         for (n, (own, holds, edit)) in edits.iter().enumerate() {
             let was = if *own { &twin } else { &e };

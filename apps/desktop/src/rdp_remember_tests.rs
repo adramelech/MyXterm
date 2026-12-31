@@ -171,7 +171,7 @@ fn another_session(cx: &mut TestAppContext) {
             ws.entry_by_id(id).expect("entry").credential.clone()
         })
     };
-    add(cx, "first", &|e| {
+    let first = add(cx, "first", &|e| {
         e.user = Some("LAB\\ops".into());
         e.credential = Some(login.clone());
     });
@@ -206,6 +206,23 @@ fn another_session(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("rdp-same-login").is_none(), "its own now");
     let stored = crate::credentials_view::open_store().expect("credentials");
     assert_eq!(stored.list().len(), 1, "nothing stored twice");
+
+    // Ticked, and the first session gives its login up before Connect: nothing stored goes out, though the card wasn't
+    // drawn anew.
+    let late = add(cx, "late", &|_| {});
+    let v = show(cx, &late);
+    click(cx, "rdp-use-cred");
+    let give_up = |ws: &mut Workspace, credential: Option<String>| {
+        let store = ws.store.as_mut().expect("store");
+        for id in [&first, &second] {
+            let mut e = store.get(id).cloned().expect("entry");
+            e.credential.clone_from(&credential);
+            store.update(e).expect("update");
+        }
+    };
+    ws.update(cx, |ws, _| give_up(ws, None));
+    assert_eq!(v.read_with(cx, |v, _| v.login_id_for_test()), None);
+    ws.update(cx, |ws, _| give_up(ws, Some(login.clone())));
 
     // A PROD session leads there too: Connect asks once more, although this session isn't PROD.
     add(cx, "pay", &|e| {
