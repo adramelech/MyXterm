@@ -22298,6 +22298,11 @@ src = "Security"
 tgt = "Безопасность"
 draft = "machine"
 
+[msg.aa25ff9d3cdba478]
+src = "Tiles: all tabs as a grid"
+tgt = "Плитки: все вкладки сеткой"
+draft = "machine"
+
 [msg.aa31da9ead43e7a8]
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING"
