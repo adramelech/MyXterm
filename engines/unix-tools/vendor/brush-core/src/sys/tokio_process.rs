@@ -21,11 +21,18 @@ pub(crate) fn spawn(command: LaunchRequest) -> std::io::Result<ChildProcess> {
     let process_group = command.process_group;
     // See `CreateOptions::kill_external_commands_on_drop` (false for ordinary shells).
     let kill_on_drop = command.kill_on_drop;
+    let program = command.working_dir.join(&command.program);
 
     let mut command = tokio::process::Command::from(compose_std_command(command)?);
     command.kill_on_drop(kill_on_drop);
-    let started = std::time::Instant::now();
+    let begun = std::time::Instant::now();
     let mut child = command.spawn()?;
+    let start = std::sync::Arc::new(crate::interrupt::Start {
+        begun,
+        started: std::time::Instant::now(),
+        program,
+        end: tokio::sync::Notify::new(),
+    });
 
     #[expect(clippy::cast_possible_wrap)]
     let pid = child.id().map(|id| id as ProcessId);
@@ -40,21 +47,20 @@ pub(crate) fn spawn(command: LaunchRequest) -> std::io::Result<ChildProcess> {
     };
 
     // MyXterm: Ctrl+C can come before Windows tells the new process of it (see `crate::interrupt`).
-    let end = std::sync::Arc::new(tokio::sync::Notify::new());
-    let ended = end.clone();
+    let ended = start.clone();
     let exited = async move {
         tokio::select! {
             biased;
             status = child.wait() => {
                 status?;
             }
-            () = ended.notified() => child.start_kill()?,
+            () = ended.end.notified() => child.start_kill()?,
         }
         child.wait_with_output().await.map(ExecutionResult::from)
     };
     Ok(ChildProcess::from_future(exited)
         .native_child(pid, pgid)
-        .started_at(started, end))
+        .with_start(start))
 }
 
 /// Replaces the current process with a new one. Returns only if that fails, with

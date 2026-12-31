@@ -18,11 +18,14 @@
 //!   doesn't tell it. Without more, `while :; do date; done` would lose about every third Ctrl+C, and
 //!   `sleep 100` would sleep on. So the command line ends when a program younger than [`YOUNG`] does,
 //!   and one that wasn't attached is ended by force after [`GRACE`].
+//! * A program with a window of its own (`notepad`) is never attached, whenever the key comes. It isn't
+//!   ended by force, because it may hold text that nobody has saved: the shell waits for it.
 //!
 //! "Ends" means: each pipeline that starts or finishes afterwards reports status 130 and leaves the
 //! function or script around it. Background lists never look.
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -86,10 +89,10 @@ impl Interruptible {
             .is_some_and(|start| start != STOPS.load(Ordering::SeqCst))
     }
 
-    /// Notes that a program, started at `started`, is about to be waited for in the foreground.
+    /// Notes that a program is about to be waited for in the foreground.
     pub(crate) fn wait_for_program(
         self,
-        started: Instant,
+        start: &Start,
         id: Option<u32>,
     ) -> Option<ForegroundProgram> {
         self.0?;
@@ -97,17 +100,57 @@ impl Interruptible {
         Some(ForegroundProgram {
             command_line: self,
             pressed_before: PRESSED.load(Ordering::SeqCst),
-            started: milliseconds(started),
+            begun: milliseconds(start.begun),
+            started: milliseconds(start.started),
+            program: start.program.clone(),
             id,
         })
     }
+}
+
+/// How a program was started.
+pub(crate) struct Start {
+    /// Before Windows was asked. That can take long: a virus scanner may read the program first.
+    pub begun: Instant,
+    /// When the program was there.
+    pub started: Instant,
+    pub program: PathBuf,
+    /// Ends the program by force.
+    pub end: tokio::sync::Notify,
+}
+
+/// Whether the file is a program with a window of its own. So is, to be safe, one that can't be read,
+/// such as the names Windows gives to programs of its Store. A file that is no `.exe` is a batch file.
+fn has_a_window(program: &Path) -> bool {
+    use std::io::{Read as _, Seek as _, SeekFrom};
+    const WINDOWS_GUI: u16 = 2;
+
+    let subsystem = || -> std::io::Result<Option<u16>> {
+        let mut file = std::fs::File::open(program)?;
+        let mut mark = [0; 2];
+        file.read_exact(&mut mark)?;
+        if mark != *b"MZ" {
+            return Ok(None);
+        }
+        let mut header = [0; 4];
+        file.seek(SeekFrom::Start(0x3C))?;
+        file.read_exact(&mut header)?;
+        // The signature (4 bytes), the file header (20), and 68 bytes into the optional header.
+        file.seek(SeekFrom::Start(u64::from(u32::from_le_bytes(header)) + 92))?;
+        let mut subsystem = [0; 2];
+        file.read_exact(&mut subsystem)?;
+        Ok(Some(u16::from_le_bytes(subsystem)))
+    };
+    subsystem().map_or(true, |found| found == Some(WINDOWS_GUI))
 }
 
 /// A program that is being waited for in the foreground.
 pub(crate) struct ForegroundProgram {
     command_line: Interruptible,
     pressed_before: u64,
+    begun: u64,
     started: u64,
+    program: PathBuf,
     id: Option<u32>,
 }
 
@@ -115,11 +158,10 @@ impl ForegroundProgram {
     /// Whether Ctrl+C was pressed while the program was starting or soon after.
     fn is_early(&self) -> bool {
         // Between two looks of the shell, while it was starting the program.
+        let pressed = PRESSED_AT.load(Ordering::SeqCst);
         self.command_line.is_interrupted()
-            || PRESSED_AT
-                .load(Ordering::SeqCst)
-                .checked_sub(self.started)
-                .is_some_and(|after| u128::from(after) < YOUNG.as_millis())
+            || (pressed >= self.begun
+                && u128::from(pressed.saturating_sub(self.started)) < YOUNG.as_millis())
     }
 
     /// Whether Ctrl+C came so early that Windows didn't tell the program.
@@ -132,6 +174,7 @@ impl ForegroundProgram {
                     .as_ref()
                     .is_some_and(|attached| !attached.contains(&id))
             })
+            && !has_a_window(&self.program)
     }
 
     /// Returns when the program has to be ended because it has missed Ctrl+C.
@@ -152,7 +195,7 @@ impl ForegroundProgram {
         if self.command_line.is_interrupted() {
             return;
         }
-        if self.is_early() {
+        if self.is_early() && (interrupted || !has_a_window(&self.program)) {
             STOPS.fetch_add(1, Ordering::SeqCst);
             return;
         }

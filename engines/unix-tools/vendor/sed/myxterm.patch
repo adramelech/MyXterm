@@ -137,7 +137,7 @@ index 56bf654..2150d60 100644
 -inherits = "release"
 -strip = true
 diff --git a/src/sed/in_place.rs b/src/sed/in_place.rs
-index 50c1faf..194bcae 100644
+index 50c1faf..1e621a4 100644
 --- a/src/sed/in_place.rs
 +++ b/src/sed/in_place.rs
 @@ -1,3 +1,4 @@
@@ -145,17 +145,19 @@ index 50c1faf..194bcae 100644
  // Support for in-place editing
  //
  // SPDX-License-Identifier: MIT
-@@ -10,7 +11,8 @@
+@@ -9,8 +10,9 @@
+ // file that was distributed with this source code.
  
  use std::fs;
- use std::io::stdout;
+-use std::io::stdout;
 -use std::path::{Path, PathBuf};
++use std::io::{ErrorKind, stdout};
 +use std::path::{Component, Path, PathBuf};
 +use std::sync::OnceLock;
  
  #[cfg(unix)]
  use std::os::unix::fs::MetadataExt;
-@@ -19,11 +21,47 @@ use std::os::unix::fs::PermissionsExt;
+@@ -19,11 +21,59 @@ use std::os::unix::fs::PermissionsExt;
  
  use tempfile::NamedTempFile;
  use uucore::display::Quotable;
@@ -188,6 +190,18 @@ index 50c1faf..194bcae 100644
 +    fs::rename(new, original)
 +}
 +
++/// Where the texts of `original` are after a failed [`replace`].
++fn what_is_left(original: &Path, new: &Path, backup: Option<&Path>) -> String {
++    let is_there = |path: &Path| fs::symlink_metadata(path).is_ok();
++    let new = new.quote();
++    match backup {
++        Some(old) if !is_there(original) && is_there(old) => {
++            format!("the old text is in {}, the new text in {new}", old.quote())
++        }
++        _ => format!("the new text is in {new}"),
++    }
++}
++
 +/// Whether Windows takes `path` for another file: it drops a dot or a space at the end of a name.
 +pub(crate) fn is_another_file(path: &Path) -> bool {
 +    cfg!(windows)
@@ -204,7 +218,7 @@ index 50c1faf..194bcae 100644
  /// Context for in-place editing
  pub struct InPlace {
      pub output: OutputBuffer,
-@@ -71,6 +109,16 @@ impl InPlace {
+@@ -71,6 +121,16 @@ impl InPlace {
              return Ok(&mut self.output);
          }
  
@@ -221,7 +235,7 @@ index 50c1faf..194bcae 100644
          let metadata = fs::metadata(file_name).map_err_context(|| {
              format!(
                  "error Reading metadata of {} for in-place edit",
-@@ -123,52 +171,29 @@ impl InPlace {
+@@ -123,52 +183,38 @@ impl InPlace {
          let orig = self.original_path.take().expect("original_path unset");
          let temp = self.temp_file.take().expect("temp_file unset");
  
@@ -256,9 +270,19 @@ index 50c1faf..194bcae 100644
 -                fs::remove_file(&orig).map_err_context(|| {
 -                    format!("error removing original input file {}", orig.quote())
 -                })?;
--            }
--        }
--
++            name.push(suffix);
++            orig.with_file_name(name)
++        });
++
++        // On the disk before the original goes, or a power cut could leave neither. Some network drives can't do it.
++        match temp.as_file().sync_all() {
++            Err(e) if !matches!(e.kind(), ErrorKind::Unsupported | ErrorKind::InvalidInput) => {
++                return Err(e)
++                    .map_err_context(|| format!("error writing the new text of {}", orig.quote()));
+             }
++            _ => {}
+         }
+ 
 -        // Atomically replace the original
 -        match temp.persist(&orig) {
 -            Ok(_) => {}
@@ -273,10 +297,6 @@ index 50c1faf..194bcae 100644
 -                ));
 -            }
 -        }
-+            name.push(suffix);
-+            orig.with_file_name(name)
-+        });
-+
 +        // Closed before it moves. From here on the new text stays, whatever happens.
 +        self.output = OutputBuffer::new(Box::new(stdout()));
 +        let (file, new) = temp
@@ -286,14 +306,40 @@ index 50c1faf..194bcae 100644
 +        drop(file);
 +        replace(&orig, &new, backup.as_deref()).map_err_context(|| {
 +            format!(
-+                "error replacing {}; the new text is in {}",
++                "error replacing {}; {}",
 +                orig.quote(),
-+                new.quote()
++                what_is_left(&orig, &new, backup.as_deref())
 +            )
 +        })?;
  
          Ok(())
      }
+@@ -243,6 +289,25 @@ mod tests {
+         assert_eq!(read_file(backup.path()), "original\n");
+     }
+ 
++    /// The original has its backup name already, and the new text can't follow.
++    #[test]
++    fn test_half_replaced_names_both_texts() {
++        let temp = TempDir::new().unwrap();
++        let (file, new, backup) = (temp.child("f"), temp.child("gone"), temp.child("f.bak"));
++        write_original(file.path(), "original\n");
++
++        replace(file.path(), new.path(), Some(backup.path())).unwrap_err();
++        let left = what_is_left(file.path(), new.path(), Some(backup.path()));
++
++        assert!(left.starts_with("the old text is in "), "{left}");
++        assert!(left.contains("f.bak"), "{left}");
++        assert_eq!(read_file(backup.path()), "original\n");
++        // Nothing has moved: only the new text is somewhere else.
++        fs::rename(backup.path(), file.path()).unwrap();
++        let left = what_is_left(file.path(), new.path(), Some(backup.path()));
++        assert!(left.starts_with("the new text is in "), "{left}");
++    }
++
+     #[cfg(unix)]
+     #[test]
+     fn test_symlink_follow_true() {
 diff --git a/src/sed/named_writer.rs b/src/sed/named_writer.rs
 index 18cf1e5..7387ba8 100644
 --- a/src/sed/named_writer.rs

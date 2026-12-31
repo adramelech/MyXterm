@@ -26,8 +26,12 @@ mod imp {
         let mut attached = [0; 256];
         // SAFETY: the list and its length belong together.
         let count = unsafe { GetConsoleProcessList(attached.as_mut_ptr(), 256) };
-        // `None`: there are more than there is room for, and Windows has written none.
-        brush_core::interrupt::pressed(attached.get(..count as usize));
+        // `None`, nobody knows: 0 is a failure (this process is always one of them), and when there are more than there is
+        // room for, Windows has written none.
+        let known = attached
+            .get(..count as usize)
+            .filter(|list| !list.is_empty());
+        brush_core::interrupt::pressed(known);
         1
     }
 

@@ -87,6 +87,40 @@ fn a_program_that_starts() {
     }
 }
 
+/// It may hold text that nobody has saved: Ctrl+C never ends it by force, however early the key comes.
+#[test]
+fn a_program_with_a_window() {
+    let place = Place::new();
+    let window = std::path::Path::new(common::PROGRAM).with_file_name("examples");
+    std::fs::copy(window.join("window.exe"), place.path().join("window.exe")).expect("the example");
+    let mut console = place.console();
+    for wait in [0, 20, 40, 80, 160, 320, 1000] {
+        for line in [
+            "./window.exe began saved",
+            "sleep 20 | ./window.exe began saved",
+        ] {
+            let is_there = |name| place.path().join(name).is_file();
+            for name in ["began", "saved"] {
+                let _ = std::fs::remove_file(place.path().join(name));
+            }
+            console.clear();
+            begin(&mut console, line);
+            std::thread::sleep(Duration::from_millis(wait));
+            console.clear();
+            console.press("\x03");
+            assert!(
+                console.shows(PROMPT, Duration::from_secs(10)),
+                "{line}, {wait} ms: no prompt:\n{}",
+                console.text()
+            );
+            // The key can also come before the shell has started it.
+            assert!(is_there("began") || wait < 1000, "{line}: never started");
+            let ended = is_there("began") && !is_there("saved");
+            assert!(!ended, "{line}, {wait} ms: ended by force");
+        }
+    }
+}
+
 #[test]
 fn a_script() {
     let place = Place::new();

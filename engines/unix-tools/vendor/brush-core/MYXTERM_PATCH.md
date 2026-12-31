@@ -16,6 +16,7 @@ file. CI runs it on every push (`security.yml`). Every file that the patch touch
    that handle Ctrl+C themselves and end normally don't stop a script. Background lists don't look at the key.
    A program that is just starting isn't told of the key by Windows: the command line ends with one younger than half a
    second, and one that wasn't attached to the console yet is ended after 0.2 s (`src/processes.rs`, `src/sys/tokio_process.rs`).
+   A program with a window of its own, and one whose file can't be read, is never ended by force.
    `ExecutionSpawnResult::wait_in_foreground` gives the same wait to a builtin that starts a program.
 2. **Scripts with CRLF line ends** (`src/crlf.rs`, `src/shell/execution.rs`), on Windows only: `\r\n` is read as `\n`.
 3. **Redirects to names that Windows changes** (`src/sys/windows/fs.rs`): `> "file."` would empty `file`; it is an error now,
