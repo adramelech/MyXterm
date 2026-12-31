@@ -173,6 +173,8 @@ impl SessionEditor {
             cx,
         );
         let cannot = system && (asks || self.agent.which == Which::Chosen);
+        // Another sentence: here "Without asking" is no way out.
+        let prod = myxterm_sessions::is_prod_tag(self.env.as_deref());
         div()
             .pl(px(162.0))
             .py_1()
@@ -202,7 +204,12 @@ impl SessionEditor {
             })
             .when(system, |d| {
                 d.child(line(
-                    if cannot {
+                    if prod {
+                        tr!(
+                            safety,
+                            "This session is marked PROD: each use is asked for, and the system's ssh can't ask, so it won't connect. Turn on MyXterm's SSH engine below."
+                        )
+                    } else if cannot {
                         tr!(
                             safety,
                             "The system's ssh can't ask or choose keys, so this session won't connect. Turn on MyXterm's SSH engine below, or choose \u{201c}Without asking\u{201d} and not chosen keys."
@@ -213,7 +220,7 @@ impl SessionEditor {
                             "The system's ssh can't ask or choose keys: it forwards all of them. With MyXterm's SSH engine you can be asked."
                         )
                     },
-                    cannot,
+                    cannot || prod,
                 ))
             })
     }

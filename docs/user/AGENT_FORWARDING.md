@@ -27,7 +27,7 @@ can't use one.
 | **Chosen keys** | Their fingerprints, as `ssh-add -l` shows them (`SHA256:…`). |
 | **All keys** | Everything in the agent. |
 
-The card never takes the keyboard, and Enter and Space don't answer it. Click a button, or run **Answer the SSH agent
+The card never takes the keyboard, Enter and Space don't answer it, and its buttons need a moment after it comes up or moves. Click a button, or run **Answer the SSH agent
 question** in the command palette and press `1` (once), `2` (10 minutes), `3` (this connection) or `Esc` (refuse). No
 answer for a minute is a no. After three refusals in a row, forwarding is off until you connect again.
 
@@ -37,7 +37,8 @@ expect a question.
 "For 10 minutes" and "for this connection" hold for one key and one kind of use, and end when nobody has typed in a pane
 of the connection for 10 minutes. After an automatic reconnect every use is refused until somebody has typed there.
 
-**On hosts marked PROD** there is no "for this connection", and "Without asking" asks all the same.
+**On hosts marked PROD** each use is asked for, also with "Without asking", and there is no "for this connection". The system's
+`ssh` can't ask, so a PROD session with forwarding on doesn't connect with it (see below).
 
 **AI agents**: where an AI agent may run commands on the same host as the same user, every use asks, and the card says so.
 
@@ -53,7 +54,8 @@ Keys with a destination (`ssh-add -h`) keep their limits: MyXterm tells your age
 ## Where you see it
 
 `AGENT` in the pane's strip means that the server can use the agent now; `AGENT 3` that it has signed three times in this
-connection. **Connection details** lists the uses and, apart from them, what was refused.
+connection. **Connection details** lists the uses and, apart from them, what was refused and how often. The server can read the
+list of the forwarded public keys without a question.
 
 ## Where it isn't used
 
@@ -68,7 +70,9 @@ and can't choose keys:
 
 - A session that is set to ask, or has chosen keys, doesn't connect there; the pane says so. Turn on MyXterm's SSH engine
   for it in the Advanced settings.
-- With **Without asking** it forwards all keys.
+- With **Without asking** it forwards all keys and asks nothing.
+- A session marked **PROD** with forwarding on doesn't connect there, whatever is chosen: use MyXterm's SSH engine, which
+  asks for each use, or turn forwarding off.
 - If your own `~/.ssh/config` has `ForwardAgent yes` for the host, `ssh` forwards the agent too. The strip shows `AGENT`.
   For a session marked PROD whose switch is off, MyXterm turns it off, and a note in the pane says so.
 

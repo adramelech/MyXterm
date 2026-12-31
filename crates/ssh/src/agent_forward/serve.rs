@@ -18,6 +18,8 @@ use tokio::sync::oneshot;
 /// Channels at a time, and opened in a minute; more are refused.
 pub const MAX_CHANNELS: usize = 8;
 pub const OPENS_PER_MINUTE: usize = 60;
+/// `ssh` binds its connection once for each socket it opens; more on one channel are refused without the agent.
+const MAX_BINDS: u8 = 4;
 /// A channel on which nothing is asked for so long is closed.
 const QUIET: Duration = Duration::from_secs(2 * 60);
 /// The rest of a message that has begun.
@@ -322,6 +324,7 @@ impl Forwarded {
             ahead: Vec::new(),
             agent: None,
             bound: false,
+            binds: 0,
             seen: None,
         };
         while let Some(message) = c.message().await {
@@ -377,6 +380,8 @@ struct Channel<'a, S> {
     agent: Option<Boxed>,
     /// The server said where it goes on to, so the agent may list other keys here than elsewhere.
     bound: bool,
+    /// How many of the server's bindings went to the agent.
+    binds: u8,
     seen: Option<(Instant, Arc<Vec<AgentKey>>)>,
 }
 
@@ -423,9 +428,15 @@ impl<S: Stream> Channel<'_, S> {
                 Some(wire::keys_answer(shown.map(|k| &k.blob[..])))
             }
             Request::Bind(m) => {
-                // An agent that doesn't know it says so, and the server's `ssh` goes on without it.
+                // It reaches the agent, so what holds for the list holds here: a locked password manager opens its window.
+                let at = self.on.fwd.person.now();
+                if self.binds >= MAX_BINDS || lock(&self.on.permits).may_list(at).is_err() {
+                    return Some(wire::failure());
+                }
+                self.binds += 1;
+                // From now on a list of its own; one it has stays for its five seconds, whatever is bound meanwhile. An
+                // agent that doesn't know the binding says so, and the server's `ssh` goes on without it.
                 self.bound = true;
-                self.seen = None;
                 let mut framed = Vec::with_capacity(m.len() + 4);
                 wire::put_string(&mut framed, m);
                 let answer = self.ask_agent(&framed).await?;
@@ -805,6 +816,10 @@ mod tests {
         wire::ask_signature(&blob(n), &login(&blob(n)), 0)
     }
 
+    fn bind() -> Vec<u8> {
+        wire::ask_bind(b"next host", b"its session", b"its signature", false)
+    }
+
     const NO: &[u8] = &[5];
 
     #[tokio::test]
@@ -923,6 +938,9 @@ mod tests {
         assert_eq!(*lock(&s.person.said), [Said::TurnedOff]);
         assert_eq!(ask(&mut c, &sign(1)).await.as_deref(), Some(NO));
         assert_eq!(ask(&mut c, &wire::ask_keys()).await.as_deref(), Some(NO));
+        s.agent.got();
+        assert_eq!(ask(&mut c, &bind()).await.as_deref(), Some(NO));
+        assert_eq!(s.agent.got(), [], "off is off for a binding, too");
         assert_eq!(lock(&s.person.asked).len(), 3, "no fourth card");
     }
 
@@ -949,6 +967,7 @@ mod tests {
         let mut c = s.channel();
         assert_eq!(ask(&mut c, &wire::ask_keys()).await.as_deref(), Some(NO));
         assert_eq!(ask(&mut c, &sign(1)).await.as_deref(), Some(NO));
+        assert_eq!(ask(&mut c, &bind()).await.as_deref(), Some(NO));
         assert_eq!(s.agent.dials.load(Ordering::SeqCst), 0);
         // Locked while the card is up: a yes doesn't count.
         let s = setup(Mode::Ask, Keys::All, &[]);
@@ -1019,9 +1038,8 @@ mod tests {
     async fn a_servers_binding_is_passed_on() {
         let s = setup(Mode::On, Keys::All, &[]);
         let mut c = s.channel();
-        let bind = wire::ask_bind(b"next host", b"its session", b"its signature", false);
         assert_eq!(
-            ask(&mut c, &bind).await.as_deref(),
+            ask(&mut c, &bind()).await.as_deref(),
             Some(NO),
             "as the agent says"
         );
@@ -1042,5 +1060,34 @@ mod tests {
             ask(&mut c, &wire::ask_keys()).await.unwrap();
         }
         assert_eq!(s.agent.got().iter().filter(|k| **k == 11).count(), 1);
+    }
+
+    /// AGENT_FORWARDING_R2, MUST 1: a binding before each list is no way around the five seconds.
+    #[tokio::test]
+    async fn a_flood_of_bindings_and_lists_reaches_the_agent_a_few_times() {
+        let s = setup(Mode::On, Keys::All, &[]);
+        let mut c = s.channel();
+        for _ in 0..2_000 {
+            assert_eq!(ask(&mut c, &bind()).await.as_deref(), Some(NO));
+            ask(&mut c, &wire::ask_keys()).await.unwrap();
+        }
+        let got = s.agent.got();
+        assert_eq!(got.iter().filter(|k| **k == 11).count(), 1);
+        // Our own binding, and the server's first ones.
+        let binds = got.iter().filter(|k| **k == 27).count();
+        assert_eq!(binds, 1 + usize::from(MAX_BINDS));
+    }
+
+    /// After an automatic reconnect that nobody has typed in, nothing of the server reaches the agent.
+    #[tokio::test]
+    async fn nobody_here_means_no_binding_either() {
+        let s = setup(Mode::On, Keys::All, &[]);
+        *lock(&s.fwd.permits) = Permits::new(s.fwd.fwd.rules, false, Instant::now());
+        let mut c = s.channel();
+        assert_eq!(ask(&mut c, &bind()).await.as_deref(), Some(NO));
+        assert_eq!(s.agent.dials.load(Ordering::SeqCst), 0);
+        s.fwd.typed();
+        ask(&mut c, &bind()).await.unwrap();
+        assert_eq!(s.agent.got(), [27, 27]);
     }
 }

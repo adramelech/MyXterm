@@ -11160,6 +11160,11 @@ kind = "plain"
 src = "echo requests (1–100), 2 s wait for each reply"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.5777964261d05469]
+kind = "plain"
+src = "SSH agent, refused to this server ({n} in all):"
+files = ["apps/desktop/src/agent_use_card.rs"]
+
 [msg.577a2ccfac9c1422]
 kind = "plain"
 src = "Type the user name for {place}."
@@ -17063,6 +17068,11 @@ ctx = "copy the command"
 src = "Copy"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.87a0df7a1bc8b5e6]
+kind = "safety"
+src = "This session is marked PROD and forwards your SSH agent. On PROD each use is asked for, and the system's ssh can't ask, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off."
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.87a9761407d365db]
 kind = "plain"
 src = "Computers in the folder: {names}."
@@ -19519,6 +19529,11 @@ files = ["apps/desktop/src/edition.rs"]
 kind = "plain"
 src = "Network, all interfaces: {down} received, {up} sent"
 files = ["apps/desktop/src/status_monitor.rs"]
+
+[msg.9bbe25c1a4298839]
+kind = "safety"
+src = "This session is marked PROD: each use is asked for, and the system's ssh can't ask, so it won't connect. Turn on MyXterm's SSH engine below."
+files = ["apps/desktop/src/session_editor/agent.rs"]
 
 [msg.9bbea9298fd03c36]
 kind = "plain"
@@ -30386,11 +30401,6 @@ files = ["apps/desktop/src/tmux_tabs.rs"]
 kind = "plain"
 src = "About MyXterm"
 files = ["apps/desktop/src/palette.rs"]
-
-[msg.eda3cbaf42f76e98]
-kind = "plain"
-src = "SSH agent, refused to this server:"
-files = ["apps/desktop/src/agent_use_card.rs"]
 
 [msg.eddcaffd1068a11c]
 kind = "plain"

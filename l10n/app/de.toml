@@ -11300,6 +11300,11 @@ src = "echo requests (1–100), 2 s wait for each reply"
 tgt = "Echo-Anfragen (1–100), 2 s Wartezeit pro Antwort"
 draft = "machine"
 
+[msg.5777964261d05469]
+src = "SSH agent, refused to this server ({n} in all):"
+tgt = "SSH-Agent, diesem Server verweigert ({n} insgesamt):"
+draft = "machine"
+
 [msg.577a2ccfac9c1422]
 src = "Type the user name for {place}."
 tgt = "Geben Sie den Benutzernamen für {place} ein."
@@ -17261,6 +17266,11 @@ src = "Copy"
 tgt = "Kopieren"
 draft = "machine"
 
+[msg.87a0df7a1bc8b5e6]
+src = "This session is marked PROD and forwards your SSH agent. On PROD each use is asked for, and the system's ssh can't ask, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off."
+tgt = "Diese Sitzung ist als PROD markiert und leitet Ihren SSH-Agenten weiter. Bei PROD wird jede Verwendung erfragt, und das ssh des Systems kann nicht fragen, deshalb wurde nichts verbunden. Schalten Sie in den erweiterten Einstellungen der Sitzung die SSH-Engine von MyXterm ein oder die Agent-Weiterleitung aus."
+draft = "machine"
+
 [msg.87a9761407d365db]
 src = "Computers in the folder: {names}."
 tgt = "Computer im Ordner: {names}."
@@ -19744,6 +19754,11 @@ draft = "machine"
 [msg.9bbcfa0c1d885840]
 src = "Network, all interfaces: {down} received, {up} sent"
 tgt = "Netzwerk, alle Schnittstellen: {down} empfangen, {up} gesendet"
+draft = "machine"
+
+[msg.9bbe25c1a4298839]
+src = "This session is marked PROD: each use is asked for, and the system's ssh can't ask, so it won't connect. Turn on MyXterm's SSH engine below."
+tgt = "Diese Sitzung ist als PROD markiert: Jede Verwendung wird erfragt, und das ssh des Systems kann nicht fragen, deshalb verbindet sie sich nicht. Schalten Sie unten die SSH-Engine von MyXterm ein."
 draft = "machine"
 
 [msg.9bbea9298fd03c36]

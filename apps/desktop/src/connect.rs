@@ -1600,8 +1600,10 @@ impl SshTarget {
     }
 
     /// Before a terminal on the system's ssh starts: it hands the whole agent on without a word, so a session that wants
-    /// to be asked, or chose its keys, doesn't start there. For a production session whose switch is off, forwarding is
-    /// off by name: a `Host *` line in the ssh config is no decision about this host.
+    /// to be asked, or chose its keys, doesn't start there, and no production session does: there every use is asked for,
+    /// whatever the session says (review AGENT_FORWARDING_R2, R1). That holds for each connect, also for a session saved
+    /// before it was PROD. With its switch off, forwarding is off by name: a `Host *` line in the ssh config is no
+    /// decision about this host.
     pub(crate) fn system_agent(&self, prod: bool, cmd: &mut Command) -> Result<(), String> {
         if self.options.agent_needs_builtin() {
             return Err(tr!(
@@ -1610,7 +1612,14 @@ impl SshTarget {
             )
             .into());
         }
-        if prod && !self.options.agent_forwarding && !cmd.args.iter().any(|a| a == NO_AGENT) {
+        if prod && self.options.agent_forwarding {
+            return Err(tr!(
+                safety,
+                "This session is marked PROD and forwards your SSH agent. On PROD each use is asked for, and the system's ssh can't ask, so nothing was connected. In the session's Advanced settings, turn on MyXterm's SSH engine, or turn agent forwarding off."
+            )
+            .into());
+        }
+        if prod && !cmd.args.iter().any(|a| a == NO_AGENT) {
             // Before `--` and the destination; ssh takes the first value it is given.
             cmd.args
                 .splice(0..0, ["-o".to_string(), NO_AGENT.to_string()]);
@@ -1782,9 +1791,12 @@ mod tests {
         assert_eq!(on(&e), (Ok(None), some("ForwardAgent=no")));
         // A session of an earlier version goes on as it did.
         e.ssh.agent_forwarding = true;
-        assert_eq!(on(&e), (some("ForwardAgent=yes"), some("ForwardAgent=yes")));
-        e.ssh.agent_forwarding_use = Some(AgentUse::Always);
-        assert_eq!(on(&e).1, some("ForwardAgent=yes"));
+        for how in [None, Some(AgentUse::Always)] {
+            e.ssh.agent_forwarding_use = how;
+            let (plain, prod) = on(&e);
+            assert_eq!(plain, some("ForwardAgent=yes"));
+            assert!(prod.is_err_and(|e| e.contains("marked PROD")), "{how:?}");
+        }
         for careful in [
             |e: &mut Entry| e.ssh.agent_forwarding_use = Some(AgentUse::Ask),
             |e: &mut Entry| e.ssh.agent_forwarding_keys = vec!["SHA256:a".into()],

@@ -40,7 +40,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Changed
 
-- A session that asks before each use of the SSH agent, or forwards chosen keys only, doesn't connect with the system's `ssh`, which can do neither; the pane says what to choose. For a PROD session whose switch is off, forwarding from your own ssh config is turned off, with a note. Imported sessions come with agent forwarding off; the import says which ones had it on (SSH-017).
+- A session that asks before each use of the SSH agent, or forwards chosen keys only, doesn't connect with the system's `ssh`, which can do neither; the pane says what to choose. A PROD session with agent forwarding on doesn't connect with it either, since each use on PROD is asked for. For a PROD session whose switch is off, forwarding from your own ssh config is turned off, with a note. Imported sessions come with agent forwarding off; the import says which ones had it on (SSH-017).
 - Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.
 
 ### Security

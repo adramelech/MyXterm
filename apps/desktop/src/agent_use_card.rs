@@ -39,6 +39,8 @@ struct Asked {
     lines: Vec<(String, u32)>,
     prod: bool,
     since: Instant,
+    /// Where it is on the screen. The server can start and end what takes the top of the pane, and so move the card.
+    place: Option<gpui::Bounds<gpui::Pixels>>,
     focus: FocusHandle,
 }
 
@@ -133,9 +135,13 @@ fn use_line(u: &Used) -> String {
         Outcome::Agent => tr!("your agent didn't sign"),
     };
     let time = crate::conn_details::clock(u.what.at);
-    match u.what.name.as_str() {
+    let line = match u.what.name.as_str() {
         "" => format!("{time}  {what}: {outcome}"),
         key => format!("{time}  {what} ({key}): {outcome}"),
+    };
+    match u.times {
+        0 | 1 => line,
+        n => format!("{line}  ×{n}"),
     }
 }
 
@@ -249,9 +255,28 @@ impl TerminalView {
             lines: lines(&card.question, &card.toward),
             prod: card.question.prod || self.link.prod(),
             since: cx.background_executor().now(),
+            place: None,
             focus,
             card: Some(card),
         });
+        self.agent_dead_for_now(cx);
+    }
+
+    /// The card was drawn at `place`. Somewhere else than before (review AGENT_FORWARDING_R2, MUST 2): a click on its way
+    /// was meant for what stood there.
+    fn agent_placed(&mut self, place: gpui::Bounds<gpui::Pixels>, cx: &mut Context<Self>) {
+        let Some(a) = &mut self.agent.asked else {
+            return;
+        };
+        if a.place.replace(place) == Some(place) {
+            return;
+        }
+        a.since = cx.background_executor().now();
+        cx.notify();
+        self.agent_dead_for_now(cx);
+    }
+
+    fn agent_dead_for_now(&self, cx: &mut Context<Self>) {
         // The buttons are drawn dim until they work.
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(DEAD).await;
@@ -354,11 +379,17 @@ impl TerminalView {
         let s = &self.agent.state;
         let mut l = Vec::new();
         for (title, list) in [
-            (tr!("SSH agent, used by this server:"), &s.uses),
-            (tr!("SSH agent, refused to this server:"), &s.refused),
+            (tr!("SSH agent, used by this server:").to_string(), &s.uses),
+            (
+                tr!(
+                    "SSH agent, refused to this server ({n} in all):",
+                    n = s.refused_all
+                ),
+                &s.refused,
+            ),
         ] {
             if !list.is_empty() {
-                l.push(title.to_string());
+                l.push(title);
                 l.extend(list.iter().map(use_line));
             }
         }
@@ -542,6 +573,25 @@ impl TerminalView {
                         .debug_selector(|| "agent-card".into())
                         .track_focus(&a.focus)
                         .on_key_down(cx.listener(Self::agent_key))
+                        .child(
+                            gpui::canvas(
+                                {
+                                    let (last, me) = (a.place, cx.weak_entity());
+                                    move |b, _, cx| {
+                                        if last != Some(b) {
+                                            // Before the next click or key: this runs at the end of the drawing.
+                                            cx.defer(move |cx| {
+                                                let _ =
+                                                    me.update(cx, |v, cx| v.agent_placed(b, cx));
+                                            });
+                                        }
+                                    }
+                                },
+                                |_, _, _, _| {},
+                            )
+                            .absolute()
+                            .inset_0(),
+                        )
                         .min_w_0()
                         .max_h_full()
                         .flex()
@@ -657,6 +707,39 @@ mod tests {
         go_there(&term, cx);
         cx.simulate_keystrokes("escape");
         assert_eq!(reply.try_recv(), Ok(Answer::Refuse), "a no is never early");
+    }
+
+    /// AGENT_FORWARDING_R2, MUST 2: another card comes and goes, by the server's will, and this one moves under the
+    /// pointer. A click on its way counts only after a moment.
+    #[gpui::test]
+    fn a_card_that_moved_takes_no_click_for_a_moment(cx: &mut TestAppContext) {
+        let (term, _wire, tx, cx) = pane(cx);
+        cx.update(|window, _| window.activate_window());
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        let mut reply = ask(&tx, false, cx);
+        wait(1_000, cx);
+        let mut last = cx.debug_bounds("agent-once").expect("up").center();
+        for other in [true, false] {
+            term.update(cx, |t, cx| {
+                t.x_offer = other;
+                cx.notify();
+            });
+            cx.run_until_parked();
+            let now = cx.debug_bounds("agent-once").expect("still up").center();
+            assert_ne!(now, last, "it moved");
+            last = now;
+            cx.simulate_click(now, gpui::Modifiers::none());
+            wait(600, cx);
+            cx.simulate_click(now, gpui::Modifiers::none());
+            assert_eq!(reply.try_recv(), Err(TryRecvError::Empty), "{other}");
+            wait(200, cx);
+        }
+        // Drawn again at the same place it stays alive.
+        term.update(cx, |_, cx| cx.notify());
+        cx.run_until_parked();
+        cx.simulate_click(last, gpui::Modifiers::none());
+        assert_eq!(reply.try_recv(), Ok(Answer::Once));
     }
 
     /// On PROD nothing holds for the whole connection; the same after the session was marked PROD while the card was up.

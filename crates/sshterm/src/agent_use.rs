@@ -10,10 +10,13 @@ use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::time::Duration;
 use tokio::sync::oneshot;
 
 /// Uses kept for the connection details, and as many refused ones: a flood of these pushes no real use out.
 const KEPT: usize = 50;
+/// The panes hear about uses at most so often: the server decides how many there are.
+const TELL_EVERY: Duration = Duration::from_millis(500);
 /// Names of one server shown on a card.
 const NAMES: usize = 3;
 
@@ -77,6 +80,8 @@ pub struct AgentState {
     /// The newest first.
     pub uses: Vec<Used>,
     pub refused: Vec<Used>,
+    /// All that was refused, also what is no longer in the list.
+    pub refused_all: u32,
 }
 
 /// One line of the connection details.
@@ -84,6 +89,23 @@ pub struct AgentState {
 pub struct Used {
     pub what: Use,
     pub toward: Toward,
+    /// The same refusal so many times; `what.at` is the last.
+    pub times: u32,
+}
+
+impl Used {
+    fn once(what: Use, toward: Toward) -> Used {
+        Used {
+            what,
+            toward,
+            times: 1,
+        }
+    }
+
+    fn same(&self, o: &Used) -> bool {
+        let (a, b) = (&self.what, &o.what);
+        (a.outcome, &a.what, &a.fingerprint) == (b.outcome, &b.what, &b.fingerprint)
+    }
 }
 
 /// A pane's place at its connection's agent.
@@ -128,6 +150,16 @@ struct Inner {
     uses: VecDeque<Used>,
     refused: VecDeque<Used>,
     signed: u32,
+    refused_all: u32,
+    /// The panes have been told a moment ago, and will be told again if this says that there is more.
+    quiet: Option<More>,
+}
+
+/// Whether something happened since the panes were told.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum More {
+    No,
+    Yes,
 }
 
 /// One for each connection, also when nothing is forwarded: then it is empty.
@@ -206,6 +238,7 @@ impl AgentUse {
                 signed: i.signed,
                 uses: i.uses.iter().rev().cloned().collect(),
                 refused: i.refused.iter().rev().cloned().collect(),
+                refused_all: i.refused_all,
                 ..AgentState::default()
             };
             (i.forwarded.upgrade(), s)
@@ -215,19 +248,56 @@ impl AgentUse {
         s
     }
 
-    fn keep(&self, u: Used) {
+    fn keep(&self, mut u: Used) {
         {
             let mut i = self.inner();
-            let list = match u.what.outcome {
-                Outcome::Signed => &mut i.uses,
-                _ => &mut i.refused,
+            let list = if u.what.outcome == Outcome::Signed {
+                &mut i.uses
+            } else {
+                i.refused_all = i.refused_all.saturating_add(1);
+                // The same again is one line with a number.
+                if let Some(at) = i.refused.iter().position(|o| o.same(&u))
+                    && let Some(o) = i.refused.remove(at)
+                {
+                    u.times = o.times.saturating_add(1);
+                }
+                &mut i.refused
             };
             if list.len() == KEPT {
                 list.pop_front();
             }
             list.push_back(u);
         }
+        self.changed_soon();
+    }
+
+    /// Tells the panes now, and what comes in the next moment all at once after it. No timer when nothing happens.
+    fn changed_soon(&self) {
+        {
+            let mut i = self.inner();
+            if i.quiet.is_some() {
+                i.quiet = Some(More::Yes);
+                return;
+            }
+            i.quiet = Some(More::No);
+        }
         self.changed();
+        let me = self.me.clone();
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(TELL_EVERY).await;
+                let Some(me) = me.upgrade() else { return };
+                {
+                    let mut i = me.inner();
+                    if i.quiet == Some(More::No) {
+                        i.quiet = None;
+                        return;
+                    }
+                    i.quiet = Some(More::No);
+                }
+                me.changed();
+            }
+        });
     }
 
     fn panes(&self) -> Vec<Arc<UiBroker>> {
@@ -351,7 +421,7 @@ impl Person for AgentUse {
                 } => Toward::Unknown(myxterm_ssh::key_blob_fingerprint(k)),
                 _ => Toward::NotSaid,
             };
-            this.keep(Used { what, toward });
+            this.keep(Used::once(what, toward));
             return;
         }
         {
@@ -360,7 +430,7 @@ impl Person for AgentUse {
         }
         tokio::task::spawn_blocking(move || {
             let toward = this.toward(&what.what);
-            this.keep(Used { what, toward });
+            this.keep(Used::once(what, toward));
         });
     }
 
@@ -378,5 +448,83 @@ impl Person for AgentUse {
             }
         });
         self.changed();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Request;
+    use myxterm_ssh::Unverified;
+    use std::time::SystemTime;
+
+    fn refused(user: &str) -> Use {
+        Use {
+            at: SystemTime::now(),
+            what: What::SignIn {
+                user: Unverified::line(user),
+                host_key: None,
+            },
+            fingerprint: None,
+            name: String::new(),
+            outcome: Outcome::NotListed,
+        }
+    }
+
+    /// AGENT_FORWARDING_R2, R2: ten thousand refused requests are a few words to the pane, and what else is said to it
+    /// meanwhile arrives.
+    #[tokio::test(start_paused = true)]
+    async fn a_flood_of_refused_requests_is_gathered() {
+        let t = crate::Target::new(crate::Hop::new("db.example", 22, "ops"), Vec::new());
+        let (pane, mut rx) = UiBroker::new(&t, None, None);
+        let of = AgentUse::new("ops", "db.example", Vec::new());
+        of.join(&pane);
+        let mut told = 0;
+        let mut notes = 0;
+        let mut look = |rx: &mut tokio::sync::mpsc::Receiver<Request>| {
+            while let Ok(r) = rx.try_recv() {
+                match r {
+                    Request::AgentChanged(_) => told += 1,
+                    Request::Note(_) => notes += 1,
+                    _ => {}
+                }
+            }
+            (told, notes)
+        };
+        look(&mut rx);
+        let begun = std::time::Instant::now();
+        for n in 0..10_000u32 {
+            of.used(refused(["root", "git"][(n % 2) as usize]));
+        }
+        pane.note(NoteLevel::Info, "still heard");
+        let took = begun.elapsed();
+        assert!(took < Duration::from_secs(5), "{took:?}");
+        // The first word of the pane's joining, then one for the first refusal; the rest waits.
+        let (now, note) = look(&mut rx);
+        assert!(now <= 2 && note == 1, "{now} {note}");
+        tokio::time::sleep(TELL_EVERY * 4).await;
+        let (after, _) = look(&mut rx);
+        assert_eq!(after, now + 1, "one more for all the others, then silence");
+        let s = of.state();
+        assert_eq!(s.refused_all, 10_000);
+        assert_eq!(
+            s.refused.iter().map(|u| u.times).collect::<Vec<_>>(),
+            [5_000, 5_000]
+        );
+        // The next one is told at once again.
+        of.used(refused("root"));
+        assert_eq!(look(&mut rx).0, after + 1);
+        assert_eq!(of.state().refused[0].times, 5_001);
+    }
+
+    /// The server can write another name into every request: the list stays as long as it is, the number is right.
+    #[tokio::test(start_paused = true)]
+    async fn many_different_refusals_push_nothing_out_but_themselves() {
+        let of = AgentUse::new("ops", "db.example", Vec::new());
+        for n in 0..500 {
+            of.used(refused(&format!("u{n}")));
+        }
+        let s = of.state();
+        assert_eq!((s.refused.len(), s.refused_all), (KEPT, 500));
     }
 }
