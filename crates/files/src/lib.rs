@@ -28,6 +28,7 @@ mod kept;
 pub mod local;
 mod local_edit;
 mod preview;
+mod relay;
 mod remote;
 pub mod root;
 mod s3;
@@ -46,6 +47,7 @@ pub use local_edit::{
 };
 use myxterm_spawn_lock::SpawnAlone as _;
 pub use preview::{MAX_PART_BYTES, MAX_PREVIEW_BYTES, Preview, Want};
+pub use relay::Lender;
 pub use remote::{Caps, HashCap, NoclobberCommit, NotShown};
 use remote::{
     ErrorKind, FsError, Meta, NoHash, Onto, RemoteFs, Seal, Seen, Since, StageEnd, StageError,
@@ -770,6 +772,8 @@ enum Request {
     Preview(preview::Ask),
     /// A file edited in memory.
     Edit(edit::Ask),
+    /// Another connection reads from this server ([`Files::lender`]).
+    Lend(relay::Ask),
     Transfer(TransferRequest),
     /// The user answered a parked conflict, or cancelled a transfer (forwarded to the transfer loop).
     Answer(Answer),
@@ -838,6 +842,15 @@ enum TransferRequest {
         /// [`Files::upload_new`]: a taken name gives a free one, whatever the conflict policy says.
         fresh: Option<Fresh>,
     },
+    /// [`Files::copy_from`]: `path` of the server behind `from`, written here like an upload.
+    Relay {
+        id: u64,
+        from: relay::Lender,
+        path: String,
+        remote_dir: String,
+        answer: Option<Given>,
+        folder: Option<u64>,
+    },
     /// [`Files::download_edit`]: one regular file to exactly `local_file`.
     EditDownload {
         id: u64,
@@ -877,6 +890,7 @@ impl TransferRequest {
         match self {
             TransferRequest::Download { id, .. }
             | TransferRequest::Upload { id, .. }
+            | TransferRequest::Relay { id, .. }
             | TransferRequest::EditDownload { id, .. }
             | TransferRequest::EditUpload { id, .. } => *id,
         }
@@ -884,9 +898,9 @@ impl TransferRequest {
 
     fn folder(&self) -> Option<u64> {
         match self {
-            TransferRequest::Download { folder, .. } | TransferRequest::Upload { folder, .. } => {
-                *folder
-            }
+            TransferRequest::Download { folder, .. }
+            | TransferRequest::Upload { folder, .. }
+            | TransferRequest::Relay { folder, .. } => *folder,
             TransferRequest::EditDownload { .. } | TransferRequest::EditUpload { .. } => None,
         }
     }
@@ -894,7 +908,9 @@ impl TransferRequest {
     fn mode(&self) -> Mode {
         match self {
             TransferRequest::Download { mode, .. } | TransferRequest::Upload { mode, .. } => *mode,
-            TransferRequest::EditDownload { .. } | TransferRequest::EditUpload { .. } => Mode::Copy,
+            TransferRequest::Relay { .. }
+            | TransferRequest::EditDownload { .. }
+            | TransferRequest::EditUpload { .. } => Mode::Copy,
         }
     }
 
@@ -902,6 +918,7 @@ impl TransferRequest {
         match self {
             TransferRequest::Download { remote, .. }
             | TransferRequest::EditDownload { remote, .. } => basename(remote),
+            TransferRequest::Relay { path, .. } => basename(path),
             TransferRequest::Upload { local, .. } => local
                 .file_name()
                 .map(|n| n.to_string_lossy().into_owned())
@@ -915,6 +932,7 @@ impl TransferRequest {
         match self {
             TransferRequest::Download { id, .. }
             | TransferRequest::Upload { id, .. }
+            | TransferRequest::Relay { id, .. }
             | TransferRequest::EditDownload { id, .. }
             | TransferRequest::EditUpload { id, .. } => *id = new,
         }
@@ -923,9 +941,9 @@ impl TransferRequest {
     /// Sets the answer to a conflict question. Edit transfers take no conflict answers (R1 M1).
     fn set_answer(&mut self, choice: Option<Given>) {
         match self {
-            TransferRequest::Download { answer, .. } | TransferRequest::Upload { answer, .. } => {
-                *answer = choice
-            }
+            TransferRequest::Download { answer, .. }
+            | TransferRequest::Upload { answer, .. }
+            | TransferRequest::Relay { answer, .. } => *answer = choice,
             TransferRequest::EditDownload { .. } | TransferRequest::EditUpload { .. } => {}
         }
     }
@@ -949,6 +967,13 @@ impl TransferRequest {
                 local, remote_dir, ..
             } => (
                 local.clone(),
+                format!("{}/{}", remote_dir.trim_end_matches('/'), self.name()),
+            ),
+            // Read from another server: never a file of this computer.
+            TransferRequest::Relay {
+                path, remote_dir, ..
+            } => (
+                PathBuf::from(format!("\0{path}")),
                 format!("{}/{}", remote_dir.trim_end_matches('/'), self.name()),
             ),
             TransferRequest::EditDownload {
@@ -2146,6 +2171,38 @@ impl Files {
             .collect()
     }
 
+    /// Lends the files of this connection to another one's [`Files::copy_from`].
+    pub fn lender(&self) -> Lender {
+        Lender(self.tx.downgrade())
+    }
+
+    /// Copies files or folders of another server into `remote_dir` here, as one batch (SFTP-112). Everything is as in
+    /// [`Files::upload_batch`]; the bytes only pass through memory. Both servers need SFTP.
+    pub fn copy_from(
+        &self,
+        from: &Lender,
+        paths: Vec<String>,
+        remote_dir: impl Into<String>,
+    ) -> Vec<u64> {
+        let remote_dir = remote_dir.into();
+        let batch = self.next_batch();
+        paths
+            .into_iter()
+            .map(|path| {
+                let id = self.next_id(batch);
+                let _ = self.tx.send(Request::Transfer(TransferRequest::Relay {
+                    id,
+                    from: from.clone(),
+                    path,
+                    remote_dir: remote_dir.clone(),
+                    answer: None,
+                    folder: None,
+                }));
+                id
+            })
+            .collect()
+    }
+
     /// Copies one regular remote file to exactly `local_file` for editing in a local editor (SFTP-006). `local_file`
     /// must not exist: it is created exclusively, mode 0600 on Unix (never the remote mode). A link is resolved and
     /// the canonical path reported, folders and special files are refused, and so are files over [`MAX_EDIT_BYTES`]
@@ -3289,6 +3346,7 @@ async fn serve<F: RemoteFs>(
     let (answer_tx, answer_rx) = mpsc::channel::<Answer>(MAX_QUEUED_TRANSFERS);
     let (preview_tx, preview_rx) = mpsc::channel::<preview::Ask>(2 * preview::MAX_WAITING);
     let (edit_tx, edit_rx) = mpsc::channel::<edit::Ask>(edit::MAX_ASKS);
+    let (lend_tx, lend_rx) = mpsc::channel::<relay::Ask>(relay::MAX_ASKS);
     let ended = std::cell::Cell::new(false);
     let (stop_host, host_stopped) = tokio::sync::oneshot::channel::<()>();
     let requests = async {
@@ -3379,6 +3437,11 @@ async fn serve<F: RemoteFs>(
                         notify(Event::TransferFailed { id, name, message });
                     }
                 }
+                Request::Lend(ask) => {
+                    if let Err(e) = lend_tx.try_send(ask) {
+                        (e.into_inner()).refuse("too many files are being read from this server");
+                    }
+                }
                 Request::Transfer(t) => {
                     if let Err(e) = queue_tx.try_send(t) {
                         let t = match e {
@@ -3431,6 +3494,7 @@ async fn serve<F: RemoteFs>(
         drop(temp_tx);
         drop(preview_tx);
         drop(edit_tx);
+        drop(lend_tx);
     };
     let ctx = Ctx {
         fs,
@@ -3439,6 +3503,7 @@ async fn serve<F: RemoteFs>(
         control,
         again: false,
         holds: true,
+        relayed: false,
     };
     // Transfers (files and folder walks) run in their own FIFO loop on this task (tree.rs).
     let transfers = tree::run(&ctx, queue_rx, answer_rx, &ended);
@@ -3480,7 +3545,15 @@ async fn serve<F: RemoteFs>(
     };
     let edits = edit::serve(&urgent, edit_rx);
     tokio::join!(
-        requests, transfers, host, probes, temps, previews, edits, swept
+        requests,
+        transfers,
+        host,
+        probes,
+        temps,
+        previews,
+        edits,
+        swept,
+        relay::lend(fs, lend_rx)
     );
 }
 
@@ -4177,6 +4250,8 @@ struct Ctx<'a, F> {
     again: bool,
     /// Pausing the queue holds it ([`Files::set_paused`]).
     holds: bool,
+    /// The bytes come from another server, not from this computer.
+    relayed: bool,
 }
 
 impl<F> Clone for Ctx<'_, F> {
@@ -4330,7 +4405,9 @@ where
     #[cfg(test)]
     let _copy = tests::Copying::start(ctx.control);
     let stall = ctx.control.stall();
-    let (reading, writing) = if upload {
+    let (reading, writing) = if upload && ctx.relayed {
+        ("reading from the other server", "sending to the server")
+    } else if upload {
         ("reading the local file", "sending to the server")
     } else {
         ("receiving from the server", "writing the local file")
@@ -5642,43 +5719,63 @@ enum UploadKind {
     New(Option<u32>),
 }
 
+/// Where the bytes of an upload come from.
+#[derive(Clone, Copy)]
+enum Origin<'p> {
+    Here(&'p Path),
+    /// Another server.
+    There(&'p relay::Lender, &'p str),
+}
+
+enum Bytes {
+    Here(tokio::fs::File),
+    There(relay::Incoming),
+}
+
+impl tokio::io::AsyncRead for Bytes {
+    fn poll_read(
+        self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+        buf: &mut tokio::io::ReadBuf<'_>,
+    ) -> std::task::Poll<std::io::Result<()>> {
+        match self.get_mut() {
+            Bytes::Here(f) => std::pin::Pin::new(f).poll_read(cx, buf),
+            Bytes::There(f) => std::pin::Pin::new(f).poll_read(cx, buf),
+        }
+    }
+}
+
 async fn upload<F: RemoteFs>(
     ctx: &Ctx<'_, F>,
-    local: &Path,
+    from: Origin<'_>,
     remote_dir: &str,
     id: u64,
     name: &str,
     answer: Option<Given>,
     kind: UploadKind,
 ) -> Result<Done, Stop> {
-    match send(ctx, local, remote_dir, id, name, answer, kind).await {
+    match send(ctx, from, remote_dir, id, name, answer, kind).await {
         Err(Stop::Changed(_)) => {
             let ctx = Ctx {
                 again: true,
                 ..*ctx
             };
-            send(&ctx, local, remote_dir, id, name, answer, kind).await
+            send(&ctx, from, remote_dir, id, name, answer, kind).await
         }
         r => r,
     }
 }
 
-async fn send<F: RemoteFs>(
-    ctx: &Ctx<'_, F>,
-    local: &Path,
-    remote_dir: &str,
-    id: u64,
-    name: &str,
-    answer: Option<Given>,
-    kind: UploadKind,
-) -> Result<Done, Stop> {
-    use sha2::Digest;
-    let fs = ctx.fs;
-    let caps = fs.caps();
-    let strict = kind == UploadKind::InFolder;
-    let direct = kind == UploadKind::InPlace;
-    let mut target = join_remote(remote_dir, name).ok_or("invalid file name")?;
-    let mut dir = remote_dir.to_string();
+/// What an upload copies, as it was before the first byte.
+struct Facts {
+    size: u64,
+    mtime: Option<u32>,
+    /// Permission bits for the new file.
+    mode: Option<u32>,
+}
+
+/// Looks at the local file of an upload. In a folder a link is not followed.
+async fn local_facts(local: &Path, strict: bool) -> Result<Facts, Stop> {
     let meta = if strict {
         let m = tokio::fs::symlink_metadata(local)
             .await
@@ -5699,6 +5796,48 @@ async fn send<F: RemoteFs>(
     if meta.is_dir() {
         return Err("a folder is copied as a folder transfer, not as a file".into());
     }
+    #[cfg(unix)]
+    let mode = {
+        use std::os::unix::fs::PermissionsExt;
+        Some(meta.permissions().mode() & 0o777)
+    };
+    #[cfg(not(unix))]
+    let mode = None;
+    Ok(Facts {
+        size: meta.len(),
+        mtime: mtime_secs(&meta),
+        mode,
+    })
+}
+
+async fn send<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    from: Origin<'_>,
+    remote_dir: &str,
+    id: u64,
+    name: &str,
+    answer: Option<Given>,
+    kind: UploadKind,
+) -> Result<Done, Stop> {
+    use sha2::Digest;
+    let fs = ctx.fs;
+    let caps = fs.caps();
+    let strict = kind == UploadKind::InFolder;
+    let direct = kind == UploadKind::InPlace;
+    let mut target = join_remote(remote_dir, name).ok_or("invalid file name")?;
+    let mut dir = remote_dir.to_string();
+    let facts = match from {
+        Origin::Here(local) => local_facts(local, strict).await?,
+        Origin::There(peer, path) => {
+            relay::takes(fs)?;
+            let m = relay::source(ctx, (peer, path), strict, id).await?;
+            Facts {
+                size: m.size.unwrap_or(0),
+                mtime: m.mtime,
+                mode: m.permissions.map(|p| p & 0o777),
+            }
+        }
+    };
     if direct && (caps.exclusive_create || caps.staged_upload) {
         return Err(
             "in-place writes are only offered for servers that can't take a temporary file; this one can".into(),
@@ -5757,13 +5896,7 @@ async fn send<F: RemoteFs>(
     let mut replace = false;
     let mut approved: Approved = None;
     // Mode for the new file: the local file's permission bits, or the replaced file's (M3).
-    #[cfg(unix)]
-    let mut mode = {
-        use std::os::unix::fs::PermissionsExt;
-        Some(meta.permissions().mode() & 0o777)
-    };
-    #[cfg(not(unix))]
-    let mut mode: Option<u32> = None;
+    let mut mode = facts.mode;
     let fresh = matches!(kind, UploadKind::New(_));
     if let UploadKind::New(Some(bits)) = kind {
         mode = Some(bits);
@@ -5801,7 +5934,7 @@ async fn send<F: RemoteFs>(
             return Err(format!("a folder named {name} is already in {remote_dir}").into());
         }
         let sides = Sides {
-            source: Seen::new(meta.len(), mtime_secs(&meta)),
+            source: Seen::new(facts.size, facts.mtime),
             existing: existing.seen(),
         };
         match decide(ctx, id, name, true, &target, sides, answer)? {
@@ -5821,13 +5954,16 @@ async fn send<F: RemoteFs>(
             Resolved::Skip(why) => return Err(Stop::Skipped(why)),
         }
     }
-    let total = meta.len();
-    let local_mtime = mtime_secs(&meta);
-    let mut src = tokio::fs::File::open(local)
-        .await
-        .map_err(|e| e.to_string())?;
+    let total = facts.size;
+    let local_mtime = facts.mtime;
+    let mut src = match from {
+        Origin::Here(local) => {
+            Bytes::Here((tokio::fs::File::open(local).await).map_err(|e| e.to_string())?)
+        }
+        Origin::There(peer, path) => Bytes::There(peer.read(path)),
+    };
     let source = Source {
-        local,
+        from,
         total,
         mtime: local_mtime,
         mode,
@@ -5839,10 +5975,16 @@ async fn send<F: RemoteFs>(
             name,
             replace: if replace { Some(version) } else { None },
         };
-        return upload_staged(ctx, &mut src, source, to, id).await;
+        let Bytes::Here(src) = &mut src else {
+            return Err(relay::takes(fs).unwrap_err().into());
+        };
+        return upload_staged(ctx, src, source, to, id).await;
     }
     if direct || new_in_place {
-        return upload_in_place(ctx, &mut src, source, target, approved, id, name).await;
+        let Bytes::Here(src) = &mut src else {
+            return Err(relay::takes(fs).unwrap_err().into());
+        };
+        return upload_in_place(ctx, src, source, target, approved, id, name).await;
     }
     let (part, mut dst) = create_remote_part(fs, &dir, &basename(&target)).await?;
     let result: Result<(Verified, Commit, bool), Stop> = async {
@@ -5864,9 +6006,10 @@ async fn send<F: RemoteFs>(
         )
         .await?;
         drain(ctx, &mut dst, id).await?;
-        let changed = source
-            .still_as_sent(ctx, &mut src, done, hasher.as_ref(), id)
-            .await?;
+        let changed = match &mut src {
+            Bytes::Here(src) => (source.still_as_sent(ctx, src, done, hasher.as_ref(), id)).await?,
+            Bytes::There(_) => source.lent_as_sent(ctx, done, hasher.as_ref(), id).await?,
+        };
         // B1: size by the open handle (where the back end has handles), not by a path someone else could swap.
         let written = fs.finish(&mut dst).await.map_err(|e| e.to_string())?;
         if written != total {
@@ -5897,7 +6040,12 @@ async fn send<F: RemoteFs>(
             );
         }
         let local_hash = hasher.map(|h| hex(&h.finalize()));
-        let verified = verify_checksum(ctx, local_hash, &part, total, id).await?;
+        let verified = match from {
+            Origin::Here(_) => verify_checksum(ctx, local_hash, &part, total, id).await?,
+            Origin::There(peer, path) => {
+                relay::verify(ctx, (peer, path), local_hash, &part, (total, changed), id).await?
+            }
+        };
         // Without handles the checks above went by name: say so (R1 Q1).
         let verified = if caps.verify_by_handle {
             verified
@@ -5994,15 +6142,30 @@ async fn send<F: RemoteFs>(
     }
 }
 
-/// The local file of an upload, as it was checked before the transfer started.
+/// The file of an upload, as it was checked before the transfer started.
 struct Source<'p> {
-    local: &'p Path,
+    from: Origin<'p>,
     total: u64,
     mtime: Option<u32>,
     mode: Option<u32>,
 }
 
 impl Source<'_> {
+    /// [`Source::still_as_sent`] for a file of another server.
+    async fn lent_as_sent<F>(
+        &self,
+        ctx: &Ctx<'_, F>,
+        done: u64,
+        hasher: Option<&sha2::Sha256>,
+        id: u64,
+    ) -> Result<bool, Stop> {
+        let Origin::There(peer, path) = self.from else {
+            return Err("this file isn't on another server".into());
+        };
+        let was = Seen::new(self.total, self.mtime);
+        relay::still_as_sent(ctx, (peer, path), was, done, hasher, id).await
+    }
+
     /// Before a commit: the local file is still the one that was read (`done` bytes, hashed on the way). `true`: it
     /// grew, and what was read is its first part.
     async fn still_as_sent<F>(
@@ -6015,7 +6178,10 @@ impl Source<'_> {
     ) -> Result<bool, Stop> {
         use sha2::Digest;
         // Minor 9: a local file changed in place while it was read is not "verified".
-        let after = tokio::fs::metadata(self.local)
+        let Origin::Here(local) = self.from else {
+            return Err("this file isn't on this computer".into());
+        };
+        let after = tokio::fs::metadata(local)
             .await
             .map_err(|e| match e.kind() {
                 std::io::ErrorKind::NotFound => {
@@ -6428,6 +6594,8 @@ async fn upload_in_place<F: RemoteFs>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    mod relay_tests;
 
     /// Counts the copies that move data at once.
     pub(super) struct Copying<'a>(&'a Control);

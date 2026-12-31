@@ -299,6 +299,7 @@ pub(crate) struct StageError {
 }
 
 /// Why a remote checksum wasn't available.
+#[derive(Debug)]
 pub(crate) enum NoHash {
     /// The server can't compute one at all (SFTP-only account, tools missing, no HASH command): remembered for the
     /// session.

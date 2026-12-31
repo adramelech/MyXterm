@@ -690,6 +690,10 @@ pub(crate) fn refuse(
             notify(Event::TermFolder(crate::TermFolder::Unknown));
             None
         }
+        Request::Lend(ask) => {
+            ask.refuse(WHY);
+            None
+        }
         Request::Preview(_) | Request::Count { .. } | Request::RemoveUnfinished(_) => None,
     }
 }
