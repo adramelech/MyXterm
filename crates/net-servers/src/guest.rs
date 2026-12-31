@@ -6,7 +6,7 @@ use crate::bind::Limits;
 use crate::{Event, Hub, Kind};
 use std::collections::HashMap;
 use std::io;
-use std::net::IpAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::task::{Context, Poll, Waker};
@@ -235,6 +235,12 @@ impl Stream {
     /// Buffers of about `bytes` in the system: see [`crate::bind::deep`].
     pub(crate) fn make_deep(&self, bytes: u32) {
         crate::bind::deep(&self.sock, bytes);
+    }
+
+    /// The far end of the connection itself, with its port: for "this computer only" it tells which program that is. For
+    /// a guest of a tunnel it is the tunnel's own end, not [`Guest::ip`].
+    pub fn peer(&self) -> Option<SocketAddr> {
+        self.sock.peer_addr().ok()
     }
 
     /// Whether it may still be used. If so, the end wakes `cx`; `way`: 0 to read, 1 to write.
