@@ -6,6 +6,7 @@
 //!   and let go of everything at the end.
 //! - [`fake`]: a screen and a hand for tests.
 //! - [`shape`]: Windows' pointer pictures.
+//! - `who`: which program is at the other end of a connection.
 //! - `win`: Windows. The only file with unsafe code.
 //!
 //! Nothing here knows a guest, a socket or a permission: who may do what is decided by the caller.
@@ -16,6 +17,8 @@ pub mod fake;
 pub mod input;
 pub mod keys;
 pub mod shape;
+#[cfg(any(windows, test))]
+mod who;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub mod win;

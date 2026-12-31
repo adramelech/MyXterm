@@ -2,7 +2,7 @@ use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
 use myxterm_screen_share::history::{History, MOST};
-use myxterm_screen_share::pipe::{Away, Command, End, Event, Held, Ours, Password};
+use myxterm_screen_share::pipe::{Away, Command, End, Event, Held, Ours, Password, Program};
 use myxterm_screen_share::plan::{LONGEST, PORT, Plan, Refused, USUAL, Way};
 use myxterm_screen_share::state::{ANSWER, Do, GUESTS, HANGS, REST, Sharing};
 
@@ -22,6 +22,14 @@ struct Test {
     now: Instant,
     act: Vec<Do>,
     send: Vec<Command>,
+}
+
+fn knock(guest: u64) -> Event {
+    Event::Knock {
+        guest,
+        ip: HERE,
+        program: Program::new("ssh.exe"),
+    }
 }
 
 impl Test {
@@ -53,7 +61,7 @@ impl Test {
     }
 
     fn let_in(&mut self, guest: u64) {
-        let (act, _) = self.event(Event::Knock { guest, ip: HERE });
+        let (act, _) = self.event(knock(guest));
         assert_eq!(act, [Do::Ask(guest)]);
         let said = self.s.answer(guest, true);
         assert_eq!(said, Some(Command::Answer { guest, look: true }));
@@ -70,7 +78,7 @@ fn a_guest_starts_by_looking() {
     assert!(t.s.takes_input(t.now));
     // Nobody who isn't in gets control.
     assert_eq!(t.s.give(2, t.now), None);
-    t.event(Event::Knock { guest: 2, ip: HERE });
+    t.event(knock(2));
     assert_eq!(t.s.give(2, t.now), None);
     // The helper can't bring anybody in.
     t.event(Event::In(9));
@@ -167,7 +175,7 @@ fn the_helper_ends_control_by_itself() {
 #[test]
 fn a_question_is_a_no_after_a_while() {
     let mut t = Test::new();
-    t.event(Event::Knock { guest: 1, ip: HERE });
+    t.event(knock(1));
     let (act, send) = t.wait(ANSWER);
     assert_eq!(act, [Do::AskNoMore(1)]);
     let no = Command::Answer {
@@ -185,7 +193,7 @@ fn too_many_guests() {
     for guest in 0..GUESTS as u64 {
         t.let_in(guest);
     }
-    let (act, send) = t.event(Event::Knock { guest: 9, ip: HERE });
+    let (act, send) = t.event(knock(9));
     assert!(act.is_empty());
     let no = Command::Answer {
         guest: 9,
@@ -194,7 +202,20 @@ fn too_many_guests() {
     assert_eq!(send, [no]);
     // The same number twice, too.
     t.event(Event::Left(0));
-    assert_eq!(t.event(Event::Knock { guest: 1, ip: HERE }).0, []);
+    assert_eq!(t.event(knock(1)).0, []);
+}
+
+/// The name is another program's own word, and goes into a window, a file and a line of tabs.
+#[test]
+fn a_program_has_a_plain_name() {
+    let name = |n: &str| Program::new(n).map(|p| p.name().to_string());
+    assert_eq!(name("ssh.exe").as_deref(), Some("ssh.exe"));
+    assert_eq!(
+        name("a\tb\n\u{202e}exe.\u{0}").as_deref(),
+        Some("a?b??exe.?")
+    );
+    assert_eq!(name(&"x".repeat(300)).unwrap().len(), 64);
+    assert_eq!(name("  "), None);
 }
 
 #[test]
@@ -261,10 +282,11 @@ fn events() -> Vec<Event> {
     let mut all = vec![
         Event::Hello(1),
         Event::Listening(5901),
-        Event::Knock { guest: 1, ip: HERE },
+        knock(1),
         Event::Knock {
             guest: 2,
             ip: "2001:db8::1".parse().unwrap(),
+            program: Program::new("ssh.exe"),
         },
         Event::In(1),
         Event::Left(1),
@@ -359,7 +381,7 @@ fn everybody_who_asked_is_written_down() {
     let mut t = Test::new();
     let mut h = History::default();
     assert!(!h.see(&t.s, 100));
-    t.event(Event::Knock { guest: 1, ip: HERE });
+    t.event(knock(1));
     assert!(h.see(&t.s, 110));
     assert!(!h.see(&t.s, 111));
     t.s.answer(1, true).unwrap();
@@ -367,11 +389,11 @@ fn everybody_who_asked_is_written_down() {
     t.s.give(1, t.now).unwrap();
     assert!(h.see(&t.s, 130));
     // Written at once: the guest may end MyXterm. Nobody of now is "earlier".
-    assert_eq!(h.text(), "110\t-\t127.0.0.1\t1\t130-130\n");
+    assert_eq!(h.text(), "110\t-\t127.0.0.1\t1\t130-130\tssh.exe\n");
     assert!(h.is_empty());
     t.s.take_back(t.now).unwrap();
     assert!(h.see(&t.s, 140));
-    t.event(Event::Knock { guest: 2, ip: HERE });
+    t.event(knock(2));
     h.see(&t.s, 150);
     t.s.answer(2, false).unwrap();
     assert!(h.see(&t.s, 160));
@@ -382,6 +404,7 @@ fn everybody_who_asked_is_written_down() {
     assert_eq!(all.len(), 2);
     assert_eq!((all[0].until, all[0].looked), (Some(170), true));
     assert_eq!(all[0].control, [(130, 140)]);
+    assert_eq!(all[0].program, Program::new("ssh.exe"));
     assert_eq!(
         (all[1].from, all[1].until, all[1].looked),
         (150, Some(160), false)
@@ -393,9 +416,9 @@ fn everybody_who_asked_is_written_down() {
     let odd = format!(
         "x\ty\n\n5\t-\tnowhere\t1\t\n{}{}",
         h.text(),
-        "7\t-\t::1\t0\t\tmore\n"
+        "7\t-\t::1\t0\t\t\tmore\n8\t-\t::1\t0\t\n"
     );
-    assert_eq!(History::read(&odd).earlier().count(), 3);
+    assert_eq!(History::read(&odd).earlier().count(), 4);
     h.clear();
     assert!(h.is_empty() && h.text().is_empty());
 }
@@ -407,7 +430,7 @@ fn the_oldest_visits_go_first() {
     let mut h = History::read(&text);
     assert_eq!(h.earlier().count(), MOST);
     let mut t = Test::new();
-    t.event(Event::Knock { guest: 1, ip: HERE });
+    t.event(knock(1));
     h.see(&t.s, 1000);
     t.event(Event::Left(1));
     h.see(&t.s, 1001);

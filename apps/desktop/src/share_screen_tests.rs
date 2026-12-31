@@ -2,7 +2,7 @@
 
 use super::*;
 use gpui::{Entity, TestAppContext, VisualTestContext};
-use myxterm_screen_share::pipe::Held;
+use myxterm_screen_share::pipe::{Held, Program};
 use std::cell::{Cell, RefCell};
 use std::net::{IpAddr, Ipv4Addr};
 
@@ -134,7 +134,12 @@ fn started(cx: &mut TestAppContext) -> (Rc<Fake>, Entity<Share>) {
 
 fn knocks(fake: &Fake, guest: u64, cx: &mut TestAppContext) {
     fake.event(Event::Used, cx);
-    fake.event(Event::Knock { guest, ip: GUEST }, cx);
+    let knock = Event::Knock {
+        guest,
+        ip: GUEST,
+        program: Program::new("ssh.exe"),
+    };
+    fake.event(knock, cx);
 }
 
 /// Somebody who looks.
@@ -200,6 +205,8 @@ fn a_person_presses_in_the_bar(cx: &mut TestAppContext) {
     // The test's windows don't change their size by themselves.
     bar.simulate_resize(gpui::size(px(WIDTH), px(200.0)));
     bar.run_until_parked();
+    // Where the connection comes from, and it fits.
+    assert!(bar.debug_bounds("share-program").is_some());
     // Keys answer nothing, whatever button they reach.
     for _ in 0..4 {
         bar.simulate_keystrokes("tab enter space y");
@@ -609,6 +616,8 @@ fn who_was_here_is_kept(cx: &mut TestAppContext) {
     let lines = || std::fs::read_to_string(&file).unwrap().lines().count();
     // While somebody is here, too: MyXterm may be ended.
     assert_eq!(lines(), 2);
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(text.ends_with("\tssh.exe\n"), "{text}");
     fake.event(Event::Left(7), cx);
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(text.starts_with("100\t160\t"), "{text}");

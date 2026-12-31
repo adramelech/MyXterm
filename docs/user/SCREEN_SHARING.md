@@ -18,6 +18,10 @@ Never share your screen with somebody who called you or wrote to you out of the 
 
 Each password is for one guest. For the next guest press **New password**.
 
+The question also names the program on this computer that the connection comes from: `ssh.exe` or `sshd.exe` for a guest
+behind a tunnel, a VNC program for somebody who sits here. If it is one you don't know, press **No**. The name proves
+nothing: any program can have any name.
+
 ## What the password is worth
 
 - **VNC encrypts nothing.** The picture, every key and the answer to the password question go in the clear. That is
@@ -58,7 +62,7 @@ screen that you didn't think of.
 
 ## Earlier sharing
 
-The page lists who asked, who looked and who had control, with times: the last 200, on this computer only
+The page lists who asked, from which program, who looked and who had control, with times: the last 200, on this computer only
 (`screen-sharing.txt` in MyXterm's folder). It holds no picture and no key. **Clear** empties it. A guest who had control
 can delete it, too.
 

@@ -137,6 +137,8 @@ pub enum Event {
     Knock {
         guest: u64,
         ip: IpAddr,
+        /// Which program on this computer the connection comes from, if the system tells.
+        program: Option<Program>,
     },
     In(u64),
     Left(u64),
@@ -152,6 +154,27 @@ pub enum Event {
     /// The answer to every `Secret(true)`: from here on no guest gets anything of the screen. Only now the app shows it.
     Covered,
     Ended(End),
+}
+
+/// A program's file name, fit to be shown and written down: at most 64 letters, digits and what is usual in such names.
+/// Anything else is a `?`. It proves nothing: any program can have any name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Program(String);
+
+impl Program {
+    pub fn new(name: &str) -> Option<Program> {
+        let one = |c: char| match c {
+            ' ' | '.' | '-' | '_' | '+' | '(' | ')' => c,
+            c if c.is_alphanumeric() => c,
+            _ => '?',
+        };
+        let name: String = name.trim().chars().take(64).map(one).collect();
+        (!name.is_empty()).then_some(Program(name))
+    }
+
+    pub fn name(&self) -> &str {
+        &self.0
+    }
 }
 
 fn list<T>(
@@ -326,13 +349,14 @@ impl Event {
                 w.u16(*port);
                 w.finish()
             }
-            Event::Knock { guest, ip } => {
+            Event::Knock { guest, ip, program } => {
                 let mut w = w(3);
                 w.u64(*guest);
                 match ip.to_canonical() {
                     IpAddr::V4(ip) => w.u8(4).bytes(&ip.octets()),
                     IpAddr::V6(ip) => w.u8(6).bytes(&ip.octets()),
                 };
+                w.str(program.as_ref().map_or("", Program::name));
                 w.finish()
             }
             Event::In(guest) | Event::Left(guest) => {
@@ -389,7 +413,8 @@ impl Event {
                     6 => IpAddr::from(<[u8; 16]>::try_from(r.take(16)?).map_err(bad)?),
                     _ => return Err(DecodeError("bad address")),
                 };
-                Event::Knock { guest, ip }
+                let program = Program::new(&r.str()?);
+                Event::Knock { guest, ip, program }
             }
             4 => Event::In(r.u64()?),
             5 => Event::Left(r.u64()?),

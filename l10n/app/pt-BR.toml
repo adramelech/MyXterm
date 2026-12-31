@@ -27590,6 +27590,11 @@ src = "Sent when the server asks for the terminal type. Choose vt100 for old net
 tgt = "Enviado quando o servidor pede o tipo de terminal. Escolha vt100 para equipamentos de rede antigos que imprimem caracteres estranhos. O MyXterm continua se comportando como xterm. Vale na próxima vez que a sessão abrir."
 draft = "machine"
 
+[msg.d06e67ca29d95ef4]
+src = "The connection comes from the program {program}."
+tgt = "A conexão vem do programa {program}."
+draft = "machine"
+
 [msg.d06fb18dccc07131]
 src = "Looking up names: {done} of {all}"
 tgt = "Buscando nomes: {done} de {all}"

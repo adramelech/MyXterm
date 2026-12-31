@@ -14,6 +14,8 @@ use std::time::{Duration, Instant};
 pub(crate) const WIDTH: f32 = 600.0;
 const LOW: f32 = 48.0;
 const HIGH: f32 = 176.0;
+/// The question at the door has one line more: which program it comes from.
+const DOOR: f32 = HIGH + 28.0;
 
 /// A press sooner than this after a question came was meant for something else.
 const FRESH: Duration = Duration::from_millis(500);
@@ -239,11 +241,19 @@ impl Render for ShareBar {
             (self.about, self.since) = (about, Instant::now());
         }
         let card = matches!(about, About::Knock(_) | About::Giving(_));
-        let high = if card { HIGH } else { LOW };
+        let high = match about {
+            About::Knock(_) => DOOR,
+            About::Giving(_) => HIGH,
+            _ => LOW,
+        };
         self.fit(high, window, cx);
         let (col, text) = self.text(about, cx);
         let prod = self.share.read(cx).prod_open();
         let soon = self.share.read(cx).soon();
+        let door = self.share.read(cx).sharing().knocking().first();
+        let program = door
+            .and_then(|g| g.program.as_ref())
+            .map(|p| p.name().to_string());
         let control = matches!(about, About::Control(_));
         div()
             .size_full()
@@ -279,7 +289,13 @@ impl Render for ShareBar {
                             })
                     })
                     .when(matches!(about, About::Knock(_)), |d| {
-                        d.child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(safety, "Never share your screen with somebody who called you or wrote to you out of the blue.")))
+                        d.children(program.map(|p| {
+                            div()
+                                .debug_selector(|| "share-program".into())
+                                .truncate()
+                                .child(tr!(safety, "The connection comes from the program {program}.", program = p))
+                        }))
+                        .child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(safety, "Never share your screen with somebody who called you or wrote to you out of the blue.")))
                     })
                     .when(soon && !card, |d| {
                         d.child(div().text_size(px(size::UI_SECONDARY)).text_color(c(color::TEXT_SECONDARY)).child(tr!("Sharing ends in 5 minutes.")))

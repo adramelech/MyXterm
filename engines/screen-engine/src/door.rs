@@ -282,7 +282,14 @@ async fn serve(
             id,
             common: Arc::clone(&common),
         });
-        common.tell(Word::Knock { id, ip, reply }).await?;
+        let from = stream.peer();
+        let knock = Word::Knock {
+            id,
+            ip,
+            from,
+            reply,
+        };
+        common.tell(knock).await?;
         cut = tokio::select! {
             a = timeout(QUESTION, answer) => a.ok().and_then(Result::ok).flatten(),
             () = gone(&mut stream, &mut have) => return Err(refused()),

@@ -149,10 +149,11 @@ impl Share {
             } else {
                 color::TEXT
             };
+            // Without a name for the program its address has to do.
+            let whence = (v.program.as_ref()).map_or_else(|| v.ip.to_string(), |p| p.name().into());
             list = list.child(div().text_color(c(col)).child(format!(
-                "{} \u{b7} {} \u{b7} {}",
+                "{} \u{b7} {whence} \u{b7} {}",
                 times(v.from, v.until),
-                v.ip,
                 told(v)
             )));
         }

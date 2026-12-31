@@ -4,7 +4,7 @@
 mod fake;
 
 use std::io::{ErrorKind, Read, Write};
-use std::net::{Ipv4Addr, TcpStream};
+use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::sync::{Arc, Mutex};
@@ -38,6 +38,8 @@ struct Fakes {
     hands: AtomicU32,
     sources: AtomicU32,
     released: Mutex<Vec<Down>>,
+    /// Whose program was asked for.
+    asked: Mutex<Vec<SocketAddr>>,
 }
 
 impl System for Fakes {
@@ -54,6 +56,10 @@ impl System for Fakes {
         Box::new(Rules::new(self.desk.clone(), m.clone()))
     }
     fn ours(&self, _: Ours) {}
+    fn program(&self, at: SocketAddr) -> Option<String> {
+        self.asked.lock().unwrap().push(at);
+        Some("ssh\u{202e}.exe".into())
+    }
     fn release(&self, held: &Down) {
         self.released.lock().unwrap().push(held.clone());
     }
@@ -112,6 +118,7 @@ impl Helper {
             hands: AtomicU32::new(0),
             sources: AtomicU32::new(0),
             released: Mutex::default(),
+            asked: Mutex::default(),
         });
         let (to, words) = sync_channel(WORDS);
         let (say, events) = sync_channel(EVENTS);
@@ -193,7 +200,8 @@ impl Helper {
     fn knock(&self) -> u64 {
         assert_eq!(self.hears(), Event::Used);
         match self.hears() {
-            Event::Knock { guest, ip } => {
+            Event::Knock { guest, ip, program } => {
+                assert_eq!(program.unwrap().name(), "ssh?.exe");
                 assert_eq!(ip, Ipv4Addr::LOCALHOST);
                 guest
             }
@@ -207,6 +215,8 @@ impl Helper {
         std::thread::sleep(Duration::from_millis(100));
         let mut c = Client::knocks(self.port, SECRET);
         let id = self.knock();
+        let asked = self.fakes.asked.lock().unwrap().last().copied();
+        assert_eq!(asked, c.tcp.local_addr().ok());
         self.say(Command::Answer {
             guest: id,
             look: true,

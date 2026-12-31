@@ -5,6 +5,7 @@
 
 use std::net::IpAddr;
 
+use crate::pipe::Program;
 use crate::state::Sharing;
 
 /// The oldest go first.
@@ -25,6 +26,8 @@ pub struct Visit {
     pub looked: bool,
     /// From and until.
     pub control: Vec<(Unix, Unix)>,
+    /// Which program on this computer the connection came from.
+    pub program: Option<Program>,
 }
 
 impl Visit {
@@ -34,11 +37,12 @@ impl Visit {
             .map(|(a, b)| format!("{a}-{b}"))
             .collect();
         format!(
-            "{}\t{until}\t{}\t{}\t{}",
+            "{}\t{until}\t{}\t{}\t{}\t{}",
             self.from,
             self.ip,
             u8::from(self.looked),
-            control.join(",")
+            control.join(","),
+            self.program.as_ref().map_or("", Program::name)
         )
     }
 
@@ -58,12 +62,14 @@ impl Visit {
                 Some((a.parse().ok()?, b.parse().ok()?))
             })
             .collect::<Option<Vec<_>>>()?;
+        let program = next().and_then(Program::new);
         Some(Visit {
             from,
             until,
             ip,
             looked,
             control: control.into_iter().take(TIMES).collect(),
+            program,
         })
     }
 }
@@ -132,6 +138,7 @@ impl History {
                         ip: g.ip,
                         looked: looks,
                         control: Vec::new(),
+                        program: g.program.clone(),
                     };
                     self.here.push((g.id, v, None));
                 }

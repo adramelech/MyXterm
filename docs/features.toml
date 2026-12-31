@@ -2851,6 +2851,7 @@ engines/screen-engine (the helper: the door on 127.0.0.1, guests, control, relea
 control), crates/window-guard (MyXterm's own windows out of the picture and switched off), apps/desktop/src/share_*.rs (page, bar, order of
 the steps). Tests in the crates, also against MyXterm's own VNC client; fuzz targets in crates/rfb-server/fuzz.
 The page is there only on Windows and only with the helper's file beside the program; no package has that file yet.
+The question at the door names the program on this computer that the connection comes from (a hint, no proof).
 1. A guest sees nothing before a press on **Only look**; every password is for one guest. Tests: tests/helper.rs, share_screen_tests.rs.
 2. Control is a second press; before the helper hears of it every monitor has a bar and MyXterm takes no input. Tests: share_screen_tests.rs.
 3. Nothing but the bar leads to either. Test: only_the_bar_lets_somebody_in.

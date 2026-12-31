@@ -1,5 +1,7 @@
 //! Windows' own screen and desk.
 
+use std::net::SocketAddr;
+
 use myxterm_screen::input::{Held, Rules};
 use myxterm_screen::win::{self, Screen, WinDesk};
 use myxterm_screen::{Hand, Monitor, Source};
@@ -29,6 +31,10 @@ impl System for Windows {
         // A window number that doesn't fit isn't one.
         let windows = ours.windows.iter().filter_map(|w| isize::try_from(*w).ok());
         self.ours.set(ours.processes, windows.collect());
+    }
+
+    fn program(&self, at: SocketAddr) -> Option<String> {
+        win::program_at(at)
     }
 
     fn release(&self, held: &Held) {

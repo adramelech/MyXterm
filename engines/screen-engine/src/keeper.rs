@@ -4,7 +4,7 @@
 //! While nobody is in there is no clock: the thread sleeps until something is said.
 
 use std::collections::HashMap;
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex};
@@ -14,7 +14,7 @@ use myxterm_net_servers::{self as servers, Clients, StartError};
 use myxterm_screen::input::Held as Down;
 use myxterm_screen::keys::{MODIFIERS, Vk};
 use myxterm_screen::{Away as Gone, Hand, Monitor};
-use myxterm_screen_share::pipe::{Away, Command, End, Event, Held, VERSION};
+use myxterm_screen_share::pipe::{Away, Command, End, Event, Held, Program, VERSION};
 use myxterm_screen_share::plan::{LONGEST, Plan, Way};
 use myxterm_screen_share::state::GUESTS;
 use tokio::sync::oneshot;
@@ -40,6 +40,8 @@ pub enum Word {
     Knock {
         id: u64,
         ip: IpAddr,
+        /// The far end of its connection.
+        from: Option<SocketAddr>,
         reply: oneshot::Sender<Option<Leave>>,
     },
     Gone(u64),
@@ -301,7 +303,14 @@ impl Keeper {
             Word::Knock { reply, .. } if self.known.len() >= GUESTS => {
                 let _ = reply.send(None);
             }
-            Word::Knock { id, ip, reply } => {
+            Word::Knock {
+                id,
+                ip,
+                from,
+                reply,
+            } => {
+                let program = (from.and_then(|at| self.system.program(at)))
+                    .and_then(|name| Program::new(&name));
                 self.known.insert(
                     id,
                     Known {
@@ -310,7 +319,14 @@ impl Keeper {
                         stay: None,
                     },
                 );
-                return say(&self.events, Event::Knock { guest: id, ip });
+                return say(
+                    &self.events,
+                    Event::Knock {
+                        guest: id,
+                        ip,
+                        program,
+                    },
+                );
             }
             Word::Gone(id) => {
                 self.gate.left(id);

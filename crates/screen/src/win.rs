@@ -7,14 +7,15 @@
 //! result code before it is used; handles and mapped memory are given back by a guard ([`Desktop`], [`Mapped`], ...).
 
 use std::ffi::c_void;
+use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use myxterm_picture::{Move, Pointer, Rect, View, size_ok};
 use windows::Win32::Foundation::{
-    CloseHandle, E_ACCESSDENIED, E_FAIL, FILETIME, HANDLE, HMODULE, HWND, LPARAM, LRESULT, POINT,
-    RECT, WPARAM,
+    CloseHandle, E_ACCESSDENIED, E_FAIL, ERROR_INSUFFICIENT_BUFFER, FILETIME, HANDLE, HMODULE,
+    HWND, LPARAM, LRESULT, POINT, RECT, WPARAM,
 };
 use windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE_UNKNOWN;
 use windows::Win32::Graphics::Direct3D11::{
@@ -37,6 +38,9 @@ use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, BitBlt, CreateCompatibleDC, CreateDIBSection,
     DIB_RGB_COLORS, DeleteDC, DeleteObject, EnumDisplayMonitors, GetDC, GetDIBits, GetMonitorInfoW,
     GetObjectW, HBITMAP, HDC, HGDIOBJ, HMONITOR, MONITORINFO, ReleaseDC, SRCCOPY, SelectObject,
+};
+use windows::Win32::NetworkManagement::IpHelper::{
+    GetExtendedTcpTable, TCP_TABLE_OWNER_PID_CONNECTIONS,
 };
 use windows::Win32::Security::{
     GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, TOKEN_MANDATORY_LABEL,
@@ -90,7 +94,7 @@ use windows::core::{Interface, PCWSTR, PWSTR, w};
 use crate::input::{Button, Desk, Meets};
 use crate::keys::{Layout, Stroke};
 use crate::shape::Shape;
-use crate::{Away, MAX_MOVES, Monitor, Picture, Source};
+use crate::{Away, MAX_MOVES, Monitor, Picture, Source, who};
 
 /// How long keys rest after another window came to the front.
 const REST_MS: u32 = 200;
@@ -143,6 +147,57 @@ impl Drop for Open {
     }
 }
 
+/// What the list of all processes says about one of them.
+fn listed(process: u32) -> Option<PROCESSENTRY32W> {
+    // SAFETY: a list of all processes, closed at the end; `one` says its own size, and is read only after success.
+    unsafe {
+        let list = Open(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?);
+        let mut one = PROCESSENTRY32W {
+            dwSize: size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        Process32FirstW(list.0, &raw mut one).ok()?;
+        while one.th32ProcessID != process {
+            Process32NextW(list.0, &raw mut one).ok()?;
+        }
+        Some(one)
+    }
+}
+
+/// The file name of the program that has the end `at` of a connection on this computer, as it calls itself.
+pub fn program_at(at: SocketAddr) -> Option<String> {
+    const IPV4: u32 = 2;
+    const MOST: usize = 1 + who::ROWS * who::COLUMNS;
+    let SocketAddr::V4(at) = at else { return None };
+    let mut table = vec![0u32; 4096];
+    // The table can grow between two calls.
+    for _ in 0..4 {
+        let mut bytes = u32::try_from(size_of_val(table.as_slice())).ok()?;
+        // SAFETY: the table and its size in bytes; Windows writes no more than that, and the size it needs.
+        let error = unsafe {
+            GetExtendedTcpTable(
+                Some(table.as_mut_ptr().cast()),
+                &raw mut bytes,
+                false,
+                IPV4,
+                TCP_TABLE_OWNER_PID_CONNECTIONS,
+                0,
+            )
+        };
+        if error == 0 {
+            let name = listed(who::owner(&table, at)?)?.szExeFile;
+            let len = name.iter().position(|c| *c == 0).unwrap_or(name.len());
+            return Some(String::from_utf16_lossy(&name[..len]));
+        }
+        let more = (bytes as usize).div_ceil(4) + 1024;
+        if error != ERROR_INSUFFICIENT_BUFFER.0 || more > MOST {
+            return None;
+        }
+        table = vec![0; more];
+    }
+    None
+}
+
 /// The process that started this one. `None` when it is gone: its number may belong to somebody else by now, so a
 /// "parent" that is younger than this process isn't one.
 fn starter(rights: PROCESS_ACCESS_RIGHTS) -> Option<Open> {
@@ -154,19 +209,7 @@ fn starter(rights: PROCESS_ACCESS_RIGHTS) -> Option<Open> {
         Some(u64::from(made.dwHighDateTime) << 32 | u64::from(made.dwLowDateTime))
     }
 
-    // SAFETY: a list of all processes, closed at the end; `one` says its own size, and is read only after success.
-    let id = unsafe {
-        let list = Open(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?);
-        let mut one = PROCESSENTRY32W {
-            dwSize: size_of::<PROCESSENTRY32W>() as u32,
-            ..Default::default()
-        };
-        Process32FirstW(list.0, &raw mut one).ok()?;
-        while one.th32ProcessID != std::process::id() {
-            Process32NextW(list.0, &raw mut one).ok()?;
-        }
-        one.th32ParentProcessID
-    };
+    let id = listed(std::process::id())?.th32ParentProcessID;
     let rights = rights | PROCESS_QUERY_LIMITED_INFORMATION;
     // SAFETY: opens by number, to ask and to wait; may fail.
     let up = Open(unsafe { OpenProcess(rights, false, id) }.ok()?);

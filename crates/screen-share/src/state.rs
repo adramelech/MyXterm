@@ -6,7 +6,7 @@
 use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
-use crate::pipe::{Away, Command, End, Event, Held};
+use crate::pipe::{Away, Command, End, Event, Held, Program};
 
 pub const GUESTS: usize = 3;
 /// Between two looks at the bar while somebody is in.
@@ -18,10 +18,11 @@ pub const REST: Duration = Duration::from_millis(300);
 /// The helper didn't say it let go: it is killed, and a releaser does it.
 pub const HANGS: Duration = Duration::from_secs(1);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Guest {
     pub id: u64,
     pub ip: IpAddr,
+    pub program: Option<Program>,
     pub since: Instant,
 }
 
@@ -215,7 +216,7 @@ impl Sharing {
         match e {
             Event::Hello(_) | Event::In(_) => {}
             Event::Listening(port) => self.port = Some(port),
-            Event::Knock { guest, ip } => {
+            Event::Knock { guest, ip, program } => {
                 let known = |g: &Guest| g.id == guest;
                 let full = self.present.len() + self.knocking.len() >= GUESTS;
                 if full || self.present.iter().any(known) || self.knocking.iter().any(known) {
@@ -225,6 +226,7 @@ impl Sharing {
                 self.knocking.push(Guest {
                     id: guest,
                     ip,
+                    program,
                     since: now,
                 });
                 act.push(Do::Ask(guest));

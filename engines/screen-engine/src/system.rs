@@ -1,5 +1,6 @@
 //! What the helper needs of the system it runs on. Tests have their own.
 
+use std::net::SocketAddr;
 use std::sync::Arc;
 
 use myxterm_screen::input::Held;
@@ -14,6 +15,8 @@ pub trait System: Send + Sync {
     fn hand(&self, monitor: &Monitor) -> Box<dyn Hand>;
     /// MyXterm's own processes and windows, which no event may reach.
     fn ours(&self, ours: Ours);
+    /// The name of the program on this computer that has this end of a connection.
+    fn program(&self, at: SocketAddr) -> Option<String>;
     /// Lets go of what another helper held down.
     fn release(&self, held: &Held);
 }
