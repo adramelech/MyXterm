@@ -188,6 +188,9 @@ impl MonitorWindow {
         let focus = rdp.read(cx).focus.clone();
         window.focus(&focus, cx);
         let blur = rdp.update(cx, |_, cx| cx.on_blur(&focus, window, RdpView::blurred));
+        let active = rdp.update(cx, |_, cx| {
+            cx.observe_window_activation(window, RdpView::window_active)
+        });
         let here = window.window_handle().window_id();
         let weak = rdp.downgrade();
         window.on_window_should_close(cx, move |_, cx| {
@@ -215,6 +218,7 @@ impl MonitorWindow {
             rdp: rdp.downgrade(),
             _subs: vec![
                 blur,
+                active,
                 cx.observe(rdp, |_, _, cx| cx.notify()),
                 cx.observe_release_in(rdp, window, |_, _, window, _| window.remove_window()),
             ],

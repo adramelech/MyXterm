@@ -2657,11 +2657,6 @@ src = "Open folders in MyXterm"
 tgt = "Відкривати папки в MyXterm"
 draft = "machine"
 
-[msg.154e9177c8b0c353]
-src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
-tgt = "Увімк.: поки клавіатура у віддаленого робочого стола, клавіша Windows і сполучення на кшталт Win+R та Win+E працюють на віддаленому комп’ютері. Вимк.: вони працюють на цьому. Win+L завжди блокує цей комп’ютер. Win+Пробіл перемикає на ньому мову введення, якщо їх кілька, а якщо мова одна, йде на віддалений комп’ютер. Діє з наступного клацання по робочому столу."
-draft = "machine"
-
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "Немає підключення. ↩ підключає."
@@ -8193,11 +8188,6 @@ src = "S3 over http · not encrypted"
 tgt = "S3 через http · без шифрування"
 draft = "machine"
 
-[msg.40817e12a084c0d6]
-src = "Windows key in RDP tabs"
-tgt = "Клавіша Windows у вкладках RDP"
-draft = "machine"
-
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "Сеанс змінився, поки це було відкрито. Перевірте його ще раз."
@@ -9928,11 +9918,6 @@ src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "група на 1024 біти: це під силу зловмиснику з великими ресурсами"
 draft = "machine"
 
-[msg.4cd136d688ce8938]
-src = "keyboard and Windows key captured · {chord} releases"
-tgt = "клавіатуру та клавішу Windows захоплено · {chord} — відпустити"
-draft = "machine"
-
 [msg.4cd720897559f911]
 src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
 tgt = "У файлі все, що йде мережею, разом із паролями незашифрованих входів. Прочитати його може лише ваш користувач; не зберігайте його в теці, яка синхронізується з хмарою. Захоплюйте лише там, де вам дозволено."
@@ -10145,6 +10130,12 @@ draft = "machine"
 [msg.4e5488477bc10b6f]
 src = "Plain"
 tgt = "Звичайний"
+draft = "machine"
+
+[msg.4e9a153fef621506]
+ctx = "keys to the remote desktop"
+src = "Stay here"
+tgt = "Лишаються тут"
 draft = "machine"
 
 [msg.4e9cf4249b714d72]
@@ -11301,6 +11292,12 @@ draft = "machine"
 [msg.57828a7956ebea03]
 src = "not a request this server knows"
 tgt = "такого запиту сервер не знає"
+draft = "machine"
+
+[msg.578475360c980bdd]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, super, start menu, win+r, alt+tab, ctrl+esc, shortcut, keyboard, full screen"
+tgt = "rdp, віддалений робочий стіл, клавіша windows, win, super, меню пуск, win+r, alt+tab, ctrl+esc, сполучення клавіш, клавіатура, весь екран"
 draft = "machine"
 
 [msg.578b7ed8448f2f69]
@@ -16354,6 +16351,11 @@ src = "{reason}. The built-in engine can't validate this host's key yet; the sys
 tgt = "{reason}. Вбудований рушій поки не може перевірити ключ цього хоста; системний ssh може."
 draft = "machine"
 
+[msg.7fdf5dcef57cb930]
+src = "Windows key, Alt+Tab"
+tgt = "Клавіша Windows, Alt+Tab"
+draft = "machine"
+
 [msg.7fe836c5abf665f7]
 src = "The text and the link go to different places"
 tgt = "Текст і посилання ведуть у різні місця"
@@ -17408,6 +17410,11 @@ src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "Запускати під час відкриття MyXterm (ніколи для сеансів PROD)"
 draft = "machine"
 
+[msg.88c38808467ce7cd]
+src = "keyboard, Windows key and Alt+Tab captured · {chord} releases"
+tgt = "клавіатуру, клавішу Windows і Alt+Tab захоплено · {chord} — відпустити"
+draft = "machine"
+
 [msg.88c7cc283e8c9483]
 src = "Tailscale isn't signed in on this computer."
 tgt = "У Tailscale на цьому комп’ютері не виконано вхід."
@@ -17432,6 +17439,11 @@ draft = "machine"
 ctx = "reset all shortcuts"
 src = "Cancel"
 tgt = "Скасувати"
+draft = "machine"
+
+[msg.890305e252797b9a]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "Клавіша Super, Alt+Tab та інші сполучення робочого середовища працюють на віддаленому комп’ютері, поки клавіатура у вкладки RDP: завжди або лише на весь екран. Ctrl+Shift+Пробіл повертає клавіатуру. У Wayland робоче середовище може спершу запитати, а деякі сполучення можуть лишитися тут. Діє з наступного клацання по робочому столу."
 draft = "machine"
 
 [msg.8908dfa609a7139d]
@@ -21120,12 +21132,6 @@ src = "Shut down {what} on the node {node}?"
 tgt = "Вимкнути {what} на вузлі {node}?"
 draft = "machine"
 
-[msg.a65865ca027fd101]
-ctx = "setting search words"
-src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
-tgt = "rdp, віддалений робочий стіл, клавіша windows, win, меню пуск, win+r, сполучення клавіш, клавіатура"
-draft = "machine"
-
 [msg.a6869bc223e9fad4]
 src = "listen port is required"
 tgt = "потрібно вказати порт прослуховування"
@@ -22075,6 +22081,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Japanese"
 tgt = "Японське"
+draft = "machine"
+
+[msg.ae17377a68b52732]
+src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "Клавіша Windows, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc і Ctrl+Shift+Esc працюють на віддаленому комп’ютері, поки клавіатура у вкладки RDP: завжди або лише на весь екран. Ctrl+Shift+Пробіл повертає клавіатуру. Win+L і Ctrl+Alt+Del завжди лишаються тут. Win+Пробіл перемикає мову введення цього комп’ютера, якщо їх кілька, а якщо мова одна, йде на віддалений комп’ютер. Діє з наступного клацання по робочому столу."
 draft = "machine"
 
 [msg.ae181f75b6dd58c7]
@@ -25206,6 +25217,12 @@ draft = "machine"
 [msg.c53212c0b797196d]
 src = "Save reference"
 tgt = "Зберегти посилання"
+draft = "machine"
+
+[msg.c5379f64cc56a442]
+ctx = "keys to the remote desktop"
+src = "To the RDP tab"
+tgt = "До вкладки RDP"
 draft = "machine"
 
 [msg.c54a8133e9a16fc7]
@@ -32006,6 +32023,12 @@ draft = "machine"
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "Пересунути роздільник праворуч"
+draft = "machine"
+
+[msg.f7a381e6fe98aa31]
+ctx = "keys to the remote desktop"
+src = "In full screen only"
+tgt = "Лише на весь екран"
 draft = "machine"
 
 [msg.f7bd9909da3a155a]

@@ -31,7 +31,7 @@ mod monitors;
 pub(crate) use monitors::two_monitors_for_test;
 pub use monitors::{Display, displays};
 
-use crate::app_settings::RdpSharp;
+use crate::app_settings::{RdpSharp, RdpSystemKeys};
 use crate::rdp_files::{Download, Next, Offer, OfferedFile, Sending};
 use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
@@ -182,11 +182,19 @@ impl WinKeys {
 const WIN_KEYS_MAX: usize = 64;
 const WIN_KEY_STALE: Duration = Duration::from_secs(1);
 
-/// Settings > Remote desktop > "Windows key in RDP tabs" (issue #462), read when a desktop takes the keyboard.
-static WIN_KEY: AtomicBool = AtomicBool::new(true);
+/// Settings > Remote desktop > "Windows key, Alt+Tab" (issue #462), read when a desktop takes the keyboard: the place in
+/// [`RdpSystemKeys::ALL`].
+static SYSTEM_KEYS: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
-pub fn set_win_key(on: bool) {
-    WIN_KEY.store(on, Ordering::Relaxed);
+pub fn set_system_keys(choice: RdpSystemKeys) {
+    SYSTEM_KEYS.store(choice as u8, Ordering::Relaxed);
+}
+
+fn system_keys() -> RdpSystemKeys {
+    RdpSystemKeys::ALL
+        .get(usize::from(SYSTEM_KEYS.load(Ordering::Relaxed)))
+        .copied()
+        .unwrap_or_default()
 }
 
 /// Settings > Remote desktop > "Clipboard in RDP tabs" (RDP_CLIPBOARD.md §6). Off: the channel isn't even registered.
@@ -1206,6 +1214,10 @@ pub struct RdpView {
     bounds: Rc<Cell<Bounds<Pixels>>>,
     /// Takes the Windows key while the desktop has the keyboard (issue #462, Windows only).
     win_grab: Option<myxterm_win_key::Grab>,
+    /// One that waits for its window to come back ([`myxterm_win_key::Grab::rests`]).
+    win_rests: Option<myxterm_win_key::Grab>,
+    /// Whether the desktop was in full screen when the grab was started or left out.
+    win_full: bool,
     win_keys: Arc<Mutex<WinKeys>>,
     /// Wakes the view for `win_keys`.
     win_wake: futures::channel::mpsc::Sender<()>,
@@ -1423,6 +1435,7 @@ impl RdpView {
             }
         });
         let blur = cx.on_blur(&focus, window, Self::blurred);
+        let active = cx.observe_window_activation(window, Self::window_active);
         // Opening the tab, switching to it or clicking the pane focuses the view itself; while the sign-in card is
         // up, hand that focus to the field the user types next, so typing never goes nowhere (lab finding).
         let to_field = cx.on_focus(&focus, window, |this, window, cx| {
@@ -1533,6 +1546,8 @@ impl RdpView {
             retired: Vec::new(),
             bounds: Rc::new(Cell::new(Bounds::default())),
             win_grab: None,
+            win_rests: None,
+            win_full: false,
             win_keys: Arc::default(),
             win_wake,
             win_grab_no: 0,
@@ -1552,7 +1567,7 @@ impl RdpView {
             _drain_task: drain_task,
             home: window.window_handle(),
             monitors: monitors::Monitors::new(entry.desktop.monitors.clone(), cx),
-            _subs: vec![intercept, blur, to_field, Self::watch_displays(cx)],
+            _subs: vec![intercept, blur, active, to_field, Self::watch_displays(cx)],
         }
     }
 
@@ -1759,6 +1774,10 @@ impl RdpView {
             .outbox
             .push_batch(cmds.iter().map(Command::encode).collect())
         {
+            // A release may have been among them: everything goes up, and what is still held comes with the next key.
+            let reset = self.keyboard.release_all();
+            self.outbox
+                .push_reset(reset.iter().map(Command::encode).collect());
             self.notice = Some((
                 tr!("Input faster than the connection accepts: some keys were not sent.")
                     .to_string(),
@@ -1938,6 +1957,12 @@ impl RdpView {
         }
         if self.marked.is_some() {
             return false; // An IME composition is in progress: every key belongs to the input method.
+        }
+        if k.is_modifier_key() {
+            // GPUI's own keystroke for a modifier that was pressed and released alone. Taken as a key it kept the change of
+            // modifiers itself, the release, from this pane (BUG-329).
+            self.modifiers_now(&k.modifiers, window);
+            return true;
         }
         if self.capture_key_repeats(k) {
             return true;
@@ -2711,7 +2736,7 @@ impl RdpView {
         let moved = std::mem::replace(&mut self.monitors.keys, here) != here;
         if moved && self.captured {
             // Another monitor's window has the keyboard now; what is held stays held.
-            self.grab_win_key(crate::platform::window_hwnd(window));
+            self.grab_win_key(window);
             return;
         }
         if matches!(self.phase, Phase::Connected) && !self.captured {
@@ -2726,16 +2751,23 @@ impl RdpView {
             // The remote starts from what is held now (BUG-118).
             let out = self.keyboard.modifiers_changed(mods(&window.modifiers()));
             self.send(&out);
-            self.grab_win_key(crate::platform::window_hwnd(window));
+            self.grab_win_key(window);
             self.offer_clipboard(false, cx);
             cx.notify();
         }
     }
 
-    /// From now on the Windows key and what is pressed with it reach [`Self::win_key`] instead of this computer's Start
-    /// menu, while this window is in front and until the desktop lets go of the keyboard.
-    fn grab_win_key(&mut self, window: isize) {
-        if !WIN_KEY.load(Ordering::Relaxed) {
+    /// From now on the Windows key, Alt+Tab and the system's other shortcuts reach the desktop instead of this computer,
+    /// while this window is in front and until the desktop lets go of the keyboard.
+    fn grab_win_key(&mut self, window: &Window) {
+        self.win_rests = None;
+        if self.win_grab.take().is_some() && self.keyboard.holds_raw() {
+            // The next grab doesn't know that this Windows key is down and would miss its release.
+            let out = self.keyboard.release_all();
+            self.send(&out);
+        }
+        self.win_full = self.full_screen(window);
+        if !system_keys().takes(self.win_full) {
             return;
         }
         self.win_grab_no += 1;
@@ -2749,6 +2781,29 @@ impl RdpView {
             // Full: the view is awake already and takes everything.
             let _ = wake.try_send(());
         });
+    }
+
+    fn full_screen(&self, window: &Window) -> bool {
+        window.is_fullscreen() || self.monitors.on()
+    }
+
+    /// The window went into or out of full screen while the desktop has the keyboard ([`RdpSystemKeys::FullScreen`]).
+    fn follow_full_screen(&mut self, window: &Window) {
+        if self.captured && self.owns_keys(window) && self.full_screen(window) != self.win_full {
+            self.grab_win_key(window);
+        }
+    }
+
+    /// The window came to the front or went behind another one, told before anything is drawn: a covered window may draw
+    /// nothing for a long time, and until then the remote would hold what was down (Command of Command+Tab).
+    fn window_active(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.win_rests = None;
+        if window.is_window_active() || !self.captured || !self.owns_keys(window) {
+            return;
+        }
+        let rests = self.win_grab.take().filter(|g| g.rests());
+        self.blurred(window, cx);
+        self.win_rests = rests;
     }
 
     /// Sends what the hook took. Also called before anything that reaches the view the normal way: those events and the
@@ -2774,7 +2829,19 @@ impl RdpView {
                 let out = self.keyboard.release_all();
                 self.send(&out);
             }
-            let out = self.keyboard.raw(key.scancode, key.down, key.quiet);
+            let out = match key.with {
+                // Press and release at once: this one's release does nothing any more.
+                Some(held) => self.keyboard.system(
+                    key.scancode,
+                    Mods {
+                        control: held.control,
+                        alt: held.alt,
+                        shift: held.shift,
+                        platform: false,
+                    },
+                ),
+                None => self.keyboard.raw(key.scancode, key.down, key.quiet),
+            };
             self.send(&out);
         }
         if stale {
@@ -4355,11 +4422,15 @@ impl RdpView {
         window: &mut Window,
         _: &mut Context<Self>,
     ) {
+        self.modifiers_now(&ev.modifiers, window);
+    }
+
+    fn modifiers_now(&mut self, m: &gpui::Modifiers, window: &Window) {
         self.paste_keys_released();
         self.send_win_keys();
         if self.captured && matches!(self.phase, Phase::Connected) {
             self.before_keys(window);
-            let out = self.keyboard.modifiers_changed(mods(&ev.modifiers));
+            let out = self.keyboard.modifiers_changed(mods(m));
             self.send(&out);
         }
     }
@@ -4446,9 +4517,9 @@ impl RdpView {
         let connected = matches!(self.phase, Phase::Connected);
         let kb = if !connected {
             None
-        } else if self.captured && self.win_grab.is_some() {
+        } else if self.captured && self.win_grab.as_ref().is_some_and(|g| g.active()) {
             Some(tr!(
-                "keyboard and Windows key captured · {chord} releases",
+                "keyboard, Windows key and Alt+Tab captured · {chord} releases",
                 chord = RELEASE_CHORD
             ))
         } else if self.captured {
@@ -5412,6 +5483,7 @@ impl Render for RdpView {
         let elsewhere = self.monitors.on();
         // The tab may have moved to another window.
         self.home = window.window_handle();
+        self.follow_full_screen(window);
         self.fresh_picture(window, cx);
         let focused = self.focus.contains_focused(window, cx);
         if !self.has_ended() {
@@ -7347,6 +7419,7 @@ mod pane_ui_tests {
                             scancode,
                             down,
                             quiet: false,
+                            with: None,
                         },
                         at: Instant::now(),
                     });
@@ -7383,6 +7456,7 @@ mod pane_ui_tests {
                                 scancode: LWIN,
                                 down,
                                 quiet: false,
+                                with: None,
                             },
                             at,
                         });
@@ -7417,6 +7491,7 @@ mod pane_ui_tests {
                             scancode,
                             down,
                             quiet: false,
+                            with: None,
                         },
                         at: Instant::now(),
                     });
@@ -7443,6 +7518,92 @@ mod pane_ui_tests {
         cx.update(|_, cx| rdp.update(cx, |v, cx| v.release_keyboard(cx)));
         assert!(cx.update(|_, cx| rdp.read(cx).win_grab.is_none()));
         assert_eq!(press(&rdp, cx, 1), 0, "let go");
+    }
+
+    /// BUG-329: the release of a modifier that was tapped alone reached the remote only with the next key or mouse event: a
+    /// tap on Alt opened no menu there, one on Shift stayed.
+    #[gpui::test]
+    fn a_modifier_tapped_alone_is_released_at_once(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        click_desktop(&rdp, cx);
+        sent(&rdp, cx);
+        for (m, code) in [
+            (gpui::Modifiers::alt(), "scancode: 56"),
+            (gpui::Modifiers::shift(), "scancode: 42"),
+            (gpui::Modifiers::control(), "scancode: 29"),
+        ] {
+            cx.simulate_modifiers_change(m);
+            cx.simulate_modifiers_change(gpui::Modifiers::none());
+            let out = sent(&rdp, cx);
+            assert_eq!(out.len(), 2, "{out:?}");
+            assert!(out.iter().all(|c| c.contains(code)), "{out:?}");
+            assert!(out[1].contains("down: false"), "{out:?}");
+        }
+    }
+
+    /// Issue #462: Alt+Tab from the hook reaches the remote with its Alt, also when the hook's thread is ahead of the
+    /// window's own Alt event, and Alt stays down there until it is released here.
+    #[gpui::test]
+    fn alt_tab_goes_to_the_remote_with_its_alt(cx: &mut TestAppContext) {
+        use myxterm_win_key::{Held, Key};
+        const TAB: &str = "scancode: 15";
+        const ALT: &str = "scancode: 56";
+        let (rdp, _, cx) = connected(cx);
+        click_desktop(&rdp, cx);
+        sent(&rdp, cx);
+        let tab = |cx: &mut VisualTestContext, down: bool| {
+            cx.update(|_, cx| {
+                rdp.update(cx, |v, _| {
+                    let with = down.then_some(Held {
+                        alt: true,
+                        ..Held::default()
+                    });
+                    v.win_keys.lock().unwrap().push(WinKey {
+                        grab: v.win_grab_no,
+                        key: Key {
+                            scancode: 0x0F,
+                            down,
+                            quiet: false,
+                            with,
+                        },
+                        at: Instant::now(),
+                    });
+                    v.send_win_keys();
+                })
+            });
+            sent(&rdp, cx)
+        };
+        let out = tab(cx, true);
+        assert_eq!(out.len(), 3, "{out:?}");
+        assert!(out[0].contains(ALT) && out[0].contains("down: true"));
+        assert!(out[1].contains(TAB) && out[1].contains("down: true"));
+        assert!(out[2].contains(TAB) && out[2].contains("down: false"));
+        assert!(tab(cx, false).iter().all(|c| c.contains("down: false")));
+        cx.simulate_modifiers_change(gpui::Modifiers::alt());
+        assert!(sent(&rdp, cx).is_empty(), "Alt is down already");
+        assert_eq!(tab(cx, true).len(), 2, "the next window");
+        cx.simulate_modifiers_change(gpui::Modifiers::none());
+        let out = sent(&rdp, cx);
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert!(out[0].contains(ALT) && out[0].contains("down: false"));
+    }
+
+    /// Issue #462, "a release may never get lost": a covered window may draw nothing, so what is held goes up when the
+    /// window stops being the active one, not at its next frame.
+    #[gpui::test]
+    fn a_window_that_goes_behind_releases_at_once(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        click_desktop(&rdp, cx);
+        cx.simulate_modifiers_change(gpui::Modifiers::alt());
+        sent(&rdp, cx);
+        cx.deactivate_window();
+        assert!(!captured(&rdp, cx));
+        let out = sent(&rdp, cx);
+        assert!(
+            out[0].contains("scancode: 56") && out[0].contains("down: false"),
+            "{out:?}"
+        );
+        assert!(out.iter().any(|c| c.contains("ReleaseAll")));
     }
 
     /// Issue #475: Reconnect on a connected desktop shows the sign-in card at once, lets go of the keyboard and sends

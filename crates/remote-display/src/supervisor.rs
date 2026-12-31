@@ -831,6 +831,8 @@ pub enum Flush {
 pub struct Outbox {
     queue: VecDeque<Frame>,
     refused: usize,
+    /// The queue ends with a reset ([`Outbox::push_reset`]).
+    reset: bool,
 }
 
 impl Outbox {
@@ -843,8 +845,17 @@ impl Outbox {
             self.refused += frames.len();
             return false;
         }
+        self.reset &= frames.is_empty();
         self.queue.extend(frames);
         true
+    }
+
+    /// After a refused batch: what lets go of every key and button, so that no release is lost with it (issue #462). It is
+    /// taken over the limit, once until the next batch gets in, which keeps the queue bounded.
+    pub fn push_reset(&mut self, frames: Vec<Frame>) {
+        if !std::mem::replace(&mut self.reset, true) {
+            self.queue.extend(frames);
+        }
     }
 
     /// Hands frames to `send` in order until it is full or the backlog is empty.
@@ -857,7 +868,7 @@ impl Outbox {
                     return Flush::Blocked;
                 }
                 TrySend::Gone => {
-                    self.queue.clear();
+                    self.clear();
                     return Flush::Gone;
                 }
             }
@@ -875,6 +886,7 @@ impl Outbox {
 
     pub fn clear(&mut self) {
         self.queue.clear();
+        self.reset = false;
     }
 
     /// Frames refused since the last call (for a notice).
@@ -1069,6 +1081,25 @@ mod tests {
         assert!(!out.push_batch(vec![frame(2), frame(3)]));
         assert_eq!(out.len(), Outbox::MAX - 1);
         assert_eq!(out.take_refused(), 2);
+        // The release among them isn't lost: a reset follows, over the limit and once until something gets in again.
+        for _ in 0..3 {
+            assert!(!out.push_batch(vec![frame(2), frame(3)]));
+            out.push_reset(vec![frame(9), frame(9)]);
+        }
+        assert_eq!(out.len(), Outbox::MAX + 1);
+        let mut left = 4;
+        let sent = out.flush(|f| {
+            if left == 0 {
+                return TrySend::Full(f);
+            }
+            left -= 1;
+            TrySend::Sent
+        });
+        assert_eq!(sent, Flush::Blocked);
+        assert!(out.push_batch(vec![frame(1), frame(1), frame(1)]));
+        assert!(!out.push_batch(vec![frame(1)]));
+        out.push_reset(vec![frame(9)]);
+        assert_eq!(out.len(), Outbox::MAX + 1);
         assert_eq!(out.flush(|_| TrySend::Gone), Flush::Gone);
         assert!(out.is_empty());
     }

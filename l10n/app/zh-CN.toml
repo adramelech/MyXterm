@@ -2589,11 +2589,6 @@ src = "Open folders in MyXterm"
 tgt = "在 MyXterm 中打开文件夹"
 draft = "machine"
 
-[msg.154e9177c8b0c353]
-src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
-tgt = "开启：当远程桌面占用键盘时，Windows 键以及 Win+R、Win+E 等快捷键在远程计算机上生效。关闭：它们在本机生效。Win+L 始终锁定本机。本机有多种输入语言时，Win+空格切换本机的输入语言；只有一种时，它会发送到远程计算机。下次点击进入桌面时生效。"
-draft = "machine"
-
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "未连接。按 ↩ 连接。"
@@ -8017,11 +8012,6 @@ src = "S3 over http · not encrypted"
 tgt = "S3 通过 http · 未加密"
 draft = "machine"
 
-[msg.40817e12a084c0d6]
-src = "Windows key in RDP tabs"
-tgt = "RDP 标签页中的 Windows 键"
-draft = "machine"
-
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "此窗口打开期间会话已更改。请重新检查。"
@@ -9724,11 +9714,6 @@ src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "1024 位的 Diffie-Hellman 组：资金充足的攻击者有能力破解"
 draft = "machine"
 
-[msg.4cd136d688ce8938]
-src = "keyboard and Windows key captured · {chord} releases"
-tgt = "键盘和 Windows 键已捕获 · {chord} 释放"
-draft = "machine"
-
 [msg.4cd720897559f911]
 src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
 tgt = "文件包含网络上传输的所有内容，包括未加密登录的密码。只有您的用户可以读取；请不要保存在与云端同步的文件夹中。请仅在获得许可的地方抓包。"
@@ -9939,6 +9924,12 @@ draft = "machine"
 [msg.4e5488477bc10b6f]
 src = "Plain"
 tgt = "纯文本"
+draft = "machine"
+
+[msg.4e9a153fef621506]
+ctx = "keys to the remote desktop"
+src = "Stay here"
+tgt = "留在本机"
 draft = "machine"
 
 [msg.4e9cf4249b714d72]
@@ -11073,6 +11064,12 @@ draft = "machine"
 [msg.57828a7956ebea03]
 src = "not a request this server knows"
 tgt = "此服务器不支持的请求"
+draft = "machine"
+
+[msg.578475360c980bdd]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, super, start menu, win+r, alt+tab, ctrl+esc, shortcut, keyboard, full screen"
+tgt = "rdp, 远程桌面, windows 键, win, super, 开始菜单, win+r, alt+tab, ctrl+esc, 快捷键, 键盘, 全屏"
 draft = "machine"
 
 [msg.578b7ed8448f2f69]
@@ -16022,6 +16019,11 @@ src = "{reason}. The built-in engine can't validate this host's key yet; the sys
 tgt = "{reason}。内置引擎暂时无法验证此主机的密钥；系统 ssh 或许可以。"
 draft = "machine"
 
+[msg.7fdf5dcef57cb930]
+src = "Windows key, Alt+Tab"
+tgt = "Windows 键、Alt+Tab"
+draft = "machine"
+
 [msg.7fe836c5abf665f7]
 src = "The text and the link go to different places"
 tgt = "文字和链接指向不同的位置"
@@ -17062,6 +17064,11 @@ src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "在 MyXterm 打开时启动（PROD 会话永不启动）"
 draft = "machine"
 
+[msg.88c38808467ce7cd]
+src = "keyboard, Windows key and Alt+Tab captured · {chord} releases"
+tgt = "键盘、Windows 键和 Alt+Tab 已捕获 · {chord} 释放"
+draft = "machine"
+
 [msg.88c7cc283e8c9483]
 src = "Tailscale isn't signed in on this computer."
 tgt = "此电脑上的 Tailscale 尚未登录。"
@@ -17086,6 +17093,11 @@ draft = "machine"
 ctx = "reset all shortcuts"
 src = "Cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.890305e252797b9a]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "当 RDP 标签页占用键盘时，Super 键、Alt+Tab 以及桌面环境的其他快捷键在远程计算机上生效：始终如此，或仅在全屏时。按 Ctrl+Shift+空格可收回键盘。在 Wayland 下，桌面环境可能会先询问您，部分快捷键可能仍留在本机。下次点击进入桌面时生效。"
 draft = "machine"
 
 [msg.8908dfa609a7139d]
@@ -20712,12 +20724,6 @@ src = "Shut down {what} on the node {node}?"
 tgt = "关闭节点 {node} 上的 {what}？"
 draft = "machine"
 
-[msg.a65865ca027fd101]
-ctx = "setting search words"
-src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
-tgt = "rdp, 远程桌面, windows 键, win, 开始菜单, win+r, 快捷键, 键盘"
-draft = "machine"
-
 [msg.a6869bc223e9fad4]
 src = "listen port is required"
 tgt = "必须填写监听端口"
@@ -21639,6 +21645,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Japanese"
 tgt = "日文"
+draft = "machine"
+
+[msg.ae17377a68b52732]
+src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "当 RDP 标签页占用键盘时，Windows 键、Win+R、Win+E、Alt+Tab、Alt+Esc、Ctrl+Esc 和 Ctrl+Shift+Esc 在远程计算机上生效：始终如此，或仅在全屏时。按 Ctrl+Shift+空格可收回键盘。Win+L 和 Ctrl+Alt+Del 始终留在本机。本机有多种输入语言时，Win+空格切换本机的输入语言；只有一种时，它会发送到远程计算机。下次点击进入桌面时生效。"
 draft = "machine"
 
 [msg.ae181f75b6dd58c7]
@@ -24706,6 +24717,12 @@ draft = "machine"
 [msg.c53212c0b797196d]
 src = "Save reference"
 tgt = "保存引用"
+draft = "machine"
+
+[msg.c5379f64cc56a442]
+ctx = "keys to the remote desktop"
+src = "To the RDP tab"
+tgt = "发送到 RDP 标签页"
 draft = "machine"
 
 [msg.c54a8133e9a16fc7]
@@ -31366,6 +31383,12 @@ draft = "machine"
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "分隔条右移"
+draft = "machine"
+
+[msg.f7a381e6fe98aa31]
+ctx = "keys to the remote desktop"
+src = "In full screen only"
+tgt = "仅全屏时"
 draft = "machine"
 
 [msg.f7bd9909da3a155a]

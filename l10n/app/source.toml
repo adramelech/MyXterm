@@ -2580,11 +2580,6 @@ kind = "plain"
 src = "Open folders in MyXterm"
 files = ["apps/desktop/src/folder_menu.rs"]
 
-[msg.154e9177c8b0c353]
-kind = "plain"
-src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.155bcda946baf2a1]
 kind = "plain"
 src = "Not connected. ↩ connects."
@@ -8011,11 +8006,6 @@ kind = "plain"
 src = "S3 over http · not encrypted"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
-[msg.40817e12a084c0d6]
-kind = "plain"
-src = "Windows key in RDP tabs"
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.409000987a91e9ed]
 kind = "plain"
 src = "The session changed while this was open. Check it again."
@@ -9718,11 +9708,6 @@ kind = "plain"
 src = "a 1024-bit group: within reach of a well-funded attacker"
 files = ["apps/desktop/src/session_editor.rs"]
 
-[msg.4cd136d688ce8938]
-kind = "plain"
-src = "keyboard and Windows key captured · {chord} releases"
-files = ["apps/desktop/src/rdp_view.rs"]
-
 [msg.4cd720897559f911]
 kind = "plain"
 src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
@@ -9933,6 +9918,12 @@ files = ["apps/desktop/src/reach_view.rs"]
 [msg.4e5488477bc10b6f]
 kind = "plain"
 src = "Plain"
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.4e9a153fef621506]
+kind = "plain"
+ctx = "keys to the remote desktop"
+src = "Stay here"
 files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.4e9cf4249b714d72]
@@ -11068,6 +11059,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "not a request this server knows"
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.578475360c980bdd]
+kind = "plain"
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, super, start menu, win+r, alt+tab, ctrl+esc, shortcut, keyboard, full screen"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.578b7ed8448f2f69]
 kind = "plain"
@@ -16020,6 +16017,11 @@ kind = "safety"
 src = "{reason}. The built-in engine can't validate this host's key yet; the system ssh may."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.7fdf5dcef57cb930]
+kind = "plain"
+src = "Windows key, Alt+Tab"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.7fe836c5abf665f7]
 kind = "safety"
 src = "The text and the link go to different places"
@@ -17062,6 +17064,11 @@ kind = "safety"
 src = "Start when MyXterm opens (never for PROD sessions)"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.88c38808467ce7cd]
+kind = "plain"
+src = "keyboard, Windows key and Alt+Tab captured · {chord} releases"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.88c7cc283e8c9483]
 kind = "plain"
 src = "Tailscale isn't signed in on this computer."
@@ -17088,6 +17095,11 @@ kind = "button"
 ctx = "reset all shortcuts"
 src = "Cancel"
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.890305e252797b9a]
+kind = "plain"
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.8908dfa609a7139d]
 kind = "plain"
@@ -20714,12 +20726,6 @@ kind = "plain"
 src = "Shut down {what} on the node {node}?"
 files = ["apps/desktop/src/virt_view.rs"]
 
-[msg.a65865ca027fd101]
-kind = "plain"
-ctx = "setting search words"
-src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.a6869bc223e9fad4]
 kind = "plain"
 src = "listen port is required"
@@ -21642,6 +21648,11 @@ kind = "plain"
 ctx = "text encoding"
 src = "Japanese"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.ae17377a68b52732]
+kind = "plain"
+src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.ae181f75b6dd58c7]
 kind = "plain"
@@ -24710,6 +24721,12 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "button"
 src = "Save reference"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.c5379f64cc56a442]
+kind = "plain"
+ctx = "keys to the remote desktop"
+src = "To the RDP tab"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.c54a8133e9a16fc7]
 kind = "plain"
@@ -31372,6 +31389,12 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Move divider right"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.f7a381e6fe98aa31]
+kind = "plain"
+ctx = "keys to the remote desktop"
+src = "In full screen only"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f7bd9909da3a155a]
 kind = "plain"

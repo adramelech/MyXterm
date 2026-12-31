@@ -69,6 +69,15 @@ fn rdp_sharp_labels() -> [&'static str; crate::app_settings::RdpSharp::ALL.len()
     ]
 }
 
+/// The "Windows key, Alt+Tab" choices, in [`crate::app_settings::RdpSystemKeys::ALL`] order.
+fn rdp_system_keys_labels() -> [&'static str; crate::app_settings::RdpSystemKeys::ALL.len()] {
+    [
+        tr!(ctx = "keys to the remote desktop", "To the RDP tab"),
+        tr!(ctx = "keys to the remote desktop", "In full screen only"),
+        tr!(ctx = "keys to the remote desktop", "Stay here"),
+    ]
+}
+
 /// The "Tab width" choices, in [`crate::app_settings::TabWidth::ALL`] order (checked when compiling).
 /// "SOCKS proxy on PROD" (issue #335): ask twice, or off.
 fn prod_socks_labels() -> [&'static str; 2] {
@@ -1273,14 +1282,18 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
     SettingDef {
         id: "rdp_win_key",
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
-        label: Msg(|| tr!("Windows key in RDP tabs").into()),
+        label: Msg(|| tr!("Windows key, Alt+Tab").into()),
         help: Msg(|| {
-            tr!("On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop.").into()
+            if cfg!(windows) {
+                tr!("The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop.").into()
+            } else {
+                tr!("The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop.").into()
+            }
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
+                "rdp, remote desktop, windows key, win, super, start menu, win+r, alt+tab, ctrl+esc, shortcut, keyboard, full screen"
             )
         }),
         needs: Needs::Now,
@@ -1814,7 +1827,7 @@ impl Workspace {
             "vnc_client" => self.vnc_client != d.vnc_client,
             "vnc_viewer" => crate::remote_desktop::vnc_viewer() != d.vnc_viewer,
             "rdp_clipboard" => self.rdp_clipboard != d.rdp_clipboard,
-            "rdp_win_key" => self.rdp_win_key != d.rdp_win_key,
+            "rdp_win_key" => self.rdp_system_keys != d.system_keys(),
             "rdp_sharp" => self.rdp_sharp != d.rdp_sharp,
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
@@ -1934,8 +1947,8 @@ impl Workspace {
                 crate::rdp_view::set_clipboard_allowed(self.rdp_clipboard);
             }
             "rdp_win_key" => {
-                self.rdp_win_key = d.rdp_win_key;
-                crate::rdp_view::set_win_key(self.rdp_win_key);
+                self.rdp_system_keys = d.system_keys();
+                crate::rdp_view::set_system_keys(self.rdp_system_keys);
             }
             "rdp_sharp" => {
                 self.rdp_sharp = d.rdp_sharp;
@@ -2768,16 +2781,21 @@ impl Workspace {
                 .into_any_element()
             }
             "rdp_win_key" => self
-                .switch(
+                .segments(
                     "set-rdp-win-key",
-                    self.rdp_win_key,
+                    &rdp_system_keys_labels(),
+                    crate::app_settings::RdpSystemKeys::ALL
+                        .iter()
+                        .position(|c| *c == self.rdp_system_keys)
+                        .unwrap_or(0),
                     locked.is_none(),
                     cx,
-                    |ws, _, cx| {
-                        ws.rdp_win_key = !ws.rdp_win_key;
-                        crate::rdp_view::set_win_key(ws.rdp_win_key);
-                        ws.save_settings();
-                        cx.notify();
+                    |ws, i| {
+                        ws.rdp_system_keys = crate::app_settings::RdpSystemKeys::ALL
+                            .get(i)
+                            .copied()
+                            .unwrap_or_default();
+                        crate::rdp_view::set_system_keys(ws.rdp_system_keys);
                     },
                 )
                 .into_any_element(),

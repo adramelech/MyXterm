@@ -966,8 +966,8 @@ pub struct Workspace {
     /// "VNC client" in Settings (PROTO-004): the system app (default) or the built-in tab; a session can override it.
     vnc_client: crate::app_settings::VncClient,
     rdp_clipboard: bool,
-    /// "Windows key in RDP tabs" (issue #462).
-    rdp_win_key: bool,
+    /// "Windows key, Alt+Tab" (issue #462).
+    rdp_system_keys: crate::app_settings::RdpSystemKeys,
     /// "Sharp RDP picture on scaled displays" (issue #354).
     rdp_sharp: crate::app_settings::RdpSharp,
     /// "Option as Meta" in Settings (S14.02); the terminals read the app-wide copy in `terminal_view`.
@@ -1722,9 +1722,9 @@ impl Workspace {
                 crate::rdp_view::set_clipboard_allowed(settings.rdp_clipboard);
                 settings.rdp_clipboard
             },
-            rdp_win_key: {
-                crate::rdp_view::set_win_key(settings.rdp_win_key);
-                settings.rdp_win_key
+            rdp_system_keys: {
+                crate::rdp_view::set_system_keys(settings.system_keys());
+                settings.system_keys()
             },
             rdp_sharp: {
                 crate::rdp_view::set_sharp(settings.rdp_sharp);
@@ -11773,7 +11773,8 @@ impl Workspace {
             rdp_client: self.rdp_client,
             vnc_client: self.vnc_client,
             rdp_clipboard: self.rdp_clipboard,
-            rdp_win_key: self.rdp_win_key,
+            rdp_win_key: self.rdp_system_keys != crate::app_settings::RdpSystemKeys::Never,
+            rdp_system_keys: Some(self.rdp_system_keys),
             rdp_sharp: self.rdp_sharp,
             restore_last_session: self.restore_last,
             option_as_meta: self.option_as_meta,

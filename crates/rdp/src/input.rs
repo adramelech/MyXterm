@@ -447,6 +447,25 @@ impl Keyboard {
         out
     }
 
+    /// Tab or Esc of a shortcut this computer's system keeps for itself (Alt+Tab, Ctrl+Esc), as the hook reports it: the
+    /// remote gets press and release at once, with the modifiers `m` that were held here. They stay down there until the
+    /// platform reports their release: the remote's window switcher needs Alt held between two presses of Tab.
+    pub fn system(&mut self, scancode: u16, m: Mods) -> Vec<Command> {
+        let mut out = Vec::new();
+        self.lost_win(&mut out);
+        self.local = m;
+        self.sync(m, &mut out);
+        for down in [true, false] {
+            out.push(Command::Key { scancode, down });
+        }
+        out
+    }
+
+    /// Whether the hook's Windows key is down there.
+    pub fn holds_raw(&self) -> bool {
+        self.raw_win
+    }
+
     fn raw_mod(&self, which: Mod) -> bool {
         RAW_MODS
             .iter()
@@ -909,6 +928,37 @@ mod tests {
         assert_eq!(keys(&out), [(LSHIFT, true)]);
         k.begin_capture();
         assert_eq!(told(&k.locks(true, true)), [(true, true)], "a new capture");
+    }
+
+    /// Issue #462: the system's shortcut goes with its modifiers, whether or not the platform reported them yet, and as a
+    /// whole press: its release can't get lost.
+    #[test]
+    fn a_shortcut_of_the_system_goes_as_a_whole_press() {
+        const TAB: u16 = 0x0F;
+        let none = Mods::default();
+        let alt = Mods { alt: true, ..none };
+        let mut k = Keyboard::new();
+        assert_eq!(
+            keys(&k.system(TAB, alt)),
+            [(LALT, true), (TAB, true), (TAB, false)]
+        );
+        assert!(keys(&k.modifiers_changed(alt)).is_empty());
+        let back = Mods { shift: true, ..alt };
+        assert_eq!(
+            keys(&k.system(TAB, back)),
+            [(LSHIFT, true), (TAB, true), (TAB, false)]
+        );
+        assert_eq!(
+            keys(&k.modifiers_changed(none)),
+            [(LALT, false), (LSHIFT, false)]
+        );
+        // A Windows key whose release was lost doesn't turn it into another shortcut.
+        k.raw(LWIN, true, false);
+        assert!(k.holds_raw());
+        let out = keys(&k.system(TAB, alt));
+        let at = |key| out.iter().position(|k| *k == key).expect("sent");
+        assert!(at((LWIN, false)) < at((TAB, true)), "{out:?}");
+        assert!(!k.holds_raw());
     }
 
     /// Review RDP_WIN_KEY_462_R1 B1: Ctrl pressed while the hook held the Windows key is still held when that is up

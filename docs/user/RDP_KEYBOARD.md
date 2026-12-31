@@ -3,6 +3,30 @@
 A click in the desktop, or **Enter**, gives it the keyboard; the strip above the desktop then says "keyboard captured". Give
 it back with **⌘;** on macOS and **Ctrl+Shift+Space** on Windows and Linux.
 
+## Keys your own system wants for itself
+
+The Windows key, Alt+Tab and the like normally never reach a program. While an RDP tab has the keyboard, MyXterm sends them
+to the remote computer, and the strip says "keyboard, Windows key and Alt+Tab captured". **Ctrl+Shift+Space** always gets you
+out, and so does a click on another tab, pane or window.
+
+Settings > Remote desktop > **Windows key, Alt+Tab** has three choices: **To the RDP tab** (the default), **In full screen
+only** (as Microsoft's own client does it), and **Stay here**.
+
+| Your computer | Goes to the remote computer | Stays here |
+|---|---|---|
+| Windows | Windows key and Win+R, Win+E and so on, Alt+Tab, Alt+Shift+Tab, Alt+Esc, Ctrl+Esc, Ctrl+Shift+Esc | Win+L, Ctrl+Alt+Del; Win+Space if this computer has several input languages |
+| Linux, X11 | every shortcut of the desktop | what the X server itself takes, such as Ctrl+Alt+F1 |
+| Linux, Wayland | the shortcuts your desktop gives away; it may ask you once | what it keeps, and everything if it says no; the strip then says only "keyboard captured" |
+| macOS | ⌘ alone and with a letter is the Windows key; ⌥⇥ is Alt+Tab, ⌃⎋ is Ctrl+Esc | ⌘⇥, ⌘Space, Mission Control, ⌘Q, ⌘H, ⌘M, ⌘\` |
+
+macOS gives those keys only to programs that may watch everything you type on the Mac (the Accessibility permission). MyXterm
+doesn't ask for that, so there is no such setting on a Mac.
+
+For Ctrl+Alt+Del use its entry in the strip above the desktop.
+
+If the desktop loses the keyboard while a key is down (another window comes to the front, the tab changes, the connection is
+slow), MyXterm lets go of every key there, so Alt or the Windows key can't stay pressed.
+
 ## Whose keyboard layout counts
 
 Right-click the session > **Edit session** > **Keyboard layout**. Two ways:
@@ -39,5 +63,5 @@ one before it send keys. In Microsoft's client that is what it always does; in M
 - Linux: MyXterm learns the pressed key from the system's layout files. With a layout that isn't listed there and is Latin
   but not like the US one, letters that sit in other places (German Y and Z) can come out swapped.
 
-Tried so far: automatic tests on macOS. Nobody has tried it with a real Windows Server yet, nor on Windows or Linux as your
-computer. If a key comes out wrong, please open an issue with the key, both layouts and the server.
+Tried so far: automatic tests on macOS, and the Windows key alone from Windows 11 with keys sent by a test tool. Nobody has
+tried the layouts with a real Windows Server yet, nor Alt+Tab on Windows or any of this on Linux as your computer. If a key comes out wrong, please open an issue with the key, both layouts and the server.

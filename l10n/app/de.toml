@@ -2623,11 +2623,6 @@ src = "Open folders in MyXterm"
 tgt = "Ordner in MyXterm öffnen"
 draft = "machine"
 
-[msg.154e9177c8b0c353]
-src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
-tgt = "Ein: Solange ein entfernter Desktop die Tastatur hat, wirken die Windows-Taste und Tastenkürzel wie Win+R und Win+E auf dem entfernten Computer. Aus: Sie wirken auf diesem. Win+L sperrt immer diesen Computer. Win+Leertaste wechselt seine Eingabesprache, wenn er mehrere hat; hat er nur eine, geht die Taste an den entfernten Computer. Gilt, sobald Sie das nächste Mal in einen Desktop klicken."
-draft = "machine"
-
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "Nicht verbunden. ↩ verbindet."
@@ -8105,11 +8100,6 @@ src = "S3 over http · not encrypted"
 tgt = "S3 über http · unverschlüsselt"
 draft = "machine"
 
-[msg.40817e12a084c0d6]
-src = "Windows key in RDP tabs"
-tgt = "Windows-Taste in RDP-Tabs"
-draft = "machine"
-
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "Die Sitzung hat sich geändert, während dies offen war. Prüfen Sie sie erneut."
@@ -9826,11 +9816,6 @@ src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "eine 1024-Bit-Gruppe: für einen gut ausgestatteten Angreifer erreichbar"
 draft = "machine"
 
-[msg.4cd136d688ce8938]
-src = "keyboard and Windows key captured · {chord} releases"
-tgt = "Tastatur und Windows-Taste erfasst · {chord} gibt frei"
-draft = "machine"
-
 [msg.4cd720897559f911]
 src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
 tgt = "Die Datei enthält alles, was über die Leitung geht, auch Passwörter unverschlüsselter Anmeldungen. Nur Ihr Benutzer kann sie lesen; speichern Sie sie nicht in einem Ordner, der mit einer Cloud synchronisiert wird. Schneiden Sie nur mit, wo Sie es dürfen."
@@ -10042,6 +10027,12 @@ draft = "machine"
 [msg.4e5488477bc10b6f]
 src = "Plain"
 tgt = "Einfach"
+draft = "machine"
+
+[msg.4e9a153fef621506]
+ctx = "keys to the remote desktop"
+src = "Stay here"
+tgt = "Bleiben hier"
 draft = "machine"
 
 [msg.4e9cf4249b714d72]
@@ -11187,6 +11178,12 @@ draft = "machine"
 [msg.57828a7956ebea03]
 src = "not a request this server knows"
 tgt = "keine Anfrage, die dieser Server kennt"
+draft = "machine"
+
+[msg.578475360c980bdd]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, super, start menu, win+r, alt+tab, ctrl+esc, shortcut, keyboard, full screen"
+tgt = "rdp, remotedesktop, windows-taste, win, super, startmenü, win+r, alt+tab, strg+esc, tastenkürzel, tastatur, vollbild"
 draft = "machine"
 
 [msg.578b7ed8448f2f69]
@@ -16188,6 +16185,11 @@ src = "{reason}. The built-in engine can't validate this host's key yet; the sys
 tgt = "{reason}. Die eingebaute Engine kann den Schlüssel dieses Hosts noch nicht prüfen; das System-ssh eventuell schon."
 draft = "machine"
 
+[msg.7fdf5dcef57cb930]
+src = "Windows key, Alt+Tab"
+tgt = "Windows-Taste, Alt+Tab"
+draft = "machine"
+
 [msg.7fe836c5abf665f7]
 src = "The text and the link go to different places"
 tgt = "Text und Link führen an verschiedene Orte"
@@ -17235,6 +17237,11 @@ src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "Beim Öffnen von MyXterm starten (nie für PROD-Sitzungen)"
 draft = "machine"
 
+[msg.88c38808467ce7cd]
+src = "keyboard, Windows key and Alt+Tab captured · {chord} releases"
+tgt = "Tastatur, Windows-Taste und Alt+Tab erfasst · {chord} gibt frei"
+draft = "machine"
+
 [msg.88c7cc283e8c9483]
 src = "Tailscale isn't signed in on this computer."
 tgt = "Tailscale ist auf diesem Computer nicht angemeldet."
@@ -17259,6 +17266,11 @@ draft = "machine"
 ctx = "reset all shortcuts"
 src = "Cancel"
 tgt = "Abbrechen"
+draft = "machine"
+
+[msg.890305e252797b9a]
+src = "The Super key, Alt+Tab and the desktop's other shortcuts work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. With Wayland your desktop may ask you first, and some shortcuts may stay here. Applies the next time you click into a desktop."
+tgt = "Super-Taste, Alt+Tab und die anderen Tastenkürzel der Arbeitsumgebung wirken auf dem entfernten Computer, solange ein RDP-Tab die Tastatur hat: immer oder nur im Vollbild. Strg+Umschalt+Leertaste gibt die Tastatur zurück. Unter Wayland fragt die Arbeitsumgebung vielleicht zuerst, und manche Tastenkürzel bleiben womöglich hier. Gilt, sobald Sie das nächste Mal in einen Desktop klicken."
 draft = "machine"
 
 [msg.8908dfa609a7139d]
@@ -20916,12 +20928,6 @@ src = "Shut down {what} on the node {node}?"
 tgt = "{what} auf dem Knoten {node} herunterfahren?"
 draft = "machine"
 
-[msg.a65865ca027fd101]
-ctx = "setting search words"
-src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
-tgt = "rdp, remotedesktop, windows-taste, win, startmenü, win+r, tastenkürzel, tastatur"
-draft = "machine"
-
 [msg.a6869bc223e9fad4]
 src = "listen port is required"
 tgt = "Listen-Port ist erforderlich"
@@ -21857,6 +21863,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Japanese"
 tgt = "Japanisch"
+draft = "machine"
+
+[msg.ae17377a68b52732]
+src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. Ctrl+Shift+Space gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "Windows-Taste, Win+R, Win+E, Alt+Tab, Alt+Esc, Strg+Esc und Strg+Umschalt+Esc wirken auf dem entfernten Computer, solange ein RDP-Tab die Tastatur hat: immer oder nur im Vollbild. Strg+Umschalt+Leertaste gibt die Tastatur zurück. Win+L und Strg+Alt+Entf bleiben immer hier. Win+Leertaste wechselt die Eingabesprache dieses Computers, wenn er mehrere hat; hat er nur eine, geht sie an den entfernten Computer. Gilt, sobald Sie das nächste Mal in einen Desktop klicken."
 draft = "machine"
 
 [msg.ae181f75b6dd58c7]
@@ -24956,6 +24967,12 @@ draft = "machine"
 [msg.c53212c0b797196d]
 src = "Save reference"
 tgt = "Referenz speichern"
+draft = "machine"
+
+[msg.c5379f64cc56a442]
+ctx = "keys to the remote desktop"
+src = "To the RDP tab"
+tgt = "An den RDP-Tab"
 draft = "machine"
 
 [msg.c54a8133e9a16fc7]
@@ -31686,6 +31703,12 @@ draft = "machine"
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "Trenner nach rechts"
+draft = "machine"
+
+[msg.f7a381e6fe98aa31]
+ctx = "keys to the remote desktop"
+src = "In full screen only"
+tgt = "Nur im Vollbild"
 draft = "machine"
 
 [msg.f7bd9909da3a155a]

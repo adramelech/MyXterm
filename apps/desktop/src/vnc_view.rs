@@ -657,6 +657,12 @@ impl VncView {
             }
         });
         let blur = cx.on_blur(&focus, window, |this, _, cx| this.release_keyboard(cx));
+        // Told before anything is drawn: a covered window may draw nothing, and what is held would stay down there.
+        let active = cx.observe_window_activation(window, |this, window, cx| {
+            if this.captured && !window.is_window_active() {
+                this.release_keyboard(cx);
+            }
+        });
         // The 8-byte note follows what is typed.
         let typed = cx.observe(&password, |_, _, cx| cx.notify());
         VncView {
@@ -737,7 +743,7 @@ impl VncView {
             drain: drain_tx,
             _wake_task: wake_task,
             _drain_task: drain_task,
-            _subs: vec![intercept, blur, typed],
+            _subs: vec![intercept, blur, active, typed],
             #[cfg(test)]
             sent_for_test: Vec::new(),
             #[cfg(test)]
@@ -2409,6 +2415,13 @@ impl VncView {
         }
         if self.marked.is_some() {
             return false;
+        }
+        if k.is_modifier_key() {
+            // GPUI's own keystroke for a modifier pressed and released alone: as a key it kept the release from this pane
+            // (BUG-329).
+            let out = self.keyboard.modifiers_changed(mods(&k.modifiers));
+            self.send(&out);
+            return true;
         }
         if self.capture_key_repeats(k) {
             return true;
@@ -5848,6 +5861,20 @@ mod tests {
         assert!(focused(&vnc, cx, 0), "Tab wraps on the card");
         cx.update(|window, cx| vnc.update(cx, |v, cx| v.tab_card(true, window, cx)));
         assert!(focused(&vnc, cx, DETAILS));
+    }
+
+    /// BUG-329.
+    #[gpui::test]
+    fn a_modifier_tapped_alone_is_released_at_once(cx: &mut TestAppContext) {
+        let lab = Lab::new("tap");
+        let (vnc, cx) = connected(cx, &lab, false);
+        click(&vnc, cx);
+        sent(&vnc, cx);
+        cx.simulate_modifiers_change(gpui::Modifiers::shift());
+        cx.simulate_modifiers_change(gpui::Modifiers::none());
+        let out = sent(&vnc, cx);
+        assert_eq!(out.len(), 2, "{out:?}");
+        assert!(out[1].contains("down: false"), "{out:?}");
     }
 
     #[gpui::test]

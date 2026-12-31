@@ -5,7 +5,7 @@
 
 #![allow(unsafe_code)]
 
-use crate::{Kept, Key, LWIN, RWIN, Verdict};
+use crate::{ESC, Held, Kept, Key, LWIN, RWIN, TAB, Verdict};
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
@@ -78,6 +78,8 @@ const LLKHF_EXTENDED: u32 = 0x01;
 /// Sent by a program with fewer rights than this one.
 const LLKHF_LOWER_IL_INJECTED: u32 = 0x02;
 const VK_SHIFT: i32 = 0x10;
+const VK_CONTROL: i32 = 0x11;
+const VK_MENU: i32 = 0x12;
 const VK_PAUSE: u32 = 0x13;
 const VK_NUMLOCK: u32 = 0x90;
 const VK_RSHIFT: u32 = 0xA1;
@@ -128,6 +130,17 @@ fn scancode(e: &KbdLlHook) -> Option<u16> {
     u16::try_from(code).ok().filter(|c| *c != 0)
 }
 
+/// The modifiers down now, as the system saw them: a press kept from it isn't among them.
+fn held() -> Held {
+    // SAFETY: a plain value in and out.
+    let down = |vk| unsafe { GetAsyncKeyState(vk) } < 0;
+    Held {
+        control: down(VK_CONTROL),
+        alt: down(VK_MENU),
+        shift: down(VK_SHIFT),
+    }
+}
+
 /// One key event anywhere on the computer. Returns 1 to keep it from the system.
 unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize {
     // Not to be looked at (negative), or not a key: pass it on, as the documentation asks.
@@ -168,7 +181,12 @@ unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize
                     s.kept.one_language =
                         unsafe { GetKeyboardLayoutList(0, std::ptr::null_mut()) } == 1;
                 }
-                match s.kept.decide(&mut key, front) {
+                let held = if down && matches!(key.scancode, TAB | ESC) {
+                    held()
+                } else {
+                    Held::default()
+                };
+                match s.kept.decide(&mut key, front, held) {
                     Verdict::Pass => None,
                     Verdict::Keep(report) => {
                         if report {

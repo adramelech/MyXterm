@@ -1,9 +1,13 @@
-//! The Windows key for remote desktops (issue #462). Windows opens the local Start menu, Run or Explorer before an app
-//! sees the key; only a low-level keyboard hook gets it first. While a [`Grab`] lives and the window it was started in is
-//! the foreground window:
+//! The keys a system keeps for itself, for remote desktops (issue #462): the Windows key, Alt+Tab, Alt+Esc, Ctrl+Esc and
+//! Ctrl+Shift+Esc. While a [`Grab`] lives they reach the remote desktop.
+//!
+//! **Windows** opens the local Start menu, Run or Explorer before an app sees the key; only a low-level keyboard hook gets
+//! it first. While the window the grab was started in is the foreground window:
 //!
 //! - a Windows-key press is kept from the system and reported,
 //! - every key pressed while it is held is kept and reported too, in order and by its scancode (what RDP sends anyway),
+//! - Tab with Alt, and Esc with Alt or Ctrl, are kept and reported with the modifiers held ([`Key::with`]); the modifiers
+//!   themselves reach the app the normal way,
 //! - Win+Space and Win+Shift+Space switch this computer's input language, as always: the characters typed into a
 //!   remote desktop are made here, by that language. With one language here there is nothing to switch, and they go to
 //!   the remote, whose own language then decides (lab test 2026-12-25),
@@ -16,9 +20,21 @@
 //! *any* key press on the computer, so it must never sit behind a busy UI thread. Ctrl+Alt+Del belongs to
 //! Windows and never reaches a hook. Win+L locks this computer: the hook lets go of everything at the L, because the
 //! releases happen on the lock screen, where it isn't asked.
+//!
+//! **Linux** has a way for exactly this, and the keys then come to the window like all others, so nothing is reported here:
+//! X11 a keyboard grab (it ends when the window loses the keyboard), Wayland the keyboard-shortcuts-inhibit protocol. The
+//! desktop may ask the user first or refuse ([`Grab::active`]), and some have shortcuts they never give away.
+//!
+//! **macOS** gives an app no such way without the right to watch every key typed on the computer (Accessibility), which a
+//! remote desktop isn't worth: Command+Tab, Command+Space and Mission Control stay this Mac's. The Command key itself is
+//! the remote's Windows key already, and Option+Tab its Alt+Tab.
 
 #![deny(unsafe_code)]
 
+use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
+
+#[cfg(target_os = "linux")]
+mod linux;
 #[cfg(windows)]
 mod win;
 
@@ -30,6 +46,17 @@ pub struct Key {
     /// The release of a Windows key that did something here (Win+Space, Win+L): for the remote it was no lone press,
     /// so its Start menu must stay closed.
     pub quiet: bool,
+    /// A Tab or Esc that belongs to a shortcut of the system without the Windows key: the modifiers held with it. The
+    /// app may not have seen their presses yet.
+    pub with: Option<Held>,
+}
+
+/// Modifiers held at a key press.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Held {
+    pub control: bool,
+    pub alt: bool,
+    pub shift: bool,
 }
 
 impl Key {
@@ -39,6 +66,7 @@ impl Key {
             scancode,
             down,
             quiet: false,
+            with: None,
         }
     }
 
@@ -54,34 +82,95 @@ pub const RWIN: u16 = 0xE05C;
 const SPACE: u16 = 0x39;
 #[cfg_attr(not(windows), allow(dead_code))]
 const SHIFTS: [u16; 2] = [0x2A, 0x36];
+#[cfg_attr(not(windows), allow(dead_code))]
+const TAB: u16 = 0x0F;
+#[cfg_attr(not(windows), allow(dead_code))]
+const ESC: u16 = 0x01;
 
-/// Takes the Windows key until dropped.
+/// Alt+Tab, Alt+Esc, Ctrl+Esc, each also with Shift.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn of_the_system(scancode: u16, held: Held) -> bool {
+    match scancode {
+        TAB => held.alt,
+        ESC => held.alt || held.control,
+        _ => false,
+    }
+}
+
+/// Takes the system's keys until dropped.
 pub struct Grab {
     #[cfg(windows)]
     _hook: win::Hook,
+    #[cfg(target_os = "linux")]
+    held: linux::Held,
 }
 
 impl Grab {
-    /// Starts taking the Windows key for `window` (its `HWND`), whenever that is the foreground window. `on_key` runs on
-    /// the hook's thread and must return at once (send to a channel). `None` off Windows, without a window, or when
-    /// Windows refused the hook: the key then works locally, as without this crate.
-    pub fn start(window: isize, on_key: impl FnMut(Key) + Send + 'static) -> Option<Grab> {
+    /// Starts taking the keys for `window`, whenever that is the window in front. `on_key` (Windows only) runs on the
+    /// hook's thread and must return at once (send to a channel); on Linux the keys come to the window. `None` where the
+    /// system has no way to do it or refused: its keys then work locally, as without this crate. Call it on the thread
+    /// of the window, and drop it there before the window's display connection ends.
+    pub fn start(
+        window: &(impl HasWindowHandle + HasDisplayHandle),
+        on_key: impl FnMut(Key) + Send + 'static,
+    ) -> Option<Grab> {
         #[cfg(windows)]
         {
+            let raw_window_handle::RawWindowHandle::Win32(h) =
+                window.window_handle().ok()?.as_raw()
+            else {
+                return None;
+            };
             Some(Grab {
-                _hook: win::Hook::start(window, Box::new(on_key))?,
+                _hook: win::Hook::start(h.hwnd.get(), Box::new(on_key))?,
             })
         }
-        #[cfg(not(windows))]
+        #[cfg(target_os = "linux")]
+        {
+            let _ = on_key;
+            Some(Grab {
+                held: linux::Held::start(
+                    window.window_handle().ok()?.as_raw(),
+                    window.display_handle().ok()?.as_raw(),
+                )?,
+            })
+        }
+        #[cfg(not(any(windows, target_os = "linux")))]
         {
             let _ = (window, on_key);
             None
         }
     }
+
+    /// Whether the keys do come here. A Wayland desktop may ask the user first, or refuse.
+    pub fn active(&self) -> bool {
+        #[cfg(target_os = "linux")]
+        {
+            self.held.active()
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            true
+        }
+    }
+
+    /// The grab works only while its window has the keyboard, by itself, and starting another one may bring up the
+    /// desktop's question again: Wayland. Kept while the window is away, a question that took the keyboard can be
+    /// answered.
+    pub fn rests(&self) -> bool {
+        #[cfg(target_os = "linux")]
+        {
+            matches!(self.held, linux::Held::Wayland(_))
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            false
+        }
+    }
 }
 
-/// Whether this system has a Windows key to take (Settings shows its row only then).
-pub const SUPPORTED: bool = cfg!(windows);
+/// Whether this system lets an app take such keys (Settings shows its row only then).
+pub const SUPPORTED: bool = cfg!(any(windows, target_os = "linux"));
 
 /// What to do with one key event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -120,8 +209,8 @@ impl Kept {
         self.keys.contains(&Some(scancode))
     }
 
-    /// `front`: the grab's window is the foreground window.
-    fn decide(&mut self, key: &mut Key, front: bool) -> Verdict {
+    /// `front`: the grab's window is the foreground window. `held`: the modifiers the system knows of.
+    fn decide(&mut self, key: &mut Key, front: bool, held: Held) -> Verdict {
         let kept = self.keys.iter().position(|k| *k == Some(key.scancode));
         if !key.down {
             return match kept {
@@ -136,15 +225,19 @@ impl Kept {
                 None => Verdict::Pass,
             };
         }
-        if kept.is_some() {
-            return Verdict::Keep(!key.is_win() && (key.scancode != SPACE || self.one_language));
-        }
         let win_held = self
             .keys
             .iter()
             .flatten()
             .any(|k| matches!(*k, LWIN | RWIN));
-        if !front || !(key.is_win() || win_held) {
+        let system = !win_held && of_the_system(key.scancode, held);
+        if system {
+            key.with = Some(held);
+        }
+        if kept.is_some() {
+            return Verdict::Keep(!key.is_win() && (key.scancode != SPACE || self.one_language));
+        }
+        if !front || !(key.is_win() || win_held || system) {
             return Verdict::Pass;
         }
         let shift = self.keys.iter().flatten().any(|k| SHIFTS.contains(k));
@@ -211,7 +304,10 @@ mod tests {
         let keys = [(LWIN, true), (SPACE, true), (SPACE, true), (SPACE, false)];
         assert_eq!(run(&mut k, true, &keys), [Verdict::Keep(true); 4]);
         let mut up = Key::new(LWIN, false);
-        assert_eq!(k.decide(&mut up, true), Verdict::Keep(true));
+        assert_eq!(
+            k.decide(&mut up, true, Held::default()),
+            Verdict::Keep(true)
+        );
         assert!(!up.quiet, "the remote saw the Space itself");
     }
 
@@ -258,7 +354,9 @@ mod tests {
 
     fn run(kept: &mut Kept, front: bool, keys: &[(u16, bool)]) -> Vec<Verdict> {
         keys.iter()
-            .map(|&(scancode, down)| kept.decide(&mut Key::new(scancode, down), front))
+            .map(|&(scancode, down)| {
+                kept.decide(&mut Key::new(scancode, down), front, Held::default())
+            })
             .collect()
     }
 
@@ -356,12 +454,15 @@ mod tests {
         );
         run(&mut k, true, &[(SHIFT, false)]);
         let mut up = Key::new(LWIN, false);
-        assert_eq!(k.decide(&mut up, true), Verdict::Keep(true));
+        assert_eq!(
+            k.decide(&mut up, true, Held::default()),
+            Verdict::Keep(true)
+        );
         assert!(up.quiet);
         // The next press is an ordinary one.
         run(&mut k, true, &[(LWIN, true)]);
         let mut up = Key::new(LWIN, false);
-        k.decide(&mut up, true);
+        k.decide(&mut up, true, Held::default());
         assert!(!up.quiet);
     }
 
@@ -381,9 +482,74 @@ mod tests {
         );
     }
 
-    #[cfg(not(windows))]
+    /// Alt+Tab and its kin go to the remote with the modifiers held; Tab and Esc alone, and Ctrl+Tab, are the app's.
     #[test]
-    fn nothing_to_take_elsewhere() {
-        assert!(Grab::start(1, |_| {}).is_none());
+    fn the_system_s_shortcuts_are_kept_with_their_modifiers() {
+        let none = Held::default();
+        let alt = Held { alt: true, ..none };
+        let control = Held {
+            control: true,
+            ..none
+        };
+        let shift = |h| Held { shift: true, ..h };
+        let mut k = Kept::default();
+        let mut press = |scancode, down, held, front| {
+            let mut key = Key::new(scancode, down);
+            let v = k.decide(&mut key, front, held);
+            (v, key.with)
+        };
+        for (scancode, held) in [
+            (TAB, alt),
+            (TAB, shift(alt)),
+            (ESC, alt),
+            (ESC, control),
+            (ESC, shift(control)),
+        ] {
+            for _ in 0..2 {
+                // Held down it goes on to the next window there.
+                assert_eq!(
+                    press(scancode, true, held, true),
+                    (Verdict::Keep(true), Some(held))
+                );
+            }
+            // Its release is kept, whatever is held or in front by then.
+            assert_eq!(press(scancode, false, none, false).0, Verdict::Keep(true));
+            assert_eq!(press(scancode, true, held, false).0, Verdict::Pass);
+            assert_eq!(press(scancode, false, held, true).0, Verdict::Pass);
+        }
+        for (scancode, held) in [(TAB, none), (TAB, control), (TAB, shift(none)), (ESC, none)] {
+            assert_eq!(press(scancode, true, held, true).0, Verdict::Pass);
+            assert_eq!(press(scancode, false, held, true).0, Verdict::Pass);
+        }
+        // With the Windows key held it is that one's shortcut.
+        press(LWIN, true, none, true);
+        assert_eq!(
+            press(TAB, true, alt, true),
+            (Verdict::Keep(true), None),
+            "Win+Tab"
+        );
+    }
+
+    struct NoWindow;
+
+    impl HasWindowHandle for NoWindow {
+        fn window_handle(
+            &self,
+        ) -> Result<raw_window_handle::WindowHandle<'_>, raw_window_handle::HandleError> {
+            Err(raw_window_handle::HandleError::NotSupported)
+        }
+    }
+
+    impl HasDisplayHandle for NoWindow {
+        fn display_handle(
+            &self,
+        ) -> Result<raw_window_handle::DisplayHandle<'_>, raw_window_handle::HandleError> {
+            Err(raw_window_handle::HandleError::NotSupported)
+        }
+    }
+
+    #[test]
+    fn without_a_window_nothing_is_taken() {
+        assert!(Grab::start(&NoWindow, |_| {}).is_none());
     }
 }

@@ -233,6 +233,34 @@ impl RdpSharp {
     pub const ALL: [RdpSharp; 3] = [RdpSharp::Auto, RdpSharp::Always, RdpSharp::Never];
 }
 
+/// Settings → Remote desktop → "Windows key, Alt+Tab" (issue #462, Windows and Linux): when the keys the system keeps for
+/// itself go to a remote desktop that has the keyboard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum RdpSystemKeys {
+    #[default]
+    Always,
+    FullScreen,
+    Never,
+}
+
+impl RdpSystemKeys {
+    pub const ALL: [RdpSystemKeys; 3] = [
+        RdpSystemKeys::Always,
+        RdpSystemKeys::FullScreen,
+        RdpSystemKeys::Never,
+    ];
+
+    /// Whether they go there now.
+    pub fn takes(self, full_screen: bool) -> bool {
+        match self {
+            RdpSystemKeys::Always => true,
+            RdpSystemKeys::FullScreen => full_screen,
+            RdpSystemKeys::Never => false,
+        }
+    }
+}
+
 /// Settings → Terminal → Colour scheme (TERM-126): Automatic follows the theme (MyXterm Night / Day / Night HC);
 /// any other choice stays whatever the theme (UI_SPEC §9: a scheme the user chose never changes by itself).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -488,9 +516,12 @@ pub struct Settings {
     /// "Clipboard in RDP tabs" (docs/design/RDP_CLIPBOARD.md §6). Off: the clipboard channel isn't registered.
     #[serde(default = "yes")]
     pub rdp_clipboard: bool,
-    /// "Windows key in RDP tabs" (issue #462, Windows only): the key goes to the remote desktop. On by default.
+    /// What versions up to 1.0 read instead of `rdp_system_keys`: false for "Never".
     #[serde(default = "yes")]
     pub rdp_win_key: bool,
+    /// "Windows key, Alt+Tab" (issue #462). Absent: `rdp_win_key` decides ([`Settings::system_keys`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rdp_system_keys: Option<RdpSystemKeys>,
     /// "Sharp RDP picture on scaled displays" (issue #354).
     #[serde(default)]
     pub rdp_sharp: RdpSharp,
@@ -941,6 +972,7 @@ impl Default for Settings {
             ctrl_v_pastes: false,
             rdp_clipboard: true,
             rdp_win_key: true,
+            rdp_system_keys: None,
             rdp_sharp: RdpSharp::Auto,
             restore_last_session: false,
             option_as_meta: default_option_as_meta(),
@@ -1118,6 +1150,17 @@ fn free_name(path: &std::path::Path, what: &str) -> PathBuf {
         n += 1;
     }
     p
+}
+
+impl Settings {
+    /// "Windows key, Alt+Tab" (issue #462), also from a file of a version that knew only on and off.
+    pub fn system_keys(&self) -> RdpSystemKeys {
+        self.rdp_system_keys.unwrap_or(if self.rdp_win_key {
+            RdpSystemKeys::Always
+        } else {
+            RdpSystemKeys::Never
+        })
+    }
 }
 
 impl SettingsFile {
@@ -1363,6 +1406,31 @@ mod tests {
         assert_eq!(s.theme, ThemeChoice::HighContrast);
         let back = toml::to_string(&s).expect("ser");
         assert!(back.contains("high-contrast"));
+    }
+
+    /// Issue #462: a file of a version with only on and off keeps its answer, and such a version can read ours.
+    #[test]
+    fn the_system_s_keys_keep_an_earlier_answer() {
+        use RdpSystemKeys::*;
+        for (file, is) in [
+            ("", Always),
+            ("rdp_win_key = true", Always),
+            ("rdp_win_key = false", Never),
+            (
+                "rdp_win_key = true\nrdp_system_keys = \"full-screen\"",
+                FullScreen,
+            ),
+            ("rdp_win_key = false\nrdp_system_keys = \"always\"", Always),
+        ] {
+            let s: Settings = toml::from_str(file).expect("settings");
+            assert_eq!(s.system_keys(), is, "{file}");
+        }
+        let back = toml::to_string(&Settings::default()).expect("write");
+        assert!(!back.contains("rdp_system_keys"), "{back}");
+        assert_eq!(
+            RdpSystemKeys::ALL.map(|k| (k.takes(false), k.takes(true))),
+            [(true, true), (false, true), (false, false)]
+        );
     }
 
     /// VNC opens in the built-in tab by default, like RDP; a file without the key reads as built-in, and the system
