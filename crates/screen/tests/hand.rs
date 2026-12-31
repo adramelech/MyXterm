@@ -314,7 +314,8 @@ fn everything_is_let_go_at_the_end() {
         ext(0xa3, false),
     ];
     assert_eq!(desk.did(), let_go);
-    // And from another process, which knows only what was held. It never holds more than a hand can.
+    // And from another process, which knows only what was held. It never holds more than a hand can, and the keys
+    // that change others, which the helper adds.
     drop(Rules::holding(desk.clone(), monitor(), &held));
     let mut did = desk.did();
     did.sort_by_key(|d| format!("{d:?}"));
@@ -326,7 +327,7 @@ fn everything_is_let_go_at_the_end() {
         buttons: 0xff,
     };
     drop(Rules::holding(desk.clone(), monitor(), &many));
-    assert_eq!(desk.did().len(), 16 + 3);
+    assert_eq!(desk.did().len(), 16 + 8 + 3);
     drop(Rules::new(desk.clone(), monitor()));
     assert!(desk.did().is_empty());
 }

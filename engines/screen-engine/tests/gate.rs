@@ -8,7 +8,9 @@ use myxterm_screen::fake::{Did, FakeDesk};
 use myxterm_screen::input::{Button, Held, Rules};
 use myxterm_screen::keys::Stroke;
 use myxterm_screen::{Hit, Monitor};
-use myxterm_screen_engine::gate::{Dropped, Gate, MAX_KEYS_PER_SECOND};
+use myxterm_screen_engine::gate::{
+    Dropped, Gate, MAX_CLICKS_PER_SECOND, MAX_KEYS_PER_SECOND, MAX_MOVES_PER_SECOND,
+};
 use myxterm_screen_engine::limits::{Noes, Whole};
 
 const A: u32 = b'a' as u32;
@@ -27,8 +29,10 @@ struct Test {
 impl Test {
     fn new() -> Test {
         let start = Instant::now();
+        let mut gate = Gate::new(start);
+        gate.beat(start);
         Test {
-            gate: Gate::new(start),
+            gate,
             desk: FakeDesk::new(),
             built: Rc::default(),
             start,
@@ -181,6 +185,58 @@ fn a_flood_of_keys() {
     assert_eq!(t.key(1, false, 0.9), Ok(Hit::Done));
     assert!(t.let_go());
     assert_ne!(t.key(1, true, 1.6), Err(Dropped::TooMany));
+}
+
+/// A wheel that never stops, and a mouse that sends more than a hand can move.
+#[test]
+fn a_flood_of_clicks_and_moves() {
+    let mut t = Test::new();
+    t.give(1, 0.0);
+    let wheel = 8;
+    let clicks = |t: &mut Test, n: u32, s: f64| {
+        let now = t.at(s);
+        (0..n)
+            .map(|_| {
+                let r = t.gate.pointer(1, (5, 5), wheel, now);
+                let _ = t.gate.pointer(1, (5, 5), 0, now);
+                r
+            })
+            .last()
+            .unwrap()
+    };
+    assert_eq!(clicks(&mut t, MAX_CLICKS_PER_SECOND, 0.5), Ok(Hit::Done));
+    t.desk.did();
+    assert_eq!(clicks(&mut t, 5, 0.6), Err(Dropped::TooMany));
+    assert!(!t.desk.did().iter().any(|d| matches!(d, Did::Wheel(..))));
+    // A button that was too many isn't pressed later by a mere move.
+    let now = t.at(0.7);
+    assert_eq!(t.gate.pointer(1, (5, 5), 1, now), Err(Dropped::TooMany));
+    let now = t.at(1.8);
+    assert_eq!(t.gate.pointer(1, (6, 6), 1, now), Ok(Hit::Done));
+    assert!(!t.desk.did().iter().any(|d| matches!(d, Did::Button(..))));
+    let _ = t.gate.pointer(1, (6, 6), 0, now);
+    let _ = t.gate.pointer(1, (6, 6), 1, now);
+    assert!(t.desk.did().contains(&Did::Button(Button::Left, true)));
+
+    for n in 0..MAX_MOVES_PER_SECOND {
+        let _ = t.gate.pointer(1, (n as u16 % 800, 7), 1, now);
+    }
+    assert_eq!(t.gate.pointer(1, (9, 9), 1, now), Err(Dropped::TooMany));
+    // Letting go works all the same.
+    assert_eq!(t.gate.pointer(1, (9, 9), 0, now), Ok(Hit::Done));
+    assert!(t.desk.did().contains(&Did::Button(Button::Left, false)));
+}
+
+/// Nobody has looked yet whether the bar is there and our windows are hidden (code review S3).
+#[test]
+fn grey_until_the_first_word_of_the_app() {
+    let mut t = Test::new();
+    t.gate = Gate::new(t.start);
+    assert!(t.gate.grey() && t.gate.new_yet());
+    assert!(!t.give(1, 0.1));
+    t.gate.beat(t.start + secs(0.2));
+    assert!(!t.gate.grey() && !t.gate.new_yet());
+    assert!(t.give(1, 0.3));
 }
 
 #[test]

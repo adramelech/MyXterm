@@ -78,6 +78,10 @@ pub trait Protocol: 'static {
     }
     /// Side messages are refused before the first desktop.
     const SIDE_NEEDS_DESKTOP: bool = false;
+    /// Windows: the system ends the helper in the moment the app ends, however that happens. `false` only for a helper
+    /// that has something to put right then (keys that it holds down) and that ends by itself for certain, also when it
+    /// hangs: it must watch the app's process, not only its pipe.
+    const ENDS_WITH_APP: bool = true;
 
     fn hello() -> Frame;
     fn connect(request: Self::Request) -> Frame;
@@ -325,7 +329,7 @@ impl<P: Protocol> Client<P> {
         let mut child = engine_command(engine, P::extra_env(&request)).spawn_alone()?;
         // Windows: the helper dies with the job when the app's handle closes, also if the app is killed.
         #[cfg(windows)]
-        let job = {
+        let job = if P::ENDS_WITH_APP {
             use std::os::windows::io::AsRawHandle;
             let mut info = win32job::ExtendedLimitInfo::new();
             info.limit_kill_on_job_close();
@@ -341,6 +345,8 @@ impl<P: Protocol> Client<P> {
                     )));
                 }
             }
+        } else {
+            None
         };
         // Elsewhere the helper exits on stdin EOF (and, on Linux, with PR_SET_PDEATHSIG set by itself).
         let pid = child.id();

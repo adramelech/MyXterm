@@ -14,6 +14,9 @@ use myxterm_screen_engine::parent;
 use myxterm_screen_engine::system::Sys;
 use myxterm_screen_share::pipe::{Command, Event, MAX_COMMAND};
 
+/// So long it may live without MyXterm, if it hangs. The pipe's end alone ends it sooner.
+#[cfg(windows)]
+const AFTER_APP: Duration = Duration::from_secs(4);
 const NAME: &str = "myxterm-screen-engine";
 
 /// One picture of a 4K screen twice (as it is, and as guests have it), and room for three guests.
@@ -27,6 +30,10 @@ fn system() -> Option<(Sys, myxterm_screen::win::Watch)> {
         return None;
     }
     myxterm_screen::win::be_aware();
+    // Nobody else ends it when MyXterm is killed: it lets go of a guest's keys then, which takes no second.
+    if !myxterm_screen::win::end_after_parent(AFTER_APP) {
+        return None;
+    }
     let watch = myxterm_screen::win::Watch::start().ok()?;
     let system = myxterm_screen_engine::windows::Windows::default();
     Some((Arc::new(system), watch))
@@ -70,9 +77,15 @@ fn main() {
         std::process::exit(exit_code::SETUP);
     };
     let app = keeper::App(to.clone());
+    let back = keeper::Back::default();
+    let read = back.clone();
     myxterm_helper::spawn_commands(
         MAX_COMMAND,
-        Command::decode,
+        move |tag, body: &[u8]| {
+            let c = Command::decode(tag, body)?;
+            read.read(&c);
+            Ok(c)
+        },
         |c| matches!(c, Command::End),
         move |c| match app.0.try_send(Word::App(c)) {
             Ok(()) => Offer::Sent,
@@ -81,7 +94,7 @@ fn main() {
         },
         || {},
     );
-    let _ = keeper::run(&words, &to, &events, &Arc::clone(&system));
+    let _ = keeper::run(&words, &to, &events, &Arc::clone(&system), &back);
     drop((words, events));
     // The last word goes out, if the app still reads.
     for _ in 0..50 {

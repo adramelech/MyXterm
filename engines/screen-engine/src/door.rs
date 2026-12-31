@@ -5,7 +5,7 @@
 
 use std::io;
 use std::net::IpAddr;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{SyncSender, TrySendError};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
@@ -13,6 +13,7 @@ use std::time::Duration;
 use myxterm_net_servers as servers;
 use myxterm_rfb_server::{FromGuest, Handshake, Offer, Reader, Request, Step};
 use myxterm_screen_share::pipe::Password;
+use myxterm_screen_share::state::GUESTS;
 use servers::{Door, Hub, Kind, Limits, Service, Serving, SignIn, Stream, Via};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::oneshot;
@@ -59,6 +60,8 @@ pub struct Common {
     pub to: SyncSender<Word>,
     /// The guest who has control; 0: nobody. Only spares the keeper what it would drop.
     pub control: AtomicU64,
+    /// How many are in or ask.
+    house: AtomicUsize,
     ids: AtomicU64,
 }
 
@@ -73,6 +76,7 @@ impl Common {
             shown,
             to,
             control: AtomicU64::new(0),
+            house: AtomicUsize::new(0),
             ids: AtomicU64::new(1),
         }
     }
@@ -88,18 +92,29 @@ impl Common {
         k.noes.new_password();
     }
 
+    pub fn house(&self, guests: usize) {
+        self.house.store(guests, Ordering::Release);
+    }
+
+    fn full(&self) -> bool {
+        self.house.load(Ordering::Acquire) >= GUESTS
+    }
+
     pub fn no(&self, ip: IpAddr) {
         self.keys().noes.no(ip);
     }
 
     /// Whether the guest knows the password. The second: the password is used up now, by a right use or by too many
-    /// wrong ones.
-    fn right(&self, hs: &Handshake) -> (bool, bool) {
+    /// wrong ones. `keep`: a right use doesn't use it up, as it leads nowhere.
+    fn right(&self, hs: &Handshake, keep: bool) -> (bool, bool) {
         let mut k = self.keys();
         let Some(p) = &k.password else {
             return (false, false);
         };
         if hs.response_fits(p.bytes()) {
+            if keep {
+                return (true, false);
+            }
             k.password = None;
             return (true, true);
         }
@@ -178,8 +193,14 @@ struct Here {
 impl Drop for Here {
     fn drop(&mut self) {
         lock(&self.common.shown).leave(self.id);
-        // Waits if it must: this word may not get lost. The keeper never waits for this thread.
-        let _ = self.common.to.send(Word::Gone(self.id));
+        // This word may not get lost. When there is no room now, somebody else waits: this thread serves the other guests.
+        if let Err(TrySendError::Full(w)) = self.common.to.try_send(Word::Gone(self.id)) {
+            let to = self.common.to.clone();
+            let waits = std::thread::Builder::new().name("gone".into());
+            if waits.spawn(move || to.send(w)).is_err() {
+                let _ = self.common.to.send(Word::Gone(self.id));
+            }
+        }
     }
 }
 
@@ -238,7 +259,8 @@ async fn serve(
     if until_step(&mut stream, &mut hs, &mut have, &mut out).await? != Step::Check {
         return Err(refused());
     }
-    let (right, used) = common.right(&hs);
+    let full = common.full();
+    let (right, used) = common.right(&hs, full);
     if used {
         common.tell(Word::Used).await?;
     }
@@ -253,7 +275,7 @@ async fn serve(
     let id = common.ids.fetch_add(1, Ordering::Relaxed);
     let mut cut = None;
     let mut here = None;
-    if common.may_ask(ip) {
+    if !full && common.may_ask(ip) {
         let (reply, answer) = oneshot::channel();
         // From here on the keeper knows this guest.
         here = Some(Here {

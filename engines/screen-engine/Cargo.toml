@@ -24,7 +24,12 @@ myxterm-alloc-cap = { path = "../../crates/alloc-cap" }
 tokio = { version = "1", features = ["rt", "io-util", "time", "sync", "macros"] }
 getrandom = "0.3"
 
+# Windows: version resource and manifest (build.rs). Already in the graph.
+[build-dependencies]
+embed-resource = "3"
+
 [dev-dependencies]
+myxterm-remote-display = { path = "../../crates/remote-display" }
 myxterm-keysym = { path = "../../crates/keysym" }
 myxterm-rfb = { path = "../../crates/rfb" }
 miniz_oxide = "0.9"

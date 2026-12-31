@@ -97,6 +97,21 @@ pub enum Away {
     Failed(i32),
 }
 
+/// A pointer in black and white: two masks of `width` x `height / 2`, one below the other, 4 bytes for each pixel, a set
+/// bit is white. Its height and pixels as a pointer with a mask in the fourth byte. Another program made it: sizes that
+/// don't fit give nothing.
+#[cfg(any(windows, test))]
+fn one_mask(width: u32, height: u32, bits: &[u8]) -> Option<(u32, Vec<u8>)> {
+    let height = height / 2;
+    let len = (width as usize)
+        .checked_mul(height as usize)?
+        .checked_mul(4)?;
+    let (and, or) = (bits.get(..len)?, bits.get(len..len.checked_mul(2)?)?);
+    let pixels = and.as_chunks::<4>().0.iter().zip(or.as_chunks::<4>().0);
+    let out = pixels.flat_map(|(a, x)| [x[0], x[0], x[0], if a[0] == 0 { 0 } else { 255 }]);
+    Some((height, out.collect()))
+}
+
 /// A screen that is looked at. Lives on a thread of its own: [`Source::next`] waits.
 pub trait Source {
     /// Waits for a change, at most `wait`, and brings `into` up to date. Whether anything is new. After an error the
@@ -149,5 +164,26 @@ impl<H: Hand + ?Sized> Hand for Box<H> {
 
     fn held(&self) -> input::Held {
         (**self).held()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::one_mask;
+
+    #[test]
+    fn a_black_and_white_pointer_of_any_size_is_read_or_left_out() {
+        // Two pixels: the first white and opaque, the second leaves the screen as it is.
+        let bits = [[0; 4], [255; 4], [255; 4], [0; 4]].concat();
+        let (h, out) = one_mask(2, 2, &bits).unwrap();
+        assert_eq!((h, out), (1, vec![255, 255, 255, 0, 0, 0, 0, 255]));
+        // An odd width and an odd height: no half pixel (this ended the thread before, code review S6).
+        for (w, h) in [(1, 1), (3, 3), (33, 65), (5, 2), (0, 0), (0, 7)] {
+            let bits = vec![255; (w * h * 4) as usize];
+            let (half, out) = one_mask(w, h, &bits).unwrap();
+            assert_eq!((half, out.len() as u32), (h / 2, w * (h / 2) * 4));
+        }
+        assert_eq!(one_mask(4, 4, &[0; 63]), None);
+        assert_eq!(one_mask(u32::MAX, u32::MAX, &[0; 64]), None);
     }
 }

@@ -4721,6 +4721,7 @@ dependencies = [
 name = "myxterm-screen-engine"
 version = "0.1.0"
 dependencies = [
+ "embed-resource",
  "getrandom 0.3.4",
  "miniz_oxide 0.9.1",
  "myxterm-alloc-cap",
@@ -4728,6 +4729,7 @@ dependencies = [
  "myxterm-keysym",
  "myxterm-net-servers",
  "myxterm-picture",
+ "myxterm-remote-display",
  "myxterm-rfb",
  "myxterm-rfb-server",
  "myxterm-screen",

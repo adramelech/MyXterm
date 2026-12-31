@@ -21,7 +21,7 @@ use myxterm_screen::input::{Button, Held as Down, Rules};
 use myxterm_screen::keys::Stroke;
 use myxterm_screen::{Away as Gone, Hand, Monitor, Source};
 use myxterm_screen_engine::door::WRONG;
-use myxterm_screen_engine::keeper::{self, App, EVENTS, WORDS, Word};
+use myxterm_screen_engine::keeper::{self, App, Back, EVENTS, WORDS, Word};
 use myxterm_screen_engine::system::{Sys, System};
 use myxterm_screen_share::pipe::{Away, Command, End, Event, Held, Ours, Password, VERSION};
 use myxterm_screen_share::plan::{Plan, USUAL, Way};
@@ -32,7 +32,9 @@ const GREY: [u8; 4] = [0x60, 0x60, 0x60, 0];
 struct Fakes {
     stage: Stage,
     desk: FakeDesk,
-    size: (u16, u16),
+    monitors: Mutex<Vec<Monitor>>,
+    /// The monitors that were looked at.
+    looked: Mutex<Vec<isize>>,
     hands: AtomicU32,
     sources: AtomicU32,
     released: Mutex<Vec<Down>>,
@@ -40,16 +42,10 @@ struct Fakes {
 
 impl System for Fakes {
     fn monitors(&self) -> Vec<Monitor> {
-        vec![Monitor {
-            id: 1,
-            x: 0,
-            y: 0,
-            width: self.size.0,
-            height: self.size.1,
-            first: true,
-        }]
+        self.monitors.lock().unwrap().clone()
     }
-    fn source(&self, _: &Monitor) -> Box<dyn Source> {
+    fn source(&self, m: &Monitor) -> Box<dyn Source> {
+        self.looked.lock().unwrap().push(m.id);
         self.sources.fetch_add(1, Ordering::SeqCst);
         Box::new(self.stage.source())
     }
@@ -67,6 +63,7 @@ impl System for Fakes {
 struct Helper {
     fakes: Arc<Fakes>,
     app: Option<Arc<App>>,
+    back: Back,
     events: Receiver<Event>,
     thread: Option<JoinHandle<End>>,
     /// The app's UI thread says that its bar is there.
@@ -93,12 +90,25 @@ fn painted((w, h): (u16, u16), seed: u32) -> Vec<u8> {
         .collect()
 }
 
+fn monitor(id: isize, (width, height): (u16, u16)) -> Monitor {
+    Monitor {
+        id,
+        x: if id == 1 { 0 } else { width.into() },
+        y: 0,
+        width,
+        height,
+        first: id == 1,
+    }
+}
+
 impl Helper {
     fn silent(size: (u16, u16)) -> Helper {
         let fakes = Arc::new(Fakes {
             stage: Stage::new(size.0, size.1),
             desk: FakeDesk::new(),
-            size,
+            // The main one is the second.
+            monitors: Mutex::new(vec![monitor(2, size), monitor(1, size)]),
+            looked: Mutex::default(),
             hands: AtomicU32::new(0),
             sources: AtomicU32::new(0),
             released: Mutex::default(),
@@ -106,7 +116,9 @@ impl Helper {
         let (to, words) = sync_channel(WORDS);
         let (say, events) = sync_channel(EVENTS);
         let (system, here): (Sys, SyncSender<Word>) = (Arc::clone(&fakes) as Sys, to.clone());
-        let thread = std::thread::spawn(move || keeper::run(&words, &here, &say, &system));
+        let back = Back::default();
+        let read = back.clone();
+        let thread = std::thread::spawn(move || keeper::run(&words, &here, &say, &system, &read));
         let app = Arc::new(App(to));
         // Nothing may come before the first words.
         let beats = Arc::new(AtomicBool::new(false));
@@ -123,6 +135,7 @@ impl Helper {
         let h = Helper {
             fakes,
             app: Some(app),
+            back,
             events,
             thread: Some(thread),
             beats,
@@ -134,12 +147,16 @@ impl Helper {
     }
 
     fn new(size: (u16, u16)) -> Helper {
+        Helper::on(size, None)
+    }
+
+    fn on(size: (u16, u16), monitor: Option<i64>) -> Helper {
         let mut h = Helper::silent(size);
         // The system chooses a free port: only the pipe refuses 0.
         let plan = Plan {
             way: Way::ThisComputer,
             port: 0,
-            monitor: None,
+            monitor,
             stop_after: USUAL,
         };
         h.say(Command::Start(plan, password()));
@@ -153,6 +170,7 @@ impl Helper {
 
     fn say(&self, c: Command) {
         let app = self.app.as_ref().unwrap();
+        self.back.read(&c);
         assert!(app.0.send(Word::App(c)).is_ok(), "the helper ended");
     }
 
@@ -194,6 +212,10 @@ impl Helper {
             look: true,
         });
         assert_eq!(self.hears(), Event::In(id));
+        if self.beats.load(Ordering::SeqCst) {
+            // Until the first word of the app everything is grey, and nobody gets control.
+            self.say(Command::Beat);
+        }
         c.enters();
         (id, c)
     }
@@ -422,16 +444,56 @@ fn a_full_house() {
             .refused()
             .contains("didn't let you in")
     );
-    assert_eq!(h.hears(), Event::Used);
+    // Nobody is asked, and the password isn't used up: when somebody goes it is good (code review S10).
     h.quiet(0.2);
     let [(first, c), ..] = three;
     drop(c);
     assert_eq!(h.hears(), Event::Left(first));
-    // That wasn't the person's no.
-    h.say(Command::NewPassword(password()));
     std::thread::sleep(Duration::from_millis(100));
     let _c = Client::knocks(h.port, SECRET);
     h.knock();
+}
+
+/// Code review S8: a full queue of a guest's keys, and "Take back" behind them.
+#[test]
+fn nothing_is_pressed_after_take_back() {
+    let h = Helper::new((64, 64));
+    let (guest, _c) = h.in_control();
+    let app = h.app.as_ref().unwrap();
+    h.fakes.desk.did();
+    // The word is counted when it is read, not when its turn comes.
+    h.back.read(&Command::Control(None));
+    for _ in 0..100 {
+        let key = Word::Key {
+            id: guest,
+            sym: b'a'.into(),
+            down: true,
+        };
+        assert!(app.0.send(key).is_ok());
+    }
+    assert!(app.0.send(Word::App(Command::Control(None))).is_ok());
+    assert_eq!(h.hears(), Event::Closed);
+    assert!(!a_key(&h.fakes.desk.did(), true));
+    // And it can be given again.
+    h.say(Command::Control(Some(guest)));
+    until(|| h.fakes.hands.load(Ordering::SeqCst) == 2);
+}
+
+/// The helper doesn't wait for the app here (code review S7).
+#[test]
+fn a_locked_screen_ends_control_at_once() {
+    for why in [Gone::Locked, Gone::OtherSession] {
+        let h = Helper::new((64, 64));
+        let (_, mut c) = h.in_control();
+        hold(&h, &mut c);
+        h.fakes.stage.away(Some(why));
+        until(|| {
+            h.events
+                .recv_timeout(Duration::from_secs(5))
+                .is_ok_and(|e| e == Event::Closed)
+        });
+        everything_let_go(&h);
+    }
 }
 
 #[test]
@@ -648,6 +710,37 @@ fn the_screen_goes_away_and_comes_back() {
     c.comes_to_see(size, &picture);
 }
 
+/// Code review C2: no other monitor takes the place of the one that was given, neither for the chosen one nor for the main
+/// one that nobody chose.
+#[test]
+fn the_monitor_goes_away() {
+    for (chosen, id, other) in [(Some(2), 2, 1), (None, 1, 2)] {
+        let size = (64, 64);
+        let mut h = Helper::on(size, chosen);
+        let (guest, mut c) = h.in_control();
+        c.zrle();
+        let picture = painted(size, 7);
+        h.fakes.stage.show(&picture);
+        c.comes_to_see(size, &picture);
+        // For a moment there is none at all: grey, not over.
+        h.fakes.monitors.lock().unwrap().clear();
+        h.fakes.stage.away(Some(Gone::Changed));
+        assert_eq!(h.hears(), Event::Away(Some(Away::Failed)));
+        let mut left = monitor(other, size);
+        left.first = true;
+        *h.fakes.monitors.lock().unwrap() = vec![left];
+        let mut last = h.hears();
+        // Control ends with it.
+        while matches!(last, Event::Closed | Event::Held(_)) || last == Event::Left(guest) {
+            last = h.hears();
+        }
+        assert_eq!(last, Event::Ended(End::NoScreen));
+        assert_eq!(h.end(), End::NoScreen);
+        assert!(c.over() || c.over());
+        assert!(h.fakes.looked.lock().unwrap().iter().all(|m| *m == id));
+    }
+}
+
 #[test]
 fn nobody_looks_without_a_guest() {
     let h = Helper::new((64, 64));
@@ -711,8 +804,12 @@ fn a_helper_that_only_lets_go() {
     assert_eq!(h.end(), End::Asked);
     let released = h.fakes.released.lock().unwrap();
     assert_eq!(released.len(), 1);
-    assert_eq!((released[0].keys.len(), released[0].buttons), (2, 5));
+    assert_eq!((released[0].keys.len(), released[0].buttons), (2 + 8, 5));
     assert!(released[0].keys[0].extended);
+    // Both Shift, Ctrl, Alt and Windows keys, whatever the list says.
+    for code in [0xa0, 0xa1, 0xa2, 0xa3, 0xa4, 0xa5, 0x5b, 0x5c] {
+        assert!(released[0].keys.iter().any(|k| k.code == code), "{code:x}");
+    }
     assert_eq!(h.fakes.sources.load(Ordering::SeqCst), 0);
     assert_eq!(h.fakes.hands.load(Ordering::SeqCst), 0);
 }

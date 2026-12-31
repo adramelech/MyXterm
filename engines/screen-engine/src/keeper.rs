@@ -5,14 +5,14 @@
 
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use myxterm_net_servers::{self as servers, Clients, StartError};
 use myxterm_screen::input::Held as Down;
-use myxterm_screen::keys::Vk;
+use myxterm_screen::keys::{MODIFIERS, Vk};
 use myxterm_screen::{Away as Gone, Hand, Monitor};
 use myxterm_screen_share::pipe::{Away, Command, End, Event, Held, VERSION};
 use myxterm_screen_share::plan::{LONGEST, Plan, Way};
@@ -65,6 +65,29 @@ pub enum Word {
     AppGone,
 }
 
+/// How often the app took control back, or ended the run, since the keeper last heard of it. Counted before the word
+/// waits behind what a guest still sent: nothing of that is carried out any more (code review S8).
+#[derive(Clone, Default)]
+pub struct Back(Arc<AtomicU32>);
+
+impl Back {
+    /// To be told of each command of the app's, once, before it goes to the keeper.
+    pub fn read(&self, c: &Command) {
+        if matches!(c, Command::Control(None) | Command::End) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    fn heard(&self) {
+        let less = |n: u32| n.checked_sub(1);
+        let _ = (self.0).try_update(Ordering::SeqCst, Ordering::SeqCst, less);
+    }
+
+    fn on_its_way(&self) -> bool {
+        self.0.load(Ordering::SeqCst) != 0
+    }
+}
+
 /// The app's way to the keeper. When it is dropped the keeper hears that the app is gone; the closed channel alone
 /// would say nothing, as the guests and the screen use it, too.
 pub struct App(pub SyncSender<Word>);
@@ -92,6 +115,7 @@ struct Keeper {
     door: servers::Run,
     monitor: Monitor,
     known: HashMap<u64, Known>,
+    back: Back,
     /// Why the screen can't be seen, by the system; and by the app's word.
     away: Option<Gone>,
     secret: bool,
@@ -125,8 +149,9 @@ pub fn run(
     to: &SyncSender<Word>,
     events: &SyncSender<Event>,
     system: &Sys,
+    back: &Back,
 ) -> End {
-    let end = match start(words, to, events, system) {
+    let end = match start(words, to, events, system, back) {
         Ok(Some(mut keeper)) => {
             let end = keeper.keep(words);
             keeper.close();
@@ -145,6 +170,7 @@ fn start(
     to: &SyncSender<Word>,
     events: &SyncSender<Event>,
     system: &Sys,
+    back: &Back,
 ) -> Result<Option<Keeper>, End> {
     match next(words) {
         Some(Command::Hello(VERSION)) => say(events, Event::Hello(VERSION))?,
@@ -157,7 +183,11 @@ fn start(
             Some(Command::Ours(o)) => ours = Some(o),
             Some(Command::Release(held)) => {
                 // No door and no picture in this kind of run.
-                system.release(&down(&held));
+                let mut all = down(&held);
+                // The list is what the app heard last. The helper that died may have pressed one more: the keys that
+                // would change everything the person types are let go in any case (code review S2).
+                all.keys.extend(MODIFIERS);
+                system.release(&all);
                 return Ok(None);
             }
             Some(Command::End) | None => return Err(End::Asked),
@@ -205,6 +235,7 @@ fn start(
         door,
         monitor,
         known: HashMap::new(),
+        back: back.clone(),
         away: None,
         secret: false,
         told: None,
@@ -288,13 +319,21 @@ impl Keeper {
                     return say(&self.events, Event::Left(id));
                 }
             }
+            // What waits before "Take back".
+            Word::Key { .. } | Word::Pointer { .. } if self.back.on_its_way() => {}
             Word::Key { id, sym, down } => {
                 let _ = self.gate.key(id, sym, down, now);
             }
             Word::Pointer { id, at, buttons } => {
                 let _ = self.gate.pointer(id, at, buttons, now);
             }
-            Word::Away(away) => self.away = away,
+            Word::Away(away) => {
+                self.away = away;
+                // Whoever comes back to the computer decides anew. A question of the system comes and goes: 10 s.
+                if matches!(away, Some(Gone::Locked | Gone::OtherSession)) {
+                    self.gate.take_back();
+                }
+            }
             Word::Moved(m) => {
                 // The hand knows the old place.
                 self.gate.take_back();
@@ -312,6 +351,7 @@ impl Keeper {
         match c {
             Command::Answer { guest, look } => self.answer(guest, look, now)?,
             Command::Control(None) => {
+                self.back.heard();
                 self.gate.take_back();
                 if self.had.is_none() {
                     // It is over already, or never began. The app waits for this word in every case.
@@ -322,9 +362,11 @@ impl Keeper {
                 let there = self.known.get(&guest).is_some_and(|k| k.stay.is_some());
                 let (system, monitor) = (&self.system, &self.monitor);
                 if !there || !self.gate.give(guest, now, || system.hand(monitor)) {
-                    // The app believes that this guest has control now.
+                    // The app believes that this guest has control now. If another one had it, `settle` says so.
                     self.gate.take_back();
-                    say(&self.events, Event::Closed)?;
+                    if self.had.is_none() {
+                        say(&self.events, Event::Closed)?;
+                    }
                 }
             }
             Command::Beat => self.gate.beat(now),
@@ -421,6 +463,7 @@ impl Keeper {
             let buttons = held.buttons;
             say(&self.events, Event::Held(Held { keys, buttons }))?;
         }
+        self.common.house(self.known.len());
         let has = self.gate.in_control();
         self.common
             .control
@@ -434,6 +477,7 @@ impl Keeper {
             Some(Gone::Locked) => Some(Away::Locked),
             Some(Gone::OtherSession) => Some(Away::OtherSession),
             Some(Gone::Changed | Gone::Failed(_)) => Some(Away::Failed),
+            None if self.gate.new_yet() && !self.secret => None,
             None => grey.then_some(Away::App),
         };
         if away != self.told {

@@ -13,8 +13,8 @@ use std::time::{Duration, Instant};
 
 use myxterm_picture::{Move, Pointer, Rect, View, size_ok};
 use windows::Win32::Foundation::{
-    CloseHandle, E_ACCESSDENIED, FILETIME, HANDLE, HMODULE, HWND, LPARAM, LRESULT, POINT, RECT,
-    WPARAM,
+    CloseHandle, E_ACCESSDENIED, E_FAIL, FILETIME, HANDLE, HMODULE, HWND, LPARAM, LRESULT, POINT,
+    RECT, WPARAM,
 };
 use windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE_UNKNOWN;
 use windows::Win32::Graphics::Direct3D11::{
@@ -60,8 +60,9 @@ use windows::Win32::System::StationsAndDesktops::{
     CloseDesktop, DESKTOP_CONTROL_FLAGS, DESKTOP_READOBJECTS, OpenInputDesktop,
 };
 use windows::Win32::System::Threading::{
-    GetCurrentProcess, GetCurrentThreadId, GetProcessTimes, OpenProcess, OpenProcessToken,
-    PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+    GetCurrentProcess, GetCurrentThreadId, GetProcessTimes, INFINITE, OpenProcess,
+    OpenProcessToken, PROCESS_ACCESS_RIGHTS, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+    PROCESS_SYNCHRONIZE, QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
 };
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::HiDpi::{
@@ -105,7 +106,7 @@ pub fn be_aware() -> bool {
 }
 
 /// Puts this process into a cage of its own until it ends: it can start no other process, and gets no more memory than
-/// `memory` bytes, the graphics driver's part included. Whoever started it has the job that ends it.
+/// `memory` bytes, the graphics driver's part included. It ends after its parent: [`end_after_parent`].
 pub fn cage(memory: usize) -> bool {
     let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
     limits.BasicLimitInformation.LimitFlags =
@@ -129,19 +130,22 @@ pub fn cage(memory: usize) -> bool {
     }
 }
 
-/// The program file of the process that started this one. `None` when it is gone: its number may belong to somebody else
-/// by now, so a "parent" that is younger than this process isn't one.
-pub fn parent() -> Option<std::path::PathBuf> {
-    use std::os::windows::ffi::OsStringExt;
+/// Closes it.
+struct Open(HANDLE);
 
-    /// Closes it.
-    struct Open(HANDLE);
-    impl Drop for Open {
-        fn drop(&mut self) {
-            // SAFETY: a handle that `parent` opened, once.
-            let _ = unsafe { CloseHandle(self.0) };
-        }
+// SAFETY: the number of a kernel object, good on every thread.
+unsafe impl Send for Open {}
+
+impl Drop for Open {
+    fn drop(&mut self) {
+        // SAFETY: a handle that somebody here opened, once.
+        let _ = unsafe { CloseHandle(self.0) };
     }
+}
+
+/// The process that started this one. `None` when it is gone: its number may belong to somebody else by now, so a
+/// "parent" that is younger than this process isn't one.
+fn starter(rights: PROCESS_ACCESS_RIGHTS) -> Option<Open> {
     fn born(process: HANDLE) -> Option<u64> {
         let mut times = [FILETIME::default(); 4];
         let [made, ended, kernel, user] = &mut times;
@@ -163,12 +167,38 @@ pub fn parent() -> Option<std::path::PathBuf> {
         }
         one.th32ParentProcessID
     };
-    // SAFETY: opens by number and only to ask; may fail.
-    let up = Open(unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id) }.ok()?);
+    let rights = rights | PROCESS_QUERY_LIMITED_INFORMATION;
+    // SAFETY: opens by number, to ask and to wait; may fail.
+    let up = Open(unsafe { OpenProcess(rights, false, id) }.ok()?);
     // SAFETY: the pseudo handle of this process needs no closing.
-    if born(up.0)? > born(unsafe { GetCurrentProcess() })? {
-        return None;
-    }
+    (born(up.0)? <= born(unsafe { GetCurrentProcess() })?).then_some(up)
+}
+
+/// Ends this process `after` the one that started it, whatever its threads do then. Until that moment it can put right
+/// what it must. `false`: the parent can't be watched, or is gone.
+pub fn end_after_parent(after: Duration) -> bool {
+    let Some(up) = starter(PROCESS_SYNCHRONIZE) else {
+        return false;
+    };
+    let thread = std::thread::Builder::new().name("parent".into());
+    let watch = move || {
+        let up = up;
+        // SAFETY: an open process; this thread has nothing else to do. Then this process itself: nothing runs after it,
+        // no code of a driver's at its end either.
+        unsafe {
+            WaitForSingleObject(up.0, INFINITE);
+            std::thread::sleep(after);
+            let _ = TerminateProcess(GetCurrentProcess(), 0);
+        }
+    };
+    thread.spawn(watch).is_ok()
+}
+
+/// The program file of the process that started this one, if it is still there.
+pub fn parent() -> Option<std::path::PathBuf> {
+    use std::os::windows::ffi::OsStringExt;
+
+    let up = starter(PROCESS_QUERY_LIMITED_INFORMATION)?;
     let mut name = [0u16; 1024];
     let mut len = name.len() as u32;
     // SAFETY: the buffer and its length; on success `len` is the length of the name in it.
@@ -414,6 +444,10 @@ fn watch(ready: &std::sync::mpsc::SyncSender<windows::core::Result<u32>>) {
                 0,
                 WINEVENT_OUTOFCONTEXT,
             );
+            // Without it nobody says that one of our windows came to the front. The window goes with this thread.
+            if event.is_invalid() {
+                return Err(E_FAIL.into());
+            }
             Ok((window, event))
         };
         let (window, event) = match start() {
@@ -562,10 +596,15 @@ impl Screen {
                 }
             },
             Way::Gdi(g, _) => {
-                let r = g.next(wait, into);
-                if r.is_err() {
+                let r = g.next(wait, into, &self.monitor);
+                if let Err(e) = &r {
+                    let changed = e.code() == DXGI_ERROR_ACCESS_LOST;
                     self.way = Way::Closed(false);
-                    return Err(away().unwrap_or(Away::Failed(0)));
+                    return Err(away().unwrap_or(if changed {
+                        Away::Changed
+                    } else {
+                        Away::Failed(0)
+                    }));
                 }
                 Ok(())
             }
@@ -692,6 +731,10 @@ impl Copied {
                         return Ok(None);
                     };
                     let copy = output.cast::<IDXGIOutput1>()?.DuplicateOutput(&device)?;
+                    let mode = copy.GetDesc().ModeDesc;
+                    if (mode.Width, mode.Height) != (m.width.into(), m.height.into()) {
+                        return Ok(None);
+                    }
                     let desc = D3D11_TEXTURE2D_DESC {
                         Width: m.width.into(),
                         Height: m.height.into(),
@@ -825,6 +868,16 @@ impl Copied {
         screen: &ID3D11Texture2D,
         into: &mut Picture,
     ) -> windows::core::Result<()> {
+        let mut desc = D3D11_TEXTURE2D_DESC::default();
+        // SAFETY: fills a local.
+        unsafe { screen.GetDesc(&raw mut desc) };
+        let (w, h) = into.board.size();
+        // The graphics driver doesn't check it: a copy between two sizes reads or writes beside the picture.
+        if (desc.Width, desc.Height, desc.Format)
+            != (w.into(), h.into(), DXGI_FORMAT_B8G8R8A8_UNORM)
+        {
+            return Err(DXGI_ERROR_ACCESS_LOST.into());
+        }
         self.lists(into);
         self.changed.retain(|r| !r.is_empty());
         for r in &self.changed {
@@ -978,7 +1031,12 @@ impl Gdi {
         }
     }
 
-    fn next(&mut self, wait: Duration, into: &mut Picture) -> windows::core::Result<()> {
+    fn next(
+        &mut self,
+        wait: Duration,
+        into: &mut Picture,
+        of: &Monitor,
+    ) -> windows::core::Result<()> {
         std::thread::sleep(wait.min(self.rest));
         let (w, h) = (i32::from(self.width), i32::from(self.height));
         // SAFETY: both contexts are ours; the bitmap in `memory` is w x h.
@@ -995,6 +1053,11 @@ impl Gdi {
                 SRCCOPY,
             )?;
             let _ = windows::Win32::Graphics::Gdi::GdiFlush();
+        }
+        // This was a place on the desktop. If the monitors were arranged anew it may belong to another one by now, and
+        // nobody gave that one: what was copied is dropped.
+        if monitor(HMONITOR(of.id as *mut c_void)).as_ref() != Some(of) {
+            return Err(DXGI_ERROR_ACCESS_LOST.into());
         }
         let stride = usize::from(self.width) * 4;
         // SAFETY: the bitmap's own memory: rows of 4 bytes for each pixel, without gaps; GDI is done with it (flushed)
@@ -1126,15 +1189,8 @@ fn icon(dc: HDC, cursor: HCURSOR) -> Option<Pointer> {
         bytes,
     };
     if colour.0.is_invalid() {
-        // White is a set bit.
-        let half = mask.len() / 2;
-        let (and, or) = mask.split_at(half);
-        let mut out = vec![0u8; half];
-        for ((o, a), x) in out.chunks_mut(4).zip(and.chunks(4)).zip(or.chunks(4)) {
-            let c = x[0];
-            o.copy_from_slice(&[c, c, c, if a[0] == 0 { 0 } else { 255 }]);
-        }
-        return shape(mw, mh / 2, &out).masked_colour();
+        let (height, out) = crate::one_mask(mw, mh, &mask)?;
+        return shape(mw, height, &out).masked_colour();
     }
     let (w, h, mut pixels) = colour.read(dc)?;
     if (w, h) != (mw, mh) {

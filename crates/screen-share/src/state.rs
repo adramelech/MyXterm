@@ -172,8 +172,10 @@ impl Sharing {
         !self.over && !self.present.is_empty()
     }
 
-    /// The helper is gone, for whatever reason. `Some`: this must be let go by a releaser.
+    /// The helper is gone, for whatever reason. `Some`: this must be let go by a releaser. Also with nothing in it, when
+    /// a guest had control: the helper may have died between a press and its word about it.
     pub fn gone(&mut self, now: Instant) -> Option<Held> {
+        let had = matches!(self.control, Control::Of(_) | Control::Closing(_));
         self.over = true;
         self.knocking.clear();
         self.present.clear();
@@ -183,7 +185,7 @@ impl Sharing {
             _ => Control::Rest(now),
         };
         let held = std::mem::take(&mut self.held);
-        (held != Held::default()).then_some(held)
+        (had || held != Held::default()).then_some(held)
     }
 
     /// To be called at least every second while somebody knocks or has control.

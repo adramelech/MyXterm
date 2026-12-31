@@ -62,6 +62,8 @@ pub trait Layout {
     fn caps_lock(&self) -> bool;
 }
 
+/// Every key that changes what others do. Letting go of one that isn't down does nothing.
+pub const MODIFIERS: [Vk; 8] = [SHIFT_L, SHIFT_R, CTRL_L, CTRL_R, ALT_L, ALT_R, WIN_L, WIN_R];
 const ALT_GR: [Vk; 4] = [CTRL_L, CTRL_R, ALT_L, ALT_R];
 
 /// How a letter goes in.
@@ -268,10 +270,12 @@ impl Keys {
         );
     }
 
-    /// Keys another process held down, to be let go here.
+    /// Keys another process held down, to be let go here. Room for the [`MODIFIERS`] beside its own.
     pub fn taken_over(keys: &[Vk]) -> Keys {
         Keys {
-            held: keys.iter().take(MAX_KEYS).map(|k| (0, Some(*k))).collect(),
+            held: (keys.iter().take(MAX_KEYS + MODIFIERS.len()))
+                .map(|k| (0, Some(*k)))
+                .collect(),
         }
     }
 }

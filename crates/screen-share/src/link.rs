@@ -43,6 +43,9 @@ impl Protocol for Screen {
     const VERSION: u16 = VERSION;
     /// It never sends a picture: a message with this number ends it.
     const RECT_TAG: u8 = u8::MAX;
+    /// It lets go of the keys and buttons a guest holds down; killed together with the app it could not. It watches the
+    /// app's process and ends seconds after it (`myxterm_screen::win::end_after_parent`).
+    const ENDS_WITH_APP: bool = false;
 
     fn hello() -> Frame {
         Command::Hello(VERSION).encode()

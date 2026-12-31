@@ -2,7 +2,7 @@
 //!
 //! - There is no hand until the app gives control to one guest, and none after it was taken back. In a run where
 //!   guests only look, no fault in here can reach the keyboard.
-//! - The app must say every 2 s that its bar is on the screen. After [`QUIET`] without that the picture is grey and
+//! - The app must say every 2 s that its bar is on the screen. Before the first time the picture is grey. After [`QUIET`] without that the picture is grey and
 //!   input is dropped, after [`GONE`] the run ends. So a hung app doesn't leave a guest at the keyboard.
 //! - What is held down is let go when control is taken back, when the guest leaves, when it is silent for [`SILENT`]
 //!   and when the picture turns grey. The app has the list of it ([`Gate::held_news`]) in case this process dies.
@@ -21,6 +21,9 @@ pub const SILENT: Duration = Duration::from_secs(3);
 pub const GREY: Duration = Duration::from_secs(10);
 /// Presses a second. More is a script, not a person.
 pub const MAX_KEYS_PER_SECOND: u32 = 100;
+/// The same for the mouse: its buttons and the steps of its wheel, and how often it moves.
+pub const MAX_CLICKS_PER_SECOND: u32 = 100;
+pub const MAX_MOVES_PER_SECOND: u32 = 1000;
 
 /// Why an event went nowhere.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -45,14 +48,30 @@ struct Control<H> {
     guest: u64,
     hand: H,
     heard: Instant,
-    /// The second that is counted, and the presses in it.
+    /// The second that is counted, and what came in it.
     second: Instant,
     presses: u32,
+    clicks: u32,
+    moves: u32,
+    /// Buttons as the guest has them, and those of them that were too many: they stay up until they are let go.
+    buttons: u8,
+    refused: u8,
+}
+
+impl<H> Control<H> {
+    fn count(&mut self, now: Instant) {
+        if now.saturating_duration_since(self.second) >= Duration::from_secs(1) {
+            self.second = now;
+            (self.presses, self.clicks, self.moves) = (0, 0, 0);
+        }
+    }
 }
 
 pub struct Gate<H: Hand> {
     control: Option<Control<H>>,
     beat: Instant,
+    /// The app has said it at least once.
+    seen: bool,
     /// The screen can't be seen now: lock, a question of the system, another user.
     away: bool,
     grey_since: Option<Instant>,
@@ -64,8 +83,9 @@ impl<H: Hand> Gate<H> {
         Gate {
             control: None,
             beat: now,
+            seen: false,
             away: false,
-            grey_since: None,
+            grey_since: Some(now),
             told: Held::default(),
         }
     }
@@ -73,13 +93,18 @@ impl<H: Hand> Gate<H> {
     /// The app says: the bar is on the screen.
     pub fn beat(&mut self, now: Instant) {
         self.pass(now);
-        self.beat = now;
+        (self.beat, self.seen) = (now, true);
         self.shade(now);
     }
 
     /// `true`: the guests see grey instead of the screen.
     pub fn grey(&self) -> bool {
         self.grey_since.is_some()
+    }
+
+    /// Grey only because the app didn't say anything yet: that is no news for it.
+    pub fn new_yet(&self) -> bool {
+        !self.seen
     }
 
     pub fn in_control(&self) -> Option<u64> {
@@ -100,6 +125,10 @@ impl<H: Hand> Gate<H> {
             heard: now,
             second: now,
             presses: 0,
+            clicks: 0,
+            moves: 0,
+            buttons: 0,
+            refused: 0,
         });
         true
     }
@@ -129,9 +158,7 @@ impl<H: Hand> Gate<H> {
     pub fn key(&mut self, guest: u64, sym: u32, down: bool, now: Instant) -> Result<Hit, Dropped> {
         let c = self.open(guest, now)?;
         if down {
-            if now.saturating_duration_since(c.second) >= Duration::from_secs(1) {
-                (c.second, c.presses) = (now, 0);
-            }
+            c.count(now);
             if c.presses >= MAX_KEYS_PER_SECOND {
                 return Err(Dropped::TooMany);
             }
@@ -148,7 +175,29 @@ impl<H: Hand> Gate<H> {
         buttons: u8,
         now: Instant,
     ) -> Result<Hit, Dropped> {
-        Ok(self.open(guest, now)?.hand.pointer(x, y, buttons))
+        let c = self.open(guest, now)?;
+        c.count(now);
+        let pressed = buttons & !c.buttons;
+        let changed = buttons != c.buttons;
+        c.buttons = buttons;
+        c.refused &= buttons;
+        if pressed != 0 {
+            if c.clicks >= MAX_CLICKS_PER_SECOND {
+                c.refused |= pressed;
+            }
+            c.clicks = c.clicks.saturating_add(1);
+        } else if !changed {
+            if c.moves >= MAX_MOVES_PER_SECOND {
+                return Err(Dropped::TooMany);
+            }
+            c.moves = c.moves.saturating_add(1);
+        }
+        // Where the pointer is always goes with it, and so does a button that is let go.
+        let hit = c.hand.pointer(x, y, buttons & !c.refused);
+        match pressed & c.refused {
+            0 => Ok(hit),
+            _ => Err(Dropped::TooMany),
+        }
     }
 
     /// To be called at [`Gate::next`] at the latest.
@@ -222,7 +271,7 @@ impl<H: Hand> Gate<H> {
     }
 
     fn shade(&mut self, now: Instant) {
-        let grey = self.away || now.saturating_duration_since(self.beat) >= QUIET;
+        let grey = self.away || !self.seen || now.saturating_duration_since(self.beat) >= QUIET;
         match (grey, self.grey_since) {
             (true, None) => {
                 self.grey_since = Some(now);

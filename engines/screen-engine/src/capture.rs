@@ -58,11 +58,21 @@ impl Drop for Capture {
     }
 }
 
-/// The monitor that was chosen, as it is now; else the first.
-fn find(system: &Sys, id: isize) -> Option<Monitor> {
+/// The monitor that was chosen, as it is now. Never another one: nobody said that it may be seen (code review C2).
+fn find(system: &Sys, id: isize) -> Now {
     let all = system.monitors();
-    let same = all.iter().find(|m| m.id == id);
-    same.or(all.iter().find(|m| m.first)).cloned()
+    match all.iter().find(|m| m.id == id) {
+        Some(m) => Now::There(m.clone()),
+        // For a moment, while the system arranges them anew.
+        None if all.is_empty() => Now::Nothing,
+        None => Now::Gone,
+    }
+}
+
+enum Now {
+    There(Monitor),
+    Nothing,
+    Gone,
 }
 
 fn run(
@@ -104,9 +114,20 @@ fn run(
             }
             Err(Away::Changed) => {
                 open = None;
-                let Some(m) = find(system, monitor.id) else {
-                    std::thread::sleep(WAIT);
-                    continue;
+                let m = match find(system, monitor.id) {
+                    Now::There(m) => m,
+                    Now::Gone => {
+                        let _ = to.send(Word::NoScreen);
+                        return;
+                    }
+                    Now::Nothing => {
+                        if told != Some(Away::Changed) {
+                            told = Some(Away::Changed);
+                            let _ = to.send(Word::Away(told));
+                        }
+                        std::thread::sleep(WAIT);
+                        continue;
+                    }
                 };
                 if m != monitor {
                     if (m.width, m.height) != (monitor.width, monitor.height) {
