@@ -32,12 +32,8 @@ pub struct AuthEnv {
 
 impl AuthEnv {
     pub fn detect() -> AuthEnv {
-        #[cfg(unix)]
-        let agent = std::env::var_os("SSH_AUTH_SOCK").is_some_and(|s| !s.is_empty());
-        #[cfg(windows)]
-        let agent = std::path::Path::new(r"\\.\pipe\openssh-ssh-agent").exists();
         AuthEnv {
-            agent,
+            agent: crate::which_agent::is_there(&crate::which_agent::usual()),
             default_keys: myxterm_ssh::default_identity_files()
                 .into_iter()
                 .filter(|p| p.is_file())

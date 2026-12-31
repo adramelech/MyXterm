@@ -1854,6 +1854,11 @@ kind = "plain"
 src = "This image is too large to show here. Download it to open it."
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.0f187778513e6c9f]
+kind = "plain"
+src = "This session uses system OpenSSH. The built-in engine takes only IdentityAgent from ~/.ssh/config: a host alias or ProxyJump set only there isn't used, and the host's key is checked against MyXterm's known hosts."
+files = ["apps/desktop/src/tunnels_view.rs"]
+
 [msg.0f19b59ce58c441b]
 kind = "button"
 src = "Allow unencrypted"
@@ -1982,6 +1987,12 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "Secret reference"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.10622526a08e97b8]
+kind = "plain"
+ctx = "setting search words"
+src = "double click, open, preview, view, download, picture, image, mouse"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.10668b291035f9e5]
 kind = "plain"
@@ -2655,6 +2666,11 @@ kind = "plain"
 ctx = "command bar button"
 src = "Connect"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.15ad05a314f3ccc4]
+kind = "plain"
+src = "Also colours IP and MAC addresses, interface names, URLs, words like ok or running, and the keywords in configurations of Cisco, Juniper and Huawei devices, as MobaXterm does. Busier: every line of network output gets several colours."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.15c748d9c5adf680]
 kind = "plain"
@@ -4260,11 +4276,6 @@ kind = "plain"
 src = "PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time."
 files = ["apps/desktop/src/import_view.rs"]
 
-[msg.22124b3ca61f4d51]
-kind = "plain"
-src = "Keys held by your SSH agent (SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window."
-files = ["apps/desktop/src/keys_view.rs"]
-
 [msg.221958035fc02025]
 kind = "plain"
 src = "A jump host has characters a shell would misread"
@@ -4789,6 +4800,12 @@ ctx = "session field"
 src = "Colour"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.25cff0bb1222d04d]
+kind = "plain"
+ctx = "a cluster"
+src = "used recently"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.25e9ad80989cc57c]
 kind = "plain"
 src = "No answer from the host. Asking once more…"
@@ -4968,6 +4985,12 @@ files = ["apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/remote_deskto
 kind = "plain"
 src = "A new folder that only this login can open. MyXterm doesn't delete it."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.2785f7b65e9bed9d]
+kind = "plain"
+ctx = "setting search words"
+src = "title bar, caption, window buttons, minimize, maximize, close, menu, one row, compact, height"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.279bdf901ce04542]
 kind = "plain"
@@ -6527,6 +6550,11 @@ kind = "plain"
 src = "Time limit per host (s)"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.33e55c7725f5b4bf]
+kind = "plain"
+src = "No agent answers (neither IdentityAgent in ~/.ssh/config nor SSH_AUTH_SOCK leads to one)."
+files = ["apps/desktop/src/keys_view.rs"]
+
 [msg.33ea844328f7a537]
 kind = "safety"
 src = "There are lists of people in the folder that don't follow from each other: {files}. Nothing is taken from them; an owner deletes the wrong one."
@@ -6613,6 +6641,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Through a Remote Desktop Gateway"
 files = ["apps/desktop/src/session_editor/gateway.rs"]
+
+[msg.34debc7781ac6e74]
+kind = "plain"
+src = "Menus, buttons and the window's own buttons share one row, and the system's title bar goes. While MyXterm runs as administrator the system's title bar stays, because it says so."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.34e3a10ca3a5917e]
 kind = "safety"
@@ -8135,11 +8168,6 @@ kind = "plain"
 src = "The paste stopped after line {line} of {lines}."
 files = ["apps/desktop/src/slow_paste.rs"]
 
-[msg.40d10221b2176ee3]
-kind = "plain"
-src = "Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.40d48c0c6fb64f78]
 kind = "plain"
 src = "Your file manager can start this command for a folder, if it lets you add commands of your own."
@@ -8423,11 +8451,6 @@ files = ["apps/desktop/src/rdp_view/monitors.rs"]
 kind = "plain"
 src = "The server has no newer cipher than TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, as Windows Server 2012 R2. Its certificate was checked as always. A newer Windows on the server ends this."
 files = ["apps/desktop/src/rdp_view.rs"]
-
-[msg.4319c13b7927ddb5]
-kind = "plain"
-src = "The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer."
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.431eb125934854b5]
 kind = "plain"
@@ -10259,6 +10282,12 @@ ctx = "host key stop"
 src = "Replace key…"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.50dc5afda08c8d79]
+kind = "plain"
+ctx = "double-click on a file"
+src = "Download"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.50dc6279a7e8d81e]
 kind = "plain"
 src = "AI agents could not start: Settings › AI agents says why. Nothing was changed."
@@ -11120,11 +11149,6 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "About this edition"
 files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs"]
-
-[msg.574da7b071a9b688]
-kind = "plain"
-src = "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}."
-files = ["apps/desktop/src/import_view.rs"]
 
 [msg.5754165373c5ed6e]
 kind = "safety"
@@ -12016,6 +12040,11 @@ kind = "plain"
 src = "Approve this command, and the same command again without a card for:"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.5eec57081721b0bd]
+kind = "plain"
+src = "Files panel position"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.5efe5942921c9f5e]
 kind = "plain"
 src = "Save tabs as template"
@@ -12749,6 +12778,11 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src = "Convert PuTTY codes"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.648ddd99534a96fc]
+kind = "plain"
+src = "Which side of the tab the Files panel is on. The Sessions sidebar has a setting of its own under Hosts."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.649038013df6ff9c]
 kind = "plain"
@@ -13915,6 +13949,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 [msg.6e85ceb69365af19]
 kind = "plain"
 src = "When an SSH session's server offers SFTP, the Files panel connects and opens by itself. A session can turn it off or on for itself in Edit session > Advanced SSH."
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.6e86809413de3ad7]
+kind = "plain"
+src = "Slim title bar"
 files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.6e91c75c171d23eb]
@@ -17561,11 +17600,6 @@ kind = "plain"
 src = "Where every terminal pane starts, 8 to 32. Zooming changes only the pane you are in."
 files = ["apps/desktop/src/settings_page.rs"]
 
-[msg.8bb1d5328d3da3c9]
-kind = "plain"
-src = "This session uses system OpenSSH. The built-in engine doesn't read ~/.ssh/config: a host alias, ProxyJump or IdentityAgent set only there isn't used, and the host's key is checked against MyXterm's known hosts."
-files = ["apps/desktop/src/tunnels_view.rs"]
-
 [msg.8be3b910ee8e849b]
 kind = "plain"
 ctx = "certificate"
@@ -17832,12 +17866,6 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "system keyring (Secret Service)"
 files = ["apps/desktop/src/credentials_view.rs"]
-
-[msg.8e1f2b89aac9f3aa]
-kind = "plain"
-ctx = "setting search words"
-src = "rich, mobaxterm, addresses, interfaces, urls, colour, color"
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.8e1fef4e05f4de9f]
 kind = "plain"
@@ -20856,6 +20884,11 @@ src_one = "{n} item"
 src_other = "{n} items"
 files = ["apps/desktop/src/file_list.rs"]
 
+[msg.a5ccf3cb847df785]
+kind = "plain"
+src = "Double-click on a file"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.a5e92f97ade34059]
 kind = "plain"
 src = "connection refused"
@@ -21088,6 +21121,12 @@ files = ["apps/desktop/src/strip_trust.rs"]
 kind = "plain"
 ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.a747a60fe89ac0d7]
+kind = "plain"
+ctx = "double-click on a file"
+src = "Preview"
 files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a74a75dfe31d5d0c]
@@ -27645,6 +27684,11 @@ kind = "plain"
 src = "Vendor values follow each vendor's console documentation."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.d8ddd5030789d1ef]
+kind = "plain"
+src = "The last sessions you opened, shown at the top of Hosts, and the Kubernetes clusters you used last. Only their ids and names, kept on this computer."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.d8dde8e3dc807510]
 kind = "safety"
 src = "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
@@ -27833,6 +27877,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "button"
 src = "Confirm save"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.da446d3c35387751]
+kind = "plain"
+src_one = "{n} left out: {list}."
+src_other = "{n} left out: {list}."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.da487c931c7c6a6f]
 kind = "plain"
@@ -29688,6 +29738,11 @@ kind = "plain"
 src = "unexpected answer ({step})"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.e83ddf398011863f]
+kind = "plain"
+src = "In the Files panel. Preview shows the file in a tab, read into memory, as F3 does: nothing is saved on this computer. A file that can't be shown says so there. Enter downloads either way."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.e8405bad8d8287e9]
 kind = "plain"
 src = "This host's key was replaced just now. Files as root works from the next connection on: reconnect the terminal first."
@@ -29928,6 +29983,11 @@ kind = "plain"
 src = "Remember this key in the {store} (after a successful sign-in)"
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.e9952b343ef1545c]
+kind = "plain"
+src = "Keys held by your SSH agent (IdentityAgent in ~/.ssh/config, else SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window."
+files = ["apps/desktop/src/keys_view.rs"]
+
 [msg.e9a7b1d959ed464d]
 kind = "plain"
 src = "The password was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
@@ -29937,6 +29997,12 @@ files = ["apps/desktop/src/ftp_conn.rs"]
 kind = "plain"
 src = "The clipboard has no text."
 files = ["apps/desktop/src/type_text.rs"]
+
+[msg.e9b5c5824e22a601]
+kind = "plain"
+ctx = "setting search words"
+src = "rich, mobaxterm, addresses, interfaces, urls, colour, color, cisco, juniper, huawei, configuration, keywords"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.e9c5950b3d198e50]
 kind = "plain"
@@ -31801,6 +31867,12 @@ kind = "plain"
 src = "Open all ({n})"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.f7cd67007df392d8]
+kind = "plain"
+ctx = "setting search words"
+src = "files, sftp, side, left, right, panel, dock, swap"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.f7d05a2656723ab0]
 kind = "safety"
 src = "{key} paste off in PROD:"
@@ -32403,11 +32475,6 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Reuses the terminal's sign-in; it never asks again"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
-
-[msg.fc7cff58e5cea4b3]
-kind = "plain"
-src = "No agent is running (SSH_AUTH_SOCK is not set or nothing answers)."
-files = ["apps/desktop/src/keys_view.rs"]
 
 [msg.fc82756557c5bc1b]
 kind = "plain"

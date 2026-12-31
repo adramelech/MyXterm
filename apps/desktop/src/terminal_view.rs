@@ -789,6 +789,9 @@ pub struct TerminalView {
     /// Dropped / reconnecting state behind the reconnect bar (SSH-012).
     /// The bound session's environment (prod / staging / lab / custom), drawn on the identity strip (UI_SPEC §5).
     environment: Option<String>,
+    /// The saved session's name, for the strip of a pane that shares its tab with others (issue #342): the tab's title
+    /// names only the first.
+    split_name: Option<String>,
     link: Link,
     /// key_down already gave this keystroke to the reconnect bar (so the committed-text path skips it).
     bar_key_taken: bool,
@@ -1625,6 +1628,7 @@ impl TerminalView {
             cwd: None,
             link: Link::default(),
             environment: None,
+            split_name: None,
             bar_key_taken: false,
             held_key: Default::default(),
             bar_focus: [cx.focus_handle(), cx.focus_handle(), cx.focus_handle()],
@@ -1779,6 +1783,14 @@ impl TerminalView {
             AuthEvent::KeyReplaced => this.connect_after_replace(cx),
         }));
         self.auth = Some(auth);
+    }
+
+    /// See [`Self::split_name`]. Called by every draw of the tab.
+    pub fn set_split_name(&mut self, name: Option<String>, cx: &mut Context<Self>) {
+        if self.split_name != name {
+            self.split_name = name;
+            cx.notify();
+        }
     }
 
     pub fn set_saved(&mut self, saved: bool, cx: &mut Context<Self>) {
@@ -6631,6 +6643,23 @@ impl TerminalView {
                     .when(fit.text.via() && !via_text.is_empty(), |d| {
                         d.child(strip_text("strip-via", via_text.clone(), None, focused).ml(px(-8.0)))
                     })
+                    // Issue #342: whose pane this is, beside where it really goes. Only in room that nothing else
+                    // needs: who and where are whole, and this is cut before a note's text.
+                    .when_some(
+                        (self.split_name.as_ref()).filter(|_| fit.text == crate::strip_fit::TextForm::Whole),
+                        |d, name| {
+                            d.child(
+                                strip_text(
+                                    "strip-name",
+                                    format!("  \u{b7}  {name}"),
+                                    Some(STRIP_NAME_SHRINK),
+                                    focused,
+                                )
+                                .ml(px(-8.0))
+                                .tooltip(crate::files_panel::tip(name.clone(), &[])),
+                            )
+                        },
+                    )
                     // TAB_LOOK_R1 M1: the confidence word is a part of its own that never gives way.
                     .when(!trust_text.is_empty() && fit.trust, |d| {
                         d.child(strip_text("strip-trust", trust_text.clone(), None, focused).ml(px(-8.0)))
@@ -8726,10 +8755,15 @@ impl TerminalView {
     }
 }
 
-/// The built-in rules: network devices, which include the generic words and addresses, plus syslog.
-pub(crate) fn built_in_sets() -> [myxterm_highlight::RuleSet; 2] {
+/// The built-in rules: network devices, which include the generic words and addresses, plus their configurations and
+/// syslog.
+pub(crate) fn built_in_sets() -> [myxterm_highlight::RuleSet; 3] {
     use myxterm_highlight::RuleSet;
-    [RuleSet::network(), RuleSet::syslog()]
+    [
+        RuleSet::network(),
+        RuleSet::configuration(),
+        RuleSet::syslog(),
+    ]
 }
 
 /// The user's own rules, and the highlighters made with them (Standard, Rich), each when it is first drawn.
@@ -9269,6 +9303,8 @@ const NOTE_LINE: f32 = size::IDENTITY_STRIP / NOTE_LINES as f32;
 /// How much faster than a note's text the strip's engine detail shrinks (flex-shrink weight): it is gone before the
 /// note loses a character (BUG-084).
 const STRIP_DETAIL_SHRINK: f32 = 1000.0;
+/// The session's name in a split: after the engine detail, long before a note.
+const STRIP_NAME_SHRINK: f32 = 100.0;
 /// Once the host text is cut (B45): the shell or host shrinks well before an ADMIN shell's account (weight 1) and
 /// after the engine detail.
 const STRIP_HOST_SHRINK: f32 = 30.0;
@@ -11495,6 +11531,45 @@ mod type_ahead_tests {
                 t.typed(b"\r".to_vec(), cx);
             }
         });
+    }
+
+    /// Issue #342: the name stands beside who and where, never instead of it, and gives way first.
+    #[gpui::test]
+    fn a_split_panes_strip_names_its_session(cx: &mut TestAppContext) {
+        let (term, _wire, _tx, cx) = pane(cx);
+        let at = |what: &'static str, cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            cx.debug_bounds(what)
+        };
+        cx.simulate_resize(gpui::size(px(900.0), px(400.0)));
+        let host = at("strip-text", cx).expect("the host");
+        assert!(at("strip-name", cx).is_none());
+        term.update(cx, |t, cx| {
+            t.set_split_name(Some("core-switch-7".into()), cx)
+        });
+        let name = at("strip-name", cx).expect("the name");
+        assert_eq!(
+            at("strip-text", cx),
+            Some(host),
+            "the host stays where it was"
+        );
+        assert!(
+            name.left() >= host.right() - px(8.0),
+            "{name:?} after {host:?}"
+        );
+        // A long name is cut inside the strip and moves nothing.
+        term.update(cx, |t, cx| t.set_split_name(Some("x".repeat(300)), cx));
+        let long = at("strip-name", cx).expect("the name");
+        assert!(long.right() <= px(900.0), "{long:?}");
+        assert_eq!(at("strip-text", cx), Some(host));
+        // In no width does the name cost the host anything.
+        for w in [400.0, 240.0, 160.0, 120.0, 90.0] {
+            cx.simulate_resize(gpui::size(px(w), px(400.0)));
+            term.update(cx, |t, cx| t.set_split_name(None, cx));
+            let alone = at("strip-text", cx);
+            term.update(cx, |t, cx| t.set_split_name(Some("x".repeat(300)), cx));
+            assert_eq!(at("strip-text", cx), alone, "{w}");
+        }
     }
 
     /// TAB_LOOK_R1 M1: "connecting", then nothing for a host whose key was known, "new host key" for one accepted at

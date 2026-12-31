@@ -1632,7 +1632,22 @@ impl SshTarget {
         self.options.engine() == myxterm_sessions::Engine::Builtin
     }
 
-    /// The built-in engine's view of this target: explicit hops, keys and known_hosts; no `~/.ssh/config`.
+    /// The agent for this target, whose name in `~/.ssh/config` is `alias`. The jump hosts are asked with it too.
+    pub(crate) fn agent_for(
+        &self,
+        hop: &myxterm_sshterm::Hop,
+        alias: &str,
+    ) -> myxterm_ssh::AgentSource {
+        crate::which_agent::of(&myxterm_sessions::ssh_config::Who {
+            alias,
+            port: hop.port,
+            user: &hop.user,
+            local_user: local_user().as_deref().unwrap_or_default(),
+        })
+    }
+
+    /// The built-in engine's view of this target: explicit hops, keys and known_hosts. Of `~/.ssh/config` only
+    /// `IdentityAgent` is used (issue #521).
     /// `default_user` stands in for a missing user name (the local login name, like OpenSSH).
     pub fn builtin(&self, default_user: Option<&str>) -> Result<myxterm_sshterm::Target, String> {
         if let Some(m) = builtin_unsupported(&self.options) {
@@ -1687,6 +1702,7 @@ impl SshTarget {
                 t.jumps.push(jh);
             }
         }
+        t.agent = self.agent_for(&t.hop, &self.host);
         t.proxy = self.builtin_proxy()?;
         let secs = |v: Option<u32>| v.map(|s| std::time::Duration::from_secs(u64::from(s)));
         t.x11 = match self.options.x11_mode() {
@@ -1818,7 +1834,7 @@ mod tests {
         assert!(
             !args
                 .iter()
-                .any(|a| a.contains("reboot") || a.contains("8080"))
+                .any(|a| a.contains("reboot") || a.contains("localhost:80"))
         );
         assert_ne!(f.control_key(), t.control_key());
         let path = |t: &SshTarget| {

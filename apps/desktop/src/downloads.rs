@@ -13,6 +13,9 @@ static ASK: AtomicBool = AtomicBool::new(false);
 /// Downloaded files keep the server's modification time (issue #434).
 static KEEP_DATES: AtomicBool = AtomicBool::new(true);
 
+/// A double-click on a file in the Files panel shows it instead of downloading it (issue #517).
+static CLICK_SHOWS: AtomicBool = AtomicBool::new(false);
+
 /// Many small files of a folder may go as one stream over SSH (XFER-106); uploads too.
 static ONE_STREAM: AtomicBool = AtomicBool::new(true);
 
@@ -32,6 +35,14 @@ pub(crate) fn set_ask(on: bool) {
 
 pub(crate) fn ask() -> bool {
     ASK.load(Ordering::Relaxed)
+}
+
+pub(crate) fn set_click_shows(on: bool) {
+    CLICK_SHOWS.store(on, Ordering::Relaxed);
+}
+
+pub(crate) fn click_shows() -> bool {
+    CLICK_SHOWS.load(Ordering::Relaxed)
 }
 
 pub(crate) fn set_keep_dates(on: bool) {

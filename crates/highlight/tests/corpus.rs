@@ -28,7 +28,12 @@ fn per_100_lines(h: &Highlighter) -> (f64, Vec<(Role, usize)>) {
 }
 
 fn app(profile: Profile) -> Highlighter {
-    Highlighter::with_profile([RuleSet::network(), RuleSet::syslog()], profile)
+    let sets = [
+        RuleSet::network(),
+        RuleSet::configuration(),
+        RuleSet::syslog(),
+    ];
+    Highlighter::with_profile(sets, profile)
 }
 
 /// Before ENV_COLOUR_R1 (all rules, old word lists) this corpus had 160 spans / 100 lines: Error 29, Warning 7,
@@ -98,5 +103,180 @@ fn problem_lines_stand_out_in_standard() {
             .filter(|r| *r != Role::Muted)
             .min(); // Error < Warning < Success in declaration order
         assert_eq!(alarm, loudest, "{line}");
+    }
+}
+
+/// What the app draws of `line` in Rich, as text and role.
+fn rich(line: &str) -> Vec<(&str, Role)> {
+    let mut out = Vec::new();
+    app(Profile::Rich).spans(line, &mut out);
+    (out.iter())
+        .map(|s| (&line[s.start..s.end], s.role))
+        .collect()
+}
+
+/// Lines of configurations of the three vendors, plain and behind a prompt: the keyword, and the values after it.
+#[test]
+fn configurations_of_cisco_juniper_and_huawei_have_coloured_keywords() {
+    use Role::{Address, Error, Interface, Muted, Success, Url, Warning};
+    let cases: &[(&str, &[(&str, Role)])] = &[
+        // Cisco IOS.
+        (
+            "interface GigabitEthernet0/1",
+            &[("interface", Url), ("GigabitEthernet0/1", Interface)],
+        ),
+        (
+            " ip address 192.0.2.1 255.255.255.0",
+            &[
+                ("ip address", Url),
+                ("192.0.2.1", Address),
+                ("255.255.255.0", Address),
+            ],
+        ),
+        ("router ospf 1", &[("router ospf", Url)]),
+        (
+            " network 192.0.2.0 0.0.0.255 area 0",
+            &[
+                ("network", Url),
+                ("192.0.2.0", Address),
+                ("0.0.0.255", Address),
+            ],
+        ),
+        (
+            " switchport trunk allowed vlan 10,20",
+            &[("switchport trunk allowed vlan", Url)],
+        ),
+        (" no ip address", &[("no ip address", Warning)]),
+        (" no shutdown", &[("no shutdown", Success)]),
+        (" shutdown", &[("shutdown", Error)]),
+        ("!", &[("!", Muted)]),
+        (
+            "access-list 10 permit 192.0.2.0 0.0.0.255",
+            &[
+                ("access-list", Url),
+                ("permit", Success),
+                ("192.0.2.0", Address),
+                ("0.0.0.255", Address),
+            ],
+        ),
+        ("R1(config-if)#ip ospf cost 10", &[("ip ospf", Url)]),
+        ("R1(config)# router bgp 65001", &[("router bgp", Url)]),
+        // Huawei VRP.
+        ("sysname HW-CORE-1", &[("sysname", Url)]),
+        (
+            "[~HUAWEI-GigabitEthernet0/0/1]undo shutdown",
+            &[
+                ("GigabitEthernet0/0/1", Interface),
+                ("undo shutdown", Success),
+            ],
+        ),
+        (
+            "[HUAWEI-ospf-1-area-0.0.0.0] network 192.0.2.0 0.0.0.255",
+            &[
+                ("0.0.0.0", Address),
+                ("network", Url),
+                ("192.0.2.0", Address),
+                ("0.0.0.255", Address),
+            ],
+        ),
+        (
+            "interface Vlanif10",
+            &[("interface", Url), ("Vlanif10", Interface)],
+        ),
+        (
+            " port trunk allow-pass vlan 10 20",
+            &[("port trunk allow-pass vlan", Url)],
+        ),
+        (
+            "ip route-static 0.0.0.0 0.0.0.0 192.0.2.254",
+            &[
+                ("ip route-static", Url),
+                ("0.0.0.0", Address),
+                ("0.0.0.0", Address),
+                ("192.0.2.254", Address),
+            ],
+        ),
+        (
+            " rule 5 deny source 198.51.100.0 0.0.0.255",
+            &[
+                ("rule", Url),
+                ("deny", Error),
+                ("198.51.100.0", Address),
+                ("0.0.0.255", Address),
+            ],
+        ),
+        (
+            "undo ip route-static 0.0.0.0 0",
+            &[("undo ip route-static", Warning), ("0.0.0.0", Address)],
+        ),
+        // Juniper Junos.
+        (
+            "set interfaces ge-0/0/1 unit 0 family inet address 192.0.2.1/24",
+            &[
+                ("set interfaces", Url),
+                ("ge-0/0/1", Interface),
+                ("family inet", Url),
+                ("192.0.2.1/24", Address),
+            ],
+        ),
+        (
+            "ops@mx1# set protocols ospf area 0.0.0.0 interface ge-0/0/1.0",
+            &[
+                ("set protocols", Url),
+                ("0.0.0.0", Address),
+                ("ge-0/0/1.0", Interface),
+            ],
+        ),
+        ("    unit 0 {", &[("unit 0 {", Url)]),
+        ("            then accept;", &[("then accept", Url)]),
+        (
+            "delete protocols bgp group ext",
+            &[("delete protocols", Warning)],
+        ),
+    ];
+    for (line, want) in cases {
+        assert_eq!(rich(line), *want, "{line}");
+    }
+    // The quiet profile has none of it.
+    let mut out = Vec::new();
+    for (line, _) in cases {
+        app(Profile::Standard).spans(line, &mut out);
+        assert!(out.is_empty(), "{line}: {out:?}");
+    }
+}
+
+/// The words are ordinary ones: in what Linux prints, and in what devices show, the new set adds next to nothing.
+#[test]
+fn configuration_words_stay_plain_elsewhere() {
+    for line in [
+        "the network is down for maintenance",
+        "see the interface description below",
+        "# network settings",
+        "error in rule 5 of the list",
+        "service: a line that begins like prose, area by area",
+        "https://example.com/#interface",
+        "x=#vlan",
+    ] {
+        let drawn = rich(line);
+        let new = drawn.iter().filter(|(t, role)| {
+            *role == Role::Url && !t.starts_with("http") || *role == Role::Interface
+        });
+        assert_eq!(
+            new.count(),
+            usize::from(line.starts_with("service")),
+            "{line}: {drawn:?}"
+        );
+    }
+    let only = Highlighter::with_profile([RuleSet::configuration()], Profile::Rich);
+    let mut out = Vec::new();
+    for (name, text) in CORPUS.iter().filter(|(n, _)| *n != "cisco_show") {
+        let n: usize = text
+            .lines()
+            .map(|l| {
+                only.spans(l, &mut out);
+                out.len()
+            })
+            .sum();
+        assert_eq!(n, 0, "{name}");
     }
 }

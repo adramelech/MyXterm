@@ -147,6 +147,7 @@ mod vnc_console;
 mod vnc_view;
 mod web_session;
 mod web_tab;
+mod which_agent;
 mod who;
 mod window_geometry;
 mod workspace;
@@ -813,8 +814,8 @@ fn main() {
                     ),
                     // macOS: content under a transparent title bar, traffic lights in the command bar row. Windows
                     // and Linux keep the OS title bar (DES-006 B1: a hidden one has no caption buttons and no
-                    // drag region unless the app draws them).
-                    appears_transparent: platform::IS_MAC,
+                    // drag region unless the app draws them), Windows unless "Slim title bar" is on.
+                    appears_transparent: platform::IS_MAC || platform::own_title_bar(),
                     traffic_light_position: Some(interface_size::traffic_lights(
                         myxterm_ui_scale::current(cx),
                     )),

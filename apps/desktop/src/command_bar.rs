@@ -113,6 +113,7 @@ const SEP: f32 = 17.0; // group separator: 1 px line, 8 px margin each side (R3 
 const ROW_GAP: f32 = 2.0; // flex gap between the bar's items
 const MENU_PAD: f32 = 16.0; // horizontal padding of a menu title
 const CAPTION_BTN: f32 = 40.0; // a drawn window control
+const CAPTION_H: f32 = 35.0; // the same with "Slim title bar": the whole row above its line
 const MIN_DRAG: f32 = 48.0; // empty space always left for dragging the window
 const SEARCH_W: f32 = 220.0; // the search field's minimum width with its text (DES-007 R2 #11)
 const SEARCH_PAD: f32 = 7.0; // the field's horizontal padding
@@ -357,8 +358,11 @@ impl Workspace {
         })
     }
 
+    /// Whether this window's own top row draws the window controls: client-side decorations (Linux), or "Slim title bar"
+    /// on Windows, whose full screen has none.
     fn csd(window: &Window) -> bool {
         matches!(window.window_decorations(), Decorations::Client { .. })
+            || (crate::platform::own_title_bar() && !window.is_fullscreen())
     }
 
     /// The command bar row. `overlay`: drawn over the window top while unpinned (peek).
@@ -859,38 +863,68 @@ impl Workspace {
         1 + usize::from(wc.minimize) + usize::from(wc.maximize)
     }
 
-    /// Minimize / maximize / close, drawn only when the compositor asked for client-side decorations.
+    /// Minimize / maximize / close, drawn only when [`Self::csd`].
+    ///
+    /// Windows ("Slim title bar"): the buttons are marked as the system's own (`WindowControlArea`), so Windows runs them,
+    /// shows its snap layouts on the maximize button and closes through `WM_CLOSE` and the same guard as ever. A mouse
+    /// click must do nothing here then, or it would count twice; the keyboard still presses them.
     fn caption_controls(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let native = crate::platform::own_title_bar();
         let wc = window.window_controls();
         let maximized = window.is_maximized();
-        let btn = |id: &'static str, icon_name: &'static str, tip: &'static str, danger: bool| {
+        let ink = if native && !window.is_window_active() {
+            color::TEXT_TERTIARY
+        } else {
+            color::TEXT_SECONDARY
+        };
+        let btn = |id: &'static str,
+                   icon_name: &'static str,
+                   tip: &'static str,
+                   area: gpui::WindowControlArea| {
+            let danger = area == gpui::WindowControlArea::Close;
             focusable_flat(div().id(id))
+                .debug_selector(move || id.into())
                 .w(px(CAPTION_BTN))
-                .h(px(26.0))
+                .h(px(if native { CAPTION_H } else { 26.0 }))
                 .flex()
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .rounded(px(size::R_MD))
-                .cursor_pointer()
+                .when(!native, |d| d.rounded(px(size::R_MD)).cursor_pointer())
+                .when(native, |d| d.occlude().window_control_area(area))
                 .hover(move |s| s.bg(c(if danger { color::PROD } else { color::HOVER })))
-                .tooltip(crate::files_panel::tip(tip, &[]))
-                .child(icon(icon_name, 14.0, color::TEXT_SECONDARY))
+                // Windows 11 opens its snap layouts there.
+                .when(!native || area != gpui::WindowControlArea::Max, |d| {
+                    d.tooltip(crate::files_panel::tip(tip, &[]))
+                })
+                .child(icon(icon_name, 14.0, ink))
+        };
+        // The close button reaches the window's corner: what holds the controls has this much room after them.
+        let edge = if self.strip_in(window) == MAIN_STRIP && (self.bar_pinned || self.bar_peek) {
+            PAD
+        } else {
+            // The tab bar's own 4 px and its end's.
+            8.0
         };
         div()
             .flex()
             .flex_none()
             .items_center()
             .ml_1()
+            .when(native, |d| d.mr(px(-edge)))
             .when(wc.minimize, |d| {
                 d.child(
                     btn(
                         "wc-min",
                         "minus",
                         tr!(ctx = "window control", "Minimize"),
-                        false,
+                        gpui::WindowControlArea::Min,
                     )
-                    .on_click(|_, window, _| window.minimize_window()),
+                    .on_click(move |ev, window, _| {
+                        if !native || ev.is_keyboard() {
+                            window.minimize_window();
+                        }
+                    }),
                 )
             })
             .when(wc.maximize, |d| {
@@ -903,9 +937,13 @@ impl Workspace {
                         } else {
                             tr!(ctx = "window control", "Maximize")
                         },
-                        false,
+                        gpui::WindowControlArea::Max,
                     )
-                    .on_click(|_, window, _| window.zoom_window()),
+                    .on_click(move |ev, window, _| {
+                        if !native || ev.is_keyboard() {
+                            window.zoom_window();
+                        }
+                    }),
                 )
             })
             .child(
@@ -914,21 +952,25 @@ impl Workspace {
                     "wc-close",
                     "close",
                     tr!(ctx = "window control", "Close"),
-                    true,
+                    gpui::WindowControlArea::Close,
                 )
-                .debug_selector(|| "wc-close".into())
-                .on_click(cx.listener(|ws, _, window, cx| {
-                    // A detached window's drawn close button is its close button (issue #342, Fable M-6).
-                    let s = ws.strip_in(window);
-                    if s != MAIN_STRIP {
-                        let win = ws.strips[s].win;
-                        if ws.detached_should_close(win, window, cx) {
-                            window.remove_window();
+                .on_click(cx.listener(
+                    move |ws, ev: &gpui::ClickEvent, window, cx| {
+                        if native && !ev.is_keyboard() {
+                            return;
                         }
-                    } else if ws.request_quit(window, cx) {
-                        quit_app(cx);
-                    }
-                })),
+                        // A detached window's drawn close button is its close button (issue #342, Fable M-6).
+                        let s = ws.strip_in(window);
+                        if s != MAIN_STRIP {
+                            let win = ws.strips[s].win;
+                            if ws.detached_should_close(win, window, cx) {
+                                window.remove_window();
+                            }
+                        } else if ws.request_quit(window, cx) {
+                            quit_app(cx);
+                        }
+                    },
+                )),
             )
     }
 
@@ -938,7 +980,10 @@ impl Workspace {
         win: strips::WinId,
         window: &Window,
     ) -> Option<impl IntoElement + use<>> {
-        if !Self::csd(window) || window.is_maximized() {
+        // Windows resizes a window without its title bar by itself.
+        if !matches!(window.window_decorations(), Decorations::Client { .. })
+            || window.is_maximized()
+        {
             return None;
         }
         const E: f32 = 5.0;

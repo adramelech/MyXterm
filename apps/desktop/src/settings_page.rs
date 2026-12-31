@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 87] = [
+pub(crate) const SETTINGS: [SettingDef; 90] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -282,6 +282,22 @@ pub(crate) const SETTINGS: [SettingDef; 87] = [
             )
         }),
         needs: Needs::Now,
+    },
+    // Windows only (`shown_in`).
+    SettingDef {
+        id: "own_title_bar",
+        section: "Appearance", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Slim title bar").into()),
+        help: Msg(|| {
+            tr!("Menus, buttons and the window's own buttons share one row, and the system's title bar goes. While MyXterm runs as administrator the system's title bar stays, because it says so.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "title bar, caption, window buttons, minimize, maximize, close, menu, one row, compact, height"
+            )
+        }),
+        needs: Needs::Restart,
     },
     SettingDef {
         id: "command_bar_labels",
@@ -604,12 +620,12 @@ pub(crate) const SETTINGS: [SettingDef; 87] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Rich colouring").into()),
         help: Msg(|| {
-            tr!("Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours.").into()
+            tr!("Also colours IP and MAC addresses, interface names, URLs, words like ok or running, and the keywords in configurations of Cisco, Juniper and Huawei devices, as MobaXterm does. Busier: every line of network output gets several colours.").into()
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "rich, mobaxterm, addresses, interfaces, urls, colour, color"
+                "rich, mobaxterm, addresses, interfaces, urls, colour, color, cisco, juniper, huawei, configuration, keywords"
             )
         }),
         needs: Needs::Now,
@@ -951,6 +967,22 @@ pub(crate) const SETTINGS: [SettingDef; 87] = [
         }),
         needs: Needs::Reconnect,
     },
+    // Issue #448.
+    SettingDef {
+        id: "files_left",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Files panel position").into()),
+        help: Msg(|| {
+            tr!("Which side of the tab the Files panel is on. The Sessions sidebar has a setting of its own under Hosts.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "files, sftp, side, left, right, panel, dock, swap"
+            )
+        }),
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "files_edit_with",
         section: "Files", // l10n: not-ui section key; shown through section_title()
@@ -993,6 +1025,22 @@ pub(crate) const SETTINGS: [SettingDef; 87] = [
             tr!(
                 ctx = "setting search words",
                 "download, ask, folder, save as, picker, prompt, every time"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // Issue #517.
+    SettingDef {
+        id: "files_click_shows",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Double-click on a file").into()),
+        help: Msg(|| {
+            tr!("In the Files panel. Preview shows the file in a tab, read into memory, as F3 does: nothing is saved on this computer. A file that can't be shown says so there. Enter downloads either way.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "double click, open, preview, view, download, picture, image, mouse"
             )
         }),
         needs: Needs::Now,
@@ -1049,7 +1097,7 @@ pub(crate) const SETTINGS: [SettingDef; 87] = [
         section: "Hosts", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Recent hosts").into()),
         help: Msg(|| {
-            tr!("The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer.").into()
+            tr!("The last sessions you opened, shown at the top of Hosts, and the Kubernetes clusters you used last. Only their ids and names, kept on this computer.").into()
         }),
         synonyms: Syns(|| tr!(ctx = "setting search words", "history, recent, last used")),
         needs: Needs::Now,
@@ -1812,6 +1860,7 @@ impl Workspace {
             }
             "download_folder" => crate::downloads::folder() != d.download_folder,
             "download_ask" => crate::downloads::ask() != d.download_ask,
+            "files_click_shows" => crate::downloads::click_shows() != d.files_click_shows,
             "download_dates" => crate::downloads::keep_dates() != d.download_keep_dates,
             "files_one_stream" => crate::downloads::one_stream() != d.files_one_stream,
             "highlight_output" => self.highlight != d.highlight_output,
@@ -1831,7 +1880,7 @@ impl Workspace {
             "click_goes_to_tab" => self.click_goes_to_tab != d.click_goes_to_tab,
             "ctrl_c_copies" => self.ctrl_c_copies != d.ctrl_c_copies,
             "ctrl_v_pastes" => self.ctrl_v_pastes != d.ctrl_v_pastes,
-            "recent" => !self.recent.is_empty(),
+            "recent" => !(self.recent.is_empty() && self.recent_clusters.is_empty()),
             "home_recent" => self.home_recent != d.home_recent,
             "log_sessions" => self.log_settings.enabled != d.logging.enabled,
             "log_folder" => self.log_settings.folder != d.logging.folder,
@@ -1845,6 +1894,8 @@ impl Workspace {
             "lock_arrangement" => self.tree.locked != d.lock_arrangement,
             "show_ssh_config" => self.tree.show_ssh_config != d.show_ssh_config,
             "sidebar_right" => self.sidebar_right != d.sidebar_right,
+            "files_left" => self.files_left != d.files_left,
+            "own_title_bar" => self.own_title_bar != d.own_title_bar,
             "prod_socks_proxy" => self.prod_socks_proxy != d.prod_socks_proxy,
             "rdp_client" => self.rdp_client != d.rdp_client,
             "vnc_client" => self.vnc_client != d.vnc_client,
@@ -1906,6 +1957,7 @@ impl Workspace {
             "files_edit_with" => self.reset_edit_with(&d.files_edit_with, cx),
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
+            "files_click_shows" => crate::downloads::set_click_shows(d.files_click_shows),
             "download_dates" => crate::downloads::set_keep_dates(d.download_keep_dates),
             "files_one_stream" => crate::downloads::set_one_stream(d.files_one_stream),
             "rdp_client" => self.rdp_client = d.rdp_client,
@@ -2032,7 +2084,10 @@ impl Workspace {
                 crate::terminal_view::set_highlight_rich(self.highlight_rich);
                 window.refresh();
             }
-            "recent" => self.recent.clear(),
+            "recent" => {
+                self.recent.clear();
+                self.recent_clusters.clear();
+            }
             "home_recent" => self.home_recent = d.home_recent,
             "plus_opens" => {
                 self.plus_opens = d.plus_opens;
@@ -2067,6 +2122,8 @@ impl Workspace {
             "log_lock_input" => self.log_settings.lock_input = d.logging.lock_input,
             "show_ssh_config" => self.tree.show_ssh_config = d.show_ssh_config,
             "sidebar_right" => self.sidebar_right = d.sidebar_right,
+            "files_left" => self.files_left = d.files_left,
+            "own_title_bar" => self.own_title_bar = d.own_title_bar,
             "prod_socks_proxy" => self.prod_socks_proxy = d.prod_socks_proxy,
             "lock_arrangement" => {
                 if self.tree.locked != d.lock_arrangement {
@@ -2364,6 +2421,19 @@ impl Workspace {
                     |ws, w, cx| {
                         w.dispatch_action(Box::new(ToggleCommandBar), cx);
                         let _ = ws;
+                    },
+                )
+                .into_any_element(),
+            "own_title_bar" => self
+                .switch(
+                    "set-own-title-bar",
+                    self.own_title_bar,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.own_title_bar = !ws.own_title_bar;
+                        ws.save_settings();
+                        cx.notify();
                     },
                 )
                 .into_any_element(),
@@ -3072,6 +3142,19 @@ impl Workspace {
                     |ws, i| ws.sidebar_right = i == 1,
                 )
                 .into_any_element(),
+            "files_left" => self
+                .segments(
+                    "set-files-side",
+                    &[
+                        tr!(ctx = "sidebar position", "Left"),
+                        tr!(ctx = "sidebar position", "Right"),
+                    ],
+                    usize::from(!self.files_left),
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.files_left = i == 0,
+                )
+                .into_any_element(),
             "prod_socks_proxy" => self
                 .segments(
                     "set-prod-socks",
@@ -3163,7 +3246,10 @@ impl Workspace {
             }
             "recent" => div()
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(setting_value(id, tr!("{n} saved", n = self.recent.len())))
+                .child(setting_value(id, tr!(
+                        "{n} saved",
+                        n = self.recent.len() + self.recent_clusters.len()
+                    )))
                 .into_any_element(),
             "log_sessions" => self
                 .switch(
@@ -3219,6 +3305,19 @@ impl Workspace {
                     },
                 )
                 .debug_selector(|| "set-one-stream".into())
+                .into_any_element(),
+            "files_click_shows" => self
+                .segments(
+                    "set-files-click",
+                    &[
+                        tr!(ctx = "double-click on a file", "Download"),
+                        tr!(ctx = "double-click on a file", "Preview"),
+                    ],
+                    usize::from(crate::downloads::click_shows()),
+                    locked.is_none(),
+                    cx,
+                    |_, i| crate::downloads::set_click_shows(i == 1),
+                )
                 .into_any_element(),
             "download_ask" => self
                 .switch(
@@ -4132,6 +4231,9 @@ pub(crate) fn shown_in(store: bool, d: &SettingDef) -> bool {
     if d.id == "agents_enabled" {
         return cfg!(feature = "agents");
     }
+    if d.id == "own_title_bar" {
+        return crate::platform::IS_WINDOWS;
+    }
     if d.id == "rdp_win_key" {
         return myxterm_win_key::SUPPORTED;
     }
@@ -4160,11 +4262,12 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 87] = [
+const SETTING_RESET_IDS: [&str; 90] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
     "reset-pin",
+    "reset-own-title-bar",
     "reset-labels",
     "reset-session-list",
     "reset-ui-font",
@@ -4207,9 +4310,11 @@ const SETTING_RESET_IDS: [&str; 87] = [
     "reset-alert-notify",
     "reset-drop-terminal",
     "reset-files",
+    "reset-files-side",
     "reset-edit-with",
     "reset-download-folder",
     "reset-download-ask",
+    "reset-files-click-shows",
     "reset-download-dates",
     "reset-files-one-stream",
     "reset-env-labels",
@@ -4517,7 +4622,7 @@ mod tests {
             .filter(|d| d.needs == Needs::Restart)
             .map(|d| d.id)
             .collect();
-        assert_eq!(restart, ["ui_language", "ui_font"]);
+        assert_eq!(restart, ["ui_language", "own_title_bar", "ui_font"]);
     }
 
     /// Issue #362 (Fable M10.1, M10.6): the VNC viewer program is one app-wide row that policy can lock, and it is set

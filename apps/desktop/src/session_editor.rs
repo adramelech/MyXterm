@@ -1162,6 +1162,23 @@ fn check_custom_env(name: &str) -> Result<(), String> {
     Ok(())
 }
 
+struct TypedAddress {
+    user: Option<String>,
+    host: String,
+    port: Option<u16>,
+}
+
+/// What a host field holds when it is more than a host: `user@host`, `host:port`, both, or an `ssh://` address.
+fn typed_address(text: &str) -> Option<TypedAddress> {
+    let text = text.trim();
+    let rest = text.strip_prefix("ssh://").unwrap_or(text);
+    let rest = rest.strip_suffix('/').unwrap_or(rest);
+    let (user, host, port) = connect::parse_destination(rest).ok()?;
+    // Two of them: a gateway's login, which only the user can take apart.
+    let clear = user.as_ref().is_none_or(|u| !u.contains('@')) && port != Some(0);
+    (clear && host != text).then_some(TypedAddress { user, host, port })
+}
+
 /// The fields only S3 sessions have (PROTO-007); the server is the host field, the access key ID the user field.
 struct S3Form {
     service: S3Service,
@@ -2069,6 +2086,12 @@ impl SessionEditor {
                 if this.env_custom {
                     this.env = custom_env(&input.read(cx).text());
                 }
+            }),
+        );
+        // `user@host:port` typed or pasted there goes into the fields it belongs to once the field is left.
+        subs.push(
+            cx.on_blur(&host.focus_handle(cx), window, |this: &mut Self, _, cx| {
+                this.split_host(cx);
             }),
         );
         let focus = cx.focus_handle();
@@ -3202,7 +3225,54 @@ impl SessionEditor {
         out
     }
 
+    /// `ops@web-1:2222` in the host field: the user name and the port move to their own fields. Not if one of these says
+    /// something else already: then Save says what is wrong with the host. Whether anything moved.
+    fn split_host(&mut self, cx: &mut Context<Self>) -> bool {
+        // In VNC the number behind the colon can be a display, not a port.
+        let (port, default) = match self.kind {
+            Kind::Ssh | Kind::Mosh => (&self.port, 22),
+            Kind::Telnet => (&self.telnet_port, myxterm_sessions::TELNET_PORT),
+            Kind::Rdp => (&self.rdp_port, myxterm_sessions::RDP_PORT),
+            Kind::Local | Kind::Serial | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
+                return false;
+            }
+        };
+        let Some(typed) = typed_address(&self.text(&self.host, cx)) else {
+            return false;
+        };
+        let (old_user, old_port) = (self.text(&self.user, cx), self.text(port, cx));
+        let user_fits = typed.user.as_ref().is_none_or(|u| {
+            self.kind != Kind::Telnet && (old_user.trim().is_empty() || old_user.trim() == u)
+        });
+        let port_fits = typed.port.is_none_or(|p| {
+            let old = old_port.trim();
+            old.is_empty() || old == p.to_string() || old == default.to_string()
+        });
+        if !user_fits || !port_fits {
+            return false;
+        }
+        let parts = [
+            (&self.host, Some(typed.host)),
+            (&self.user, typed.user),
+            (port, typed.port.map(|p| p.to_string())),
+        ];
+        for (field, text) in parts {
+            if let Some(text) = text {
+                field.update(cx, |f, cx| f.set_text(&text, cx));
+            }
+        }
+        true
+    }
+
     fn save(&mut self, connect: bool, cx: &mut Context<Self>) {
+        if self.split_host(cx) {
+            // Once the fields have told of their change: that takes away an error or a question that is shown.
+            let this = cx.entity().downgrade();
+            cx.defer(move |cx| {
+                this.update(cx, |this, cx| this.save(connect, cx)).ok();
+            });
+            return;
+        }
         match self.build(cx) {
             Ok(entry) => {
                 let risky = self.risky_changes(&entry);
@@ -9758,6 +9828,90 @@ mod shell_ui_tests {
             .expect("handle");
         cx.update(|window, cx| window.focus(&h, cx));
         cx.run_until_parked();
+    }
+
+    #[test]
+    fn an_address_in_the_host_field_is_taken_apart() {
+        let of = |t: &str| typed_address(t).map(|a| (a.user, a.host, a.port));
+        let some = |u: Option<&str>, h: &str, p| Some((u.map(str::to_owned), h.to_owned(), p));
+        assert_eq!(of("web-1.example"), None);
+        assert_eq!(of("2001:db8::1"), None);
+        assert_eq!(
+            of(" ops@web-1:2222 "),
+            some(Some("ops"), "web-1", Some(2222))
+        );
+        assert_eq!(of("web-1:22"), some(None, "web-1", Some(22)));
+        assert_eq!(of("ssh://ops@web-1/"), some(Some("ops"), "web-1", None));
+        assert_eq!(
+            of("ops@[2001:db8::1]:22"),
+            some(Some("ops"), "2001:db8::1", Some(22))
+        );
+        assert_eq!(of("[2001:db8::1]"), some(None, "2001:db8::1", None));
+        for t in [
+            "",
+            "@web-1",
+            "web-1:",
+            "web-1:0",
+            "web-1:70000",
+            "a@b@web-1",
+            "-x@web-1",
+            "ops@",
+            "web-1:22:33@",
+        ] {
+            assert_eq!(of(t), None, "{t}");
+        }
+    }
+
+    #[gpui::test]
+    fn a_pasted_address_fills_host_user_and_port(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, None, false);
+        // Leaving a field is only said in the active window.
+        cx.update(|window, _| window.activate_window());
+        ed.update(cx, |e, cx| e.set_kind(Kind::Ssh, cx));
+        cx.run_until_parked();
+        let fields = |cx: &mut VisualTestContext| {
+            ed.read_with(cx, |e, cx| {
+                [&e.host, &e.user, &e.port].map(|f| f.read(cx).text())
+            })
+        };
+        focus(&ed, Field::Host.into(), cx);
+        cx.simulate_input("ops@web-1.example:2222");
+        assert_eq!(
+            fields(cx)[0],
+            "ops@web-1.example:2222",
+            "not while it is typed"
+        );
+        focus(&ed, Field::Name.into(), cx);
+        assert_eq!(fields(cx), ["web-1.example", "ops", "2222"]);
+
+        // Another name or port that is there already is never replaced, and Save says that the host can't be used.
+        let host = ed.read_with(cx, |e, _| e.host.clone());
+        host.update(cx, |f, cx| f.set_text("root@web-1.example", cx));
+        focus(&ed, Field::Host.into(), cx);
+        focus(&ed, Field::Name.into(), cx);
+        assert_eq!(fields(cx), ["root@web-1.example", "ops", "2222"]);
+        ed.update(cx, |e, cx| e.save(false, cx));
+        cx.run_until_parked();
+        assert!(ed.read_with(cx, |e, _| e.error.is_some()));
+
+        // Enter in the host field: taken apart first, then saved.
+        host.update(cx, |f, cx| f.set_text("ops@db-1.example", cx));
+        cx.run_until_parked();
+        let saved = std::rc::Rc::new(std::cell::RefCell::new(None));
+        let seen = saved.clone();
+        let _sub = cx.update(|_, cx| {
+            cx.subscribe(&ed, move |_, ev: &EditorEvent, _| {
+                if let EditorEvent::Save { entry, .. } = ev {
+                    *seen.borrow_mut() = Some((entry.host.clone(), entry.user.clone(), entry.port));
+                }
+            })
+        });
+        ed.update(cx, |e, cx| e.save(false, cx));
+        cx.run_until_parked();
+        assert_eq!(
+            saved.borrow_mut().take(),
+            Some(("db-1.example".into(), Some("ops".into()), Some(2222)))
+        );
     }
 
     #[gpui::test]

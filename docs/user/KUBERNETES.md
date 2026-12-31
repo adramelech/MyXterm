@@ -23,7 +23,8 @@ list**: run any `kubectl` command for that cluster once in a terminal, sign in t
 ended after 20 seconds too when the host has the program `timeout` (nearly every Linux has it).
 
 First you choose a **cluster** (kubectl calls it a context). MyXterm never takes one by itself; the one kubectl would take is
-only marked. Then you see the pods, with one row for each container: namespace and pod, container, state, node, age. Type to
+only marked. The clusters you used last are at the top (**used recently**); **Settings > Hosts > Recent hosts > Clear** forgets
+them. Then you see the pods, with one row for each container: namespace and pod, container, state, node, age. Type to
 search. **Namespace…** shows one namespace only; type its name if your account may not list them.
 
 It asks when you open the list, when you press Refresh and after a change. It never asks by a timer.

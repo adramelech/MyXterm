@@ -390,6 +390,12 @@ pub struct Settings {
     /// The Sessions sidebar is on the right of the window (issue #448).
     #[serde(default)]
     pub sidebar_right: bool,
+    /// The Files panel is on the left of the tab instead of the right, in every window (issue #448).
+    #[serde(default)]
+    pub files_left: bool,
+    /// Windows: the command bar is the title bar too, from the next start.
+    #[serde(default)]
+    pub own_title_bar: bool,
     /// Keyword highlighting of terminal output (TERM-015): errors, warnings, state changes, quiet timestamps.
     #[serde(default = "yes")]
     pub highlight_output: bool,
@@ -415,6 +421,9 @@ pub struct Settings {
     /// The Kubernetes contexts marked as production (CONT-001); one whose name says so needs no mark.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prod_clusters: Vec<String>,
+    /// The Kubernetes contexts whose pods were shown last, newest first (at most [`RECENT_MAX`]); names only.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recent_clusters: Vec<String>,
     /// Groups of the Sessions tree whose rows are folded away ([`crate::session_tree::Group::fold_id`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub folded_groups: Vec<String>,
@@ -587,6 +596,9 @@ pub struct Settings {
     /// Settings → Files → Ask where to save each download (issue #337). Off by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub download_ask: bool,
+    /// Settings → Files → Double-click on a file (issue #517): show it in a tab instead of downloading it.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub files_click_shows: bool,
     /// Settings → Files → Keep the server's file date (issue #434). On by default.
     #[serde(default = "yes")]
     pub download_keep_dates: bool,
@@ -881,7 +893,7 @@ fn is_home_recent(n: &usize) -> bool {
     *n == home_recent()
 }
 
-/// `id` becomes the newest recent session (deduplicated, capped).
+/// `id` becomes the newest recent session or cluster (deduplicated, capped).
 pub fn push_recent(list: &mut Vec<String>, id: &str) {
     list.retain(|x| x != id);
     list.insert(0, id.to_string());
@@ -917,6 +929,8 @@ impl Default for Settings {
             monitor_prod: true,
             monitor_bar: true,
             sidebar_right: false,
+            files_left: false,
+            own_title_bar: false,
             highlight_output: true,
             highlight_rich: false,
             highlight_rules: Vec::new(),
@@ -927,6 +941,7 @@ impl Default for Settings {
             collapsed_folders: None,
             saved_searches: Vec::new(),
             prod_clusters: Vec::new(),
+            recent_clusters: Vec::new(),
             folded_groups: Vec::new(),
             lock_arrangement: false,
             show_ssh_config: true,
@@ -976,6 +991,7 @@ impl Default for Settings {
             files_edit_rules: Vec::new(),
             download_folder: String::new(),
             download_ask: false,
+            files_click_shows: false,
             download_keep_dates: true,
             files_one_stream: true,
             terminal_colors: Vec::new(),
@@ -1345,6 +1361,14 @@ pub fn saved_alert_notify() -> bool {
         .and_then(|p| std::fs::read_to_string(p).ok())
         .and_then(|t| t.parse::<toml::Table>().ok())
         .is_some_and(|t| lenient(&t).0.alert_notify)
+}
+
+/// "Slim title bar" as saved on disk: read before the first window. Off on any problem.
+pub fn saved_own_title_bar() -> bool {
+    path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|t| t.parse::<toml::Table>().ok())
+        .is_some_and(|t| lenient(&t).0.own_title_bar)
 }
 
 /// Writes `settings.toml` (see the module notes). A read-only portable folder saves nothing (the startup banner says so).

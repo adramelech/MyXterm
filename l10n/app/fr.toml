@@ -1917,6 +1917,11 @@ src = "This image is too large to show here. Download it to open it."
 tgt = "Cette image est trop grande pour être affichée ici. Téléchargez-la pour l'ouvrir."
 draft = "machine"
 
+[msg.0f187778513e6c9f]
+src = "This session uses system OpenSSH. The built-in engine takes only IdentityAgent from ~/.ssh/config: a host alias or ProxyJump set only there isn't used, and the host's key is checked against MyXterm's known hosts."
+tgt = "Cette session utilise OpenSSH du système. Le moteur intégré ne reprend de ~/.ssh/config qu'IdentityAgent : un alias d'hôte ou ProxyJump défini seulement là n'est pas utilisé, et la clé de l'hôte est vérifiée avec les hôtes connus de MyXterm."
+draft = "machine"
+
 [msg.0f19b59ce58c441b]
 src = "Allow unencrypted"
 tgt = "Autoriser sans chiffrement"
@@ -2044,6 +2049,12 @@ draft = "machine"
 [msg.104d2036d069f120]
 src = "Secret reference"
 tgt = "Référence du secret"
+draft = "machine"
+
+[msg.10622526a08e97b8]
+ctx = "setting search words"
+src = "double click, open, preview, view, download, picture, image, mouse"
+tgt = "double-clic, ouvrir, aperçu, voir, télécharger, image, souris"
 draft = "machine"
 
 [msg.10668b291035f9e5]
@@ -2737,6 +2748,11 @@ draft = "machine"
 ctx = "command bar button"
 src = "Connect"
 tgt = "Connecter"
+draft = "machine"
+
+[msg.15ad05a314f3ccc4]
+src = "Also colours IP and MAC addresses, interface names, URLs, words like ok or running, and the keywords in configurations of Cisco, Juniper and Huawei devices, as MobaXterm does. Busier: every line of network output gets several colours."
+tgt = "Colore aussi les adresses IP et MAC, les noms d'interface, les URL, des mots comme ok ou running et les mots-clés des configurations d'équipements Cisco, Juniper et Huawei, comme MobaXterm. Plus chargé : chaque ligne de sortie réseau reçoit plusieurs couleurs."
 draft = "machine"
 
 [msg.15c748d9c5adf680]
@@ -4906,6 +4922,12 @@ src = "Colour"
 tgt = "Couleur"
 draft = "machine"
 
+[msg.25cff0bb1222d04d]
+ctx = "a cluster"
+src = "used recently"
+tgt = "utilisé récemment"
+draft = "machine"
+
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "Pas de réponse de l'hôte. Nouvelle tentative…"
@@ -5088,6 +5110,12 @@ draft = "machine"
 [msg.278196bc38c37fa0]
 src = "A new folder that only this login can open. MyXterm doesn't delete it."
 tgt = "Un nouveau dossier que seul ce compte peut ouvrir. MyXterm ne le supprime pas."
+draft = "machine"
+
+[msg.2785f7b65e9bed9d]
+ctx = "setting search words"
+src = "title bar, caption, window buttons, minimize, maximize, close, menu, one row, compact, height"
+tgt = "barre de titre, titre, boutons de la fenêtre, réduire, agrandir, fermer, menu, une ligne, compact, hauteur"
 draft = "machine"
 
 [msg.279bdf901ce04542]
@@ -6681,6 +6709,11 @@ src = "Time limit per host (s)"
 tgt = "Limite de temps par hôte (s)"
 draft = "machine"
 
+[msg.33e55c7725f5b4bf]
+src = "No agent answers (neither IdentityAgent in ~/.ssh/config nor SSH_AUTH_SOCK leads to one)."
+tgt = "Aucun agent ne répond (ni IdentityAgent dans ~/.ssh/config ni SSH_AUTH_SOCK ne mènent à un agent)."
+draft = "machine"
+
 [msg.33ea844328f7a537]
 src = "There are lists of people in the folder that don't follow from each other: {files}. Nothing is taken from them; an owner deletes the wrong one."
 tgt = "Le dossier contient des listes de personnes qui ne se suivent pas : {files}. Rien n’en est repris ; un propriétaire supprime la mauvaise."
@@ -6768,6 +6801,11 @@ draft = "machine"
 [msg.34dc3fe62215a1df]
 src = "Through a Remote Desktop Gateway"
 tgt = "Par une passerelle Bureau à distance"
+draft = "machine"
+
+[msg.34debc7781ac6e74]
+src = "Menus, buttons and the window's own buttons share one row, and the system's title bar goes. While MyXterm runs as administrator the system's title bar stays, because it says so."
+tgt = "Les menus, les boutons et les boutons de la fenêtre partagent une seule ligne, et la barre de titre du système disparaît. Quand MyXterm s’exécute en tant qu’administrateur, la barre de titre du système reste, car elle l’indique."
 draft = "machine"
 
 [msg.34e3a10ca3a5917e]
@@ -10483,6 +10521,12 @@ src = "Replace key…"
 tgt = "Remplacer la clé…"
 draft = "machine"
 
+[msg.50dc5afda08c8d79]
+ctx = "double-click on a file"
+src = "Download"
+tgt = "Télécharger"
+draft = "machine"
+
 [msg.50dc6279a7e8d81e]
 src = "AI agents could not start: Settings › AI agents says why. Nothing was changed."
 tgt = "Les agents IA n’ont pas pu démarrer : Réglages › Agents IA indique pourquoi. Rien n’a été modifié."
@@ -12277,6 +12321,11 @@ src = "Approve this command, and the same command again without a card for:"
 tgt = "Approuver cette commande, et la même commande à nouveau sans carte pendant :"
 draft = "machine"
 
+[msg.5eec57081721b0bd]
+src = "Files panel position"
+tgt = "Position du panneau Fichiers"
+draft = "machine"
+
 [msg.5efe5942921c9f5e]
 src = "Save tabs as template"
 tgt = "Enregistrer les onglets comme modèle"
@@ -13026,6 +13075,11 @@ draft = "machine"
 [msg.648be0bb35d9a138]
 src = "Convert PuTTY codes"
 tgt = "Convertir les codes PuTTY"
+draft = "machine"
+
+[msg.648ddd99534a96fc]
+src = "Which side of the tab the Files panel is on. The Sessions sidebar has a setting of its own under Hosts."
+tgt = "De quel côté de l'onglet se trouve le panneau Fichiers. La barre latérale « Sessions » a son propre réglage sous Hôtes."
 draft = "machine"
 
 [msg.649038013df6ff9c]
@@ -14220,6 +14274,11 @@ draft = "machine"
 [msg.6e85ceb69365af19]
 src = "When an SSH session's server offers SFTP, the Files panel connects and opens by itself. A session can turn it off or on for itself in Edit session > Advanced SSH."
 tgt = "Quand le serveur d’une session SSH propose SFTP, le panneau Fichiers se connecte et s’ouvre de lui-même. Une session peut le désactiver ou l’activer pour elle-même dans Modifier la session > SSH avancé."
+draft = "machine"
+
+[msg.6e86809413de3ad7]
+src = "Slim title bar"
+tgt = "Barre de titre fine"
 draft = "machine"
 
 [msg.6e91c75c171d23eb]
@@ -21284,6 +21343,11 @@ tgt_many = "{n} éléments"
 tgt_other = "{n} éléments"
 draft = "machine"
 
+[msg.a5ccf3cb847df785]
+src = "Double-click on a file"
+tgt = "Double-clic sur un fichier"
+draft = "machine"
+
 [msg.a5e92f97ade34059]
 src = "connection refused"
 tgt = "connexion refusée"
@@ -21522,6 +21586,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
 tgt = "ssh config, openssh, hôtes importés, masquer le groupe, barre latérale"
+draft = "machine"
+
+[msg.a747a60fe89ac0d7]
+ctx = "double-click on a file"
+src = "Preview"
+tgt = "Aperçu"
 draft = "machine"
 
 [msg.a74a75dfe31d5d0c]
@@ -28216,6 +28286,11 @@ src = "Vendor values follow each vendor's console documentation."
 tgt = "Les valeurs par fabricant suivent la documentation console de chaque fabricant."
 draft = "machine"
 
+[msg.d8ddd5030789d1ef]
+src = "The last sessions you opened, shown at the top of Hosts, and the Kubernetes clusters you used last. Only their ids and names, kept on this computer."
+tgt = "Les dernières sessions ouvertes, affichées en haut de Hôtes, et les derniers clusters Kubernetes utilisés. Seulement leurs identifiants et leurs noms, conservés sur cet ordinateur."
+draft = "machine"
+
 [msg.d8dde8e3dc807510]
 src = "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
 tgt = "Rien n'a été remplacé : un autre certificat est maintenant enregistré pour cet hôte. Revenez en arrière et reconnectez-vous pour le vérifier."
@@ -28413,6 +28488,14 @@ draft = "machine"
 [msg.da3b535e36df5888]
 src = "Confirm save"
 tgt = "Confirmer l’enregistrement"
+draft = "machine"
+
+[msg.da446d3c35387751]
+src_one = "{n} left out: {list}."
+src_other = "{n} left out: {list}."
+tgt_one = "{n} laissée de côté : {list}."
+tgt_many = "{n} laissées de côté : {list}."
+tgt_other = "{n} laissées de côté : {list}."
 draft = "machine"
 
 [msg.da487c931c7c6a6f]
@@ -30304,6 +30387,11 @@ src = "unexpected answer ({step})"
 tgt = "réponse inattendue ({step})"
 draft = "machine"
 
+[msg.e83ddf398011863f]
+src = "In the Files panel. Preview shows the file in a tab, read into memory, as F3 does: nothing is saved on this computer. A file that can't be shown says so there. Enter downloads either way."
+tgt = "Dans le panneau Fichiers. Aperçu affiche le fichier dans un onglet, lu en mémoire, comme F3 : rien n'est enregistré sur cet ordinateur. Si un fichier ne peut pas être affiché, c'est indiqué là. Entrée télécharge dans les deux cas."
+draft = "machine"
+
 [msg.e8405bad8d8287e9]
 src = "This host's key was replaced just now. Files as root works from the next connection on: reconnect the terminal first."
 tgt = "La clé de cet hôte vient d’être remplacée. « Fichiers en root » fonctionne à partir de la prochaine connexion : reconnectez d’abord le terminal."
@@ -30552,6 +30640,11 @@ src = "Remember this key in the {store} (after a successful sign-in)"
 tgt = "Mémoriser cette clé dans {store} (après une connexion réussie)"
 draft = "machine"
 
+[msg.e9952b343ef1545c]
+src = "Keys held by your SSH agent (IdentityAgent in ~/.ssh/config, else SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window."
+tgt = "Clés détenues par votre agent SSH (IdentityAgent dans ~/.ssh/config, sinon SSH_AUTH_SOCK ; sous Windows, l'agent OpenSSH ou Pageant). Interrogé uniquement lorsque vous cliquez : certains agents affichent une fenêtre de déverrouillage."
+draft = "machine"
+
 [msg.e9a7b1d959ed464d]
 src = "The password was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
 tgt = "Le mot de passe a été enregistré dans Identifiants sous « {label} », mais pas affecté : la session a été modifiée ou la connexion abandonnée."
@@ -30560,6 +30653,12 @@ draft = "machine"
 [msg.e9aba359663a8236]
 src = "The clipboard has no text."
 tgt = "Le presse-papiers ne contient pas de texte."
+draft = "machine"
+
+[msg.e9b5c5824e22a601]
+ctx = "setting search words"
+src = "rich, mobaxterm, addresses, interfaces, urls, colour, color, cisco, juniper, huawei, configuration, keywords"
+tgt = "enrichie, mobaxterm, adresses, interfaces, urls, couleur, cisco, juniper, huawei, configuration, mots-clés"
 draft = "machine"
 
 [msg.e9c5950b3d198e50]
@@ -32466,6 +32565,12 @@ draft = "machine"
 [msg.f7c06363d341ae09]
 src = "Open all ({n})"
 tgt = "Tout ouvrir ({n})"
+draft = "machine"
+
+[msg.f7cd67007df392d8]
+ctx = "setting search words"
+src = "files, sftp, side, left, right, panel, dock, swap"
+tgt = "fichiers, sftp, côté, gauche, droite, panneau, échanger"
 draft = "machine"
 
 [msg.f7d05a2656723ab0]

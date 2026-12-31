@@ -521,6 +521,7 @@ impl Workspace {
 
     /// The name and PROD mark for the panel's head, and what is under it.
     pub(super) fn monitor_body(&self, cx: &mut Context<Self>) -> (String, bool, gpui::AnyElement) {
+        TEXTS.set(0);
         let host = match &self.monitor.front {
             Some(Front::Host(h)) => h.clone(),
             Some(Front::None(label, prod, why)) => {
@@ -777,10 +778,21 @@ fn why_stopped(s: &Stopped) -> String {
     }
 }
 
+thread_local! {
+    /// How many texts of the panel this draw has made.
+    static TEXTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// The next text of the panel, to select and copy (APP-130). They are made in the order in which they stand.
+fn panel_text(text: impl Into<gpui::SharedString>) -> crate::select_text::SelectText {
+    let at = TEXTS.replace(TEXTS.get() + 1);
+    crate::select_text::select_text("side-monitor", at, text) // l10n: not-ui id
+}
+
 fn say(text: impl Into<gpui::SharedString>) -> gpui::AnyElement {
     div()
         .text_color(c(color::TEXT_TERTIARY))
-        .child(text.into())
+        .child(panel_text(text))
         .into_any_element()
 }
 
@@ -812,7 +824,7 @@ fn line(what: impl Into<gpui::SharedString>, value: String) -> gpui::Div {
                 // Paths differ at their end.
                 .text_ellipsis_middle()
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(what),
+                .child(panel_text(what)),
         )
         .child(
             div()
@@ -820,7 +832,7 @@ fn line(what: impl Into<gpui::SharedString>, value: String) -> gpui::Div {
                 .flex_none()
                 .whitespace_nowrap()
                 .text_color(c(color::TEXT))
-                .child(value),
+                .child(panel_text(value)),
         )
 }
 
@@ -1029,7 +1041,7 @@ fn disks(s: &Shot, hang: bool) -> Vec<gpui::AnyElement> {
                     .text_right()
                     .text_color(c(color::TEXT))
                     .when(m.percent >= 90, |d| d.font_weight(FontWeight::BOLD))
-                    .child(percent(share)),
+                    .child(panel_text(percent(share))),
             )
             .into_any_element(),
         );
@@ -1087,7 +1099,7 @@ fn processes(s: &Shot) -> gpui::AnyElement {
                         .w(px(56.0))
                         .text_right()
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(m)
+                        .child(panel_text(m))
                 }))
         }))
         .into_any_element()

@@ -1863,6 +1863,11 @@ src = "This image is too large to show here. Download it to open it."
 tgt = "此图像太大，无法在此显示。请下载后打开。"
 draft = "machine"
 
+[msg.0f187778513e6c9f]
+src = "This session uses system OpenSSH. The built-in engine takes only IdentityAgent from ~/.ssh/config: a host alias or ProxyJump set only there isn't used, and the host's key is checked against MyXterm's known hosts."
+tgt = "此会话使用系统 OpenSSH。内置引擎只从 ~/.ssh/config 读取 IdentityAgent：仅在其中设置的主机别名或 ProxyJump 不会被使用，主机密钥将按 MyXterm 的已知主机进行检查。"
+draft = "machine"
+
 [msg.0f19b59ce58c441b]
 src = "Allow unencrypted"
 tgt = "允许不加密"
@@ -1990,6 +1995,12 @@ draft = "machine"
 [msg.104d2036d069f120]
 src = "Secret reference"
 tgt = "机密引用"
+draft = "machine"
+
+[msg.10622526a08e97b8]
+ctx = "setting search words"
+src = "double click, open, preview, view, download, picture, image, mouse"
+tgt = "双击, 打开, 预览, 查看, 下载, 图片, 鼠标"
 draft = "machine"
 
 [msg.10668b291035f9e5]
@@ -2663,6 +2674,11 @@ draft = "machine"
 ctx = "command bar button"
 src = "Connect"
 tgt = "连接"
+draft = "machine"
+
+[msg.15ad05a314f3ccc4]
+src = "Also colours IP and MAC addresses, interface names, URLs, words like ok or running, and the keywords in configurations of Cisco, Juniper and Huawei devices, as MobaXterm does. Busier: every line of network output gets several colours."
+tgt = "同时为 IP 和 MAC 地址、接口名、URL、ok 或 running 等词，以及 Cisco、Juniper 和 Huawei 设备配置中的关键字着色，与 MobaXterm 相同。更花哨：网络输出的每一行都会有多种颜色。"
 draft = "machine"
 
 [msg.15c748d9c5adf680]
@@ -4796,6 +4812,12 @@ src = "Colour"
 tgt = "颜色"
 draft = "machine"
 
+[msg.25cff0bb1222d04d]
+ctx = "a cluster"
+src = "used recently"
+tgt = "最近使用"
+draft = "machine"
+
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "主机没有回应。正在再问一次…"
@@ -4974,6 +4996,12 @@ draft = "machine"
 [msg.278196bc38c37fa0]
 src = "A new folder that only this login can open. MyXterm doesn't delete it."
 tgt = "一个只有此登录用户能打开的新文件夹。MyXterm 不会删除它。"
+draft = "machine"
+
+[msg.2785f7b65e9bed9d]
+ctx = "setting search words"
+src = "title bar, caption, window buttons, minimize, maximize, close, menu, one row, compact, height"
+tgt = "标题栏, 标题, 窗口按钮, 最小化, 最大化, 关闭, 菜单, 一行, 紧凑, 高度"
 draft = "machine"
 
 [msg.279bdf901ce04542]
@@ -6533,6 +6561,11 @@ src = "Time limit per host (s)"
 tgt = "每台主机的时间限制（s）"
 draft = "machine"
 
+[msg.33e55c7725f5b4bf]
+src = "No agent answers (neither IdentityAgent in ~/.ssh/config nor SSH_AUTH_SOCK leads to one)."
+tgt = "没有 SSH 代理响应（~/.ssh/config 中的 IdentityAgent 和 SSH_AUTH_SOCK 都没有指向可用的代理）。"
+draft = "machine"
+
 [msg.33ea844328f7a537]
 src = "There are lists of people in the folder that don't follow from each other: {files}. Nothing is taken from them; an owner deletes the wrong one."
 tgt = "文件夹中有互不衔接的人员名单：{files}。不会采用其中任何内容；请所有者删除错误的那份。"
@@ -6618,6 +6651,11 @@ draft = "machine"
 [msg.34dc3fe62215a1df]
 src = "Through a Remote Desktop Gateway"
 tgt = "通过远程桌面网关"
+draft = "machine"
+
+[msg.34debc7781ac6e74]
+src = "Menus, buttons and the window's own buttons share one row, and the system's title bar goes. While MyXterm runs as administrator the system's title bar stays, because it says so."
+tgt = "菜单、按钮和窗口按钮位于同一行，系统标题栏不再显示。以管理员身份运行 MyXterm 时保留系统标题栏，因为它会标明这一点。"
 draft = "machine"
 
 [msg.34e3a10ca3a5917e]
@@ -10265,6 +10303,12 @@ src = "Replace key…"
 tgt = "替换密钥…"
 draft = "machine"
 
+[msg.50dc5afda08c8d79]
+ctx = "double-click on a file"
+src = "Download"
+tgt = "下载"
+draft = "machine"
+
 [msg.50dc6279a7e8d81e]
 src = "AI agents could not start: Settings › AI agents says why. Nothing was changed."
 tgt = "AI 代理无法启动：原因见“设置 › AI 代理”。未做任何更改。"
@@ -12021,6 +12065,11 @@ src = "Approve this command, and the same command again without a card for:"
 tgt = "批准此命令，并在以下时间内无需卡片即可再次运行同一命令："
 draft = "machine"
 
+[msg.5eec57081721b0bd]
+src = "Files panel position"
+tgt = "“文件”面板位置"
+draft = "machine"
+
 [msg.5efe5942921c9f5e]
 src = "Save tabs as template"
 tgt = "将标签页保存为模板"
@@ -12752,6 +12801,11 @@ draft = "machine"
 [msg.648be0bb35d9a138]
 src = "Convert PuTTY codes"
 tgt = "转换 PuTTY 代码"
+draft = "machine"
+
+[msg.648ddd99534a96fc]
+src = "Which side of the tab the Files panel is on. The Sessions sidebar has a setting of its own under Hosts."
+tgt = "“文件”面板位于标签页的哪一侧。“会话”侧边栏在“主机”下有单独的设置。"
 draft = "machine"
 
 [msg.649038013df6ff9c]
@@ -13918,6 +13972,11 @@ draft = "machine"
 [msg.6e85ceb69365af19]
 src = "When an SSH session's server offers SFTP, the Files panel connects and opens by itself. A session can turn it off or on for itself in Edit session > Advanced SSH."
 tgt = "当 SSH 会话的服务器提供 SFTP 时，文件面板会自动连接并打开。会话可在“编辑会话 > 高级 SSH”中自行关闭或开启。"
+draft = "machine"
+
+[msg.6e86809413de3ad7]
+src = "Slim title bar"
+tgt = "精简标题栏"
 draft = "machine"
 
 [msg.6e91c75c171d23eb]
@@ -20854,6 +20913,11 @@ src_other = "{n} items"
 tgt_other = "{n} 项"
 draft = "machine"
 
+[msg.a5ccf3cb847df785]
+src = "Double-click on a file"
+tgt = "双击文件"
+draft = "machine"
+
 [msg.a5e92f97ade34059]
 src = "connection refused"
 tgt = "连接被拒绝"
@@ -21086,6 +21150,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
 tgt = "ssh config, openssh, 导入的主机, 隐藏分组, 侧栏"
+draft = "machine"
+
+[msg.a747a60fe89ac0d7]
+ctx = "double-click on a file"
+src = "Preview"
+tgt = "预览"
 draft = "machine"
 
 [msg.a74a75dfe31d5d0c]
@@ -27642,6 +27712,11 @@ src = "Vendor values follow each vendor's console documentation."
 tgt = "厂商数值请参考各厂商的控制台文档。"
 draft = "machine"
 
+[msg.d8ddd5030789d1ef]
+src = "The last sessions you opened, shown at the top of Hosts, and the Kubernetes clusters you used last. Only their ids and names, kept on this computer."
+tgt = "你最近打开的会话（显示在“主机”顶部）以及最近使用的 Kubernetes 集群。只保存 ID 和名称，且仅存于此计算机。"
+draft = "machine"
+
 [msg.d8dde8e3dc807510]
 src = "Nothing was replaced: another certificate is recorded for this host now. Go back and connect again to check it."
 tgt = "未替换任何内容：此主机现在记录的是另一个证书。请返回并重新连接以进行检查。"
@@ -27829,6 +27904,12 @@ draft = "machine"
 [msg.da3b535e36df5888]
 src = "Confirm save"
 tgt = "确认保存"
+draft = "machine"
+
+[msg.da446d3c35387751]
+src_one = "{n} left out: {list}."
+src_other = "{n} left out: {list}."
+tgt_other = "未导入 {n} 个：{list}。"
 draft = "machine"
 
 [msg.da487c931c7c6a6f]
@@ -29684,6 +29765,11 @@ src = "unexpected answer ({step})"
 tgt = "意外的响应（{step}）"
 draft = "machine"
 
+[msg.e83ddf398011863f]
+src = "In the Files panel. Preview shows the file in a tab, read into memory, as F3 does: nothing is saved on this computer. A file that can't be shown says so there. Enter downloads either way."
+tgt = "用于“文件”面板。“预览”与 F3 一样，将文件读入内存并在标签页中显示：不会在本机保存任何内容。无法显示的文件会在那里说明。无论选择哪一项，按 Enter 都是下载。"
+draft = "machine"
+
 [msg.e8405bad8d8287e9]
 src = "This host's key was replaced just now. Files as root works from the next connection on: reconnect the terminal first."
 tgt = "此主机的密钥刚刚被替换。从下一次连接起才能以 root 打开文件：请先重新连接终端。"
@@ -29924,6 +30010,11 @@ src = "Remember this key in the {store} (after a successful sign-in)"
 tgt = "在{store}中记住此密钥（成功登录后）"
 draft = "machine"
 
+[msg.e9952b343ef1545c]
+src = "Keys held by your SSH agent (IdentityAgent in ~/.ssh/config, else SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window."
+tgt = "SSH 代理（~/.ssh/config 中的 IdentityAgent，否则为 SSH_AUTH_SOCK；在 Windows 上为 OpenSSH 代理或 Pageant）所持有的密钥。仅在你点击时才会询问：某些代理会弹出解锁窗口。"
+draft = "machine"
+
 [msg.e9a7b1d959ed464d]
 src = "The password was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
 tgt = "密码已在凭据中保存为“{label}”，但未分配：会话已更改或连接已放弃。"
@@ -29932,6 +30023,12 @@ draft = "machine"
 [msg.e9aba359663a8236]
 src = "The clipboard has no text."
 tgt = "剪贴板中没有文本。"
+draft = "machine"
+
+[msg.e9b5c5824e22a601]
+ctx = "setting search words"
+src = "rich, mobaxterm, addresses, interfaces, urls, colour, color, cisco, juniper, huawei, configuration, keywords"
+tgt = "丰富, mobaxterm, 地址, 接口, url, 颜色, cisco, juniper, huawei, 配置, 关键字"
 draft = "machine"
 
 [msg.e9c5950b3d198e50]
@@ -31794,6 +31891,12 @@ draft = "machine"
 [msg.f7c06363d341ae09]
 src = "Open all ({n})"
 tgt = "全部打开（{n}）"
+draft = "machine"
+
+[msg.f7cd67007df392d8]
+ctx = "setting search words"
+src = "files, sftp, side, left, right, panel, dock, swap"
+tgt = "文件, sftp, 侧, 左, 右, 面板, 停靠, 交换"
 draft = "machine"
 
 [msg.f7d05a2656723ab0]
