@@ -2033,6 +2033,9 @@ impl Workspace {
         let sub = cx.observe_window_activation(window, |ws, window, cx| {
             let active = window.is_window_active();
             ws.toast_window_active(active, cx);
+            if active {
+                crate::secret_copy::in_front(cx);
+            }
             // Leaving the window (or sleep) ends a two-step include: the second press must follow the first.
             if !active {
                 ws.disarm(cx);
@@ -11490,6 +11493,7 @@ impl Workspace {
         self.drop_release();
         // A kubectl or tailscale that is being asked, with what it started.
         myxterm_local_tool::end_all();
+        crate::secret_copy::take_back(cx);
         self.flush_last();
         // From here on another start hears that this one is closing. The endpoint stays until the process ends, so nobody
         // starts beside the update step below (OPEN_IN_RUNNING_464 review R2 M1).

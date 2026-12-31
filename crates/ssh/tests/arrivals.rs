@@ -16,6 +16,8 @@ use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 static ASKED: Mutex<Vec<(String, u16, SocketAddr)>> = Mutex::new(Vec::new());
 static YES: Mutex<bool> = Mutex::new(false);
+/// Nobody of ours is there at the first question, and somebody is at the second.
+static BEGINS: Mutex<Option<u32>> = Mutex::new(None);
 /// Said before the connection was made; empty again when it is over.
 static TOLD: Mutex<Vec<(SocketAddr, SocketAddr)>> = Mutex::new(Vec::new());
 
@@ -30,6 +32,11 @@ fn may(a: Arrival<'_>) -> May {
     let mut asked = ASKED.lock().unwrap();
     asked.push((a.host.to_string(), a.port, a.to));
     let by = a.by.unwrap();
+    if let Some(n) = BEGINS.lock().unwrap().as_mut() {
+        // "localhost" may be ::1 first, where nobody listens.
+        *n += u32::from(a.to.is_ipv4());
+        return if *n <= 1 { May::Yes } else { May::No };
+    }
     match *YES.lock().unwrap() {
         true => May::Announced(Box::new(move |through| {
             TOLD.lock().unwrap().push((by, through));
@@ -92,6 +99,15 @@ async fn a_remote_forward_asks_before_it_connects() {
     got.read_exact(&mut b).await.unwrap();
     assert_eq!(&b, b"x");
     drop((s, got));
+    // A server that begins to listen between the question and the connection (code review R1, C-M3).
+    *BEGINS.lock().unwrap() = Some(0);
+    let mut s = come().await.unwrap();
+    s.write_all(b"x").await.unwrap();
+    let got = tokio::time::timeout(Duration::from_secs(5), here.accept()).await;
+    let (mut got, _) = got.unwrap().unwrap();
+    let end = tokio::time::timeout(Duration::from_secs(5), got.read(&mut b)).await;
+    assert!(matches!(end, Ok(Ok(0) | Err(_))), "no byte came: {end:?}");
+    assert_eq!(*BEGINS.lock().unwrap(), Some(2));
     for _ in 0..100 {
         tokio::time::sleep(Duration::from_millis(50)).await;
         if TOLD.lock().unwrap().is_empty() {

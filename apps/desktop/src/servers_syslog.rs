@@ -1,4 +1,4 @@
-//! The page of the syslog receiver (SRV-102): what switches, firewalls and servers say, while one works on them. The engine
+//! The page of the syslog receiver (SRV-106): what switches, firewalls and servers say, while one works on them. The engine
 //! is `myxterm_net_servers::syslog`. A message is shown as plain text and never acts: no link in it can be clicked.
 
 use crate::nettools_view::{caption, check_box, form_card, form_row};

@@ -15,7 +15,7 @@ fn texts(v: &Entity<SyslogView>, cx: &mut gpui::VisualTestContext) -> Vec<String
     })
 }
 
-/// SRV-102: it is off, only for this computer, and ends.
+/// SRV-106: it is off, only for this computer, and ends.
 #[gpui::test]
 fn the_first_settings_are_the_careful_ones(cx: &mut TestAppContext) {
     let (v, cx) = view(cx);

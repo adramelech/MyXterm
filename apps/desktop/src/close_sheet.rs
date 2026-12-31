@@ -1039,7 +1039,7 @@ mod tests {
         assert!(!quit_sheet(&[], 0, &none).body.contains("stops"));
     }
 
-    /// SRV-102: messages that are only in the page are no less than a transfer.
+    /// SRV-106: messages that are only in the page are no less than a transfer.
     #[test]
     fn received_messages_that_nobody_saved_ask() {
         let work = Sharing {

@@ -1897,7 +1897,7 @@ Open: no real switch yet; Windows from another computer not tried (its firewall 
 tests.
 Since 2026-12-31 one frame for all built-in servers (Network tools > Servers): who may ask, the chosen address and card, places
 for connections, the end and one hour more, a question before the first start on a network address. Tests in the crate and in
-nettools_serve_tests.rs. SSH is SRV-101, syslog SRV-102, FTP SRV-103, iperf3 SRV-104.
+nettools_serve_tests.rs. SSH is SRV-101, syslog SRV-106, FTP SRV-103, iperf3 SRV-104.
 '''
 
 [[feature]]
@@ -2770,7 +2770,7 @@ Open: the code review, WinSCP and FileZilla by hand, Windows and Linux by hand.
 '''
 
 [[feature]]
-id = "SRV-102"
+id = "SRV-106"
 name = "Syslog receiver to watch devices while working on them (UDP, TCP), off by default"
 area = "servers"
 tier = "P2"
