@@ -222,8 +222,8 @@ pub enum Do {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Step {
     Resting,
-    /// Keys went out: the next look tells whether they were harmless. `Enter` waits for a space that was.
-    Looking,
+    /// These went out: the next look tells whether they were harmless.
+    Looking(Keys),
     Ended(End),
 }
 
@@ -236,7 +236,8 @@ pub struct AntiIdle {
     learned: Learned,
     /// The person's last own key or click in this pane.
     person: Instant,
-    /// A space and Backspace came back clean on this connection.
+    /// A space and Backspace came back clean on this connection. Never on a serial line, which doesn't end when the cable
+    /// goes into another device: there each Enter has a space of its own before it.
     proven: bool,
     step: Step,
     not: Option<Not>,
@@ -322,22 +323,33 @@ impl AntiIdle {
             && !look.modes;
         match self.step {
             Step::Ended(why) => return Do::Stop(why),
-            Step::Looking => {
+            // Also while it waits for what the keys did.
+            _ if t.slept => return self.over(End::Slept),
+            _ if t.screen_locked => return self.over(End::ScreenLocked),
+            Step::Looking(keys) => {
                 // A person who typed meanwhile, or output, says nothing about the keys, and the safe answer is the same.
                 if !at_prompt {
                     return self.over(End::LineChanged);
                 }
-                self.proven = true;
                 self.step = Step::Resting;
-                return Do::Wait(self.setting.quiet().saturating_sub(SETTLE));
+                let rest = Do::Wait(self.setting.quiet().saturating_sub(SETTLE));
+                if keys == Keys::Enter || self.setting.keys == Keys::SpaceBackspace {
+                    return rest;
+                }
+                // The space was for the Enter that follows. A device that shows nothing leaves the bare prompt on the
+                // screen, too: another one hangs on the cable now, or none.
+                if self.line && t.since_output > t.since_write {
+                    self.learned.forget();
+                    self.not = Some(Not::NoPrompt);
+                    return rest;
+                }
+                self.proven = !self.line;
+                if !look.open || look.pending {
+                    return rest;
+                }
+                return self.press(Keys::Enter);
             }
             Step::Resting => {}
-        }
-        if t.slept {
-            return self.over(End::Slept);
-        }
-        if t.screen_locked {
-            return self.over(End::ScreenLocked);
         }
         if t.now.saturating_duration_since(self.person) >= self.setting.end() {
             return self.over(End::Nobody);
@@ -355,12 +367,16 @@ impl AntiIdle {
             return Do::Wait(self.setting.quiet());
         }
         self.not = None;
-        self.step = Step::Looking;
-        self.pressed = self.pressed.saturating_add(1);
-        Do::Press(match self.proven {
+        self.press(match self.proven {
             true => self.setting.keys,
             false => Keys::SpaceBackspace,
         })
+    }
+
+    fn press(&mut self, keys: Keys) -> Do {
+        self.step = Step::Looking(keys);
+        self.pressed = self.pressed.saturating_add(1);
+        Do::Press(keys)
     }
 
     fn over(&mut self, why: End) -> Do {

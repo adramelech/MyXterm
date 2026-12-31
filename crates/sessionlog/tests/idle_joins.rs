@@ -61,6 +61,26 @@ fn lock_missing(lock: &str, anti: &str) -> Vec<&'static str> {
     out
 }
 
+/// What would let a key that nobody pressed count as somebody at the keyboard: the app lock notes what goes through a window,
+/// so anti-idle writes to the session and never makes an event or takes the way of a typed key.
+fn puts_off_the_lock(anti: &str) -> Vec<&'static str> {
+    [
+        "dispatch_",
+        "last_input",
+        "unused_for",
+        ".typed(",
+        ".send_input(",
+        ".write(",
+        ".paste",
+    ]
+    .into_iter()
+    .filter(|way| anti.contains(way))
+    .collect()
+}
+
+/// The test of it in the running app; it can be written only where the lock is.
+const PUTS_OFF: &str = "fn its_keys_do_not_put_off_the_app_lock(";
+
 fn recorder_missing(log: &str, writer: &str, cast: &str, anti: &str) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !log.contains("notes.push(") {
@@ -87,7 +107,27 @@ fn the_app_lock_ends_anti_idle() {
     if let Some(lock) = app_lock() {
         let m = lock_missing(&lock, &anti_idle());
         assert!(m.is_empty(), "{m:#?}");
+        let tests = source("apps/desktop/src/anti_idle_tests.rs").expect("its tests");
+        assert!(
+            tests.contains(PUTS_OFF),
+            "anti_idle_tests.rs needs `{PUTS_OFF}…)`: after a press `Workspace::unused_for` goes on counting"
+        );
+        assert!(
+            !lock.contains(".alerts()"),
+            "the app lock counts what a session wrote: that has anti-idle's keys in it"
+        );
     }
+}
+
+#[test]
+fn the_keys_of_anti_idle_are_no_input_of_a_person() {
+    let anti = anti_idle();
+    assert!(anti.contains(".press_idle("), "the door of its own");
+    assert_eq!(puts_off_the_lock(&anti), Vec::<&str>::new());
+    assert_eq!(
+        puts_off_the_lock("window.dispatch_keystroke(k, cx); self.typed(b, cx)"),
+        ["dispatch_", ".typed("]
+    );
 }
 
 #[test]

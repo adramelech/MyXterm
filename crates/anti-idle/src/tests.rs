@@ -160,17 +160,73 @@ fn a_line_that_is_not_the_prompt_again_ends_it() {
     }
 }
 
-/// The review's answer 3: before the first Enter the harmless pair must have come back clean.
+/// The review's answer 3: before the first Enter the harmless pair must have come back clean. Enter follows it at once: the
+/// device doesn't count the pair, so its own time would be over before the next turn.
 #[test]
 fn enter_waits_for_a_space_that_was_harmless() {
-    let (mut a, t0) = known(Setting {
+    let enter = Setting {
         keys: Keys::Enter,
         ..Setting::default()
-    });
+    };
+    let (mut a, t0) = known(enter);
     let due = quiet_for(t0, 4 * MIN);
+    let after = Now {
+        now: t0 + 4 * MIN + SETTLE,
+        ..quiet_for(t0, SETTLE)
+    };
     assert_eq!(a.look(due, at(PROMPT)), Do::Press(Keys::SpaceBackspace));
-    assert!(matches!(a.look(due, at(PROMPT)), Do::Wait(_)));
+    assert_eq!(a.look(after, at(PROMPT)), Do::Press(Keys::Enter));
+    assert!(matches!(a.look(after, at(PROMPT)), Do::Wait(_)));
     assert_eq!(a.look(due, at(PROMPT)), Do::Press(Keys::Enter));
+
+    // Something of the person's came up in between, or the space did something.
+    for (look, then) in [
+        (
+            Look {
+                pending: true,
+                ..at(PROMPT)
+            },
+            Do::Wait(4 * MIN - SETTLE),
+        ),
+        (at("fw01#  ^H"), Do::Stop(End::LineChanged)),
+    ] {
+        let (mut a, _) = known(enter);
+        assert_eq!(a.look(due, at(PROMPT)), Do::Press(Keys::SpaceBackspace));
+        assert_eq!(a.look(after, look), then);
+    }
+}
+
+/// R2 S4: a serial line doesn't end when the cable is moved. Each Enter has a space before it that something answered.
+#[test]
+fn on_a_serial_line_every_enter_is_proven() {
+    let t0 = Instant::now();
+    let mut a = AntiIdle::new(
+        Setting {
+            keys: Keys::Enter,
+            ..Setting::default()
+        },
+        true,
+        t0,
+    );
+    for _ in 0..LINES {
+        a.line(Line::Behind(PROMPT));
+    }
+    let due = quiet_for(t0, 4 * MIN);
+    let echoed = quiet_for(t0, SETTLE);
+    for _ in 0..3 {
+        assert_eq!(a.look(due, at(PROMPT)), Do::Press(Keys::SpaceBackspace));
+        assert_eq!(a.look(echoed, at(PROMPT)), Do::Press(Keys::Enter));
+        assert!(matches!(a.look(echoed, at(PROMPT)), Do::Wait(_)));
+    }
+    // Nothing came back: the old prompt still stands on the screen, but nobody is there who wrote it.
+    assert_eq!(a.look(due, at(PROMPT)), Do::Press(Keys::SpaceBackspace));
+    let silent = Now {
+        since_output: 4 * MIN,
+        ..echoed
+    };
+    assert!(matches!(a.look(silent, at(PROMPT)), Do::Wait(_)));
+    assert_eq!((a.prompt(), a.not()), (None, Some(Not::NoPrompt)));
+    assert!(matches!(a.look(due, at(PROMPT)), Do::Wait(_)));
 }
 
 /// A6, A13: its own keys don't keep it alive, only the person's.
@@ -217,6 +273,11 @@ fn sleep_and_a_locked_screen_end_it() {
         };
         assert_eq!(a.look(now, at(PROMPT)), Do::Stop(why));
         assert_eq!(a.end(), Some(why));
+        // R2 S1: in the two seconds after a press, too.
+        let (mut a, _) = known(Setting::default());
+        let due = quiet_for(t0, 4 * MIN);
+        assert!(matches!(a.look(due, at(PROMPT)), Do::Press(_)));
+        assert_eq!(a.look(now, at(PROMPT)), Do::Stop(why));
     }
     let s = Duration::from_secs;
     assert!(!super::slept(s(3), s(243), s(241)));

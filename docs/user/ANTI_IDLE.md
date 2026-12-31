@@ -12,11 +12,12 @@ It is off until you turn it on: Edit session > **Terminal** > **Anti-idle**. SSH
 | Field | Meaning | Usual |
 |---|---|---|
 | After minutes without a key | 1 to 29. Take one minute less than the device's own time. | 4 |
-| What is pressed | A space and Backspace, so nothing stays on the line. Enter is for devices that count finished lines only: if the device asks a question at that moment, Enter is the answer. | Space and Backspace |
+| What is pressed | A space and Backspace, so nothing stays on the line. Enter is for devices that count finished lines only: if the device asks a question at that moment, Enter is the answer, and in the middle of a text for a shell or a database it adds an empty line. Before the first Enter of a connection, and on a serial line before each one, a space and Backspace go out and must come back clean. | Space and Backspace |
 | Ends after hours without you | 1, 2, 4, 8 or 12 hours after your own last key or click in that pane. There is no "for ever". | 2 |
 
 A PROD session needs a tick of its own that names the host, and pressing Enter there a second one. If the session leads to another
-host later, or becomes PROD later, anti-idle is off until you turn it on again.
+host, port or user name later, or becomes PROD later, anti-idle is off until you turn it on again. A tab that is still connected to the old
+address gets nothing of the new setting.
 
 The setting stays on this computer. It is not part of the session: copies, imports, backups, sync and team folders don't have it.
 AI agents can't turn it on.
@@ -48,7 +49,8 @@ A session log says in a line of its own that MyXterm pressed a key, so nobody re
 
 - after the hours you chose, counted from your own last key or click. Keys from a snippet, from another pane or from an AI agent
   don't count,
-- when the computer slept or its screen was locked. On Linux MyXterm can't tell that the screen is locked, so it doesn't end there,
+- when the computer slept or its screen was locked. On Linux MyXterm can't tell that the screen is locked, so it doesn't end there.
+  On macOS it relies on something that Apple doesn't document: if a new macOS changes it, only the hours and sleep end it,
 - when the connection ends. A new connection starts knowing no prompt.
 
 ## Good to know

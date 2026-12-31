@@ -3778,7 +3778,7 @@ impl Workspace {
         };
         let colours = self.session_colours(session.as_deref());
         let options = self.session_options(session.as_deref());
-        let awake = self.session_awake(session.as_deref(), prod);
+        let awake = self.session_awake(session.as_deref(), view.read(cx).identity(), prod);
         view.update(cx, |v, cx| {
             v.bind_session(session.clone(), prod, env);
             v.set_colours(colours, cx);
@@ -7080,14 +7080,17 @@ impl Workspace {
             .unwrap_or_default()
     }
 
-    /// SSH-115: what somebody at this computer has said for this session; never in demo mode.
+    /// SSH-115: what somebody at this computer has said for this session; never in demo mode, and only while the pane is
+    /// connected to where the session leads now.
     fn session_awake(
         &self,
         session: Option<&str>,
+        at: &Identity,
         prod: bool,
     ) -> Option<myxterm_anti_idle::Setting> {
         (session.filter(|_| !self.demo))
             .and_then(|id| self.entry_by_id(id))
+            .filter(|e| crate::terminal_view::is_place_of(at, e))
             .and_then(|e| crate::anti_idle_yes::of(e, prod))
     }
 
@@ -15013,7 +15016,11 @@ impl Workspace {
                         p.view.clone(),
                         self.session_colours(id),
                         self.session_options(id),
-                        self.session_awake(id, self.pane_is_prod(p, cx)),
+                        self.session_awake(
+                            id,
+                            p.view.read(cx).identity(),
+                            self.pane_is_prod(p, cx),
+                        ),
                     ));
                 }
             }
@@ -15168,6 +15175,10 @@ impl Workspace {
         });
         if !view.read(cx).exited() {
             self.forwards_started(view, req.session.as_deref(), forwards, cx);
+            // It may lead elsewhere now, where another answer holds.
+            let prod = bound_prod || self.session_is_prod(req.session.as_deref());
+            let awake = self.session_awake(req.session.as_deref(), view.read(cx).identity(), prod);
+            view.update(cx, |v, cx| v.set_anti_idle(awake, cx));
         }
         if view.read(cx).carries_files() {
             if !view.read(cx).exited() {

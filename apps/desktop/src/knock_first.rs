@@ -6,11 +6,11 @@
 use super::notices::{Closed, sheet_frame};
 use super::*;
 use crate::auth_card::TYPE_AHEAD_GRACE;
+use crate::kept_answers::Kept;
 use myxterm_l10n::tr;
 use myxterm_sessions::knock::{IpKind, KnockProblem, KnockRow};
 use myxterm_ssh::knock::{Family, Knock, Knocks};
 use std::collections::BTreeSet;
-use std::sync::{Mutex, PoisonError};
 
 /// Most agreements kept (one per session; far above any real use).
 const MAX: usize = 20_000;
@@ -22,40 +22,7 @@ struct Consent {
     agreed: BTreeSet<String>,
 }
 
-impl Consent {
-    fn path() -> Option<std::path::PathBuf> {
-        // One process runs one test; none writes beside the user's settings.
-        (!cfg!(test))
-            .then(myxterm_paths::config_dir)?
-            .map(|d| d.join("knock-consent.toml"))
-    }
-
-    /// Nothing is agreed to when the file is missing or can't be read.
-    fn load() -> Consent {
-        (Self::path())
-            .and_then(|p| myxterm_paths::store::read(&p).ok().flatten())
-            .and_then(|b| toml::from_str(std::str::from_utf8(&b).ok()?).ok())
-            .unwrap_or_default()
-    }
-
-    fn save(&self) -> Result<(), String> {
-        let Some(path) = Self::path() else {
-            return Ok(());
-        };
-        let text = toml::to_string(self).map_err(|e| e.to_string())?;
-        if let Some(dir) = path.parent() {
-            myxterm_paths::store::ensure_private_dir(dir).map_err(|e| e.to_string())?;
-        }
-        myxterm_paths::store::write_atomic(&path, text.as_bytes(), false).map_err(|e| e.to_string())
-    }
-}
-
-/// Read at the first session with a row.
-fn with<R>(f: impl FnOnce(&mut Consent) -> R) -> R {
-    static ALL: Mutex<Option<Consent>> = Mutex::new(None);
-    let mut all = ALL.lock().unwrap_or_else(PoisonError::into_inner);
-    f(all.get_or_insert_with(Consent::load))
-}
+static ALL: Kept<Consent> = Kept::new("knock-consent.toml");
 
 /// The row that goes out before `e` connects. Never through another host or a proxy: the knocks would come from the wrong
 /// address there.
@@ -71,7 +38,7 @@ fn key(e: &Entry, row: &KnockRow) -> String {
 
 /// Whether `e` has a row to send that nobody here has agreed to.
 pub(crate) fn open_question(e: &Entry) -> bool {
-    used(e).is_some_and(|row| !with(|c| c.agreed.contains(&key(e, row))))
+    used(e).is_some_and(|row| !ALL.read(|c| c.agreed.contains(&key(e, row))))
 }
 
 /// Why `e` may not connect yet: every function that makes a connection of a saved session calls this.
@@ -88,28 +55,28 @@ pub(crate) fn settled(e: &Entry) -> Result<(), String> {
 
 /// A person has seen the rows of these sessions, or typed them. Their older agreements go.
 pub(crate) fn agree<'a>(entries: impl IntoIterator<Item = &'a Entry>) -> Result<(), String> {
-    with(|c| {
+    let new: Vec<(&str, Option<String>)> = (entries.into_iter())
+        .filter(|e| !e.id.is_empty())
+        .map(|e| (e.id.as_str(), used(e).map(|row| key(e, row))))
+        .collect();
+    ALL.change(|c| {
         let mut changed = false;
-        for e in entries.into_iter().filter(|e| !e.id.is_empty()) {
-            let new = used(e).map(|row| key(e, row));
+        for (id, new) in &new {
             if new.as_ref().is_some_and(|k| c.agreed.contains(k)) {
                 continue;
             }
-            changed |= drop_of(c, &e.id);
-            if let Some(k) = new.filter(|_| c.agreed.len() < MAX) {
+            changed |= drop_of(c, id);
+            if let Some(k) = new.clone().filter(|_| c.agreed.len() < MAX) {
                 changed |= c.agreed.insert(k);
             }
         }
-        if changed { c.save() } else { Ok(()) }
+        changed
     })
 }
 
 /// Sync or a team has pointed these sessions elsewhere.
 pub(crate) fn forget(ids: &[String]) -> Result<(), String> {
-    with(|c| {
-        let any = ids.iter().fold(false, |any, id| drop_of(c, id) | any);
-        if any { c.save() } else { Ok(()) }
-    })
+    ALL.change(|c| ids.iter().fold(false, |any, id| drop_of(c, id) | any))
 }
 
 fn drop_of(c: &mut Consent, id: &str) -> bool {

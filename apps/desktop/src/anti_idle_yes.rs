@@ -2,10 +2,10 @@
 //! settings (review THREE_REQUESTS_R1 A8 to A10). It is no part of a session: an import, a copy, a backup, a team folder or
 //! a sync folder can't bring it, and no agent can set it. What was said is for one address; PROD has a yes of its own.
 
+use crate::kept_answers::Kept;
 use myxterm_anti_idle::{Policy, Setting};
 use myxterm_sessions::{Entry, Kind};
 use std::collections::BTreeMap;
-use std::sync::{Mutex, PoisonError};
 
 /// Most sessions kept (far above any real use).
 const MAX: usize = 20_000;
@@ -41,17 +41,28 @@ pub(crate) fn fits(e: &Entry) -> bool {
     matches!(e.kind, Kind::Ssh | Kind::Telnet | Kind::Serial)
 }
 
-/// The address a yes is for.
+/// The address a yes is for: also as whom, and the way there, since a private address means another device behind another
+/// server. A pane's own: [`crate::terminal_view::is_place_of`].
 pub(crate) fn address(e: &Entry) -> String {
     let port = match (e.kind, e.port) {
         (_, Some(p)) => p,
         (Kind::Telnet, None) => myxterm_sessions::TELNET_PORT,
         (_, None) => 22,
     };
-    match e.kind {
-        Kind::Serial => format!("serial:{}", e.host.trim()),
-        k => format!("{k:?}:{}:{port}", e.host.trim().to_lowercase()),
+    if e.kind == Kind::Serial {
+        return format!("serial:{}", e.serial.port.trim());
     }
+    let mut out = format!("{:?}:{}:{port}", e.kind, e.host.trim().to_lowercase());
+    for (what, v) in [
+        ("user", &e.user),
+        ("jump", &e.jump),
+        ("via", &e.desktop.tunnel_via),
+    ] {
+        if let Some(v) = v.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+            out.push_str(&format!(" {what}={v}"));
+        }
+    }
+    out
 }
 
 #[derive(Default, serde::Serialize, serde::Deserialize)]
@@ -61,49 +72,16 @@ struct All {
     session: BTreeMap<String, Yes>,
 }
 
-impl All {
-    fn path() -> Option<std::path::PathBuf> {
-        // One process runs one test; none writes beside the user's settings.
-        (!cfg!(test))
-            .then(myxterm_paths::config_dir)?
-            .map(|d| d.join("anti-idle.toml"))
-    }
-
-    /// It is on nowhere when the file is missing or can't be read.
-    fn load() -> All {
-        (Self::path())
-            .and_then(|p| myxterm_paths::store::read(&p).ok().flatten())
-            .and_then(|b| toml::from_str(std::str::from_utf8(&b).ok()?).ok())
-            .unwrap_or_default()
-    }
-
-    fn save(&self) -> Result<(), String> {
-        let Some(path) = Self::path() else {
-            return Ok(());
-        };
-        let text = toml::to_string(self).map_err(|e| e.to_string())?;
-        if let Some(dir) = path.parent() {
-            myxterm_paths::store::ensure_private_dir(dir).map_err(|e| e.to_string())?;
-        }
-        myxterm_paths::store::write_atomic(&path, text.as_bytes(), false).map_err(|e| e.to_string())
-    }
-}
-
-/// Read once, when the first saved session opens.
-fn with<R>(f: impl FnOnce(&mut All) -> R) -> R {
-    static ALL: Mutex<Option<All>> = Mutex::new(None);
-    let mut all = ALL.lock().unwrap_or_else(PoisonError::into_inner);
-    f(all.get_or_insert_with(All::load))
-}
+static ALL: Kept<All> = Kept::new("anti-idle.toml");
 
 /// What a pane of `e` does. `prod`: as the pane is guarded now, which can be stricter than the session says.
 pub(crate) fn of(e: &Entry, prod: bool) -> Option<Setting> {
-    with(|a| a.session.get(&e.id)?.holds(e, prod, Policy::current()))
+    ALL.read(|a| a.session.get(&e.id)?.holds(e, prod, Policy::current()))
 }
 
 /// What was said for `e`, for the session window: nothing when it leads elsewhere now.
 pub(crate) fn said(e: &Entry) -> Option<Yes> {
-    with(|a| {
+    ALL.read(|a| {
         a.session
             .get(&e.id)
             .filter(|y| y.address == address(e))
@@ -116,15 +94,12 @@ pub(crate) fn say(id: &str, yes: Option<Yes>) -> Result<(), String> {
     if id.is_empty() {
         return Ok(());
     }
-    with(|a| {
-        let changed = match yes {
-            Some(y) if a.session.len() < MAX || a.session.contains_key(id) => {
-                a.session.insert(id.to_owned(), y.clone()) != Some(y)
-            }
-            Some(_) => false,
-            None => a.session.remove(id).is_some(),
-        };
-        if changed { a.save() } else { Ok(()) }
+    ALL.change(|a| match &yes {
+        Some(y) if a.session.len() < MAX || a.session.contains_key(id) => {
+            a.session.insert(id.to_owned(), y.clone()).as_ref() != Some(y)
+        }
+        Some(_) => false,
+        None => a.session.remove(id).is_some(),
     })
 }
 
@@ -179,6 +154,14 @@ mod tests {
                 kind: Kind::Mosh,
                 ..fw()
             },
+            Entry {
+                user: Some("root".into()),
+                ..fw()
+            },
+            Entry {
+                jump: Some("gate".into()),
+                ..fw()
+            },
         ] {
             assert_eq!(of(&other, false), None, "{other:?}");
         }
@@ -213,6 +196,74 @@ mod tests {
         assert_eq!(of(&e, true), Some(enter));
         say("a", None).unwrap();
         assert_eq!(of(&e, false), None);
+    }
+
+    /// R2 S5: a pane that is still connected to where the session led before gets nothing of the new answer.
+    #[test]
+    fn a_new_address_is_not_the_old_panes() {
+        use crate::terminal_view::{Identity, is_place_of};
+        let at = |e: &Entry| Identity::Ssh(crate::connect::checked(e).expect("a target"));
+        let old = Entry {
+            user: Some("ops".into()),
+            jump: Some("gate, inner".into()),
+            ..fw()
+        };
+        assert!(is_place_of(&at(&old), &old));
+        let same = Entry {
+            host: "FW01.example".into(),
+            port: Some(22),
+            name: "other name".into(),
+            ..old.clone()
+        };
+        assert!(is_place_of(&at(&old), &same));
+        // It asked for the name.
+        let asks = Entry {
+            user: None,
+            ..old.clone()
+        };
+        assert!(is_place_of(&at(&old), &asks));
+        for new in [
+            Entry {
+                host: "fw02.example".into(),
+                ..old.clone()
+            },
+            Entry {
+                port: Some(2222),
+                ..old.clone()
+            },
+            Entry {
+                user: Some("root".into()),
+                ..old.clone()
+            },
+            Entry {
+                jump: Some("gate".into()),
+                ..old.clone()
+            },
+            Entry {
+                kind: Kind::Telnet,
+                ..old.clone()
+            },
+        ] {
+            assert!(!is_place_of(&at(&old), &new), "{new:?}");
+        }
+    }
+
+    /// A serial session's device is its port.
+    #[test]
+    fn a_yes_for_a_serial_port_is_for_that_port() {
+        let port = |p: &str| {
+            let mut e = Entry {
+                id: "s".into(),
+                kind: Kind::Serial,
+                ..fw()
+            };
+            e.serial.port = p.into();
+            e
+        };
+        let e = port("COM3");
+        say("s", Some(yes(&e))).unwrap();
+        assert!(of(&e, false).is_some());
+        assert_eq!(of(&port("COM4"), false), None);
     }
 
     #[test]

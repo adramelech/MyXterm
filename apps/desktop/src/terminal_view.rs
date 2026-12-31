@@ -470,6 +470,25 @@ pub fn is_device_of(identity: &Identity, e: &myxterm_sessions::Entry) -> bool {
     }
 }
 
+/// The same for every kind that can be kept awake (SSH-115): an answer for the address a session has now isn't one for the
+/// pane that is still connected to the old one. A session that asks for the user name takes any.
+pub(crate) fn is_place_of(identity: &Identity, e: &myxterm_sessions::Entry) -> bool {
+    let Identity::Ssh(t) = identity else {
+        return is_device_of(identity, e);
+    };
+    let way = |j: &Option<String>| -> Vec<String> {
+        (j.as_deref().unwrap_or_default().split(','))
+            .map(|h| h.trim().to_owned())
+            .filter(|h| !h.is_empty())
+            .collect()
+    };
+    e.kind == myxterm_sessions::Kind::Ssh
+        && t.host.trim().eq_ignore_ascii_case(e.host.trim())
+        && t.port.unwrap_or(22) == e.port.unwrap_or(22)
+        && (e.user.is_none() || e.ssh.ask_sign_in || t.user == e.user)
+        && way(&t.jump) == way(&e.jump)
+}
+
 /// Whether `scope` (a [`SavedPassword::host`]) names the device this pane is connected to: the last check before the
 /// vault is asked, from the pane's own identity.
 pub(crate) fn is_scope_of(identity: &Identity, scope: &str) -> bool {

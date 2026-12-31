@@ -893,18 +893,14 @@ impl Session {
 
     /// What anti-idle has to know of the screen.
     pub fn idle_look(&self, max_chars: usize) -> IdleLook {
-        let (after, modes) = {
-            let t = self.term.lock();
-            let m = *t.mode();
-            (
-                marks::text_after_cursor(&*t),
-                m.intersects(TermMode::MOUSE_MODE | TermMode::APP_CURSOR | TermMode::APP_KEYPAD),
-            )
-        };
+        // One lock for all three: output between two would give a picture that never was.
+        let t = self.term.lock();
         IdleLook {
-            before: self.line_before_cursor(max_chars).map(|l| l.text),
-            after,
-            modes,
+            before: line_before(&t, max_chars).map(|l| l.text),
+            after: marks::text_after_cursor(&*t),
+            modes: t
+                .mode()
+                .intersects(TermMode::MOUSE_MODE | TermMode::APP_CURSOR | TermMode::APP_KEYPAD),
         }
     }
 
@@ -1523,75 +1519,7 @@ impl Session {
     /// out; trailing cells after the cursor (right prompts, suggestions) are never read. `None` on the alternate
     /// screen. One lock; called once per Enter, never per key.
     pub fn line_before_cursor(&self, max_chars: usize) -> Option<LineBeforeCursor> {
-        let t = self.term.lock();
-        if t.mode().contains(TermMode::ALT_SCREEN) {
-            return None;
-        }
-        let grid = t.grid();
-        let history = grid.history_size() as i64;
-        let cursor = grid.cursor.point;
-        let top = -(grid.history_size() as i32);
-        // The first row of this logical line: walk up while the row above ends in a soft wrap.
-        let last_col = t.columns().saturating_sub(1);
-        let mut first = cursor.line;
-        let mut rows = 1usize;
-        while first.0 > top
-            && grid[Line(first.0 - 1)][Column(last_col)]
-                .flags
-                .contains(Flags::WRAPLINE)
-        {
-            first = Line(first.0 - 1);
-            rows += 1;
-            if rows * t.columns() > max_chars.saturating_mul(2) + t.columns() {
-                break;
-            }
-        }
-        let mut out = LineBeforeCursor::default();
-        let mut line = first;
-        loop {
-            let end = if line == cursor.line {
-                cursor.column.0
-            } else {
-                t.columns()
-            };
-            let row = &grid[line];
-            for col in 0..end {
-                let cell = &row[Column(col)];
-                if cell
-                    .flags
-                    .intersects(Flags::WIDE_CHAR_SPACER | Flags::LEADING_WIDE_CHAR_SPACER)
-                    || marks::is_sentinel(cell.c)
-                {
-                    continue;
-                }
-                let at = CellPoint {
-                    row: history + i64::from(line.0),
-                    col,
-                };
-                out.text.push(cell.c);
-                out.cells.push(at);
-                for z in cell.zerowidth().into_iter().flatten() {
-                    out.text.push(*z);
-                    out.cells.push(at);
-                }
-            }
-            if line == cursor.line {
-                break;
-            }
-            line = Line(line.0 + 1);
-        }
-        let n = out.cells.len();
-        if n > max_chars {
-            let drop_chars = n - max_chars;
-            let cut = out
-                .text
-                .char_indices()
-                .nth(drop_chars)
-                .map_or(out.text.len(), |(i, _)| i);
-            out.text.drain(..cut);
-            out.cells.drain(..drop_chars);
-        }
-        Some(out)
+        line_before(&self.term.lock(), max_chars)
     }
 
     /// The last `max` characters of the cursor's line, soft wraps joined, with the last cell of a full row (the cursor
@@ -1908,6 +1836,78 @@ impl Drop for Session {
     fn drop(&mut self) {
         self.shut_down();
     }
+}
+
+/// [`Session::line_before_cursor`], under the lock of whoever asks.
+fn line_before<T>(t: &Term<T>, max_chars: usize) -> Option<LineBeforeCursor> {
+    if t.mode().contains(TermMode::ALT_SCREEN) {
+        return None;
+    }
+    let grid = t.grid();
+    let history = grid.history_size() as i64;
+    let cursor = grid.cursor.point;
+    let top = -(grid.history_size() as i32);
+    // The first row of this logical line: walk up while the row above ends in a soft wrap.
+    let last_col = t.columns().saturating_sub(1);
+    let mut first = cursor.line;
+    let mut rows = 1usize;
+    while first.0 > top
+        && grid[Line(first.0 - 1)][Column(last_col)]
+            .flags
+            .contains(Flags::WRAPLINE)
+    {
+        first = Line(first.0 - 1);
+        rows += 1;
+        if rows * t.columns() > max_chars.saturating_mul(2) + t.columns() {
+            break;
+        }
+    }
+    let mut out = LineBeforeCursor::default();
+    let mut line = first;
+    loop {
+        let end = if line == cursor.line {
+            cursor.column.0
+        } else {
+            t.columns()
+        };
+        let row = &grid[line];
+        for col in 0..end {
+            let cell = &row[Column(col)];
+            if cell
+                .flags
+                .intersects(Flags::WIDE_CHAR_SPACER | Flags::LEADING_WIDE_CHAR_SPACER)
+                || marks::is_sentinel(cell.c)
+            {
+                continue;
+            }
+            let at = CellPoint {
+                row: history + i64::from(line.0),
+                col,
+            };
+            out.text.push(cell.c);
+            out.cells.push(at);
+            for z in cell.zerowidth().into_iter().flatten() {
+                out.text.push(*z);
+                out.cells.push(at);
+            }
+        }
+        if line == cursor.line {
+            break;
+        }
+        line = Line(line.0 + 1);
+    }
+    let n = out.cells.len();
+    if n > max_chars {
+        let drop_chars = n - max_chars;
+        let cut = out
+            .text
+            .char_indices()
+            .nth(drop_chars)
+            .map_or(out.text.len(), |(i, _)| i);
+        out.text.drain(..cut);
+        out.cells.drain(..drop_chars);
+    }
+    Some(out)
 }
 
 /// Parses `prelude` into the terminal locally (nothing is written to the child or stream).
