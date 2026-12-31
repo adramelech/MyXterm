@@ -144,7 +144,7 @@ mod system {
 mod system {
     use super::*;
     use myxterm_links::register;
-    use myxterm_spawn_lock::SpawnAlone as _;
+    use myxterm_spawn_lock::RunElsewhere as _;
     use std::path::PathBuf;
 
     fn xdg_mime(args: &[String]) -> Result<String, String> {
