@@ -784,10 +784,7 @@ impl Workspace {
         self.lock.doubtful = false;
         self.lock.stop = Stop::Unlock;
         self.lock.quit_armed = false;
-        self.menu = None;
-        // A row of Settings that waits for a key would take the next one, from behind the card.
-        self.keys_stop(cx);
-        self.drop_listen_stop(cx);
+        self.ends_with_the_lock(cx);
         self.lock_look_admin(cx);
         self.forget_notifications(cx);
         self.sync_windows(cx);
@@ -811,6 +808,15 @@ impl Workspace {
             let _ = ws.update(cx, |ws, _| ws.lock.before = before);
         });
         self.lock_pictures(cx);
+    }
+
+    /// Everything that ends the moment MyXterm locks, whoever asked for it: the one list. [`locked`] says yes already.
+    /// What a session may not begin again while it is locked asks [`locked`] itself.
+    fn ends_with_the_lock(&mut self, cx: &mut Context<Self>) {
+        self.menu = None;
+        // A row of Settings that waits for a key would take the next one, from behind the card.
+        self.keys_stop(cx);
+        self.drop_listen_stop(cx);
     }
 
     /// After this update, when the windows know what they show.
