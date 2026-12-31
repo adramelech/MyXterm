@@ -282,6 +282,149 @@ mod tests {
         }
     }
 
+    /// SESS-002: what connects takes the login and the remote command from [`crate::place::signs`], where a folder's
+    /// value counts only once the person agreed. A session's own field, read directly, would leave the folder out or, in
+    /// an unattended path, ask nobody. Every place that still reads one is here with its reason.
+    #[test]
+    fn what_connects_asks_for_the_resolved_sign_in() {
+        // Show, edit or carry sessions; they connect nothing with what they read.
+        let shows = [
+            "session_editor",
+            "session_details.rs",
+            "folder_login.rs",
+            "folder_sheet.rs",
+            "moba_passwords.rs",
+            // Their own types: AI agents take nothing from a folder, virtualization and FTP have no folder's login.
+            "agents_",
+            "agent_tab_view.rs",
+            "virt_view.rs",
+            "ftp_",
+            // A web session: the user name for the clipboard.
+            "web_open.rs",
+        ];
+        // Another type's field, or what `signs` gave.
+        let not_a_session = [
+            "self", "signs", "p", "g", "s", "o", "r", "v", "login", "gateway",
+        ];
+        let known = [
+            // A jump host signs in with what it says itself.
+            (
+                "auto_reconnect.rs",
+                "s.jumps.iter().any(|j| j.credential.is_some())",
+            ),
+            ("ssh_tab.rs", "add(j.credential.as_ref())"),
+            // "Ask on connect" is a session's own switch; a folder can't set or clear it.
+            (
+                "connect.rs",
+                "e.kind == myxterm_sessions::Kind::Ssh && e.ssh.ask_sign_in",
+            ),
+            ("session_log.rs", "e.ssh.ask_sign_in && !user.is_empty()"),
+            (
+                "ssh_tab.rs",
+                "!entry.id.is_empty() && !entry.ssh.ask_sign_in",
+            ),
+            (
+                "ssh_tab.rs",
+                "asks: entry.is_some_and(|e| !e.id.is_empty() && e.ssh.ask_sign_in)",
+            ),
+            ("who.rs", "if e.ssh.ask_sign_in {"),
+            ("who_view.rs", "e.kind != Kind::Ssh || !e.ssh.ask_sign_in"),
+            ("who_view.rs", "e.ssh.ask_sign_in && !e.is_prod()"),
+            ("workspace.rs", "Kind::Ssh if entry.ssh.ask_sign_in =>"),
+            (
+                "workspaces_view.rs",
+                "e.kind == Kind::Ssh && e.ssh.ask_sign_in",
+            ),
+            ("tunnels", "if e.ssh.ask_sign_in {"),
+            // Checks the text only.
+            (
+                "connect.rs",
+                "if let Some(cmd) = e.ssh.remote_command.as_deref() {",
+            ),
+            // Taken away.
+            ("ssh_tab.rs", "e.credential = None;"),
+            ("ssh_tab.rs", "e.ssh.remote_command = None;"),
+            // Counts, a login just remembered, an import, the saved password of the session itself.
+            ("workspace.rs", "let sign_in = e.credential.as_deref();"),
+            ("workspace.rs", "let id = e.credential.as_deref()?;"),
+            (
+                "workspace.rs",
+                "e.credential = Some(credential.to_string());",
+            ),
+            (
+                "workspace.rs",
+                "if entry.credential.is_some() || !entry.folder.is_empty() {",
+            ),
+            ("workspace.rs", "let cred = e.credential.clone()?;"),
+        ];
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let src = root.join("src");
+        let mut files = vec![(
+            "tunnels".to_owned(),
+            root.join("../../crates/tunnels/src/lib.rs"),
+        )];
+        let mut dirs = vec![src.clone()];
+        while let Some(d) = dirs.pop() {
+            for p in std::fs::read_dir(d)
+                .expect("dir")
+                .map(|f| f.expect("entry").path())
+            {
+                let name = p
+                    .strip_prefix(&src)
+                    .expect("below")
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                if p.is_dir() {
+                    dirs.push(p);
+                } else if name.ends_with(".rs") && !name.ends_with("tests.rs") {
+                    files.push((name, p));
+                }
+            }
+        }
+        let mut used = vec![false; known.len()];
+        for (file, path) in files {
+            if shows.iter().any(|s| file.starts_with(s)) {
+                continue;
+            }
+            // One line per statement, as far as a chain of calls goes.
+            let mut text = String::new();
+            for l in without_tests(&std::fs::read_to_string(&path).expect("read")).lines() {
+                let l = l.trim();
+                if !l.starts_with("//") {
+                    if !l.starts_with('.') {
+                        text.push('\n');
+                    }
+                    text += l;
+                }
+            }
+            for line in text.lines() {
+                for field in [".credential", ".ssh.remote_command", ".ssh.ask_sign_in"] {
+                    for (at, _) in line.match_indices(field) {
+                        let word = |c: char| c.is_alphanumeric() || c == '_';
+                        let rest = &line[at + field.len()..];
+                        if rest.starts_with(|c| word(c) || c == '(') {
+                            continue;
+                        }
+                        let of = &line[..at];
+                        let start = of.rfind(|c| !word(c)).map_or(0, |i| i + 1);
+                        let resolved = ["place::signs(", "place::signs_on(", "Resolved::own("];
+                        if not_a_session.contains(&&of[start..])
+                            || of.ends_with(')') && resolved.iter().any(|r| of.contains(r))
+                        {
+                            continue;
+                        }
+                        let ok = (known.iter()).position(|(f, l)| *f == file && line.contains(l));
+                        let ok =
+                            ok.unwrap_or_else(|| panic!("{file} reads a session's own: {line}"));
+                        used[ok] = true;
+                    }
+                }
+            }
+        }
+        let gone: Vec<_> = known.iter().zip(&used).filter(|(_, u)| !**u).collect();
+        assert!(gone.is_empty(), "no longer there: {gone:?}");
+    }
+
     /// The source without its test modules, wherever they stand. rustfmt closes each with a brace at the start of a line.
     fn without_tests(text: &str) -> String {
         let (mut out, mut inside, mut test) = (String::new(), false, false);
