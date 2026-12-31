@@ -3700,6 +3700,11 @@ tgt_one = "Nicht gespeichert: {n} Container-Tab. Öffnen Sie ihn wieder über di
 tgt_other = "Nicht gespeichert: {n} Container-Tabs. Öffnen Sie sie wieder über die Container ihres Hosts."
 draft = "machine"
 
+[msg.1de6ef270cd1e795]
+src = "A paste waits for your answer in that terminal: nothing was inserted."
+tgt = "In diesem Terminal wartet ein Einfügen auf Ihre Antwort: Es wurde nichts eingefügt."
+draft = "machine"
+
 [msg.1e0299c72268e390]
 ctx = "tab menu"
 src = "Move pane to new tab"
@@ -4940,6 +4945,11 @@ src = "The gateway's address, port or user name can't be used."
 tgt = "Adresse, Port oder Benutzername des Gateways sind nicht verwendbar."
 draft = "machine"
 
+[msg.277cba9a2b50bb62]
+src = "The snippet is empty: nothing was inserted."
+tgt = "Das Snippet ist leer: Es wurde nichts eingefügt."
+draft = "machine"
+
 [msg.278196bc38c37fa0]
 src = "A new folder that only this login can open. MyXterm doesn't delete it."
 tgt = "Ein neuer Ordner, den nur dieses Benutzerkonto öffnen kann. MyXterm löscht ihn nicht."
@@ -5019,6 +5029,11 @@ src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
 tgt_one = "{n} Übertragung läuft (abgebrochen, Teildateien entfernt)"
 tgt_other = "{n} Übertragungen laufen (abgebrochen, Teildateien entfernt)"
+draft = "machine"
+
+[msg.280ea29e55640237]
+src = "Only this pane got this line. Enter goes to the whole group."
+tgt = "Nur dieser Bereich hat diese Zeile bekommen. Enter geht an die ganze Gruppe."
 draft = "machine"
 
 [msg.280fbd5a93126f5d]
@@ -8638,6 +8653,11 @@ draft = "machine"
 [msg.454a10a9a4ae8a65]
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "VNC-Passwörter nutzen nur die ersten 8 Bytes; der Rest wird ignoriert."
+draft = "machine"
+
+[msg.454c06dacbaadacf]
+src = "The values are empty: nothing was inserted."
+tgt = "Die Werte sind leer: Es wurde nichts eingefügt."
 draft = "machine"
 
 [msg.4564fe0094fb8a0d]
@@ -14109,6 +14129,11 @@ src = "Its system is asked to shut down; everybody who works on it loses the con
 tgt = "Ihr System wird gebeten herunterzufahren; alle, die darauf arbeiten, verlieren die Verbindung."
 draft = "machine"
 
+[msg.7099a36c9a99089b]
+src = "The “Compose text” box is open in that terminal: nothing was inserted."
+tgt = "Das Feld „Text verfassen“ ist in diesem Terminal offen: Es wurde nichts eingefügt."
+draft = "machine"
+
 [msg.70a031c700ccb921]
 src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
 tgt = "Wie in Xshell: Shift+Links und Shift+Rechts wechseln zum vorherigen und nächsten Tab, Shift+Hoch und Shift+Runter scrollen das Terminal um eine Zeile. Aus: Die Tasten gehen an das Programm im Terminal (vim, mc, tmux). In Textfeldern markieren sie in jedem Fall Text."
@@ -19479,6 +19504,11 @@ src = "Old, weak algorithms"
 tgt = "Alte, schwache Algorithmen"
 draft = "machine"
 
+[msg.9bd64ae501bb7400]
+src = "A paste is still running in that terminal: nothing was inserted."
+tgt = "In diesem Terminal läuft noch ein Einfügen: Es wurde nichts eingefügt."
+draft = "machine"
+
 [msg.9bdc76ac1c443061]
 src = "This pane is not in the multi-input group"
 tgt = "Dieser Bereich ist nicht in der Mehrfacheingabe-Gruppe"
@@ -23268,6 +23298,11 @@ src = "The notes for agents hold a secret or a private key. Remove it from the s
 tgt = "Die Notizen für Agenten enthalten ein Geheimnis oder einen privaten Schlüssel. Entfernen Sie es aus der Sitzung und versuchen Sie es erneut."
 draft = "machine"
 
+[msg.b9ce10349ccff402]
+src = "Another window asks for the values of a snippet: insert or close that one first."
+tgt = "Ein anderes Fenster fragt nach den Werten eines Snippets: Fügen Sie dieses zuerst ein oder schließen Sie es."
+draft = "machine"
+
 [msg.ba0f942a4df00ff6]
 src = "MyXterm has no private folder for ssh's control socket"
 tgt = "MyXterm hat keinen privaten Ordner für den Control-Socket von ssh"
@@ -25875,6 +25910,11 @@ draft = "machine"
 [msg.cd16bb99f286a391]
 src = "Remote host *"
 tgt = "Remote-Host *"
+draft = "machine"
+
+[msg.cd1e00eed0b930f0]
+src = "Click to hide this"
+tgt = "Klicken blendet das aus"
 draft = "machine"
 
 [msg.cd36d84200332eac]
@@ -29693,6 +29733,12 @@ src = "Grant ends at {time}"
 tgt = "Freigabe endet um {time}"
 draft = "machine"
 
+[msg.e9340c75afd04dbf]
+ctx = "slow paste"
+src = "This pane only"
+tgt = "Nur dieser Bereich"
+draft = "machine"
+
 [msg.e9416139916f7d4d]
 ctx = "session list"
 src = "Roomy"
@@ -29713,6 +29759,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Windows yet."
 tgt = "Dateien aus MyXterm herausziehen wird unter Windows noch nicht unterstützt."
+draft = "machine"
+
+[msg.e98959bbcbe5024b]
+src = "What came from the other panes during this paste was not sent here."
+tgt = "Was während dieses Einfügens aus den anderen Bereichen kam, wurde hier nicht gesendet."
 draft = "machine"
 
 [msg.e98fbb96234585a7]

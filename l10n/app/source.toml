@@ -3649,6 +3649,11 @@ src_one = "Not kept: {n} container tab. Open it again from the containers of its
 src_other = "Not kept: {n} container tabs. Open them again from the containers of their host."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.1de6ef270cd1e795]
+kind = "plain"
+src = "A paste waits for your answer in that terminal: nothing was inserted."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.1e0299c72268e390]
 kind = "plain"
 ctx = "tab menu"
@@ -4878,6 +4883,11 @@ kind = "plain"
 src = "The gateway's address, port or user name can't be used."
 files = ["apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor/gateway.rs"]
 
+[msg.277cba9a2b50bb62]
+kind = "plain"
+src = "The snippet is empty: nothing was inserted."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.278196bc38c37fa0]
 kind = "plain"
 src = "A new folder that only this login can open. MyXterm doesn't delete it."
@@ -4957,6 +4967,11 @@ kind = "safety"
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.280ea29e55640237]
+kind = "safety"
+src = "Only this pane got this line. Enter goes to the whole group."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.280fbd5a93126f5d]
 kind = "plain"
@@ -8540,6 +8555,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.454c06dacbaadacf]
+kind = "plain"
+src = "The values are empty: nothing was inserted."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.4564fe0094fb8a0d]
 kind = "plain"
@@ -13955,6 +13975,11 @@ kind = "plain"
 src = "Its system is asked to shut down; everybody who works on it loses the connection."
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.7099a36c9a99089b]
+kind = "plain"
+src = "The “Compose text” box is open in that terminal: nothing was inserted."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.70a031c700ccb921]
 kind = "plain"
 src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
@@ -19290,6 +19315,11 @@ ctx = "session field"
 src = "Old, weak algorithms"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.9bd64ae501bb7400]
+kind = "plain"
+src = "A paste is still running in that terminal: nothing was inserted."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.9bdc76ac1c443061]
 kind = "plain"
 src = "This pane is not in the multi-input group"
@@ -23040,6 +23070,11 @@ kind = "plain"
 src = "The notes for agents hold a secret or a private key. Remove it from the session and try again."
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.b9ce10349ccff402]
+kind = "plain"
+src = "Another window asks for the values of a snippet: insert or close that one first."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.ba0f942a4df00ff6]
 kind = "plain"
 src = "MyXterm has no private folder for ssh's control socket"
@@ -25621,6 +25656,11 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 src = "Remote host *"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.cd1e00eed0b930f0]
+kind = "plain"
+src = "Click to hide this"
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.cd36d84200332eac]
 kind = "plain"
@@ -29398,6 +29438,12 @@ kind = "plain"
 src = "Grant ends at {time}"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.e9340c75afd04dbf]
+kind = "safety"
+ctx = "slow paste"
+src = "This pane only"
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.e9416139916f7d4d]
 kind = "plain"
 ctx = "session list"
@@ -29419,6 +29465,11 @@ kind = "plain"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Windows yet."
 files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.e98959bbcbe5024b]
+kind = "plain"
+src = "What came from the other panes during this paste was not sent here."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.e98fbb96234585a7]
 kind = "plain"

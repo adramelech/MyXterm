@@ -43,8 +43,13 @@ pub struct Target {
 }
 
 impl Target {
-    /// Puts `text` there, by the way of a paste and without Enter.
+    /// Puts `text` there, by the way of a paste and without Enter: also without the line breaks at its end, whatever the
+    /// file or a value of a variable brought.
     pub fn insert(&self, text: &str, cx: &mut App) -> Result<(), &'static str> {
+        let text = myxterm_snippets::without_end(text);
+        if text.is_empty() {
+            return Err(tr!("The snippet is empty: nothing was inserted."));
+        }
         let put = |v: &mut TerminalView, cx: &mut Context<TerminalView>| {
             if self.alone {
                 v.insert_here(text, cx)
@@ -200,6 +205,11 @@ impl SnippetSheet {
             }));
     }
 
+    /// It asks for the variables of a snippet; else it is open for writing.
+    pub fn fills(&self) -> bool {
+        matches!(self.mode, Mode::Fill { .. })
+    }
+
     /// What went wrong with saving; the sheet stays with what was typed.
     pub fn failed(&mut self, why: String, cx: &mut Context<Self>) {
         self.note = Some(why);
@@ -325,9 +335,14 @@ impl SnippetSheet {
         let (Some(text), Mode::Fill { to, .. }) = (self.filled(cx), &self.mode) else {
             return;
         };
+        let text = myxterm_snippets::without_end(&text);
+        if text.is_empty() {
+            self.note = Some(tr!("The values are empty: nothing was inserted.").into());
+            return cx.notify();
+        }
         match to {
-            Use::RunOn => cx.emit(SheetEvent::RunOn(text)),
-            Use::Insert(t) => match t.insert(&text, cx) {
+            Use::RunOn => cx.emit(SheetEvent::RunOn(text.to_owned())),
+            Use::Insert(t) => match t.insert(text, cx) {
                 Ok(()) => cx.emit(SheetEvent::Inserted),
                 Err(why) => {
                     self.note = Some(why.into());
@@ -632,6 +647,11 @@ impl SnippetSheet {
             )
             .into_any_element(),
         ]
+    }
+
+    #[cfg(test)]
+    pub fn note_for_test(&self) -> Option<&str> {
+        self.note.as_deref()
     }
 
     #[cfg(test)]

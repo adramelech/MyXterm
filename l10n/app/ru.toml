@@ -3725,6 +3725,11 @@ tgt_few = "Не сохранено: {n} вкладки контейнеров. �
 tgt_many = "Не сохранено: {n} вкладок контейнеров. Откройте их снова из списка контейнеров хоста."
 draft = "machine"
 
+[msg.1de6ef270cd1e795]
+src = "A paste waits for your answer in that terminal: nothing was inserted."
+tgt = "В этом терминале вставка ждёт вашего ответа: ничего не вставлено."
+draft = "machine"
+
 [msg.1e0299c72268e390]
 ctx = "tab menu"
 src = "Move pane to new tab"
@@ -4977,6 +4982,11 @@ src = "The gateway's address, port or user name can't be used."
 tgt = "Адрес, порт или имя пользователя шлюза использовать нельзя."
 draft = "machine"
 
+[msg.277cba9a2b50bb62]
+src = "The snippet is empty: nothing was inserted."
+tgt = "Сниппет пуст: ничего не вставлено."
+draft = "machine"
+
 [msg.278196bc38c37fa0]
 src = "A new folder that only this login can open. MyXterm doesn't delete it."
 tgt = "Новая папка, открыть которую может только этот пользователь. MyXterm её не удаляет."
@@ -5057,6 +5067,11 @@ src_other = "{n} transfers in progress (cancelled, partial files removed)"
 tgt_one = "{n} текущая передача (отменяется, неполные файлы удаляются)"
 tgt_few = "{n} текущие передачи (отменяются, неполные файлы удаляются)"
 tgt_many = "{n} текущих передач (отменяются, неполные файлы удаляются)"
+draft = "machine"
+
+[msg.280ea29e55640237]
+src = "Only this pane got this line. Enter goes to the whole group."
+tgt = "Эту строку получила только эта панель. Enter уйдёт всей группе."
 draft = "machine"
 
 [msg.280fbd5a93126f5d]
@@ -8713,6 +8728,11 @@ draft = "machine"
 [msg.454a10a9a4ae8a65]
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "Пароли VNC используют только первые 8 байт; остальное игнорируется."
+draft = "machine"
+
+[msg.454c06dacbaadacf]
+src = "The values are empty: nothing was inserted."
+tgt = "Значения пусты: ничего не вставлено."
 draft = "machine"
 
 [msg.4564fe0094fb8a0d]
@@ -14242,6 +14262,11 @@ src = "Its system is asked to shut down; everybody who works on it loses the con
 tgt = "Её система получит просьбу выключиться; все, кто на ней работает, потеряют соединение."
 draft = "machine"
 
+[msg.7099a36c9a99089b]
+src = "The “Compose text” box is open in that terminal: nothing was inserted."
+tgt = "В этом терминале открыто окно «Набрать текст»: ничего не вставлено."
+draft = "machine"
+
 [msg.70a031c700ccb921]
 src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
 tgt = "Как в Xshell: Shift+Влево и Shift+Вправо переходят на предыдущую и следующую вкладку, Shift+Вверх и Shift+Вниз прокручивают терминал на строку. Если выключено, клавиши получает программа в терминале (vim, mc, tmux). В текстовых полях они в любом случае выделяют текст."
@@ -19652,6 +19677,11 @@ src = "Old, weak algorithms"
 tgt = "Старые слабые алгоритмы"
 draft = "machine"
 
+[msg.9bd64ae501bb7400]
+src = "A paste is still running in that terminal: nothing was inserted."
+tgt = "В этом терминале ещё идёт вставка: ничего не вставлено."
+draft = "machine"
+
 [msg.9bdc76ac1c443061]
 src = "This pane is not in the multi-input group"
 tgt = "Этой панели нет в группе группового ввода"
@@ -23480,6 +23510,11 @@ src = "The notes for agents hold a secret or a private key. Remove it from the s
 tgt = "В заметках для агентов есть секрет или закрытый ключ. Удалите его из сессии и повторите попытку."
 draft = "machine"
 
+[msg.b9ce10349ccff402]
+src = "Another window asks for the values of a snippet: insert or close that one first."
+tgt = "Другое окно спрашивает значения для сниппета: сначала вставьте или закройте его."
+draft = "machine"
+
 [msg.ba0f942a4df00ff6]
 src = "MyXterm has no private folder for ssh's control socket"
 tgt = "У MyXterm нет закрытой папки для управляющего сокета ssh"
@@ -26115,6 +26150,11 @@ draft = "machine"
 [msg.cd16bb99f286a391]
 src = "Remote host *"
 tgt = "Удалённый хост *"
+draft = "machine"
+
+[msg.cd1e00eed0b930f0]
+src = "Click to hide this"
+tgt = "Щёлкните, чтобы скрыть"
 draft = "machine"
 
 [msg.cd36d84200332eac]
@@ -29974,6 +30014,12 @@ src = "Grant ends at {time}"
 tgt = "Разрешение заканчивается в {time}"
 draft = "machine"
 
+[msg.e9340c75afd04dbf]
+ctx = "slow paste"
+src = "This pane only"
+tgt = "Только эта панель"
+draft = "machine"
+
 [msg.e9416139916f7d4d]
 ctx = "session list"
 src = "Roomy"
@@ -29994,6 +30040,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Windows yet."
 tgt = "Перетаскивание файлов из MyXterm в Windows пока не поддерживается."
+draft = "machine"
+
+[msg.e98959bbcbe5024b]
+src = "What came from the other panes during this paste was not sent here."
+tgt = "То, что пришло из других панелей во время этой вставки, сюда не отправлено."
 draft = "machine"
 
 [msg.e98fbb96234585a7]

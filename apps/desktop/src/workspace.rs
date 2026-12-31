@@ -3673,7 +3673,7 @@ impl Workspace {
                 TerminalEvent::Pasted { text, mouse } => {
                     ws.mirror(view, cx, |v, cx| v.send_paste(text, *mouse, cx))
                 }
-                TerminalEvent::PasteStopped => ws.mirror(view, cx, |v, cx| v.stop_slow(cx)),
+                TerminalEvent::PasteStopped => ws.mirror(view, cx, |v, cx| v.stop_group_paste(cx)),
                 TerminalEvent::ReconnectRequested(req) => ws.reconnect_pane(view, req, cx),
                 TerminalEvent::AutoUp(token) => ws.auto_up(view, *token, cx),
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
@@ -3968,6 +3968,11 @@ impl Workspace {
         multi_input::receives(t.broadcast, p.member) && p.view.read(cx).can_take_input(cx)
     }
 
+    /// What is typed in the focused pane goes to the group. A paste for that pane only keeps it there while it runs.
+    fn typing_goes(&self, t: &TermTab, cx: &App) -> bool {
+        self.pane_receives(t, t.pane(), cx) && !t.pane().view.read(cx).pastes_alone()
+    }
+
     /// The index of the terminal tab that holds `view`.
     fn tab_of_view(&self, view: &Entity<TerminalView>) -> Option<usize> {
         self.tabs
@@ -4148,7 +4153,7 @@ impl Workspace {
             .count();
         let n = t.panes.len();
         Some(if active {
-            multi_input_sentence(self.pane_receives(t, t.pane(), cx), r, n)
+            multi_input_sentence(self.typing_goes(t, cx), r, n)
         } else {
             trn!(
                 safety,
@@ -9272,6 +9277,8 @@ impl Render for Workspace {
                     .map(IntoElement::into_any_element),
             );
         }
+        // Before the menu of its buttons, which has its rows from the bar.
+        let snippet_bar = self.snippet_bar_row(strip, window, cx);
         overlays.extend(
             self.context_menu(strip, cx)
                 .map(IntoElement::into_any_element),
@@ -9334,7 +9341,7 @@ impl Render for Workspace {
                             .children(self.rescue_bar(cx))
                             .children(self.restore_bar(cx))
                             .child(self.with_dock(strip, content, window, cx))
-                            .children(self.snippet_bar_row(strip, window, cx))
+                            .children(snippet_bar)
                             .child(self.status_bar(window, cx)),
                     )
                     // Last: it lies over what is on both sides of the strip.
@@ -11712,7 +11719,7 @@ impl Workspace {
             monitor_prod: self.monitor_prod,
             monitor_bar: self.monitor_bar,
             snippet_bar: self.snippet_bar.on,
-            snippet_buttons: self.snippet_bar.buttons.clone(),
+            snippet_buttons: self.snippet_bar.saved(),
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
@@ -13725,7 +13732,7 @@ impl Workspace {
             .map(|p| p.view.read(cx).identity().default_title())
             .collect();
         let sentence = multi_input_strip_text(
-            multi_input_sentence(self.pane_receives(t, t.pane(), cx), receiving, n),
+            multi_input_sentence(self.typing_goes(t, cx), receiving, n),
             signing,
             (out_prod, out_admin),
             (in_prod, in_admin),

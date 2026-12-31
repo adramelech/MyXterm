@@ -3658,6 +3658,11 @@ src_other = "Not kept: {n} container tabs. Open them again from the containers o
 tgt_other = "未保存：{n} 个容器标签页。请从其主机的容器列表中重新打开。"
 draft = "machine"
 
+[msg.1de6ef270cd1e795]
+src = "A paste waits for your answer in that terminal: nothing was inserted."
+tgt = "该终端中有一个粘贴正在等待您的回答：未插入任何内容。"
+draft = "machine"
+
 [msg.1e0299c72268e390]
 ctx = "tab menu"
 src = "Move pane to new tab"
@@ -4885,6 +4890,11 @@ src = "The gateway's address, port or user name can't be used."
 tgt = "网关的地址、端口或用户名无法使用。"
 draft = "machine"
 
+[msg.277cba9a2b50bb62]
+src = "The snippet is empty: nothing was inserted."
+tgt = "该命令片段为空：未插入任何内容。"
+draft = "machine"
+
 [msg.278196bc38c37fa0]
 src = "A new folder that only this login can open. MyXterm doesn't delete it."
 tgt = "一个只有此登录用户能打开的新文件夹。MyXterm 不会删除它。"
@@ -4963,6 +4973,11 @@ draft = "machine"
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
 tgt_other = "{n} 项传输正在进行（已取消，未完成的文件已删除）"
+draft = "machine"
+
+[msg.280ea29e55640237]
+src = "Only this pane got this line. Enter goes to the whole group."
+tgt = "只有此窗格收到了这一行。Enter 会发送到整个组。"
 draft = "machine"
 
 [msg.280fbd5a93126f5d]
@@ -8545,6 +8560,11 @@ draft = "machine"
 [msg.454a10a9a4ae8a65]
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "VNC 密码只使用前 8 个字节；其余部分会被忽略。"
+draft = "machine"
+
+[msg.454c06dacbaadacf]
+src = "The values are empty: nothing was inserted."
+tgt = "值为空：未插入任何内容。"
 draft = "machine"
 
 [msg.4564fe0094fb8a0d]
@@ -13958,6 +13978,11 @@ src = "Its system is asked to shut down; everybody who works on it loses the con
 tgt = "将请求其系统关机；所有正在使用它的人都会断开连接。"
 draft = "machine"
 
+[msg.7099a36c9a99089b]
+src = "The “Compose text” box is open in that terminal: nothing was inserted."
+tgt = "该终端中已打开“撰写文本”框：未插入任何内容。"
+draft = "machine"
+
 [msg.70a031c700ccb921]
 src = "As in Xshell: Shift+Left and Shift+Right go to the previous and next tab, Shift+Up and Shift+Down scroll the terminal by a line. Off, the keys go to the program in the terminal (vim, mc, tmux). In text fields they select text either way."
 tgt = "与 Xshell 相同：Shift+左 和 Shift+右 切换到上一个和下一个标签页，Shift+上 和 Shift+下 将终端滚动一行。关闭后，按键会发送给终端中的程序（vim、mc、tmux）。在文本字段中，这些按键始终用于选择文本。"
@@ -19288,6 +19313,11 @@ src = "Old, weak algorithms"
 tgt = "旧的弱算法"
 draft = "machine"
 
+[msg.9bd64ae501bb7400]
+src = "A paste is still running in that terminal: nothing was inserted."
+tgt = "该终端中仍有粘贴正在进行：未插入任何内容。"
+draft = "machine"
+
 [msg.9bdc76ac1c443061]
 src = "This pane is not in the multi-input group"
 tgt = "此窗格不在同步输入组中"
@@ -23038,6 +23068,11 @@ src = "The notes for agents hold a secret or a private key. Remove it from the s
 tgt = "给代理的备注中含有机密或私钥。请从会话中删除后重试。"
 draft = "machine"
 
+[msg.b9ce10349ccff402]
+src = "Another window asks for the values of a snippet: insert or close that one first."
+tgt = "另一个窗口正在询问命令片段的值：请先插入或关闭它。"
+draft = "machine"
+
 [msg.ba0f942a4df00ff6]
 src = "MyXterm has no private folder for ssh's control socket"
 tgt = "MyXterm 没有用于 ssh 控制套接字的私有文件夹"
@@ -25617,6 +25652,11 @@ draft = "machine"
 [msg.cd16bb99f286a391]
 src = "Remote host *"
 tgt = "远程主机 *"
+draft = "machine"
+
+[msg.cd1e00eed0b930f0]
+src = "Click to hide this"
+tgt = "点击隐藏此提示"
 draft = "machine"
 
 [msg.cd36d84200332eac]
@@ -29394,6 +29434,12 @@ src = "Grant ends at {time}"
 tgt = "授权于 {time} 结束"
 draft = "machine"
 
+[msg.e9340c75afd04dbf]
+ctx = "slow paste"
+src = "This pane only"
+tgt = "仅此窗格"
+draft = "machine"
+
 [msg.e9416139916f7d4d]
 ctx = "session list"
 src = "Roomy"
@@ -29414,6 +29460,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Windows yet."
 tgt = "Windows 上暂不支持把文件从 MyXterm 拖出。"
+draft = "machine"
+
+[msg.e98959bbcbe5024b]
+src = "What came from the other panes during this paste was not sent here."
+tgt = "粘贴期间来自其他窗格的内容未发送到此处。"
 draft = "machine"
 
 [msg.e98fbb96234585a7]

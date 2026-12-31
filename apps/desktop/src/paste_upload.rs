@@ -717,14 +717,14 @@ impl TerminalView {
 
     /// Types the path at the prompt of this pane alone: the other panes of a multi-input group are other hosts, where
     /// the file isn't.
-    pub(super) fn insert_path(&mut self, line: &str, cx: &mut Context<Self>) {
+    pub(crate) fn insert_path(&mut self, line: &str, cx: &mut Context<Self>) {
         self.session.scroll_to_bottom();
         self.inputs += 1;
         #[cfg(test)]
         self.written.extend_from_slice(line.as_bytes());
         let session = &self.session;
         self.line_buf.paste(line, || session.cursor_point());
-        self.paste_now(line, cx);
+        self.paste_now(line, true, cx);
     }
 
     pub(super) fn close_upload(&mut self, cx: &mut Context<Self>) {

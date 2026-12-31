@@ -56,6 +56,11 @@ impl SnippetsPanel {
     pub fn get(&self, id: &str) -> Option<&Snippet> {
         self.all().iter().find(|s| s.id == id)
     }
+
+    /// The snippets, if their file was read and understood.
+    pub fn read(&self) -> Option<&Store> {
+        self.store.as_ref()?.as_ref().ok()
+    }
 }
 
 impl Workspace {
@@ -153,11 +158,6 @@ impl Workspace {
         .detach();
     }
 
-    /// A snippet that was read already.
-    pub(super) fn snippet(&self, id: &str) -> Option<&Snippet> {
-        self.snip.get(id)
-    }
-
     /// Why the snippets can't be read.
     pub(super) fn snippets_problem(&self) -> Option<String> {
         self.snip.store.as_ref()?.as_ref().err().cloned()
@@ -251,7 +251,9 @@ impl Workspace {
         let Some(s) = self.snip.get(id).cloned() else {
             return;
         };
-        if s.text.contains('\n') {
+        // Written by hand, a line can have a break at its end.
+        let text = myxterm_snippets::without_end(&s.text);
+        if text.contains(['\n', '\r']) {
             self.snippet_says(
                 tr!("\u{201c}Run command on hosts\u{201d} takes one line; this snippet has more.")
                     .into(),
@@ -259,7 +261,7 @@ impl Workspace {
                 cx,
             );
         } else if myxterm_snippets::variables(&s.text).is_empty() {
-            let text = myxterm_snippets::fill(&s.text, |_| "");
+            let text = myxterm_snippets::fill(text, |_| "");
             self.command_to_run_on(&text, window, cx);
         } else {
             self.open_snippet_sheet(window, cx, |w, cx| SnippetSheet::fill(s, Use::RunOn, w, cx));
@@ -315,10 +317,16 @@ impl Workspace {
         build: impl FnOnce(&mut Window, &mut Context<SnippetSheet>) -> SnippetSheet,
     ) {
         (self.menu, self.palette) = (None, None);
-        if self.snip.sheet.is_some() {
+        if let Some((open, _)) = &self.snip.sheet {
             // It covers its own window only. A second one would take its place, with what was typed there.
-            self.info =
-                Some(tr!("Save or close the snippet that is open in another window first.").into());
+            let why = if open.read(cx).fills() {
+                tr!(
+                    "Another window asks for the values of a snippet: insert or close that one first."
+                )
+            } else {
+                tr!("Save or close the snippet that is open in another window first.")
+            };
+            self.info = Some(why.into());
             return cx.notify();
         }
         let ret = window.focused(cx).filter(|h| *h != self.menu_focus);
@@ -350,7 +358,7 @@ impl Workspace {
             // Said before anything is written.
             SheetEvent::Save {
                 id, button: true, ..
-            } if self.snippet_bar.buttons.len() >= snippet_bar::MAX_BUTTONS
+            } if self.snippet_buttons_n() >= snippet_bar::MAX_BUTTONS
                 && !(id.as_ref()).is_some_and(|id| self.snippet_bar.has(id)) =>
             {
                 Err(tr!(
