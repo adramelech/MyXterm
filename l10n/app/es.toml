@@ -6416,6 +6416,11 @@ src = "{n} ACTIVE"
 tgt = "{n} ACTIVOS"
 draft = "machine"
 
+[msg.32489f49aefd9b15]
+src = "Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close."
+tgt = "Las sesiones web muestran su página con el motor web de este sistema: WebKit en macOS, Microsoft Edge WebView2 en Windows. Desactivado: el motor nunca se inicia y las páginas abiertas se cierran."
+draft = "machine"
+
 [msg.324d1104eab50f09]
 src = "Session list"
 tgt = "Lista de sesiones"
@@ -16270,6 +16275,11 @@ src = "Couldn't save the password: {reason}"
 tgt = "No se pudo guardar la contraseña: {reason}"
 draft = "machine"
 
+[msg.7ed686fb263af150]
+src = "The web page of {host} put this text on the clipboard."
+tgt = "La página web de {host} puso este texto en el portapapeles."
+draft = "machine"
+
 [msg.7edd24d750b764cb]
 ctx = "identity strip: the keyboard is on a PROD pane's multi-input control"
 src = "Include {host} ({tag}): press Enter"
@@ -18073,6 +18083,11 @@ src = "Connected, but MyXterm couldn't note that {address} uses no TLS: {e}"
 tgt = "Conectado, pero MyXterm no pudo anotar que {address} no usa TLS: {e}"
 draft = "machine"
 
+[msg.8ed811f8ba5dab5a]
+src = "Microsoft Edge WebView2 Runtime on this computer isn't signed by Microsoft, or can't be checked. MyXterm doesn't load it."
+tgt = "Microsoft Edge WebView2 Runtime de este equipo no está firmado por Microsoft o no se puede comprobar. MyXterm no lo carga."
+draft = "machine"
+
 [msg.8eda3077b4a57859]
 src = "Key: {code}"
 tgt = "Clave: {code}"
@@ -18549,6 +18564,11 @@ src = "Include {host} ({tag})? Press again"
 tgt = "¿Incluir {host} ({tag})? Pulse de nuevo"
 draft = "machine"
 
+[msg.92cddc3068866478]
+src = "Web pages in tabs are switched off in Settings, under Security."
+tgt = "Las páginas web en pestañas están desactivadas en Ajustes, en Seguridad."
+draft = "machine"
+
 [msg.92d58121c4c3a634]
 src = "Every agent client is paused."
 tgt = "Todos los clientes de agentes están en pausa."
@@ -18742,6 +18762,11 @@ draft = "machine"
 [msg.946bce9125ce55b9]
 src = "Tick the box first, if you know why the certificate changed."
 tgt = "Marque primero la casilla si sabe por qué cambió el certificado."
+draft = "machine"
+
+[msg.94895ebddf4c1eac]
+src = "Web pages in tabs"
+tgt = "Páginas web en pestañas"
 draft = "machine"
 
 [msg.948b1f48869ac2bb]
@@ -19514,6 +19539,11 @@ draft = "machine"
 [msg.99fddc54b305c9bf]
 src = "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
 tgt = "Se abre en TigerVNC, RealVNC, TightVNC, UltraVNC o TurboVNC si están instalados, salvo que «Abrir en» o Configuración > Cliente VNC indique la pestaña de MyXterm. El visor solicita la contraseña."
+draft = "machine"
+
+[msg.99ff4097b33ce586]
+src = "Web pages are off while the environment variable GPUI_DISABLE_DIRECT_COMPOSITION is set."
+tgt = "Las páginas web están desactivadas mientras la variable de entorno GPUI_DISABLE_DIRECT_COMPOSITION esté definida."
 draft = "machine"
 
 [msg.9a033ac67e1ce16f]
@@ -21328,6 +21358,12 @@ src = "Your team has moved it: MyXterm asks before it connects."
 tgt = "Su equipo la ha llevado a otro destino: MyXterm pregunta antes de conectar."
 draft = "machine"
 
+[msg.a7a75017d8b0b267]
+ctx = "setting search words"
+src = "browser, webview2, edge, webkit, engine, http, https, web session"
+tgt = "navegador, webview2, edge, webkit, motor, http, https, sesión web"
+draft = "machine"
+
 [msg.a7abaef62c9dbd1f]
 src = "Full path of the log folder"
 tgt = "Ruta completa de la carpeta de registros"
@@ -21697,6 +21733,11 @@ draft = "machine"
 [msg.aad9f15ceb8e6101]
 src = "Forget all…"
 tgt = "Olvidar todas…"
+draft = "machine"
+
+[msg.aadabf2e53a1cb6f]
+src = "Web pages in tabs need Windows 10 version 2004 or newer, or Windows Server 2022."
+tgt = "Las páginas web en pestañas necesitan Windows 10 versión 2004 o posterior, o Windows Server 2022."
 draft = "machine"
 
 [msg.aade0ec1fd556509]

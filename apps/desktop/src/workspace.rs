@@ -1207,6 +1207,8 @@ pub struct Workspace {
     snip: sidebar_snippets::SnippetsPanel,
     monitor_not: Vec<String>,
     monitor_prod: bool,
+    /// Web sessions show their page (web_open.rs).
+    web_pages: bool,
     /// Figures of the host in front in the status bar.
     monitor_bar: bool,
     /// The Files panel's width, set by the user (side_handle.rs).
@@ -1860,6 +1862,7 @@ impl Workspace {
             snip: sidebar_snippets::SnippetsPanel::new(cx),
             monitor_not: settings.monitor_not.clone(),
             monitor_prod: settings.monitor_prod,
+            web_pages: settings.web_pages,
             monitor_bar: settings.monitor_bar,
             history: sidebar_history::HistoryPanel::new(
                 settings.history_panel,
@@ -11741,6 +11744,7 @@ impl Workspace {
             side_panel: self.history.side.setting().to_owned(),
             monitor_not: self.monitor_not.clone(),
             monitor_prod: self.monitor_prod,
+            web_pages: self.web_pages,
             monitor_bar: self.monitor_bar,
             home_list: self.home_list,
             highlight_output: self.highlight,

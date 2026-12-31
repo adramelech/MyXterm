@@ -698,6 +698,8 @@ pub struct TerminalView {
     /// Where the link plate was drawn this frame: the pointer over it is not over the grid (no report).
     plate_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     pending_paste: Option<PendingPaste>,
+    /// Set with the text of the clipboard for the paste that follows at once: the web page it is from.
+    clip_page: Option<String>,
     /// The text of the compose box closed without sending (AUTO-102). In memory only.
     compose_draft: Vec<String>,
     /// A short note in the identity strip: the last Send BREAK on a serial tab, prompt navigation, copy output.
@@ -1375,6 +1377,8 @@ struct PendingPaste {
     edit: Option<PasteEdit>,
     /// Written here, not pasted (AUTO-102, compose.rs).
     compose: bool,
+    /// A web page put it on the clipboard: its host (web_clip.rs).
+    page: Option<String>,
 }
 
 /// The paste card's lines while the user edits them (issue #302): one field per line, the trailing break kept.
@@ -1583,6 +1587,7 @@ impl TerminalView {
             focus_told: false,
             plate_bounds: Default::default(),
             pending_paste: None,
+            clip_page: None,
             compose_draft: Vec::new(),
             break_note: None,
             key_replaced: None,
@@ -3401,6 +3406,7 @@ impl TerminalView {
                 editable: None,
                 edit: None,
                 compose: false,
+                page: None,
             });
             cx.emit(TerminalEvent::Attention);
             cx.notify();
@@ -6037,6 +6043,7 @@ impl TerminalView {
     /// `mouse`: a mouse button asked for it. In a PROD or ADMIN pane of a multi-input group such a paste always waits
     /// on the card: it goes to the other panes too (issue #467, review M2).
     fn paste_from(&mut self, text: Option<String>, mouse: bool, cx: &mut Context<Self>) {
+        let page = self.clip_page.take();
         let Some(text) = text else {
             return;
         };
@@ -6071,7 +6078,7 @@ impl TerminalView {
         let prod = self.link.prod();
         let admin = self.admin();
         let strict = crate::admin::strict_paste(prod, admin);
-        if check.needs_confirm(strict) || (mouse && strict && self.member) {
+        if check.needs_confirm(strict) || page.is_some() || (mouse && strict && self.member) {
             self.pending_paste = Some(PendingPaste {
                 preview: crate::paste_guard::preview(&text),
                 editable: crate::paste_guard::editable_lines(&text),
@@ -6083,6 +6090,7 @@ impl TerminalView {
                 mouse,
                 edit: None,
                 compose: false,
+                page,
             });
         } else {
             self.session.scroll_to_bottom();
@@ -7276,6 +7284,7 @@ impl TerminalView {
                 },
                 p.check.hidden,
                 p.editable.is_some(),
+                p.page.as_deref(),
             );
             original = card.original.map(|o| (o.title, o.body));
             let hint = match p.edit {

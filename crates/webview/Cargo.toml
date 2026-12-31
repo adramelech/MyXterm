@@ -2,7 +2,7 @@
 name = "myxterm-webview"
 version = "0.1.0"
 publish = false
-description = "MyXterm web sessions in a tab (PROTO-008): the system web engine (WKWebView on macOS, WebView2 on Windows) behind a small safe API, its navigation, certificate and dialog policy, and the cap on live pages. Its only unsafe is the engines' calls in src/mac.rs, src/win.rs and src/win_policy.rs"
+description = "MyXterm web sessions in a tab (PROTO-008): the system web engine (WKWebView on macOS, WebView2 on Windows) behind a small safe API, its navigation, certificate and dialog policy, and the cap on live pages. Its only unsafe is the engines' calls in src/mac.rs, src/win.rs, src/win_policy.rs and src/win_trust.rs"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -44,7 +44,12 @@ webview2-com = "0.39"
 windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_Graphics_DirectComposition",
+    "Win32_Security_Cryptography_Catalog",
+    "Win32_Security_Cryptography_Sip",
+    "Win32_Security_WinTrust",
     "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
     "Win32_System_Registry",
     "Win32_UI_Controls",
     "Win32_UI_WindowsAndMessaging",

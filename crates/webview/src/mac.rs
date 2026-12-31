@@ -2055,6 +2055,19 @@ unsafe extern "C" {
     );
 }
 
+/// The change number of the general pasteboard.
+pub(crate) fn clipboard_count() -> u64 {
+    // SAFETY: public AppKit API; the general pasteboard lives as long as the program. Only its counter is read.
+    let n: isize = unsafe {
+        let board: *mut AnyObject = msg_send![class!(NSPasteboard), generalPasteboard];
+        if board.is_null() {
+            return 0;
+        }
+        msg_send![board, changeCount]
+    };
+    n as u64
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

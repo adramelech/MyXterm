@@ -6346,6 +6346,11 @@ src = "{n} ACTIVE"
 tgt = "{n} AKTIV"
 draft = "machine"
 
+[msg.32489f49aefd9b15]
+src = "Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close."
+tgt = "Websitzungen zeigen ihre Seite mit der Web-Engine dieses Systems: WebKit unter macOS, Microsoft Edge WebView2 unter Windows. Aus: Die Engine startet nie, und offene Seiten werden geschlossen."
+draft = "machine"
+
 [msg.324d1104eab50f09]
 src = "Session list"
 tgt = "Sitzungsliste"
@@ -16104,6 +16109,11 @@ src = "Couldn't save the password: {reason}"
 tgt = "Das Passwort konnte nicht gespeichert werden: {reason}"
 draft = "machine"
 
+[msg.7ed686fb263af150]
+src = "The web page of {host} put this text on the clipboard."
+tgt = "Die Webseite von {host} hat diesen Text in die Zwischenablage gelegt."
+draft = "machine"
+
 [msg.7edd24d750b764cb]
 ctx = "identity strip: the keyboard is on a PROD pane's multi-input control"
 src = "Include {host} ({tag}): press Enter"
@@ -17896,6 +17906,11 @@ src = "Connected, but MyXterm couldn't note that {address} uses no TLS: {e}"
 tgt = "Verbunden, aber MyXterm konnte nicht vermerken, dass {address} kein TLS nutzt: {e}"
 draft = "machine"
 
+[msg.8ed811f8ba5dab5a]
+src = "Microsoft Edge WebView2 Runtime on this computer isn't signed by Microsoft, or can't be checked. MyXterm doesn't load it."
+tgt = "Microsoft Edge WebView2 Runtime auf diesem Computer ist nicht von Microsoft signiert oder lässt sich nicht prüfen. MyXterm lädt sie nicht."
+draft = "machine"
+
 [msg.8eda3077b4a57859]
 src = "Key: {code}"
 tgt = "Schlüssel: {code}"
@@ -18369,6 +18384,11 @@ src = "Include {host} ({tag})? Press again"
 tgt = "{host} ({tag}) einbeziehen? Erneut drücken"
 draft = "machine"
 
+[msg.92cddc3068866478]
+src = "Web pages in tabs are switched off in Settings, under Security."
+tgt = "Webseiten in Tabs sind in den Einstellungen unter „Sicherheit“ ausgeschaltet."
+draft = "machine"
+
 [msg.92d58121c4c3a634]
 src = "Every agent client is paused."
 tgt = "Alle Agenten-Clients sind pausiert."
@@ -18559,6 +18579,11 @@ draft = "machine"
 [msg.946bce9125ce55b9]
 src = "Tick the box first, if you know why the certificate changed."
 tgt = "Setzen Sie zuerst das Häkchen, wenn Sie wissen, warum sich das Zertifikat geändert hat."
+draft = "machine"
+
+[msg.94895ebddf4c1eac]
+src = "Web pages in tabs"
+tgt = "Webseiten in Tabs"
 draft = "machine"
 
 [msg.948b1f48869ac2bb]
@@ -19324,6 +19349,11 @@ draft = "machine"
 [msg.99fddc54b305c9bf]
 src = "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
 tgt = "Öffnet sich in TigerVNC, RealVNC, TightVNC, UltraVNC oder TurboVNC, sofern installiert, außer „Öffnen in“ oder Einstellungen > VNC-Client legen den MyXterm-Tab fest. Der Viewer fragt nach dem Passwort."
+draft = "machine"
+
+[msg.99ff4097b33ce586]
+src = "Web pages are off while the environment variable GPUI_DISABLE_DIRECT_COMPOSITION is set."
+tgt = "Webseiten sind aus, solange die Umgebungsvariable GPUI_DISABLE_DIRECT_COMPOSITION gesetzt ist."
 draft = "machine"
 
 [msg.9a033ac67e1ce16f]
@@ -21121,6 +21151,12 @@ src = "Your team has moved it: MyXterm asks before it connects."
 tgt = "Ihr Team hat sie verlegt: MyXterm fragt vor dem Verbinden."
 draft = "machine"
 
+[msg.a7a75017d8b0b267]
+ctx = "setting search words"
+src = "browser, webview2, edge, webkit, engine, http, https, web session"
+tgt = "browser, webview2, edge, webkit, engine, http, https, websitzung"
+draft = "machine"
+
 [msg.a7abaef62c9dbd1f]
 src = "Full path of the log folder"
 tgt = "Vollständiger Pfad des Log-Ordners"
@@ -21486,6 +21522,11 @@ draft = "machine"
 [msg.aad9f15ceb8e6101]
 src = "Forget all…"
 tgt = "Alle endgültig entfernen…"
+draft = "machine"
+
+[msg.aadabf2e53a1cb6f]
+src = "Web pages in tabs need Windows 10 version 2004 or newer, or Windows Server 2022."
+tgt = "Webseiten in Tabs brauchen Windows 10 Version 2004 oder neuer oder Windows Server 2022."
 draft = "machine"
 
 [msg.aade0ec1fd556509]

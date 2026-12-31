@@ -6270,6 +6270,11 @@ kind = "plain"
 src = "{n} ACTIVE"
 files = ["apps/desktop/src/transfers_pane.rs"]
 
+[msg.32489f49aefd9b15]
+kind = "plain"
+src = "Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.324d1104eab50f09]
 kind = "plain"
 src = "Session list"
@@ -15936,6 +15941,11 @@ kind = "plain"
 src = "Couldn't save the password: {reason}"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.7ed686fb263af150]
+kind = "safety"
+src = "The web page of {host} put this text on the clipboard."
+files = ["apps/desktop/src/admin.rs"]
+
 [msg.7edd24d750b764cb]
 kind = "safety"
 ctx = "identity strip: the keyboard is on a PROD pane's multi-input control"
@@ -17721,6 +17731,11 @@ kind = "plain"
 src = "Connected, but MyXterm couldn't note that {address} uses no TLS: {e}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.8ed811f8ba5dab5a]
+kind = "plain"
+src = "Microsoft Edge WebView2 Runtime on this computer isn't signed by Microsoft, or can't be checked. MyXterm doesn't load it."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.8eda3077b4a57859]
 kind = "plain"
 src = "Key: {code}"
@@ -18191,6 +18206,11 @@ ctx = "identity strip: second press of a two-step include"
 src = "Include {host} ({tag})? Press again"
 files = ["apps/desktop/src/strip_fit.rs"]
 
+[msg.92cddc3068866478]
+kind = "plain"
+src = "Web pages in tabs are switched off in Settings, under Security."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.92d58121c4c3a634]
 kind = "plain"
 src = "Every agent client is paused."
@@ -18379,6 +18399,11 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "safety"
 src = "Tick the box first, if you know why the certificate changed."
 files = ["apps/desktop/src/cert_replace.rs"]
+
+[msg.94895ebddf4c1eac]
+kind = "plain"
+src = "Web pages in tabs"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.948b1f48869ac2bb]
 kind = "plain"
@@ -19137,6 +19162,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.99ff4097b33ce586]
+kind = "plain"
+src = "Web pages are off while the environment variable GPUI_DISABLE_DIRECT_COMPOSITION is set."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.9a033ac67e1ce16f]
 kind = "plain"
@@ -20916,6 +20946,12 @@ kind = "plain"
 src = "Your team has moved it: MyXterm asks before it connects."
 files = ["apps/desktop/src/teams_run.rs"]
 
+[msg.a7a75017d8b0b267]
+kind = "plain"
+ctx = "setting search words"
+src = "browser, webview2, edge, webkit, engine, http, https, web session"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.a7abaef62c9dbd1f]
 kind = "plain"
 src = "Full path of the log folder"
@@ -21278,6 +21314,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "button"
 src = "Forget all…"
 files = ["apps/desktop/src/removed_page.rs"]
+
+[msg.aadabf2e53a1cb6f]
+kind = "plain"
+src = "Web pages in tabs need Windows 10 version 2004 or newer, or Windows Server 2022."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.aade0ec1fd556509]
 kind = "plain"

@@ -6398,6 +6398,11 @@ src = "{n} ACTIVE"
 tgt = "{n} АКТИВНО"
 draft = "machine"
 
+[msg.32489f49aefd9b15]
+src = "Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close."
+tgt = "Веб-сеансы показывают страницу с помощью веб-движка этой системы: WebKit в macOS, Microsoft Edge WebView2 в Windows. Выключено: движок не запускается, открытые страницы закрываются."
+draft = "machine"
+
 [msg.324d1104eab50f09]
 src = "Session list"
 tgt = "Список сессий"
@@ -16252,6 +16257,11 @@ src = "Couldn't save the password: {reason}"
 tgt = "Не удалось сохранить пароль: {reason}"
 draft = "machine"
 
+[msg.7ed686fb263af150]
+src = "The web page of {host} put this text on the clipboard."
+tgt = "Этот текст поместила в буфер обмена веб-страница {host}."
+draft = "machine"
+
 [msg.7edd24d750b764cb]
 ctx = "identity strip: the keyboard is on a PROD pane's multi-input control"
 src = "Include {host} ({tag}): press Enter"
@@ -18055,6 +18065,11 @@ src = "Connected, but MyXterm couldn't note that {address} uses no TLS: {e}"
 tgt = "Подключено, но MyXterm не смог записать, что {address} не использует TLS: {e}"
 draft = "machine"
 
+[msg.8ed811f8ba5dab5a]
+src = "Microsoft Edge WebView2 Runtime on this computer isn't signed by Microsoft, or can't be checked. MyXterm doesn't load it."
+tgt = "Microsoft Edge WebView2 Runtime на этом компьютере не подписан Microsoft, или его не удаётся проверить. MyXterm его не загружает."
+draft = "machine"
+
 [msg.8eda3077b4a57859]
 src = "Key: {code}"
 tgt = "Ключ: {code}"
@@ -18531,6 +18546,11 @@ src = "Include {host} ({tag})? Press again"
 tgt = "Включить {host} ({tag})? Нажмите ещё раз"
 draft = "machine"
 
+[msg.92cddc3068866478]
+src = "Web pages in tabs are switched off in Settings, under Security."
+tgt = "Веб-страницы во вкладках выключены в настройках, в разделе «Безопасность»."
+draft = "machine"
+
 [msg.92d58121c4c3a634]
 src = "Every agent client is paused."
 tgt = "Все клиенты агентов приостановлены."
@@ -18724,6 +18744,11 @@ draft = "machine"
 [msg.946bce9125ce55b9]
 src = "Tick the box first, if you know why the certificate changed."
 tgt = "Сначала поставьте галочку, если знаете, почему сертификат изменился."
+draft = "machine"
+
+[msg.94895ebddf4c1eac]
+src = "Web pages in tabs"
+tgt = "Веб-страницы во вкладках"
 draft = "machine"
 
 [msg.948b1f48869ac2bb]
@@ -19496,6 +19521,11 @@ draft = "machine"
 [msg.99fddc54b305c9bf]
 src = "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
 tgt = "Открывается в TigerVNC, RealVNC, TightVNC, UltraVNC или TurboVNC, если установлены, пока «Открыть в» или «Настройки» > «Клиент VNC» не указывают вкладку MyXterm. Клиент запросит пароль."
+draft = "machine"
+
+[msg.99ff4097b33ce586]
+src = "Web pages are off while the environment variable GPUI_DISABLE_DIRECT_COMPOSITION is set."
+tgt = "Веб-страницы выключены, пока задана переменная окружения GPUI_DISABLE_DIRECT_COMPOSITION."
 draft = "machine"
 
 [msg.9a033ac67e1ce16f]
@@ -21310,6 +21340,12 @@ src = "Your team has moved it: MyXterm asks before it connects."
 tgt = "Команда перенесла её: MyXterm спросит, прежде чем подключиться."
 draft = "machine"
 
+[msg.a7a75017d8b0b267]
+ctx = "setting search words"
+src = "browser, webview2, edge, webkit, engine, http, https, web session"
+tgt = "браузер, webview2, edge, webkit, движок, http, https, веб-сеанс"
+draft = "machine"
+
 [msg.a7abaef62c9dbd1f]
 src = "Full path of the log folder"
 tgt = "Полный путь к папке журналов"
@@ -21679,6 +21715,11 @@ draft = "machine"
 [msg.aad9f15ceb8e6101]
 src = "Forget all…"
 tgt = "Забыть все…"
+draft = "machine"
+
+[msg.aadabf2e53a1cb6f]
+src = "Web pages in tabs need Windows 10 version 2004 or newer, or Windows Server 2022."
+tgt = "Для веб-страниц во вкладках нужна Windows 10 версии 2004 или новее либо Windows Server 2022."
 draft = "machine"
 
 [msg.aade0ec1fd556509]

@@ -4,7 +4,8 @@
 use crate::{Unsupported, rules};
 use windows::Win32::Foundation::ERROR_SUCCESS;
 use windows::Win32::System::Registry::{
-    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW,
+    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, REG_ROUTINE_FLAGS, RRF_RT_REG_SZ,
+    RRF_SUBKEY_WOW6432KEY, RegGetValueW,
 };
 use windows::core::PCWSTR;
 
@@ -15,7 +16,25 @@ fn wide(s: &str) -> Vec<u16> {
 }
 
 fn value(root: HKEY, what: &str, name: &str) -> Option<String> {
-    let (key, name) = (wide(&format!(r"{KEY}\{what}")), wide(name));
+    read(root, &format!(r"{KEY}\{what}"), name, REG_ROUTINE_FLAGS(0))
+}
+
+/// The folder of the installed runtime's current version, looked up as Microsoft's loader does: for all users, then
+/// for this one, in the part of the registry its 32-bit installer writes.
+pub(crate) fn installed_folder(key: &str) -> Option<String> {
+    [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER]
+        .into_iter()
+        .find_map(|root| read(root, key, "EBWebView", RRF_SUBKEY_WOW6432KEY))
+        .filter(|v| !v.is_empty())
+}
+
+/// The runtime's folder that a policy names.
+pub(crate) fn folder_of_policy() -> Option<String> {
+    set("BrowserExecutableFolder")
+}
+
+fn read(root: HKEY, key: &str, name: &str, flags: REG_ROUTINE_FLAGS) -> Option<String> {
+    let (key, name) = (wide(key), wide(name));
     let mut buffer = vec![0_u16; 4_096];
     let mut bytes = u32::try_from(buffer.len() * 2).ok()?;
     // SAFETY: the strings and the buffer live through the call, and `bytes` is the buffer's size.
@@ -24,7 +43,7 @@ fn value(root: HKEY, what: &str, name: &str) -> Option<String> {
             root,
             PCWSTR(key.as_ptr()),
             PCWSTR(name.as_ptr()),
-            RRF_RT_REG_SZ,
+            RRF_RT_REG_SZ | flags,
             None,
             Some(buffer.as_mut_ptr().cast()),
             Some(&mut bytes),
@@ -77,4 +96,9 @@ pub(crate) fn chooses_runtime() -> bool {
     ]
     .into_iter()
     .any(|w| set(w).is_some())
+}
+
+pub(crate) fn clipboard_count() -> u64 {
+    // SAFETY: only reads a counter.
+    u64::from(unsafe { windows::Win32::System::DataExchange::GetClipboardSequenceNumber() })
 }

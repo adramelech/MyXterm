@@ -437,6 +437,10 @@ impl Shared {
         let window = self.window.get().ok_or_else(|| Error::from(E_FAIL))?;
         // A policy can send every page's data elsewhere, and there it wouldn't end with the page.
         // SAFETY: calls on a live object of this thread, here and below.
+        if let Err(why) = crate::win_trust::check_loaded() {
+            self.no_engine(why);
+            return Ok(());
+        }
         let used = text(|p| unsafe { env.cast::<ICoreWebView2Environment7>()?.UserDataFolder(p) });
         if !same_path(&used, &folder.path().to_string_lossy()) {
             self.no_engine(Unsupported::Policy("UserDataFolder".into()));
@@ -1456,6 +1460,7 @@ impl Page {
     ) -> std::result::Result<Page, Unsupported> {
         runtime()?;
         crate::win_policy::check()?;
+        crate::win_trust::check_installed()?;
         Ok(Page {
             runtime_by_policy: crate::win_policy::chooses_runtime(),
             shared: Rc::new(Shared {
@@ -1492,13 +1497,14 @@ impl Page {
         &self,
         window: &mut gpui::Window,
         cx: &mut gpui::App,
-    ) -> std::result::Result<gpui::NativeView, String> {
+    ) -> std::result::Result<gpui::NativeView, Unsupported> {
         if self.shared.window.get().is_some() {
-            return Err("the page is already shown".into());
+            return Err(Unsupported::Failed("the page is already shown".into()));
         }
-        let handle = HasWindowHandle::window_handle(window).map_err(|e| e.to_string())?;
+        let handle = HasWindowHandle::window_handle(window)
+            .map_err(|e| Unsupported::Failed(e.to_string()))?;
         let RawWindowHandle::Win32(h) = handle.as_raw() else {
-            return Err("not a window of Windows".into());
+            return Err(Unsupported::Failed("not a window of Windows".into()));
         };
         self.shared.window.set(Some(HWND(h.hwnd.get() as *mut _)));
         let (at, app) = (gpui::Window::window_handle(window), cx.to_async());
@@ -1508,8 +1514,11 @@ impl Page {
         }));
         let view: Rc<dyn CompositedView> = self.shared.clone();
         // SAFETY: a pointer to an `Rc<dyn CompositedView>`, as our `gpui_windows` asks for; it is cloned in the call.
-        unsafe { gpui::NativeView::new(NonNull::from(&view).cast(), window, cx) }
-            .map_err(|e| e.to_string())
+        unsafe { gpui::NativeView::new(NonNull::from(&view).cast(), window, cx) }.map_err(|_| {
+            // The only reason our `gpui_windows` has for refusing.
+            let v = std::env::var("GPUI_DISABLE_DIRECT_COMPOSITION");
+            Unsupported::NoComposition(v.is_ok_and(|v| ["1", "true"].contains(&v.trim())))
+        })
     }
 
     pub(crate) fn runtime_by_policy(&self) -> bool {

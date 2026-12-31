@@ -246,7 +246,10 @@ impl TerminalView {
             }
         }
         match myxterm_paste_upload::choose(!files.is_empty(), text, picture)? {
-            Content::Text => return item.text(),
+            Content::Text => {
+                self.clip_page = crate::web_clip::from_page();
+                return item.text();
+            }
             Content::Files => self.paste_files(files, mouse, cx),
             Content::Picture => {
                 let bytes = item.into_entries().find_map(|e| match e {

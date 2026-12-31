@@ -145,6 +145,7 @@ mod updates;
 mod vault_io;
 mod vnc_console;
 mod vnc_view;
+mod web_clip;
 mod web_session;
 mod web_tab;
 mod who;

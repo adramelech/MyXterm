@@ -35,6 +35,9 @@ mod win;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod win_policy;
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod win_trust;
 
 use futures_channel::mpsc;
 pub use policy::{LiveSet, MAX_LIVE, NavState, Origin, PinLookup, Stop, Trust};
@@ -62,6 +65,16 @@ pub fn taken_from_the_environment() -> &'static [(std::ffi::OsString, std::ffi::
     }
 }
 
+/// The number of the system's clipboard: another one means that its content changed. `None` where there is no engine.
+pub fn clipboard_count() -> Option<u64> {
+    #[cfg(target_os = "macos")]
+    return Some(mac::clipboard_count());
+    #[cfg(windows)]
+    return Some(win_policy::clipboard_count());
+    #[cfg(not(any(target_os = "macos", windows)))]
+    None
+}
+
 /// Why a page can't be shown here (tab review W12).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unsupported {
@@ -71,6 +84,11 @@ pub enum Unsupported {
     NoRuntime,
     /// Windows: the runtime lacks something MyXterm's rules need.
     TooOld,
+    /// Windows: the runtime's library isn't signed by Microsoft, or can't be found to look.
+    NotMicrosofts,
+    /// Windows: the window is drawn without DirectComposition, in which pages live. `true`: a variable of the
+    /// environment says so; else this Windows is too old for it.
+    NoComposition(bool),
     /// Windows: a policy switches the runtime off.
     SwitchedOff,
     /// Windows: a policy would change MyXterm's rules for pages; the name of its value.
@@ -328,16 +346,16 @@ impl WebView {
         &self,
         window: &mut gpui::Window,
         cx: &mut gpui::App,
-    ) -> Result<gpui::NativeView, String> {
+    ) -> Result<gpui::NativeView, Unsupported> {
         match &self.inner {
             #[cfg(target_os = "macos")]
-            Inner::Mac(p) => p.attach(window, cx),
+            Inner::Mac(p) => p.attach(window, cx).map_err(Unsupported::Failed),
             #[cfg(windows)]
             Inner::Win(p) => p.attach(window, cx),
             #[cfg(feature = "test-support")]
-            Inner::Fake(_) => fake_attach(window, cx),
+            Inner::Fake(_) => fake_attach(window, cx).map_err(Unsupported::Failed),
             #[allow(unreachable_patterns)]
-            _ => Err("no web engine".to_string()),
+            _ => Err(Unsupported::NoEngine),
         }
     }
 

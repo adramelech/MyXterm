@@ -7,7 +7,30 @@ use super::*;
 use crate::web_session::{self, Press};
 use crate::web_tab::{WebTab, WebTabEvent};
 
+/// The setting's id (settings_page.rs): a policy that locks it turns web pages off, never on.
+pub(super) const SETTING: &str = "web_pages";
+
+/// Whether web sessions show pages at all: the user's setting, or a policy lock (which can only tighten).
+pub(super) fn pages_allowed(setting: bool, locked: bool) -> bool {
+    setting && !locked
+}
+
 impl Workspace {
+    fn web_pages_allowed(&self) -> bool {
+        let locked = settings_page::Policy::current().lock_of(SETTING).is_some();
+        pages_allowed(self.web_pages, locked)
+    }
+
+    /// The switch in Settings was pressed or reset: open pages close, or can be loaded again.
+    pub(super) fn sync_web_pages(&mut self, cx: &mut Context<Self>) {
+        let allowed = self.web_pages_allowed();
+        for t in &self.tabs {
+            if let Tab::Web(v) = t {
+                v.update(cx, |t, cx| t.allow(allowed, cx));
+            }
+        }
+    }
+
     /// Opens a web session after one press of Open (double-click, Enter, the menu, the palette): its tab, loaded. A
     /// PROD session over HTTP arms on the first press.
     pub(crate) fn open_web(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
@@ -79,7 +102,12 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Entity<WebTab> {
         let supported = self.web_supported;
-        let view = cx.new(|cx| WebTab::new(entry, supported, cx));
+        let allowed = self.web_pages_allowed();
+        let view = cx.new(|cx| {
+            let mut t = WebTab::new(entry, supported, cx);
+            t.allow(allowed, cx);
+            t
+        });
         // Handled in the main window, where web tabs are drawn (issue #342, Fable M1).
         let sub = self.hub_subscribe(&view, cx, |ws, v, ev: &WebTabEvent, window, cx| match ev {
             WebTabEvent::Live => ws.web_went_live(v.entity_id().as_u64(), window, cx),
@@ -146,6 +174,7 @@ impl Workspace {
         match web_session::user_to_copy(e, from_credential.as_deref()) {
             Ok(user) => {
                 cx.write_to_clipboard(gpui::ClipboardItem::new_string(user));
+                crate::web_clip::own_copy();
                 self.push_toast(tr!("Copied the user name of \"{name}\".", name = name), cx);
             }
             // Nothing to copy, or a value that isn't safe to paste (code review C1): the clipboard is left alone.
@@ -507,6 +536,58 @@ mod web_ui_tests {
         assert!(!toasts(&ws, cx).is_empty(), "the note is shown");
         assert!(focused(cx), "the note never moves keyboard focus");
         assert_eq!(cx.opened_url(), None, "no other program, ever");
+    }
+
+    #[test]
+    fn a_policy_can_only_switch_pages_off() {
+        assert!(pages_allowed(true, false));
+        assert!(!pages_allowed(true, true) && !pages_allowed(false, false));
+    }
+
+    /// The switch in Settings: the page closes, nothing starts while it is off, and on again loads nothing by itself.
+    #[test]
+    fn switched_off_in_settings_no_page_is_shown() {
+        in_profile("workspace::web_open::web_ui_tests::switched_off_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by switched_off_in_settings_no_page_is_shown"]
+    fn switched_off_child(cx: &mut TestAppContext) {
+        profile(0);
+        let lab = add_web("switch-web", "https://192.0.2.30/", Some("lab"));
+        let other = add_web("other-web", "https://192.0.2.31/", Some("lab"));
+        let (ws, cx) = open(cx);
+        enter_on(&ws, &lab, cx);
+        let t = web_tabs(&ws, cx).remove(0);
+        assert!(t.read_with(cx, |t, _| t.is_live()));
+        let switch = |on: bool, cx: &mut VisualTestContext| {
+            ws.update(cx, |ws, cx| {
+                ws.web_pages = on;
+                ws.sync_web_pages(cx);
+            });
+            cx.run_until_parked();
+        };
+        let off = |t: &Entity<WebTab>, cx: &mut VisualTestContext| {
+            t.read_with(cx, |t, _| {
+                matches!(&t.page, crate::web_tab::Page::Unsupported(s) if s.contains("switched off in Settings"))
+            })
+        };
+        switch(false, cx);
+        assert!(off(&t, cx), "the page is closed");
+        t.update_in(cx, |t, window, cx| t.start(window, cx));
+        assert!(off(&t, cx), "and doesn't load");
+        enter_on(&ws, &other, cx);
+        let second = web_tabs(&ws, cx).remove(1);
+        assert!(off(&second, cx));
+        assert!(second.read_with(cx, |t, _| t.log.is_none()), "no engine");
+        switch(true, cx);
+        for t in [&t, &second] {
+            t.read_with(cx, |t, _| {
+                assert!(matches!(t.page, crate::web_tab::Page::Cold));
+            });
+        }
+        t.update_in(cx, |t, window, cx| t.start(window, cx));
+        assert!(t.read_with(cx, |t, _| t.is_live()));
     }
 
     /// W12: where there is no engine the tab says so, offers Copy address, and starts nothing.

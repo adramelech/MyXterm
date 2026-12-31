@@ -185,6 +185,7 @@ pub fn paste_card(
     group: PasteGroup,
     hidden: usize,
     editable: bool,
+    page: Option<&str>,
 ) -> myxterm_l10n::Modal<PasteCard> {
     myxterm_l10n::modal(|| {
         let mut body = paste_card_body(lines, trailing_break, prod, admin);
@@ -198,6 +199,16 @@ pub fn paste_card(
             body = crate::lang::sentences(
                 &body,
                 myxterm_l10n::tr!(safety, "Multi-input sends it to the other panes too."),
+            );
+        }
+        if let Some(host) = page {
+            body = crate::lang::sentences(
+                &body,
+                &myxterm_l10n::tr!(
+                    safety,
+                    "The web page of {host} put this text on the clipboard.",
+                    host = host
+                ),
             );
         }
         if hidden > 0 {
@@ -443,7 +454,7 @@ mod tests {
     /// APP-111 (review M12): the whole card reads exactly as before in English, and has no original there.
     #[test]
     fn the_paste_card_reads_as_before_in_english() {
-        let c = paste_card(3, true, true, false, PasteGroup::From, 2, false);
+        let c = paste_card(3, true, true, false, PasteGroup::From, 2, false, None);
         assert_eq!(c.original, None);
         assert_eq!(c.text.title, "Confirm paste");
         assert_eq!(
@@ -452,7 +463,21 @@ mod tests {
              hidden or control characters (zero-width, bidi or control codes)."
         );
         assert_eq!(c.text.hint, "Enter: paste   \u{b7}   Esc: cancel");
-        let c = paste_card(1, true, false, true, PasteGroup::No, 1, false);
+        let c = paste_card(
+            1,
+            false,
+            false,
+            false,
+            PasteGroup::No,
+            0,
+            true,
+            Some("192.0.2.1"),
+        );
+        assert_eq!(
+            c.text.body,
+            "You're about to paste 1 line. The web page of 192.0.2.1 put this text on the clipboard."
+        );
+        let c = paste_card(1, true, false, true, PasteGroup::No, 1, false, None);
         assert_eq!(
             c.text.body,
             "You're about to paste into an ADMIN shell (administrator rights), and the text ends with a line break: \
@@ -479,7 +504,7 @@ mod tests {
     #[test]
     fn the_paste_card_draft_comes_with_its_original() {
         myxterm_l10n::with_lang(myxterm_l10n::Lang::Ru, || {
-            let c = paste_card(2, false, true, false, PasteGroup::No, 0, false);
+            let c = paste_card(2, false, true, false, PasteGroup::No, 0, false, None);
             assert!(c.text.body.contains("PROD"), "{}", c.text.body);
             assert_ne!(
                 c.text.body,
@@ -496,7 +521,7 @@ mod tests {
         });
         // The pseudo-locale: every word wrapped, the plates and the count untouched.
         myxterm_l10n::with_lang(myxterm_l10n::Lang::Pseudo, || {
-            let c = paste_card(5, false, false, true, PasteGroup::No, 0, false);
+            let c = paste_card(5, false, false, true, PasteGroup::No, 0, false, None);
             assert!(
                 c.text.body.starts_with('\u{27e6}')
                     && c.text.body.contains("ADMIN")

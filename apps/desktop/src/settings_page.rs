@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 85] = [
+pub(crate) const SETTINGS: [SettingDef; 86] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1467,6 +1467,22 @@ pub(crate) const SETTINGS: [SettingDef; 85] = [
         }),
         needs: Needs::Now,
     },
+    // PROTO-008: the way out if a version of the system's web engine misbehaves. A policy lock means off.
+    SettingDef {
+        id: web_open::SETTING,
+        section: "Security", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Web pages in tabs").into()),
+        help: Msg(|| {
+            tr!("Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "browser, webview2, edge, webkit, engine, http, https, web session"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // APP-101: where everything is kept, and what portable mode means for passwords. Information rows, no control.
     SettingDef {
         id: "data_location",
@@ -1837,6 +1853,7 @@ impl Workspace {
             }
             crate::offline::SETTING => self.offline != d.offline,
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
+            web_open::SETTING => self.web_pages != d.web_pages,
             status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
             "terminal_font" => self.term_look.font != d.terminal_font,
             "terminal_font_size" => self.term_look.size != d.terminal_font_size,
@@ -1963,6 +1980,10 @@ impl Workspace {
             "ask_quick_user" => self.ask_quick_user = d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
             sidebar_monitor::SETTING => self.monitor_prod = d.monitor_prod,
+            web_open::SETTING => {
+                self.web_pages = d.web_pages;
+                self.sync_web_pages(cx);
+            }
             status_monitor::SETTING => self.monitor_bar = d.monitor_bar,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
@@ -2964,6 +2985,20 @@ impl Workspace {
                     locked.is_none(),
                     cx,
                     |ws, _, cx| ws.toggle_monitor_bar(cx),
+                )
+                .into_any_element(),
+            web_open::SETTING => self
+                .switch(
+                    "set-web-pages",
+                    web_open::pages_allowed(self.web_pages, locked.is_some()),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.web_pages = !ws.web_pages;
+                        ws.sync_web_pages(cx);
+                        ws.save_settings();
+                        cx.notify();
+                    },
                 )
                 .into_any_element(),
             sidebar_monitor::SETTING => self
@@ -4074,6 +4109,9 @@ pub(crate) fn shown_in(store: bool, d: &SettingDef) -> bool {
     if d.id == "agents_enabled" {
         return cfg!(feature = "agents");
     }
+    if d.id == web_open::SETTING {
+        return myxterm_webview::SUPPORTED || cfg!(test);
+    }
     if d.id == "rdp_win_key" {
         return myxterm_win_key::SUPPORTED;
     }
@@ -4102,7 +4140,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 85] = [
+const SETTING_RESET_IDS: [&str; 86] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4183,6 +4221,7 @@ const SETTING_RESET_IDS: [&str; 85] = [
     "reset-always-type-fingerprint",
     "reset-offline",
     "reset-monitor-prod",
+    "reset-web-pages",
     "reset-data-location",
     "reset-saved-passwords",
     "reset-updates",

@@ -384,6 +384,9 @@ pub struct Settings {
     /// Hosts of PROD sessions are monitored as any other; off = never.
     #[serde(default = "yes")]
     pub monitor_prod: bool,
+    /// Web sessions show their page; off = the web engine never starts (PROTO-008).
+    #[serde(default = "yes")]
+    pub web_pages: bool,
     /// The status bar shows the figures of the host in front, unless its session says no (MON-001).
     #[serde(default = "yes")]
     pub monitor_bar: bool,
@@ -908,6 +911,7 @@ impl Default for Settings {
             side_panel: String::new(),
             monitor_not: Vec::new(),
             monitor_prod: true,
+            web_pages: true,
             monitor_bar: true,
             sidebar_right: false,
             highlight_output: true,

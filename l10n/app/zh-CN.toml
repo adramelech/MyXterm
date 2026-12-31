@@ -6276,6 +6276,11 @@ src = "{n} ACTIVE"
 tgt = "{n} 个活动"
 draft = "machine"
 
+[msg.32489f49aefd9b15]
+src = "Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close."
+tgt = "Web 会话使用本系统的网页引擎显示页面：macOS 上为 WebKit，Windows 上为 Microsoft Edge WebView2。关闭后：引擎不会启动，已打开的页面会关闭。"
+draft = "machine"
+
 [msg.324d1104eab50f09]
 src = "Session list"
 tgt = "会话列表"
@@ -15938,6 +15943,11 @@ src = "Couldn't save the password: {reason}"
 tgt = "无法保存密码：{reason}"
 draft = "machine"
 
+[msg.7ed686fb263af150]
+src = "The web page of {host} put this text on the clipboard."
+tgt = "此文本由 {host} 的网页放入剪贴板。"
+draft = "machine"
+
 [msg.7edd24d750b764cb]
 ctx = "identity strip: the keyboard is on a PROD pane's multi-input control"
 src = "Include {host} ({tag}): press Enter"
@@ -17719,6 +17729,11 @@ src = "Connected, but MyXterm couldn't note that {address} uses no TLS: {e}"
 tgt = "已连接，但 MyXterm 无法记录 {address} 未使用 TLS：{e}"
 draft = "machine"
 
+[msg.8ed811f8ba5dab5a]
+src = "Microsoft Edge WebView2 Runtime on this computer isn't signed by Microsoft, or can't be checked. MyXterm doesn't load it."
+tgt = "此电脑上的 Microsoft Edge WebView2 Runtime 没有 Microsoft 签名，或无法检查。MyXterm 不会加载它。"
+draft = "machine"
+
 [msg.8eda3077b4a57859]
 src = "Key: {code}"
 tgt = "密钥：{code}"
@@ -18189,6 +18204,11 @@ src = "Include {host} ({tag})? Press again"
 tgt = "加入 {host}（{tag}）？再按一次"
 draft = "machine"
 
+[msg.92cddc3068866478]
+src = "Web pages in tabs are switched off in Settings, under Security."
+tgt = "标签页中的网页已在“设置”的“安全”中关闭。"
+draft = "machine"
+
 [msg.92d58121c4c3a634]
 src = "Every agent client is paused."
 tgt = "所有代理客户端均已暂停。"
@@ -18376,6 +18396,11 @@ draft = "machine"
 [msg.946bce9125ce55b9]
 src = "Tick the box first, if you know why the certificate changed."
 tgt = "如果您知道证书变更的原因，请先勾选此框。"
+draft = "machine"
+
+[msg.94895ebddf4c1eac]
+src = "Web pages in tabs"
+tgt = "标签页中的网页"
 draft = "machine"
 
 [msg.948b1f48869ac2bb]
@@ -19134,6 +19159,11 @@ draft = "machine"
 [msg.99fddc54b305c9bf]
 src = "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
 tgt = "若已安装，将在 TigerVNC、RealVNC、TightVNC、UltraVNC 或 TurboVNC 中打开，除非在“打开方式”或“设置 > VNC 客户端”中指定为 MyXterm 标签页。查看器会询问密码。"
+draft = "machine"
+
+[msg.99ff4097b33ce586]
+src = "Web pages are off while the environment variable GPUI_DISABLE_DIRECT_COMPOSITION is set."
+tgt = "设置了环境变量 GPUI_DISABLE_DIRECT_COMPOSITION 时，网页处于关闭状态。"
 draft = "machine"
 
 [msg.9a033ac67e1ce16f]
@@ -20914,6 +20944,12 @@ src = "Your team has moved it: MyXterm asks before it connects."
 tgt = "您的团队已移动它：MyXterm 会在连接前询问。"
 draft = "machine"
 
+[msg.a7a75017d8b0b267]
+ctx = "setting search words"
+src = "browser, webview2, edge, webkit, engine, http, https, web session"
+tgt = "浏览器, webview2, edge, webkit, 引擎, http, https, 网页会话"
+draft = "machine"
+
 [msg.a7abaef62c9dbd1f]
 src = "Full path of the log folder"
 tgt = "日志文件夹的完整路径"
@@ -21275,6 +21311,11 @@ draft = "machine"
 [msg.aad9f15ceb8e6101]
 src = "Forget all…"
 tgt = "全部清除…"
+draft = "machine"
+
+[msg.aadabf2e53a1cb6f]
+src = "Web pages in tabs need Windows 10 version 2004 or newer, or Windows Server 2022."
+tgt = "标签页中的网页需要 Windows 10 版本 2004 或更高版本，或 Windows Server 2022。"
 draft = "machine"
 
 [msg.aade0ec1fd556509]

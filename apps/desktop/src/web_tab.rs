@@ -223,6 +223,9 @@ struct Live {
     web: WebView,
     view: NativeView,
     _events: Option<Task<()>>,
+    /// When the page gets and loses the keyboard.
+    _keyboard: [gpui::Subscription; 2],
+    clip: crate::web_clip::Page,
 }
 
 pub(crate) enum Page {
@@ -293,6 +296,8 @@ pub(crate) struct WebTab {
     from_page: bool,
     armed: Option<Instant>,
     supported: bool,
+    /// Off in Settings or by a policy.
+    allowed: bool,
     user: Option<String>,
     auth_user: gpui::Entity<TextInput>,
     auth_pass: gpui::Entity<SecureInput>,
@@ -374,6 +379,7 @@ impl WebTab {
             from_page: false,
             armed: None,
             supported,
+            allowed: true,
             user: e
                 .user
                 .clone()
@@ -526,9 +532,15 @@ impl WebTab {
             cx.notify();
             return;
         }
+        if !self.allowed {
+            self.page = Page::Unsupported(off_text());
+            cx.notify();
+            return;
+        }
         let Some(home) = Origin::of(&url.url) else {
             return;
         };
+        let home_host = home.host.clone();
         let pins: myxterm_webview::PinFn = Box::new(pin_lookup);
         // Only Windows' engine writes there. Without a folder it doesn't start, rather than write elsewhere.
         let folders = myxterm_paths::cache_dir()
@@ -562,15 +574,26 @@ impl WebTab {
         let view = match web.attach(window, cx) {
             Ok(v) => v,
             Err(why) => {
-                self.page = Page::Unsupported(tr!(
-                    "This page can't be shown here: the web engine didn't start ({why}).",
-                    why = why
-                ));
+                self.page = Page::Unsupported(no_page_text(&why));
                 cx.notify();
                 return;
             }
         };
         reserve(&view);
+        let handle = view.focus_handle(cx);
+        let keyboard = [
+            cx.on_focus(&handle, window, |t, _, _| {
+                if let Page::Live(l) = &t.page {
+                    l.0.clip.came();
+                }
+            }),
+            cx.on_blur(&handle, window, |t, _, _| {
+                if let Page::Live(l) = &t.page {
+                    l.0.clip.left();
+                }
+            }),
+        ];
+        let clip = crate::web_clip::Page::new(cx.entity_id().as_u64(), home_host);
         self.background = None;
         let events = rx.map(|mut rx| {
             cx.spawn_in(window, async move |this, cx| {
@@ -590,6 +613,8 @@ impl WebTab {
             web,
             view,
             _events: events,
+            _keyboard: keyboard,
+            clip,
         })));
         self.state = PageState {
             loading: true,
@@ -618,6 +643,28 @@ impl WebTab {
             "Unloaded to save memory: at most {n} web pages stay loaded. Press Load page to load it again.",
             n = myxterm_webview::MAX_LIVE
         )));
+        cx.notify();
+    }
+
+    /// Whether pages are allowed at all (Settings): off closes this one, on makes the tab wait for Load page.
+    pub(crate) fn allow(&mut self, allowed: bool, cx: &mut Context<Self>) {
+        if self.allowed == allowed {
+            return;
+        }
+        self.allowed = allowed;
+        if !self.supported {
+            return;
+        }
+        self.page = match allowed {
+            true => Page::Cold,
+            false => Page::Unsupported(off_text()),
+        };
+        if let Some(e) = self.edited.take() {
+            self.rebind(&e, cx);
+        }
+        self.cards.clear();
+        self.state = PageState::default();
+        self.title.clear();
         cx.notify();
     }
 
@@ -829,6 +876,7 @@ impl WebTab {
 
     fn copy(&self, text: String, cx: &mut Context<Self>) {
         cx.write_to_clipboard(ClipboardItem::new_string(text));
+        crate::web_clip::own_copy();
     }
 
     /// Copy address: the engine's committed address when a page is shown, else the saved one (W12: an ordinary copy).
@@ -1159,6 +1207,11 @@ fn unsupported_text() -> String {
     tr!("Web pages in a tab aren't available on this system yet. Copy the address to open it elsewhere; MyXterm doesn't start a browser.").into()
 }
 
+/// The words while pages are switched off.
+fn off_text() -> String {
+    tr!("Web pages in tabs are switched off in Settings, under Security.").into()
+}
+
 /// A refused link's note (S16): what the address is, in words.
 fn scheme_note(scheme: &str) -> String {
     match scheme {
@@ -1231,6 +1284,18 @@ fn no_page_text(why: &myxterm_webview::Unsupported) -> String {
         .into(),
         Unsupported::TooOld => tr!(
             "Microsoft Edge WebView2 Runtime on this computer is too old for MyXterm's rules for web pages. Windows Update brings a newer one."
+        )
+        .into(),
+        Unsupported::NotMicrosofts => tr!(
+            "Microsoft Edge WebView2 Runtime on this computer isn't signed by Microsoft, or can't be checked. MyXterm doesn't load it."
+        )
+        .into(),
+        Unsupported::NoComposition(true) => tr!(
+            "Web pages are off while the environment variable GPUI_DISABLE_DIRECT_COMPOSITION is set."
+        )
+        .into(),
+        Unsupported::NoComposition(false) => tr!(
+            "Web pages in tabs need Windows 10 version 2004 or newer, or Windows Server 2022."
         )
         .into(),
         Unsupported::SwitchedOff => tr!(
