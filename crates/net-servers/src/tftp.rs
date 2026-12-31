@@ -3,10 +3,12 @@
 //! Every request gets a socket of its own, connected to that one client: the system drops packets from anybody else.
 //! Until a client has answered once it gets only a few packets, because the sender of a request may be made up.
 
-use crate::bind::Door;
+use crate::bind::UdpDoor;
+use crate::hub::Follow;
 use crate::share::{Incoming, Open, Share, split};
-use crate::{Follow, Hub, MAX_TIME, Proto, Refusal, State, clients};
+use crate::{Hub, Kind, MAX_TIME, Refusal, State, clients};
 use std::collections::{HashSet, VecDeque};
+use std::io;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -569,16 +571,15 @@ impl Drop for Served {
     }
 }
 
-async fn transfer(hub: Arc<Hub>, r: Request, sock: UdpSocket, served: Served) {
+async fn transfer(hub: Arc<Hub>, share: Arc<Share>, r: Request, sock: UdpSocket, served: Served) {
     let client = served.peer.ip();
     let mut line = Line::new(sock, &r);
-    let mut follow = hub.follow(Proto::Tftp, client, &r.name, r.write);
+    let mut follow = hub.follow(Kind::Tftp, client, &r.name, r.write);
     let result = async {
         let names = split(&r.name)?;
         if names.is_empty() {
             return Err(Refusal::Denied);
         }
-        let share = Arc::clone(&hub.share);
         if r.write {
             // The size of a text file changes on the way.
             let size = r.size;
@@ -635,7 +636,7 @@ fn of_one_packet(e: &std::io::Error) -> bool {
 }
 
 /// Answers requests until something breaks for good; what broke is returned. Dropping the future ends every transfer.
-pub(crate) async fn serve(sock: Door, hub: Arc<Hub>) -> String {
+pub(crate) async fn serve(sock: UdpDoor, hub: Arc<Hub>, share: Arc<Share>) -> io::Error {
     let mut transfers = JoinSet::new();
     let busy: Busy = Arc::default();
     let mut buf = vec![0; MAX_REQUEST];
@@ -651,7 +652,7 @@ pub(crate) async fn serve(sock: Door, hub: Arc<Hub>) -> String {
             Err(e) => {
                 broken += 1;
                 if broken > 100 {
-                    return format!("TFTP: {e}");
+                    return e;
                 }
                 tokio::time::sleep(Duration::from_millis(20)).await;
                 continue;
@@ -667,8 +668,8 @@ pub(crate) async fn serve(sock: Door, hub: Arc<Hub>) -> String {
             None => (String::new(), false),
         };
         // Not a word to somebody who shouldn't be asking.
-        if !hub.clients.allow(client) {
-            hub.refused(Proto::Tftp, client, &name, write, Refusal::Outside);
+        if !hub.may_come(client) {
+            hub.refused(Kind::Tftp, client, &name, write, Refusal::Outside);
             continue;
         }
         if busy.lock().is_ok_and(|b| b.contains(&peer)) {
@@ -681,7 +682,7 @@ pub(crate) async fn serve(sock: Door, hub: Arc<Hub>) -> String {
             Some(_) => None,
         };
         let Ok(line) = socket_for(hub.ip, peer).await else {
-            hub.refused(Proto::Tftp, client, &name, write, Refusal::Busy);
+            hub.refused(Kind::Tftp, client, &name, write, Refusal::Busy);
             continue;
         };
         let seat = hub.seat(client);
@@ -695,16 +696,16 @@ pub(crate) async fn serve(sock: Door, hub: Arc<Hub>) -> String {
                     busy: Arc::clone(&busy),
                     peer,
                 };
-                let hub = Arc::clone(&hub);
+                let (hub, share) = (Arc::clone(&hub), Arc::clone(&share));
                 transfers.spawn(async move {
                     let _seat = seat;
-                    transfer(hub, r, line, served).await;
+                    transfer(hub, share, r, line, served).await;
                 });
             }
             (_, _, why) => {
                 let why = why.unwrap_or(Refusal::Protocol);
                 let _ = line.send(&error_for(&why)).await;
-                hub.refused(Proto::Tftp, client, &name, write, why);
+                hub.refused(Kind::Tftp, client, &name, write, why);
             }
         }
     }

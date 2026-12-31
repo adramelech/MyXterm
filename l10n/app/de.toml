@@ -4791,6 +4791,12 @@ src = "Colour"
 tgt = "Farbe"
 draft = "machine"
 
+[msg.25d6a22ee28f196f]
+ctx = "network tool"
+src = "Servers"
+tgt = "Server"
+draft = "machine"
+
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "Keine Antwort vom Host. Es wird noch einmal gefragt…"
@@ -5657,6 +5663,11 @@ draft = "machine"
 [msg.2c9a44c084d287b0]
 src = "Session tree unlocked."
 tgt = "Sitzungsbaum entsperrt."
+draft = "machine"
+
+[msg.2cc555763cc5a82c]
+src = "MyXterm's servers can be reached from the network: {address}. Click for the page that stops them."
+tgt = "Die Server von MyXterm sind aus dem Netzwerk erreichbar: {address}. Ein Klick öffnet die Seite, die sie beendet."
 draft = "machine"
 
 [msg.2cd875403403d9a0]
@@ -10172,12 +10183,6 @@ src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "„{name}“ hat keinen Benutzernamen zum Kopieren. Bearbeiten Sie die Sitzung, um einen hinzuzufügen."
 draft = "machine"
 
-[msg.501cf762d0ae1032]
-ctx = "network tool"
-src = "File server"
-tgt = "Dateiserver"
-draft = "machine"
-
 [msg.503d4e950377f63d]
 src = "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start."
 tgt = "Kopien von als root geöffneten Dateien konnten auf diesem Computer nicht gelöscht werden, weil ein anderes Programm sie geöffnet hat: {names}. MyXterm löscht sie beim nächsten Start."
@@ -10440,6 +10445,11 @@ draft = "machine"
 [msg.5259939e59252b99]
 src = "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
 tgt = "Die App-Store-Ausgabe gibt keine Sitzungen an eine andere App weiter. Um diesen Desktop über einen SSH-Server zu erreichen, starten Sie einen Tunnel und verbinden Sie sich mit dessen lokalem Port."
+draft = "machine"
+
+[msg.5259a6bcd9f1e358]
+src = "One hour more"
+tgt = "Eine Stunde länger"
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -12123,6 +12133,12 @@ src = "Cancel"
 tgt = "Abbrechen"
 draft = "machine"
 
+[msg.5fdc4067317a63c4]
+ctx = "network tools"
+src = "Cancel"
+tgt = "Abbrechen"
+draft = "machine"
+
 [msg.5fe90ab9dd73becb]
 src = "Delete {what}, counting…"
 tgt = "{what} löschen, Zählung läuft…"
@@ -13081,6 +13097,12 @@ src = "Wide"
 tgt = "Breit"
 draft = "machine"
 
+[msg.67725c4c8ecb3988]
+ctx = "built-in server"
+src = "Files (TFTP, HTTP)"
+tgt = "Dateien (TFTP, HTTP)"
+draft = "machine"
+
 [msg.6773cd8b52c7063c]
 ctx = "tunnels"
 src = "Sign in"
@@ -13297,11 +13319,6 @@ draft = "machine"
 [msg.6929a6dcf29abc5e]
 src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
 tgt = "macOS lässt nur Administratoren Pakete mitschneiden. Der Installer von Wireshark hat „ChmodBPF“, das es Ihrem Benutzer erlaubt. MyXterm fragt nicht von sich aus nach mehr Rechten."
-draft = "machine"
-
-[msg.69318a33e2ae880b]
-src = "This computer hands out files to the network: {address}. Click for the page that stops it."
-tgt = "Dieser Computer stellt Dateien im Netz bereit: {address}. Ein Klick führt zur Seite, die es beendet."
 draft = "machine"
 
 [msg.6955d9c715ae9aa1]
@@ -14286,6 +14303,11 @@ src = "Close"
 tgt = "Schließen"
 draft = "machine"
 
+[msg.718cf5dc6e360b24]
+src = "Nothing is encrypted here. Whoever is on the way between this computer and the devices can read and change what is sent."
+tgt = "Hier ist nichts verschlüsselt. Wer zwischen diesem Computer und den Geräten sitzt, kann mitlesen und ändern, was gesendet wird."
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "Erneut senden"
@@ -14331,6 +14353,11 @@ draft = "machine"
 [msg.71e7a4acc070f3b6]
 src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
 tgt = "Das Gateway hat die gespeicherten Zugangsdaten „{label}“ abgelehnt: Sie werden nicht mehr verwendet, bis sie aktualisiert sind. Verbinden Sie sich neu und geben Sie das neue Passwort ein."
+draft = "machine"
+
+[msg.71ff717dc437db48]
+src = "Start without encryption"
+tgt = "Ohne Verschlüsselung starten"
 draft = "machine"
 
 [msg.7204004f0aa6a786]
@@ -19133,6 +19160,11 @@ src = "this session type has no terminal to log"
 tgt = "dieser Sitzungstyp hat kein Terminal zum Protokollieren"
 draft = "machine"
 
+[msg.993acdcb2617afc1]
+src = "This server stops in 5 minutes, and every connection with it."
+tgt = "Dieser Server endet in 5 Minuten und mit ihm jede Verbindung."
+draft = "machine"
+
 [msg.9940307e9bbe2418]
 src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
 tgt = "sudo auf {host} fragt nach dem Passwort von {other}, nicht von {user}, für „Dateien als root“."
@@ -22346,6 +22378,11 @@ draft = "machine"
 [msg.b17d1737d1a81a0c]
 src = "When Settings → Terminal tints backgrounds by environment, this session's follows its environment's colour. None keeps it plain. The environment plate and band stay either way."
 tgt = "Wenn Einstellungen → Terminal Hintergründe nach Umgebung tönt, folgt der dieser Sitzung der Farbe ihrer Umgebung. Keine lässt ihn unverändert. Das Umgebungsschild und der Streifen bleiben in jedem Fall."
+draft = "machine"
+
+[msg.b17e7cf185b33034]
+src = "Windows may ask whether MyXterm can be reached. Its answer counts for all of MyXterm, not only for this server."
+tgt = "Windows fragt vielleicht, ob MyXterm erreichbar sein darf. Die Antwort gilt für ganz MyXterm, nicht nur für diesen Server."
 draft = "machine"
 
 [msg.b18d2ae6b0c6c3ae]
@@ -26791,6 +26828,11 @@ draft = "machine"
 ctx = "port state"
 src = "closed"
 tgt = "geschlossen"
+draft = "machine"
+
+[msg.d307c34b4c78910c]
+src = "MyXterm's servers can be reached from this computer: {address}. Click for the page that stops them."
+tgt = "Die Server von MyXterm sind von diesem Computer aus erreichbar: {address}. Ein Klick öffnet die Seite, die sie beendet."
 draft = "machine"
 
 [msg.d32d3c4956d78040]

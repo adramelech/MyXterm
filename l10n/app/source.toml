@@ -2063,7 +2063,7 @@ files = ["apps/desktop/src/agents_grant.rs", "apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Address"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.115691030a40a169]
 kind = "plain"
@@ -2115,7 +2115,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Copy"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.11caddb55cacb645]
 kind = "plain"
@@ -2735,7 +2735,7 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Allowed clients"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.16775f0e7bb4eac5]
 kind = "button"
@@ -2785,7 +2785,7 @@ files = ["apps/desktop/src/rdp_files.rs"]
 [msg.16cf732dcf1ef609]
 kind = "plain"
 src = "The system keeps port {port} ({server}) for administrators, or another service reserved it. MyXterm doesn't ask for more rights: choose another port."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.16f8e27ee1b25635]
 kind = "plain"
@@ -3147,7 +3147,7 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Stop"
-files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs", "apps/desktop/src/nettools_view.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_view.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.1a2466d9342bfd1e]
 kind = "plain"
@@ -4731,6 +4731,12 @@ ctx = "session field"
 src = "Colour"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.25d6a22ee28f196f]
+kind = "plain"
+ctx = "network tool"
+src = "Servers"
+files = ["apps/desktop/src/nettools_view.rs"]
+
 [msg.25e9ad80989cc57c]
 kind = "plain"
 src = "No answer from the host. Asking once more…"
@@ -5049,7 +5055,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.287cff07ff6fd9cb]
 kind = "plain"
 src = "This folder isn't handed out: it is a whole disk, a home folder, or holds settings or programs. Choose a folder with only the files for your devices."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.288471fd7f05f09d]
 kind = "plain"
@@ -5589,6 +5595,11 @@ kind = "plain"
 src = "Session tree unlocked."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.2cc555763cc5a82c]
+kind = "plain"
+src = "MyXterm's servers can be reached from the network: {address}. Click for the page that stops them."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.2cd875403403d9a0]
 kind = "plain"
 src = "Untrusted (the default) limits what remote X programs can see and needs the xauth program; some programs only work trusted. Needs a local X server: XQuartz on macOS, VcXsrv or X410 on Windows."
@@ -6062,7 +6073,7 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 [msg.309f7c4155943b86]
 kind = "plain"
 src = "This folder can't be opened: no permission."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.30a6cd7b2d483350]
 kind = "plain"
@@ -6600,7 +6611,7 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 [msg.356137ddb5407958]
 kind = "plain"
 src = "empty: private addresses and this network"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.357bb5aa190ae89e]
 kind = "plain"
@@ -9675,7 +9686,7 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Start"
-files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.4cc38b9f61fda133]
 kind = "safety"
@@ -10062,12 +10073,6 @@ kind = "plain"
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 files = ["apps/desktop/src/web_session.rs"]
 
-[msg.501cf762d0ae1032]
-kind = "plain"
-ctx = "network tool"
-src = "File server"
-files = ["apps/desktop/src/nettools_view.rs"]
-
 [msg.503d4e950377f63d]
 kind = "safety"
 src = "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start."
@@ -10330,6 +10335,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
 files = ["apps/desktop/src/edition.rs"]
+
+[msg.5259a6bcd9f1e358]
+kind = "plain"
+src = "One hour more"
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.5275915c59260f68]
 kind = "safety"
@@ -11260,7 +11270,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Stops after"
-files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.595b178fcf5e17d9]
 kind = "plain"
@@ -11719,7 +11729,7 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 [msg.5d0332a9e533dab3]
 kind = "plain"
 src = "Stopped: this computer was asleep, and may be in another network now."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.5d2dc117b0181f2c]
 kind = "plain"
@@ -11994,6 +12004,12 @@ kind = "plain"
 ctx = "import question"
 src = "Cancel"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.5fdc4067317a63c4]
+kind = "plain"
+ctx = "network tools"
+src = "Cancel"
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.5fe90ab9dd73becb]
 kind = "safety"
@@ -12942,6 +12958,12 @@ ctx = "tab width"
 src = "Wide"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.67725c4c8ecb3988]
+kind = "plain"
+ctx = "built-in server"
+src = "Files (TFTP, HTTP)"
+files = ["apps/desktop/src/servers_page.rs"]
+
 [msg.6773cd8b52c7063c]
 kind = "plain"
 ctx = "tunnels"
@@ -13158,11 +13180,6 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
 files = ["apps/desktop/src/nettools_capture.rs"]
-
-[msg.69318a33e2ae880b]
-kind = "plain"
-src = "This computer hands out files to the network: {address}. Click for the page that stops it."
-files = ["apps/desktop/src/workspace.rs"]
 
 [msg.6955d9c715ae9aa1]
 kind = "plain"
@@ -14132,6 +14149,11 @@ ctx = "notifications"
 src = "Close"
 files = ["apps/desktop/src/list_sheet.rs", "apps/desktop/src/notices.rs", "apps/desktop/src/virt_view.rs"]
 
+[msg.718cf5dc6e360b24]
+kind = "plain"
+src = "Nothing is encrypted here. Whoever is on the way between this computer and the devices can read and change what is sent."
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.71a7c4b7af3ba7ef]
 kind = "plain"
 src = "Send again"
@@ -14178,6 +14200,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
 files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.71ff717dc437db48]
+kind = "plain"
+src = "Start without encryption"
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.7204004f0aa6a786]
 kind = "plain"
@@ -16861,7 +16888,7 @@ files = ["apps/desktop/src/data_page.rs"]
 [msg.876649ff516bf252]
 kind = "plain"
 src = "1 hour"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.876d819c11efb2be]
 kind = "plain"
@@ -17384,7 +17411,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Copied"
-files = ["apps/desktop/src/nettools_serve.rs", "apps/desktop/src/nettools_view.rs"]
+files = ["apps/desktop/src/nettools_view.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.8c873996119431ce]
 kind = "button"
@@ -18154,7 +18181,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.9306ea53529af153]
 kind = "plain"
 src = "This computer doesn't have the address {ip} any more."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.930c1b3cd236123c]
 kind = "plain"
@@ -18946,6 +18973,11 @@ kind = "plain"
 src = "this session type has no terminal to log"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.993acdcb2617afc1]
+kind = "plain"
+src = "This server stops in 5 minutes, and every connection with it."
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.9940307e9bbe2418]
 kind = "safety"
 src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
@@ -19222,7 +19254,7 @@ files = ["apps/desktop/src/import_view.rs"]
 [msg.9ae0151868c355e9]
 kind = "plain"
 src = "Port {port} ({server}) is in use by another program."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.9ae45551f64921bc]
 kind = "plain"
@@ -19264,7 +19296,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 [msg.9b3415ecef4c2e0a]
 kind = "plain"
 src = "This folder isn't there."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.9b34c59cd58bce9c]
 kind = "plain"
@@ -19289,7 +19321,7 @@ files = ["apps/desktop/src/own_rules.rs"]
 [msg.9b69534556748c3c]
 kind = "plain"
 src = "8 hours"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.9b7383bacffe82c4]
 kind = "plain"
@@ -19618,7 +19650,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.9e3e02fb35d63ff2]
 kind = "plain"
 src = "Switch on TFTP, HTTP or both."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_serve.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.9e4172d2a70a61dd]
 kind = "button"
@@ -21003,7 +21035,7 @@ files = ["apps/desktop/src/platform.rs"]
 [msg.a8eb6d1ea254e5c1]
 kind = "plain"
 src = "Until I stop it"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.a916c170533cd5a7]
 kind = "plain"
@@ -22126,6 +22158,11 @@ kind = "plain"
 src = "When Settings → Terminal tints backgrounds by environment, this session's follows its environment's colour. None keeps it plain. The environment plate and band stay either way."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.b17e7cf185b33034]
+kind = "plain"
+src = "Windows may ask whether MyXterm can be reached. Its answer counts for all of MyXterm, not only for this server."
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.b18d2ae6b0c6c3ae]
 kind = "plain"
 src = "Asking {server} for the console…"
@@ -22301,7 +22338,7 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 [msg.b3692e4fd2fe3c70]
 kind = "plain"
 src = "Stopped: this computer doesn't have the address {ip} any more."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.b381ebe7f4e3536f]
 kind = "plain"
@@ -24209,7 +24246,7 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 [msg.c20157bcebd74023]
 kind = "plain"
 src = "The servers couldn't start: {m}"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.c21125bef1cdca12]
 kind = "plain"
@@ -25218,7 +25255,7 @@ files = ["apps/desktop/src/toasts.rs"]
 [msg.c946921ca5f0cdc2]
 kind = "plain"
 src = "15 minutes"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.c94df73bb0c7365b]
 kind = "plain"
@@ -25808,7 +25845,7 @@ files = ["apps/desktop/src/backup_page.rs"]
 [msg.ce18d44e2b309fbb]
 kind = "plain"
 src = "A port is a number from 1 to 65535."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.ce278be410e23aa0]
 kind = "plain"
@@ -26528,6 +26565,11 @@ kind = "plain"
 ctx = "port state"
 src = "closed"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.d307c34b4c78910c]
+kind = "plain"
+src = "MyXterm's servers can be reached from this computer: {address}. Click for the page that stops them."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.d32d3c4956d78040]
 kind = "plain"
@@ -28543,7 +28585,7 @@ files = ["apps/desktop/src/agents_grant.rs"]
 [msg.e31f306173136cec]
 kind = "plain"
 src = "Stopped: the chosen time is over."
-files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.e3322a8844a94ccb]
 kind = "plain"
@@ -30415,12 +30457,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 [msg.f0e76a4586fb0ead]
 kind = "plain"
 src = "“{text}” isn't an address. Write 192.0.2.7 or 192.0.2.0/24."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.f0f1e9aadac46ed1]
 kind = "plain"
 src = "This folder doesn't answer."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.f0f1f6966740100a]
 kind = "safety"
@@ -31091,7 +31133,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 [msg.f5f51ca1664559d0]
 kind = "plain"
 src = "This computer only"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.f605631b7f2866a9]
 kind = "safety"

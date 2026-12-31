@@ -10,8 +10,9 @@ use crate::assets::icon;
 use crate::keys_view::TargetSource;
 use crate::nettools_capture::CaptureView;
 use crate::nettools_scan::{ScanOpen, ScanView};
-use crate::nettools_serve::{ServeChanged, ServeView};
 use crate::select_text::{SelectText, list_text, page_text};
+use crate::servers_page::{ServersView, Serving};
+use crate::servers_stand::ServeChanged;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::workspace::{Workspace, keycap};
@@ -85,8 +86,8 @@ const TOOLS: [(Tool, ToolName, &str); 9] = [
     ),
     (
         Tool::Serve,
-        || tr!(ctx = "network tool", "File server"),
-        "folder",
+        || tr!(ctx = "network tool", "Servers"),
+        "server",
     ),
 ];
 
@@ -172,7 +173,7 @@ pub struct NettoolsView {
     states: [ToolState; 9],
     scan: Entity<ScanView>,
     capture: Entity<CaptureView>,
-    serve: Entity<ServeView>,
+    serve: Entity<ServersView>,
     target: Entity<TextInput>,
     count: Entity<TextInput>,
     ports: Entity<TextInput>,
@@ -232,7 +233,7 @@ impl NettoolsView {
                     .max_len(max)
             })
         };
-        let serve = cx.new(ServeView::new);
+        let serve = cx.new(ServersView::new);
         // The mark of a running server is drawn by the window, not by this page.
         cx.subscribe(&serve, |_, _, _: &ServeChanged, cx| {
             cx.emit(NettoolsEvent::Serving);
@@ -275,14 +276,14 @@ impl NettoolsView {
         }
     }
 
-    /// Whether files are being handed out to the network, and where.
-    pub fn serving(&self, cx: &App) -> Option<String> {
-        self.serve.read(cx).serving()
+    /// Whether a built-in server listens, and where.
+    pub fn serving(&self, cx: &App) -> Option<Serving> {
+        self.serve.read(cx).serving(cx)
     }
 
     /// Transfers with devices going on: closing the tab would break them off.
     pub fn handing_out(&self, cx: &App) -> usize {
-        self.serve.read(cx).busy()
+        self.serve.read(cx).busy(cx)
     }
 
     /// Shows the page of the servers.
@@ -317,9 +318,13 @@ impl NettoolsView {
         }
     }
 
+    pub fn stop_servers(&self, cx: &App) {
+        self.serve.read(cx).stop_all(cx);
+    }
+
     #[cfg(test)]
-    pub(crate) fn serve_for_test(&self) -> Entity<ServeView> {
-        self.serve.clone()
+    pub(crate) fn serve_for_test(&self, cx: &App) -> Entity<crate::nettools_serve::ServeView> {
+        self.serve.read(cx).files_for_test()
     }
 
     #[cfg(test)]
@@ -1394,7 +1399,7 @@ impl Render for NettoolsView {
             let busy = match tool {
                 Tool::Scan => self.scan.read(cx).running(),
                 Tool::Capture => self.capture.read(cx).running(),
-                Tool::Serve => self.serve.read(cx).running(),
+                Tool::Serve => self.serve.read(cx).running(cx),
                 _ => self.states[i].run.is_some(),
             };
             segments = segments.child(

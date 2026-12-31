@@ -800,6 +800,10 @@ impl Workspace {
     /// main window holds the sidebar and the hub's main-window work). Alone, the window's close ends the app as it
     /// always did.
     pub(super) fn main_window_closes(&mut self, cx: &mut Context<Self>) {
+        // SRV-001: no port stays open without the window that says so.
+        if let Some(page) = self.nettools_page() {
+            page.read(cx).stop_servers(cx);
+        }
         if self.strips.len() > 1 {
             self.shutdown(cx);
             App::defer(cx, quit_app);

@@ -111,6 +111,8 @@ mod run_on_view;
 mod secure_input;
 mod select_text;
 mod self_check;
+mod servers_page;
+mod servers_stand;
 mod session_editor;
 mod session_forwards;
 mod session_icons;

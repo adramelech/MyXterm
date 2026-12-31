@@ -3,6 +3,7 @@
 use super::*;
 use std::io::{Read as _, Write as _};
 use std::net::{Ipv4Addr, TcpStream, UdpSocket};
+use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 
 const HOME: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
@@ -27,6 +28,35 @@ struct Up {
     dir: tempfile::TempDir,
 }
 
+/// Both servers of files and what they stand on.
+#[derive(Clone)]
+struct Config {
+    folder: PathBuf,
+    env: Env,
+    ip: IpAddr,
+    card: String,
+    tftp: Option<Tftp>,
+    http: Option<u16>,
+    clients: Clients,
+    stop_after: Option<Duration>,
+}
+
+fn start(c: Config, notify: impl Fn(Event) + Send + Sync + 'static) -> std::io::Result<Run> {
+    let common = Common {
+        ip: c.ip,
+        card: c.card,
+        clients: c.clients,
+        stop_after: c.stop_after,
+    };
+    let files = Files {
+        folder: c.folder,
+        env: c.env,
+        tftp: c.tftp,
+        http: c.http,
+    };
+    super::start(common, || files.services(), notify)
+}
+
 fn config(folder: PathBuf, uploads: bool, overwrite: bool) -> Config {
     Config {
         folder,
@@ -39,10 +69,13 @@ fn config(folder: PathBuf, uploads: bool, overwrite: bool) -> Config {
             overwrite,
         }),
         http: Some(0),
-        clients: Clients::Near(clients::Net {
-            addr: HOME,
-            prefix: 8,
-        }),
+        clients: Clients::Near {
+            own: clients::Net {
+                addr: HOME,
+                prefix: 8,
+            },
+            tailnet: false,
+        },
         stop_after: None,
     }
 }
@@ -61,12 +94,17 @@ fn up_with(change: impl FnOnce(&mut Config)) -> Up {
         Ok(Event::Listening(at)) => at,
         other => panic!("{other:?}"),
     };
-    let port = |p: Proto| at.iter().find(|a| a.0 == p).map(|a| a.1).expect("open");
+    let port = |k: Kind| {
+        at.iter()
+            .find(|a| a.kind == k)
+            .map(|a| a.addr)
+            .expect("open")
+    };
     Up {
         run,
         events,
-        tftp: port(Proto::Tftp),
-        http: port(Proto::Http),
+        tftp: port(Kind::Tftp),
+        http: port(Kind::Http),
         dir,
     }
 }
@@ -579,7 +617,7 @@ fn reg_273_only_the_clients_that_were_meant() {
             addr: HOME,
             prefix: 8,
         };
-        c.clients = Clients::parse("192.0.2.0/24", own).expect("list");
+        c.clients = Clients::parse("192.0.2.0/24", own, false).expect("list");
     });
     up.put("f", b"x");
     let c = Client::new(up.tftp, 0);
@@ -688,7 +726,7 @@ fn reg_274_a_wrong_folder_or_port_starts_nothing() {
     let port = taken.local_addr().expect("address").port();
     let mut c = config(dir.path().to_path_buf(), false, false);
     c.tftp.as_mut().expect("on").port = port;
-    assert_eq!(fails(c), StartError::PortTaken(Proto::Tftp, port));
+    assert_eq!(fails(c), StartError::PortTaken(Kind::Tftp, port));
     let mut c = config(dir.path().to_path_buf(), false, false);
     c.ip = "192.0.2.1".parse().expect("address");
     assert_eq!(fails(c.clone()), StartError::NoAddress(c.ip));
@@ -738,7 +776,7 @@ fn a_flood_of_bad_requests_does_nothing() {
             Event::Transfer(_) => told += 1,
             Event::Quiet(n) => quiet += n,
             Event::Ended(e) => break assert_eq!(e, End::Stopped),
-            Event::Listening(_) => {}
+            Event::Listening(_) | Event::EndsSoon | Event::Guest(_) | Event::Fresh => {}
         }
     }
     assert!(told <= 40 * seconds, "{told} in {seconds} s");
@@ -879,4 +917,292 @@ fn bug_327_two_runs_take_files_into_one_folder() {
     );
     assert_eq!(one.has("a.cfg").as_deref(), Some(&b"from a"[..]));
     assert_eq!(one.has("b.cfg").as_deref(), Some(&b"from b"[..]));
+}
+
+/// A tunnel that ends at one of these servers brings a far computer in: whoever connects it can ask.
+#[test]
+fn the_open_ports_are_known_while_they_are_open() {
+    let up = up_with(|_| {});
+    assert_eq!(doors::at(up.http), Some(Kind::Http));
+    assert_eq!(doors::at(up.tftp), Some(Kind::Tftp));
+    let any = SocketAddr::new(Ipv4Addr::UNSPECIFIED.into(), up.http.port());
+    let mapped = SocketAddr::new(Ipv4Addr::LOCALHOST.to_ipv6_mapped().into(), up.http.port());
+    assert_eq!(doors::at(any), Some(Kind::Http));
+    assert_eq!(doors::at(mapped), Some(Kind::Http));
+    up.run.stop();
+    while !matches!(
+        up.events.recv_timeout(Duration::from_secs(20)),
+        Ok(Event::Ended(_))
+    ) {}
+    assert_eq!(doors::at(up.http), None);
+}
+
+#[test]
+fn it_says_when_the_end_is_near_and_can_go_on() {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .start_paused(true)
+        .build()
+        .expect("runtime");
+    let minutes = |n: u64| Duration::from_secs(60 * n);
+    rt.block_on(async {
+        for (short, stop_after, more, says, end) in [
+            (true, Some(minutes(60)), 0, 1, Some(minutes(60))),
+            (true, Some(minutes(60)), 60, 2, Some(minutes(120))),
+            (true, Some(minutes(4)), 0, 0, Some(minutes(4))),
+            // Without a sign-in nothing stays open for days in a network.
+            (true, None, 0, 1, Some(MAX_OPEN_TIME)),
+            (
+                true,
+                Some(minutes(480)),
+                480,
+                2,
+                Some(MAX_OPEN_TIME + minutes(475)),
+            ),
+            (false, None, 0, 0, None),
+        ] {
+            let (tell, asked) = watch::channel(Asked::default());
+            let run = Run {
+                tell,
+                guests: Arc::default(),
+            };
+            let (tx, said) = channel();
+            let notify: Notify = Arc::new(move |e| {
+                let _ = tx.send(e);
+            });
+            let began = Instant::now();
+            let clock = tokio::spawn(async move { clock(asked, stop_after, short, &notify).await });
+            let mut heard = 0;
+            let took = loop {
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                if said.try_iter().any(|e| e == Event::EndsSoon) {
+                    heard += 1;
+                    if heard == 1 && more > 0 {
+                        run.longer(minutes(more));
+                    }
+                }
+                if clock.is_finished() {
+                    assert_eq!(clock.await.expect("clock"), End::TimeUp);
+                    break Some(began.elapsed());
+                }
+                if began.elapsed() > minutes(3000) {
+                    run.stop();
+                    assert_eq!(clock.await.expect("clock"), End::Stopped);
+                    break None;
+                }
+            };
+            assert_eq!(heard, says);
+            match (took, end) {
+                (Some(a), Some(b)) => assert!(a.abs_diff(b) < minutes(1), "{a:?} {b:?}"),
+                (a, b) => assert_eq!(a, b),
+            }
+        }
+    });
+}
+
+/// A server with a sign-in: "in" is the password, what follows comes back. "stuck" never looks at its client again.
+struct Echo;
+
+const ECHO: Limits = Limits {
+    all: 6,
+    each: 4,
+    sign_in: Some(SignIn {
+        time: Duration::from_secs(3),
+        bytes: 1000,
+        each: 2,
+    }),
+    silent: Some(Duration::from_secs(3)),
+    total: Some(Duration::from_secs(60)),
+};
+
+impl Service for Echo {
+    fn kind(&self) -> Kind {
+        Kind::Telnet
+    }
+
+    fn wants(&self) -> Vec<(Via, u16)> {
+        vec![(Via::Tcp, 0)]
+    }
+
+    fn serve(self: Box<Self>, mut doors: Vec<Door>, hub: Arc<Hub>) -> Serving {
+        Box::pin(async move {
+            let Some(Door::Tcp(door)) = doors.pop() else {
+                return std::io::ErrorKind::NotFound.into();
+            };
+            let mut open = JoinSet::new();
+            loop {
+                let guest = match door.accept(&hub, &ECHO).await {
+                    Ok(g) => g,
+                    Err(e) => return e,
+                };
+                open.spawn(async move {
+                    let Guest {
+                        mut stream, leash, ..
+                    } = guest;
+                    let inner = leash.clone();
+                    leash
+                        .hold(async move { echo(&mut stream, &inner).await })
+                        .await;
+                });
+            }
+        })
+    }
+}
+
+async fn echo(s: &mut Stream, leash: &Leash) {
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    let mut b = [0; 100];
+    while let Ok(n @ 1..) = s.read(&mut b).await {
+        if b.starts_with(b"in") {
+            leash.signed_in();
+        }
+        if b.starts_with(b"stuck") {
+            return std::future::pending().await;
+        }
+        let _ = s.write_all(&b[..n]).await;
+    }
+}
+
+struct EchoUp {
+    run: Run,
+    events: Receiver<Event>,
+    at: SocketAddr,
+}
+
+fn echo_up() -> EchoUp {
+    let c = config(PathBuf::new(), false, false);
+    let common = Common {
+        ip: c.ip,
+        card: c.card,
+        clients: c.clients,
+        stop_after: None,
+    };
+    let (tx, events) = channel();
+    let run = super::start(
+        common,
+        || Ok(vec![Box::new(Echo)]),
+        move |e| {
+            let _ = tx.send(e);
+        },
+    )
+    .expect("thread");
+    match events.recv_timeout(Duration::from_secs(20)) {
+        Ok(Event::Listening(at)) => EchoUp {
+            run,
+            events,
+            at: at[0].addr,
+        },
+        other => panic!("{other:?}"),
+    }
+}
+
+impl EchoUp {
+    fn come(&self, say: &[u8]) -> TcpStream {
+        let mut s = TcpStream::connect(self.at).expect("connect");
+        s.set_read_timeout(Some(Duration::from_secs(9)))
+            .expect("time-out");
+        s.write_all(say).expect("say");
+        s
+    }
+
+    fn guest(&self) -> GuestNews {
+        loop {
+            match self.events.recv_timeout(Duration::from_secs(9)) {
+                Ok(Event::Guest(g)) => return g,
+                Ok(_) => {}
+                Err(e) => panic!("no word of a guest: {e}"),
+            }
+        }
+    }
+}
+
+fn answers(s: &mut TcpStream) -> bool {
+    matches!(s.read(&mut [0; 100]), Ok(1..))
+}
+
+/// The end of a connection never waits for the one who serves it, and its place is free at once.
+#[test]
+fn a_stuck_connection_is_ended_from_outside() {
+    let up = echo_up();
+    // Never signed in: the time, and the place for the next one.
+    for _ in 0..2 {
+        let began = Instant::now();
+        let mut two = [up.come(b"stuck"), up.come(b"stuck")];
+        let mut third = up.come(b"");
+        assert!(!answers(&mut third), "two without a sign-in are enough");
+        assert!(began.elapsed() < Duration::from_millis(2500));
+        assert!(!answers(&mut two[0]) && !answers(&mut two[1]));
+        assert!(began.elapsed() < Duration::from_secs(8));
+    }
+    assert!(up.run.present().is_empty());
+    // Signed in, then stuck: silence.
+    let mut s = up.come(b"in");
+    assert!(answers(&mut s));
+    let here = up.guest();
+    assert_eq!((here.left, here.kind), (None, Kind::Telnet));
+    s.write_all(b"stuck").expect("say");
+    assert!(!answers(&mut s));
+    let gone = up.guest();
+    assert_eq!((gone.id, gone.left), (here.id, Some(Left::Silent)));
+}
+
+#[test]
+fn too_much_before_the_sign_in_ends_it() {
+    let up = echo_up();
+    let mut s = up.come(&[b'x'; 5000]);
+    let (began, mut back) = (Instant::now(), 0);
+    while let Ok(n @ 1..) = s.read(&mut [0; 4096]) {
+        back += n;
+    }
+    assert!(back <= 1100, "{back} bytes");
+    assert!(
+        began.elapsed() < Duration::from_millis(2500),
+        "not the time"
+    );
+    // The same after the sign-in is nothing special.
+    let mut s = up.come(b"in");
+    assert!(answers(&mut s));
+    s.write_all(&[b'x'; 5000]).expect("say");
+    let mut back = 0;
+    while back < 5000 {
+        match s.read(&mut [0; 4096]) {
+            Ok(n @ 1..) => back += n,
+            other => panic!("{back} bytes, then {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn a_person_can_disconnect_one_or_all() {
+    let up = echo_up();
+    let mut all: Vec<_> = (0..3)
+        .map(|_| {
+            let mut s = up.come(b"in");
+            assert!(answers(&mut s));
+            s
+        })
+        .collect();
+    let here = up.run.present();
+    assert_eq!(here.len(), 3);
+    assert!(
+        here.iter()
+            .all(|g| g.ip == HOME && g.since < Duration::from_secs(3))
+    );
+    up.run.disconnect(Some(here[1].id));
+    assert!(!answers(&mut all[1]));
+    assert_eq!(up.run.present().len(), 2);
+    all[0].write_all(b"y").expect("say");
+    assert!(answers(&mut all[0]), "the others stay");
+    up.run.disconnect(None);
+    assert!(!answers(&mut all[0]) && !answers(&mut all[2]));
+    assert!(up.run.present().is_empty());
+    let news: Vec<_> = (0..6).map(|_| up.guest()).collect();
+    let cut = news.iter().filter(|g| g.left == Some(Left::Cut));
+    assert_eq!(cut.count(), 3);
+    let mut again = up.come(b"in");
+    assert!(answers(&mut again), "the server goes on");
+    up.run.stop();
+    assert!(!answers(&mut again));
+    assert_eq!(up.guest().left, None);
+    assert_eq!(up.guest().left, Some(Left::Stopped));
 }

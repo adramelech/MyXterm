@@ -82,21 +82,21 @@ const PICTURES: &[(&str, Prepare)] = &[
         if let Some(v) = ws.nettools_page() {
             v.update(cx, |v, cx| {
                 v.show_servers(w, cx);
-                v.serve_for_test()
+                v.serve_for_test(cx)
                     .update(cx, |v, cx| v.show_for_test(false, cx));
             });
         }
     }),
     ("file-server-on", |ws, _, cx| {
         if let Some(v) = ws.nettools_page() {
-            let v = v.read(cx).serve_for_test();
+            let v = v.read(cx).serve_for_test(cx);
             v.update(cx, |v, cx| v.show_for_test(true, cx));
         }
     }),
     ("keys", |ws, w, cx| {
         // The mark of the file server's picture goes.
         if let Some(v) = ws.nettools_page() {
-            let v = v.read(cx).serve_for_test();
+            let v = v.read(cx).serve_for_test(cx);
             let end = myxterm_net_servers::Event::Ended(myxterm_net_servers::End::Stopped);
             v.update(cx, |v, cx| v.handle(end, cx));
         }

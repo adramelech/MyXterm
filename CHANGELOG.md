@@ -29,6 +29,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Changed
 
+- **Network tools > Servers (SRV-001)**: the file server is now on a page for all built-in servers, as "Files (TFTP, HTTP)". The first start on a network address after MyXterm was opened asks once more, because nothing is encrypted. Five minutes before the chosen time is over the page offers one hour more, and on a network address the longest time is 8 hours at once. SERVING in the status bar has another color when only this computer can reach the server. It stops when the main window closes, also while a detached window stays open. Private addresses that come in over another network card than the chosen one get no answer.
 - Network scan: where the table of the local network's devices (ARP) can't be read, devices that don't answer the first connection attempt are now asked with ping. Before, the scan left them out.
 
 ### Security

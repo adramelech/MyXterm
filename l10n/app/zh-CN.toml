@@ -4738,6 +4738,12 @@ src = "Colour"
 tgt = "颜色"
 draft = "machine"
 
+[msg.25d6a22ee28f196f]
+ctx = "network tool"
+src = "Servers"
+tgt = "服务器"
+draft = "machine"
+
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "主机没有回应。正在再问一次…"
@@ -5594,6 +5600,11 @@ draft = "machine"
 [msg.2c9a44c084d287b0]
 src = "Session tree unlocked."
 tgt = "会话树已解锁。"
+draft = "machine"
+
+[msg.2cc555763cc5a82c]
+src = "MyXterm's servers can be reached from the network: {address}. Click for the page that stops them."
+tgt = "可从网络访问 MyXterm 的服务器：{address}。单击可打开用于停止它们的页面。"
 draft = "machine"
 
 [msg.2cd875403403d9a0]
@@ -10068,12 +10079,6 @@ src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "“{name}”没有可复制的用户名。编辑会话以添加一个。"
 draft = "machine"
 
-[msg.501cf762d0ae1032]
-ctx = "network tool"
-src = "File server"
-tgt = "文件服务器"
-draft = "machine"
-
 [msg.503d4e950377f63d]
 src = "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start."
 tgt = "无法从此电脑删除以 root 打开的文件的副本，因为另一个程序正打开着它们：{names}。MyXterm 会在下次启动时删除它们。"
@@ -10335,6 +10340,11 @@ draft = "machine"
 [msg.5259939e59252b99]
 src = "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
 tgt = "App Store 版本不会将会话交给其他应用。要通过 SSH 服务器访问此桌面，请启动隧道并连接到其本地端口。"
+draft = "machine"
+
+[msg.5259a6bcd9f1e358]
+src = "One hour more"
+tgt = "延长一小时"
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -12000,6 +12010,12 @@ src = "Cancel"
 tgt = "取消"
 draft = "machine"
 
+[msg.5fdc4067317a63c4]
+ctx = "network tools"
+src = "Cancel"
+tgt = "取消"
+draft = "machine"
+
 [msg.5fe90ab9dd73becb]
 src = "Delete {what}, counting…"
 tgt = "删除 {what}，正在统计…"
@@ -12946,6 +12962,12 @@ src = "Wide"
 tgt = "宽"
 draft = "machine"
 
+[msg.67725c4c8ecb3988]
+ctx = "built-in server"
+src = "Files (TFTP, HTTP)"
+tgt = "文件（TFTP、HTTP）"
+draft = "machine"
+
 [msg.6773cd8b52c7063c]
 ctx = "tunnels"
 src = "Sign in"
@@ -13161,11 +13183,6 @@ draft = "machine"
 [msg.6929a6dcf29abc5e]
 src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
 tgt = "macOS 只允许管理员抓包。Wireshark 安装程序中的“ChmodBPF”可为您的用户开放此权限。MyXterm 不会自行请求更多权限。"
-draft = "machine"
-
-[msg.69318a33e2ae880b]
-src = "This computer hands out files to the network: {address}. Click for the page that stops it."
-tgt = "此计算机正在向网络提供文件：{address}。点击打开可停止它的页面。"
 draft = "machine"
 
 [msg.6955d9c715ae9aa1]
@@ -14135,6 +14152,11 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.718cf5dc6e360b24]
+src = "Nothing is encrypted here. Whoever is on the way between this computer and the devices can read and change what is sent."
+tgt = "此处没有任何加密。位于此计算机与设备之间的任何人都可以读取和更改传输的内容。"
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "再次提交"
@@ -14180,6 +14202,11 @@ draft = "machine"
 [msg.71e7a4acc070f3b6]
 src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
 tgt = "网关拒绝了已保存的凭据“{label}”：更新之前不会再使用它。请重新连接并输入新密码。"
+draft = "machine"
+
+[msg.71ff717dc437db48]
+src = "Start without encryption"
+tgt = "不加密启动"
 draft = "machine"
 
 [msg.7204004f0aa6a786]
@@ -18944,6 +18971,11 @@ src = "this session type has no terminal to log"
 tgt = "此会话类型没有可记录日志的终端"
 draft = "machine"
 
+[msg.993acdcb2617afc1]
+src = "This server stops in 5 minutes, and every connection with it."
+tgt = "此服务器将在 5 分钟后停止，所有连接也会随之断开。"
+draft = "machine"
+
 [msg.9940307e9bbe2418]
 src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
 tgt = "{host} 上的 sudo 为以 root 打开文件询问 {other} 的密码，而不是 {user} 的密码。"
@@ -22122,6 +22154,11 @@ draft = "machine"
 [msg.b17d1737d1a81a0c]
 src = "When Settings → Terminal tints backgrounds by environment, this session's follows its environment's colour. None keeps it plain. The environment plate and band stay either way."
 tgt = "当“设置 → 终端”按环境为背景着色时，此会话的背景跟随其环境的颜色。选“无”则保持原样。环境标牌和色条始终保留。"
+draft = "machine"
+
+[msg.b17e7cf185b33034]
+src = "Windows may ask whether MyXterm can be reached. Its answer counts for all of MyXterm, not only for this server."
+tgt = "Windows 可能会询问是否允许访问 MyXterm。该回答对整个 MyXterm 生效，而不仅限于此服务器。"
 draft = "machine"
 
 [msg.b18d2ae6b0c6c3ae]
@@ -26524,6 +26561,11 @@ draft = "machine"
 ctx = "port state"
 src = "closed"
 tgt = "关闭"
+draft = "machine"
+
+[msg.d307c34b4c78910c]
+src = "MyXterm's servers can be reached from this computer: {address}. Click for the page that stops them."
+tgt = "可从此计算机访问 MyXterm 的服务器：{address}。单击可打开用于停止它们的页面。"
 draft = "machine"
 
 [msg.d32d3c4956d78040]

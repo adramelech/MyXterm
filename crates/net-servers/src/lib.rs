@@ -1,40 +1,53 @@
-//! A TFTP server and a read-only HTTP file server (SRV-001), for firmware and configuration files of switches, routers
-//! and other devices. Design and threats: docs/design/NET_SERVERS.md.
+//! Small servers for the network at hand, started by a person for an hour: files by TFTP and HTTP (SRV-001). They hand
+//! out files, numbers and messages.
 //!
-//! - Nothing listens until [`start`]; one folder, one address of this computer, chosen by a person. [`Run`] stops
-//!   everything, also when it is dropped, and so does the time in [`Config::stop_after`].
-//! - Neither protocol knows who asks. So the folder must be an ordinary one (no disk, no home folder, nothing of a
-//!   program's settings), only near clients are answered unless others are named ([`clients`]), names that start with a
-//!   dot don't exist, and nothing is written unless uploads were switched on.
+//! - Nothing listens until [`start`], on one address of this computer that a person chose. [`Run`] stops everything,
+//!   also when it is dropped, and so do the time in [`Common::stop_after`], a lost address and sleep.
+//! - The servers in this crate never run anything and never connect to anybody but the client that asked. They read and
+//!   write only inside one folder a person chose; writing is off until asked, replacing is asked apart. Text from the
+//!   network is shown as text. (`clippy.toml` forbids to start programs.) A server that gives control of this computer
+//!   is a [`Service`] of another crate and says so in plain words before it starts.
+//! - Most of these protocols don't know who asks. So only near clients are answered unless others are named
+//!   ([`clients`]), and the folder must be an ordinary one: no disk, no home folder, nothing of a program's settings.
 //! - Every file is opened from the folder's own handle, one name at a time, and no link is followed ([`share`]).
 //! - Everything has a limit: transfers at once, per client, their time, their size, the events for the page.
 //!
-//! One thread with a current-thread runtime, as in `myxterm-nettools`; disk work goes to the blocking pool.
+//! One thread with a current-thread runtime for each run; disk work goes to the blocking pool.
 
 #![forbid(unsafe_code)]
 
 mod bind;
 pub mod clients;
+pub mod doors;
+mod files;
+mod guest;
 pub mod http;
+mod hub;
 mod inbox;
+pub mod login;
 pub mod share;
 pub mod tftp;
 
+pub use bind::{Door, Limits, SignIn, TcpDoor, UdpDoor, Via};
 pub use clients::Clients;
+pub use files::{Files, Tftp};
+pub use guest::{Guest, GuestNews, Leash, Left, Present, Stream};
+pub use hub::Hub;
 pub use inbox::Inbox;
 pub use myxterm_rdp_folders::places::{Env, Place};
 pub use share::{MAX_BYTES, MAX_FILES, Refusal};
 
-use share::Share;
-use std::collections::HashMap;
+use guest::Guests;
+use hub::Notify;
 use std::net::{IpAddr, SocketAddr};
-use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant, SystemTime};
+use std::pin::Pin;
+use std::sync::Arc;
+use std::time::{Duration, SystemTime};
 use tokio::sync::watch;
+use tokio::task::JoinSet;
+use tokio::time::Instant;
 
-/// Transfers at once, both servers together.
+/// Transfers at once, all servers of a run together.
 pub const MAX_TRANSFERS: usize = 32;
 /// Transfers at once with one client.
 pub const MAX_PER_CLIENT: usize = 8;
@@ -45,46 +58,81 @@ const MAX_SHOWN: usize = 160;
 /// Refused requests told per second, and as many new transfers; more refused ones are only counted.
 const TOLD_PER_SECOND: u32 = 10;
 
+/// The longest run on a network address of a server without a safe sign-in: the same address may be in another network
+/// tomorrow.
+pub const MAX_OPEN_TIME: Duration = Duration::from_secs(8 * 3600);
+/// So long before its end a run says so.
+pub const SOON: Duration = Duration::from_secs(5 * 60);
+
 pub const TFTP_PORT: u16 = 69;
 /// What the page offers when the system keeps port 69 for itself.
 pub const OTHER_TFTP_PORT: u16 = 6969;
 pub const HTTP_PORT: u16 = 8080;
 
+/// What a server speaks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Proto {
+pub enum Kind {
     Tftp,
     Http,
+    Ftp,
+    Ssh,
+    Telnet,
+    Vnc,
+    Syslog,
+    Iperf,
 }
 
-impl Proto {
+impl Kind {
     pub const fn name(self) -> &'static str {
         match self {
-            Proto::Tftp => "TFTP",
-            Proto::Http => "HTTP",
+            Kind::Tftp => "TFTP",
+            Kind::Http => "HTTP",
+            Kind::Ftp => "FTP",
+            Kind::Ssh => "SSH",
+            Kind::Telnet => "Telnet",
+            Kind::Vnc => "VNC",
+            Kind::Syslog => "Syslog",
+            Kind::Iperf => "iperf3",
         }
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Tftp {
-    pub port: u16,
-    pub uploads: bool,
-    /// An upload may take the place of a file that is there.
-    pub overwrite: bool,
-}
-
+/// What every server needs to know, whatever it speaks.
 #[derive(Clone, Debug)]
-pub struct Config {
-    pub folder: PathBuf,
-    /// This person's places, for the check of the folder.
-    pub env: Env,
+pub struct Common {
     pub ip: IpAddr,
     /// The network card `ip` belongs to, by the system's name (macOS needs it for a port below 1024).
     pub card: String,
-    pub tftp: Option<Tftp>,
-    pub http: Option<u16>,
     pub clients: Clients,
+    /// `None`: until it is stopped, but on a network address mostly not longer than [`MAX_OPEN_TIME`]: see
+    /// [`Service::may_stay_open`].
     pub stop_after: Option<Duration>,
+}
+
+pub type Serving = Pin<Box<dyn Future<Output = std::io::Error> + Send>>;
+
+/// One kind of server. It gets open ports and never opens a listening one by itself.
+pub trait Service: Send {
+    fn kind(&self) -> Kind;
+    /// The ports it needs; [`Service::serve`] gets them in this order.
+    fn wants(&self) -> Vec<(Via, u16)>;
+    /// Whether it may be open on a network address for longer than [`MAX_OPEN_TIME`]: only with a sign-in that nobody
+    /// on the way can read.
+    fn may_stay_open(&self) -> bool {
+        false
+    }
+    /// Runs until it is dropped, and with it everything it started. It ends by itself only when it can't go on.
+    fn serve(self: Box<Self>, doors: Vec<Door>, hub: Arc<Hub>) -> Serving;
+}
+
+pub type Services = Vec<Box<dyn Service>>;
+
+/// An open port.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct At {
+    pub kind: Kind,
+    pub via: Via,
+    pub addr: SocketAddr,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -98,7 +146,7 @@ pub enum State {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Transfer {
     pub id: u64,
-    pub proto: Proto,
+    pub kind: Kind,
     pub client: IpAddr,
     /// As the client wrote it: without control characters and cut.
     pub name: String,
@@ -112,7 +160,7 @@ pub struct Transfer {
 /// Why nothing listens.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum StartError {
-    /// Neither server is switched on.
+    /// No server is switched on.
     Nothing,
     FolderNotFound,
     FolderDenied,
@@ -120,8 +168,8 @@ pub enum StartError {
     /// The folder is one that nobody should hand out over the network.
     FolderKind(Place),
     /// The system keeps this port for administrators.
-    PortReserved(Proto, u16),
-    PortTaken(Proto, u16),
+    PortReserved(Kind, u16),
+    PortTaken(Kind, u16),
     /// This computer doesn't have the address (any more).
     NoAddress(IpAddr),
     Other(String),
@@ -140,191 +188,59 @@ pub enum End {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-    Listening(Vec<(Proto, SocketAddr)>),
+    Listening(Vec<At>),
     /// New, or changed since the last one with its number.
     Transfer(Transfer),
+    /// Somebody signed in or left.
+    Guest(GuestNews),
     /// So many refused requests were not told one by one.
     Quiet(u64),
+    /// The store of messages has something new.
+    Fresh,
+    /// [`SOON`] is left. [`Run::longer`] gives more.
+    EndsSoon,
     /// Always the last one.
     Ended(End),
 }
 
 /// Running servers. Dropping it stops them.
 pub struct Run {
-    stop: watch::Sender<bool>,
+    tell: watch::Sender<Asked>,
+    guests: Arc<Guests>,
+}
+
+#[derive(Clone, Copy, Default)]
+struct Asked {
+    stop: bool,
+    /// All the time that was added.
+    more: Duration,
 }
 
 impl Run {
     pub fn stop(&self) {
-        let _ = self.stop.send(true);
+        self.tell.send_modify(|a| a.stop = true);
+    }
+
+    /// Ends the connection of one client ([`Present::id`]), or of all with `None`. The servers go on.
+    pub fn disconnect(&self, id: Option<u64>) {
+        self.guests.cut(id);
+    }
+
+    /// Who is signed in now.
+    pub fn present(&self) -> Vec<Present> {
+        self.guests.present()
+    }
+
+    /// Puts the end off.
+    pub fn longer(&self, by: Duration) {
+        self.tell
+            .send_modify(|a| a.more = a.more.saturating_add(by));
     }
 }
 
 impl Drop for Run {
     fn drop(&mut self) {
         self.stop();
-    }
-}
-
-type Notify = Arc<dyn Fn(Event) + Send + Sync>;
-
-/// What both servers share.
-struct Hub {
-    notify: Notify,
-    share: Arc<Share>,
-    clients: Clients,
-    /// The server's own address and its network.
-    ip: IpAddr,
-    next: AtomicU64,
-    /// Transfers now, by client.
-    now: Mutex<HashMap<IpAddr, usize>>,
-    told: Mutex<Told>,
-}
-
-struct Told {
-    since: Instant,
-    /// New ones and refused ones in this second.
-    count: [u32; 2],
-    quiet: u64,
-}
-
-/// A transfer's place among [`MAX_TRANSFERS`]; dropping it gives the place back.
-struct Seat {
-    hub: Arc<Hub>,
-    client: IpAddr,
-}
-
-impl Drop for Seat {
-    fn drop(&mut self) {
-        let mut now = self.hub.now.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some(n) = now.get_mut(&self.client) {
-            *n -= 1;
-            if *n == 0 {
-                now.remove(&self.client);
-            }
-        }
-    }
-}
-
-impl Hub {
-    fn seat(self: &Arc<Self>, client: IpAddr) -> Option<Seat> {
-        let mut now = self.now.lock().unwrap_or_else(|p| p.into_inner());
-        if now.values().sum::<usize>() >= MAX_TRANSFERS {
-            return None;
-        }
-        let n = now.entry(client).or_insert(0);
-        if *n >= MAX_PER_CLIENT {
-            return None;
-        }
-        *n += 1;
-        Some(Seat {
-            hub: Arc::clone(self),
-            client,
-        })
-    }
-
-    fn follow(self: &Arc<Self>, proto: Proto, client: IpAddr, name: &str, upload: bool) -> Follow {
-        Follow {
-            t: Transfer {
-                id: self.next.fetch_add(1, Ordering::Relaxed),
-                proto,
-                client,
-                name: shown(name),
-                upload,
-                done: 0,
-                total: None,
-                state: State::Running,
-            },
-            hub: Arc::clone(self),
-            last: None,
-        }
-    }
-
-    /// Whether the page hears of one more transfer; it is counted if it was refused and doesn't.
-    fn may_tell(&self, refused: bool) -> bool {
-        let quiet = {
-            let mut t = self.told.lock().unwrap_or_else(|p| p.into_inner());
-            if t.since.elapsed() >= Duration::from_secs(1) {
-                t.since = Instant::now();
-                t.count = [0; 2];
-            }
-            let n = &mut t.count[usize::from(refused)];
-            if *n >= TOLD_PER_SECOND {
-                t.quiet += u64::from(refused);
-                return false;
-            }
-            *n += 1;
-            std::mem::take(&mut t.quiet)
-        };
-        if quiet > 0 {
-            (self.notify)(Event::Quiet(quiet));
-        }
-        true
-    }
-
-    /// A request that got nothing.
-    fn refused(
-        self: &Arc<Self>,
-        proto: Proto,
-        client: IpAddr,
-        name: &str,
-        upload: bool,
-        why: Refusal,
-    ) {
-        self.follow(proto, client, name, upload)
-            .end(State::Failed(why));
-    }
-}
-
-/// Tells the page how one transfer goes, four times a second at most. A sender's address can be made up, so what never
-/// got anywhere is told only as far as [`Hub::may_tell`] allows.
-struct Follow {
-    hub: Arc<Hub>,
-    t: Transfer,
-    last: Option<Instant>,
-}
-
-impl Follow {
-    fn tell(&mut self) {
-        self.last = Some(Instant::now());
-        (self.hub.notify)(Event::Transfer(self.t.clone()));
-    }
-
-    /// It began, but the client has not said anything after its request.
-    fn begin(&mut self) {
-        if self.hub.may_tell(false) {
-            self.tell();
-        }
-    }
-
-    fn at(&mut self, done: u64) {
-        self.t.done = done;
-        if self
-            .last
-            .is_none_or(|l| l.elapsed() >= Duration::from_millis(250))
-        {
-            self.tell();
-        }
-    }
-
-    fn end(mut self, state: State) {
-        self.t.state = state;
-        let nothing = self.last.is_none() && matches!(self.t.state, State::Failed(_));
-        if !nothing || self.hub.may_tell(true) {
-            self.tell();
-        }
-    }
-}
-
-impl Drop for Follow {
-    fn drop(&mut self) {
-        // The servers stopped in the middle of it.
-        if self.t.state == State::Running {
-            self.t.state = State::Failed(Refusal::Stopped);
-            if self.last.is_some() {
-                self.tell();
-            }
-        }
     }
 }
 
@@ -376,106 +292,139 @@ async fn place_lost(ip: IpAddr, look: Duration) -> End {
     }
 }
 
-/// Starts the servers of `config`. Everything that can go wrong comes as [`Event::Ended`], from the servers' own thread.
+/// Starts servers for one address. `services` runs on their own thread and may wait for a disk. Everything that can go
+/// wrong comes as [`Event::Ended`].
+///
+/// Only a person's press on Start may lead here: no saved session, command line, link, script or agent.
 pub fn start(
-    config: Config,
+    common: Common,
+    services: impl FnOnce() -> Result<Services, StartError> + Send + 'static,
     notify: impl Fn(Event) + Send + Sync + 'static,
 ) -> std::io::Result<Run> {
     let notify: Notify = Arc::new(notify);
-    let (stop, rx) = watch::channel(false);
+    let (tell, asked) = watch::channel(Asked::default());
+    let guests = Arc::new(Guests::default());
+    let here = Arc::clone(&guests);
     std::thread::Builder::new()
-        .name("file servers".into())
+        .name("servers".into())
         .spawn(move || {
-            let tell = Arc::clone(&notify);
+            let news = Arc::clone(&notify);
             // A bug here costs the servers, never the app.
-            let end =
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(config, notify, rx)))
-                    .unwrap_or_else(|_| {
-                        Err(StartError::Other(
-                            "internal error in the file server".into(),
-                        ))
-                    })
-                    .unwrap_or_else(End::Failed);
-            tell(Event::Ended(end));
+            let end = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                run(common, services()?, notify, asked, here)
+            }))
+            .unwrap_or_else(|_| Err(StartError::Other("internal error in the server".into())))
+            .unwrap_or_else(End::Failed);
+            news(Event::Ended(end));
         })?;
-    Ok(Run { stop })
+    Ok(Run { tell, guests })
 }
 
-fn run(config: Config, notify: Notify, mut stop: watch::Receiver<bool>) -> Result<End, StartError> {
-    if config.tftp.is_none() && config.http.is_none() {
+/// Ends when it is told to, and when the time is over.
+async fn clock(
+    mut asked: watch::Receiver<Asked>,
+    stop_after: Option<Duration>,
+    short: bool,
+    notify: &Notify,
+) -> End {
+    let most = |until: Option<Instant>| match short {
+        true => {
+            let last = Instant::now() + MAX_OPEN_TIME;
+            Some(until.map_or(last, |u| u.min(last)))
+        }
+        false => until,
+    };
+    let mut until = most(stop_after.map(|t| Instant::now() + t));
+    let mut more = Duration::ZERO;
+    loop {
+        let now = *asked.borrow_and_update();
+        if now.stop {
+            return End::Stopped;
+        }
+        if now.more > more {
+            until = most(until.map(|u| u + (now.more - more)));
+            more = now.more;
+        }
+        let left = until.map(|u| u.saturating_duration_since(Instant::now()));
+        let warn = left.filter(|l| *l > SOON);
+        let time = async {
+            match (warn, left) {
+                (Some(l), _) => tokio::time::sleep(l - SOON).await,
+                (None, Some(l)) => tokio::time::sleep(l).await,
+                (None, None) => std::future::pending().await,
+            }
+        };
+        tokio::select! {
+            r = asked.changed() => if r.is_err() {
+                return End::Stopped;
+            },
+            () = time => match warn {
+                Some(_) => notify(Event::EndsSoon),
+                None => return End::TimeUp,
+            },
+        }
+    }
+}
+
+fn run(
+    common: Common,
+    services: Services,
+    notify: Notify,
+    asked: watch::Receiver<Asked>,
+    guests: Arc<Guests>,
+) -> Result<End, StartError> {
+    if services.is_empty() {
         return Err(StartError::Nothing);
     }
-    let up = config.tftp.is_some_and(|t| t.uploads);
-    let share = Share::open(
-        &config.folder,
-        &config.env,
-        up,
-        config.tftp.is_some_and(|t| t.overwrite),
-    )?;
+    let short = !common.ip.is_loopback() && !services.iter().all(|s| s.may_stay_open());
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .max_blocking_threads(8)
         .build()
         .map_err(|e| StartError::Other(e.to_string()))?;
     let end = rt.block_on(async {
-        let mut open = Vec::new();
-        let udp = match config.tftp {
-            Some(t) => Some(bind::udp(config.ip, t.port, &config.card)?),
-            None => None,
-        };
-        let tcp = match config.http {
-            Some(p) => Some(bind::tcp(config.ip, p, &config.card)?),
-            None => None,
-        };
-        for (proto, addr) in [
-            (Proto::Tftp, udp.as_ref().map(|s| s.local_addr())),
-            (Proto::Http, tcp.as_ref().map(|s| s.local_addr())),
-        ] {
-            if let Some(Ok(a)) = addr {
-                open.push((proto, SocketAddr::new(config.ip, a.port())));
+        // All ports or none: nobody is served by half of what was asked for.
+        let (mut ready, mut open, mut listed) = (Vec::new(), Vec::new(), Vec::new());
+        for s in services {
+            let kind = s.kind();
+            let mut doors = Vec::new();
+            for (via, port) in s.wants() {
+                let door = bind::open(common.ip, &common.card, kind, via, port)?;
+                let port = door
+                    .local_addr()
+                    .map_err(|e| StartError::Other(e.to_string()))?
+                    .port();
+                let addr = SocketAddr::new(common.ip, port);
+                open.push(At { kind, via, addr });
+                listed.push(doors::list(kind, addr));
+                doors.push(door);
             }
+            ready.push((s, doors));
         }
-        let hub = Arc::new(Hub {
-            notify: Arc::clone(&notify),
-            share: Arc::new(share),
-            clients: config.clients.clone(),
-            ip: config.ip,
-            next: AtomicU64::new(1),
-            now: Mutex::default(),
-            told: Mutex::new(Told {
-                since: Instant::now(),
-                count: [0; 2],
-                quiet: 0,
-            }),
-        });
+        let hub = Arc::new(Hub::new(
+            Arc::clone(&notify),
+            common.clients,
+            common.ip,
+            guests,
+        ));
         notify(Event::Listening(open));
-        let files = async {
-            match udp {
-                Some(s) => tftp::serve(s, Arc::clone(&hub)).await,
-                None => std::future::pending().await,
-            }
-        };
-        let pages = async {
-            match tcp {
-                Some(s) => http::serve(s, Arc::clone(&hub)).await,
-                None => std::future::pending().await,
-            }
-        };
-        let time = async {
-            match config.stop_after {
-                Some(t) => tokio::time::sleep(t).await,
-                None => std::future::pending().await,
-            }
-        };
         // What the servers started ends with them: each holds its transfers.
+        let mut serving = JoinSet::new();
+        for (s, doors) in ready {
+            let (kind, work) = (s.kind(), s.serve(doors, Arc::clone(&hub)));
+            serving.spawn(async move { format!("{}: {}", kind.name(), work.await) });
+        }
         let end = tokio::select! {
-            _ = stop.wait_for(|&v| v) => Ok(End::Stopped),
-            () = time => Ok(End::TimeUp),
-            e = place_lost(config.ip, LOOK) => Ok(e),
-            e = files => Err(StartError::Other(e)),
-            e = pages => Err(StartError::Other(e)),
+            e = clock(asked, common.stop_after, short, &notify) => Ok(e),
+            e = place_lost(common.ip, LOOK) => Ok(e),
+            e = serving.join_next() => Err(StartError::Other(match e {
+                Some(Ok(e)) => e,
+                _ => "internal error in the server".into(),
+            })),
         };
-        let quiet = std::mem::take(&mut hub.told.lock().unwrap_or_else(|p| p.into_inner()).quiet);
+        serving.shutdown().await;
+        drop(listed);
+        let quiet = hub.rest();
         if quiet > 0 {
             notify(Event::Quiet(quiet));
         }

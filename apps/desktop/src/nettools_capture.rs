@@ -5,8 +5,8 @@
 
 use crate::assets::icon;
 use crate::keys_view::{DeployTarget, TargetSource};
-use crate::nettools_serve::chip;
 use crate::nettools_view::{caption, check_box, form_card, form_row};
+use crate::servers_stand::chip;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::workspace::Workspace;

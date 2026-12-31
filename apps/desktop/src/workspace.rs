@@ -6515,7 +6515,7 @@ impl Workspace {
     }
 
     /// Where Network tools hands out files at the moment (SRV-001).
-    pub(crate) fn serving(&self, cx: &App) -> Option<String> {
+    pub(crate) fn serving(&self, cx: &App) -> Option<crate::servers_page::Serving> {
         self.nettools_page()?.read(cx).serving(cx)
     }
 
@@ -8216,8 +8216,8 @@ impl Workspace {
                         .child(plate("OFFLINE".into(), color::LOCAL, false)),
                 )
             })
-            // SRV-001: whoever looks at any window sees that this computer hands out files, and where.
-            .when_some(self.serving(cx), |d, at| {
+            // SRV-001: whoever looks at any window sees that this computer is a server, for whom, and where.
+            .when_some(self.serving(cx), |d, s| {
                 d.child(
                     div()
                         .id("serving-plate")
@@ -8225,12 +8225,16 @@ impl Workspace {
                         .flex_none()
                         .cursor_pointer()
                         .tooltip(crate::files_panel::tip(
-                            tr!("This computer hands out files to the network: {address}. Click for the page that stops it.", address = at),
+                            if s.on_a_network {
+                                tr!("MyXterm's servers can be reached from the network: {address}. Click for the page that stops them.", address = s.at)
+                            } else {
+                                tr!("MyXterm's servers can be reached from this computer: {address}. Click for the page that stops them.", address = s.at)
+                            },
                             &[],
                         ))
                         .on_click(cx.listener(|ws, _, _, cx| ws.show_servers(cx)))
                         // l10n: not-ui plates stay English in every language
-                        .child(plate("SERVING".into(), color::WARN, false)),
+                        .child(plate("SERVING".into(), if s.on_a_network { color::WARN } else { color::LOCAL }, false)),
                 )
             })
             // APP-101: portable mode is always visible; hover says where the data is. Never takes focus.

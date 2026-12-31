@@ -2,8 +2,8 @@
 //! The scanner is `myxterm_nettools::scan`; this is its page. It starts only with its button, one scan at a time.
 
 use crate::assets::icon;
-use crate::nettools_serve::chip;
 use crate::nettools_view::{caption, check_box, form_card, form_row};
+use crate::servers_stand::chip;
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
 use crate::workspace::Workspace;

@@ -4844,6 +4844,12 @@ src = "Colour"
 tgt = "Color"
 draft = "machine"
 
+[msg.25d6a22ee28f196f]
+ctx = "network tool"
+src = "Servers"
+tgt = "Servidores"
+draft = "machine"
+
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "El host no responde. Preguntando otra vez…"
@@ -5720,6 +5726,11 @@ draft = "machine"
 [msg.2c9a44c084d287b0]
 src = "Session tree unlocked."
 tgt = "Árbol de sesiones desbloqueado."
+draft = "machine"
+
+[msg.2cc555763cc5a82c]
+src = "MyXterm's servers can be reached from the network: {address}. Click for the page that stops them."
+tgt = "Los servidores de MyXterm son accesibles desde la red: {address}. Haga clic para ir a la página que los detiene."
 draft = "machine"
 
 [msg.2cd875403403d9a0]
@@ -10276,12 +10287,6 @@ src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "«{name}» no tiene nombre de usuario que copiar. Edite la sesión para añadir uno."
 draft = "machine"
 
-[msg.501cf762d0ae1032]
-ctx = "network tool"
-src = "File server"
-tgt = "Servidor de archivos"
-draft = "machine"
-
 [msg.503d4e950377f63d]
 src = "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start."
 tgt = "No se pudieron eliminar de este equipo copias de archivos abiertos como root, porque otro programa las tiene abiertas: {names}. MyXterm las eliminará la próxima vez que se inicie."
@@ -10545,6 +10550,11 @@ draft = "machine"
 [msg.5259939e59252b99]
 src = "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
 tgt = "La edición de la App Store no pasa sesiones a otra app. Para llegar a este escritorio a través de un servidor SSH, inicie un túnel y conéctese a su puerto local."
+draft = "machine"
+
+[msg.5259a6bcd9f1e358]
+src = "One hour more"
+tgt = "Una hora más"
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -12246,6 +12256,12 @@ src = "Cancel"
 tgt = "Cancelar"
 draft = "machine"
 
+[msg.5fdc4067317a63c4]
+ctx = "network tools"
+src = "Cancel"
+tgt = "Cancelar"
+draft = "machine"
+
 [msg.5fe90ab9dd73becb]
 src = "Delete {what}, counting…"
 tgt = "Eliminar {what}, contando…"
@@ -13216,6 +13232,12 @@ src = "Wide"
 tgt = "Ancha"
 draft = "machine"
 
+[msg.67725c4c8ecb3988]
+ctx = "built-in server"
+src = "Files (TFTP, HTTP)"
+tgt = "Archivos (TFTP, HTTP)"
+draft = "machine"
+
 [msg.6773cd8b52c7063c]
 ctx = "tunnels"
 src = "Sign in"
@@ -13433,11 +13455,6 @@ draft = "machine"
 [msg.6929a6dcf29abc5e]
 src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
 tgt = "macOS solo deja capturar paquetes a los administradores. El instalador de Wireshark incluye «ChmodBPF», que lo permite para su usuario. MyXterm no pide más permisos por su cuenta."
-draft = "machine"
-
-[msg.69318a33e2ae880b]
-src = "This computer hands out files to the network: {address}. Click for the page that stops it."
-tgt = "Este equipo sirve archivos a la red: {address}. Haga clic para ir a la página que lo detiene."
 draft = "machine"
 
 [msg.6955d9c715ae9aa1]
@@ -14437,6 +14454,11 @@ src = "Close"
 tgt = "Cerrar"
 draft = "machine"
 
+[msg.718cf5dc6e360b24]
+src = "Nothing is encrypted here. Whoever is on the way between this computer and the devices can read and change what is sent."
+tgt = "Aquí no se cifra nada. Quien esté en el camino entre este ordenador y los dispositivos puede leer y cambiar lo que se envía."
+draft = "machine"
+
 [msg.71a7c4b7af3ba7ef]
 src = "Send again"
 tgt = "Enviar de nuevo"
@@ -14482,6 +14504,11 @@ draft = "machine"
 [msg.71e7a4acc070f3b6]
 src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
 tgt = "La puerta de enlace rechazó la credencial guardada «{label}»: no se volverá a usar hasta que se actualice. Vuelva a conectar y escriba la contraseña nueva."
+draft = "machine"
+
+[msg.71ff717dc437db48]
+src = "Start without encryption"
+tgt = "Iniciar sin cifrado"
 draft = "machine"
 
 [msg.7204004f0aa6a786]
@@ -19322,6 +19349,11 @@ src = "this session type has no terminal to log"
 tgt = "este tipo de sesión no tiene terminal que registrar"
 draft = "machine"
 
+[msg.993acdcb2617afc1]
+src = "This server stops in 5 minutes, and every connection with it."
+tgt = "Este servidor se detiene en 5 minutos, y con él todas las conexiones."
+draft = "machine"
+
 [msg.9940307e9bbe2418]
 src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
 tgt = "sudo en {host} pide la contraseña de {other}, no la de {user}, para «Archivos como root»."
@@ -22570,6 +22602,11 @@ draft = "machine"
 [msg.b17d1737d1a81a0c]
 src = "When Settings → Terminal tints backgrounds by environment, this session's follows its environment's colour. None keeps it plain. The environment plate and band stay either way."
 tgt = "Cuando Configuración → Terminal tiñe los fondos según el entorno, el de esta sesión sigue el color de su entorno. Ninguno lo deja sin tinte. La placa del entorno y la franja se mantienen en cualquier caso."
+draft = "machine"
+
+[msg.b17e7cf185b33034]
+src = "Windows may ask whether MyXterm can be reached. Its answer counts for all of MyXterm, not only for this server."
+tgt = "Es posible que Windows pregunte si se puede acceder a MyXterm. La respuesta vale para todo MyXterm, no solo para este servidor."
 draft = "machine"
 
 [msg.b18d2ae6b0c6c3ae]
@@ -27058,6 +27095,11 @@ draft = "machine"
 ctx = "port state"
 src = "closed"
 tgt = "cerrado"
+draft = "machine"
+
+[msg.d307c34b4c78910c]
+src = "MyXterm's servers can be reached from this computer: {address}. Click for the page that stops them."
+tgt = "Los servidores de MyXterm son accesibles desde este ordenador: {address}. Haga clic para ir a la página que los detiene."
 draft = "machine"
 
 [msg.d32d3c4956d78040]
