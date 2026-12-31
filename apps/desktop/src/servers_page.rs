@@ -79,6 +79,15 @@ fn lines<V: Served>(v: &Entity<V>, cx: &App) -> Vec<(String, bool)> {
     open.iter().map(one).collect()
 }
 
+fn kinds<V: Served>(v: &Entity<V>, cx: &App) -> Vec<&'static str> {
+    let mut all: Vec<_> = (v.read(cx).stand().open.iter())
+        .map(|at| at.kind.name())
+        .collect();
+    all.sort_unstable();
+    all.dedup();
+    all
+}
+
 impl ServersView {
     pub fn new(cx: &mut Context<Self>) -> ServersView {
         let files = cx.new(ServeView::new);
@@ -138,6 +147,18 @@ impl ServersView {
             on_a_network: all.iter().any(|(_, far)| *far),
             at: (all.into_iter().map(|(at, _)| at).collect::<Vec<_>>()).join("  "),
         })
+    }
+
+    pub fn kinds(&self, cx: &App) -> Vec<&'static str> {
+        [
+            kinds(&self.files, cx),
+            kinds(&self.ssh, cx),
+            kinds(&self.ftp, cx),
+            kinds(&self.syslog, cx),
+            kinds(&self.speed, cx),
+            kinds(&self.telnet, cx),
+        ]
+        .concat()
     }
 
     pub fn running(&self, cx: &App) -> bool {

@@ -266,15 +266,74 @@ fn no_way_child(cx: &mut TestAppContext) {
     assert!(is_locked(&ws, cx));
     let quits = || super::super::quit_tests::QUITS.load(Ordering::SeqCst);
     let before = quits();
-    let loses = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, cx| ws.lock_quit_loses(cx));
-    assert!(!loses(cx));
+    let loses = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.lock.quit_armed.clone());
+    assert_eq!(loses(cx), None);
     click("app-lock-quit", cx);
     assert_eq!(quits(), before, "asked once more");
+    let said = loses(cx).expect("what that ends");
     assert!(
-        loses(cx) && drawn("app-lock-said", cx),
-        "and what that ends"
+        said.contains("1 file in an editor tab (not saved)"),
+        "{said}"
     );
+    assert!(!said.contains("a.txt") && drawn("app-lock-said", cx));
     click("app-lock-quit", cx);
+    assert_eq!(quits(), before + 1);
+}
+
+#[test]
+fn the_locks_quit_names_every_loss_and_a_held_key_is_one_press() {
+    in_profile(&format!("{CHILD}loses_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_locks_quit_names_every_loss_and_a_held_key_is_one_press"]
+fn loses_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 2);
+    let os = system(&ws, Ok(Way::MacOwner), cx);
+    let mut e = myxterm_sessions::entry("db1", "db1.example", Some("ops"), None);
+    e.environment = Some("prod".into());
+    ws.update_in(cx, |ws, w, cx| {
+        let id = ws.store.as_mut().expect("store").add(e).expect("saved");
+        live_tab(ws, "secret-host", Some("prod"), cx);
+        // A device gets its firmware, and a detail of a session is half edited.
+        ws.open_nettools(w, cx);
+        let page = ws.nettools_page().expect("the page");
+        let serve = page.read(cx).serve_for_test(cx);
+        serve.update(cx, |v, cx| v.show_for_test(true, cx));
+        ws.edit_host_for_test(&id, "db2.example", w, cx);
+        let l = ws.quit_loses(cx);
+        assert!(l.detail && l.asks && l.work.transfers == 1, "{l:?}");
+        assert!(!ws.request_quit(w, cx), "the ordinary way asks");
+        ws.tree.confirm = None;
+    });
+    lock(&ws, cx);
+    *os.way.lock().expect("way") = Err(NoWay::NoPolkit);
+    click("app-lock-open", cx);
+    let quits = || super::super::quit_tests::QUITS.load(Ordering::SeqCst);
+    let before = quits();
+    cx.simulate_keystrokes("tab");
+    // Held: one press, whether the system marks the repeats or reports them as presses (X11).
+    crate::held_key::hold("enter", true, cx);
+    cx.simulate_keystrokes("enter enter");
+    assert_eq!(quits(), before, "still the first press");
+    let said = ws.read_with(cx, |ws, _| ws.lock.quit_armed.clone());
+    let said = said.expect("what the second press ends");
+    for part in [
+        "an edited session",
+        "open session",
+        "1 transfer in progress",
+    ] {
+        assert!(said.contains(part), "{part}: {said}");
+    }
+    for name in ["db1", "db2", "example", "secret", "192.0.2", "c2960"] {
+        assert!(!said.contains(name), "{name}: {said}");
+    }
+    // The key is up, and a moment has passed.
+    cx.simulate_event(gpui::KeyUpEvent {
+        keystroke: gpui::Keystroke::parse("enter").expect("a key"),
+    });
+    cx.executor().advance_clock(crate::held_key::SAME_PRESS);
+    cx.simulate_keystrokes("enter");
     assert_eq!(quits(), before + 1);
 }
 

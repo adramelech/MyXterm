@@ -190,6 +190,24 @@ fn value_of(e: &Entry, detail: Detail) -> Option<String> {
 
 impl Workspace {
     /// The open field has another value than the saved one, for a host, a user or a port: the session, which one, the text.
+    /// The host of session `id` with another text in its field, not kept yet.
+    #[cfg(test)]
+    pub(super) fn edit_host_for_test(
+        &mut self,
+        id: &str,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.edit_detail(EditTarget::Detail(id.into(), Detail::Host), window, cx);
+        let input = self.tree.edit.as_ref().expect("the field").input.clone();
+        input.update(cx, |i, cx| i.set_text(text, cx));
+    }
+
+    pub(super) fn detail_changed(&self, cx: &App) -> bool {
+        self.changed_detail(cx).is_some()
+    }
+
     fn changed_detail(&self, cx: &App) -> Option<(Entry, Detail, String)> {
         let edit = self.tree.edit.as_ref()?;
         let EditTarget::Detail(id, detail) = &edit.target else {

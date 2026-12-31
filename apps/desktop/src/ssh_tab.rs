@@ -1088,6 +1088,26 @@ pub(crate) fn way_is_prod(v: &Entry, sessions: &[Entry]) -> bool {
             .any(|(_, host, port)| hop_is_prod(&host, port.unwrap_or(22), sessions))
 }
 
+/// The environment `e` counts as wherever PROD is asked about, one rule for tabs, the board, the monitor and links from
+/// outside: a Telnet or RDP session that goes through the SSH session `via` has the more severe one of the two. The
+/// other kinds as they are; VNC does it in its own tab. A folder has no environment.
+pub(crate) fn guarded_env(e: &Entry, via: Option<&Entry>, sessions: &[Entry]) -> Option<String> {
+    let through = (via.filter(|_| matches!(e.kind, Kind::Telnet | Kind::Rdp))).and_then(|v| {
+        if !is_prod(Some(v)) && way_is_prod(v, sessions) {
+            return Some("prod".to_string());
+        }
+        v.environment.clone()
+    });
+    crate::workspace::most_severe_env([e.environment.clone(), through].into_iter())
+}
+
+/// [`guarded_env`] of a saved session among `sessions`.
+pub(crate) fn env_of(e: &Entry, sessions: &[Entry]) -> Option<String> {
+    let via = e.desktop.tunnel_via.as_deref();
+    let via = via.and_then(|id| sessions.iter().find(|v| v.id == id));
+    guarded_env(e, via, sessions)
+}
+
 /// Whether tunnel `t` is PROD by its carrier or any hop, for either engine (no autostart, no automatic reconnect,
 /// the two-step Start). A carrier that can't be resolved counts by its saved session only.
 pub fn tunnel_is_prod(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> bool {

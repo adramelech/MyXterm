@@ -297,6 +297,11 @@ impl NettoolsView {
         self.serve.read(cx).busy(cx)
     }
 
+    /// The kinds of the open servers, each once per page.
+    pub fn serving_kinds(&self, cx: &App) -> Vec<&'static str> {
+        self.serve.read(cx).kinds(cx)
+    }
+
     /// Received messages that closing the tab would lose.
     pub fn unsaved(&self, cx: &App) -> usize {
         self.serve.read(cx).unsaved(cx)

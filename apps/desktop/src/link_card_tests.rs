@@ -188,6 +188,39 @@ fn a_host_is_prod_by_what_it_means() {
     }
 }
 
+/// The board and the monitor call it PROD because of the SSH session it goes through; the card does too.
+#[test]
+fn a_session_is_prod_on_the_card_by_its_way() {
+    let entry = |id: &str, kind: Kind, env: Option<&str>| Entry {
+        id: id.into(),
+        name: id.into(),
+        kind,
+        host: format!("{id}.example"),
+        environment: env.map(Into::into),
+        ..Entry::default()
+    };
+    let mut switch = entry("sw1", Kind::Telnet, Some("lab"));
+    switch.desktop.tunnel_via = Some("gate".into());
+    let link = Link::read("telnet://sw1.example").expect("link");
+    // The gate itself, or a jump host on its way at a PROD session's address.
+    let mut hops = entry("gate", Kind::Ssh, None);
+    hops.jump = Some("db1.example".into());
+    let ways = [
+        vec![entry("gate", Kind::Ssh, Some("prod"))],
+        vec![hops, entry("db1", Kind::Ssh, Some("prod"))],
+    ];
+    for mut all in ways {
+        all.push(switch.clone());
+        assert!(!switch.is_prod() && waits(&switch, &all) && is_prod_link(&link, &all));
+        assert_eq!(
+            crate::ssh_tab::env_of(&switch, &all).as_deref(),
+            Some("prod")
+        );
+    }
+    let all = [entry("gate", Kind::Ssh, None), switch.clone()];
+    assert!(!waits(&switch, &all) && !is_prod_link(&link, &all));
+}
+
 #[test]
 fn a_prod_session_from_a_link_waits_for_connect() {
     in_profile(&format!("{CHILD}prod_child"));

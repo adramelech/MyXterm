@@ -122,6 +122,9 @@ pub(crate) struct Stand {
     copied: Option<At>,
     #[cfg(test)]
     pub made_up: bool,
+    /// Instead of `after`.
+    #[cfg(test)]
+    pub ends_after: Option<Duration>,
     #[cfg(test)]
     pub made_up_guests: Vec<srv::Present>,
     _task: Option<Task<()>>,
@@ -173,6 +176,8 @@ impl Stand {
             #[cfg(test)]
             made_up: false,
             #[cfg(test)]
+            ends_after: None,
+            #[cfg(test)]
             made_up_guests: Vec::new(),
             _task: None,
             _look: None,
@@ -220,11 +225,14 @@ impl Stand {
                 text = srv::shown(&bad)
             )
         })?;
+        let stop_after = self.after.time();
+        #[cfg(test)]
+        let stop_after = self.ends_after.or(stop_after);
         Ok(Common {
             ip: self.place.ip,
             card: self.place.card.clone(),
             clients,
-            stop_after: self.after.time(),
+            stop_after,
         })
     }
 

@@ -12289,22 +12289,21 @@ impl Workspace {
             return false;
         }
         let window_close = self.closing_window;
+        let loses = self.quit_loses(cx);
         let then = session_details::Then::Quit { window_close };
-        if self.detail_asks(then, window, cx) {
+        if loses.detail && self.detail_asks(then, window, cx) {
             return false;
         }
         let then = edit_guard::GuardThen::Quit {
             window_close: self.closing_window,
         };
-        if self.edits_guard(then, window, cx) {
+        if (loses.files() || self.edits_guard.is_some()) && self.edits_guard(then, window, cx) {
             return false;
         }
-        let all: Vec<usize> = (0..self.tabs.len()).collect();
-        if !self.close_asks(&all, cx) && self.quit_work(cx).is_empty() {
+        if !loses.asks {
             return true;
         }
-        let tabs: Vec<usize> = all
-            .into_iter()
+        let tabs: Vec<usize> = (0..self.tabs.len())
             .filter(|&i| !matches!(self.tabs[i], Tab::Home))
             .collect();
         // Fable M6: one quit sheet, in the window it was asked in; never a second one elsewhere.
@@ -12334,6 +12333,38 @@ impl Workspace {
             // What the main window's close handler does when nothing asks (Fable M-3: one function).
             self.main_window_closes(cx);
             window.remove_window();
+        }
+    }
+
+    /// Everything that is lost or ends with MyXterm: what [`Self::request_quit`] asks about, and what the lock's card says
+    /// before its Quit (APP-110). A new kind belongs here, then both know it.
+    pub(super) fn quit_loses(&mut self, cx: &mut Context<Self>) -> crate::close_sheet::QuitLoses {
+        let all: Vec<usize> = (0..self.tabs.len()).collect();
+        let mut work = self.quit_work(cx);
+        let asks = self.close_asks(&all, cx) || !work.is_empty();
+        work.messages = (self.nettools_page()).map_or(0, |v| v.read(cx).unsaved(cx));
+        let conns = self.all_file_conns(cx);
+        let copies = (conns.iter()).map(|c| c.update(cx, |c, _| c.edits.dirty_now()));
+        let copies = copies.sum();
+        let (mut sessions, mut runs) = (0, 0);
+        for (i, t) in self.tabs.iter().enumerate() {
+            match t {
+                Tab::Terminal(_) | Tab::Rdp(_) | Tab::Vnc(_) => {
+                    sessions += self.live_panes(i, cx).0
+                }
+                Tab::RunOn(_) => runs += self.live_panes(i, cx).0,
+                // What goes on in the others is in `work`.
+                _ => {}
+            }
+        }
+        crate::close_sheet::QuitLoses {
+            detail: self.detail_changed(cx),
+            texts: self.unsaved_texts(cx),
+            copies,
+            sessions,
+            runs,
+            work,
+            asks,
         }
     }
 
@@ -15528,25 +15559,15 @@ impl Workspace {
     /// `e` as its pane guards it: a Telnet or RDP session that goes through an SSH session has the more severe
     /// environment of the two. The other kinds as they are; VNC does it in its own tab.
     pub(crate) fn guarded<'a>(&self, e: &'a Entry) -> std::borrow::Cow<'a, Entry> {
-        let via = (e.desktop.tunnel_via.as_deref())
-            .filter(|_| matches!(e.kind, Kind::Telnet | Kind::Rdp))
-            .and_then(|id| self.entry_by_id(id))
-            .and_then(|v| {
-                let named = v.environment.as_deref();
-                let all = self.store.as_ref().map_or(&[][..], |s| s.entries());
-                if !named.is_some_and(myxterm_sessions::is_prod_env)
-                    && crate::ssh_tab::way_is_prod(v, all)
-                {
-                    return Some("prod".to_string());
-                }
-                v.environment.clone()
-            });
-        if via.is_none() {
+        let via = (e.desktop.tunnel_via.as_deref()).and_then(|id| self.entry_by_id(id));
+        let environment = crate::ssh_tab::guarded_env(e, via, self.saved_entries());
+        if environment == e.environment {
             return std::borrow::Cow::Borrowed(e);
         }
-        let mut e = e.clone();
-        e.environment = most_severe_env([e.environment.take(), via].into_iter());
-        std::borrow::Cow::Owned(e)
+        std::borrow::Cow::Owned(Entry {
+            environment,
+            ..e.clone()
+        })
     }
 
     /// Telnet / serial: the credential "Send saved password" offers in a pane of `session` that is connected to

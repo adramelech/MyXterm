@@ -99,11 +99,16 @@ fn saved<'a>(l: &'a Link, all: &'a [Entry]) -> impl Iterator<Item = &'a Entry> {
     })
 }
 
+/// As its tab, the board and the monitor see it: also PROD by the SSH session it goes through.
+fn counts_as_prod(e: &Entry, all: &[Entry]) -> bool {
+    myxterm_sessions::is_prod_tag(crate::ssh_tab::env_of(e, all).as_deref())
+}
+
 /// Whoever wrote the link chose the moment: these connect only from their own tab, where what happens can be read first.
-fn waits(e: &Entry) -> bool {
+fn waits(e: &Entry, all: &[Entry]) -> bool {
     // With what its folder gives: becoming root is a command, too (SESS-002).
     let command = crate::place::signs(e).remote_command;
-    e.is_prod() || command.is_some_and(|c| !c.trim().is_empty())
+    counts_as_prod(e, all) || command.is_some_and(|c| !c.trim().is_empty())
 }
 
 /// Whether a saved PROD session is where `l` leads, whoever signs in there.
@@ -111,7 +116,9 @@ fn is_prod_link(l: &Link, all: &[Entry]) -> bool {
     match l.scheme {
         Scheme::Ssh => crate::ssh_tab::hop_is_prod(&l.host, l.port(), all),
         Scheme::Telnet => all.iter().any(|e| {
-            e.kind == Kind::Telnet && e.is_prod() && myxterm_links::same_host(&e.host, &l.host)
+            e.kind == Kind::Telnet
+                && myxterm_links::same_host(&e.host, &l.host)
+                && counts_as_prod(e, all)
         }),
     }
 }
@@ -122,13 +129,13 @@ impl LinkSheet {
             .map(|e| Way::Saved {
                 id: e.id.clone(),
                 name: crate::cli::path_of(e),
-                env: e.environment.clone(),
+                env: crate::ssh_tab::env_of(e, all),
                 target: Link {
                     user: e.user.clone(),
                     ..link.clone()
                 }
                 .target(),
-                waits: waits(e),
+                waits: waits(e, all),
             })
             .collect();
         let more = ways.len().saturating_sub(SHOWN);
@@ -411,7 +418,7 @@ impl Workspace {
                     return;
                 };
                 // As it is now, not as the card said it: it may have become PROD meanwhile.
-                if waits(&e) {
+                if waits(&e, self.saved_entries()) {
                     self.wait_for_connect(&e, window, cx);
                 } else {
                     self.open_entry(&e, false, window, cx);
@@ -459,7 +466,8 @@ impl Workspace {
         match there {
             Some(i) => self.activate(i, window, cx),
             None => {
-                let pane = SavedPane::session(&e.id, &e.name, e.environment.as_deref());
+                let env = crate::ssh_tab::env_of(e, self.saved_entries());
+                let pane = SavedPane::session(&e.id, &e.name, env.as_deref());
                 self.put_waiting(pane, None, false, window, cx);
             }
         }

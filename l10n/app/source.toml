@@ -7176,6 +7176,12 @@ src_one = "{n} file in the folder isn't signed or was changed outside MyXterm. I
 src_other = "{n} files in the folder aren't signed or were changed outside MyXterm. They aren't used."
 files = ["apps/desktop/src/teams_words.rs"]
 
+[msg.313ecd64454edcca]
+kind = "safety"
+src_one = "{n} file in an editor tab (not saved)"
+src_other = "{n} files in editor tabs (not saved)"
+files = ["apps/desktop/src/close_sheet.rs"]
+
 [msg.313f27c3cb3e0994]
 kind = "plain"
 src = "Couldn't save the template: {e}"
@@ -7528,6 +7534,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Proxy password"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.33b33e3f0ed129aa]
+kind = "safety"
+src_one = "{n} server of MyXterm is running: {kinds}."
+src_other = "{n} servers of MyXterm are running: {kinds}."
+files = ["apps/desktop/src/app_lock.rs"]
 
 [msg.33b44d348ef7b96c]
 kind = "plain"
@@ -14797,6 +14809,11 @@ kind = "button"
 src = "Don't upload"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.655982b389d1cb4e]
+kind = "safety"
+src = "an edited session (not saved)"
+files = ["apps/desktop/src/close_sheet.rs"]
+
 [msg.6564fd6b6d1bd626]
 kind = "plain"
 src = "-J needs a jump host"
@@ -15646,6 +15663,12 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "button"
 src = "Use the new place"
 files = ["apps/desktop/src/teams_ask.rs"]
+
+[msg.6b86505c5da8a1e7]
+kind = "safety"
+src_one = "{n} edited copy of a remote file (not uploaded)"
+src_other = "{n} edited copies of remote files (not uploaded)"
+files = ["apps/desktop/src/close_sheet.rs"]
 
 [msg.6b93dbf63e625a91]
 kind = "plain"
@@ -17233,6 +17256,12 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src_one = "{n} transfer or file operation in progress stops part-way; an incomplete file or upload may stay on the server."
 src_other = "{n} transfers or file operations in progress stop part-way; incomplete files or uploads may stay on the server."
+files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.76244f50ff448842]
+kind = "safety"
+src_one = "{n} command still running on hosts"
+src_other = "{n} commands still running on hosts"
 files = ["apps/desktop/src/close_sheet.rs"]
 
 [msg.76281791bafca083]
@@ -20515,7 +20544,7 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 [msg.8d7bbca78b8e545a]
 kind = "safety"
 src = "A file in an editor tab isn’t saved."
-files = ["apps/desktop/src/app_lock.rs", "apps/desktop/src/before_end.rs"]
+files = ["apps/desktop/src/before_end.rs"]
 
 [msg.8d814f755e79c39e]
 kind = "plain"
@@ -34346,6 +34375,12 @@ kind = "plain"
 src = "The clipboard has no text."
 files = ["apps/desktop/src/type_text.rs"]
 
+[msg.e9b0bd562dc37a76]
+kind = "safety"
+src_one = "{n} open session"
+src_other = "{n} open sessions"
+files = ["apps/desktop/src/close_sheet.rs"]
+
 [msg.e9b5c5824e22a601]
 kind = "plain"
 ctx = "setting search words"
@@ -34712,6 +34747,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "System ({language})"
 files = ["apps/desktop/src/lang.rs"]
+
+[msg.ebfdf6c892214ae9]
+kind = "safety"
+src = "Quitting ends or loses: {list}."
+files = ["apps/desktop/src/app_lock.rs"]
 
 [msg.ebfe28fa8cdb3713]
 kind = "plain"

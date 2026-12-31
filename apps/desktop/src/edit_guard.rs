@@ -414,8 +414,9 @@ impl Workspace {
         true
     }
 
-    pub(super) fn has_unsaved_texts(&self, cx: &App) -> bool {
-        (self.tabs.iter()).any(|t| matches!(t, Tab::Editor(v) if v.read(cx).unsaved()))
+    pub(super) fn unsaved_texts(&self, cx: &App) -> usize {
+        let unsaved = |t: &&Tab| matches!(t, Tab::Editor(v) if v.read(cx).unsaved());
+        self.tabs.iter().filter(unsaved).count()
     }
 
     fn guard_opens(&mut self, window: &mut Window, cx: &mut Context<Self>) {

@@ -7267,6 +7267,13 @@ tgt_one = "{n} Datei im Ordner ist nicht signiert oder wurde außerhalb von MyXt
 tgt_other = "{n} Dateien im Ordner sind nicht signiert oder wurden außerhalb von MyXterm geändert. Sie werden nicht verwendet."
 draft = "machine"
 
+[msg.313ecd64454edcca]
+src_one = "{n} file in an editor tab (not saved)"
+src_other = "{n} files in editor tabs (not saved)"
+tgt_one = "{n} Datei in einem Editor-Tab (nicht gespeichert)"
+tgt_other = "{n} Dateien in Editor-Tabs (nicht gespeichert)"
+draft = "machine"
+
 [msg.313f27c3cb3e0994]
 src = "Couldn't save the template: {e}"
 tgt = "Vorlage konnte nicht gespeichert werden: {e}"
@@ -7618,6 +7625,13 @@ draft = "machine"
 [msg.33a31eb9fc46a5e4]
 src = "Proxy password"
 tgt = "Proxy-Passwort"
+draft = "machine"
+
+[msg.33b33e3f0ed129aa]
+src_one = "{n} server of MyXterm is running: {kinds}."
+src_other = "{n} servers of MyXterm are running: {kinds}."
+tgt_one = "{n} Server von MyXterm läuft: {kinds}."
+tgt_other = "{n} Server von MyXterm laufen: {kinds}."
 draft = "machine"
 
 [msg.33b44d348ef7b96c]
@@ -14973,6 +14987,11 @@ src = "Don't upload"
 tgt = "Nicht hochladen"
 draft = "machine"
 
+[msg.655982b389d1cb4e]
+src = "an edited session (not saved)"
+tgt = "eine bearbeitete Sitzung (nicht gespeichert)"
+draft = "machine"
+
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J erfordert einen Jump-Host"
@@ -15828,6 +15847,13 @@ draft = "machine"
 [msg.6b70c9464bfa334a]
 src = "Use the new place"
 tgt = "Neues Ziel verwenden"
+draft = "machine"
+
+[msg.6b86505c5da8a1e7]
+src_one = "{n} edited copy of a remote file (not uploaded)"
+src_other = "{n} edited copies of remote files (not uploaded)"
+tgt_one = "{n} bearbeitete Kopie einer entfernten Datei (nicht hochgeladen)"
+tgt_other = "{n} bearbeitete Kopien entfernter Dateien (nicht hochgeladen)"
 draft = "machine"
 
 [msg.6b93dbf63e625a91]
@@ -17432,6 +17458,13 @@ src_one = "{n} transfer or file operation in progress stops part-way; an incompl
 src_other = "{n} transfers or file operations in progress stop part-way; incomplete files or uploads may stay on the server."
 tgt_one = "{n} laufende Übertragung oder Dateioperation bricht mittendrin ab; eine unvollständige Datei oder ein unfertiger Upload kann auf dem Server zurückbleiben."
 tgt_other = "{n} laufende Übertragungen oder Dateioperationen brechen mittendrin ab; unvollständige Dateien oder unfertige Uploads können auf dem Server zurückbleiben."
+draft = "machine"
+
+[msg.76244f50ff448842]
+src_one = "{n} command still running on hosts"
+src_other = "{n} commands still running on hosts"
+tgt_one = "{n} noch laufender Befehl auf Hosts"
+tgt_other = "{n} noch laufende Befehle auf Hosts"
 draft = "machine"
 
 [msg.76281791bafca083]
@@ -34723,6 +34756,13 @@ src = "The clipboard has no text."
 tgt = "Die Zwischenablage enthält keinen Text."
 draft = "machine"
 
+[msg.e9b0bd562dc37a76]
+src_one = "{n} open session"
+src_other = "{n} open sessions"
+tgt_one = "{n} offene Sitzung"
+tgt_other = "{n} offene Sitzungen"
+draft = "machine"
+
 [msg.e9b5c5824e22a601]
 ctx = "setting search words"
 src = "rich, mobaxterm, addresses, interfaces, urls, colour, color, cisco, juniper, huawei, configuration, keywords"
@@ -35093,6 +35133,11 @@ draft = "machine"
 [msg.ebfaf465ad949031]
 src = "System ({language})"
 tgt = "System ({language})"
+draft = "machine"
+
+[msg.ebfdf6c892214ae9]
+src = "Quitting ends or loses: {list}."
+tgt = "Beim Beenden endet oder geht verloren: {list}."
 draft = "machine"
 
 [msg.ebfe28fa8cdb3713]

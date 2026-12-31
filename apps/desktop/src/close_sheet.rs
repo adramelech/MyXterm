@@ -330,6 +330,77 @@ impl Sharing {
     }
 }
 
+/// What is lost or ends when MyXterm quits, by kind (`Workspace::quit_loses`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct QuitLoses {
+    /// A session's detail that is being edited.
+    pub detail: bool,
+    /// Texts in editor tabs that aren't saved.
+    pub texts: usize,
+    /// Edited copies of remote files that aren't uploaded.
+    pub copies: usize,
+    pub sessions: usize,
+    /// "Run on hosts" that is going on.
+    pub runs: usize,
+    pub work: Sharing,
+    /// The sheet with the sessions and `work` is shown: that depends on the settings.
+    pub asks: bool,
+}
+
+impl QuitLoses {
+    pub fn files(&self) -> bool {
+        self.texts + self.copies > 0
+    }
+
+    /// All of it in one phrase, counts only: whoever stands at a locked MyXterm reads it. Empty: nothing is lost.
+    pub fn phrase(&self) -> String {
+        let mut parts = Vec::new();
+        if self.detail {
+            parts.push(tr!(safety, "an edited session (not saved)").to_owned());
+        }
+        if self.texts > 0 {
+            parts.push(trn!(
+                safety,
+                n = self.texts,
+                one = "{n} file in an editor tab (not saved)",
+                other = "{n} files in editor tabs (not saved)"
+            ));
+        }
+        if self.copies > 0 {
+            parts.push(trn!(
+                safety,
+                n = self.copies,
+                one = "{n} edited copy of a remote file (not uploaded)",
+                other = "{n} edited copies of remote files (not uploaded)"
+            ));
+        }
+        if self.sessions > 0 {
+            parts.push(trn!(
+                safety,
+                n = self.sessions,
+                one = "{n} open session",
+                other = "{n} open sessions"
+            ));
+        }
+        if self.runs > 0 {
+            parts.push(trn!(
+                safety,
+                n = self.runs,
+                one = "{n} command still running on hosts",
+                other = "{n} commands still running on hosts"
+            ));
+        }
+        let work = Sharing {
+            commanders: Vec::new(),
+            ..self.work.clone()
+        };
+        if !work.is_empty() {
+            parts.push(work.phrase());
+        }
+        and_list(parts)
+    }
+}
+
 /// "Also stops: …."
 fn also_stops(stops: &str) -> String {
     tr!(safety, "Also stops: {stops}.", stops = stops)

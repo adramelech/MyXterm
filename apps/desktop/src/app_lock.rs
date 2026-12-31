@@ -342,8 +342,10 @@ pub(super) struct Locking {
     /// What had the keyboard in each window.
     before: Vec<(AnyWindowHandle, FocusHandle)>,
     stop: Stop,
-    /// Quit was pressed once.
-    quit_armed: bool,
+    /// Quit was pressed once: what the second press ends, as the card says it.
+    quit_armed: Option<String>,
+    /// When Enter or Space came last, and whether a key was let go since.
+    pressed: Option<(Instant, crate::held_key::Again)>,
 }
 
 impl Locking {
@@ -376,7 +378,8 @@ impl Locking {
             focus: cx.focus_handle(),
             before: Vec::new(),
             stop: Stop::Unlock,
-            quit_armed: false,
+            quit_armed: None,
+            pressed: None,
         }
     }
 
@@ -783,7 +786,7 @@ impl Workspace {
         self.lock.timer = None;
         self.lock.doubtful = false;
         self.lock.stop = Stop::Unlock;
-        self.lock.quit_armed = false;
+        self.lock.quit_armed = None;
         self.menu = None;
         // A row of Settings that waits for a key would take the next one, from behind the card.
         self.keys_stop(cx);
@@ -855,7 +858,7 @@ impl Workspace {
         let Some(asked) = self.lock.core.ask() else {
             return;
         };
-        self.lock.quit_armed = false;
+        self.lock.quit_armed = None;
         let (system, window, reason) = (self.lock.system.clone(), native(window), reason());
         let answer = apart(cx, move || {
             let way = system.way();
@@ -937,12 +940,30 @@ impl Workspace {
                 };
                 cx.notify();
             }
-            "enter" | "space" => match self.lock.stop {
-                Stop::Quit if self.lock_can_quit() => self.lock_quit(cx),
-                _ => self.lock_ask(window, cx),
-            },
+            "enter" | "space" => {
+                let again = self.lock_key_again(cx);
+                match self.lock.stop {
+                    // The key that armed it and is still down doesn't answer.
+                    Stop::Quit if again && self.lock.quit_armed.is_some() => {}
+                    Stop::Quit if self.lock_can_quit() => self.lock_quit(cx),
+                    _ => self.lock_ask(window, cx),
+                }
+            }
             _ => {}
         }
+    }
+
+    /// Whether Enter or Space may only be repeating. Nobody says so here, and X11 reports even the key-ups of a held key:
+    /// a press of its own comes after a release and after a moment without one.
+    fn lock_key_again(&mut self, cx: &mut Context<Self>) -> bool {
+        let now = cx.background_executor().now();
+        let Some((last, key)) = &mut self.lock.pressed else {
+            self.lock.pressed = Some((now, crate::held_key::Again::new(now)));
+            return false;
+        };
+        let soon = now.saturating_duration_since(*last) < crate::held_key::SAME_PRESS;
+        *last = now;
+        !key.pressed(now) || soon
     }
 
     /// Only without another way out: otherwise a passer-by could end the connections with a click. Locked since the start
@@ -953,21 +974,34 @@ impl Workspace {
             || matches!(self.lock.core.said(), Some(Said::NoWay(_)))
     }
 
-    fn lock_since_start(&self) -> bool {
-        self.lock.core.why() == Some(Why::Start)
+    /// Servers of MyXterm go on while it is locked, and the mark in the status bar is covered: how many and what kinds,
+    /// no address and no name.
+    pub(super) fn lock_servers(&self, cx: &App) -> Option<String> {
+        let kinds = self.nettools_page()?.read(cx).serving_kinds(cx);
+        let list = kinds.join(", ");
+        (!kinds.is_empty()).then(|| {
+            trn!(
+                safety,
+                n = kinds.len(),
+                one = "{n} server of MyXterm is running: {kinds}.",
+                other = "{n} servers of MyXterm are running: {kinds}.",
+                kinds = list
+            )
+        })
     }
 
-    /// Quit was pressed once, and a text in an editor tab isn't saved.
-    fn lock_quit_loses(&self, cx: &App) -> bool {
-        self.lock.quit_armed && self.has_unsaved_texts(cx)
+    fn lock_since_start(&self) -> bool {
+        self.lock.core.why() == Some(Why::Start)
     }
 
     fn lock_quit(&mut self, cx: &mut Context<Self>) {
         if !self.lock_can_quit() {
             return;
         }
-        if std::mem::replace(&mut self.lock.quit_armed, true) || self.lock_since_start() {
+        if self.lock.quit_armed.is_some() || self.lock_since_start() {
             App::defer(cx, quit_app);
+        } else {
+            self.lock.quit_armed = Some(self.quit_loses(cx).phrase());
         }
         cx.notify();
     }
@@ -1071,10 +1105,10 @@ impl Workspace {
             window.focus(&self.lock.focus.clone(), cx);
         }
         let asking = self.lock.core.asking();
+        let loses = self.lock.quit_armed.as_ref().filter(|l| !l.is_empty());
         let said: Option<(String, bool)> = match self.lock.core.said() {
-            // EDIT-001: the second press on Quit ends that too. No name of the file.
-            _ if self.lock_quit_loses(cx) => {
-                Some((tr!(safety, "A file in an editor tab isn\u{2019}t saved.").into(), true))
+            _ if let Some(l) = loses => {
+                Some((tr!(safety, "Quitting ends or loses: {list}.", list = l), true))
             }
             _ if self.lock.doubtful && !asking => Some((
                 tr!("Not unlocked. Try again. If this computer can't unlock MyXterm any more, quit: that ends every connection.").into(),
@@ -1097,9 +1131,9 @@ impl Workspace {
             None => None,
         };
         let quit = self.lock_can_quit().then(|| {
-            let label = match self.lock.quit_armed {
-                false => tr!(ctx = "app lock", "Quit MyXterm"),
-                true => tr!("Quit and end every connection"),
+            let label = match &self.lock.quit_armed {
+                None => tr!(ctx = "app lock", "Quit MyXterm"),
+                Some(_) => tr!("Quit and end every connection"),
             };
             Self::button_kind("app-lock-quit", "", label, ButtonKind::Danger)
                 .debug_selector(|| "app-lock-quit".into())
@@ -1137,6 +1171,11 @@ impl Workspace {
             .debug_selector(|| "app-lock".into())
             .track_focus(&self.lock.focus)
             .key_context("AppLock") // l10n: not-ui key context
+            .capture_key_up(cx.listener(|ws, _, _, _| {
+                if let Some((_, key)) = &mut ws.lock.pressed {
+                    key.released();
+                }
+            }))
             .role(Role::Dialog)
             .aria_label(tr!("MyXterm is locked"))
             .size_full()
@@ -1168,6 +1207,14 @@ impl Workspace {
                         false => tr!("Connections go on in the background."),
                     }),
             )
+            .children(self.lock_servers(cx).map(|text| {
+                div()
+                    .debug_selector(|| "app-lock-servers".into())
+                    .max_w(px(420.0))
+                    .text_center()
+                    .text_color(c(color::WARN))
+                    .child(text)
+            }))
             .when(self.lock.admin_open, |d| {
                 d.child(
                     div()

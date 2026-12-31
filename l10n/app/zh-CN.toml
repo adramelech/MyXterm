@@ -7188,6 +7188,12 @@ src_other = "{n} files in the folder aren't signed or were changed outside MyXte
 tgt_other = "文件夹中有 {n} 个文件未签名或在 MyXterm 之外被更改，因此未使用。"
 draft = "machine"
 
+[msg.313ecd64454edcca]
+src_one = "{n} file in an editor tab (not saved)"
+src_other = "{n} files in editor tabs (not saved)"
+tgt_other = "编辑器标签页中的 {n} 个文件（未保存）"
+draft = "machine"
+
 [msg.313f27c3cb3e0994]
 src = "Couldn't save the template: {e}"
 tgt = "无法保存模板：{e}"
@@ -7538,6 +7544,12 @@ draft = "machine"
 [msg.33a31eb9fc46a5e4]
 src = "Proxy password"
 tgt = "代理密码"
+draft = "machine"
+
+[msg.33b33e3f0ed129aa]
+src_one = "{n} server of MyXterm is running: {kinds}."
+src_other = "{n} servers of MyXterm are running: {kinds}."
+tgt_other = "MyXterm 的 {n} 个服务器正在运行：{kinds}。"
 draft = "machine"
 
 [msg.33b44d348ef7b96c]
@@ -14826,6 +14838,11 @@ src = "Don't upload"
 tgt = "不上传"
 draft = "machine"
 
+[msg.655982b389d1cb4e]
+src = "an edited session (not saved)"
+tgt = "一个已编辑的会话（未保存）"
+draft = "machine"
+
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J 需要一个跳板机"
@@ -15674,6 +15691,12 @@ draft = "machine"
 [msg.6b70c9464bfa334a]
 src = "Use the new place"
 tgt = "使用新位置"
+draft = "machine"
+
+[msg.6b86505c5da8a1e7]
+src_one = "{n} edited copy of a remote file (not uploaded)"
+src_other = "{n} edited copies of remote files (not uploaded)"
+tgt_other = "{n} 个远程文件的已编辑副本（未上传）"
 draft = "machine"
 
 [msg.6b93dbf63e625a91]
@@ -17261,6 +17284,12 @@ draft = "machine"
 src_one = "{n} transfer or file operation in progress stops part-way; an incomplete file or upload may stay on the server."
 src_other = "{n} transfers or file operations in progress stop part-way; incomplete files or uploads may stay on the server."
 tgt_other = "{n} 项正在进行的传输或文件操作将中途停止；服务器上可能残留不完整的文件或上传。"
+draft = "machine"
+
+[msg.76244f50ff448842]
+src_one = "{n} command still running on hosts"
+src_other = "{n} commands still running on hosts"
+tgt_other = "{n} 个仍在主机上运行的命令"
 draft = "machine"
 
 [msg.76281791bafca083]
@@ -34383,6 +34412,12 @@ src = "The clipboard has no text."
 tgt = "剪贴板中没有文本。"
 draft = "machine"
 
+[msg.e9b0bd562dc37a76]
+src_one = "{n} open session"
+src_other = "{n} open sessions"
+tgt_other = "{n} 个打开的会话"
+draft = "machine"
+
 [msg.e9b5c5824e22a601]
 ctx = "setting search words"
 src = "rich, mobaxterm, addresses, interfaces, urls, colour, color, cisco, juniper, huawei, configuration, keywords"
@@ -34747,6 +34782,11 @@ draft = "machine"
 [msg.ebfaf465ad949031]
 src = "System ({language})"
 tgt = "跟随系统（{language}）"
+draft = "machine"
+
+[msg.ebfdf6c892214ae9]
+src = "Quitting ends or loses: {list}."
+tgt = "退出会终止或丢失：{list}。"
 draft = "machine"
 
 [msg.ebfe28fa8cdb3713]
