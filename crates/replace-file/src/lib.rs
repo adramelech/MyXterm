@@ -350,7 +350,11 @@ mod tests {
         // "Create again": nothing to take rights from.
         let plain = create(&d.path().join("p"), false).expect("new");
         drop(plain);
-        assert!(rights(&d.path().join("p")).contains("(I)"));
+        let usual = d.path().join("u");
+        std::fs::write(&usual, b"").expect("write");
+        let (has, usual) = (rights(&d.path().join("p")), rights(&usual));
+        assert!(has.contains(":("), "{has}");
+        assert_eq!(has, usual, "those of its folder");
     }
 
     #[cfg(target_os = "linux")]

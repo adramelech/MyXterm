@@ -290,12 +290,26 @@ fn explorer_copies_what_was_dropped_on_a_folder() {
     assert!(target.0.join("folder\\empty").is_dir());
 }
 
-/// A file that couldn't be downloaded leaves nothing under its name.
+/// A file that couldn't be downloaded gives an error and no contents, however often it is asked for; the others arrive.
+/// What Explorer makes of the error (a dialog that waits for a person) is a test by hand.
 #[test]
-fn a_failed_download_leaves_nothing_in_the_folder() {
-    let (target, asked) = drop_on_a_folder(vec![file("lost.txt", 10)]);
-    assert_eq!(asked, ["lost.txt"]);
-    assert!(!target.0.join("lost.txt").exists());
+fn a_failed_download_gives_an_error_and_no_contents() {
+    // SAFETY: undone at the end, after the objects are gone.
+    unsafe { OleInitialize(None) }.expect("OLE");
+    let staging = Dir::new("lost");
+    let items = vec![file("lost.txt", 10), file("whole.bin", big().len() as u64)];
+    let (shared, data, rx) = object(&items, &staging);
+    let app = app(rx, items);
+    shared.dropped.store(true, Ordering::Release);
+    for _ in 0..2 {
+        assert_eq!(contents(&data, 0).expect_err("lost").code(), E_FAIL);
+    }
+    assert!(contents(&data, 1).is_ok_and(|b| b == big()));
+    drop(data);
+    assert!(pump(|| app.is_finished()), "the object is gone");
+    assert_eq!(app.join().expect("the app"), ["lost.txt", "whole.bin"]);
+    // SAFETY: see above.
+    unsafe { OleUninitialize() };
 }
 
 /// A window that takes a drop, and what it saw.

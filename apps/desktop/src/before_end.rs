@@ -171,7 +171,7 @@ fn the_system_waits_for_unsaved_text_only(cx: &mut gpui::TestAppContext) {
         all.as_ref().is_some_and(|all| all.contains(&id))
     };
     let dir = tempfile::tempdir().expect("dir");
-    let file = dir.path().join("a.txt");
+    let file = dir.path().join("a");
     std::fs::write(&file, "one\n").expect("write");
     cx.executor().allow_parking();
     let place = crate::editor_view::Place::Local;
