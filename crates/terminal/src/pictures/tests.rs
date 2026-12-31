@@ -215,3 +215,75 @@ fn the_caps_hold() {
     }
     assert!(held.len() >= 8);
 }
+
+/// Whatever comes, in whatever order and wherever it is cut: no panic, the caps hold, and text still works after it.
+#[test]
+fn nonsense_of_every_kind() {
+    const PARTS: &[&str] = &[
+        "\x1bPq",
+        "\x1bP0;1;0q\"1;1;99999;99999",
+        "\x1b_G",
+        "\x1b\\",
+        "\x18",
+        "a=T,f=100,m=1;",
+        "a=T,f=32,s=2,v=2,i=1,p=2;AAAAAAAAAAAAAAAAAAAAAA==",
+        "a=p,i=1,c=4000,r=4000;",
+        "a=d,d=z;",
+        "a=T,o=z,s=65535,v=65535;eJwDAAAAAAE=",
+        "s=99999999999999999999,v=-5;",
+        "#1;2;50;50;50#1!99999999~",
+        "$-",
+        "!255~-",
+        "#300;1;400;200;200",
+        "\x1b[2J",
+        "\x1b[5;18H",
+        "\r\n",
+        "\x1b[?1049h",
+        "\x1b[?1049l",
+        "\x1b[2;4r",
+        "\x1b[3S",
+        "\x1b[2L",
+        "日本",
+        "x",
+        ";",
+        "\x1b[?2026h",
+        "\x1b[?2026l",
+    ];
+    let mut n = 0x2545_f491_4f6c_dd1d_u64;
+    let mut next = |below: usize| {
+        n ^= n << 13;
+        n ^= n >> 7;
+        n ^= n << 17;
+        (n >> 16) as usize % below
+    };
+    for _ in 0..60 {
+        let mut s = screen();
+        for _ in 0..200 {
+            let part = PARTS[next(PARTS.len())];
+            let cut = next(3 * part.len() + 1).min(part.len());
+            s.feeder.feed(&mut s.term, &part.as_bytes()[..cut]);
+            if next(20) == 0 {
+                let (cols, rows) = (1 + next(30), 1 + next(12));
+                let size = Size {
+                    cols: cols as u16,
+                    rows: rows as u16,
+                    cell_width: next(40) as u16,
+                    cell_height: next(40) as u16,
+                };
+                s.term.resize(size);
+                s.pictures.set_cell(size);
+            }
+            for (col, row, _, rows) in s.shown() {
+                assert!(usize::from(col) < s.term.columns());
+                assert!(usize::from(row + rows) <= s.term.screen_lines());
+            }
+            assert!(s.pictures.table().bytes() <= MOST_OF_SESSION);
+        }
+        s.feeder.feed(
+            &mut s.term,
+            b"\x18\x1b\\\x1b[?2026l\x1b[?1049l\x1b[r\x1b[2J\x1b[Hz",
+        );
+        assert_eq!(s.row(0), "z");
+        assert_eq!(s.shown(), []);
+    }
+}
