@@ -1071,6 +1071,8 @@ pub struct RdpView {
     drawing: std::cell::Cell<Option<bool>>,
     /// The session as it was edited since this attempt began ([`RdpView::set_entry`]).
     edited: Option<Box<Entry>>,
+    /// What signed it in when it was looked at last, with what its folder gives (SESS-002).
+    signs: myxterm_sessions::Resolved,
     /// It was imported, and no server has accepted it yet (read when the tab opens).
     credential_unproven: bool,
     /// It was never used on the way this session takes (a gateway): offered, not ticked.
@@ -1460,6 +1462,7 @@ impl RdpView {
             still: still_of(entry, &login.credential),
             drawing: std::cell::Cell::new(None),
             credential: login.credential,
+            signs: crate::place::signs(entry),
             edited: None,
             phase: Phase::Card,
             card_error: None,
@@ -1598,7 +1601,9 @@ impl RdpView {
         }
         // The host, port and login of another protocol are not this tab's.
         if entry.kind == self.entry.kind {
-            self.edited = (self.entry != *entry).then(|| Box::new(entry.clone()));
+            // What its folder gives is part of how it signs in (SESS-002).
+            let changed = self.entry != *entry || self.signs != crate::place::signs(entry);
+            self.edited = changed.then(|| Box::new(entry.clone()));
         } else {
             self.edited = None;
         }
@@ -1656,6 +1661,7 @@ impl RdpView {
         self.credential_users = login.users;
         self.still = still_of(&entry, &login.credential);
         self.credential = login.credential;
+        self.signs = crate::place::signs(&entry);
         self.entry = *entry;
         cx.notify();
     }

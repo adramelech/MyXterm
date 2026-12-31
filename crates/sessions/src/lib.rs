@@ -49,7 +49,7 @@ mod yaml;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
 pub use folder_sign_in::{
-    Agreed, BecomeRoot, FolderSignIn, Offer, Own, Resolved, SignInWith, Source, State,
+    Agreed, BecomeRoot, FolderSignIn, Offer, Own, Preview, Resolved, SignInWith, Source, State,
 };
 pub use gateway::{RDP_GATEWAY_PORT, RdpGateway};
 
@@ -1749,6 +1749,19 @@ impl SessionsNow {
         let e = tree.0.iter().find(|e| e.id == id)?;
         Some((e.clone(), resolve_in(e, &tree.0, &tree.3)))
     }
+
+    /// [`Self::resolved`] for many sessions, all from one state of the file; a session that is gone is left out.
+    pub fn resolved_all<'a>(
+        &self,
+        ids: impl IntoIterator<Item = &'a str>,
+    ) -> std::collections::HashMap<String, (Entry, Resolved)> {
+        let tree = self.tree();
+        let look = folder_sign_in::Tree::new(&tree.0, &tree.3);
+        (ids.into_iter())
+            .filter_map(|id| look.get(id))
+            .map(|e| (e.id.clone(), (e.clone(), look.resolve(e))))
+            .collect()
+    }
 }
 
 fn resolve_in(e: &Entry, entries: &[Entry], sign_ins: &SignIns) -> Resolved {
@@ -2428,15 +2441,33 @@ impl Store {
     /// The same for every session in `path` and its subfolders, as if the folder had `sign_in`: the list a person is shown
     /// before it is set.
     pub fn offers(&self, path: &[String], sign_in: &FolderSignIn) -> Vec<Offer> {
+        self.preview(path, sign_in).offers
+    }
+
+    /// What the sessions in `path` and its subfolders would do with `sign_in` there, for the sheet that sets it.
+    pub fn preview(&self, path: &[String], sign_in: &FolderSignIn) -> Preview {
         let mut all = self.sign_ins.clone();
         all.retain(|(p, _)| p != path);
         all.push((path.to_vec(), sign_in.clone()));
         all.sort_by(|a, b| a.0.cmp(&b.0));
-        let tree = folder_sign_in::Tree::new(&self.entries, &all);
-        (self.entries.iter())
-            .filter(|e| e.folder.starts_with(path))
-            .filter_map(|e| tree.offer(e))
+        let inside = self.entries.iter().filter(|e| e.folder.starts_with(path));
+        folder_sign_in::Tree::new(&self.entries, &all).preview(inside)
+    }
+
+    /// [`Self::offer`] for each of `ids` that has something to agree to.
+    pub fn offers_of<'a>(&self, ids: impl IntoIterator<Item = &'a str>) -> Vec<Offer> {
+        if self.sign_ins.is_empty() {
+            return Vec::new();
+        }
+        let tree = folder_sign_in::Tree::new(&self.entries, &self.sign_ins);
+        (ids.into_iter())
+            .filter_map(|id| tree.offer(tree.get(id)?))
             .collect()
+    }
+
+    /// The logins that folders have, each with its folder and how many sessions get it there, agreed to or not.
+    pub fn folder_logins(&self) -> Vec<(String, Vec<String>, usize)> {
+        folder_sign_in::given(&self.entries, &self.sign_ins)
     }
 
     fn state(&self) -> Tree {

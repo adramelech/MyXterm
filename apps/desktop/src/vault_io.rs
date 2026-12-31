@@ -186,6 +186,14 @@ pub(crate) fn uncached_for(
     entry: &myxterm_sessions::Entry,
     jumps: &[myxterm_sessions::Entry],
 ) -> Vec<String> {
+    uncached_of(&[(entry, crate::place::signs(entry))], jumps)
+}
+
+/// [`uncached_for`] for sessions whose sign-in was looked up already ([`crate::place::signs_all`]).
+pub(crate) fn uncached_of(
+    entries: &[(&myxterm_sessions::Entry, myxterm_sessions::Resolved)],
+    jumps: &[myxterm_sessions::Entry],
+) -> Vec<String> {
     let mut ids: Vec<String> = Vec::new();
     let mut add = |id: Option<&String>| {
         if let Some(id) = id
@@ -196,13 +204,16 @@ pub(crate) fn uncached_for(
             ids.push(id.clone());
         }
     };
-    // Issue #465: a session that asks each time uses no saved credential of its own.
-    add(entry.credential.as_ref().filter(|_| !entry.ssh.ask_sign_in));
-    add(entry.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref()));
-    let gateway = entry.desktop.gateway.as_ref();
-    add(gateway.and_then(|g| g.credential.as_ref()));
+    for (entry, signs) in entries {
+        // Its own or its folder's; none when it asks each time (issue #465).
+        add(signs.credential.as_ref());
+        add(entry.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref()));
+        let gateway = entry.desktop.gateway.as_ref();
+        add(gateway.and_then(|g| g.credential.as_ref()));
+    }
     for j in jumps {
-        add(j.credential.as_ref().filter(|_| !j.ssh.ask_sign_in));
+        // A jump host takes no login from a folder (SESS-002).
+        add(myxterm_sessions::Resolved::own(j).credential.as_ref());
     }
     ids
 }

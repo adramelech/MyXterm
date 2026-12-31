@@ -275,12 +275,39 @@ fn proxy_credential(
 /// keychain record. No secret is read here, and the keychain isn't touched: the record's details come from
 /// [`crate::vault_io::cached`], read off the UI thread before the connection was opened (BUG-019). Not cached yet
 /// (the read failed): the plan has no user name, and the vault re-reads the record at release anyway.
+///
+/// The login is the session's own or its folder's ([`crate::place::signs`]).
 fn plan_for(entry: &Entry) -> Option<CredentialPlan> {
-    // GHSA-46cm-f6wh-mw2h: the session may be edited while the sign-in is under way.
-    if entry.ssh.ask_sign_in {
-        return None; // issue #465: asked on every connect, the saved credential stays unused
-    }
-    let id = entry.credential.as_deref()?;
+    plan_on(entry, entry.ssh.engine())
+}
+
+/// [`plan_for`] for a connection on `engine`.
+fn plan_on(entry: &Entry, engine: myxterm_sessions::Engine) -> Option<CredentialPlan> {
+    // GHSA-46cm-f6wh-mw2h: the session may be edited while the sign-in is under way. Issue #465: one that asks on every
+    // connect has no login here, the saved credential stays unused.
+    let id = crate::place::signs_on(entry, engine).credential?;
+    plan_with(entry, &id)
+}
+
+/// [`plan_for`] for a jump host's own session: only the login it names itself, never a folder's (SESS-002).
+fn plan_for_hop(entry: &Entry) -> Option<CredentialPlan> {
+    let id = myxterm_sessions::Resolved::own(entry).credential?;
+    plan_with(entry, &id)
+}
+
+/// The login [`plan_for`] would send for `entry`.
+#[cfg(test)]
+pub(crate) fn planned_login(entry: &Entry) -> Option<String> {
+    plan_for(entry).map(|p| p.id)
+}
+
+/// The same for a jump host's session.
+#[cfg(test)]
+pub(crate) fn planned_login_as_hop(entry: &Entry) -> Option<String> {
+    plan_for_hop(entry).map(|p| p.id)
+}
+
+fn plan_with(entry: &Entry, id: &str) -> Option<CredentialPlan> {
     let store = crate::credentials_view::open_store().ok()?;
     // A key's passphrase is no login: the vault refuses to send it, so nothing is offered either.
     let row = store
@@ -332,7 +359,7 @@ fn sessions_at_hop<'a>(
         // engine doesn't read that file, and the hop's host key is checked before anything is sent.
         .filter(|e| e.port.unwrap_or(22) == hop.port)
         .filter_map(|e| {
-            let plan = plan_for(e);
+            let plan = plan_for_hop(e);
             let user = e
                 .user
                 .clone()
@@ -597,7 +624,7 @@ pub fn system_sign_in(
         .map_err(|e| tr!("the sign-in helper couldn't start: {e}", e = e))?;
     cmd.env.extend(sign_in.env(&helper));
     let mut plan = SignIn {
-        target: entry.and_then(plan_for),
+        target: entry.and_then(|e| plan_on(e, myxterm_sessions::Engine::System)),
         prod,
         asks: entry.is_some_and(|e| !e.id.is_empty() && e.ssh.ask_sign_in),
         ..SignIn::default()
@@ -631,7 +658,7 @@ pub fn system_sign_in(
 /// (nothing to remember into) when it has no credential either.
 pub fn unavailable_note(entry: Option<&Entry>, why: &str) -> Option<String> {
     let e = entry.filter(|e| remembers(e))?;
-    Some(if e.credential.is_some() {
+    Some(if crate::place::signs(e).credential.is_some() {
         tr!(
             "The stored password isn't sent in this tab: {why}. ssh asks for it in the terminal. The built-in SSH engine (session editor, Advanced) can use stored passwords.",
             why = why
@@ -760,7 +787,7 @@ fn sign_in_parts(
     ),
     String,
 > {
-    let plan = entry.and_then(plan_for);
+    let plan = entry.and_then(|e| plan_on(e, myxterm_sessions::Engine::Builtin));
     let mut target = target.clone();
     if target.user.is_none() {
         // The credential's login name, decided before connecting (VAULT_SESSION_EDITOR_R1 §3.3).
@@ -891,6 +918,7 @@ fn tunnel_ssh_target(
     match (&t.via, entry) {
         (myxterm_tunnels::Via::Session(_), Some(e)) => {
             connect::asks_each_time(e)?;
+            let signs = crate::place::signs_on(e, myxterm_sessions::Engine::Builtin);
             let mut e = e.clone();
             // Fable M7: a built-in tunnel over a system-engine session is built for the built-in engine.
             e.ssh.engine = Some(myxterm_sessions::Engine::Builtin);
@@ -901,7 +929,7 @@ fn tunnel_ssh_target(
             e.ssh.remote_command = None;
             e.ssh.forwards.clear();
             if e.user.is_none()
-                && let Some(user) = e
+                && let Some(user) = signs
                     .credential
                     .as_deref()
                     .and_then(crate::vault_io::cached)
@@ -996,7 +1024,8 @@ pub fn tunnel_plan(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> Result<Tu
         }
     };
     if let Some(e) = &entry {
-        add(e.credential.as_ref());
+        let signs = crate::place::signs_on(e, myxterm_sessions::Engine::Builtin);
+        add(signs.credential.as_ref());
         add(e.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref()));
     }
     for j in &jumps {

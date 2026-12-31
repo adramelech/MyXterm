@@ -200,6 +200,25 @@ pub struct Resolved {
     pub root: Source<BecomeRoot>,
 }
 
+impl Resolved {
+    /// The session's own values alone, for one that no folder may give anything to.
+    pub fn own(e: &Entry) -> Resolved {
+        resolve(e, &[], |_| None)
+    }
+
+    /// The folder's login that isn't used, with its folder and the reason.
+    pub fn unused_login(&self) -> Option<(&[String], &str, State)> {
+        match &self.sign_in {
+            Source::Folder {
+                path,
+                value: SignInWith::Login(id),
+                state,
+            } if *state != State::Given => Some((path, id, *state)),
+            _ => None,
+        }
+    }
+}
+
 /// What the person is asked to agree to for one session, as it was shown. [`Op::Agree`](crate::Op::Agree) refuses it when
 /// anything of it has changed since.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -223,6 +242,21 @@ impl Offer {
             prod: self.prod,
         }
     }
+}
+
+/// What the sessions of a folder would do with a sign-in ([`Store::preview`](crate::Store::preview)).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Preview {
+    /// What has to be agreed to first, in the order of the list.
+    pub offers: Vec<Offer>,
+    /// Sessions that use what the folders give already.
+    pub given: usize,
+    /// SSH and remote desktop sessions with a sign-in of their own: they keep it.
+    pub own: usize,
+    /// Remote desktops whose gateway gets the computer's password as well: they take no login.
+    pub gateway: usize,
+    /// Sessions with a question of their team open.
+    pub team: usize,
 }
 
 /// Everything that is needed to look up a session.
@@ -269,6 +303,28 @@ impl<'a> Tree<'a> {
     pub(crate) fn offer(&self, e: &Entry) -> Option<Offer> {
         self.needed(e, &self.resolve(e))
             .and_then(|(o, waits)| waits.then_some(o))
+    }
+
+    pub(crate) fn preview<'e>(&self, entries: impl Iterator<Item = &'e Entry>) -> Preview {
+        let mut out = Preview::default();
+        for e in entries.filter(|e| takes(e)) {
+            let r = self.resolve(e);
+            if let Some((offer, true)) = self.needed(e, &r) {
+                out.offers.push(offer);
+                continue;
+            }
+            match &r.sign_in {
+                Source::Own => out.own += 1,
+                Source::Folder { state, .. } => match state {
+                    State::Given => out.given += 1,
+                    State::TeamFirst => out.team += 1,
+                    State::SharedWithGateway => out.gateway += 1,
+                    State::Waits => {}
+                },
+                Source::Nothing => {}
+            }
+        }
+        out
     }
 
     fn needed(&self, e: &Entry, r: &Resolved) -> Option<(Offer, bool)> {
@@ -350,16 +406,9 @@ pub(crate) fn resolve<'a>(
         remote_command: e.ssh.remote_command.clone(),
         ..Resolved::default()
     };
-    // Any of these is an answer, also for a kind that has no use for it: the folder then gives nothing.
-    let own_sign_in = e.credential.is_some()
-        || e.identity_file.is_some()
-        || e.ssh.certificate_file.is_some()
-        || e.ssh.ask_sign_in
-        || e.desktop.blank_password
-        || e.own.sign_in;
+    let own_sign_in = has_own_sign_in(e);
     let own_root = e.ssh.remote_command.is_some() || e.own.root;
-    // A host of `~/.ssh/config` isn't saved here, so nothing could be agreed to for it.
-    let takes = e.origin == Origin::Saved && matches!(e.kind, Kind::Ssh | Kind::Rdp);
+    let takes = takes(e);
     // Worked out only when a folder gives something that needs it.
     let agreed = std::cell::OnceCell::new();
     let agreed = || {
@@ -416,6 +465,48 @@ pub(crate) fn resolve<'a>(
             value: *value,
             state,
         };
+    }
+    out
+}
+
+/// Whether the session answers for itself how it signs in. Any of these is an answer, also for a kind that has no use for
+/// it: the folder then gives nothing.
+fn has_own_sign_in(e: &Entry) -> bool {
+    e.credential.is_some()
+        || e.identity_file.is_some()
+        || e.ssh.certificate_file.is_some()
+        || e.ssh.ask_sign_in
+        || e.desktop.blank_password
+        || e.own.sign_in
+}
+
+/// Whether a folder can give the session anything. A host of `~/.ssh/config` isn't saved here, so nothing could be agreed
+/// to for it.
+fn takes(e: &Entry) -> bool {
+    e.origin == Origin::Saved && matches!(e.kind, Kind::Ssh | Kind::Rdp)
+}
+
+/// How many sessions get each login from a folder, agreed to or not: (login, folder that has it, sessions).
+pub(crate) fn given(
+    entries: &[Entry],
+    sign_ins: &[(Vec<String>, FolderSignIn)],
+) -> Vec<(String, Vec<String>, usize)> {
+    let mut out: Vec<(String, Vec<String>, usize)> = (sign_ins.iter())
+        .filter_map(|(path, s)| match &s.with {
+            Some(SignInWith::Login(id)) => Some((id.clone(), path.clone(), 0)),
+            _ => None,
+        })
+        .collect();
+    if out.is_empty() {
+        return out;
+    }
+    for e in entries.iter().filter(|e| takes(e) && !has_own_sign_in(e)) {
+        if let Some((path, SignInWith::Login(_))) =
+            nearest(sign_ins, &e.folder, |s| s.with.as_ref())
+            && let Ok(i) = out.binary_search_by(|(_, p, _)| p.as_slice().cmp(path))
+        {
+            out[i].2 += 1;
+        }
     }
     out
 }

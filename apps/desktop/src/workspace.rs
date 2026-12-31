@@ -148,6 +148,8 @@ mod desktop_shortcut;
 mod edition_sheet;
 #[path = "external_tools.rs"]
 mod external_tools;
+#[path = "folder_login.rs"]
+pub(crate) mod folder_login;
 #[path = "folder_menu.rs"]
 mod folder_menu;
 #[path = "ftp_open.rs"]
@@ -1537,25 +1539,31 @@ fn add_moved_note(view: &Entity<TerminalView>, cx: &mut App) {
 
 /// Whether the saved login of `e` is known to name a user.
 fn login_names_user(e: &Entry) -> bool {
-    !e.ssh.ask_sign_in
-        && (e.credential.as_ref())
-            .and_then(|id| crate::vault_io::cached(id))
-            .is_some_and(|c| c.username.is_some())
+    user_of_login(&crate::place::signs(e)).is_some()
 }
 
+/// The login's own user name (from the keychain record, the authoritative copy, read off the UI thread before the session
+/// opens: BUG-019).
+fn user_of_login(signs: &myxterm_sessions::Resolved) -> Option<String> {
+    crate::vault_io::cached(signs.credential.as_ref()?)?.username
+}
+
+/// Where saved session `e` connects to, with what its folder gives (SESS-002).
 fn target_of(e: &Entry) -> Result<SshTarget, String> {
-    if e.user.is_none()
-        && !e.ssh.ask_sign_in
-        && let Some(id) = &e.credential
-        && let Some(user) = crate::vault_io::cached(id).and_then(|c| c.username)
-    {
-        // The credential's login name (from the keychain record, the authoritative copy, read off the UI thread
-        // before the session opens: BUG-019).
-        let mut e = e.clone();
-        e.user = Some(user);
-        return target_of(&e);
+    let signs = crate::place::signs(e);
+    let named = (e.user.is_none())
+        .then(|| user_of_login(&signs))
+        .flatten()
+        .map(|user| Entry {
+            user: Some(user),
+            ..e.clone()
+        });
+    let mut target = target_from_entry(named.as_ref().unwrap_or(e))?;
+    // The session's own command has been checked by now; a folder's is one of two fixed ones.
+    if matches!(signs.root, myxterm_sessions::Source::Folder { .. }) {
+        target.options.remote_command = signs.remote_command;
     }
-    target_from_entry(e)
+    Ok(target)
 }
 
 /// The SSH target of a saved session. Entries are validated when edited; one that still fails (hand-edited or synced
@@ -1661,14 +1669,15 @@ impl Workspace {
             }
             (store, banner)
         };
-        if let Some(s) = &store {
-            crate::place::follow(s.now());
-        }
-        // Custom environment labels (discussion #86), before anything is drawn or gated.
+        // Custom environment labels (discussion #86), before anything is drawn or gated, and before the first look at what
+        // signs a session in: an agreement given for a session that wasn't PROD ends when its label says it is (SESS-002).
         let banner = match (load_env_labels(), banner) {
             (Some(l), Some(b)) => Some(format!("{l} {b}")),
             (l, b) => l.or(b),
         };
+        if let Some(s) = &store {
+            crate::place::follow(s.now());
+        }
         let (imported, sshcfg_note) = if demo {
             (Vec::new(), None)
         } else {
@@ -2653,6 +2662,11 @@ impl Workspace {
                 self.open_asking_session(entry, window, cx);
                 return;
             }
+            // SESS-002: the same tab asks whether its folder's login may be used there.
+            Kind::Ssh if self.folder_asks(entry) => {
+                self.open_asking_session(entry, window, cx);
+                return;
+            }
             Kind::Ssh | Kind::Local => {}
         }
         let target = match target_of(entry) {
@@ -3056,7 +3070,10 @@ impl Workspace {
             .as_ref()
             .and_then(|e| e.environment.as_deref())
             .is_some_and(myxterm_sessions::is_prod_env);
-        if entry.as_ref().is_some_and(|e| e.credential.is_some()) {
+        if entry
+            .as_ref()
+            .is_some_and(|e| crate::place::signs(e).credential.is_some())
+        {
             // For "used by N sessions" when the card offers to update a refused saved password.
             self.credential_usage();
         }
@@ -3103,6 +3120,8 @@ impl Workspace {
             }
             if moved {
                 add_moved_note(&view, cx);
+            } else if let Some(e) = &entry {
+                folder_login::add_note(&view, e, cx);
             }
             return Ok((view, None));
         }
@@ -3128,6 +3147,8 @@ impl Workspace {
         let (view, link) = opened.map_err(std::io::Error::other)?;
         if moved {
             add_moved_note(&view, cx);
+        } else if let Some(e) = &entry {
+            folder_login::add_note(&view, e, cx);
         }
         Ok((view, Some(link)))
     }
@@ -3359,7 +3380,7 @@ impl Workspace {
             .store
             .as_ref()
             .is_some_and(|s| s.get(&entry.id).is_some());
-        if entry.credential.is_some() {
+        if crate::place::signs(entry).credential.is_some() {
             // For "used by N sessions" when the card offers to update a refused saved password.
             self.credential_usage();
         }
@@ -6250,7 +6271,11 @@ impl Workspace {
     /// Saved sessions per credential id. Also published for the sign-in cards' "used by N sessions"
     /// ([`crate::vault_io::sessions_using`]).
     fn credential_usage(&self) -> std::collections::HashMap<String, usize> {
-        let m = credential_usage_of(self.store.iter().flat_map(|s| s.entries()));
+        let mut m = credential_usage_of(self.store.iter().flat_map(|s| s.entries()));
+        // A session that gets the login from its folder uses it as well (SESS-002).
+        for (id, _, n) in (self.store.iter()).flat_map(|s| s.folder_logins()) {
+            *m.entry(id).or_insert(0) += n;
+        }
         crate::vault_io::set_usage(m.clone());
         m
     }
@@ -11282,7 +11307,7 @@ impl Workspace {
                             if entry.id.is_empty() {
                                 ws.show_folder(&entry.folder);
                             }
-                            if entry.credential.is_some() {
+                            if entry.credential.is_some() || !entry.folder.is_empty() {
                                 // "used by N sessions" on the sign-in cards stays right.
                                 ws.credential_usage();
                             }
@@ -15019,6 +15044,9 @@ impl Workspace {
             }
         });
         if !view.read(cx).exited() {
+            if let Some(e) = &entry {
+                folder_login::add_note(view, e, cx);
+            }
             self.forwards_started(view, req.session.as_deref(), forwards, cx);
         }
         if view.read(cx).carries_files() {
@@ -15164,10 +15192,14 @@ impl Workspace {
         let container = v.identity().container().is_some();
         let saved = (p.session.as_deref())
             .and_then(|id| self.entry_by_id(id))
-            .and_then(|e| e.ssh.remote_command.as_deref());
+            .and_then(|e| self.signs_shown(e).remote_command);
         if self.pane_is_prod(p, cx) || v.link().prod() {
             found.prod += 1;
-        } else if container || command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
+        } else if container
+            || command
+                .or(saved.as_deref())
+                .is_some_and(|c| !c.trim().is_empty())
+        {
             found.startup += 1;
         } else {
             found.views.push(p.view.clone());

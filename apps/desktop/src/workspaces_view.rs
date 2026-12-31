@@ -89,6 +89,9 @@ impl ColdTab {
 
     /// Where the keyboard goes when the tab is shown: Connect (one Enter) unless PROD, which needs Tab then Enter.
     pub fn default_focus(&self) -> FocusHandle {
+        if self.ask.folder.is_some() {
+            return self.body_focus.clone();
+        }
         if let Some(q) = &self.ask.who {
             return q.focus.clone();
         }
@@ -105,6 +108,12 @@ impl ColdTab {
         let focus = self.default_focus();
         if let Some(q) = &self.ask.who
             && !focus.is_focused(window)
+        {
+            q.restart(cx.background_executor().now());
+        }
+        if let Some(q) = &self.ask.folder
+            && !focus.is_focused(window)
+            && !q.has_focus(window)
         {
             q.restart(cx.background_executor().now());
         }
@@ -669,17 +678,14 @@ impl Workspace {
             },
             PaneKind::Session => {
                 let e = p.session.as_deref().and_then(|id| self.saved_entry(id));
+                let command = e.and_then(|e| self.signs_shown(e).remote_command);
                 PaneFacts {
                     missing: e.is_none(),
                     prod: self.pane_prod(p),
-                    startup_command: e.is_some_and(|e| {
-                        e.ssh
-                            .remote_command
-                            .as_deref()
-                            .is_some_and(|c| !c.trim().is_empty())
-                    }),
+                    startup_command: command.is_some_and(|c| !c.trim().is_empty()),
                     asks: e.is_some_and(|e| e.kind == Kind::Ssh && e.ssh.ask_sign_in),
                     team: e.is_some_and(|e| connect::team_settled(e).is_err()),
+                    folder_login: e.is_some_and(|e| self.folder_offer(&e.id).is_some()),
                     unsaved: false,
                     system_client: e.is_some_and(|e| self.desktop_leaves_app(e)),
                     // Of the whole tab ([`Self::cold_exclusion`]).
@@ -1273,11 +1279,22 @@ impl Workspace {
         };
         let had_focus = t.connect_focus.is_focused(window)
             || t.body_focus.is_focused(window)
+            || t.ask.folder.as_ref().is_some_and(|q| q.has_focus(window))
             || t.ready_focus.is_focused(window)
             || t.ask
                 .who
                 .as_ref()
                 .is_some_and(|q| q.focus.is_focused(window));
+        // SESS-002: what a folder gives is used once the person has said so, on the card and before anything starts.
+        if why == Why::Asked {
+            let focus = cold::keyboard_follows(trigger, self.is_shown(i), had_focus);
+            if self.ask_folder(i, focus, None, window, cx) {
+                return false;
+            }
+        }
+        let Some(Tab::Cold(t)) = self.tabs.get(i) else {
+            return false;
+        };
         // Opened with shared input: Ready only from that act, its queue run or the card's own button (§3a step 7).
         let (ready_flag, ready_asked) = (t.ready_on_connect, t.ready_asked);
         let own_run = match why {
@@ -1437,6 +1454,7 @@ impl Workspace {
         };
         if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
             t.ask.names.clear();
+            t.ask.not_now.clear();
         }
         // SFTP-110: its files, without a terminal.
         let files = matches!(self.tabs.get(i), Some(Tab::Cold(t)) if self.opens_files(t));
@@ -3350,6 +3368,12 @@ impl Workspace {
     /// leaves the card (RC2 S7.06). Enter then presses Connect only where Connect has the focus ring.
     fn cold_card_tab(&mut self, key: u64, back: bool, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) {
+            if let Some(q) = &t.ask.folder {
+                let to = q.next(back, window).unwrap_or_else(|| t.body_focus.clone());
+                window.focus(&to, cx);
+                self.tab_nav = true;
+                return cx.notify();
+            }
             let name = t.ask.who.as_ref().map(|q| q.focus.clone());
             let at = if name.as_ref().is_some_and(|f| f.is_focused(window)) {
                 cold::CardFocus::Name
@@ -3411,7 +3435,7 @@ impl Workspace {
                 ),
             };
             let cmd = entry
-                .and_then(|e| e.ssh.remote_command.clone())
+                .and_then(|e| self.signs_shown(e).remote_command)
                 .filter(|c| !c.trim().is_empty());
             let env = match entry {
                 Some(e) => e.environment.clone(),
@@ -3548,9 +3572,14 @@ impl Workspace {
                         }),
                 );
             }
+            let row = row.children(self.folder_question_row(t, j, window, cx));
             panes = panes.child(row.children(self.who_row(t, j, cx)));
         }
         let status = match queued {
+            _ if t.ask.folder.is_some() => {
+                tr!("Nothing has connected yet. Tab goes through the answers, esc goes back.")
+                    .to_owned()
+            }
             _ if t.ask.who.is_some() => {
                 if t.ask.who.as_ref().is_some_and(who_view::Question::must) {
                     tr!("Nothing has connected yet. Type the user name, then \u{21a9}.").to_owned()
@@ -3562,6 +3591,10 @@ impl Workspace {
             None if missing => tr!("Can't connect as saved: see below.").to_owned(),
             // Opened with shared input: Enter on Connect drops it, so the line says so (Fable MI-B S5).
             None if t.ready_on_connect => cold::ready_card_status(prod).to_owned(),
+            None if excl == Some(Exclusion::FolderLogin) && !prod => {
+                tr!("Not connected. \u{21a9} connects; its folder's login is asked about first.")
+                    .to_owned()
+            }
             None if prod => {
                 tr!("PROD: Tab to Connect, then \u{21a9}. Nothing connects by itself.").to_owned()
             }
@@ -3624,6 +3657,7 @@ impl Workspace {
                     // put on the card does, until it is answered.
                     if let Some(Tab::Cold(t)) = ws.tab_index(key).and_then(|i| ws.tabs.get_mut(i))
                         && t.ask.who.is_none()
+                        && t.ask.folder.is_none()
                     {
                         t.ready_asked = false;
                     }
@@ -3722,8 +3756,11 @@ impl Workspace {
                             .flex()
                             .items_center()
                             .gap_3()
-                            .child(connect.flex_none())
-                            .when_some(connect_ready, |d, b| d.child(b.flex_none()))
+                            // With a question about its folder's login up, one of the answers connects.
+                            .when(t.ask.folder.is_none(), |d| {
+                                d.child(connect.flex_none())
+                                    .when_some(connect_ready, |d, b| d.child(b.flex_none()))
+                            })
                             .child(
                                 div()
                                     .debug_selector(|| "cold-status".into())
