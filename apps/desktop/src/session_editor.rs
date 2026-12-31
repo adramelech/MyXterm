@@ -8962,7 +8962,8 @@ mod tests {
     #[test]
     fn every_form_has_each_stop_once_and_every_control_is_reachable() {
         let mut seen = std::collections::HashSet::new();
-        for kind in KINDS {
+        // rlogin has a form of its own, chosen under Telnet.
+        for kind in KINDS.into_iter().chain([Kind::Rlogin]) {
             for (page, _) in pages_for(kind) {
                 for proxy in [
                     ProxyMode::None,
@@ -9053,6 +9054,9 @@ mod tests {
             F::User,
             F::Port,
             F::TelnetPort,
+            F::RloginPort,
+            F::RloginLocalUser,
+            F::RloginCommand,
             F::RdpPort,
             F::GatewayHost,
             F::GatewayPort,
@@ -9104,6 +9108,8 @@ mod tests {
         .chain(
             [
                 G::Kind,
+                G::Cleartext,
+                G::RloginSize,
                 G::FtpMode,
                 G::S3Service,
                 G::S3Security,
@@ -9178,6 +9184,7 @@ mod tests {
                 C::Blank,
                 C::LinesOff,
                 C::Anonymous,
+                C::RloginProd,
             ]
             .map(Stop::Check),
         )
