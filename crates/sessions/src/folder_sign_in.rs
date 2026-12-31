@@ -228,7 +228,9 @@ impl Offer {
 /// Everything that is needed to look up a session.
 pub(crate) struct Tree<'a> {
     sign_ins: &'a [(Vec<String>, FolderSignIn)],
-    by_id: HashMap<&'a str, &'a Entry>,
+    entries: &'a [Entry],
+    /// Made at the first question: only a desktop behind an SSH session needs another session.
+    by_id: std::cell::OnceCell<HashMap<&'a str, &'a Entry>>,
 }
 
 impl<'a> Tree<'a> {
@@ -236,15 +238,22 @@ impl<'a> Tree<'a> {
         entries: &'a [Entry],
         sign_ins: &'a [(Vec<String>, FolderSignIn)],
     ) -> Tree<'a> {
-        let mut by_id = HashMap::with_capacity(entries.len());
-        for e in entries {
-            by_id.entry(e.id.as_str()).or_insert(e);
+        Tree {
+            sign_ins,
+            entries,
+            by_id: Default::default(),
         }
-        Tree { sign_ins, by_id }
     }
 
     pub(crate) fn get(&self, id: &str) -> Option<&'a Entry> {
-        self.by_id.get(id).copied()
+        let by_id = self.by_id.get_or_init(|| {
+            let mut by_id = HashMap::with_capacity(self.entries.len());
+            for e in self.entries {
+                by_id.entry(e.id.as_str()).or_insert(e);
+            }
+            by_id
+        });
+        by_id.get(id).copied()
     }
 
     pub(crate) fn resolve(&self, e: &Entry) -> Resolved {
@@ -433,7 +442,7 @@ pub const PLACE: u32 = 1;
 /// The machine and the whole way to it (GHSA-46cm-f6wh-mw2h): the same private address behind another gateway or proxy is
 /// another machine. The hash of a text with the length before each part, so that no two places read the same.
 fn place<'a>(e: &Entry, by_id: impl Fn(&str) -> Option<&'a Entry>) -> String {
-    let mut text = String::new();
+    let mut text = String::with_capacity(128);
     way(&mut text, e);
     match e.desktop.tunnel_via.as_deref() {
         None => part(&mut text, None),
@@ -449,18 +458,22 @@ fn place<'a>(e: &Entry, by_id: impl Fn(&str) -> Option<&'a Entry>) -> String {
             }
         }
     }
+    const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut out = String::with_capacity(64);
     for b in sha2::Sha256::digest(text.as_bytes()) {
-        let _ = write!(out, "{b:02x}");
+        out.push(char::from(HEX[usize::from(b >> 4)]));
+        out.push(char::from(HEX[usize::from(b & 15)]));
     }
     out
 }
 
 fn part(text: &mut String, p: Option<&str>) {
-    let _ = match p {
-        None => write!(text, "-;"),
-        Some(p) => write!(text, "{}:{p};", p.len()),
+    let Some(p) = p else {
+        return text.push_str("-;");
     };
+    let _ = write!(text, "{}:", p.len());
+    text.push_str(p);
+    text.push(';');
 }
 
 fn way(text: &mut String, e: &Entry) {

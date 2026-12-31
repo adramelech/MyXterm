@@ -1972,7 +1972,7 @@ pub struct Undo {
     sign_ins: SignIns,
     /// The state right after the operation: undoing reverts only what the operation changed, so changes another
     /// MyXterm made meanwhile (merged on save) stay.
-    after: Tree,
+    after: std::sync::Arc<Tree>,
 }
 
 /// Why a folder name is refused, in words for the inline editor.
@@ -2577,8 +2577,8 @@ impl Store {
         // Part of the operation, so that undoing it finds the sessions as it left them.
         folder_sign_in::settle(&mut self.entries, &self.sign_ins);
         self.revision = next_revision();
-        undo.after = self.state();
-        if let Err(e) = self.save() {
+        undo.after = std::sync::Arc::new(self.state());
+        if let Err(e) = self.save_as(Some(&undo.after)) {
             self.entries = undo.entries;
             self.folders = undo.folders;
             self.looks = undo.looks;
@@ -3051,10 +3051,16 @@ impl Store {
     /// MyXterm changed the file since this store read or wrote it, both changes are merged by session id and folder
     /// path and the store takes the merged state; a clash is refused with [`Error::Conflict`] and nothing is written.
     pub fn save(&mut self) -> Result<(), Error> {
+        self.save_as(None)
+    }
+
+    /// `settled`: the state in memory, when [`folder_sign_in::settle`] has just looked through it. Once is enough for one
+    /// write, unless another window's file comes in.
+    fn save_as(&mut self, settled: Option<&std::sync::Arc<Tree>>) -> Result<(), Error> {
         self.writable()?;
         let path = self.path.clone();
         let io = |e| Error::Io(path.clone(), e);
-        let mut merged: Option<Tree> = None;
+        let mut merged: Option<std::sync::Arc<Tree>> = None;
         let mut clash = None;
         let disk = myxterm_paths::store::save_checked(&self.path, self.disk, true, |on_disk| {
             use myxterm_paths::store::OnDisk;
@@ -3075,7 +3081,15 @@ impl Store {
                 }
             };
             let (mut entries, folders, looks, sign_ins) = match theirs {
-                None => self.state(),
+                None => {
+                    if let Some(tree) = settled {
+                        let text = file_text(&tree.0, &tree.1, &tree.2, &tree.3)
+                            .map_err(|e| Error::Parse(path.clone(), e))?;
+                        merged = Some(tree.clone());
+                        return Ok(text.into_bytes());
+                    }
+                    self.state()
+                }
                 Some((theirs, fp)) => {
                     let (t_entries, t_folders, t_looks, t_sign_ins) = &theirs;
                     let entries = myxterm_paths::store::merge_keyed(
@@ -3119,7 +3133,7 @@ impl Store {
             folder_sign_in::settle(&mut entries, &sign_ins);
             let text = file_text(&entries, &folders, &looks, &sign_ins)
                 .map_err(|e| Error::Parse(path.clone(), e))?;
-            merged = Some((entries, folders, looks, sign_ins));
+            merged = Some((entries, folders, looks, sign_ins).into());
             Ok::<_, Error>(text.into_bytes())
         });
         let disk = match disk {
@@ -3131,11 +3145,12 @@ impl Store {
             }
         };
         let merged = merged.unwrap_or_default();
-        if merged != self.state() {
-            self.put_state(merged.clone());
+        let same = settled.is_some_and(|s| std::sync::Arc::ptr_eq(s, &merged));
+        if !same && *merged != self.state() {
+            self.put_state((*merged).clone());
             self.revision = next_revision();
         }
-        self.base = std::sync::Arc::new(merged);
+        self.base = merged;
         self.now.set(self.base.clone(), disk);
         self.disk = disk;
         self.tell();
@@ -6153,6 +6168,65 @@ folder = "2026/december"
         times.sort();
         println!(
             "10k sessions, {bytes} bytes: save median {:?}, max {:?}",
+            times[times.len() / 2],
+            times[times.len() - 1]
+        );
+    }
+
+    /// A move at 10,000 sessions that all use their folder's login (SESS-002, acceptance 4: at most 50 ms). By hand:
+    /// `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test -p myxterm-sessions -- --ignored --nocapture move_cost`.
+    #[test]
+    #[ignore]
+    fn move_cost_at_10k_agreed_sessions() {
+        let p = tmp("move-cost");
+        let mut s = Store::load(&p).expect("load");
+        let many = (0..10_000).map(|i| {
+            let mut e = entry(
+                &format!("host-{i}"),
+                &format!("10.0.{}.{}", i / 250, i % 250),
+                Some("ops"),
+                None,
+            );
+            e.id = format!("s-{i}");
+            e.folder = vec![format!("Site {}", i % 40), format!("Rack {}", i % 7)];
+            e
+        });
+        s.import(many.collect()).expect("import");
+        for i in 0..40 {
+            let path = vec![format!("Site {i}")];
+            let sign_in = FolderSignIn {
+                with: Some(SignInWith::Login("c-1".into())),
+                root: None,
+            };
+            let offers = s.offers(&path, &sign_in);
+            s.apply(Op::Batch(vec![
+                Op::SetFolderSignIn {
+                    path,
+                    sign_in: Some(sign_in),
+                },
+                Op::Agree {
+                    offers,
+                    prod: false,
+                },
+            ]))
+            .expect("agree");
+        }
+        assert!(s.entries().iter().all(|e| e.agreed.is_some()));
+        let mut times: Vec<_> = (0..20)
+            .map(|i| {
+                let op = Op::Move {
+                    ids: vec![format!("s-{i}")],
+                    folder: vec![format!("Site {}", (i + 1) % 40)],
+                };
+                let t = std::time::Instant::now();
+                s.apply(op).expect("move");
+                t.elapsed()
+            })
+            .collect();
+        times.sort();
+        assert!(s.entries().iter().all(|e| e.agreed.is_some()));
+        println!(
+            "10k agreed sessions, move one: median {:?}, max {:?}",
             times[times.len() / 2],
             times[times.len() - 1]
         );
