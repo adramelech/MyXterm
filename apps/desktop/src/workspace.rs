@@ -11956,6 +11956,7 @@ impl Workspace {
         // One that was deleted counts as none.
         let start_login = (self.new_session_login.clone())
             .filter(|id| entry.is_none() && creds.iter().any(|(c, _)| c == id));
+        let (icon_uses, icon_failed) = (Self::icon_uses(cx), Self::icon_failed(cx));
         let editor = cx.new(|cx| {
             let mut ed = SessionEditor::new(entry.as_ref(), folder, folders, creds, window, cx);
             ed.set_key_passphrases(crate::credentials_view::key_passphrases());
@@ -11965,6 +11966,7 @@ impl Workspace {
             ed.set_agent_notes_allowed(cfg!(feature = "agents") && agents_on);
             ed.set_forward_consent(&consent);
             ed.set_update_checks(update_checks);
+            ed.set_icon_uses(icon_uses, icon_failed);
             if let Some((text, changed)) = team_notes {
                 ed.set_team_notes(text, changed);
             }

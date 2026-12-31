@@ -4710,7 +4710,7 @@ impl Workspace {
             .cursor_row()
             .map(|i| self.row_anchor(i, window))
             .unwrap_or_else(|| gpui::point(self.tree_menu_x(window), px(120.0)));
-        let picker = crate::own_icons::picker(items, current, cx);
+        let picker = crate::own_icons::picker(items, current, Self::icon_uses(cx), cx);
         let sub = self.hub_subscribe(
             &picker,
             cx,
@@ -4720,6 +4720,14 @@ impl Workspace {
                     return;
                 };
                 match ev {
+                    PickerEvent::Remove(id) => {
+                        return crate::own_icons::remove_from(
+                            &p.picker,
+                            id,
+                            Self::icon_failed(cx),
+                            cx,
+                        );
+                    }
                     PickerEvent::Picked(id) if id == crate::own_icons::ADD_ID => {
                         let target = p.target.clone();
                         ws.add_own_icon(target, cx);
@@ -4741,6 +4749,40 @@ impl Workspace {
             _sub: sub,
         });
         cx.notify();
+    }
+
+    /// Says in the banner why an icon wasn't removed.
+    pub(super) fn icon_failed(cx: &Context<Self>) -> crate::own_icons::Failed {
+        let ws = cx.weak_entity();
+        std::rc::Rc::new(move |why, cx| {
+            let _ = ws.update(cx, |ws, cx| {
+                ws.banner = Some(why);
+                cx.notify();
+            });
+        })
+    }
+
+    /// Counts the saved sessions and the folders with an own icon, when it is asked. An open form that has it is one
+    /// session, too, before it is saved.
+    pub(super) fn icon_uses(cx: &Context<Self>) -> crate::own_icons::Uses {
+        let ws = cx.weak_entity();
+        std::rc::Rc::new(move |icon, cx| {
+            let Some(ws) = ws.upgrade() else {
+                return (0, 0);
+            };
+            let ws = ws.read(cx);
+            let has = |look: &myxterm_sessions::look::Look| look.own_icon() == Some(icon);
+            let form = ws.editor.as_ref().and_then(|e| e.read(cx).has_icon(icon));
+            let sessions = ws.saved_entries().iter().filter(|e| has(&e.look));
+            let (count, saved) = sessions.fold((0, false), |(n, saved), e| {
+                (n + 1, saved || form == Some(&e.id))
+            });
+            let folders = (ws.store.iter()).flat_map(|s| s.folder_looks());
+            (
+                count + usize::from(form.is_some() && !saved),
+                folders.filter(|(_, look)| has(look)).count(),
+            )
+        })
     }
 
     /// "Add your own…": the system's file dialog, then the picture becomes the icon of `target`.
@@ -6207,6 +6249,225 @@ mod icon_ui_tests {
             ws.tree.index.folder(&f).and_then(|n| n.own_icon)
         });
         assert_eq!(shown, Some(own));
+    }
+
+    #[test]
+    fn an_own_picture_is_removed_after_a_question() {
+        in_profile("workspace::sidebar_tree::icon_ui_tests::remove_picture_child");
+    }
+
+    /// By the button and with Delete. The question says who has the icon, and nothing but a new Enter or a click on
+    /// "Remove" answers it.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by an_own_picture_is_removed_after_a_question"]
+    fn remove_picture_child(cx: &mut TestAppContext) {
+        use crate::own_icons::{known, tests::file};
+        use crate::session_icons::{Glyph, row_glyph};
+        let (ws, cx) = open(cx, 3);
+        cx.update(|_, cx| crate::text_input::bind_keys(cx));
+        let (a, b) = (
+            id_of(&ws, "imported-000", cx),
+            id_of(&ws, "imported-001", cx),
+        );
+        let glyph = |id: &str| row_glyph(on_disk().get(id).expect("entry")).0;
+        let usual = glyph(&a);
+        let mut own = Vec::new();
+        for (name, red) in [("aa", 200), ("bb", 100), ("cc", 10)] {
+            let picture = file(&format!("{name}.png"), 40, 40, [red, 30, 40, 255]);
+            add_own(&ws, &a, Some(picture), cx);
+            let Glyph::Own(icon) = glyph(&a) else {
+                panic!("{name} was added")
+            };
+            own.push(icon);
+        }
+        let [aa, bb, cc] = own[..] else {
+            panic!("three")
+        };
+        // "aa" has two sessions and a folder, "bb" and "cc" nobody.
+        let folder = vec!["Imported 0".to_string()];
+        ws.update(cx, |ws, cx| {
+            ws.apply_icon(
+                IconTarget::Sessions(vec![a.clone(), b.clone()]),
+                &aa.id(),
+                cx,
+            );
+            ws.apply_icon(IconTarget::Folders(vec![folder.clone()]), &aa.id(), cx);
+        });
+        let list = |cx: &mut VisualTestContext| {
+            ws.update_in(cx, |ws, window, cx| {
+                ws.tree.sel.clear();
+                ws.set_cursor(Some(Key::Session(a.clone())));
+                assert!(ws.session_menu_key(&a, "i", window, cx));
+            });
+            cx.run_until_parked();
+        };
+        let picker = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                ws.tree.icon_pick.as_ref().map(|p| p.picker.clone())
+            })
+        };
+        let asked = |cx: &mut VisualTestContext| {
+            let p = picker(cx).expect("the list stays open");
+            p.read_with(cx, |p, _| p.asked().map(str::to_string))
+        };
+        let at = |what: String, cx: &mut VisualTestContext| {
+            let b = cx.debug_bounds(Box::leak(what.into_boxed_str()));
+            b.map(|b| b.center())
+        };
+        let button = |icon: myxterm_sessions::icon::OwnIcon| format!("pick-remove-{}", icon.id());
+        let press = |at: gpui::Point<gpui::Pixels>, count: usize, cx: &mut VisualTestContext| {
+            let button = MouseButton::Left;
+            cx.simulate_event(gpui::MouseDownEvent {
+                position: at,
+                button,
+                click_count: count,
+                ..Default::default()
+            });
+            cx.simulate_event(gpui::MouseUpEvent {
+                position: at,
+                button,
+                click_count: count,
+                ..Default::default()
+            });
+            cx.run_until_parked();
+        };
+
+        // Delete on the highlighted row, the icon in use, asks. Held down it answers nothing, and Esc goes back.
+        list(cx);
+        cx.simulate_keystrokes("delete");
+        cx.run_until_parked();
+        let text = asked(cx).expect("asked");
+        assert!(text.contains("\u{201c}aa\u{201d}"), "{text}");
+        assert!(text.contains("2 sessions, 1 folder"), "{text}");
+        for _ in 0..3 {
+            cx.simulate_keystrokes("delete");
+        }
+        cx.run_until_parked();
+        assert!(asked(cx).is_some() && known(aa), "held");
+        assert!(at(button(aa), cx).is_none(), "the question is in its place");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(asked(cx).is_none() && known(aa));
+        // So do Enter, which presses "Cancel" until another key goes to "Remove", and a search; in a text Delete is for the text.
+        for keys in [
+            "delete enter",
+            "delete right left enter",
+            "delete tab shift-tab enter",
+            "delete x",
+        ] {
+            cx.simulate_keystrokes(keys);
+            cx.run_until_parked();
+            assert!(asked(cx).is_none() && known(aa), "{keys}");
+        }
+        cx.simulate_keystrokes("home delete end delete");
+        cx.run_until_parked();
+        assert!(asked(cx).is_some(), "the empty field again");
+        cx.simulate_keystrokes("escape escape");
+        cx.run_until_parked();
+        assert!(picker(cx).is_none(), "the second Esc closes the list");
+
+        // The button on a row: its double click removes nothing and picks nothing, "Cancel" goes back.
+        list(cx);
+        let x = at(button(cc), cx).expect("a button on each own icon");
+        press(x, 1, cx);
+        press(x, 2, cx);
+        let text = asked(cx).expect("asked");
+        assert!(text.contains("\u{201c}cc\u{201d}"), "{text}");
+        assert!(text.contains("No session or folder has it."), "{text}");
+        assert!(known(cc));
+        let no = at("pick-remove-no".into(), cx).expect("Cancel");
+        press(no, 1, cx);
+        assert!(asked(cx).is_none() && known(cc));
+        // A double click on "Remove" removes this one, and is no click on the row that is there then.
+        press(at(button(cc), cx).expect("again"), 1, cx);
+        let yes = at("pick-remove-yes".into(), cx).expect("Remove");
+        press(yes, 1, cx);
+        press(yes, 2, cx);
+        assert!(!known(cc) && known(aa) && known(bb));
+        assert!(asked(cx).is_none() && at(button(cc), cx).is_none());
+        assert_eq!(glyph(&a), Glyph::Own(aa), "nothing was picked");
+
+        // The keyboard is still in the list: Delete, then Enter. Sessions and folder keep the number and show the usual icon.
+        // The highlight is in the place of the last one: "bb", with "aa" above it.
+        cx.simulate_keystrokes("up");
+        cx.run_until_parked();
+        cx.simulate_keystrokes("delete right");
+        cx.simulate_event(gpui::KeyDownEvent {
+            keystroke: gpui::Keystroke::parse("enter").expect("key"),
+            is_held: true,
+            prefer_character_input: false,
+        });
+        cx.run_until_parked();
+        assert!(asked(cx).is_some() && known(aa), "a held Enter");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(!known(aa) && known(bb));
+        assert!(picker(cx).is_some(), "the list stays open");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert_eq!((glyph(&a), glyph(&b)), (usual, usual));
+        let disk = on_disk();
+        assert_eq!(disk.get(&a).expect("entry").look.own_icon(), Some(aa));
+        assert_eq!(disk.folder_own_icon(&folder), Some(aa));
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        // The same picture again: they have it back.
+        let picture = file("again.png", 40, 40, [200, 30, 40, 255]);
+        add_own(&ws, &b, Some(picture), cx);
+        assert_eq!(glyph(&a), Glyph::Own(aa));
+
+        // An open form counts with what is chosen in it, once, also if its session is saved with that icon.
+        let uses = |icon, cx: &mut VisualTestContext| {
+            let uses = ws.update(cx, |_, cx| Workspace::icon_uses(cx));
+            cx.update(|_, cx| uses(icon, cx))
+        };
+        assert_eq!((uses(aa, cx), uses(bb, cx)), ((2, 1), (0, 0)));
+        for (chosen, now) in [(aa, [2, 0]), (bb, [2, 1])] {
+            ws.update_in(cx, |ws, window, cx| {
+                let entry = ws.entry_by_id(&a).cloned();
+                ws.edit(entry, Vec::new(), window, cx);
+                let form = ws.editor.clone().expect("open");
+                form.update(cx, |f, _| f.choose_icon_for_test(chosen));
+            });
+            assert_eq!([uses(aa, cx).0, uses(bb, cx).0], now);
+        }
+        ws.update_in(cx, |ws, window, cx| {
+            ws.edit(None, Vec::new(), window, cx);
+            let form = ws.editor.clone().expect("open");
+            form.update(cx, |f, _| f.choose_icon_for_test(aa));
+        });
+        assert_eq!(uses(aa, cx), (3, 1), "a new session");
+        ws.update(cx, |ws, _| ws.editor = None);
+
+        // A copy that can't be deleted, and the list was closed before that was known: the banner says why.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let dir = myxterm_sessions::data_dir().expect("folder").join("icons");
+            let mode = |m| std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(m));
+            mode(0o500).expect("locked");
+            // Nothing is locked for root.
+            if std::fs::write(dir.join("probe"), "").is_err() {
+                for closed in [false, true] {
+                    list(cx);
+                    ws.update(cx, |ws, cx| {
+                        ws.banner = None;
+                        let list = ws.tree.icon_pick.as_ref().expect("open").picker.clone();
+                        let failed = Workspace::icon_failed(cx);
+                        crate::own_icons::remove_from(&list, &bb.id(), failed, cx);
+                        if closed {
+                            ws.tree.icon_pick = None;
+                        }
+                    });
+                    cx.run_until_parked();
+                    let banner = ws.read_with(cx, |ws, _| ws.banner.clone());
+                    assert_eq!(banner.is_some_and(|b| b.contains("Can't remove")), closed);
+                    assert!(known(bb));
+                    ws.update(cx, |ws, _| ws.tree.icon_pick = None);
+                }
+            }
+            mode(0o700).expect("open again");
+        }
     }
 
     #[test]

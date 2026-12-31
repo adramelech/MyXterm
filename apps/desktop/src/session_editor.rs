@@ -1288,6 +1288,8 @@ pub struct SessionEditor {
     icon: Option<String>,
     /// The icon picker, while open.
     icon_picker: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
+    icon_uses: crate::own_icons::Uses,
+    icon_failed: crate::own_icons::Failed,
     /// The list of folders while it is open.
     folder_list: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
     /// The mouse button went down on a list's button while the list was open: that closes it, and the click doesn't open
@@ -2196,6 +2198,8 @@ impl SessionEditor {
             paste_wait: e.terminal.paste_wait,
             icon: icon_id,
             icon_picker: None,
+            icon_uses: std::rc::Rc::new(|_, _| (0, 0)),
+            icon_failed: std::rc::Rc::new(|_, _| ()),
             folder_list: None,
             press_closes: false,
             login_list: None,
@@ -2457,6 +2461,22 @@ impl SessionEditor {
 
     pub fn set_vnc_tab_possible(&mut self, possible: bool) {
         self.vnc_tab_possible = possible;
+    }
+
+    /// Who has an own icon: asked before one is removed from the list. `failed` says why that didn't work when the list is
+    /// closed.
+    pub(crate) fn set_icon_uses(
+        &mut self,
+        uses: crate::own_icons::Uses,
+        failed: crate::own_icons::Failed,
+    ) {
+        (self.icon_uses, self.icon_failed) = (uses, failed);
+    }
+
+    /// Whether the form has `icon`, saved or not, and for which session (no id: a new one).
+    pub(crate) fn has_icon(&self, icon: myxterm_sessions::icon::OwnIcon) -> Option<&str> {
+        let has = self.icon.as_deref() == Some(&icon.id());
+        has.then_some(&self.base.id)
     }
 
     /// Whether update checks run by themselves (gate R2, SHOULD 3).
@@ -5036,13 +5056,19 @@ impl SessionEditor {
         }
         let items = crate::session_icons::session_items(self.kind);
         let current = self.icon.clone().unwrap_or_default();
-        let picker = crate::own_icons::picker(items, current, cx);
+        let uses = self.icon_uses.clone();
+        let picker = crate::own_icons::picker(items, current, uses, cx);
         let sub = cx.subscribe_in(
             &picker,
             window,
-            |this, _, ev: &crate::list_picker::PickerEvent, window, cx| {
+            |this, picker, ev: &crate::list_picker::PickerEvent, window, cx| {
                 use crate::list_picker::PickerEvent;
                 match ev {
+                    // A form that has it keeps its number, as the saved sessions do.
+                    PickerEvent::Remove(id) => {
+                        let failed = this.icon_failed.clone();
+                        return crate::own_icons::remove_from(picker, id, failed, cx);
+                    }
                     PickerEvent::Picked(id) if id == crate::own_icons::ADD_ID => {
                         this.add_own_icon(cx);
                     }
@@ -7843,6 +7869,10 @@ impl SessionEditor {
         self.save(false, cx);
     }
 
+    pub(crate) fn choose_icon_for_test(&mut self, icon: myxterm_sessions::icon::OwnIcon) {
+        self.icon = Some(icon.id());
+    }
+
     pub(crate) fn folder_for_test(&self, cx: &App) -> String {
         self.text(&self.folder, cx).to_string()
     }
@@ -10430,6 +10460,7 @@ mod env_custom_ui_tests {
     fn own_icon_child(cx: &mut TestAppContext) {
         use crate::own_icons::tests::file;
         let (ed, cx) = open(cx, None);
+        cx.update(|_, cx| crate::text_input::bind_keys(cx));
         ed.update(cx, |e, cx| {
             e.page = Page::Bookmark;
             cx.notify();
@@ -10458,6 +10489,28 @@ mod env_custom_ui_tests {
         let (same, error) = add(std::env::current_exe().expect("a file"));
         assert_eq!(same, Some(own));
         assert!(error.is_some());
+        // Removed in the form's own list: the list stays open, and the form keeps the number, as saved sessions do.
+        ed.update(cx, |e, _| {
+            let uses = std::rc::Rc::new(move |i, _: &_| (usize::from(i == own), 0));
+            e.set_icon_uses(uses, std::rc::Rc::new(|_, _| ()))
+        });
+        focus(&ed, Stop::Button(Button::Icon), cx);
+        cx.simulate_keystrokes("down delete");
+        cx.run_until_parked();
+        let asked = ed.read_with(cx, |e, cx| {
+            let (list, _) = e.icon_picker.as_ref().expect("open");
+            list.read(cx).asked().map(str::to_string)
+        });
+        assert!(asked.expect("asked").contains("In use: 1 session."));
+        cx.simulate_keystrokes("tab enter");
+        cx.run_until_parked();
+        assert!(!crate::own_icons::known(own));
+        assert!(ed.read_with(cx, |e, _| e.icon_picker.is_some()));
+        let look = cx
+            .update(|_, cx| ed.read(cx).build(cx))
+            .expect("valid")
+            .look;
+        assert_eq!(look.own_icon(), Some(own));
     }
 
     /// An icon id this build doesn't draw (a newer MyXterm's) is kept when the session is saved unchanged.

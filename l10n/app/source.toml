@@ -602,7 +602,7 @@ files = ["apps/desktop/src/copy_view.rs"]
 [msg.04210b3e973c5500]
 kind = "plain"
 src = "Remove from the list"
-files = ["apps/desktop/src/notices.rs"]
+files = ["apps/desktop/src/list_picker.rs", "apps/desktop/src/notices.rs"]
 
 [msg.043130a0f3a5dcec]
 kind = "plain"
@@ -1082,6 +1082,11 @@ files = ["apps/desktop/src/teams_words.rs"]
 kind = "plain"
 src = "Off: checks run only when you press Check now."
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.07344a96cd8011e4]
+kind = "plain"
+src = "To have it back, add the same picture again."
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.07348e81761db212]
 kind = "plain"
@@ -4032,6 +4037,11 @@ kind = "plain"
 src = "That terminal has ended: nothing was inserted."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.1c5ee668826fb6a0]
+kind = "plain"
+src = "it has another picture embedded in it. Save the drawing as a PNG and add that"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.1c6f7efecc68b2bb]
 kind = "plain"
 src = "{keys} already does something in MyXterm's forms, file lists or remote desktops."
@@ -6360,7 +6370,7 @@ kind = "plain"
 ctx = "count of sessions"
 src_one = "{n} session"
 src_other = "{n} sessions"
-files = ["apps/desktop/src/sidebar_tree.rs"]
+files = ["apps/desktop/src/own_icons.rs", "apps/desktop/src/sidebar_tree.rs"]
 
 [msg.2b7cdebeb82cf57f]
 kind = "plain"
@@ -9855,6 +9865,11 @@ ctx = "tab title"
 src = "SSH keys"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.4454e7f92b8e77bd]
+kind = "plain"
+src = "it has XML entities, as files from Adobe Illustrator often do. Save the drawing as a PNG and add that"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.445e4e77df158ef7]
 kind = "plain"
 ctx = "a virtualization server"
@@ -10716,6 +10731,11 @@ files = ["apps/desktop/src/ssh_tab.rs"]
 kind = "plain"
 src = "What this computer knew about its sync folder can't be read, so it is not connected any more. Your sessions are untouched. Connect again to go on."
 files = ["apps/desktop/src/sync_run.rs"]
+
+[msg.497bdb16bca0178e]
+kind = "plain"
+src = "In use: {uses}. The usual icon takes its place there."
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.497f7be221eaa096]
 kind = "plain"
@@ -12612,6 +12632,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "That terminal can't take input right now: nothing was inserted."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.565ee5c91f706066]
+kind = "plain"
+src = "parts of it use each other in a circle or far too often. Save the drawing as a PNG and add that"
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.565f5084e36a2188]
 kind = "safety"
@@ -20467,6 +20492,11 @@ ctx = "card title"
 src = "http is not encrypted"
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.8d6caefdb90f5cb7]
+kind = "plain"
+src = "Remove “{name}” from the list?"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.8d747fc9721fc7fb]
 kind = "plain"
 src = "{path} was changed by another program and can't be read ({e}); it was left as it is"
@@ -22203,6 +22233,12 @@ kind = "plain"
 src = "The picture on the clipboard is too large: at most 40 megapixels and {size}."
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.994d01f232f3f6c0]
+kind = "button"
+ctx = "icon list"
+src = "Remove"
+files = ["apps/desktop/src/list_picker.rs"]
+
 [msg.99511ef6f95e969d]
 kind = "plain"
 src = "Remote Desktop Connection (mstsc.exe) wasn't found in System32."
@@ -23877,6 +23913,11 @@ kind = "plain"
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.a4a358d6ce5cb2b3]
+kind = "plain"
+src = "it needs something from a web address. Save the drawing as a PNG and add that"
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.a4aca8dd4d1edabb]
 kind = "plain"
 src = "Open an SSH link?"
@@ -23986,7 +24027,7 @@ kind = "plain"
 ctx = "count of folders"
 src_one = "{n} folder"
 src_other = "{n} folders"
-files = ["apps/desktop/src/sidebar_tree.rs"]
+files = ["apps/desktop/src/own_icons.rs", "apps/desktop/src/sidebar_tree.rs"]
 
 [msg.a54c06e5b6b5d1e9]
 kind = "plain"
@@ -26049,11 +26090,6 @@ files = ["apps/desktop/src/teams_words.rs"]
 kind = "plain"
 src = "Full screen"
 files = ["apps/desktop/src/session_editor.rs"]
-
-[msg.b313b77d07dad482]
-kind = "plain"
-src = "it refers to something outside itself"
-files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.b31d68b5c4651e96]
 kind = "plain"
@@ -32366,6 +32402,11 @@ kind = "plain"
 src = "sends a probe when idle"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.dd23d225ef44dc00]
+kind = "plain"
+src = "No session or folder has it."
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.dd251ce7e97f66d6]
 kind = "plain"
 ctx = "about row"
@@ -33225,6 +33266,11 @@ files = ["apps/desktop/src/speed_rows.rs"]
 kind = "safety"
 src = "Your ssh config changes {name}: it leads to {host}."
 files = ["apps/desktop/src/teams_config.rs"]
+
+[msg.e2d6c163f86fcd06]
+kind = "plain"
+src = "it needs another file, for example a picture beside it. Save the drawing as a PNG and add that"
+files = ["apps/desktop/src/own_icons.rs"]
 
 [msg.e2e549aae6e30210]
 kind = "plain"
@@ -34963,6 +35009,11 @@ kind = "plain"
 src = "About MyXterm"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.edb6ca8dc5fa9b82]
+kind = "plain"
+src = "Can't remove the icon: {why}."
+files = ["apps/desktop/src/own_icons.rs"]
+
 [msg.edd56295b2b47c4e]
 kind = "safety"
 src = "Test the line to PROD"
@@ -35055,6 +35106,12 @@ files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 kind = "plain"
 src = "No saved SSH session matches. Type user@host to use a server directly."
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.ee9f51027dbc62f2]
+kind = "button"
+ctx = "icon list"
+src = "Cancel"
+files = ["apps/desktop/src/list_picker.rs"]
 
 [msg.eeb55999ad51a20e]
 kind = "plain"

@@ -1107,6 +1107,11 @@ src = "Off: checks run only when you press Check now."
 tgt = "Aus: Prüfungen laufen nur, wenn Sie auf „Jetzt prüfen“ klicken."
 draft = "machine"
 
+[msg.07344a96cd8011e4]
+src = "To have it back, add the same picture again."
+tgt = "Um es zurückzubekommen, fügen Sie dasselbe Bild wieder hinzu."
+draft = "machine"
+
 [msg.07348e81761db212]
 src = "Empty: your Downloads folder"
 tgt = "Leer: Ihr Downloads-Ordner"
@@ -4083,6 +4088,11 @@ draft = "machine"
 [msg.1c531ec71223bb14]
 src = "That terminal has ended: nothing was inserted."
 tgt = "Dieses Terminal wurde beendet: Es wurde nichts eingefügt."
+draft = "machine"
+
+[msg.1c5ee668826fb6a0]
+src = "it has another picture embedded in it. Save the drawing as a PNG and add that"
+tgt = "in sie ist ein weiteres Bild eingebettet. Speichern Sie die Zeichnung als PNG und fügen Sie dieses hinzu"
 draft = "machine"
 
 [msg.1c6f7efecc68b2bb]
@@ -9984,6 +9994,11 @@ src = "SSH keys"
 tgt = "SSH-Schlüssel"
 draft = "machine"
 
+[msg.4454e7f92b8e77bd]
+src = "it has XML entities, as files from Adobe Illustrator often do. Save the drawing as a PNG and add that"
+tgt = "sie enthält XML-Entitäten, wie es bei Dateien aus Adobe Illustrator oft vorkommt. Speichern Sie die Zeichnung als PNG und fügen Sie dieses hinzu"
+draft = "machine"
+
 [msg.445e4e77df158ef7]
 ctx = "a virtualization server"
 src = "Name"
@@ -10851,6 +10866,11 @@ draft = "machine"
 [msg.4973f492ad76cb2e]
 src = "What this computer knew about its sync folder can't be read, so it is not connected any more. Your sessions are untouched. Connect again to go on."
 tgt = "Was dieser Computer über seinen Sync-Ordner wusste, ist nicht lesbar; deshalb ist er nicht mehr verbunden. Ihre Sitzungen sind unberührt. Verbinden Sie ihn noch einmal, um weiterzumachen."
+draft = "machine"
+
+[msg.497bdb16bca0178e]
+src = "In use: {uses}. The usual icon takes its place there."
+tgt = "In Verwendung: {uses}. Dort erscheint dann das übliche Symbol."
 draft = "machine"
 
 [msg.497f7be221eaa096]
@@ -12761,6 +12781,11 @@ draft = "machine"
 [msg.564b67bcfc7503c2]
 src = "That terminal can't take input right now: nothing was inserted."
 tgt = "Dieses Terminal kann gerade keine Eingabe annehmen: Es wurde nichts eingefügt."
+draft = "machine"
+
+[msg.565ee5c91f706066]
+src = "parts of it use each other in a circle or far too often. Save the drawing as a PNG and add that"
+tgt = "Teile davon verwenden einander im Kreis oder viel zu oft. Speichern Sie die Zeichnung als PNG und fügen Sie dieses hinzu"
 draft = "machine"
 
 [msg.565f5084e36a2188]
@@ -20694,6 +20719,11 @@ src = "http is not encrypted"
 tgt = "http ist unverschlüsselt"
 draft = "machine"
 
+[msg.8d6caefdb90f5cb7]
+src = "Remove “{name}” from the list?"
+tgt = "„{name}“ aus der Liste entfernen?"
+draft = "machine"
+
 [msg.8d747fc9721fc7fb]
 src = "{path} was changed by another program and can't be read ({e}); it was left as it is"
 tgt = "{path} wurde von einem anderen Programm geändert und lässt sich nicht lesen ({e}); es blieb unverändert"
@@ -22452,6 +22482,12 @@ src = "The picture on the clipboard is too large: at most 40 megapixels and {siz
 tgt = "Das Bild in der Zwischenablage ist zu groß: höchstens 40 Megapixel und {size}."
 draft = "machine"
 
+[msg.994d01f232f3f6c0]
+ctx = "icon list"
+src = "Remove"
+tgt = "Entfernen"
+draft = "machine"
+
 [msg.99511ef6f95e969d]
 src = "Remote Desktop Connection (mstsc.exe) wasn't found in System32."
 tgt = "Die Remotedesktopverbindung (mstsc.exe) wurde in System32 nicht gefunden."
@@ -24138,6 +24174,11 @@ draft = "machine"
 [msg.a498073c9358e844]
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm prüft GitHub beim Start und einmal täglich auf neue Versionen."
+draft = "machine"
+
+[msg.a4a358d6ce5cb2b3]
+src = "it needs something from a web address. Save the drawing as a PNG and add that"
+tgt = "sie braucht etwas von einer Webadresse. Speichern Sie die Zeichnung als PNG und fügen Sie dieses hinzu"
 draft = "machine"
 
 [msg.a4aca8dd4d1edabb]
@@ -26339,11 +26380,6 @@ draft = "machine"
 [msg.b3042b361b05ebc8]
 src = "Full screen"
 tgt = "Vollbild"
-draft = "machine"
-
-[msg.b313b77d07dad482]
-src = "it refers to something outside itself"
-tgt = "sie verweist auf etwas außerhalb von sich selbst"
 draft = "machine"
 
 [msg.b31d68b5c4651e96]
@@ -32725,6 +32761,11 @@ src = "sends a probe when idle"
 tgt = "sendet im Leerlauf eine Probe"
 draft = "machine"
 
+[msg.dd23d225ef44dc00]
+src = "No session or folder has it."
+tgt = "Keine Sitzung und kein Ordner hat es."
+draft = "machine"
+
 [msg.dd251ce7e97f66d6]
 ctx = "about row"
 src = "Contact"
@@ -33591,6 +33632,11 @@ draft = "machine"
 [msg.e2cb80e0351dc475]
 src = "Your ssh config changes {name}: it leads to {host}."
 tgt = "Ihre SSH-Konfiguration ändert {name}: Der Name führt zu {host}."
+draft = "machine"
+
+[msg.e2d6c163f86fcd06]
+src = "it needs another file, for example a picture beside it. Save the drawing as a PNG and add that"
+tgt = "sie braucht eine andere Datei, zum Beispiel ein Bild daneben. Speichern Sie die Zeichnung als PNG und fügen Sie dieses hinzu"
 draft = "machine"
 
 [msg.e2e549aae6e30210]
@@ -35346,6 +35392,11 @@ src = "About MyXterm"
 tgt = "Über MyXterm"
 draft = "machine"
 
+[msg.edb6ca8dc5fa9b82]
+src = "Can't remove the icon: {why}."
+tgt = "Das Symbol kann nicht entfernt werden: {why}."
+draft = "machine"
+
 [msg.edd56295b2b47c4e]
 src = "Test the line to PROD"
 tgt = "Leitung zu PROD testen"
@@ -35438,6 +35489,12 @@ draft = "machine"
 [msg.ee87fa7bfc1646b3]
 src = "No saved SSH session matches. Type user@host to use a server directly."
 tgt = "Keine gespeicherte SSH-Sitzung passt. Geben Sie user@host ein, um einen Server direkt zu verwenden."
+draft = "machine"
+
+[msg.ee9f51027dbc62f2]
+ctx = "icon list"
+src = "Cancel"
+tgt = "Abbrechen"
 draft = "machine"
 
 [msg.eeb55999ad51a20e]

@@ -4326,6 +4326,7 @@ dependencies = [
  "qrcode",
  "raw-window-handle",
  "rcgen",
+ "roxmltree 0.21.2",
  "russh",
  "rustls",
  "serde",
