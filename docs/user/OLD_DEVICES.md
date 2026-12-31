@@ -1,4 +1,4 @@
-# Old devices: character set, Backspace, BREAK
+# Old devices: character set, Backspace, function keys, BREAK
 
 Switches, console servers, PBXs and DOS programs don't always speak UTF-8 or know the keys of today's terminals. Four
 settings of a session help: **Edit session → Terminal**.
@@ -23,6 +23,14 @@ Frames made of letters like `ÉÍÍ»` are DOS text: choose CP437, or CP850 in W
 If a device prints `^?` or does nothing when you press Backspace, switch on **Backspace sends Ctrl+H**. Ctrl+Backspace
 then sends the other code. **Delete sends DEL (127)** is for devices that print `~` or `[3~` for the Delete key. When you
 type into several terminals at once, each gets the code of its own session.
+
+## Function keys
+
+If F1 to F12 do nothing on the device or print characters, choose another set on the same page:
+
+- **xterm** (the usual one) and **VT220** differ in F1 to F4. VT220 is what PuTTY sends if nothing is changed there.
+- **Linux console** differs in F1 to F5.
+- **SCO** has codes of its own for all twelve keys, also with Shift and Ctrl.
 
 ## BREAK
 

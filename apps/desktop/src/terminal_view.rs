@@ -14928,7 +14928,7 @@ mod ctrl_clip_tests {
         cx.simulate_input("é");
         cx.simulate_keystrokes("backspace");
         settle(cx);
-        assert_eq!(raw(&wire), [0x82, 0x08]);
+        assert_eq!(raw(&wire), b"\x82\x08\x1b[[A\x1b[A");
         assert_eq!(notes(cx), before);
         cx.simulate_input("я");
         settle(cx);
@@ -14940,9 +14940,10 @@ mod ctrl_clip_tests {
         assert_eq!(notes(cx), before + 2);
         term.update(cx, |t, cx| t.set_options(Default::default(), cx));
         cx.simulate_input("я");
-        cx.simulate_keystrokes("backspace");
+        cx.simulate_keystrokes("backspace f1 up");
         settle(cx);
         assert_eq!(raw(&wire), "я\x7f".as_bytes());
+            function_keys: myxterm_sessions::terminal::FunctionKeys::Linux,
     }
 
     /// UI_SPEC §5: in a PROD pane Ctrl+C is always ^C. The selection stays and a note names Ctrl+Shift+C; without a

@@ -906,9 +906,10 @@ mod tests {
         assert!(!r.session.offer("€".into()));
         assert_eq!(r.session.take_unsent(), Some('€'));
         assert_eq!(r.session.take_unsent(), None);
-        r.session.set_erase_keys(crate::keys::EraseKeys {
+        r.session.set_device_keys(crate::keys::DeviceKeys {
             backspace_is_ctrl_h: true,
             delete_is_del: true,
+            function: Default::default(),
         });
         r.session.write(b"\x7f".to_vec());
         r.session.write(b"\x1b[3~".to_vec());

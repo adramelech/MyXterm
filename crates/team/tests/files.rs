@@ -142,6 +142,7 @@ fn full() -> Entry {
             charset: s("cp437"),
             backspace_ctrl_h: true,
             delete_del: true,
+            function_keys: terminal::FunctionKeys::Sco,
         },
         term: s("xterm"),
         order: Some(3),

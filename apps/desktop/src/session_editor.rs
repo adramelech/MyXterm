@@ -23,7 +23,7 @@ use myxterm_file_login::{Problem, Target, typed_server};
 use myxterm_l10n::tr;
 use myxterm_sessions::s3::{S3Addressing, S3Options, S3Problem, S3Security, S3Service};
 use myxterm_sessions::terminal::{
-    BellMode, PASTE_BLOCK_MAX, PASTE_PAUSE_MAX, PasteWait, Picture, TerminalOptions,
+    BellMode, FunctionKeys, PASTE_BLOCK_MAX, PASTE_PAUSE_MAX, PasteWait, Picture, TerminalOptions,
 };
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -277,6 +277,8 @@ enum Group {
     PictureStrength,
     Bell,
     PasteWait,
+    /// Terminal page: the codes F1 to F12 send (TERM-016).
+    FunctionKeys,
     /// FTP sessions: FTPS or plain FTP.
     FtpMode,
     /// S3 sessions: Amazon's or another server.
@@ -320,6 +322,7 @@ impl Group {
             Group::PictureStrength => "g-picture-strength",
             Group::Bell => "g-bell",
             Group::PasteWait => "g-paste-wait",
+            Group::FunctionKeys => "g-function-keys",
             Group::FtpMode => "g-ftp-mode",
             Group::S3Service => "g-s3-service",
             Group::S3Security => "g-s3-security",
@@ -865,6 +868,7 @@ fn every_stop(s: &Shape) -> Vec<Stop> {
             if has_device_text(s.kind) {
                 o.push(B::Charset.into());
                 o.extend([C::BackspaceCtrlH, C::DeleteDel].map(Stop::Check));
+                o.push(G::FunctionKeys.into());
             }
             o.push(G::Tint.into());
             if s.tint_own {
@@ -1260,6 +1264,7 @@ pub struct SessionEditor {
     charset: Option<String>,
     backspace_ctrl_h: bool,
     delete_del: bool,
+    function_keys: FunctionKeys,
     /// Bookmark page (issue #343): the icon id as stored (one this build doesn't draw is kept as it is).
     icon: Option<String>,
     /// The icon picker, while open.
@@ -2143,6 +2148,7 @@ impl SessionEditor {
             charset: e.terminal.charset.clone(),
             backspace_ctrl_h: e.terminal.backspace_ctrl_h,
             delete_del: e.terminal.delete_del,
+            function_keys: e.terminal.function_keys,
             icon: icon_id,
             icon_picker: None,
             folder_list: None,
@@ -2438,6 +2444,9 @@ impl SessionEditor {
             charset: self.charset.clone().filter(|_| device),
             backspace_ctrl_h: self.backspace_ctrl_h && device,
             delete_del: self.delete_del && device,
+            function_keys: Some(self.function_keys)
+                .filter(|_| device)
+                .unwrap_or_default(),
             picture: match self.picture_pick {
                 PicturePick::Settings => None,
                 PicturePick::Nothing => Some(Picture::default()),
@@ -5624,6 +5633,25 @@ impl SessionEditor {
             .child(boxes)
             .child(Self::hint_line(tr!(
                 "For devices that print ^? or ^H, or do nothing, when you delete a character."
+            )))
+            .child(Self::row(
+                tr!("Function keys"),
+                self.chip_row(
+                    Group::FunctionKeys,
+                    &[
+                        (FunctionKeys::Xterm, "xterm"), // l10n: not-ui a terminal's name
+                        (FunctionKeys::Vt220, "VT220"), // l10n: not-ui a terminal's name
+                        (FunctionKeys::Linux, tr!(ctx = "function keys", "Linux console")),
+                        (FunctionKeys::Sco, "SCO"), // l10n: not-ui a system's name
+                    ],
+                    self.function_keys,
+                    |this, v| this.function_keys = v,
+                    cx,
+                ),
+                None,
+            ))
+            .child(Self::hint_line(tr!(
+                "For devices on which F1 to F12 do nothing or print characters."
             )))
     }
 
@@ -9198,6 +9226,7 @@ mod tests {
                 G::PictureStrength,
                 G::Bell,
                 G::PasteWait,
+                G::FunctionKeys,
             ]
             .map(Stop::Group),
         )
@@ -10107,6 +10136,10 @@ mod env_custom_ui_tests {
         cx.simulate_keystrokes("space");
         assert!(saved(cx).backspace_ctrl_h && saved(cx).delete_del);
         cx.simulate_keystrokes("space");
+        focus(&ed, Stop::Group(Group::FunctionKeys), cx);
+        cx.simulate_keystrokes("end");
+        assert_eq!(saved(cx).function_keys, FunctionKeys::Sco);
+        cx.simulate_keystrokes("home");
         focus(&ed, Stop::Check(Check::BackspaceCtrlH), cx);
         cx.simulate_keystrokes("space");
         focus(&ed, Stop::Button(Button::Charset), cx);

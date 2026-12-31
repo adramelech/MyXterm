@@ -539,7 +539,7 @@ pub struct Session {
     charset: Option<Arc<charset::CharsetSlot>>,
     /// Characters that weren't sent because that charset lacks them ([`Session::take_unsent`]).
     unsent: Mutex<Option<char>>,
-    erase: Mutex<keys::EraseKeys>,
+    device_keys: Mutex<keys::DeviceKeys>,
     /// What the program in front asked of the keyboard (TERM-115).
     asked: Arc<kitty::Slot>,
     /// Pictures in the output (TERM-116); never on where output isn't filtered (Windows local shells).
@@ -750,7 +750,7 @@ impl Session {
             filter: filter_slot,
             charset,
             unsent: Mutex::new(None),
-            erase: Default::default(),
+            device_keys: Default::default(),
             asked,
             pictures: images,
             gate,
@@ -869,7 +869,7 @@ impl Session {
             filter: Some(filter_slot),
             charset: Some(charset),
             unsent: Mutex::new(None),
-            erase: Default::default(),
+            device_keys: Default::default(),
             asked,
             pictures: images,
             gate,
@@ -936,14 +936,14 @@ impl Session {
         self.charset().encode(text.as_bytes().into()).err()
     }
 
-    /// What Backspace and Delete send from now on (TERM-016).
-    pub fn set_erase_keys(&self, keys: keys::EraseKeys) {
-        *self.erase.lock().unwrap_or_else(|e| e.into_inner()) = keys;
+    /// What Backspace, Delete and the function keys send from now on (TERM-016).
+    pub fn set_device_keys(&self, keys: keys::DeviceKeys) {
+        *self.device_keys.lock().unwrap_or_else(|e| e.into_inner()) = keys;
     }
 
     /// `bytes` as this device wants its keys, in the other side's charset; `None` when they can't be said in it, and then none of them go out.
     fn coded(&self, bytes: Cow<'static, [u8]>) -> Option<Cow<'static, [u8]>> {
-        let keys = *self.erase.lock().unwrap_or_else(|e| e.into_inner());
+        let keys = *self.device_keys.lock().unwrap_or_else(|e| e.into_inner());
         let bytes = keys.sent(&bytes).map_or(bytes, Cow::Owned);
         match self.charset().encode(bytes) {
             Ok(bytes) => Some(bytes),

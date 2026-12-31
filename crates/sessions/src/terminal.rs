@@ -128,6 +128,26 @@ impl Picture {
     }
 }
 
+/// The codes F1 to F12 send (TERM-016).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum FunctionKeys {
+    #[default]
+    Xterm,
+    Vt220,
+    Linux,
+    Sco,
+}
+
+impl FunctionKeys {
+    pub const ALL: [FunctionKeys; 4] = [
+        FunctionKeys::Xterm,
+        FunctionKeys::Vt220,
+        FunctionKeys::Linux,
+        FunctionKeys::Sco,
+    ];
+}
+
 /// `[session.terminal]`. A field left out follows Settings.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
@@ -158,6 +178,12 @@ pub struct TerminalOptions {
     /// Delete sends DEL instead of ESC [ 3 ~.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub delete_del: bool,
+    #[serde(default, skip_serializing_if = "is_xterm")]
+    pub function_keys: FunctionKeys,
+}
+
+fn is_xterm(k: &FunctionKeys) -> bool {
+    *k == FunctionKeys::Xterm
 }
 
 fn is_nothing(w: &PasteWait) -> bool {
@@ -202,6 +228,18 @@ mod tests {
         let text = "charset = \"cp437\"\nbackspace_ctrl_h = true\ndelete_del = true\n";
         let o: TerminalOptions = toml::from_str(text).expect("read");
         assert_eq!(toml::to_string(&o).expect("write"), text);
+        for (k, word) in FunctionKeys::ALL.iter().zip(["", "vt220", "linux", "sco"]) {
+            let o = TerminalOptions {
+                function_keys: *k,
+                ..TerminalOptions::default()
+            };
+            let text = toml::to_string(&o).expect("write");
+            assert_eq!(
+                text.contains(&format!("function_keys = \"{word}\"")),
+                !word.is_empty()
+            );
+            assert_eq!(toml::from_str::<TerminalOptions>(&text).expect("read"), o);
+        }
     }
 
     #[test]

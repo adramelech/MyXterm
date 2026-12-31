@@ -143,6 +143,7 @@ fn full() -> Entry {
             charset: s("cp437"),
             backspace_ctrl_h: true,
             delete_del: true,
+            function_keys: terminal::FunctionKeys::Sco,
         },
         term: s("xterm"),
         order: Some(3),
@@ -184,7 +185,7 @@ fn leaves(prefix: &str, v: &Value, out: &mut BTreeMap<String, Value>) {
 const STAYS: &[(&str, &str)] = &[
     (
         "how its keys and letters are written",
-        "terminal.charset terminal.backspace_ctrl_h terminal.delete_del",
+        "terminal.charset terminal.backspace_ctrl_h terminal.delete_del terminal.function_keys",
     ),
     (
         "the team's own word, or the same as before",

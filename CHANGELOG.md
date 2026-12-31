@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Function keys for old systems (TERM-016)**: *Edit session > Terminal > Function keys* chooses the codes of F1 to F12: xterm, VT220 (as in PuTTY), the console of Linux, or SCO Unix.
 - **BREAK over SSH (TERM-016)**: *Send BREAK to the device* now works in SSH sessions of the built-in engine, too: a console server that knows the request passes it on, as it does with `~B` of `ssh`.
 - **Pictures in the terminal (TERM-116)**: programs such as chafa, img2sixel, timg and gnuplot show pictures between the lines, sent as sixel or with kitty's graphics protocol. Not in PROD sessions unless you choose so in Settings > Terminal. A picture named by a file on your computer is refused, and there are limits on size and memory. Not in local shells on Windows.
 - **Hebrew and Arabic in the terminal (TERM-150)**: text from right to left is shown in its reading order, with numbers and Latin words in place, each table column and tmux pane by itself. Programs and copied text keep the original order. A switch in Settings > Terminal turns it off for programs that do this themselves, such as Emacs.

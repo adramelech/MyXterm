@@ -1,9 +1,11 @@
-//! What a pane's session says to its device and hears from it (TERM-016): the character set, and what Backspace and
-//! Delete send. The work is `myxterm_terminal`'s; here are the saved session's choice and the word about input that
+//! What a pane's session says to its device and hears from it (TERM-016): the character set, and what Backspace,
+//! Delete and the function keys send. The work is `myxterm_terminal`'s; here are the saved session's choice and the word about input that
 //! was held back.
 
 use super::*;
+use myxterm_sessions::terminal::FunctionKeys;
 use myxterm_terminal::charset::Charset;
+use myxterm_terminal::keys::FunctionKeys as Codes;
 
 impl TerminalView {
     /// The text comes from the other side: a program on this computer, tmux and mosh speak UTF-8.
@@ -24,9 +26,15 @@ impl TerminalView {
             .filter(|_| device)
             .unwrap_or_default();
         self.session
-            .set_erase_keys(myxterm_terminal::keys::EraseKeys {
+            .set_device_keys(myxterm_terminal::keys::DeviceKeys {
                 backspace_is_ctrl_h: o.backspace_ctrl_h && device,
                 delete_is_del: o.delete_del && device,
+                function: match o.function_keys {
+                    FunctionKeys::Vt220 if device => Codes::Vt220,
+                    FunctionKeys::Linux if device => Codes::Linux,
+                    FunctionKeys::Sco if device => Codes::Sco,
+                    _ => Codes::Xterm,
+                },
             });
         if !self.session.set_charset(charset) {
             // Windows' own ssh runs in a console that turns everything into UTF-8 before MyXterm sees it.

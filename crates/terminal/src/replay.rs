@@ -80,7 +80,7 @@ impl Session {
             filter: None,
             charset: None,
             unsent: Mutex::new(None),
-            erase: Default::default(),
+            device_keys: Default::default(),
             asked: Default::default(),
             gate: listener.gate.clone(),
             feeder: None,

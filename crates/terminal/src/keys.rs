@@ -245,16 +245,83 @@ fn ctrl_byte(key: &str) -> Option<u8> {
     }
 }
 
-/// What the Backspace and Delete keys send to a device that expects other codes than xterm's (TERM-016).
+/// The codes a device expects from F1 to F12 (TERM-016).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct EraseKeys {
+pub enum FunctionKeys {
+    /// As xterm sends them: ESC O P for F1.
+    #[default]
+    Xterm,
+    /// F1 to F4 are ESC [ 11 ~ to ESC [ 14 ~, as on a VT220 and in PuTTY.
+    Vt220,
+    /// F1 to F5 are ESC [ [ A to ESC [ [ E, as on the console of Linux.
+    Linux,
+    /// F1 to F12 are ESC [ M to ESC [ X, with codes of their own for Shift and Ctrl, as on the console of SCO Unix.
+    Sco,
+}
+
+impl FunctionKeys {
+    /// This set's code for F`n` with `param`, xterm's number for the modifiers (1: none). `None`: as xterm has it.
+    fn code(self, n: usize, param: u8) -> Option<Vec<u8>> {
+        /// F1 to F12, then the same with Shift, with Ctrl, with both.
+        const SCO: &[u8; 48] = b"MNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz@[\\]^_`{";
+        let sco = |row: usize| Some(vec![0x1b, b'[', SCO[row * 12 + n - 1]]);
+        match (self, param) {
+            (FunctionKeys::Vt220, 1) if n <= 4 => Some(format!("\x1b[{}~", 10 + n).into_bytes()),
+            (FunctionKeys::Linux, 1) if n <= 5 => Some(vec![0x1b, b'[', b'[', b'@' + n as u8]),
+            (FunctionKeys::Sco, 1) => sco(0),
+            (FunctionKeys::Sco, 2) => sco(1),
+            (FunctionKeys::Sco, 5) => sco(2),
+            (FunctionKeys::Sco, 6) => sco(3),
+            _ => None,
+        }
+    }
+}
+
+/// The function key at the start of `b` as [`to_bytes`] writes it: its number, xterm's number for the modifiers, and how
+/// many bytes it has.
+fn function_key(b: &[u8]) -> Option<(usize, u8, usize)> {
+    let first = |c: u8| {
+        (b'P'..=b'S')
+            .contains(&c)
+            .then(|| usize::from(c - b'P') + 1)
+    };
+    if let [0x1b, b'O', c, ..] = b {
+        return first(*c).map(|n| (n, 1, 3));
+    }
+    let rest = b.strip_prefix(b"\x1b[")?;
+    let end = rest
+        .iter()
+        .take(6)
+        .position(|c| !matches!(c, b'0'..=b'9' | b';'))?;
+    let (numbers, last) = (std::str::from_utf8(&rest[..end]).ok()?, rest[end]);
+    let (key, param) = match numbers.split_once(';') {
+        Some((k, p)) => (k, p.parse().ok()?),
+        None => (numbers, 1),
+    };
+    let n = match (last, key) {
+        (b'~', _) => {
+            [15, 17, 18, 19, 20, 21, 23, 24]
+                .iter()
+                .position(|c| key.parse() == Ok(*c))?
+                + 5
+        }
+        (c, "1") if param > 1 => first(c)?,
+        _ => return None,
+    };
+    Some((n, param, 2 + end + 1))
+}
+
+/// What a device expects from keys that don't send the same everywhere (TERM-016).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DeviceKeys {
     /// Backspace is Ctrl+H (0x08), and Ctrl+Backspace is DEL (0x7F), instead of the other way round.
     pub backspace_is_ctrl_h: bool,
     /// Delete is DEL (0x7F) instead of ESC [ 3 ~.
     pub delete_is_del: bool,
+    pub function: FunctionKeys,
 }
 
-impl EraseKeys {
+impl DeviceKeys {
     /// What goes out for `bytes`, which are one or more presses of one key. Anything else, text above all, stays as
     /// it is: only a write that is nothing but the key is one. Each pane applies its own when several are typed into.
     pub fn sent(self, bytes: &[u8]) -> Option<Vec<u8>> {
@@ -272,7 +339,15 @@ impl EraseKeys {
             );
         }
         let delete = b"\x1b[3~";
-        (self.delete_is_del && only(delete)).then(|| vec![0x7f; bytes.len() / delete.len()])
+        if self.delete_is_del && only(delete) {
+            return Some(vec![0x7f; bytes.len() / delete.len()]);
+        }
+        if self.function == FunctionKeys::Xterm {
+            return None;
+        }
+        let (n, param, len) = function_key(bytes)?;
+        let code = self.function.code(n, param)?;
+        only(&bytes[..len]).then(|| code.repeat(bytes.len() / len))
     }
 }
 
@@ -345,9 +420,10 @@ mod tests {
 
     #[test]
     fn erase_keys_send_what_the_device_expects() {
-        let own = |backspace_is_ctrl_h, delete_is_del| EraseKeys {
+        let own = |backspace_is_ctrl_h, delete_is_del| DeviceKeys {
             backspace_is_ctrl_h,
             delete_is_del,
+            ..DeviceKeys::default()
         };
         let both = own(true, true);
         for (bytes, want) in [
@@ -358,7 +434,7 @@ mod tests {
             (b"\x1b[3~\x1b[3~", b"\x7f\x7f"),
         ] {
             assert_eq!(both.sent(bytes).as_deref(), Some(want));
-            assert_eq!(EraseKeys::default().sent(bytes), None);
+            assert_eq!(DeviceKeys::default().sent(bytes), None);
         }
         // Text that only holds such a byte, Delete with Shift, an arrow.
         for bytes in [&b""[..], b"a\x7f", b"\x1b[3;2~", b"\x1b[A", b"\x1b\x7f"] {
@@ -366,6 +442,82 @@ mod tests {
         }
         assert_eq!(own(false, true).sent(b"\x7f"), None);
         assert_eq!(own(true, false).sent(b"\x1b[3~"), None);
+    }
+
+    #[test]
+    fn function_keys_as_the_device_knows_them() {
+        let sent = |set, key: &str, m: Mods| {
+            let bytes = b(key, None, m);
+            let keys = DeviceKeys {
+                function: set,
+                ..DeviceKeys::default()
+            };
+            let out = keys.sent(&bytes);
+            // A key held down comes as several presses at once.
+            assert_eq!(
+                keys.sent(&bytes.repeat(3)),
+                out.as_ref().map(|o| o.repeat(3))
+            );
+            String::from_utf8(out.unwrap_or(bytes)).expect("text")
+        };
+        let shift = Mods {
+            shift: true,
+            ..NONE
+        };
+        let ctrl = Mods { ctrl: true, ..NONE };
+        let both = Mods {
+            ctrl: true,
+            ..shift
+        };
+        let all = |set, m| -> Vec<String> {
+            (1..=12)
+                .map(|n| sent(set, &format!("f{n}"), m).replace('\x1b', "^"))
+                .collect()
+        };
+        use FunctionKeys::*;
+        let high = "^[17~ ^[18~ ^[19~ ^[20~ ^[21~ ^[23~ ^[24~";
+        for (set, first) in [
+            (Xterm, "^OP ^OQ ^OR ^OS ^[15~"),
+            (Vt220, "^[11~ ^[12~ ^[13~ ^[14~ ^[15~"),
+            (Linux, "^[[A ^[[B ^[[C ^[[D ^[[E"),
+        ] {
+            assert_eq!(all(set, NONE).join(" "), format!("{first} {high}"));
+            assert_eq!(all(set, shift), all(Xterm, shift));
+        }
+        for (m, want) in [
+            (NONE, "MNOPQRSTUVWX"),
+            (shift, "YZabcdefghij"),
+            (ctrl, "klmnopqrstuv"),
+            (both, "wxyz@[\\]^_`{"),
+        ] {
+            let want: Vec<String> = want.chars().map(|c| format!("^[{c}")).collect();
+            assert_eq!(all(Sco, m), want);
+        }
+        // Everything that is no function key stays: arrows, Home, Delete, text, two keys at once.
+        for bytes in [
+            &b""[..],
+            b"a",
+            b"\x1b",
+            b"\x1b[",
+            b"\x1b[A",
+            b"\x1bOA",
+            b"\x1b[1;5A",
+            b"\x1b[H",
+            b"\x1b[3~",
+            b"\x1b[15",
+            b"\x1b[15;999~",
+            b"\x1bOP\x1bOQ",
+            b"\x1bOPls",
+            b"\x1b[111111111111~",
+        ] {
+            for function in [Vt220, Linux, Sco] {
+                let keys = DeviceKeys {
+                    function,
+                    ..DeviceKeys::default()
+                };
+                assert_eq!(keys.sent(bytes), None, "{bytes:?}");
+            }
+        }
     }
 
     #[test]
