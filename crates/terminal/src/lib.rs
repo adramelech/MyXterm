@@ -107,6 +107,13 @@ fn shell_of(cmd: &Command) -> std::io::Result<Option<tty::Shell>> {
     Ok(Some(tty::Shell::new(program, cmd.args.clone())))
 }
 
+/// The program that a name means, by its full path: see [`find_program`].
+#[cfg(windows)]
+pub fn full_path(name: &str) -> Option<PathBuf> {
+    let quoted = find_program::quoted(name, &find_program::folders(), find_program::there)?;
+    Some(quoted.trim_matches('"').into())
+}
+
 #[cfg(not(windows))]
 fn shell_of(cmd: &Command) -> std::io::Result<Option<tty::Shell>> {
     let shell = |p: &String| tty::Shell::new(p.clone(), cmd.args.clone());

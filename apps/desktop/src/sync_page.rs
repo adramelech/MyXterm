@@ -972,8 +972,10 @@ impl Workspace {
                 tr!(ctx = "sync", "Copy"),
                 ButtonKind::Secondary,
                 cx,
-                move |_, cx| {
-                    cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.to_string()));
+                move |ws, cx| {
+                    let done = crate::secret_copy::copy(&copy, cx);
+                    ws.syncs.page.notice = Some((crate::secret_copy::words(done).into(), !done));
+                    cx.notify();
                 },
             ))
             .when(hide, |d| {

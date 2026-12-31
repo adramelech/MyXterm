@@ -105,23 +105,46 @@ const PICTURES: &[(&str, Prepare)] = &[
         if let Some(v) = ws.nettools_page() {
             v.update(cx, |v, cx| {
                 v.show_servers(w, cx);
-                v.serve_for_test()
+                v.serve_for_test(cx)
                     .update(cx, |v, cx| v.show_for_test(false, cx));
             });
         }
     }),
     ("file-server-on", |ws, _, cx| {
         if let Some(v) = ws.nettools_page() {
-            let v = v.read(cx).serve_for_test();
+            let v = v.read(cx).serve_for_test(cx);
             v.update(cx, |v, cx| v.show_for_test(true, cx));
         }
     }),
-    ("keys", |ws, w, cx| {
-        // The mark of the file server's picture goes.
+    ("ssh-server", |ws, _, cx| {
         if let Some(v) = ws.nettools_page() {
-            let v = v.read(cx).serve_for_test();
-            let end = myxterm_net_servers::Event::Ended(myxterm_net_servers::End::Stopped);
-            v.update(cx, |v, cx| v.handle(end, cx));
+            v.update(cx, |v, cx| v.ssh_server_for_test(cx));
+        }
+    }),
+    ("ssh-server-shell", |ws, _, cx| {
+        if let Some(v) = ws.nettools_page() {
+            v.update(cx, |v, cx| v.ssh_shell_for_test(cx));
+        }
+    }),
+    ("telnet-server", |ws, _, cx| {
+        if let Some(v) = ws.nettools_page() {
+            v.update(cx, |v, cx| v.telnet_for_test(cx));
+        }
+    }),
+    ("syslog", |ws, _, cx| {
+        if let Some(v) = ws.nettools_page() {
+            v.update(cx, |v, cx| v.syslog_for_test(cx));
+        }
+    }),
+    ("speed-test", |ws, _, cx| {
+        if let Some(v) = ws.nettools_page() {
+            v.update(cx, |v, cx| v.speed_for_test(cx));
+        }
+    }),
+    ("keys", |ws, w, cx| {
+        // The mark of the servers' pictures goes.
+        if let Some(v) = ws.nettools_page() {
+            v.update(cx, |v, cx| v.no_servers_for_test(cx));
         }
         ws.open_keys(w, cx)
     }),

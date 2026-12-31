@@ -38,6 +38,8 @@ use smallvec::SmallVec;
 const LOG_FLUSH_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(2);
 /// How long quitting waits for S3 servers that don't answer. One that does needs a request or two.
 const S3_CLOSE_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(5);
+/// How long quitting waits for the programs in guests' shells before it kills them (SRV-105). Without a guest it doesn't.
+const SHELLS_END_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(2);
 const ROW_H: f32 = 28.0;
 /// APP_REVIEW_R1 #9: room under the Hosts page's last card row or list row, so the fixed 24 px status bar never
 /// cuts it (16-24 px asked; one spacer element, so it counts in the scroll extent whatever the padding rules).
@@ -2200,6 +2202,9 @@ impl Workspace {
             let active = window.is_window_active();
             ws.toast_window_active(active, cx);
             ws.tray_active(strips::WinId::MAIN, active);
+            if active {
+                crate::secret_copy::in_front(cx);
+            }
             // Leaving the window (or sleep) ends a two-step include: the second press must follow the first.
             if !active {
                 ws.disarm(cx);
@@ -6924,7 +6929,7 @@ impl Workspace {
     }
 
     /// Where Network tools hands out files at the moment (SRV-001).
-    pub(crate) fn serving(&self, cx: &App) -> Option<String> {
+    pub(crate) fn serving(&self, cx: &App) -> Option<crate::servers_page::Serving> {
         self.nettools_page()?.read(cx).serving(cx)
     }
 
@@ -8787,8 +8792,8 @@ impl Workspace {
                         .child(plate("OFFLINE".into(), color::LOCAL, false)),
                 )
             })
-            // SRV-001: whoever looks at any window sees that this computer hands out files, and where.
-            .when_some(self.serving(cx), |d, at| {
+            // SRV-001: whoever looks at any window sees that this computer is a server, for whom, and where.
+            .when_some(self.serving(cx), |d, s| {
                 d.child(
                     div()
                         .id("serving-plate")
@@ -8796,12 +8801,23 @@ impl Workspace {
                         .flex_none()
                         .cursor_pointer()
                         .tooltip(crate::files_panel::tip(
-                            tr!("This computer hands out files to the network: {address}. Click for the page that stops it.", address = at),
+                            if let Some(n) = s.shell {
+                                tr!(safety, "This computer can be controlled from elsewhere: {address}. Signed in now: {n}. Click for the page that stops it.", address = s.at, n = n)
+                            } else if s.on_a_network {
+                                tr!("MyXterm's servers can be reached from the network: {address}. Click for the page that stops them.", address = s.at)
+                            } else {
+                                tr!("MyXterm's servers can be reached from this computer: {address}. Click for the page that stops them.", address = s.at)
+                            },
                             &[],
                         ))
                         .on_click(cx.listener(|ws, _, _, cx| ws.show_servers(cx)))
                         // l10n: not-ui plates stay English in every language
-                        .child(plate("SERVING".into(), color::WARN, false)),
+                        .child(match s.shell {
+                            // A person is in: that is the one thing here to see at once.
+                            Some(n) if n > 0 => plate(format!("SHELL OPEN \u{00b7} {n}"), color::PROD, false),
+                            Some(_) => plate("SHELL OPEN".into(), color::WARN, false),
+                            None => plate("SERVING".into(), if s.on_a_network { color::WARN } else { color::LOCAL }, false),
+                        }),
                 )
             })
             // APP-101: portable mode is always visible; hover says where the data is. Never takes focus.
@@ -12170,6 +12186,11 @@ impl Workspace {
         self.tray_release();
         // A kubectl or tailscale that is being asked, with what it started.
         myxterm_local_tool::end_all();
+        // Guests hear it now; the wait for what they started comes below.
+        if let Some(page) = self.nettools_page() {
+            page.read(cx).stop_servers(cx);
+        }
+        crate::secret_copy::take_back(cx);
         self.flush_last();
         // From here on another start hears that this one is closing. The endpoint stays until the process ends, so nobody
         // starts beside the update step below (OPEN_IN_RUNNING_464 review R2 M1).
@@ -12206,6 +12227,10 @@ impl Workspace {
             self.save_settings();
         }
         self.geometry.flush();
+        // The person's own things are saved. Nothing of a guest runs on after MyXterm (code review R2, M1).
+        if !myxterm_net_servers_shell::end_all(SHELLS_END_AT_QUIT) {
+            eprintln!("myxterm: a program in a guest's shell didn't end at quit"); // l10n: not-ui stderr log
+        }
         // MCP-001 (step-3d review S9): agent work is cancelled and recorded, the endpoint closes. Before the update
         // step, which may replace the executable.
         #[cfg(feature = "agents")]
@@ -20940,6 +20965,78 @@ pub(crate) mod quit_tests {
         lines.len() == 20_000 + 3
             && lines[lines.len() - 2] == "the last line"
             && lines[lines.len() - 1].starts_with("=== MyXterm log · ended ")
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_guests_shell_gets_nothing_of_the_app_and_ends_with_it() {
+        in_profile("workspace::quit_tests::guest_child");
+    }
+
+    /// Code review R2 of the built-in servers, M1 and S5: the shell has only its terminal open, and the quit
+    /// waits for its end. `crates/net-servers-shell` tests the same for what the guest left behind.
+    #[cfg(unix)]
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_guests_shell_gets_nothing_of_the_app_and_ends_with_it"]
+    fn guest_child(cx: &mut TestAppContext) {
+        use myxterm_net_servers::shell::{NoShell, Shells as _, Size};
+        use myxterm_net_servers_shell::{LocalShell, Program};
+        use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+        let program = Program {
+            path: "/bin/sh".into(),
+            args: Vec::new(),
+            home: "/".into(),
+        };
+        let Ok(shells) = LocalShell::new(program) else {
+            return; // root gives nobody a shell
+        };
+        let (_ws, cx) = open(cx, 0);
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        let _in = rt.enter();
+        let start = |last: u8| {
+            let ip = std::net::IpAddr::from([127, 0, 0, last]);
+            shells.start(ip, "xterm", Size::default())
+        };
+        if crate::edition::STORE {
+            assert!(
+                matches!(start(1), Err(NoShell::Failed(_))),
+                "it starts no programs"
+            );
+            return;
+        }
+        let mut guest = start(1).expect("a shell");
+        let wait = std::time::Duration::from_secs(20);
+        let seen = rt.block_on(tokio::time::timeout(wait, async {
+            // A child looks: what the shell opened for itself doesn't reach it.
+            let ask = b"echo \"<\"\"<$(/bin/sh -c 'for n in $(seq 3 200); do [ -e /dev/fd/$n ] && echo $n; done; echo end' | tr '\\n' ' ')>>\"\n";
+            guest.io.write_all(ask).await.expect("keys");
+            let mut seen = Vec::new();
+            loop {
+                let text = String::from_utf8_lossy(&seen);
+                if let Some((_, rest)) = text.split_once("<<")
+                    && let Some((there, _)) = rest.split_once(">>")
+                {
+                    break there.to_string();
+                }
+                let n = guest.io.read_buf(&mut seen).await.expect("output");
+                assert!(n > 0, "it ended");
+            }
+        }));
+        let seen = seen.expect("an answer");
+        assert_eq!(seen.trim(), "end", "open in the shell");
+        // As the end of the servers' run does it: on macOS nobody ends while the terminal holds unread output.
+        drop((guest.io, guest.resize));
+        let began = std::time::Instant::now();
+        quit(cx);
+        assert_eq!(shutdowns(), 1);
+        let took = began.elapsed();
+        assert!(took < super::SHELLS_END_AT_QUIT, "the quit took {took:?}");
+        rt.block_on(tokio::time::timeout(wait, guest.over))
+            .expect("the shell ended");
+        assert!(matches!(start(2), Err(NoShell::Failed(_))));
     }
 
     #[test]

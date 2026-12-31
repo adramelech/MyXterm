@@ -82,6 +82,8 @@ pub struct ServerOpts {
     pub rekey_bytes: Option<usize>,
     /// Honour `tcpip-forward` (remote forwards, issue #335) on 127.0.0.1; off = refuse like `AllowTcpForwarding no`.
     pub remote_forward: bool,
+    /// Where the first connections to a remote forward say they come from (default: where they do).
+    pub claims: Vec<String>,
     /// Refuse session channels beyond this many open at once on one connection (sshd `MaxSessions`, SESS-106).
     pub max_sessions: Option<usize>,
     /// Listen on this port (default: a free one): the same host after its key was changed.
@@ -576,15 +578,16 @@ impl server::Handler for Handler {
         };
         *port = u32::from(listener.local_addr().map(|a| a.port()).unwrap_or(0));
         let (handle, addr, p) = (session.handle(), address.to_string(), *port);
+        let mut claims: std::collections::VecDeque<String> = self.opts.claims.clone().into();
         tokio::spawn(async move {
             while let Ok((mut sock, peer)) = listener.accept().await {
-                let (h, addr) = (handle.clone(), addr.clone());
+                let (h, addr, claim) = (handle.clone(), addr.clone(), claims.pop_front());
                 tokio::spawn(async move {
                     if let Ok(ch) = h
                         .channel_open_forwarded_tcpip(
                             addr,
                             p,
-                            peer.ip().to_string(),
+                            claim.unwrap_or_else(|| peer.ip().to_string()),
                             u32::from(peer.port()),
                         )
                         .await

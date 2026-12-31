@@ -89,6 +89,7 @@ mod multi_input_tests;
 mod nettools_capture;
 mod nettools_scan;
 mod nettools_serve;
+mod nettools_speed;
 mod nettools_view;
 mod offline;
 mod one_time_codes;
@@ -113,9 +114,18 @@ mod remote_view;
 mod reveal;
 mod run_on;
 mod run_on_view;
+mod secret_copy;
 mod secure_input;
 mod select_text;
 mod self_check;
+mod servers_ftp;
+mod servers_page;
+mod servers_parts;
+mod servers_speed;
+mod servers_ssh;
+mod servers_stand;
+mod servers_syslog;
+mod servers_telnet;
 mod session_editor;
 mod session_forwards;
 mod session_icons;
@@ -125,6 +135,7 @@ mod setting_help;
 mod shell_idle;
 mod shells;
 mod snippet_sheet;
+mod speed_rows;
 mod splits;
 mod ssh_inside;
 mod ssh_tab;
@@ -758,6 +769,8 @@ fn main() {
     // The UI language (APP-111): once, before the first frame, in the GUI path only. Tests and every helper and CLI path
     // above stay English (review M11).
     lang::install_at_start();
+    // Built-in servers: a far host whose tunnel ends at one of them is no program on this computer.
+    myxterm_ssh::ask_before_arrivals(servers_stand::tunnel_comes);
     let factor = interface_size::startup_factor(app_settings::saved_ui_scale());
     let platform = myxterm_ui_scale::ScaledPlatform::new(
         gpui_platform::current_platform(false),

@@ -132,6 +132,27 @@ jobs:
           DBUS_SESSION_BUS_ADDRESS: unix:path=/nonexistent/myxterm-no-bus
           MYXTERM_TEST_EXPECT_NO_SECRET_SERVICE: "1"
         run: cargo nextest run -p myxterm-vault --locked -E 'binary(secret_service)'
+      # SRV-101, SRV-103, SRV-104, SRV-106, TOOL-107: the built-in servers against the programs that people have. OpenSSH's
+      # sftp and scp are in the tests of net-servers-ssh, which ran above.
+      - name: Built-in servers against curl, lftp, logger and iperf3
+        timeout-minutes: 10
+        env:
+          MYXTERM_NEEDS_REAL_PROGRAMS: "1"
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends curl lftp bsdutils iperf3
+          iperf3 --version | head -1
+          # Another computer for FTP's active mode, which never leads to this one: a network namespace with a cable to it.
+          sudo ip netns add far
+          sudo ip link add srv0 type veth peer name far0 netns far
+          sudo ip addr add 10.199.7.1/24 dev srv0
+          sudo ip link set srv0 up
+          sudo ip -n far addr add 10.199.7.2/24 dev far0
+          sudo ip -n far link set far0 up
+          MYXTERM_FAR="far srv0 10.199.7.1" \
+            cargo nextest run -p myxterm-net-servers --locked --no-fail-fast --test real_programs
+          sudo ip netns del far
+      - name: Memory of the SSH server with the worst clients
+        run: cargo nextest run -p myxterm-net-servers-ssh --locked --test memory --success-output immediate
       # XFER-101: the 50 MiB and 200-file ZMODEM cases against the real lrzsz (installed above); kept out of
       # developer machines' default test run.
       - name: ZMODEM against lrzsz, large cases

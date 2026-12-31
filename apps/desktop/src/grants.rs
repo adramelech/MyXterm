@@ -162,10 +162,10 @@ mod tests {
             ("files_panel.rs", 3),     // uploads, and a file to compare with once
             ("import_view.rs", 1),     // sessions of another program
             ("moba_passwords.rs", 1),  // the same
-            ("nettools_serve.rs", 1),  // the folder of a file server, asked for at every start
             ("own_icons.rs", 1),       // an icon: MyXterm keeps a copy
             ("rdp_view.rs", 1),        // files for the remote computer
             ("recordings_view.rs", 1), // a recording: MyXterm keeps a copy
+            ("servers_parts.rs", 1),   // the folder of a file server, asked for at every start
             ("web_tab.rs", 1),         // an upload in a web page
             ("zmodem_card.rs", 1),     // files to send
         ];

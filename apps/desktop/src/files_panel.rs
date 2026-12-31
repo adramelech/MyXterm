@@ -2443,12 +2443,15 @@ impl FilesPanel {
                 }
             }
             Compare::WithLocal => {
-                let rx = cx.prompt_for_paths(PathPromptOptions {
-                    files: true,
-                    directories: false,
-                    multiple: false,
-                    prompt: Some(tr!(ctx = "file dialog", "Compare").into()),
-                });
+                let rx = crate::system_dialog::open_paths(
+                    PathPromptOptions {
+                        files: true,
+                        directories: false,
+                        multiple: false,
+                        prompt: Some(tr!(ctx = "file dialog", "Compare").into()),
+                    },
+                    cx,
+                );
                 cx.spawn(async move |this, cx| {
                     let Ok(Ok(Some(mut picked))) = rx.await else {
                         return;

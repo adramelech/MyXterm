@@ -59,6 +59,12 @@ kind = "plain"
 src = "This desktop doesn’t show the icon, so MyXterm stays in its windows."
 files = ["apps/desktop/src/tray_view.rs"]
 
+[msg.009f9115bfeac354]
+kind = "plain"
+ctx = "network tools form"
+src = "Server key"
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.00a7f0349f299cd3]
 kind = "plain"
 src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
@@ -234,7 +240,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.01e61d5c2a801679]
 kind = "plain"
 src = "Devices can read, send files and replace files."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.01e913d3ac2e91a9]
 kind = "plain"
@@ -384,6 +390,11 @@ files = ["apps/desktop/src/editor_view.rs"]
 kind = "plain"
 src = "No snippet matches."
 files = ["apps/desktop/src/sidebar_snippets.rs"]
+
+[msg.030669e13db74947]
+kind = "plain"
+src = "the server refused the test (its error {n})"
+files = ["apps/desktop/src/speed_rows.rs"]
 
 [msg.03079c9ca856bc3e]
 kind = "plain"
@@ -550,6 +561,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "This command seems to run a file on the host, and MyXterm can't tell which one. It can't be checked, and the command can't be repeated without a card."
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
+[msg.03d412eed4d0aadc]
+kind = "plain"
+src = "the shell couldn't be started"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.03ff36f336fc7443]
 kind = "plain"
@@ -1167,6 +1183,11 @@ ctx = "session field"
 src = "Picture"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.07b5ab274a681e89]
+kind = "safety"
+src = "Whoever signs in can do everything on this computer that you can do. Telnet has no encryption: others in the network can read the password and what is typed."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.07ca16b758ba2738]
 kind = "plain"
 src = "Restore from a backup file"
@@ -1731,6 +1752,11 @@ kind = "plain"
 src = "This tab shows a tmux window: its panes stay together, as tmux keeps them."
 files = ["apps/desktop/src/tmux_tabs.rs"]
 
+[msg.0be7a50ef3f9e2bd]
+kind = "safety"
+src = "through {server}: address not known"
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.0bf3c03ff94e9fab]
 kind = "plain"
 src = "The next stage couldn't start ({why}); nothing of it was sent."
@@ -1772,6 +1798,11 @@ kind = "plain"
 src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.0c22d67359322916]
+kind = "safety"
+src = "This password is short. Take 12 characters or more, or tick “Use it anyway”."
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.0c3e56dd93a63ee8]
 kind = "plain"
@@ -1989,10 +2020,21 @@ kind = "plain"
 src = "App setting (raw)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.0dee23a5be9ff9d3]
+kind = "safety"
+src = "{host} is PROD. A test fills the line to it. Press once more to go on."
+files = ["apps/desktop/src/nettools_speed.rs"]
+
 [msg.0df56fdd0b6caaea]
 kind = "safety"
 src = "{path}: {before} when you opened it, {now} now"
 files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
+
+[msg.0e0bef2d753e0d73]
+kind = "plain"
+ctx = "network tools form"
+src = "Signed in"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.0e1facac884344eb]
 kind = "plain"
@@ -2065,7 +2107,7 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 [msg.0eb9b5985aed206f]
 kind = "plain"
 src = "a name that isn't handed out"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.0ec9023a04c7eb32]
 kind = "plain"
@@ -2184,7 +2226,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 [msg.0f8a9c4bcae2135f]
 kind = "plain"
 src = "Files are being handed out"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_serve.rs", "apps/desktop/src/servers_ftp.rs", "apps/desktop/src/servers_ssh.rs"]
 
 [msg.0f90da7c080fed6c]
 kind = "plain"
@@ -2387,6 +2429,12 @@ kind = "plain"
 src = "{forward} · not running"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.114d95e489df5a18]
+kind = "plain"
+ctx = "syslog"
+src = "Messages"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.114eb1564786c6fc]
 kind = "plain"
 src = "Sign-in question"
@@ -2402,7 +2450,7 @@ files = ["apps/desktop/src/agents_grant.rs", "apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Address"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.115691030a40a169]
 kind = "plain"
@@ -2464,7 +2512,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Copy"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_speed.rs", "apps/desktop/src/servers_parts.rs", "apps/desktop/src/servers_stand.rs", "apps/desktop/src/servers_syslog.rs"]
 
 [msg.11caddb55cacb645]
 kind = "plain"
@@ -3062,6 +3110,11 @@ ctx = "a device of a tailnet"
 src = "online"
 files = ["apps/desktop/src/tailnet_view.rs"]
 
+[msg.162169230af61bac]
+kind = "safety"
+src = "{who} signed in by SSH and can control this computer now."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.1623bb61aac360c1]
 kind = "plain"
 src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use proxies yet. Pick another session for the tunnel."""
@@ -3075,7 +3128,7 @@ files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs", "ap
 [msg.162aee62b566acc9]
 kind = "plain"
 src = "received, {size}"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.162d6cac4bba13e6]
 kind = "safety"
@@ -3132,7 +3185,7 @@ files = ["apps/desktop/src/rdp_view/monitors.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Allowed clients"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.16775f0e7bb4eac5]
 kind = "button"
@@ -3148,6 +3201,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "Read the card first: the certificate can be replaced 5 seconds after the warning appeared."
 files = ["apps/desktop/src/cert_replace.rs"]
+
+[msg.169367004d41e59d]
+kind = "plain"
+src = "Whoever signed in with the old one is disconnected."
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.16972d9b57a66e86]
 kind = "plain"
@@ -3197,7 +3255,7 @@ files = ["apps/desktop/src/rdp_files.rs"]
 [msg.16cf732dcf1ef609]
 kind = "plain"
 src = "The system keeps port {port} ({server}) for administrators, or another service reserved it. MyXterm doesn't ask for more rights: choose another port."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.16ea5e382d040e85]
 kind = "safety"
@@ -3598,6 +3656,12 @@ kind = "plain"
 src = 'ssh to "{via}" ended without a connection: {why}'
 files = ["apps/desktop/src/telnet_via.rs"]
 
+[msg.19c89a7b2c5abb02]
+kind = "plain"
+src_one = "{n} stream"
+src_other = "{n} streams"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.19ca7a243ab50ee2]
 kind = "plain"
 src = "the saved session for this tunnel no longer exists"
@@ -3612,7 +3676,7 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Stop"
-files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs", "apps/desktop/src/nettools_view.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_speed.rs", "apps/desktop/src/nettools_view.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.1a2466d9342bfd1e]
 kind = "plain"
@@ -3649,6 +3713,11 @@ kind = "plain"
 src = "“Remember this password” isn't available in this tab: {why}. ssh asks in the terminal. The built-in SSH engine (session editor, Advanced) can remember it."
 files = ["apps/desktop/src/ssh_tab.rs"]
 
+[msg.1a8551ee89997b50]
+kind = "plain"
+src = "the client sends"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.1a89a51c83daedf2]
 kind = "plain"
 src = "{keys} types something in every program. Add Ctrl or Alt to it, or take a function key."
@@ -3669,6 +3738,11 @@ kind = "plain"
 src = "Preview the selected file"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.1aa35bb6f86f256d]
+kind = "safety"
+src = "MyXterm runs with administrator rights, and so would everybody who signs in. Start MyXterm without them."
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.1aaf6411d5ac9eb2]
 kind = "button"
 src = "Don't start it"
@@ -3687,7 +3761,13 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.1ac5385c95b0b3c9]
 kind = "plain"
 src = "a file with this name is there already"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
+
+[msg.1ac6151631d5621d]
+kind = "plain"
+src_one = "{n} came too fast and was only counted."
+src_other = "{n} came too fast and were only counted."
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.1ac73c9209536239]
 kind = "plain"
@@ -4182,6 +4262,12 @@ kind = "plain"
 src = "Change saved password"
 files = ["apps/desktop/src/password_change.rs"]
 
+[msg.1e2141c6bb7c0831]
+kind = "plain"
+ctx = "syslog"
+src = "Use port 1514"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.1e36d4dced783bba]
 kind = "plain"
 src = "Edit in local editor: {why}"
@@ -4248,6 +4334,12 @@ kind = "plain"
 ctx = "tab menu"
 src = "{label} · not running (the connection has ended)"
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.1e6f5c978c2406c2]
+kind = "plain"
+ctx = "network tools form"
+src = "Rate, Mbit/s"
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.1e71fa9374d05df0]
 kind = "plain"
@@ -4382,6 +4474,12 @@ ctx = "reconnect bar"
 src = "Not automatic: only the built-in SSH engine reconnects by itself."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.1f3b47dda020706f]
+kind = "plain"
+ctx = "network tools form"
+src = "Tunnels"
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.1f4dbba1738ec91d]
 kind = "plain"
 src = "only the first {n} columns"
@@ -4461,6 +4559,11 @@ kind = "plain"
 src = "This session's credential no longer exists. Pick another or use keys."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.1fc5aaf60b43ad8f]
+kind = "plain"
+src = "the server is busy with another test"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.1fe1901a9357f944]
 kind = "plain"
 ctx = "when"
@@ -4513,6 +4616,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Your ssh config also sets for {name}: {options}."
 files = ["apps/desktop/src/teams_config.rs"]
+
+[msg.2020689b6ced20ea]
+kind = "plain"
+src = "no connection: no server on this port, or a firewall"
+files = ["apps/desktop/src/speed_rows.rs"]
 
 [msg.202d3acc3c7769ee]
 kind = "plain"
@@ -4639,6 +4747,17 @@ kind = "plain"
 src = "the host has letters outside a-z: type an international name in its xn-- form"
 files = ["apps/desktop/src/ftp_conn.rs"]
 
+[msg.211b96d7b5afd9b0]
+kind = "plain"
+ctx = "network tools"
+src = "Disconnect"
+files = ["apps/desktop/src/servers_parts.rs"]
+
+[msg.213d050543f79691]
+kind = "plain"
+src = "Devices may also send files here"
+files = ["apps/desktop/src/servers_ftp.rs", "apps/desktop/src/servers_ssh.rs"]
+
 [msg.21434d09acfe0269]
 kind = "plain"
 src = "Stopped on {host}: {thing}."
@@ -4694,6 +4813,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Approve this command, and the same command again without a card while {path} is unchanged when each run starts, for:"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.216d464d0673a2ae]
+kind = "plain"
+src_one = "{n} message shown."
+src_other = "{n} messages shown."
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.217cb00e66ac7192]
 kind = "plain"
@@ -5070,6 +5195,11 @@ kind = "plain"
 src = "Keep this search"
 files = ["apps/desktop/src/saved_search.rs"]
 
+[msg.23b94c781b931526]
+kind = "plain"
+src = "No message matches."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.23bb3b91576f897b]
 kind = "plain"
 src = "Your administrator turned stored one-time codes off."
@@ -5316,6 +5446,11 @@ kind = "plain"
 src = "Changing the priority of {name}…"
 files = ["apps/desktop/src/processes_view.rs"]
 
+[msg.2537649dfddf9c19]
+kind = "plain"
+src = "begins…"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.253c1b26f23088bd]
 kind = "plain"
 ctx = "setting search words"
@@ -5397,6 +5532,12 @@ kind = "plain"
 ctx = "a cluster"
 src = "used recently"
 files = ["apps/desktop/src/kube_view.rs"]
+
+[msg.25d6a22ee28f196f]
+kind = "plain"
+ctx = "network tool"
+src = "Servers"
+files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.25e9ad80989cc57c]
 kind = "plain"
@@ -5528,6 +5669,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "safety"
 src = "{name} (read only)"
 files = ["apps/desktop/src/rdp_shares.rs"]
+
+[msg.26f8c70ffa966241]
+kind = "safety"
+src = "Also a shell on this computer"
+files = ["apps/desktop/src/servers_ssh.rs"]
 
 [msg.270d0993299aaf9a]
 kind = "plain"
@@ -5758,7 +5904,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.287cff07ff6fd9cb]
 kind = "plain"
 src = "This folder isn't handed out: it is a whole disk, a home folder, or holds settings or programs. Choose a folder with only the files for your devices."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.288471fd7f05f09d]
 kind = "plain"
@@ -5859,6 +6005,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "Read the card first: removal is possible 5 seconds after it opens."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.29171c7eae577232]
+kind = "plain"
+ctx = "syslog"
+src = "Also in"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.2918dc22c60c7936]
 kind = "plain"
@@ -6201,6 +6353,17 @@ kind = "button"
 src = "Type in terminal"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.2b7e14d44a6a42e3]
+kind = "plain"
+src = "Then the connection ends."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
+[msg.2b8da0580904e55d]
+kind = "plain"
+ctx = "network tools form"
+src = "Password"
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.2ba8cb4f24bc0810]
 kind = "plain"
 src = "An app from the App Store sees only the folders you choose. MyXterm remembers them."
@@ -6358,6 +6521,23 @@ src_one = "{n} found"
 src_other = "{n} found"
 files = ["apps/desktop/src/editor_view.rs"]
 
+[msg.2cc555763cc5a82c]
+kind = "plain"
+src = "MyXterm's servers can be reached from the network: {address}. Click for the page that stops them."
+files = ["apps/desktop/src/workspace.rs"]
+
+[msg.2cc73957f82108fc]
+kind = "safety"
+src_one = "{n} received syslog message (not saved)"
+src_other = "{n} received syslog messages (not saved)"
+files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.2ccb1494da562a64]
+kind = "plain"
+ctx = "syslog"
+src = "Also write them to a new file"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.2cd875403403d9a0]
 kind = "plain"
 src = "Untrusted (the default) limits what remote X programs can see and needs the xauth program; some programs only work trusted. Needs a local X server: XQuartz on macOS, VcXsrv or X410 on Windows."
@@ -6415,6 +6595,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Tailscale's answer can't be read. Is Tailscale running?"
 files = ["apps/desktop/src/tailnet_view.rs"]
+
+[msg.2d0e4a6ce345d16f]
+kind = "plain"
+ctx = "syslog"
+src = "Save…"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.2d0f5f86e9aecf55]
 kind = "plain"
@@ -6681,6 +6867,12 @@ kind = "plain"
 src = "No folder of this Mac is open yet"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.2ef08aed696bbd5e]
+kind = "plain"
+ctx = "network tools form"
+src = "Shell"
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.2effebc8d6d9278c]
 kind = "plain"
 ctx = "reconnect bar"
@@ -6882,7 +7074,7 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 [msg.309f7c4155943b86]
 kind = "plain"
 src = "This folder can't be opened: no permission."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.30a6cd7b2d483350]
 kind = "plain"
@@ -6974,6 +7166,11 @@ files = ["apps/desktop/src/processes_view.rs"]
 kind = "plain"
 src = "No new client id could be made. Try again."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.316bb491e5337df2]
+kind = "safety"
+src = "Use it anyway"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.316c34e242715fe5]
 kind = "plain"
@@ -7131,6 +7328,11 @@ kind = "safety"
 src = "Skip the canary (only when every host is tagged non-PROD)"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.326b7bc713c3dec0]
+kind = "plain"
+src = "That isn't a public key. Paste the one line of a file whose name ends with .pub."
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.326df1df8c738436]
 kind = "plain"
 src = "For at least one upload, MyXterm could only look at the name right before it wrote. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
@@ -7203,6 +7405,11 @@ kind = "button"
 ctx = "zmodem"
 src = "Receive (confirm)"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.32ecb531e8a103c1]
+kind = "plain"
+src = "{percent} % lost"
+files = ["apps/desktop/src/speed_rows.rs"]
 
 [msg.32ecdee518bb70eb]
 kind = "plain"
@@ -7508,7 +7715,7 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 [msg.356137ddb5407958]
 kind = "plain"
 src = "empty: private addresses and this network"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.357bb5aa190ae89e]
 kind = "plain"
@@ -7540,6 +7747,11 @@ kind = "plain"
 ctx = "background tint"
 src = "None"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.35ab3382f45b7577]
+kind = "plain"
+src = "no UDP packet came through: look at the firewalls on the way"
+files = ["apps/desktop/src/speed_rows.rs"]
 
 [msg.35d8df8c45b77525]
 kind = "plain"
@@ -7740,6 +7952,11 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "{name} in “{context}” was deleted."
 files = ["apps/desktop/src/kube_view.rs"]
+
+[msg.376375dcdb74b0b0]
+kind = "plain"
+src = "Only files: no shell, no commands and no tunnels. Files and folders whose name starts with a dot, and links, are never handed out."
+files = ["apps/desktop/src/servers_ssh.rs"]
 
 [msg.3772389bb5cc3f30]
 kind = "plain"
@@ -8248,6 +8465,11 @@ kind = "plain"
 src = "Paused, {n} waiting"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.3b01802eb06230d7]
+kind = "plain"
+src = "the one you typed"
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.3b2c757a6a4079f9]
 kind = "plain"
 src = "Don't revert"
@@ -8636,6 +8858,11 @@ ctx = "tunnels"
 src = "Press again"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.3dd20561504631ba]
+kind = "plain"
+src = "signed in with the password of another computer: make a new one"
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.3dd263dcbd71eb72]
 kind = "safety"
 src = "The file is deleted from this computer for good."
@@ -8843,6 +9070,11 @@ kind = "plain"
 src = "Can't change the session: {why}."
 files = ["apps/desktop/src/session_details.rs"]
 
+[msg.3f4ca509b201dc22]
+kind = "plain"
+src = "Compatible with iperf3: on the other computer, run iperf3 -c with this address. One test at a time."
+files = ["apps/desktop/src/servers_speed.rs"]
+
 [msg.3f5419b32d299b04]
 kind = "button"
 src = "Forget"
@@ -9002,6 +9234,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Locking the screen doesn't end it."
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.4045bee778c9a50c]
+kind = "plain"
+src = "Everybody who reaches this address can start a test, and a test fills the line. Don't run it over a line that others work on."
+files = ["apps/desktop/src/servers_speed.rs"]
 
 [msg.404a1ed1653576a0]
 kind = "plain"
@@ -9164,6 +9401,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "A snippet has at most {n} lines."
 files = ["apps/desktop/src/snippet_sheet.rs"]
+
+[msg.4112d0dd216c8bdd]
+kind = "plain"
+src = "Nothing is encrypted: whoever is on the way can read the password and the files. Use the SSH server if the device can."
+files = ["apps/desktop/src/servers_ftp.rs"]
 
 [msg.411956ba5b53d4b6]
 kind = "plain"
@@ -9419,6 +9661,11 @@ kind = "plain"
 src = "The server has no newer cipher than TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, as Windows Server 2012 R2. Its certificate was checked as always. A newer Windows on the server ends this."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.43131aecf421fa7e]
+kind = "plain"
+src = "Type a password first: a server never starts without one."
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.431eb125934854b5]
 kind = "plain"
 src = "(larger than announced)"
@@ -9428,6 +9675,11 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.432247d28b1b5cf5]
+kind = "plain"
+src = "From this computer to the server"
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.4326a0ec0c001c7a]
 kind = "plain"
@@ -9506,6 +9758,11 @@ kind = "plain"
 ctx = "credential form"
 src = "New credential"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.4392f09bb67baf26]
+kind = "plain"
+src = "nobody"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.439ab41ecbccb2ee]
 kind = "plain"
@@ -9616,6 +9873,11 @@ kind = "plain"
 src = "Shared folders"
 files = ["apps/desktop/src/session_editor/shares.rs"]
 
+[msg.44d01c1a90ba8552]
+kind = "safety"
+src = "Let it in"
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.44d3f2aa9ae51e51]
 kind = "button"
 ctx = "folder's login"
@@ -9673,6 +9935,11 @@ kind = "plain"
 ctx = "session icon"
 src = "Firewall"
 files = ["apps/desktop/src/session_icons.rs"]
+
+[msg.45224b561248a54d]
+kind = "plain"
+src = "Waiting for speed tests"
+files = ["apps/desktop/src/servers_speed.rs"]
 
 [msg.4522503140b8e893]
 kind = "plain"
@@ -9793,7 +10060,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 [msg.4600271207eef9a4]
 kind = "plain"
 src = "ended by the device: {text}"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.4603200565f47040]
 kind = "plain"
@@ -9836,6 +10103,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "This session has no saved password to change (or it lives in a password manager)."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.46637665f4e88382]
+kind = "plain"
+src = "Type the name or the address of the other computer."
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.4665ed3dda63136c]
 kind = "plain"
@@ -10692,6 +10964,11 @@ ctx = "app menu"
 src = "Show All"
 files = ["apps/desktop/src/main.rs"]
 
+[msg.4b89fab425fdbb90]
+kind = "plain"
+src = "Disconnect all"
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.4b92fddcb955f25d]
 kind = "plain"
 src = "↑↓ choose · ↩ open · F2 rename · Delete deletes."
@@ -10910,7 +11187,7 @@ files = ["apps/desktop/src/stock_view.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Start"
-files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_speed.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.4cbe3503513b4593]
 kind = "plain"
@@ -11154,7 +11431,7 @@ files = ["apps/desktop/src/root_panel.rs"]
 [msg.4e35acce7f93d34b]
 kind = "plain"
 src = "no answer given: not among the allowed clients"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.4e4227368489ec48]
 kind = "plain"
@@ -11315,6 +11592,11 @@ ctx = "leaving HTTPS"
 src = "Stay"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.4f671b7de8007eba]
+kind = "plain"
+src = "The password belongs to the first computer that signs in with it. Files and folders whose name starts with a dot, and links, are never handed out."
+files = ["apps/desktop/src/servers_ftp.rs"]
+
 [msg.4f705ae1ef8bb177]
 kind = "plain"
 src = "Word or phrase, e.g. BGP or customer-7"
@@ -11363,16 +11645,15 @@ kind = "plain"
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 files = ["apps/desktop/src/web_session.rs"]
 
-[msg.501cf762d0ae1032]
-kind = "plain"
-ctx = "network tool"
-src = "File server"
-files = ["apps/desktop/src/nettools_view.rs"]
-
 [msg.502d227ec732986e]
 kind = "plain"
 src = "Start {thing}?"
 files = ["apps/desktop/src/stock_view.rs"]
+
+[msg.50312493c3b7648a]
+kind = "plain"
+src = "not shown any more"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.503d4e950377f63d]
 kind = "safety"
@@ -11586,6 +11867,11 @@ ctx = "agents page"
 src = "Copied"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.51b8ddc43eaa7973]
+kind = "plain"
+src = "the other side ended the test, or the line broke"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.51bf0b24277ad08b]
 kind = "plain"
 src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop Gateway. Open it in a MyXterm tab."
@@ -11668,6 +11954,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
 files = ["apps/desktop/src/edition.rs"]
+
+[msg.5259a6bcd9f1e358]
+kind = "plain"
+src = "One hour more"
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.5275915c59260f68]
 kind = "safety"
@@ -11774,6 +12065,11 @@ ctx = "backup contents"
 src_one = "{n} tunnel"
 src_other = "{n} tunnels"
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.5306660decb6b6cb]
+kind = "plain"
+src = "My own"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.530cde1a298791e2]
 kind = "plain"
@@ -11906,10 +12202,26 @@ kind = "plain"
 src = "tab to the other button, then ↩ · esc cancels"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.53e6929c150a845b]
+kind = "plain"
+ctx = "syslog"
+src = "Errors"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.53ee2445d6c5ae51]
 kind = "plain"
 src = "it is more than the clipboard takes"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.53f90885f72e469e]
+kind = "safety"
+src = "Whoever signs in can do everything on this computer that you can do, and whoever is on the way can read the password and take over the connection."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
+[msg.53fc64393ce677a2]
+kind = "plain"
+src = "It leaves the clipboard after a minute."
+files = ["apps/desktop/src/secret_copy.rs"]
 
 [msg.5402e32021d6689e]
 kind = "safety"
@@ -12458,7 +12770,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.57828a7956ebea03]
 kind = "plain"
 src = "not a request this server knows"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.578475360c980bdd]
 kind = "plain"
@@ -12487,6 +12799,11 @@ kind = "safety"
 src = "“{person}”, key {code}. They chose this name themselves: ask the person you know for the code of their key and compare it."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.57c49da5db483b78]
+kind = "plain"
+src = "No test yet. If a computer can't get through, look at this computer's firewall."
+files = ["apps/desktop/src/servers_speed.rs"]
+
 [msg.57c541d5be197efa]
 kind = "safety"
 src = "Close this pane?"
@@ -12496,6 +12813,12 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "safety"
 src = "New host key"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.57d00c9c040567c5]
+kind = "plain"
+ctx = "password field"
+src = "Password for this server"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.57d21101c4e3c9f9]
 kind = "plain"
@@ -12620,7 +12943,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 [msg.588541394c0802df]
 kind = "plain"
 src = "Choose the folder to hand out"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.588f7fff4b1ca1bd]
 kind = "plain"
@@ -12710,7 +13033,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Stops after"
-files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.595b178fcf5e17d9]
 kind = "plain"
@@ -13284,7 +13607,13 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 [msg.5d0332a9e533dab3]
 kind = "plain"
 src = "Stopped: this computer was asleep, and may be in another network now."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
+
+[msg.5d21bb130173e21e]
+kind = "plain"
+ctx = "network tools form"
+src = "User name"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.5d2379c03139a9cf]
 kind = "plain"
@@ -13395,6 +13724,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "May be sent unencrypted (plain FTP, Telnet, serial consoles)"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.5e376a96713aa98e]
+kind = "plain"
+src = "Copy as JSON"
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.5e3ffca8463f16b5]
 kind = "plain"
@@ -13585,6 +13919,12 @@ ctx = "import question"
 src = "Cancel"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.5fdc4067317a63c4]
+kind = "plain"
+ctx = "network tools"
+src = "Cancel"
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.5fe90ab9dd73becb]
 kind = "safety"
 src = "Delete {what}, counting…"
@@ -13610,6 +13950,11 @@ kind = "plain"
 ctx = "session field"
 src = "X11 forwarding"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.5ffdc25979f37247]
+kind = "plain"
+src = "comes in through a tunnel"
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.5fffd0ffef0b6cf2]
 kind = "plain"
@@ -14130,6 +14475,12 @@ kind = "plain"
 src = "Copy lines for tcsh"
 files = ["apps/desktop/src/tab_history.rs"]
 
+[msg.6389cddb2c3adffd]
+kind = "plain"
+ctx = "network tools form"
+src = "Direction"
+files = ["apps/desktop/src/nettools_speed.rs"]
+
 [msg.6389fb8ffe943901]
 kind = "plain"
 src = "Add to Explorer's menu"
@@ -14557,7 +14908,7 @@ files = ["apps/desktop/src/app_lock.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Folder"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.66f2c30cc750f4fb]
 kind = "plain"
@@ -14600,6 +14951,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Recordings"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.6710cc7db0a03fc7]
+kind = "safety"
+src = "This computer can be controlled from elsewhere"
+files = ["apps/desktop/src/servers_ssh.rs", "apps/desktop/src/servers_telnet.rs"]
 
 [msg.67176c17acebcca7]
 kind = "safety"
@@ -14655,6 +15011,12 @@ kind = "plain"
 ctx = "tab width"
 src = "Wide"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.67725c4c8ecb3988]
+kind = "plain"
+ctx = "built-in server"
+src = "Files (TFTP, HTTP)"
+files = ["apps/desktop/src/servers_page.rs"]
 
 [msg.6773cd8b52c7063c]
 kind = "plain"
@@ -14920,11 +15282,6 @@ kind = "plain"
 src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
 files = ["apps/desktop/src/nettools_capture.rs"]
 
-[msg.69318a33e2ae880b]
-kind = "plain"
-src = "This computer hands out files to the network: {address}. Click for the page that stops it."
-files = ["apps/desktop/src/workspace.rs"]
-
 [msg.6955d9c715ae9aa1]
 kind = "plain"
 ctx = "keyboard shortcuts"
@@ -14936,6 +15293,11 @@ kind = "button"
 ctx = "s3 card"
 src = "Use it"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.696c107a08144416]
+kind = "plain"
+src = "Everybody who reaches {ip} can send messages here, also under a false name and address. Nothing is encrypted, and messages may hold names and passwords."
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.6976a19fc23c7ce7]
 kind = "button"
@@ -15638,6 +16000,11 @@ kind = "safety"
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.6eb8ccda8ce9a954]
+kind = "plain"
+src = "No message has come yet. Set the address above as the syslog server of the device. If nothing comes, look at this computer's firewall."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.6ebb3e4a62c1a776]
 kind = "plain"
 src = "Paste history opens on a terminal tab."
@@ -15716,6 +16083,11 @@ files = ["apps/desktop/src/palette.rs", "apps/desktop/src/rdp_view/monitors.rs"]
 kind = "plain"
 src = "Edit “{text}”"
 files = ["apps/desktop/src/own_rules.rs"]
+
+[msg.6f63bdef84c1f794]
+kind = "plain"
+src = "A new one at each start"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.6f6b3858d87a642e]
 kind = "plain"
@@ -16026,6 +16398,11 @@ ctx = "notifications"
 src = "Close"
 files = ["apps/desktop/src/list_sheet.rs", "apps/desktop/src/notices.rs", "apps/desktop/src/virt_view.rs"]
 
+[msg.718cf5dc6e360b24]
+kind = "plain"
+src = "Nothing is encrypted here. Whoever is on the way between this computer and the devices can read and change what is sent."
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.71928f73751232da]
 kind = "plain"
 src = "On {host}"
@@ -16087,6 +16464,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
 files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.71ff717dc437db48]
+kind = "plain"
+src = "Start without encryption"
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.7204004f0aa6a786]
 kind = "plain"
@@ -16678,6 +17060,11 @@ kind = "plain"
 src = "{more} more: refine the filter"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.75c20d2dae823c11]
+kind = "safety"
+src = "through {server}: {address}"
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.75d5ca9b5824b53e]
 kind = "plain"
 src = "Already sorted by name."
@@ -16882,6 +17269,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = 'Forwarded by the tab "{tab}"'
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.773277a3b5e9de36]
+kind = "plain"
+ctx = "network tools form"
+src = "Longest test"
+files = ["apps/desktop/src/servers_speed.rs"]
 
 [msg.773721f4fd5d1b2d]
 kind = "safety"
@@ -17149,7 +17542,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.7899fc351dbcdf49]
 kind = "plain"
 src = "The device must be told the port, and not every device can be."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_serve.rs", "apps/desktop/src/servers_ftp.rs"]
 
 [msg.78a0e84e3c58bf59]
 kind = "plain"
@@ -17330,6 +17723,11 @@ kind = "plain"
 src = "Nothing was opened: {why}"
 files = ["apps/desktop/src/folder_login.rs"]
 
+[msg.79ce03420bb69a2b]
+kind = "plain"
+src = "Clients show this at their first sign-in. It is for this run only: the keychain doesn't keep the key."
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.79d1ec5bc325a3f8]
 kind = "plain"
 src = "Whether MyXterm is locked"
@@ -17493,6 +17891,12 @@ ctx = "snippet sheet"
 src = "Really remove"
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.7b16b07079a5449a]
+kind = "plain"
+ctx = "speed test"
+src = "sent: {rate}"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.7b218ed9ded8db6d]
 kind = "plain"
 src = "Move MyXterm to the Applications folder first."
@@ -17545,6 +17949,11 @@ kind = "plain"
 src = "PROD"
 files = ["apps/desktop/src/folder_sheet.rs"]
 
+[msg.7b7c80cc7ff000b1]
+kind = "plain"
+src = "Weak algorithms are on, for old devices."
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.7b7dacea41152ac6]
 kind = "plain"
 src = "Plain logs: a line with the session, host and start time, and one with the end time, in new and appended logs. On by default; always on when appending. The remote host can print look-alike lines, so a log is a record, not evidence."
@@ -17575,6 +17984,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "The Windows key, Win+R, Win+E, Alt+Tab, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc work on the remote computer while an RDP tab has the keyboard, always or only in full screen. {keys} gives the keyboard back. Win+L and Ctrl+Alt+Del always stay here. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.7bc9292ef0cd1b80]
+kind = "plain"
+src = "empty, or one line that starts with ssh-"
+files = ["apps/desktop/src/servers_ssh.rs"]
 
 [msg.7bd02078da66bb86]
 kind = "plain"
@@ -17722,6 +18136,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Close the group's tabs ({count})"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.7c8636e29d67bd5d]
+kind = "plain"
+src = "Hand out a folder, too"
+files = ["apps/desktop/src/servers_ssh.rs"]
 
 [msg.7c86549e3f023a34]
 kind = "plain"
@@ -18029,7 +18448,7 @@ files = ["apps/desktop/src/keys_view.rs"]
 [msg.7e5ac9a51b86e87a]
 kind = "plain"
 src = "No device has asked for a file yet. If one can't get through, look at this computer's firewall."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.7e5e31bb69261597]
 kind = "plain"
@@ -18073,6 +18492,11 @@ kind = "plain"
 src = "Only files up to {mib} MiB and {lines} lines can be compared here."
 files = ["apps/desktop/src/compare_view.rs"]
 
+[msg.7ebcf05cc0547d1b]
+kind = "plain"
+src = "Copy the line for known_hosts"
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.7ec62b75f5d5defe]
 kind = "plain"
 src = "Couldn't save the password: {reason}"
@@ -18104,6 +18528,11 @@ kind = "plain"
 src = "Connect to {host} once first. The code is bound to the host's key, and this computer doesn't know that key yet."
 files = ["apps/desktop/src/session_editor/code.rs"]
 
+[msg.7f233a608c2b2275]
+kind = "plain"
+src = "too many streams"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.7f26468bbad22b16]
 kind = "plain"
 src = "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
@@ -18112,7 +18541,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 [msg.7f28d61f8fa37947]
 kind = "plain"
 src = "Starting…"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.7f3b730102333c0f]
 kind = "plain"
@@ -18188,6 +18617,12 @@ files = ["apps/desktop/src/folder_login.rs"]
 kind = "safety"
 src = "{reason}. The built-in engine can't validate this host's key yet; the system ssh may."
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.7fdc9ac8f4129071]
+kind = "plain"
+ctx = "syslog"
+src = "Clear"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.7fdf5dcef57cb930]
 kind = "plain"
@@ -18390,6 +18825,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.81982b87934d7ef8]
+kind = "plain"
+src = "It leaves the clipboard after a minute. A program that keeps a history of the clipboard may keep it."
+files = ["apps/desktop/src/secret_copy.rs"]
 
 [msg.819bfd4ea32e53e4]
 kind = "plain"
@@ -18803,7 +19243,7 @@ files = ["apps/desktop/src/admin_launch.rs"]
 [msg.8440428713d0a2ab]
 kind = "plain"
 src = "the file couldn't be read or written"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.844c07760ef266fb]
 kind = "plain"
@@ -18929,6 +19369,12 @@ kind = "plain"
 src = "{path}: {used} of {total} used ({device})"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.85755ca718c7b6ae]
+kind = "plain"
+ctx = "network tools form"
+src = "Public key"
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.8576062819f79d0a]
 kind = "plain"
 ctx = "setting search words"
@@ -19049,6 +19495,17 @@ kind = "safety"
 src = "Opened: {path}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.862b57488271e7c2]
+kind = "plain"
+src_one = "longer than {n} second, the most that is allowed here"
+src_other = "longer than {n} seconds, the most that is allowed here"
+files = ["apps/desktop/src/speed_rows.rs"]
+
+[msg.863e1e882473ec2b]
+kind = "plain"
+src = "Messages are being received"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.864873e454f952fd]
 kind = "plain"
 src = "{m}. Edit the session."
@@ -19144,7 +19601,7 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 [msg.87288c78573dc83e]
 kind = "plain"
 src = "They may replace files that are there"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.8728eefec23c4fe4]
 kind = "plain"
@@ -19186,7 +19643,7 @@ files = ["apps/desktop/src/data_page.rs"]
 [msg.876649ff516bf252]
 kind = "plain"
 src = "1 hour"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.876d819c11efb2be]
 kind = "plain"
@@ -19472,7 +19929,7 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 [msg.898485676e1d1f00]
 kind = "plain"
 src = "Devices can read and send new files."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.898d0ad1524606f6]
 kind = "safety"
@@ -19526,6 +19983,12 @@ kind = "button"
 ctx = "open in split"
 src = "Open second connections"
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.89ce908a0da129ef]
+kind = "plain"
+ctx = "network tools form"
+src = "Server"
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.89d0b75fd0c2f778]
 kind = "plain"
@@ -19804,7 +20267,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Copied"
-files = ["apps/desktop/src/nettools_serve.rs", "apps/desktop/src/nettools_view.rs"]
+files = ["apps/desktop/src/nettools_speed.rs", "apps/desktop/src/nettools_view.rs", "apps/desktop/src/servers_parts.rs", "apps/desktop/src/servers_ssh.rs", "apps/desktop/src/servers_stand.rs", "apps/desktop/src/servers_syslog.rs"]
 
 [msg.8c873996119431ce]
 kind = "button"
@@ -20593,6 +21056,12 @@ kind = "plain"
 src = "Restarting {thing}…"
 files = ["apps/desktop/src/stock_view.rs"]
 
+[msg.9225583e2d5fa8a7]
+kind = "plain"
+ctx = "network tools form"
+src = "Port"
+files = ["apps/desktop/src/servers_ftp.rs", "apps/desktop/src/servers_speed.rs", "apps/desktop/src/servers_ssh.rs", "apps/desktop/src/servers_syslog.rs", "apps/desktop/src/servers_telnet.rs"]
+
 [msg.92283c9d78fa853d]
 kind = "plain"
 ctx = "setting search words"
@@ -20695,7 +21164,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.9300d091e41c3035]
 kind = "plain"
 src = "there is no such file"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.93041bf783b171b0]
 kind = "plain"
@@ -20705,7 +21174,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.9306ea53529af153]
 kind = "plain"
 src = "This computer doesn't have the address {ip} any more."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.930c1b3cd236123c]
 kind = "plain"
@@ -21041,7 +21510,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 [msg.950ee4ddc79705e6]
 kind = "plain"
 src = "Devices can only read."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.951d9e08caf1def1]
 kind = "plain"
@@ -21647,6 +22116,11 @@ ctx = "file dialog"
 src = "Import"
 files = ["apps/desktop/src/recordings_view.rs"]
 
+[msg.993acdcb2617afc1]
+kind = "plain"
+src = "This server stops in 5 minutes, and every connection with it."
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.993b1848598caf1a]
 kind = "plain"
 src = "The runbook has changed. Look at the command again."
@@ -21726,7 +22200,7 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 [msg.99acf23ca6d5679c]
 kind = "plain"
 src = "At most {files} received files and {size} until you stop the servers."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.99ad2ffc88ed8201]
 kind = "plain"
@@ -21803,7 +22277,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.9a24bd24048647fc]
 kind = "plain"
 src = "sent, {size}"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.9a2872cc91c59f41]
 kind = "safety"
@@ -21963,7 +22437,7 @@ files = ["apps/desktop/src/import_view.rs"]
 [msg.9ae0151868c355e9]
 kind = "plain"
 src = "Port {port} ({server}) is in use by another program."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.9ae45551f64921bc]
 kind = "plain"
@@ -22010,7 +22484,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 [msg.9b3415ecef4c2e0a]
 kind = "plain"
 src = "This folder isn't there."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.9b34c59cd58bce9c]
 kind = "plain"
@@ -22035,7 +22509,7 @@ files = ["apps/desktop/src/own_rules.rs"]
 [msg.9b69534556748c3c]
 kind = "plain"
 src = "8 hours"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.9b7383bacffe82c4]
 kind = "plain"
@@ -22433,7 +22907,7 @@ files = ["apps/desktop/src/tray_view.rs"]
 [msg.9e3e02fb35d63ff2]
 kind = "plain"
 src = "Switch on TFTP, HTTP or both."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_serve.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.9e4172d2a70a61dd]
 kind = "button"
@@ -22453,7 +22927,7 @@ files = ["apps/desktop/src/update_view.rs"]
 [msg.9e642e93a5416b5f]
 kind = "plain"
 src = "not a file that can be handed out"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.9e66d870ce12aa80]
 kind = "plain"
@@ -22514,6 +22988,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "A folded tab waits for you"
 files = ["apps/desktop/src/tab_groups_view.rs"]
+
+[msg.9f0a71df2ba213e7]
+kind = "safety"
+src = "{who} signed in by Telnet and controls this computer now."
+files = ["apps/desktop/src/servers_telnet.rs"]
 
 [msg.9f113aaa36d2fe17]
 kind = "safety"
@@ -22625,7 +23104,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 ctx = "network tools status"
 src = "Stopped"
-files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs", "apps/desktop/src/nettools_view.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_view.rs", "apps/desktop/src/servers_parts.rs", "apps/desktop/src/speed_rows.rs"]
 
 [msg.9fc45569900b7b9e]
 kind = "button"
@@ -22772,6 +23251,12 @@ kind = "plain"
 src = "The text of the snippet is another one."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.a0b94ffc21531f16]
+kind = "plain"
+ctx = "syslog"
+src = "Text in the message"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.a0baaffff5fb59e0]
 kind = "plain"
 src = "Hold every transfer of this connection. The file being copied waits where it is; over FTP and SCP it is finished first."
@@ -22914,7 +23399,7 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 [msg.a1a4a8c1e541c9ec]
 kind = "plain"
 src = "sending files here is switched off"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.a1aa563588b27aac]
 kind = "plain"
@@ -23103,6 +23588,11 @@ kind = "safety"
 src = "{paste}: paste the text as shown   ·   {next}: next line   ·   {esc}: back"
 files = ["apps/desktop/src/admin.rs"]
 
+[msg.a2e83c927c7ad00a]
+kind = "plain"
+src = "the parts of the file came in an order that can't be stored"
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.a2f003d68133dbd1]
 kind = "safety"
 src = "Let a right click type into production?"
@@ -23166,6 +23656,12 @@ kind = "plain"
 ctx = "external tools"
 src = "Change"
 files = ["apps/desktop/src/external_tools.rs"]
+
+[msg.a3534f72747bcfe6]
+kind = "plain"
+ctx = "built-in server"
+src = "SSH (SFTP, scp)"
+files = ["apps/desktop/src/servers_page.rs"]
 
 [msg.a36418a084ac01c5]
 kind = "plain"
@@ -23299,6 +23795,11 @@ kind = "plain"
 src = "↩ reverts when you quit · tab, then space to revert now · esc cancels"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.a4804af17cbfd9bb]
+kind = "plain"
+src = "If MyXterm crashes or is killed, programs that a guest started can go on running."
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.a487df4f4a68b56b]
 kind = "plain"
 src = "{shown} of {total}"
@@ -23396,7 +23897,7 @@ files = ["apps/desktop/src/close_sheet.rs"]
 [msg.a52adbf1b1e6d34d]
 kind = "plain"
 src = "the answer couldn't be sent: no route, or a firewall"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.a533b9ff43fc27e5]
 kind = "plain"
@@ -23456,6 +23957,12 @@ kind = "plain"
 ctx = "remote desktop client"
 src = "Built-in"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.a56a5419b9cd0fd0]
+kind = "plain"
+ctx = "network tool"
+src = "Speed test"
+files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.a56bba52ea3068ae]
 kind = "plain"
@@ -23991,6 +24498,11 @@ ctx = "file dialog"
 src = "Use this image"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/term_settings.rs"]
 
+[msg.a8a3e21e562703cb]
+kind = "plain"
+src = "a block size that can't be"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.a8bc56e6dbdd7ae4]
 kind = "plain"
 src = "Fold or unfold Favorites"
@@ -24010,7 +24522,7 @@ files = ["apps/desktop/src/processes_view.rs"]
 [msg.a8eb6d1ea254e5c1]
 kind = "plain"
 src = "Until I stop it"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.a916c170533cd5a7]
 kind = "plain"
@@ -24088,6 +24600,12 @@ files = ["apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Also verify transfers with SHA-256 (needs a shell on the server)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.a9b26dece2f69167]
+kind = "plain"
+ctx = "network tools form"
+src = "Without a key for"
+files = ["apps/desktop/src/servers_telnet.rs"]
 
 [msg.a9b5a1f38bcd3c80]
 kind = "safety"
@@ -24295,6 +24813,11 @@ kind = "plain"
 src = "another program"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.ab5ea20c7861c1ee]
+kind = "plain"
+src = "Use port 2323 for Telnet"
+files = ["apps/desktop/src/servers_telnet.rs"]
+
 [msg.ab6af5fe5ab3e3c5]
 kind = "plain"
 src = "New session"
@@ -24403,6 +24926,11 @@ src_one = "{yes} of {n} host answers."
 src_other = "{yes} of {n} hosts answer."
 files = ["apps/desktop/src/reach_view.rs"]
 
+[msg.ac389bd7891f2aa3]
+kind = "plain"
+src = "this name has no address"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.ac63dbf66d38255f]
 kind = "safety"
 src = "sudo on {host} asks something more, for Files as root. The text below is the server's own."
@@ -24495,6 +25023,12 @@ files = ["apps/desktop/src/conn_details_view.rs"]
 kind = "safety"
 src = "You haven't opened this session here, or it leads elsewhere here. Look at its place in Settings > Teams before you sign it."
 files = ["apps/desktop/src/teams_words.rs"]
+
+[msg.ace232a3b782f758]
+kind = "plain"
+ctx = "network tools form"
+src = "Protocol"
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.ace4a6f9aaf3ea30]
 kind = "plain"
@@ -24778,6 +25312,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "connecting"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.aebce8d45e18d98c]
+kind = "plain"
+src = "the server sends"
+files = ["apps/desktop/src/speed_rows.rs"]
 
 [msg.aebcf16e84bcb993]
 kind = "plain"
@@ -25240,6 +25779,11 @@ kind = "plain"
 src = "it is not a regular file."
 files = ["apps/desktop/src/agents_file.rs"]
 
+[msg.b13b2c35e75f70b5]
+kind = "plain"
+src = "Everybody who reaches this address can read this folder and put files into it."
+files = ["apps/desktop/src/servers_ftp.rs"]
+
 [msg.b145c946f7ce59d6]
 kind = "plain"
 src = "Ask again"
@@ -25278,6 +25822,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "When Settings → Terminal tints backgrounds by environment, this session's follows its environment's colour. None keeps it plain. The environment plate and band stay either way."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.b17e7cf185b33034]
+kind = "plain"
+src = "Windows may ask whether MyXterm can be reached. Its answer counts for all of MyXterm, not only for this server."
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.b18d2ae6b0c6c3ae]
 kind = "plain"
@@ -25370,6 +25919,11 @@ kind = "plain"
 ctx = "import source"
 src = "Other programs…"
 files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.b27b4e18b5b20d6a]
+kind = "safety"
+src = "This computer can be controlled from elsewhere: {address}. Signed in now: {n}. Click for the page that stops it."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.b2864a047d3a0484]
 kind = "plain"
@@ -25469,7 +26023,7 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 [msg.b3692e4fd2fe3c70]
 kind = "plain"
 src = "Stopped: this computer doesn't have the address {ip} any more."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.b381ebe7f4e3536f]
 kind = "plain"
@@ -25549,7 +26103,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.b3d4d0a6833c1728]
 kind = "plain"
 src = "no folder yet"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.b3e627e704be2cb3]
 kind = "plain"
@@ -25693,6 +26247,11 @@ kind = "safety"
 src = "It goes away for everybody who hasn't added something to it."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.b49c1591ccaed11b]
+kind = "plain"
+src = "Whoever has the private key to it needs no password."
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.b49fdbf8aa698f0d]
 kind = "plain"
 src = "Plain text (printable output)"
@@ -25779,6 +26338,11 @@ kind = "safety"
 src = "MyXterm can't read the authority's key in that line, so no certificate can be checked."
 files = ["apps/desktop/src/auth_card/authority.rs"]
 
+[msg.b5106b073360efab]
+kind = "plain"
+src = "The rate is a number from 1 to 100000."
+files = ["apps/desktop/src/nettools_speed.rs"]
+
 [msg.b51134f7a549d05c]
 kind = "plain"
 src_one = "Upload {n} item to {host}?"
@@ -25817,6 +26381,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Preferences were damaged ({why}) and were kept as {kept}. The previous version ({backup}) was loaded instead ({list} unreadable there): check Settings, including session logging."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.b53d89baa39503ec]
+kind = "plain"
+src = "Two shells at once, one for each address. Programs that were started in a shell end with its connection, and when you quit MyXterm."
+files = ["apps/desktop/src/servers_telnet.rs"]
 
 [msg.b54bdb90dab6c27b]
 kind = "plain"
@@ -26344,6 +26913,11 @@ kind = "plain"
 src = "Sign-in for tunnel “{name}”"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.b96c281a074b786d]
+kind = "plain"
+src = "It wasn't copied: the clipboard didn't take it as a secret. Try again, or type it from here."
+files = ["apps/desktop/src/secret_copy.rs"]
+
 [msg.b9708d97b8a7d486]
 kind = "plain"
 src = "Virtual machines"
@@ -26379,6 +26953,12 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "MyXterm has no private folder for ssh's control socket"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.ba11c6781698ad77]
+kind = "plain"
+ctx = "built-in server"
+src = "Speed test (iperf3)"
+files = ["apps/desktop/src/servers_page.rs"]
 
 [msg.ba17fbaa8880ba75]
 kind = "plain"
@@ -27058,6 +27638,12 @@ kind = "safety"
 src = "If the server's certificate was really replaced: Edit session > Forget TLS record…"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.be8cb0aeb2e554eb]
+kind = "plain"
+ctx = "syslog"
+src = "Only from this sender"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.be8cc76a50bf5ced]
 kind = "plain"
 src = "Setting up the desktop…"
@@ -27094,6 +27680,11 @@ files = ["apps/desktop/src/session_editor/from_folder.rs"]
 kind = "plain"
 src = "this copy does not update itself"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.bec7340cc9cb37cb]
+kind = "safety"
+src = "Start a shell without encryption"
+files = ["apps/desktop/src/servers_telnet.rs"]
 
 [msg.bed508563270cca2]
 kind = "plain"
@@ -27555,7 +28146,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.c1daef4d737e229a]
 kind = "plain"
 src = "Saved to {path}"
-files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs"]
+files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs", "apps/desktop/src/servers_syslog.rs"]
 
 [msg.c1e0bc7d3f592a6d]
 kind = "plain"
@@ -27577,7 +28168,7 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 [msg.c20157bcebd74023]
 kind = "plain"
 src = "The servers couldn't start: {m}"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.c203ef3ba237fdd5]
 kind = "button"
@@ -27895,6 +28486,11 @@ kind = "plain"
 src = "VNC engine missing"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c408c22aae2e1fac]
+kind = "plain"
+src = "Only programs on this computer can connect. Whoever comes through a tunnel of one of your SSH sessions waits for your yes; a tunnel of the system's ssh isn't noticed."
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.c409e7b85df162c8]
 kind = "plain"
 src = "a remote command isn't allowed in quick connect"
@@ -27920,6 +28516,11 @@ files = ["apps/desktop/src/shells.rs"]
 kind = "button"
 src = "Make a new passphrase"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.c45a1645d35452d8]
+kind = "plain"
+src = "Make a new server key. Clients that know the old one will warn."
+files = ["apps/desktop/src/servers_ssh.rs"]
 
 [msg.c45ed185a22ff952]
 kind = "plain"
@@ -28087,6 +28688,12 @@ kind = "plain"
 src = "The team has one owner. Add a second one, or your second computer: without an owner's key nobody can change the list of people any more."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.c56f6053a45205be]
+kind = "plain"
+src_one = "{n} minute"
+src_other = "{n} minutes"
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.c57d6110bd1186b5]
 kind = "plain"
 src = "An exported file has no passwords in it, but host names, user names, notes and snippets can be read."
@@ -28172,6 +28779,11 @@ files = ["apps/desktop/src/agents_file.rs"]
 kind = "button"
 src = "Stop and delete its file"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.c61c3dfd8dad9633]
+kind = "plain"
+src = "Data goes over another port, {first} to {last}, or to one that the device names. A firewall must let both through."
+files = ["apps/desktop/src/servers_ftp.rs"]
 
 [msg.c61d2479c22ad4dc]
 kind = "plain"
@@ -28594,6 +29206,12 @@ kind = "plain"
 src = "The server now asks for something else."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c8d31e8f0aa7a401]
+kind = "plain"
+ctx = "syslog"
+src = "Only {ip} ×"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.c8da961981e73abe]
 kind = "plain"
 src = "Check for Updates…"
@@ -28665,7 +29283,7 @@ files = ["apps/desktop/src/toasts.rs"]
 [msg.c946921ca5f0cdc2]
 kind = "plain"
 src = "15 minutes"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.c94df73bb0c7365b]
 kind = "plain"
@@ -28824,6 +29442,12 @@ kind = "plain"
 src = "Folder (type a new path to create it)"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.ca22535d080aff21]
+kind = "plain"
+ctx = "network tools"
+src = "New password"
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.ca3df545b37b68bf]
 kind = "safety"
 ctx = "tab menu"
@@ -28865,6 +29489,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "Not unlocked. Try again. If this computer can't unlock MyXterm any more, quit: that ends every connection."
 files = ["apps/desktop/src/app_lock.rs"]
+
+[msg.ca9162f457f3824d]
+kind = "plain"
+src = "it doesn't speak iperf3"
+files = ["apps/desktop/src/speed_rows.rs"]
 
 [msg.ca9c9e684e7c74b0]
 kind = "plain"
@@ -28918,6 +29547,12 @@ kind = "plain"
 ctx = "certificate"
 src = "Subject"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.caeeb3b94da0580e]
+kind = "plain"
+ctx = "network tools"
+src = "Hide"
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.caf35112245a9b74]
 kind = "safety"
@@ -29042,6 +29677,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "open it again from the list of pods"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.cbeebbdaa4760053]
+kind = "plain"
+ctx = "syslog"
+src = "Warnings and errors"
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.cbf90d6037be7d50]
 kind = "plain"
@@ -29272,6 +29913,12 @@ kind = "plain"
 src = "from {server} · {text}"
 files = ["apps/desktop/src/file_conn.rs"]
 
+[msg.cd77fb818f73420f]
+kind = "plain"
+ctx = "speed test"
+src = "received: {rate}"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.cd83a264361cb8ca]
 kind = "plain"
 ctx = "snippets"
@@ -29344,7 +29991,7 @@ files = ["apps/desktop/src/backup_page.rs"]
 [msg.ce18d44e2b309fbb]
 kind = "plain"
 src = "A port is a number from 1 to 65535."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.ce278be410e23aa0]
 kind = "plain"
@@ -29392,6 +30039,11 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 kind = "plain"
 src = "“{name}” wasn't removed completely: {e}"
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.ce719212d29678a3]
+kind = "plain"
+src = "From the server to this computer"
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.ce74083a7231d2fa]
 kind = "plain"
@@ -29459,6 +30111,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Older entries in the .ini file, ignored: {n}"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.cef3c67e2c8a09a5]
+kind = "safety"
+src = "Whoever signs in can do everything on this computer that you can do."
+files = ["apps/desktop/src/servers_ssh.rs"]
 
 [msg.cf0078be751d499a]
 kind = "plain"
@@ -29551,6 +30208,11 @@ kind = "plain"
 ctx = "web"
 src = "Stop"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.cf8f2a51fea86656]
+kind = "safety"
+src = "Whoever guesses this password gets your account on this computer, and one as short as this is guessed soon. Take 12 characters or more."
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.cfa97e772107ad72]
 kind = "plain"
@@ -29888,6 +30550,12 @@ kind = "plain"
 src = "This replaces the grant this client already has for this profile."
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.d15a6b57ee409f30]
+kind = "plain"
+src_one = "{n} older one is gone."
+src_other = "{n} older ones are gone."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.d177dba7716159f8]
 kind = "plain"
 src = "Start directory"
@@ -30115,6 +30783,11 @@ kind = "safety"
 src = "PROD over S3: delete one folder at a time, without other items marked."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.d2bf0b221ae11a35]
+kind = "plain"
+src = "Never one that opens anything else. It isn't saved."
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.d2c5abc309e60329]
 kind = "plain"
 ctx = "board of hosts"
@@ -30168,6 +30841,11 @@ ctx = "port state"
 src = "closed"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.d307c34b4c78910c]
+kind = "plain"
+src = "MyXterm's servers can be reached from this computer: {address}. Click for the page that stops them."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.d32d3c4956d78040]
 kind = "plain"
 ctx = "connection step"
@@ -30183,6 +30861,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "tab between the buttons, then ↩ · esc cancels"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.d36ba12a1878c025]
+kind = "plain"
+src = "The devices must be told this port, too."
+files = ["apps/desktop/src/servers_syslog.rs"]
 
 [msg.d37a90ad86ff9f9f]
 kind = "safety"
@@ -30513,7 +31196,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 [msg.d546c0d481f8799b]
 kind = "plain"
 src = "Choose a folder first."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_serve.rs", "apps/desktop/src/servers_ftp.rs", "apps/desktop/src/servers_ssh.rs"]
 
 [msg.d54fba12cc6afc3f]
 kind = "plain"
@@ -30539,7 +31222,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 [msg.d570c94929e82bee]
 kind = "plain"
 src = "Couldn't save {path}: {e}"
-files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs"]
+files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/run_on_view.rs", "apps/desktop/src/servers_syslog.rs"]
 
 [msg.d58612676ffbf4a7]
 kind = "plain"
@@ -30725,7 +31408,7 @@ files = ["apps/desktop/src/close_sheet.rs"]
 [msg.d70d44ed5ef9f9e5]
 kind = "plain"
 src = "{percent} % of {size}"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.d715e78d24e5f3a9]
 kind = "plain"
@@ -31152,6 +31835,11 @@ files = ["apps/desktop/src/auth_card/manager.rs"]
 kind = "plain"
 src = "Reverting works the next time MyXterm starts normally (not as administrator)."
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.da0c9cc880fbb31c]
+kind = "plain"
+src = "Devices without a sign-in may come in, too (anonymous)"
+files = ["apps/desktop/src/servers_ftp.rs"]
 
 [msg.da1c2d05961cccb2]
 kind = "plain"
@@ -31904,6 +32592,11 @@ kind = "plain"
 src = "date unknown"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.df7206dbe5fce31e]
+kind = "safety"
+src = "wants to come in through a tunnel"
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.df738215a80db1c2]
 kind = "plain"
 ctx = "hosts page group"
@@ -32014,7 +32707,7 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 [msg.e0142c0dd4738496]
 kind = "plain"
 src = "the limit for received files is reached"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.e01724d45c99fcd4]
 kind = "plain"
@@ -32102,7 +32795,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 [msg.e09f6bf50ea70a93]
 kind = "plain"
 src = "too big"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.e0a826ae6c6b9533]
 kind = "plain"
@@ -32298,6 +32991,12 @@ ctx = "identity strip"
 src = "Send saved password “{label}”"
 files = ["apps/desktop/src/strip_fit.rs"]
 
+[msg.e20a23bdce48fe87]
+kind = "plain"
+ctx = "syslog"
+src = "All"
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.e21b4ff03225c760]
 kind = "safety"
 src = "The presented key is of a type never recorded for this host: {alg}."
@@ -32420,6 +33119,11 @@ kind = "plain"
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.e2c884880b788363]
+kind = "plain"
+src = "jitter {ms} ms"
+files = ["apps/desktop/src/speed_rows.rs"]
+
 [msg.e2cb80e0351dc475]
 kind = "safety"
 src = "Your ssh config changes {name}: it leads to {host}."
@@ -32449,7 +33153,7 @@ files = ["apps/desktop/src/agents_grant.rs"]
 [msg.e31f306173136cec]
 kind = "plain"
 src = "Stopped: the chosen time is over."
-files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/servers_stand.rs"]
 
 [msg.e31f66577ec4150c]
 kind = "safety"
@@ -32598,6 +33302,11 @@ kind = "plain"
 src = "The machine's screen said nothing. Try Reconnect; if it stays so, look at its console in Proxmox itself."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.e4434040b73755af]
+kind = "plain"
+src = "Clients show this at their first sign-in. It stays the same at the next start."
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.e4453171288995b0]
 kind = "plain"
 src = "{why}; the copy is kept"
@@ -32665,7 +33374,7 @@ files = ["apps/desktop/src/drag_out.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Choose…"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.e4b216a16dbfb489]
 kind = "plain"
@@ -32762,7 +33471,7 @@ files = ["apps/desktop/src/vault_io.rs"]
 [msg.e530d980b8a5d7a7]
 kind = "plain"
 src = "ended by the device"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.e5349e806e1a1cfd]
 kind = "plain"
@@ -33557,6 +34266,17 @@ kind = "plain"
 src = "Programs of other users are missing or have no name here: only an administrator sees them."
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.ea71ac9191f6c225]
+kind = "plain"
+ctx = "network tools form"
+src = "Streams"
+files = ["apps/desktop/src/nettools_speed.rs"]
+
+[msg.ea766d41dc375afd]
+kind = "plain"
+src = "Everybody who reaches this address can read this folder."
+files = ["apps/desktop/src/servers_ftp.rs"]
+
 [msg.ea7693fb4f5af3a3]
 kind = "plain"
 ctx = "colour scheme"
@@ -33567,6 +34287,16 @@ files = ["apps/desktop/src/term_settings.rs"]
 kind = "safety"
 src = "Continue over HTTP"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.ea7de098fd11eb66]
+kind = "plain"
+src = "the other side stopped answering"
+files = ["apps/desktop/src/speed_rows.rs"]
+
+[msg.ea8976b8df15dcf7]
+kind = "plain"
+src = "a kind of test that the server doesn't do"
+files = ["apps/desktop/src/speed_rows.rs"]
 
 [msg.ea8ad23b43c133b3]
 kind = "plain"
@@ -33683,7 +34413,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 [msg.eb20e8b326d31791]
 kind = "plain"
 src = "the device stopped answering"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.eb2291968f574d0e]
 kind = "plain"
@@ -33733,7 +34463,7 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src_one = "{n} more refused request isn't listed."
 src_other = "{n} more refused requests aren't listed."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.eb73ceb91719e5d0]
 kind = "plain"
@@ -33943,6 +34673,12 @@ ctx = "session tree"
 src = "Heading (empty: none)"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.ec9762e563cc0cd0]
+kind = "plain"
+ctx = "built-in server"
+src = "Telnet (a shell)"
+files = ["apps/desktop/src/servers_page.rs"]
+
 [msg.eca0771ae547d6d7]
 kind = "plain"
 src = "Open a terminal, a new session, or a recent saved session"
@@ -34102,6 +34838,12 @@ kind = "plain"
 src = "with an EtM MAC and no strict key exchange, open to the Terrapin attack"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.ed9b551f03c3622d]
+kind = "plain"
+ctx = "network tools form"
+src = "Time"
+files = ["apps/desktop/src/nettools_speed.rs"]
+
 [msg.ed9b62191ce69e1e]
 kind = "safety"
 src_one = "What runs in its {n} pane ends on the host, also for others who have this tmux session open:"
@@ -34112,6 +34854,11 @@ files = ["apps/desktop/src/tmux_tabs.rs"]
 kind = "plain"
 src = "About MyXterm"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.edd56295b2b47c4e]
+kind = "safety"
+src = "Test the line to PROD"
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.eddcaffd1068a11c]
 kind = "plain"
@@ -34153,6 +34900,11 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 kind = "plain"
 src = "No pause is longer than {n} seconds"
 files = ["apps/desktop/src/replay_view.rs"]
+
+[msg.ee22e11db9a8f900]
+kind = "plain"
+src = "Use port 2121 for FTP"
+files = ["apps/desktop/src/servers_ftp.rs"]
 
 [msg.ee35e5556cd93acc]
 kind = "safety"
@@ -34382,7 +35134,7 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 [msg.efaea54d9511dcb1]
 kind = "plain"
 src = "macOS didn't let the answer out. Allow MyXterm in System Settings > Privacy & Security > Local Network."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.f00de1f1afedd498]
 kind = "plain"
@@ -34450,6 +35202,11 @@ kind = "plain"
 src = "“{name}” is in the team, but not here."
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.f067eda2dbde013c]
+kind = "safety"
+src = "This password is short and can be guessed. Take 12 characters or more."
+files = ["apps/desktop/src/servers_parts.rs"]
+
 [msg.f0723e12766c10bd]
 kind = "plain"
 ctx = "a virtualization server"
@@ -34510,12 +35267,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 [msg.f0e76a4586fb0ead]
 kind = "plain"
 src = "“{text}” isn't an address. Write 192.0.2.7 or 192.0.2.0/24."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.f0f1e9aadac46ed1]
 kind = "plain"
 src = "This folder doesn't answer."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.f0f1f6966740100a]
 kind = "safety"
@@ -34680,6 +35437,11 @@ kind = "plain"
 src = "Everybody who reaches {ip} can read this folder and put files into it: TFTP and HTTP have no sign-in and no encryption."
 files = ["apps/desktop/src/nettools_serve.rs"]
 
+[msg.f1e00fbb42489dbe]
+kind = "plain"
+src = "Switch on UDP, TCP or both."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.f20d055b964a427b]
 kind = "plain"
 src = "Sends the files you pick into the typed folder"
@@ -34715,6 +35477,11 @@ kind = "plain"
 src_one = "{n} session can sign in with what its new folder has. MyXterm asks before the first use."
 src_other = "{n} sessions can sign in with what their new folder has. MyXterm asks before the first use."
 files = ["apps/desktop/src/folder_login.rs"]
+
+[msg.f22e9ff762584bcc]
+kind = "plain"
+src = "The other computer runs iperf3 -s, or Servers > Speed test in its MyXterm. A test fills the line: don't run it over a line that others work on."
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.f231cdaff8125dac]
 kind = "plain"
@@ -34774,7 +35541,7 @@ files = ["apps/desktop/src/session_editor/code.rs"]
 [msg.f2addefb30405093]
 kind = "plain"
 src = "not enough room on this disk"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.f2b6373d63fa6d5a]
 kind = "plain"
@@ -35133,6 +35900,12 @@ kind = "plain"
 src = "Reconnect all dropped tabs"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.f4f8f40fb381e042]
+kind = "plain"
+ctx = "network tools"
+src = "Name or address"
+files = ["apps/desktop/src/nettools_speed.rs"]
+
 [msg.f4f921a9eed844e1]
 kind = "plain"
 src = """the built-in SSH engine doesn't support agent forwarding yet: turn it off or untick "Built-in SSH engine""""
@@ -35141,7 +35914,7 @@ files = ["apps/desktop/src/connect.rs"]
 [msg.f4fb3114f87862fe]
 kind = "plain"
 src = "too many transfers at once"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.f5071f6d6d34b848]
 kind = "safety"
@@ -35262,6 +36035,11 @@ src_one = "{n} edited file from last time was not uploaded."
 src_other = "{n} edited files from last time were not uploaded."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.f59781087fe122de]
+kind = "plain"
+src = "Also weak algorithms, for old devices (SHA-1, CBC)"
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.f597a92e67e65383]
 kind = "plain"
 src = "The key may not list the buckets of {address}, or it is wrong: some servers answer the same to both. Type the name of the bucket the key is for."
@@ -35272,10 +36050,21 @@ kind = "plain"
 src = "Line times aren't available for programs that run on this Windows computer"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.f59f9242c1273fd0]
+kind = "plain"
+src = "The {server} server runs only with the address “This computer only” for now."
+files = ["apps/desktop/src/servers_stand.rs"]
+
 [msg.f5b1668bdb338941]
 kind = "plain"
 src = "Markdown: # for a heading, - for a list. Each line between two lines of ``` is a command that a press puts into the terminal; it never runs by itself."
 files = ["apps/desktop/src/snippet_sheet.rs"]
+
+[msg.f5c835b8b16179ea]
+kind = "plain"
+src_one = "{n} second"
+src_other = "{n} seconds"
+files = ["apps/desktop/src/nettools_speed.rs"]
 
 [msg.f5c8b524332c4ffa]
 kind = "plain"
@@ -35311,7 +36100,7 @@ files = ["apps/desktop/src/teams_page.rs"]
 [msg.f5f51ca1664559d0]
 kind = "plain"
 src = "This computer only"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_stand.rs"]
 
 [msg.f605631b7f2866a9]
 kind = "safety"
@@ -35888,6 +36677,11 @@ kind = "plain"
 src = "Multi-input needs two or more panes: split the tab first."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.f9e11eae0244b474]
+kind = "safety"
+src = "Start a shell for others"
+files = ["apps/desktop/src/servers_ssh.rs"]
+
 [msg.f9e57b14cc761baf]
 kind = "plain"
 ctx = "sharp rdp picture"
@@ -36414,6 +37208,11 @@ ctx = "transfers header"
 src = "{n} FAILED"
 files = ["apps/desktop/src/transfers_pane.rs"]
 
+[msg.fda71c5f08e4a2ef]
+kind = "plain"
+src = "Programs and web pages on this computer can send messages here, too. MyXterm never answers one. The newest 50,000 are kept until this tab is closed."
+files = ["apps/desktop/src/servers_syslog.rs"]
+
 [msg.fda97c5fa80712df]
 kind = "plain"
 src = "{v} installs when you quit"
@@ -36701,7 +37500,7 @@ files = ["apps/desktop/src/rdp_files.rs"]
 [msg.ff7aedc7e483e989]
 kind = "plain"
 src = "it took too long"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/servers_parts.rs"]
 
 [msg.ff83e7dd13058057]
 kind = "plain"

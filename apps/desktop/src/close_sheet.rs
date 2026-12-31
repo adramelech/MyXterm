@@ -227,6 +227,8 @@ pub(crate) struct Sharing {
     pub transfers: usize,
     /// File operations in flight (delete, move, permissions …): they stop part-way.
     pub operations: usize,
+    /// Syslog messages that were received and not saved: they are gone with the page.
+    pub messages: usize,
     /// The PROD hosts some of the transfers and operations run on (closing and quitting only).
     pub prod: Vec<String>,
     /// Running tunnels (only quitting stops them: they never stop with a tab; BUG-064).
@@ -244,6 +246,7 @@ impl Sharing {
             && self.commanders.is_empty()
             && self.transfers == 0
             && self.operations == 0
+            && self.messages == 0
             && self.tunnels == 0
             && self.agents_waiting == 0
             && self.agents_running == 0
@@ -252,7 +255,7 @@ impl Sharing {
     /// Something is cut off. A Commander tab alone is no reason to ask: over a tab of tmux it goes on while another tab
     /// of the session is open.
     pub fn cuts_off(&self) -> bool {
-        self.transfers + self.operations > 0
+        self.transfers + self.operations + self.messages > 0
     }
 
     /// "the Files panel, Commander “x” and 2 transfers in progress": what stops, in one phrase.
@@ -289,6 +292,14 @@ impl Sharing {
                 n = self.operations,
                 one = "{n} file operation in progress (stops part-way)",
                 other = "{n} file operations in progress (stops part-way)"
+            ));
+        }
+        if self.messages > 0 {
+            parts.push(trn!(
+                safety,
+                n = self.messages,
+                one = "{n} received syslog message (not saved)",
+                other = "{n} received syslog messages (not saved)"
             ));
         }
         if self.tunnels > 0 {
@@ -1028,6 +1039,17 @@ mod tests {
         assert!(!quit_sheet(&[], 0, &none).body.contains("stops"));
     }
 
+    /// SRV-106: messages that are only in the page are no less than a transfer.
+    #[test]
+    fn received_messages_that_nobody_saved_ask() {
+        let work = Sharing {
+            messages: 3,
+            ..Sharing::default()
+        };
+        assert!(work.cuts_off() && !work.is_empty());
+        assert_eq!(work.phrase(), "3 received syslog messages (not saved)");
+    }
+
     #[test]
     fn disconnect_sheet_names_hosts_and_exactly_what_stops() {
         let sharing = Sharing {
@@ -1035,6 +1057,7 @@ mod tests {
             commanders: vec!["Commander \u{b7} pg@db".into()],
             transfers: 2,
             operations: 0,
+            messages: 0,
             tunnels: 0,
             agents_waiting: 0,
             agents_running: 0,

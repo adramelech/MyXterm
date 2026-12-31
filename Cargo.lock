@@ -4266,6 +4266,8 @@ dependencies = [
  "myxterm-moba-secrets",
  "myxterm-monitor",
  "myxterm-net-servers",
+ "myxterm-net-servers-shell",
+ "myxterm-net-servers-ssh",
  "myxterm-nettools",
  "myxterm-open-running",
  "myxterm-os-unlock",
@@ -4284,6 +4286,7 @@ dependencies = [
  "myxterm-runon",
  "myxterm-s3",
  "myxterm-s3-mock",
+ "myxterm-secret-clip",
  "myxterm-secret-seen",
  "myxterm-serial",
  "myxterm-sessionlog",
@@ -4591,13 +4594,48 @@ dependencies = [
 name = "myxterm-net-servers"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.3.4",
  "httparse",
  "myxterm-rdp",
  "myxterm-rdp-folders",
  "nix 0.31.4",
+ "rustix",
+ "serde_json",
  "socket2",
+ "subtle",
  "tempfile",
  "tokio",
+ "zeroize",
+]
+
+[[package]]
+name = "myxterm-net-servers-shell"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "libc",
+ "myxterm-elevation",
+ "myxterm-net-servers",
+ "myxterm-spawn-lock",
+ "rustix",
+ "tempfile",
+ "tokio",
+ "windows-sys 0.61.2",
+ "zeroize",
+]
+
+[[package]]
+name = "myxterm-net-servers-ssh"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "myxterm-alloc-cap",
+ "myxterm-net-servers",
+ "myxterm-net-servers-shell",
+ "russh",
+ "tempfile",
+ "tokio",
+ "zeroize",
 ]
 
 [[package]]
@@ -4851,6 +4889,15 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-secret-clip"
+version = "0.1.0"
+dependencies = [
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7921,9 +7968,9 @@ dependencies = [
 
 [[package]]
 name = "socket2"
-version = "0.6.5"
+version = "0.6.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
+checksum = "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
