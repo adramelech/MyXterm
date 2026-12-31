@@ -1,8 +1,13 @@
 //! The login of another saved session for the same computer, the same way and the same account (issue #539, second half):
 //! which one a sign-in card may name. Nothing here is filled in, read from the store or sent: the person presses its button
 //! first, and [`crate::place::still_twin`] is looked at once more before the password goes out.
+//!
+//! Whose login it is and for which hosts stands only in its keychain record, next to the password. So that record is read
+//! before any press, when a session without a login is opened, and a locked keychain or vault may ask for itself then. The
+//! password is wiped at once and never kept. At most [`MOST`] records are read for one session, and none that its row in
+//! the list rules out already.
 
-use crate::place::{ProdPlaces, Twin, saved, still_twin, twins};
+use crate::place::{ProdPlaces, Twin, saved, still_twin, twins, twins_all};
 use myxterm_sessions::{Entry, Kind};
 use myxterm_sshterm::broker::{CredentialPlan, OfferedLogin, Still};
 use myxterm_vault::{Credential, IndexEntry};
@@ -20,9 +25,63 @@ pub(crate) struct SameLogin {
     pub(crate) prod: bool,
 }
 
-/// The records to read, away from the UI thread, before [`find`] can name one of these logins.
-pub(crate) fn logins(e: &Entry) -> Vec<String> {
-    twins(e).into_iter().map(|t| t.credential).collect()
+/// The most logins looked at for one session.
+const MOST: usize = 3;
+
+/// The records to read, away from the UI thread, before [`find`] can name one of these logins. One look at the sessions
+/// and at the list of logins for all of `sessions`.
+pub(crate) fn logins(sessions: &[&Entry]) -> Vec<String> {
+    let twins = twins_all(sessions);
+    if twins.iter().all(Vec::is_empty) {
+        return Vec::new();
+    }
+    let Ok(store) = crate::credentials_view::open_store() else {
+        return Vec::new();
+    };
+    let row = |id: &str| store.get(id).cloned();
+    (sessions.iter().zip(twins))
+        .flat_map(|(e, twins)| candidates(e, twins, &row, &crate::ssh_tab::is_rejected))
+        .map(|(twin, _)| twin.credential)
+        .collect()
+}
+
+/// The twins whose login may be looked at, each login once: a password of MyXterm's own that no server refused. Without a
+/// user name in `e` every account counts, so with more than [`MOST`] none is looked at.
+fn candidates(
+    e: &Entry,
+    twins: Vec<Twin>,
+    row: &dyn Fn(&str) -> Option<IndexEntry>,
+    rejected: &dyn Fn(&str) -> bool,
+) -> Vec<(Twin, IndexEntry)> {
+    let mut found: Vec<(Twin, IndexEntry)> = Vec::new();
+    // Its own login is asked about, not another one, also when its record can't be read.
+    if e.credential.is_some() {
+        return found;
+    }
+    for twin in twins {
+        if found.iter().any(|(f, _)| f.credential == twin.credential) || rejected(&twin.credential)
+        {
+            continue;
+        }
+        // A key's passphrase signs nobody in; a password manager's entry isn't fetched at sign-in yet.
+        let usable =
+            |r: &IndexEntry| r.kind == myxterm_vault::Kind::Password && r.provider.is_none();
+        let Some(row) = row(&twin.credential).filter(usable) else {
+            continue;
+        };
+        if found.len() == MOST {
+            if no_user(e) {
+                found.clear();
+            }
+            break;
+        }
+        found.push((twin, row));
+    }
+    found
+}
+
+fn no_user(e: &Entry) -> bool {
+    e.user.as_deref().is_none_or(|u| u.trim().is_empty())
 }
 
 /// The login to name on the card of `e`, which has none of its own. `user`: who signs in, when that is known already.
@@ -40,9 +99,9 @@ pub(crate) fn find(e: &Entry, user: Option<&str>) -> Option<SameLogin> {
         user,
         twins,
         prod,
-        |id| store.get(id).cloned(),
+        &|id| store.get(id).cloned(),
         crate::vault_io::cached,
-        crate::ssh_tab::is_rejected,
+        &crate::ssh_tab::is_rejected,
     )
 }
 
@@ -51,9 +110,9 @@ fn choose(
     user: Option<&str>,
     twins: Vec<Twin>,
     prod: bool,
-    row: impl Fn(&str) -> Option<IndexEntry>,
+    row: &dyn Fn(&str) -> Option<IndexEntry>,
     details: impl Fn(&str) -> Option<Credential>,
-    rejected: impl Fn(&str) -> bool,
+    rejected: &dyn Fn(&str) -> bool,
 ) -> Option<SameLogin> {
     let same = |a: &str, b: &str| match e.kind {
         Kind::Rdp => a.to_lowercase() == b.to_lowercase(),
@@ -61,19 +120,13 @@ fn choose(
     };
     let host = e.host.trim();
     let mut found: Vec<SameLogin> = Vec::new();
-    for twin in twins {
-        let id = &twin.credential;
-        if rejected(id) || found.iter().any(|f| f.twin.credential == *id) {
-            continue;
-        }
-        let Some((row, details)) = row(id).zip(details(id)) else {
+    for (twin, row) in candidates(e, twins, row, rejected) {
+        let Some(details) = details(&twin.credential) else {
+            // Whose it is isn't known: without a user name it may be another account's.
+            user?;
             continue;
         };
-        // A key's passphrase signs nobody in; a password manager's entry isn't fetched at sign-in yet.
-        if row.kind != myxterm_vault::Kind::Password
-            || row.provider.is_some()
-            || details.source.is_some()
-        {
+        if details.source.is_some() {
             continue;
         }
         // For this host by name: not "any host" and not a pattern.
@@ -135,7 +188,8 @@ pub(crate) fn text(label: &str, from: &str) -> String {
         safety,
         "\u{201c}{label}\u{201d} is saved for this address and account (session \u{201c}{session}\u{201d}). It isn't used unless you choose it.",
         label = label,
-        session = from
+        // A session's name may come from a team, a sync folder or an import.
+        session = myxterm_sync::names::plain(from, 120)
     )
 }
 
@@ -201,9 +255,9 @@ mod tests {
             user,
             twins,
             false,
-            |id| get(id).map(row),
+            &|id| get(id).map(row),
             |id| get(id).cloned(),
-            |_| false,
+            &|_| false,
         )
         .map(|s| s.label)
     }
@@ -243,6 +297,65 @@ mod tests {
         }
     }
 
+    /// Records are read before any press, so only a few, and none that the list itself rules out.
+    #[test]
+    fn only_a_few_records_are_read_for_one_session() {
+        let looked_at = |e: &Entry, twins: Vec<Twin>, change: &dyn Fn(&mut IndexEntry)| {
+            let row = |id: &str| {
+                let mut c = login(1, "ops");
+                c.id = id.into();
+                let mut r = row(&c);
+                change(&mut r);
+                Some(r)
+            };
+            candidates(e, twins, &row, &|id| id == "c-9").len()
+        };
+        let many = |n: u32| (1..=n).map(twin).collect::<Vec<_>>();
+        let ssh = entry(Kind::Ssh, Some("ops"));
+        assert_eq!(looked_at(&ssh, many(2), &|_| {}), 2);
+        assert_eq!(looked_at(&ssh, many(50), &|_| {}), MOST);
+        // Without a user every account counts: all of them or none.
+        let rdp = entry(Kind::Rdp, None);
+        assert_eq!(looked_at(&rdp, many(MOST as u32), &|_| {}), MOST);
+        assert_eq!(looked_at(&rdp, many(MOST as u32 + 1), &|_| {}), 0);
+        // One login of many sessions is one record; a refused one isn't read.
+        let mut same = many(5);
+        for t in &mut same {
+            t.credential = "c-1".into();
+        }
+        assert_eq!(looked_at(&rdp, same, &|_| {}), 1);
+        assert_eq!(looked_at(&ssh, vec![twin(9)], &|_| {}), 0);
+        let key = |r: &mut IndexEntry| r.kind = myxterm_vault::Kind::KeyPassphrase;
+        assert_eq!(looked_at(&ssh, many(2), &key), 0);
+        let kept = |r: &mut IndexEntry| r.provider = Some(myxterm_vault::ProviderKind::KeePassXc);
+        assert_eq!(looked_at(&ssh, many(2), &kept), 0);
+        // A session with a login of its own is asked about that one.
+        let mut own = ssh.clone();
+        own.credential = Some("c-gone".into());
+        assert_eq!(looked_at(&own, many(2), &|_| {}), 0);
+        // One of two accounts can't be read: which one is meant isn't known.
+        let c = login(1, "ops");
+        let read_one = |user: Option<&str>, e: &Entry| {
+            choose(
+                e,
+                user,
+                many(2),
+                false,
+                &|id| {
+                    let mut r = row(&c);
+                    r.id = id.into();
+                    Some(r)
+                },
+                |id| (id == "c-1").then(|| c.clone()),
+                &|_| false,
+            )
+        };
+        assert!(read_one(None, &rdp).is_none());
+        assert!(read_one(Some("ops"), &ssh).is_some());
+        // The name of the other session is one line of plain text.
+        assert!(!text("ops", "db\n\u{202e}2").contains(['\n', '\u{202e}']));
+    }
+
     #[test]
     fn a_refused_login_and_one_whose_record_was_not_read_are_left_out() {
         let e = entry(Kind::Ssh, Some("ops"));
@@ -253,9 +366,9 @@ mod tests {
                 Some("ops"),
                 vec![twin(1)],
                 false,
-                |_| Some(row(&c)),
+                &|_| Some(row(&c)),
                 |_| read.then(|| c.clone()),
-                |_| refused,
+                &|_| refused,
             )
         };
         assert!(pick(true, false).is_some());
@@ -285,7 +398,7 @@ mod tests {
                 ..twin(1)
             };
             let row = |_: &str| Some(row(&c));
-            choose(&e, None, vec![t], here, row, |_| Some(c.clone()), |_| false)
+            choose(&e, None, vec![t], here, &row, |_| Some(c.clone()), &|_| false)
                 .expect("offered")
                 .prod
         };

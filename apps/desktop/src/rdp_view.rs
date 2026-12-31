@@ -3550,7 +3550,9 @@ impl RdpView {
                 let still = self.still.clone();
                 let exact_scope = self.same.is_some();
                 // The record says whose it is; the tab may have been opened before that could be read.
-                let (user, known) = (self.connect_user.clone(), of.is_some());
+                // Another session's record is looked at again in any case.
+                let known = of.is_some() && self.same.is_none();
+                let user = self.connect_user.clone();
                 let own = self.entry.user.clone();
                 // The keychain may block (or ask the user): never on the UI thread. NLA is encrypted; a PROD session
                 // never gets an any-host credential.

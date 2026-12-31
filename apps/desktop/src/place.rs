@@ -5,7 +5,7 @@ use myxterm_sessions::{
     Engine, Entry, Kind, Offer, Origin, ProxyKind, RdpNla, Resolved, SessionsNow, SshOptions,
 };
 use myxterm_sshterm::broker::Still;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::RwLock;
 
 /// The saved sessions of this run.
@@ -160,18 +160,66 @@ pub(crate) fn twins(e: &Entry) -> Vec<Twin> {
     now().map_or_else(Vec::new, |now| now.look(|all| twins_in(e, all)))
 }
 
+/// [`twins`] of many sessions, in their order: one table of the saved sessions instead of a walk over all for each.
+pub(crate) fn twins_all(sessions: &[&Entry]) -> Vec<Vec<Twin>> {
+    now().map_or_else(Vec::new, |now| now.look(|all| twins_of_all(sessions, all)))
+}
+
+fn twins_of_all(sessions: &[&Entry], all: &[Entry]) -> Vec<Vec<Twin>> {
+    if let [one] = sessions {
+        return vec![twins_in(one, all)];
+    }
+    // Coarser than `is_twin`, which decides: sessions apart here are never twins.
+    let key = |e: &Entry| {
+        let usual = match e.kind {
+            Kind::Rdp => myxterm_sessions::RDP_PORT,
+            _ => 22,
+        };
+        let host = e.host.trim().to_ascii_lowercase();
+        (host, e.port.unwrap_or(usual))
+    };
+    let mut table: HashMap<(String, u16), Vec<&Entry>> = HashMap::new();
+    for t in all.iter().filter(|t| lends(t)) {
+        table.entry(key(t)).or_default().push(t);
+    }
+    (sessions.iter())
+        .map(|e| match table.get(&key(e)) {
+            Some(near) if takes(e) => twins_among(e, near.iter().copied()),
+            _ => Vec::new(),
+        })
+        .collect()
+}
+
 fn twins_in(e: &Entry, all: &[Entry]) -> Vec<Twin> {
-    // Nothing is offered to a host that isn't saved here, nor where the person wants to be asked each time (#465).
-    if !is_saved(e) || !matches!(e.kind, Kind::Ssh | Kind::Rdp) || e.ssh.ask_sign_in {
+    if !takes(e) {
         return Vec::new();
     }
+    twins_among(e, all.iter().filter(|t| lends(t)))
+}
+
+/// Whether anything could be offered to `e`: not to a host that isn't saved here, nor where the person wants to be asked
+/// each time (#465), nor before a team's session was agreed to, as with a folder's login.
+fn takes(e: &Entry) -> bool {
+    is_saved(e)
+        && matches!(e.kind, Kind::Ssh | Kind::Rdp)
+        && !e.ssh.ask_sign_in
+        && !team_asks(e)
+        && !shared_address(e.host.trim())
+}
+
+/// Whether `t` has a login that could be offered to another session.
+fn lends(t: &Entry) -> bool {
+    matches!(t.kind, Kind::Ssh | Kind::Rdp) && t.credential.is_some() && !team_asks(t)
+}
+
+fn team_asks(e: &Entry) -> bool {
+    (e.team.as_ref()).is_some_and(|t| t.ask != myxterm_sessions::Ask::No)
+}
+
+fn twins_among<'a>(e: &Entry, near: impl Iterator<Item = &'a Entry>) -> Vec<Twin> {
     let host = e.host.trim();
-    if shared_address(host) {
-        return Vec::new();
-    }
-    all.iter()
-        // The cheap looks first: this runs over every saved session.
-        .filter(|t| t.kind == e.kind && t.id != e.id && t.credential.is_some())
+    // The cheap looks first: this may run over every saved session.
+    near.filter(|t| t.kind == e.kind && t.id != e.id)
         .filter(|t| t.host.trim().eq_ignore_ascii_case(host))
         .filter(|t| is_twin(e, t))
         .filter_map(|t| {
@@ -509,6 +557,42 @@ mod tests {
         );
     }
 
+    /// "Run on" with 5,000 sessions without a login, and 5,000 others that have one, each at the same address as one of
+    /// them: 50 million looks when every session walks over all.
+    #[test]
+    fn many_sessions_look_for_their_twins_in_one_table() {
+        let session = |n: usize, login: bool| {
+            let mut e = Entry {
+                id: format!("s-{n}-{login}"),
+                host: format!("host-{n}.lab"),
+                user: Some("ops".into()),
+                credential: login.then(|| format!("c-{n}")),
+                ..Entry::default()
+            };
+            e.ssh.engine = Some(Engine::Builtin);
+            e
+        };
+        let (count, few) = (5_000, 50);
+        let all: Vec<Entry> = (0..count)
+            .flat_map(|n| [session(n, false), session(n, true)])
+            .collect();
+        let asked: Vec<&Entry> = all.iter().filter(|e| e.credential.is_none()).collect();
+        let since = std::time::Instant::now();
+        let found = twins_of_all(&asked, &all);
+        let took = since.elapsed();
+        assert!(found.iter().all(|f| f.len() == 1));
+        let since = std::time::Instant::now();
+        for e in &asked[..few] {
+            assert_eq!(twins_in(e, &all).len(), 1);
+        }
+        let one_by_one = since.elapsed() * (count / few) as u32;
+        println!(
+            "twins of {count} in {}: {took:?}, one by one {one_by_one:?}",
+            all.len()
+        );
+        assert!(took < one_by_one, "{took:?}, one by one {one_by_one:?}");
+    }
+
     #[test]
     fn only_the_same_computer_way_engine_and_account_is_a_twin() {
         let session = |id: &str| {
@@ -522,6 +606,10 @@ mod tests {
             // The system's ssh may read another port from ~/.ssh/config: there 22 isn't the same as no port.
             e.ssh.engine = Some(Engine::Builtin);
             e
+        };
+        let rdp_twin = |e: &Entry| Entry {
+            kind: Kind::Rdp,
+            ..e.clone()
         };
         let e = session("new");
         let mut good = session("old");
@@ -584,6 +672,35 @@ mod tests {
             let (mut here, mut there) = (e.clone(), good.clone());
             (here.host, there.host) = (host.into(), host.into());
             assert_eq!(names(&here, there).len(), usize::from(offered), "{host}");
+        }
+        // The table for many sessions says what the walk over all of them says.
+        let mut others = [good.clone(), good.clone(), rdp_twin(&good), good.clone()];
+        for (n, t) in others.iter_mut().enumerate() {
+            (t.id, t.credential) = (format!("o-{n}"), Some(format!("c-{n}")));
+        }
+        others[1].port = Some(22);
+        others[3].port = Some(2222);
+        let mut on_2222 = e.clone();
+        on_2222.port = Some(2222);
+        let rdp_e = rdp_twin(&e);
+        let asked = [&e, &on_2222, &rdp_e];
+        let many = twins_of_all(&asked, &others);
+        for (e, found) in asked.iter().zip(&many) {
+            assert_eq!(*found, twins_in(e, &others));
+        }
+        assert_eq!(many.iter().map(Vec::len).collect::<Vec<_>>(), [2, 1, 1]);
+        // A team's session nobody agreed to yet, on either side.
+        let team = |mut e: Entry, ask| {
+            e.team = Some(myxterm_sessions::TeamMark {
+                ask,
+                ..Default::default()
+            });
+            e
+        };
+        use myxterm_sessions::Ask;
+        for (ask, offered) in [(Ask::No, 1), (Ask::New, 0), (Ask::Changed, 0)] {
+            assert_eq!(names(&team(e.clone(), ask), good.clone()).len(), offered);
+            assert_eq!(names(&e, team(good.clone(), ask)).len(), offered);
         }
         // Asked each time, or not saved here: nothing is offered.
         let mut asks = e.clone();
