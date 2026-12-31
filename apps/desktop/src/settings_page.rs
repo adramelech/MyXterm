@@ -1369,7 +1369,7 @@ pub(crate) const SETTINGS: [SettingDef; 89] = [
         section: "Workspaces", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Tab width").into()),
         help: Msg(|| {
-            tr!("How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab\u{2019}s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name.").into()
+            tr!("How wide a tab in the strip can be. A longer name gets more while the strip has room, except in Compact. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab\u{2019}s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name.").into()
         }),
         synonyms: Syns(|| {
             tr!(

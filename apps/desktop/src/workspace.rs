@@ -7713,19 +7713,19 @@ impl Workspace {
         })
     }
 
-    /// The pill of tab `i`: in the tab bar at least `min_w` wide, or as a row of the list at the side (`None`).
+    /// The pill of tab `i`: in the tab bar with its least and its wanted width, or as a row of the list at the side.
     pub(super) fn tab_pill(
         &self,
         i: usize,
         active: bool,
-        min_w: Option<f32>,
+        widths: Option<(f32, f32)>,
         front: bool,
         cx: &mut Context<Self>,
     ) -> Option<gpui::Stateful<gpui::Div>> {
         let tab = self.tabs.get(i)?;
         let size = crate::tab_overflow::tab_size(self.tab_width);
         let part = self.tab_parts(tab, size.dot, cx);
-        let row = min_w.is_none();
+        let row = widths.is_none();
         let pinned = self.groups.is_pinned(tab.key());
         let in_group =
             (self.groups.group_of(tab.key())).map(|g| tab_groups_view::colour_role(g.colour));
@@ -8029,10 +8029,10 @@ impl Workspace {
                 }))
                 .child(icon("close", 12.0, color::TEXT_TERTIARY));
             t = t
-                .map(|d| match min_w {
+                .map(|d| match widths {
                     // BUG-146: never narrower than the badges and the close button need; the title gives way.
-                    Some(min_w) => d
-                        .w(px(size.max))
+                    Some((min_w, w)) => d
+                        .w(px(w))
                         .min_w(px(min_w))
                         .flex_shrink(1.0)
                         .when(is_renaming, |d| d.min_w(px(180.0)).flex_none()),
@@ -8287,15 +8287,14 @@ impl Workspace {
             })
             .collect();
         let at = |i: usize| items.iter().position(|x| *x == Item::Tab(i - base));
-        let order: Vec<usize> = {
+        let avail = f32::from(window.viewport_size().width) - self.sidebar_space(window);
+        let home = (range.clone())
+            .find(|i| matches!(self.tabs.get(*i), Some(Tab::Home)))
+            .and_then(at);
+        let fixed = {
             use crate::tab_overflow as ov;
-            let avail = f32::from(window.viewport_size().width) - self.sidebar_space(window);
             let lead = self.tab_bar_lead(s);
-            let home = (range.clone())
-                .find(|i| matches!(self.tabs.get(*i), Some(Tab::Home)))
-                .and_then(at);
-            let fixed = lead
-                + home.map_or(0.0, |_| ov::HOME_W + ov::TAB_GAP)
+            lead + home.map_or(0.0, |_| ov::HOME_W + ov::TAB_GAP)
                 + ov::NEW_TAB_W
                 + if self.plus_has_arrow() {
                     ov::PLUS_MENU_W
@@ -8306,6 +8305,42 @@ impl Workspace {
             let active = Some(active_tab).filter(|i| range.contains(i)).and_then(at);
             ov::plan(&mins, home, active.unwrap_or(0), avail, fixed)
                 .unwrap_or_else(|| (0..items.len()).collect())
+        };
+        // What is left goes to the names that need it. Their width is that of the session's own name in the active
+        // tab's weight: no title from the other side and no output ever moves a tab.
+        let widths: Vec<f32> = {
+            let mut taken = fixed;
+            if order.len() < items.len() {
+                taken += crate::tab_overflow::OVERFLOW_W;
+            }
+            let rooms: Vec<crate::tab_fit::Room> = (order.iter())
+                .map(|&n| {
+                    let tab = match items[n] {
+                        Item::Tab(l) => self.tabs.get(base + l),
+                        Item::Label(_) => None,
+                    };
+                    if matches!(tab, Some(Tab::Home)) {
+                        return Default::default();
+                    }
+                    taken += crate::tab_overflow::TAB_GAP;
+                    let Some((t, p)) =
+                        tab.and_then(|t| Some((t, self.tab_parts(t, size.dot, cx)?)))
+                    else {
+                        return crate::tab_fit::Room::fixed(mins[n]);
+                    };
+                    use crate::strip_fit::Measure as _;
+                    let mut m = crate::strip_fit::Shaper { window };
+                    let face = crate::strip_fit::Face::Semibold;
+                    let title = match self.tab_names.get(&t.key()) {
+                        Some(name) => m.width(name, face, size::UI_TEXT),
+                        None => m.width(&self.tab_title(t, cx), face, size::UI_TEXT),
+                    };
+                    crate::tab_fit::Room::of(&mut m, &size, mins[n], &p, title)
+                })
+                .collect();
+            let mut out = vec![0.0; rooms.len()];
+            crate::tab_fit::share(&rooms, avail - taken, &mut out);
+            out
         };
         let real = |i: usize| !matches!(self.tabs.get(i), Some(Tab::Home));
         let open_tabs = range.clone().filter(|i| real(*i)).count();
@@ -8329,7 +8364,7 @@ impl Workspace {
             });
             let active = i == active_tab;
             let group: gpui::SharedString = format!("tab-{i}").into();
-            let Some(t) = self.tab_pill(i, active, Some(mins[n]), front, cx) else {
+            let Some(t) = self.tab_pill(i, active, Some((mins[n], widths[k])), front, cx) else {
                 continue;
             };
             bar = bar.child(t);

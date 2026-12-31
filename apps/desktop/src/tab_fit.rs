@@ -151,9 +151,122 @@ pub(crate) fn min_width(m: &mut impl Measure, tab_min: f32, p: &Parts) -> f32 {
     tab_min.max(floor(m, p))
 }
 
+/// The widths a pill may have, in the order in which the bar's room is given out.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Room {
+    /// It never gets less.
+    pub min: f32,
+    /// Its whole title fits, or as much of it as a tab may take.
+    pub whole: f32,
+    /// The usual width of a tab, or `whole` if that is more.
+    pub full: f32,
+}
+
+impl Room {
+    /// For something that has one width.
+    pub fn fixed(w: f32) -> Room {
+        Room {
+            min: w,
+            whole: w,
+            full: w,
+        }
+    }
+
+    /// A pill with the badges `p` whose title is `title` px wide; `min` is its [`min_width`].
+    pub fn of(
+        m: &mut impl Measure,
+        s: &crate::tab_overflow::TabSize,
+        min: f32,
+        p: &Parts,
+        title: f32,
+    ) -> Room {
+        let whole = floor(m, p) - TITLE_FLOOR + title + SLACK;
+        let whole = whole.min(s.longest).max(min);
+        Room {
+            min,
+            whole,
+            full: whole.max(s.max),
+        }
+    }
+}
+
+/// Sets each width in `out` so that together they fill `room` (gaps not counted) and no more: first the whole titles,
+/// where the longest gives way first, then the tabs' usual width. Nothing is allocated.
+pub(crate) fn share(tabs: &[Room], room: f32, out: &mut [f32]) {
+    let sum = |f: &dyn Fn(&Room) -> f32| tabs.iter().map(f).sum::<f32>();
+    let titles_fit = sum(&|t| t.whole) <= room;
+    let at = |t: &Room, level: f32| {
+        if titles_fit {
+            level.clamp(t.whole, t.full)
+        } else {
+            level.clamp(t.min, t.whole)
+        }
+    };
+    let (mut lo, mut hi) = (0.0, tabs.iter().fold(0.0, |a: f32, t| a.max(t.full)));
+    if sum(&|t| at(t, hi)) <= room {
+        lo = hi;
+    }
+    // Twenty halvings of some hundred px are far below a pixel.
+    for _ in 0..20 {
+        let mid = (lo + hi) / 2.0;
+        if sum(&|t| at(t, mid)) <= room {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    for (w, t) in out.iter_mut().zip(tabs) {
+        *w = at(t, lo);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn shared(tabs: &[(f32, f32, f32)], room: f32) -> Vec<i32> {
+        let tabs: Vec<Room> = (tabs.iter())
+            .map(|&(min, whole, full)| Room { min, whole, full })
+            .collect();
+        let mut out = vec![0.0; tabs.len()];
+        share(&tabs, room, &mut out);
+        out.iter().map(|w| w.round() as i32).collect()
+    }
+
+    /// Whole names while there is room: a long one takes what the short ones don't need, and gives way first.
+    #[test]
+    fn long_names_take_the_room_that_is_left() {
+        let short = (96.0, 110.0, 180.0);
+        let long = (96.0, 320.0, 320.0);
+        assert_eq!(shared(&[short, long], 1000.0), [180, 320], "room for all");
+        // The short one gives its empty part first.
+        assert_eq!(shared(&[short, long], 460.0), [140, 320]);
+        assert_eq!(shared(&[short, long], 400.0), [110, 290]);
+        assert_eq!(shared(&[short, long, long], 510.0), [110, 200, 200]);
+        assert_eq!(shared(&[short, long], 100.0), [96, 96], "never less");
+        // Without long names all are alike, as before.
+        assert_eq!(shared(&[short; 3], 420.0), [140; 3]);
+        assert_eq!(shared(&[short; 3], 9000.0), [180; 3]);
+        assert_eq!(shared(&[], 100.0), [0; 0]);
+        let label = (60.0, 60.0, 60.0);
+        assert_eq!(shared(&[label, long], 300.0), [60, 240]);
+    }
+
+    /// Compact stays compact, and no tab takes the whole bar.
+    #[test]
+    fn a_name_has_a_longest_width() {
+        for s in crate::app_settings::TabWidth::ALL.map(tab_size) {
+            let r = |title| Room::of(&mut Fixed, &s, s.min, &PLAIN, title);
+            assert_eq!(r(9000.0).full, s.longest);
+            assert_eq!((r(10.0).min, r(10.0).full), (s.min, s.max));
+            let w = r(60.0).whole;
+            assert!(w >= s.min && w < s.max, "{s:?}: {w}");
+        }
+        assert_eq!(
+            tab_size(crate::app_settings::TabWidth::Compact).longest,
+            140.0
+        );
+    }
     use crate::strip_fit::tests::Fixed;
     use crate::tab_overflow::{TAB_MIN, tab_size};
 
