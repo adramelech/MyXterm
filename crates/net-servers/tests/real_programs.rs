@@ -224,17 +224,16 @@ fn lftp_reads_and_writes() {
     }
     let s = ftp();
     let site = format!("ftp://{USER}:{}@{}", s.password, s.at);
+    // The server takes only two at once that didn't sign in yet; lftp comes again, as it does without any setting.
     let ask = |commands: &str| {
         let all = format!(
-            "set net:max-retries 1; set net:timeout 10; set cmd:fail-exit yes; set ftp:ssl-allow no; open {site}; {commands}; bye"
+            "set net:max-retries 5; set net:reconnect-interval-base 1; set net:timeout 10; set cmd:fail-exit yes; set ftp:ssl-allow no; open {site}; {commands}; bye"
         );
         run("lftp", &["--norc", "-c", &all], s.own.path())
     };
     let said = fine(
         "both ways",
-        &ask(
-            "cls -l; get \"fw 1.bin\" -o a; put sw.cfg -o ios/b.cfg; mkdir new; mv ios/b.cfg new/c.cfg",
-        ),
+        &ask("cls -l; get \"fw 1.bin\" -o a; mkdir new; put sw.cfg -o new/c.cfg"),
     );
     assert!(said.contains("fw 1.bin"), "{said}");
     assert_eq!(s.got("a"), piece(3_000_000));
@@ -242,11 +241,18 @@ fn lftp_reads_and_writes() {
     // The whole folder, over several connections at once.
     fine("mirror", &ask("mirror -P 3 / all"));
     assert_eq!(s.got("all/new/c.cfg"), piece(700_000));
-    assert!(
-        !ask("rm \"fw 1.bin\"").status.success(),
-        "nothing is removed"
-    );
+    // Refused on purpose, also for what the client itself sent.
+    for never in ["rm \"fw 1.bin\"", "mv new/c.cfg new/d.cfg", "rmdir ios"] {
+        let o = ask(never);
+        let said = String::from_utf8_lossy(&o.stderr);
+        assert!(
+            !o.status.success() && said.contains("502"),
+            "{never}: {said}"
+        );
+    }
     assert_eq!(s.came("fw 1.bin").len(), 3_000_000);
+    assert_eq!(s.came("new/c.cfg").len(), 700_000);
+    assert!(s.dir.path().join("ios").is_dir() && !s.dir.path().join("new/d.cfg").exists());
 }
 
 /// Active mode, where the server connects to the client: only to another computer. CI makes one, a network namespace with a
