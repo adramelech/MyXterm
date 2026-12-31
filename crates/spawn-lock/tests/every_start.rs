@@ -115,7 +115,7 @@ const ELSEWHERE: &[(&str, usize, &str)] = &[
     ),
     (
         "apps/desktop/src/self_check.rs",
-        5,
+        6,
         "--self-check: a process of its own",
     ),
     (
@@ -396,7 +396,9 @@ fn no_program_starts_without_the_lock() {
     let mut files = 0;
     for (name, text) in ["crates", "apps", "engines"].into_iter().flat_map(sources) {
         files += 1;
-        if name.starts_with("crates/spawn-lock/") {
+        // The Unix shell on Windows (TOOL-105) is a program of its own that starts what people type into it. It has no
+        // pipes of the X server, and the App Store edition doesn't have it.
+        if name.starts_with("crates/spawn-lock/") || name.starts_with("engines/unix-tools/") {
             continue;
         }
         // No exception for a system: this is also what keeps the App Store edition from starting programs.
