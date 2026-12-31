@@ -1,0 +1,29 @@
+[package]
+name = "myxterm-db"
+version = "0.1.0"
+publish = false
+description = "Database client core: PostgreSQL over any byte stream, read only, bounded, with an explicit state machine; what the server says is untrusted"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+bytes = "1"
+# Only the encoding of messages and SCRAM-SHA-256(-PLUS). It opens no socket, logs nothing and decides nothing about the
+# sign-in; frames are read by `wire.rs`. MIT or Apache-2.0.
+postgres-protocol = "0.6.13"
+myxterm-tlstrust = { path = "../tlstrust" }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["io-util", "macros", "rt", "sync", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+# The hash that binds the sign-in to the server's certificate depends on how that certificate is signed.
+x509-parser = { version = "0.18", default-features = false }
+zeroize = "1.7"
+
+[dev-dependencies]
+# The made-up server checks and gives SCRAM proofs.
+base64 = "0.22"
+hmac = "0.12"
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "test-util", "time"] }

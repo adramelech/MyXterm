@@ -2073,6 +2073,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallible-iterator"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4443176a9f2c162692bd3d352d745ef9413eec5782a80d8fd6f8a1ac692a07f7"
+
+[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3871,6 +3877,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "md-5"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
+dependencies = [
+ "cfg-if",
+ "digest 0.11.3",
+]
+
+[[package]]
 name = "md5"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4144,6 +4160,24 @@ name = "myxterm-containers"
 version = "0.1.0"
 
 [[package]]
+name = "myxterm-db"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bytes",
+ "hmac 0.12.1",
+ "myxterm-tlstrust",
+ "postgres-protocol",
+ "rcgen",
+ "rustls",
+ "sha2 0.10.9",
+ "tokio",
+ "tokio-rustls",
+ "x509-parser",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-desktop"
 version = "0.1.0"
 dependencies = [
@@ -4304,7 +4338,7 @@ dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
  "hmac 0.13.0",
- "md-5",
+ "md-5 0.10.6",
  "myxterm-drives",
  "myxterm-ftp",
  "myxterm-mac-sandbox",
@@ -4631,7 +4665,7 @@ dependencies = [
  "hmac 0.13.0",
  "hyper",
  "hyper-util",
- "md-5",
+ "md-5 0.10.6",
  "myxterm-tlstrust",
  "proptest",
  "quick-xml",
@@ -4652,7 +4686,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "hmac 0.13.0",
- "md-5",
+ "md-5 0.10.6",
  "myxterm-s3",
  "rcgen",
  "rustls",
@@ -5688,7 +5722,7 @@ dependencies = [
  "getrandom 0.4.3",
  "hkdf 0.12.4",
  "hmac 0.12.1",
- "md-5",
+ "md-5 0.10.6",
  "num",
  "num-bigint-dig",
  "pbkdf2 0.12.2",
@@ -6233,6 +6267,24 @@ dependencies = [
  "pollster 0.2.5",
  "static_assertions",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "postgres-protocol"
+version = "0.6.13"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "66fa7b6325c7a79f4910bff926c57c858fd5fcd64ce0d8e8da19ab0719466ce0"
+dependencies = [
+ "base64 0.23.1",
+ "byteorder",
+ "bytes",
+ "fallible-iterator",
+ "hmac 0.13.0",
+ "md-5 0.11.0",
+ "memchr",
+ "rand 0.10.4",
+ "sha2 0.11.2",
+ "stringprep",
 ]
 
 [[package]]
@@ -7787,6 +7839,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6637bab7722d379c8b41ba849228d680cc12d0a45ba1fa2b48f2a30577a06731"
 dependencies = [
  "float-cmp",
+]
+
+[[package]]
+name = "stringprep"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b4df3d392d81bd458a8a621b8bffbd2302a12ffe288a9d931670948749463b1"
+dependencies = [
+ "unicode-bidi",
+ "unicode-normalization",
+ "unicode-properties",
 ]
 
 [[package]]
