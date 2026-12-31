@@ -20193,6 +20193,13 @@ pub(crate) mod quit_tests {
             let ip = std::net::IpAddr::from([127, 0, 0, last]);
             shells.start(ip, "xterm", Size::default())
         };
+        if crate::edition::STORE {
+            assert!(
+                matches!(start(1), Err(NoShell::Failed(_))),
+                "it starts no programs"
+            );
+            return;
+        }
         let mut guest = start(1).expect("a shell");
         let wait = std::time::Duration::from_secs(20);
         let seen = rt.block_on(tokio::time::timeout(wait, async {
