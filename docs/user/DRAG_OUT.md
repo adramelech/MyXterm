@@ -34,5 +34,5 @@ from. Files of a PROD server aren't handed over there: use **Download to…**. O
 - Windows doesn't let a program that runs as administrator hand files to Explorer. Start MyXterm without administrator rights.
 - Names that your system can't have are left out or, inside a folder on Windows, stop the drag.
 - Files of this computer, in the left half of the Commander, can't be dragged to other programs.
-- Folders of *Files as root* can't be dragged to Explorer or, on Wayland, to another program: use **Download to…**.
+- Folders of **Files as root** can't be dragged to Explorer or, on Wayland, to another program: use **Download to…**.
 - Files dragged out of MyXterm can't be dropped back on it.

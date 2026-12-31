@@ -7665,14 +7665,14 @@ mod edit_ui_tests {
                     remote_name: "a".into(),
                     is_dir: false,
                     size: 10,
-                    modified: Some(100),
+                    modified: Some(1_700_000_000),
                     inside: Vec::new(),
                 },
                 OsItem {
                     remote_name: "b".into(),
                     is_dir: false,
                     size: 10,
-                    modified: Some(100),
+                    modified: Some(1_700_000_000),
                     inside: Vec::new(),
                 },
             ]]
@@ -8121,6 +8121,9 @@ mod edit_ui_tests {
         start_drag(o, 2);
         o.cx.simulate_mouse_move(outside(), MouseButton::Left, Modifiers::none());
         o.cx.run_until_parked();
+        // The button goes up over the other program: that isn't a drag that failed.
+        o.cx.simulate_mouse_up(outside(), MouseButton::Left, Modifiers::none());
+        assert_eq!(notice(o), None);
         o.fc.update(o.cx, |c, cx| {
             c.bump_epoch_for_test();
             cx.emit(ConnEvent::State);
@@ -8394,8 +8397,7 @@ mod edit_ui_tests {
     fn drag_out_texts_are_translated() {
         let texts = [
             "Dragging files out of MyXterm isn't supported on macOS yet.",
-            "Dragging files out of MyXterm isn't supported on Windows yet.",
-            "Dragging files out of MyXterm isn't supported on Linux yet.",
+            "The files weren't on this computer yet when the pointer left the window, so nothing was saved.",
             "This drag couldn't be handed to the system, so nothing was saved.",
             "The connection to {host} changed after the drag started; nothing was saved. Drag again.",
         ];
