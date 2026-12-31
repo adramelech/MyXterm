@@ -473,7 +473,7 @@ pub mod core_code {
     // 4 was a refused VeNCrypt subtype, now `FailKind::VeNCryptNotStarted`: do not reuse.
     pub const NAME_TOO_LONG: u32 = 5;
     pub const UNKNOWN_MESSAGE: u32 = 10;
-    pub const CUT_TEXT_TOO_LONG: u32 = 11;
+    pub const CUT_TEXT_LENGTH: u32 = 11;
     pub const UNREQUESTED_ENCODING: u32 = 12;
     pub const OUT_OF_BOUNDS: u32 = 13;
     pub const SUBRECT_OUT_OF_BOUNDS: u32 = 14;
@@ -483,6 +483,7 @@ pub mod core_code {
     pub const WORK_BUDGET: u32 = 18;
     pub const AREA_BUDGET: u32 = 19;
     pub const UPDATE_BEFORE_REQUEST: u32 = 20;
+    pub const TIGHT: u32 = 21;
     pub const INTERNAL: u32 = 99;
 }
 
@@ -600,8 +601,8 @@ pub fn decode_fail(e: DecodeError) -> Fail {
         DecodeError::UnknownMessage(t) => {
             return Fail::new(s, K::Protocol, &[core_code::UNKNOWN_MESSAGE, u32::from(t)]);
         }
-        DecodeError::CutTextTooLong(n) => {
-            return Fail::new(s, K::Protocol, &[core_code::CUT_TEXT_TOO_LONG, n]);
+        DecodeError::CutTextLength(n) => {
+            return Fail::new(s, K::Protocol, &[core_code::CUT_TEXT_LENGTH, n]);
         }
         DecodeError::UnrequestedEncoding(enc) => {
             return Fail::new(
@@ -620,6 +621,13 @@ pub fn decode_fail(e: DecodeError) -> Fail {
         | DecodeError::ZrleTrailingData
         | DecodeError::ZrleTruncated => core_code::ZRLE,
         DecodeError::Inflate => core_code::INFLATE,
+        DecodeError::TightTooWide(_)
+        | DecodeError::TightControl(_)
+        | DecodeError::TightFilter(_)
+        | DecodeError::TightPalette
+        | DecodeError::TightTrailingData
+        | DecodeError::TightTruncated
+        | DecodeError::TightJpeg => core_code::TIGHT,
         DecodeError::WorkBudget => core_code::WORK_BUDGET,
         DecodeError::AreaBudget => core_code::AREA_BUDGET,
         DecodeError::UpdateBeforeRequest => core_code::UPDATE_BEFORE_REQUEST,

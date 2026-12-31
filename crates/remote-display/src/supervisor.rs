@@ -151,7 +151,7 @@ const EXIT_GRACE: Duration = Duration::from_secs(2);
 const DISCONNECT_DELIVERY: Duration = Duration::from_millis(250);
 
 /// Number of [`Control::Latest`] slots.
-pub const SLOTS: usize = 4;
+pub const SLOTS: usize = 5;
 
 /// What the UI gets from [`Client::poll`].
 #[derive(Debug, PartialEq, Eq)]

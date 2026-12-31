@@ -9,15 +9,23 @@ pub mod encoding {
     pub const COPY_RECT: i32 = 1;
     pub const RRE: i32 = 2;
     pub const HEXTILE: i32 = 5;
+    pub const TIGHT: i32 = 7;
     pub const ZRLE: i32 = 16;
     /// The server may change the desktop size (a rectangle whose width and height are the new size).
     pub const DESKTOP_SIZE: i32 = -223;
     /// Ends a FramebufferUpdate early (servers that don't know the rectangle count in advance).
     pub const LAST_RECT: i32 = -224;
+    /// JPEG quality 8 of 0 to 9: without a quality a server sends no JPEG.
+    pub const QUALITY_8: i32 = -24;
+    /// Compression level 1 of 0 to 9, the fast one.
+    pub const COMPRESS_1: i32 = -255;
+    /// UTF-8 clipboard text ([`crate::clipboard`]).
+    pub const EXTENDED_CLIPBOARD: i32 = 0xC0A1_E5CE_u32 as i32;
 }
 
 /// What this client asks for, in preference order: CopyRect (cheapest, used for moves), then ZRLE, Hextile, RRE and
-/// Raw, then the two pseudo-encodings. Anything else a server sends is refused by the decoder.
+/// Raw, then the two pseudo-encodings. Anything else a server sends is refused by the decoder. [`encodings`] adds what a
+/// session asks for on top.
 pub const ENCODINGS: [i32; 7] = [
     encoding::COPY_RECT,
     encoding::ZRLE,
@@ -27,6 +35,20 @@ pub const ENCODINGS: [i32; 7] = [
     encoding::DESKTOP_SIZE,
     encoding::LAST_RECT,
 ];
+
+/// The encodings of a session. `fast`: Tight with JPEG pictures first, a little less exact and much less to send where
+/// much moves. `clipboard`: the Extended Clipboard.
+pub fn encodings(fast: bool, clipboard: bool) -> Vec<i32> {
+    let mut list = ENCODINGS.to_vec();
+    if fast {
+        list.insert(1, encoding::TIGHT);
+        list.extend([encoding::QUALITY_8, encoding::COMPRESS_1]);
+    }
+    if clipboard {
+        list.push(encoding::EXTENDED_CLIPBOARD);
+    }
+    list
+}
 
 /// The most encodings [`set_encodings`] writes.
 pub const MAX_ENCODINGS: usize = 16;

@@ -28,15 +28,17 @@ use std::sync::Arc;
 use std::task::{Context, Poll};
 use std::time::Duration;
 
-use myxterm_rfb::messages::{self, ENCODINGS};
+use myxterm_rfb::clipboard;
+use myxterm_rfb::messages;
 use myxterm_rfb::update::{self, Canvas, Decoder, Limits};
 use myxterm_rfb::{
     AllowedSet, Choice, Handshake, Outbound, Outer, PasswordKind, PixelFormat, Policy, Secret, Step,
 };
 use myxterm_tlstrust::{CertFailure, CertPin, TlsTrust, Trust};
 use myxterm_vnc::proto::{
-    self, Auth, CloseReason, Command, CredentialKind, Event, FailKind, FailPhase, Offered, Request,
-    Stage, Transport, VERSION, allowed, engine_error, net_error, tag, timeout_at, tls_error,
+    self, Auth, ClipText, CloseReason, Command, CredentialKind, Event, FailKind, FailPhase,
+    Offered, Request, Stage, Transport, VERSION, allowed, engine_error, net_error, tag, timeout_at,
+    tls_error,
 };
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::net::TcpStream;
@@ -67,9 +69,9 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(10);
 /// TCP keepalive: probes after this idle time, then every [`KEEPALIVE_INTERVAL`] (kernel timers: idle costs 0 %).
 const KEEPALIVE_TIME: Duration = Duration::from_secs(15);
 const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(5);
-/// The largest command frame (a Connect with two names of at most 4 KiB each; credentials are at most 2 KiB; a
-/// wire frame at most 16 KiB).
-const MAX_COMMAND: usize = 20 << 10;
+/// The largest command frame: clipboard text (a Connect has two names of at most 4 KiB each; credentials are at most
+/// 2 KiB; a wire frame at most 16 KiB).
+const MAX_COMMAND: usize = proto::MAX_CLIPBOARD_TEXT + 16;
 const _: () = assert!(MAX_COMMAND > proto::MAX_WIRE as usize);
 /// Commands waiting for the loop.
 const COMMAND_QUEUE: usize = 512;
@@ -450,6 +452,8 @@ struct Connected {
     decoder: Decoder,
     /// The canvas storage: the request's pixel cap, allocated once (resizes re-slice it).
     pixels: Vec<u8>,
+    encodings: Vec<i32>,
+    clip: Option<Clip>,
 }
 
 fn offered_bits(o: &myxterm_rfb::Offered) -> Offered {
@@ -847,8 +851,12 @@ async fn connect(
                     max_height: req.max_height,
                     max_pixels: req.max_pixels,
                 };
-                let decoder = Decoder::new(init.width, init.height, limits, &ENCODINGS)
+                let encodings = messages::encodings(req.fast, req.clipboard);
+                let mut decoder = Decoder::new(init.width, init.height, limits, &encodings)
                     .ok_or_else(|| engine(FailPhase::Init, engine_error::OTHER))?;
+                if req.clipboard {
+                    decoder.keep_cut_text();
+                }
                 let _ = out.w.write_all(&proto::connected_frame(
                     init.width,
                     init.height,
@@ -865,9 +873,27 @@ async fn connect(
                     },
                     decoder,
                     pixels,
+                    encodings,
+                    clip: req.clipboard.then(Clip::default),
                 });
             }
         }
+    }
+}
+
+/// Clipboard text of a session that may exchange it.
+#[derive(Default)]
+struct Clip {
+    /// The server has the Extended Clipboard.
+    caps: Option<clipboard::Caps>,
+    /// The app has text; the server may ask for it.
+    available: bool,
+}
+
+impl Clip {
+    /// The server asks when somebody pastes, so it is only told that there is text.
+    fn asks(&self) -> bool {
+        self.caps.is_some_and(|c| c.notify)
     }
 }
 
@@ -884,6 +910,9 @@ struct Sess {
     bell: bool,
     cut: (u32, u64),
     cut_new: bool,
+    clip: Option<Clip>,
+    /// The pointer was put somewhere by the user (else a nudge happens at the desktop's centre).
+    placed: bool,
 }
 
 fn input_ok(pace: &Pace) -> bool {
@@ -931,8 +960,87 @@ impl Sess {
         }
     }
 
+    /// Keep-alive (issue #288): the pointer one pixel aside and back to where it was (the desktop's centre if it never
+    /// moved: a corner can be one that does something). Never while a button is held.
+    fn nudge(&mut self) {
+        if self.held.buttons != 0 {
+            return;
+        }
+        self.flush_move();
+        let (w, h) = self.size();
+        let (x, y) = if self.placed {
+            (self.held.x, self.held.y)
+        } else {
+            (w / 2, h / 2)
+        };
+        let aside = if x.saturating_add(1) < w {
+            x.saturating_add(1)
+        } else {
+            x.saturating_sub(1)
+        };
+        self.push(&messages::pointer_event(0, aside, y));
+        self.push(&messages::pointer_event(0, x, y));
+    }
+
+    /// The app's text, for the server.
+    fn local_text(&mut self, text: Option<ClipText>, out: &mut Out) {
+        let (Some(c), Some(t)) = (&mut self.clip, text) else {
+            return;
+        };
+        c.available = true;
+        let m = match c.caps {
+            Some(k) if k.provide => clipboard::provide(t.expose()),
+            _ => clipboard::latin1(t.expose()),
+        };
+        match m {
+            Some(m) => self.push(&m),
+            None => out.event(&Event::TextNotSent),
+        }
+    }
+
+    /// Clipboard data of the server, for the app.
+    fn remote_clip(&mut self, kept: bool, extended: bool, out: &mut Out) {
+        use clipboard::Message as M;
+        let Some(c) = &mut self.clip else { return };
+        let text = match (kept, extended) {
+            (false, _) => M::TooLong,
+            (true, false) => M::Provide(clipboard::from_latin1(self.decoder.cut_text())),
+            (true, true) => clipboard::parse(self.decoder.cut_text()),
+        };
+        match text {
+            M::Caps(k) => {
+                let new = c.caps != Some(k);
+                c.caps = Some(k);
+                let asks = c.asks();
+                if new {
+                    self.wbuf.extend_from_slice(&clipboard::caps());
+                    out.event(&Event::ClipboardReady { asks });
+                }
+            }
+            M::Request => out.event(&Event::NeedText),
+            M::Peek => {
+                let there = c.available;
+                self.wbuf.extend_from_slice(&clipboard::notify(there));
+            }
+            // The server's user copied something: what was offered from here is gone there.
+            M::Notify(true) => {
+                c.available = false;
+                self.wbuf.extend_from_slice(&clipboard::request());
+            }
+            M::Provide(t) if !t.is_empty() => {
+                // The protocol's line ends are CR LF.
+                match ClipText::new(t.replace("\r\n", "\n")) {
+                    Some(t) => out.event(&Event::RemoteText(t)),
+                    None => out.event(&Event::RemoteTextTooLong),
+                }
+            }
+            M::TooLong => out.event(&Event::RemoteTextTooLong),
+            M::Notify(false) | M::Provide(_) | M::Other => {}
+        }
+    }
+
     /// One command. `Some` ends the session (after the release has been written).
-    fn command(&mut self, c: Command, pace: &mut Pace) -> Option<End> {
+    fn command(&mut self, c: Command, pace: &mut Pace, out: &mut Out) -> Option<End> {
         let now = std::time::Instant::now();
         if myxterm_helper::superseded(
             matches!(c, Command::Disconnect),
@@ -962,7 +1070,18 @@ impl Sess {
                 }
                 self.held.x = x;
                 self.held.y = y;
+                self.placed = true;
             }
+            Command::Nudge => self.nudge(),
+            Command::ClipboardAvailable => {
+                if let Some(c) = &mut self.clip {
+                    c.available = true;
+                    if c.asks() {
+                        self.push(&clipboard::notify(true));
+                    }
+                }
+            }
+            Command::ClipboardText(text) => self.local_text(text, out),
             Command::ReleaseAll => self.release(),
             Command::Visible { shown, epoch } => {
                 if !shown {
@@ -1082,7 +1201,10 @@ impl Sess {
                     self.held.y = self.held.y.min(height.saturating_sub(1));
                 }
                 update::Event::Bell => self.bell = true,
-                update::Event::CutText { len } => {
+                update::Event::CutText { kept, extended, .. } if self.clip.is_some() => {
+                    self.remote_clip(kept, extended, out);
+                }
+                update::Event::CutText { len, .. } => {
                     self.cut = (
                         self.cut.0.saturating_add(1),
                         self.cut.1.saturating_add(u64::from(len)),
@@ -1139,6 +1261,8 @@ async fn session(
         live,
         decoder,
         pixels,
+        encodings,
+        clip,
     } = c;
     let Live {
         mut conn,
@@ -1157,13 +1281,19 @@ async fn session(
         bell: false,
         cut: (0, 0),
         cut_new: false,
+        clip,
+        placed: false,
     };
     s.push(&messages::set_pixel_format(&PixelFormat::BGRX32));
-    if let Some((enc, n)) = messages::set_encodings(&ENCODINGS) {
+    if let Some((enc, n)) = messages::set_encodings(&encodings) {
         s.push(enc.get(..n).unwrap_or(&[]));
     }
     if let Some(a) = pace.connected(std::time::Instant::now()) {
         s.ask(a);
+    }
+    if s.clip.is_some() {
+        out.event(&Event::ClipboardReady { asks: false });
+        out.flush();
     }
     if let Err(e) = write_session(&mut conn, &mut s.wbuf, WRITE_TIMEOUT).await {
         return e;
@@ -1190,7 +1320,7 @@ async fn session(
                     let mut next = Some(first);
                     let mut taken = 0u32;
                     while let Some(c) = next {
-                        if let Some(e) = s.command(c, pace) {
+                        if let Some(e) = s.command(c, pace, out) {
                             end = Some(e);
                             break;
                         }
