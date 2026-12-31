@@ -232,6 +232,8 @@ pub trait Encoder: Send {
     /// Received bytes, at most [`ENCODE_PIECE`] of them, with the time they arrived and the pane's size then (0: not
     /// known).
     fn chunk(&mut self, bytes: &[u8], at: SystemTime, size: (u16, u16), out: &mut Vec<u8>);
+    /// Something MyXterm did in the session by itself, at this time. Never as if the host had sent it.
+    fn note(&mut self, _what: &str, _at: SystemTime, _out: &mut Vec<u8>) {}
     /// Recording ends: whatever was held back.
     fn finish(&mut self, out: &mut Vec<u8>);
 }

@@ -6,6 +6,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// Longest title in the header, in characters.
 const MAX_TITLE: usize = 160;
+/// Longest note, in characters.
+const MAX_NOTE: usize = 200;
 
 /// "Core switch · ops@sw1.example.test:22": the session, user, host and port, nothing else.
 pub fn title_for(n: &Names) -> String {
@@ -47,6 +49,14 @@ impl CastWriter {
             last: SystemTime::now(),
             held: Vec::with_capacity(4),
         }
+    }
+
+    /// Moves the time of the events on to `at`.
+    fn now(&mut self, at: SystemTime) {
+        if let Ok(on) = at.duration_since(self.last) {
+            self.at += on;
+        }
+        self.last = at;
     }
 
     /// `[1.250000, "o", "…"]`; nothing at all when `body` writes nothing.
@@ -131,8 +141,7 @@ impl Encoder for CastWriter {
     }
 
     fn chunk(&mut self, bytes: &[u8], at: SystemTime, size: (u16, u16), out: &mut Vec<u8>) {
-        self.at += at.duration_since(self.last).unwrap_or_default();
-        self.last = at;
+        self.now(at);
         if size != self.size && size.0 > 0 && size.1 > 0 {
             self.size = size;
             self.event('r', out, |o| {
@@ -142,6 +151,12 @@ impl Encoder for CastWriter {
         let mut held = std::mem::take(&mut self.held);
         self.event('o', out, |o| text(&mut held, bytes, o));
         self.held = held;
+    }
+
+    /// A marker of asciicast: players list it, nobody takes it for output.
+    fn note(&mut self, what: &str, at: SystemTime, out: &mut Vec<u8>) {
+        self.now(at);
+        self.event('m', out, |o| escape(&clean_line(what, MAX_NOTE), o));
     }
 
     fn finish(&mut self, out: &mut Vec<u8>) {
@@ -172,6 +187,39 @@ mod tests {
         }
         let single: Vec<&[u8]> = s.as_bytes().chunks(1).collect();
         assert_eq!(joined(&single), s);
+    }
+
+    /// Between the halves of a character, and with everything in it that could end a line of the file or start a new one.
+    #[test]
+    fn a_note_is_a_marker_and_leaves_the_output_as_it_was() {
+        let mut w = CastWriter::new("t".into(), (80, 24));
+        let (t0, mut out) = (w.last, Vec::new());
+        let at = |ms| t0 + Duration::from_millis(ms);
+        w.begin(&mut out);
+        w.chunk(b"a\xe2\x82", at(500), (80, 24), &mut out);
+        w.note(
+            "a key\n[9, \"o\", \"x\"]\x1b[2J was pressed",
+            at(1500),
+            &mut out,
+        );
+        w.note("", at(1600), &mut out);
+        w.chunk(b"\xacb", at(2000), (80, 24), &mut out);
+        w.finish(&mut out);
+        let text = String::from_utf8(out.clone()).expect("utf-8");
+        let lines: Vec<&str> = text.lines().skip(1).collect();
+        assert_eq!(lines.len(), 3, "{text}");
+        let mark: (f64, String, String) = serde_json::from_str(lines[1]).expect("a line");
+        assert!(mark.0 == 1.5 && mark.1 == "m" && mark.2.contains("was pressed"));
+        assert!(!mark.2.chars().any(char::is_control), "{mark:?}");
+        assert_eq!(lines[0], "[0.500000, \"o\", \"a\"]");
+        assert_eq!(lines[2], "[2.000000, \"o\", \"\u{20ac}b\"]");
+        // Our reader passes over it, and counts nothing as damaged.
+        let mut r = crate::Reader::new(&out[..]).expect("a recording");
+        let mut n = 0;
+        while r.next_event().expect("read").is_some() {
+            n += 1;
+        }
+        assert_eq!((n, r.skipped()), (2, 0));
     }
 
     #[test]
