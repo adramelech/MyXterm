@@ -1836,11 +1836,16 @@ fn merge_looks(
 /// 5: an S3 session (`kind = "s3"`, PROTO-007), refused by builds with FTP but without S3 in the same way.
 /// 6: a session of a team folder (`[session.team]`, TEAM-001), refused by older builds in the same way: they don't know
 /// that it must ask before it connects.
-pub const FILE_VERSION: u32 = 6;
+/// 7: kept for the sign-in of folders (SESS-002).
+/// 8: an RDP session in full screen on one monitor (`monitors = "one"`, PROTO-105), refused by builds up to 1.0.1 in the
+/// same way: they don't know the word.
+pub const FILE_VERSION: u32 = 8;
 
 /// The version a file with these sessions and explicit folders is written as (see [`FILE_VERSION`]).
 fn version_for(entries: &[Entry], folders: &[Vec<String>]) -> u32 {
-    if entries.iter().any(|e| e.team.is_some()) {
+    if (entries.iter()).any(|e| e.desktop.monitors == Some(RdpMonitors::One)) {
+        8
+    } else if entries.iter().any(|e| e.team.is_some()) {
         6
     } else if entries.iter().any(|e| e.kind == Kind::S3) {
         5
@@ -5113,6 +5118,29 @@ folder = "2026/december"
         let r = Store::load(&p).expect("reload");
         assert_eq!(r.get(&id).expect("rdp").desktop.sharp_picture, Some(false));
         assert_eq!(r.get(&plain).expect("rdp").desktop.sharp_picture, None);
+    }
+
+    /// Issue #561: older builds can't read the word, so the file has a version of its own, and only while it is needed.
+    #[test]
+    fn one_monitor_is_version_8_and_only_with_it() {
+        let p = tmp("rdp-one-monitor");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        rdp.desktop.monitors = Some(RdpMonitors::All);
+        s.add(rdp.clone()).expect("add");
+        let read = || std::fs::read_to_string(&p).expect("read");
+        assert!(read().contains("version = 1"), "{}", read());
+        rdp.desktop.monitors = Some(RdpMonitors::One);
+        let id = s.add(rdp).expect("add");
+        assert!(read().contains("version = 8"), "{}", read());
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(
+            r.get(&id).expect("rdp").desktop.monitors,
+            Some(RdpMonitors::One)
+        );
+        s.remove(&id).expect("remove");
+        assert!(read().contains("version = 1"));
     }
 
     /// Issue #544: whose keyboard layout counts is written only when it isn't this computer's, and anything but the word
