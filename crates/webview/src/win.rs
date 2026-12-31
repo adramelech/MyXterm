@@ -19,6 +19,7 @@ use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::ffi::OsString;
+use std::mem::ManuallyDrop;
 use std::path::PathBuf;
 use std::ptr::NonNull;
 use std::rc::{Rc, Weak};
@@ -128,7 +129,9 @@ fn why_not(e: &Error) -> Unsupported {
 
 thread_local! {
     /// Engines whose page is gone, until their process has ended: without the object there would be no word of it.
-    static LEAVING: RefCell<HashMap<u64, ICoreWebView2Environment>> = RefCell::default();
+    /// Never released when the thread ends: for the main thread that is while the process ends, its other threads
+    /// already gone, and an engine that waits for one of them would keep MyXterm from ending. Windows frees them then.
+    static LEAVING: RefCell<HashMap<u64, ManuallyDrop<ICoreWebView2Environment>>> = RefCell::default();
 }
 
 /// Clears what earlier runs left, once and beside everything else.
@@ -575,7 +578,7 @@ impl Shared {
         }
         self.judged.borrow_mut().forget();
         if let Some((n, env)) = self.environment.borrow_mut().take() {
-            LEAVING.with(|l| l.borrow_mut().insert(n, env));
+            LEAVING.with(|l| l.borrow_mut().insert(n, ManuallyDrop::new(env)));
         }
     }
 
@@ -1265,7 +1268,8 @@ fn ends_with_its_engine(number: u64, env: &ICoreWebView2Environment, folder: Fol
     let mut token = 0;
     let mut folder = Some(folder);
     let ended = BrowserProcessExitedEventHandler::create(Box::new(move |_, _| {
-        LEAVING.with(|l| l.borrow_mut().remove(&number));
+        let gone = LEAVING.with(|l| l.borrow_mut().remove(&number));
+        drop(gone.map(ManuallyDrop::into_inner));
         if let Some(f) = folder.take() {
             let _ = std::thread::Builder::new()
                 .name("web-folder".into())
