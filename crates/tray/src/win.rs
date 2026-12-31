@@ -140,7 +140,7 @@ fn own_icon() -> HICON {
         let own = GetModuleHandleW(None).ok().and_then(|m| {
             LoadImageW(
                 Some(m.into()),
-                PCWSTR(1 as *const u16),
+                PCWSTR(std::ptr::without_provenance(1)),
                 IMAGE_ICON,
                 GetSystemMetrics(SM_CXSMICON),
                 GetSystemMetrics(SM_CYSMICON),
