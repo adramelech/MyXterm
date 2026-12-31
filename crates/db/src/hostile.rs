@@ -464,7 +464,7 @@ fn a_running_statement_is_stopped_over_a_second_stream() {
         let (s, mut events) = started(setup(&play)).await;
         s.run(7, "select pg_sleep(100)".into(), false);
         tokio::time::sleep(Duration::from_secs(1)).await;
-        s.cancel();
+        s.cancel(7);
         let mut why = None;
         while why.is_none() {
             match events.recv().await {
@@ -487,6 +487,55 @@ fn a_running_statement_is_stopped_over_a_second_stream() {
         }
         assert!(events.recv().await.is_none());
         assert!(!s.run(9, "select 1".into(), false));
+    });
+}
+
+/// Pressed before the task came to it: it isn't sent, and the connection goes on.
+#[test]
+fn a_statement_stopped_at_once_is_never_sent() {
+    block(async {
+        let play = Play::default();
+        let (s, mut events) = started(setup(&play)).await;
+        s.run(1, "select 1".into(), false);
+        s.cancel(1);
+        assert!(matches!(
+            events.recv().await,
+            Some(Event::Failed {
+                run: 1,
+                why: Fail::Stopped
+            })
+        ));
+        assert_eq!(play.cancels.load(Ordering::SeqCst), 0);
+        s.run(2, "select 1".into(), false);
+        assert!(matches!(
+            events.recv().await,
+            Some(Event::Page { run: 2, .. })
+        ));
+    });
+}
+
+/// The first wish was there before the statement and did nothing: it is sent again, and the tab is told once.
+#[test]
+fn a_wish_to_stop_that_came_too_early_is_repeated() {
+    block(async {
+        let play = Play {
+            rows: Rows::Hang,
+            deaf: 1,
+            ..Play::default()
+        };
+        let (s, mut events) = started(setup(&play)).await;
+        s.run(1, "select pg_sleep(100)".into(), false);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        s.cancel(1);
+        assert!(matches!(
+            events.recv().await,
+            Some(Event::CancelSent { run: 1, sent: true })
+        ));
+        assert!(matches!(
+            events.recv().await,
+            Some(Event::Failed { run: 1, why: Fail::Server(e) }) if e.is_cancelled()
+        ));
+        assert_eq!(play.cancels.load(Ordering::SeqCst), 2);
     });
 }
 

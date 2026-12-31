@@ -11,7 +11,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::{Notify, mpsc};
+use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until, timeout};
 use zeroize::Zeroizing;
 
@@ -89,31 +89,38 @@ enum Wish {
 /// The tab's end. Dropping it ends the connection.
 pub struct Session {
     wishes: mpsc::Sender<Wish>,
-    stop: Arc<Notify>,
+    /// The run that shall stop; 0: none. Kept, so that a press isn't lost while the task is busy with something else.
+    stop: watch::Sender<u64>,
 }
 
 impl Session {
-    /// Runs `sql`, or shows its plan. `false`: something else is still waiting.
+    /// Runs `sql`, or shows its plan. `run` is above 0 and never the same twice. `false`: something else is still
+    /// waiting.
     pub fn run(&self, run: u64, sql: String, explain: bool) -> bool {
         self.wishes
             .try_send(Wish::Run { run, sql, explain })
             .is_ok()
     }
     pub fn more(&self, run: u64) -> bool {
+        // A press that came too late for the page before isn't meant for this one.
+        self.stop.send_replace(0);
         self.wishes.try_send(Wish::More { run }).is_ok()
     }
     pub fn tree(&self, branch: Branch) -> bool {
         self.wishes.try_send(Wish::Tree(branch)).is_ok()
     }
-    /// Asks the server to stop what runs now.
-    pub fn cancel(&self) {
-        self.stop.notify_waiters();
+    /// Stops `run`: by asking the server, or by not sending it.
+    pub fn cancel(&self, run: u64) {
+        self.stop.send_replace(run);
     }
 }
 
 /// How long the sign-in may take, and how long a server may take to stop a statement.
 const SIGN_IN: Duration = Duration::from_secs(20);
 const STOPPING: Duration = Duration::from_secs(10);
+/// The wish to stop goes another way than the statement and can be there first; then it does nothing. So it is sent
+/// again.
+const AGAIN: Duration = Duration::from_secs(2);
 
 /// The session and the task that drives it; spawn the task where the SSH connection lives.
 pub fn session(
@@ -126,8 +133,8 @@ pub fn session(
     let (wishes, rx) = mpsc::channel(64);
     // The task waits when the tab doesn't take its events: memory has an end.
     let (tx, events) = mpsc::channel(8);
-    let stop = Arc::new(Notify::new());
-    let task = drive(setup, rx, tx, stop.clone());
+    let (stop, stopped) = watch::channel(0);
+    let task = drive(setup, rx, tx, stopped);
     (Session { wishes, stop }, events, task)
 }
 
@@ -135,7 +142,7 @@ async fn drive(
     setup: Setup,
     mut wishes: mpsc::Receiver<Wish>,
     events: mpsc::Sender<Event>,
-    stop: Arc<Notify>,
+    mut stop: watch::Receiver<u64>,
 ) {
     let limits = setup.limits;
     let signing = async {
@@ -231,7 +238,8 @@ async fn drive(
                     break None;
                 }
                 let work = tree::read(&mut c, &branch, &limits);
-                let leaves = match watched(work, &limits, &stopper, &stop, &events, None).await {
+                let leaves = match watched(work, &limits, &stopper, &mut stop, &events, None).await
+                {
                     Ok(l) => l,
                     Err(gone) => break gone.map(|e| (e, None)),
                 };
@@ -249,7 +257,7 @@ async fn drive(
                 };
                 let until = None;
                 let work = async { c.run(&sql.map_err(Fail::Refused)?, &limits).await };
-                match watched(work, &limits, &stopper, &stop, &events, Some(run)).await {
+                match watched(work, &limits, &stopper, &mut stop, &events, Some(run)).await {
                     Ok(r) => told(run, r, &mut held, until, limits.hold),
                     Err(gone) => break gone.map(|e| (e, Some(run))),
                 }
@@ -263,7 +271,7 @@ async fn drive(
                         None => Err(Fail::NotNow),
                     }
                 };
-                match watched(work, &limits, &stopper, &stop, &events, Some(run)).await {
+                match watched(work, &limits, &stopper, &mut stop, &events, Some(run)).await {
                     Ok(r) => told(run, r, &mut held, until, limits.hold),
                     Err(gone) => break gone.map(|e| (e, Some(run))),
                 }
@@ -320,43 +328,69 @@ struct Stopper {
 /// Lets `work` run, passes a wish to stop on to the server, and gives up on a server that doesn't answer. `Err`: the
 /// connection is of no use any more; `None` when the tab is gone.
 async fn watched<T>(
-    work: impl Future<Output = T>,
+    work: impl Future<Output = Result<T, Fail>>,
     limits: &Limits,
     stopper: &Option<Stopper>,
-    stop: &Notify,
+    stop: &mut watch::Receiver<u64>,
     events: &mpsc::Sender<Event>,
     run: Option<u64>,
-) -> Result<T, Option<Fail>> {
+) -> Result<Result<T, Fail>, Option<Fail>> {
+    let shall_stop = |stop: &watch::Receiver<u64>| run.is_some_and(|r| *stop.borrow() == r);
+    if shall_stop(stop) {
+        return Ok(Err(Fail::Stopped));
+    }
     tokio::pin!(work);
     let mut last = Instant::now() + limits.statement + STOPPING;
-    let mut asked = false;
+    // When the server is asked (again).
+    let mut ask: Option<Instant> = None;
+    let mut told = false;
     loop {
+        let due = async {
+            match ask {
+                Some(at) => sleep_until(at).await,
+                None => std::future::pending().await,
+            }
+        };
         tokio::select! {
             biased;
             r = &mut work => return Ok(r),
             _ = events.closed() => {
                 // The tab is closed: the statement has nobody to work for.
-                if let (Some(s), false) = (stopper, asked) {
+                if let (Some(s), None) = (stopper, ask) {
                     let _ = timeout(Duration::from_secs(5), s.send()).await;
                 }
                 return Err(None);
             }
             _ = sleep_until(last) => return Err(Some(Fail::Timeout)),
-            _ = stop.notified(), if !asked => {
-                asked = true;
-                last = last.min(Instant::now() + STOPPING);
-                let sent = async {
+            r = stop.changed(), if ask.is_none() => match r {
+                Ok(()) if shall_stop(stop) => {
+                    ask = Some(Instant::now());
+                    last = last.min(Instant::now() + STOPPING);
+                }
+                Ok(()) => {}
+                // The tab is gone; `events` says so, too.
+                Err(_) => return Err(None),
+            },
+            _ = due => {
+                let send = async {
                     match stopper {
                         Some(s) => timeout(Duration::from_secs(5), s.send()).await == Ok(true),
                         None => false,
                     }
                 };
-                // The answer to the statement may come first.
+                tokio::pin!(send);
+                // The answer to the statement may come first. The wish that is on its way ends before anything else is
+                // sent: it must not stop the next statement.
                 let sent = tokio::select! {
-                    s = sent => s,
-                    r = &mut work => return Ok(r),
+                    s = &mut send => s,
+                    r = &mut work => {
+                        let _ = timeout(Duration::from_secs(1), send).await;
+                        return Ok(r);
+                    }
                 };
+                ask = Some(Instant::now() + AGAIN);
                 if let Some(run) = run
+                    && !std::mem::replace(&mut told, true)
                     && events.send(Event::CancelSent { run, sent }).await.is_err()
                 {
                     return Err(None);

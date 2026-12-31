@@ -361,9 +361,19 @@ fn stop_child(cx: &mut TestAppContext) {
     let t = tab(&ws, None, Fake::new(hang), cx);
     let v = t.0.clone();
     signed_in(&t, cx);
-    type_in(&t, "SELECT pg_sleep(9)", cx);
+    // (What asks for something with "pg_" doesn't count as the user's in `asked`.)
+    type_in(&t, "SELECT slow()", cx);
     press("db-run", cx);
     assert!(cx.debug_bounds("db-run").is_none());
+    // At once: it never gets to the server.
+    press("db-stop", cx);
+    pump(&t, cx, |v| v.running.is_none());
+    assert_eq!((cancels.load(Ordering::SeqCst), t.1.asked().len()), (0, 0));
+    assert!(said(&v, cx).starts_with("Stopped"), "{}", said(&v, cx));
+    // While it runs there.
+    press("db-run", cx);
+    let way = t.1.clone();
+    pump(&t, cx, move |_| way.asked().len() == 1);
     press("db-stop", cx);
     pump(&t, cx, |v| v.running.is_none());
     assert_eq!(cancels.load(Ordering::SeqCst), 1);
@@ -493,6 +503,7 @@ fn field_child(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 1);
     let t = tab(&ws, None, Fake::new(Play::default()), cx);
     let (v, way) = (t.0.clone(), t.1.clone());
+    cx.update(|_, cx| crate::text_input::bind_keys(cx));
     signed_in(&t, cx);
     let query = |cx: &VisualTestContext| v.read_with(cx, |v, cx| v.query(cx));
     type_in(&t, "", cx);

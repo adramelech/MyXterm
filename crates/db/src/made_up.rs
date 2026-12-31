@@ -69,6 +69,8 @@ pub struct Play {
     /// Somebody asked to stop.
     pub stopped: Arc<Notify>,
     pub cancels: Arc<AtomicUsize>,
+    /// So many wishes to stop do nothing.
+    pub deaf: usize,
     pub certificate: Option<Vec<u8>>,
 }
 
@@ -86,6 +88,7 @@ impl Default for Play {
             seen: Arc::default(),
             stopped: Arc::default(),
             cancels: Arc::default(),
+            deaf: 0,
             certificate: None,
         }
     }
@@ -187,7 +190,8 @@ impl Fake {
         let first = String::from_utf8(first[nul + 5..].to_vec()).ok()?;
         let header = first.split("n=").next()?.to_string();
         let bare = &first[header.len()..];
-        let nonce = format!("{}SERVER", bare.split("r=").nth(1)?);
+        // Up to its end: "r=" can be in the random part, too.
+        let nonce = format!("{}SERVER", bare.split_once("r=")?.1);
         let salt = b"0123456789abcdef";
         let hello = format!("r={nonce},s={},i=4096", B64.encode(salt));
         self.say(&[auth(11, hello.as_bytes())]).await?;
@@ -234,8 +238,9 @@ impl Fake {
         let first = self.first().await?;
         if first.starts_with(&80_877_102u32.to_be_bytes()) {
             assert_eq!(first[4..], [0, 0, 0, 9, 1, 2, 3, 4]);
-            self.play.cancels.fetch_add(1, Ordering::SeqCst);
-            self.play.stopped.notify_one();
+            if self.play.cancels.fetch_add(1, Ordering::SeqCst) >= self.play.deaf {
+                self.play.stopped.notify_one();
+            }
             return Some(());
         }
         match self.play.auth {

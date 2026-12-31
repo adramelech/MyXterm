@@ -50,7 +50,11 @@ mod tests {
                 "dbg!",
                 "panic!(\"{",
             ] {
-                assert!(!s.contains(w), "{}: {w}", f.display());
+                // As a word of its own: `sessionlog::` is another crate.
+                let used = s
+                    .match_indices(w)
+                    .any(|(i, _)| !s[..i].ends_with(|c: char| c.is_alphanumeric() || c == '_'));
+                assert!(!used, "{}: {w}", f.display());
             }
         }
     }

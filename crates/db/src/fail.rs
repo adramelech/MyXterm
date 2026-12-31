@@ -93,6 +93,8 @@ pub enum Fail {
     Refused(crate::first::Refused),
     /// There is no result to go on with, or something else runs.
     NotNow,
+    /// The user stopped it before it was sent.
+    Stopped,
 }
 
 impl Fail {
@@ -100,7 +102,7 @@ impl Fail {
     pub fn is_harmless(&self) -> bool {
         match self {
             Fail::Server(e) => !e.is_fatal(),
-            Fail::Refused(_) | Fail::NotNow => true,
+            Fail::Refused(_) | Fail::NotNow | Fail::Stopped => true,
             _ => false,
         }
     }

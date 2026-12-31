@@ -796,7 +796,7 @@ impl DbView {
             && r.stop.is_none()
         {
             r.stop = Some(None);
-            l.cancel();
+            l.cancel(r.run);
             cx.notify();
         }
     }
@@ -1146,6 +1146,12 @@ impl DbView {
         use std::io::ErrorKind as Io;
         let host = self.via.as_str();
         let address = self.goal.as_ref().map(Goal::address).unwrap_or_default();
+        let stopped = || {
+            tr!(
+                "Stopped, by you or by the limit of {n} seconds.",
+                n = Limits::new(false).statement.as_secs()
+            )
+        };
         match f {
             Fail::Lost(Io::PermissionDenied) => tr!(
                 "The SSH server of {host} doesn't let connections through to other addresses (AllowTcpForwarding or PermitOpen in its settings).",
@@ -1192,7 +1198,7 @@ impl DbView {
                     s += &tr!("At character {n} of the statement.", n = p);
                 }
                 if e.is_cancelled() {
-                    s = tr!("Stopped, by you or by the limit of {n} seconds.", n = Limits::new(false).statement.as_secs());
+                    s = stopped();
                 } else if e.is_read_only() {
                     s += "\n";
                     s += tr!(safety, "This tab only reads.");
@@ -1207,6 +1213,7 @@ impl DbView {
             Fail::TooOld(v) => tr!("This is PostgreSQL {version}. MyXterm needs version 10 or newer.", version = v),
             Fail::Refused(r) => refused(*r),
             Fail::NotNow => tr!("This result is closed: run the statement again.").into(),
+            Fail::Stopped => stopped(),
         }
     }
 

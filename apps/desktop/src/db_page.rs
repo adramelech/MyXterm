@@ -960,45 +960,7 @@ impl DbView {
             .min_h_0()
             .flex()
             .flex_col()
-            .child(
-                focusable_flat(div().id("db-grid"))
-                    .track_focus(&self.grid_focus)
-                    .debug_selector(|| "db-grid".into())
-                    .role(gpui::Role::Group)
-                    .aria_label(tr!("Result"))
-                    .on_scroll(cx.listener(Self::wheel))
-                    .flex_1()
-                    .min_h_0()
-                    .flex()
-                    .flex_col()
-                    .font_family(theme::MONO_FONT)
-                    .text_size(px(size::UI_SECONDARY))
-                    .child(
-                        div()
-                            .flex_none()
-                            .h(px(ROW_H + 2.0))
-                            .flex()
-                            .bg(c(color::SURFACE))
-                            .border_b_1()
-                            .border_color(c(color::BORDER))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(div().w(px(NUMBER_W)).flex_none())
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .overflow_hidden()
-                                    .child(div().h_full().flex().ml(px(-cut)).children(head)),
-                            ),
-                    )
-                    .child(crate::page_scroll::tracked_rows(
-                        "db-grid-bar",
-                        div().flex_1().min_h_0(),
-                        &self.grid_scroll,
-                        list,
-                    )),
-            )
-            .children(self.value(t))
+            // Above the rows: notices come up in the corner below, over whatever is there.
             .child(
                 div()
                     .flex_none()
@@ -1007,7 +969,7 @@ impl DbView {
                     .items_center()
                     .gap_2()
                     .p_2()
-                    .border_t_1()
+                    .border_b_1()
                     .border_color(c(color::SEPARATOR))
                     .child(
                         div()
@@ -1050,6 +1012,45 @@ impl DbView {
                     "Text that a spreadsheet would run as a formula gets an apostrophe in front."
                 ))))
             })
+            .child(
+                focusable_flat(div().id("db-grid"))
+                    .track_focus(&self.grid_focus)
+                    .debug_selector(|| "db-grid".into())
+                    .role(gpui::Role::Group)
+                    .aria_label(tr!("Result"))
+                    .on_scroll(cx.listener(Self::wheel))
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .flex_col()
+                    .font_family(theme::MONO_FONT)
+                    .text_size(px(size::UI_SECONDARY))
+                    .child(
+                        div()
+                            .flex_none()
+                            .h(px(ROW_H + 2.0))
+                            .flex()
+                            .bg(c(color::SURFACE))
+                            .border_b_1()
+                            .border_color(c(color::BORDER))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(div().w(px(NUMBER_W)).flex_none())
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .child(div().h_full().flex().ml(px(-cut)).children(head)),
+                            ),
+                    )
+                    .child(crate::page_scroll::tracked_rows(
+                        "db-grid-bar",
+                        div().flex_1().min_h_0(),
+                        &self.grid_scroll,
+                        list,
+                    )),
+            )
+            .children(self.value(t))
             .into_any_element()
     }
 
