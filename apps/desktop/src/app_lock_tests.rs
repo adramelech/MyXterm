@@ -236,6 +236,22 @@ fn no_way_child(cx: &mut TestAppContext) {
     ws.update_in(cx, |ws, w, cx| ws.lock_choose(5, w, cx));
     cx.run_until_parked();
     assert_eq!((minutes(cx), asked(&os)), (5, 3));
+    // EDIT-001: a text that isn't saved.
+    let dir = tempfile::tempdir().expect("folder");
+    let file = dir.path().join("a.txt");
+    std::fs::write(&file, "one\n").expect("write");
+    let (place, path) = (crate::editor_view::Place::Local, file.display().to_string());
+    cx.executor().allow_parking();
+    ws.update_in(cx, |ws, w, cx| ws.open_text(place, &path, false, w, cx));
+    cx.run_until_parked();
+    let text = ws.read_with(cx, |ws, _| {
+        (ws.tabs.iter()).find_map(|t| match t {
+            Tab::Editor(v) => Some(v.clone()),
+            _ => None,
+        })
+    });
+    text.expect("the editor")
+        .update(cx, |v, cx| v.type_for_test("x", cx));
     lock(&ws, cx);
     assert!(is_locked(&ws, cx));
     assert_eq!(asked(&os), 3, "once shown is enough");
@@ -250,8 +266,14 @@ fn no_way_child(cx: &mut TestAppContext) {
     assert!(is_locked(&ws, cx));
     let quits = || super::super::quit_tests::QUITS.load(Ordering::SeqCst);
     let before = quits();
+    let loses = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, cx| ws.lock_quit_loses(cx));
+    assert!(!loses(cx));
     click("app-lock-quit", cx);
     assert_eq!(quits(), before, "asked once more");
+    assert!(
+        loses(cx) && drawn("app-lock-said", cx),
+        "and what that ends"
+    );
     click("app-lock-quit", cx);
     assert_eq!(quits(), before + 1);
 }

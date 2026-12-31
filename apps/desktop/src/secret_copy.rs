@@ -170,11 +170,15 @@ mod tests {
         const NO_SECRETS: &[&str] = &[
             "about.rs",
             "agents_page.rs",
+            "clip.rs", // what the VNC server copied
             "cmd_history.rs",
+            "code.rs", // only empties it
+            "compare_view.rs",
             "conn_details_view.rs",
             "copy_view.rs",
             "data_page.rs",
             "drop_terminal.rs",
+            "editor_view.rs",
             "files_panel.rs",
             "help_view.rs",
             "keys_view.rs",
@@ -186,12 +190,15 @@ mod tests {
             "paste_upload.rs",
             "preview_view.rs",
             "rdp_view.rs",
+            "replay_view.rs",
             "secure_input.rs",
             "select_text.rs",
             "servers_ssh.rs",
             "servers_stand.rs",
             "servers_syslog.rs",
             "session_editor.rs",
+            "snippet_sheet.rs", // a runbook
+            "stock_view.rs",
             "tab_history.rs",
             "tab_menu_view.rs",
             "tab_window.rs",
@@ -199,6 +206,7 @@ mod tests {
             "terminal_view.rs",
             "text_input.rs",
             "update_view.rs",
+            "vnc_view.rs", // its tests
             "web_open.rs",
             "web_tab.rs",
             "who_view.rs",

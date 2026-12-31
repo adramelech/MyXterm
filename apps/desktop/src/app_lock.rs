@@ -957,6 +957,11 @@ impl Workspace {
         self.lock.core.why() == Some(Why::Start)
     }
 
+    /// Quit was pressed once, and a text in an editor tab isn't saved.
+    fn lock_quit_loses(&self, cx: &App) -> bool {
+        self.lock.quit_armed && self.has_unsaved_texts(cx)
+    }
+
     fn lock_quit(&mut self, cx: &mut Context<Self>) {
         if !self.lock_can_quit() {
             return;
@@ -1068,7 +1073,7 @@ impl Workspace {
         let asking = self.lock.core.asking();
         let said: Option<(String, bool)> = match self.lock.core.said() {
             // EDIT-001: the second press on Quit ends that too. No name of the file.
-            _ if self.lock.quit_armed && self.has_unsaved_texts(cx) => {
+            _ if self.lock_quit_loses(cx) => {
                 Some((tr!(safety, "A file in an editor tab isn\u{2019}t saved.").into(), true))
             }
             _ if self.lock.doubtful && !asking => Some((

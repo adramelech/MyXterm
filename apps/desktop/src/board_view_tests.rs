@@ -853,7 +853,9 @@ impl Workspace {
         view.expect("the board").update(cx, |v, cx| {
             v.choice = None;
             let own = |e: Entry| (e.clone(), myxterm_sessions::Resolved::own(&e));
-            v.rows = (entries.into_iter().map(own)).map(|(e, s)| Row::new(e, s)).collect();
+            v.rows = (entries.into_iter().map(own))
+                .map(|(e, s)| Row::new(e, s))
+                .collect();
             v.draw_made_up(cx);
         });
     }

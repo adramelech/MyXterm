@@ -202,7 +202,11 @@ impl SyslogView {
 
     fn choose_file(&mut self, cx: &mut Context<Self>) {
         // l10n: not-ui a file name
-        let rx = crate::system_dialog::save_path(&crate::platform::downloads_dir(), Some("syslog.log"), cx);
+        let rx = crate::system_dialog::save_path(
+            &crate::platform::downloads_dir(),
+            Some("syslog.log"),
+            cx,
+        );
         self._pick = Some(cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             let _ = this.update(cx, |v, cx| {
@@ -218,7 +222,11 @@ impl SyslogView {
         let (list, all) = (self.shown.clone(), self.filter(cx) == Filter::default());
         let upto = list.last().map_or(0, |m| m.number);
         // l10n: not-ui a file name
-        let rx = crate::system_dialog::save_path(&crate::platform::downloads_dir(), Some("syslog.csv"), cx);
+        let rx = crate::system_dialog::save_path(
+            &crate::platform::downloads_dir(),
+            Some("syslog.csv"),
+            cx,
+        );
         self._pick = Some(cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
             let to = path.clone();
