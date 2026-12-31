@@ -8,7 +8,8 @@ use gpui::{App, Entity};
 use myxterm_l10n::tr;
 use myxterm_sessions::{Entry, Kind};
 use myxterm_sshterm::{
-    CredentialPlan, EngineLink, JumpCredential, NoteLevel, RememberSlot, SignIn, UiBroker, Vault,
+    CredentialPlan, EngineLink, JumpCredential, Managers, NoteLevel, RememberSlot, SignIn,
+    UiBroker, Vault,
 };
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
@@ -176,8 +177,41 @@ impl Vault for AppVault {
             .release_code(id, to, now, pressed)
     }
 
+    fn prepare_external(
+        &self,
+        id: &str,
+        to: &myxterm_vault::Destination<'_>,
+    ) -> Result<myxterm_vault::PendingRelease, myxterm_vault::Error> {
+        myxterm_sshterm::broker::prepare_external_in(&opened_store()?, id, to)
+    }
+
+    fn fetches(&self) -> Option<Arc<myxterm_vault::FetchQueue>> {
+        Some(crate::credentials_view::fetches())
+    }
+
+    fn finish_external(
+        &self,
+        pending: myxterm_vault::PendingRelease,
+        secret: myxterm_vault::Secret,
+    ) -> Result<myxterm_vault::Release, myxterm_vault::Error> {
+        // A store opened now, with the marks of now: the fetch may have taken a minute.
+        opened_store()?.finish_release(pending, secret)
+    }
+
+    fn lift_rejected(&self, id: &str) {
+        clear_rejected(id);
+    }
+
     fn store_name(&self) -> String {
         crate::credentials_view::store_name().to_string()
+    }
+}
+
+/// Whether this build and system can run a password manager's program at all.
+fn managers_here(wanted: Managers) -> Managers {
+    match crate::edition::STORE || !myxterm_vault::external::SUPPORTED {
+        true => Managers::Never,
+        false => wanted,
     }
 }
 
@@ -653,6 +687,7 @@ pub fn open(
     entry: Option<&Entry>,
     sessions: &[Entry],
     prod: bool,
+    managers: Managers,
     tmux: Option<&myxterm_tmux_tabs::Client>,
     cx: &mut App,
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
@@ -664,7 +699,7 @@ pub fn open(
         prod,
         (100, 30),
         link.clone(),
-        false,
+        Some(managers),
     )?;
     Ok((started(target, spec, requests, prod, tmux, cx)?, link))
 }
@@ -702,7 +737,7 @@ pub fn prepare(
     prod: bool,
     size: (u16, u16),
     link: EngineLink,
-    unattended: bool,
+    by: Option<Managers>,
 ) -> Result<
     (
         SshTarget,
@@ -711,7 +746,7 @@ pub fn prepare(
     ),
     String,
 > {
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, unattended)?;
+    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, by)?;
     let spec = if target.files.is_some() {
         myxterm_sshterm::stream_spec_files(&t, broker, link)
     } else {
@@ -734,7 +769,8 @@ pub fn open_duplicate(
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
     let link = EngineLink::default();
     let size = (100, 30);
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, false)?;
+    let (target, t, broker, requests) =
+        sign_in_parts(target, entry, sessions, prod, Some(Managers::Ask))?;
     let fallback = myxterm_sshterm::stream_spec_linked(&t, broker.clone(), size, link.clone());
     let spec =
         myxterm_sshterm::stream_spec_shared(shared, &t, broker, size, link.clone(), fallback);
@@ -742,15 +778,15 @@ pub fn open_duplicate(
 }
 
 /// The engine target, broker and sign-in request queue for a new connection to `target` (see [`prepare`]).
-/// `prod`: the tab is PROD, whatever the session says now. `unattended`: nobody is there to answer (a tunnel's automatic
-/// attempt): the broker asks no question.
+/// `prod`: the tab is PROD, whatever the session says now. `by`: who is there: `None` = nobody
+/// (a tunnel's automatic attempt), and the broker asks no question; else what a password manager may be asked on.
 #[allow(clippy::type_complexity)]
 fn sign_in_parts(
     target: &SshTarget,
     entry: Option<&Entry>,
     sessions: &[Entry],
     prod: bool,
-    unattended: bool,
+    by: Option<Managers>,
 ) -> Result<
     (
         SshTarget,
@@ -760,6 +796,7 @@ fn sign_in_parts(
     ),
     String,
 > {
+    let unattended = by.is_none();
     let plan = entry.and_then(plan_for);
     let mut target = target.clone();
     if target.user.is_none() {
@@ -792,7 +829,12 @@ fn sign_in_parts(
         return Err(tr!("it connects through a proxy command").into());
     }
     let vault: Arc<dyn Vault> = Arc::new(AppVault);
-    let plan = sign_in(&t, entry, plan, sessions, is_prod(entry));
+    let mut plan = sign_in(&t, entry, plan, sessions, is_prod(entry));
+    plan.managers = managers_here(match by.unwrap_or_default() {
+        // PROD asks each time, also where only the tab is PROD.
+        Managers::OnConnect if prod => Managers::Ask,
+        m => m,
+    });
     let (broker, requests) = if unattended {
         UiBroker::unattended(&t, plan, Some(vault))
     } else {
@@ -1006,8 +1048,14 @@ pub fn tunnel_plan(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> Result<Tu
     let make = move |unattended: bool| -> Result<TunnelAttempt, String> {
         // Built now, after the credentials' details were read: the login name may come from one (C1).
         let target = tunnel_ssh_target(&tunnel, entry.as_ref())?;
-        let (_, mut engine, broker, requests) =
-            sign_in_parts(&target, entry.as_ref(), &jumps, prod, unattended)?;
+        let (_, mut engine, broker, requests) = sign_in_parts(
+            &target,
+            entry.as_ref(),
+            &jumps,
+            prod,
+            // Not from a password manager yet: the terminal tabs come first (VAULT-102).
+            (!unattended).then_some(Managers::Never),
+        )?;
         engine.forwards.clear();
         engine.x11 = None;
         engine.x11_own = None;
@@ -1203,8 +1251,14 @@ mod tests {
         );
         let target = connect::from_entry(&end).expect("target");
         for unattended in [false, true] {
-            let (_, t, _, _) =
-                sign_in_parts(&target, Some(&end), &sessions, false, unattended).expect("parts");
+            let (_, t, _, _) = sign_in_parts(
+                &target,
+                Some(&end),
+                &sessions,
+                false,
+                (!unattended).then_some(Managers::Ask),
+            )
+            .expect("parts");
             assert_eq!(files(&t), want);
         }
         let tunnel = myxterm_tunnels::Tunnel::new(
@@ -1219,7 +1273,8 @@ mod tests {
         // Two saved sessions match the first hop: neither key is used.
         let mut twice = sessions.clone();
         twice.push(key(ssh("a2", "bastion.lab", Some("ops"), None), "/keys/a2"));
-        let (_, t, _, _) = sign_in_parts(&target, Some(&end), &twice, false, false).expect("parts");
+        let (_, t, _, _) =
+            sign_in_parts(&target, Some(&end), &twice, false, Some(Managers::Ask)).expect("parts");
         assert!(t.jumps[0].identity_files.is_empty());
     }
 
@@ -1279,10 +1334,16 @@ mod tests {
         let mut via = ssh("v", "behind-mf3.lab.example", Some("root"), None);
         via.jump = Some(format!("ops@{HOST}:2222"));
         let sessions = [direct.clone(), via.clone()];
-        let replaced = |e: &Entry, unattended| {
+        let replaced = |e: &Entry, unattended: bool| {
             let target = connect::from_entry(e).expect("target");
-            let (_, t, _, _) = sign_in_parts(&target, Some(e), &sessions, false, unattended)
-                .expect("sign-in parts");
+            let (_, t, _, _) = sign_in_parts(
+                &target,
+                Some(e),
+                &sessions,
+                false,
+                (!unattended).then_some(Managers::Ask),
+            )
+            .expect("sign-in parts");
             t.replaced
         };
         let tunnel = |e: &Entry, unattended| {

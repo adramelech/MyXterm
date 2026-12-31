@@ -335,6 +335,11 @@ src = "It is sent in clear text. It is not written to the sessions file."
 tgt = "Il est envoyé en clair. Il n’est pas écrit dans le fichier des sessions."
 draft = "machine"
 
+[msg.02c87b1d8c37b2c9]
+src = "Nobody is signed in to {manager}. Sign in there, then try again."
+tgt = "Personne n’est connecté à {manager}. Connectez-vous-y, puis réessayez."
+draft = "machine"
+
 [msg.02d51292a0775fe1]
 ctx = "a container of a pod"
 src_one = "{n} restart"
@@ -699,6 +704,11 @@ src = "Open in"
 tgt = "Ouvrir dans"
 draft = "machine"
 
+[msg.0512c76e230c1f5c]
+src = "1Password may be asking for Touch ID in its own window."
+tgt = "1Password demande peut-être Touch ID dans sa propre fenêtre."
+draft = "machine"
+
 [msg.051b34c2bc0749f6]
 ctx = "folder icon"
 src = "Site or building"
@@ -839,10 +849,21 @@ src = "Details"
 tgt = "Détails"
 draft = "machine"
 
+[msg.06052c04c6b78a40]
+ctx = "password manager card"
+src = "Item"
+tgt = "Élément"
+draft = "machine"
+
 [msg.06187dd75c40d536]
 ctx = "setting search words"
 src = "TERM, emulation, terminal type, vt100, vt220, xterm, xterm-256color"
 tgt = "TERM, émulation, type de terminal, vt100, vt220, xterm, xterm-256color"
+draft = "machine"
+
+[msg.061ac35745cbaa15]
+src = "{manager} hasn't answered yet. MyXterm waits up to a minute."
+tgt = "{manager} n’a pas encore répondu. MyXterm attend jusqu’à une minute."
 draft = "machine"
 
 [msg.06213b03f4ca5105]
@@ -1799,6 +1820,11 @@ draft = "machine"
 [msg.0e3ed3d714e11aec]
 src = "A remote desktop can't share a tab"
 tgt = "Un bureau à distance ne peut pas partager un onglet"
+draft = "machine"
+
+[msg.0e4b92c05ccb5b40]
+src = "Unlock and sign in"
+tgt = "Déverrouiller et se connecter"
 draft = "machine"
 
 [msg.0e5ac2165fb35050]
@@ -3238,6 +3264,11 @@ src = "Updates come from the App Store."
 tgt = "Les mises à jour viennent de l’App Store."
 draft = "machine"
 
+[msg.1a4508edbc1b710b]
+src = "No default: click a button, or Tab to one and press Enter · Esc: cancel this connection"
+tgt = "Pas de choix par défaut : cliquez sur un bouton, ou Tab jusqu’à l’un d’eux puis Enter · Esc : annuler cette connexion"
+draft = "machine"
+
 [msg.1a4b1d278b4fa1fc]
 src = "The remote copied files. Choose a folder to save them; nothing is downloaded until you do. Existing files are never replaced."
 tgt = "L’ordinateur distant a copié des fichiers. Choisissez un dossier où les enregistrer ; rien n’est téléchargé tant que vous ne l’avez pas fait. Les fichiers existants ne sont jamais remplacés."
@@ -3732,6 +3763,11 @@ draft = "machine"
 [msg.1da1285ff1aecdca]
 src = "{key} copy off in PROD:"
 tgt = "Copie {key} désactivée en PROD :"
+draft = "machine"
+
+[msg.1da87483c588ca6e]
+src = "1Password may be asking you in its own window."
+tgt = "1Password vous interroge peut-être dans sa propre fenêtre."
 draft = "machine"
 
 [msg.1db7b43f10ced241]
@@ -5592,6 +5628,11 @@ src = "This session is now marked PROD, and PROD never connects without encrypti
 tgt = "Cette session est maintenant marquée PROD, et PROD ne se connecte jamais sans chiffrement. Cette connexion n’a pas de TLS ; MyXterm l’a donc fermée. {way_out}"
 draft = "machine"
 
+[msg.2bbe2f06498a893f]
+src = "Nobody is signed in to Bitwarden's program. Run `bw login` and `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
+tgt = "Personne n’est connecté au programme de Bitwarden. Exécutez `bw login` et `bw unlock` dans un terminal, puis démarrez MyXterm depuis ce shell. Pour l’instant, vous pouvez saisir le mot de passe."
+draft = "machine"
+
 [msg.2bc244bbeccac8d3]
 src = "Data bits"
 tgt = "Bits de données"
@@ -6063,6 +6104,11 @@ src = "Delete"
 tgt = "Supprimer"
 draft = "machine"
 
+[msg.2f3ef76e5fefb8e9]
+src = "{manager} has no such item. Nothing was sent."
+tgt = "{manager} n’a pas cet élément. Rien n’a été envoyé."
+draft = "machine"
+
 [msg.2f986dee29ad4b5d]
 src = "Ask the person who changed it if you didn't expect this. A password typed at the wrong host is lost."
 tgt = "Si vous ne vous y attendiez pas, demandez à la personne qui l’a modifiée. Un mot de passe saisi sur le mauvais hôte est perdu."
@@ -6242,6 +6288,11 @@ src = "Still open: its files were being copied or edited"
 tgt = "Toujours ouvert : ses fichiers étaient en cours de copie ou de modification"
 draft = "machine"
 
+[msg.3112920db91d8ef9]
+src = "FROM THE PROGRAM · NOT CHECKED"
+tgt = "DU PROGRAMME · NON VÉRIFIÉ"
+draft = "machine"
+
 [msg.311f1e7ddc0661d6]
 src_one = "{n} session was published."
 src_other = "{n} sessions were published."
@@ -6378,6 +6429,11 @@ draft = "machine"
 [msg.321e74cf349494e0]
 src = "Couldn't export to {path}: {e}."
 tgt = "Impossible d’exporter vers {path} : {e}."
+draft = "machine"
+
+[msg.3225d1715929ab8f]
+src = "The program of {manager} ended with an error. Nothing was sent."
+tgt = "Le programme de {manager} s’est terminé par une erreur. Rien n’a été envoyé."
 draft = "machine"
 
 [msg.32275ea25c4c54d3]
@@ -7574,6 +7630,11 @@ src = "This computer"
 tgt = "Cet ordinateur"
 draft = "machine"
 
+[msg.3c46cef7da70ae11]
+src = "The password is not shown and not kept."
+tgt = "Le mot de passe n’est ni affiché ni conservé."
+draft = "machine"
+
 [msg.3c5a9a206c7b4c6a]
 src = "Save tunnel"
 tgt = "Enregistrer le tunnel"
@@ -8188,6 +8249,11 @@ src = "Nothing matches. Type user@host to connect."
 tgt = "Aucun résultat. Saisissez user@host pour vous connecter."
 draft = "machine"
 
+[msg.40a6ceb27a87f3a2]
+src = "Password of the database {file}. It goes to {program} once and is not kept."
+tgt = "Mot de passe de la base de données {file}. Il est transmis une fois à {program} et n’est pas conservé."
+draft = "machine"
+
 [msg.40a88817f7be2641]
 src = "Restart the pod “{name}”?"
 tgt = "Redémarrer le pod « {name} » ?"
@@ -8494,6 +8560,11 @@ src = "Back"
 tgt = "Retour"
 draft = "machine"
 
+[msg.430a9c2b255d42e6]
+src = "What the program printed"
+tgt = "Ce que le programme a affiché"
+draft = "machine"
+
 [msg.430e757323a6dc7a]
 src = "A monitor was disconnected: the desktop is in one window again."
 tgt = "Un écran a été déconnecté : le bureau est de nouveau dans une seule fenêtre."
@@ -8694,6 +8765,11 @@ draft = "machine"
 [msg.44e539ba4a190307]
 src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
 tgt = "Cette session passe par un autre programme (ProxyCommand), et l’édition App Store ne peut pas lancer de programmes. Un hôte de rebond ou un proxy SOCKS ou HTTP fonctionne à la place."
+draft = "machine"
+
+[msg.44e9688294320a80]
+src = "That isn't the password of the database {file}. Nothing was sent."
+tgt = "Ce n’est pas le mot de passe de la base de données {file}. Rien n’a été envoyé."
 draft = "machine"
 
 [msg.44f1e6950d39538b]
@@ -9076,6 +9152,11 @@ draft = "machine"
 ctx = "card button"
 src = "Disconnect"
 tgt = "Déconnecter"
+draft = "machine"
+
+[msg.4753c62d6bb5a403]
+src = "{manager} was told not to give the password. Nothing was sent."
+tgt = "{manager} a reçu l’ordre de ne pas donner le mot de passe. Rien n’a été envoyé."
 draft = "machine"
 
 [msg.47557e4591ba7184]
@@ -10321,6 +10402,11 @@ src = "Sign in to the gateway as the same user as on the computer"
 tgt = "Se connecter à la passerelle avec le même utilisateur que sur l’ordinateur"
 draft = "machine"
 
+[msg.50cdcd1b7aa22746]
+src = "No password from {manager}"
+tgt = "Pas de mot de passe de {manager}"
+draft = "machine"
+
 [msg.50ceac117c274f18]
 src = "First connection to “{name}”"
 tgt = "Première connexion à « {name} »"
@@ -10709,6 +10795,11 @@ draft = "machine"
 [msg.5396c3694e06e9cf]
 src = "Keys are ignored while you type. Pause for a second, then press R."
 tgt = "Les touches sont ignorées pendant la saisie. Attendez une seconde, puis appuyez sur R."
+draft = "machine"
+
+[msg.539a8f37e3db83cb]
+src = "Open Credentials"
+tgt = "Ouvrir Identifiants"
 draft = "machine"
 
 [msg.53afb40c0fdafb10]
@@ -12480,11 +12571,6 @@ src = "Never"
 tgt = "Jamais"
 draft = "machine"
 
-[msg.61da823ff16ab989]
-src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
-tgt = "Les gestionnaires de mots de passe comme sources d’identifiants ne sont pas encore disponibles sous Windows : MyXterm ne peut pas encore arrêter une CLI avec les assistants qu’elle y démarre."
-draft = "machine"
-
 [msg.61dc57f470799e85]
 ctx = "button: a virtual machine"
 src = "Stop {name}"
@@ -13176,6 +13262,11 @@ src = "Reconnect"
 tgt = "Reconnecter"
 draft = "machine"
 
+[msg.67476ee503b888c4]
+src = "MyXterm hasn't been told to trust {program}, or it changed since. It wasn't run. Look at it in Credentials."
+tgt = "MyXterm n’a pas reçu l’instruction de faire confiance à {program}, ou le programme a changé depuis. Il n’a pas été exécuté. Vérifiez-le dans Identifiants."
+draft = "machine"
+
 [msg.674e73336184e28c]
 src = "Not saved: {e}."
 tgt = "Non enregistré : {e}."
@@ -13478,6 +13569,12 @@ src = "Gateway *"
 tgt = "Passerelle *"
 draft = "machine"
 
+[msg.69a951ace9937ea7]
+ctx = "sign-in card"
+src = "Try again"
+tgt = "Réessayer"
+draft = "machine"
+
 [msg.69bd600675834f64]
 src = "The setup key is kept in your system's keyring. This computer then holds both the password and the second factor. While the keyring is unlocked, any program that runs under your account can read the key there, copy it and make codes for years, with no press and no trace."
 tgt = "La clé de configuration est conservée dans le trousseau de votre système. Cet ordinateur détient alors à la fois le mot de passe et le second facteur. Tant que le trousseau est déverrouillé, tout programme exécuté sous votre compte peut y lire la clé, la copier et produire des codes pendant des années, sans appui et sans trace."
@@ -13508,6 +13605,12 @@ draft = "machine"
 [msg.6a2854443c0e18f3]
 src = "Keyboard: input method — passwords need a Latin layout. Nothing was saved: switch to a Latin layout and type it again."
 tgt = "Clavier : méthode de saisie — les mots de passe nécessitent une disposition latine. Rien n’a été enregistré : passez à une disposition latine et saisissez-le à nouveau."
+draft = "machine"
+
+[msg.6a32b0db2a0cf5d0]
+ctx = "sign-in card"
+src = "Password of the database"
+tgt = "Mot de passe de la base de données"
 draft = "machine"
 
 [msg.6a3ed2f4a1bfbc1b]
@@ -13720,6 +13823,11 @@ draft = "machine"
 [msg.6c2e49bcf6023995]
 src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder), or add them below."
 tgt = "Sélectionnez des sessions SSH dans la barre latérale (⌘/Ctrl-clic, Shift-clic, un dossier) ou ajoutez-les ci-dessous."
+draft = "machine"
+
+[msg.6c2f71e8a8609711]
+src = "That password was wrong."
+tgt = "Ce mot de passe était incorrect."
 draft = "machine"
 
 [msg.6c34c98ced7b407e]
@@ -14538,6 +14646,11 @@ draft = "machine"
 [msg.729f899bbccfd81f]
 src = "Stopped: the file has the chosen size."
 tgt = "Arrêté : le fichier a atteint la taille choisie."
+draft = "machine"
+
+[msg.72aa2f7604ea57c6]
+src = "Another tab tries the same password first, so that a wrong one is sent only once."
+tgt = "Un autre onglet essaie d’abord le même mot de passe, afin qu’un mot de passe erroné ne soit envoyé qu’une fois."
 draft = "machine"
 
 [msg.72ac2ad88907c4d8]
@@ -16811,6 +16924,11 @@ src = "Files and forwards ›"
 tgt = "Fichiers et redirections ›"
 draft = "machine"
 
+[msg.8428609769fdcb48]
+src = "{manager} didn't answer in {n} seconds. Nothing was sent."
+tgt = "{manager} n’a pas répondu en {n} secondes. Rien n’a été envoyé."
+draft = "machine"
+
 [msg.84295c991b9e9847]
 src = "Passphrase (recommended)"
 tgt = "Phrase secrète (recommandée)"
@@ -16857,6 +16975,12 @@ draft = "machine"
 [msg.84677b3e3598449d]
 src = "{name} got a second connection: its tab wasn't connected."
 tgt = "{name} a reçu une seconde connexion : son onglet n’était pas connecté."
+draft = "machine"
+
+[msg.8467cc7a9452ad6c]
+ctx = "password manager card"
+src = "Login"
+tgt = "Identifiant"
 draft = "machine"
 
 [msg.846f9b8f1667835d]
@@ -17349,6 +17473,11 @@ src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "Démarrer à l’ouverture de MyXterm (jamais pour les sessions PROD)"
 draft = "machine"
 
+[msg.88bb9b483305a71e]
+src = "The server refused the password from {manager}. If it was changed there, get it again."
+tgt = "Le serveur a refusé le mot de passe de {manager}. S’il y a été changé, récupérez-le à nouveau."
+draft = "machine"
+
 [msg.88c7cc283e8c9483]
 src = "Tailscale isn't signed in on this computer."
 tgt = "Tailscale n’est pas connecté à un compte sur cet ordinateur."
@@ -17488,6 +17617,11 @@ src_other = "{n} items go from this computer into the folder."
 tgt_one = "{n} élément va de cet ordinateur vers le dossier."
 tgt_many = "{n} éléments vont de cet ordinateur vers le dossier."
 tgt_other = "{n} éléments vont de cet ordinateur vers le dossier."
+draft = "machine"
+
+[msg.89d39b88e15ce5f1]
+src = "“{login}” wasn't sent: it was changed or deleted after this sign-in began."
+tgt = "« {login} » n’a pas été envoyé : il a été modifié ou supprimé après le début de cette connexion."
 draft = "machine"
 
 [msg.89f34d9816e43e93]
@@ -18545,6 +18679,11 @@ draft = "machine"
 [msg.93a517efad2a3913]
 src = "shared by another person"
 tgt = "partagé par une autre personne"
+draft = "machine"
+
+[msg.93b9868fa5241f64]
+src = "Get it again"
+tgt = "Le récupérer à nouveau"
 draft = "machine"
 
 [msg.93c33ea1addf5656]
@@ -19719,6 +19858,11 @@ draft = "machine"
 [msg.9bf4faff38907fdd]
 src = "Stop and leave its file"
 tgt = "Arrêter et laisser son fichier"
+draft = "machine"
+
+[msg.9bf97ddcfd8037cf]
+src = "The program of {manager} isn't on this computer: {program}."
+tgt = "Le programme de {manager} n’est pas sur cet ordinateur : {program}."
 draft = "machine"
 
 [msg.9bf9c4ebb02e76bb]
@@ -21029,6 +21173,11 @@ src = "folders aren't copied yet"
 tgt = "les dossiers ne sont pas encore copiés"
 draft = "machine"
 
+[msg.a64dfcf7f04b9346]
+src = "MyXterm can't ask {manager} on this computer."
+tgt = "MyXterm ne peut pas interroger {manager} sur cet ordinateur."
+draft = "machine"
+
 [msg.a65209117f73a2c8]
 src = "Flow control"
 tgt = "Contrôle de flux"
@@ -21526,6 +21675,12 @@ src = "○ NOT RECEIVING"
 tgt = "○ NE REÇOIT PAS"
 draft = "machine"
 
+[msg.aa467c4a725f0d32]
+ctx = "sign-in card"
+src = "Type the password"
+tgt = "Saisir le mot de passe"
+draft = "machine"
+
 [msg.aa641e4fa69cbf4c]
 src = "Folder: {path}."
 tgt = "Dossier : {path}."
@@ -21846,6 +22001,11 @@ src_other = "Multi-input is on: typing goes to {receiving} of {n} panes in this 
 tgt_one = "Saisie multiple activée : la frappe va à {receiving} volet sur {n} dans cet onglet. Les volets PROD sont exclus, sauf si vous les incluez dans la barre. Cliquez pour désactiver.  {keys}"
 tgt_many = "Saisie multiple activée : la frappe va à {receiving} volets sur {n} dans cet onglet. Les volets PROD sont exclus, sauf si vous les incluez dans la barre. Cliquez pour désactiver.  {keys}"
 tgt_other = "Saisie multiple activée : la frappe va à {receiving} volets sur {n} dans cet onglet. Les volets PROD sont exclus, sauf si vous les incluez dans la barre. Cliquez pour désactiver.  {keys}"
+draft = "machine"
+
+[msg.acf2147b9904eb37]
+src = "Password from {manager}"
+tgt = "Mot de passe de {manager}"
 draft = "machine"
 
 [msg.acfe7a3280fb0340]
@@ -22601,6 +22761,11 @@ src = "Paused: “{name}” ended while signing in. The other tabs wait so a wro
 tgt = "En pause : « {name} » s’est terminé pendant l’authentification. Les autres onglets attendent pour qu’un mauvais mot de passe ne soit pas essayé sur chacun."
 draft = "machine"
 
+[msg.b24b0dc715d8eda5]
+src = "Bitwarden is locked. Run `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
+tgt = "Bitwarden est verrouillé. Exécutez `bw unlock` dans un terminal et démarrez MyXterm depuis ce shell. Pour l’instant, vous pouvez saisir le mot de passe."
+draft = "machine"
+
 [msg.b254017df3cf6c22]
 src = "“{name}” from {host} already exists on your computer"
 tgt = "« {name} » de {host} existe déjà sur votre ordinateur"
@@ -22898,6 +23063,11 @@ draft = "machine"
 [msg.b4700f5e652febd6]
 src = "“{name}” already exists on {host}"
 tgt = "« {name} » existe déjà sur {host}"
+draft = "machine"
+
+[msg.b472067837810fa2]
+src = "{manager} has no usable password for this login: it is empty, too long or has several lines."
+tgt = "{manager} n’a pas de mot de passe utilisable pour cet identifiant : il est vide, trop long ou sur plusieurs lignes."
 draft = "machine"
 
 [msg.b4748278a1db6891]
@@ -23220,6 +23390,11 @@ draft = "machine"
 [msg.b690e98d815501fc]
 src = "Looking for fixed-width fonts…"
 tgt = "Recherche de polices à chasse fixe…"
+draft = "machine"
+
+[msg.b693daf7683dbf7f]
+src = "A server refused this password from {manager} a while ago, so it wasn't sent again. If it was changed there, get it again."
+tgt = "Un serveur a refusé ce mot de passe de {manager} il y a un moment ; il n’a donc pas été renvoyé. S’il y a été changé, récupérez-le à nouveau."
 draft = "machine"
 
 [msg.b69dfe3cccf7d5df]
@@ -27897,6 +28072,11 @@ src = "Can't copy the ssh command: {why}"
 tgt = "Impossible de copier la commande ssh : {why}"
 draft = "machine"
 
+[msg.da0a177ab0a5fcc3]
+src = "Enter: unlock · Esc: cancel this connection"
+tgt = "Enter : déverrouiller · Esc : annuler cette connexion"
+draft = "machine"
+
 [msg.da0aeb49ac8cf7bc]
 src = "Reverting works the next time MyXterm starts normally (not as administrator)."
 tgt = "Le retour à la version précédente sera possible au prochain démarrage normal de MyXterm (pas en tant qu’administrateur)."
@@ -28399,6 +28579,11 @@ draft = "machine"
 [msg.ddbaef35c1159775]
 src = "AI agents you allowed, and what they may do"
 tgt = "Agents IA que vous avez autorisés, et ce qu’ils peuvent faire"
+draft = "machine"
+
+[msg.ddd816136be54ded]
+src = "Get the password"
+tgt = "Récupérer le mot de passe"
 draft = "machine"
 
 [msg.ddd94af1758b93b7]
@@ -30400,6 +30585,11 @@ src = "Type"
 tgt = "Type"
 draft = "machine"
 
+[msg.ec0d0120d1b84205]
+src = "Password managers as credential sources are not available on Windows yet: this part hasn't been tried on a real Windows computer."
+tgt = "Les gestionnaires de mots de passe comme sources d’identifiants ne sont pas encore disponibles sous Windows : cette partie n’a pas été essayée sur un véritable ordinateur Windows."
+draft = "machine"
+
 [msg.ec1037f914cfdeed]
 ctx = "identity strip: only the host's certificate vouches for it"
 src = "stored passwords and codes are not sent"
@@ -31126,6 +31316,11 @@ src = "Swap"
 tgt = "Swap"
 draft = "machine"
 
+[msg.f1d01386bd7b5b6b]
+src = "{manager} is locked. Unlock it, then try again."
+tgt = "{manager} est verrouillé. Déverrouillez-le, puis réessayez."
+draft = "machine"
+
 [msg.f1d1002b307a3943]
 ctx = "tab width"
 src = "Normal"
@@ -31622,6 +31817,11 @@ src = "Couldn't copy the files: {why}."
 tgt = "Impossible de copier les fichiers : {why}."
 draft = "machine"
 
+[msg.f58398a046e04d77]
+src = "Too many passwords are being fetched at once. Try again in a moment."
+tgt = "Trop de mots de passe sont récupérés à la fois. Réessayez dans un instant."
+draft = "machine"
+
 [msg.f58d2294d3871573]
 src = "Through SSH: a local forward to this host's port, then the client connects to 127.0.0.1. Keys or agent only."
 tgt = "Via SSH : une redirection locale vers le port de cet hôte, puis le client se connecte à 127.0.0.1. Clés ou agent uniquement."
@@ -31746,6 +31946,11 @@ draft = "machine"
 [msg.f6747a5e7f64680d]
 src = "Couldn't forget: {e}"
 tgt = "Impossible d’oublier : {e}"
+draft = "machine"
+
+[msg.f683a2711bc0248b]
+src = "Get the password of {user}@{host} from {manager} and send it to this server?"
+tgt = "Récupérer le mot de passe de {user}@{host} dans {manager} et l’envoyer à ce serveur ?"
 draft = "machine"
 
 [msg.f6941e42e64159e0]
@@ -31957,6 +32162,11 @@ draft = "machine"
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "Aller au dossier du terminal (ce serveur n’indique pas dans quel dossier est le terminal)"
+draft = "machine"
+
+[msg.f81c79f9fed6ea7a]
+src = "Getting the password of {user}@{host} from {manager}…"
+tgt = "Récupération du mot de passe de {user}@{host} dans {manager}…"
 draft = "machine"
 
 [msg.f8234b01e264e5c8]

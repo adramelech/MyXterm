@@ -51,6 +51,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
 mod authority;
+mod manager;
 mod replace;
 
 /// What happens to keys typed into a built-in-engine pane before its shell is open ([`AuthPane::type_ahead`]).
@@ -198,6 +199,8 @@ pub enum AuthEvent {
         credential: String,
         label: String,
     },
+    /// "Open Credentials" on a password manager's card; the card stays.
+    OpenCredentials,
     /// "Edit session…" on the card of a connection that failed.
     EditSession,
     /// "Details" on the same card: the steps of the attempt (SSH-002).
@@ -275,6 +278,8 @@ fn decides_trust(ask: &Ask) -> bool {
         Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } | Ask::StartXServer { .. } => {
             true
         }
+        // What they lead to sends a password; only the database password is typed.
+        Ask::Manager(_) => !manager::takes_password(ask),
         Ask::SystemPassword { .. } | Ask::Sudo { .. } => false,
     }
 }
@@ -287,6 +292,7 @@ fn card_hop(card: &Card) -> Option<&HopLabel> {
         Ask::ConfirmRelease { .. }
         | Ask::ConfirmProxyRelease { .. }
         | Ask::StartXServer { .. }
+        | Ask::Manager(_)
         | Ask::Sudo { .. } => None,
     }
 }
@@ -410,7 +416,12 @@ pub struct AuthPane {
     remember_focus: FocusHandle,
     /// The card's buttons, in order, as Tab stops after the fields and the checkbox (RC1 S7.04: Tab never reached
     /// them). Enter or Space on a focused button presses that button and nothing else.
-    button_focus: [FocusHandle; 3],
+    button_focus: [FocusHandle; 4],
+    /// "What the program printed" on a password manager's card, and whether it is open.
+    printed_focus: FocusHandle,
+    printed_open: bool,
+    /// A card left the pane without an answer from here: the keyboard goes where it belongs at the next draw.
+    card_left: bool,
     /// "Send code" and "Send saved password" ([`myxterm_sshterm::CodeOffer`]).
     code_focus: [FocusHandle; 2],
     /// Where focus goes back after a card is answered.
@@ -481,7 +492,10 @@ impl AuthPane {
             last_activity: std::time::Instant::now(),
             focus: cx.focus_handle(),
             remember_focus: cx.focus_handle(),
-            button_focus: [cx.focus_handle(), cx.focus_handle(), cx.focus_handle()],
+            button_focus: std::array::from_fn(|_| cx.focus_handle()),
+            printed_focus: cx.focus_handle(),
+            printed_open: false,
+            card_left: false,
             code_focus: [cx.focus_handle(), cx.focus_handle()],
             terminal_focus,
             card_scroll: crate::page_scroll::PageScroll::new(),
@@ -512,6 +526,7 @@ impl AuthPane {
                 for f in &a.fields {
                     drop(f.take(cx));
                 }
+                self.card_left = true;
             }
             self.queue.retain(Card::is_live);
             if let Some(next) = self.queue.pop_front() {
@@ -618,10 +633,17 @@ impl AuthPane {
                 };
                 fields.push(Field::Secret(cx.new(|cx| SecureInput::new(name, cx))))
             }
+            Ask::Manager(_) if manager::takes_password(&card.ask) => {
+                fields.push(Field::Secret(cx.new(|cx| {
+                    SecureInput::new(tr!(ctx = "sign-in card", "Password of the database"), cx)
+                })))
+            }
             Ask::ConfirmRelease { .. }
             | Ask::ConfirmProxyRelease { .. }
+            | Ask::Manager(_)
             | Ask::StartXServer { .. } => {}
         }
+        self.printed_open = false;
         let remember = self.choices.start(card_hop(&card));
         let (remember, shared) = match &card.remember {
             RememberOffer::Update {
@@ -634,7 +656,8 @@ impl AuthPane {
         };
         self.last_activity = std::time::Instant::now();
         let now = cx.background_executor().now();
-        self.card_seen = true;
+        // Typing for the shell goes on being kept while MyXterm only waits for a program.
+        self.card_seen |= !manager::only_works(&card.ask);
         self.card_scroll
             .handle
             .set_offset(gpui::point(px(0.0), px(0.0)));
@@ -792,6 +815,13 @@ impl AuthPane {
         }
     }
 
+    /// The keyboard is on the card or a control of it, drawn or gone.
+    fn keyboard_here(&self, window: &Window) -> bool {
+        (self.button_focus.iter().chain(&self.code_focus))
+            .chain([&self.focus, &self.remember_focus, &self.printed_focus])
+            .any(|h| h.is_focused(window))
+    }
+
     /// Where focus is on the visible card.
     fn key_at(&self, window: &Window, cx: &App) -> KeyAt {
         let Some(a) = &self.active else {
@@ -802,6 +832,7 @@ impl AuthPane {
         } else if self.remember_focus.is_focused(window)
             || self.button_focus.iter().any(|h| h.is_focused(window))
             || self.code_focus.iter().any(|h| h.is_focused(window))
+            || self.printed_focus.is_focused(window)
         {
             KeyAt::Control
         } else {
@@ -834,6 +865,9 @@ impl AuthPane {
         if self.remember_offered() {
             v.push(self.remember_focus.clone());
         }
+        if manager::of(&a.card.ask).is_some_and(|m| m.said.is_some()) {
+            v.push(self.printed_focus.clone());
+        }
         if let Some(o) = &a.card.code {
             if fills(o) {
                 v.push(self.code_focus[0].clone());
@@ -853,7 +887,7 @@ impl AuthPane {
 
     /// True while a card waits for the user (tab badge).
     pub fn needs_attention(&self) -> bool {
-        self.active.is_some()
+        (self.active.as_ref()).is_some_and(|a| !manager::only_works(&a.card.ask))
     }
 
     /// Typing goes to the remote shell only once it is open. Before that, keys typed into the terminal wait in the
@@ -909,7 +943,7 @@ impl AuthPane {
     /// completed, and only if no card came up in this attempt (keys typed around a card may be a password, or meant
     /// for the card). System OpenSSH reads the terminal itself (its own questions are asked there).
     pub fn type_ahead(&self) -> TypeAheadFate {
-        if self.pty || self.card_seen || self.active.is_some() || self.failure.is_some() {
+        if self.pty || self.card_seen || self.needs_attention() || self.failure.is_some() {
             TypeAheadFate::Drop
         } else if self.connected.is_some() {
             TypeAheadFate::Send
@@ -932,6 +966,9 @@ impl AuthPane {
     /// Where focus should be while this pane's terminal has it: the card's first field, or the card itself.
     pub fn focus_target(&self, cx: &App) -> Option<FocusHandle> {
         if let Some(a) = &self.active {
+            if manager::only_works(&a.card.ask) {
+                return None; // news, not a question
+            }
             // A card that decides trust never puts the keyboard into its field: typing may be meant for the shell.
             return Some(
                 a.fields
@@ -1019,6 +1056,10 @@ impl AuthPane {
                 Some(f) => Reply::Answer(Answer::Secret(f.take(cx))),
                 None => return,
             },
+            Ask::Manager(_) => match a.fields.first() {
+                Some(f) if !f.is_empty(cx) => Reply::DatabasePassword(f.take(cx)),
+                _ => return, // nothing typed, or a state with buttons only
+            },
             Ask::ConfirmRelease { .. }
             | Ask::ConfirmProxyRelease { .. }
             | Ask::StartXServer { .. } => Reply::Confirm(true),
@@ -1032,11 +1073,14 @@ impl AuthPane {
             Ask::ConfirmRelease { .. }
             | Ask::ConfirmProxyRelease { .. }
             | Ask::StartXServer { .. } => Reply::Confirm(false),
-            Ask::Ssh(_) | Ask::SystemPassword { .. } | Ask::Sudo { .. } => {
+            Ask::Ssh(_) | Ask::SystemPassword { .. } | Ask::Sudo { .. } | Ask::Manager(_) => {
                 for f in &a.fields {
                     drop(f.take(cx)); // wipe whatever was typed
                 }
-                Reply::Answer(Answer::Cancel)
+                match &a.card.ask {
+                    Ask::Manager(_) => Reply::Manager(myxterm_vault::at_sign_in::Choice::Cancel),
+                    _ => Reply::Answer(Answer::Cancel),
+                }
             }
         };
         self.finish(reply, window, cx);
@@ -1056,6 +1100,7 @@ impl AuthPane {
         let trust = decides_trust(&a.card.ask);
         let on_button = (self.button_focus.iter())
             .chain(&self.code_focus)
+            .chain([&self.printed_focus])
             .any(|h| h.is_focused(window));
         let n_fields = a.fields.len();
         match k.key.as_str() {
@@ -1268,8 +1313,22 @@ fn server_frame(
     blocks: Vec<String>,
     notes: Vec<gpui::AnyElement>,
 ) -> gpui::Stateful<gpui::Div> {
+    framed(
+        tr!(safety, "FROM THE SERVER · NOT VERIFIED"),
+        key,
+        blocks,
+        notes,
+    )
+}
+
+/// [`server_frame`] for words of another source, named by `label`.
+fn framed(
+    label: &'static str,
+    key: impl Into<String>,
+    blocks: Vec<String>,
+    notes: Vec<gpui::AnyElement>,
+) -> gpui::Stateful<gpui::Div> {
     let key: String = key.into();
-    let label = tr!(safety, "FROM THE SERVER · NOT VERIFIED");
     let blocks: Vec<String> = blocks.into_iter().filter(|b| !b.is_empty()).collect();
     let spoken = blocks.join("\n");
     let k_region = key.clone();
@@ -1424,6 +1483,7 @@ fn button_count(ask: &Ask) -> usize {
         | Ask::ConfirmRelease { .. }
         | Ask::ConfirmProxyRelease { .. }
         | Ask::StartXServer { .. } => 2,
+        Ask::Manager(m) => m.at.choices().len(),
     }
 }
 
@@ -1647,6 +1707,7 @@ impl AuthPane {
                     btn("xs-no", "close", tr!(button, "Don't start it"), false)
                         .on_click(Self::press(cx, |p, w, cx| p.cancel(Some(w), cx))),
                 ),
+            Ask::Manager(m) => self.manager_buttons(m, cx),
             Ask::ConfirmProxyRelease { .. } => row
                 .child(
                     btn("cpr-send", "key", tr!(button, "Send to the proxy"), true)
@@ -1883,6 +1944,7 @@ impl AuthPane {
                         .into(),
                 ))
                 .one_page(),
+            Ask::Manager(m) => self.manager_parts(m, field_el(&mut fields), cx),
             Ask::ConfirmProxyRelease {
                 proxy,
                 user,
@@ -2293,6 +2355,12 @@ fn said(text: impl Into<gpui::SharedString>) -> gpui::Div {
 
 impl Render for AuthPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if std::mem::take(&mut self.card_left) && self.keyboard_here(window) {
+            let to = self
+                .focus_target(cx)
+                .unwrap_or_else(|| self.terminal_focus.clone());
+            cx.defer_in(window, move |_, window, cx| window.focus(&to, cx));
+        }
         let stopped = self.active.is_none() && self.shows_hard_stop();
         if stopped {
             self.stop_drawn(window, cx);
@@ -2679,7 +2747,7 @@ mod ui_tests {
     }
 
     /// Opens a window with a pane showing `ask`, focus moved into the card as the terminal view does.
-    fn open(
+    pub(super) fn open(
         cx: &mut TestAppContext,
         prod: bool,
         ask: Ask,
@@ -2700,8 +2768,9 @@ mod ui_tests {
         cx.run_until_parked();
         let pane = term.read_with(cx, |t, _| t.pane.clone());
         cx.update(|window, cx| {
-            let target = pane.read(cx).focus_target(cx).expect("a card is up");
-            window.focus(&target, cx);
+            if let Some(target) = pane.read(cx).focus_target(cx) {
+                window.focus(&target, cx);
+            }
         });
         cx.run_until_parked();
         (pane, reply, cx)

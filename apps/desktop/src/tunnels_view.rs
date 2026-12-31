@@ -632,7 +632,8 @@ impl TunnelsView {
     ) {
         match ev {
             // Only a tab's failure card has these buttons.
-            AuthEvent::EditSession | AuthEvent::Details => {}
+            // A tunnel asks no password manager yet.
+            AuthEvent::EditSession | AuthEvent::Details | AuthEvent::OpenCredentials => {}
             AuthEvent::Changed => {
                 // C4: the order in which panes began to ask decides which card is shown.
                 // A tunnel leaves the order when its sign-in ends (`pane_after`), not between two cards.

@@ -924,6 +924,9 @@ struct TabRename {
 
 pub struct Workspace {
     tabs: strips::Tabs,
+    /// The connection that starts next was asked for by a person just now ([`Self::ssh_view`] takes it): what a password
+    /// manager may be asked on without another press.
+    pressed: bool,
     editor: Option<Entity<SessionEditor>>,
     /// The first press of a two-step multi-input include (PROD / ADMIN), for one tab and one target only
     /// (MULTI_HOST_SPLIT.md §2.4). Replaces a workspace-wide flag that let an arm in one tab include in another.
@@ -1692,6 +1695,7 @@ impl Workspace {
         crate::transfers_pane::keep_all(transfers, cx);
         let mut ws = Workspace {
             tabs: strips::Tabs::new(),
+            pressed: false,
             editor: None,
             armed: None,
             arm_timer: None,
@@ -2667,7 +2671,10 @@ impl Workspace {
                 return;
             }
         };
+        // Reached only from what a person did ([`Self::open_entry`]): that is the consent for a password manager.
+        self.pressed = !self.wsp.by_command;
         self.open_ssh(target, Some(entry.id.clone()), window, cx);
+        self.pressed = false;
     }
 
     /// Opens an SSH tab on the session's engine: the system ssh in a PTY, or the built-in engine with in-pane
@@ -3051,6 +3058,10 @@ impl Workspace {
         share: Option<myxterm_sshterm::SharedConnection>,
         cx: &mut Context<Self>,
     ) -> std::io::Result<(Entity<TerminalView>, Option<myxterm_sshterm::EngineLink>)> {
+        let managers = match std::mem::take(&mut self.pressed) {
+            true => myxterm_sshterm::Managers::OnConnect,
+            false => myxterm_sshterm::Managers::Ask,
+        };
         let entry = session.and_then(|id| self.entry_by_id(id)).cloned();
         let prod = entry
             .as_ref()
@@ -3118,9 +3129,15 @@ impl Workspace {
                 tmux.as_ref(),
                 cx,
             ),
-            None => {
-                crate::ssh_tab::open(&target, sign_in_entry, &sessions, prod, tmux.as_ref(), cx)
-            }
+            None => crate::ssh_tab::open(
+                &target,
+                sign_in_entry,
+                &sessions,
+                prod,
+                managers,
+                tmux.as_ref(),
+                cx,
+            ),
         };
         if let Some(client) = &tmux {
             self.tmux_opened(client, opened.as_ref().ok().map(|(v, l)| (v, l)));
@@ -3678,6 +3695,7 @@ impl Workspace {
                 TerminalEvent::ReconnectLive => ws.reconnect_live(view, window, cx),
                 TerminalEvent::OpenFiles => ws.open_files_of(view, window, cx),
                 TerminalEvent::ConnectionDetails => ws.open_conn_details_of(view, window, cx),
+                TerminalEvent::OpenCredentials => ws.open_credentials(window, cx),
                 TerminalEvent::EditSession => {
                     let id = (ws.tabs.iter())
                         .filter_map(|t| match t {
@@ -6209,6 +6227,7 @@ impl Workspace {
             }
         }
         self.wsp.queue.remove(key);
+        self.wsp.pressed.remove(&key);
         // A web tab's key is its view's entity id: it no longer counts against the live-page cap (review S3).
         self.web_live.remove(key);
         self.web_ids.retain(|id, _| id.as_u64() != key);
@@ -6273,7 +6292,7 @@ impl Workspace {
         }
     }
 
-    fn open_credentials(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn open_credentials(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
         let usage = self.credential_usage();
         if let Some(i) = self
@@ -22831,6 +22850,55 @@ mod open_split_ui_tests {
         });
         cx.run_until_parked();
         assert!(cx.update(|window, cx| views[2].focus_handle(cx).is_focused(window)));
+        workspaces_view::PARKED_PANES.with(|p| p.set(false));
+    }
+
+    #[test]
+    fn only_a_press_lets_a_password_manager_be_asked_at_once() {
+        in_profile("workspace::open_split_ui_tests::pressed_child");
+    }
+
+    /// VAULT-102: Connect and "Open all" are a press; a restored window's queue and the command line are not, and such a
+    /// tab's card waits for one.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by only_a_press_lets_a_password_manager_be_asked_at_once"]
+    fn pressed_child(cx: &mut TestAppContext) {
+        use myxterm_sessions::workspaces::{SavedPane, SavedTab, SavedWorkspace};
+        workspaces_view::PARKED_PANES.with(|p| p.set(true));
+        let (ws, cx) = open(cx, 5);
+        let ids = saved_ids(&ws, cx);
+        let seen = |cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            workspaces_view::PRESSED_SEEN.with(|p| std::mem::take(&mut *p.borrow_mut()))
+        };
+        let waiting = |i: usize| SavedWorkspace {
+            tabs: vec![SavedTab {
+                panes: vec![SavedPane::session(&ids[i], "s", None)],
+                ..SavedTab::default()
+            }],
+            ..SavedWorkspace::default()
+        };
+        ws.update_in(cx, |ws, window, cx| {
+            ws.open_many(&ids[..1], window, cx);
+        });
+        assert_eq!(seen(cx), [true], "opened from the list");
+        ws.update_in(cx, |ws, window, cx| {
+            ws.add_cold_tabs(&waiting(1), true, true, window, cx);
+        });
+        assert_eq!(seen(cx), [false], "restored and connected by itself");
+        let r = ws.read_with(cx, |ws, _| {
+            let name = ws.entry_by_id(&ids[2]).expect("saved").name.clone();
+            crate::cli::parse(["--session".to_string(), name])
+        });
+        ws.update_in(cx, |ws, window, cx| ws.open_asked(&r, window, cx));
+        assert_eq!(seen(cx), [false], "named on the command line");
+        ws.update_in(cx, |ws, window, cx| {
+            let keys = ws.add_cold_tabs(&waiting(3), true, false, window, cx);
+            let i = ws.tab_index(keys[0]).expect("tab");
+            ws.connect_cold(i, workspaces_view::Why::Asked, window, cx);
+            assert!(!ws.pressed && ws.wsp.pressed.is_empty(), "nothing is left");
+        });
+        assert_eq!(seen(cx), [true], "its own Connect");
         workspaces_view::PARKED_PANES.with(|p| p.set(false));
     }
 

@@ -23,6 +23,7 @@
 pub mod api_tokens;
 #[cfg(unix)]
 pub mod askpass;
+pub mod at_sign_in;
 pub mod credentials;
 pub mod external;
 #[cfg(target_os = "macos")]

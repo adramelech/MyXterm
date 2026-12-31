@@ -316,6 +316,11 @@ kind = "safety"
 src = "It is sent in clear text. It is not written to the sessions file."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.02c87b1d8c37b2c9]
+kind = "plain"
+src = "Nobody is signed in to {manager}. Sign in there, then try again."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.02d51292a0775fe1]
 kind = "plain"
 ctx = "a container of a pod"
@@ -672,6 +677,11 @@ ctx = "session field"
 src = "Open in"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.0512c76e230c1f5c]
+kind = "plain"
+src = "1Password may be asking for Touch ID in its own window."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.051b34c2bc0749f6]
 kind = "plain"
 ctx = "folder icon"
@@ -804,11 +814,22 @@ ctx = "panel title"
 src = "Details"
 files = ["apps/desktop/src/sidebar_history.rs"]
 
+[msg.06052c04c6b78a40]
+kind = "plain"
+ctx = "password manager card"
+src = "Item"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.06187dd75c40d536]
 kind = "plain"
 ctx = "setting search words"
 src = "TERM, emulation, terminal type, vt100, vt220, xterm, xterm-256color"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.061ac35745cbaa15]
+kind = "plain"
+src = "{manager} hasn't answered yet. MyXterm waits up to a minute."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.06213b03f4ca5105]
 kind = "safety"
@@ -1741,6 +1762,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "A remote desktop can't share a tab"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.0e4b92c05ccb5b40]
+kind = "button"
+src = "Unlock and sign in"
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.0e5ac2165fb35050]
 kind = "plain"
@@ -3149,6 +3175,11 @@ kind = "plain"
 src = "Updates come from the App Store."
 files = ["apps/desktop/src/about.rs", "apps/desktop/src/data_page.rs"]
 
+[msg.1a4508edbc1b710b]
+kind = "plain"
+src = "No default: click a button, or Tab to one and press Enter · Esc: cancel this connection"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.1a4b1d278b4fa1fc]
 kind = "plain"
 src = "The remote copied files. Choose a folder to save them; nothing is downloaded until you do. Existing files are never replaced."
@@ -3642,6 +3673,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "{key} copy off in PROD:"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.1da87483c588ca6e]
+kind = "plain"
+src = "1Password may be asking you in its own window."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.1db7b43f10ced241]
 kind = "plain"
@@ -5463,6 +5499,11 @@ kind = "safety"
 src = "This session is now marked PROD, and PROD never connects without encryption. This connection has no TLS, so MyXterm ended it. {way_out}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.2bbe2f06498a893f]
+kind = "plain"
+src = "Nobody is signed in to Bitwarden's program. Run `bw login` and `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.2bc244bbeccac8d3]
 kind = "plain"
 src = "Data bits"
@@ -5924,6 +5965,11 @@ ctx = "files card"
 src = "Delete"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
+[msg.2f3ef76e5fefb8e9]
+kind = "plain"
+src = "{manager} has no such item. Nothing was sent."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.2f986dee29ad4b5d]
 kind = "safety"
 src = "Ask the person who changed it if you didn't expect this. A password typed at the wrong host is lost."
@@ -6101,6 +6147,11 @@ kind = "plain"
 src = "Still open: its files were being copied or edited"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.3112920db91d8ef9]
+kind = "safety"
+src = "FROM THE PROGRAM · NOT CHECKED"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.311f1e7ddc0661d6]
 kind = "plain"
 src_one = "{n} session was published."
@@ -6233,6 +6284,11 @@ files = ["apps/desktop/src/port_lines.rs"]
 kind = "plain"
 src = "Couldn't export to {path}: {e}."
 files = ["apps/desktop/src/env_labels_page.rs"]
+
+[msg.3225d1715929ab8f]
+kind = "plain"
+src = "The program of {manager} ended with an error. Nothing was sent."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.32275ea25c4c54d3]
 kind = "plain"
@@ -7412,6 +7468,11 @@ ctx = "commander"
 src = "This computer"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.3c46cef7da70ae11]
+kind = "plain"
+src = "The password is not shown and not kept."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.3c5a9a206c7b4c6a]
 kind = "plain"
 src = "Save tunnel"
@@ -8006,6 +8067,11 @@ kind = "plain"
 src = "Nothing matches. Type user@host to connect."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.40a6ceb27a87f3a2]
+kind = "safety"
+src = "Password of the database {file}. It goes to {program} once and is not kept."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.40a88817f7be2641]
 kind = "plain"
 src = "Restart the pod “{name}”?"
@@ -8306,6 +8372,11 @@ ctx = "changed certificate card"
 src = "Back"
 files = ["apps/desktop/src/cert_replace.rs", "apps/desktop/src/ftp_card.rs"]
 
+[msg.430a9c2b255d42e6]
+kind = "button"
+src = "What the program printed"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.430e757323a6dc7a]
 kind = "plain"
 src = "A monitor was disconnected: the desktop is in one window again."
@@ -8505,6 +8576,11 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "plain"
 src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
 files = ["apps/desktop/src/edition.rs"]
+
+[msg.44e9688294320a80]
+kind = "plain"
+src = "That isn't the password of the database {file}. Nothing was sent."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.44f1e6950d39538b]
 kind = "button"
@@ -8877,6 +8953,11 @@ kind = "button"
 ctx = "card button"
 src = "Disconnect"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.4753c62d6bb5a403]
+kind = "plain"
+src = "{manager} was told not to give the password. Nothing was sent."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.47557e4591ba7184]
 kind = "plain"
@@ -10107,6 +10188,11 @@ kind = "plain"
 src = "Sign in to the gateway as the same user as on the computer"
 files = ["apps/desktop/src/session_editor/gateway.rs"]
 
+[msg.50cdcd1b7aa22746]
+kind = "plain"
+src = "No password from {manager}"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.50ceac117c274f18]
 kind = "plain"
 src = "First connection to “{name}”"
@@ -10488,6 +10574,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Keys are ignored while you type. Pause for a second, then press R."
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.539a8f37e3db83cb]
+kind = "button"
+src = "Open Credentials"
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.53afb40c0fdafb10]
 kind = "plain"
@@ -12224,11 +12315,6 @@ ctx = "last update check"
 src = "Never"
 files = ["apps/desktop/src/update_view.rs"]
 
-[msg.61da823ff16ab989]
-kind = "plain"
-src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
-files = ["apps/desktop/src/credentials_view.rs"]
-
 [msg.61dc57f470799e85]
 kind = "button"
 ctx = "button: a virtual machine"
@@ -12904,6 +12990,11 @@ ctx = "commander"
 src = "Reconnect"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.67476ee503b888c4]
+kind = "safety"
+src = "MyXterm hasn't been told to trust {program}, or it changed since. It wasn't run. Look at it in Credentials."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.674e73336184e28c]
 kind = "plain"
 src = "Not saved: {e}."
@@ -13202,6 +13293,12 @@ kind = "plain"
 src = "Gateway *"
 files = ["apps/desktop/src/session_editor/gateway.rs"]
 
+[msg.69a951ace9937ea7]
+kind = "button"
+ctx = "sign-in card"
+src = "Try again"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.69bd600675834f64]
 kind = "safety"
 src = "The setup key is kept in your system's keyring. This computer then holds both the password and the second factor. While the keyring is unlocked, any program that runs under your account can read the key there, copy it and make codes for years, with no press and no trace."
@@ -13233,6 +13330,12 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Keyboard: input method — passwords need a Latin layout. Nothing was saved: switch to a Latin layout and type it again."
 files = ["apps/desktop/src/secure_input.rs"]
+
+[msg.6a32b0db2a0cf5d0]
+kind = "plain"
+ctx = "sign-in card"
+src = "Password of the database"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.6a3ed2f4a1bfbc1b]
 kind = "plain"
@@ -13439,6 +13542,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder), or add them below."
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.6c2f71e8a8609711]
+kind = "plain"
+src = "That password was wrong."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.6c34c98ced7b407e]
 kind = "plain"
@@ -14230,6 +14338,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Stopped: the file has the chosen size."
 files = ["apps/desktop/src/nettools_capture.rs"]
+
+[msg.72aa2f7604ea57c6]
+kind = "plain"
+src = "Another tab tries the same password first, so that a wrong one is sent only once."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.72ac2ad88907c4d8]
 kind = "plain"
@@ -16472,6 +16585,11 @@ ctx = "tab menu"
 src = "Files and forwards ›"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.8428609769fdcb48]
+kind = "plain"
+src = "{manager} didn't answer in {n} seconds. Nothing was sent."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.84295c991b9e9847]
 kind = "plain"
 src = "Passphrase (recommended)"
@@ -16517,6 +16635,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "{name} got a second connection: its tab wasn't connected."
 files = ["apps/desktop/src/pane_move.rs"]
+
+[msg.8467cc7a9452ad6c]
+kind = "plain"
+ctx = "password manager card"
+src = "Login"
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.846f9b8f1667835d]
 kind = "safety"
@@ -17003,6 +17127,11 @@ kind = "safety"
 src = "Start when MyXterm opens (never for PROD sessions)"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.88bb9b483305a71e]
+kind = "plain"
+src = "The server refused the password from {manager}. If it was changed there, get it again."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.88c7cc283e8c9483]
 kind = "plain"
 src = "Tailscale isn't signed in on this computer."
@@ -17140,6 +17269,11 @@ kind = "plain"
 src_one = "{n} item goes from this computer into the folder."
 src_other = "{n} items go from this computer into the folder."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.89d39b88e15ce5f1]
+kind = "safety"
+src = "“{login}” wasn't sent: it was changed or deleted after this sign-in began."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.89f34d9816e43e93]
 kind = "plain"
@@ -18186,6 +18320,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "shared by another person"
 files = ["apps/desktop/src/tailnet_view.rs"]
+
+[msg.93b9868fa5241f64]
+kind = "button"
+src = "Get it again"
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.93c33ea1addf5656]
 kind = "safety"
@@ -19340,6 +19479,11 @@ files = ["apps/desktop/src/sidebar_history.rs"]
 kind = "button"
 src = "Stop and leave its file"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.9bf97ddcfd8037cf]
+kind = "plain"
+src = "The program of {manager} isn't on this computer: {program}."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.9bf9c4ebb02e76bb]
 kind = "plain"
@@ -20623,6 +20767,11 @@ kind = "plain"
 src = "folders aren't copied yet"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.a64dfcf7f04b9346]
+kind = "plain"
+src = "MyXterm can't ask {manager} on this computer."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.a65209117f73a2c8]
 kind = "plain"
 src = "Flow control"
@@ -21108,6 +21257,12 @@ ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.aa467c4a725f0d32]
+kind = "button"
+ctx = "sign-in card"
+src = "Type the password"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.aa641e4fa69cbf4c]
 kind = "plain"
 src = "Folder: {path}."
@@ -21415,6 +21570,11 @@ kind = "plain"
 src_one = "Multi-input is on: typing goes to {receiving} of {n} pane in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
 src_other = "Multi-input is on: typing goes to {receiving} of {n} panes in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.acf2147b9904eb37]
+kind = "plain"
+src = "Password from {manager}"
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.acfe7a3280fb0340]
 kind = "safety"
@@ -21948,7 +22108,7 @@ files = ["apps/desktop/src/drag_out.rs"]
 kind = "button"
 ctx = "sign-in card"
 src = "Cancel"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/auth_card/manager.rs"]
 
 [msg.b0a78f4ea5859da5]
 kind = "plain"
@@ -22154,6 +22314,11 @@ files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs", "a
 kind = "plain"
 src = "Paused: “{name}” ended while signing in. The other tabs wait so a wrong password isn't tried on each."
 files = ["apps/desktop/src/cold.rs"]
+
+[msg.b24b0dc715d8eda5]
+kind = "plain"
+src = "Bitwarden is locked. Run `bw unlock` in a terminal and start MyXterm from that shell. For now you can type the password."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.b254017df3cf6c22]
 kind = "safety"
@@ -22449,6 +22614,11 @@ files = ["apps/desktop/src/strip_fit.rs"]
 kind = "safety"
 src = "“{name}” already exists on {host}"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.b472067837810fa2]
+kind = "plain"
+src = "{manager} has no usable password for this login: it is empty, too long or has several lines."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.b4748278a1db6891]
 kind = "safety"
@@ -22763,6 +22933,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "Looking for fixed-width fonts…"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.b693daf7683dbf7f]
+kind = "plain"
+src = "A server refused this password from {manager} a while ago, so it wasn't sent again. If it was changed there, get it again."
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.b69dfe3cccf7d5df]
 kind = "plain"
@@ -27350,6 +27525,11 @@ kind = "plain"
 src = "Can't copy the ssh command: {why}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.da0a177ab0a5fcc3]
+kind = "plain"
+src = "Enter: unlock · Esc: cancel this connection"
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.da0aeb49ac8cf7bc]
 kind = "plain"
 src = "Reverting works the next time MyXterm starts normally (not as administrator)."
@@ -27839,6 +28019,11 @@ files = ["apps/desktop/src/strip_fit.rs"]
 kind = "plain"
 src = "AI agents you allowed, and what they may do"
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.ddd816136be54ded]
+kind = "button"
+src = "Get the password"
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.ddd94af1758b93b7]
 kind = "plain"
@@ -29795,6 +29980,11 @@ ctx = "session field"
 src = "Type"
 files = ["apps/desktop/src/sync_page.rs", "apps/desktop/src/teams_ask.rs", "apps/desktop/src/teams_words.rs"]
 
+[msg.ec0d0120d1b84205]
+kind = "plain"
+src = "Password managers as credential sources are not available on Windows yet: this part hasn't been tried on a real Windows computer."
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.ec1037f914cfdeed]
 kind = "safety"
 ctx = "identity strip: only the host's certificate vouches for it"
@@ -30511,6 +30701,11 @@ kind = "plain"
 src = "Swap"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.f1d01386bd7b5b6b]
+kind = "plain"
+src = "{manager} is locked. Unlock it, then try again."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.f1d1002b307a3943]
 kind = "plain"
 ctx = "tab width"
@@ -30999,6 +31194,11 @@ kind = "plain"
 src = "Couldn't copy the files: {why}."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.f58398a046e04d77]
+kind = "plain"
+src = "Too many passwords are being fetched at once. Try again in a moment."
+files = ["apps/desktop/src/auth_card/manager.rs"]
+
 [msg.f58d2294d3871573]
 kind = "plain"
 src = "Through SSH: a local forward to this host's port, then the client connects to 127.0.0.1. Keys or agent only."
@@ -31120,6 +31320,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Couldn't forget: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f683a2711bc0248b]
+kind = "safety"
+src = "Get the password of {user}@{host} from {manager} and send it to this server?"
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.f6941e42e64159e0]
 kind = "safety"
@@ -31321,6 +31526,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.f81c79f9fed6ea7a]
+kind = "plain"
+src = "Getting the password of {user}@{host} from {manager}…"
+files = ["apps/desktop/src/auth_card/manager.rs"]
 
 [msg.f8234b01e264e5c8]
 kind = "plain"

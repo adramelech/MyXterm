@@ -439,6 +439,8 @@ pub enum Problem {
     TooLong,
     /// The CLI could not be started.
     Start,
+    /// The manager's own status says that nobody is signed in to its program.
+    SignedOut,
     /// External sources are not available on this OS yet.
     UnsupportedOs,
     /// Too many fetches are already queued for this provider.
@@ -524,6 +526,12 @@ pub(crate) fn provider_message(kind: ProviderKind, problem: Problem) -> String {
         ),
         Problem::TooLong => format!("{cli} returned a value too long for a password"),
         Problem::Start => format!("{cli} could not be started"),
+        Problem::SignedOut => match kind {
+            ProviderKind::Bitwarden => format!(
+                "nobody is signed in to the {cli}. Run `bw login` and `bw unlock` in a terminal and start MyXterm from that shell"
+            ),
+            _ => format!("nobody is signed in to the {cli}"),
+        },
         Problem::UnsupportedOs => {
             "password managers as credential sources are not available on Windows yet (MyXterm can't stop a CLI and its helpers there yet)".to_string()
         }
@@ -987,6 +995,11 @@ pub trait Provider: Send + Sync {
     fn unlock_context(&self) -> u64 {
         0
     }
+    /// What can be known about the manager's lock without running anything ([`Error::Locked`]). Asked before a connection is
+    /// made: a server closes one that waits for an unlock.
+    fn ready(&self) -> Result<()> {
+        Ok(())
+    }
     /// The person asked to look for the program again (Test in Credentials). Trust doesn't follow: another file has to be
     /// confirmed.
     fn look_again(&self) {}
@@ -1326,6 +1339,17 @@ impl Provider for CliProvider {
         true
     }
 
+    /// Without a session key Bitwarden can't give anything.
+    fn ready(&self) -> Result<()> {
+        if self.kind == ProviderKind::Bitwarden && self.bitwarden_session().is_none() {
+            return Err(Error::Locked {
+                provider: self.kind,
+                cli_text: CliText::None,
+            });
+        }
+        Ok(())
+    }
+
     fn look_again(&self) {
         self.forget();
     }
@@ -1429,15 +1453,22 @@ impl Provider for CliProvider {
         drop(stdin_secret);
         if !out.status_ok {
             // Classify without stderr (F16): for Bitwarden, a secret-free status probe.
-            if self.kind == ProviderKind::Bitwarden && bw_status_locked(&id, &env, ctx) {
-                return Err(Error::Locked {
-                    provider: self.kind,
-                    cli_text: out.stderr,
-                });
-            }
+            let status = (self.kind == ProviderKind::Bitwarden)
+                .then(|| bw_status(&id, &env, ctx))
+                .flatten();
+            let problem = match status {
+                Some(BwStatus::Locked) => {
+                    return Err(Error::Locked {
+                        provider: self.kind,
+                        cli_text: out.stderr,
+                    });
+                }
+                Some(BwStatus::SignedOut) => Problem::SignedOut,
+                None => Problem::Exit(out.code),
+            };
             return Err(Error::Provider {
                 provider: self.kind,
-                problem: Problem::Exit(out.code),
+                problem,
                 cli_text: out.stderr,
             });
         }
@@ -1454,12 +1485,17 @@ impl Provider for CliProvider {
     }
 }
 
-/// `bw status` (prints JSON, needs no secret beyond the session) says locked or unauthenticated.
-fn bw_status_locked(
+enum BwStatus {
+    Locked,
+    SignedOut,
+}
+
+/// What `bw status` says (prints JSON, needs no secret beyond the session); `None`: neither of the two.
+fn bw_status(
     id: &ExecIdentity,
     env: &[(OsString, OsString)],
     ctx: &FetchContext<'_>,
-) -> bool {
+) -> Option<BwStatus> {
     let probe = FetchContext {
         timeout: PROBE_TIMEOUT,
         cancel: ctx.cancel,
@@ -1473,11 +1509,17 @@ fn bw_status_locked(
         &probe,
         ProviderKind::Bitwarden,
     ) else {
-        return false;
+        return None;
     };
     let text = String::from_utf8_lossy(&out.stdout);
     let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
-    compact.contains("\"status\":\"locked\"") || compact.contains("\"status\":\"unauthenticated\"")
+    if compact.contains("\"status\":\"locked\"") {
+        Some(BwStatus::Locked)
+    } else if compact.contains("\"status\":\"unauthenticated\"") {
+        Some(BwStatus::SignedOut)
+    } else {
+        None
+    }
 }
 
 /// Removes one trailing `\n` (or `\r\n`), nothing else.

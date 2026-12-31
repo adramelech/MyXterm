@@ -356,7 +356,7 @@ fn provider_note(kind: ProviderKind) -> String {
     }
     if !external::SUPPORTED {
         return tr!(
-            "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
+            "Password managers as credential sources are not available on Windows yet: this part hasn't been tried on a real Windows computer."
         )
         .into();
     }
@@ -439,7 +439,18 @@ impl Focusable for CredentialsView {
 /// Opens the credential index next to the sessions file, backed by this platform's secret store.
 pub fn open_store() -> Result<Store, String> {
     let (dir, secrets) = store_place()?;
-    CredentialStore::load(dir.join("credentials.toml"), secrets).map_err(|e| e.to_string())
+    CredentialStore::load(dir.join("credentials.toml"), secrets)
+        .map(|s| s.with_queue(fetches()))
+        .map_err(|e| e.to_string())
+}
+
+/// The one queue of this process for password managers' programs, and the programs it confirmed. Every store shares it, so
+/// many tabs that need the same password get it from one run (VAULT-102). Nothing is looked up or started until first use.
+pub(crate) fn fetches() -> std::sync::Arc<external::FetchQueue> {
+    static ALL: std::sync::OnceLock<std::sync::Arc<external::FetchQueue>> =
+        std::sync::OnceLock::new();
+    ALL.get_or_init(|| std::sync::Arc::new(external::FetchQueue::new(Default::default())))
+        .clone()
 }
 
 /// The folder of the index files and the secret store that goes with it.
@@ -860,9 +871,9 @@ impl CredentialsView {
 
     /// Re-reads the index (no keychain access), keeping this view's providers (confirmed programs).
     fn reload_index(&mut self) {
-        let providers = self.store.as_ref().ok().map(|s| s.providers().clone());
-        self.store = open_store().map(|s| match providers {
-            Some(p) => s.with_providers(p),
+        let queue = self.store.as_ref().ok().map(|s| s.fetch_queue());
+        self.store = open_store().map(|s| match queue {
+            Some(q) => s.with_queue(q),
             None => s,
         });
     }
@@ -1111,10 +1122,12 @@ impl CredentialsView {
         let kind = r.kind();
         // The confirmed program lives in the OS store: read it on the vault thread (BUG-019), into the same providers
         // this view's store uses.
-        let providers = store.providers().clone();
+        let queue = store.fetch_queue();
         form.test = TestState::Running;
         let rx = crate::vault_io::spawn(move || {
-            open_store().map(|s| s.with_providers(providers).provider_status(kind))
+            // The person asked to look: a program installed or moved since the last look is found.
+            queue.providers().get(kind).look_again();
+            open_store().map(|s| s.with_queue(queue).provider_status(kind))
         });
         form._test = Some(cx.spawn(async move |this, cx| {
             let status = rx
@@ -1188,13 +1201,13 @@ impl CredentialsView {
         let found = (**found).clone();
         // Remembered in the OS store: written on the vault thread (BUG-019), into the same providers this view's
         // store uses.
-        let providers = store.providers().clone();
+        let queue = store.fetch_queue();
         form.test = TestState::Running;
         let f2 = found.clone();
         let rx = crate::vault_io::spawn(move || {
             let _one_at_a_time = crate::vault_io::write_lock();
             open_store().and_then(|s| {
-                s.with_providers(providers)
+                s.with_queue(queue)
                     .confirm_provider(&f2)
                     .map_err(|e| e.to_string())
             })

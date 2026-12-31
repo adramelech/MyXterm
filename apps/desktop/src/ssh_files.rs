@@ -295,6 +295,7 @@ impl Workspace {
                 }
                 TerminalEvent::ReconnectRequested(req) => ws.reconnect_pane(pane, req, cx),
                 TerminalEvent::ConnectionDetails => ws.open_conn_details_of(pane, window, cx),
+                TerminalEvent::OpenCredentials => ws.open_credentials(window, cx),
                 TerminalEvent::EditSession => {
                     if let Some(id) = ws.session_of_pane(pane).flatten() {
                         ws.open_editor(Some(id), Vec::new(), window, cx);

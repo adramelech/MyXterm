@@ -1172,6 +1172,14 @@ impl<S: SecretStore> CredentialStore<S> {
         })
     }
 
+    /// Whether the manager could answer `pending` now, as far as that is known without running anything.
+    pub fn ready(&self, pending: &PendingRelease) -> Result<()> {
+        match pending.provider() {
+            Some(kind) => self.providers.get(kind).ready(),
+            None => Ok(()),
+        }
+    }
+
     /// Step 2: the secret. A stored one is ready at once; an external one is queued on its provider's worker thread
     /// (never the caller's thread). Await the handle, or `wait` on a non-UI thread; dropping it cancels.
     pub fn fetch(&self, pending: &PendingRelease, opts: FetchOptions) -> FetchHandle {

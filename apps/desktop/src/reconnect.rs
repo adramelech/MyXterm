@@ -617,7 +617,8 @@ pub fn launch(
                 prod,
                 size,
                 link.clone(),
-                unattended,
+                // Nobody pressed Connect for this very moment (the drop may be old): a password manager waits for a press.
+                (!unattended).then_some(myxterm_sshterm::Managers::Ask),
             )?;
             (
                 Launch::Engine {

@@ -496,6 +496,8 @@ pub fn saved_password_bytes(secret: &[u8]) -> Vec<u8> {
 
 pub enum TerminalEvent {
     TitleChanged,
+    /// "Open Credentials" on a sign-in card: the program of a password manager has to be looked at there.
+    OpenCredentials,
     Exited,
     CloseRequested,
     /// User input in a pane that is a multi-input member: the workspace forwards it to the other members.
@@ -1775,6 +1777,7 @@ impl TerminalView {
                 cx.notify();
             }
             AuthEvent::EditSession => cx.emit(TerminalEvent::EditSession),
+            AuthEvent::OpenCredentials => cx.emit(TerminalEvent::OpenCredentials),
             AuthEvent::Details => cx.emit(TerminalEvent::ConnectionDetails),
             AuthEvent::KeyReplaced => this.connect_after_replace(cx),
         }));

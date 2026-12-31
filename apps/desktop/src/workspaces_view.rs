@@ -65,6 +65,8 @@ thread_local! {
     /// Tests: cold tabs connect into panes that start no process and no connection (no reader threads), so the
     /// real `connect_cold` path runs under the deterministic test scheduler.
     pub(super) static PARKED_PANES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// For each parked pane: whether a person's press started it.
+    pub(super) static PRESSED_SEEN: std::cell::RefCell<Vec<bool>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// Tells the gate of `handover` that a request was dealt with.
@@ -185,6 +187,10 @@ pub(super) struct WsState {
     again: std::collections::HashMap<u64, Vec<gpui::EntityId>>,
     /// Waiting tabs that Open all put there, with the sessions it was for: other panes of theirs stay as they are.
     pub(super) ended: std::collections::HashMap<u64, Vec<String>>,
+    /// Waiting tabs that a person's own press put into the queue (Open all, Connect all), until each starts.
+    pub(super) pressed: std::collections::HashSet<u64>,
+    /// What opens now was named on the command line, maybe by a script: that is no press.
+    pub(super) by_command: bool,
     pub(super) queue_task: Option<gpui::Task<()>>,
     /// The restore bar is up (after a restore or a bulk open); dismissed by the user or when nothing is cold.
     pub(super) bar: bool,
@@ -215,6 +221,8 @@ impl WsState {
             queue: cold::ConnectQueue::default(),
             again: Default::default(),
             ended: Default::default(),
+            pressed: Default::default(),
+            by_command: false,
             queue_task: None,
             bar: false,
             sheet: None,
@@ -955,6 +963,13 @@ impl Workspace {
         self.queue_run(window, cx);
     }
 
+    /// A person's own press started these waiting tabs: a password manager may be asked for them without another one.
+    fn note_pressed(&mut self, keys: &[u64]) {
+        if !self.wsp.by_command {
+            self.wsp.pressed.extend(keys);
+        }
+    }
+
     /// "Connect all eligible tabs" (restore bar, palette): the visible window's cold tabs that may connect in bulk.
     pub(super) fn connect_all_eligible(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let s = self.cold_summary(cx);
@@ -964,6 +979,7 @@ impl Workspace {
             return;
         }
         self.wsp.queue.resume();
+        self.note_pressed(&s.eligible);
         self.wsp.queue.push(s.eligible);
         self.queue_run(window, cx);
         cx.notify();
@@ -1438,12 +1454,18 @@ impl Workspace {
         if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
             t.ask.names.clear();
         }
+        // What a password manager may be asked on without another press.
+        let noted = self.wsp.pressed.remove(&uid);
+        let pressed = noted || (why == Why::Asked && !self.wsp.by_command);
         // SFTP-110: its files, without a terminal.
         let files = matches!(self.tabs.get(i), Some(Tab::Cold(t)) if self.opens_files(t));
         if files && matches!(plans.as_slice(), [Some(Ok(_))]) {
             let focus = cold::keyboard_follows(trigger, self.is_shown(i), had_focus);
             for plan in plans.into_iter().flatten().flatten() {
-                if let Err(why) = self.files_into_cold(i, plan, focus, window, cx) {
+                self.pressed = pressed;
+                let opened = self.files_into_cold(i, plan, focus, window, cx);
+                self.pressed = false;
+                if let Err(why) = opened {
                     if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
                         t.errors = vec![Some(why)];
                     }
@@ -1468,6 +1490,7 @@ impl Workspace {
             };
             #[cfg(test)]
             if PARKED_PANES.with(std::cell::Cell::get) {
+                PRESSED_SEEN.with(|p| p.borrow_mut().push(pressed));
                 let session = match &plan {
                     Plan::Entry(e) => Some(e.id.clone()),
                     Plan::Named(_, id) => Some(id.clone()),
@@ -1482,6 +1505,7 @@ impl Workspace {
                 continue;
             }
             tab_history::next(saved.history.as_deref(), cx);
+            self.pressed = pressed;
             let made = match plan {
                 Plan::Entry(e) => {
                     opened.push(e.id.clone());
@@ -1507,6 +1531,7 @@ impl Workspace {
                         .map_err(|e| e.to_string())
                 }
             };
+            self.pressed = false;
             tab_history::next(None, cx);
             match made {
                 Ok(p) => slots.push(Ok(p)),
@@ -1959,6 +1984,7 @@ impl Workspace {
         }
         let connect = !self.open_many_cold;
         if tabs.is_empty() && connect && !split.cold.is_empty() {
+            self.note_pressed(&split.cold);
             self.enqueue_eligible(&split.cold, window, cx);
         }
         if tabs.is_empty() {
@@ -1984,6 +2010,7 @@ impl Workspace {
         let keys = self.add_cold_tabs(&w, true, false, window, cx);
         if connect {
             let all: Vec<u64> = keys.iter().chain(&split.cold).copied().collect();
+            self.note_pressed(&all);
             self.enqueue_eligible(&all, window, cx);
         }
         let prod = keys
@@ -2176,6 +2203,7 @@ impl Workspace {
             if let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get_mut(i)) {
                 t.ready_queued = shared;
             }
+            self.note_pressed(&[key]);
             self.enqueue_eligible(&[key], window, cx);
         }
         cx.notify();
@@ -2340,7 +2368,9 @@ impl Workspace {
             }
         }
         if !ids.is_empty() {
+            self.wsp.by_command = true;
             self.open_many(&ids, window, cx);
+            self.wsp.by_command = false;
         }
         if !said.is_empty() {
             self.banner = Some(said.join(" "));
