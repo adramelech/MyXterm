@@ -688,3 +688,43 @@ mod shell {
         assert!(text.starts_with("FIRST\n") && text.ends_with("LAST\n"));
     }
 }
+
+/// The board of hosts signs in by the same rules, and sends nothing by itself.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_sign_in_alone_asks_nobody_and_runs_nothing() {
+    use myxterm_runon::runner::sign_in;
+    let (server, d, kh, key) = key_server();
+    let t = target(0, &server, "ops", keys(&key));
+    // Its key isn't known yet.
+    let refused = sign_in(&t, &settings(&kh), Arc::new(NoSecrets)).await;
+    assert!(matches!(
+        refused.err(),
+        Some(HostState::NotStarted {
+            failure: Failure::HostKey(_)
+        })
+    ));
+    trust(&kh, &server);
+    let conn = sign_in(&t, &settings(&kh), Arc::new(NoSecrets)).await;
+    let conn = conn.unwrap_or_else(|s| panic!("{s:?}"));
+    assert!(!conn.is_closed());
+    let x = conn.exec_command("echo hi").await;
+    assert!(x.is_ok(), "channels can be opened on it");
+    drop(conn);
+
+    // Another key, and a saved password that isn't there: refused, not asked for.
+    let other = write_key(d.path(), "id_other", &ed25519(43));
+    let saved = AuthPlan::StoredPassword {
+        credential: "c".into(),
+        label: "c".into(),
+    };
+    for auth in [keys(&other), saved] {
+        let t = target(0, &server, "ops", auth);
+        let refused = sign_in(&t, &settings(&kh), Arc::new(NoSecrets)).await;
+        assert!(matches!(
+            refused.err(),
+            Some(HostState::NotStarted {
+                failure: Failure::Auth(_)
+            })
+        ));
+    }
+}

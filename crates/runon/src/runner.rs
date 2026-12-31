@@ -13,8 +13,9 @@
 use crate::outcome::{Capture, Failure, HostResult, HostState, STREAM_CAP, StopTracker};
 use crate::plan::{AuthPlan, Endpoint, HopPlan, Target};
 use myxterm_ssh::{
-    AgentSource, Answer, AuthMethods, Broker, ChannelEvent, ConnectConfig, Error as SshError,
-    HopConfig, HopLabel, HostKeyStatus, Keepalive, Notice, Prompt, PromptKind, Secret, connect,
+    AgentSource, Answer, AuthMethods, Broker, ChannelEvent, ConnectConfig, Connection,
+    Error as SshError, HopConfig, HopLabel, HostKeyStatus, Keepalive, Notice, Prompt, PromptKind,
+    Secret, connect,
 };
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -335,6 +336,33 @@ impl AuthGate {
     }
 }
 
+/// Connects and signs in to one target with the rules of a run (only the planned method, no question to anybody, only a
+/// trusted host key, a saved password once and only to the target's own sign-in) and sends nothing. The state of a
+/// failure is [`HostState::NotStarted`] or [`HostState::TimedOut`]. Dropping the future ends the attempt.
+pub async fn sign_in(
+    t: &Target,
+    s: &ExecSettings,
+    secrets: Arc<dyn Secrets>,
+) -> Result<Connection, HostState> {
+    let broker = Arc::new(RunBroker {
+        endpoint: t.endpoint.clone(),
+        prod: !matches!(t.env, crate::plan::Env::Other(_)),
+        auth: t.auth.clone(),
+        secrets,
+        released: AtomicBool::new(false),
+        key_replaced: AtomicBool::new(false),
+        note: Mutex::new(None),
+    });
+    match connect(connect_config(t, s), broker.clone()).await {
+        Ok(c) => Ok(c),
+        // Nothing was sent and no sign-in failed: it doesn't count towards the stop after failed sign-ins.
+        Err(_) if broker.key_replaced.load(Ordering::SeqCst) => Err(HostState::NotStarted {
+            failure: Failure::HostKey(KEY_REPLACED.into()),
+        }),
+        Err(e) => Err(classify(&e, broker.take_note())),
+    }
+}
+
 async fn run_host(
     t: Target,
     command: Arc<str>,
@@ -349,29 +377,13 @@ async fn run_host(
         r.duration = Some(started.elapsed());
         r
     };
-    let broker = Arc::new(RunBroker {
-        endpoint: t.endpoint.clone(),
-        prod: !matches!(t.env, crate::plan::Env::Other(_)),
-        auth: t.auth.clone(),
-        secrets,
-        released: AtomicBool::new(false),
-        key_replaced: AtomicBool::new(false),
-        note: Mutex::new(None),
-    });
-    let cfg = connect_config(&t, &s);
     let conn = tokio::select! {
-        r = connect(cfg, broker.clone()) => r,
+        r = sign_in(&t, &s, secrets) => r,
         () = cancelled(cancel.clone()) => return done(HostResult::new(HostState::Cancelled { sent: false })),
     };
     let conn = match conn {
         Ok(c) => c,
-        // Nothing was sent and no sign-in failed: it doesn't count towards the stop after failed sign-ins.
-        Err(_) if broker.key_replaced.load(Ordering::SeqCst) => {
-            return done(HostResult::new(HostState::NotStarted {
-                failure: Failure::HostKey(KEY_REPLACED.into()),
-            }));
-        }
-        Err(e) => return done(HostResult::new(classify(&e, broker.take_note()))),
+        Err(state) => return done(HostResult::new(state)),
     };
     gate.release(&signed_in);
     let mut result = HostResult::new(HostState::Running);
