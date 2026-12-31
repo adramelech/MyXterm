@@ -17,7 +17,10 @@ terminal keeps its lines.
 
 - The choices stay when the session reconnects, when you split the tab and when you move it to another window. They end
   with the tab, and change neither the saved session nor Settings.
-- For always: Settings > Terminal for every terminal, Edit session > Terminal for one session.
+- **Keep for the session** writes them into the saved session, which opens like this from then on; its other open terminals
+  change, too. Watch only isn't kept. To take something back, choose **As in Settings** and keep it again. The font stays on
+  this computer; the rest goes along when you sync.
+- For every terminal: Settings > Terminal.
 - A production session keeps its plate, and its tint if Settings give it one, in every scheme.
 - Programs on this computer, tmux and mosh always use UTF-8, so there is no other character set for them. On Windows a
   session that runs through the system's `ssh` can't have one either, see [Old devices](OLD_DEVICES.md).

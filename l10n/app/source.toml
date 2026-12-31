@@ -21133,6 +21133,11 @@ kind = "plain"
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
 files = ["apps/desktop/src/downloads.rs"]
 
+[msg.a13211af55e429d6]
+kind = "plain"
+src = "Kept: the saved session opens like this from now on."
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.a1397e87de76bffd]
 kind = "plain"
 src = "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
@@ -22294,7 +22299,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 [msg.a9a6a44d519b3314]
 kind = "plain"
 src = "Couldn't update the session: {err}"
-files = ["apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/pane_look.rs", "apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.a9ae1ed0d541dbdb]
 kind = "plain"
@@ -26440,6 +26445,12 @@ kind = "plain"
 src = "Theme: high contrast"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.c8266a015ca6b36b]
+kind = "button"
+ctx = "a card"
+src = "Keep for the session"
+files = ["apps/desktop/src/pane_look.rs"]
+
 [msg.c831549d788ed3b3]
 kind = "safety"
 src = "To remember it for plain FTP, tick that it may be sent unencrypted, or untick Remember."
@@ -28201,6 +28212,11 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "Legacy algorithms (old network equipment)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.d497dcc1a3954921]
+kind = "plain"
+src = "This terminal has no saved session."
+files = ["apps/desktop/src/pane_look.rs"]
 
 [msg.d4998235c0b1dc65]
 kind = "plain"

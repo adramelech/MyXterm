@@ -320,6 +320,7 @@ impl Workspace {
                 | TerminalEvent::AutoUp(_)
                 | TerminalEvent::AutoChanged
                 | TerminalEvent::TakenBack
+                | TerminalEvent::KeepLook
                 | TerminalEvent::ReconnectLive
                 | TerminalEvent::OpenFiles
                 | TerminalEvent::DuplicateRequested

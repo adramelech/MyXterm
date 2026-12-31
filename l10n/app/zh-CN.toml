@@ -21168,6 +21168,11 @@ src = "The download folder from Settings, {dir}, isn't there; nothing was downlo
 tgt = "设置中的下载文件夹 {dir} 不存在；未下载任何内容。请在 设置 › 文件 中选择其他文件夹，或使用“下载到…”"
 draft = "machine"
 
+[msg.a13211af55e429d6]
+src = "Kept: the saved session opens like this from now on."
+tgt = "已保留：此后已保存的会话将以此方式打开。"
+draft = "machine"
+
 [msg.a1397e87de76bffd]
 src = "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
 tgt = "连接期间键入的按键未发送：此会话运行的是远程命令，而不是登录 Shell，并且它可能先要求输入密码。"
@@ -26484,6 +26489,12 @@ src = "Theme: high contrast"
 tgt = "主题：高对比度"
 draft = "machine"
 
+[msg.c8266a015ca6b36b]
+ctx = "a card"
+src = "Keep for the session"
+tgt = "保留到会话"
+draft = "machine"
+
 [msg.c831549d788ed3b3]
 src = "To remember it for plain FTP, tick that it may be sent unencrypted, or untick Remember."
 tgt = "要为普通 FTP 记住它，请勾选允许未加密发送，或取消勾选“记住”。"
@@ -28254,6 +28265,11 @@ draft = "machine"
 [msg.d497861a91684e86]
 src = "Legacy algorithms (old network equipment)"
 tgt = "旧版算法（老旧网络设备）"
+draft = "machine"
+
+[msg.d497dcc1a3954921]
+src = "This terminal has no saved session."
+tgt = "此终端没有已保存的会话。"
 draft = "machine"
 
 [msg.d4998235c0b1dc65]

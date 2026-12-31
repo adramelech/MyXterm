@@ -35,6 +35,7 @@ impl TerminalView {
         if self.options.picture != options.picture {
             cx.notify();
         }
+        self.look_of_session(&options, cx);
         self.options = options;
         self.apply_device(cx);
     }

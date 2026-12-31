@@ -21373,6 +21373,11 @@ src = "The download folder from Settings, {dir}, isn't there; nothing was downlo
 tgt = "Der Download-Ordner aus den Einstellungen, {dir}, ist nicht vorhanden; es wurde nichts heruntergeladen. Wählen Sie unter Einstellungen › Dateien einen anderen oder nutzen Sie Herunterladen nach…"
 draft = "machine"
 
+[msg.a13211af55e429d6]
+src = "Kept: the saved session opens like this from now on."
+tgt = "Gemerkt: Die gespeicherte Sitzung öffnet sich ab jetzt so."
+draft = "machine"
+
 [msg.a1397e87de76bffd]
 src = "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
 tgt = "Während des Verbindens getippte Tasten wurden nicht gesendet: Diese Sitzung führt ihren entfernten Befehl statt der Login-Shell aus und fragt möglicherweise zuerst nach einem Passwort."
@@ -26745,6 +26750,12 @@ src = "Theme: high contrast"
 tgt = "Design: hoher Kontrast"
 draft = "machine"
 
+[msg.c8266a015ca6b36b]
+ctx = "a card"
+src = "Keep for the session"
+tgt = "Für die Sitzung merken"
+draft = "machine"
+
 [msg.c831549d788ed3b3]
 src = "To remember it for plain FTP, tick that it may be sent unencrypted, or untick Remember."
 tgt = "Um es für einfaches FTP zu merken, setzen Sie das Häkchen, dass es unverschlüsselt gesendet werden darf, oder entfernen Sie das Häkchen bei „Merken“."
@@ -28531,6 +28542,11 @@ draft = "machine"
 [msg.d497861a91684e86]
 src = "Legacy algorithms (old network equipment)"
 tgt = "Legacy-Algorithmen (alte Netzwerkgeräte)"
+draft = "machine"
+
+[msg.d497dcc1a3954921]
+src = "This terminal has no saved session."
+tgt = "Zu diesem Terminal gibt es keine gespeicherte Sitzung."
 draft = "machine"
 
 [msg.d4998235c0b1dc65]

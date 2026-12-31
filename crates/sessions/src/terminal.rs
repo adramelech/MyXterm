@@ -180,6 +180,19 @@ pub struct TerminalOptions {
     pub delete_del: bool,
     #[serde(default, skip_serializing_if = "is_xterm")]
     pub function_keys: FunctionKeys,
+    /// The four below are kept from the card "This terminal" (TERM-108). The colour scheme by its id; one this version
+    /// doesn't know is kept and read as Settings'.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scheme: Option<String>,
+    /// The font's family, "" for the bundled one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub font: Option<String>,
+    /// "off", "standard" or "rich".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub highlight: Option<String>,
+    /// Points added to the text size of Settings.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zoom: Option<i32>,
 }
 
 fn is_xterm(k: &FunctionKeys) -> bool {
@@ -226,6 +239,9 @@ mod tests {
         );
         assert_eq!(toml::to_string(&o).expect("write"), text);
         let text = "charset = \"cp437\"\nbackspace_ctrl_h = true\ndelete_del = true\n";
+        let o: TerminalOptions = toml::from_str(text).expect("read");
+        assert_eq!(toml::to_string(&o).expect("write"), text);
+        let text = "scheme = \"sand\"\nfont = \"\"\nhighlight = \"off\"\nzoom = -2\n";
         let o: TerminalOptions = toml::from_str(text).expect("read");
         assert_eq!(toml::to_string(&o).expect("write"), text);
         for (k, word) in FunctionKeys::ALL.iter().zip(["", "vt220", "linux", "sco"]) {

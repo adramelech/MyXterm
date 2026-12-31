@@ -74,6 +74,12 @@ fn the_card_changes_this_terminal_and_sends_nothing(cx: &mut TestAppContext) {
         assert_ne!(t.palette.background, Scheme::Sand.palette().background)
     });
 
+    // Without a saved session there is nothing to keep them in.
+    let at = cx.debug_bounds("pane-look-keep").expect("Keep").center();
+    cx.simulate_click(at, Modifiers::none());
+    settle(cx);
+    term.read_with(cx, |t, _| assert_eq!(t.look.kept, None));
+
     // The character set of what comes from now on; the session's own options stay.
     term.update(cx, |t, cx| t.look_picked(Row::Charset, "iso-8859-1", cx));
     feed.write_all(b"\r\ncaf\xe9").expect("feed");
@@ -88,6 +94,55 @@ fn the_card_changes_this_terminal_and_sends_nothing(cx: &mut TestAppContext) {
     assert!(!shown(cx, "pane-look"));
     term.update_in(cx, |t, window, _| assert!(t.focus.is_focused(window)));
     assert!(wire.0.lock().expect("wire").is_empty(), "nothing was sent");
+}
+
+/// "Keep for the session": what goes into the saved session is what another pane then starts with.
+#[gpui::test]
+fn what_is_kept_comes_back_in_another_pane(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (term, _wire, _feed, cx) = pane_fed(cx, b"sw1#");
+    let plain = myxterm_sessions::terminal::TerminalOptions::default();
+    let kept = term.update(cx, |t, cx| {
+        let mut o = plain.clone();
+        t.keep_in(&mut o);
+        assert_eq!(o, plain, "nothing of its own");
+        t.look_picked(Row::Colours, "sand", cx);
+        t.look_picked(Row::Highlight, "off", cx);
+        t.look_picked(Row::Charset, "cp437", cx);
+        t.zoom(1.0, cx);
+        t.zoom(1.0, cx);
+        t.keep_in(&mut o);
+        o
+    });
+    assert_eq!(kept.scheme.as_deref(), Some("sand"));
+    assert_eq!(kept.highlight.as_deref(), Some("off"));
+    assert_eq!(
+        (kept.charset.as_deref(), kept.zoom),
+        (Some("cp437"), Some(2))
+    );
+    assert_eq!(kept.font, None);
+    term.update(cx, |t, cx| {
+        // As in a new pane.
+        t.look = Look::default();
+        t.zoom = 0.0;
+        t.set_options(kept.clone(), cx);
+        assert_eq!(t.look.scheme, Some(Scheme::Sand));
+        assert_eq!((t.look.colouring, t.zoom), (Colouring::Off, 2.0));
+        assert_eq!(t.session.charset().name(), "cp437");
+        // The session is edited elsewhere: what the pane chose since stays.
+        t.look_picked(Row::Colours, USUAL, cx);
+        let mut edited = kept.clone();
+        edited.highlight = None;
+        t.set_options(edited, cx);
+        assert_eq!((t.look.scheme, t.look.colouring), (None, Colouring::AsSet));
+        assert_eq!(t.zoom, 2.0);
+        // Taken back, and an id of a newer version.
+        let mut other = plain.clone();
+        other.scheme = Some("neon".into());
+        t.set_options(other, cx);
+        assert_eq!((t.look.scheme, t.zoom), (None, 0.0));
+        assert_eq!(t.session.charset().name(), "utf-8");
+    });
 }
 
 /// A list opens over the card; Escape closes the list first, and the card has the keyboard again.

@@ -1,9 +1,8 @@
 //! "This terminal…" (TERM-108): the text size, the font, the colours, the highlighting, the character set and watch only
-//! of one running terminal, without a reconnect and without a change to the saved session or the settings. A card over
-//! the terminal, whose size it never touches; every choice shows behind it at once.
+//! of one running terminal, without a reconnect and without a change to the settings. A card over the terminal, whose size it never touches; every choice shows behind it at once.
 //!
 //! The choices belong to the pane, as its zoom does: they survive a reconnect and a move to another window, and end with
-//! the tab.
+//! the tab. "Keep for the session" writes them into the saved session, which opens with them from then on.
 
 use super::*;
 use crate::list_picker::{ListPicker, PickItem, PickerEvent};
@@ -65,6 +64,14 @@ fn done() -> &'static str {
     myxterm_l10n::tr!(button, ctx = "a card", "Done")
 }
 
+fn keep() -> &'static str {
+    myxterm_l10n::tr!(button, ctx = "a card", "Keep for the session")
+}
+
+pub(crate) fn no_session() -> &'static str {
+    myxterm_l10n::tr!("This terminal has no saved session.")
+}
+
 fn as_in_settings() -> &'static str {
     myxterm_l10n::tr!("As in Settings")
 }
@@ -86,6 +93,8 @@ pub(super) struct Look {
     pub(super) colouring: Colouring,
     pub(super) charset: Option<Charset>,
     card: Option<Card>,
+    /// They went into the saved session, or why not. Until the next choice.
+    kept: Option<Result<(), String>>,
 }
 
 struct Card {
@@ -96,12 +105,13 @@ struct Card {
     scan: Option<Task<()>>,
 }
 
-const STOPS: usize = 9;
+const STOPS: usize = 10;
 const SMALLER: usize = 0;
 const LARGER: usize = 1;
 const USUAL_SIZE: usize = 2;
 const WATCH: usize = 7;
-const DONE: usize = 8;
+const KEEP: usize = 8;
+const DONE: usize = 9;
 
 impl Row {
     const ALL: [Row; 4] = [Row::Font, Row::Colours, Row::Highlight, Row::Charset];
@@ -162,6 +172,7 @@ impl TerminalView {
         }
         let stops = std::array::from_fn(|_| cx.focus_handle());
         window.focus(&stops[LARGER], cx);
+        self.look.kept = None;
         self.look.card = Some(Card {
             stops,
             list: None,
@@ -263,7 +274,67 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// The saved session's own look, when it is a new one: at the start, after an edit, or kept from another pane.
+    pub(super) fn look_of_session(
+        &mut self,
+        new: &myxterm_sessions::terminal::TerminalOptions,
+        cx: &mut Context<Self>,
+    ) {
+        let old = &self.options;
+        let (scheme, font) = (new.scheme != old.scheme, new.font != old.font);
+        let (highlight, zoom) = (new.highlight != old.highlight, new.zoom != old.zoom);
+        if new.charset != old.charset {
+            self.look.charset = None;
+        }
+        if scheme {
+            // An administrator's scheme counts in every terminal.
+            self.look.scheme = (new.scheme.as_deref())
+                .filter(|_| term_settings::scheme_locked().is_none())
+                .and_then(Scheme::from_id);
+        }
+        if highlight {
+            let own = |id: &str| Colouring::OWN.into_iter().find(|c| c.id() == id);
+            self.look.colouring = new.highlight.as_deref().and_then(own).unwrap_or_default();
+        }
+        if font {
+            self.look.font = new.font.clone().map(Into::into);
+            self.font =
+                (self.own_font()).unwrap_or_else(|| crate::theme::terminal_look(cx).font.clone());
+        }
+        if zoom {
+            let base = crate::theme::terminal_look(cx).size;
+            self.zoom = match new.zoom.unwrap_or_default() {
+                0 => 0.0,
+                z => crate::theme::TerminalLook::clamp_size(base + z as f32) - base,
+            };
+        }
+        if scheme || highlight || font || zoom {
+            cx.notify();
+        }
+    }
+
+    /// Writes what this pane has of its own into a saved session.
+    pub(crate) fn keep_in(&self, to: &mut myxterm_sessions::terminal::TerminalOptions) {
+        if term_settings::scheme_locked().is_none() {
+            to.scheme = self.look.scheme.map(|s| s.id().into());
+        }
+        to.font = self.look.font.as_ref().map(ToString::to_string);
+        to.highlight = Some(self.look.colouring)
+            .filter(|c| *c != Colouring::AsSet)
+            .map(|c| c.id().into());
+        to.zoom = Some(self.zoom.round() as i32).filter(|z| *z != 0);
+        if let Some(set) = self.look.charset {
+            to.charset = Some(set).filter(|c| !c.is_utf8()).map(|c| c.name().into());
+        }
+    }
+
+    pub(crate) fn look_kept(&mut self, how: Result<(), String>, cx: &mut Context<Self>) {
+        self.look.kept = Some(how);
+        cx.notify();
+    }
+
     pub(super) fn look_picked(&mut self, row: Row, id: &str, cx: &mut Context<Self>) {
+        self.look.kept = None;
         match row {
             Row::Font => {
                 self.look.font = (id != USUAL).then(|| id.to_string().into());
@@ -330,6 +401,32 @@ impl TerminalView {
         };
         window.focus(&card.stops[next], cx);
         cx.stop_propagation();
+    }
+
+    /// What becomes of the choices.
+    fn look_words(&self) -> gpui::Div {
+        let (text, colour) = match &self.look.kept {
+            None => (
+                myxterm_l10n::tr!(
+                    "Counts for this terminal until its tab closes. The saved session and Settings stay as they are."
+                )
+                .into(),
+                color::TEXT_SECONDARY,
+            ),
+            Some(Ok(())) => (
+                myxterm_l10n::tr!("Kept: the saved session opens like this from now on.").into(),
+                color::TEXT_SECONDARY,
+            ),
+            Some(Err(e)) => (
+                myxterm_l10n::tr!("Couldn't update the session: {err}", err = e),
+                color::ERROR,
+            ),
+        };
+        div()
+            .debug_selector(|| "pane-look-words".into())
+            .text_size(px(size::UI_SECONDARY))
+            .text_color(c(colour))
+            .child(SharedString::from(text))
     }
 
     /// Over the terminal, in its corner.
@@ -450,6 +547,7 @@ impl TerminalView {
             (true, false) => myxterm_l10n::tr!(ctx = "switch", "On"),
             (true, true) => myxterm_l10n::tr!(safety, "Press again to unlock"),
         };
+        let saved = self.link.session().is_some();
         let stop = |_: &gpui::MouseDownEvent, _: &mut Window, cx: &mut App| cx.stop_propagation();
         Some(
             div()
@@ -488,12 +586,11 @@ impl TerminalView {
                         .shadow(crate::theme::elevation(2))
                         .text_size(px(size::UI_TEXT))
                         .text_color(c(color::TEXT))
+                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(title()))
                         .child(
-                            div()
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .child(title()),
+                            line(myxterm_l10n::tr!(ctx = "this terminal", "Font size"))
+                                .child(sizes),
                         )
-                        .child(line(myxterm_l10n::tr!(ctx = "this terminal", "Font size")).child(sizes))
                         .children(rows)
                         .child(
                             line(myxterm_l10n::tr!("Watch only (lock input)")).child(
@@ -503,26 +600,31 @@ impl TerminalView {
                                     .on_click(cx.listener(|this, _, _, cx| this.press_watch(cx))),
                             ),
                         )
+                        .child(self.look_words())
                         .child(
                             div()
-                                .text_size(px(size::UI_SECONDARY))
-                                .text_color(c(color::TEXT_SECONDARY))
-                                .child(myxterm_l10n::tr!(
-                                    "Counts for this terminal until its tab closes. The saved session and Settings stay as they are."
-                                )),
-                        )
-                        .child(
-                            div().flex().justify_end().child(
-                                live(button(
-                                    "pane-look-done",
-                                    DONE,
-                                    done().into(),
-                                ))
-                                .child(done())
-                                .on_click(cx.listener(
-                                    |this, _, window, cx| this.close_look(window, cx),
-                                )),
-                            ),
+                                .flex()
+                                .justify_end()
+                                .gap_2()
+                                .child(match saved {
+                                    true => live(button("pane-look-keep", KEEP, keep().into()))
+                                        .child(keep())
+                                        .on_click(cx.listener(|_, _, _, cx| {
+                                            cx.emit(TerminalEvent::KeepLook)
+                                        })),
+                                    false => button("pane-look-keep", KEEP, keep().into())
+                                        .child(keep())
+                                        .opacity(0.5)
+                                        .cursor_default()
+                                        .tooltip(crate::files_panel::tip(no_session(), &[])),
+                                })
+                                .child(
+                                    live(button("pane-look-done", DONE, done().into()))
+                                        .child(done())
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            this.close_look(window, cx)
+                                        })),
+                                ),
                         ),
                 ),
         )

@@ -144,6 +144,10 @@ fn full() -> Entry {
             backspace_ctrl_h: true,
             delete_del: true,
             function_keys: terminal::FunctionKeys::Sco,
+            scheme: s("sand"),
+            font: s("Lab Mono"),
+            highlight: s("off"),
+            zoom: Some(2),
         },
         term: s("xterm"),
         order: Some(3),
@@ -194,6 +198,7 @@ const STAYS: &[(&str, &str)] = &[
     (
         "how it looks and is found here",
         "agent_notes favorite order files_auto look.background look.cursor look.future look.icon look.tint terminal.bell \
+         terminal.scheme terminal.font terminal.highlight terminal.zoom \
          terminal.picture.file terminal.picture.fit terminal.picture.strength desktop.embed desktop.fullscreen \
          desktop.monitors desktop.sharp_picture desktop.legacy_graphics",
     ),

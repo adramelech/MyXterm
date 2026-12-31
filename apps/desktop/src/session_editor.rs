@@ -1265,6 +1265,8 @@ pub struct SessionEditor {
     backspace_ctrl_h: bool,
     delete_del: bool,
     function_keys: FunctionKeys,
+    /// What was kept from the card "This terminal" (TERM-108): changed there, not here.
+    kept_look: TerminalOptions,
     /// Bookmark page (issue #343): the icon id as stored (one this build doesn't draw is kept as it is).
     icon: Option<String>,
     /// The icon picker, while open.
@@ -2149,6 +2151,7 @@ impl SessionEditor {
             backspace_ctrl_h: e.terminal.backspace_ctrl_h,
             delete_del: e.terminal.delete_del,
             function_keys: e.terminal.function_keys,
+            kept_look: e.terminal.clone(),
             icon: icon_id,
             icon_picker: None,
             folder_list: None,
@@ -2447,6 +2450,10 @@ impl SessionEditor {
             function_keys: Some(self.function_keys)
                 .filter(|_| device)
                 .unwrap_or_default(),
+            scheme: self.kept_look.scheme.clone(),
+            font: self.kept_look.font.clone(),
+            highlight: self.kept_look.highlight.clone(),
+            zoom: self.kept_look.zoom,
             picture: match self.picture_pick {
                 PicturePick::Settings => None,
                 PicturePick::Nothing => Some(Picture::default()),

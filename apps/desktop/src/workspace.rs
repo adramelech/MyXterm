@@ -3794,6 +3794,7 @@ impl Workspace {
                 TerminalEvent::AutoUp(token) => ws.auto_up(view, *token, cx),
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
                 TerminalEvent::TakenBack => ws.taken_back(view),
+                TerminalEvent::KeepLook => ws.keep_look(view, cx),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
                 TerminalEvent::ReconnectLive => ws.reconnect_live(view, window, cx),
                 TerminalEvent::OpenFiles => ws.open_files_of(view, window, cx),
@@ -11738,6 +11739,25 @@ impl Workspace {
             if let Err(err) = store.update(e) {
                 self.banner = Some(tr!("Couldn't update the session: {err}", err = err));
             }
+        }
+        cx.notify();
+    }
+
+    /// "Keep for the session" in a pane (TERM-108): its look goes into the saved session, whose other panes take it, too.
+    fn keep_look(&mut self, view: &Entity<TerminalView>, cx: &mut Context<Self>) {
+        let id = self.session_of_pane(view).flatten();
+        let entry = id.and_then(|id| self.store.as_ref()?.get(&id).cloned());
+        let how = match (self.store.as_mut(), entry) {
+            (Some(store), Some(mut e)) => {
+                view.read(cx).keep_in(&mut e.terminal);
+                store.update(e).map(|_| ()).map_err(|e| e.to_string())
+            }
+            _ => Err(crate::terminal_view::pane_look::no_session().into()),
+        };
+        let kept = how.is_ok();
+        view.update(cx, |v, cx| v.look_kept(how, cx));
+        if kept {
+            self.sync_safety(cx);
         }
         cx.notify();
     }

@@ -21578,6 +21578,11 @@ src = "The download folder from Settings, {dir}, isn't there; nothing was downlo
 tgt = "A pasta de downloads das Configurações, {dir}, não existe; nada foi baixado. Escolha outra em Configurações › Arquivos ou use Baixar para…"
 draft = "machine"
 
+[msg.a13211af55e429d6]
+src = "Kept: the saved session opens like this from now on."
+tgt = "Mantido: a sessão salva abrirá assim de agora em diante."
+draft = "machine"
+
 [msg.a1397e87de76bffd]
 src = "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
 tgt = "As teclas digitadas durante a conexão não foram enviadas: esta sessão executa o comando remoto dela em vez do shell de login, e ele pode pedir uma senha primeiro."
@@ -27006,6 +27011,12 @@ src = "Theme: high contrast"
 tgt = "Tema: alto contraste"
 draft = "machine"
 
+[msg.c8266a015ca6b36b]
+ctx = "a card"
+src = "Keep for the session"
+tgt = "Manter na sessão"
+draft = "machine"
+
 [msg.c831549d788ed3b3]
 src = "To remember it for plain FTP, tick that it may be sent unencrypted, or untick Remember."
 tgt = "Para lembrá-la no FTP simples, marque que ela pode ser enviada sem criptografia ou desmarque “Lembrar”."
@@ -28808,6 +28819,11 @@ draft = "machine"
 [msg.d497861a91684e86]
 src = "Legacy algorithms (old network equipment)"
 tgt = "Algoritmos legados (equipamentos de rede antigos)"
+draft = "machine"
+
+[msg.d497dcc1a3954921]
+src = "This terminal has no saved session."
+tgt = "Este terminal não tem uma sessão salva."
 draft = "machine"
 
 [msg.d4998235c0b1dc65]

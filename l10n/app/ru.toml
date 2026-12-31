@@ -21560,6 +21560,11 @@ src = "The download folder from Settings, {dir}, isn't there; nothing was downlo
 tgt = "Папки загрузок из настроек, {dir}, нет; ничего не скачано. Выберите другую в Настройки › Файлы или используйте «Скачать в…»"
 draft = "machine"
 
+[msg.a13211af55e429d6]
+src = "Kept: the saved session opens like this from now on."
+tgt = "Сохранено: теперь сеанс будет открываться так."
+draft = "machine"
+
 [msg.a1397e87de76bffd]
 src = "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
 tgt = "Клавиши, нажатые во время подключения, не отправлены: эта сессия выполняет удалённую команду вместо оболочки входа и может сначала запросить пароль."
@@ -26988,6 +26993,12 @@ src = "Theme: high contrast"
 tgt = "Тема: высокая контрастность"
 draft = "machine"
 
+[msg.c8266a015ca6b36b]
+ctx = "a card"
+src = "Keep for the session"
+tgt = "Сохранить для сеанса"
+draft = "machine"
+
 [msg.c831549d788ed3b3]
 src = "To remember it for plain FTP, tick that it may be sent unencrypted, or untick Remember."
 tgt = "Чтобы запомнить его для обычного FTP, отметьте, что его можно отправлять без шифрования, или снимите флажок «Запомнить»."
@@ -28790,6 +28801,11 @@ draft = "machine"
 [msg.d497861a91684e86]
 src = "Legacy algorithms (old network equipment)"
 tgt = "Устаревшие алгоритмы (старое сетевое оборудование)"
+draft = "machine"
+
+[msg.d497dcc1a3954921]
+src = "This terminal has no saved session."
+tgt = "У этого терминала нет сохранённого сеанса."
 draft = "machine"
 
 [msg.d4998235c0b1dc65]

@@ -134,6 +134,11 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("terminal.backspace_ctrl_h", Col::Free),
     ("terminal.delete_del", Col::Free),
     ("terminal.function_keys", Col::Free),
+    ("terminal.scheme", Col::Free),
+    // A font of this computer.
+    ("terminal.font", Col::Local),
+    ("terminal.highlight", Col::Free),
+    ("terminal.zoom", Col::Free),
     // A file of this computer.
     ("terminal.picture", Col::Local),
     ("term", Col::Free),

@@ -547,6 +547,9 @@ pub enum TerminalEvent {
     AutoChanged,
     /// Enter in a pane that came back by itself: a person is at it again.
     TakenBack,
+    /// "Keep for the session" on the card "This terminal" (TERM-108): what the pane has of its own goes into its saved
+    /// session ([`TerminalView::keep_in`]).
+    KeepLook,
     /// "Reconnect" on a note of a live pane: end this connection and make it again, as its menu and bar would.
     ReconnectLive,
     /// "Open files" on the note that the account has no terminal (BUG-313): its files, on a connection of their own.
