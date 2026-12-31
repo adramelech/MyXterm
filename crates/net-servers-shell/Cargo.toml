@@ -15,9 +15,7 @@ zeroize = "1.8"
 
 [target.'cfg(unix)'.dependencies]
 rustix = { version = "1.1", default-features = false, features = ["fs", "process", "pty", "std", "stdio", "termios"] }
-
-[target.'cfg(target_os = "macos")'.dependencies]
-# The list of processes (`members.rs`).
+# The list of processes on macOS (`members.rs`), and `fcntl` between fork and exec.
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]

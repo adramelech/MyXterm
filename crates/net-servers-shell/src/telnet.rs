@@ -57,6 +57,12 @@ impl Service for Telnet {
         vec![(Via::Tcp, self.port)]
     }
 
+    /// Not before the shell over SSH may be: the only way to a shell from elsewhere must not be the one that everybody can
+    /// read (code review R2, M2).
+    fn only_here(&self) -> bool {
+        true
+    }
+
     fn serve(self: Box<Self>, mut doors: Vec<Door>, hub: Arc<Hub>) -> Serving {
         let me = Arc::new(*self);
         Box::pin(async move {

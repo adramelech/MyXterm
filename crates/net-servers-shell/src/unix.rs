@@ -1,21 +1,22 @@
 //! A shell in a pseudo terminal, in a session of its own.
 
-use crate::{GRACE, Program, environment, members};
+use crate::sessions::Session;
+use crate::{GRACE, Program, environment};
 use myxterm_net_servers::shell::{Running, Size};
 use myxterm_spawn_lock::SpawnAlone as _;
 use rustix::fs::{Mode, OFlags};
 use rustix::io::{FdFlags, fcntl_setfd, ioctl_fionbio};
-use rustix::process::{Pid, Signal, WaitId, WaitIdOptions, kill_process, waitid};
+use rustix::process::{Resource, WaitId, WaitIdOptions, getrlimit, waitid};
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{InputModes, OptionalActions, Winsize};
 use rustix::termios::{tcgetattr, tcsetattr, tcsetwinsize};
 use std::io::{self, ErrorKind};
 use std::os::fd::OwnedFd;
 use std::pin::Pin;
-use std::process::{Child, Command};
+use std::process::Command;
 use std::sync::Arc;
 use std::task::{Context, Poll, ready};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use tokio::io::unix::AsyncFd;
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::sync::oneshot;
@@ -112,16 +113,16 @@ pub fn start(p: &Program, term: &str, size: Size) -> io::Result<Running> {
     // SAFETY: it owns the open descriptor, which always is the same one and is closed only with it.
     #[allow(unsafe_code)]
     let master = Arc::new(unsafe { AsyncFd::register(master) }?);
-    let child = c.spawn_alone()?;
+    let session = Session::start(|| c.spawn_alone())?;
+    let pid = session.pid;
+    let end = End(session);
     // It holds the slave side as long as it lives: here it would keep the terminal open for ever.
     drop(c);
-    let end = End::new(child)?;
     let (tell, told) = oneshot::channel();
-    let pid = end.pid;
     std::thread::Builder::new()
         .name("shell-end".into())
         .spawn(move || {
-            // Not collected here: until `End` does it, the number belongs to nobody else.
+            // Not collected here: until the session is over, the number belongs to nobody else.
             let how = waitid(
                 WaitId::Pid(pid),
                 WaitIdOptions::EXITED | WaitIdOptions::NOWAIT,
@@ -142,101 +143,39 @@ pub fn start(p: &Program, term: &str, size: Size) -> io::Result<Running> {
     })
 }
 
-/// The shell leads a session, and the terminal on its standard input is its own.
+/// The shell leads a session, the terminal on its standard input is its own, and it gets nothing else that MyXterm has
+/// open. What Rust opens isn't inherited anyway; libraries in C may forget to say so (code review R2, S5).
 #[allow(unsafe_code)]
 fn own_session(c: &mut Command) {
     use std::os::unix::process::CommandExt as _;
-    let begin = || {
+    // As many as this process may have open; the bound is for a system that sets none.
+    let most = getrlimit(Resource::Nofile).current.unwrap_or(u64::MAX);
+    let most = i32::try_from(most.min(1 << 16)).unwrap_or(1 << 16);
+    let begin = move || {
         rustix::process::setsid()?;
         rustix::process::ioctl_tiocsctty(rustix::stdio::stdin())?;
+        for fd in 3..most {
+            // SAFETY: a plain call with two numbers; one that isn't open only gives an error. Closed at `exec`, not
+            // here: Rust tells the parent through one of them how that went.
+            unsafe { libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC) };
+        }
         Ok(())
     };
-    // SAFETY: between fork and exec only two system calls run, without memory, locks or anything of other threads.
+    // SAFETY: between fork and exec only system calls run, without memory, locks or anything of other threads.
     unsafe { c.pre_exec(begin) };
 }
 
 /// Ends the shell's session when it is dropped.
-struct End {
-    child: Option<Child>,
-    pid: Pid,
-}
-
-impl End {
-    fn new(mut child: Child) -> io::Result<End> {
-        let pid = i32::try_from(child.id()).ok().and_then(Pid::from_raw);
-        match pid {
-            Some(pid) => Ok(End {
-                child: Some(child),
-                pid,
-            }),
-            None => {
-                let _ = child.kill();
-                Err(ErrorKind::InvalidData.into())
-            }
-        }
-    }
-}
+struct End(Arc<Session>);
 
 impl Drop for End {
     fn drop(&mut self) {
-        let Some(child) = self.child.take() else {
-            return;
-        };
-        let sid = self.pid;
-        // At once: MyXterm itself may be about to end.
-        signal(sid, &[Signal::HUP, Signal::CONT]);
-        let left = Arc::new(std::sync::Mutex::new(Some(child)));
-        let there = Arc::clone(&left);
-        let work = move |grace| {
-            let child = there.lock().unwrap_or_else(|p| p.into_inner()).take();
-            if let Some(c) = child {
-                finish(sid, c, grace);
-            }
-        };
-        let own = work.clone();
+        self.0.hang_up();
+        // The rest in a thread, because the servers don't wait for it. The end of MyXterm does: `end_all`.
+        let own = Arc::clone(&self.0);
         let thread = std::thread::Builder::new().name("shell-end".into());
-        if thread.spawn(move || own(GRACE)).is_err() {
-            work(Duration::ZERO);
+        if thread.spawn(move || own.finish(GRACE)).is_err() {
+            self.0.finish(Duration::ZERO);
         }
     }
-}
-
-/// Whether the shell itself still runs. It wasn't collected, so its number is its own.
-fn runs(pid: Pid) -> bool {
-    let how = WaitIdOptions::EXITED | WaitIdOptions::NOHANG | WaitIdOptions::NOWAIT;
-    matches!(waitid(WaitId::Pid(pid), how), Ok(None))
-}
-
-fn signal(sid: Pid, signals: &[Signal]) -> usize {
-    let mut all = members::of(sid);
-    if runs(sid) {
-        all.push(sid);
-    }
-    for p in &all {
-        for s in signals {
-            let _ = kill_process(*p, *s);
-        }
-    }
-    all.len()
-}
-
-/// Waits for them, kills who is still there after `grace`, and collects the shell.
-fn finish(sid: Pid, mut child: Child, grace: Duration) {
-    let began = Instant::now();
-    let mut pause = Duration::from_millis(10);
-    while began.elapsed() < grace {
-        if signal(sid, &[]) == 0 {
-            break;
-        }
-        std::thread::sleep(pause);
-        pause = (pause * 2).min(Duration::from_millis(200));
-    }
-    // More than once: a program may start another one meanwhile.
-    for _ in 0..50 {
-        if signal(sid, &[Signal::KILL]) == 0 {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    let _ = child.wait();
 }

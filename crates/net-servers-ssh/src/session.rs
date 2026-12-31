@@ -574,6 +574,9 @@ impl Server {
     }
 }
 
+/// Until the memory numbers of all systems and the tests by hand are there (code review R1, X3 and X4).
+const FILES_ONLY_HERE: bool = true;
+
 impl Service for Ssh {
     fn kind(&self) -> Kind {
         Kind::Ssh
@@ -588,9 +591,9 @@ impl Service for Ssh {
         true
     }
 
-    /// Until its code has passed the security review.
+    /// Files and the shell are opened to the network one after the other, never the shell by the way (code review R2, S6).
     fn only_here(&self) -> bool {
-        true
+        FILES_ONLY_HERE || self.shell.is_some()
     }
 
     fn serve(self: Box<Self>, mut doors: Vec<Door>, hub: Arc<Hub>) -> Serving {

@@ -235,6 +235,33 @@ fn three_wrong_ones_are_the_end_and_five_block() {
     c.until("incorrect");
 }
 
+/// As long as the shell over SSH can't be reached from elsewhere either (code review R2, M2).
+#[test]
+fn it_listens_on_this_computer_only() {
+    let telnet = Telnet {
+        port: 0,
+        gate: Arc::new(Gate::first_only(Password::made().expect("password"))),
+        shells: LocalShell::checked(program(), false).expect("a full path"),
+        idle: IDLE,
+    };
+    let own = Net {
+        addr: Ipv4Addr::LOCALHOST.into(),
+        prefix: 8,
+    };
+    let common = Common {
+        ip: "192.0.2.1".parse().expect("address"),
+        card: "eth0".into(),
+        clients: Clients::parse("", own, false).expect("clients"),
+        stop_after: None,
+    };
+    let (tx, events) = channel();
+    let services = || Ok(vec![Box::new(telnet) as Box<dyn Service>] as Services);
+    let _run = start(common, services, move |e| drop(tx.send(e))).expect("thread");
+    let e = events.recv_timeout(WAIT).expect("an answer");
+    let why = myxterm_net_servers::StartError::OnlyHere(Kind::Telnet);
+    assert_eq!(e, Event::Ended(End::Failed(why)));
+}
+
 /// A web page can make a browser post to a port of this computer.
 #[test]
 fn a_browser_and_tls_get_no_second_question() {
@@ -327,6 +354,72 @@ mod unix {
         );
         drop(up.run);
         gone(deaf);
+    }
+
+    /// MyXterm quits while a guest is there (code review R2, M1). This test starts itself once more as the program that ends.
+    #[test]
+    fn everything_ends_with_the_program() {
+        use myxterm_spawn_lock::RunElsewhere as _;
+        const ENDS: &str = "MYXTERM_TEST_THIS_ONE_ENDS";
+        if std::env::var_os(ENDS).is_some() {
+            let up = up();
+            let mut c = Client::sign_in(&up);
+            for line in [
+                "set -m; echo \"<\"\"<$$>>\"",
+                "sleep 1000 & j=$! ; echo \"<\"\"<$j>>\"",
+                "(trap '' HUP TERM; while :; do sleep 1; done) & j=$! ; echo \"<\"\"<$j>>\"",
+            ] {
+                println!("[[{}]]", number(&mut c, line).as_raw_nonzero());
+            }
+            up.run.stop();
+            let began = Instant::now();
+            assert!(end_all(GRACE), "somebody is left");
+            println!("[[{}]]", began.elapsed().as_millis());
+            let again = crate::sessions::Session::start(|| unreachable!("a new shell"));
+            println!("{}", again.err().map_or("[[0]]", |_| "[[1]]"));
+            // Without the end of a test: nothing that another thread would still do.
+            std::process::exit(0);
+        }
+        let me = std::env::current_exe().expect("this program");
+        let name = "tests::unix::everything_ends_with_the_program";
+        let out = std::process::Command::new(me)
+            .args(["--exact", name, "--nocapture"])
+            .env(ENDS, "1")
+            .output_elsewhere()
+            .expect("started");
+        let text = String::from_utf8_lossy(&out.stdout);
+        let said: Vec<i32> = (text.split("[[").skip(1))
+            .map(|s| s.split_once("]]").expect("a number").0)
+            .map(|n| n.parse().expect("a number"))
+            .collect();
+        let [shell, job, deaf, waited, refused] = said[..] else {
+            panic!("{text} {}", String::from_utf8_lossy(&out.stderr));
+        };
+        for p in [shell, job, deaf] {
+            gone(Pid::from_raw(p).expect("a process"));
+        }
+        assert!(waited < 3_000, "the quit waits for {waited} ms");
+        assert_eq!(refused, 1, "no new shell at the end");
+    }
+
+    /// Linked C code may open files that every new program inherits (code review R2, S5).
+    #[test]
+    fn a_shell_inherits_only_its_terminal() {
+        use std::os::fd::AsRawFd as _;
+        let file = tempfile::tempfile().expect("file");
+        let open = rustix::io::fcntl_dupfd_cloexec(&file, 60).expect("copy");
+        rustix::io::fcntl_setfd(&open, rustix::io::FdFlags::empty())
+            .expect("inherited from now on");
+        assert!(
+            (60..200).contains(&open.as_raw_fd()),
+            "outside what is looked at"
+        );
+        let up = up();
+        let mut c = Client::sign_in(&up);
+        // A child looks: what the shell opened for itself doesn't reach it.
+        c.send("echo \"<\"\"<$(/bin/sh -c 'for n in $(seq 3 200); do [ -e /dev/fd/$n ] && echo $n; done; echo end' | tr '\\n' ' ')>>\"\n");
+        c.until("<<");
+        assert_eq!(c.until(">>").trim_end_matches('>').trim(), "end");
     }
 
     #[test]
