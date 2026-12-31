@@ -45,7 +45,7 @@ fn one(kind: Kind, name: &str) -> Option<Thing> {
 fn go(what: Act, t: &Thing) -> Done {
     let w = word();
     let text = said(&act(&w, what, t).expect("can be done"));
-    let done = parse_act(&w, &text);
+    let done = parse_act(&w, t.kind(), &text);
     println!("{what:?} {}: {done:?}", t.name());
     if !matches!(done, Done::Ok | Done::Gone) {
         println!("{}", String::from_utf8_lossy(&text));
@@ -74,7 +74,7 @@ fn live_stock() {
     for (kind, name) in things {
         let t = one(kind, name).unwrap_or_else(|| panic!("no {name}"));
         let w = word();
-        let (lines, _) = parse_inspect(&w, &said(&inspect(&w, &t))).expect("told");
+        let (lines, _) = parse_inspect(&w, kind, &said(&inspect(&w, &t))).expect("told");
         println!("{name}: {} lines, {:?}", lines.len(), lines.first());
         assert!(!lines.is_empty());
         assert_eq!(go(Act::Look, &t), Done::Ok);

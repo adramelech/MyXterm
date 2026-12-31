@@ -368,18 +368,35 @@ pub enum Done {
     NotUnderstood,
 }
 
-/// What an engine's words about one thing mean.
-fn failed(said: &str) -> Done {
-    let s = said.to_ascii_lowercase();
-    let gone = ["no such", "not known", "unable to find network with name"];
-    match gone.iter().any(|w| s.contains(w)) {
+/// What an engine's words about one thing of `kind` mean. Only words about that thing itself say that it is gone: "no such
+/// host" doesn't. Of a project something else may be missing, after a part of the work was done, so its words are shown.
+fn failed(kind: Kind, said: &str) -> Done {
+    let s = said.trim().to_ascii_lowercase();
+    let gone = match kind {
+        Kind::Image => s.contains("no such image") || s.contains("image not known"),
+        Kind::Volume => s.contains("no such volume"),
+        // Docker: "network <id> not found".
+        Kind::Network => {
+            s.contains("no such network")
+                || s.contains("unable to find network with name")
+                || s.split_once("network ")
+                    .is_some_and(|(_, l)| l.ends_with("not found"))
+        }
+        Kind::Project => false,
+    };
+    match gone {
         true => Done::Gone,
         false => Done::Not(trouble(said)),
     }
 }
 
 /// The answer to one act: every line before the mark that ends it goes to `line`; `None`: the text begins.
-fn answer<'a>(word: &Word, text: &'a str, mut line: impl FnMut(Option<&'a str>)) -> Done {
+fn answer<'a>(
+    word: &Word,
+    kind: Kind,
+    text: &'a str,
+    mut line: impl FnMut(Option<&'a str>),
+) -> Done {
     let (mark, mut said) = (word.mark(), "");
     for l in text.lines().map(|l| l.trim_end_matches('\r')) {
         let Some(m) = l.strip_prefix(&mark).map(str::trim) else {
@@ -395,7 +412,7 @@ fn answer<'a>(word: &Word, text: &'a str, mut line: impl FnMut(Option<&'a str>))
                 continue;
             }
             ("rc", "0") => Done::Ok,
-            ("rc", _) => failed(said),
+            ("rc", _) => failed(kind, said),
             ("gone", _) => Done::Gone,
             ("nocompose", _) => Done::NoCompose,
             ("file", f) => Done::File(shown(f, MAX_NAME)),
@@ -406,16 +423,16 @@ fn answer<'a>(word: &Word, text: &'a str, mut line: impl FnMut(Option<&'a str>))
     Done::NotUnderstood
 }
 
-/// Reads what [`act`] printed.
-pub fn parse_act(word: &Word, output: &[u8]) -> Done {
-    answer(word, &text(output).0, |_| {})
+/// Reads what [`act`] printed about a thing of `kind`.
+pub fn parse_act(word: &Word, kind: Kind, output: &[u8]) -> Done {
+    answer(word, kind, &text(output).0, |_| {})
 }
 
 /// Reads what [`inspect`] printed: its lines, for showing, and whether there were more.
-pub fn parse_inspect(word: &Word, output: &[u8]) -> Result<(Vec<String>, bool), Done> {
+pub fn parse_inspect(word: &Word, kind: Kind, output: &[u8]) -> Result<(Vec<String>, bool), Done> {
     let (text, cut) = text(output);
     let (mut lines, mut on, mut more) = (Vec::new(), false, cut);
-    let done = answer(word, &text, |l| {
+    let done = answer(word, kind, &text, |l| {
         let Some(l) = l else {
             on = true;
             return;

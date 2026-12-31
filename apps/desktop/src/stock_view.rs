@@ -174,7 +174,7 @@ impl Stock {
                 let word = word()?;
                 let command = stock::inspect(&word, &t);
                 let said = whose.ask(command, MAX_ANSWER, ANSWER, exec).await?;
-                stock::parse_inspect(&word, said.as_bytes())
+                stock::parse_inspect(&word, t.kind(), said.as_bytes())
                     .map_err(|d| no(&t, d))
                     .map(|l| (called(&t), l))
             },
@@ -310,7 +310,7 @@ fn run(
         let command = stock::act(&word, act, &t).ok_or_else(unreadable)?;
         let within = if act == Act::Look { ANSWER } else { ACT };
         let said = whose.ask(command, MAX_ANSWER, within, exec).await?;
-        Ok(stock::parse_act(&word, said.as_bytes()))
+        Ok(stock::parse_act(&word, t.kind(), said.as_bytes()))
     }
 }
 

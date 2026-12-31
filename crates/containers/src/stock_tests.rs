@@ -233,8 +233,8 @@ fn names_that_go_into_commands() {
 
 #[test]
 fn an_act_ends_in_words_that_are_known() {
-    let say = |t: &str| parse_act(&w(), marked(t).as_bytes());
-    let told = |t: &str| parse_inspect(&w(), marked(t).as_bytes());
+    let say = |t: &str| parse_act(&w(), Kind::Volume, marked(t).as_bytes());
+    let told = |t: &str| parse_inspect(&w(), Kind::Volume, marked(t).as_bytes());
     assert_eq!(say("db\n# rc 0\n"), Done::Ok);
     assert_eq!(say("# gone\n"), Done::Gone);
     assert_eq!(say("Error: No such volume: db\n# rc 1\n"), Done::Gone);
@@ -263,6 +263,58 @@ fn an_act_ends_in_words_that_are_known() {
     let (l, more) = told(&long).expect("lines");
     assert!(more && l.len() == MAX_LINES);
     assert_eq!(told("# gone\n"), Err(Done::Gone));
+}
+
+#[test]
+fn what_is_gone_already_is_told_from_a_failure() {
+    let say = |k: Kind, t: &str| parse_act(&w(), k, marked(&format!("{t}\n# rc 1\n")).as_bytes());
+    for (k, t) in [
+        (
+            Kind::Image,
+            "Error response from daemon: No such image: a:1",
+        ),
+        (Kind::Image, "Error: localhost/a:1: image not known"),
+        (
+            Kind::Volume,
+            "Error response from daemon: get db: no such volume",
+        ),
+        (Kind::Volume, "Error: no such volume db"),
+        (
+            Kind::Network,
+            "Error response from daemon: network 50e5f63e4ceb not found",
+        ),
+        (
+            Kind::Network,
+            "Error: unable to find network with name or ID back: network not found",
+        ),
+    ] {
+        assert_eq!(say(k, t), Done::Gone, "{t}");
+    }
+    for (k, t) in [
+        (
+            Kind::Image,
+            "error: dial tcp: lookup docker.example.test: no such host",
+        ),
+        (
+            Kind::Network,
+            "Error response from daemon: network plugin \"weave\" not found: exit 1",
+        ),
+        (
+            Kind::Volume,
+            "Error response from daemon: network 50e5 not found",
+        ),
+        // Its containers may have been stopped before this one: "nothing was done" would be wrong.
+        (
+            Kind::Project,
+            "Error response from daemon: network 50e5 not found",
+        ),
+        (
+            Kind::Project,
+            "Error response from daemon: No such container: 1f",
+        ),
+    ] {
+        assert!(matches!(say(k, t), Done::Not(_)), "{t}");
+    }
 }
 
 #[test]
@@ -386,7 +438,7 @@ mod sh {
         // docker writes the time in the same way both times; here only the digits agree.
         let said = run("docker", body, &act(&w(), Act::Remove, &same).expect("act"));
         assert!(said.starts_with("removed db\n"), "{said}");
-        assert_eq!(parse_act(&w(), said.as_bytes()), Done::Ok);
+        assert_eq!(parse_act(&w(), Kind::Volume, said.as_bytes()), Done::Ok);
         let other = volume("db", "2026-05-01T10:00:01+02:00");
         for a in [Act::Look, Act::Remove] {
             let said = run("docker", body, &act(&w(), a, &other).expect("act"));
@@ -395,7 +447,7 @@ mod sh {
         let gone =
             "case \"$1\" in context) exit 1;; esac; echo 'Error: no such volume: db' >&2; exit 1";
         let said = run("docker", gone, &act(&w(), Act::Remove, &same).expect("act"));
-        assert_eq!(parse_act(&w(), said.as_bytes()), Done::Gone);
+        assert_eq!(parse_act(&w(), Kind::Volume, said.as_bytes()), Done::Gone);
     }
 
     #[test]
@@ -451,10 +503,15 @@ mod sh {
             "{said}"
         );
         let said = go(&without, Act::Remove, &shop);
-        assert_eq!(parse_act(&w(), said.as_bytes()), Done::NoCompose);
+        assert_eq!(
+            parse_act(&w(), Kind::Project, said.as_bytes()),
+            Done::NoCompose
+        );
         let said = run("docker", &with, &inspect(&w(), &shop));
         assert_eq!(
-            parse_inspect(&w(), said.as_bytes()).expect("lines").0,
+            parse_inspect(&w(), Kind::Project, said.as_bytes())
+                .expect("lines")
+                .0,
             [b, a]
         );
     }
@@ -486,7 +543,7 @@ mod sh {
                 let said = run("docker", &engine(&ids, nets, true), &c);
                 let want = if same { Done::Ok } else { Done::Gone };
                 assert_eq!(
-                    parse_act(&w(), said.as_bytes()),
+                    parse_act(&w(), Kind::Project, said.as_bytes()),
                     want,
                     "{ids}/{nets}: {said}"
                 );
@@ -506,7 +563,7 @@ mod sh {
         );
         assert!(said.contains(&format!(": stop {a} {b}\n")), "{said}");
         let said = run("docker", &engine(&both, "", true), &c);
-        assert_eq!(parse_act(&w(), said.as_bytes()), Done::Gone);
+        assert_eq!(parse_act(&w(), Kind::Project, said.as_bytes()), Done::Gone);
     }
 
     /// Compose takes a file that it finds from the root on for the project's own.
@@ -525,7 +582,7 @@ mod sh {
         );
         let c = act(&w(), Act::Remove, &shop).expect("act");
         let said = run("docker", &body, &c);
-        let done = parse_act(&w(), said.as_bytes());
+        let done = parse_act(&w(), Kind::Project, said.as_bytes());
         assert!(
             matches!(done, Done::File(f) if f.ends_with("/compose.yml")),
             "{said}"
