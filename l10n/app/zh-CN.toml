@@ -8038,6 +8038,11 @@ src = "waiting for your answer"
 tgt = "等待你的回应"
 draft = "machine"
 
+[msg.400e0a0125877aaa]
+src = "Send the Mac password to what listens on {address} there"
+tgt = "将 Mac 密码发送给在那里监听 {address} 的程序"
+draft = "machine"
+
 [msg.40184f2900692c4f]
 src = "the secret that Proxmox showed once"
 tgt = "Proxmox 只显示过一次的密钥"
@@ -8448,6 +8453,11 @@ src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults
 tgt = "无法读取首选项（{name}：{e}）。MyXterm 已使用默认值启动，且本次运行不会保存首选项，因此该文件保持原样。除非会话自行开启，否则会话日志处于关闭状态。"
 draft = "machine"
 
+[msg.42ed8d37ff7a6ceb]
+src = "On PROD this is asked each time."
+tgt = "对于 PROD，每次都会询问。"
+draft = "machine"
+
 [msg.42feaafef52fbdae]
 src = "Appended logs get a header line per connection and are never split by size. Only your own private files are appended to."
 tgt = "追加的日志每次连接各有一行标题，且不会按大小拆分。只会追加到你自己的私有文件。"
@@ -8555,11 +8565,6 @@ draft = "machine"
 ctx = "credential form"
 src = "New credential"
 tgt = "新建凭据"
-draft = "machine"
-
-[msg.439a9c1d46290e27]
-src = "The name and password of an account of this Mac. The Mac receives the password itself, through the SSH tunnel. MyXterm doesn't store it."
-tgt = "此 Mac 上某个账户的名称和密码。Mac 会通过 SSH 隧道收到密码本身。MyXterm 不会保存它。"
 draft = "machine"
 
 [msg.439ab41ecbccb2ee]
@@ -10674,6 +10679,11 @@ src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh 无法使用跳板机：其 UDP 流量会直接发往主机"
 draft = "machine"
 
+[msg.537cf1898eb4b993]
+src = "SSH protects only the way to the SSH server. From there on nothing proves that your Mac is what answers at {address}: whoever answers gets the name and the password of the Mac account, and whoever listens there reads the screen and everything you type."
+tgt = "SSH 仅保护到 SSH 服务器为止的路径。此后没有任何东西能证明在 {address} 应答的是您的 Mac：应答者会得到 Mac 账户的名称和密码，在那里监听的人能读取屏幕和您输入的所有内容。"
+draft = "machine"
+
 [msg.537ecc52bd895a3c]
 src = "Forget, used by sessions?"
 tgt = "忘记（有会话在使用）？"
@@ -11418,6 +11428,11 @@ draft = "machine"
 [msg.58a5fb6ba63a4f33]
 src = "{p} PROD and {a} ADMIN"
 tgt = "{p} 个 PROD 和 {a} 个 ADMIN"
+draft = "machine"
+
+[msg.58d82965daf18b98]
+src = "SSH proves the computer, not the program: whatever listens on {address} of the SSH server gets the name and the password of the Mac account. If other people have accounts there, one of them may listen instead of the Mac's Screen Sharing."
+tgt = "SSH 证明的是计算机，而不是程序：在 SSH 服务器的 {address} 上监听的程序会得到 Mac 账户的名称和密码。如果其他人在那里也有账户，监听的可能是他们，而不是 Mac 的屏幕共享。"
 draft = "machine"
 
 [msg.58e902d369931946]
@@ -16835,6 +16850,11 @@ src = "Continue although the canary failed"
 tgt = "尽管金丝雀失败仍继续"
 draft = "machine"
 
+[msg.83eda5d472d384f6]
+src = "The name and password of an account of the Mac. What listens on {address} of the SSH server receives the password itself, through the SSH tunnel. MyXterm doesn't store it."
+tgt = "Mac 账户的名称和密码。在 SSH 服务器的 {address} 上监听的程序会通过 SSH 隧道收到密码本身。MyXterm 不会保存它。"
+draft = "machine"
+
 [msg.83efb91b496083b0]
 ctx = "a cluster"
 src = "Not PROD"
@@ -21752,6 +21772,11 @@ draft = "machine"
 ctx = "files error"
 src = "Back"
 tgt = "返回"
+draft = "machine"
+
+[msg.abb78aecfffbafae]
+src = "This machine isn't in the state any more that the list showed. Nothing was done. Look at the list again."
+tgt = "此虚拟机的状态已与列表所示不同。未执行任何操作。请重新查看列表。"
 draft = "machine"
 
 [msg.abc8830f6df8d8b6]
@@ -28343,6 +28368,11 @@ draft = "machine"
 ctx = "about row"
 src = "Contact"
 tgt = "联系方式"
+draft = "machine"
+
+[msg.dd3044b84e7d9d91]
+src = "MyXterm keeps this for the address, not for the computer: if another one gets the address, you aren't asked again."
+tgt = "MyXterm 按地址而不是按计算机记住此选择：如果该地址分配给另一台计算机，不会再次询问。"
 draft = "machine"
 
 [msg.dd3bd6216123ba90]

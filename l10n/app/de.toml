@@ -8126,6 +8126,11 @@ src = "waiting for your answer"
 tgt = "wartet auf Ihre Antwort"
 draft = "machine"
 
+[msg.400e0a0125877aaa]
+src = "Send the Mac password to what listens on {address} there"
+tgt = "Das Mac-Passwort an das senden, was dort an {address} lauscht"
+draft = "machine"
+
 [msg.40184f2900692c4f]
 src = "the secret that Proxmox showed once"
 tgt = "das Geheimnis, das Proxmox einmal angezeigt hat"
@@ -8539,6 +8544,11 @@ src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults
 tgt = "Die Einstellungen konnten nicht gelesen werden ({name}: {e}). MyXterm wurde mit den Standardwerten gestartet und speichert in diesem Lauf keine Einstellungen, die Datei bleibt also unverändert. Die Sitzungsprotokollierung ist aus, sofern eine Sitzung sie nicht einschaltet."
 draft = "machine"
 
+[msg.42ed8d37ff7a6ceb]
+src = "On PROD this is asked each time."
+tgt = "Bei PROD wird jedes Mal gefragt."
+draft = "machine"
+
 [msg.42feaafef52fbdae]
 src = "Appended logs get a header line per connection and are never split by size. Only your own private files are appended to."
 tgt = "Angehängte Logs erhalten pro Verbindung eine Kopfzeile und werden nie nach Größe geteilt. Es wird nur an Ihre eigenen privaten Dateien angehängt."
@@ -8646,11 +8656,6 @@ draft = "machine"
 ctx = "credential form"
 src = "New credential"
 tgt = "Neue Zugangsdaten"
-draft = "machine"
-
-[msg.439a9c1d46290e27]
-src = "The name and password of an account of this Mac. The Mac receives the password itself, through the SSH tunnel. MyXterm doesn't store it."
-tgt = "Name und Passwort eines Accounts dieses Mac. Der Mac erhält das Passwort selbst, durch den SSH-Tunnel. MyXterm speichert es nicht."
 draft = "machine"
 
 [msg.439ab41ecbccb2ee]
@@ -10782,6 +10787,11 @@ src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh kann keine Jump-Hosts verwenden: Sein UDP-Verkehr geht direkt zum Host"
 draft = "machine"
 
+[msg.537cf1898eb4b993]
+src = "SSH protects only the way to the SSH server. From there on nothing proves that your Mac is what answers at {address}: whoever answers gets the name and the password of the Mac account, and whoever listens there reads the screen and everything you type."
+tgt = "SSH schützt nur den Weg bis zum SSH-Server. Ab dort beweist nichts, dass an {address} Ihr Mac antwortet: Wer antwortet, bekommt Namen und Passwort des Mac-Kontos, und wer dort mithört, liest den Bildschirm und alles, was Sie tippen."
+draft = "machine"
+
 [msg.537ecc52bd895a3c]
 src = "Forget, used by sessions?"
 tgt = "Vergessen, von Sitzungen genutzt?"
@@ -11533,6 +11543,11 @@ draft = "machine"
 [msg.58a5fb6ba63a4f33]
 src = "{p} PROD and {a} ADMIN"
 tgt = "{p} PROD und {a} ADMIN"
+draft = "machine"
+
+[msg.58d82965daf18b98]
+src = "SSH proves the computer, not the program: whatever listens on {address} of the SSH server gets the name and the password of the Mac account. If other people have accounts there, one of them may listen instead of the Mac's Screen Sharing."
+tgt = "SSH beweist den Computer, nicht das Programm: Was auf dem SSH-Server an {address} lauscht, bekommt Namen und Passwort des Mac-Kontos. Haben dort auch andere ein Konto, kann einer von ihnen statt der Bildschirmfreigabe des Macs lauschen."
 draft = "machine"
 
 [msg.58e902d369931946]
@@ -17005,6 +17020,11 @@ src = "Continue although the canary failed"
 tgt = "Fortfahren, obwohl der Canary fehlgeschlagen ist"
 draft = "machine"
 
+[msg.83eda5d472d384f6]
+src = "The name and password of an account of the Mac. What listens on {address} of the SSH server receives the password itself, through the SSH tunnel. MyXterm doesn't store it."
+tgt = "Name und Passwort eines Kontos des Macs. Was auf dem SSH-Server an {address} lauscht, erhält das Passwort selbst, durch den SSH-Tunnel. MyXterm speichert es nicht."
+draft = "machine"
+
 [msg.83efb91b496083b0]
 ctx = "a cluster"
 src = "Not PROD"
@@ -21965,6 +21985,11 @@ draft = "machine"
 ctx = "files error"
 src = "Back"
 tgt = "Zurück"
+draft = "machine"
+
+[msg.abb78aecfffbafae]
+src = "This machine isn't in the state any more that the list showed. Nothing was done. Look at the list again."
+tgt = "Diese Maschine ist nicht mehr in dem Zustand, den die Liste zeigte. Es wurde nichts getan. Sehen Sie noch einmal in die Liste."
 draft = "machine"
 
 [msg.abc8830f6df8d8b6]
@@ -28624,6 +28649,11 @@ draft = "machine"
 ctx = "about row"
 src = "Contact"
 tgt = "Kontakt"
+draft = "machine"
+
+[msg.dd3044b84e7d9d91]
+src = "MyXterm keeps this for the address, not for the computer: if another one gets the address, you aren't asked again."
+tgt = "MyXterm merkt sich das für die Adresse, nicht für den Computer: Bekommt ein anderer die Adresse, werden Sie nicht noch einmal gefragt."
 draft = "machine"
 
 [msg.dd3bd6216123ba90]

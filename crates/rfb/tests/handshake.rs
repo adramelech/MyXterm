@@ -1430,6 +1430,9 @@ fn a_mac_answer_must_fit() {
     let refused = End::Failed(Error::CredentialTooLong);
     assert_eq!(end(&with(&long, b"pw", &ENTROPY)), refused);
     assert_eq!(end(&with(b"anna", &long, &ENTROPY)), refused);
+    let refused = End::Failed(Error::CredentialZeroByte);
+    assert_eq!(end(&with(b"an\0na", b"pw", &ENTROPY)), refused);
+    assert_eq!(end(&with(b"anna", b"pa\0ss", &ENTROPY)), refused);
     let dead = [0; appledh::ENTROPY];
     assert_eq!(
         end(&with(b"anna", b"pw", &dead)),

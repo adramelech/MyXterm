@@ -65,6 +65,12 @@ fn inside(n: &[u8], p: &[u8]) -> bool {
     above_one && below
 }
 
+/// Whether the Mac reads this name or password as it is: not longer than its field, and no zero byte, which would end it
+/// there. Anything else is refused, never cut.
+pub fn fits(text: &[u8]) -> bool {
+    text.len() <= MAX_FIELD && !text.contains(&0)
+}
+
 /// Writes the answer into `out` and returns its length. `None`: the numbers can't be used, or `entropy` isn't random.
 pub fn answer(
     g: u16,
@@ -76,7 +82,7 @@ pub fn answer(
     out: &mut [u8; MAX_ANSWER],
 ) -> Option<usize> {
     let len = length(u16::try_from(p.len()).ok()?)?;
-    if !usable(g, p, y) || user.len() > MAX_FIELD || password.len() > MAX_FIELD {
+    if !usable(g, p, y) || !fits(user) || !fits(password) {
         return None;
     }
     let (for_key, for_fields) = entropy.split_at(MAX_LEN);
@@ -264,6 +270,15 @@ pub(crate) mod tests {
         };
         assert!(r(MAX_FIELD, MAX_FIELD) && r(0, 0));
         assert!(!r(MAX_FIELD + 1, 1) && !r(1, MAX_FIELD + 1));
+        // The Mac would read "pa" of "pa\0ss".
+        for (user, word) in [
+            (&b"an\0na"[..], &b"pw"[..]),
+            (b"anna", b"pa\0ss"),
+            (b"anna", b"pw\0"),
+            (b"\0", b""),
+        ] {
+            assert_eq!(reply(2, &p, &y, user, word, "client0-"), None);
+        }
     }
 
     /// Random bytes that aren't: refused rather than used.

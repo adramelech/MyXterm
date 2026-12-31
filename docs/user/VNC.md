@@ -67,9 +67,12 @@ that address gets the password, which is mostly also the one for `sudo` and the 
 type cross the network without encryption. So:
 
 - **Go through SSH.** Turn on **Remote Login** on the Mac, save an SSH session to it, and choose it in the VNC session under
-  **Connect** ("Tunnel through a saved SSH session…"), with `127.0.0.1` as the host. Then SSH protects both.
-- Without that, MyXterm shows a card that says so and goes on only when you tick it. The tick counts for that host and port; "Forget
-  TLS record…" takes it back. A session marked PROD signs in this way through SSH only.
+  **Connect** ("Tunnel through a saved SSH session…"), with `127.0.0.1` as the host. Then nobody on the network can read the
+  password or the screen. SSH proves the computer, not the program: if other people have accounts on it, one of them could
+  listen on that port in place of Screen Sharing.
+- Either way MyXterm shows a card that names what can go wrong, and goes on only when you tick it. The tick is kept for that
+  address and port, not for the computer: if another one gets the address, you aren't asked again. "Forget TLS record…" takes
+  it back. A session marked PROD signs in this way through SSH only, and is asked each time.
 
 MyXterm doesn't store this password and doesn't repeat a refused sign-in: macOS slows down and locks accounts.
 

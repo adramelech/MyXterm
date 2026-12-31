@@ -458,6 +458,8 @@ pub struct VncView {
     record: Option<Word>,
     /// The first-unencrypted card's "don't show this again" tick.
     plain_ok: bool,
+    /// The tick on a Mac's card, for the question that is shown and no other (review MAC_SIGN_IN_HYPERV_R1, A-M1).
+    mac_ok: bool,
     /// This attempt came from "Connect without TLS…": no record is written and the card has no tick (review
     /// VNC-VIEW-R1 M3). Cleared by a new attempt.
     no_record: bool,
@@ -745,6 +747,7 @@ impl VncView {
             narrowed: Narrowed::default(),
             record: None,
             plain_ok: false,
+            mac_ok: false,
             no_record: false,
             verified: None,
             larger_once: false,
@@ -1791,6 +1794,7 @@ impl VncView {
             // A restart keeps the card's answers (and its tick) for the same questions; anything else starts over,
             // the typed password included (round 2, N2).
             self.plain_ok = false;
+            self.mac_ok = false;
             self.answer_go = None;
             self.answer_password = None;
             self.password.update(cx, |p, cx| p.clear(cx));
@@ -2047,11 +2051,11 @@ impl VncView {
         }
         let mac = s.sequence().chosen() == Some(security::APPLE_DH);
         let asks = match mac {
-            true => {
-                policy::mac_account_asks(self.path)
-                    && !(self.records_file.as_deref())
-                        .is_some_and(|p| mac_agreed(p, self.via.as_deref(), &self.host, self.port))
-            }
+            true => policy::mac_account_asks(
+                self.prod,
+                (self.records_file.as_deref())
+                    .is_some_and(|p| mac_agreed(p, self.via.as_deref(), &self.host, self.port)),
+            ),
             false => policy::ask_before_unencrypted(self.path, unencrypted, self.record),
         };
         if asks {
@@ -2065,6 +2069,9 @@ impl VncView {
                 Some(_) => self.asks_else(cx),
                 None => {}
             }
+            // A tick belongs to the question it was set under; this card is a new one.
+            self.plain_ok = false;
+            self.mac_ok = false;
             self.phase = Phase::Unencrypted;
             self.focus_card = true;
             return;
@@ -2131,8 +2138,9 @@ impl VncView {
         let verified = tls && self.verified.is_some();
         // The tick on a Mac's card is about its password and this address; it says nothing about other sign-ins.
         let mac = self.for_mac();
-        if mac
-            && std::mem::take(&mut self.plain_ok)
+        if std::mem::take(&mut self.mac_ok)
+            && mac
+            && !self.prod
             && let Some(p) = &self.records_file
         {
             // Not written: the card asks again next time.
@@ -2145,7 +2153,7 @@ impl VncView {
             self.path,
             self.record,
             verified,
-            self.plain_ok,
+            self.plain_ok && !mac,
             self.no_record,
         ) && let Some(p) = &self.records_file
         {
@@ -2207,7 +2215,7 @@ impl VncView {
         if !matches!(self.phase, Phase::Unencrypted) {
             return;
         }
-        if self.for_mac() && !self.plain_ok {
+        if self.for_mac() && !self.mac_ok {
             self.card_error = Some(tr!("Tick the line first, or cancel.").into());
             cx.notify();
             return;
@@ -2254,7 +2262,8 @@ impl VncView {
             cx.notify();
             return;
         }
-        // Apple's fields hold 63 bytes each. Refused here, never cut.
+        // Apple's fields hold 63 bytes each. Refused here, never cut. (A zero byte can't be in these fields: they take no
+        // control characters, and the engine refuses it too.)
         if self.for_mac()
             && (self.password.read(cx).byte_count() > MAC_FIELD
                 || self.user.read(cx).text().trim().len() > MAC_FIELD)
@@ -3383,35 +3392,66 @@ impl VncView {
             ),
         ];
         let tick_focus = self.stops[TICK].clone();
+        let address = self.address();
+        let own = self.path == Path::TunnelLoopback;
+        let danger = match self.path {
+            Path::Direct => tr!(
+                safety,
+                "Nothing proves that your Mac is what answers at {address}. Whoever answers gets the name and the password of the Mac account, and whoever listens on the way reads the screen and everything you type.",
+                address = address
+            ),
+            Path::TunnelLoopback => tr!(
+                safety,
+                "SSH proves the computer, not the program: whatever listens on {address} of the SSH server gets the name and the password of the Mac account. If other people have accounts there, one of them may listen instead of the Mac's Screen Sharing.",
+                address = address
+            ),
+            Path::TunnelSameHost | Path::TunnelOnward => tr!(
+                safety,
+                "SSH protects only the way to the SSH server. From there on nothing proves that your Mac is what answers at {address}: whoever answers gets the name and the password of the Mac account, and whoever listens there reads the screen and everything you type.",
+                address = address
+            ),
+        };
+        let tick = match own {
+            true => tr!(
+                safety,
+                "Send the Mac password to what listens on {address} there",
+                address = address
+            ),
+            false => tr!(
+                safety,
+                "Send the Mac password to {address} without protection",
+                address = address
+            ),
+        };
         let body = div()
             .flex()
             .flex_col()
             .gap_2()
-            .child(chrome::note(
-                tr!(
-                    safety,
-                    "Nothing proves that your Mac is what answers at {address}. Whoever answers gets the name and the password of the Mac account, and whoever listens on the way reads the screen and everything you type.",
-                    address = self.address()
-                ),
-                color::ERROR,
-            ))
-            .child(chrome::note(
-                tr!(
-                    "The safe way: turn on Remote Login on the Mac, save an SSH session to it, and let this session go through that one with the host 127.0.0.1."
-                ),
-                color::TEXT_SECONDARY,
-            ))
+            .child(chrome::note(danger, if own { color::WARN } else { color::ERROR }))
+            .when(!own, |d| {
+                d.child(chrome::note(
+                    tr!(
+                        "The safe way: turn on Remote Login on the Mac, save an SSH session to it, and let this session go through that one with the host 127.0.0.1."
+                    ),
+                    color::TEXT_SECONDARY,
+                ))
+            })
             .child(checkbox(
                 "vnc-mac-ok",
                 &tick_focus,
-                self.plain_ok,
-                tr!(
-                    safety,
-                    "Send the Mac password to {address} without protection",
-                    address = self.address()
-                ),
-                |this, _| this.plain_ok = !this.plain_ok,
+                self.mac_ok,
+                tick,
+                |this, _| this.mac_ok = !this.mac_ok,
                 cx,
+            ))
+            .child(chrome::note(
+                match self.prod {
+                    true => tr!("On PROD this is asked each time."),
+                    false => tr!(
+                        "MyXterm keeps this for the address, not for the computer: if another one gets the address, you aren't asked again."
+                    ),
+                },
+                color::TEXT_TERTIARY,
             ))
             .when_some(self.card_error.clone(), |d, e| {
                 d.child(chrome::note(e, color::ERROR))
@@ -3556,9 +3596,12 @@ impl VncView {
                 color::TEXT_SECONDARY,
             ),
             Auth::MacAccount if self.path == Path::TunnelLoopback => (
-                tr!("The name and password of an account of this Mac. The Mac receives the password itself, through the SSH tunnel. MyXterm doesn't store it.")
-                    .to_string(),
-                color::TEXT_SECONDARY,
+                tr!(
+                    safety,
+                    "The name and password of an account of the Mac. What listens on {address} of the SSH server receives the password itself, through the SSH tunnel. MyXterm doesn't store it.",
+                    address = self.address()
+                ),
+                color::WARN,
             ),
             Auth::MacAccount => (
                 tr!(
@@ -5777,6 +5820,95 @@ mod tests {
         assert_eq!(lab.dialled(), 3);
     }
 
+    /// Review MAC_SIGN_IN_HYPERV_R1, A-M1: "don't show this again" ticked on the ordinary card, then the server stops
+    /// waiting and asks for a Mac's account: that card comes without a tick, and Continue sends nothing.
+    #[gpui::test]
+    fn a_tick_of_another_card_is_none_on_a_macs(cx: &mut TestAppContext) {
+        let lab = Lab::new("mac-tick");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        // The Continue button, by the keyboard: a restart needs the window.
+        let press = |cx: &mut VisualTestContext| {
+            cx.update(|window, cx| {
+                let go = vnc.read(cx).stops[1].clone();
+                window.focus(&go, cx);
+            });
+            press_enter(cx);
+        };
+        let h0 = lab.helper(0);
+        feed(&h0, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
+        cx.update(|_, cx| vnc.update(cx, |v, _| v.plain_ok = true));
+        let gone = fail(FailPhase::Negotiate, FailKind::ClosedBeforeConnected, 3);
+        feed(&h0, &vnc, cx, [gone]);
+        exits(&h0, &vnc, cx);
+        assert!(matches!(phase(&vnc, cx), Phase::Unencrypted), "it stays");
+        press(cx);
+        cx.run_until_parked();
+        assert_eq!(lab.dialled(), 2);
+        let h1 = lab.helper(1);
+        feed(&h1, &vnc, cx, [offer(security::APPLE_DH, &[30])]);
+        assert!(matches!(phase(&vnc, cx), Phase::Unencrypted));
+        let ticks = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| (vnc.read(cx).plain_ok, vnc.read(cx).mac_ok))
+        };
+        assert_eq!(ticks(cx), (false, false));
+        press(cx);
+        assert!(matches!(phase(&vnc, cx), Phase::Unencrypted));
+        assert_eq!(h1.sent(|c| matches!(c, Command::Go { .. })), 0);
+        // The other way round: the Mac's tick says nothing about a server without TLS.
+        cx.update(|_, cx| vnc.update(cx, |v, _| v.mac_ok = true));
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.disconnect(cx)));
+        cx.update(|window, cx| vnc.update(cx, |v, cx| v.press(Button::Reconnect, window, cx)));
+        cx.run_until_parked();
+        let h2 = lab.helper(2);
+        feed(&h2, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
+        assert_eq!(ticks(cx), (false, false));
+        press(cx);
+        feed(&h2, &vnc, cx, [asks(CredentialKind::Password)]);
+        press_enter(cx);
+        feed(&h2, &vnc, cx, [up(Auth::VncAuth)]);
+        assert!(matches!(phase(&vnc, cx), Phase::Connected));
+        assert_eq!(lab.recorded(), None);
+        assert!(!mac_agreed(&lab.records(), None, "192.0.2.20", VNC_PORT));
+    }
+
+    /// The same review: the SSH server's own port asks as well, once for a session and on PROD each time.
+    #[gpui::test]
+    fn a_mac_behind_ssh_is_asked_about_too(cx: &mut TestAppContext) {
+        for prod in [false, true] {
+            let lab = Lab::new(if prod { "mac-ssh-prod" } else { "mac-ssh" });
+            let (vnc, cx) = view(cx, &lab, entry(false));
+            show(&vnc, cx, true);
+            cx.update(|_, cx| {
+                vnc.update(cx, |v, _| {
+                    v.path = Path::TunnelLoopback;
+                    v.prod = prod;
+                })
+            });
+            let h = lab.helper(0);
+            feed(&h, &vnc, cx, [offer(security::APPLE_DH, &[30])]);
+            assert!(matches!(phase(&vnc, cx), Phase::Unencrypted), "{prod}");
+            assert!(cx.update(|_, cx| vnc.read(cx).tick_shown()));
+            cx.update(|_, cx| {
+                vnc.update(cx, |v, cx| {
+                    v.submit_unencrypted(cx);
+                    assert!(matches!(v.phase, Phase::Unencrypted), "no tick, no go");
+                    v.mac_ok = true;
+                    v.submit_unencrypted(cx);
+                })
+            });
+            feed(&h, &vnc, cx, [asks(CredentialKind::UserPassword)]);
+            cx.simulate_input("anna");
+            cx.simulate_keystrokes("tab");
+            cx.simulate_input("pw");
+            press_enter(cx);
+            feed(&h, &vnc, cx, [up(Auth::MacAccount)]);
+            assert!(matches!(phase(&vnc, cx), Phase::Connected));
+            let kept = mac_agreed(&lab.records(), None, "192.0.2.20", VNC_PORT);
+            assert_eq!(kept, !prod, "PROD is asked each time");
+        }
+    }
+
     /// A Mac's account goes out only after the tick, and the tick is for this address. Cancel is the first button.
     #[gpui::test]
     fn a_mac_gets_no_password_before_the_tick(cx: &mut TestAppContext) {
@@ -5796,7 +5928,7 @@ mod tests {
             matches!(phase(&vnc, cx), Phase::Unencrypted),
             "no tick, no go"
         );
-        cx.update(|_, cx| vnc.update(cx, |v, _| v.plain_ok = true));
+        cx.update(|_, cx| vnc.update(cx, |v, _| v.mac_ok = true));
         press(cx);
         feed(&h, &vnc, cx, [asks(CredentialKind::UserPassword)]);
         assert!(matches!(phase(&vnc, cx), Phase::Password(_)));

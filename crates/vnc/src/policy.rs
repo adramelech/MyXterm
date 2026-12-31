@@ -127,11 +127,12 @@ pub fn ask_before_unencrypted(path: Path, unencrypted: bool, record: Option<Word
     path == Path::Direct && unencrypted && record != Some(Word::PlainOk)
 }
 
-/// Whether the person has to agree, once for this address, before a Mac gets the password of an account (security type 30).
-/// Whoever answers can read that password, and nothing after it is encrypted. Only on the SSH server itself is it certain
-/// who answers and that nobody listens; there [`prod_needs_tls`] lets PROD do it as well, and nowhere else.
-pub fn mac_account_asks(path: Path) -> bool {
-    path != Path::TunnelLoopback
+/// Whether the person has to agree before a Mac gets the password of an account (security type 30): whoever answers can read
+/// it. Once for this address; on PROD each time, because the editor offers no way to take a PROD session's word back. Also
+/// for the SSH server's own loopback ([`prod_needs_tls`] lets PROD do it there and nowhere else): the host key proves the
+/// computer, not which program listens on that port, and any account there may open one.
+pub fn mac_account_asks(prod: bool, agreed: bool) -> bool {
+    prod || !agreed
 }
 
 /// A failure that means the server stopped waiting while a card waited for the user (VNC-UI-R4 M5): the card stays
@@ -1421,13 +1422,14 @@ mod tests {
         );
     }
 
-    /// Review MAC_HYPERV_XDMCP_R1: a Mac's password goes out without a question only where the SSH server is the Mac
-    /// itself, and for PROD nowhere else at all.
+    /// Reviews MAC_HYPERV_XDMCP_R1 and MAC_SIGN_IN_HYPERV_R1: PROD gives a Mac's password only to the SSH server itself,
+    /// and is asked each time; elsewhere the person agrees once.
     #[test]
     fn where_a_mac_account_may_go() {
+        assert!(mac_account_asks(false, false) && !mac_account_asks(false, true));
+        assert!(mac_account_asks(true, false) && mac_account_asks(true, true));
         for path in PATHS {
             let own = path == Path::TunnelLoopback;
-            assert_eq!(mac_account_asks(path), !own, "{path:?}");
             let bits = |prod, tls, word| allowed_for(prod, path, tls, word, false).0;
             assert_eq!(bits(true, false, None) & allowed::MAC_ACCOUNT != 0, own);
             assert_ne!(bits(false, false, None) & allowed::MAC_ACCOUNT, 0);

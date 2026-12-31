@@ -585,7 +585,9 @@ pub fn handshake_fail(e: Error, stage: CoreStage) -> Fail {
         ),
         Error::DesktopEmpty => Fail::new(FailPhase::Init, K::DesktopEmpty, &[]),
         Error::NameTooLong => Fail::new(FailPhase::Init, K::Protocol, &[core_code::NAME_TOO_LONG]),
-        Error::CredentialTooLong => Fail::new(FailPhase::Auth, K::CredentialShape, &[]),
+        Error::CredentialTooLong | Error::CredentialZeroByte => {
+            Fail::new(FailPhase::Auth, K::CredentialShape, &[])
+        }
         Error::Misuse | Error::OutputFull => Fail::new(ph, K::Engine, &[0]),
     }
 }

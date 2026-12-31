@@ -8032,6 +8032,11 @@ ctx = "edit state"
 src = "waiting for your answer"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.400e0a0125877aaa]
+kind = "safety"
+src = "Send the Mac password to what listens on {address} there"
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.40184f2900692c4f]
 kind = "plain"
 src = "the secret that Proxmox showed once"
@@ -8442,6 +8447,11 @@ kind = "plain"
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
 files = ["apps/desktop/src/app_settings.rs"]
 
+[msg.42ed8d37ff7a6ceb]
+kind = "plain"
+src = "On PROD this is asked each time."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.42feaafef52fbdae]
 kind = "plain"
 src = "Appended logs get a header line per connection and are never split by size. Only your own private files are appended to."
@@ -8550,11 +8560,6 @@ kind = "plain"
 ctx = "credential form"
 src = "New credential"
 files = ["apps/desktop/src/credentials_view.rs"]
-
-[msg.439a9c1d46290e27]
-kind = "plain"
-src = "The name and password of an account of this Mac. The Mac receives the password itself, through the SSH tunnel. MyXterm doesn't store it."
-files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.439ab41ecbccb2ee]
 kind = "plain"
@@ -10668,6 +10673,11 @@ kind = "plain"
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.537cf1898eb4b993]
+kind = "safety"
+src = "SSH protects only the way to the SSH server. From there on nothing proves that your Mac is what answers at {address}: whoever answers gets the name and the password of the Mac account, and whoever listens there reads the screen and everything you type."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.537ecc52bd895a3c]
 kind = "button"
 src = "Forget, used by sessions?"
@@ -11413,6 +11423,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "safety"
 src = "{p} PROD and {a} ADMIN"
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.58d82965daf18b98]
+kind = "safety"
+src = "SSH proves the computer, not the program: whatever listens on {address} of the SSH server gets the name and the password of the Mac account. If other people have accounts there, one of them may listen instead of the Mac's Screen Sharing."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.58e902d369931946]
 kind = "safety"
@@ -16834,6 +16849,11 @@ kind = "button"
 src = "Continue although the canary failed"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.83eda5d472d384f6]
+kind = "safety"
+src = "The name and password of an account of the Mac. What listens on {address} of the SSH server receives the password itself, through the SSH tunnel. MyXterm doesn't store it."
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.83efb91b496083b0]
 kind = "plain"
 ctx = "a cluster"
@@ -21755,6 +21775,11 @@ kind = "plain"
 ctx = "files error"
 src = "Back"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.abb78aecfffbafae]
+kind = "plain"
+src = "This machine isn't in the state any more that the list showed. Nothing was done. Look at the list again."
+files = ["apps/desktop/src/hyperv_view.rs"]
 
 [msg.abc8830f6df8d8b6]
 kind = "plain"
@@ -28347,6 +28372,11 @@ kind = "plain"
 ctx = "about row"
 src = "Contact"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.dd3044b84e7d9d91]
+kind = "plain"
+src = "MyXterm keeps this for the address, not for the computer: if another one gets the address, you aren't asked again."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.dd3bd6216123ba90]
 kind = "safety"

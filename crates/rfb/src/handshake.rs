@@ -448,6 +448,8 @@ pub enum Error {
     NameTooLong,
     /// A user name or password longer than [`MAX_CREDENTIAL`] (refused, never cut).
     CredentialTooLong,
+    /// Type 30: the name or the password holds a zero byte, where the Mac would stop reading. Nothing was sent.
+    CredentialZeroByte,
     /// The engine called a method in the wrong state, or with the wrong kind of secret.
     Misuse,
     /// The engine did not empty [`Outbound`] between steps.
@@ -970,8 +972,14 @@ impl Handshake {
         else {
             return Err(Error::Misuse);
         };
-        if user.len() > appledh::MAX_FIELD || password.len() > appledh::MAX_FIELD {
+        if [user, password]
+            .iter()
+            .any(|t| t.len() > appledh::MAX_FIELD)
+        {
             return Err(Error::CredentialTooLong);
+        }
+        if !appledh::fits(user) || !appledh::fits(password) {
+            return Err(Error::CredentialZeroByte);
         }
         let end = len.checked_mul(2).ok_or(Error::Misuse)?;
         let (p, y) = (self.buf.get(..end))
