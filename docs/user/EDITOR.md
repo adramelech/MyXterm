@@ -9,7 +9,11 @@ For a quick change to a configuration file or a script on a server, without anot
 
 The strip above the text always names the host and the file.
 
-**F3** shows the file without changing it: text in the same view, read-only; pictures, tables and JSON in a view of their own.
+**F3** shows the file without changing it: text in the same view, read-only; pictures, tables, JSON and Markdown in a view of their own.
+
+A Markdown file (`.md`) is shown as formatted text: headings, lists, tables, code. **As it is** shows the file itself. The file may come from
+somebody else, so nothing in it is loaded or opened: a link has its address in brackets behind it, a picture is its description and its
+address, HTML is shown as it is written. A click selects a part, Copy copies it. Files over 1 MiB are shown as they are.
 
 ## Your own editor instead
 

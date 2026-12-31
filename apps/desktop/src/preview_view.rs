@@ -1,4 +1,5 @@
-//! A remote file in a tab, only to look at it (SFTP-004 preview, F3 in Files): text, JSON, CSV and TSV as a table, images.
+//! A remote file in a tab, only to look at it (SFTP-004 preview, F3 in Files): text, JSON, CSV and TSV as a table, images,
+//! Markdown as formatted text (SFTP-113, `preview_markdown.rs`).
 //!
 //! The file is read into memory over the tab's own connection, bounded, and never written to this computer. The tab
 //! belongs to one host and one path, shown on its strip; when the connection ends, what was read stays readable.
@@ -19,10 +20,13 @@ use gpui::{
 };
 use myxterm_files::Preview;
 use myxterm_l10n::{tr, trn};
-use myxterm_preview::{Encoding, Refused, Shown, Table, Text};
+use myxterm_preview::{Encoding, Markdown, Refused, Shown, Table, Text};
 use std::ops::Range;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+
+#[path = "preview_markdown.rs"]
+mod formatted;
 
 const ROW_H: f32 = 18.0;
 /// Every read has its own number, over all connections.
@@ -39,6 +43,7 @@ enum State {
     /// The view made of the file, and the file as it is.
     Table(Table, Text),
     Json(Text, Text),
+    Markdown(Markdown, Text),
     Picture {
         image: Arc<RenderImage>,
         about: String,
@@ -61,7 +66,7 @@ pub(crate) struct PreviewView {
     size: Option<u64>,
     mtime: Option<u32>,
     complete: bool,
-    /// JSON and tables: the file as it is.
+    /// JSON, tables and Markdown: the file as it is.
     plain: bool,
     /// Where a selection of rows started, and the cursor's row.
     rows: Option<(usize, usize)>,
@@ -71,6 +76,8 @@ pub(crate) struct PreviewView {
     missed: bool,
     note: Option<String>,
     scroll: UniformListScrollHandle,
+    /// The blocks of formatted text, which have heights of their own.
+    blocks: gpui::ListState,
     focus: FocusHandle,
     _subs: Vec<gpui::Subscription>,
 }
@@ -84,13 +91,15 @@ impl Focusable for PreviewView {
     }
 }
 
-/// The kinds that [`PreviewView`] shows better than as text: pictures, tables and JSON.
+/// The kinds that [`PreviewView`] shows better than as text: pictures, tables, JSON and Markdown.
 pub(crate) fn has_own_view(path: &str) -> bool {
     const EXT: [&str; 11] = [
         "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "json", "csv", "tsv", "tab",
     ];
     let ext = path.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase());
-    ext.is_some_and(|e| EXT.contains(&e.as_str()))
+    ext.is_some_and(|e| {
+        EXT.contains(&e.as_str()) || myxterm_preview::MARKDOWN.contains(&e.as_str())
+    })
 }
 
 /// The start of a file of this computer: as much as its kind needs.
@@ -152,6 +161,7 @@ impl PreviewView {
             missed: false,
             note: None,
             scroll: UniformListScrollHandle::new(),
+            blocks: formatted::list_state(),
             focus: cx.focus_handle(),
             _subs: subs,
         };
@@ -290,6 +300,8 @@ impl PreviewView {
             let _ = v.update(cx, |v, cx| {
                 if v.generation == generation {
                     (v.state, v.widest) = (state, widest);
+                    v.blocks
+                        .reset(v.formatted().map_or(0, |m| m.blocks().len()));
                     let last = v.count().saturating_sub(1);
                     v.rows = v.rows.map(|(a, b)| (a.min(last), b.min(last)));
                     cx.notify();
@@ -304,7 +316,7 @@ impl PreviewView {
         match &self.state {
             State::Text(t) => Some(t),
             State::Json(made, raw) => Some(if self.plain { raw } else { made }),
-            State::Table(_, raw) if self.plain => Some(raw),
+            State::Table(_, raw) | State::Markdown(_, raw) if self.plain => Some(raw),
             _ => None,
         }
     }
@@ -316,11 +328,27 @@ impl PreviewView {
         }
     }
 
+    fn formatted(&self) -> Option<&Markdown> {
+        match &self.state {
+            State::Markdown(m, _) if !self.plain => Some(m),
+            _ => None,
+        }
+    }
+
     fn count(&self) -> usize {
         match (self.text(), self.table()) {
             (Some(t), _) => t.lines(),
             (_, Some(t)) => t.rows(),
-            _ => 0,
+            _ => self.formatted().map_or(0, |m| m.blocks().len()),
+        }
+    }
+
+    /// Brings a row into sight.
+    fn reveal(&self, row: usize, to: ScrollStrategy) {
+        if self.formatted().is_some() {
+            formatted::reveal(&self.blocks, row);
+        } else {
+            self.scroll.scroll_to_item(row, to);
         }
     }
 
@@ -344,6 +372,9 @@ impl PreviewView {
                 cells.join("\t").trim_end_matches('\t').to_owned()
             };
             rows.map(line).collect::<Vec<_>>().join("\n")
+        } else if let Some(m) = self.formatted() {
+            let blocks: Vec<_> = m.blocks()[rows].iter().map(|b| b.plain()).collect();
+            blocks.join("\n")
         } else {
             return;
         };
@@ -361,10 +392,10 @@ impl PreviewView {
         self.rows = None;
         self.widest = match &self.state {
             State::Json(made, raw) => widest(if plain { raw } else { made }),
-            State::Table(_, raw) if plain => widest(raw),
+            State::Table(_, raw) | State::Markdown(_, raw) if plain => widest(raw),
             _ => 0,
         };
-        self.scroll.scroll_to_item(0, ScrollStrategy::Top);
+        self.reveal(0, ScrollStrategy::Top);
         cx.notify();
     }
 
@@ -408,12 +439,12 @@ impl PreviewView {
         let hit = match (self.text(), self.table()) {
             (Some(t), _) => t.find(&what, from, back),
             (_, Some(t)) => t.find(&what, from, back),
-            _ => None,
+            _ => (self.formatted()).and_then(|m| m.find(&what, from, back)),
         };
         self.missed = hit.is_none() && !what.is_empty();
         if let Some(row) = hit {
             self.rows = Some((row, row));
-            self.scroll.scroll_to_item(row, ScrollStrategy::Center);
+            self.reveal(row, ScrollStrategy::Center);
         }
         cx.notify();
     }
@@ -438,7 +469,7 @@ impl PreviewView {
             _ => row,
         };
         self.rows = Some((anchor, row));
-        self.scroll.scroll_to_item(row, ScrollStrategy::Nearest);
+        self.reveal(row, ScrollStrategy::Nearest);
         cx.notify();
     }
 
@@ -476,6 +507,10 @@ impl PreviewView {
             "up" => self.move_to(at.map_or(0, |i| i.saturating_sub(1)), false, cx),
             "shift-down" => self.move_to(at.map_or(0, |i| i + 1), true, cx),
             "shift-up" => self.move_to(at.map_or(0, |i| i.saturating_sub(1)), true, cx),
+            "pagedown" | "pageup" if self.formatted().is_some() => {
+                formatted::page(&self.blocks, key == "pagedown");
+                cx.notify();
+            }
             "pagedown" => self.move_to(at.map_or(page, |i| i + page), false, cx),
             "pageup" => self.move_to(at.map_or(0, |i| i.saturating_sub(page)), false, cx),
             "home" => self.move_to(0, false, cx),
@@ -538,9 +573,11 @@ impl PreviewView {
     fn about(&self) -> Vec<String> {
         let mut out = Vec::new();
         match &self.state {
-            State::Text(t) | State::Json(_, t) => {
-                if matches!(self.state, State::Json(..)) {
-                    out.push("JSON".into()); // l10n: not-ui format name
+            State::Text(t) | State::Json(_, t) | State::Markdown(_, t) => {
+                match &self.state {
+                    State::Json(..) => out.push("JSON".into()), // l10n: not-ui format name
+                    State::Markdown(..) => out.push("Markdown".into()), // l10n: not-ui format name
+                    _ => {}
                 }
                 let n = t.lines();
                 out.push(trn!(n = n, one = "{n} line", other = "{n} lines"));
@@ -583,7 +620,7 @@ impl PreviewView {
 
     fn bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let made = match &self.state {
-            State::Json(..) => Some(tr!("Formatted")),
+            State::Json(..) | State::Markdown(..) => Some(tr!("Formatted")),
             State::Table(..) => Some(tr!("Table")),
             _ => None,
         };
@@ -832,7 +869,8 @@ impl PreviewView {
                     ),
                 )
                 .into_any_element(),
-            State::Text(_) | State::Json(..) | State::Table(..) => {
+            State::Markdown(..) if !self.plain => self.formatted_body(cx),
+            State::Text(_) | State::Json(..) | State::Table(..) | State::Markdown(..) => {
                 crate::page_scroll::tracked_rows(
                     "preview-rows-bar",
                     div().size_full(),
@@ -916,6 +954,7 @@ fn made(shown: Shown) -> (State, usize) {
         Shown::Text(t) => State::Text(t),
         Shown::Table(t, raw) => State::Table(t, raw),
         Shown::Json(spaced, raw) => State::Json(spaced, raw),
+        Shown::Markdown(m, raw) => State::Markdown(m, raw),
     };
     let widest = match &state {
         State::Text(t) | State::Json(t, _) => widest(t),
@@ -1021,6 +1060,33 @@ mod tests {
         assert_eq!(v.read_with(cx, |v, _| v.count()), 6);
         v.update(cx, |v, cx| v.set_plain(true, cx));
         assert_eq!(v.read_with(cx, |v, _| v.count()), 1);
+    }
+
+    #[gpui::test]
+    fn markdown_is_formatted_with_the_file_as_it_is_beside_it(cx: &mut TestAppContext) {
+        let (v, fc, cx) = open(cx, "/srv/README.md");
+        let file = format!(
+            "# Title\n\nSee [the page](https://a.example).\n\n{}\n\n| a | b |\n|---|---|\n| 1 | 2 |\n",
+            "- **item**\n".repeat(200)
+        );
+        answer(&fc, cx, "/srv/README.md", file.as_bytes(), true);
+        assert_eq!(v.read_with(cx, |v, _| v.count()), 204);
+        cx.simulate_keystrokes("down down");
+        assert_eq!(copied(&v, cx), "See the page (https://a.example).");
+        cx.simulate_keystrokes("end");
+        assert_eq!(copied(&v, cx), "1\t2");
+        cx.run_until_parked();
+        let seen = |v: &PreviewView, i| {
+            let view = v.blocks.viewport_bounds();
+            (v.blocks.bounds_for_item(i)).is_some_and(|b| b.intersects(&view))
+        };
+        assert!(v.read_with(cx, |v, _| seen(v, 203) && !seen(v, 0)));
+        cx.simulate_keystrokes("pageup home");
+        cx.run_until_parked();
+        assert!(v.read_with(cx, |v, _| seen(v, 0) && !seen(v, 203)));
+        v.update(cx, |v, cx| v.set_plain(true, cx));
+        cx.simulate_keystrokes("home");
+        assert_eq!(copied(&v, cx), "# Title");
     }
 
     #[gpui::test]

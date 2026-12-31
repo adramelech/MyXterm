@@ -4110,11 +4110,11 @@ id = "SFTP-113"
 name = "Preview of PDF and Markdown files"
 area = "sftp"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Remote files are untrusted: the PDF reader runs with limits and outside the main program."
+notes = "2026-12-31: Markdown (crates/preview markdown.rs with pulldown-cmark; preview_markdown.rs in the app): at most 1 MiB, blocks of bounded size, nothing loaded or opened, addresses of links shown. Unit and window tests on macOS only; no scroll bar in the formatted view. Not done: PDF. Remote files are untrusted: the PDF reader runs with limits and outside the main program."
 acceptance = '''
 1. F3 opens a PDF page by page and a Markdown file as formatted text; a broken file gives a message, not a crash. [all]
 '''
