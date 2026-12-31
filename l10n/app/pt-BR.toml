@@ -2135,6 +2135,11 @@ src = "{keys} stays with the command that has it now."
 tgt = "{keys} continua com o comando que o usa agora."
 draft = "machine"
 
+[msg.115dcf8593ae3bf7]
+src = "virtual port"
+tgt = "porta virtual"
+draft = "machine"
+
 [msg.116137d4f5b128db]
 src = "These you have never opened here, or you go elsewhere with them. They stay out of the new team unless you tick them; then everybody sees your name under them."
 tgt = "Estas você nunca abriu aqui, ou vai a outro lugar com elas. Elas ficam fora da nova equipe, a menos que você as marque; aí todos verão seu nome nelas."
@@ -5256,6 +5261,11 @@ src_other = "{n} sessions are PROD."
 tgt_one = "{n} sessão é PROD."
 tgt_many = "{n} sessões são PROD."
 tgt_other = "{n} sessões são PROD."
+draft = "machine"
+
+[msg.28eadef3a8fa2d23]
+src = "For a virtual machine type the name of its pipe, for example {example}"
+tgt = "Para uma máquina virtual, digite o nome do pipe dela, por exemplo {example}"
 draft = "machine"
 
 [msg.28f1b2a5418114b7]
@@ -11118,6 +11128,11 @@ draft = "machine"
 [msg.563c2678cd379d51]
 src = "Replace “{name}”"
 tgt = "Substituir “{name}”"
+draft = "machine"
+
+[msg.564a65cf77ccaeb0]
+src = "Opening {path}…"
+tgt = "Abrindo {path}…"
 draft = "machine"
 
 [msg.564b67bcfc7503c2]
@@ -19035,6 +19050,11 @@ src = "Transfers that were running failed; the queue below says what became of e
 tgt = "As transferências em andamento falharam; a fila abaixo mostra o que aconteceu com cada uma. O MyXterm não se conecta de novo por conta própria."
 draft = "machine"
 
+[msg.962430aec0b764dd]
+src = "For a virtual machine type the path of its socket or terminal, for example {example}"
+tgt = "Para uma máquina virtual, digite o caminho do socket ou terminal dela, por exemplo {example}"
+draft = "machine"
+
 [msg.9628a4caf7459e96]
 src = "{address} signs in without Network Level Authentication (NLA): it selected TLS only (xrdp, for example, works this way). Its certificate was verified. Nothing was sent."
 tgt = "{address} entra sem autenticação em nível de rede (NLA): ele escolheu apenas TLS (o xrdp, por exemplo, funciona assim). O certificado dele foi verificado. Nada foi enviado."
@@ -22100,6 +22120,11 @@ draft = "machine"
 [msg.ae45d86ef44c2d78]
 src = "Refreshing…"
 tgt = "Atualizando…"
+draft = "machine"
+
+[msg.ae55a50f2cf8ae93]
+src = "Opened {path}. Press Enter if the virtual machine shows no prompt."
+tgt = "{path} está aberto. Pressione Enter se a máquina virtual não mostrar um prompt."
 draft = "machine"
 
 [msg.ae5d476ccd844403]
@@ -27259,6 +27284,11 @@ draft = "machine"
 [msg.d436aedccc418fb6]
 src = "Jump host {n} of {total}"
 tgt = "Jump host {n} de {total}"
+draft = "machine"
+
+[msg.d439ee0a9d1722b7]
+src = "This is the serial port of a virtual machine: speed, bits and flow control don't matter."
+tgt = "Esta é a porta serial de uma máquina virtual: velocidade, bits e controle de fluxo não importam."
 draft = "machine"
 
 [msg.d43a4834683465b8]

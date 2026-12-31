@@ -6471,6 +6471,21 @@ impl SessionEditor {
             .items_center()
             .child(self.choices(Group::Baud, div().flex().gap_1().items_center(), bauds, cx))
             .child(div().w(px(84.0)).child(self.input(Field::Baud)));
+        // SER-101: what else can be typed there, and that the speed means nothing then.
+        let machine = if myxterm_serial::is_virtual(&current) {
+            tr!("This is the serial port of a virtual machine: speed, bits and flow control don't matter.")
+                .to_owned()
+        } else if cfg!(windows) {
+            tr!(
+                "For a virtual machine type the name of its pipe, for example {example}",
+                example = r"\\.\pipe\vm1"
+            )
+        } else {
+            tr!(
+                "For a virtual machine type the path of its socket or terminal, for example {example}",
+                example = "/run/vm1.sock"
+            )
+        };
         div()
             .flex()
             .flex_col()
@@ -6503,6 +6518,12 @@ impl SessionEditor {
                     .text_color(c(col))
                     .child(t)
             }))
+            .child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child(machine),
+            )
             .child(
                 div()
                     .flex()

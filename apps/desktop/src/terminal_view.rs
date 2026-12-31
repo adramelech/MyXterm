@@ -346,7 +346,8 @@ pub enum Identity {
         shell: String,
     },
     Ssh(SshTarget),
-    /// A serial console: the port, its line settings ("9600 8N1") and the BREAK length.
+    /// A serial console: the port, its line settings ("9600 8N1"; for the port of a virtual machine, that it is one)
+    /// and the BREAK length.
     Serial {
         port: String,
         settings: String,

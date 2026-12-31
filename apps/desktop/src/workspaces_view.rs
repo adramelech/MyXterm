@@ -1166,7 +1166,7 @@ impl Workspace {
             Kind::Serial => {
                 let identity = Identity::Serial {
                     port: myxterm_serial::preferred_path(e.serial.port.trim()),
-                    settings: e.serial.summary(),
+                    settings: crate::backends::line_words(&e.serial),
                     break_len: crate::backends::break_duration(&e.serial),
                 };
                 let spec = crate::backends::serial_spec(&e.serial);

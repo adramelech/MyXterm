@@ -2121,6 +2121,11 @@ src = "{keys} stays with the command that has it now."
 tgt = "{keys} остаётся за командой, у которой оно сейчас."
 draft = "machine"
 
+[msg.115dcf8593ae3bf7]
+src = "virtual port"
+tgt = "виртуальный порт"
+draft = "machine"
+
 [msg.116137d4f5b128db]
 src = "These you have never opened here, or you go elsewhere with them. They stay out of the new team unless you tick them; then everybody sees your name under them."
 tgt = "Эти вы здесь никогда не открывали, или у вас они ведут в другое место. В новую команду они не попадут, пока вы их не отметите; тогда все увидят под ними ваше имя."
@@ -5238,6 +5243,11 @@ src_other = "{n} sessions are PROD."
 tgt_one = "{n} сессия — PROD."
 tgt_few = "{n} сессии — PROD."
 tgt_many = "{n} сессий — PROD."
+draft = "machine"
+
+[msg.28eadef3a8fa2d23]
+src = "For a virtual machine type the name of its pipe, for example {example}"
+tgt = "Для виртуальной машины введите имя её канала (pipe), например {example}"
 draft = "machine"
 
 [msg.28f1b2a5418114b7]
@@ -11100,6 +11110,11 @@ draft = "machine"
 [msg.563c2678cd379d51]
 src = "Replace “{name}”"
 tgt = "Заменить «{name}»"
+draft = "machine"
+
+[msg.564a65cf77ccaeb0]
+src = "Opening {path}…"
+tgt = "Открывается {path}…"
 draft = "machine"
 
 [msg.564b67bcfc7503c2]
@@ -19017,6 +19032,11 @@ src = "Transfers that were running failed; the queue below says what became of e
 tgt = "Выполнявшиеся передачи не удались; в очереди ниже указано, что стало с каждой. MyXterm сам повторно не подключается."
 draft = "machine"
 
+[msg.962430aec0b764dd]
+src = "For a virtual machine type the path of its socket or terminal, for example {example}"
+tgt = "Для виртуальной машины введите путь к её сокету или терминалу, например {example}"
+draft = "machine"
+
 [msg.9628a4caf7459e96]
 src = "{address} signs in without Network Level Authentication (NLA): it selected TLS only (xrdp, for example, works this way). Its certificate was verified. Nothing was sent."
 tgt = "{address} входит без проверки подлинности на уровне сети (NLA): он выбрал только TLS (так работает, например, xrdp). Его сертификат проверен. Ничего не отправлено."
@@ -22082,6 +22102,11 @@ draft = "machine"
 [msg.ae45d86ef44c2d78]
 src = "Refreshing…"
 tgt = "Обновление…"
+draft = "machine"
+
+[msg.ae55a50f2cf8ae93]
+src = "Opened {path}. Press Enter if the virtual machine shows no prompt."
+tgt = "{path} открыт. Нажмите Enter, если виртуальная машина не показывает приглашение."
 draft = "machine"
 
 [msg.ae5d476ccd844403]
@@ -27241,6 +27266,11 @@ draft = "machine"
 [msg.d436aedccc418fb6]
 src = "Jump host {n} of {total}"
 tgt = "Промежуточный хост {n} из {total}"
+draft = "machine"
+
+[msg.d439ee0a9d1722b7]
+src = "This is the serial port of a virtual machine: speed, bits and flow control don't matter."
+tgt = "Это последовательный порт виртуальной машины: скорость, биты и управление потоком не имеют значения."
 draft = "machine"
 
 [msg.d43a4834683465b8]

@@ -2079,6 +2079,11 @@ src = "{keys} stays with the command that has it now."
 tgt = "{keys} 仍归当前使用它的命令。"
 draft = "machine"
 
+[msg.115dcf8593ae3bf7]
+src = "virtual port"
+tgt = "虚拟串口"
+draft = "machine"
+
 [msg.116137d4f5b128db]
 src = "These you have never opened here, or you go elsewhere with them. They stay out of the new team unless you tick them; then everybody sees your name under them."
 tgt = "这些您从未在此打开过，或您指向了别处。除非勾选，否则不会进入新团队；勾选后所有人都会看到其下有您的名字。"
@@ -5140,6 +5145,11 @@ draft = "machine"
 src_one = "{n} session is PROD."
 src_other = "{n} sessions are PROD."
 tgt_other = "{n} 个会话为 PROD。"
+draft = "machine"
+
+[msg.28eadef3a8fa2d23]
+src = "For a virtual machine type the name of its pipe, for example {example}"
+tgt = "如果是虚拟机，请输入其命名管道，例如 {example}"
 draft = "machine"
 
 [msg.28f1b2a5418114b7]
@@ -10894,6 +10904,11 @@ draft = "machine"
 [msg.563c2678cd379d51]
 src = "Replace “{name}”"
 tgt = "替换“{name}”"
+draft = "machine"
+
+[msg.564a65cf77ccaeb0]
+src = "Opening {path}…"
+tgt = "正在打开 {path}…"
 draft = "machine"
 
 [msg.564b67bcfc7503c2]
@@ -18665,6 +18680,11 @@ src = "Transfers that were running failed; the queue below says what became of e
 tgt = "正在进行的传输已失败；下方队列说明了每个传输的结果。MyXterm 不会自行重新连接。"
 draft = "machine"
 
+[msg.962430aec0b764dd]
+src = "For a virtual machine type the path of its socket or terminal, for example {example}"
+tgt = "如果是虚拟机，请输入其套接字或终端的路径，例如 {example}"
+draft = "machine"
+
 [msg.9628a4caf7459e96]
 src = "{address} signs in without Network Level Authentication (NLA): it selected TLS only (xrdp, for example, works this way). Its certificate was verified. Nothing was sent."
 tgt = "{address} 不使用网络级别身份验证（NLA）登录：它只选择了 TLS（例如 xrdp 就是这样工作的）。其证书已验证。未发送任何内容。"
@@ -21664,6 +21684,11 @@ draft = "machine"
 [msg.ae45d86ef44c2d78]
 src = "Refreshing…"
 tgt = "正在刷新…"
+draft = "machine"
+
+[msg.ae55a50f2cf8ae93]
+src = "Opened {path}. Press Enter if the virtual machine shows no prompt."
+tgt = "已打开 {path}。如果虚拟机没有显示提示符，请按 Enter。"
 draft = "machine"
 
 [msg.ae5d476ccd844403]
@@ -26723,6 +26748,11 @@ draft = "machine"
 [msg.d436aedccc418fb6]
 src = "Jump host {n} of {total}"
 tgt = "跳板机 {n}/{total}"
+draft = "machine"
+
+[msg.d439ee0a9d1722b7]
+src = "This is the serial port of a virtual machine: speed, bits and flow control don't matter."
+tgt = "这是虚拟机的串口：波特率、数据位和流控制都不起作用。"
 draft = "machine"
 
 [msg.d43a4834683465b8]

@@ -441,7 +441,7 @@ impl Relaunch {
             },
             Relaunch::Serial(e) => Identity::Serial {
                 port: myxterm_serial::preferred_path(e.serial.port.trim()),
-                settings: e.serial.summary(),
+                settings: crate::backends::line_words(&e.serial),
                 break_len: crate::backends::break_duration(&e.serial),
             },
             Relaunch::Engine { target } => Identity::Ssh(target.clone()),

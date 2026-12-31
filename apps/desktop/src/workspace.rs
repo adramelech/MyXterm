@@ -2640,7 +2640,7 @@ impl Workspace {
                 }
                 let identity = Identity::Serial {
                     port: myxterm_serial::preferred_path(entry.serial.port.trim()),
-                    settings: entry.serial.summary(),
+                    settings: crate::backends::line_words(&entry.serial),
                     break_len: crate::backends::break_duration(&entry.serial),
                 };
                 let spec = crate::backends::serial_spec(&entry.serial);

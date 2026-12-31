@@ -2070,6 +2070,11 @@ kind = "plain"
 src = "{keys} stays with the command that has it now."
 files = ["apps/desktop/src/keys_page.rs"]
 
+[msg.115dcf8593ae3bf7]
+kind = "plain"
+src = "virtual port"
+files = ["apps/desktop/src/backends.rs"]
+
 [msg.116137d4f5b128db]
 kind = "safety"
 src = "These you have never opened here, or you go elsewhere with them. They stay out of the new team unless you tick them; then everybody sees your name under them."
@@ -5134,6 +5139,11 @@ kind = "safety"
 src_one = "{n} session is PROD."
 src_other = "{n} sessions are PROD."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.28eadef3a8fa2d23]
+kind = "plain"
+src = "For a virtual machine type the name of its pipe, for example {example}"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.28f1b2a5418114b7]
 kind = "plain"
@@ -10889,6 +10899,11 @@ files = ["apps/desktop/src/command_bar.rs"]
 kind = "button"
 src = "Replace “{name}”"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.564a65cf77ccaeb0]
+kind = "plain"
+src = "Opening {path}…"
+files = ["apps/desktop/src/backends.rs"]
 
 [msg.564b67bcfc7503c2]
 kind = "plain"
@@ -18667,6 +18682,11 @@ kind = "plain"
 src = "Transfers that were running failed; the queue below says what became of each. MyXterm doesn't connect again by itself."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.962430aec0b764dd]
+kind = "plain"
+src = "For a virtual machine type the path of its socket or terminal, for example {example}"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.9628a4caf7459e96]
 kind = "safety"
 src = "{address} signs in without Network Level Authentication (NLA): it selected TLS only (xrdp, for example, works this way). Its certificate was verified. Nothing was sent."
@@ -21667,6 +21687,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Refreshing…"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.ae55a50f2cf8ae93]
+kind = "plain"
+src = "Opened {path}. Press Enter if the virtual machine shows no prompt."
+files = ["apps/desktop/src/backends.rs"]
 
 [msg.ae5d476ccd844403]
 kind = "button"
@@ -26727,6 +26752,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "Jump host {n} of {total}"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.d439ee0a9d1722b7]
+kind = "plain"
+src = "This is the serial port of a virtual machine: speed, bits and flow control don't matter."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.d43a4834683465b8]
 kind = "plain"
