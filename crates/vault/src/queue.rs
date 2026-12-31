@@ -827,6 +827,8 @@ mod tests {
             size: 3,
             mtime_secs: 4,
             mtime_nanos: 5,
+            file_id: None,
+            owner_sid: None,
         }
     }
 

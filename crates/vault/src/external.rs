@@ -25,11 +25,12 @@
 //! it never appears in MyXterm's own messages ([`Error`]'s `Display`); it is offered separately as [`CliText`] and
 //! withheld entirely if it contains anything we know to be secret (F13, F15).
 //!
-//! **Processes.** Unix only. The CLI runs in its own process group; on timeout, cancel or oversized output the whole
+//! **Processes.** On Unix the CLI runs in its own process group; on timeout, cancel or oversized output the whole
 //! group is killed, but only while the CLI is not yet reaped, so the group id can't have been reused (F21). After the
 //! CLI exits, helpers that still hold our pipes get a short grace period and then our pipe ends are closed (F22).
-//! Windows has no process-tree kill without a Job Object (which needs `unsafe`), so external sources are disabled
-//! there ([`SUPPORTED`], F12).
+//! On Windows it runs inside a job that ends it with its helpers, with three handles of ours and no window; the file is held
+//! closed to changes from its check until it runs (`myxterm-pm-launch`, F12). The choice is still off there
+//! ([`SUPPORTED`]).
 //!
 //! **Threads.** Fetches run on one worker thread per provider ([`crate::queue`]), never on the caller's thread or a
 //! shared pool (F23/F24). The caller gets a [`FetchHandle`], a future that can be cancelled.
@@ -47,13 +48,15 @@ pub use crate::queue::{
     Cancel, FetchHandle, FetchOptions, FetchQueue, Fetched, Go, HOLD, Handle, TestHandle, Turn,
 };
 
-/// External sources are available on this OS (Unix only for now: Windows needs a Job Object for tree kill). The Mac App
-/// Store edition starts no other programs.
-pub const SUPPORTED: bool = cfg!(unix) && !myxterm_paths::MAC_APP_STORE;
+/// External sources are available on this system. The Mac App Store edition starts no other programs.
+pub const SUPPORTED: bool =
+    (cfg!(unix) || cfg!(windows) && ON_WINDOWS) && !myxterm_paths::MAC_APP_STORE;
+/// The one switch for Windows. The check and the start are written and tested there (`myxterm-pm-launch`); it goes on when
+/// they have been seen with the real programs on a real machine.
+const ON_WINDOWS: bool = false;
 /// Largest stdout accepted from a provider CLI; anything larger is rejected (a password is far smaller).
 pub const MAX_STDOUT: usize = 4 * 1024;
 /// stderr bytes kept (the rest is drained and dropped).
-#[cfg_attr(not(unix), allow(dead_code))]
 const MAX_STDERR: usize = 16 * 1024;
 /// Longest CLI text kept for the separate "what the CLI printed" block, in characters.
 pub const MAX_CLI_TEXT: usize = 300;
@@ -563,7 +566,7 @@ pub struct ExecIdentity {
     pub executed: PathBuf,
     /// Found in a vendor's standard install folder (else on `PATH` or given explicitly).
     pub standard_dir: bool,
-    /// Owner uid (Unix); `None` on Windows (no owner check there yet).
+    /// Owner uid (Unix); `None` on Windows.
     pub owner_uid: Option<u32>,
     /// Owner name for display (not compared).
     #[serde(default)]
@@ -573,6 +576,11 @@ pub struct ExecIdentity {
     pub size: u64,
     pub mtime_secs: i64,
     pub mtime_nanos: i64,
+    /// Windows: the volume and file number, and the owner's SID.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_sid: Option<String>,
 }
 
 impl ExecIdentity {
@@ -588,6 +596,8 @@ impl ExecIdentity {
             && self.size == other.size
             && self.mtime_secs == other.mtime_secs
             && self.mtime_nanos == other.mtime_nanos
+            && self.file_id == other.file_id
+            && self.owner_sid == other.owner_sid
     }
 
     /// "root" / "you (pavel)" / "uid 501", for the confirmation card.
@@ -596,7 +606,14 @@ impl ExecIdentity {
             (Some(0), _) => "root".into(),
             (Some(_), Some(n)) => format!("you ({n})"),
             (Some(u), None) => format!("uid {u}"),
-            (None, _) => "not checked on this OS".into(),
+            (None, _) => match self.owner_sid.as_deref() {
+                Some("S-1-5-18") => "the system".into(),
+                Some("S-1-5-32-544") => "the administrators".into(),
+                Some(s) if s.starts_with("S-1-5-80-") => "Windows".into(),
+                // The check lets nobody else own it.
+                Some(_) => "you".into(),
+                None => "not checked on this OS".into(),
+            },
         }
     }
 
@@ -634,6 +651,7 @@ fn unsafe_err(kind: ProviderKind, why: String) -> Error {
 
 /// Inspects `found` (nothing is run): owner and permissions of the file and of every folder above it and above the
 /// link, then the file identity.
+#[cfg(unix)]
 pub fn inspect(kind: ProviderKind, found: &Path, standard_dir: bool) -> Result<ExecIdentity> {
     if !found.is_absolute() {
         return Err(unsafe_err(kind, "its path is not absolute".into()));
@@ -654,86 +672,122 @@ pub fn inspect(kind: ProviderKind, found: &Path, standard_dir: bool) -> Result<E
     } else {
         canonical.clone()
     };
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::{MetadataExt, PermissionsExt};
-        let me = nix::unistd::getuid().as_raw();
-        let owner_ok = |uid: u32| uid == 0 || uid == me;
-        let mode = meta.permissions().mode();
-        if !owner_ok(meta.uid()) {
-            return Err(unsafe_err(
-                kind,
-                format!(
-                    "{} belongs to another user (uid {}); only files owned by you or root are run",
-                    canonical.display(),
-                    meta.uid()
-                ),
-            ));
-        }
-        if mode & 0o111 == 0 {
-            return Err(unsafe_err(
-                kind,
-                format!("{} is not executable", canonical.display()),
-            ));
-        }
-        if mode & 0o022 != 0 {
-            return Err(unsafe_err(
-                kind,
-                format!(
-                    "{} can be changed by other users (group/world-writable; fix with chmod go-w)",
-                    canonical.display()
-                ),
-            ));
-        }
-        // Folders above the file, and above the link (whoever can write there can swap the link).
-        let mut dirs: Vec<&Path> = canonical.ancestors().skip(1).collect();
-        if found != canonical {
-            dirs.extend(found.ancestors().skip(1));
-        }
-        for dir in dirs {
-            check_dir(kind, dir, &canonical, found, &owner_ok)?;
-        }
-        let owner_name = nix::unistd::User::from_uid(nix::unistd::Uid::from_raw(meta.uid()))
-            .ok()
-            .flatten()
-            .map(|u| u.name);
-        Ok(ExecIdentity {
-            provider: kind,
-            found_at: found.to_path_buf(),
-            canonical: canonical.clone(),
-            executed,
-            standard_dir,
-            owner_uid: Some(meta.uid()),
-            owner_name,
-            dev: meta.dev(),
-            ino: meta.ino(),
-            size: meta.size(),
-            mtime_secs: meta.mtime(),
-            mtime_nanos: meta.mtime_nsec(),
-        })
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    let me = nix::unistd::getuid().as_raw();
+    let owner_ok = |uid: u32| uid == 0 || uid == me;
+    let mode = meta.permissions().mode();
+    if !owner_ok(meta.uid()) {
+        return Err(unsafe_err(
+            kind,
+            format!(
+                "{} belongs to another user (uid {}); only files owned by you or root are run",
+                canonical.display(),
+                meta.uid()
+            ),
+        ));
     }
-    #[cfg(not(unix))]
-    {
-        let since = meta
-            .modified()
-            .ok()
-            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-            .unwrap_or_default();
-        Ok(ExecIdentity {
-            provider: kind,
-            found_at: found.to_path_buf(),
-            canonical: canonical.clone(),
-            executed,
-            standard_dir,
-            owner_uid: None,
-            owner_name: None,
-            dev: 0,
-            ino: 0,
-            size: meta.len(),
-            mtime_secs: since.as_secs() as i64,
-            mtime_nanos: i64::from(since.subsec_nanos()),
-        })
+    if mode & 0o111 == 0 {
+        return Err(unsafe_err(
+            kind,
+            format!("{} is not executable", canonical.display()),
+        ));
     }
+    if mode & 0o022 != 0 {
+        return Err(unsafe_err(
+            kind,
+            format!(
+                "{} can be changed by other users (group/world-writable; fix with chmod go-w)",
+                canonical.display()
+            ),
+        ));
+    }
+    // Folders above the file, and above the link (whoever can write there can swap the link).
+    let mut dirs: Vec<&Path> = canonical.ancestors().skip(1).collect();
+    if found != canonical {
+        dirs.extend(found.ancestors().skip(1));
+    }
+    for dir in dirs {
+        check_dir(kind, dir, &canonical, found, &owner_ok)?;
+    }
+    let owner_name = nix::unistd::User::from_uid(nix::unistd::Uid::from_raw(meta.uid()))
+        .ok()
+        .flatten()
+        .map(|u| u.name);
+    Ok(ExecIdentity {
+        provider: kind,
+        found_at: found.to_path_buf(),
+        canonical: canonical.clone(),
+        executed,
+        standard_dir,
+        owner_uid: Some(meta.uid()),
+        owner_name,
+        dev: meta.dev(),
+        ino: meta.ino(),
+        size: meta.size(),
+        mtime_secs: meta.mtime(),
+        mtime_nanos: meta.mtime_nsec(),
+        file_id: None,
+        owner_sid: None,
+    })
+}
+
+/// Inspects `found` (nothing is run): what it is, who may change it and every folder above it, then the file identity.
+#[cfg(windows)]
+pub fn inspect(kind: ProviderKind, found: &Path, standard_dir: bool) -> Result<ExecIdentity> {
+    held(kind, found, standard_dir).map(|(id, _)| id)
+}
+
+/// [`inspect`], with the file still held closed to changes.
+#[cfg(windows)]
+fn held(
+    kind: ProviderKind,
+    found: &Path,
+    standard_dir: bool,
+) -> Result<(ExecIdentity, myxterm_pm_launch::win::Checked)> {
+    use myxterm_pm_launch::{Refused, win};
+    let file = win::check(found).map_err(|r| match r {
+        Refused::Missing => untrusted(kind, TrustProblem::Missing, None, None),
+        Refused::NotAProgram => unsafe_err(
+            kind,
+            format!(
+                "{} is not a program file (.exe) on a drive of this computer; npm's bw.cmd and other scripts don't work",
+                found.display()
+            ),
+        ),
+        Refused::Starter(who) => unsafe_err(
+            kind,
+            format!(
+                "{} is only a starter that {who} made; MyXterm needs the program itself: {}",
+                found.display(),
+                kind.install_hint()
+            ),
+        ),
+        Refused::Unsafe(why) => unsafe_err(
+            kind,
+            format!("{why}; only you, the administrators and the system may be able to change it"),
+        ),
+    })?;
+    let since = file
+        .modified
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
+    let id = ExecIdentity {
+        provider: kind,
+        found_at: found.to_path_buf(),
+        canonical: file.path().to_path_buf(),
+        executed: file.path().to_path_buf(),
+        standard_dir,
+        owner_uid: None,
+        owner_name: None,
+        dev: 0,
+        ino: 0,
+        size: file.size,
+        mtime_secs: since.as_secs() as i64,
+        mtime_nanos: i64::from(since.subsec_nanos()),
+        file_id: Some(file.file.clone()),
+        owner_sid: Some(file.owner.clone()),
+    };
+    Ok((id, file))
 }
 
 /// A folder above the executable: owned by you or root and not group/world-writable. A root-owned sticky folder
@@ -795,15 +849,14 @@ pub fn standard_dirs(kind: ProviderKind) -> Vec<PathBuf> {
             dirs.push("/snap/bin".into());
         }
         Os::Windows => {
-            // Not used while external sources are disabled on Windows (F7: these should come from the known-folder
-            // API, not the environment, before Windows is enabled).
-            let pf = std::env::var_os("ProgramFiles")
-                .map(PathBuf::from)
-                .unwrap_or_else(|| PathBuf::from(r"C:\Program Files"));
-            dirs.push(pf.join(match kind {
-                ProviderKind::OnePassword => "1Password CLI",
-                ProviderKind::Bitwarden => "Bitwarden CLI",
-                ProviderKind::KeePassXc => "KeePassXC",
+            // Asked of Windows, not read from the environment (F7).
+            #[cfg(windows)]
+            dirs.extend(myxterm_pm_launch::win::program_files_dir().map(|pf| {
+                pf.join(match kind {
+                    ProviderKind::OnePassword => "1Password CLI",
+                    ProviderKind::Bitwarden => "Bitwarden CLI",
+                    ProviderKind::KeePassXc => "KeePassXC",
+                })
             }));
         }
         Os::OtherUnix => {
@@ -816,17 +869,13 @@ pub fn standard_dirs(kind: ProviderKind) -> Vec<PathBuf> {
 
 /// System folders always on the child's `PATH`.
 fn system_path_dirs() -> Vec<PathBuf> {
-    if cfg!(windows) {
-        let root = std::env::var_os("SystemRoot")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from(r"C:\Windows"));
-        vec![root.join("System32"), root]
-    } else {
-        ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]
-            .iter()
-            .map(PathBuf::from)
-            .collect()
-    }
+    #[cfg(windows)]
+    return myxterm_pm_launch::win::system_dir().into_iter().collect();
+    #[cfg(not(windows))]
+    ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]
+        .iter()
+        .map(PathBuf::from)
+        .collect()
 }
 
 /// First regular file named one of `names` in `dirs`, then in the absolute entries of `path` (relative and empty
@@ -1128,6 +1177,10 @@ impl CliProvider {
         }
         env.push(("LC_MESSAGES".into(), "C".into()));
         env.push(("LANGUAGE".into(), "C".into()));
+        if cfg!(windows) && self.kind == ProviderKind::KeePassXc {
+            // It would read and write in the console's old code page.
+            env.push(("ENCODING_OVERRIDE".into(), "UTF-8".into()));
+        }
         env
     }
 }
@@ -1162,6 +1215,7 @@ fn dir_is_safe(d: &Path) -> bool {
     }
     #[cfg(not(unix))]
     {
+        // Program Files and System32, from Windows itself.
         d.is_dir()
     }
 }
@@ -1189,6 +1243,20 @@ const ENV_KEEP: &[&str] = &[
     "SSL_CERT_FILE",
     "SSL_CERT_DIR",
 ];
+/// The same for Windows, where names are the same in any case. Without the first two hardly any program starts.
+const ENV_KEEP_WINDOWS: &[&str] = &[
+    "SYSTEMROOT",
+    "SYSTEMDRIVE",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "USERNAME",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "PROGRAMDATA",
+];
 
 pub(crate) fn keep_env(kind: ProviderKind, name: &OsStr) -> bool {
     let Some(name) = name.to_str() else {
@@ -1201,7 +1269,7 @@ pub(crate) fn keep_env(kind: ProviderKind, name: &OsStr) -> bool {
         } else {
             name == *k
         }
-    });
+    }) || cfg!(windows) && ENV_KEEP_WINDOWS.contains(&folded.as_str());
     common
         || match kind {
             ProviderKind::OnePassword => {
@@ -1474,6 +1542,14 @@ pub fn cli_text(raw: &[u8], needles: &[&[u8]]) -> CliText {
 // Process runner
 // ---------------------------------------------------------------------------------------------------------------
 
+fn too_slow(kind: ProviderKind, time: Duration) -> Error {
+    Error::Timeout(format!(
+        "{} didn't answer within {} s; it was stopped",
+        kind.cli_name(),
+        time.as_secs()
+    ))
+}
+
 struct RawOutput {
     status_ok: bool,
     code: Option<i32>,
@@ -1481,19 +1557,64 @@ struct RawOutput {
     stderr: CliText,
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
 mod runner {
     use super::*;
+    use myxterm_pm_launch::{Limits, Stop, win};
 
+    /// The same as on the other systems, by `myxterm-pm-launch`. The file is checked and compared once more here and held
+    /// closed to changes until its program runs.
     pub(super) fn run(
-        _id: &ExecIdentity,
-        _args: &[OsString],
-        _env: &[(OsString, OsString)],
-        _stdin_secret: Option<&Secret>,
-        _ctx: &FetchContext<'_>,
+        id: &ExecIdentity,
+        args: &[OsString],
+        env: &[(OsString, OsString)],
+        stdin_secret: Option<&Secret>,
+        ctx: &FetchContext<'_>,
         kind: ProviderKind,
     ) -> Result<RawOutput> {
-        Err(provider_err(kind, Problem::UnsupportedOs))
+        let (now, file) = held(kind, &id.found_at, id.standard_dir)?;
+        if !now.same_file(id) {
+            return Err(untrusted(
+                kind,
+                TrustProblem::Changed,
+                Some(now),
+                Some(id.clone()),
+            ));
+        }
+        let mut line = zeroize::Zeroizing::new(Vec::new());
+        if let Some(pw) = stdin_secret {
+            line.reserve_exact(pw.len() + 1);
+            line.extend_from_slice(pw.expose());
+            line.push(b'\n');
+        }
+        let limits = Limits {
+            time: ctx.timeout,
+            grace: EXIT_GRACE,
+            stdout: MAX_STDOUT,
+            stderr: MAX_STDERR,
+        };
+        let out =
+            win::run(&file, args, env, &line, &limits, &|| ctx.cancelled()).map_err(|stop| {
+                match stop {
+                    Stop::Start => provider_err(kind, Problem::Start),
+                    Stop::Timeout => too_slow(kind, ctx.timeout),
+                    Stop::Cancelled => Error::Cancelled,
+                    Stop::TooLarge => provider_err(kind, Problem::TooLarge),
+                    Stop::Internal => provider_err(kind, Problem::Internal),
+                }
+            })?;
+        let status_ok = out.code == 0;
+        let mut needles: Vec<&[u8]> = stdin_secret.iter().map(|s| s.expose()).collect();
+        if !status_ok && !out.stdout.is_empty() {
+            needles.push(&out.stdout);
+        }
+        let stderr = cli_text(&out.stderr, &needles);
+        Ok(RawOutput {
+            status_ok,
+            code: Some(out.code),
+            stdout: out.stdout,
+            stderr,
+        })
     }
 }
 
@@ -1597,11 +1718,7 @@ mod runner {
             let now = Instant::now();
             if now >= deadline {
                 stop(&mut child, reaped);
-                return Err(Error::Timeout(format!(
-                    "{} didn't answer within {} s; it was stopped",
-                    kind.cli_name(),
-                    ctx.timeout.as_secs()
-                )));
+                return Err(too_slow(kind, ctx.timeout));
             }
             if exit.is_none() {
                 match child.try_wait() {
@@ -2646,6 +2763,55 @@ mod tests {
                     Err(e) => eprintln!("{kind}: {e}"),
                 }
             }
+        }
+    }
+
+    /// The way from the check to the program's words, with a program every Windows has.
+    #[cfg(windows)]
+    mod on_windows {
+        use super::*;
+        use myxterm_pm_launch::win;
+
+        #[test]
+        fn a_program_is_checked_run_and_never_run_when_it_is_another_one() {
+            let kind = ProviderKind::OnePassword;
+            let path = win::system_dir().unwrap().join("whoami.exe");
+            let id = inspect(kind, &path, false).expect("the system's own");
+            assert!(id.same_file(&inspect(kind, &path, true).unwrap()));
+            assert!(id.file_id.is_some() && id.owner_sid.is_some());
+            assert_eq!(ExecIdentity::decode(&id.encode().unwrap()).unwrap(), id);
+            let env = CliProvider::system(kind).child_env(&id);
+            let ctx = FetchContext::default();
+            let out = runner::run(&id, &[], &env, None, &ctx, kind).expect("run");
+            assert!(out.status_ok && !out.stdout.is_empty());
+            for other in [
+                ExecIdentity {
+                    file_id: Some("0:0".into()),
+                    ..id.clone()
+                },
+                ExecIdentity {
+                    owner_sid: None,
+                    ..id.clone()
+                },
+                ExecIdentity {
+                    size: id.size + 1,
+                    ..id.clone()
+                },
+            ] {
+                assert!(matches!(
+                    runner::run(&other, &[], &env, None, &ctx, kind),
+                    Err(Error::Untrusted(u)) if u.problem == TrustProblem::Changed
+                ));
+            }
+        }
+
+        #[test]
+        fn a_script_is_refused_with_the_reason() {
+            let dir = tempfile::tempdir().unwrap();
+            let script = dir.path().join("bw.cmd");
+            std::fs::write(&script, "@echo off").unwrap();
+            let e = inspect(ProviderKind::Bitwarden, &script, false).unwrap_err();
+            assert!(e.to_string().contains("npm's bw.cmd"), "{e}");
         }
     }
 }

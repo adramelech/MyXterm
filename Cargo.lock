@@ -4529,6 +4529,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-pm-launch"
+version = "0.1.0"
+dependencies = [
+ "myxterm-elevation",
+ "myxterm-spawn-lock",
+ "tempfile",
+ "windows-sys 0.61.2",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-preview"
 version = "0.1.0"
 dependencies = [
@@ -4952,6 +4963,7 @@ dependencies = [
  "hmac 0.13.0",
  "keyring-core",
  "myxterm-paths",
+ "myxterm-pm-launch",
  "myxterm-spawn-lock",
  "nix 0.31.4",
  "percent-encoding",
