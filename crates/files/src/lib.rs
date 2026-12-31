@@ -11154,7 +11154,11 @@ mod tests {
             h.files.move_waiting(ids[0], Turn::Later);
             h.files.move_waiting(ids[2], Turn::Last);
             h.files.move_waiting(u64::MAX, Turn::First);
-            // Queued: 3 0 1 2, then 3 1 0 2.
+            // Queued: 3 0 1 2, then 3 1 0 2. Resuming doesn't stand in line behind what was asked for, so first one more
+            // comes and goes: by then the moves were read.
+            let more = h.files.upload(h.local().join("0/x.txt"), h.remote());
+            h.files.cancel(more);
+            assert!(matches!(h.next(), Event::TransferCancelled { id, .. } if id == more));
             h.files.set_paused(false);
             let mut done = Vec::new();
             while done.len() < 4 {

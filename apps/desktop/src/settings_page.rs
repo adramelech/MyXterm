@@ -4171,7 +4171,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 86] = [
+const SETTING_RESET_IDS: [&str; 87] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -4223,6 +4223,7 @@ const SETTING_RESET_IDS: [&str; 86] = [
     "reset-download-folder",
     "reset-download-ask",
     "reset-download-dates",
+    "reset-files-speed-limit",
     "reset-files-one-stream",
     "reset-env-labels",
     "reset-recent",
