@@ -159,7 +159,7 @@ mod tests {
             ("backup_page.rs", 1),     // restore from a backup file
             ("edition_sheet.rs", 1),   // server keys from a file
             ("env_labels_page.rs", 1), // import of labels
-            ("files_panel.rs", 2),     // uploads
+            ("files_panel.rs", 3),     // uploads, and a file to compare with once
             ("import_view.rs", 1),     // sessions of another program
             ("moba_passwords.rs", 1),  // the same
             ("nettools_serve.rs", 1),  // the folder of a file server, asked for at every start
