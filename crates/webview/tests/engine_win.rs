@@ -63,8 +63,9 @@ mod win {
             let all = self.0.lock().unwrap();
             all.iter().map(|(_, u, _)| u.clone()).collect()
         }
-        fn any(&self, start: &str) -> bool {
-            self.paths().iter().any(|u| u.starts_with(start))
+        /// The first request whose path begins so.
+        fn first(&self, start: &str) -> Option<String> {
+            self.paths().into_iter().find(|u| u.starts_with(start))
         }
         /// What a page reported as `/ev/…`.
         fn said(&self, what: &str) -> bool {
@@ -136,10 +137,13 @@ mod win {
         }
         let head = String::from_utf8_lossy(&buf).into_owned();
         let path = head.split(' ').nth(1).unwrap_or("/").to_owned();
-        hits.0
-            .lock()
-            .unwrap()
-            .push((port, path.clone(), head.clone()));
+        // The engine asks for this one by itself: no page's doing.
+        if path != "/favicon.ico" {
+            hits.0
+                .lock()
+                .unwrap()
+                .push((port, path.clone(), head.clone()));
+        }
         let signed = head
             .to_ascii_lowercase()
             .contains("\r\nauthorization: basic");
@@ -209,7 +213,8 @@ mod win {
 
     // -------------------------------------------------------------------------------------------- the window
 
-    struct View(Vec<NativeView>);
+    /// The second: a page that stays open until the program ends.
+    struct View(Vec<NativeView>, Option<Page>);
 
     impl Render for View {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -371,14 +376,8 @@ mod win {
             Ok(name) => run_part(name),
             Err(_) => {
                 let me = std::env::current_exe().expect("this program");
-                let mut bad = Vec::new();
-                for name in PARTS {
-                    println!("== {name}");
-                    let how = std::process::Command::new(&me).env(PART, name).status();
-                    if !how.expect("a part runs").success() {
-                        bad.push(name);
-                    }
-                }
+                let bad: Vec<String> =
+                    (PARTS.iter().filter_map(|name| watch(&me, name).err())).collect();
                 assert!(bad.is_empty(), "engine_win failed in: {bad:?}");
                 println!("engine_win: ok, {} parts", PARTS.len());
             }
@@ -386,6 +385,54 @@ mod win {
     }
 
     const PART: &str = "MXWEB_PART";
+    /// The file a part makes when it has seen everything.
+    const DONE: &str = "MXWEB_DONE";
+    const LIMIT: Duration = Duration::from_secs(60);
+    /// For the end of a process that has nothing more to do.
+    const END: Duration = Duration::from_secs(15);
+
+    /// Runs a part in a process of its own. One that hangs is killed with its engine.
+    fn watch(me: &Path, name: &str) -> Result<(), String> {
+        println!("== {name}");
+        let done = std::env::temp_dir().join(format!("mxweb-done-{}-{name}", std::process::id()));
+        let start = Instant::now();
+        let mut child = (std::process::Command::new(me).env(PART, name))
+            .env(DONE, &done)
+            .spawn()
+            .expect("a part starts");
+        let mut seen: Option<Instant> = None;
+        let how = loop {
+            if let Some(how) = child.try_wait().expect("the part's state") {
+                break Some(how);
+            }
+            if seen.is_none() && done.exists() {
+                seen = Some(Instant::now());
+            }
+            if seen.map_or(start.elapsed() > LIMIT, |s| s.elapsed() > END) {
+                break None;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        };
+        let said = match how {
+            Some(how) if how.success() && done.exists() => Ok(()),
+            Some(how) => Err(format!("{name}: {how}")),
+            None => {
+                let _ = std::process::Command::new("taskkill")
+                    .args(["/F", "/T", "/PID", &child.id().to_string()])
+                    .output();
+                let _ = child.kill();
+                let _ = child.wait();
+                Err(match seen {
+                    Some(_) => format!("{name}: saw everything, but its process didn't end"),
+                    None => format!("{name}: not through after {} s", LIMIT.as_secs()),
+                })
+            }
+        };
+        let _ = std::fs::remove_file(&done);
+        let word = said.as_ref().err().map_or("ok", String::as_str);
+        println!("   {word}, {:.1} s", start.elapsed().as_secs_f32());
+        said
+    }
 
     fn run_part(name: String) {
         // Read by nobody: the engine must not see them.
@@ -401,16 +448,11 @@ mod win {
             eprintln!("{p}");
             std::process::exit(101);
         }));
-        std::thread::spawn(|| {
-            std::thread::sleep(Duration::from_secs(150));
-            eprintln!("this part took too long");
-            std::process::exit(102);
-        });
         gpui_platform::application().run(|cx: &mut App| {
             let mut view = None;
             let window = cx
                 .open_window(WindowOptions::default(), |_, cx| {
-                    let v = cx.new(|_| View(Vec::new()));
+                    let v = cx.new(|_| View(Vec::new(), None));
                     view = Some(v.clone());
                     v
                 })
@@ -423,9 +465,16 @@ mod win {
                 folders,
                 hits: Hits::default(),
             });
-            cx.spawn(async move |_| {
+            cx.spawn(async move |cx| {
                 part(&t, &name).await;
+                println!("   everything seen");
+                let _ = std::fs::write(std::env::var_os(DONE).expect("run by its parent"), "");
+                if name == QUIT {
+                    // As MyXterm ends: with the page open.
+                    return cx.update(|cx| cx.quit());
+                }
                 let _ = std::fs::remove_dir_all(&t.folders);
+                println!("   folder gone");
                 std::process::exit(0);
             })
             .detach();
@@ -433,7 +482,7 @@ mod win {
     }
 
     /// Each in a process of its own, so that one that fails doesn't hide what the others would say.
-    const PARTS: [&str; 10] = [
+    const PARTS: [&str; 11] = [
         "start",
         "dialogs",
         "limits",
@@ -444,7 +493,9 @@ mod win {
         "sharing",
         "certificates",
         "crash",
+        QUIT,
     ];
+    const QUIT: &str = "quit";
 
     async fn part(t: &Test, name: &str) {
         let ((plain, port), hits) = (listen(), t.hits.clone());
@@ -475,8 +526,16 @@ mod win {
                 step("no bridge");
                 p.web.load(&url("/bridge"));
                 // The page may call it, but nobody listens: `windows_rules.rs` sees that the app takes no messages.
-                t.until("bridge", || hits.any("/ev/bridge-")).await;
-                println!("  the page says: {:?}", hits.paths().last());
+                t.until("bridge", || hits.first("/ev/bridge-").is_some())
+                    .await;
+                println!("  the page says: {:?}", hits.first("/ev/bridge-"));
+            }
+            QUIT => {
+                step("MyXterm ends while a page is open");
+                let mut p = t.page(&base, &none);
+                p.web.load(&base);
+                t.state(&mut p, "page", |s| at(s, &url("/"))).await;
+                t.change(|v, _, _| v.1 = Some(p));
             }
             "dialogs" => {
                 let mut p = t.page(&base, &none);
