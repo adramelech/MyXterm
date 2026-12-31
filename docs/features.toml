@@ -4011,7 +4011,7 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "none"
 source = "Owner 2026-12-28; comparison with NyaTerm 2.2"
-notes = "Built on the collectors of MON-001. Loads start with the page and stop with it: nothing is polled in the background unasked. 2026-12-31: chosen sessions (up to 100), over open tabs or connections of its own with what needs no question; 10 s per host, only while the page is seen; 3 h in memory; marks from a percentage. Unit and window tests with made-up hosts; not tried against real hosts yet."
+notes = "Built on the collectors of MON-001. Loads start with the page and stop with it: nothing is polled in the background unasked. 2026-12-31: chosen sessions (up to 100), over open tabs or connections of its own with what needs no question, after a press; PROD hosts one press each; every 10, 30 or 60 s per host, only while the page is seen; 3 h in memory; marks from a percentage. Unit and window tests with made-up hosts; its questions and figures were tried over SSH on Rocky 9, Debian and Alpine, the page itself by nobody yet."
 acceptance = '''
 1. Hosts of a folder stand side by side with processor, memory, disk and network, and the last hours as a line. [all]
 2. A host that stops answering is marked and never holds up the others. [all]

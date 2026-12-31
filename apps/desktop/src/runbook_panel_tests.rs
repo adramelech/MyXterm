@@ -33,27 +33,6 @@ fn paste(text: &str, cx: &mut VisualTestContext) {
     keys(crate::platform::key("cmd-v", "ctrl-v"), cx);
 }
 
-#[cfg(target_os = "macos")]
-impl Workspace {
-    /// A session with a runbook, its panel open.
-    pub(in crate::workspace) fn runbook_for_picture(
-        &mut self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let key = live_tab_in(self, "shop-web-1", Some("prod"), None, cx);
-        let i = self.tab_index(key).expect("tab");
-        self.activate(i, window, cx);
-        let Some(Tab::Terminal(t)) = self.tabs.get(i) else {
-            return;
-        };
-        let owner = Owner::Session(t.panes[0].session.clone().expect("session"));
-        let text = "# Restart the shop\nTell the **team** first. The log is in `/var/log/shop`.\n\n1. Look at the load\n2. Restart one server after the other\n\n```sh\n# how busy is it?\nuptime\nsudo systemctl restart {{service=shop}}\n```\n> Never both at once.";
-        self.save_runbook(&owner, text, cx).expect("save");
-        self.show_side_panel(Side::Runbook, cx);
-    }
-}
-
 /// A tab of the saved session "web-1", in the folder shop / web; its id and terminal.
 fn session(
     ws: &Entity<Workspace>,
@@ -245,4 +224,25 @@ fn container_child(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(cx.debug_bounds("side-history").is_some());
     assert!(cx.debug_bounds("runbook-list").is_none());
+}
+
+#[cfg(target_os = "macos")]
+impl Workspace {
+    /// A session with a runbook, its panel open.
+    pub(in crate::workspace) fn runbook_for_picture(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let key = live_tab_in(self, "shop-web-1", Some("prod"), None, cx);
+        let i = self.tab_index(key).expect("tab");
+        self.activate(i, window, cx);
+        let Some(Tab::Terminal(t)) = self.tabs.get(i) else {
+            return;
+        };
+        let owner = Owner::Session(t.panes[0].session.clone().expect("session"));
+        let text = "# Restart the shop\nTell the **team** first. The log is in `/var/log/shop`.\n\n1. Look at the load\n2. Restart one server after the other\n\n```sh\n# how busy is it?\nuptime\nsudo systemctl restart {{service=shop}}\n```\n> Never both at once.";
+        self.save_runbook(&owner, text, cx).expect("save");
+        self.show_side_panel(Side::Runbook, cx);
+    }
 }

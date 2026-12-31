@@ -67,6 +67,11 @@ const ON_PURPOSE: &[(&str, usize, &str)] = &[
         "a test by hand against a real cluster",
     ),
     (
+        "crates/containers/src/stock_live.rs",
+        1,
+        "a test by hand and in CI against a real engine",
+    ),
+    (
         "crates/ssh/src/proxy.rs",
         1,
         "a process that becomes the proxy; it asks `may_become`",

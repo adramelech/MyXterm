@@ -1162,14 +1162,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             HostContainers
         ),
         // Palette only: the Tools menu is full.
-        c!(
+        p!(
             "a-processes",
             TOOLS,
             "pulse",
             tr!("Processes of this host\u{2026}"),
             HostProcesses
         ),
-        c!(
+        p!(
             "a-stock",
             TOOLS,
             "dev-container",

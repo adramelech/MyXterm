@@ -177,7 +177,8 @@ fn end_child(cx: &mut TestAppContext) {
             (v.s.list.len(), v.s.list[0].name.as_str()),
             (3003, "postgres")
         );
-        assert_eq!(v.s.lines("")[0].cells[3].text, percent(0.5));
+        // 50 of the 200 ticks of its only CPU.
+        assert_eq!(v.s.lines("")[0].cells[3].text, percent(0.25));
     });
     assert!(cx.debug_bounds("processes-row-0").is_some());
     assert!(cx.debug_bounds("processes-row-200").is_none());

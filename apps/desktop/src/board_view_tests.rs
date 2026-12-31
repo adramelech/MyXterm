@@ -29,6 +29,57 @@ fn ids(ws: &Entity<Workspace>, cx: &VisualTestContext) -> Vec<String> {
     })
 }
 
+#[test]
+fn each_page_opens_from_its_command() {
+    in_profile(&format!("{CHILD}commands_child"));
+}
+
+/// The commands of the menus and the palette, in the running workspace: a page that reads the workspace while the
+/// workspace opens it takes the program down.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by each_page_opens_from_its_command"]
+fn commands_child(cx: &mut TestAppContext) {
+    use super::super::processes_view::tests::{Scripted, in_front};
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 3);
+    // It answers nothing that a page understands.
+    in_front(&ws, None, &Scripted::new(|_| String::new()), cx);
+    let sheets: [Box<dyn gpui::Action>; 3] = [
+        Box::new(crate::HostProcesses),
+        Box::new(crate::HostStock),
+        Box::new(crate::HostContainers),
+    ];
+    let there = |cx: &VisualTestContext| {
+        ws.read_with(cx, |ws, _| ws.sheet.is_some() || ws.containers.is_some())
+    };
+    for a in sheets {
+        let name = a.name();
+        cx.update(|window, cx| window.dispatch_action(a, cx));
+        cx.run_until_parked();
+        assert!(there(cx), "{name}");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(!there(cx), "{name}");
+    }
+    let shown = |side, cx: &VisualTestContext| ws.read_with(cx, |ws, _| ws.side_shown(side));
+    cx.dispatch_action(crate::ToggleRunbookPanel);
+    cx.run_until_parked();
+    assert!(shown(super::super::sidebar_history::Side::Runbook, cx));
+    // The graphics cards are a part of it.
+    cx.dispatch_action(crate::ToggleMonitorPanel);
+    cx.run_until_parked();
+    assert!(shown(super::super::sidebar_history::Side::Monitor, cx));
+    cx.dispatch_action(crate::BoardOfHosts);
+    cx.run_until_parked();
+    let v = board(&ws, cx);
+    assert!(v.read_with(cx, |v, _| v.choice.is_some() && v.tries.is_empty()));
+    assert!(cx.debug_bounds("board-watch").is_some());
+    // Once more, now that it is there.
+    cx.dispatch_action(crate::BoardOfHosts);
+    cx.run_until_parked();
+    assert_eq!(v, board(&ws, cx));
+}
+
 /// Sign-ins that made-up hosts were sent.
 static SENT: AtomicUsize = AtomicUsize::new(0);
 

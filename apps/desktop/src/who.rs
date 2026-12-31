@@ -320,6 +320,8 @@ mod tests {
             ("tmux_view.rs", "self.open_ssh_with(target, session, shared"),
             ("tmux_tabs.rs", "g.target.clone()"),
             ("monitor.rs", "link.open_exec("),
+            // A tab's connection, or a sign-in of its own through the plan of "Run on hosts", which leaves such sessions out.
+            ("board_view.rs", "run_on::resolve_all("),
             ("nettools_capture.rs", "link.open_exec_with_errors("),
             // Kubernetes: this computer's kubectl, or a pane's connection. No session of a team is one of a cluster.
             ("kube_view.rs", "ws.open_container(&view"),

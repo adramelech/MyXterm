@@ -1224,7 +1224,11 @@ impl Board {
             scroll: UniformListScrollHandle::new(),
             _sub: sub,
         });
-        self.plan(Some(log), cx);
+        // It reads the workspace, which is what calls this.
+        let this = cx.weak_entity();
+        cx.defer(move |cx| {
+            let _ = this.update(cx, |v, cx| v.plan(Some(log), cx));
+        });
         cx.notify();
     }
 
