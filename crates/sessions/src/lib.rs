@@ -92,7 +92,7 @@ pub enum Kind {
     /// `port`. A file with one is file version 5 ([`FILE_VERSION`]).
     S3,
     /// rlogin, or one command over rsh (PROTO-101; cleartext, for old systems): `host`, `user`, `port` (default 513 or
-    /// 514), `rlogin`.
+    /// 514), `rlogin`. A file with one is file version 8 ([`FILE_VERSION`]).
     Rlogin,
 }
 
@@ -1801,11 +1801,14 @@ fn merge_looks(
 /// 5: an S3 session (`kind = "s3"`, PROTO-007), refused by builds with FTP but without S3 in the same way.
 /// 6: a session of a team folder (`[session.team]`, TEAM-001), refused by older builds in the same way: they don't know
 /// that it must ask before it connects.
-pub const FILE_VERSION: u32 = 6;
+/// 8: an rlogin session (`kind = "rlogin"`, PROTO-101), refused by older builds in the same way. 7 belongs to another change.
+pub const FILE_VERSION: u32 = 8;
 
 /// The version a file with these sessions and explicit folders is written as (see [`FILE_VERSION`]).
 fn version_for(entries: &[Entry], folders: &[Vec<String>]) -> u32 {
-    if entries.iter().any(|e| e.team.is_some()) {
+    if entries.iter().any(|e| e.kind == Kind::Rlogin) {
+        8
+    } else if entries.iter().any(|e| e.team.is_some()) {
         6
     } else if entries.iter().any(|e| e.kind == Kind::S3) {
         5
@@ -3572,6 +3575,30 @@ addressing = "virtual_host"
 bucket = "backups"
 folder = "2026/december"
 "#;
+
+    /// PROTO-101: only a file with an rlogin session is one that older builds open read-only.
+    #[test]
+    fn a_file_with_an_rlogin_session_is_version_8() {
+        let p = tmp("rlogin-version");
+        let mut s = Store::load(&p).unwrap();
+        let of = |name: &str, kind| Entry {
+            id: name.into(),
+            kind,
+            ..entry(name, "192.0.2.1", None, None)
+        };
+        s.rewrite(|e, _, _| e.push(of("old", Kind::Telnet)))
+            .unwrap();
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(!text.contains("version = 8"), "{text}");
+        s.rewrite(|e, _, _| e.push(of("older", Kind::Rlogin)))
+            .unwrap();
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(text.contains("version = 8"), "{text}");
+        assert_eq!(
+            Store::load(&p).unwrap().get("older").unwrap().kind,
+            Kind::Rlogin
+        );
+    }
 
     /// REG-294: a copy, an import and an older build never connect a team's session without its question.
     #[test]
