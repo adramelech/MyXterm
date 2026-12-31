@@ -62,7 +62,7 @@ fn term_ok(term: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b"._+-".contains(&b))
 }
 
-/// Whether a command may be sent, in the bytes of the session's code page.
+/// Whether a command may be sent.
 pub fn command_ok(command: &[u8]) -> bool {
     (1..=MAX_COMMAND).contains(&command.len())
         && command.iter().any(|b| *b != b' ')

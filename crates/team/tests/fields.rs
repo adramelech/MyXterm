@@ -217,7 +217,8 @@ const STAYS: &[(&str, &str)] = &[
     ),
     (
         "of kinds that no team can share",
-        "ftp.anonymous ftp.folder ftp.mode s3.addressing s3.bucket s3.folder s3.region s3.security s3.service serial.port \
+        "rlogin.command rlogin.local_user rlogin.size ftp.anonymous ftp.folder ftp.mode s3.addressing \
+         s3.bucket s3.folder s3.region s3.security s3.service serial.port \
          shell working_dir wsl_distro",
     ),
 ];

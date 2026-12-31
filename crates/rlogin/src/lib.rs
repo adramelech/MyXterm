@@ -12,9 +12,10 @@
 //! Servers want a client port below 1024. Where the system lets everybody use one (Windows, macOS), it is used; never with
 //! more rights than the program has.
 
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)] // Allowed once: `select` in ready.rs, on macOS and iOS.
 
 pub mod protocol;
+mod ready;
 mod urgent;
 
 use protocol::{Guard, Lines};

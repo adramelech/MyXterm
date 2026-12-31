@@ -3,26 +3,13 @@
 //! The urgent byte stays out of the data (no `SO_OOBINLINE`), so an ordinary byte 80 in the output is never taken for the
 //! server's question.
 
-use crate::Line;
-use rustix::event::{PollFd, PollFlags, Timespec, poll};
+use crate::{Line, ready};
 use rustix::net::{RecvFlags, recv};
 use std::io::{self, Read};
 use std::net::{Shutdown, TcpStream};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
-
-/// `WSAPoll` refuses `POLLPRI`; there urgent data is the priority band.
-const URGENT: PollFlags = if cfg!(windows) {
-    PollFlags::RDBAND
-} else {
-    PollFlags::PRI
-};
-const DATA: PollFlags = if cfg!(windows) {
-    PollFlags::RDNORM
-} else {
-    PollFlags::IN
-};
 
 pub(crate) struct Socket {
     sock: socket2::Socket,
@@ -49,29 +36,22 @@ impl Socket {
             if self.closed.load(Ordering::Acquire) {
                 return Ok(0);
             }
-            let mut want = DATA;
-            if self.look.load(Ordering::Relaxed) {
-                want |= URGENT;
-            }
             let ms = self.wait.load(Ordering::Relaxed);
             let limit = (ms > 0).then(|| Duration::from_millis(ms));
-            let limit = limit.and_then(|d| Timespec::try_from(d).ok());
-            let mut fds = [PollFd::new(&self.sock, want)];
-            match poll(&mut fds, limit.as_ref()) {
-                Ok(0) => return Err(io::ErrorKind::TimedOut.into()),
-                Ok(_) => {}
-                Err(rustix::io::Errno::INTR) => continue,
-                Err(e) => return Err(e.into()),
-            }
-            let got = fds[0].revents();
-            if got.contains(URGENT) {
+            let got = match ready::wait(&self.sock, self.look.load(Ordering::Relaxed), limit) {
+                Ok(Some(got)) => got,
+                Ok(None) => return Err(io::ErrorKind::TimedOut.into()),
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                Err(e) => return Err(e),
+            };
+            if got.urgent {
                 let mut b = [0u8; 1];
                 match recv(&self.sock, &mut b[..], RecvFlags::OOB) {
                     Ok((1.., _)) => return Err(crate::urgent(b[0])),
                     // Reported again, though it was read, or it isn't here yet: with the next data.
                     _ => self.look.store(false, Ordering::Relaxed),
                 }
-                if !got.intersects(DATA | PollFlags::HUP | PollFlags::ERR) {
+                if !got.data {
                     continue;
                 }
             }

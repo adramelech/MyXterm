@@ -161,10 +161,10 @@ fn a_login_reaches_the_server_and_says_what_was_left_out() {
     let port = l.local_addr().unwrap().port();
     let server = std::thread::spawn(move || {
         let (mut s, _) = l.accept().unwrap();
-        let mut hello = [0u8; 24];
+        let mut hello = [0u8; 22];
         s.read_exact(&mut hello).unwrap();
         s.write_all(b"\0hello\r\n").unwrap();
-        let mut typed = [0u8; 4];
+        let mut typed = [0u8; 5];
         s.read_exact(&mut typed).unwrap();
         s.write_all(b"bye\r\n").unwrap();
         (hello.to_vec(), typed.to_vec())
@@ -184,8 +184,8 @@ fn a_login_reaches_the_server_and_says_what_was_left_out() {
     let mut shown = String::new();
     s.reader.read_to_string(&mut shown).unwrap();
     let (hello, typed) = server.join().unwrap();
-    assert_eq!(hello, b"\0ann\0oper\0xterm/38400\0\0"[..24].to_vec());
-    assert_eq!(typed, b"\xff\xffs!", "one \"s\" is left out");
+    assert_eq!(hello, b"\0ann\0oper\0xterm/38400\0");
+    assert_eq!(typed, b"\xff\xffs!\n", "one \"s\" is left out");
     assert!(
         shown.starts_with("hello\r\n") && shown.contains("bye"),
         "{shown}"

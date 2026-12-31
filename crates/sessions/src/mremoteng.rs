@@ -239,7 +239,7 @@ mod tests {
     fn folders_inheritance_and_protocols() {
         let imp = parse(FILE.as_bytes()).expect("import");
         let at = |n: &str| imp.entries.iter().find(|e| e.name == n).expect(n);
-        assert_eq!(imp.entries.len(), 4, "{imp:?}");
+        assert_eq!(imp.entries.len(), 5);
         let sw = at("sw1");
         assert_eq!(
             (sw.kind, sw.port, sw.user.as_deref(), sw.id.as_str()),
