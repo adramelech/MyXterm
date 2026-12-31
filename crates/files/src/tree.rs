@@ -108,20 +108,20 @@ pub(super) async fn run<F: RemoteFs>(
             let (t, result) = match end {
                 Ended::File(end) => *end,
                 Ended::Batch(end) => {
-                    beside(&mut running, &mut done, l.batch_ended(end)).await;
+                    beside(&mut running, &mut done, heap(|| l.batch_ended(end))).await;
                     continue;
                 }
             };
             let id = t.id();
-            beside(&mut running, &mut done, l.copied(t, result)).await;
+            beside(&mut running, &mut done, heap(|| l.copied(t, result))).await;
             if let Some(a) = l.early.remove(&id) {
-                beside(&mut running, &mut done, l.answer(a)).await;
+                beside(&mut running, &mut done, heap(|| l.answer(a))).await;
             }
         }
         // Answers that arrived while a transfer or a walk step ran.
         while answers_open {
             match answer_rx.try_recv() {
-                Ok(a) => beside(&mut running, &mut done, l.answer(a)).await,
+                Ok(a) => beside(&mut running, &mut done, heap(|| l.answer(a))).await,
                 Err(mpsc::error::TryRecvError::Empty) => break,
                 Err(mpsc::error::TryRecvError::Disconnected) => answers_open = false,
             }
@@ -131,7 +131,7 @@ pub(super) async fn run<F: RemoteFs>(
             tokio::pin!(wake);
             // Registered before the look: a resume or a cancel between the two isn't missed.
             wake.as_mut().enable();
-            beside(&mut running, &mut done, l.end_stopped()).await;
+            beside(&mut running, &mut done, heap(|| l.end_stopped())).await;
             if ctx.control.paused() && done.is_empty() {
                 tokio::select! {
                     () = wake => {}
@@ -142,7 +142,7 @@ pub(super) async fn run<F: RemoteFs>(
                         None => queue_open = false,
                     },
                     a = answer_rx.recv(), if answers_open => match a {
-                        Some(a) => beside(&mut running, &mut done, l.answer(a)).await,
+                        Some(a) => beside(&mut running, &mut done, heap(|| l.answer(a))).await,
                         None => answers_open = false,
                     },
                 }
@@ -154,7 +154,7 @@ pub(super) async fn run<F: RemoteFs>(
         if room {
             if let Some(b) = l.next_batch() {
                 let probed = l.tar.probed;
-                running.push(Box::pin(async move {
+                running.push(heap(|| async move {
                     Ended::Batch(batch::run(copy_ctx, b, probed).await)
                 }));
                 continue;
@@ -162,7 +162,7 @@ pub(super) async fn run<F: RemoteFs>(
             let mut next = l.rerun.pop_front();
             if next.is_none() {
                 if l.ready.is_empty() {
-                    match beside(&mut running, &mut done, l.walk_next()).await {
+                    match beside(&mut running, &mut done, heap(|| l.walk_next())).await {
                         Walked::File(t) => next = Some(*t),
                         Walked::Batch => continue,
                         Walked::End => next = l.backlog.pop_front(),
@@ -177,10 +177,10 @@ pub(super) async fn run<F: RemoteFs>(
                     l.rerun.push_front(t);
                     room = false;
                 } else {
-                    if let Some(t) = beside(&mut running, &mut done, l.prepare(t)).await {
+                    if let Some(t) = beside(&mut running, &mut done, heap(|| l.prepare(t))).await {
                         ctx.control.set_asked(t.id(), false);
                         l.running.push(t.clone());
-                        running.push(Box::pin(async move {
+                        running.push(heap(|| async move {
                             Ended::File(Box::new(copy(copy_ctx, t).await))
                         }));
                     }
@@ -203,7 +203,7 @@ pub(super) async fn run<F: RemoteFs>(
                 None => queue_open = false,
             },
             a = answer_rx.recv(), if answers_open => match a {
-                Some(a) => beside(&mut running, &mut done, l.answer(a)).await,
+                Some(a) => beside(&mut running, &mut done, heap(|| l.answer(a))).await,
                 None => answers_open = false,
             },
             () = tokio::time::sleep_until(due.unwrap_or_else(tokio::time::Instant::now)), if due.is_some() => {}
@@ -2007,7 +2007,7 @@ async fn copy_file<F: RemoteFs>(ctx: Ctx<'_, F>, t: &TransferRequest) -> Result<
                 (false, Mode::Move) => DownloadKind::Moved,
                 (false, Mode::Copy) => DownloadKind::File,
             };
-            download(&ctx, remote, local_dir, *id, &name, *answer, kind).await
+            heap(|| download(&ctx, remote, local_dir, *id, &name, *answer, kind)).await
         }
         TransferRequest::Upload {
             id,
@@ -2025,7 +2025,7 @@ async fn copy_file<F: RemoteFs>(ctx: Ctx<'_, F>, t: &TransferRequest) -> Result<
                 (false, false, None) => UploadKind::File,
             };
             let from = Origin::Here(local);
-            upload(&ctx, from, remote_dir, *id, &name, *answer, kind).await
+            heap(|| upload(&ctx, from, remote_dir, *id, &name, *answer, kind)).await
         }
         TransferRequest::Relay {
             id,
@@ -2044,7 +2044,7 @@ async fn copy_file<F: RemoteFs>(ctx: Ctx<'_, F>, t: &TransferRequest) -> Result<
                 ..ctx
             };
             let from = Origin::There(from, path);
-            upload(&ctx, from, remote_dir, *id, &name, *answer, kind).await
+            heap(|| upload(&ctx, from, remote_dir, *id, &name, *answer, kind)).await
         }
         TransferRequest::EditDownload {
             id,

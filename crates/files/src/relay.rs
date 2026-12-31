@@ -187,7 +187,7 @@ pub(crate) async fn lend<F: RemoteFs>(fs: &F, mut asks: mpsc::Receiver<Ask>) {
         while running.len() < AT_ONCE
             && let Some(ask) = waiting.pop_front()
         {
-            running.push(Box::pin(answer(fs, ask)));
+            running.push(crate::heap(|| answer(fs, ask)));
         }
         tokio::select! {
             biased;

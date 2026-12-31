@@ -1693,7 +1693,6 @@ const MASTER_WAIT: Duration = Duration::from_secs(120);
 /// The longest pause between two checks of the terminal's master while waiting for its sign-in.
 const MASTER_CHECK_MAX: Duration = Duration::from_secs(2);
 const CHUNK: usize = 256 * 1024;
-const STACK: usize = 8 << 20;
 /// Hard cap on queued transfers (bounded queues, ENGINEERING_RULES §4). More are reported as failed, never dropped silently.
 pub const MAX_QUEUED_TRANSFERS: usize = 1000;
 
@@ -1906,8 +1905,6 @@ impl Files {
         let worker_control = control.clone();
         std::thread::Builder::new()
             .name(format!("files {label}"))
-            // Everything of a connection runs on this one stack. What isn't touched costs nothing.
-            .stack_size(STACK)
             .spawn(move || {
                 #[cfg(test)]
                 WINDOWS_NAMES.set(options.fail.windows_names);
@@ -1923,7 +1920,9 @@ impl Files {
                         return;
                     }
                 };
-                rt.block_on(worker(transport, options, rx, &notify, &worker_control));
+                rt.block_on(heap(|| {
+                    worker(transport, options, rx, &notify, &worker_control)
+                }));
             })
             .ok();
         Files { tx, control }
@@ -2884,6 +2883,14 @@ async fn open_transport(
     ))
 }
 
+/// Puts the future that `make` returns on the heap without a copy of it in the caller's frame: `Box::pin(f())` leaves
+/// one there in a debug build, and those frames lie on top of each other while a file is copied. A connection lives on
+/// a thread with the usual 2 MiB.
+#[inline(never)]
+pub(crate) fn heap<F: Future>(make: impl FnOnce() -> F) -> std::pin::Pin<Box<F>> {
+    Box::pin(make())
+}
+
 async fn worker(
     transport: Transport,
     options: Options,
@@ -2892,16 +2899,22 @@ async fn worker(
     control: &Control,
 ) {
     let transport = match transport {
-        Transport::Ftp(source) => return ftp_worker(*source, options, rx, notify, control).await,
-        Transport::S3(login) => return s3_worker(*login, options, rx, notify, control).await,
-        Transport::Root(login) => return root_worker(*login, options, rx, notify, control).await,
+        Transport::Ftp(source) => {
+            return heap(|| ftp_worker(*source, options, rx, notify, control)).await;
+        }
+        Transport::S3(login) => {
+            return heap(|| s3_worker(*login, options, rx, notify, control)).await;
+        }
+        Transport::Root(login) => {
+            return heap(|| root_worker(*login, options, rx, notify, control)).await;
+        }
         t => t,
     };
     let (mut link, stream) = match open_transport(&transport, options, &rx, notify).await {
         Ok(opened) => opened,
         Err(Unopened::Reported) => return,
         Err(Unopened::NoSftp(reason)) => {
-            return scp_worker(&transport, options, rx, notify, control, reason).await;
+            return heap(|| scp_worker(&transport, options, rx, notify, control, reason)).await;
         }
     };
     // Issue #348: the stream is lent to the SFTP client so it can be taken back if the server doesn't speak SFTP.
@@ -2930,7 +2943,7 @@ async fn worker(
             // nothing) may end the whole SSH connection, the terminal's included, when that channel is closed. So the
             // channel (system ssh: its `ssh -s sftp` client) stays open, unused, until Files stops with the tab.
             let parked = (slot.take_back(), link);
-            scp_worker(&transport, options, rx, notify, control, reason).await;
+            heap(|| scp_worker(&transport, options, rx, notify, control, reason)).await;
             drop(parked);
             return;
         }
@@ -2944,19 +2957,21 @@ async fn worker(
     };
     let home = fs.canonicalize(".").await.unwrap_or_else(|_| "/".into());
     notify(Event::Ready { home });
-    serve(
-        &fs,
-        options,
-        &mut rx,
-        notify,
-        control,
-        &mut link,
-        if options.files_only {
-            Commands::None
-        } else {
-            Commands::WithHostname(&transport)
-        },
-    )
+    heap(|| {
+        serve(
+            &fs,
+            options,
+            &mut rx,
+            notify,
+            control,
+            &mut link,
+            if options.files_only {
+                Commands::None
+            } else {
+                Commands::WithHostname(&transport)
+            },
+        )
+    })
     .await;
     fs.close().await;
     link.shutdown().await;
@@ -3041,15 +3056,17 @@ async fn root_worker(
         // Dropped with the connection's end, which ends the gate.
         let mut passed = passed;
         let commands = Commands::None;
-        serve(
-            &fs,
-            options,
-            &mut passed,
-            notify,
-            control,
-            &mut link,
-            commands,
-        )
+        heap(|| {
+            serve(
+                &fs,
+                options,
+                &mut passed,
+                notify,
+                control,
+                &mut link,
+                commands,
+            )
+        })
         .await;
     };
     // The gate's end lets a save that is under way finish; nothing new gets in.
@@ -3094,19 +3111,21 @@ async fn scp_worker(
         },
         _ => Link::Never,
     };
-    serve(
-        &fs,
-        options,
-        &mut rx,
-        notify,
-        control,
-        &mut link,
-        if options.files_only {
-            Commands::None
-        } else {
-            Commands::Run(transport)
-        },
-    )
+    heap(|| {
+        serve(
+            &fs,
+            options,
+            &mut rx,
+            notify,
+            control,
+            &mut link,
+            if options.files_only {
+                Commands::None
+            } else {
+                Commands::Run(transport)
+            },
+        )
+    })
     .await;
     drop(keep_open);
 }
@@ -3120,7 +3139,7 @@ async fn ftp_worker(
     control: &Control,
 ) {
     let (lost, over) = tokio::sync::oneshot::channel::<FtpStop>();
-    let connecting = async {
+    let connecting = heap(|| async {
         let mut signing_in = None;
         let (config, signed) = match start {
             FtpStart::Source(FtpSource {
@@ -3173,7 +3192,7 @@ async fn ftp_worker(
         };
         let fs = ftp::FtpFs::over(signed.session, config, relogin).await;
         Ok::<_, Event>((fs, told, signing_in))
-    };
+    });
     let (fs, (user, unencrypted_credential, to_remember), signing_in) = tokio::select! {
         r = connecting => match r {
             Ok(v) => v,
@@ -3207,15 +3226,17 @@ async fn ftp_worker(
     // An idle connection is not polled (M12): a dropped one is noticed by the next operation, which then says why it
     // couldn't be replaced. A certificate or login problem is told in full after the plain reason.
     let (mut link, why) = told(over, FtpStop::reason);
-    serve(
-        &fs,
-        options,
-        &mut rx,
-        notify,
-        control,
-        &mut link,
-        Commands::None,
-    )
+    heap(|| {
+        serve(
+            &fs,
+            options,
+            &mut rx,
+            notify,
+            control,
+            &mut link,
+            Commands::None,
+        )
+    })
     .await;
     if let Some(stop) = why.lock().ok().and_then(|mut w| w.take()) {
         notify(Event::FtpStopped(stop));
@@ -3311,15 +3332,17 @@ async fn s3_worker(
     });
     let (mut link, why) = told(over, S3Stop::reason);
     let closing = fs.closing();
-    let serving = serve(
-        &fs,
-        options,
-        &mut rx,
-        notify,
-        control,
-        &mut link,
-        Commands::None,
-    );
+    let serving = heap(|| {
+        serve(
+            &fs,
+            options,
+            &mut rx,
+            notify,
+            control,
+            &mut link,
+            Commands::None,
+        )
+    });
     // A large copy on the server (a rename) holds the request loop: closing the tab must stop it.
     let closed = async {
         control.handle_dropped().await;
@@ -3375,7 +3398,7 @@ async fn serve<F: RemoteFs>(
     let (lend_tx, lend_rx) = mpsc::channel::<relay::Ask>(relay::MAX_ASKS);
     let ended = std::cell::Cell::new(false);
     let (stop_host, host_stopped) = tokio::sync::oneshot::channel::<()>();
-    let requests = async {
+    let requests = heap(|| async {
         loop {
             let req = tokio::select! {
                 req = rx.recv() => req,
@@ -3406,7 +3429,7 @@ async fn serve<F: RemoteFs>(
                     generation,
                 } => {
                     let run = async {
-                        let r = run_op(fs, &dir, &op, options).await;
+                        let r = heap(|| run_op(fs, &dir, &op, options)).await;
                         fs.stop_operation(false);
                         r
                     };
@@ -3529,7 +3552,7 @@ async fn serve<F: RemoteFs>(
         drop(preview_tx);
         drop(edit_tx);
         drop(lend_tx);
-    };
+    });
     let ctx = Ctx {
         fs,
         options,
@@ -3540,7 +3563,7 @@ async fn serve<F: RemoteFs>(
         relayed: false,
     };
     // Transfers (files and folder walks) run in their own FIFO loop on this task (tree.rs).
-    let transfers = tree::run(&ctx, queue_rx, answer_rx, &ended);
+    let transfers = heap(|| tree::run(&ctx, queue_rx, answer_rx, &ended));
     let swept = async {
         tokio::select! {
             () = sweep(fs, control) => {}
@@ -3570,25 +3593,26 @@ async fn serve<F: RemoteFs>(
             notify(Event::TempFolder(temp_folder(fs, commands).await));
         }
     };
-    let previews = preview::run(fs, preview_rx, |generation, result| {
-        notify(Event::Preview { generation, result })
+    let previews = heap(|| {
+        preview::run(fs, preview_rx, |generation, result| {
+            notify(Event::Preview { generation, result })
+        })
     });
     let urgent = Ctx {
         holds: false,
         ..ctx
     };
-    let edits = edit::serve(&urgent, edit_rx);
-    // The big ones on the heap: they needn't move together with the rest.
+    let edits = heap(|| edit::serve(&urgent, edit_rx));
     tokio::join!(
-        Box::pin(requests),
-        Box::pin(transfers),
+        requests,
+        transfers,
         host,
         probes,
         temps,
-        Box::pin(previews),
-        Box::pin(edits),
+        previews,
+        edits,
         swept,
-        Box::pin(relay::lend(fs, lend_rx))
+        heap(|| relay::lend(fs, lend_rx))
     );
 }
 
@@ -4114,7 +4138,7 @@ async fn run_op<F: RemoteFs>(fs: &F, dir: &str, op: &Op, options: Options) -> Re
             for (done, (p, item)) in targets.iter().enumerate() {
                 // Only an item shown as a folder is ever descended into.
                 let deep = *recursive && item.is_dir;
-                if let Err(e) = remove_tree(fs, p, deep, 0, &mut budget).await {
+                if let Err(e) = remove_tree(fs, p, deep, &mut budget).await {
                     return Err(if total > 1 {
                         format!("deleted {done} of {total}; stopped at {p}: {e}")
                     } else {
@@ -4138,65 +4162,89 @@ async fn remove_tree<F: RemoteFs>(
     fs: &F,
     path: &str,
     recursive: bool,
-    depth: usize,
     budget: &mut u64,
 ) -> Result<(), String> {
+    // On the heap: how deep it goes is the server's choice.
+    let mut open: Vec<Emptied> = Vec::new();
+    let mut next = Some(path.to_string());
+    loop {
+        if let Some(path) = next.take()
+            && let Some(folder) = enter(fs, path, recursive, open.len(), budget).await?
+        {
+            open.push(folder);
+        }
+        let Some(folder) = open.last_mut() else {
+            return Ok(());
+        };
+        next = (folder.names).find_map(|name| join_remote(&folder.path, &name));
+        if next.is_none()
+            && let Some(folder) = open.pop()
+        {
+            leave(fs, folder, recursive).await?;
+        }
+    }
+}
+
+/// A folder that is being emptied: what is left in it to delete.
+struct Emptied {
+    path: String,
+    names: std::vec::IntoIter<String>,
+    not_shown: u64,
+}
+
+/// Deletes `path`, or lists it if it is a folder.
+async fn enter<F: RemoteFs>(
+    fs: &F,
+    path: String,
+    recursive: bool,
+    depth: usize,
+    budget: &mut u64,
+) -> Result<Option<Emptied>, String> {
     if *budget == 0 {
         return Err(format!(
             "stopped after {MAX_DELETE_ENTRIES} items (the folder grew after it was counted); some items were deleted"
         ));
     }
     *budget -= 1;
-    let m = fs.lstat(path).await.map_err(|e| format!("{path}: {e}"))?;
+    let m = (fs.lstat(&path).await).map_err(|e| format!("{path}: {e}"))?;
     if !m.is_dir() {
-        return fs
-            .remove(path)
-            .await
-            .map_err(|e| format!("couldn't delete {path}: {e}"));
+        return match fs.remove(&path).await {
+            Ok(()) => Ok(None),
+            Err(e) => Err(format!("couldn't delete {path}: {e}")),
+        };
     }
-    let still_this_dir = async || -> Result<(), String> {
-        let m = fs.lstat(path).await.map_err(|e| format!("{path}: {e}"))?;
-        let canon = fs
-            .canonicalize(path)
-            .await
-            .map_err(|e| format!("{path}: {e}"))?;
-        if !m.is_dir() || canon != path {
-            return Err(format!(
-                "{path} changed into a link while deleting; stopped without following it"
-            ));
-        }
-        Ok(())
+    let mut folder = Emptied {
+        path,
+        names: Vec::new().into_iter(),
+        not_shown: 0,
     };
-    let mut not_shown = 0;
     if recursive {
+        let path = &folder.path;
         if depth >= MAX_DELETE_DEPTH {
             return Err(format!("{path} is nested too deeply; stopped"));
         }
-        still_this_dir().await?;
+        still_this_dir(fs, path).await?;
         let listed = fs.list(path).await.map_err(|e| format!("{path}: {e}"))?;
-        not_shown = listed.not_shown.entries;
-        let entries: Vec<String> = listed
-            .entries
-            .into_iter()
-            .map(|e| e.name)
-            .take(
-                usize::try_from(*budget)
-                    .unwrap_or(usize::MAX)
-                    .saturating_add(1),
-            )
-            .collect();
-        still_this_dir().await?;
-        for name in entries {
-            if let Some(child) = join_remote(path, &name) {
-                Box::pin(remove_tree(fs, &child, true, depth + 1, budget)).await?;
-            }
-        }
-        if fs.caps().implicit_folders && gone(fs, path).await {
-            return Ok(());
-        }
+        folder.not_shown = listed.not_shown.entries;
+        let most = usize::try_from(*budget).unwrap_or(usize::MAX);
+        let names = listed.entries.into_iter().map(|e| e.name);
+        let names: Vec<String> = names.take(most.saturating_add(1)).collect();
+        still_this_dir(fs, path).await?;
+        folder.names = names.into_iter();
     }
-    still_this_dir().await?;
-    fs.rmdir(path).await.map_err(|e| {
+    Ok(Some(folder))
+}
+
+/// Removes a folder that is empty now.
+async fn leave<F: RemoteFs>(fs: &F, folder: Emptied, recursive: bool) -> Result<(), String> {
+    let Emptied {
+        path, not_shown, ..
+    } = folder;
+    if recursive && fs.caps().implicit_folders && gone(fs, &path).await {
+        return Ok(());
+    }
+    still_this_dir(fs, &path).await?;
+    fs.rmdir(&path).await.map_err(|e| {
         if not_shown > 0 {
             format!(
                 "couldn't delete folder {path}: {e} (the server listed {not_shown} entries MyXterm can't read; they are still there)"
@@ -4205,6 +4253,18 @@ async fn remove_tree<F: RemoteFs>(
             format!("couldn't delete folder {path}: {e} (is it empty?)")
         }
     })
+}
+
+/// See [`remove_tree`], M4.
+async fn still_this_dir<F: RemoteFs>(fs: &F, path: &str) -> Result<(), String> {
+    let m = fs.lstat(path).await.map_err(|e| format!("{path}: {e}"))?;
+    let canon = (fs.canonicalize(path).await).map_err(|e| format!("{path}: {e}"))?;
+    if !m.is_dir() || canon != path {
+        return Err(format!(
+            "{path} changed into a link while deleting; stopped without following it"
+        ));
+    }
+    Ok(())
 }
 
 /// Where folders are only the common start of names: whether the last file took its folder with it. (A file of the
