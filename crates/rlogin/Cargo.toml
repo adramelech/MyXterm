@@ -10,3 +10,6 @@ license.workspace = true
 [dependencies]
 rustix = { version = "1.1", default-features = false, features = ["event", "net", "std"] }
 socket2 = "0.6"
+
+[target.'cfg(unix)'.dev-dependencies]
+rustix = { version = "1.1", default-features = false, features = ["process"] }
