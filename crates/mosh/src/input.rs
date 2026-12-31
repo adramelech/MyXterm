@@ -51,6 +51,49 @@ struct Sent {
     first: u64,
 }
 
+/// What a program gets around a paste when it asked for that (DECSET 2004). The text between has no ESC in it.
+const PASTE_BEGINS: &[u8; 6] = b"\x1b[200~";
+const PASTE_ENDS: &[u8; 6] = b"\x1b[201~";
+
+/// Whether what went out ends inside a bracketed paste.
+#[derive(Debug, Default, Clone, Copy)]
+struct Marks {
+    inside: bool,
+    /// How much of a mark the last bytes were, and whether it is the end's.
+    at: usize,
+    ends: bool,
+}
+
+impl Marks {
+    fn see(&mut self, b: u8) {
+        self.at = match (self.at, b) {
+            (4, b'0' | b'1') => {
+                self.ends = b == b'1';
+                5
+            }
+            (5, b'~') => {
+                self.inside = !self.ends;
+                0
+            }
+            (at @ 0..4, b) if PASTE_ENDS.get(at) == Some(&b) => at + 1,
+            _ => usize::from(b == 0x1b),
+        };
+    }
+
+    /// What of the end mark is missing.
+    fn owed(&self) -> &'static [u8] {
+        let sent = match self.at {
+            5 if !self.ends => 0,
+            at => at,
+        };
+        if self.inside {
+            PASTE_ENDS.get(sent..).unwrap_or_default()
+        } else {
+            &[]
+        }
+    }
+}
+
 /// Input that was confirmed only after a long time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Confirmed {
@@ -68,6 +111,9 @@ pub(crate) struct Input {
     sent: VecDeque<Sent>,
     newest: u64,
     confirmed: u64,
+    marks: Marks,
+    /// The first so many of the unsent bytes are the end mark of a paste that was dropped: nobody typed them.
+    owed: usize,
 }
 
 impl Input {
@@ -119,9 +165,12 @@ impl Input {
             .sum()
     }
 
-    /// Forgets the keys that no packet has had yet, and says how many. What was sent stays: the server may have it.
+    /// Forgets the keys that no packet has had yet, and says how many. What was sent stays: the server may have it. A
+    /// paste that has begun gets its end mark in their place, or the shell on the host would take all that is typed later
+    /// for a part of it (code review 2, M1). That goes out first when the link is well again.
     pub(crate) fn drop_unsent(&mut self) -> usize {
         let n = self.unsent_keys();
+        let typed = n - self.owed.min(n);
         let kept = self.keys.len() - n;
         for b in self.keys.iter_mut().skip(kept) {
             *b = 0;
@@ -129,7 +178,9 @@ impl Input {
         self.keys.truncate(kept);
         self.items
             .retain(|i| i.state.is_some() || matches!(i.what, What::Size(..)));
-        n
+        let end = self.marks.owed();
+        self.owed = if self.keys(end) { end.len() } else { 0 };
+        typed
     }
 
     pub(crate) fn room(&self) -> usize {
@@ -163,6 +214,7 @@ impl Input {
             return false;
         }
         self.newest += if self.sent.is_empty() { 1 } else { NUMBERS };
+        let unsent = self.unsent_keys();
         let mut left = room.min(STATE_KEYS);
         let mut at = self.items.partition_point(|i| i.state.is_some());
         while let Some(i) = self.items.get_mut(at) {
@@ -189,6 +241,11 @@ impl Input {
             if left == 0 {
                 break;
             }
+        }
+        let went = unsent - self.unsent_keys();
+        self.owed -= went.min(self.owed);
+        for b in self.keys.iter().skip(self.keys.len() - unsent).take(went) {
+            self.marks.see(*b);
         }
         self.sent.push_back(Sent {
             number: self.newest,
@@ -220,6 +277,11 @@ impl Input {
     /// Whether [`Input::make_state`] would make one.
     pub(crate) fn can_make(&self, room: usize) -> bool {
         self.unsent() && room >= STATE_LEAST
+    }
+
+    /// Bytes of keys that went out and aren't confirmed.
+    pub(crate) fn waiting_keys(&self) -> usize {
+        self.keys.len() - self.unsent_keys()
     }
 
     /// What the states after `from` up to `to` take in a diff.
@@ -420,6 +482,47 @@ mod tests {
         assert_eq!(diff(&i, 0).len(), STATE_KEYS + "[90x30]next".len());
         i.confirm(nth(2), 3);
         assert_eq!((i.keys.len(), i.items.len()), (0, 0));
+    }
+
+    /// The end mark of a paste that was dropped: once, only when its begin went out, and the rest of a cut one.
+    #[test]
+    fn a_dropped_paste_ends_with_its_mark() {
+        let sent = |i: &Input| diff(i, 0);
+        for (first, then) in [
+            (0, ""),
+            (3, ""),
+            (6, "\x1b[201~"),
+            (500, "\x1b[201~"),
+            (507, "[201~"),
+            (511, "~"),
+            (512, ""),
+        ] {
+            let mut i = Input::default();
+            i.keys(format!("\x1b[200~{}\x1b[201~", "p".repeat(500)).as_bytes());
+            // The first state holds this much of it.
+            let rest = i.keys.split_off(first);
+            i.items.clear();
+            for (n, state) in [(first, Some(1)), (rest.len(), None)] {
+                if n > 0 {
+                    i.items.push_back(Item {
+                        state,
+                        what: What::Keys(n),
+                    });
+                }
+            }
+            i.keys.iter().for_each(|b| i.marks.see(*b));
+            (i.newest, i.keys) = (1, i.keys.drain(..).chain(rest).collect());
+            let before = sent(&i);
+            assert_eq!(i.drop_unsent(), 512 - first);
+            // A second outage before it went out changes nothing.
+            assert_eq!((i.drop_unsent(), i.unsent_keys()), (0, then.len()));
+            i.keys(b"next");
+            i.make_state(1, STATE_KEYS);
+            assert_eq!(sent(&i), format!("{before}{then}next"), "{first}");
+            assert_eq!((i.owed, i.marks.inside), (0, false));
+            assert_eq!(i.drop_unsent(), 0);
+            assert!(!i.unsent());
+        }
     }
 
     #[test]

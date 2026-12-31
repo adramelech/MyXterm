@@ -1,4 +1,5 @@
-//! How long the way there and back takes. Feeds the pace and what the user is shown, nothing that matters for safety.
+//! How long the way there and back takes. The server writes the times it is made of, so whatever it decides has a bound
+//! of its own: how long a paste waits before its rest is dropped is at most `client::LONGEST_PATIENCE`.
 
 /// Samples above this are nonsense: the clock's 16 bits wrap after 65 s, and a sleep makes anything possible.
 const LONGEST: u64 = 10_000;

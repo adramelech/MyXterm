@@ -371,6 +371,141 @@ fn a_paste_stops_with_the_link() {
     }
 }
 
+/// Code review 2, M1: a program that asked for bracketed pastes learns that a paste is over, whatever ended it, once and
+/// before anything that is typed later.
+#[test]
+fn a_dropped_paste_ends_on_the_host() {
+    let mut paste = b"\x1b[200~".to_vec();
+    paste.extend(std::iter::repeat_n(b'p', 40_000));
+    paste.extend(b"\x1b[201~");
+    for stopped in [false, true] {
+        let mut n = Net::new(0, 40, 5);
+        n.run(3_000);
+        assert_eq!(n.client.keys(n.at(), &paste), Taken::All);
+        n.run(300);
+        n.cut = true;
+        n.run(3_000);
+        assert!(matches!(n.health(), Health::NotConfirmed(_)));
+        if stopped {
+            assert!(n.client.drop_unsent() > 10_000);
+        } else {
+            n.run(12_000);
+            assert!(n.client.dropped() > 10_000);
+        }
+        assert_eq!(n.client.keys(n.at(), b"x"), Taken::No);
+        n.cut = false;
+        while !matches!(n.health(), Health::Live { .. }) {
+            n.step();
+        }
+        assert_eq!(n.client.keys(n.at(), b"echo ok\r"), Taken::All);
+        n.run(5_000);
+        let keys = n.server.keys();
+        let text = String::from_utf8_lossy(&keys);
+        assert!(text.ends_with("p\x1b[201~echo ok\r"), "{stopped}");
+        assert_eq!(text.matches("\x1b[201~").count(), 1);
+        assert_eq!((n.client.dropped(), n.client.unsent()), (0, 0));
+    }
+}
+
+/// Code review 2, R1: after a long gap no input goes out until the host is heard. Then it goes and is said, or, where the
+/// session asks first, nothing goes until the yes.
+#[test]
+fn late_input_waits() {
+    for (ask, asleep) in [(false, false), (false, true), (true, false), (true, true)] {
+        let mut n = Net::new(0, 40, 5);
+        n.client.ask_before_late(ask);
+        n.run(3_000);
+        n.cut = true;
+        let typed = long(3_000);
+        assert_eq!(n.client.keys(n.at(), &typed), Taken::All);
+        n.run(20);
+        if asleep {
+            n.now += 8 * 3_600_000;
+        } else {
+            n.run(40_000);
+        }
+        let before = n.sent.len();
+        n.run(100_000);
+        assert!(n.sent.len() > before);
+        assert!(
+            n.sent[before..].iter().all(|(_, p)| p.len() < 100),
+            "no input in the gap"
+        );
+        assert_eq!(n.client.waits_for_yes(n.at()), None, "the host is away");
+        assert!(!n.client.send_late(n.at()));
+        n.cut = false;
+        n.run(70_000);
+        if ask {
+            assert!(n.server.keys().is_empty() && n.events.is_empty());
+            let (bytes, ago) = n.client.waits_for_yes(n.at()).unwrap();
+            assert!(bytes == 3_000 && ago > Duration::from_secs(150));
+            assert_eq!(n.client.keys(n.at(), b"x"), Taken::No);
+            // No more packets than an idle session.
+            let before = n.sent.len();
+            n.run(30_000);
+            assert!(n.sent.len() - before <= 11, "{}", n.sent.len() - before);
+            assert!(n.client.send_late(n.at()));
+            n.run(2_000);
+        }
+        assert!(n.server.keys() == typed);
+        assert_eq!(n.client.waits_for_yes(n.at()), None);
+        assert!(matches!(n.health(), Health::Live { .. }));
+        let late: usize = (n.events.iter())
+            .map(|e| match e {
+                Event::Late { bytes, .. } => *bytes,
+                _ => 0,
+            })
+            .sum();
+        assert_eq!(late, 3_000);
+        n.client.keys(n.at(), b"!");
+        n.run(500);
+        assert_eq!(n.server.keys().last(), Some(&b'!'));
+    }
+}
+
+/// Only the confirmation was lost: the host has the input, so there is nothing to ask and nothing to say.
+#[test]
+fn input_that_came_in_time_is_no_question() {
+    let mut n = Net::new(0, 40, 5);
+    n.client.ask_before_late(true);
+    n.run(3_000);
+    n.client.keys(n.at(), b"reboot\r");
+    while n.server.keys().is_empty() {
+        n.step();
+    }
+    (n.up, n.down) = Default::default();
+    n.cut = true;
+    n.run(120_000);
+    n.cut = false;
+    n.run(70_000);
+    assert!(matches!(n.health(), Health::Live { .. }));
+    assert_eq!(n.server.keys(), b"reboot\r");
+    assert_eq!(n.client.waits_for_yes(n.at()), None);
+    assert!(n.events.is_empty(), "{:?}", n.events);
+}
+
+/// Code review 2, S2: the server writes the times a round trip is made of, and can't stretch how long a paste waits.
+#[test]
+fn a_slow_server_stretches_nothing() {
+    let mut n = Net::new(0, 40, 5);
+    n.run(3_000);
+    for _ in 0..200 {
+        n.client.state.rtt.sample(9_900);
+    }
+    assert_eq!(n.client.state.patience(), LONGEST_PATIENCE);
+    assert_eq!(n.client.keys(n.at(), &long(40_000)), Taken::All);
+    n.run(100);
+    // It is heard all the time and confirms nothing.
+    n.cut = true;
+    let began = n.now;
+    while n.client.outages() == 0 {
+        n.client.state.heard = Some(n.now);
+        n.step();
+        assert!(n.now < began + LONGEST_PATIENCE + 1_000);
+    }
+    assert!(n.now > began + SILENT);
+}
+
 /// A host that is gone is asked less and less, and a key press or a new network asks at once.
 #[test]
 fn a_dead_host_is_asked_once_a_minute() {

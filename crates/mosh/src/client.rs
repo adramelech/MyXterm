@@ -34,7 +34,10 @@ const LONGEST_RESEND: u64 = 3_000;
 pub const SILENT: u64 = 6_500;
 /// Input waits, and the server has confirmed nothing for this long, or four round trips.
 const NOT_CONFIRMED: u64 = 1_000;
-/// Input confirmed after more than this is reported: it ran long after it was typed.
+/// Four round trips, but never more than this, whatever the server says about them.
+pub(crate) const LONGEST_PATIENCE: u64 = 10_000;
+/// Input confirmed after more than this is reported: it ran long after it was typed. And input that waits longer than this
+/// doesn't go again until the host is heard, or, if the session wants that, until somebody says yes.
 const LATE: u64 = 30_000;
 /// What of a long paste is on its way at once: one instruction of several datagrams, which may overtake each other. The
 /// next one waits for its confirmation, because a newer instruction ends an unfinished older one (W 3). It gets smaller
@@ -169,10 +172,25 @@ struct State {
     /// The link was lost when we looked last; how often that has happened, and the keys that were dropped then because no
     /// packet had had them.
     lost: bool,
+    /// Late input isn't sent again without a yes.
+    ask_first: bool,
+    held: Hold,
+    /// The hold ended here last.
+    let_go: u64,
     outages: u64,
     dropped: usize,
     closing: Option<u64>,
     end: Option<End>,
+}
+
+/// Input that waits for more than [`LATE`] stays here; only empty packets ask the host for its state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Hold {
+    No,
+    /// The host isn't heard yet.
+    Gap,
+    /// The host is there and doesn't have it: somebody has to say yes.
+    Asks,
 }
 
 #[derive(Default)]
@@ -238,6 +256,9 @@ impl Client {
                 events: Vec::new(),
                 counters: Counters::default(),
                 lost: false,
+                ask_first: false,
+                held: Hold::No,
+                let_go: 0,
                 outages: 0,
                 dropped: 0,
                 closing: None,
@@ -355,7 +376,45 @@ impl Client {
             s.dropped += s.input.drop_unsent();
         }
         s.lost = lost;
+        if s.held == Hold::No
+            && s.input.waiting_keys() > 0
+            && s.unconfirmed_since()
+                .is_some_and(|t| now >= t.max(s.let_go) + LATE)
+        {
+            s.held = Hold::Gap;
+            let o = &mut self.out;
+            if o.at < o.packed.len() {
+                // Half of an instruction with keys, from before a sleep.
+                o.packed.zeroize();
+                o.at = 0;
+                o.id += 1;
+            }
+        }
         live
+    }
+
+    /// Input that was sent once and never confirmed goes again after a long gap only when [`Client::send_late`] is
+    /// called. Without this it goes as soon as the host is heard.
+    pub fn ask_before_late(&mut self, ask: bool) {
+        self.state.ask_first = ask;
+    }
+
+    /// The host is back and doesn't have this input, which was typed so long ago: whoever uses the session says whether it
+    /// still goes out, or ends the session.
+    pub fn waits_for_yes(&self, now: Millis) -> Option<(usize, Duration)> {
+        let s = &self.state;
+        let since = s.input.waiting_since().filter(|_| s.held == Hold::Asks)?;
+        let ago = Duration::from_millis(now.0.saturating_sub(since));
+        Some((s.input.waiting_keys(), ago))
+    }
+
+    /// The yes to that. `false`: there was no question any more.
+    pub fn send_late(&mut self, now: Millis) -> bool {
+        let asked = self.state.held == Hold::Asks;
+        if asked {
+            self.state.let_go(now.0, &mut self.out);
+        }
+        asked
     }
 
     /// How often the link was lost. Whoever hands over a paste piece by piece gives up the rest when
@@ -500,6 +559,14 @@ impl Client {
             .waiting_since()
             .map(|_| o.whole_at + self.resend_after(now));
         let confirmed = s.input.confirmed();
+        if s.held != Hold::No {
+            // Once the question stands, the host's own beats say what it has.
+            let ask = again.filter(|_| s.held == Hold::Gap);
+            return [Some(last + BEAT), ask, s.ack_due]
+                .into_iter()
+                .flatten()
+                .min();
+        }
         if s.input.cost(confirmed, o.cursor) > STATE_KEYS {
             // Several datagrams are on their way: anything newer would end them.
             return again;
@@ -616,7 +683,18 @@ impl Client {
         let confirmed = s.input.confirmed();
         // Where the packet begins and, when input goes again, ends.
         let (mut from, mut again_to) = (confirmed, None);
-        if again && !closing {
+        let held = s.held != Hold::No && !closing;
+        if held {
+            // No input: does the host have all that was sent, or if not, is it there at all? In turn, because it ignores
+            // the first question when the answer is no.
+            again_to = Some(confirmed);
+            if again && !o.probing && o.high > confirmed {
+                (from, again_to) = (o.high, Some(s.input.renumber(o.high)));
+            }
+            if again {
+                (o.whole_at, o.tries) = (now, o.tries + 1);
+            }
+        } else if again && !closing {
             // Was the input lost, or only its confirmation? The server confirms a number once (W 4), so each try has one it
             // can't have yet.
             if !o.probing {
@@ -714,7 +792,13 @@ impl State {
     }
 
     fn patience(&self) -> u64 {
-        NOT_CONFIRMED.max(4 * self.rtt.mean().unwrap_or(0))
+        (4 * self.rtt.mean().unwrap_or(0)).clamp(NOT_CONFIRMED, LONGEST_PATIENCE)
+    }
+
+    /// What was held goes out again, at once.
+    fn let_go(&mut self, now: u64, out: &mut Outgoing) {
+        (self.held, self.let_go) = (Hold::No, now);
+        (out.whole_at, out.tries, out.probing) = (0, 0, false);
     }
 
     /// Since when input waits and the server confirms nothing. While it confirms one part of a paste after the other, the
@@ -767,7 +851,16 @@ impl State {
                 // The oldest one left was sent after what was just confirmed.
                 out.whole_at = self.input.waiting_since().unwrap_or(now).max(out.whole_at);
             }
-            if done.bytes > 0 && done.age > LATE {
+            let held = self.held != Hold::No;
+            if held && self.input.waiting_keys() == 0 {
+                self.held = Hold::No;
+            } else if held && self.ask_first {
+                self.held = Hold::Asks;
+            } else if held {
+                self.let_go(now, out);
+            }
+            // Held input wasn't sent again, so what the host has of it came in time.
+            if done.bytes > 0 && done.age > LATE && !held {
                 self.say(Event::Late {
                     bytes: done.bytes,
                     ago: Duration::from_millis(done.age),
