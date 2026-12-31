@@ -52,3 +52,36 @@ The button's tooltip says why:
 - Mosh, Telnet, serial, local and remote desktop tabs have no button: there is no SSH connection to ask over.
 
 Tabs in a window of their own have neither the button nor the figures yet.
+
+## Many hosts on one page
+
+**Board of hosts** in the command palette, or **Watch on the board of hosts** in the right-click menu of a folder in the session
+list. You choose up to 100 saved SSH sessions; the choice is kept. Each host has a row with its state, CPU, load, memory,
+fullest disk and network, and a line of the last three hours. A click on a column's title sorts: the highest figure comes first.
+
+- MyXterm uses the connection of an open tab to the host. Without one, the board signs in by itself with the session's saved
+  login. It never asks you anything and never accepts a host key: a host that needs you says so in its row, and **Open tab**
+  signs in there as usual. After three refused sign-ins in a row it stops sending saved passwords until you press **Try all again**.
+- Each host is asked every 10 seconds, by the same command that only reads as in the panel, and only while the board can be
+  seen. Behind another tab or in a minimized window nothing is asked, and the board's own connections close within two minutes.
+- A host that doesn't answer keeps its row, marked, and is tried again more and more rarely. The others don't wait for it.
+- **Mark from** sets from which percentage CPU, memory and disk get a mark. The CPU has to stay over it for a minute. There is
+  no sound and no notification.
+- The history is kept in memory only and is gone when the board closes. A gap in the line means that nobody asked.
+
+## Processes
+
+**All processes…** in the Monitor panel, or "Processes of this host…" in the command palette, lists the processes of the Linux host
+in front. Type to search by name, command, account or number; a click on a column's title sorts. The list is read when it opens
+and when you press Refresh.
+
+- **End process…** asks the process to end, so that it can save its work. **Force to end…** ends it at once.
+- **Priority…** changes its nice value: the lower the number, the more of the CPUs it gets. Only root may lower it.
+- The question names the host, the process and its number. If that number belongs to another process by then, nothing is done.
+- On a PROD host you type the name of the process first.
+- MyXterm doesn't use sudo: other accounts' processes can be changed when you are signed in as root only.
+
+## Graphics cards
+
+A host with NVIDIA cards and `nvidia-smi` also shows each card's load, memory and temperature, read every 10 seconds. Other hosts
+aren't asked for it and show nothing.
