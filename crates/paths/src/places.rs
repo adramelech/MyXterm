@@ -71,6 +71,7 @@ pub const PLACES: &[Place] = &[
     place("sync", Root::Config, &["sync-state.json", "sync.lock"]),
     place("teams", Root::Config, &["teams.json", "teams.lock"]),
     place("backups", Root::Config, &["history"]),
+    place("drafts", Root::Config, &["drafts"]),
     place("fonts", Root::Config, &["fonts"]),
     place("updates", Root::Config, &["updates"]),
     place("x-server", Root::Config, &["xserver"]),

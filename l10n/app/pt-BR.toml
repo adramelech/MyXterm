@@ -790,6 +790,11 @@ tgt_many = "Não mantidas: {n} conexões não salvas com jump host ou arquivo de
 tgt_other = "Não mantidas: {n} conexões não salvas com jump host ou arquivo de chave. Salve-as como sessões para mantê-las."
 draft = "machine"
 
+[msg.0582f5ee529bb727]
+src = "it doesn’t fit the file as it is now"
+tgt = "ele não se encaixa no arquivo como está agora"
+draft = "machine"
+
 [msg.059b3d13ce6ba236]
 src_one = "{n} opens files only: it gets a tab that waits for Connect."
 src_other = "{n} open files only: each gets a tab that waits for Connect."
@@ -908,6 +913,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
 tgt = "adicionar host servidor ssh rdp vnc serial"
+draft = "machine"
+
+[msg.069a036916fa159a]
+ctx = "drafts"
+src = "Delete"
+tgt = "Excluir"
 draft = "machine"
 
 [msg.069e1396eb4190e8]
@@ -1775,6 +1786,12 @@ src = "This connection is not encrypted"
 tgt = "Esta conexão não é criptografada"
 draft = "machine"
 
+[msg.0d7723f3685e5f15]
+ctx = "keep drafts"
+src = "Always"
+tgt = "Sempre"
+draft = "machine"
+
 [msg.0d7816132137f1ae]
 ctx = "tab menu"
 src = "Unmute sound"
@@ -1835,6 +1852,11 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Copy command"
 tgt = "Copiar comando"
+draft = "machine"
+
+[msg.0e2402b9614f25ad]
+src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 14 days. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
+tgt = "O que você digitou em uma aba do editor e não salvou fica neste computador, para que uma falha ou queda de energia não o faça perder. Fica criptografado, com a chave no chaveiro do sistema, e é excluído quando você salva o arquivo, fecha a aba ou sai, e após 14 dias. Arquivos abertos como root não têm rascunho, e um arquivo que parece um segredo só quando você pede na aba dele."
 draft = "machine"
 
 [msg.0e2628f40d32e753]
@@ -2750,6 +2772,11 @@ src_other = "{n} profiles connect through a proxy or a proxy command."
 tgt_one = "{n} perfil se conecta por um proxy ou comando de proxy."
 tgt_many = "{n} perfis se conectam por um proxy ou comando de proxy."
 tgt_other = "{n} perfis se conectam por um proxy ou comando de proxy."
+draft = "machine"
+
+[msg.159c3ab9e9b6d80b]
+src = "The draft can’t be put in: {why}. Settings > Files can copy its text."
+tgt = "Não é possível inserir o rascunho: {why}. Em Configurações > Arquivos você pode copiar o texto dele."
 draft = "machine"
 
 [msg.15a144c7a58c48c9]
@@ -4137,6 +4164,11 @@ draft = "machine"
 [msg.2000695bec554687]
 src = "Restarting {name}…"
 tgt = "Reiniciando {name}…"
+draft = "machine"
+
+[msg.200092fe9c441345]
+src = "Files opened as root never get a draft on this computer."
+tgt = "Arquivos abertos como root nunca têm rascunho neste computador."
 draft = "machine"
 
 [msg.20027408465b6395]
@@ -6245,6 +6277,11 @@ src = "Delete"
 tgt = "Excluir"
 draft = "machine"
 
+[msg.2f4fb2cd1a2523a9]
+src = "The text is in the clipboard."
+tgt = "O texto está na área de transferência."
+draft = "machine"
+
 [msg.2f986dee29ad4b5d]
 src = "Ask the person who changed it if you didn't expect this. A password typed at the wrong host is lost."
 tgt = "Se você não esperava isso, pergunte a quem alterou. Uma senha digitada no host errado está perdida."
@@ -6308,6 +6345,12 @@ draft = "machine"
 [msg.301b299545131ac8]
 src = "Host key can't be checked: not connecting"
 tgt = "Não foi possível verificar a chave do host: não conectando"
+draft = "machine"
+
+[msg.301e386323c7442c]
+ctx = "drafts"
+src = "Show"
+tgt = "Mostrar"
 draft = "machine"
 
 [msg.302443ecef3a1ebf]
@@ -7849,6 +7892,11 @@ draft = "machine"
 [msg.3ccb357d3854ea5a]
 src = "the encoding ({one}, {two})"
 tgt = "a codificação ({one}, {two})"
+draft = "machine"
+
+[msg.3cccff5b890c093c]
+src = "Not all drafts could be deleted: {why}"
+tgt = "Nem todos os rascunhos puderam ser excluídos: {why}"
 draft = "machine"
 
 [msg.3cd3583f67a93f14]
@@ -12103,6 +12151,11 @@ src = "The session has already ended."
 tgt = "A sessão já terminou."
 draft = "machine"
 
+[msg.5b23974c534bf605]
+src = "The draft can’t be read: {why}"
+tgt = "Não é possível ler o rascunho: {why}"
+draft = "machine"
+
 [msg.5b3d2e41202fc310]
 ctx = "session editor"
 src = "Remove"
@@ -12511,6 +12564,11 @@ draft = "machine"
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "Aprovar este comando, e o mesmo comando de novo sem cartão por:"
+draft = "machine"
+
+[msg.5eed5592d11f71af]
+src = "Settings > Files keeps no drafts of files from production servers."
+tgt = "Configurações > Arquivos não mantém rascunhos de arquivos de servidores de produção."
 draft = "machine"
 
 [msg.5efe5942921c9f5e]
@@ -13015,6 +13073,11 @@ tgt_many = "{n} de bytes"
 tgt_other = "{n} bytes"
 draft = "machine"
 
+[msg.62aeee9ea4fe63b2]
+src = "Delete the draft"
+tgt = "Excluir o rascunho"
+draft = "machine"
+
 [msg.62b64ba77ae0377d]
 src = "Open here"
 tgt = "Abrir aqui"
@@ -13428,6 +13491,11 @@ draft = "machine"
 [msg.65d56791d37aeb02]
 src = "This can't be undone."
 tgt = "Isso não pode ser desfeito."
+draft = "machine"
+
+[msg.65dad6b40e22eec5]
+src = "Unsaved when MyXterm last ended. Open the file to put its text back in."
+tgt = "Não salvo quando o MyXterm terminou pela última vez. Abra o arquivo para recolocar o texto."
 draft = "machine"
 
 [msg.6604eec3db97e6bd]
@@ -14879,6 +14947,11 @@ src = "Every {m} min without input, the remote pointer moves one pixel and back,
 tgt = "A cada {m} min sem entrada, o ponteiro remoto se move um pixel e volta, para que a sessão remota não bloqueie nem encerre. Nenhuma tecla é enviada. Edite a sessão para desativar."
 draft = "machine"
 
+[msg.71cb498a87b7ff26]
+src = "No drafts are kept: {why}"
+tgt = "Nenhum rascunho é mantido: {why}"
+draft = "machine"
+
 [msg.71cd2e5a7447f3c4]
 ctx = "tab menu"
 src = "Open as administrator"
@@ -15380,6 +15453,11 @@ draft = "machine"
 [msg.756be41121fcba53]
 src = "Edit selected file in a tab"
 tgt = "Editar arquivo em uma aba"
+draft = "machine"
+
+[msg.756f32bb9ee7c8e3]
+src = "Put the text in"
+tgt = "Inserir o texto"
 draft = "machine"
 
 [msg.7574ceffc7d06c7e]
@@ -16642,6 +16720,14 @@ src = "You can restore them from the Trash."
 tgt = "Você pode restaurá-los da Lixeira."
 draft = "machine"
 
+[msg.7e4d31de24aa963f]
+src_one = "MyXterm ended with unsaved text in {n} file. An encrypted draft of it was kept."
+src_other = "MyXterm ended with unsaved text in {n} files. Encrypted drafts of them were kept."
+tgt_one = "O MyXterm terminou com texto não salvo em {n} arquivo. Um rascunho criptografado foi mantido."
+tgt_many = "O MyXterm terminou com texto não salvo em {n} arquivos. Rascunhos criptografados foram mantidos."
+tgt_other = "O MyXterm terminou com texto não salvo em {n} arquivos. Rascunhos criptografados foram mantidos."
+draft = "machine"
+
 [msg.7e547d0eea8b5d51]
 src = "Anonymous (no account)"
 tgt = "Anônimo (sem conta)"
@@ -17463,6 +17549,11 @@ draft = "machine"
 [msg.84f4b2588441a01f]
 src = "Lock tab title"
 tgt = "Fixar título da aba"
+draft = "machine"
+
+[msg.8511736d17ec693e]
+src = "Save or undo your changes first: the draft replaces all of the text in this tab."
+tgt = "Salve ou desfaça suas alterações primeiro: o rascunho substitui todo o texto desta aba."
 draft = "machine"
 
 [msg.85181d2ef08c9e41]
@@ -19152,6 +19243,12 @@ src = "There are no pods."
 tgt = "Não há pods."
 draft = "machine"
 
+[msg.93d6469ace886057]
+ctx = "setting search words"
+src = "editor, draft, autosave, recover, crash, unsaved, backup"
+tgt = "editor, rascunho, salvamento automático, recuperar, falha, não salvo, backup"
+draft = "machine"
+
 [msg.93d8b6f034f92b0f]
 ctx = "card button"
 src = "Sign in"
@@ -19885,6 +19982,11 @@ tgt_many = "Sair com {n} arquivos editados não enviados?"
 tgt_other = "Sair com {n} arquivos editados não enviados?"
 draft = "machine"
 
+[msg.98ef462dcb78fd9a]
+src = "Unsaved text of this file is kept encrypted on this computer. Press to stop and delete it."
+tgt = "O texto não salvo deste arquivo é mantido criptografado neste computador. Pressione para parar e excluí-lo."
+draft = "machine"
+
 [msg.98f04b84fbc160c9]
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "“{name}” não é um nome de pasta válido (sem “/”, “.” nem “..”)"
@@ -19982,6 +20084,11 @@ src = "Not connected: TLS required"
 tgt = "Não conectado: TLS necessário"
 draft = "machine"
 
+[msg.998408c2f6b64fa3]
+src = "There are no drafts in portable mode."
+tgt = "Não há rascunhos no modo portátil."
+draft = "machine"
+
 [msg.99974c0c37b18214]
 src = "in the status bar and the Monitor panel; off: no command runs on the host for it"
 tgt = "na barra de status e no painel Monitor; desligado: nenhum comando é executado no host para isso"
@@ -20011,6 +20118,11 @@ draft = "machine"
 [msg.99ad2ffc88ed8201]
 src = "Download"
 tgt = "Baixar"
+draft = "machine"
+
+[msg.99b6ff510f8216f4]
+src = "Encrypted drafts of unsaved text, if you turned them on"
+tgt = "Rascunhos criptografados de texto não salvo, se você os ativou"
 draft = "machine"
 
 [msg.99b91bce7d14a678]
@@ -20589,6 +20701,12 @@ src_other = "Open {n} with shared input"
 tgt_one = "Abrir {n} com entrada compartilhada"
 tgt_many = "Abrir {n} com entrada compartilhada"
 tgt_other = "Abrir {n} com entrada compartilhada"
+draft = "machine"
+
+[msg.9d9f9deb09199854]
+ctx = "drafts"
+src = "Copy"
+tgt = "Copiar"
 draft = "machine"
 
 [msg.9da1159707496e1b]
@@ -21227,6 +21345,11 @@ src = "Keyboard"
 tgt = "Teclado"
 draft = "machine"
 
+[msg.a2ba38f9ffcdd8ea]
+src = "MyXterm ended on {date} with unsaved text in this file. The text is still here"
+tgt = "O MyXterm terminou em {date} com texto não salvo neste arquivo. O texto ainda está aqui"
+draft = "machine"
+
 [msg.a2c2a8d00d7e5b11]
 ctx = "commander bar"
 src = "View"
@@ -21447,6 +21570,11 @@ draft = "machine"
 [msg.a469936bd35caf8b]
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 tgt = "Senhas a remover: {n}. Sessões que as usam agora: {used}. Uma senha enviada por RDP sem NLA ou por Telnet nunca é confirmada, mesmo que funcione."
+draft = "machine"
+
+[msg.a472d43820032bb0]
+src = "Press again to delete"
+tgt = "Pressione de novo para excluir"
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -21807,6 +21935,11 @@ draft = "machine"
 ctx = "tunnel form hint"
 src = "save"
 tgt = "salvar"
+draft = "machine"
+
+[msg.a69ed30b63773b16]
+src = "Keep drafts of unsaved text"
+tgt = "Manter rascunhos do texto não salvo"
 draft = "machine"
 
 [msg.a6af50df426d5eec]
@@ -24963,6 +25096,12 @@ src = "Files as root (sudo)"
 tgt = "Arquivos como root (sudo)"
 draft = "machine"
 
+[msg.be6fe664512f55b2]
+ctx = "keep drafts"
+src = "Never"
+tgt = "Nunca"
+draft = "machine"
+
 [msg.be83addb67aeb4d4]
 src = "If the server's certificate was really replaced: Edit session > Forget TLS record…"
 tgt = "Se o certificado do servidor realmente foi substituído: Editar sessão > Esquecer registro TLS…"
@@ -25117,6 +25256,11 @@ src = "Close"
 tgt = "Fechar"
 draft = "machine"
 
+[msg.bfb7e9c0564874fb]
+src = "Copy or delete the texts below first: this choice would delete them."
+tgt = "Copie ou exclua primeiro os textos abaixo: esta escolha os excluiria."
+draft = "machine"
+
 [msg.bfbf065a8131051f]
 src = "Saved password not sent: {e}"
 tgt = "Senha salva não enviada: {e}"
@@ -25125,6 +25269,11 @@ draft = "machine"
 [msg.bfcdd71b72942bde]
 src = "Jump hosts"
 tgt = "Jump hosts"
+draft = "machine"
+
+[msg.bfd99250e5e50477]
+src = "No draft of this text could be kept: {why}"
+tgt = "Não foi possível manter um rascunho deste texto: {why}"
 draft = "machine"
 
 [msg.bfdb7dc20e8fbf44]
@@ -26091,6 +26240,11 @@ src = "The system asked for an entry that wasn't dragged; nothing was saved."
 tgt = "O sistema pediu uma entrada que não foi arrastada; nada foi salvo."
 draft = "machine"
 
+[msg.c6625f17d6439c5a]
+src = "This file looks like a secret, so its unsaved text isn’t kept on this computer. Press to keep an encrypted draft until you save or close it."
+tgt = "Este arquivo parece um segredo, por isso o texto não salvo não é mantido neste computador. Pressione para manter um rascunho criptografado até salvar ou fechar."
+draft = "machine"
+
 [msg.c67254db7ef3c67b]
 src = "Tailscale didn't answer."
 tgt = "O Tailscale não respondeu."
@@ -26338,6 +26492,11 @@ draft = "machine"
 [msg.c8139c11250b71c6]
 src = "The console asks for another sign-in than the server announced."
 tgt = "O console pede um login diferente do anunciado pelo servidor."
+draft = "machine"
+
+[msg.c81be779bd1c4a39]
+src = "The file has changed since then. The draft doesn’t have those changes."
+tgt = "O arquivo mudou desde então. O rascunho não tem essas alterações."
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -27480,6 +27639,12 @@ src = "“{name}” is no longer on this computer"
 tgt = "“{name}” não está mais neste computador"
 draft = "machine"
 
+[msg.d090dff77067b28b]
+ctx = "text editor"
+src = "no draft"
+tgt = "sem rascunho"
+draft = "machine"
+
 [msg.d090f9afb9151be8]
 src = "{check} · copied, source kept ({why})"
 tgt = "{check} · copiado, origem mantida ({why})"
@@ -28617,6 +28782,12 @@ draft = "machine"
 [msg.d8819a5de7645547]
 src = "On the other computer it goes through a proxy command. Commands are not synced."
 tgt = "No outro computador ela passa por um comando de proxy. Comandos não são sincronizados."
+draft = "machine"
+
+[msg.d88c498658e3e794]
+ctx = "keep drafts"
+src = "Not from PROD"
+tgt = "Não de PROD"
 draft = "machine"
 
 [msg.d891b29cd1808897]
@@ -31551,6 +31722,11 @@ src = "Connect to it with {key}"
 tgt = "Conecte-se a ele com {key}"
 draft = "machine"
 
+[msg.ed39fe22d59bce13]
+src = "It replaces the text in this tab, and undo brings that back. The file changes only when you save."
+tgt = "Ele substitui o texto desta aba, e desfazer o traz de volta. O arquivo só muda quando você salva."
+draft = "machine"
+
 [msg.ed3b75291707f7d2]
 src = "The line comes from a newer MyXterm. Update this one."
 tgt = "A linha é de um MyXterm mais novo. Atualize este."
@@ -31650,6 +31826,12 @@ draft = "machine"
 [msg.ee3b934b9111b50b]
 src = "PROD: “{name}” would accept connections from the network into a PROD host. Press Start again to allow network listeners for this app run and start it; Esc cancels."
 tgt = "PROD: “{name}” aceitaria conexões da rede para um host PROD. Pressione Iniciar novamente para permitir escutas de rede nesta execução do app e iniciá-lo; Esc cancela."
+draft = "machine"
+
+[msg.ee570629f01f65c3]
+ctx = "text editor"
+src = "draft on"
+tgt = "rascunho ativo"
 draft = "machine"
 
 [msg.ee5828b4169bf236]

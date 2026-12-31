@@ -790,6 +790,11 @@ tgt_many = "Non conservées : {n} connexions non enregistrées avec un hôte de
 tgt_other = "Non conservées : {n} connexions non enregistrées avec un hôte de rebond ou un fichier de clé. Enregistrez-les comme sessions pour les garder."
 draft = "machine"
 
+[msg.0582f5ee529bb727]
+src = "it doesn’t fit the file as it is now"
+tgt = "il ne correspond pas au fichier tel qu’il est maintenant"
+draft = "machine"
+
 [msg.059b3d13ce6ba236]
 src_one = "{n} opens files only: it gets a tab that waits for Connect."
 src_other = "{n} open files only: each gets a tab that waits for Connect."
@@ -908,6 +913,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
 tgt = "ajouter hôte serveur ssh rdp vnc série"
+draft = "machine"
+
+[msg.069a036916fa159a]
+ctx = "drafts"
+src = "Delete"
+tgt = "Supprimer"
 draft = "machine"
 
 [msg.069e1396eb4190e8]
@@ -1775,6 +1786,12 @@ src = "This connection is not encrypted"
 tgt = "Cette connexion n’est pas chiffrée"
 draft = "machine"
 
+[msg.0d7723f3685e5f15]
+ctx = "keep drafts"
+src = "Always"
+tgt = "Toujours"
+draft = "machine"
+
 [msg.0d7816132137f1ae]
 ctx = "tab menu"
 src = "Unmute sound"
@@ -1835,6 +1852,11 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Copy command"
 tgt = "Copier la commande"
+draft = "machine"
+
+[msg.0e2402b9614f25ad]
+src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 14 days. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
+tgt = "Ce que vous avez saisi dans un onglet de l’éditeur sans l’enregistrer est gardé sur cet ordinateur, pour qu’un plantage ou une coupure de courant ne le fasse pas perdre. C’est chiffré, avec la clé dans le trousseau du système, et supprimé quand vous enregistrez le fichier, fermez l’onglet ou quittez, et après 14 jours. Les fichiers ouverts en root n’ont pas de brouillon, et un fichier qui ressemble à un secret seulement si vous le demandez dans son onglet."
 draft = "machine"
 
 [msg.0e2628f40d32e753]
@@ -2750,6 +2772,11 @@ src_other = "{n} profiles connect through a proxy or a proxy command."
 tgt_one = "{n} profil se connecte via un proxy ou une commande proxy."
 tgt_many = "{n} profils se connectent via un proxy ou une commande proxy."
 tgt_other = "{n} profils se connectent via un proxy ou une commande proxy."
+draft = "machine"
+
+[msg.159c3ab9e9b6d80b]
+src = "The draft can’t be put in: {why}. Settings > Files can copy its text."
+tgt = "Impossible d’insérer le brouillon : {why}. Paramètres > Fichiers permet de copier son texte."
 draft = "machine"
 
 [msg.15a144c7a58c48c9]
@@ -4137,6 +4164,11 @@ draft = "machine"
 [msg.2000695bec554687]
 src = "Restarting {name}…"
 tgt = "Redémarrage de {name}…"
+draft = "machine"
+
+[msg.200092fe9c441345]
+src = "Files opened as root never get a draft on this computer."
+tgt = "Les fichiers ouverts en root n’ont jamais de brouillon sur cet ordinateur."
 draft = "machine"
 
 [msg.20027408465b6395]
@@ -6245,6 +6277,11 @@ src = "Delete"
 tgt = "Supprimer"
 draft = "machine"
 
+[msg.2f4fb2cd1a2523a9]
+src = "The text is in the clipboard."
+tgt = "Le texte est dans le presse-papiers."
+draft = "machine"
+
 [msg.2f986dee29ad4b5d]
 src = "Ask the person who changed it if you didn't expect this. A password typed at the wrong host is lost."
 tgt = "Si vous ne vous y attendiez pas, demandez à la personne qui l’a modifiée. Un mot de passe saisi sur le mauvais hôte est perdu."
@@ -6308,6 +6345,12 @@ draft = "machine"
 [msg.301b299545131ac8]
 src = "Host key can't be checked: not connecting"
 tgt = "Impossible de vérifier la clé d’hôte : pas de connexion"
+draft = "machine"
+
+[msg.301e386323c7442c]
+ctx = "drafts"
+src = "Show"
+tgt = "Afficher"
 draft = "machine"
 
 [msg.302443ecef3a1ebf]
@@ -7849,6 +7892,11 @@ draft = "machine"
 [msg.3ccb357d3854ea5a]
 src = "the encoding ({one}, {two})"
 tgt = "l’encodage ({one}, {two})"
+draft = "machine"
+
+[msg.3cccff5b890c093c]
+src = "Not all drafts could be deleted: {why}"
+tgt = "Tous les brouillons n’ont pas pu être supprimés : {why}"
 draft = "machine"
 
 [msg.3cd3583f67a93f14]
@@ -12103,6 +12151,11 @@ src = "The session has already ended."
 tgt = "La session est déjà terminée."
 draft = "machine"
 
+[msg.5b23974c534bf605]
+src = "The draft can’t be read: {why}"
+tgt = "Impossible de lire le brouillon : {why}"
+draft = "machine"
+
 [msg.5b3d2e41202fc310]
 ctx = "session editor"
 src = "Remove"
@@ -12511,6 +12564,11 @@ draft = "machine"
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "Approuver cette commande, et la même commande à nouveau sans carte pendant :"
+draft = "machine"
+
+[msg.5eed5592d11f71af]
+src = "Settings > Files keeps no drafts of files from production servers."
+tgt = "Paramètres > Fichiers ne garde pas de brouillon des fichiers des serveurs de production."
 draft = "machine"
 
 [msg.5efe5942921c9f5e]
@@ -13015,6 +13073,11 @@ tgt_many = "{n} d’octets"
 tgt_other = "{n} octets"
 draft = "machine"
 
+[msg.62aeee9ea4fe63b2]
+src = "Delete the draft"
+tgt = "Supprimer le brouillon"
+draft = "machine"
+
 [msg.62b64ba77ae0377d]
 src = "Open here"
 tgt = "Ouvrir ici"
@@ -13428,6 +13491,11 @@ draft = "machine"
 [msg.65d56791d37aeb02]
 src = "This can't be undone."
 tgt = "Cette action est irréversible."
+draft = "machine"
+
+[msg.65dad6b40e22eec5]
+src = "Unsaved when MyXterm last ended. Open the file to put its text back in."
+tgt = "Non enregistré quand MyXterm s’est terminé. Ouvrez le fichier pour y remettre le texte."
 draft = "machine"
 
 [msg.6604eec3db97e6bd]
@@ -14879,6 +14947,11 @@ src = "Every {m} min without input, the remote pointer moves one pixel and back,
 tgt = "Toutes les {m} min sans saisie, le pointeur distant se déplace d’un pixel puis revient, afin que la session distante ne se verrouille pas et ne se déconnecte pas. Aucune touche n’est envoyée. Modifiez la session pour le désactiver."
 draft = "machine"
 
+[msg.71cb498a87b7ff26]
+src = "No drafts are kept: {why}"
+tgt = "Aucun brouillon n’est gardé : {why}"
+draft = "machine"
+
 [msg.71cd2e5a7447f3c4]
 ctx = "tab menu"
 src = "Open as administrator"
@@ -15380,6 +15453,11 @@ draft = "machine"
 [msg.756be41121fcba53]
 src = "Edit selected file in a tab"
 tgt = "Modifier le fichier (onglet)"
+draft = "machine"
+
+[msg.756f32bb9ee7c8e3]
+src = "Put the text in"
+tgt = "Insérer le texte"
 draft = "machine"
 
 [msg.7574ceffc7d06c7e]
@@ -16642,6 +16720,14 @@ src = "You can restore them from the Trash."
 tgt = "Vous pouvez les restaurer depuis la corbeille."
 draft = "machine"
 
+[msg.7e4d31de24aa963f]
+src_one = "MyXterm ended with unsaved text in {n} file. An encrypted draft of it was kept."
+src_other = "MyXterm ended with unsaved text in {n} files. Encrypted drafts of them were kept."
+tgt_one = "MyXterm s’est terminé avec du texte non enregistré dans {n} fichier. Un brouillon chiffré a été gardé."
+tgt_many = "MyXterm s’est terminé avec du texte non enregistré dans {n} fichiers. Des brouillons chiffrés ont été gardés."
+tgt_other = "MyXterm s’est terminé avec du texte non enregistré dans {n} fichiers. Des brouillons chiffrés ont été gardés."
+draft = "machine"
+
 [msg.7e547d0eea8b5d51]
 src = "Anonymous (no account)"
 tgt = "Anonyme (sans compte)"
@@ -17463,6 +17549,11 @@ draft = "machine"
 [msg.84f4b2588441a01f]
 src = "Lock tab title"
 tgt = "Figer le titre"
+draft = "machine"
+
+[msg.8511736d17ec693e]
+src = "Save or undo your changes first: the draft replaces all of the text in this tab."
+tgt = "Enregistrez ou annulez d’abord vos modifications : le brouillon remplace tout le texte de cet onglet."
 draft = "machine"
 
 [msg.85181d2ef08c9e41]
@@ -19152,6 +19243,12 @@ src = "There are no pods."
 tgt = "Il n’y a aucun pod."
 draft = "machine"
 
+[msg.93d6469ace886057]
+ctx = "setting search words"
+src = "editor, draft, autosave, recover, crash, unsaved, backup"
+tgt = "éditeur, brouillon, enregistrement automatique, récupérer, plantage, non enregistré, sauvegarde"
+draft = "machine"
+
 [msg.93d8b6f034f92b0f]
 ctx = "card button"
 src = "Sign in"
@@ -19885,6 +19982,11 @@ tgt_many = "Quitter avec {n} fichiers modifiés non téléversés ?"
 tgt_other = "Quitter avec {n} fichiers modifiés non téléversés ?"
 draft = "machine"
 
+[msg.98ef462dcb78fd9a]
+src = "Unsaved text of this file is kept encrypted on this computer. Press to stop and delete it."
+tgt = "Le texte non enregistré de ce fichier est gardé chiffré sur cet ordinateur. Appuyez pour arrêter et le supprimer."
+draft = "machine"
+
 [msg.98f04b84fbc160c9]
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "« {name} » n’est pas un nom de dossier valide (ni « / », ni « . », ni « .. »)"
@@ -19982,6 +20084,11 @@ src = "Not connected: TLS required"
 tgt = "Non connecté : TLS requis"
 draft = "machine"
 
+[msg.998408c2f6b64fa3]
+src = "There are no drafts in portable mode."
+tgt = "Il n’y a pas de brouillons en mode portable."
+draft = "machine"
+
 [msg.99974c0c37b18214]
 src = "in the status bar and the Monitor panel; off: no command runs on the host for it"
 tgt = "dans la barre d’état et le panneau Moniteur ; désactivé : aucune commande n’est lancée sur l’hôte pour cela"
@@ -20011,6 +20118,11 @@ draft = "machine"
 [msg.99ad2ffc88ed8201]
 src = "Download"
 tgt = "Télécharger"
+draft = "machine"
+
+[msg.99b6ff510f8216f4]
+src = "Encrypted drafts of unsaved text, if you turned them on"
+tgt = "Brouillons chiffrés de texte non enregistré, si vous les avez activés"
 draft = "machine"
 
 [msg.99b91bce7d14a678]
@@ -20589,6 +20701,12 @@ src_other = "Open {n} with shared input"
 tgt_one = "Ouvrir {n} avec saisie partagée"
 tgt_many = "Ouvrir {n} avec saisie partagée"
 tgt_other = "Ouvrir {n} avec saisie partagée"
+draft = "machine"
+
+[msg.9d9f9deb09199854]
+ctx = "drafts"
+src = "Copy"
+tgt = "Copier"
 draft = "machine"
 
 [msg.9da1159707496e1b]
@@ -21227,6 +21345,11 @@ src = "Keyboard"
 tgt = "Clavier"
 draft = "machine"
 
+[msg.a2ba38f9ffcdd8ea]
+src = "MyXterm ended on {date} with unsaved text in this file. The text is still here"
+tgt = "MyXterm s’est terminé le {date} avec du texte non enregistré dans ce fichier. Le texte est toujours là"
+draft = "machine"
+
 [msg.a2c2a8d00d7e5b11]
 ctx = "commander bar"
 src = "View"
@@ -21447,6 +21570,11 @@ draft = "machine"
 [msg.a469936bd35caf8b]
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 tgt = "Mots de passe à supprimer : {n}. Sessions qui les utilisent actuellement : {used}. Un mot de passe envoyé en RDP sans NLA ou en Telnet n'est jamais confirmé, même s'il fonctionne."
+draft = "machine"
+
+[msg.a472d43820032bb0]
+src = "Press again to delete"
+tgt = "Appuyez encore pour supprimer"
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -21807,6 +21935,11 @@ draft = "machine"
 ctx = "tunnel form hint"
 src = "save"
 tgt = "enregistrer"
+draft = "machine"
+
+[msg.a69ed30b63773b16]
+src = "Keep drafts of unsaved text"
+tgt = "Garder des brouillons du texte non enregistré"
 draft = "machine"
 
 [msg.a6af50df426d5eec]
@@ -24963,6 +25096,12 @@ src = "Files as root (sudo)"
 tgt = "Fichiers en root (sudo)"
 draft = "machine"
 
+[msg.be6fe664512f55b2]
+ctx = "keep drafts"
+src = "Never"
+tgt = "Jamais"
+draft = "machine"
+
 [msg.be83addb67aeb4d4]
 src = "If the server's certificate was really replaced: Edit session > Forget TLS record…"
 tgt = "Si le certificat du serveur a vraiment été remplacé : Modifier la session > Oublier l’enregistrement TLS…"
@@ -25117,6 +25256,11 @@ src = "Close"
 tgt = "Fermer"
 draft = "machine"
 
+[msg.bfb7e9c0564874fb]
+src = "Copy or delete the texts below first: this choice would delete them."
+tgt = "Copiez ou supprimez d’abord les textes ci-dessous : ce choix les supprimerait."
+draft = "machine"
+
 [msg.bfbf065a8131051f]
 src = "Saved password not sent: {e}"
 tgt = "Mot de passe enregistré non envoyé : {e}"
@@ -25125,6 +25269,11 @@ draft = "machine"
 [msg.bfcdd71b72942bde]
 src = "Jump hosts"
 tgt = "Hôtes de rebond"
+draft = "machine"
+
+[msg.bfd99250e5e50477]
+src = "No draft of this text could be kept: {why}"
+tgt = "Aucun brouillon de ce texte n’a pu être gardé : {why}"
 draft = "machine"
 
 [msg.bfdb7dc20e8fbf44]
@@ -26091,6 +26240,11 @@ src = "The system asked for an entry that wasn't dragged; nothing was saved."
 tgt = "Le système a demandé une entrée qui n’a pas été glissée ; rien n’a été enregistré."
 draft = "machine"
 
+[msg.c6625f17d6439c5a]
+src = "This file looks like a secret, so its unsaved text isn’t kept on this computer. Press to keep an encrypted draft until you save or close it."
+tgt = "Ce fichier ressemble à un secret, son texte non enregistré n’est donc pas gardé sur cet ordinateur. Appuyez pour garder un brouillon chiffré jusqu’à ce que vous l’enregistriez ou le fermiez."
+draft = "machine"
+
 [msg.c67254db7ef3c67b]
 src = "Tailscale didn't answer."
 tgt = "Tailscale n’a pas répondu."
@@ -26338,6 +26492,11 @@ draft = "machine"
 [msg.c8139c11250b71c6]
 src = "The console asks for another sign-in than the server announced."
 tgt = "La console demande une autre connexion que celle annoncée par le serveur."
+draft = "machine"
+
+[msg.c81be779bd1c4a39]
+src = "The file has changed since then. The draft doesn’t have those changes."
+tgt = "Le fichier a changé depuis. Le brouillon ne contient pas ces modifications."
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -27480,6 +27639,12 @@ src = "“{name}” is no longer on this computer"
 tgt = "« {name} » n’est plus sur cet ordinateur"
 draft = "machine"
 
+[msg.d090dff77067b28b]
+ctx = "text editor"
+src = "no draft"
+tgt = "sans brouillon"
+draft = "machine"
+
 [msg.d090f9afb9151be8]
 src = "{check} · copied, source kept ({why})"
 tgt = "{check} · copié, source conservée ({why})"
@@ -28617,6 +28782,12 @@ draft = "machine"
 [msg.d8819a5de7645547]
 src = "On the other computer it goes through a proxy command. Commands are not synced."
 tgt = "Sur l’autre ordinateur, elle passe par une commande proxy. Les commandes ne sont pas synchronisées."
+draft = "machine"
+
+[msg.d88c498658e3e794]
+ctx = "keep drafts"
+src = "Not from PROD"
+tgt = "Pas de PROD"
 draft = "machine"
 
 [msg.d891b29cd1808897]
@@ -31551,6 +31722,11 @@ src = "Connect to it with {key}"
 tgt = "Connectez-vous avec {key}"
 draft = "machine"
 
+[msg.ed39fe22d59bce13]
+src = "It replaces the text in this tab, and undo brings that back. The file changes only when you save."
+tgt = "Il remplace le texte de cet onglet, et Annuler le rétablit. Le fichier ne change que lorsque vous enregistrez."
+draft = "machine"
+
 [msg.ed3b75291707f7d2]
 src = "The line comes from a newer MyXterm. Update this one."
 tgt = "La ligne vient d’un MyXterm plus récent. Mettez celui-ci à jour."
@@ -31650,6 +31826,12 @@ draft = "machine"
 [msg.ee3b934b9111b50b]
 src = "PROD: “{name}” would accept connections from the network into a PROD host. Press Start again to allow network listeners for this app run and start it; Esc cancels."
 tgt = "PROD : « {name} » accepterait des connexions du réseau vers un hôte PROD. Appuyez de nouveau sur Démarrer pour autoriser les écoutes réseau pendant cette exécution de l’app et le démarrer ; Échap annule."
+draft = "machine"
+
+[msg.ee570629f01f65c3]
+ctx = "text editor"
+src = "draft on"
+tgt = "brouillon actif"
 draft = "machine"
 
 [msg.ee5828b4169bf236]

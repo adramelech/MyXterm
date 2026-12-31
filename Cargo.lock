@@ -4174,6 +4174,7 @@ dependencies = [
  "myxterm-backup",
  "myxterm-containers",
  "myxterm-displays",
+ "myxterm-drafts",
  "myxterm-drag-out",
  "myxterm-editor",
  "myxterm-elevation",

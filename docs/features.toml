@@ -2846,11 +2846,18 @@ id = "EDIT-103"
 name = "Encrypted drafts of unsaved text in the editor, offered at the next start"
 area = "editor"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "EDIT-001, 2026-12-31"
-notes = "After the launch. Today unsaved text is in memory only, so a crash, a power cut or a log-out that nothing holds up loses it. Off by default; the key in the system's keychain, nothing in plain text on the disk, nothing without a keychain; drafts expire; none of PROD hosts unless the person switches that on. Security review before any code."
+notes = "2026-12-31: crates/drafts (XChaCha20-Poly1305, random key in the system's keychain, 14 days, 50 at most, run locks), offered in the tab of the same file on the same server (host key), listed in Settings > Files. Off by default; none for files as root, for PROD only with Always, for files that look like a secret only when asked in the tab; none in portable mode or without a keychain. Design: docs/design/EDITOR_DRAFTS.md. Security review before the merge. Unit and window tests on macOS; no real crash, Windows or Linux keychain tried by hand."
+acceptance = '''
+1. Off, which is the default, nothing is written and the keychain isn't touched. [all]
+2. No file on the disk has text, path or server in plain; the key is only in the system's keychain; without one there are no drafts. [all]
+3. After MyXterm was killed the text is offered in the tab of the same file on the same server (host key), and never for another server. [all]
+4. Saved, undone, closed, quit, switched off, or 14 days old: the draft is gone. [all]
+5. None for files opened as root; for PROD only with "Always"; for a file that looks like a secret only when asked in its tab. [all]
+'''
 
 [[feature]]
 id = "EDIT-102"

@@ -366,6 +366,11 @@ impl Buffer {
 
     // Changing.
 
+    /// The length of the text, in bytes of UTF-8.
+    pub fn size(&self) -> usize {
+        self.size
+    }
+
     /// All of the text with the ends of its lines, and what it is written in: for [`Buffer::with_draft`].
     pub fn draft(&self) -> (String, &'static str) {
         let mut text = String::with_capacity(self.size);

@@ -759,6 +759,11 @@ src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save i
 src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.0582f5ee529bb727]
+kind = "plain"
+src = "it doesn’t fit the file as it is now"
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.059b3d13ce6ba236]
 kind = "plain"
 src_one = "{n} opens files only: it gets a tab that waits for Connect."
@@ -872,6 +877,12 @@ kind = "plain"
 ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.069a036916fa159a]
+kind = "button"
+ctx = "drafts"
+src = "Delete"
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.069e1396eb4190e8]
 kind = "plain"
@@ -1718,6 +1729,12 @@ kind = "safety"
 src = "This connection is not encrypted"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.0d7723f3685e5f15]
+kind = "plain"
+ctx = "keep drafts"
+src = "Always"
+files = ["apps/desktop/src/drafts_ws.rs"]
+
 [msg.0d7816132137f1ae]
 kind = "plain"
 ctx = "tab menu"
@@ -1777,6 +1794,11 @@ kind = "plain"
 ctx = "drop-down terminal"
 src = "Copy command"
 files = ["apps/desktop/src/drop_terminal.rs"]
+
+[msg.0e2402b9614f25ad]
+kind = "plain"
+src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 14 days. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.0e2628f40d32e753]
 kind = "plain"
@@ -2672,6 +2694,11 @@ kind = "plain"
 src_one = "{n} profile connects through a proxy or a proxy command."
 src_other = "{n} profiles connect through a proxy or a proxy command."
 files = ["apps/desktop/src/agents_ws.rs"]
+
+[msg.159c3ab9e9b6d80b]
+kind = "plain"
+src = "The draft can’t be put in: {why}. Settings > Files can copy its text."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.15a144c7a58c48c9]
 kind = "safety"
@@ -4039,6 +4066,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Restarting {name}…"
 files = ["apps/desktop/src/kube_view.rs"]
+
+[msg.200092fe9c441345]
+kind = "plain"
+src = "Files opened as root never get a draft on this computer."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.20027408465b6395]
 kind = "plain"
@@ -6102,6 +6134,11 @@ ctx = "files card"
 src = "Delete"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
+[msg.2f4fb2cd1a2523a9]
+kind = "plain"
+src = "The text is in the clipboard."
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.2f986dee29ad4b5d]
 kind = "safety"
 src = "Ask the person who changed it if you didn't expect this. A password typed at the wrong host is lost."
@@ -6166,6 +6203,12 @@ files = ["apps/desktop/src/data_page.rs"]
 kind = "safety"
 src = "Host key can't be checked: not connecting"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.301e386323c7442c]
+kind = "button"
+ctx = "drafts"
+src = "Show"
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.302443ecef3a1ebf]
 kind = "plain"
@@ -7680,6 +7723,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "the encoding ({one}, {two})"
 files = ["apps/desktop/src/compare_view.rs"]
+
+[msg.3cccff5b890c093c]
+kind = "plain"
+src = "Not all drafts could be deleted: {why}"
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.3cd3583f67a93f14]
 kind = "button"
@@ -9230,7 +9278,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 ctx = "banner"
 src = "Dismiss"
-files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/drafts_ws.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.47b98523bfc9e76e]
 kind = "plain"
@@ -11853,6 +11901,11 @@ kind = "safety"
 src = "The session has already ended."
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.5b23974c534bf605]
+kind = "plain"
+src = "The draft can’t be read: {why}"
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.5b3d2e41202fc310]
 kind = "plain"
 ctx = "session editor"
@@ -12260,6 +12313,11 @@ kind = "plain"
 src = "Approve this command, and the same command again without a card for:"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.5eed5592d11f71af]
+kind = "plain"
+src = "Settings > Files keeps no drafts of files from production servers."
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.5efe5942921c9f5e]
 kind = "plain"
 src = "Save tabs as template"
@@ -12289,7 +12347,7 @@ files = ["apps/desktop/src/teams_words.rs"]
 [msg.5f7188e2b865423e]
 kind = "safety"
 src = "Press again: {discard}"
-files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_view.rs"]
+files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_drafts.rs", "apps/desktop/src/editor_view.rs"]
 
 [msg.5f7ccbf1d988c69b]
 kind = "plain"
@@ -12749,6 +12807,11 @@ src_one = "{n} byte"
 src_other = "{n} bytes"
 files = ["apps/desktop/src/agents_file.rs"]
 
+[msg.62aeee9ea4fe63b2]
+kind = "button"
+src = "Delete the draft"
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.62b64ba77ae0377d]
 kind = "plain"
 src = "Open here"
@@ -13157,6 +13220,11 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "safety"
 src = "This can't be undone."
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/workspaces_view.rs"]
+
+[msg.65dad6b40e22eec5]
+kind = "plain"
+src = "Unsaved when MyXterm last ended. Open the file to put its text back in."
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.6604eec3db97e6bd]
 kind = "plain"
@@ -14570,6 +14638,11 @@ kind = "plain"
 src = "Every {m} min without input, the remote pointer moves one pixel and back, so the remote session doesn't lock or log off. No keys are sent. Edit the session to turn it off."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.71cb498a87b7ff26]
+kind = "plain"
+src = "No drafts are kept: {why}"
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.71cd2e5a7447f3c4]
 kind = "plain"
 ctx = "tab menu"
@@ -15066,6 +15139,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "Edit selected file in a tab"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.756f32bb9ee7c8e3]
+kind = "button"
+src = "Put the text in"
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.7574ceffc7d06c7e]
 kind = "plain"
@@ -16304,6 +16382,12 @@ kind = "safety"
 src = "You can restore them from the Trash."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.7e4d31de24aa963f]
+kind = "plain"
+src_one = "MyXterm ended with unsaved text in {n} file. An encrypted draft of it was kept."
+src_other = "MyXterm ended with unsaved text in {n} files. Encrypted drafts of them were kept."
+files = ["apps/desktop/src/drafts_ws.rs"]
+
 [msg.7e547d0eea8b5d51]
 kind = "plain"
 src = "Anonymous (no account)"
@@ -17117,6 +17201,11 @@ files = ["apps/desktop/src/drop_terminal.rs"]
 kind = "plain"
 src = "Lock tab title"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.8511736d17ec693e]
+kind = "plain"
+src = "Save or undo your changes first: the draft replaces all of the text in this tab."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.85181d2ef08c9e41]
 kind = "plain"
@@ -18788,6 +18877,12 @@ kind = "plain"
 src = "There are no pods."
 files = ["apps/desktop/src/kube_view.rs"]
 
+[msg.93d6469ace886057]
+kind = "plain"
+ctx = "setting search words"
+src = "editor, draft, autosave, recover, crash, unsaved, backup"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.93d8b6f034f92b0f]
 kind = "button"
 ctx = "card button"
@@ -19505,6 +19600,11 @@ src_one = "Quit with {n} edited file not uploaded?"
 src_other = "Quit with {n} edited files not uploaded?"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.98ef462dcb78fd9a]
+kind = "plain"
+src = "Unsaved text of this file is kept encrypted on this computer. Press to stop and delete it."
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.98f04b84fbc160c9]
 kind = "plain"
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
@@ -19600,6 +19700,11 @@ kind = "safety"
 src = "Not connected: TLS required"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.998408c2f6b64fa3]
+kind = "plain"
+src = "There are no drafts in portable mode."
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.99974c0c37b18214]
 kind = "plain"
 src = "in the status bar and the Monitor panel; off: no command runs on the host for it"
@@ -19630,6 +19735,11 @@ files = ["apps/desktop/src/nettools_serve.rs"]
 kind = "plain"
 src = "Download"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.99b6ff510f8216f4]
+kind = "plain"
+src = "Encrypted drafts of unsaved text, if you turned them on"
+files = ["apps/desktop/src/data_page.rs"]
 
 [msg.99b91bce7d14a678]
 kind = "plain"
@@ -20198,6 +20308,12 @@ kind = "plain"
 src_one = "Open {n} with shared input"
 src_other = "Open {n} with shared input"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.9d9f9deb09199854]
+kind = "button"
+ctx = "drafts"
+src = "Copy"
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.9da1159707496e1b]
 kind = "plain"
@@ -20825,6 +20941,11 @@ ctx = "settings section"
 src = "Keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a2ba38f9ffcdd8ea]
+kind = "plain"
+src = "MyXterm ended on {date} with unsaved text in this file. The text is still here"
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.a2c2a8d00d7e5b11]
 kind = "plain"
 ctx = "commander bar"
@@ -21042,6 +21163,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.a472d43820032bb0]
+kind = "button"
+src = "Press again to delete"
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.a47f077a44b67138]
 kind = "plain"
@@ -21388,6 +21514,11 @@ kind = "plain"
 ctx = "tunnel form hint"
 src = "save"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.a69ed30b63773b16]
+kind = "plain"
+src = "Keep drafts of unsaved text"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a6af50df426d5eec]
 kind = "safety"
@@ -24479,6 +24610,12 @@ kind = "plain"
 src = "Files as root (sudo)"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.be6fe664512f55b2]
+kind = "plain"
+ctx = "keep drafts"
+src = "Never"
+files = ["apps/desktop/src/drafts_ws.rs"]
+
 [msg.be83addb67aeb4d4]
 kind = "safety"
 src = "If the server's certificate was really replaced: Edit session > Forget TLS record…"
@@ -24630,6 +24767,11 @@ ctx = "team's details"
 src = "Close"
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.bfb7e9c0564874fb]
+kind = "plain"
+src = "Copy or delete the texts below first: this choice would delete them."
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.bfbf065a8131051f]
 kind = "plain"
 src = "Saved password not sent: {e}"
@@ -24639,6 +24781,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Jump hosts"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.bfd99250e5e50477]
+kind = "plain"
+src = "No draft of this text could be kept: {why}"
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.bfdb7dc20e8fbf44]
 kind = "button"
@@ -25578,6 +25725,11 @@ ctx = "drag out"
 src = "The system asked for an entry that wasn't dragged; nothing was saved."
 files = ["apps/desktop/src/drag_out.rs"]
 
+[msg.c6625f17d6439c5a]
+kind = "plain"
+src = "This file looks like a secret, so its unsaved text isn’t kept on this computer. Press to keep an encrypted draft until you save or close it."
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.c67254db7ef3c67b]
 kind = "plain"
 src = "Tailscale didn't answer."
@@ -25635,7 +25787,7 @@ files = ["apps/desktop/src/data_page.rs"]
 kind = "button"
 ctx = "text editor"
 src = "Not now"
-files = ["apps/desktop/src/editor_view.rs"]
+files = ["apps/desktop/src/editor_drafts.rs", "apps/desktop/src/editor_view.rs"]
 
 [msg.c6c877b80e91485c]
 kind = "plain"
@@ -25824,6 +25976,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "The console asks for another sign-in than the server announced."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.c81be779bd1c4a39]
+kind = "safety"
+src = "The file has changed since then. The draft doesn’t have those changes."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.c825b2703c35be36]
 kind = "plain"
@@ -26947,6 +27104,12 @@ kind = "safety"
 src = "“{name}” is no longer on this computer"
 files = ["apps/desktop/src/editor_view.rs"]
 
+[msg.d090dff77067b28b]
+kind = "plain"
+ctx = "text editor"
+src = "no draft"
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.d090f9afb9151be8]
 kind = "plain"
 src = "{check} · copied, source kept ({why})"
@@ -28061,6 +28224,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "On the other computer it goes through a proxy command. Commands are not synced."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.d88c498658e3e794]
+kind = "plain"
+ctx = "keep drafts"
+src = "Not from PROD"
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.d891b29cd1808897]
 kind = "plain"
@@ -30930,6 +31099,11 @@ kind = "plain"
 src = "Connect to it with {key}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.ed39fe22d59bce13]
+kind = "plain"
+src = "It replaces the text in this tab, and undo brings that back. The file changes only when you save."
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.ed3b75291707f7d2]
 kind = "plain"
 src = "The line comes from a newer MyXterm. Update this one."
@@ -31026,6 +31200,12 @@ files = ["apps/desktop/src/commander_queue.rs"]
 kind = "safety"
 src = "PROD: “{name}” would accept connections from the network into a PROD host. Press Start again to allow network listeners for this app run and start it; Esc cancels."
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.ee570629f01f65c3]
+kind = "plain"
+ctx = "text editor"
+src = "draft on"
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.ee5828b4169bf236]
 kind = "plain"

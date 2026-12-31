@@ -40,7 +40,8 @@ A dot before the file's name in the tab, and **not saved** above the text, mean 
 
 ## Where your text is
 
-- The text of a file on a server is only in the memory of MyXterm. No copy of it is written to this computer's disk.
+- The text of a file on a server is only in the memory of MyXterm. No copy of it is written to this computer's disk, unless you turn on
+  drafts (below).
 - So **a crash or a power cut loses what you didn't save**. Closing the tab, the window or MyXterm with unsaved changes asks
   first, and so does restarting it, also for an update. Logging out of macOS or Windows waits for that answer, on Linux it doesn't.
 - The file keeps its encoding and its line ends, also when they are mixed. Every byte you don't touch stays as it was.
@@ -48,6 +49,23 @@ A dot before the file's name in the tab, and **not saved** above the text, mean 
   type a character that the encoding doesn't have, MyXterm says so and offers UTF-8. If the encoding was only a guess, choose it first.
 - A UTF-8 file with a few wrong bytes opens read-only and says where the first one is. You can edit it as it is, and those bytes stay,
   or read it in another encoding.
+
+## Drafts of unsaved text
+
+Off at first. **Settings > Files > Keep drafts of unsaved text** has **Never**, **Not from PROD** and **Always**.
+
+- With drafts on, MyXterm keeps what you typed and didn't save on this computer, a few seconds after you type. After a crash or a power
+  cut a bar says so at the next start. Open the same file again and choose **Put the text in**: the text is in the tab then, and in the
+  file only when you save. If the file has changed since, the card says that.
+- Drafts are encrypted. The key is in the system's keychain; without a keychain, and in portable mode, there are no drafts. Only
+  your account on this computer can open their folder (on Windows, administrators too).
+- A draft is deleted when you save the file, undo your changes, close the tab or quit MyXterm, and after 14 days in any case.
+  **Never** deletes all of them and the key.
+- Files opened as root get none, files of production servers only with **Always**. A file that looks like a secret (a key, `.env`,
+  `shadow` and the like) gets none, and **no draft** above the text says so. Press it if you want one for this tab.
+- A password inside an ordinary configuration file isn't recognised. Its draft is encrypted like the others.
+- A draft is only offered for the same path on the same server: same address, account and host key. Settings lists all that are
+  left, with **Copy** and **Delete**, also for servers you can't reach any more.
 
 ## Big files
 
