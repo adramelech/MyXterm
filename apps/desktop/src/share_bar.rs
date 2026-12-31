@@ -15,7 +15,7 @@ pub(crate) const WIDTH: f32 = 600.0;
 const LOW: f32 = 48.0;
 const HIGH: f32 = 176.0;
 /// The question at the door has one line more: which program it comes from.
-const DOOR: f32 = HIGH + 28.0;
+const DOOR: f32 = HIGH + 44.0;
 
 /// A press sooner than this after a question came was meant for something else.
 const FRESH: Duration = Duration::from_millis(500);
@@ -234,6 +234,11 @@ impl ShareBar {
     }
 }
 
+/// Another program's word, not ours.
+pub(crate) fn quoted(name: &str) -> String {
+    format!("\u{201c}{name}\u{201d}")
+}
+
 impl Render for ShareBar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let about = self.about(cx);
@@ -292,8 +297,11 @@ impl Render for ShareBar {
                         d.children(program.map(|p| {
                             div()
                                 .debug_selector(|| "share-program".into())
-                                .truncate()
-                                .child(tr!(safety, "The connection comes from the program {program}.", program = p))
+                                .flex()
+                                .flex_wrap()
+                                .gap_x_2()
+                                .child(tr!(safety, "Program on this computer (a hint, no proof):"))
+                                .child(div().font_family(theme::MONO_FONT).child(quoted(&p)))
                         }))
                         .child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(safety, "Never share your screen with somebody who called you or wrote to you out of the blue.")))
                     })

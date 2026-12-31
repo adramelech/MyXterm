@@ -338,15 +338,17 @@ pub fn current_user_sid() -> io::Result<String> {
 }
 
 /// Joins the console of the process that started this one, for a window program that prints a line and ends. Does
-/// nothing when the output and the errors already go somewhere (a file, a pipe) or the parent has no console.
+/// nothing when the output and the errors already go somewhere (a file, a pipe) or the parent has no console. Whether a
+/// line written to the errors goes anywhere now.
 #[allow(unsafe_code)]
-pub fn attach_parent_console() {
+pub fn attach_parent_console() -> bool {
     // SAFETY: plain calls without pointers; the handle is only compared.
     unsafe {
         let nowhere = |h: HANDLE| h == 0 || h == INVALID_HANDLE_VALUE;
-        if nowhere(GetStdHandle(STD_OUTPUT_HANDLE)) || nowhere(GetStdHandle(STD_ERROR_HANDLE)) {
-            AttachConsole(ATTACH_PARENT_PROCESS);
-        }
+        let silent = nowhere(GetStdHandle(STD_ERROR_HANDLE));
+        let joined = (silent || nowhere(GetStdHandle(STD_OUTPUT_HANDLE)))
+            && AttachConsole(ATTACH_PARENT_PROCESS) != 0;
+        joined || !silent
     }
 }
 

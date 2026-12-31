@@ -134,6 +134,15 @@ pub fn shared_elsewhere(wait: Duration) -> bool {
     }
 }
 
+/// Tells the person something without a window of this process: Windows shows it in a box of its own, which goes by itself
+/// after two minutes. Nothing waits for it.
+pub fn say(text: &str) {
+    #[cfg(windows)]
+    alone::say(text, 120);
+    #[cfg(not(windows))]
+    let _ = text;
+}
+
 /// Makes a window of ours higher or lower by this factor. The keyboard stays where it is: a question that comes up must
 /// not take it from what the person types. To be called as [`Guard::look`].
 pub fn stretch(window: isize, by: f32) {

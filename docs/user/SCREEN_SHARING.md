@@ -18,9 +18,17 @@ Never share your screen with somebody who called you or wrote to you out of the 
 
 Each password is for one guest. For the next guest press **New password**.
 
-The question also names the program on this computer that the connection comes from: `ssh.exe` or `sshd.exe` for a guest
-behind a tunnel, a VNC program for somebody who sits here. If it is one you don't know, press **No**. The name proves
-nothing: any program can have any name.
+The question also names the program on this computer that the connection comes from, in quotation marks. It is a hint and
+proves nothing: any program can have any name. Spaces and unusual letters in it are shown as `?`.
+
+| Name | What it usually is |
+|---|---|
+| `ssh.exe`, `sshd.exe`, `sshd-session.exe` | A tunnel. The guest is somewhere else. |
+| `svchost.exe`, `wslrelay.exe` | A part of Windows that passes connections on (port forwarding, WSL). **The guest is somewhere else, it isn't Windows itself.** |
+| A VNC program | Somebody on this computer. |
+| No name | Windows didn't tell. |
+
+If you don't know the name, or didn't expect a tunnel, press **No**.
 
 ## What the password is worth
 
@@ -72,7 +80,9 @@ While the screen is shared there is one MyXterm on this desktop. A second one wo
 the guest.
 
 - If another MyXterm is open, sharing doesn't start, and says which one to close.
-- MyXterm can't be started a second time meanwhile, whatever its version or folder. An older version that doesn't know
+- MyXterm can't be started a second time meanwhile, whatever its version or folder. Windows then shows a message that says
+  why. If you see it and no other MyXterm is open, one of them hangs: end `myxterm.exe` in Task Manager, or sign out and
+  in again. An older version that doesn't know
   this rule turns the picture grey and ends control until you close it.
 - A copy of MyXterm whose program file you renamed is another program for MyXterm. Close it yourself.
 - Tabs with windows of programs on servers (X11) must be closed first.

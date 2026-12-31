@@ -214,7 +214,13 @@ fn a_program_has_a_plain_name() {
         name("a\tb\n\u{202e}exe.\u{0}").as_deref(),
         Some("a?b??exe.?")
     );
-    assert_eq!(name(&"x".repeat(300)).unwrap().len(), 64);
+    // It can't go on with our sentence, and no letter looks like another one.
+    assert_eq!(
+        name("ssh.exe. Known guest (safe)").as_deref(),
+        Some("ssh.exe.?Known?guest??safe?")
+    );
+    assert_eq!(name("\u{455}sh.exe").as_deref(), Some("?sh.exe"));
+    assert_eq!(name(&"x".repeat(300)).unwrap().len(), 32);
     assert_eq!(name("  "), None);
 }
 

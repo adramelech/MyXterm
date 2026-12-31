@@ -1,6 +1,7 @@
 //! Windows' own screen and desk.
 
 use std::net::SocketAddr;
+use std::time::SystemTime;
 
 use myxterm_screen::input::{Held, Rules};
 use myxterm_screen::win::{self, Screen, WinDesk};
@@ -33,8 +34,8 @@ impl System for Windows {
         self.ours.set(ours.processes, windows.collect());
     }
 
-    fn program(&self, at: SocketAddr) -> Option<String> {
-        win::program_at(at)
+    fn program(&self, at: SocketAddr, then: SystemTime) -> Option<String> {
+        win::program_at(at, then)
     }
 
     fn release(&self, held: &Held) {

@@ -8,7 +8,7 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use myxterm_net_servers::{self as servers, Clients, StartError};
 use myxterm_screen::input::Held as Down;
@@ -40,8 +40,8 @@ pub enum Word {
     Knock {
         id: u64,
         ip: IpAddr,
-        /// The far end of its connection.
-        from: Option<SocketAddr>,
+        /// The far end of its connection, and when it was there.
+        from: Option<(SocketAddr, SystemTime)>,
         reply: oneshot::Sender<Option<Leave>>,
     },
     Gone(u64),
@@ -309,7 +309,7 @@ impl Keeper {
                 from,
                 reply,
             } => {
-                let program = (from.and_then(|at| self.system.program(at)))
+                let program = (from.and_then(|(at, then)| self.system.program(at, then)))
                     .and_then(|name| Program::new(&name));
                 self.known.insert(
                     id,

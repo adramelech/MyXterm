@@ -9,6 +9,7 @@ use myxterm_screen::{Hand, Hit, Monitor};
 fn monitor() -> Monitor {
     Monitor {
         id: 1,
+        device: "screen 1".into(),
         x: -1000,
         y: 100,
         width: 1000,

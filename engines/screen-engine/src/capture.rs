@@ -59,9 +59,9 @@ impl Drop for Capture {
 }
 
 /// The monitor that was chosen, as it is now. Never another one: nobody said that it may be seen (code review C2).
-fn find(system: &Sys, id: isize) -> Now {
+fn find(system: &Sys, was: &Monitor) -> Now {
     let all = system.monitors();
-    match all.iter().find(|m| m.id == id) {
+    match all.iter().find(|m| was.is(m)) {
         Some(m) => Now::There(m.clone()),
         // For a moment, while the system arranges them anew.
         None if all.is_empty() => Now::Nothing,
@@ -114,7 +114,7 @@ fn run(
             }
             Err(Away::Changed) => {
                 open = None;
-                let m = match find(system, monitor.id) {
+                let m = match find(system, &monitor) {
                     Now::There(m) => m,
                     Now::Gone => {
                         let _ = to.send(Word::NoScreen);

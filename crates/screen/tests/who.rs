@@ -2,6 +2,7 @@
 #![cfg(windows)]
 
 use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::time::{Duration, SystemTime};
 
 use myxterm_screen::win::program_at;
 
@@ -14,8 +15,11 @@ fn the_program_at_the_other_end() {
     let me = std::env::current_exe().unwrap();
     let name = me.file_name().unwrap().to_string_lossy().into_owned();
     // Windows cuts nothing off here: a name has room for 260 characters.
-    assert_eq!(program_at(at), Some(name));
-    assert_eq!(program_at("192.0.2.1:9".parse().unwrap()), None);
+    let now = SystemTime::now();
+    assert_eq!(program_at(at, now), Some(name));
+    // A process that is younger than the connection got the number later.
+    assert_eq!(program_at(at, now - Duration::from_secs(86_400)), None);
+    assert_eq!(program_at("192.0.2.1:9".parse().unwrap(), now), None);
     let six: SocketAddr = "[::1]:9".parse().unwrap();
-    assert_eq!(program_at(six), None);
+    assert_eq!(program_at(six, now), None);
 }

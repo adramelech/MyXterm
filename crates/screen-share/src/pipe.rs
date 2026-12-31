@@ -156,19 +156,19 @@ pub enum Event {
     Ended(End),
 }
 
-/// A program's file name, fit to be shown and written down: at most 64 letters, digits and what is usual in such names.
-/// Anything else is a `?`. It proves nothing: any program can have any name.
+/// A program's file name, fit to be shown and written down: at most 32 plain letters, digits, dots and lines. Anything
+/// else is a `?`, spaces, too: it must not read as a sentence of ours. It proves nothing, any program can have any name.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Program(String);
 
 impl Program {
     pub fn new(name: &str) -> Option<Program> {
         let one = |c: char| match c {
-            ' ' | '.' | '-' | '_' | '+' | '(' | ')' => c,
-            c if c.is_alphanumeric() => c,
+            '.' | '-' | '_' => c,
+            c if c.is_ascii_alphanumeric() => c,
             _ => '?',
         };
-        let name: String = name.trim().chars().take(64).map(one).collect();
+        let name: String = name.trim().chars().take(32).map(one).collect();
         (!name.is_empty()).then_some(Program(name))
     }
 

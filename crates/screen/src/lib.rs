@@ -30,14 +30,30 @@ use myxterm_picture::{Board, Damage, Move, Placed, Pointer};
 /// One monitor, in pixels of the whole desktop (which can start left of or above 0).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Monitor {
-    /// The system's own number for it. Good until the monitors change.
+    /// The system's own number for it. Good until the monitors change: then another one may get it.
     pub id: isize,
+    /// The system's name for the device at this place, the same for as long as it is plugged in there.
+    pub device: String,
     pub x: i32,
     pub y: i32,
     pub width: u16,
     pub height: u16,
     /// The one with the taskbar.
     pub first: bool,
+}
+
+impl Monitor {
+    /// Whether `now` is this very monitor, perhaps with another size. Not only the number: after sleep or at a dock the
+    /// system can give it to another one. One that lies somewhere else on the desktop counts as another one, too.
+    pub fn is(&self, now: &Monitor) -> bool {
+        self.lies(now, false) && self.device == now.device
+    }
+
+    /// The same number and place, `whole`: and size.
+    fn lies(&self, now: &Monitor, whole: bool) -> bool {
+        (self.id, self.x, self.y) == (now.id, now.x, now.y)
+            && (!whole || (self.width, self.height) == (now.width, now.height))
+    }
 }
 
 /// The last picture, and what is new in it since the call of [`Source::next`] before.

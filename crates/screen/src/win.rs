@@ -10,7 +10,7 @@ use std::ffi::c_void;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use myxterm_picture::{Move, Pointer, Rect, View, size_ok};
 use windows::Win32::Foundation::{
@@ -36,8 +36,9 @@ use windows::Win32::Graphics::Dxgi::{
 };
 use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, BitBlt, CreateCompatibleDC, CreateDIBSection,
-    DIB_RGB_COLORS, DeleteDC, DeleteObject, EnumDisplayMonitors, GetDC, GetDIBits, GetMonitorInfoW,
-    GetObjectW, HBITMAP, HDC, HGDIOBJ, HMONITOR, MONITORINFO, ReleaseDC, SRCCOPY, SelectObject,
+    DIB_RGB_COLORS, DISPLAY_DEVICE_ACTIVE, DISPLAY_DEVICEW, DeleteDC, DeleteObject,
+    EnumDisplayDevicesW, EnumDisplayMonitors, GetDC, GetDIBits, GetMonitorInfoW, GetObjectW,
+    HBITMAP, HDC, HGDIOBJ, HMONITOR, MONITORINFO, MONITORINFOEXW, ReleaseDC, SRCCOPY, SelectObject,
 };
 use windows::Win32::NetworkManagement::IpHelper::{
     GetExtendedTcpTable, TCP_TABLE_OWNER_PID_CONNECTIONS,
@@ -82,12 +83,13 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CURSOR_SHOWING, CURSORINFO, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW,
-    EVENT_SYSTEM_FOREGROUND, GA_ROOT, GA_ROOTOWNER, GetAncestor, GetCursorInfo, GetCursorPos,
-    GetForegroundWindow, GetIconInfo, GetMessageW, GetSystemMetrics, GetWindowThreadProcessId,
-    HCURSOR, HICON, HWND_MESSAGE, ICONINFO, MONITORINFOF_PRIMARY, MSG, PostThreadMessageW,
-    RegisterClassW, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN,
-    SM_YVIRTUALSCREEN, WINDOW_EX_STYLE, WINDOW_STYLE, WINEVENT_OUTOFCONTEXT, WM_QUIT,
-    WM_WTSSESSION_CHANGE, WNDCLASSW, WTS_SESSION_LOCK, WTS_SESSION_UNLOCK, WindowFromPoint,
+    EDD_GET_DEVICE_INTERFACE_NAME, EVENT_SYSTEM_FOREGROUND, GA_ROOT, GA_ROOTOWNER, GetAncestor,
+    GetCursorInfo, GetCursorPos, GetForegroundWindow, GetIconInfo, GetMessageW, GetSystemMetrics,
+    GetWindowThreadProcessId, HCURSOR, HICON, HWND_MESSAGE, ICONINFO, MONITORINFOF_PRIMARY, MSG,
+    PostThreadMessageW, RegisterClassW, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_SWAPBUTTON,
+    SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, WINDOW_EX_STYLE, WINDOW_STYLE, WINEVENT_OUTOFCONTEXT,
+    WM_QUIT, WM_WTSSESSION_CHANGE, WNDCLASSW, WTS_SESSION_LOCK, WTS_SESSION_UNLOCK,
+    WindowFromPoint,
 };
 use windows::core::{Interface, PCWSTR, PWSTR, w};
 
@@ -164,8 +166,28 @@ fn listed(process: u32) -> Option<PROCESSENTRY32W> {
     }
 }
 
-/// The file name of the program that has the end `at` of a connection on this computer, as it calls itself.
-pub fn program_at(at: SocketAddr) -> Option<String> {
+fn born(process: HANDLE) -> Option<u64> {
+    let mut times = [FILETIME::default(); 4];
+    let [made, ended, kernel, user] = &mut times;
+    // SAFETY: an open process, and four places for times.
+    unsafe { GetProcessTimes(process, made, ended, kernel, user) }.ok()?;
+    Some(u64::from(made.dwHighDateTime) << 32 | u64::from(made.dwLowDateTime))
+}
+
+/// Whether the process with this number may have been there at `then`. The table of connections names the process that
+/// made the connection; if that one is gone, its number can belong to a program that has nothing to do with it.
+fn was_there(process: u32, then: SystemTime) -> bool {
+    // SAFETY: opens by number, only to ask.
+    match unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process) } {
+        Ok(p) => born(Open(p).0).is_some_and(|b| who::before(b, then)),
+        // A program with higher rights, for example an SSH server: Windows doesn't say. Its name is only a hint.
+        Err(e) => e.code() == E_ACCESSDENIED,
+    }
+}
+
+/// The file name of the program that has the end `at` of a connection on this computer, as it calls itself. `then`: when
+/// the connection was there already.
+pub fn program_at(at: SocketAddr, then: SystemTime) -> Option<String> {
     const IPV4: u32 = 2;
     const MOST: usize = 1 + who::ROWS * who::COLUMNS;
     let SocketAddr::V4(at) = at else { return None };
@@ -185,7 +207,11 @@ pub fn program_at(at: SocketAddr) -> Option<String> {
             )
         };
         if error == 0 {
-            let name = listed(who::owner(&table, at)?)?.szExeFile;
+            let process = who::owner(&table, at)?;
+            let name = listed(process)?.szExeFile;
+            if !was_there(process, then) {
+                return None;
+            }
             let len = name.iter().position(|c| *c == 0).unwrap_or(name.len());
             return Some(String::from_utf16_lossy(&name[..len]));
         }
@@ -201,14 +227,6 @@ pub fn program_at(at: SocketAddr) -> Option<String> {
 /// The process that started this one. `None` when it is gone: its number may belong to somebody else by now, so a
 /// "parent" that is younger than this process isn't one.
 fn starter(rights: PROCESS_ACCESS_RIGHTS) -> Option<Open> {
-    fn born(process: HANDLE) -> Option<u64> {
-        let mut times = [FILETIME::default(); 4];
-        let [made, ended, kernel, user] = &mut times;
-        // SAFETY: an open process, and four places for times.
-        unsafe { GetProcessTimes(process, made, ended, kernel, user) }.ok()?;
-        Some(u64::from(made.dwHighDateTime) << 32 | u64::from(made.dwLowDateTime))
-    }
-
     let id = listed(std::process::id())?.th32ParentProcessID;
     let rights = rights | PROCESS_QUERY_LIMITED_INFORMATION;
     // SAFETY: opens by number, to ask and to wait; may fail.
@@ -297,25 +315,73 @@ pub fn monitors() -> Vec<Monitor> {
 }
 
 fn monitor(m: HMONITOR) -> Option<Monitor> {
-    let mut info = MONITORINFO {
-        cbSize: size_of::<MONITORINFO>() as u32,
-        ..Default::default()
-    };
-    // SAFETY: `info` is a MONITORINFO and says so in its size.
-    unsafe { GetMonitorInfoW(m, &raw mut info) }.ok().ok()?;
+    let (mut found, output) = place(m)?;
+    found.device = device(&output);
+    Some(found)
+}
+
+/// Without its device, and the name of the output it hangs on. Cheap.
+fn place(m: HMONITOR) -> Option<(Monitor, [u16; 32])> {
+    let mut all = MONITORINFOEXW::default();
+    all.monitorInfo.cbSize = size_of::<MONITORINFOEXW>() as u32;
+    // SAFETY: `all` is a MONITORINFOEXW, which begins with a MONITORINFO, and says so in its size.
+    unsafe { GetMonitorInfoW(m, (&raw mut all).cast::<MONITORINFO>()) }
+        .ok()
+        .ok()?;
+    let info = all.monitorInfo;
     let r = info.rcMonitor;
     let (width, height) = (
         u16::try_from(r.right.checked_sub(r.left)?).ok()?,
         u16::try_from(r.bottom.checked_sub(r.top)?).ok()?,
     );
-    size_ok(width, height).then_some(Monitor {
+    let found = Monitor {
         id: m.0 as isize,
+        device: String::new(),
         x: r.left,
         y: r.top,
         width,
         height,
         first: info.dwFlags & MONITORINFOF_PRIMARY != 0,
-    })
+    };
+    size_ok(width, height).then_some((found, all.szDevice))
+}
+
+/// The paths of the devices that show this output: two of them when one shows the same as the other. Where the system
+/// has none, as in a remote session, the name of the output.
+fn device(output: &[u16; 32]) -> String {
+    fn text(t: &[u16]) -> String {
+        String::from_utf16_lossy(&t[..t.iter().position(|c| *c == 0).unwrap_or(t.len())])
+    }
+
+    let mut all = Vec::new();
+    if output.contains(&0) {
+        for n in 0..8 {
+            let mut d = DISPLAY_DEVICEW {
+                cb: size_of::<DISPLAY_DEVICEW>() as u32,
+                ..Default::default()
+            };
+            // SAFETY: a name that ends with a zero (looked at above), and a structure that says its own size.
+            let there = unsafe {
+                EnumDisplayDevicesW(
+                    PCWSTR(output.as_ptr()),
+                    n,
+                    &raw mut d,
+                    EDD_GET_DEVICE_INTERFACE_NAME,
+                )
+            };
+            if !there.as_bool() {
+                break;
+            }
+            if d.StateFlags.contains(DISPLAY_DEVICE_ACTIVE) {
+                all.push(text(&d.DeviceID));
+            }
+        }
+    }
+    all.retain(|d| !d.is_empty());
+    if all.is_empty() {
+        return text(output);
+    }
+    all.join("\n")
 }
 
 // ---- is anybody there ----
@@ -531,6 +597,8 @@ enum Way {
     Gdi(Box<Gdi>, Option<Instant>),
 }
 
+/// Between two questions which device a monitor is, while GDI copies. Its number, place and size are asked each time.
+const DEVICE: Duration = Duration::from_millis(250);
 /// GDI costs more. So long until the better way is tried again.
 const AGAIN: Duration = Duration::from_secs(3);
 
@@ -1009,6 +1077,8 @@ struct Gdi {
     width: u16,
     height: u16,
     rest: Duration,
+    /// When the monitor's device was asked for.
+    asked: Instant,
     cursor: HCURSOR,
 }
 
@@ -1051,6 +1121,7 @@ impl Gdi {
                 width: m.width,
                 height: m.height,
                 rest: Duration::ZERO,
+                asked: Instant::now(),
                 cursor: HCURSOR::default(),
             };
             if screen.is_invalid() || memory.is_invalid() {
@@ -1099,7 +1170,14 @@ impl Gdi {
         }
         // This was a place on the desktop. If the monitors were arranged anew it may belong to another one by now, and
         // nobody gave that one: what was copied is dropped.
-        if monitor(HMONITOR(of.id as *mut c_void)).as_ref() != Some(of) {
+        let now = HMONITOR(of.id as *mut c_void);
+        let still = if self.asked.elapsed() >= DEVICE {
+            self.asked = Instant::now();
+            monitor(now).as_ref() == Some(of)
+        } else {
+            place(now).is_some_and(|(m, _)| of.lies(&m, true))
+        };
+        if !still {
             return Err(DXGI_ERROR_ACCESS_LOST.into());
         }
         let stride = usize::from(self.width) * 4;

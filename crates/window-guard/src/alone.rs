@@ -14,12 +14,17 @@ use windows_sys::Win32::Foundation::{
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
 };
+use windows_sys::Win32::System::RemoteDesktop::{
+    WTS_CURRENT_SERVER_HANDLE, WTS_CURRENT_SESSION, WTSSendMessageW,
+};
 use windows_sys::Win32::System::Threading::{
     CreateEventW, CreateMutexW, EVENT_MODIFY_STATE, INFINITE, OpenEventW, OpenMutexW, OpenProcess,
     PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
     SYNCHRONIZATION_SYNCHRONIZE, SetEvent, WaitForMultipleObjects,
 };
-use windows_sys::Win32::UI::WindowsAndMessaging::{EnumWindows, GetWindowThreadProcessId};
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    EnumWindows, GetWindowThreadProcessId, MB_ICONWARNING, MB_OK,
+};
 use windows_sys::core::{PCWSTR, w};
 
 use super::Another;
@@ -135,6 +140,28 @@ pub fn tell() {
     }
 }
 
+/// See `super::say`. Whether Windows took it.
+pub fn say(text: &str, seconds: u32) -> bool {
+    let title: Vec<u16> = "MyXterm".encode_utf16().collect();
+    let text: Vec<u16> = text.encode_utf16().take(1000).collect();
+    let mut answer = 0;
+    // SAFETY: two texts with their lengths in bytes, which Windows copies before it returns; nobody waits for the answer.
+    unsafe {
+        WTSSendMessageW(
+            WTS_CURRENT_SERVER_HANDLE,
+            WTS_CURRENT_SESSION,
+            title.as_ptr(),
+            (title.len() * 2) as u32,
+            text.as_ptr(),
+            (text.len() * 2) as u32,
+            MB_OK | MB_ICONWARNING,
+            seconds,
+            &raw mut answer,
+            0,
+        ) != 0
+    }
+}
+
 /// The number of every other process with our program's name.
 fn by_name() -> io::Result<Vec<u32>> {
     let mut all = Vec::new();
@@ -210,4 +237,17 @@ pub fn others() -> io::Result<Vec<Another>> {
             file: file(process),
         })
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    /// Goes by itself after a second.
+    #[test]
+    fn windows_shows_a_box() {
+        assert!(
+            super::say("A test of MyXterm.", 1),
+            "{}",
+            std::io::Error::last_os_error()
+        );
+    }
 }

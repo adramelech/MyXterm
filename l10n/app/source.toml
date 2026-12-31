@@ -6744,6 +6744,11 @@ kind = "plain"
 src = "{target} via {jump}"
 files = ["apps/desktop/src/command_bar.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/teams_words.rs"]
 
+[msg.347bbd19a2cb5958]
+kind = "plain"
+src = "MyXterm didn't start, because another MyXterm shares this screen. End the sharing there first. If you see no other MyXterm, end myxterm.exe in Task Manager, or sign out of Windows and in again."
+files = ["apps/desktop/src/share_screen.rs"]
+
 [msg.347dc6eaefb2d161]
 kind = "plain"
 src = '"{via}" did not answer'
@@ -16786,6 +16791,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "This isn't the code or the invitation of this team. If you copied all of it, somebody may have put another team into the folder."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.8232dae2ac3a6a7b]
+kind = "safety"
+src = "Program on this computer (a hint, no proof):"
+files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.8244e43e505716b5]
 kind = "plain"
@@ -27052,11 +27062,6 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Sent when the server asks for the terminal type. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
 files = ["apps/desktop/src/session_editor.rs"]
-
-[msg.d06e67ca29d95ef4]
-kind = "safety"
-src = "The connection comes from the program {program}."
-files = ["apps/desktop/src/share_bar.rs"]
 
 [msg.d06fb18dccc07131]
 kind = "plain"

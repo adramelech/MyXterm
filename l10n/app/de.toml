@@ -6826,6 +6826,11 @@ src = "{target} via {jump}"
 tgt = "{target} über {jump}"
 draft = "machine"
 
+[msg.347bbd19a2cb5958]
+src = "MyXterm didn't start, because another MyXterm shares this screen. End the sharing there first. If you see no other MyXterm, end myxterm.exe in Task Manager, or sign out of Windows and in again."
+tgt = "MyXterm wurde nicht gestartet, weil ein anderes MyXterm diesen Bildschirm teilt. Beenden Sie dort zuerst das Teilen. Wenn Sie kein anderes MyXterm sehen, beenden Sie myxterm.exe im Task-Manager oder melden Sie sich bei Windows ab und wieder an."
+draft = "machine"
+
 [msg.347dc6eaefb2d161]
 src = '"{via}" did not answer'
 tgt = "„{via}“ hat nicht geantwortet"
@@ -16959,6 +16964,11 @@ draft = "machine"
 [msg.8231ce7000ceb499]
 src = "This isn't the code or the invitation of this team. If you copied all of it, somebody may have put another team into the folder."
 tgt = "Das ist weder der Code noch die Einladung dieses Teams. Wenn Sie alles kopiert haben, hat vielleicht jemand ein anderes Team in den Ordner gelegt."
+draft = "machine"
+
+[msg.8232dae2ac3a6a7b]
+src = "Program on this computer (a hint, no proof):"
+tgt = "Programm auf diesem Computer (ein Hinweis, kein Beweis):"
 draft = "machine"
 
 [msg.8244e43e505716b5]
@@ -27318,11 +27328,6 @@ draft = "machine"
 [msg.d064ff45d9a86e7f]
 src = "Sent when the server asks for the terminal type. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
 tgt = "Wird gesendet, wenn der Server nach dem Terminaltyp fragt. Wählen Sie vt100 für alte Netzwerkgeräte, die Fremdzeichen ausgeben. MyXterm verhält sich weiterhin wie xterm. Gilt beim nächsten Öffnen der Sitzung."
-draft = "machine"
-
-[msg.d06e67ca29d95ef4]
-src = "The connection comes from the program {program}."
-tgt = "Die Verbindung kommt vom Programm {program}."
 draft = "machine"
 
 [msg.d06fb18dccc07131]

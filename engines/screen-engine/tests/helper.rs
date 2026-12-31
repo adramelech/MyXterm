@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use fake::Fake;
 use myxterm_keysym::named;
@@ -56,7 +56,8 @@ impl System for Fakes {
         Box::new(Rules::new(self.desk.clone(), m.clone()))
     }
     fn ours(&self, _: Ours) {}
-    fn program(&self, at: SocketAddr) -> Option<String> {
+    fn program(&self, at: SocketAddr, then: SystemTime) -> Option<String> {
+        assert!(then.elapsed().unwrap() < Duration::from_secs(20));
         self.asked.lock().unwrap().push(at);
         Some("ssh\u{202e}.exe".into())
     }
@@ -99,6 +100,7 @@ fn painted((w, h): (u16, u16), seed: u32) -> Vec<u8> {
 fn monitor(id: isize, (width, height): (u16, u16)) -> Monitor {
     Monitor {
         id,
+        device: format!("screen {id}"),
         x: if id == 1 { 0 } else { width.into() },
         y: 0,
         width,
@@ -749,6 +751,40 @@ fn the_monitor_goes_away() {
         assert!(c.over() || c.over());
         assert!(h.fakes.looked.lock().unwrap().iter().all(|m| *m == id));
     }
+}
+
+/// The system may give the number of a monitor to another one, after sleep or at a dock. That one was never given.
+#[test]
+fn another_monitor_with_the_same_number() {
+    let size = (64, 64);
+    let changed = |f: fn(&mut Monitor)| {
+        let h = Helper::on(size, Some(1));
+        let (_, mut c) = h.let_in();
+        c.zrle();
+        let picture = painted(size, 7);
+        h.fakes.stage.show(&picture);
+        c.comes_to_see(size, &picture);
+        f(h.fakes
+            .monitors
+            .lock()
+            .unwrap()
+            .iter_mut()
+            .find(|m| m.id == 1)
+            .unwrap());
+        h.fakes.stage.away(Some(Gone::Changed));
+        (h, c)
+    };
+    let another: [fn(&mut Monitor); 2] = [|m| m.device = "screen 3".into(), |m| m.x += 64];
+    for f in another {
+        let (mut h, mut c) = changed(f);
+        while h.hears() != Event::Ended(End::NoScreen) {}
+        assert_eq!(h.end(), End::NoScreen);
+        assert!(c.over() || c.over());
+    }
+    // Only its size: it is the same one, and goes on.
+    let (h, _c) = changed(|m| m.width = 80);
+    until(|| h.fakes.sources.load(Ordering::SeqCst) >= 3);
+    h.quiet(0.3);
 }
 
 #[test]

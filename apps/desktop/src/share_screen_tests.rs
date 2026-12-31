@@ -24,6 +24,8 @@ struct Fake {
     no_releaser: Cell<bool>,
     history: RefCell<Option<std::path::PathBuf>>,
     crowded: Cell<bool>,
+    /// A window of ours is in the picture.
+    bare: Cell<bool>,
 }
 
 struct Ends(Rc<Fake>);
@@ -73,7 +75,7 @@ impl Walls for Ends {
     }
     fn look(&self) -> Look {
         Look {
-            hidden: true,
+            hidden: !self.0.bare.get(),
             bars: !self.0.blind.get(),
             alone: !self.0.crowded.get(),
         }
@@ -355,6 +357,43 @@ fn a_releaser_that_fails_is_said(cx: &mut TestAppContext) {
         assert!(!share_lock::on());
         assert!(share.read_with(cx, |s, _| s.note.is_some() && !s.running()));
     }
+}
+
+/// The helper shows a new guest the picture after the first `Beat`. What it must not see is said before that.
+#[gpui::test]
+fn the_first_look_covers_before_it_shows(cx: &mut TestAppContext) {
+    for (bare, crowded) in [(true, false), (false, true)] {
+        let (fake, share) = started(cx);
+        fake.bare.set(bare);
+        fake.crowded.set(crowded);
+        fake.took();
+        knocks(&fake, 7, cx);
+        share.update(cx, |s, cx| s.answer(7, true, cx));
+        fake.event(Event::In(7), cx);
+        for _ in 0..3 {
+            cx.executor().advance_clock(LOOK);
+            cx.run_until_parked();
+        }
+        let log = fake.took();
+        let at = |s: &str| log.iter().position(|l| l == s);
+        let cover = at("Secret(true)").unwrap_or_else(|| panic!("{log:?}"));
+        assert!(
+            cover < at("Beat").unwrap_or_else(|| panic!("{log:?}")),
+            "{log:?}"
+        );
+        share.update(cx, Share::end);
+        all_over(cx);
+    }
+}
+
+/// From the Start menu nobody reads a line on stderr.
+#[test]
+fn a_refused_start_is_said() {
+    let said = RefCell::new(Vec::new());
+    say_refused(true, |t| said.borrow_mut().push(t.to_string()));
+    assert!(said.borrow().is_empty());
+    say_refused(false, |t| said.borrow_mut().push(t.to_string()));
+    assert!(said.borrow()[0].contains("another MyXterm shares this screen"));
 }
 
 /// A new window that the system can't take out of the picture.

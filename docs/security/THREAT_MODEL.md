@@ -34,7 +34,8 @@ in section 7.
 In scope:
 
 - the desktop app (`apps/desktop`) and every crate under `crates/`;
-- the RDP helper process (`engines/rdp-engine`);
+- the RDP helper process (`engines/rdp-engine`) and the helper that shares this computer's screen
+  (`engines/screen-engine`, section 5.12);
 - child processes MyXterm starts: system `ssh`, password-manager CLIs, system remote-desktop viewers, network tools;
 - files MyXterm reads and writes on the user's machine;
 - the update channel (`crates/update`, `docs/architecture/UPDATE_SYSTEM.md`) and the release pipeline
@@ -346,6 +347,25 @@ the same as above; the sandbox adds a wall around it, and the folders the user p
 | A-5 | S | A user of the website edition moves over and accepts every host key again without looking. | The edition has its own known hosts. Settings > Add SSH server keys from a file takes the keys of a known_hosts file the user picks: only new hosts are added, a host with another key stays as it is and is counted, and nothing is taken without the user. | **tested** (`ssh`, REG-303). Residual: who doesn't use it is asked at each first connection, as for a new host. |
 | A-6 | S, E | A VNC or Telnet session through an SSH server is carried by another client with another list of server keys, or falls back to a direct connection. | The built-in engine carries it, with the same known hosts as the SSH tabs, unattended: keys and the agent only, no question, an unknown or changed key is refused. No listener is opened. The system's ssh is never started; there is no direct fallback. | **tested** (`sshterm/tests/inside.rs`, REG-306). |
 
+### 5.12 AT1, AT2, AT7: this computer's screen shared over VNC (SRV-102)
+
+The only place where MyXterm lets somebody else act on the user's computer. Windows only. **No package holds the helper
+yet**, and without its file the page isn't offered. The door is on 127.0.0.1 and nowhere else; whoever comes from far away
+comes through a tunnel that the user started outside of MyXterm. What is protected: the screen, the keyboard and mouse,
+and everything they reach (saved passwords, open production sessions). The guest is the attacker, or whoever took a real
+guest's place.
+
+| # | STRIDE | Threat | Mitigation | Status / residual |
+|---|---|---|---|---|
+| V-1 | S, I | Somebody who isn't meant connects. | A made password for one guest, used up by the first right answer or by 20 wrong ones; then a question on the user's screen, answered only by the mouse in the bar, for at most 60 s. Nothing of the screen leaves before the yes. | **tested** (`wrong_passwords`, `nothing_of_the_screen_before_the_yes`, `only_the_bar_lets_somebody_in`). VNC encrypts nothing and nobody proves who he is: whoever runs the server of the tunnel can read along and take the guest's place. Said on the page, on the card and in the help. A person who was talked into it by telephone says yes; the card warns of that, nothing more can be done. |
+| V-2 | E | A guest acts without leave, or after it was taken back. | Look and control are two questions. The helper decides, not the app: one gate for each event; back at "Take back", at the lock, at another session and after sleep; nothing that waited is done afterwards; everything held down is let go. Input is limited. | **tested** (`engines/screen-engine/tests/gate.rs`, `helper.rs`). |
+| V-3 | E | A guest reaches MyXterm itself: saved logins, open sessions, the button that lets him in. | Every window of the process is out of the picture and switched off for input by the system before control begins; the helper drops events meant for them; tunnels of MyXterm to the door are refused; AI agents are refused while a guest has control. What can't be hidden covers the picture first. | **tested** (`share_screen_tests.rs`, `the_first_look_covers_before_it_shows`; `every_call_is_refused_while_a_guest_controls_this_computer`); on a real desktop only partly **lab**. A guest with control can do everything else on the computer, and leave something behind. Said on the card and in the help. |
+| V-4 | E, D | A second MyXterm lies outside of these walls. | One named object of the Windows session while the screen is shared: no other MyXterm starts. An older version that doesn't ask is seen by its first window, which covers the picture and ends control. | **tested** (`crates/window-guard/tests/alone.rs`, real processes). A copy whose file has another name isn't recognised. **The object is also a way to keep MyXterm from starting**: any program of the same user can make one with this name, and one that hangs keeps it. Nobody gets in by that; the user sees a message of Windows that says what to do. Accepted, such a program can do worse (section 5.8). |
+| V-5 | I | Guests see a monitor that wasn't given. | It is fixed at the start by the system's number, its device and its place. Any other one ends sharing. | **tested** with a made-up desktop (`the_monitor_goes_away`, `another_monitor_with_the_same_number`). While GDI copies, the device is asked for four times a second, number, place and size after each copy. Real docks: **not verified**. |
+| V-6 | S | The name of the program at the door misleads. | Plain letters only, 32 at most, in quotation marks and called a hint. No name when two programs have the same end, or when the process is younger than the connection (its number was given out again). | **tested** (`who.rs`, `a_program_has_a_plain_name`). A guest from far away can't choose it, a program on this computer can: it may simply be called `ssh.exe`. For a program with higher rights Windows doesn't tell the age, and the name is shown. Accepted: it is no part of the decision who gets in. |
+| V-7 | D, T | The app or the helper dies while the guest holds keys down. | The helper lets go and ends when the app's pipe ends, 4 s after the app's process in any case. If the helper dies, a second one lets go before the app's windows take input again. | **tested** (`parent_killed.rs`, `a_helper_that_only_lets_go`), **lab** for the killed app. If the second one fails, a sentence asks the user to press the keys once. |
+| V-8 | E, D | Bytes of a guest attack the helper. | No unsafe code but the calls of the system; every size bounded; a memory limit and no right to start programs; it runs with the user's own rights. | **tested**; fuzz targets in `crates/rfb-server/fuzz`. The helper isn't sandboxed further: it must see the screen and press keys. |
+
 ## 6. Top residual risks
 
 Ordered by what I would lose sleep over, not by STRIDE letter.
@@ -425,6 +445,8 @@ Counted from section 5 (73 threat rows):
 The security rows this model leans on and that are still `not_implemented`: REG-014, 025, 026, 027, 028, 029, 030,
 032, 033, 034, 035, 036, 042, 044, 052, 056, 062. Several have tests that are not recorded (REG-014, 033 at
 least); recording them is bookkeeping, finishing them is section 7.
+
+Section 5.12 was added later and isn't in these counts; its rows name their tests.
 
 Platform honesty: every "tested" above means "runs in CI on the OSes that job covers". Hand verification exists
 only where `docs/testing/` says so. Windows 10/11 interactive use, Intel Macs and ARM Linux/Windows: **not

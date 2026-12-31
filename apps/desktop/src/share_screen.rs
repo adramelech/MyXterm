@@ -194,6 +194,19 @@ pub(crate) fn shared_elsewhere() -> bool {
     myxterm_window_guard::shared_elsewhere(LEAVES)
 }
 
+/// Why this start ends. `read`: somebody sees a line on stderr. Else, as from the Start menu, the system says it in a box
+/// of its own: a window of this process would lie outside of the walls of the one that shares.
+pub(crate) fn say_refused(read: bool, say: impl FnOnce(&str)) {
+    eprintln!("myxterm: another MyXterm shares this screen. End that first."); // l10n: not-ui command line output
+    if !read {
+        #[cfg(not(test))]
+        crate::lang::install_at_start();
+        say(tr!(
+            "MyXterm didn't start, because another MyXterm shares this screen. End the sharing there first. If you see no other MyXterm, end myxterm.exe in Task Manager, or sign out of Windows and in again."
+        ));
+    }
+}
+
 pub(crate) fn on_the_way() -> bool {
     ON_THE_WAY.load(Ordering::SeqCst)
 }
@@ -996,14 +1009,15 @@ impl Share {
                 self.note =
                     Some(tr!(safety, "The guest doesn't control this computer any more.").into());
             }
-            if look.bars {
-                r.link.send(&Command::Beat);
-            }
             self.another(!look.alone, cx);
             let r = self.run.as_mut()?;
             if r.uncovered == look.hidden {
                 r.uncovered = !look.hidden;
                 self.cover(cx);
+            }
+            // Last: after the first of these the helper shows a new guest the picture, if nothing covers it.
+            if look.bars {
+                self.send(&Command::Beat);
             }
         }
         let (mut act, mut send) = (Vec::new(), Vec::new());

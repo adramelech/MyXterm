@@ -8,7 +8,7 @@ use std::net::IpAddr;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{SyncSender, TrySendError};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use myxterm_net_servers as servers;
 use myxterm_rfb_server::{FromGuest, Handshake, Offer, Reader, Request, Step};
@@ -252,6 +252,7 @@ async fn serve(
     common: Arc<Common>,
 ) -> io::Result<()> {
     let refused = || io::Error::from(io::ErrorKind::PermissionDenied);
+    let from = stream.peer().map(|at| (at, SystemTime::now()));
     let mut challenge = [0u8; 16];
     getrandom::fill(&mut challenge).map_err(|e| io::Error::other(e.to_string()))?;
     let (mut have, mut out) = (Vec::new(), Vec::new());
@@ -282,7 +283,6 @@ async fn serve(
             id,
             common: Arc::clone(&common),
         });
-        let from = stream.peer();
         let knock = Word::Knock {
             id,
             ip,

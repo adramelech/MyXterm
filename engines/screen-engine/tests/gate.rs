@@ -49,6 +49,7 @@ impl Test {
             built.set(built.get() + 1);
             let monitor = Monitor {
                 id: 1,
+                device: "screen 1".into(),
                 x: 0,
                 y: 0,
                 width: 800,

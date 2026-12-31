@@ -742,8 +742,7 @@ fn main() {
     };
     // While the screen is shared there is one MyXterm: this one would lie outside of what keeps guests away (SRV-102).
     if share_screen::shared_elsewhere() {
-        platform::attach_console();
-        eprintln!("myxterm: another MyXterm shares this screen. End that first."); // l10n: not-ui command line output
+        share_screen::say_refused(platform::attach_console(), myxterm_window_guard::say);
         std::process::exit(handover::EXIT_REFUSED);
     }
     cli::keep(asked);

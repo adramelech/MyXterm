@@ -2,6 +2,7 @@
 //! program. Only a hint for the person; any program can have any name.
 
 use std::net::{Ipv4Addr, SocketAddrV4};
+use std::time::SystemTime;
 
 /// The most rows that are looked at.
 pub(crate) const ROWS: usize = 100_000;
@@ -31,9 +32,31 @@ pub(crate) fn owner(table: &[u32], at: SocketAddrV4) -> Option<u32> {
     found
 }
 
+/// Whether a process that Windows says was `born` (tenths of a microsecond since 1601) was there at `then`.
+pub(crate) fn before(born: u64, then: SystemTime) -> bool {
+    /// From 1601 to 1970, in seconds.
+    const TO_1970: u64 = 11_644_473_600;
+    let Ok(then) = then.duration_since(SystemTime::UNIX_EPOCH) else {
+        return false;
+    };
+    u128::from(born) <= then.as_nanos() / 100 + u128::from(TO_1970) * 10_000_000
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Duration;
+
+    /// 2026-12-31 16:46:40 UTC is 1,798,735,600 s after 1970 and 13,443,209,200 s after 1601.
+    #[test]
+    fn who_came_later_did_not_connect() {
+        let then = SystemTime::UNIX_EPOCH + Duration::from_secs(1_798_735_600);
+        let born = 13_443_209_200 * 10_000_000;
+        assert!(before(born - 1, then));
+        assert!(before(born, then));
+        assert!(!before(born + 1, then));
+        assert!(!before(1, SystemTime::UNIX_EPOCH - Duration::from_secs(1)));
+    }
 
     fn row(ip: [u8; 4], port: u16, process: u32) -> [u32; COLUMNS] {
         let [a, b] = port.to_be_bytes();
