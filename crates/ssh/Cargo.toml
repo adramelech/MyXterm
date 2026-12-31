@@ -35,8 +35,13 @@ unicode-normalization = "0.1.25"
 [target.'cfg(unix)'.dependencies]
 # O_NONBLOCK when reading key files, so a FIFO planted in ~/.ssh can't hang a read (already in the graph).
 libc = "0.2"
-# Safe getuid() for the X socket owner check (X11_R1 S3). Already in the tree (through gethostname).
-rustix = { version = "1.1", default-features = false, features = ["std", "process"] }
+# Safe getuid() for the X socket owner check (X11_R1 S3), getxattr() for access lists (SESS-133). Already in the tree
+# (through gethostname).
+rustix = { version = "1.1", default-features = false, features = ["std", "process", "fs"] }
+
+[target.'cfg(windows)'.dependencies]
+# Who owns a folder that Xshell's keys are read from (SESS-133).
+myxterm-elevation = { path = "../elevation" }
 
 [features]
 # Builds the ProxyCommand test fixture below. Only this crate's own tests turn it on (through the self

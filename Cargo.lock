@@ -4745,6 +4745,7 @@ dependencies = [
  "libc",
  "md5",
  "myxterm-alloc-count",
+ "myxterm-elevation",
  "myxterm-paths",
  "myxterm-spawn-lock",
  "myxterm-ssh",

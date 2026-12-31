@@ -248,6 +248,8 @@ pub struct KeyScan {
     pub entries: Vec<KeyFileEntry>,
     /// More than [`MAX_SCAN_ENTRIES`] directory entries: the list is incomplete.
     pub truncated: bool,
+    /// Old unfinished private key files that could not be removed. Each may be a whole key.
+    pub left_over: Vec<NotRemoved>,
 }
 
 #[derive(Default)]
@@ -263,7 +265,8 @@ struct Group {
 }
 
 /// Lists the keys in `dir` (normally `~/.ssh`). A missing directory is an empty list. Reads only files up to
-/// [`MAX_KEY_FILE_BYTES`]; never returns private material.
+/// [`MAX_KEY_FILE_BYTES`]; never returns private material. Files that a stopped program left while it wrote a key
+/// ([`is_unfinished`]) are not listed, and old ones are removed.
 pub fn scan_key_dir(dir: &Path) -> io::Result<KeyScan> {
     let rd = match std::fs::read_dir(dir) {
         Ok(rd) => rd,
@@ -284,6 +287,9 @@ pub fn scan_key_dir(dir: &Path) -> io::Result<KeyScan> {
         // Cheap pre-filter on the entry (the real regular-file check happens on the open handle).
         let Ok(ft) = ent.file_type() else { continue };
         if ft.is_dir() {
+            continue;
+        }
+        if is_unfinished(&name) {
             continue;
         }
         let path = ent.path();
@@ -382,6 +388,7 @@ pub fn scan_key_dir(dir: &Path) -> io::Result<KeyScan> {
             problems,
         });
     }
+    scan.left_over = remove_leftovers(dir, std::time::SystemTime::now());
     Ok(scan)
 }
 
@@ -520,13 +527,12 @@ pub(crate) fn unsupported_phrase(text: &str) -> String {
     }
 }
 
-/// The key in the OpenSSH private-key file `path`. Nothing for other formats: OpenSSH can't load a PuTTY file, and a PEM
+/// The key in the OpenSSH private-key file `path`, and whether it is encrypted. Nothing for other formats: OpenSSH can't load a PuTTY file, and a PEM
 /// file doesn't say which key it is (a `.pub` beside it proves nothing: KEY_MANAGER_R3 M2).
-pub(crate) fn openssh_key(path: &Path) -> Option<KeyInfo> {
+pub(crate) fn openssh_key(path: &Path) -> Option<(KeyInfo, bool)> {
     let bytes = read_small_file(path, MAX_KEY_FILE_BYTES).ok()?;
-    inspect_private(&bytes)
-        .filter(|f| f.format == KeyFormat::OpenSsh)?
-        .public
+    let found = inspect_private(&bytes).filter(|f| f.format == KeyFormat::OpenSsh)?;
+    Some((found.public?, found.encrypted?))
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -613,6 +619,7 @@ pub fn validate_key_name(name: &str) -> Result<(), String> {
         .iter()
         .any(|s| lower.ends_with(s))
         || lower.contains(".tmp-")
+        || lower.contains(UNFINISHED)
     {
         return Err("That ending is used for certificates, backups or temporary files.".into());
     }
@@ -659,6 +666,14 @@ impl fmt::Debug for KeyGenRequest {
     }
 }
 
+/// A file that could not be removed, and the system's reason.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{} could not be removed: {why}", .path.display())]
+pub struct NotRemoved {
+    pub path: PathBuf,
+    pub why: String,
+}
+
 /// The files written and the new key's public facts.
 #[derive(Debug, Clone)]
 pub struct GeneratedKey {
@@ -666,6 +681,10 @@ pub struct GeneratedKey {
     pub public_path: PathBuf,
     pub info: KeyInfo,
     pub encrypted: bool,
+    /// A second name of the private key file that could not be removed, because another program has it open for example.
+    /// Overwriting it would destroy the key. Where files can't have two names (exFAT) it is a second file. Listing the
+    /// keys removes it once it is an hour old.
+    pub second_copy: Option<NotRemoved>,
 }
 
 /// Paths a request would write: `(private, public)`.
@@ -677,45 +696,96 @@ pub fn key_paths(dir: &Path, name: &str) -> (PathBuf, PathBuf) {
 pub fn generate_key(req: &KeyGenRequest) -> Result<GeneratedKey, String> {
     validate_key_name(&req.name)?;
     validate_comment(&req.comment)?;
-    if let Some(p) = &req.passphrase
-        && p.chars().count() < MIN_PASSPHRASE_CHARS
-    {
-        return Err(format!(
-            "Use a passphrase of at least {MIN_PASSPHRASE_CHARS} characters, or choose no passphrase."
-        ));
-    }
-    check_target(&req.dir, &req.name)?;
+    check_passphrase(req.passphrase.as_ref())?;
+    check_target(&req.dir, &req.name, None).map_err(NotSaved::text)?;
 
     // `UnwrapErr` panics only if the operating system's random source fails; that becomes an error here, not a crash.
     let made = std::panic::catch_unwind(|| make_key(req))
         .map_err(|_| "The system random number generator failed.".to_string())??;
-    save_key(&req.dir, &req.name, made, req.passphrase.as_ref())
+    save_key(&req.dir, &req.name, made, req.passphrase.as_ref()).map_err(NotSaved::text)
 }
 
-/// What a new key file needs before anything slow starts: a plain name and no file in the way.
-fn check_target(dir: &Path, name: &str) -> Result<(), String> {
+/// No passphrase is a choice; a short one is not.
+pub(crate) fn check_passphrase(passphrase: Option<&Zeroizing<String>>) -> Result<(), String> {
+    if passphrase.is_some_and(|p| p.chars().count() < MIN_PASSPHRASE_CHARS) {
+        return Err(format!(
+            "Use a passphrase of at least {MIN_PASSPHRASE_CHARS} characters, or choose no passphrase."
+        ));
+    }
+    Ok(())
+}
+
+/// Why no key was written, in words for the user.
+#[derive(Debug)]
+pub(crate) enum NotSaved {
+    /// Something has the name. It can be this very key, from another call.
+    NameTaken(String),
+    Failed(String),
+}
+
+impl NotSaved {
+    fn text(self) -> String {
+        match self {
+            NotSaved::NameTaken(e) | NotSaved::Failed(e) => e,
+        }
+    }
+
+    fn writing(path: &Path, e: &io::Error, left: &str) -> NotSaved {
+        let text = format!("Could not write {}: {e}.{left}", path.display());
+        match e.kind() {
+            io::ErrorKind::AlreadyExists => NotSaved::NameTaken(text),
+            _ => NotSaved::Failed(text),
+        }
+    }
+}
+
+impl From<String> for NotSaved {
+    fn from(e: String) -> NotSaved {
+        NotSaved::Failed(e)
+    }
+}
+
+/// What a new key file needs before anything slow starts: a plain name and no file in the way. The public file of `key`
+/// isn't.
+fn check_target(dir: &Path, name: &str, key: Option<&KeyInfo>) -> Result<(), NotSaved> {
     validate_key_name(name)?;
     let (private_path, public_path) = key_paths(dir, name);
-    for p in [&private_path, &public_path] {
+    let own = key.is_some_and(|key| is_public(&public_path, key));
+    for p in std::iter::once(&private_path).chain((!own).then_some(&public_path)) {
         if std::fs::symlink_metadata(p).is_ok() {
-            return Err(format!(
+            return Err(NotSaved::NameTaken(format!(
                 "{} already exists. Choose another name: existing keys are never overwritten.",
                 p.display()
-            ));
+            )));
         }
     }
     Ok(())
 }
 
+/// Whether the public key file `path` is that of `key`.
+fn is_public(path: &Path, key: &KeyInfo) -> bool {
+    let text = read_text(path).unwrap_or_default();
+    PublicKey::from_openssh(text.trim()).is_ok_and(|k| k.key_data() == &key.key)
+}
+
 /// Writes an unencrypted `key` as an OpenSSH key pair, encrypted with `passphrase` if there is one, and reads it back.
 /// Never overwrites a file; whatever this call created is removed on failure.
+///
+/// Two calls can save one key under one name at once. The public file comes first, and that of the other call will do. The
+/// private one comes last and only one call can make it: who sees it can rely on the pair.
 pub(crate) fn save_key(
     dir: &Path,
     name: &str,
     key: PrivateKey,
     passphrase: Option<&Zeroizing<String>>,
-) -> Result<GeneratedKey, String> {
-    check_target(dir, name)?;
+) -> Result<GeneratedKey, NotSaved> {
+    let info = KeyInfo::from_public(key.public_key());
+    check_target(dir, name, Some(&info))?;
+    // Encrypting drops the comment, which the public file keeps.
+    let public_text = key
+        .public_key()
+        .to_openssh()
+        .map_err(|e| format!("Could not encode the public key: {e}"))?;
     let made = match passphrase {
         Some(p) => {
             let locked =
@@ -732,36 +802,69 @@ pub(crate) fn save_key(
     let private_text = made
         .to_openssh(LineEnding::LF)
         .map_err(|e| format!("Could not encode the key: {e}"))?;
-    let public_text = made
-        .public_key()
-        .to_openssh()
-        .map_err(|e| format!("Could not encode the public key: {e}"))?;
-    let info = KeyInfo::from_public(made.public_key());
     let encrypted = made.is_encrypted();
     drop(made);
 
-    write_new(&private_path, private_text.as_bytes(), true)
-        .map_err(|e| format!("Could not write {}: {e}", private_path.display()))?;
+    // Takes this call's files away again and says which stay.
+    let undo = |files: &[&PathBuf]| -> String {
+        let left = files.iter().filter_map(|f| remove_or_say(f).err());
+        left.map(|e| format!(" {e}.")).collect()
+    };
+    step("start");
+    let public_is_new = match write_new(&public_path, format!("{public_text}\n").as_bytes(), false)
+    {
+        Ok(_) => true,
+        Err(_) if is_public(&public_path, &info) => false,
+        Err(e) => return Err(NotSaved::writing(&public_path, &e, "")),
+    };
+    step("public");
+    let second_copy = write_new(&private_path, private_text.as_bytes(), true).map_err(|e| {
+        // By now the public file can be half of the other call's pair.
+        let other = openssh_key(&private_path).is_some_and(|(k, _)| k.same_key(&info));
+        let left = if public_is_new && !other {
+            undo(&[&public_path])
+        } else {
+            String::new()
+        };
+        NotSaved::writing(&private_path, &e, &left)
+    })?;
     drop(private_text);
-    if let Err(e) = write_new(&public_path, format!("{public_text}\n").as_bytes(), false) {
-        let _ = std::fs::remove_file(&private_path);
-        return Err(format!("Could not write {}: {e}", public_path.display()));
-    }
     sync_dir(dir);
+    step("private");
 
     if let Err(e) = self_check(passphrase, &private_path, &public_path, &info) {
-        let _ = std::fs::remove_file(&private_path);
-        let _ = std::fs::remove_file(&public_path);
-        return Err(format!(
-            "The written key did not read back correctly ({e}); both files were removed."
-        ));
+        let mut files = vec![&private_path];
+        files.extend(public_is_new.then_some(&public_path));
+        files.extend(second_copy.as_ref().map(|s| &s.path));
+        let left = undo(&files);
+        return Err(NotSaved::Failed(format!(
+            "The written key did not read back correctly ({e}) and was removed again.{left}"
+        )));
     }
+    let second_copy = second_copy.and_then(|s| remove_or_say(&s.path).err());
     Ok(GeneratedKey {
         private_path,
         public_path,
         info,
         encrypted,
+        second_copy,
     })
+}
+
+/// Between two steps of [`save_key`]. A test can do something there, once.
+fn step(_name: &str) {
+    #[cfg(test)]
+    if let Some(f) = STEPS.with_borrow_mut(|s| s.remove(_name)) {
+        f();
+    }
+}
+
+#[cfg(test)]
+type Steps = BTreeMap<&'static str, Box<dyn FnOnce()>>;
+
+#[cfg(test)]
+thread_local! {
+    pub(crate) static STEPS: std::cell::RefCell<Steps> = std::cell::RefCell::default();
 }
 
 fn make_key(req: &KeyGenRequest) -> Result<PrivateKey, String> {
@@ -848,50 +951,135 @@ fn ensure_dir(dir: &Path) -> io::Result<()> {
     b.create(dir)
 }
 
-/// Writes a new file and never replaces anything, including a symlink planted at the path. It gets its name when it is
-/// complete and on the disk: a crash leaves no cut key under a name that is used, only a `….tmp-…` file, which the next new
-/// key removes ([`remove_leftovers`]).
-fn write_new(path: &Path, bytes: &[u8], private: bool) -> io::Result<()> {
+/// What a key file is called until it is complete: `<name>.keytmp-<16 hex digits>`. Not `.tmp-…`: known_hosts files have
+/// that.
+const UNFINISHED: &str = ".keytmp-";
+
+fn unfinished_path(path: &Path) -> io::Result<PathBuf> {
     let mut unique = [0u8; 8];
     getrandom::fill(&mut unique).map_err(io::Error::other)?;
     let mut temp = path.as_os_str().to_owned();
-    temp.push(format!(".tmp-{}", data_encoding::HEXLOWER.encode(&unique)));
-    let temp = PathBuf::from(temp);
+    temp.push(UNFINISHED);
+    temp.push(data_encoding::HEXLOWER.encode(&unique));
+    Ok(temp.into())
+}
+
+/// Whether `name` is one that [`unfinished_path`] makes, for a private or a public key.
+fn is_unfinished(name: &str) -> bool {
+    name.rsplit_once(UNFINISHED).is_some_and(|(key, unique)| {
+        let key = key.strip_suffix(".pub").unwrap_or(key);
+        let hex = |b: u8| b.is_ascii_digit() || (b'a'..=b'f').contains(&b);
+        unique.len() == 16 && unique.bytes().all(hex) && validate_key_name(key).is_ok()
+    })
+}
+
+/// Writes a new file and never replaces anything, including a symlink planted at the path. It gets its name when it is
+/// complete and on the disk: a crash leaves no cut key under a name that is used, only an unfinished file, which the next
+/// new key or the next look at the folder removes ([`remove_leftovers`]). Only where files can't have two names (exFAT,
+/// some network shares) is it written in place, and a crash can cut it. Returns the unfinished file if it stays.
+fn write_new(path: &Path, bytes: &[u8], private: bool) -> io::Result<Option<NotRemoved>> {
+    write_new_by(path, bytes, private, &|temp, path| {
+        std::fs::hard_link(temp, path)
+    })
+}
+
+fn write_new_by(
+    path: &Path,
+    bytes: &[u8],
+    private: bool,
+    link: &dyn Fn(&Path, &Path) -> io::Result<()>,
+) -> io::Result<Option<NotRemoved>> {
+    let temp = unfinished_path(path)?;
     create_new(&temp, bytes, private)?;
-    let named = match std::fs::hard_link(&temp, path) {
-        // No hard links here (exFAT, some network shares): written in place. A rename could replace a file that
-        // appeared meanwhile.
+    let named = match link(&temp, path) {
+        // NFS can answer that it failed after it was done.
+        Err(_) if one_file(&temp, path) => Ok(()),
+        // No second names here. A rename could replace a file that appeared meanwhile.
         Err(e) if e.kind() != io::ErrorKind::AlreadyExists => create_new(path, bytes, private),
         named => named,
     };
-    let _ = std::fs::remove_file(&temp);
-    named
+    // The new name on the disk, too: a folder can't be synced there ([`sync_dir`]).
+    #[cfg(windows)]
+    if named.is_ok() {
+        let file = std::fs::OpenOptions::new().write(true).open(path);
+        let _ = file.and_then(|f| f.sync_all());
+    }
+    match (named, remove_or_say(&temp)) {
+        (Ok(()), left) => Ok(left.err()),
+        (Err(e), Ok(())) => Err(e),
+        (Err(e), Err(left)) => Err(io::Error::new(e.kind(), format!("{e}; {left}"))),
+    }
 }
+
+#[cfg(unix)]
+fn one_file(a: &Path, b: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let id = |p| {
+        std::fs::symlink_metadata(p)
+            .ok()
+            .map(|m| (m.dev(), m.ino()))
+    };
+    id(a).is_some_and(|a| id(b) == Some(a))
+}
+
+#[cfg(not(unix))]
+fn one_file(_a: &Path, _b: &Path) -> bool {
+    false
+}
+
+/// Removes a file of this call. On Windows a virus scanner can hold a new file for a moment: tried once more, then said.
+fn remove_or_say(path: &Path) -> Result<(), NotRemoved> {
+    let wait = std::time::Duration::from_millis(300);
+    twice(|| remove(path), wait)
+}
+
+/// Removes a file; one that isn't there is as good as removed.
+fn remove(path: &Path) -> Result<(), NotRemoved> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(NotRemoved {
+            path: path.to_path_buf(),
+            why: e.to_string(),
+        }),
+        _ => Ok(()),
+    }
+}
+
+fn twice<E>(f: impl Fn() -> Result<(), E>, wait: std::time::Duration) -> Result<(), E> {
+    f().or_else(|_| {
+        std::thread::sleep(wait);
+        f()
+    })
+}
+
+/// Most entries of a folder that [`remove_leftovers`] looks at. It reads names only, so more than a scan does.
+const MAX_LEFTOVER_ENTRIES: usize = 8 * MAX_SCAN_ENTRIES;
 
 /// Removes what [`write_new`] left in `dir` when the computer or the program stopped in the middle of it: a whole or a
 /// cut private key that nobody knows of. Only plain files with exactly such a name, and none from the last hour: another
-/// MyXterm may be writing it.
-fn remove_leftovers(dir: &Path, now: std::time::SystemTime) {
-    let ours = |name: &str| {
-        name.rsplit_once(".tmp-").is_some_and(|(key, unique)| {
-            let key = key.strip_suffix(".pub").unwrap_or(key);
-            let hex = |b: u8| b.is_ascii_digit() || (b'a'..=b'f').contains(&b);
-            unique.len() == 16 && unique.bytes().all(hex) && validate_key_name(key).is_ok()
-        })
-    };
-    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        if !e.file_name().to_str().is_some_and(ours) {
+/// MyXterm may be writing it (one from far in the future is no newer: a clock was wrong). Returns the private ones that
+/// could not be removed; all are tried again the next time.
+fn remove_leftovers(dir: &Path, now: std::time::SystemTime) -> Vec<NotRemoved> {
+    let mut left = Vec::new();
+    let entries = std::fs::read_dir(dir).into_iter().flatten();
+    for e in entries.take(MAX_LEFTOVER_ENTRIES).flatten() {
+        let name = e.file_name();
+        let Some(name) = name.to_str().filter(|n| is_unfinished(n)) else {
             continue;
-        }
+        };
         // Of the entry itself: a link is no plain file.
         let old = e.metadata().is_ok_and(|m| {
-            let age = m.modified().ok().and_then(|t| now.duration_since(t).ok());
-            m.is_file() && age.is_some_and(|a| a.as_secs() > 3600)
+            let age = |t| now.duration_since(t).unwrap_or_else(|e| e.duration());
+            m.is_file() && m.modified().is_ok_and(|t| age(t).as_secs() > 3600)
         });
-        if old {
-            let _ = std::fs::remove_file(e.path());
+        let public = format!(".pub{UNFINISHED}");
+        if old
+            && let Err(e) = remove(&e.path())
+            && !name.contains(&public)
+        {
+            left.push(e);
         }
     }
+    left
 }
 
 /// A new file that must not exist: mode 0600 for a private key and 0644 for a public key on Unix (on Windows it has the
@@ -908,11 +1096,11 @@ fn create_new(path: &Path, bytes: &[u8], private: bool) -> io::Result<()> {
     let _ = private;
     let mut file = opts.open(path)?;
     let res = file.write_all(bytes).and_then(|()| file.sync_all());
-    if res.is_err() {
-        drop(file);
-        let _ = std::fs::remove_file(path);
-    }
-    res
+    drop(file);
+    res.map_err(|e| match remove_or_say(path) {
+        Ok(()) => e,
+        Err(left) => io::Error::new(e.kind(), format!("{e}; {left}")),
+    })
 }
 
 fn sync_dir(dir: &Path) {
@@ -951,15 +1139,48 @@ mod tests {
             assert!(!d.join("nowhere").exists());
         }
         std::fs::remove_dir_all(&d).unwrap();
-        // Never written under the final name: a crash would leave a cut key there.
-        let code = include_str!("keys.rs");
-        let body = code.split("fn write_new(").nth(1).unwrap();
-        let body = body.split("\nfn ").next().unwrap();
-        let (temp, named) = (
-            body.find("create_new(&temp"),
-            body.find("hard_link(&temp, path)"),
+    }
+
+    /// What the file system answers when the complete file gets its name, and what is there afterwards.
+    #[test]
+    fn a_name_that_can_not_be_given_is_not_the_end() {
+        let dir = tempfile::tempdir().unwrap();
+        let write = |name: &str, link: &dyn Fn(&Path, &Path) -> io::Result<()>| {
+            let path = dir.path().join(name);
+            let done = write_new_by(&path, b"key", true, &|temp, path| {
+                assert_eq!(std::fs::read(temp).unwrap(), b"key", "complete before");
+                link(temp, path)
+            });
+            (done, std::fs::read(path).ok())
+        };
+        let refused = |kind: io::ErrorKind| move |_: &Path, _: &Path| Err(io::Error::from(kind));
+        let key = || Some(b"key".to_vec());
+        // No second names here (exFAT): written in place.
+        let (done, file) = write("exfat", &refused(io::ErrorKind::Unsupported));
+        assert_eq!((done.unwrap(), file), (None, key()));
+        let (done, file) = write("taken", &refused(io::ErrorKind::AlreadyExists));
+        assert_eq!((done.is_err(), file), (true, None));
+        // NFS: done, and answered as if not.
+        #[cfg(unix)]
+        {
+            let (done, file) = write("nfs", &|temp, path| {
+                std::fs::hard_link(temp, path)?;
+                Err(io::ErrorKind::AlreadyExists.into())
+            });
+            assert_eq!((done.unwrap(), file), (None, key()));
+        }
+        assert_eq!(
+            std::fs::read_dir(dir.path()).unwrap().count(),
+            if cfg!(unix) { 2 } else { 1 }
         );
-        assert!(temp.unwrap() < named.unwrap());
+        // The other name can't be removed: here a folder is in its place.
+        let (done, file) = write("held", &|temp, path| {
+            std::fs::hard_link(temp, path)?;
+            std::fs::remove_file(temp)?;
+            std::fs::create_dir(temp)
+        });
+        let left = done.unwrap().expect("the name that stays");
+        assert!(left.path.is_dir() && !left.why.is_empty() && file == key());
     }
 
     #[test]
@@ -967,13 +1188,19 @@ mod tests {
         let d = std::env::temp_dir().join(format!("myxterm-leftovers-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
-        let ours = ["lab.tmp-0123456789abcdef", "lab.pub.tmp-0123456789abcdef"];
+        let ours = [
+            "lab.keytmp-0123456789abcdef",
+            "lab.pub.keytmp-0123456789abcdef",
+        ];
+        // Names that differ from those above by more than their case: one file on macOS and Windows otherwise.
         let others = [
             "lab",
-            "lab.tmp-0123456789abcde",
-            "lab.tmp-0123456789ABCDEF",
+            "lab.keytmp-0123456789abcde",
+            "lab.keytmp-00112233AABBCCDD",
+            "lab.tmp-0123456789abcdef",
             "known_hosts.tmp-0123456789abcdef",
-            ".x.tmp-0123456789abcdef",
+            "known_hosts.keytmp-0123456789abcdef",
+            ".x.keytmp-0123456789abcdef",
         ];
         for name in ours.iter().chain(&others) {
             std::fs::write(d.join(name), "x").unwrap();
@@ -986,12 +1213,113 @@ mod tests {
         };
         let now = std::time::SystemTime::now();
         remove_leftovers(&d, now);
-        assert_eq!(names().len(), 7, "one that is being written stays");
-        remove_leftovers(&d, now + std::time::Duration::from_secs(4000));
+        assert_eq!(names().len(), 9, "one that is being written stays");
+        // An hour old, or from the future: a clock was wrong.
+        let hour = std::time::Duration::from_secs(4000);
+        remove_leftovers(&d, now - hour);
+        assert_eq!(names().len(), 7);
+        for name in ours {
+            std::fs::write(d.join(name), "x").unwrap();
+        }
+        remove_leftovers(&d, now + hour);
         let mut kept = others.map(std::ffi::OsString::from);
         kept.sort();
         assert_eq!(names(), kept);
         std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// Such a file can be a whole private key. It isn't offered as one, and looking at the folder is enough to remove it.
+    #[test]
+    fn an_unfinished_key_is_not_listed_and_an_old_one_removed() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        let made = generate_key(&req(d, KeyType::Ed25519, None)).unwrap();
+        let name = made.private_path.file_name().unwrap().to_str().unwrap();
+        let [young, old] = ["0123456789abcdef", "fedcba9876543210"]
+            .map(|unique| d.join(format!("{name}.keytmp-{unique}")));
+        for f in [&young, &old] {
+            std::fs::copy(&made.private_path, f).unwrap();
+        }
+        let two_hours = std::time::Duration::from_secs(7200);
+        let file = std::fs::File::options().write(true).open(&old).unwrap();
+        file.set_modified(std::time::SystemTime::now() - two_hours)
+            .unwrap();
+        drop(file);
+        let scan = scan_key_dir(d).unwrap();
+        let names: Vec<_> = scan.entries.iter().map(|e| e.name.as_str()).collect();
+        assert_eq!(names, [name]);
+        assert!(young.exists(), "another MyXterm may be writing it");
+        assert!(!old.exists());
+        assert!(made.private_path.exists() && made.second_copy.is_none());
+        assert!(validate_key_name("a.keytmp-b").is_err());
+    }
+
+    #[test]
+    fn a_file_that_is_held_is_tried_again_and_then_named() {
+        let dir = tempfile::tempdir().unwrap();
+        // A folder can't be removed as a file: in the way as a held file is on Windows.
+        let held = dir.path().join("held");
+        std::fs::create_dir(&held).unwrap();
+        let err = remove_or_say(&held).unwrap_err().to_string();
+        assert!(err.starts_with(&held.display().to_string()), "{err}");
+        assert_eq!(remove_or_say(&dir.path().join("gone")), Ok(()));
+        // How often it is tried, and what comes of it.
+        let tried = |fail: i32| {
+            let n = std::cell::Cell::new(0);
+            let f = || {
+                n.set(n.get() + 1);
+                if n.get() > fail { Ok(()) } else { Err(n.get()) }
+            };
+            (twice(f, std::time::Duration::ZERO), n.get())
+        };
+        assert_eq!(
+            [0, 1, 2].map(tried),
+            [(Ok(()), 1), (Ok(()), 2), (Err(2), 2)]
+        );
+    }
+
+    /// Held by another program (Windows), or in a folder that can't be written to (elsewhere).
+    #[test]
+    fn an_old_leftover_that_stays_is_reported() {
+        let dir = tempfile::tempdir().unwrap();
+        let [path, public] =
+            ["lab", "lab.pub"].map(|n| dir.path().join(format!("{n}.keytmp-0123456789abcdef")));
+        for p in [&path, &public] {
+            let old = std::time::SystemTime::now() - std::time::Duration::from_secs(7200);
+            let file = std::fs::File::create_new(p).unwrap();
+            file.set_modified(old).unwrap();
+        }
+        #[cfg(windows)]
+        let hold = {
+            use std::os::windows::fs::OpenOptionsExt;
+            let mut o = std::fs::File::options();
+            o.read(true).share_mode(1).open(&path).unwrap()
+        };
+        #[cfg(unix)]
+        let mode = |m| {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(m)).unwrap()
+        };
+        #[cfg(unix)]
+        {
+            mode(0o500);
+            if rustix::process::geteuid().is_root() {
+                return; // nothing is closed to root
+            }
+        }
+        let left = || scan_key_dir(dir.path()).unwrap().left_over;
+        // The public one is no secret: not said.
+        let [one] = &left()[..] else {
+            panic!("only the private file");
+        };
+        assert!(one.path == path && !one.why.is_empty(), "{one:?}");
+        assert!(path.exists());
+        #[cfg(windows)]
+        drop(hold);
+        #[cfg(unix)]
+        mode(0o700);
+        assert!(left().is_empty());
+        assert!(!path.exists() && !public.exists());
     }
 
     fn req(dir: &Path, t: KeyType, pass: Option<&str>) -> KeyGenRequest {

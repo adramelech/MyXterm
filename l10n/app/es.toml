@@ -11694,6 +11694,11 @@ src = "The session has already ended."
 tgt = "La sesión ya ha terminado."
 draft = "machine"
 
+[msg.5b35357c6f8ff3e0]
+src = "The key file has a second name that could not be removed: {path} ({e}). Don't overwrite it to get rid of it: that would destroy the key. MyXterm removes it when this page is opened again, after an hour at the earliest."
+tgt = "El archivo de clave tiene un segundo nombre que no se pudo eliminar: {path} ({e}). No lo sobrescriba para deshacerse de él: eso destruiría la clave. MyXterm lo elimina cuando esta página se vuelva a abrir, como pronto pasada una hora."
+draft = "machine"
+
 [msg.5b3d2e41202fc310]
 ctx = "session editor"
 src = "Remove"
@@ -25362,6 +25367,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 tgt = "Arrastrar archivos fuera de MyXterm aún no es compatible con Linux."
+draft = "machine"
+
+[msg.c780ab81b6cfd7af]
+src = "An unfinished key file could not be removed: {path} ({e}). It may be a private key, or a second name of one. Delete it, but don't overwrite it: that could destroy the key."
+tgt = "No se pudo eliminar un archivo de clave sin terminar: {path} ({e}). Puede ser una clave privada o un segundo nombre de una. Elimínelo, pero no lo sobrescriba: eso podría destruir la clave."
 draft = "machine"
 
 [msg.c7900868164cca2e]
