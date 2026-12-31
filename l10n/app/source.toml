@@ -69,6 +69,11 @@ kind = "plain"
 src = "100% = one CPU"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.00bacfa41cfb81e3]
+kind = "plain"
+src = "The save did arrive: {path} on {host} has the text that was sent."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.00c2915055fadd7d]
 kind = "plain"
 ctx = "menu title"
@@ -370,6 +375,11 @@ ctx = "import summary"
 src = "{summary} Its saved passwords were not imported."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.030138087c307893]
+kind = "plain"
+src = "{path} on {host} is the old file. Your text is still here, not saved."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.0305ce776add6108]
 kind = "plain"
 src = "No snippet matches."
@@ -551,6 +561,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "OK, a secret was received. {cli} {version} at {path} (owner {owner})."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.0403e535cd25ec8a]
+kind = "safety"
+src = "Overwrite theirs replaces that version with yours; Don’t save writes nothing."
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.040d7718e6fae9d8]
 kind = "plain"
@@ -995,6 +1010,11 @@ kind = "plain"
 src = "Connecting to the Remote Desktop Gateway…"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.06db1605f636707b]
+kind = "plain"
+src = "Find and replace"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.06e309e91b30aa3e]
 kind = "plain"
 src = "Full screen, from the next connection. MyXterm tab only. For several monitors the computer must be Windows 8.1, Server 2012 R2 or later."
@@ -1084,10 +1104,20 @@ ctx = "host key card"
 src = "Key type"
 files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/auth_card/authority.rs"]
 
+[msg.077d40932bd846f2]
+kind = "plain"
+src = "What is written is the text as it was when you saved."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.077e19b940d52f7b]
 kind = "plain"
 src = "Recently deleted sessions…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.078713143d92273f]
+kind = "plain"
+src = "Not put in: {encoding}, a guess, has no “{what}”. Choose above what this file is in; after changes only undoing them allows another one."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.078860d32a677b4a]
 kind = "plain"
@@ -1437,7 +1467,7 @@ files = ["apps/desktop/src/edit_copy.rs"]
 kind = "plain"
 ctx = "commander"
 src = "Disconnected"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/ftp_card.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs", "apps/desktop/src/ftp_card.rs"]
 
 [msg.09e75ebae4543f37]
 kind = "plain"
@@ -1520,7 +1550,7 @@ files = ["apps/desktop/src/password_change.rs"]
 kind = "plain"
 ctx = "preview"
 src = "Find"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.0a80997e3f4738c9]
 kind = "plain"
@@ -1667,6 +1697,17 @@ kind = "plain"
 src = "This session's proxy settings do not resolve to one route."
 files = ["apps/desktop/src/agents_profiles.rs"]
 
+[msg.0baf850eccb0585e]
+kind = "plain"
+src = "There is no difference before this one."
+files = ["apps/desktop/src/compare_view.rs"]
+
+[msg.0bcb9c451d012bc0]
+kind = "plain"
+ctx = "drag out notice"
+src = "The server hadn't listed the folder yet when you let go, so nothing was saved."
+files = ["apps/desktop/src/drag_host.rs"]
+
 [msg.0bcbd8df5f7c404d]
 kind = "plain"
 src = "Sessions here use this label."
@@ -1737,6 +1778,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.0c44802231d1c2eb]
+kind = "safety"
+src = "Another program changed “{name}” since you opened it"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.0c48d7e067619952]
 kind = "plain"
@@ -1879,6 +1925,11 @@ kind = "plain"
 src = "Your user on this host may not capture packets. Switch on sudo above if it works without a password for you, or let the host's administrator run: setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
 files = ["apps/desktop/src/nettools_capture.rs"]
 
+[msg.0d1ee0d9ab50fce1]
+kind = "plain"
+src = "The lines are the same. What differs: {what}."
+files = ["apps/desktop/src/compare_view.rs"]
+
 [msg.0d24b30397017e63]
 kind = "safety"
 src = "This server takes no temporary file. If the upload is interrupted, this file is left incomplete and what was there before is lost."
@@ -1941,7 +1992,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.0df56fdd0b6caaea]
 kind = "safety"
 src = "{path}: {before} when you opened it, {now} now"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.0e1facac884344eb]
 kind = "plain"
@@ -2015,6 +2066,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "a name that isn't handed out"
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.0ec9023a04c7eb32]
+kind = "plain"
+src = "Choose to compare"
+files = ["apps/desktop/src/files_menu.rs"]
 
 [msg.0ed1baecab6b9952]
 kind = "plain"
@@ -2238,7 +2294,7 @@ files = ["apps/desktop/src/tray_view.rs"]
 [msg.10b212f6dee6223e]
 kind = "plain"
 src = "Reading the file…"
-files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/compare_view.rs", "apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.10cce85cd2f2b07b]
 kind = "plain"
@@ -2299,6 +2355,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Not on Windows yet."
 files = ["apps/desktop/src/tab_history.rs"]
+
+[msg.1136015590c460a6]
+kind = "safety"
+src = "{path} would belong to you after the save. Nothing is written yet."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.113e0ea1272737e0]
 kind = "plain"
@@ -2564,6 +2625,11 @@ files = ["apps/desktop/src/own_icons.rs"]
 kind = "plain"
 src = "Timestamps"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.12f80255a00fce03]
+kind = "plain"
+src = "Next difference"
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.131782a99c71d66e]
 kind = "plain"
@@ -3194,6 +3260,11 @@ kind = "plain"
 src = "Files as root isn't for a tab in a container: open a tab on the host itself."
 files = ["apps/desktop/src/root_panel.rs"]
 
+[msg.178df0c0b5b99f76]
+kind = "safety"
+src = "Your text is not written through a changed path; it stays in this tab."
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
+
 [msg.179773a928af60a8]
 kind = "button"
 ctx = "reset all shortcuts"
@@ -3204,6 +3275,11 @@ files = ["apps/desktop/src/keys_page.rs"]
 kind = "plain"
 src = "no such folder"
 files = ["apps/desktop/src/downloads.rs"]
+
+[msg.17a81ed622c8f49b]
+kind = "plain"
+src = "Read as:"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.17ad6f0ab7a4e687]
 kind = "plain"
@@ -3485,6 +3561,12 @@ kind = "plain"
 src = "Built-in SSH engine: the credential's login name is used when Username is empty, and its password is sent for you once, at this host's own password prompt (a jump host uses its own saved session's credential, never this one). Without a credential, the sign-in card offers “Remember this password”."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.199ca84692c72313]
+kind = "plain"
+ctx = "drag out notice"
+src = "More than {max} files and folders are too many for one drag, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
+
 [msg.199f5b6557e06fdf]
 kind = "safety"
 src = "MyXterm runs as administrator: every local shell it opens is ADMIN, and so is every program it starts."
@@ -3717,7 +3799,7 @@ files = ["apps/desktop/src/nettools_capture.rs"]
 [msg.1b894b0d51b45ba9]
 kind = "safety"
 src = "The file is now empty: uploading empties it on the server too."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.1b90f157635bc55c]
 kind = "plain"
@@ -4210,6 +4292,12 @@ ctx = "snippet sheet"
 src = "Remove"
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.1ea7e8c9f7c7707e]
+kind = "plain"
+src_one = "{n} place replaced"
+src_other = "{n} places replaced"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.1eaa4889ad3668fe]
 kind = "plain"
 src = "“{name}” was removed."
@@ -4523,6 +4611,11 @@ kind = "plain"
 src = "Secret comes from"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.20e95df6813efc54]
+kind = "plain"
+src = "Read-only."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.20ecf6e8a5e6db22]
 kind = "plain"
 src_one = "{n} paired client"
@@ -4629,6 +4722,11 @@ ctx = "tab menu"
 src = "{state}, through {host}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.21a24a156f412666]
+kind = "button"
+src = "Don’t save"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.21a36b1b8dafd5cd]
 kind = "plain"
 ctx = "import result"
@@ -4681,6 +4779,11 @@ files = ["apps/desktop/src/stock_view.rs"]
 kind = "plain"
 src = "No answer in time."
 files = ["apps/desktop/src/board_view.rs"]
+
+[msg.220849ea37a9de97]
+kind = "safety"
+src = "Save to production: {path} on {host}?"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.220d6aabcf268c7e]
 kind = "plain"
@@ -4765,7 +4868,7 @@ files = ["apps/desktop/src/nettools_view.rs"]
 [msg.22b2cb08ca3b4efd]
 kind = "plain"
 src = "The connection ended before the file was read."
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/compare_view.rs", "apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.22b383f77c563d11]
 kind = "plain"
@@ -4806,6 +4909,11 @@ kind = "plain"
 ctx = "agents page"
 src = "Verify chain"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.22fc3df4aaf5edd5]
+kind = "button"
+src = "Edit it as it is"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.23041c044a7737e2]
 kind = "plain"
@@ -4864,6 +4972,12 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.2367bf0f637f9993]
+kind = "plain"
+ctx = "drag out notice"
+src = "At most {size} can be dragged to another program on Wayland, so nothing was saved."
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.2369a770ec2c739b]
 kind = "plain"
@@ -5096,6 +5210,11 @@ kind = "safety"
 src_one = "You're about to paste {n} line into a PROD session."
 src_other = "You're about to paste {n} lines into a PROD session."
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.2498d9de10de24f0]
+kind = "safety"
+src = "No new file can be made in the folder of “{name}” on {host}"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.24a23680e788c1ae]
 kind = "plain"
@@ -5683,6 +5802,11 @@ kind = "plain"
 src = "Copied {host}"
 files = ["apps/desktop/src/tab_menu_view.rs"]
 
+[msg.28c6ab2ae977c91b]
+kind = "plain"
+src = "Only differences"
+files = ["apps/desktop/src/compare_view.rs"]
+
 [msg.28cfb60df9ddb6b4]
 kind = "plain"
 ctx = "key list"
@@ -5724,6 +5848,12 @@ files = ["apps/desktop/src/rdp_view/gateway.rs"]
 kind = "plain"
 src = "App setting (new file)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.29073970191dbb24]
+kind = "plain"
+ctx = "file dialog"
+src = "Compare"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.2907987466fdf625]
 kind = "safety"
@@ -6146,12 +6276,17 @@ files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/env_labels_page.rs
 [msg.2c3056dd47256ad5]
 kind = "safety"
 src = "{path} was deleted or moved since you opened it."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.2c3408da10842d07]
 kind = "plain"
 src = "This tab is inside the container “{name}” on {host}, not on the host itself. Commands run as the container's own user, often root."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.2c42f9454e195965]
+kind = "plain"
+src = "Ignore case"
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.2c4674952b6b2e06]
 kind = "plain"
@@ -6163,6 +6298,16 @@ kind = "plain"
 ctx = "sign-in card"
 src = "Passphrase"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.2c56822086788f6d]
+kind = "plain"
+src = "a large part was compared roughly: more may be marked than differs"
+files = ["apps/desktop/src/compare_view.rs"]
+
+[msg.2c581ad349a51369]
+kind = "plain"
+src = "There is no difference after this one."
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.2c6b06dfb4c55442]
 kind = "plain"
@@ -6196,10 +6341,22 @@ kind = "plain"
 src = "{label}  ·  double-click or Enter to connect, ⇧ for a new tab"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.2c981e8c44563001]
+kind = "plain"
+ctx = "drag out notice"
+src = "The folder for the files of a drag can't be made, so nothing was saved: {why}"
+files = ["apps/desktop/src/drag_out.rs"]
+
 [msg.2c9a44c084d287b0]
 kind = "plain"
 src = "Session tree unlocked."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.2cbc94d0bdd502e5]
+kind = "plain"
+src_one = "{n} found"
+src_other = "{n} found"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.2cd875403403d9a0]
 kind = "plain"
@@ -6284,6 +6441,11 @@ files = ["apps/desktop/src/cert_replace.rs"]
 kind = "plain"
 src = "{keys} types a character. Add {modifier} to it."
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.2d3958eb3c32dc03]
+kind = "plain"
+src = "Previous difference"
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.2d3d72a4d14f36bd]
 kind = "plain"
@@ -6471,6 +6633,11 @@ ctx = "card title"
 src = "Untrusted certificate"
 files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.2ea2354c469a3ce5]
+kind = "plain"
+src = "Next part"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.2eccfeaa0dbb5e47]
 kind = "plain"
 src = "not loaded"
@@ -6623,6 +6790,11 @@ kind = "plain"
 src = "Require TLS (VeNCrypt with a certificate)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.2ffb6055fe943355]
+kind = "plain"
+src = "Writes the file, unless somebody changed it meanwhile: then it asks"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.2ffd42284df682ed]
 kind = "plain"
 src = "Copy command"
@@ -6721,7 +6893,7 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "plain"
 ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.30b51e906d402035]
 kind = "plain"
@@ -6937,6 +7109,12 @@ files = ["apps/desktop/src/auth_card/manager.rs"]
 kind = "plain"
 src = "{n} ACTIVE"
 files = ["apps/desktop/src/transfers_pane.rs"]
+
+[msg.32317e28d448470d]
+kind = "plain"
+ctx = "compare"
+src = "Next"
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.324d1104eab50f09]
 kind = "plain"
@@ -7206,7 +7384,7 @@ files = ["apps/desktop/src/update_view.rs"]
 [msg.346cb459f35217fe]
 kind = "plain"
 src = "{target} via {jump}"
-files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/command_bar.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/teams_words.rs"]
+files = ["apps/desktop/src/board_view.rs", "apps/desktop/src/command_bar.rs", "apps/desktop/src/connect.rs", "apps/desktop/src/containers_view.rs", "apps/desktop/src/processes_view.rs", "apps/desktop/src/teams_words.rs"]
 
 [msg.34730cc7177b3b89]
 kind = "plain"
@@ -7315,7 +7493,7 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.354e2b018b375021]
 kind = "plain"
 src = "The connection this file was opened on has ended."
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/compare_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.355cbd71f6a85c3f]
 kind = "plain"
@@ -7368,6 +7546,11 @@ kind = "plain"
 src = "Restored from the backup of {date}. The state before it is kept under Settings > Backups."
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.35dc5bc95a3301db]
+kind = "plain"
+src = "Select one or two files to compare"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.35e92f0c7a1bf916]
 kind = "plain"
 src = "Files copied in a remote desktop, until MyXterm quits"
@@ -7410,6 +7593,11 @@ files = ["apps/desktop/src/tab_history.rs"]
 kind = "plain"
 src = "Copy user"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.3618cf2ff65c0087]
+kind = "plain"
+src = "Esc: don’t save · F6: to the buttons"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.363bb45c73ccebe0]
 kind = "safety"
@@ -7677,6 +7865,11 @@ kind = "plain"
 src = "SSH tunnel (connecting)"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.38651d0bc6ba8ca7]
+kind = "plain"
+src = "The save didn’t end properly: {path} on {host} is the old file or yours. Your text is still here; MyXterm looks when it is connected again."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.3867ccce5f6336c6]
 kind = "plain"
 src = "Keep the server's file date"
@@ -7730,6 +7923,11 @@ files = ["apps/desktop/src/reach_view.rs"]
 kind = "plain"
 src = "Filter the sessions"
 files = ["apps/desktop/src/keybinds.rs"]
+
+[msg.38885c59c24ac256]
+kind = "plain"
+src = "Ignore spaces"
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.38a045592e291a52]
 kind = "plain"
@@ -8223,6 +8421,11 @@ src_one = "{n} QUESTION"
 src_other = "{n} QUESTIONS"
 files = ["apps/desktop/src/transfers_pane.rs"]
 
+[msg.3c69c196c2a74d19]
+kind = "safety"
+src = "Save {path} on {host}?"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.3c6af0e29c505334]
 kind = "safety"
 src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to “{via}”, then unencrypted to {address}; the session after it is readable on that network."
@@ -8266,6 +8469,11 @@ kind = "plain"
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.3ccb357d3854ea5a]
+kind = "plain"
+src = "the encoding ({one}, {two})"
+files = ["apps/desktop/src/compare_view.rs"]
+
 [msg.3cd3583f67a93f14]
 kind = "button"
 ctx = "sync question"
@@ -8277,6 +8485,11 @@ kind = "plain"
 ctx = "commander path bar"
 src = "Rename to"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.3cd9303688b22151]
+kind = "safety"
+src = "Your text is still here. Put the old file back, then save again."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.3cda2d4859821d39]
 kind = "plain"
@@ -8309,10 +8522,20 @@ kind = "safety"
 src = "Updates install the next time MyXterm starts normally (not as administrator)."
 files = ["apps/desktop/src/updates.rs"]
 
+[msg.3d10ca51baee32d4]
+kind = "plain"
+src = "Not changed: a line here can have at most {n} bytes."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.3d331da344262456]
 kind = "plain"
 src = "Labels on command bar buttons"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.3d3ae06532de0a68]
+kind = "button"
+src = "Read in another encoding"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.3d3af1c5f064fa03]
 kind = "plain"
@@ -8460,6 +8683,12 @@ kind = "plain"
 src = "the folder for edited copies is a link; MyXterm doesn't follow it (remove the link and try again)"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.3e37e02b47a16345]
+kind = "button"
+ctx = "text editor"
+src = "Overwrite theirs"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.3e4075c8560f73f7]
 kind = "plain"
 src = "over a limit"
@@ -8469,6 +8698,11 @@ files = ["apps/desktop/src/board_view.rs"]
 kind = "plain"
 src = "it uses a pattern or a filter, which an icon can't have"
 files = ["apps/desktop/src/own_icons.rs"]
+
+[msg.3e5b9ab72f088f5f]
+kind = "plain"
+src = "Read-only: line {line} is too long to edit here."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.3e600c377276dd0d]
 kind = "safety"
@@ -8594,6 +8828,11 @@ kind = "plain"
 src = "The stored password isn't sent in this tab: {why}. ssh asks for it in the terminal. The built-in SSH engine (session editor, Advanced) can use stored passwords."
 files = ["apps/desktop/src/ssh_tab.rs"]
 
+[msg.3f3d7426876763fa]
+kind = "safety"
+src = "Saved through: {way}"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.3f435f0da9abcc86]
 kind = "button"
 src = "Cancel run"
@@ -8648,7 +8887,7 @@ files = ["apps/desktop/src/updates.rs"]
 [msg.3f7c9df0dcdf31da]
 kind = "plain"
 src = "This is a folder: Enter opens it"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.3f87f252018cd2ad]
 kind = "plain"
@@ -8890,6 +9129,11 @@ kind = "plain"
 src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 files = ["apps/desktop/src/ssh_tab.rs"]
 
+[msg.40fabbcd79ad93da]
+kind = "plain"
+src = "There is no {path} on {host} now. Your text is still here: save it to create the file again."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.40fd8cf4b740f0d7]
 kind = "plain"
 src = "A newer MyXterm wrote it, with something this one doesn't know. Update this one first."
@@ -8940,6 +9184,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "MyXterm locks after a time without input, but could not be unlocked any more: only quitting would be left. {why} Turn the lock off in Settings, or repair that."
 files = ["apps/desktop/src/app_lock.rs"]
+
+[msg.4138ba814ce472cd]
+kind = "plain"
+src = "This isn't a text file. Download it to open it."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.416b685fd3f4954c]
 kind = "plain"
@@ -9149,6 +9398,12 @@ ctx = "changed certificate card"
 src = "Back"
 files = ["apps/desktop/src/cert_replace.rs", "apps/desktop/src/ftp_card.rs"]
 
+[msg.4300ca825bd92fb0]
+kind = "plain"
+ctx = "text editor"
+src = "Not found"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.430a9c2b255d42e6]
 kind = "button"
 src = "What the program printed"
@@ -9203,6 +9458,11 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "safety"
 src = "Another team is in this folder now. If your team was made again, join it with the new invitation: your sessions and what you added stay."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.4364c0faec7e949c]
+kind = "plain"
+src = "Compare with “{name}”"
+files = ["apps/desktop/src/files_menu.rs"]
 
 [msg.436a06d906bcd8d3]
 kind = "plain"
@@ -9284,6 +9544,12 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "{host}, not reached"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.43fcdc2c46587dc9]
+kind = "plain"
+ctx = "compare"
+src = "Previous"
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.4400cb505f3e3e60]
 kind = "plain"
@@ -9428,6 +9694,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.454e38d3de63601e]
+kind = "plain"
+src = "This file can't be read as {encoding}."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.4564fe0094fb8a0d]
 kind = "plain"
@@ -9964,6 +10235,11 @@ kind = "safety"
 src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.483208e2bfddcde0]
+kind = "plain"
+src = "This isn't a text file, so it can't be compared here."
+files = ["apps/desktop/src/compare_view.rs"]
+
 [msg.483ad28779fcccc9]
 kind = "plain"
 ctx = "identity strip"
@@ -10043,6 +10319,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "Reading the list…"
 files = ["apps/desktop/src/removed_page.rs"]
+
+[msg.48c3c04cfffaa4e6]
+kind = "safety"
+src = "“{name}” is not the file you opened any more"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.48cec703a3a25ca5]
 kind = "plain"
@@ -10208,6 +10489,11 @@ ctx = "setting search words"
 src = "download, folder, directory, save, path, sftp, files, location"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.49e48f903c5d1a65]
+kind = "plain"
+src = "Replace with"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.49e929bf4b68e941]
 kind = "plain"
 src = "new password or passphrase"
@@ -10353,6 +10639,11 @@ files = ["apps/desktop/src/remote_view/sign_in.rs"]
 kind = "plain"
 src = "it connects through a proxy command"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.4b33d0e1bd9ecea1]
+kind = "button"
+src = "Write into the same file"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.4b352b2e6119fd19]
 kind = "plain"
@@ -10512,11 +10803,6 @@ files = ["apps/desktop/src/stock_view.rs"]
 kind = "plain"
 src = "“{name}” on {host} was restarted."
 files = ["apps/desktop/src/containers_view.rs"]
-
-[msg.4c1ba3adb65d6f47]
-kind = "plain"
-src = "Reads the file from the server again"
-files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.4c21f00418e09bcc]
 kind = "plain"
@@ -10896,6 +11182,17 @@ ctx = "containers of a host"
 src = "Services"
 files = ["apps/desktop/src/stock_view.rs"]
 
+[msg.4e87a0b3088ce619]
+kind = "safety"
+ctx = "text editor"
+src = "Opened: {path}"
+files = ["apps/desktop/src/editor_view.rs"]
+
+[msg.4e923864f121c2b1]
+kind = "plain"
+src = "The file was read."
+files = ["apps/desktop/src/compare_view.rs"]
+
 [msg.4e9a153fef621506]
 kind = "plain"
 ctx = "keys to the remote desktop"
@@ -10961,15 +11258,31 @@ ctx = "certificate"
 src = "Why"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.4eef51d43f320695]
+kind = "plain"
+src = "Show another server here and copy from server to server"
+files = ["apps/desktop/src/commander_guest.rs"]
+
 [msg.4efdd14310e1a4e0]
 kind = "plain"
 src = "This session's {variable} has characters that aren't passed on."
 files = ["apps/desktop/src/external_tools.rs"]
 
+[msg.4eff310069323e82]
+kind = "plain"
+ctx = "commander header"
+src = "Change…"
+files = ["apps/desktop/src/commander_guest.rs"]
+
 [msg.4f03fe044d25afd7]
 kind = "plain"
 src = "user: at most 256 characters, no control or invisible characters"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.4f086531891353e5]
+kind = "plain"
+src = "Not saved: answer the question above first."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.4f0d8d1707529ebc]
 kind = "plain"
@@ -11462,6 +11775,11 @@ src_one = "{n} tunnel"
 src_other = "{n} tunnels"
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.530cde1a298791e2]
+kind = "plain"
+src = "End of the file"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.53108ff870f86289]
 kind = "plain"
 src = "Up to date. Checked at {date}."
@@ -11652,10 +11970,20 @@ ctx = "session editor"
 src = "Background image"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.545aa3e0d650e555]
+kind = "plain"
+src = "Not put in: a file here can have at most {mib} MiB and {n} lines."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.54648eb9e6f3eeec]
 kind = "plain"
 src = "Add to favorites"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.546d42371d16f2e4]
+kind = "plain"
+src = "the line ends (LF, CRLF)"
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.54754f992a7da1fe]
 kind = "plain"
@@ -11694,6 +12022,11 @@ files = ["apps/desktop/src/auth_card/manager.rs"]
 kind = "plain"
 src = "The program itself can't hold a variable."
 files = ["apps/desktop/src/external_tools.rs"]
+
+[msg.54b1518aba5f3db2]
+kind = "safety"
+src = "The old file is {path}."
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/file_conn.rs"]
 
 [msg.54bbea253a3d184d]
 kind = "plain"
@@ -11757,6 +12090,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "safety"
 src = "Get its password from {manager} and send it to {place}? MyXterm hasn't used it there yet."
 files = ["apps/desktop/src/folder_login.rs"]
+
+[msg.5530a9dce56c85c7]
+kind = "safety"
+src = "There is no {path} on {host} now: the save ended between its two steps"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.5533b97dff295b55]
 kind = "plain"
@@ -11931,6 +12269,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "That terminal can't take input right now: nothing was inserted."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.565f5084e36a2188]
+kind = "safety"
+src = "The host key is the same, but the way there isn’t."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.5669688c1e24f20d]
 kind = "plain"
@@ -12484,6 +12827,11 @@ kind = "plain"
 src = "The host didn't answer."
 files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/tmux_view.rs"]
 
+[msg.59db22a8f9660f7f]
+kind = "plain"
+src = "Chosen: “{name}”. Now pick Compare in the menu of the other file, in any tab, or here once more for a file of this computer."
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.59dba72d14688637]
 kind = "plain"
 src = "Workspaces are unavailable."
@@ -12547,6 +12895,12 @@ kind = "safety"
 src_one = "Reverting will close {n} session"
 src_other = "Reverting will close {n} sessions"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.5a5b365fab0968d8]
+kind = "plain"
+ctx = "commander bar"
+src = "Compare files"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.5a6c86035b7ff090]
 kind = "plain"
@@ -12662,6 +13016,11 @@ kind = "plain"
 src = "Follow environment"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.5b5054d2199f8487]
+kind = "plain"
+src = "Files can only be compared when both halves are connected, and not over SCP."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.5b55121b5206117c]
 kind = "plain"
 ctx = "menu title"
@@ -12750,7 +13109,7 @@ files = ["apps/desktop/src/nettools_view.rs"]
 [msg.5bf0b27423da6f33]
 kind = "plain"
 src = "{name} is a file. F5 copies it to {host}."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.5bf3cd60fba6970b]
 kind = "plain"
@@ -12800,6 +13159,11 @@ ctx = "palette search words"
 src = "docker podman compose volume network prune"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.5c3ecba7890184ff]
+kind = "plain"
+src = "Start of the file"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.5c4d4368c5a6bf46]
 kind = "plain"
 ctx = "label list"
@@ -12836,6 +13200,11 @@ kind = "plain"
 src = "nothing listens on port {port}"
 files = ["apps/desktop/src/reach_view.rs"]
 
+[msg.5c8566450173247d]
+kind = "button"
+src = "Put the old file back"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.5c9d8931df5e3270]
 kind = "plain"
 src = "via {name}"
@@ -12861,6 +13230,11 @@ kind = "plain"
 ctx = "list"
 src = "{list}; {item}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.5cb5f5ee73e6772b]
+kind = "plain"
+src = "The save didn’t end properly: {path} on {host} may be missing. The old file is then {aside}. Your text is still here; MyXterm looks when it is connected again."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.5cbbfe87d7c9c94b]
 kind = "plain"
@@ -13131,7 +13505,7 @@ files = ["apps/desktop/src/teams_words.rs"]
 [msg.5f7188e2b865423e]
 kind = "safety"
 src = "Press again: {discard}"
-files = ["apps/desktop/src/edit_guard.rs"]
+files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_view.rs"]
 
 [msg.5f7ccbf1d988c69b]
 kind = "plain"
@@ -13289,6 +13663,12 @@ kind = "safety"
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING · {tag}"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.605d7aa0218d1f62]
+kind = "button"
+ctx = "text editor"
+src = "Replace all"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.605f32548c0a76b9]
 kind = "plain"
@@ -13513,7 +13893,7 @@ files = ["apps/desktop/src/agents_file.rs"]
 [msg.61fac6fbfe722a73]
 kind = "plain"
 src = "Several items are selected: select just one file to edit"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.61fc6843a3423765]
 kind = "plain"
@@ -13615,6 +13995,12 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Watch only (lock input)"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.62e0639a1f729110]
+kind = "plain"
+ctx = "drag out notice"
+src = "The files weren't on this computer yet when the pointer left the window, so nothing was saved."
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.62e37c81d7f2c3f2]
 kind = "plain"
@@ -13900,6 +14286,11 @@ kind = "safety"
 src = "The folder has an older version of it than this computer has seen."
 files = ["apps/desktop/src/teams_words.rs"]
 
+[msg.64a03feb320a6068]
+kind = "plain"
+src = "That tab was closed."
+files = ["apps/desktop/src/commander_servers.rs"]
+
 [msg.64a2b18a233dae48]
 kind = "plain"
 ctx = "setting search words"
@@ -14087,6 +14478,11 @@ src_one = "{n} item · {hidden} hidden"
 src_other = "{n} items · {hidden} hidden"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.66430bd64ef0214b]
+kind = "plain"
+src = "Open the other server in an SSH tab first, then choose it here."
+files = ["apps/desktop/src/commander_servers.rs"]
+
 [msg.664a6a5134db3f2c]
 kind = "plain"
 src = "A restore waits for the next start, but its file can't be read."
@@ -14221,6 +14617,12 @@ kind = "plain"
 src = "Keep alive"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.6729544a60ae0845]
+kind = "plain"
+ctx = "drag out notice"
+src = "Files of a PROD server aren't handed to other programs: their question about an existing file can't name the server. Nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
+
 [msg.67474b3eee91168e]
 kind = "plain"
 ctx = "commander"
@@ -14343,6 +14745,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "The password goes only to this computer after its certificate is verified, inside Network Level Authentication when the server offers it; a server without NLA gets it only after you agree for this host. Leave it empty to sign in on the server's own screen (servers without NLA)."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.68193aa7c2f78f8f]
+kind = "plain"
+src = "Not saved: {why}. Your text is still here."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.681cbbc92e64fd0f]
 kind = "plain"
@@ -14672,7 +15079,7 @@ files = ["apps/desktop/src/recordings_view.rs"]
 [msg.6a787cc66e80b228]
 kind = "plain"
 src = "via tab {title}"
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs"]
 
 [msg.6a8167674955faa7]
 kind = "safety"
@@ -14689,6 +15096,11 @@ kind = "plain"
 src_one = "{n} more line"
 src_other = "{n} more lines"
 files = ["apps/desktop/src/paste_history.rs"]
+
+[msg.6a9e80f71b2f791c]
+kind = "safety"
+src = "The host keys differ: this can be another machine with the same address."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.6aa0d7e3d67a422d]
 kind = "plain"
@@ -15348,6 +15760,17 @@ src_one = "{n} control character"
 src_other = "{n} control characters"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.6fc82bf1fd2a7a93]
+kind = "plain"
+ctx = "text editor"
+src = "Previous match"
+files = ["apps/desktop/src/editor_view.rs"]
+
+[msg.6fcbc772fc8c9fe3]
+kind = "plain"
+src = "A tab: MyXterm's editor, and no copy of a server's file on this computer. My editor: the program under Edit with, on a private copy that MyXterm offers to upload when you save it. Files as root and tabs that have files only have one of the two."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.6fdd6f7e557a4869]
 kind = "safety"
 src = "Continue without NLA"
@@ -15784,6 +16207,11 @@ kind = "plain"
 src = "The gateway doesn't allow the clipboard"
 files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
+[msg.730e1fc442a1fbe1]
+kind = "plain"
+src = "Not put in: this file is in {encoding}, which has no “{what}”."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.730efeea3378e42f]
 kind = "plain"
 src = "Widen the sidebar"
@@ -15845,6 +16273,11 @@ kind = "safety"
 src = "The credential's password is sent after the server's certificate is verified; over plain FTP only when it is marked “May be sent unencrypted” in Credentials, and never on PROD. Without a credential the password is asked for when you connect."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.7382f0c5101778c3]
+kind = "plain"
+src = "what is ignored"
+files = ["apps/desktop/src/compare_view.rs"]
+
 [msg.7397c2fa59f18e2c]
 kind = "plain"
 src = "Text only, both ways, up to 1 MB. Older servers can't ask for your text: they get it when you paste in the desktop or choose Send clipboard, and take Western European letters only. MyXterm tab only."
@@ -15859,6 +16292,11 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "safety"
 src = "It will receive the master password of the database you test with."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.739dc4682f600bf6]
+kind = "plain"
+src = "Servers of open tabs. Open others in an SSH tab first."
+files = ["apps/desktop/src/commander_servers.rs"]
 
 [msg.73a32e9882fba6c7]
 kind = "plain"
@@ -15944,6 +16382,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Show the desktop on"
 files = ["apps/desktop/src/session_editor/monitors.rs"]
+
+[msg.7415527a9b98074a]
+kind = "safety"
+src = "“Write into the same file” keeps everything the file has. If it is interrupted, the file is part old, part new."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.742448347b10af19]
 kind = "safety"
@@ -16168,6 +16611,11 @@ kind = "safety"
 src = "ssh didn't say where ~/.ssh/config leads “{via}”, so MyXterm's own client doesn't connect instead of it. Nothing was sent. Connect again, or set the engine of that SSH session to Built-in."
 files = ["apps/desktop/src/ssh_inside.rs"]
 
+[msg.756be41121fcba53]
+kind = "plain"
+src = "Edit selected file in a tab"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.7574ceffc7d06c7e]
 kind = "plain"
 src = "This tab shows the log of the container “{name}” on {host} as it grows. Ctrl+C ends it."
@@ -16271,6 +16719,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "safety"
 src = "Move {what}"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.75ecd60362481e68]
+kind = "plain"
+src = "Edit in a tab"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.76017a1c8076df18]
 kind = "plain"
@@ -16540,6 +16993,11 @@ ctx = "commander bar"
 src = "Queue"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.77aead70efb3c3f1]
+kind = "plain"
+src = "Save or undo your changes first: the file is read again in the other encoding."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.77b7f79ce126457c]
 kind = "plain"
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
@@ -16652,6 +17110,11 @@ src_one = "Connect moves {n} open session here from another tab, without reconne
 src_other = "Connect moves {n} open sessions here from other tabs, without reconnecting them."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.7874cea11879edce]
+kind = "plain"
+src = "this isn't the server the file was opened on"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.787860ec4a9975da]
 kind = "plain"
 src = "home folder"
@@ -16691,7 +17154,7 @@ files = ["apps/desktop/src/nettools_serve.rs"]
 [msg.78a0e84e3c58bf59]
 kind = "plain"
 src = "Waiting for the terminal to sign in"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.78a3060b3d31a6e1]
 kind = "button"
@@ -16735,6 +17198,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.78ee0833d23899a3]
+kind = "plain"
+src = "Copying from server to server needs SFTP on both."
+files = ["apps/desktop/src/commander_guest.rs", "apps/desktop/src/file_conn.rs"]
 
 [msg.78f8258f3da7d9fb]
 kind = "plain"
@@ -16872,6 +17340,12 @@ kind = "plain"
 src = '''the address can't contain a backslash (\)'''
 files = ["apps/desktop/src/web_session.rs"]
 
+[msg.79d5fc98d364ee72]
+kind = "plain"
+ctx = "drag out notice"
+src = "F5 copies to the folder in the other half."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.79d8d7ceba9728e5]
 kind = "safety"
 src = "Restart MyXterm?"
@@ -16920,6 +17394,12 @@ files = ["apps/desktop/src/link_card.rs"]
 kind = "plain"
 src = "Records were removed from the end: {reason}"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.7a6679c26f32f3ba]
+kind = "plain"
+ctx = "tab title"
+src = "Compare {name}"
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.7a79846b6f32568d]
 kind = "plain"
@@ -17516,6 +17996,11 @@ kind = "plain"
 src = "Key files in {dir}. Private keys are never shown or copied."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.7e429735048f7c33]
+kind = "plain"
+src = "Show copies to {server}"
+files = ["apps/desktop/src/commander_guest.rs"]
+
 [msg.7e4436cf99008017]
 kind = "safety"
 src = "You can restore them from the Trash."
@@ -17557,6 +18042,11 @@ kind = "plain"
 src = "Third-party licenses"
 files = ["apps/desktop/src/about.rs"]
 
+[msg.7e7857dbd51fb08a]
+kind = "button"
+src = "Write this file as UTF-8"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.7e833f41158bfb35]
 kind = "plain"
 src = "Choose the files to send."
@@ -17577,6 +18067,11 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "quiet; was in this network a short while ago"
 files = ["apps/desktop/src/nettools_scan.rs"]
+
+[msg.7ebc44a21f86a0d5]
+kind = "plain"
+src = "Only files up to {mib} MiB and {lines} lines can be compared here."
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.7ec62b75f5d5defe]
 kind = "plain"
@@ -17774,6 +18269,11 @@ ctx = "kind of algorithm"
 src = "cipher"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.8034914c475ef307]
+kind = "plain"
+src = "{from}–{to} of {size}"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.804736a362273baa]
 kind = "plain"
 ctx = "when an update is found"
@@ -17784,6 +18284,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "What is sent"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.805451a6061373cc]
+kind = "plain"
+ctx = "drag out notice"
+src = "A path in it is too long for Explorer, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
 
 [msg.80682c8f9b9a2830]
 kind = "plain"
@@ -17864,6 +18370,12 @@ kind = "safety"
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
+[msg.81616fe568419f44]
+kind = "plain"
+ctx = "drag out notice"
+src = "Two of the names are the same name on Windows, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
+
 [msg.8165c35b1099dec0]
 kind = "plain"
 src = "certificate files: {files}"
@@ -17878,6 +18390,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.819bfd4ea32e53e4]
+kind = "plain"
+src = "Select the file to compare with in the other half: there is none called “{name}”."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.81b440b66846512f]
 kind = "plain"
@@ -17899,6 +18416,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.81c8a1774c39fbb1]
+kind = "plain"
+src = "Read the file in another encoding"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.81e5596a59c0fe36]
 kind = "safety"
@@ -17929,6 +18451,12 @@ files = ["apps/desktop/src/board_view.rs"]
 kind = "plain"
 src = "Sent the saved password of “{label}”"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.8218b92b4fc09d6b]
+kind = "plain"
+ctx = "f4 opens files in"
+src = "My editor"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.8219f803ce5e0d46]
 kind = "plain"
@@ -18046,6 +18574,11 @@ kind = "plain"
 ctx = "download folder"
 src = "Downloads"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.82d1bb1a370b3780]
+kind = "plain"
+src = "read back"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.82d8ae29606a2555]
 kind = "safety"
@@ -18682,6 +19215,11 @@ ctx = "copy the command"
 src = "Copy"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.879859a704b37610]
+kind = "plain"
+src = "not in this part"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.87a9761407d365db]
 kind = "plain"
 src = "Computers in the folder: {names}."
@@ -18882,7 +19420,7 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 [msg.8916a9a8a0e46cd0]
 kind = "plain"
 src = "The connection isn't ready."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/file_conn.rs"]
 
 [msg.8919da9cc1a4e6c7]
 kind = "plain"
@@ -18945,6 +19483,12 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "Couldn't put the files on the clipboard: {e}. Use “Save remote files…”."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.89938241c8a147d2]
+kind = "safety"
+ctx = "text editor"
+src = "Now: {path}"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.8999f9cb68af98e5]
 kind = "plain"
@@ -19419,6 +19963,11 @@ kind = "safety"
 src = "The server's certificate is for another host: {names}."
 files = ["apps/desktop/src/auth_card/authority.rs"]
 
+[msg.8d7bbca78b8e545a]
+kind = "safety"
+src = "A file in an editor tab isn’t saved."
+files = ["apps/desktop/src/app_lock.rs", "apps/desktop/src/before_end.rs"]
+
 [msg.8d814f755e79c39e]
 kind = "plain"
 src_one = "{n} recording imported."
@@ -19542,7 +20091,7 @@ files = ["apps/desktop/src/data_page.rs"]
 [msg.8ea3959eaa161e70]
 kind = "plain"
 src = "{name} is a file. F5 copies it to this computer."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.8ea779619eae6917]
 kind = "plain"
@@ -19727,6 +20276,11 @@ kind = "plain"
 ctx = "network tools form"
 src = "Count"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.9034fdbd534e514e]
+kind = "safety"
+src = "Saving “{name}” can’t keep everything"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.903c95eb531c0988]
 kind = "plain"
@@ -19953,6 +20507,11 @@ kind = "safety"
 src = "Nothing was sent: this pane is watch only. To unlock,"
 files = ["apps/desktop/src/watch_only.rs"]
 
+[msg.91879998f4d15f74]
+kind = "safety"
+src = "MyXterm can’t tell whether this is the same machine."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.918e50cd3bbf1cd1]
 kind = "plain"
 src = "MyXterm asks once for this session on this computer. Use FTPS or SFTP where the server supports it."
@@ -20163,6 +20722,17 @@ kind = "plain"
 src = "Only the first {max} items are shown."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.933ca3e61ab1b0db]
+kind = "plain"
+ctx = "drag out notice"
+src = "The program under the pointer doesn't take files from MyXterm, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.9345d855958c95ec]
+kind = "plain"
+src = "The lines are the same, but not every byte: line ends or a byte order mark differ."
+files = ["apps/desktop/src/compare_view.rs"]
+
 [msg.934c62d9a088ee79]
 kind = "plain"
 ctx = "files menu"
@@ -20172,7 +20742,7 @@ files = ["apps/desktop/src/files_menu.rs"]
 [msg.934c9369ac86edbf]
 kind = "plain"
 src = "Select a file to edit"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.93513bb7c50a7d87]
 kind = "safety"
@@ -20271,7 +20841,7 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 [msg.941d6081d6398bbe]
 kind = "plain"
 src = "SCP mode: no browsing"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.942179362bfd8090]
 kind = "plain"
@@ -20310,6 +20880,18 @@ files = ["apps/desktop/src/sync_run.rs"]
 kind = "plain"
 src = "This tailnet has more devices than MyXterm can list."
 files = ["apps/desktop/src/tailnet_view.rs"]
+
+[msg.9442cedf26fefe2f]
+kind = "plain"
+ctx = "compare files"
+src = "Read again"
+files = ["apps/desktop/src/compare_view.rs"]
+
+[msg.9442da4215a27d24]
+kind = "plain"
+ctx = "commander bar"
+src = "Edit"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.944f281fb8700e7d]
 kind = "plain"
@@ -20379,6 +20961,11 @@ files = ["apps/desktop/src/paste_upload.rs", "apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "Use the SSH agent again"
 files = ["apps/desktop/src/board_view.rs"]
+
+[msg.94c441cf2dc2887e]
+kind = "plain"
+src = "Copying from {host}"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.94cfd6784163b6a0]
 kind = "plain"
@@ -20755,6 +21342,12 @@ kind = "plain"
 src = "{name}  {keys}"
 files = ["apps/desktop/src/keybinds.rs"]
 
+[msg.96cc0476033fc8ce]
+kind = "plain"
+ctx = "files menu"
+src = "Edit in a tab"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.96ce56d9520e7903]
 kind = "plain"
 src = "a port or a program, or empty for all"
@@ -20795,6 +21388,11 @@ kind = "plain"
 src = "Copy command and its output"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.97739ce8b91ef71c]
+kind = "plain"
+src = "looked at again"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.977dd59cee066c48]
 kind = "plain"
 src = "Your ssh config couldn't be asked about this name, so it wasn't published."
@@ -20825,7 +21423,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.97bfcf836b9e8bba]
 kind = "plain"
 src = "Folders can't be edited: select a file"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.97ccc6ef5c2a4f54]
 kind = "safety"
@@ -20951,6 +21549,11 @@ ctx = "setting search words"
 src = "log, directory, path, location"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.98a7f2b117778dcd]
+kind = "safety"
+src = "It is read-only for now. If you edit it, those bytes (shown like <FF>) stay as they are."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.98ac7ecd19b8dd2b]
 kind = "plain"
 src = "Use monitors"
@@ -20993,10 +21596,16 @@ kind = "plain"
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.98f883d4ce7a9962]
+kind = "plain"
+src_one = "{n} equal line"
+src_other = "{n} equal lines"
+files = ["apps/desktop/src/compare_view.rs"]
+
 [msg.98f9eb68f06a6942]
 kind = "plain"
 src = "{name}: {path} on {host}"
-files = ["apps/desktop/src/edit_guard.rs"]
+files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_view.rs"]
 
 [msg.99061bc0639df674]
 kind = "plain"
@@ -21184,7 +21793,7 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "plain"
 ctx = "drag out"
 src = "Nothing here can be saved."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.9a235e5df20e1978]
 kind = "plain"
@@ -21195,6 +21804,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "sent, {size}"
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.9a2872cc91c59f41]
+kind = "safety"
+src = "No new file can be made in the folder of “{name}”"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.9a32e93a0869854b]
 kind = "plain"
@@ -21207,10 +21821,20 @@ kind = "plain"
 src = "Folders on this computer that the remote computer can open as drives, in a MyXterm tab. Off until you add one."
 files = ["apps/desktop/src/session_editor/shares.rs"]
 
+[msg.9a4abb8688a97444]
+kind = "plain"
+src = "F4 opens files in"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.9a4ef95860e7c702]
 kind = "plain"
 src = "SSH tunnel failed"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.9a4efd9991e21c42]
+kind = "plain"
+src = "Upper and lower case count"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.9a53641f04237695]
 kind = "plain"
@@ -21465,6 +22089,12 @@ ctx = "session field"
 src = "Old, weak algorithms"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.9bd9d8911eba1853]
+kind = "plain"
+ctx = "list name"
+src = "Files in the left half"
+files = ["apps/desktop/src/commander_servers.rs"]
+
 [msg.9bdc76ac1c443061]
 kind = "plain"
 src = "This pane is not in the multi-input group"
@@ -21603,6 +22233,11 @@ ctx = "setting search words"
 src = "air-gapped, no internet, network, privacy, telemetry"
 files = ["apps/desktop/src/offline.rs"]
 
+[msg.9cd616e4236ed235]
+kind = "plain"
+src = "Files as root can't compare files."
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.9cd70261e0fbda1d]
 kind = "plain"
 src = "“Run command on hosts” takes one line; this snippet has more."
@@ -21727,6 +22362,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Scroll to the left"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.9da6a8b848f0527b]
+kind = "button"
+ctx = "text editor"
+src = "Save anyway"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.9daef3d4092f7a9e]
 kind = "plain"
@@ -22196,7 +22837,7 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 [msg.a11603ca6eec7675]
 kind = "plain"
 src = "Select a file to preview"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.a1176c1a809506a2]
 kind = "safety"
@@ -22379,6 +23020,12 @@ ctx = "setting search words"
 src = "recent, number, count, home page, hide, last used"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a24a22272a28889a]
+kind = "safety"
+src_one = "Quit with {n} file not saved?"
+src_other = "Quit with {n} files not saved?"
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.a269a030cbf817de]
 kind = "plain"
 ctx = "card title"
@@ -22417,11 +23064,22 @@ kind = "plain"
 src = "No line can be written about the sign-ins ({why})."
 files = ["apps/desktop/src/board_view.rs"]
 
+[msg.a288910853477a3d]
+kind = "plain"
+src = "A copy of “{name}” opens in your editor. When you save it, Files of the tab “{tab}” offers to upload it."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.a29014263607f0f6]
 kind = "plain"
 ctx = "settings section"
 src = "Keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.a2c2a8d00d7e5b11]
+kind = "plain"
+ctx = "commander bar"
+src = "View"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.a2cebeff425e3f81]
 kind = "plain"
@@ -22496,6 +23154,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "button"
 src = "Take it"
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.a347ced8e755868a]
+kind = "safety"
+src_one = "Restart with {n} file not saved?"
+src_other = "Restart with {n} files not saved?"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.a34c0ba81617dc39]
 kind = "plain"
@@ -22583,6 +23247,11 @@ kind = "plain"
 src = "No folder"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.a418f8996f0a5412]
+kind = "plain"
+src = "Compare the two files"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.a4219133af202074]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -22600,10 +23269,20 @@ ctx = "state of a connection"
 src = "connected"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.a43f616d4f55a18d]
+kind = "safety"
+src = "Overwrite takes two steps on this server: the old file is renamed, then the new one takes its place. If the connection ends between them, there is no file at this path."
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.a4487cb96e9e9af0]
 kind = "plain"
 src = "Duplicated."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.a4566995bf7769f5]
+kind = "plain"
+src = "line {line}, column {column}"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.a460062a08969b4a]
 kind = "plain"
@@ -22803,7 +23482,7 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 ctx = "preview"
 src = "Close"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.a5bdb51e2a28e356]
 kind = "plain"
@@ -22884,6 +23563,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Tint the background by environment"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.a61b4a91337e411c]
+kind = "plain"
+src = "{path} on {host} is neither the old file nor your text now. Your text is still here: save it again to put it there."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.a627d3560fd94d5c]
 kind = "plain"
@@ -23071,6 +23755,11 @@ ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a74026e69290b374]
+kind = "plain"
+src = "Not saved: {why}. The file on the server wasn’t touched, and your text is still here."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.a747a60fe89ac0d7]
 kind = "plain"
 ctx = "double-click on a file"
@@ -23215,6 +23904,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "safety"
 src = "{key} pastes only outside PROD sessions:"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.a83ab60a5860beaf]
+kind = "plain"
+ctx = "drag out notice"
+src = "The server took too long to list the folder, so nothing was saved."
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.a83dc90a4d078e6a]
 kind = "plain"
@@ -23463,6 +24158,11 @@ ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.aa4312a9fd929f5e]
+kind = "safety"
+src = "There is no {path} on {host} now: the connection ended while it was replaced."
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.aa467c4a725f0d32]
 kind = "button"
 ctx = "sign-in card"
@@ -23500,6 +24200,11 @@ files = ["apps/desktop/src/conn_details_view.rs"]
 kind = "plain"
 src = "How to get one"
 files = ["apps/desktop/src/x_offer.rs"]
+
+[msg.aa8a0baa893454e8]
+kind = "plain"
+src = "Its files are here again when its tab is connected."
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.aa8b67cf7097d363]
 kind = "plain"
@@ -23541,7 +24246,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.aad96407a9fc108c]
 kind = "plain"
 src = "The Commander uses the same connection, so you won't be asked again."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs"]
 
 [msg.aad9f15ceb8e6101]
 kind = "button"
@@ -23623,6 +24328,11 @@ kind = "plain"
 ctx = "files error"
 src = "Back"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.abc357c705cd6ddd]
+kind = "plain"
+src = "saved · {check}"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.abc8830f6df8d8b6]
 kind = "plain"
@@ -24028,6 +24738,11 @@ kind = "plain"
 src = "Keyboard shortcuts"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.ae9fdb8470e76a2e]
+kind = "plain"
+src = "Edit in a tab: {why}"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.aea41287da2eb1a8]
 kind = "plain"
 src = "How wide a tab in the strip can be. A longer name gets more while the strip has room, except in Compact. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
@@ -24043,6 +24758,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Take out of “{group}”"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.aeb1b02f3d5647fe]
+kind = "plain"
+src = "The files are the same."
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.aeb625c701346995]
 kind = "safety"
@@ -24095,6 +24815,11 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
 files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.aef14ae113fee4c2]
+kind = "plain"
+src = "The editor didn't start: {e}"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.af0014d1b9e3e922]
 kind = "plain"
@@ -24156,7 +24881,7 @@ files = ["apps/desktop/src/kube_view.rs"]
 [msg.af36e4149d9dfdfe]
 kind = "plain"
 src = "Files isn't connected"
-files = ["apps/desktop/src/file_conn.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/file_conn.rs"]
 
 [msg.af374a7721ee8805]
 kind = "plain"
@@ -24190,6 +24915,11 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "plain"
 src = "Not accepted: repeating is not allowed for this host."
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.af600030f03f5d13]
+kind = "plain"
+src = "no changes"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.af6d3788b0af1b53]
 kind = "plain"
@@ -24346,6 +25076,12 @@ kind = "plain"
 src = '"{name}": {why}; signing in without it.'
 files = ["apps/desktop/src/remote_view/sign_in.rs", "apps/desktop/src/tunnels_view.rs", "apps/desktop/src/workspace.rs"]
 
+[msg.b065453116cf34c4]
+kind = "safety"
+src_one = "Close with {n} file not saved?"
+src_other = "Close with {n} files not saved?"
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.b06580bc496ffa99]
 kind = "safety"
 src = "The invitation that an owner sent you, or the team's code as an owner reads it to you. Without it anybody could have made this team; you can also compare the code later."
@@ -24455,7 +25191,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.b0ea8f85813791e9]
 kind = "plain"
 src = "Several items are selected: select just one file to preview"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.b100bfc92e6cb497]
 kind = "plain"
@@ -24977,6 +25713,11 @@ kind = "button"
 src = "Press again: {label} on PROD"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs", "apps/desktop/src/ftp_card.rs"]
 
+[msg.b4b9153b21d38b5e]
+kind = "safety"
+src = "Opened through: {way}"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.b4bda1603a3e26b4]
 kind = "plain"
 src = "Ctrl+click to open"
@@ -25027,6 +25768,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "Follow the system, or always dark, graphite (softer greys), light or high contrast."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.b50dd4a41bd1b942]
+kind = "plain"
+src = "Reads both files again"
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.b50e14a354124499]
 kind = "safety"
@@ -25262,6 +26008,11 @@ kind = "plain"
 src = 'Opened "{name}" in {client} through an SSH tunnel via "{via}" (127.0.0.1:{port}; it closes with the client, or when MyXterm quits).'
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.b66df3a41b8b4769]
+kind = "plain"
+src = "The save didn’t end properly: {path} on {host} may be part old, part new. Your text is still here; MyXterm looks when it is connected again."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.b690e98d815501fc]
 kind = "plain"
 src = "Looking for fixed-width fonts…"
@@ -25398,6 +26149,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "No suggestions while several panes get what you type"
 files = ["apps/desktop/src/suggest_view.rs"]
+
+[msg.b7e45008eb16e97c]
+kind = "plain"
+ctx = "drag out notice"
+src = "The folder can't be listed, so nothing was saved: {why}"
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.b80ca2608f8354bf]
 kind = "plain"
@@ -26036,6 +26793,11 @@ kind = "safety"
 src_one = "{n} deleted session can't be brought back from this list any more. Backups that have it stay."
 src_other = "{n} deleted sessions can't be brought back from this list any more. Backups that have them stay."
 files = ["apps/desktop/src/removed_page.rs"]
+
+[msg.bc609413da0d43bb]
+kind = "safety"
+src = "{way} · host key {key}"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.bc72a3f986d34489]
 kind = "plain"
@@ -26837,6 +27599,11 @@ kind = "plain"
 src = "Nothing matches the filter."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.c23a8975007bb49d]
+kind = "safety"
+src = "{host} can't replace “{name}” in one step"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.c23d6d97fb774d4e]
 kind = "safety"
 src = "Delete workspace “{name}”?"
@@ -26919,7 +27686,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 [msg.c2c03e6454773d3e]
 kind = "button"
 src = "Create it again"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.c2ca4594b6344b8b]
 kind = "safety"
@@ -27142,7 +27909,7 @@ files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 [msg.c432105af8bd0a17]
 kind = "safety"
 src = "Nothing is written yet."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.c43c590733f88e93]
 kind = "plain"
@@ -27271,7 +28038,7 @@ files = ["apps/desktop/src/board_view.rs"]
 [msg.c5168ad8dc2fdf00]
 kind = "plain"
 src = "the connection ended"
-files = ["apps/desktop/src/file_conn.rs", "apps/desktop/src/ftp_conn.rs", "apps/desktop/src/paste_upload.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/file_conn.rs", "apps/desktop/src/ftp_conn.rs", "apps/desktop/src/paste_upload.rs"]
 
 [msg.c51bc8c6d9742e90]
 kind = "plain"
@@ -27406,6 +28173,11 @@ kind = "button"
 src = "Stop and delete its file"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.c61d2479c22ad4dc]
+kind = "plain"
+src = "Nothing to save: the file has this text."
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.c62ec5e4a5f030ed]
 kind = "safety"
 src = "proxy {proxy}"
@@ -27506,6 +28278,12 @@ files = ["apps/desktop/src/data_page.rs"]
 kind = "plain"
 src = "The login of the folder “{folder}” no longer exists. Type the password."
 files = ["apps/desktop/src/folder_login.rs", "apps/desktop/src/session_editor/from_folder.rs"]
+
+[msg.c6c15c94dcfdd3a4]
+kind = "button"
+ctx = "text editor"
+src = "Not now"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.c6c877b80e91485c]
 kind = "plain"
@@ -27617,12 +28395,6 @@ kind = "plain"
 src = "Another MyXterm has connected this profile meanwhile."
 files = ["apps/desktop/src/sync_page.rs"]
 
-[msg.c77d5dbdcfd08602]
-kind = "plain"
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Linux yet."
-files = ["apps/desktop/src/drag_out.rs"]
-
 [msg.c7900868164cca2e]
 kind = "safety"
 src = "Send code for {target}"
@@ -27686,6 +28458,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Open in system VNC app"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.c7fd1b3a5d5133a7]
+kind = "safety"
+src = "The new one is {path}."
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.c7fda4a414b787cd]
 kind = "plain"
@@ -27915,6 +28692,11 @@ files = ["apps/desktop/src/cmd_history.rs"]
 kind = "safety"
 src = "The program in it ends on the host, also for others who have this tmux session open:"
 files = ["apps/desktop/src/tmux_tabs.rs"]
+
+[msg.c96ddc23a85d2af5]
+kind = "plain"
+src = "saving…"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.c97e2ed86d456c3c]
 kind = "plain"
@@ -28194,6 +28976,11 @@ kind = "plain"
 src = "Its jump hosts can't be used in a team."
 files = ["apps/desktop/src/teams_words.rs"]
 
+[msg.cb68519eea5757cf]
+kind = "plain"
+src = "Compare with a file of this computer…"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.cb793ec618b407f2]
 kind = "plain"
 src = "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
@@ -28281,6 +29068,11 @@ files = ["apps/desktop/src/transfers_pane.rs"]
 kind = "plain"
 src = "Public key copied."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.cc18583ff27a340f]
+kind = "plain"
+src = "Part before"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.cc20fe5a686cd12c]
 kind = "plain"
@@ -28469,6 +29261,17 @@ kind = "button"
 src = "Skip passwords"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.cd6d3b70f62822c9]
+kind = "plain"
+ctx = "drag out notice"
+src = "It has a name that Windows can't use, so nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.cd6ece6b6035c56a]
+kind = "plain"
+src = "from {server} · {text}"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.cd83a264361cb8ca]
 kind = "plain"
 ctx = "snippets"
@@ -28618,6 +29421,11 @@ files = ["apps/desktop/src/stock_view.rs"]
 kind = "safety"
 src = "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Advanced SSH > Forwards (an imported or shared session never allows it by itself)."
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.cebf1daf9b3a6feb]
+kind = "safety"
+src = "The files pass through this computer's memory, never its disk. Each is written to a temporary name, compared with both servers, then moved into place; existing files are asked about."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.cebfc98e373823ed]
 kind = "plain"
@@ -28918,6 +29726,11 @@ kind = "button"
 src = "Press again: delete them"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.d0868dab34d39f91]
+kind = "safety"
+src = "“{name}” is no longer on this computer"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.d090f9afb9151be8]
 kind = "plain"
 src = "{check} · copied, source kept ({why})"
@@ -29053,6 +29866,12 @@ files = ["apps/desktop/src/main.rs"]
 kind = "plain"
 src = "The password is longer than {max} bytes, which MyXterm doesn't send (it would be cut). Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.d14a5ce5ee8a7dbf]
+kind = "button"
+ctx = "text editor"
+src = "Edit"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.d14d7dd17d4fe5f7]
 kind = "plain"
@@ -29239,6 +30058,11 @@ files = ["apps/desktop/src/sync_disk.rs"]
 kind = "plain"
 src = "Deploy the public key “{name}”"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.d259d2309ed973f5]
+kind = "plain"
+src = "to {server}"
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.d260871df51b9e04]
 kind = "safety"
@@ -29481,6 +30305,13 @@ kind = "plain"
 src = "A different host key was presented. Revoke this grant, connect in a normal tab to check the new key, and grant again."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.d42e5c75237b67d0]
+kind = "plain"
+ctx = "text editor"
+src_one = "{n} line"
+src_other = "{n} lines"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.d42fe158f4f0b619]
 kind = "plain"
 src = "shown while typing (server's choice)"
@@ -29663,6 +30494,11 @@ files = ["apps/desktop/src/pane_alerts.rs", "apps/desktop/src/sidebar_monitor.rs
 kind = "safety"
 src = "{path}: owner {from} → {to} (the server didn't let MyXterm keep it); a service that reads it may stop working."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.d514158f43858853]
+kind = "plain"
+src = "Files as root aren't edited in a tab"
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.d5368d471a315a7c]
 kind = "plain"
@@ -30014,6 +30850,11 @@ ctx = "agent log"
 src = "Waiting for you"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.d7d5f64ee6d5042e]
+kind = "safety"
+src = "{path} may be missing: then the old file is {old} and the new one {new}"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.d7fde5451e7009e0]
 kind = "plain"
 src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. Through a saved SSH session the tab signs in there by itself."
@@ -30060,7 +30901,7 @@ files = ["apps/desktop/src/update_view.rs"]
 [msg.d872e43c4b3f64df]
 kind = "plain"
 src = "Find in this file"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.d8754228f989c5d9]
 kind = "plain"
@@ -30088,6 +30929,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Split right: a new connection to {target}  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.d89df487c1650fe4]
+kind = "safety"
+src = "Your user may write into the file itself, though. Nothing is written yet."
+files = ["apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.d8a66a689dd8f113]
 kind = "plain"
@@ -30151,6 +30997,11 @@ kind = "plain"
 src = "Close tab or pane"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.d925cb7cf1f32392]
+kind = "plain"
+src = "read-only"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.d933f01b00feb62e]
 kind = "plain"
 src = "A file didn't reach the remote: reading it on this computer took longer than 30 seconds."
@@ -30160,7 +31011,7 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src_one = "Copied {n} line"
 src_other = "Copied {n} lines"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/compare_view.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.d940c29d3573f020]
 kind = "button"
@@ -30206,6 +31057,12 @@ kind = "plain"
 src = "{place}, as {user}"
 files = ["apps/desktop/src/folder_login.rs"]
 
+[msg.d97e93379e14eba4]
+kind = "plain"
+src_one = "{n} difference"
+src_other = "{n} differences"
+files = ["apps/desktop/src/compare_view.rs"]
+
 [msg.d98a4c7c02a68b23]
 kind = "plain"
 src = "The remote computer offers no sound that MyXterm plays (uncompressed 16-bit sound at 48, 44.1 or 22.05 kHz). The desktop works as usual."
@@ -30238,6 +31095,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.d9bb107fded552de]
+kind = "plain"
+src = "Line {n} is too long to be compared here."
+files = ["apps/desktop/src/compare_view.rs"]
 
 [msg.d9cb50e14f6f2fb0]
 kind = "plain"
@@ -30826,6 +31688,12 @@ kind = "plain"
 src = "AI agents you allowed, and what they may do"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.ddcfcda946da7888]
+kind = "plain"
+ctx = "setting search words"
+src = "editor, f4, tab, built-in, internal, external, own"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.ddd816136be54ded]
 kind = "button"
 src = "Get the password"
@@ -30862,7 +31730,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "button"
 ctx = "files card"
 src = "Cancel"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/editor_view.rs", "apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
 [msg.de194513a1db6163]
 kind = "safety"
@@ -30889,6 +31757,11 @@ files = ["apps/desktop/src/own_icons.rs"]
 kind = "plain"
 src = "as this computer sees it"
 files = ["apps/desktop/src/tailnet_view.rs"]
+
+[msg.de64333f6ac86ed9]
+kind = "plain"
+src = "Editing needs SFTP: over FTP and S3 a file can't be replaced safely. Copy it to this computer instead."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.de75a270fc6a3b63]
 kind = "button"
@@ -30973,6 +31846,11 @@ kind = "plain"
 ctx = "a place and the login for it"
 src = "{place}, login {login}"
 files = ["apps/desktop/src/folder_sheet.rs"]
+
+[msg.df0c2ad2d3c7f54c]
+kind = "plain"
+src = "Moving from server to server isn't offered: copy, look at the result, then delete the originals."
+files = ["apps/desktop/src/commander_guest.rs"]
 
 [msg.df0ec4483adbe55e]
 kind = "plain"
@@ -31080,6 +31958,11 @@ kind = "plain"
 src = "Notes for agents, sent with this grant (edit them in the session):"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.dfc6fcb47499ea05]
+kind = "plain"
+src = "not saved"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.dfca946ba208c65a]
 kind = "plain"
 src_one = "At most {n} more run. It signs in to the host again."
@@ -31090,6 +31973,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "safety"
 src = "This folder belongs to another team."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.dfd932d74de844de]
+kind = "safety"
+src = "“{name}” from {from} already exists on {host}"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.dfdbac7a1eaa7af2]
 kind = "plain"
@@ -31386,7 +32274,12 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.e1ec08ff3f978b55]
 kind = "plain"
 src = "its tab was closed"
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs"]
+
+[msg.e1f1aed72653f4b2]
+kind = "safety"
+src = "The old file is renamed first, then yours takes its place. If the connection ends between the two, there is no file at this path until you put the old one back."
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.e1f7f60c593c466d]
 kind = "plain"
@@ -31557,6 +32450,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Stopped: the chosen time is over."
 files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_serve.rs"]
+
+[msg.e31f66577ec4150c]
+kind = "safety"
+src = "What you changed is only in the editor tab. To save it, press Cancel and save there:"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.e3322a8844a94ccb]
 kind = "plain"
@@ -32186,6 +33084,11 @@ src_one = "{n} port forward"
 src_other = "{n} port forwards"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.e766a166b285b18e]
+kind = "plain"
+src = "read-only: too large to edit"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.e76d1f82952f88b1]
 kind = "plain"
 src = "Load"
@@ -32385,6 +33288,11 @@ kind = "plain"
 src = "Not on in this pane"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.e8a78414b52d8317]
+kind = "plain"
+src = "more than {n} found"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.e8a96cede3a998d6]
 kind = "plain"
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
@@ -32540,16 +33448,15 @@ kind = "safety"
 src = "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
 files = ["apps/desktop/src/own_x.rs"]
 
+[msg.e95dac35e80ee2e8]
+kind = "safety"
+src = "“{name}” belongs to another user of this computer"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.e95de6fd8f19e2f0]
 kind = "plain"
 src = "The host name has characters a shell would misread"
 files = ["apps/desktop/src/tab_menu.rs"]
-
-[msg.e96941439843c19f]
-kind = "plain"
-ctx = "drag out notice"
-src = "Dragging files out of MyXterm isn't supported on Windows yet."
-files = ["apps/desktop/src/drag_out.rs"]
 
 [msg.e9809482a0812ca6]
 kind = "plain"
@@ -32753,6 +33660,11 @@ kind = "plain"
 src = "Read with the 1Password CLI (op) when a session connects. Turn on Settings > Developer > Integrate with 1Password CLI; the 1Password app asks for Touch ID / Windows Hello. MyXterm never sees your 1Password password."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.eb0a06961ac17069]
+kind = "plain"
+src = "Reads the file again"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.eb0b99867a9115df]
 kind = "plain"
 src = "Opens {url} · {scheme} {host}"
@@ -32938,6 +33850,11 @@ kind = "plain"
 src = "Password managers as credential sources are not available on Windows yet: this part hasn't been tried on a real Windows computer."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.ec0ee0984d7c88d6]
+kind = "safety"
+src = "Not all of this file is UTF-8: byte {n}, in line {line}, is the first that isn’t"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.ec1037f914cfdeed]
 kind = "safety"
 ctx = "identity strip: only the host's certificate vouches for it"
@@ -33045,7 +33962,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.ecaac839da182170]
 kind = "plain"
 src = "Its tab was closed. The Commander never connects anywhere else on its own."
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/commander_guest.rs"]
 
 [msg.ecb17d3b6e25a426]
 kind = "plain"
@@ -33095,6 +34012,11 @@ kind = "plain"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.ed099ea9950a545a]
+kind = "plain"
+src = "looking on… (Esc stops)"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.ed0dc020a9486cb8]
 kind = "plain"
@@ -33961,6 +34883,11 @@ kind = "safety"
 src = "Restore only a file you trust: a backup can hold commands and programs that MyXterm runs."
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.f33a7ff4afe8ab41]
+kind = "plain"
+src = "Another server…"
+files = ["apps/desktop/src/commander_guest.rs"]
+
 [msg.f33a91969dd0f81b]
 kind = "plain"
 src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
@@ -33992,6 +34919,12 @@ kind = "plain"
 ctx = "folder icon"
 src = "Region or internet"
 files = ["apps/desktop/src/session_icons.rs"]
+
+[msg.f37587ab1da6c812]
+kind = "plain"
+ctx = "drag out notice"
+src = "The files couldn't be downloaded for the drag, so nothing was saved: {why}"
+files = ["apps/desktop/src/drag_host.rs"]
 
 [msg.f37da238a5565280]
 kind = "plain"
@@ -34100,6 +35033,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.f436efe075f704bc]
+kind = "plain"
+ctx = "f4 opens files in"
+src = "A tab"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f439247de2b37e68]
 kind = "plain"
@@ -34285,6 +35224,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Hide the Files panel. {why}  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.f57b36f73ef6407d]
+kind = "plain"
+ctx = "drag out notice"
+src = "MyXterm runs as administrator, and Windows lets no other program take files from it. Nothing was saved."
+files = ["apps/desktop/src/drag_out.rs"]
 
 [msg.f57d1b01d7896394]
 kind = "plain"
@@ -34531,6 +35476,12 @@ kind = "plain"
 ctx = "open all notes"
 src = "{a}; {b}"
 files = ["apps/desktop/src/cold.rs"]
+
+[msg.f73741393e05e7be]
+kind = "button"
+ctx = "text editor"
+src = "Save"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.f73bcca094f18141]
 kind = "safety"
@@ -34843,6 +35794,11 @@ ctx = "files menu"
 src = "Refresh"
 files = ["apps/desktop/src/files_menu.rs"]
 
+[msg.f91a9b14e4e62622]
+kind = "plain"
+src = "Files aren't connected."
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.f91d071c8e746cc3]
 kind = "plain"
 src = "Trust and save, the default: Enter"
@@ -34988,6 +35944,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "safety"
 src = "Check this address before opening it"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.fa55a16fd3058b42]
+kind = "plain"
+src = "Not put in: it has a zero byte, which a text file can’t have."
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.fa5c3732e709997a]
 kind = "plain"
@@ -35158,6 +36119,12 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "proxy port"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fb72d22ac99df067]
+kind = "plain"
+ctx = "text editor"
+src = "Next match"
+files = ["apps/desktop/src/editor_view.rs"]
 
 [msg.fb755dc70a59ed6c]
 kind = "plain"
@@ -35430,6 +36397,12 @@ kind = "safety"
 src = "Each file appears in the bucket only when all of it has arrived; existing files are asked about."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.fd81d599fbae759d]
+kind = "button"
+ctx = "text editor"
+src = "Replace"
+files = ["apps/desktop/src/editor_view.rs"]
+
 [msg.fd82db73b0f259e5]
 kind = "plain"
 src = "Downloads from this tab go to {dir}. Click to choose another folder (Shift+Enter: choose, then download the selection)"
@@ -35577,6 +36550,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "That terminal can't take input right now."
 files = ["apps/desktop/src/compose.rs"]
+
+[msg.fe937c29786978b8]
+kind = "plain"
+src = "Marked what is missing or older on the other side: {left} on {one}, {right} on {two}."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.fea129e1b871b9bd]
 kind = "plain"
@@ -35765,6 +36743,12 @@ files = ["apps/desktop/src/files_menu.rs"]
 kind = "safety"
 src = "Proxy sign-in is not encrypted: anyone on the path to the proxy can read it."
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.ffe997cc64ac7312]
+kind = "safety"
+src_one = "Discard changes in {n} file"
+src_other = "Discard changes in {n} files"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.ffed178f56c33d22]
 kind = "safety"

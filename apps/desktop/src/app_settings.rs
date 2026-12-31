@@ -653,6 +653,10 @@ pub struct Settings {
     /// import.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub files_edit_rules: Vec<String>,
+    /// Settings → Files → Edit files in (SFTP-111): the user's own editor (true) or a tab. `None`: as before the choice
+    /// existed, so whoever set an editor keeps it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files_own_editor: Option<bool>,
     /// Settings → Files → Download folder (issue #337): where Files downloads go when a tab has no folder of its own;
     /// empty = the system's Downloads. Only here, never in a session file or an import.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -1094,6 +1098,7 @@ impl Default for Settings {
             terminal_scheme: TerminalScheme::Auto,
             files_edit_with: String::new(),
             files_edit_rules: Vec::new(),
+            files_own_editor: None,
             download_folder: String::new(),
             download_ask: false,
             files_click_shows: false,
@@ -1262,6 +1267,12 @@ impl Settings {
         } else {
             RdpSystemKeys::Never
         })
+    }
+
+    /// F4 opens the user's own editor.
+    pub fn opens_own_editor(&self) -> bool {
+        let was = !self.files_edit_with.is_empty() || !self.files_edit_rules.is_empty();
+        self.files_own_editor.unwrap_or(was)
     }
 }
 
@@ -1970,6 +1981,21 @@ mod tests {
         assert!(text.contains("files_auto_open = false"), "{text}");
         let back: Settings = toml::from_str(&text).expect("de");
         assert_eq!(back, off);
+    }
+
+    #[test]
+    fn whoever_set_an_editor_keeps_it_for_f4() {
+        let old: Settings = toml::from_str("").expect("parse");
+        assert!(!old.opens_own_editor());
+        let set: Settings = toml::from_str("files_edit_with = \"code\"").expect("parse");
+        assert!(set.opens_own_editor());
+        let tab = Settings {
+            files_own_editor: Some(false),
+            ..set
+        };
+        let text = toml::to_string(&tab).expect("write");
+        let back: Settings = toml::from_str(&text).expect("read");
+        assert!(!back.opens_own_editor());
     }
 
     #[test]

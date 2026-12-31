@@ -1218,13 +1218,17 @@ impl Workspace {
             }
             for t in &self.tabs {
                 if let Tab::Commander(v) = t
-                    && v.read(cx).connection() == conn
+                    && v.read(cx).uses(conn)
                 {
                     s.commanders.push(v.read(cx).title());
                 }
             }
             s.transfers += conn.read(cx).transfers.active.len();
             s.operations += conn.read(cx).ops_in_flight();
+            // Copies into other servers that read from this one (SFTP-112).
+            s.transfers += (self.all_file_conns(cx).iter())
+                .map(|o| o.read(cx).reads_from(conn.entity_id()))
+                .sum::<usize>();
         }
         s
     }

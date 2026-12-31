@@ -1067,6 +1067,10 @@ impl Workspace {
         }
         let asking = self.lock.core.asking();
         let said: Option<(String, bool)> = match self.lock.core.said() {
+            // EDIT-001: the second press on Quit ends that too. No name of the file.
+            _ if self.lock.quit_armed && self.has_unsaved_texts(cx) => {
+                Some((tr!(safety, "A file in an editor tab isn\u{2019}t saved.").into(), true))
+            }
             _ if self.lock.doubtful && !asking => Some((
                 tr!("Not unlocked. Try again. If this computer can't unlock MyXterm any more, quit: that ends every connection.").into(),
                 false,

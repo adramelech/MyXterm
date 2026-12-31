@@ -31,6 +31,7 @@ Source: design review PERF-001 (§3 has full methodology per row)
 | RSS 1 / 25 / 100 tabs | ≤ 100 / 220 / 550 MB | > 150 / 320 / 800 MB |
 | Marginal memory per idle tab (excl. child shell) | ≤ 3 MB local · ≤ 4 MB SSH | > 8 MB |
 | Scrollback per 100k lines | ≤ 25 MB (stretch ≤ 10 MB compressed cold tier) | > 60 MB |
+| Editor: a key in a file of 5 MiB (500,000 lines, and one in an open comment with lines of 20 kB), Find open: the text, and each piece of colours and hits behind it (`benchmarks/editor-text`) | p99 ≤ 4 ms each | p99 > 8 ms |
 | Session filter per keystroke, 10k sessions | p50 ≤ 3 ms · p99 ≤ 10 ms, same frame | p99 > 16 ms |
 | Session tree load 10k (off main thread) | ≤ 30 ms | > 100 ms |
 | Move of one session, 10k sessions that use their folder's login, incl. the save (dev host 2026-12-31, two runs: median 46 and 48 ms, max 48 and 55 ms; the look through the 10k agreements 9 ms; test `move_cost_at_10k_agreed_sessions`) | ≤ 50 ms | > 150 ms on the CI runner |

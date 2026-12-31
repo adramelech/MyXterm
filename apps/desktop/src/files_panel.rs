@@ -11,10 +11,8 @@
 
 use crate::assets::icon;
 use crate::connect::SshTarget;
-use crate::drag_out::{
-    Answer, Binding, DragOutBackend, DragOutChip, DragOutSession, DraggedRemote, Gesture,
-    MAX_SESSIONS, OsDrag, OsEvent, OsItem, Snapshot,
-};
+use crate::drag_host::{DragNotice, DragStart, DragsOut, Outgoing};
+use crate::drag_out::{DragOutChip, DraggedRemote};
 use crate::edit_copy::{EditState, TrackedView};
 use crate::file_conn::{
     ConflictCard, Conn, ConnEvent, FileConn, HISTORY_SHOWN, Outcome, TransferModel,
@@ -23,7 +21,7 @@ use crate::file_list::{
     Columns, FileList, ListHost, MONO_CHAR_PX, Side, crumbs, display_name, fit_crumbs, human_size,
     middle_ellipsis, modified_label, now_secs, path_ellipsis, perms_label,
 };
-use crate::files_menu::{Facts, FileAct, FileRow, MenuFor};
+use crate::files_menu::{Compare, Facts, FileAct, FileRow, MenuFor};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
 use crate::transfers_pane::{self, Pane, Place};
@@ -265,11 +263,8 @@ pub struct FilesPanel {
     pane: Pane,
     /// Dragging entries out of the window (SFTP-108): the platform side, the current gesture (from its start until
     /// the next one), the notice after a release outside, and the OS drags still answering the OS.
-    drag_backend: Rc<dyn DragOutBackend>,
-    drag: Option<Gesture>,
+    out: Outgoing,
     drag_notice: Option<DragNotice>,
-    drag_sessions: Vec<DragOutSession>,
-    next_drag_session: u64,
     /// A plain press on a row of a several-entry selection selects that row at once (as before); if the press turns
     /// into a drag out, the drag carries the selection from before the press and the marks come back (Finder,
     /// Explorer). The pressed name and that selection, in list order.
@@ -305,16 +300,6 @@ impl FilesPanel {
         self.renders
     }
 }
-
-/// The notice after a drag was released outside the window and nothing was saved (M1): why, and the drag-start
-/// snapshot that its "Download to…" downloads (`None` when the drag was refused).
-struct DragNotice {
-    text: String,
-    snapshot: Option<Snapshot>,
-}
-
-/// After a drop, how long the OS has to ask for the dropped items before the drag session lets go of its objects.
-const DRAG_GRACE: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// "Delete … ?" for the selection as it was when the card opened (FABLE_FILES_MULTI M1, M2, M6): the folder, and
 /// every entry with its kind. Confirming deletes exactly these, in that folder, and the engine refuses a name whose
@@ -427,7 +412,10 @@ impl AskKind {
             EditQuestionKind::AttributesLost { .. } => AskKind::Lost,
             EditQuestionKind::Missing => AskKind::Missing,
             EditQuestionKind::Retargeted { .. } => AskKind::Retargeted,
-            EditQuestionKind::OwnerChange { .. } => AskKind::Owner,
+            EditQuestionKind::OwnerChange { .. }
+            // Only an editor tab is asked these.
+            | EditQuestionKind::TwoSteps
+            | EditQuestionKind::OnlyInPlace => AskKind::Owner,
         }
     }
 }
@@ -616,6 +604,10 @@ pub enum FilesEvent {
     OpenCommander,
     /// Show this remote file in a tab (F3).
     Preview(String),
+    /// Open this remote file in a tab to edit it (EDIT-001).
+    EditTab(String),
+    /// Both files side by side (EDIT-002).
+    Compare([(crate::editor_view::Place, String); 2]),
     /// Files as root (SFTP-101) went on or off: the tab says so.
     RootChanged,
     /// To the normal panel, from the one of Files as root: nothing is left of it.
@@ -628,6 +620,18 @@ pub enum FilesEvent {
 }
 
 impl gpui::EventEmitter<FilesEvent> for FilesPanel {}
+
+/// The file that waits for the one to compare it with (EDIT-002), in whichever tab that is.
+struct ToCompare(Option<(gpui::WeakEntity<FileConn>, String)>);
+
+impl gpui::Global for ToCompare {}
+
+/// The chosen file, while its connection is there.
+fn chosen(cx: &App) -> Option<(Entity<FileConn>, String)> {
+    let (fc, path) = cx.try_global::<ToCompare>()?.0.as_ref()?;
+    let fc = fc.upgrade()?;
+    (fc.read(cx).conn == Conn::Ready).then(|| (fc, path.clone()))
+}
 
 /// Whether the terminal's reported folder can be used by this panel.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -674,6 +678,12 @@ fn parse_octal(s: &str) -> Option<u32> {
     u32::from_str_radix(s, 8).ok().filter(|m| *m <= 0o7777)
 }
 
+impl DragsOut for FilesPanel {
+    fn outgoing(&mut self) -> &mut Outgoing {
+        &mut self.out
+    }
+}
+
 impl ListHost for FilesPanel {
     fn file_list(&self, _: Side) -> &FileList {
         &self.list
@@ -699,7 +709,7 @@ impl ListHost for FilesPanel {
         self.path_field = None;
         self.row_hit = true;
         // A new press: any earlier drag gesture is over (an OS drag keeps the mouse-up to itself).
-        self.drag = None;
+        self.out.over(cx);
         self.press_selection = None;
         let toggle = toggle_modifier(&m);
         if m.shift {
@@ -763,6 +773,10 @@ impl ListHost for FilesPanel {
         self.conn == Conn::Ready && !self.is_root()
     }
 
+    fn files_to_hand_over(&mut self, cx: &mut Context<Self>) -> Option<Vec<(PathBuf, bool)>> {
+        self.staged_files(cx)
+    }
+
     fn drags_out(&self, _: Side) -> bool {
         self.conn == Conn::Ready && !self.is_root()
     }
@@ -791,20 +805,7 @@ impl FilesPanel {
             }),
             // Closing the dock stops what its OS drags still download (the OS was answered "cancelled", so nothing
             // may land there afterwards); the connection may live on in a Commander.
-            cx.on_release(|p: &mut FilesPanel, cx| {
-                let ids: Vec<u64> = p
-                    .drag_sessions
-                    .iter()
-                    .flat_map(|s| s.waiting_ids())
-                    .collect();
-                if !ids.is_empty() {
-                    p.fc.update(cx, |c, _| {
-                        for id in ids {
-                            c.cancel(id);
-                        }
-                    });
-                }
-            }),
+            cx.on_release(|p: &mut FilesPanel, cx| p.out.stop(cx)),
         ];
         let (label, remote_host) = {
             let f = fc.read(cx);
@@ -865,11 +866,8 @@ impl FilesPanel {
             root_focus: None,
             width: Rc::new(Cell::new(DEFAULT_W)),
             pane: Pane::new(Place::Dock),
-            drag_backend: crate::drag_out::platform_backend(),
-            drag: None,
+            out: Outgoing::new(),
             drag_notice: None,
-            drag_sessions: Vec::new(),
-            next_drag_session: 0,
             press_selection: None,
             #[cfg(test)]
             renders: 0,
@@ -976,7 +974,6 @@ impl FilesPanel {
         match e.clone() {
             ConnEvent::State => {
                 self.sync_state(cx);
-                self.drag_sessions_check_binding(cx);
             }
             ConnEvent::RemoteHost(name) => {
                 self.bound_hosts = bound_after_hostname(&self.target_host, name);
@@ -1063,7 +1060,10 @@ impl FilesPanel {
                 message,
             } if generation == self.generation => self.notice = Some(message),
             // For the tab that asked (preview_view.rs).
-            ConnEvent::Preview { .. } | ConnEvent::TempFolder(_) => {}
+            ConnEvent::Preview { .. }
+            | ConnEvent::Insides { .. }
+            | ConnEvent::TabEdit { .. }
+            | ConnEvent::TempFolder(_) => {}
             ConnEvent::EditNotice(message) | ConnEvent::Notice(message) => {
                 self.notice = Some(message)
             }
@@ -1075,19 +1075,6 @@ impl FilesPanel {
             | ConnEvent::NotADirectory { .. }
             | ConnEvent::OperationFailed { .. } => {}
             ConnEvent::TransferEnded(ended) => {
-                let answer = match (&ended.error, ended.cancelled) {
-                    (_, true) => Answer::Cancelled,
-                    (Some(why), false) => Answer::Failed(why.clone()),
-                    (None, false) => Answer::Done,
-                };
-                if let Some(s) = self
-                    .drag_sessions
-                    .iter_mut()
-                    .find(|s| s.waits_for(ended.id))
-                {
-                    s.transfer_ended(ended.id, answer);
-                    self.reap_drag_sessions(cx);
-                }
                 let refresh =
                     ended.upload && ended.ok && ended.last_into_dir && ended.dir == self.list.path;
                 if refresh && self.conn == Conn::Ready && !self.loading {
@@ -1441,141 +1428,27 @@ impl FilesPanel {
         } else {
             Vec::new()
         };
-        let plan = crate::drag_out::plan(entries);
-        let binding = Binding::new(&self.fc, cx);
-        let busy = self.fc.read(cx).transfers.active.len();
-        let refused = match &binding {
-            None => Some(
-                tr!(
-                    ctx = "drag out",
-                    "Files isn't connected; nothing can be saved."
-                )
-                .into(),
-            ),
-            Some(_) if plan.items.is_empty() => Some(if plan.rejected.is_empty() {
-                tr!(ctx = "drag out", "Nothing here can be saved.").into()
-            } else {
-                crate::drag_out::rejected_text(plan.rejected.len())
-            }),
-            Some(_) => batch_fits(plan.items.len(), busy).err(),
+        let start = DragStart {
+            fc: self.fc.clone(),
+            label: self.label.clone(),
+            prod: self.is_prod(),
+            dir: drag.dir.clone(),
+            entries,
+            // Nothing else can be done with this drag.
+            leaves: true,
         };
-        let prod = self.is_prod();
-        let near_edge = Rc::new(Cell::new(false));
-        let label = crate::drag_out::chip_label(&plan.items, &self.label);
-        let snapshot = binding
-            .filter(|_| refused.is_none())
-            .map(|binding| Snapshot {
-                binding,
-                dir: drag.dir.clone(),
-                items: plan.items,
-                rejected: plan.rejected.len(),
-            });
-        let armed = if snapshot.is_some()
-            && self.drag_backend.hands_off()
-            && self.drag_sessions.len() < MAX_SESSIONS
-        {
-            self.drag_backend.arm(window)
-        } else {
-            None
-        };
-        self.drag = Some(Gesture {
-            snapshot,
-            refused: refused.clone(),
-            armed,
-            tried_os: false,
-            handed_off: false,
-            os_failed: false,
-            near_edge: near_edge.clone(),
-        });
-        DragOutChip::new(label, prod, near_edge).with_refusal(refused)
+        self.drag_starts(start, window, cx)
     }
 
-    /// The pointer moved during a drag out. The first time it is outside the window, the gesture goes to the OS
-    /// (once per gesture, M4): the in-app drag stops only when the OS took it; otherwise it keeps going and a release
-    /// outside shows the notice.
-    fn drag_moved(
-        &mut self,
-        pos: gpui::Point<gpui::Pixels>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let Some(g) = self.drag.as_mut() else {
-            return;
-        };
-        if g.handed_off {
-            return;
-        }
-        let vp = window.viewport_size();
-        let edge = crate::drag_out::near_edge(pos, vp);
-        if g.near_edge.get() != edge {
-            g.near_edge.set(edge);
-            window.refresh();
-        }
-        if g.tried_os || !crate::drag_out::outside(pos, vp) {
-            return;
-        }
-        g.tried_os = true;
-        let Some(snapshot) = g.snapshot.clone() else {
-            return;
-        };
-        if !self.drag_backend.hands_off() {
-            return;
-        }
-        let Some(armed) = g.armed.take() else {
-            g.os_failed = true;
-            return;
-        };
-        let items: Vec<OsItem> = snapshot
-            .items
-            .iter()
-            .map(|e| OsItem {
-                remote_name: e.name.clone(),
-                is_dir: e.is_dir,
-            })
-            .collect();
-        match self.drag_backend.begin(window, armed, &items) {
-            Ok(os) => {
-                g.handed_off = true;
-                cx.stop_active_drag(window);
-                self.start_drag_session(snapshot, os, cx);
-            }
-            Err(_) => g.os_failed = true,
-        }
-    }
-
-    /// A mouse button went up. Ends the gesture; a drag out released outside the window and not taken by the OS
-    /// shows the notice (it never takes the keyboard).
+    /// A mouse button went up: a drag out that nobody took leaves a notice (it never takes the keyboard).
     fn drag_released(&mut self, e: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if e.button != MouseButton::Left {
-            return;
+        if e.button == MouseButton::Left {
+            self.press_selection = None;
         }
-        self.press_selection = None;
-        let Some(g) = self.drag.take() else {
-            return;
-        };
-        if g.handed_off
-            || !cx.has_active_drag()
-            || !crate::drag_out::outside(e.position, window.viewport_size())
-        {
-            return;
+        if let Some(notice) = self.drag_ends(e, window, cx) {
+            self.drag_notice = Some(notice);
+            cx.notify();
         }
-        let text = match (&g.snapshot, g.refused) {
-            (_, Some(why)) => why,
-            (Some(s), None) => {
-                let mut t = crate::drag_out::fallback_text(g.os_failed);
-                if s.rejected > 0 {
-                    t.push(' ');
-                    t.push_str(&crate::drag_out::rejected_text(s.rejected));
-                }
-                t
-            }
-            (None, None) => return,
-        };
-        self.drag_notice = Some(DragNotice {
-            text,
-            snapshot: g.snapshot,
-        });
-        cx.notify();
     }
 
     /// The notice's "Download to…": the folder picker, then exactly the drag-start snapshot, if its connection is
@@ -1609,116 +1482,8 @@ impl FilesPanel {
         cx.notify();
     }
 
-    /// The OS took a drag: a session answers its write requests from now on.
-    fn start_drag_session(&mut self, snapshot: Snapshot, os: OsDrag, cx: &mut Context<Self>) {
-        self.next_drag_session += 1;
-        let id = self.next_drag_session;
-        let OsDrag { mut events, keep } = os;
-        self.drag_sessions
-            .push(DragOutSession::new(id, snapshot, keep));
-        // Ends when the OS objects (which hold the senders) are gone, or with the panel.
-        cx.spawn(async move |this, cx| {
-            use futures::StreamExt;
-            while let Some(e) = events.next().await {
-                if this.update(cx, |p, cx| p.on_os_event(id, e, cx)).is_err() {
-                    break;
-                }
-            }
-        })
-        .detach();
-    }
-
-    /// The OS asked for an item, or its drag ended. A request for a session that is gone is answered "cancelled"
-    /// (dropping its callback does that).
-    fn on_os_event(&mut self, id: u64, e: OsEvent, cx: &mut Context<Self>) {
-        let Some(s) = self.drag_sessions.iter_mut().find(|s| s.id == id) else {
-            return;
-        };
-        match e {
-            OsEvent::Write { index, dir, done } => {
-                // The binding is checked for every write: a reconnect since the drag started writes nothing.
-                let ready = s.snapshot.binding.check(cx).and_then(|fc| {
-                    let batch = match s.batch {
-                        Some(b) => Some(b),
-                        None => fc.update(cx, |c, _| c.begin_batch()),
-                    }
-                    .ok_or_else(|| crate::drag_out::changed_text(&s.snapshot.binding.label))?;
-                    s.batch = Some(batch);
-                    Ok((fc, batch))
-                });
-                s.write(index, &dir, done, |item, remote, dir| {
-                    let (fc, batch) = ready?;
-                    let size = if item.is_dir { 0 } else { item.size };
-                    fc.update(cx, |c, cx| {
-                        c.download_in(
-                            batch,
-                            remote.to_string(),
-                            item.name.clone(),
-                            size,
-                            dir.to_path_buf(),
-                            cx,
-                        )
-                    })
-                    .ok_or_else(|| {
-                        tr!(
-                            ctx = "drag out",
-                            "Files isn't connected; nothing can be saved."
-                        )
-                        .into()
-                    })
-                });
-            }
-            OsEvent::Ended { dropped } => s.os_ended(dropped),
-        }
-        self.reap_drag_sessions(cx);
-        cx.notify();
-    }
-
-    /// A session whose connection is no longer the one its drag started on fails what it waits for.
-    fn drag_sessions_check_binding(&mut self, cx: &mut Context<Self>) {
-        let mut cancel = Vec::new();
-        for s in &mut self.drag_sessions {
-            if s.waiting() > 0 && s.snapshot.binding.check(cx).is_err() {
-                let why = crate::drag_out::lost_text(&s.snapshot.binding.label);
-                // The OS is told "failed": nothing may land afterwards (review S4).
-                cancel.extend(s.waiting_ids());
-                s.fail_all(&why);
-            }
-        }
-        if !cancel.is_empty() {
-            self.fc.update(cx, |c, _| {
-                for id in cancel {
-                    c.cancel(id);
-                }
-            });
-        }
-        self.reap_drag_sessions(cx);
-    }
-
-    /// Lets go of sessions that have nothing left to answer (their OS objects go with them), and starts a grace
-    /// timer for each dropped session that just went quiet: it ends only after a whole grace period with nothing
-    /// pending and no request (review C1).
-    fn reap_drag_sessions(&mut self, cx: &mut Context<Self>) {
-        self.drag_sessions.retain(|s| !s.finished());
-        for s in &mut self.drag_sessions {
-            let Some(token) = s.grace_timer() else {
-                continue;
-            };
-            let id = s.id;
-            cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(DRAG_GRACE).await;
-                let _ = this.update(cx, |p, cx| {
-                    if let Some(s) = p.drag_sessions.iter_mut().find(|s| s.id == id) {
-                        s.grace_over(token);
-                    }
-                    p.reap_drag_sessions(cx);
-                });
-            })
-            .detach();
-        }
-    }
-
     fn upload_paths(&mut self, paths: Vec<PathBuf>, remote_dir: String, cx: &mut Context<Self>) {
+        let paths = crate::drag_out::from_elsewhere(paths);
         if self.only_edits(cx) {
             return;
         }
@@ -2477,7 +2242,7 @@ impl FilesPanel {
     ) {
         window.focus(&self.list_focus, cx);
         self.path_field = None;
-        self.drag = None;
+        self.out.over(cx);
         self.press_selection = None;
         if self.conn == Conn::Ready && !self.loading && self.error.is_none() {
             cx.emit(FilesEvent::Menu { at, keyboard });
@@ -2499,6 +2264,9 @@ impl FilesPanel {
             folder: self.list.single_target().is_some_and(|e| e.is_dir),
             preview_blocked: self.preview_blocked(cx),
             edit_blocked: self.edit_blocked(cx),
+            edit_tab_blocked: self.edit_tab_blocked(),
+            compare: self.compares(cx).map(|(what, _)| what),
+            own_editor: self.own_editor(),
             only_edits: self.is_root(),
         })
     }
@@ -2525,7 +2293,9 @@ impl FilesPanel {
                 }
             }
             FileAct::Preview => self.preview_selected(cx),
+            FileAct::EditTab => self.edit_in_tab(cx),
             FileAct::Edit => self.edit_selected(cx),
+            FileAct::Compare => self.compare_selected(cx),
             FileAct::Download => self.download_selected(cx),
             FileAct::DownloadTo => self.download_to(cx),
             FileAct::Rename => self.begin_rename(window, cx),
@@ -2569,6 +2339,132 @@ impl FilesPanel {
         cx.notify();
     }
 
+    /// Why the selected entry can't be edited in a tab, or `None`. One that is too big opens read-only.
+    fn edit_tab_blocked(&self) -> Option<String> {
+        // Its connection belongs to the panel alone (SFTP-101).
+        if self.is_root() {
+            return Some(tr!("Files as root opens a file in your editor: press F4").into());
+        }
+        if let Some(why) = crate::file_conn::edit_blocked(&self.conn) {
+            return Some(why);
+        }
+        if self.list.marked.len() > 1 {
+            return Some(tr!("Several items are selected: select just one file to edit").into());
+        }
+        match self.list.single_target() {
+            None => Some(tr!("Select a file to edit").into()),
+            Some(e) if e.is_dir => Some(tr!("Folders can't be edited: select a file").into()),
+            Some(_) => None,
+        }
+    }
+
+    /// F4 opens the user's own editor. Files as root has no other.
+    fn own_editor(&self) -> bool {
+        self.is_root() || crate::edit_copy::own_editor()
+    }
+
+    /// F4 and the Edit button: where Settings says.
+    fn edit_file(&mut self, cx: &mut Context<Self>) {
+        match self.own_editor() {
+            true => self.edit_selected(cx),
+            false => self.edit_in_tab(cx),
+        }
+    }
+
+    /// "Edit in a tab" (EDIT-001): the selected file in the built-in editor.
+    pub(crate) fn edit_in_tab(&mut self, cx: &mut Context<Self>) {
+        self.notice = self.edit_tab_blocked();
+        if self.notice.is_none()
+            && let Some(e) = self.list.single_target()
+            && let Some(full) = join_remote(&self.list.path, &e.name)
+        {
+            cx.emit(FilesEvent::EditTab(full));
+        }
+        cx.notify();
+    }
+
+    /// What "Compare" does with the selection, and with which paths; or why it does nothing.
+    fn compares(&self, cx: &App) -> Result<(Compare, Vec<String>), String> {
+        if self.is_root() {
+            return Err(tr!("Files as root can't compare files.").into());
+        }
+        if self.conn != Conn::Ready {
+            return Err(tr!("Files aren't connected.").into());
+        }
+        let picked = self.list.targets();
+        let paths: Vec<String> = (picked.iter())
+            .filter(|e| !e.is_dir)
+            .filter_map(|e| join_remote(&self.list.path, &e.name))
+            .collect();
+        if paths.len() != picked.len() || !(1..=2).contains(&paths.len()) {
+            return Err(tr!("Select one or two files to compare").into());
+        }
+        let what = match chosen(cx) {
+            _ if paths.len() == 2 => Compare::Both,
+            Some((fc, path)) if fc == self.fc && path == paths[0] => Compare::WithLocal,
+            Some((_, path)) => {
+                Compare::With(display_name(crate::editor_view::name_of(&path, false)).into_owned())
+            }
+            None => Compare::Choose,
+        };
+        Ok((what, paths))
+    }
+
+    /// The menu's "Compare" row (EDIT-002).
+    fn compare_selected(&mut self, cx: &mut Context<Self>) {
+        use crate::editor_view::Place;
+        let (what, mut paths) = match self.compares(cx) {
+            Ok(c) => c,
+            Err(why) => {
+                self.notice = Some(why);
+                return;
+            }
+        };
+        self.notice = None;
+        let here = Place::Remote(self.fc.clone());
+        let Some(path) = paths.pop() else { return };
+        match what {
+            Compare::Both => {
+                let Some(first) = paths.pop() else { return };
+                cx.emit(FilesEvent::Compare([(here.clone(), first), (here, path)]));
+            }
+            Compare::Choose => {
+                self.notice = Some(tr!(
+                    "Chosen: \u{201c}{name}\u{201d}. Now pick Compare in the menu of the other file, in any tab, or here once more for a file of this computer.",
+                    name = display_name(crate::editor_view::name_of(&path, false))
+                ));
+                cx.set_global(ToCompare(Some((self.fc.downgrade(), path))));
+            }
+            Compare::With(_) => {
+                if let Some((fc, first)) = chosen(cx) {
+                    cx.set_global(ToCompare(None));
+                    let first = (Place::Remote(fc), first);
+                    cx.emit(FilesEvent::Compare([first, (here, path)]));
+                }
+            }
+            Compare::WithLocal => {
+                let rx = cx.prompt_for_paths(PathPromptOptions {
+                    files: true,
+                    directories: false,
+                    multiple: false,
+                    prompt: Some(tr!(ctx = "file dialog", "Compare").into()),
+                });
+                cx.spawn(async move |this, cx| {
+                    let Ok(Ok(Some(mut picked))) = rx.await else {
+                        return;
+                    };
+                    let Some(file) = picked.pop() else { return };
+                    let _ = this.update(cx, |_, cx| {
+                        cx.set_global(ToCompare(None));
+                        let local = (Place::Local, file.display().to_string());
+                        cx.emit(FilesEvent::Compare([local, (here, path)]));
+                    });
+                })
+                .detach();
+            }
+        }
+    }
+
     /// Why the selected entry can't be edited now (the Edit button's tooltip, F4's notice), or `None`.
     fn edit_blocked(&self, cx: &App) -> Option<String> {
         if let Some(why) = crate::file_conn::edit_blocked(&self.conn) {
@@ -2595,7 +2491,7 @@ impl FilesPanel {
         crate::edit_copy::too_many(fc.edits.items.len())
     }
 
-    /// F4, the Edit button and "Edit in local editor": copies the selected file into a private folder and opens it
+    /// "Edit in local editor", and F4 when Settings says so: copies the selected file into a private folder and opens it
     /// in a text editor; saving it there offers the upload. Nothing opens for a folder.
     pub(crate) fn edit_selected(&mut self, cx: &mut Context<Self>) {
         if let Some(why) = self.edit_blocked(cx) {
@@ -2673,7 +2569,7 @@ impl FilesPanel {
             k if k == keys::DELETE => self.begin_delete(cx),
             "f2" => self.begin_rename(window, cx),
             "f3" => self.preview_selected(cx),
-            "f4" => self.edit_selected(cx),
+            "f4" => self.edit_file(cx),
             "down" => self.list.select(cur.map_or(0, |i| i + 1)),
             "up" => self.list.select(cur.map_or(0, |i| i.saturating_sub(1))),
             "pagedown" => self.list.select(cur.map_or(0, |i| i + page)),
@@ -2744,7 +2640,7 @@ fn toggle_modifier(m: &Modifiers) -> bool {
 
 /// Whether `n` more top-level transfers fit the engine's queue beside the `busy` ones (M5): a batch is started whole
 /// or not at all, never half-queued with the rest failing.
-fn batch_fits(n: usize, busy: usize) -> Result<(), String> {
+pub(crate) fn batch_fits(n: usize, busy: usize) -> Result<(), String> {
     if n.saturating_add(busy) <= MAX_QUEUED_TRANSFERS {
         return Ok(());
     }
@@ -2778,9 +2674,17 @@ pub(crate) struct ConflictLines {
     pub(crate) headline: String,
     pub(crate) existing: String,
     pub(crate) incoming: String,
+    /// What overwriting risks here.
+    pub(crate) risk: Option<&'static str>,
 }
 
 pub(crate) fn conflict_lines(card: &ConflictCard, host: &str, now: u64) -> ConflictLines {
+    let risk = card.two_steps.then(|| {
+        tr!(
+            safety,
+            "Overwrite takes two steps on this server: the old file is renamed, then the new one takes its place. If the connection ends between them, there is no file at this path."
+        )
+    });
     let side = |label: &str, (size, mtime): (u64, Option<u32>)| {
         let when = if mtime.is_some() {
             modified_label(mtime, now)
@@ -2796,7 +2700,24 @@ pub(crate) fn conflict_lines(card: &ConflictCard, host: &str, now: u64) -> Confl
     };
     // Remote names are data: control and bidi characters are shown, never interpreted (display_name).
     let name = display_name(&card.name);
-    if card.upload {
+    if let Some(from) = &card.from {
+        // Between two servers both are named (SFTP-112).
+        ConflictLines {
+            headline: tr!(
+                safety,
+                "“{name}” from {from} already exists on {host}",
+                name = name,
+                from = from,
+                host = host
+            ),
+            existing: side(
+                &tr!(ctx = "conflict card", "On {host}", host = host),
+                card.remote,
+            ),
+            incoming: side(&tr!("Copying from {host}", host = from), card.local),
+            risk,
+        }
+    } else if card.upload {
         ConflictLines {
             headline: tr!(
                 safety,
@@ -2809,6 +2730,7 @@ pub(crate) fn conflict_lines(card: &ConflictCard, host: &str, now: u64) -> Confl
                 card.remote,
             ),
             incoming: side(tr!("Uploading from this computer"), card.local),
+            risk,
         }
     } else {
         // S8.05: a download names the host it comes from, not only "your computer".
@@ -2821,6 +2743,7 @@ pub(crate) fn conflict_lines(card: &ConflictCard, host: &str, now: u64) -> Confl
             ),
             existing: side(tr!("On this computer"), card.local),
             incoming: side(&tr!("Downloading from {host}", host = host), card.remote),
+            risk,
         }
     }
 }
@@ -3080,7 +3003,6 @@ impl FilesPanel {
         let can_download = ready && selected > 0;
         let can_delete = ready && selected > 0 && !self.loading;
         let dest = self.dest_label(cx);
-        let edit_ok = self.edit_blocked(cx).is_none();
         div()
             // A narrow dock puts what doesn't fit on a second row; it never cuts a button off (BUG-232).
             .min_h(px(BAR_H))
@@ -3194,19 +3116,24 @@ impl FilesPanel {
                     })
             })
             .child({
-                let blocked = self.edit_blocked(cx);
-                tool_button("files-edit", "file", blocked.is_none(), false)
+                let own = self.own_editor();
+                let blocked = if own { self.edit_blocked(cx) } else { self.edit_tab_blocked() };
+                let edit_ok = blocked.is_none();
+                let icon = if own { "file" } else { "pencil" };
+                tool_button("files-edit", icon, edit_ok, false)
                     .tooltip(tip(
                         match blocked {
-                            Some(why) => tr!("Edit in local editor: {why}", why = why),
-                            None => tr!("Edit in local editor: saving there offers to upload it back").into(),
+                            Some(why) if own => tr!("Edit in local editor: {why}", why = why),
+                            Some(why) => tr!("Edit in a tab: {why}", why = why),
+                            None if own => tr!("Edit in local editor: saving there offers to upload it back").into(),
+                            None => tr!("Edit in a tab").into(),
                         },
                         &["F4"],
                     ))
                     .when(edit_ok, |d| {
                         d.on_click(cx.listener(|p, _, window, cx| {
                             window.focus(&p.list_focus, cx);
-                            p.edit_selected(cx);
+                            p.edit_file(cx);
                         }))
                     })
             })
@@ -4908,6 +4835,12 @@ impl FilesPanel {
                     .text_color(c(color::TEXT_SECONDARY))
                     .child(lines.incoming),
             )
+            .children(lines.risk.map(|t| {
+                div()
+                    .text_size(px(11.0))
+                    .text_color(c(color::TEXT))
+                    .child(t)
+            }))
             .child(
                 div()
                     .pt(px(2.0))
@@ -5063,7 +4996,7 @@ impl FilesPanel {
                                     .font_family(theme::MONO_FONT)
                                     .text_size(px(11.0))
                                     .text_color(c(color::TEXT_SECONDARY))
-                                    .child(bytes),
+                                    .child(t.row_text(bytes)),
                             )
                             .child(
                                 div()
@@ -5130,6 +5063,7 @@ impl FilesPanel {
                 }
                 _ => None,
             };
+            let detail = f.row_text(detail);
             let full = tr!("{name}: {detail}", name = f.name, detail = detail);
             list = list.child(
                 div()
@@ -5408,13 +5342,17 @@ pub(crate) fn edit_save_lines(
     v
 }
 
+/// `size`: what the file had when it was opened. `tab`: it is edited in a tab, and there is no copy.
 pub(crate) fn edit_question_lines(
-    t: &TrackedView,
+    name: &str,
+    size: Option<u64>,
+    tab: bool,
     kind: &EditQuestionKind,
     path: &str,
     host: &str,
 ) -> Vec<String> {
-    let name = display_name(&t.name);
+    let name = display_name(name);
+    let opened = size.unwrap_or(0);
     let path = display_name(path);
     match kind {
         EditQuestionKind::Changed { size, .. } => vec![
@@ -5428,13 +5366,20 @@ pub(crate) fn edit_question_lines(
                 safety,
                 "{path}: {before} when you opened it, {now} now",
                 path = path,
-                before = human_size(t.base_size.unwrap_or(0)),
+                before = human_size(opened),
                 now = human_size(*size)
             ),
-            tr!(
-                safety,
-                "Overwrite theirs replaces that version with yours; Keep my copy uploads nothing."
-            )
+            if tab {
+                tr!(
+                    safety,
+                    "Overwrite theirs replaces that version with yours; Don\u{2019}t save writes nothing."
+                )
+            } else {
+                tr!(
+                    safety,
+                    "Overwrite theirs replaces that version with yours; Keep my copy uploads nothing."
+                )
+            }
             .into(),
         ],
         EditQuestionKind::Missing => vec![
@@ -5459,10 +5404,17 @@ pub(crate) fn edit_question_lines(
             ),
             tr!(safety, "Opened: {path}", path = path),
             tr!(safety, "Now: {path}", path = display_name(now)),
-            tr!(
-                safety,
-                "Your copy is not written through a changed path; it stays on this computer."
-            )
+            if tab {
+                tr!(
+                    safety,
+                    "Your text is not written through a changed path; it stays in this tab."
+                )
+            } else {
+                tr!(
+                    safety,
+                    "Your copy is not written through a changed path; it stays on this computer."
+                )
+            }
             .into(),
         ],
         EditQuestionKind::AttributesLost { lost } => {
@@ -5477,6 +5429,35 @@ pub(crate) fn edit_question_lines(
             v.push(tr!(safety, "Nothing is written yet.").into());
             v
         }
+        EditQuestionKind::TwoSteps => vec![
+            tr!(
+                safety,
+                "{host} can't replace \u{201c}{name}\u{201d} in one step",
+                host = host,
+                name = name
+            ),
+            path.to_string(),
+            tr!(
+                safety,
+                "The old file is renamed first, then yours takes its place. If the connection ends between the two, there is no file at this path until you put the old one back."
+            )
+            .into(),
+            tr!(safety, "Nothing is written yet.").into(),
+        ],
+        EditQuestionKind::OnlyInPlace => vec![
+            tr!(
+                safety,
+                "No new file can be made in the folder of \u{201c}{name}\u{201d} on {host}",
+                name = name,
+                host = host
+            ),
+            path.to_string(),
+            tr!(
+                safety,
+                "Your user may write into the file itself, though. Nothing is written yet."
+            )
+            .into(),
+        ],
         EditQuestionKind::OwnerChange { from, to } => {
             let id = |o: &(Option<u32>, Option<u32>)| {
                 let n = |v: Option<u32>| v.map_or_else(|| "?".to_string(), |v| v.to_string());
@@ -5554,7 +5535,8 @@ impl FilesPanel {
             }
             CardId::EditAsk(..) => match &t.question {
                 Some(q) => {
-                    let mut lines = edit_question_lines(t, &q.kind, &q.path, &host);
+                    let mut lines =
+                        edit_question_lines(&t.name, t.base_size, false, &q.kind, &q.path, &host);
                     if matches!(id, CardId::EditAsk(_, AskKind::Gone)) {
                         lines.push(tr!(safety, "Files as root doesn't make a file.").into());
                     }
@@ -6470,6 +6452,8 @@ mod tests {
             local: (2048, Some((now - 120) as u32)),
             remote: (10, None),
             folder: None,
+            from: None,
+            two_steps: false,
         };
         let l = conflict_lines(&card, "root@web01:22", now);
         assert_eq!(l.headline, "“app.conf” already exists on root@web01:22");
@@ -6519,6 +6503,8 @@ mod tests {
             local: (1, None),
             remote: (1, None),
             folder: None,
+            from: None,
+            two_steps: false,
         };
         let l = conflict_lines(&card, "u@h:22", 0);
         assert!(!l.headline.contains('\u{202E}'), "{}", l.headline);
@@ -6536,6 +6522,8 @@ mod tests {
             local: (1, None),
             remote: (1, None),
             folder: None,
+            from: None,
+            two_steps: false,
         };
         // Fits: shown whole.
         assert_eq!(conflict_target_line(&card, 200), card.target);
@@ -7016,6 +7004,8 @@ mod edit_ui_tests {
                 local: (1, None),
                 remote: (2, None),
                 folder: None,
+                from: None,
+                two_steps: false,
             });
             cx.notify();
         });
@@ -7343,6 +7333,8 @@ mod edit_ui_tests {
                         local: (1, None),
                         remote: (2, None),
                         folder: None,
+                        from: None,
+                        two_steps: false,
                     })
                     .collect();
                 // The card is in the transfers list, which shows while something is there.
@@ -7444,6 +7436,54 @@ mod edit_ui_tests {
         assert!(
             notice.is_some_and(|n| n.contains("nothing was deleted")),
             "the card says why it went"
+        );
+    }
+
+    /// EDIT-002: one file is chosen, the next one is compared with it; two selected ones at once.
+    #[gpui::test]
+    fn files_are_chosen_and_compared(cx: &mut TestAppContext) {
+        use crate::editor_view::Place;
+        let o = &mut open(cx, false);
+        listed(o, &[("a", false), ("b", false), ("c", false)]);
+        let asked = Rc::new(std::cell::RefCell::new(Vec::new()));
+        let seen = asked.clone();
+        o.cx.update(|_, cx| {
+            cx.subscribe(&o.panel, move |_, ev: &FilesEvent, _| {
+                if let FilesEvent::Compare([(Place::Remote(_), a), (Place::Remote(_), b)]) = ev {
+                    seen.borrow_mut().push(format!("{a} {b}"));
+                }
+            })
+            .detach();
+        });
+        let does = |o: &mut Open<'_>, name: &str| {
+            o.panel.update(o.cx, |p, cx| {
+                let row = p.list.position_of(name).expect("row");
+                p.list.select(row);
+                p.compares(cx).map(|(what, _)| what)
+            })
+        };
+        let run = |o: &mut Open<'_>| {
+            o.panel.update(o.cx, |p, cx| p.compare_selected(cx));
+            o.cx.run_until_parked();
+        };
+        assert_eq!(does(o, "a"), Ok(Compare::Choose));
+        run(o);
+        let notice = o.panel.read_with(o.cx, |p, _| p.notice.clone());
+        assert!(notice.is_some_and(|n| n.contains("\u{201c}a\u{201d}")));
+        assert_eq!(does(o, "a"), Ok(Compare::WithLocal));
+        assert_eq!(does(o, "b"), Ok(Compare::With("a".into())));
+        run(o);
+        assert_eq!(asked.take(), ["/srv/a /srv/b"]);
+        assert_eq!(does(o, "b"), Ok(Compare::Choose), "used once");
+        o.panel.update(o.cx, |p, _| {
+            p.list.marked = ["a".to_string(), "c".to_string()].into_iter().collect()
+        });
+        run(o);
+        assert_eq!(asked.take(), ["/srv/a /srv/c"]);
+        o.cx.simulate_keystrokes(keys::SELECT_ALL);
+        assert!(
+            o.panel.read_with(o.cx, |p, cx| p.compares(cx).is_err()),
+            "three"
         );
     }
 
@@ -7770,59 +7810,16 @@ mod edit_ui_tests {
 
     // ---- Drag out of the window (SFTP-108; FABLE_FILES_DRAG_OUT tests for PR A and the dock side of PR B) ----
 
-    use crate::drag_out::{DragOutBackend, OsDrag, OsEvent, OsItem};
+    use crate::drag_host::{DRAG_GRACE, fake::FakeOs};
+    use crate::drag_out::{Answer, DragOutBackend, OsEvent, OsItem};
     use crate::file_conn::Ended;
-    use futures::channel::mpsc::UnboundedSender;
     use gpui::{Pixels, Point, point};
-    use std::any::Any;
+    use myxterm_files::{Inside, NoInsides};
     use std::cell::RefCell;
-
-    /// A stand-in for the OS: records arms and hand-offs, and lets the test send the OS's requests.
-    #[derive(Default)]
-    struct FakeOs {
-        hands_off: bool,
-        /// `begin` fails (the OS refused the drag).
-        refuse: bool,
-        armed: Cell<u32>,
-        begun: RefCell<Vec<Vec<OsItem>>>,
-        tx: RefCell<Option<UnboundedSender<OsEvent>>>,
-        /// OS objects of a drag still alive (a session keeps them until every request was answered, M5).
-        alive: Rc<Cell<i32>>,
-    }
-
-    struct FakeOsObjects(Rc<Cell<i32>>);
-    impl Drop for FakeOsObjects {
-        fn drop(&mut self) {
-            self.0.set(self.0.get() - 1);
-        }
-    }
-
-    impl DragOutBackend for FakeOs {
-        fn hands_off(&self) -> bool {
-            self.hands_off
-        }
-        fn arm(&self, _: &Window) -> Option<Box<dyn Any>> {
-            self.armed.set(self.armed.get() + 1);
-            Some(Box::new(()))
-        }
-        fn begin(&self, _: &Window, _: Box<dyn Any>, items: &[OsItem]) -> Result<OsDrag, String> {
-            self.begun.borrow_mut().push(items.to_vec());
-            if self.refuse {
-                return Err("refused".into());
-            }
-            let (tx, rx) = futures::channel::mpsc::unbounded();
-            *self.tx.borrow_mut() = Some(tx);
-            self.alive.set(self.alive.get() + 1);
-            Ok(OsDrag {
-                events: Box::pin(rx),
-                keep: Box::new(FakeOsObjects(self.alive.clone())),
-            })
-        }
-    }
 
     fn with_backend(o: &mut Open, os: &Rc<FakeOs>) {
         let backend: Rc<dyn DragOutBackend> = os.clone();
-        o.panel.update(o.cx, |p, _| p.drag_backend = backend);
+        o.panel.update(o.cx, |p, _| p.out.backend = backend);
     }
 
     fn row(o: &mut Open, vi: usize) -> Point<Pixels> {
@@ -7883,12 +7880,16 @@ mod edit_ui_tests {
         start_drag(o, 2);
         assert!(drag_active(o));
         let items = o.panel.read_with(o.cx, |p, _| {
-            p.drag.as_ref().and_then(|g| g.snapshot.as_ref()).map(|s| {
-                (
-                    s.dir.clone(),
-                    s.items.iter().map(|e| e.name.clone()).collect::<Vec<_>>(),
-                )
-            })
+            p.out
+                .gesture
+                .as_ref()
+                .and_then(|g| g.snapshot.as_ref())
+                .map(|s| {
+                    (
+                        s.dir.clone(),
+                        s.items.iter().map(|e| e.name.clone()).collect::<Vec<_>>(),
+                    )
+                })
         });
         assert_eq!(
             items,
@@ -7933,11 +7934,17 @@ mod edit_ui_tests {
             [vec![
                 OsItem {
                     remote_name: "a".into(),
-                    is_dir: false
+                    is_dir: false,
+                    size: 10,
+                    modified: Some(1_700_000_000),
+                    inside: Vec::new(),
                 },
                 OsItem {
                     remote_name: "b".into(),
-                    is_dir: false
+                    is_dir: false,
+                    size: 10,
+                    modified: Some(1_700_000_000),
+                    inside: Vec::new(),
                 },
             ]]
         );
@@ -8092,7 +8099,7 @@ mod edit_ui_tests {
         o.cx.run_until_parked();
         assert_eq!(answers.borrow().len(), 2);
         assert_eq!(os.alive.get(), 0);
-        assert!(o.panel.read_with(o.cx, |p, _| p.drag_sessions.is_empty()));
+        assert!(o.panel.read_with(o.cx, |p, _| p.out.sessions.is_empty()));
     }
 
     /// Review C1 at the dock: six entries; the OS asks for four (its queue), the grace period passes while they
@@ -8202,6 +8209,179 @@ mod edit_ui_tests {
         assert_eq!(os.alive.get(), 0);
     }
 
+    /// What the server says is in the dragged folder.
+    fn insides_told(o: &mut Open, found: Result<Vec<Vec<Inside>>, NoInsides>) {
+        o.fc.update(o.cx, |c, cx| {
+            let generation = c.last_generation_for_test();
+            cx.emit(ConnEvent::Insides {
+                generation,
+                found: found.map(std::sync::Arc::new),
+            })
+        });
+        o.cx.run_until_parked();
+    }
+
+    /// Windows (SFTP-108): Explorer wants every name at once, so a dragged folder stays in the app until the server has
+    /// listed it; then the next move outside hands it over.
+    #[gpui::test]
+    fn a_folder_goes_to_the_os_once_its_contents_are_known(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let os = Rc::new(FakeOs {
+            hands_off: true,
+            wants_all: true,
+            ..FakeOs::default()
+        });
+        with_backend(o, &os);
+        listed(o, &[("a", false), ("d", true)]);
+        start_drag(o, 1);
+        o.cx.simulate_mouse_move(outside(), MouseButton::Left, Modifiers::none());
+        assert!(drag_active(o));
+        assert!(os.begun.borrow().is_empty(), "not listed yet");
+        let inside = vec![Inside {
+            path: "x".into(),
+            is_dir: false,
+            size: 3,
+            mtime: None,
+        }];
+        insides_told(o, Ok(vec![inside.clone()]));
+        assert!(
+            os.begun.borrow().is_empty(),
+            "the pointer decides, not an answer"
+        );
+        o.cx.simulate_mouse_move(
+            point(px(-40.0), px(130.0)),
+            MouseButton::Left,
+            Modifiers::none(),
+        );
+        assert!(!drag_active(o));
+        let begun = os.begun.borrow();
+        assert_eq!(begun.len(), 1);
+        assert_eq!(begun[0][0].inside, inside);
+    }
+
+    /// Let go before the folder was listed, or it can't be listed: nothing is handed over, and the notice says why.
+    #[gpui::test]
+    fn a_folder_that_isnt_listed_leaves_a_notice(cx: &mut TestAppContext) {
+        for (found, says) in [
+            (None, "hadn't listed the folder yet"),
+            (Some(NoInsides::TooMany), "too many for one drag"),
+            (Some(NoInsides::TooSlow), "too long to list"),
+            (Some(NoInsides::Unreadable("denied".into())), "denied"),
+        ] {
+            let o = &mut open(cx, false);
+            let os = Rc::new(FakeOs {
+                hands_off: true,
+                wants_all: true,
+                ..FakeOs::default()
+            });
+            with_backend(o, &os);
+            listed(o, &[("a", false), ("d", true)]);
+            start_drag(o, 1);
+            if let Some(why) = found {
+                insides_told(o, Err(why));
+            }
+            o.cx.simulate_mouse_move(outside(), MouseButton::Left, Modifiers::none());
+            o.cx.simulate_mouse_up(outside(), MouseButton::Left, Modifiers::none());
+            o.cx.run_until_parked();
+            let (text, has_button) = notice(o).expect("a notice");
+            assert!(text.contains(says), "{text}");
+            assert!(has_button, "Download to… is still there");
+            assert!(os.begun.borrow().is_empty());
+        }
+    }
+
+    /// Wayland takes files that exist only: a small selection is downloaded while it is dragged and handed over when every
+    /// file is there; not before, and not to a window of MyXterm's own.
+    #[gpui::test]
+    fn files_are_handed_over_once_they_are_all_here(cx: &mut TestAppContext) {
+        let ended = |o: &mut Open, id: u64, error: Option<&str>| {
+            let e = Ended {
+                id,
+                upload: false,
+                dir: String::new(),
+                last_into_dir: false,
+                ok: error.is_none(),
+                error: error.map(str::to_owned),
+                cancelled: false,
+            };
+            o.fc.update(o.cx, |_, cx| cx.emit(ConnEvent::TransferEnded(e)));
+            o.cx.run_until_parked();
+        };
+        let hand_over = |o: &mut Open| o.panel.update(o.cx, |p, cx| p.files_to_hand_over(cx));
+        let started = |cx: &mut TestAppContext| -> Rc<FakeOs> {
+            let _ = cx;
+            Rc::new(FakeOs {
+                hands_off: true,
+                wants_files: true,
+                ..FakeOs::default()
+            })
+        };
+
+        let os = started(cx);
+        let o = &mut open(cx, false);
+        with_backend(o, &os);
+        select_a_and_b(o);
+        start_drag(o, 2);
+        let asked = downloads(o);
+        assert_eq!(asked.len(), 2);
+        let folder = asked[0].1.clone();
+        assert!(crate::drag_out::is_staged(&folder), "{}", folder.display());
+        ended(o, 10_001, None);
+        assert_eq!(hand_over(o), None, "b is still on its way");
+        ended(o, 10_002, None);
+        let files = hand_over(o).expect("both are here");
+        assert_eq!(
+            files,
+            [(folder.join("a"), false), (folder.join("b"), false)]
+        );
+        assert_eq!(hand_over(o), None, "once per drag");
+        assert!(folder.is_dir(), "the other program copies from it now");
+        assert!(crate::drag_out::from_elsewhere(vec![folder.join("a")]).is_empty());
+        assert_eq!((os.armed.get(), os.begun.borrow().len()), (0, 0));
+        // The button goes up over the other program: that isn't a drag that failed.
+        o.cx.simulate_mouse_up(outside(), MouseButton::Left, Modifiers::none());
+        assert_eq!(notice(o), None);
+
+        // Let go outside before they are here: nothing is handed over, and the notice says so.
+        for (error, says) in [
+            (None, "weren't on this computer yet"),
+            (Some("denied"), "denied"),
+        ] {
+            start_drag(o, 2);
+            let first = 10_000 + downloads(o).len() as u64 - 1;
+            if error.is_some() {
+                ended(o, first, error);
+            }
+            assert_eq!(hand_over(o), None);
+            o.cx.simulate_mouse_move(outside(), MouseButton::Left, Modifiers::none());
+            o.cx.simulate_mouse_up(outside(), MouseButton::Left, Modifiers::none());
+            o.cx.run_until_parked();
+            let (text, has_button) = notice(o).expect("a notice");
+            assert!(text.contains(says) && has_button, "{text}");
+        }
+    }
+
+    /// Files of a PROD server aren't handed to a system whose own question can't name the server.
+    #[gpui::test]
+    fn prod_files_stay_in_the_app_where_the_os_would_ask(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let os = Rc::new(FakeOs {
+            hands_off: true,
+            wants_all: true,
+            ..FakeOs::default()
+        });
+        with_backend(o, &os);
+        o.panel
+            .update(o.cx, |p, _| p.environment = Some("production".into()));
+        select_a_and_b(o);
+        start_drag(o, 2);
+        o.cx.simulate_mouse_move(outside(), MouseButton::Left, Modifiers::none());
+        o.cx.simulate_mouse_up(outside(), MouseButton::Left, Modifiers::none());
+        o.cx.run_until_parked();
+        assert_eq!(notice(o), Some(("not PROD".into(), true)));
+        assert_eq!((os.armed.get(), os.begun.borrow().len()), (0, 0));
+    }
+
     /// A write after a reconnect is refused with the binding text and starts nothing (design §4.1).
     #[gpui::test]
     fn a_write_after_a_reconnect_is_refused(cx: &mut TestAppContext) {
@@ -8267,16 +8447,6 @@ mod edit_ui_tests {
             let (text, has_button) = notice(o).expect("notice after a release outside");
             assert!(has_button);
             assert_eq!(text, crate::drag_out::fallback_text(refused_by_os));
-            if !refused_by_os {
-                let os_name = if cfg!(target_os = "macos") {
-                    "macOS"
-                } else if cfg!(windows) {
-                    "Windows"
-                } else {
-                    "Linux"
-                };
-                assert!(text.contains(os_name), "{text}");
-            }
             assert_eq!(
                 o.cx.update(|window, cx| window.focused(cx)),
                 focused,
@@ -8482,7 +8652,8 @@ mod edit_ui_tests {
         assert_eq!(marked(o), ["a", "b"]);
         start_drag(o, 3);
         let names = o.panel.read_with(o.cx, |p, _| {
-            p.drag
+            p.out
+                .gesture
                 .as_ref()
                 .and_then(|g| g.snapshot.as_ref())
                 .map(|s| s.items.len())
@@ -8497,8 +8668,7 @@ mod edit_ui_tests {
     fn drag_out_texts_are_translated() {
         let texts = [
             "Dragging files out of MyXterm isn't supported on macOS yet.",
-            "Dragging files out of MyXterm isn't supported on Windows yet.",
-            "Dragging files out of MyXterm isn't supported on Linux yet.",
+            "The files weren't on this computer yet when the pointer left the window, so nothing was saved.",
             "This drag couldn't be handed to the system, so nothing was saved.",
             "The connection to {host} changed after the drag started; nothing was saved. Drag again.",
         ];

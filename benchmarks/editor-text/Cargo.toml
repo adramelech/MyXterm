@@ -1,0 +1,11 @@
+[package]
+name = "editor-text"
+version = "0.1.0"
+publish = false
+description = "Editor benchmark: what a key costs in the largest file that is edited, and in a hostile one (EDIT-001)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-editor = { path = "../../crates/editor" }

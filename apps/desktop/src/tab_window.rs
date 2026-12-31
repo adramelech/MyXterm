@@ -220,6 +220,9 @@ impl Workspace {
             self.paste_pick
                 .as_ref()
                 .map(|p| (p.win, p.picker.entity_id())),
+            self.server_pick
+                .as_ref()
+                .map(|p| (p.win, p.picker.entity_id())),
             self.conn_details
                 .as_ref()
                 .map(|p| (p.win, p.panel.entity_id())),
@@ -776,6 +779,7 @@ impl Workspace {
             })
             .children(self.tmux_picker_box(win, window))
             .children(self.paste_picker_box(win, window))
+            .children(self.server_picker_box(win, window))
             .children(self.containers_box(win, window))
             .children(self.team_question_box(win, window))
             .children(self.conn_details_box(win, window))
@@ -2359,6 +2363,99 @@ pub(super) mod ui_tests {
         ws.files_auto = auto;
         ws.files_open = false;
         ws.files_hidden = true;
+    }
+
+    #[test]
+    fn an_editor_tab_asks_about_its_unsaved_text() {
+        in_profile("workspace::tab_window::ui_tests::editor_tab_child");
+    }
+
+    /// EDIT-001: a file is open in one tab only; a clean one closes without a word; one with typing in it asks, and only
+    /// about itself. Quitting asks about texts first and then about the copies of local editors.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by an_editor_tab_asks_about_its_unsaved_text"]
+    fn editor_tab_child(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 0);
+        let (ti, v) = quiet_tab(&ws, cx);
+        attach_dirty(&ws, &v, cx);
+        let fc = ws.read_with(cx, |ws, cx| ws.all_file_conns(cx).remove(0));
+        const PATH: &str = "/srv/app/b.conf";
+        let edit = |cx: &mut VisualTestContext| {
+            let before = fc.read_with(cx, |c, _| c.test_tabs.borrow().len());
+            let place = crate::editor_view::Place::Remote(fc.clone());
+            let at = in_main_window(&ws, cx, |ws, window, cx| {
+                ws.activate(ti, window, cx);
+                ws.open_text(place, PATH, false, window, cx);
+                ws.active_in(window)
+            });
+            cx.run_until_parked();
+            let asked = fc.read_with(cx, |c, _| c.test_tabs.borrow()[before..].to_vec());
+            if let Some((id, _)) = asked.last() {
+                let read = crate::editor_view::read_for_test(PATH, b"b=1\n");
+                fc.update(cx, |c, cx| c.tab_said(*id, read, cx));
+                cx.run_until_parked();
+            }
+            assert!(ws.read_with(cx, |ws, _| matches!(ws.tabs[at], Tab::Editor(_))));
+            at
+        };
+        let close = |at: usize, cx: &mut VisualTestContext| {
+            in_main_window(&ws, cx, |ws, window, cx| {
+                ws.request_close(vec![at], window, cx)
+            });
+            cx.run_until_parked();
+        };
+        let asked = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                (ws.edits_guard.as_ref()).map(|g| g.lines_for_test().to_vec())
+            })
+        };
+        let tabs = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.tabs.len());
+        let press = |keys: &str, cx: &mut VisualTestContext| {
+            cx.simulate_keystrokes(keys);
+            cx.run_until_parked();
+        };
+
+        let at = edit(cx);
+        assert_eq!(at, ti + 1, "beside its terminal");
+        let n = tabs(cx);
+        assert_eq!((edit(cx), tabs(cx)), (at, n), "the same tab");
+        close(at, cx);
+        assert_eq!((asked(cx), tabs(cx)), (None, n - 1), "nothing typed");
+
+        let at = edit(cx);
+        cx.simulate_input("x");
+        close(at, cx);
+        let lines = asked(cx).expect("it asks");
+        assert!(lines.len() == 1 && lines[0].contains(PATH), "{lines:?}");
+        press("enter", cx);
+        assert_eq!((asked(cx), tabs(cx)), (None, n), "Enter is Cancel");
+        cx.simulate_input("y");
+        cx.run_until_parked();
+
+        let quit = |cx: &mut VisualTestContext| {
+            in_main_window(&ws, cx, |ws, window, cx| ws.request_quit(window, cx));
+            cx.run_until_parked();
+        };
+        quit(cx);
+        let lines = asked(cx).expect("it asks");
+        assert!(lines.len() == 1 && lines[0].contains(PATH), "{lines:?}");
+        press("right enter", cx);
+        let lines = asked(cx).expect("about the copies too");
+        assert!(lines.len() == 1 && !lines[0].contains(PATH), "{lines:?}");
+        press("escape", cx);
+        assert_eq!((asked(cx), tabs(cx)), (None, n));
+
+        // What was agreed to for that quit doesn't count any more.
+        close(at, cx);
+        assert!(asked(cx).expect("it asks again")[0].contains(PATH));
+        press("right enter", cx);
+        assert_eq!((asked(cx), tabs(cx)), (None, n - 1));
+        assert_eq!(
+            fc.update(cx, |c, _| c.edits.dirty_now()),
+            1,
+            "the copy stays"
+        );
     }
 
     #[test]

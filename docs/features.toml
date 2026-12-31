@@ -1222,11 +1222,16 @@ id = "SFTP-108"
 name = "Files dock: drag files and folders out to Finder / Explorer / the desktop to download them"
 area = "files"
 tier = "P1"
-status = "in_progress"
+status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "GitHub issues #369, #326"
-notes = "2026-12-19: design docs/design/FILES_DRAG_OUT.md, Fable review docs/reviews/files/FABLE_FILES_DRAG_OUT_2026-12-19.md. Shared part: dock rows drag out a snapshot (folder, entries, connection binding); a release outside the window shows a notice whose Download to... downloads exactly that snapshot. macOS: file promises (crates/drag-out, NSFilePromiseProvider), written by the normal download into the drop folder. Windows virtual files (PR C) moved to 0.1.6. Not yet checked by hand."
+notes = "2026-12-31: out of the Files panel and out of a server's half of the Commander (drag_host.rs). macOS: file promises. Windows: virtual files (crates/drag-out/src/win.rs), folders listed first (crates/files/src/insides.rs), contents downloaded into a private folder after the drop and copied by Explorer. Linux X11: XDND with direct save (x11.rs, xds.rs): the file manager names the folder, MyXterm downloads into it. Linux Wayland: files already downloaded, up to 100 MiB. PROD: no hand-over on Windows and Wayland, where another program asks about existing files without naming the server. Everything else shows the notice with Download to... Not tried by hand with Explorer, a Linux file manager or a Wayland desktop, and not confirmed by hand with Finder. Design docs/design/FILES_DRAG_OUT.md, review docs/reviews/files/FABLE_FILES_DRAG_OUT_2026-12-19.md."
+acceptance = '''
+1. Files and folders dragged to Explorer, Finder or a Linux file manager arrive complete in the folder where they were dropped; a cancelled or failed one leaves no partial file there. [all]
+2. A drag the system or the program can't take saves nothing and offers Download to... for exactly the dragged entries. [all]
+3. Files of a PROD server never replace a local file without a question that names the server. [all]
+'''
 
 [[feature]]
 id = "XFER-001"
@@ -1531,20 +1536,34 @@ id = "EDIT-001"
 name = "Built-in remote editor (syntax, encodings, large files, safe save)"
 area = "editor"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M08 T8.4"
+notes = "2026-12-31: crates/editor (own text buffer, 21 old encodings by encoding_rs, simple colours, no GUI types), read and save from memory in crates/files (the checked replace of SFTP-006: temporary file, compare, rename, question when the server's file changed), apps/desktop/src/editor_view.rs. Nothing of a server's file goes to this computer's disk, so a crash loses unsaved text. After a lost connection it saves only through one with the same address, host key and way there, and looks at the file before it says what is in it. Access lists, attributes and labels are copied where a command can run, else asked about. Unsaved text is asked about on every way out; on Linux not at log-out. Above 5 MiB, 500,000 lines or 20,000 bytes in a line: read-only, in parts of 1 MiB. SFTP only; Files as root keeps the own editor. Not verified: a real server through the desktop app, Windows and Linux beyond CI, screen readers, input methods."
+acceptance = '''
+1. A text file of a server or of this computer opens in a tab; encoding and line ends stay as they were. [all]
+2. Saving goes through the checked replace and asks when the file changed meanwhile; PROD is confirmed by another button than the key that saves. [all]
+3. Unsaved text is never lost without a question, and nothing of a server's file is written to this computer's disk. [all]
+4. A file that is too big to edit opens read-only, in parts. [all]
+'''
 
 [[feature]]
 id = "EDIT-002"
 name = "Diff / compare view (configs, outputs, routing tables)"
 area = "editor"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M08 T8.4; M11 T11.3"
+notes = "2026-12-31: the comparison in crates/editor (compare.rs, no GUI types), the tab in apps/desktop/src/compare_view.rs; opened from the menu of Files and with Shift+F3 in Commander. Files only: comparing outputs and routing tables isn't there. Read-only, SFTP and local files, up to 5 MiB and 500,000 lines. Not verified: real servers through the desktop app, screen readers."
+acceptance = '''
+1. Two text files, on servers, on this computer or one of each, are shown side by side with their differences; each half names its host and file. [all]
+2. Nothing of a server's file is written to this computer's disk. [all]
+3. Files that differ only in line ends, encoding or byte order mark aren't called the same. [all]
+4. Two outputs of commands can be compared. [all]
+'''
 
 [[feature]]
 id = "AUTO-001"
@@ -2830,6 +2849,17 @@ source = "https://mobaxterm.mobatek.net/download-home-edition.html"
 notes = "MobaXterm MobaFind / MobaTextEditor folder search (25.3)."
 
 [[feature]]
+id = "EDIT-103"
+name = "Encrypted drafts of unsaved text in the editor, offered at the next start"
+area = "editor"
+tier = "P2"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "EDIT-001, 2026-12-31"
+notes = "After the launch. Today unsaved text is in memory only, so a crash, a power cut or a log-out that nothing holds up loses it. Off by default; the key in the system's keychain, nothing in plain text on the disk, nothing without a keychain; drafts expire; none of PROD hosts unless the person switches that on. Security review before any code."
+
+[[feature]]
 id = "EDIT-102"
 name = "Folder/tree compare (local⇄remote or remote⇄remote, recursive, ignore rules, copy/delete actions)"
 area = "editor"
@@ -3912,11 +3942,11 @@ id = "SFTP-111"
 name = "View (F3) and edit (F4) in Commander"
 area = "files"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "Found in testing 2026-12-28"
-notes = "The Files panel has both; accounts that may only use SFTP open in Commander, so they have no editor today."
+notes = "The Files panel has both; accounts that may only use SFTP open in Commander, so they had no editor. 2026-12-31: F3 and F4 on both sides of the Commander, also without a terminal; F4 opens the built-in editor (EDIT-001) or the user's own one (Settings > Files). Local files and text of any size in the preview. Without SFTP (SCP, FTP, S3) a file of the server is not edited. Not verified against a real server through the app, nor by a person on Windows or Linux."
 acceptance = '''
 1. F3 shows and F4 edits the selected file on either side, with the limits and checks of the Files panel. [all]
 '''
@@ -3926,11 +3956,11 @@ id = "SFTP-112"
 name = "Two servers side by side: a different host in each half of Commander, files copied between them"
 area = "files"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "docs/research 2026-12-25; WinSCP tracker #365"
-notes = "The bytes pass through this computer; nothing is written to its disk."
+notes = "2026-12-31: crates/files/src/relay.rs copies files and folders from one connection to another through memory (temporary name, SHA-256 of both servers where they have it, no-replace commit, conflict question, cancel, pause); the Commander shows another open server in its left half (commander_guest.rs, commander_servers.rs), both are named everywhere, PROD on the target takes two presses. Tests against a local sftp-server and with a fake connection. Not done: a saved host whose tab is not open (acceptance 1), moving, FTP, S3 and SCP. Not tried by hand."
 acceptance = '''
 1. Each half can hold this computer or any saved host; the identity of each half is always in sight. [all]
 2. Copying from host to host has progress, cancel and the same overwrite questions. [all]

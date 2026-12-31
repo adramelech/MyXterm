@@ -98,7 +98,7 @@ impl CommanderView {
 
     /// The rows with an action, from the top.
     pub(super) fn queue_rows(&self, cx: &gpui::App) -> Vec<QueueRow> {
-        let fc = self.fc.read(cx);
+        let fc = self.queue_fc().read(cx);
         let ready = fc.takes_transfers();
         let server = fc.server();
         let renames = (fc.renames().iter().filter(|r| !r.stopping)).map(|r| r.generation);
@@ -208,9 +208,10 @@ impl CommanderView {
                     self.queue_keys.armed = Some(id.clone());
                 }
             }
-            QueueRow::Active(id) => self.fc.update(cx, |c, _| c.cancel(*id)),
+            QueueRow::Active(id) => self.queue_fc().clone().update(cx, |c, _| c.cancel(*id)),
             QueueRow::Done(id) => {
-                let fc = self.fc.read(cx);
+                let shown = self.queue_fc().clone();
+                let fc = shown.read(cx);
                 let Some(f) = fc.transfers.history.iter().find(|f| f.id == *id) else {
                     return;
                 };
@@ -220,7 +221,7 @@ impl CommanderView {
                         let old = format!("{}/{}", r.dir.trim_end_matches('/'), r.name);
                         self.look_at(&old, cx);
                     }
-                    _ => self.fc.update(cx, |c, cx| c.retry(&[*id], cx)),
+                    _ => shown.update(cx, |c, cx| c.retry(&[*id], cx)),
                 }
             }
         }

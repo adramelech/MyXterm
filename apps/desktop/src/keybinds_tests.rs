@@ -146,6 +146,7 @@ ctrl-pageup NoAction Terminal && ctrl_page_to_program
 shift-insert Paste
 ctrl-insert Copy
 ctrl-c Copy FilesPanel
+ctrl-c Copy Compare
 ctrl-shift-n NewFolder FilesPanel
 ctrl-< OpenSettings
 alt-1 SelectTab1

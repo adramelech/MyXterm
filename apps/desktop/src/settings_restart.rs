@@ -22,6 +22,16 @@ pub(super) fn saved_note() -> &'static str {
     tr!("Saved. Applies the next time MyXterm starts.")
 }
 
+/// What a restart is for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum RestartFor {
+    Setting,
+    /// To the version that waits.
+    Update,
+    /// Back to the version before.
+    Revert,
+}
+
 impl Workspace {
     /// The language the next start will have, when it is not the running one. A demo stores nothing.
     pub(super) fn pending_language(&self) -> Option<Lang> {
@@ -144,7 +154,7 @@ impl Workspace {
         if !crate::updates::restart_asks(live, self.editor.is_some(), &work)
             && self.restart_version_note().is_none()
         {
-            self.settings_restart_now(cx);
+            self.restart_now(RestartFor::Setting, window, cx);
             return;
         }
         self.menu = None;
@@ -161,6 +171,26 @@ impl Workspace {
             });
         }
         cx.notify();
+    }
+
+    /// Every restart that was agreed to goes through here: text of an editor tab that isn't saved is asked about first.
+    pub(super) fn restart_now(
+        &mut self,
+        what: RestartFor,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.texts_guard(&edit_guard::GuardThen::Restart(what), window, cx) {
+            return;
+        }
+        match what {
+            RestartFor::Setting => self.settings_restart_now(cx),
+            RestartFor::Update | RestartFor::Revert => {
+                self.upd.restart_after = true;
+                self.upd.revert_on_quit |= what == RestartFor::Revert;
+                quit_app(cx);
+            }
+        }
     }
 
     /// The end of this run; [`Self::shutdown`] starts the next one.

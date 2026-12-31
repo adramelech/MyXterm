@@ -19,12 +19,16 @@
 //! queue (never the main thread), sends one [`Message::Write`] and waits for its [`Reply`]; a reply dropped
 //! unanswered (session dropped, app quitting) counts as cancelled. The completion block never leaves its thread.
 //!
-//! Other OSes: [`supported`] is false and the app shows its notice; nothing here is compiled.
+//! Windows (`win.rs`): the same three steps with virtual files. Explorer gets the names at once and reads the contents
+//! after the drop, from a private folder the app's download wrote and checked.
 //!
-//! This crate exists so that the `unsafe` AppKit calls live in one small reviewed file and the app stays
+//! Linux on X11 (`x11.rs`, no `unsafe`): the file manager names the folder ("direct save"), as Finder does. On Wayland
+//! [`arm`] says no: there is no such protocol, and the app hands over files it has downloaded already.
+//!
+//! This crate exists so that the `unsafe` calls live in one small reviewed file per OS and the app stays
 //! `#![forbid(unsafe_code)]` (the same arrangement as `myxterm-title-bar`).
 
-#![cfg_attr(not(target_os = "macos"), forbid(unsafe_code))]
+#![cfg_attr(not(any(target_os = "macos", windows)), forbid(unsafe_code))]
 
 use std::path::{Component, Path, PathBuf};
 
@@ -35,6 +39,35 @@ pub struct Item {
     pub remote_name: String,
     /// A folder (downloaded with everything inside).
     pub is_dir: bool,
+    /// Its size on the server (a file).
+    pub size: u64,
+    /// When it was changed, in seconds since 1970.
+    pub modified: Option<u64>,
+    /// What is inside a folder, folders before their contents. Only Windows needs it ([`needs_insides`]).
+    pub inside: Vec<Inside>,
+}
+
+impl Item {
+    /// An entry of which only the name and the kind are known.
+    pub fn new(remote_name: impl Into<String>, is_dir: bool) -> Item {
+        Item {
+            remote_name: remote_name.into(),
+            is_dir,
+            size: 0,
+            modified: None,
+            inside: Vec::new(),
+        }
+    }
+}
+
+/// Something inside a dragged folder.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Inside {
+    /// Its path below the folder, with `/`.
+    pub path: String,
+    pub is_dir: bool,
+    pub size: u64,
+    pub modified: Option<u64>,
 }
 
 /// How a write ended, for the OS.
@@ -70,13 +103,28 @@ pub enum Message {
         dir: PathBuf,
         reply: Reply,
     },
-    /// The OS drag ended; `dropped` false: cancelled or refused, nothing will be asked for.
+    /// The OS drag ended; `dropped` false: nothing more will be asked for (cancelled, refused, or on Windows also:
+    /// Explorer has everything it wanted).
     Ended { dropped: bool },
 }
 
 /// Whether this OS can take a drag of remote files.
-pub const fn supported() -> bool {
-    cfg!(target_os = "macos")
+pub fn supported() -> bool {
+    #[cfg(windows)]
+    return win::desktop_takes_drags();
+    #[cfg(not(windows))]
+    cfg!(unix)
+}
+
+/// Whether [`Item::inside`] must be known before the drag is handed over: Explorer gets one list of everything.
+pub const fn needs_insides() -> bool {
+    cfg!(windows)
+}
+
+/// Whether the desktop takes only files that exist already: Wayland has no protocol to ask for them after the drop.
+pub fn wants_files(window: &impl raw_window_handle::HasWindowHandle) -> bool {
+    use raw_window_handle::RawWindowHandle;
+    (window.window_handle()).is_ok_and(|h| matches!(h.as_raw(), RawWindowHandle::Wayland(_)))
 }
 
 /// Why a write to `url_path` (the file URL the OS gave) is refused, or the folder to write into: the URL's own
@@ -112,10 +160,21 @@ fn promise_name(name: fn(&str) -> Option<String>, remote_name: &str) -> String {
     name(remote_name).unwrap_or_else(|| PLACEHOLDER.to_string())
 }
 
+pub mod listing;
 #[cfg(target_os = "macos")]
 mod mac;
+#[cfg(windows)]
+mod win;
 #[cfg(target_os = "macos")]
 pub use mac::{Armed, Session, arm, begin};
+#[cfg(windows)]
+pub use win::{Armed, Session, arm, begin};
+#[cfg(all(unix, not(target_os = "macos")))]
+mod x11;
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
+mod xds;
+#[cfg(all(unix, not(target_os = "macos")))]
+pub use x11::{Armed, Session, arm, begin};
 
 #[cfg(test)]
 mod tests {

@@ -486,10 +486,7 @@ mod tests {
         remote_name: &str,
         tx: &UnboundedSender<Message>,
     ) -> (Retained<Promise>, Retained<NSFilePromiseProvider>) {
-        let items = [Item {
-            remote_name: remote_name.into(),
-            is_dir: false,
-        }];
+        let items = [Item::new(remote_name, false)];
         let (mut d, mut p) = promises(&items, myxterm_files::local_name, tx, &writers());
         (d.remove(0), p.remove(0))
     }
@@ -628,16 +625,7 @@ mod tests {
     #[test]
     fn the_session_keeps_the_delegates_alive() {
         let (tx, _rx) = unbounded();
-        let items = [
-            Item {
-                remote_name: "a".into(),
-                is_dir: false,
-            },
-            Item {
-                remote_name: "d".into(),
-                is_dir: true,
-            },
-        ];
+        let items = [Item::new("a", false), Item::new("d", true)];
         let queue = writers();
         let (delegates, providers) = promises(&items, myxterm_files::local_name, &tx, &queue);
         let watched: Vec<_> = providers.clone();
@@ -708,10 +696,7 @@ mod tests {
     /// A file named like a bundle (`x.app`) is offered as plain data, a folder as a folder.
     #[test]
     fn a_bundle_name_is_offered_as_data() {
-        let item = |n: &str, d: bool| Item {
-            remote_name: n.into(),
-            is_dir: d,
-        };
+        let item = |n: &str, d: bool| Item::new(n, d);
         let id = |i: Item| content_type(&i).identifier().to_string();
         assert_eq!(id(item("x.app", false)), "public.data");
         assert_eq!(id(item("x", true)), "public.folder");

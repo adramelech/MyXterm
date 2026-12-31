@@ -1,3 +1,4 @@
+// Modified by the MyXterm project: adds `myxterm_before_end` (EDIT-001), see MYXTERM_PATCH.md.
 #![cfg(target_os = "macos")]
 //! macOS platform implementation for GPUI.
 //!
@@ -8,6 +9,7 @@ mod display;
 mod display_link;
 mod events;
 mod keyboard;
+mod myxterm_before_end;
 mod pasteboard;
 mod system_notifications;
 
@@ -42,6 +44,7 @@ pub(crate) use keyboard::*;
 pub(crate) use platform::*;
 pub(crate) use window::*;
 
+pub use myxterm_before_end::myxterm_before_end;
 pub use platform::MacPlatform;
 
 trait BoolExt {

@@ -342,6 +342,13 @@ impl EngineLink {
         }
     }
 
+    /// The key of every host on the way, as this connection checked it, the server's last. `None` while it isn't up.
+    pub fn host_keys(&self) -> Option<Vec<String>> {
+        let (conn, _) = self.conn().ok()?;
+        let keys = conn.hops().iter().map(|h| h.host_key.fingerprint());
+        Some(keys.collect())
+    }
+
     fn conn(&self) -> Result<(Arc<Connection>, Handle), String> {
         match &*self.state.borrow() {
             State::Up { conn, rt, .. } => conn

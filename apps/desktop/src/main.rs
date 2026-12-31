@@ -43,19 +43,23 @@ mod assets;
 mod auth_card;
 mod auto_reconnect;
 mod backends;
+mod before_end;
 mod cert_replace;
 mod cli;
 mod close_sheet;
 mod cmd_history;
 mod cold;
 mod commander;
+mod compare_view;
 mod conn_details;
 mod connect;
 mod credentials_view;
 mod downloads;
+mod drag_host;
 mod drag_out;
 mod edit_copy;
 mod edition;
+mod editor_view;
 mod env_tint;
 mod file_conn;
 mod file_list;
@@ -214,6 +218,7 @@ actions!(
         ToggleRunbookPanel,
         ToggleSessionDetails,
         EditInLocalEditor,
+        EditInTab,
         FilesAsRoot,
         PreviewFile,
         PauseTransfers,
@@ -800,9 +805,11 @@ fn main() {
         cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
         // Nor may the lock depend on which window is in front: a desktop on several monitors has windows of its own.
         cx.on_action(|_: &LockApp, cx| workspace::app_lock::lock_app(cx));
+        before_end::listen(cx);
         // One main window: closing it (after the live-session guard) quits, on every OS.
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
+                before_end::goes();
                 cx.quit();
             }
         })

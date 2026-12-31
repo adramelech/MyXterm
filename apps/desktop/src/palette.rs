@@ -871,6 +871,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Edit in local editor"),
             EditInLocalEditor
         ),
+        // EDIT-001: also in the menu of the Files list.
+        p!(
+            "a-files-edit-tab",
+            VIEW,
+            "pencil",
+            tr!("Edit selected file in a tab"),
+            EditInTab
+        ),
         // SFTP-101: it only shows the card, or ends the mode.
         p!(
             "a-files-root",

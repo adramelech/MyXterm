@@ -1024,6 +1024,8 @@ impl Workspace {
             Some(
                 t @ (Tab::Commander(_)
                 | Tab::Preview(_)
+                | Tab::Compare(_)
+                | Tab::Editor(_)
                 | Tab::Rdp(_)
                 | Tab::Vnc(_)
                 | Tab::Web(_)
