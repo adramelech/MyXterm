@@ -620,6 +620,11 @@ src = "MyXterm offered: {names}"
 tgt = "MyXterm предложил: {names}"
 draft = "machine"
 
+[msg.04820b0cd52c96e1]
+src = "The system’s ssh checked that server, so MyXterm doesn’t know its key. The address and the way there are the same."
+tgt = "Этот сервер проверил ssh системы, поэтому MyXterm не знает его ключа. Адрес и путь к нему те же."
+draft = "machine"
+
 [msg.0488bf157eb3a2d2]
 src = "The team is full."
 tgt = "Команда заполнена."
@@ -1534,6 +1539,14 @@ src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe
 tgt = 'Выберите MobaXterm.ini. У портативной версии он лежит рядом с MobaXterm.exe, у установленной в %APPDATA%\MobaXterm.'
 draft = "machine"
 
+[msg.0b8ba6d25c93367f]
+src_one = "Delete {n} draft and switch off"
+src_other = "Delete all {n} drafts and switch off"
+tgt_one = "Удалить {n} черновик и выключить"
+tgt_few = "Удалить все {n} черновика и выключить"
+tgt_many = "Удалить все {n} черновиков и выключить"
+draft = "machine"
+
 [msg.0b8c4f4c47911868]
 src = "Download to your Downloads folder again"
 tgt = "Снова скачивать в папку «Загрузки»"
@@ -1838,11 +1851,6 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Copy command"
 tgt = "Копировать команду"
-draft = "machine"
-
-[msg.0e2402b9614f25ad]
-src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 14 days. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
-tgt = "То, что вы набрали во вкладке редактора и не сохранили, остаётся на этом компьютере, чтобы сбой или отключение питания его не уничтожили. Текст зашифрован, ключ лежит в связке ключей системы. Он удаляется, когда вы сохраняете файл, закрываете вкладку или выходите из программы, и через 14 дней. Для файлов, открытых от root, черновиков нет, а для файла, похожего на секрет, — только если вы попросите об этом в его вкладке."
 draft = "machine"
 
 [msg.0e2628f40d32e753]
@@ -5472,6 +5480,11 @@ src = "certificate only"
 tgt = "только сертификат"
 draft = "machine"
 
+[msg.2999a9b695f47eb4]
+src = "It was typed in {file} on {place}"
+tgt = "Он набран в {file}, сервер: {place}"
+draft = "machine"
+
 [msg.29af059806ec097d]
 src = "Couldn't open this folder"
 tgt = "Не удалось открыть эту папку"
@@ -6257,11 +6270,6 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "Удалить"
-draft = "machine"
-
-[msg.2f4fb2cd1a2523a9]
-src = "The text is in the clipboard."
-tgt = "Текст в буфере обмена."
 draft = "machine"
 
 [msg.2f986dee29ad4b5d]
@@ -7754,6 +7762,11 @@ draft = "machine"
 [msg.3baad82d8084a8e7]
 src = "Slowly"
 tgt = "Медленно"
+draft = "machine"
+
+[msg.3bb79e3d28953862]
+src = "Your settings ask for drafts, but nobody turned them on on this computer. Choose it here if you want them."
+tgt = "В ваших настройках черновики включены, но на этом компьютере их никто не включал. Выберите это здесь, если они нужны."
 draft = "machine"
 
 [msg.3bdd7d1bdf6db093]
@@ -13752,6 +13765,11 @@ src = "Edit in local editor works on the file selected in the Files panel of an 
 tgt = "«Править в локальном редакторе» работает с файлом, выбранным на панели «Файлы» вкладки SSH: откройте «Файлы» и выберите файл."
 draft = "machine"
 
+[msg.67ff98da3be42516]
+src = "This text looks like a secret, or its server is or may be a production one. The clipboard shows it to other programs, and maybe to other computers. Press Copy again to copy it."
+tgt = "Этот текст похож на секрет, или его сервер рабочий либо может быть рабочим. Буфер обмена виден другим программам, а возможно, и другим компьютерам. Нажмите «Копировать» ещё раз, чтобы скопировать."
+draft = "machine"
+
 [msg.680a03d543a0c7f7]
 src = "The password goes only to this computer after its certificate is verified, inside Network Level Authentication when the server offers it; a server without NLA gets it only after you agree for this host. Leave it empty to sign in on the server's own screen (servers without NLA)."
 tgt = "Пароль уходит только на этот компьютер после проверки его сертификата, внутри проверки подлинности на уровне сети, если сервер её предлагает; сервер без NLA получает его, только если вы согласитесь для этого хоста. Оставьте поле пустым, чтобы войти на собственном экране сервера (серверы без NLA)."
@@ -17750,6 +17768,11 @@ src = "New folder"
 tgt = "Новая папка"
 draft = "machine"
 
+[msg.86f88ae789bf7f5b]
+src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 7 days. Not from PROD leaves out servers without an environment too. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
+tgt = "То, что вы набрали во вкладке редактора и не сохранили, остаётся на этом компьютере, чтобы сбой или отключение питания его не уничтожили. Текст зашифрован, ключ лежит в связке ключей системы. Он удаляется, когда вы сохраняете файл, закрываете вкладку или выходите из программы, и через 7 дней. «Кроме PROD» исключает и серверы без окружения. Для файлов, открытых от root, черновиков нет, а для файла, похожего на секрет, — только если вы попросите об этом в его вкладке."
+draft = "machine"
+
 [msg.870ded88bda094a5]
 src = "tmux has gone over to another session. Choose one again in “tmux sessions of this host”."
 tgt = "tmux перешёл к другому сеансу. Выберите сеанс снова в «Сеансы tmux на этом хосте»."
@@ -18464,6 +18487,11 @@ draft = "machine"
 [msg.8d3f9d32a0ed597b]
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 tgt = "Заблокирована ссылка на файл этого компьютера (file:). Веб-вкладки открывают только http и https."
+draft = "machine"
+
+[msg.8d477231b51dcb78]
+src = "The drafts can’t be read now: {why}"
+tgt = "Сейчас черновики нельзя прочитать: {why}"
 draft = "machine"
 
 [msg.8d48d002aee8ae4b]
@@ -19580,6 +19608,14 @@ src = "Ask me to confirm before each use (Touch ID / system prompt, coming with 
 tgt = "Спрашивать подтверждение при каждом использовании (Touch ID / системный запрос, появится вместе с брокером входа)"
 draft = "machine"
 
+[msg.95b6adc3736a4eef]
+src_one = "Delete {n} draft"
+src_other = "Delete all {n} drafts"
+tgt_one = "Удалить {n} черновик"
+tgt_few = "Удалить все {n} черновика"
+tgt_many = "Удалить все {n} черновиков"
+draft = "machine"
+
 [msg.95bdcefa5791b7ce]
 src = "Syncing…"
 tgt = "Синхронизация…"
@@ -19768,6 +19804,14 @@ draft = "machine"
 [msg.9706e9152bb52e21]
 src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM: приём… (ожидание удалённой программы)"
+draft = "machine"
+
+[msg.974a17f03a564805]
+src_one = "{n} draft can’t be read on this computer: its key is missing, or it is damaged."
+src_other = "{n} drafts can’t be read on this computer: their key is missing, or they are damaged."
+tgt_one = "{n} черновик нельзя прочитать на этом компьютере: нет его ключа, или он повреждён."
+tgt_few = "{n} черновика нельзя прочитать на этом компьютере: нет их ключа, или они повреждены."
+tgt_many = "{n} черновиков нельзя прочитать на этом компьютере: нет их ключа, или они повреждены."
 draft = "machine"
 
 [msg.97739ce8b91ef71c]
@@ -31734,6 +31778,11 @@ src = "{why} Help > About this edition says more."
 tgt = "{why} Подробнее: Справка > Об этой версии."
 draft = "machine"
 
+[msg.ed63efeef0445e35]
+src = "In the clipboard: the text of {file} from {place}"
+tgt = "В буфере обмена: текст {file}, сервер: {place}"
+draft = "machine"
+
 [msg.ed722721e901acc8]
 src = "Reconnect lost sessions automatically"
 tgt = "Автоматически переподключать потерянные сессии"
@@ -33994,6 +34043,11 @@ draft = "machine"
 [msg.fe50552a73395bf0]
 src = "MyXterm asks Proxmox over https only. Type the address without http://."
 tgt = "MyXterm обращается к Proxmox только по https. Введите адрес без http://."
+draft = "machine"
+
+[msg.fe71fed74ef02b3f]
+src = "Nobody said which environment this server is, so it may be production: Settings > Files keeps drafts of its files only with Always. Give the session an environment to change that."
+tgt = "Окружение этого сервера не указано, поэтому он может быть рабочим: Настройки > Файлы хранит черновики его файлов только при выборе «Всегда». Укажите окружение сессии, чтобы это изменить."
 draft = "machine"
 
 [msg.fe7307237559f1d3]

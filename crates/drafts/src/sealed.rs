@@ -143,8 +143,9 @@ mod tests {
         About {
             whose: Whose::Server {
                 label: "root@web1:22".into(),
-                key: Some("SHA256:abc".into()),
+                keys: Some(vec!["SHA256:abc".into()]),
                 way: "web1".into(),
+                words: "root@web1:22".into(),
             },
             path: "/etc/nginx/nginx.conf".into(),
             environment: None,

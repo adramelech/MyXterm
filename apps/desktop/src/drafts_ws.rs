@@ -4,7 +4,6 @@
 use super::*;
 use crate::drafts::{self, Keep};
 use crate::file_list::display_name;
-use myxterm_drafts::Whose;
 use myxterm_l10n::trn;
 
 impl Workspace {
@@ -17,14 +16,24 @@ impl Workspace {
         cx.notify();
     }
 
+    /// "Delete all and switch off". The first press asks.
+    fn drafts_delete_all(&mut self, cx: &mut Context<Self>) {
+        if !std::mem::replace(&mut self.drafts_all_armed, true) {
+            return cx.notify();
+        }
+        self.drafts_all_armed = false;
+        self.editor_drafts = Keep::Never;
+        self.save_settings();
+        drafts::delete_all(cx);
+        cx.notify();
+    }
+
     pub(super) fn drafts_control(&self, enabled: bool, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let choice = Keep::ALL.iter().position(|k| *k == self.editor_drafts);
+        let choice = Keep::ALL.iter().position(|k| *k == drafts::keep(cx));
         let rows = drafts::left(cx).iter().enumerate().map(|(i, l)| {
             let name = display_name(&l.about.path).into_owned();
-            let host = match &l.about.whose {
-                Whose::Here => crate::commander::this_computer().to_owned(),
-                Whose::Server { label, .. } => display_name(label).into_owned(),
-            };
+            let host = drafts::place(&l.about.whose, l.about.environment.as_deref());
+            let host = display_name(&host).into_owned();
             let (copy, delete) = (l.id.clone(), l.id.clone());
             let armed = self.drafts_armed.as_ref() == Some(&l.id);
             let says = match armed {
@@ -91,6 +100,12 @@ impl Workspace {
                 )
         });
         let rows: Vec<_> = rows.collect();
+        let copied = drafts::copied(cx).map(|n| display_name(n).into_owned());
+        let unread = drafts::unread(cx);
+        let all = drafts::delete_all_says(cx).map(|says| match self.drafts_all_armed {
+            true => tr!(safety, "Press again: {discard}", discard = says),
+            false => says,
+        });
         let note = drafts::note(cx).map(|n| display_name(n).into_owned());
         div()
             .w(px(360.0))
@@ -135,6 +150,43 @@ impl Workspace {
                         .children(rows),
                 )
             })
+            .children(copied.map(|n| {
+                div()
+                    .debug_selector(|| "drafts-copied".into())
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(n)
+            }))
+            .when(unread > 0, |d| {
+                d.child(
+                    div()
+                        .debug_selector(|| "drafts-unread".into())
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .text_size(px(size::UI_SECONDARY))
+                        .child(div().flex_1().min_w_0().child(trn!(
+                            n = unread,
+                            one = "{n} draft can\u{2019}t be read on this computer: its key is missing, or it is damaged.",
+                            other = "{n} drafts can\u{2019}t be read on this computer: their key is missing, or they are damaged."
+                        )))
+                        .child(
+                            Self::button_kind(
+                                "drafts-unread-delete",
+                                "",
+                                tr!(button, ctx = "drafts", "Delete"),
+                                ButtonKind::Secondary,
+                            )
+                            .debug_selector(|| "drafts-unread-delete".into())
+                            .on_click(cx.listener(|_, _, _, cx| drafts::delete_unread(cx))),
+                        ),
+                )
+            })
+            .children(all.map(|says| {
+                Self::button_kind("drafts-delete-all", "", says, ButtonKind::Danger)
+                    .debug_selector(|| "drafts-delete-all".into())
+                    .on_click(cx.listener(|ws, _, _, cx| ws.drafts_delete_all(cx)))
+            }))
             .into_any_element()
     }
 
@@ -207,7 +259,7 @@ mod tests {
     use super::super::hosts_ui_tests::{in_profile, open};
     use super::*;
     use gpui::{Modifiers, TestAppContext, VisualTestContext};
-    use myxterm_drafts::{About, Key, Store};
+    use myxterm_drafts::{About, Key, Store, Whose};
 
     #[test]
     fn what_a_crash_left_is_told_and_listed() {
@@ -225,9 +277,7 @@ mod tests {
     fn told_child(cx: &mut TestAppContext) {
         let (ws, cx) = open(cx, 0);
         assert!(cx.debug_bounds("drafts-bar").is_none());
-        let dir = myxterm_paths::config_dir()
-            .expect("a profile")
-            .join("drafts");
+        let dir = myxterm_paths::drafts_dir().expect("a profile");
         assert!(!dir.exists(), "off, nothing is made");
         {
             let key = Key::get_or_make(&*crate::sync_disk::secrets()).expect("key");
@@ -235,8 +285,9 @@ mod tests {
             let about = About {
                 whose: Whose::Server {
                     label: "ops@files.example".into(),
-                    key: None,
+                    keys: None,
                     way: String::new(),
+                    words: "ops@files.example".into(),
                 },
                 path: "/srv/app.conf".into(),
                 environment: None,
@@ -267,6 +318,11 @@ mod tests {
             "never saved yet"
         );
         ws.read_with(cx, |ws, _| assert_eq!(ws.editor_drafts, Keep::Always));
+        click("draft-copy-0", cx);
+        assert!(
+            cx.read_from_clipboard().is_none(),
+            "nobody said that it isn't production: the first press asks"
+        );
         click("draft-copy-0", cx);
         let text = cx.read_from_clipboard().and_then(|c| c.text());
         assert_eq!(text.as_deref(), Some("the lost text"));

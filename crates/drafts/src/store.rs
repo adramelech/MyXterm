@@ -2,6 +2,7 @@
 
 use crate::sealed::{self, MAX_FILE};
 use crate::{About, Draft, Error, KEPT, Key, MOST};
+use myxterm_vault::SecretStore;
 use std::collections::HashMap;
 use std::fs::{File, TryLockError};
 use std::io::{self, Read, Write};
@@ -29,6 +30,24 @@ impl std::fmt::Debug for Id {
 pub struct Left {
     pub id: Id,
     pub about: About,
+}
+
+/// What [`Store::left`] finds of runs that ended.
+#[derive(Clone, Debug, Default)]
+pub struct Found {
+    /// The newest first.
+    pub left: Vec<Left>,
+    /// Another key, damaged, or of a newer MyXterm.
+    pub unread: Vec<Id>,
+}
+
+/// The drafts of other runs, told without a key.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Others {
+    /// Of runs that ended.
+    pub ended: Vec<Id>,
+    /// Another MyXterm has the folder open.
+    pub alive: bool,
 }
 
 pub struct Store {
@@ -109,23 +128,76 @@ fn names(dir: &Path) -> io::Result<Vec<String>> {
     Ok(out)
 }
 
-/// Deletes every draft in `dir`, also those of other runs, and the folder if nothing else is in it: they were switched off.
-/// Needs no key.
-pub fn clear(dir: &Path) -> io::Result<()> {
-    let mut first = Ok(());
-    for name in names(dir)? {
-        let path = dir.join(&name);
-        // The lock of a run that is alive stays.
-        if name.ends_with(RUN) && dead(&path).is_none() {
+/// The key for `dir`. A new one only while there are no drafts: over those of a lost one it would hide that they are lost.
+pub fn key_for(dir: &Path, keychain: &dyn SecretStore) -> Result<Key, Error> {
+    if let Some(key) = Key::get(keychain)? {
+        return Ok(key);
+    }
+    if names(dir)?.iter().any(|n| n.ends_with(DRAFT)) {
+        return Err(Error::NoKey);
+    }
+    Key::get_or_make(keychain)
+}
+
+/// Which drafts other runs than `own` have in `dir`. Deletes nothing.
+pub fn others(dir: &Path, own: Option<&Store>) -> io::Result<Others> {
+    let names = names(dir)?;
+    let own = own.map(|s| s.run.as_str());
+    let alive: Vec<&str> = (names.iter())
+        .filter_map(|n| n.strip_suffix(RUN))
+        .filter(|run| Some(*run) != own && dead(&dir.join(format!("{run}{RUN}"))).is_none())
+        .collect();
+    let ended = (names.iter())
+        .filter(|n| run_of(n).is_some_and(|run| Some(run) != own && !alive.contains(&run)))
+        .map(|n| Id(n.clone()))
+        .collect();
+    Ok(Others {
+        ended,
+        alive: !alive.is_empty(),
+    })
+}
+
+/// Deletes these, of runs that ended. Needs no key.
+pub fn remove(dir: &Path, ids: &[Id]) -> io::Result<()> {
+    let all = ids
+        .iter()
+        .map(|id| gone(std::fs::remove_file(dir.join(&id.0))));
+    all.fold(Ok(()), io::Result::and)
+}
+
+/// Deletes every draft in `dir`, also those of runs that ended, and the folder if nothing else is in it: they were switched
+/// off. Needs no key. Those of another MyXterm that runs stay with their lock; `Ok(false)`: there is one, and it needs its key.
+pub fn clear(dir: &Path, own: Option<&Store>) -> io::Result<bool> {
+    let own = own.map(|s| s.run.as_str());
+    let names = names(dir)?;
+    let mut alive = Vec::new();
+    // Held until the drafts are gone.
+    let mut locks = Vec::new();
+    for run in names.iter().filter_map(|n| n.strip_suffix(RUN)) {
+        if Some(run) == own {
             continue;
         }
-        let r = gone(std::fs::remove_file(path));
+        match dead(&dir.join(format!("{run}{RUN}"))) {
+            Some(lock) => locks.push(lock),
+            None => alive.push(run),
+        }
+    }
+    let mut first = Ok(());
+    for name in &names {
+        let run = name
+            .strip_suffix(RUN)
+            .or_else(|| run_of(name.strip_suffix(TEMP).unwrap_or(name)));
+        if run.is_some_and(|r| alive.contains(&r)) {
+            continue;
+        }
+        let r = gone(std::fs::remove_file(dir.join(name)));
         if first.is_ok() {
             first = r;
         }
     }
+    drop(locks);
     let _ = std::fs::remove_dir(dir);
-    first
+    first.map(|()| alive.is_empty())
 }
 
 /// The lock of a run that ended, held by us now.
@@ -135,8 +207,12 @@ fn dead(path: &Path) -> Option<File> {
 }
 
 impl Store {
-    /// The drafts in `dir`, a folder of their own, which is made if it isn't there.
+    /// The drafts in `dir`, a folder of their own, which is made if it isn't there. A link is refused: it could lead into a
+    /// folder that is synced or that others can read.
     pub fn open(dir: &Path, key: Key) -> Result<Store, Error> {
+        if std::fs::symlink_metadata(dir).is_ok_and(|m| m.file_type().is_symlink()) {
+            return Err(io::Error::other("the folder for drafts is a link").into());
+        }
         myxterm_paths::store::ensure_private_dir(dir)?;
         for _ in 0..8 {
             let mut id = [0; 16];
@@ -232,12 +308,12 @@ impl Store {
         self.read(id)
     }
 
-    /// What ended runs left, the newest first. Deletes what is older than [`KEPT`], half-written files, and the locks of runs
-    /// that left nothing. What can't be read (another key, a newer MyXterm) stays until it is that old by its file's date.
-    pub fn left(&self, now: u64) -> Result<Vec<Left>, Error> {
+    /// What ended runs left. Deletes what is older than [`KEPT`], half-written files, and the locks of runs that left nothing.
+    /// What can't be read is that old by its file's date.
+    pub fn left(&self, now: u64) -> Result<Found, Error> {
         let names = names(&self.dir)?;
         let mut runs: HashMap<&str, Option<File>> = HashMap::new();
-        let mut out = Vec::new();
+        let mut out = Found::default();
         for name in &names {
             let Some(run) = name.strip_suffix(RUN) else {
                 continue;
@@ -271,14 +347,17 @@ impl Store {
                 continue;
             }
             stays.insert(run);
-            out.extend(about.map(|about| Left { id, about }));
+            match about {
+                Some(about) => out.left.push(Left { id, about }),
+                None => out.unread.push(id),
+            }
         }
         for (run, dead) in &runs {
             if dead.is_some() && !stays.contains(run) {
                 let _ = std::fs::remove_file(self.dir.join(format!("{run}{RUN}")));
             }
         }
-        out.sort_by_key(|l| std::cmp::Reverse(l.about.at));
+        (out.left).sort_by_key(|l| std::cmp::Reverse(l.about.at));
         Ok(out)
     }
 }
@@ -355,13 +434,13 @@ mod tests {
         a.put(&two, &about("/b", NOW), "late").expect("ignored");
         // Another MyXterm: the first one is alive.
         let b = p.store();
-        assert!(b.left(NOW).expect("left").is_empty());
+        assert!(b.left(NOW).expect("left").left.is_empty());
         drop(a);
-        let left = b.left(NOW).expect("left");
+        let left = b.left(NOW).expect("left").left;
         assert_eq!(paths(&left), ["/a"]);
         assert_eq!(*b.get(&left[0].id).expect("reads").text, "second");
         b.remove(&left[0].id).expect("removed");
-        assert!(b.left(NOW).expect("left").is_empty());
+        assert!(b.left(NOW).expect("left").left.is_empty());
         assert_eq!(p.files(), 1, "only its own lock");
         drop(b);
         assert_eq!(p.files(), 0);
@@ -378,9 +457,9 @@ mod tests {
         a.put(&a.id(), &about("/new", NOW), "x").expect("ignored");
         drop(a);
         assert_eq!(p.files(), 0);
-        clear(&p.dir()).expect("cleared");
+        assert!(clear(&p.dir(), None).expect("cleared"));
         assert!(!p.dir().exists());
-        clear(&p.dir()).expect("nothing there");
+        assert!(clear(&p.dir(), None).expect("nothing there"));
     }
 
     #[test]
@@ -406,24 +485,75 @@ mod tests {
         let other = other.expect("opens");
         let real = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH);
         let real = real.expect("time").as_secs();
-        assert!(other.left(real).expect("left").is_empty(), "another key");
+        let found = other.left(real).expect("left");
+        assert!(found.left.is_empty(), "another key");
+        assert_eq!(found.unread.len(), 3, "and it says so");
         assert_eq!(p.files(), 6, "three drafts, their lock, its own, the note");
         drop(other);
         let b = p.store();
-        assert_eq!(paths(&b.left(NOW).expect("left")), ["/clock", "/new"]);
+        assert_eq!(paths(&b.left(NOW).expect("left").left), ["/clock", "/new"]);
         assert!(!p.dir().join("note.txt").metadata().expect("there").is_dir());
         drop(b);
-        clear(&p.dir()).expect("cleared");
+        assert!(clear(&p.dir(), None).expect("cleared"));
         let b = p.store();
-        assert!(b.left(NOW).expect("left").is_empty());
+        assert!(b.left(NOW).expect("left").left.is_empty());
         assert_eq!(p.files(), 2, "its lock and the note");
         // By the file's date, without the key.
-        assert!(
-            other_key(&p)
-                .left(real + KEPT + 99)
-                .expect("left")
-                .is_empty()
-        );
+        b.put(&b.id(), &about("/new", NOW), "x").expect("put");
+        drop(b);
+        let found = other_key(&p).left(real + KEPT + 99).expect("left");
+        assert!(found.left.is_empty() && found.unread.is_empty());
+        assert_eq!(p.files(), 1, "the note");
+    }
+
+    #[test]
+    fn no_new_key_over_drafts_of_an_old_one() {
+        let p = Place::new();
+        assert!(key_for(&p.dir(), &p.1).is_ok(), "nothing there: made");
+        let a = p.store();
+        a.put(&a.id(), &about("/a", NOW), "x").expect("put");
+        drop(a);
+        assert!(key_for(&p.dir(), &p.1).is_ok());
+        Key::forget(&p.1).expect("gone");
+        assert!(matches!(key_for(&p.dir(), &p.1), Err(Error::NoKey)));
+        assert!(Key::get(&p.1).expect("asked").is_none());
+        let o = others(&p.dir(), None).expect("others");
+        remove(&p.dir(), &o.ended).expect("removed");
+        assert!(key_for(&p.dir(), &p.1).is_ok());
+    }
+
+    /// Switched off here while another one is running: its texts and the key are its own.
+    #[test]
+    fn a_living_run_keeps_its_drafts() {
+        let p = Place::new();
+        let (a, b, c) = (p.store(), p.store(), p.store());
+        for s in [&a, &b, &c] {
+            s.put(&s.id(), &about("/a", NOW), "x").expect("put");
+        }
+        drop(c);
+        let o = others(&p.dir(), Some(&a)).expect("others");
+        assert_eq!((o.ended.len(), o.alive), (1, true));
+        a.end().expect("ends");
+        assert!(!clear(&p.dir(), Some(&a)).expect("cleared"), "b runs");
+        assert_eq!(p.files(), 2, "its draft and its lock");
+        drop(b);
+        let o = others(&p.dir(), Some(&a)).expect("others");
+        assert_eq!((o.ended.len(), o.alive), (1, false));
+        remove(&p.dir(), &o.ended).expect("removed");
+        let o = others(&p.dir(), Some(&a)).expect("others");
+        assert_eq!(o, Others::default());
+        assert!(clear(&p.dir(), Some(&a)).expect("cleared"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_is_no_folder_for_drafts() {
+        let p = Place::new();
+        let real = p.0.path().join("elsewhere");
+        std::fs::create_dir(&real).expect("dir");
+        std::os::unix::fs::symlink(&real, p.dir()).expect("link");
+        let key = Key::get_or_make(&p.1).expect("key");
+        assert!(Store::open(&p.dir(), key).is_err());
     }
 
     fn other_key(p: &Place) -> Store {
@@ -458,16 +588,22 @@ mod tests {
     }
 
     #[test]
-    fn the_same_server_is_the_one_with_the_same_key() {
-        let s = |label: &str, key: Option<&str>, way: &str| Whose::Server {
+    fn the_same_server_is_the_same_way_with_the_same_keys() {
+        let s = |label: &str, keys: Option<&[&str]>, way: &str| Whose::Server {
             label: label.into(),
-            key: key.map(Into::into),
+            keys: keys.map(|k| k.iter().map(|k| (*k).to_owned()).collect()),
             way: way.into(),
+            words: String::new(),
         };
-        let a = s("root@web:22", Some("k"), "x");
-        assert!(a.same(&s("root@web:22", Some("k"), "another way")));
-        assert!(!a.same(&s("root@web:22", Some("other"), "x")));
-        assert!(!a.same(&s("ops@web:22", Some("k"), "x")));
+        let a = s("root@web:22", Some(&["jump", "k"]), "x");
+        assert!(a.same(&a));
+        assert!(
+            !a.same(&s("root@web:22", Some(&["jump", "k"]), "y")),
+            "two machines of one image, each behind its own jump host"
+        );
+        assert!(!a.same(&s("root@web:22", Some(&["other", "k"]), "x")));
+        assert!(!a.same(&s("root@web:22", Some(&["jump", "other"]), "x")));
+        assert!(!a.same(&s("ops@web:22", Some(&["jump", "k"]), "x")));
         assert!(!a.same(&s("root@web:22", None, "x")), "nobody knows");
         let b = s("root@web:22", None, "x");
         assert!(b.same(&b) && !b.same(&s("root@web:22", None, "y")));

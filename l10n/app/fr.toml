@@ -621,6 +621,11 @@ src = "MyXterm offered: {names}"
 tgt = "MyXterm a proposé : {names}"
 draft = "machine"
 
+[msg.04820b0cd52c96e1]
+src = "The system’s ssh checked that server, so MyXterm doesn’t know its key. The address and the way there are the same."
+tgt = "Le ssh du système a vérifié ce serveur, MyXterm ne connaît donc pas sa clé. L’adresse et le chemin pour y aller sont les mêmes."
+draft = "machine"
+
 [msg.0488bf157eb3a2d2]
 src = "The team is full."
 tgt = "L’équipe est complète."
@@ -1547,6 +1552,14 @@ src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe
 tgt = 'Choisissez MobaXterm.ini. L’édition portable le garde à côté de MobaXterm.exe, l’édition installée dans %APPDATA%\MobaXterm.'
 draft = "machine"
 
+[msg.0b8ba6d25c93367f]
+src_one = "Delete {n} draft and switch off"
+src_other = "Delete all {n} drafts and switch off"
+tgt_one = "Supprimer {n} brouillon et désactiver"
+tgt_many = "Supprimer les {n} brouillons et désactiver"
+tgt_other = "Supprimer les {n} brouillons et désactiver"
+draft = "machine"
+
 [msg.0b8c4f4c47911868]
 src = "Download to your Downloads folder again"
 tgt = "Télécharger de nouveau dans votre dossier Téléchargements"
@@ -1852,11 +1865,6 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Copy command"
 tgt = "Copier la commande"
-draft = "machine"
-
-[msg.0e2402b9614f25ad]
-src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 14 days. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
-tgt = "Ce que vous avez saisi dans un onglet de l’éditeur sans l’enregistrer est gardé sur cet ordinateur, pour qu’un plantage ou une coupure de courant ne le fasse pas perdre. C’est chiffré, avec la clé dans le trousseau du système, et supprimé quand vous enregistrez le fichier, fermez l’onglet ou quittez, et après 14 jours. Les fichiers ouverts en root n’ont pas de brouillon, et un fichier qui ressemble à un secret seulement si vous le demandez dans son onglet."
 draft = "machine"
 
 [msg.0e2628f40d32e753]
@@ -5490,6 +5498,11 @@ src = "certificate only"
 tgt = "certificat seul"
 draft = "machine"
 
+[msg.2999a9b695f47eb4]
+src = "It was typed in {file} on {place}"
+tgt = "Il a été saisi dans {file} sur {place}"
+draft = "machine"
+
 [msg.29af059806ec097d]
 src = "Couldn't open this folder"
 tgt = "Impossible d’ouvrir ce dossier"
@@ -6275,11 +6288,6 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "Supprimer"
-draft = "machine"
-
-[msg.2f4fb2cd1a2523a9]
-src = "The text is in the clipboard."
-tgt = "Le texte est dans le presse-papiers."
 draft = "machine"
 
 [msg.2f986dee29ad4b5d]
@@ -7772,6 +7780,11 @@ draft = "machine"
 [msg.3baad82d8084a8e7]
 src = "Slowly"
 tgt = "Lentement"
+draft = "machine"
+
+[msg.3bb79e3d28953862]
+src = "Your settings ask for drafts, but nobody turned them on on this computer. Choose it here if you want them."
+tgt = "Vos paramètres demandent des brouillons, mais personne ne les a activés sur cet ordinateur. Choisissez-le ici si vous en voulez."
 draft = "machine"
 
 [msg.3bdd7d1bdf6db093]
@@ -13770,6 +13783,11 @@ src = "Edit in local editor works on the file selected in the Files panel of an 
 tgt = "Modifier dans l’éditeur local agit sur le fichier sélectionné dans le panneau Fichiers d’un onglet SSH : ouvrez Fichiers et sélectionnez un fichier."
 draft = "machine"
 
+[msg.67ff98da3be42516]
+src = "This text looks like a secret, or its server is or may be a production one. The clipboard shows it to other programs, and maybe to other computers. Press Copy again to copy it."
+tgt = "Ce texte ressemble à un secret, ou son serveur est ou peut être un serveur de production. Le presse-papiers le montre à d’autres programmes, et peut-être à d’autres ordinateurs. Appuyez encore sur Copier pour le copier."
+draft = "machine"
+
 [msg.680a03d543a0c7f7]
 src = "The password goes only to this computer after its certificate is verified, inside Network Level Authentication when the server offers it; a server without NLA gets it only after you agree for this host. Leave it empty to sign in on the server's own screen (servers without NLA)."
 tgt = "Le mot de passe n’est envoyé qu’à cet ordinateur une fois son certificat vérifié, dans le cadre de l’authentification au niveau du réseau lorsque le serveur la propose ; un serveur sans NLA ne le reçoit qu’après votre accord pour cet hôte. Laissez-le vide pour vous connecter sur l’écran propre du serveur (serveurs sans NLA)."
@@ -17768,6 +17786,11 @@ src = "New folder"
 tgt = "Nouveau dossier"
 draft = "machine"
 
+[msg.86f88ae789bf7f5b]
+src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 7 days. Not from PROD leaves out servers without an environment too. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
+tgt = "Ce que vous avez saisi dans un onglet de l’éditeur sans l’enregistrer est gardé sur cet ordinateur, pour qu’un plantage ou une coupure de courant ne le fasse pas perdre. C’est chiffré, avec la clé dans le trousseau du système, et supprimé quand vous enregistrez le fichier, fermez l’onglet ou quittez, et après 7 jours. « Pas de PROD » exclut aussi les serveurs sans environnement. Les fichiers ouverts en root n’ont pas de brouillon, et un fichier qui ressemble à un secret seulement si vous le demandez dans son onglet."
+draft = "machine"
+
 [msg.870ded88bda094a5]
 src = "tmux has gone over to another session. Choose one again in “tmux sessions of this host”."
 tgt = "tmux est passé à une autre session. Choisissez-en de nouveau une dans « Sessions tmux de cet hôte »."
@@ -18482,6 +18505,11 @@ draft = "machine"
 [msg.8d3f9d32a0ed597b]
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 tgt = "Lien vers un fichier de cet ordinateur (file:) bloqué. Les onglets web n'ouvrent que http et https."
+draft = "machine"
+
+[msg.8d477231b51dcb78]
+src = "The drafts can’t be read now: {why}"
+tgt = "Les brouillons ne peuvent pas être lus maintenant : {why}"
 draft = "machine"
 
 [msg.8d48d002aee8ae4b]
@@ -19598,6 +19626,14 @@ src = "Ask me to confirm before each use (Touch ID / system prompt, coming with 
 tgt = "Me demander de confirmer avant chaque utilisation (Touch ID / invite système, à venir avec le courtier de connexion)"
 draft = "machine"
 
+[msg.95b6adc3736a4eef]
+src_one = "Delete {n} draft"
+src_other = "Delete all {n} drafts"
+tgt_one = "Supprimer {n} brouillon"
+tgt_many = "Supprimer les {n} brouillons"
+tgt_other = "Supprimer les {n} brouillons"
+draft = "machine"
+
 [msg.95bdcefa5791b7ce]
 src = "Syncing…"
 tgt = "Synchronisation…"
@@ -19786,6 +19822,14 @@ draft = "machine"
 [msg.9706e9152bb52e21]
 src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM : réception… (en attente du programme distant)"
+draft = "machine"
+
+[msg.974a17f03a564805]
+src_one = "{n} draft can’t be read on this computer: its key is missing, or it is damaged."
+src_other = "{n} drafts can’t be read on this computer: their key is missing, or they are damaged."
+tgt_one = "{n} brouillon ne peut pas être lu sur cet ordinateur : sa clé manque, ou il est endommagé."
+tgt_many = "{n} brouillons ne peuvent pas être lus sur cet ordinateur : leur clé manque, ou ils sont endommagés."
+tgt_other = "{n} brouillons ne peuvent pas être lus sur cet ordinateur : leur clé manque, ou ils sont endommagés."
 draft = "machine"
 
 [msg.97739ce8b91ef71c]
@@ -31752,6 +31796,11 @@ src = "{why} Help > About this edition says more."
 tgt = "{why} Aide > À propos de cette édition en dit plus."
 draft = "machine"
 
+[msg.ed63efeef0445e35]
+src = "In the clipboard: the text of {file} from {place}"
+tgt = "Dans le presse-papiers : le texte de {file} de {place}"
+draft = "machine"
+
 [msg.ed722721e901acc8]
 src = "Reconnect lost sessions automatically"
 tgt = "Reconnecter automatiquement les sessions perdues"
@@ -34012,6 +34061,11 @@ draft = "machine"
 [msg.fe50552a73395bf0]
 src = "MyXterm asks Proxmox over https only. Type the address without http://."
 tgt = "MyXterm interroge Proxmox uniquement en https. Saisissez l’adresse sans http://."
+draft = "machine"
+
+[msg.fe71fed74ef02b3f]
+src = "Nobody said which environment this server is, so it may be production: Settings > Files keeps drafts of its files only with Always. Give the session an environment to change that."
+tgt = "Personne n’a indiqué l’environnement de ce serveur, il peut donc être en production : Paramètres > Fichiers ne garde des brouillons de ses fichiers qu’avec « Toujours ». Donnez un environnement à la session pour changer cela."
 draft = "machine"
 
 [msg.fe7307237559f1d3]

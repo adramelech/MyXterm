@@ -973,7 +973,7 @@ pub(crate) const SETTINGS: [SettingDef; 87] = [
         section: "Files", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Keep drafts of unsaved text").into()),
         help: Msg(|| {
-            tr!("What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 14 days. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab.").into()
+            tr!("What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 7 days. Not from PROD leaves out servers without an environment too. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab.").into()
         }),
         synonyms: Syns(|| {
             tr!(

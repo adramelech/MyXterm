@@ -605,6 +605,11 @@ src = "MyXterm offered: {names}"
 tgt = "MyXterm 提供：{names}"
 draft = "machine"
 
+[msg.04820b0cd52c96e1]
+src = "The system’s ssh checked that server, so MyXterm doesn’t know its key. The address and the way there are the same."
+tgt = "该服务器由系统的 ssh 检查，因此 MyXterm 不知道其密钥。地址和连接路径相同。"
+draft = "machine"
+
 [msg.0488bf157eb3a2d2]
 src = "The team is full."
 tgt = "团队已满。"
@@ -1507,6 +1512,12 @@ src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe
 tgt = '请选择 MobaXterm.ini。便携版将其放在 MobaXterm.exe 旁边，安装版放在 %APPDATA%\MobaXterm 中。'
 draft = "machine"
 
+[msg.0b8ba6d25c93367f]
+src_one = "Delete {n} draft and switch off"
+src_other = "Delete all {n} drafts and switch off"
+tgt_other = "删除全部 {n} 份草稿并关闭"
+draft = "machine"
+
 [msg.0b8c4f4c47911868]
 src = "Download to your Downloads folder again"
 tgt = "重新下载到您的“下载”文件夹"
@@ -1802,11 +1813,6 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Copy command"
 tgt = "复制命令"
-draft = "machine"
-
-[msg.0e2402b9614f25ad]
-src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 14 days. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
-tgt = "您在编辑器标签页中输入但未保存的内容会保留在这台计算机上，这样崩溃或断电时不会丢失。内容经过加密，密钥存放在系统钥匙串中；保存文件、关闭标签页或退出时会删除，14 天后也会删除。以 root 打开的文件没有草稿，看起来像机密的文件只有在其标签页中要求时才有。"
 draft = "machine"
 
 [msg.0e2628f40d32e753]
@@ -5372,6 +5378,11 @@ src = "certificate only"
 tgt = "仅凭证书"
 draft = "machine"
 
+[msg.2999a9b695f47eb4]
+src = "It was typed in {file} on {place}"
+tgt = "该文本输入于 {place} 上的 {file}"
+draft = "machine"
+
 [msg.29af059806ec097d]
 src = "Couldn't open this folder"
 tgt = "无法打开此文件夹"
@@ -6139,11 +6150,6 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "删除"
-draft = "machine"
-
-[msg.2f4fb2cd1a2523a9]
-src = "The text is in the clipboard."
-tgt = "文本已在剪贴板中。"
 draft = "machine"
 
 [msg.2f986dee29ad4b5d]
@@ -7612,6 +7618,11 @@ draft = "machine"
 [msg.3baad82d8084a8e7]
 src = "Slowly"
 tgt = "慢速"
+draft = "machine"
+
+[msg.3bb79e3d28953862]
+src = "Your settings ask for drafts, but nobody turned them on on this computer. Choose it here if you want them."
+tgt = "您的设置要求保留草稿，但没有人在这台计算机上启用过。如需草稿，请在此选择。"
 draft = "machine"
 
 [msg.3bdd7d1bdf6db093]
@@ -13496,6 +13507,11 @@ src = "Edit in local editor works on the file selected in the Files panel of an 
 tgt = "“在本地编辑器中编辑”作用于 SSH 标签页“文件”面板中所选的文件：请打开“文件”并选择一个文件。"
 draft = "machine"
 
+[msg.67ff98da3be42516]
+src = "This text looks like a secret, or its server is or may be a production one. The clipboard shows it to other programs, and maybe to other computers. Press Copy again to copy it."
+tgt = "此文本看起来像机密，或者其服务器是（或可能是）生产服务器。剪贴板内容对其他程序可见，也可能对其他计算机可见。再按一次“复制”即可复制。"
+draft = "machine"
+
 [msg.680a03d543a0c7f7]
 src = "The password goes only to this computer after its certificate is verified, inside Network Level Authentication when the server offers it; a server without NLA gets it only after you agree for this host. Leave it empty to sign in on the server's own screen (servers without NLA)."
 tgt = "密码仅在其证书验证通过后发送给这台计算机；如果服务器支持，则通过网络级别身份验证传输；没有 NLA 的服务器只有在你针对此主机同意后才会收到密码。留空则在服务器自己的屏幕上登录（无 NLA 的服务器）。"
@@ -17418,6 +17434,11 @@ src = "New folder"
 tgt = "新建文件夹"
 draft = "machine"
 
+[msg.86f88ae789bf7f5b]
+src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 7 days. Not from PROD leaves out servers without an environment too. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
+tgt = "您在编辑器标签页中输入但未保存的内容会保留在这台计算机上，这样崩溃或断电时不会丢失。内容经过加密，密钥存放在系统钥匙串中；保存文件、关闭标签页或退出时会删除，7 天后也会删除。“PROD 除外”也会排除没有环境标签的服务器。以 root 打开的文件没有草稿，看起来像机密的文件只有在其标签页中要求时才有。"
+draft = "machine"
+
 [msg.870ded88bda094a5]
 src = "tmux has gone over to another session. Choose one again in “tmux sessions of this host”."
 tgt = "tmux 已转到另一个会话。请在“此主机的 tmux 会话”中重新选择一个。"
@@ -18124,6 +18145,11 @@ draft = "machine"
 [msg.8d3f9d32a0ed597b]
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 tgt = "已阻止指向此计算机上文件的链接（file:）。网页标签页只打开 http 和 https。"
+draft = "machine"
+
+[msg.8d477231b51dcb78]
+src = "The drafts can’t be read now: {why}"
+tgt = "现在无法读取草稿：{why}"
 draft = "machine"
 
 [msg.8d48d002aee8ae4b]
@@ -19222,6 +19248,12 @@ src = "Ask me to confirm before each use (Touch ID / system prompt, coming with 
 tgt = "每次使用前要求我确认（Touch ID / 系统提示，将随登录代理推出）"
 draft = "machine"
 
+[msg.95b6adc3736a4eef]
+src_one = "Delete {n} draft"
+src_other = "Delete all {n} drafts"
+tgt_other = "删除全部 {n} 份草稿"
+draft = "machine"
+
 [msg.95bdcefa5791b7ce]
 src = "Syncing…"
 tgt = "正在同步…"
@@ -19408,6 +19440,12 @@ draft = "machine"
 [msg.9706e9152bb52e21]
 src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM：正在接收…（等待远程程序）"
+draft = "machine"
+
+[msg.974a17f03a564805]
+src_one = "{n} draft can’t be read on this computer: its key is missing, or it is damaged."
+src_other = "{n} drafts can’t be read on this computer: their key is missing, or they are damaged."
+tgt_other = "有 {n} 份草稿无法在这台计算机上读取：密钥缺失或草稿已损坏。"
 draft = "machine"
 
 [msg.97739ce8b91ef71c]
@@ -31124,6 +31162,11 @@ src = "{why} Help > About this edition says more."
 tgt = "{why} 详情请参阅“帮助”>“关于此版本”。"
 draft = "machine"
 
+[msg.ed63efeef0445e35]
+src = "In the clipboard: the text of {file} from {place}"
+tgt = "已复制到剪贴板：{place} 上 {file} 的文本"
+draft = "machine"
+
 [msg.ed722721e901acc8]
 src = "Reconnect lost sessions automatically"
 tgt = "自动重连断开的会话"
@@ -33338,6 +33381,11 @@ draft = "machine"
 [msg.fe50552a73395bf0]
 src = "MyXterm asks Proxmox over https only. Type the address without http://."
 tgt = "MyXterm 仅通过 https 查询 Proxmox。请输入不带 http:// 的地址。"
+draft = "machine"
+
+[msg.fe71fed74ef02b3f]
+src = "Nobody said which environment this server is, so it may be production: Settings > Files keeps drafts of its files only with Always. Give the session an environment to change that."
+tgt = "没有人指定此服务器的环境，因此它可能是生产服务器：“设置 > 文件”仅在选择“始终”时保留其文件的草稿。为会话设置环境即可更改。"
 draft = "machine"
 
 [msg.fe7307237559f1d3]

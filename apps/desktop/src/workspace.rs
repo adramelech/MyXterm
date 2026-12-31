@@ -1154,6 +1154,8 @@ pub struct Workspace {
     editor_drafts: crate::drafts::Keep,
     /// "Delete" was pressed once on this draft.
     drafts_armed: Option<myxterm_drafts::Id>,
+    /// "Delete all" was pressed once.
+    drafts_all_armed: bool,
     /// TERM-101: the drop-down terminal, its settings and its key.
     drop: drop_terminal::DropTerminal,
     open_many_cold: bool,
@@ -1839,6 +1841,7 @@ impl Workspace {
             tab_history: settings.tab_history,
             editor_drafts: settings.editor_drafts,
             drafts_armed: None,
+            drafts_all_armed: false,
             drop: drop_terminal::DropTerminal::new(&settings),
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,

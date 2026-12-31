@@ -17,6 +17,8 @@ const LONG: usize = 1 << 20;
 pub(super) enum Without {
     Root,
     Prod,
+    /// A server that nobody said the environment of.
+    Untagged,
     /// It looks like a secret, and nobody asked for one.
     Secret,
 }
@@ -65,8 +67,9 @@ impl EditorView {
             Base::Local(_) => Whose::Here,
             Base::Remote(_, origin, way) => Whose::Server {
                 label: origin.host.clone(),
-                key: way.key().map(str::to_owned),
+                keys: way.keys.clone(),
                 way: way.whole().to_owned(),
+                words: way.words.clone(),
             },
         })
     }
@@ -89,11 +92,22 @@ impl EditorView {
             Some(Without::Root)
         } else if self.is_prod(cx) && keep != Keep::Always {
             Some(Without::Prod)
+        } else if self.is_server() && keep != Keep::Always && !self.is_known(cx) {
+            Some(Without::Untagged)
         } else if !self.drafting.asked && self.looks_secret() {
             Some(Without::Secret)
         } else {
             None
         }
+    }
+
+    fn is_server(&self) -> bool {
+        matches!(self.place, Place::Remote(_))
+    }
+
+    fn is_known(&self, cx: &App) -> bool {
+        let environment = self.environment(cx).or_else(|| self.from.clone());
+        drafts::known_not_prod(environment.as_deref())
     }
 
     fn looks_secret(&self) -> bool {
@@ -104,15 +118,13 @@ impl EditorView {
 
     /// Something changed: is there a draft to write, to remove or to offer?
     fn draft_look(&mut self, cx: &mut Context<Self>) {
+        // Also with drafts off, while a text is left.
+        self.draft_offer(cx);
         let Some(store) = drafts::store(cx) else {
-            // Switched off: they are deleted already.
-            if self.drafting.own.is_some() || self.drafting.offer.is_some() {
-                self.drafting = Drafting::default();
-                cx.notify();
-            }
+            // Switched off: this tab's own is deleted already.
+            (self.drafting.own, self.drafting.task, self.drafting.done) = (None, None, None);
             return;
         };
-        self.draft_offer(cx);
         if !self.unsaved() || self.without_draft(cx).is_some() {
             return self.draft_gone(cx);
         }
@@ -238,6 +250,13 @@ impl EditorView {
                 tr!("Settings > Files keeps no drafts of files from production servers."),
                 false,
             )),
+            Some(Without::Untagged) => Some((
+                none,
+                tr!(
+                    "Nobody said which environment this server is, so it may be production: Settings > Files keeps drafts of its files only with Always. Give the session an environment to change that."
+                ),
+                false,
+            )),
             Some(Without::Secret) => Some((
                 none,
                 tr!(
@@ -274,7 +293,7 @@ impl EditorView {
 
     fn draft_put_in(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.focus, cx);
-        let (Some(left), Some(store)) = (self.drafting.offer.clone(), drafts::store(cx)) else {
+        let (Some(left), Some(store)) = (self.drafting.offer.clone(), drafts::reader(cx)) else {
             return;
         };
         let State::Open(b) = &self.state else { return };
@@ -311,8 +330,6 @@ impl EditorView {
                         v.drafting.offer = None;
                         v.drafting.answered = true;
                         v.drafting.old = Some(left.id);
-                        // There was one of it, so somebody had asked.
-                        v.drafting.asked = true;
                         v.count_found(cx);
                     }
                     Err(why) => v.say(
@@ -354,6 +371,18 @@ impl EditorView {
             "MyXterm ended on {date} with unsaved text in this file. The text is still here",
             date = crate::workspace::when(about.at)
         )];
+        // The same address can be another machine: whoever puts the text in should see where it came from.
+        lines.push(tr!(
+            "It was typed in {file} on {place}",
+            file = about.path,
+            place = drafts::place(&about.whose, about.environment.as_deref())
+        ));
+        if matches!(&about.whose, Whose::Server { keys: None, .. }) {
+            lines.push(
+                tr!(safety, "The system\u{2019}s ssh checked that server, so MyXterm doesn\u{2019}t know its key. The address and the way there are the same.")
+                    .into(),
+            );
+        }
         if about.base != self.base_hash() {
             lines.push(
                 tr!(

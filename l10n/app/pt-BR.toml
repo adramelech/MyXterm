@@ -621,6 +621,11 @@ src = "MyXterm offered: {names}"
 tgt = "O MyXterm ofereceu: {names}"
 draft = "machine"
 
+[msg.04820b0cd52c96e1]
+src = "The system’s ssh checked that server, so MyXterm doesn’t know its key. The address and the way there are the same."
+tgt = "O ssh do sistema verificou esse servidor, por isso o MyXterm não conhece a chave dele. O endereço e o caminho até ele são os mesmos."
+draft = "machine"
+
 [msg.0488bf157eb3a2d2]
 src = "The team is full."
 tgt = "A equipe está cheia."
@@ -1547,6 +1552,14 @@ src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe
 tgt = 'Escolha MobaXterm.ini. A edição portátil o guarda ao lado de MobaXterm.exe; a instalada, em %APPDATA%\MobaXterm.'
 draft = "machine"
 
+[msg.0b8ba6d25c93367f]
+src_one = "Delete {n} draft and switch off"
+src_other = "Delete all {n} drafts and switch off"
+tgt_one = "Excluir {n} rascunho e desativar"
+tgt_many = "Excluir todos os {n} rascunhos e desativar"
+tgt_other = "Excluir todos os {n} rascunhos e desativar"
+draft = "machine"
+
 [msg.0b8c4f4c47911868]
 src = "Download to your Downloads folder again"
 tgt = "Voltar a baixar para a sua pasta Downloads"
@@ -1852,11 +1865,6 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Copy command"
 tgt = "Copiar comando"
-draft = "machine"
-
-[msg.0e2402b9614f25ad]
-src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 14 days. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
-tgt = "O que você digitou em uma aba do editor e não salvou fica neste computador, para que uma falha ou queda de energia não o faça perder. Fica criptografado, com a chave no chaveiro do sistema, e é excluído quando você salva o arquivo, fecha a aba ou sai, e após 14 dias. Arquivos abertos como root não têm rascunho, e um arquivo que parece um segredo só quando você pede na aba dele."
 draft = "machine"
 
 [msg.0e2628f40d32e753]
@@ -5490,6 +5498,11 @@ src = "certificate only"
 tgt = "só certificado"
 draft = "machine"
 
+[msg.2999a9b695f47eb4]
+src = "It was typed in {file} on {place}"
+tgt = "Foi digitado em {file} em {place}"
+draft = "machine"
+
 [msg.29af059806ec097d]
 src = "Couldn't open this folder"
 tgt = "Não foi possível abrir esta pasta"
@@ -6275,11 +6288,6 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "Excluir"
-draft = "machine"
-
-[msg.2f4fb2cd1a2523a9]
-src = "The text is in the clipboard."
-tgt = "O texto está na área de transferência."
 draft = "machine"
 
 [msg.2f986dee29ad4b5d]
@@ -7772,6 +7780,11 @@ draft = "machine"
 [msg.3baad82d8084a8e7]
 src = "Slowly"
 tgt = "Devagar"
+draft = "machine"
+
+[msg.3bb79e3d28953862]
+src = "Your settings ask for drafts, but nobody turned them on on this computer. Choose it here if you want them."
+tgt = "Suas configurações pedem rascunhos, mas ninguém os ativou neste computador. Escolha aqui se quiser usá-los."
 draft = "machine"
 
 [msg.3bdd7d1bdf6db093]
@@ -13770,6 +13783,11 @@ src = "Edit in local editor works on the file selected in the Files panel of an 
 tgt = "Editar no editor local funciona com o arquivo selecionado no painel Arquivos de uma aba SSH: abra Arquivos e selecione um arquivo."
 draft = "machine"
 
+[msg.67ff98da3be42516]
+src = "This text looks like a secret, or its server is or may be a production one. The clipboard shows it to other programs, and maybe to other computers. Press Copy again to copy it."
+tgt = "Este texto parece um segredo, ou o servidor dele é ou pode ser de produção. A área de transferência o mostra a outros programas e talvez a outros computadores. Pressione Copiar de novo para copiá-lo."
+draft = "machine"
+
 [msg.680a03d543a0c7f7]
 src = "The password goes only to this computer after its certificate is verified, inside Network Level Authentication when the server offers it; a server without NLA gets it only after you agree for this host. Leave it empty to sign in on the server's own screen (servers without NLA)."
 tgt = "A senha vai apenas para este computador depois que o certificado dele é verificado, dentro da autenticação em nível de rede quando o servidor a oferece; um servidor sem NLA só a recebe depois que você concordar para este host. Deixe em branco para entrar na tela do próprio servidor (servidores sem NLA)."
@@ -17768,6 +17786,11 @@ src = "New folder"
 tgt = "Nova pasta"
 draft = "machine"
 
+[msg.86f88ae789bf7f5b]
+src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 7 days. Not from PROD leaves out servers without an environment too. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
+tgt = "O que você digitou em uma aba do editor e não salvou fica neste computador, para que uma falha ou queda de energia não o faça perder. Fica criptografado, com a chave no chaveiro do sistema, e é excluído quando você salva o arquivo, fecha a aba ou sai, e após 7 dias. “Não de PROD” exclui também os servidores sem ambiente. Arquivos abertos como root não têm rascunho, e um arquivo que parece um segredo só quando você pede na aba dele."
+draft = "machine"
+
 [msg.870ded88bda094a5]
 src = "tmux has gone over to another session. Choose one again in “tmux sessions of this host”."
 tgt = "O tmux passou para outra sessão. Escolha uma de novo em “Sessões do tmux deste host”."
@@ -18482,6 +18505,11 @@ draft = "machine"
 [msg.8d3f9d32a0ed597b]
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 tgt = "Bloqueado um link para um arquivo deste computador (file:). Abas web abrem só http e https."
+draft = "machine"
+
+[msg.8d477231b51dcb78]
+src = "The drafts can’t be read now: {why}"
+tgt = "Os rascunhos não podem ser lidos agora: {why}"
 draft = "machine"
 
 [msg.8d48d002aee8ae4b]
@@ -19598,6 +19626,14 @@ src = "Ask me to confirm before each use (Touch ID / system prompt, coming with 
 tgt = "Pedir a minha confirmação antes de cada uso (Touch ID / solicitação do sistema, em breve com o broker de login)"
 draft = "machine"
 
+[msg.95b6adc3736a4eef]
+src_one = "Delete {n} draft"
+src_other = "Delete all {n} drafts"
+tgt_one = "Excluir {n} rascunho"
+tgt_many = "Excluir todos os {n} rascunhos"
+tgt_other = "Excluir todos os {n} rascunhos"
+draft = "machine"
+
 [msg.95bdcefa5791b7ce]
 src = "Syncing…"
 tgt = "Sincronizando…"
@@ -19786,6 +19822,14 @@ draft = "machine"
 [msg.9706e9152bb52e21]
 src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM: recebendo… (aguardando o programa remoto)"
+draft = "machine"
+
+[msg.974a17f03a564805]
+src_one = "{n} draft can’t be read on this computer: its key is missing, or it is damaged."
+src_other = "{n} drafts can’t be read on this computer: their key is missing, or they are damaged."
+tgt_one = "{n} rascunho não pode ser lido neste computador: a chave dele está faltando ou ele está danificado."
+tgt_many = "{n} rascunhos não podem ser lidos neste computador: a chave deles está faltando ou eles estão danificados."
+tgt_other = "{n} rascunhos não podem ser lidos neste computador: a chave deles está faltando ou eles estão danificados."
 draft = "machine"
 
 [msg.97739ce8b91ef71c]
@@ -31752,6 +31796,11 @@ src = "{why} Help > About this edition says more."
 tgt = "{why} Saiba mais em Ajuda > Sobre esta edição."
 draft = "machine"
 
+[msg.ed63efeef0445e35]
+src = "In the clipboard: the text of {file} from {place}"
+tgt = "Na área de transferência: o texto de {file} de {place}"
+draft = "machine"
+
 [msg.ed722721e901acc8]
 src = "Reconnect lost sessions automatically"
 tgt = "Reconectar sessões perdidas automaticamente"
@@ -34012,6 +34061,11 @@ draft = "machine"
 [msg.fe50552a73395bf0]
 src = "MyXterm asks Proxmox over https only. Type the address without http://."
 tgt = "O MyXterm consulta o Proxmox somente por https. Digite o endereço sem http://."
+draft = "machine"
+
+[msg.fe71fed74ef02b3f]
+src = "Nobody said which environment this server is, so it may be production: Settings > Files keeps drafts of its files only with Always. Give the session an environment to change that."
+tgt = "Ninguém informou o ambiente deste servidor, então ele pode ser de produção: Configurações > Arquivos só mantém rascunhos dos arquivos dele com “Sempre”. Dê um ambiente à sessão para mudar isso."
 draft = "machine"
 
 [msg.fe7307237559f1d3]

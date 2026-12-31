@@ -39,7 +39,6 @@ fn what(id: &str) -> &'static str {
         "sync" => tr!("What sync knows of your other computers; no passphrase and no key"),
         "teams" => tr!("What MyXterm knows of your teams: people and hosts, and no key"),
         "backups" => tr!("Automatic backups of these files, without passwords"),
-        "drafts" => tr!("Encrypted drafts of unsaved text, if you turned them on"),
         "fonts" => tr!("Fonts you added"),
         "updates" => tr!("Update checks and downloads"),
         "x-server" => tr!("What Windows keeps for MyXterm's own X server while it runs"),
@@ -101,6 +100,12 @@ pub(super) fn items() -> Vec<Item> {
     for dir in edits.into_iter().flatten() {
         out.push(item(
             tr!("Copies of remote files you are editing").to_owned(),
+            dir,
+        ));
+    }
+    if let Some(dir) = l.drafts_dir().filter(|_| !l.is_portable()) {
+        out.push(item(
+            tr!("Encrypted drafts of unsaved text, if you turned them on").to_owned(),
             dir,
         ));
     }

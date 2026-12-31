@@ -740,6 +740,14 @@ mod drafts_kept {
     use super::*;
     use crate::drafts::{self, Keep};
 
+    /// A keychain for each test: they run beside each other, and one that switches drafts off forgets the key.
+    fn chain() -> Box<dyn myxterm_vault::SecretStore> {
+        thread_local! {
+            static MEM: std::sync::Arc<myxterm_vault::MemoryStore> = std::sync::Arc::default();
+        }
+        Box::new(MEM.with(Clone::clone))
+    }
+
     fn on(cx: &mut TestAppContext, keep: Keep) -> tempfile::TempDir {
         let dir = tempfile::tempdir().expect("dir");
         again(cx, keep, &dir);
@@ -749,7 +757,10 @@ mod drafts_kept {
     /// As another start of MyXterm on that folder.
     fn again(cx: &mut TestAppContext, keep: Keep, dir: &tempfile::TempDir) {
         let at = dir.path().join("drafts");
-        cx.update(|cx| drafts::start_in(keep, Some(at), crate::sync_disk::secrets, cx));
+        if keep != Keep::Never {
+            std::fs::create_dir_all(&at).expect("chosen on this computer");
+        }
+        cx.update(|cx| drafts::start_in(keep, Some(at), chain, cx));
         cx.run_until_parked();
     }
 
@@ -806,7 +817,7 @@ mod drafts_kept {
     #[gpui::test]
     fn a_draft_goes_with_the_text(cx: &mut TestAppContext) {
         let dir = on(cx, Keep::NotProd);
-        let mut o = open_at(cx, None, PATH, b"a\n");
+        let mut o = open_at(cx, Some("Test"), PATH, b"a\n");
         o.cx.simulate_input("typed ");
         assert_eq!(files(&dir), 0);
         o.wait(3);
@@ -893,26 +904,51 @@ mod drafts_kept {
         assert!(!dir.path().join("drafts").exists());
     }
 
+    #[gpui::test]
+    fn a_server_without_an_environment_needs_always(cx: &mut TestAppContext) {
+        let dir = on(cx, Keep::NotProd);
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.cx.simulate_input("typed ");
+        o.wait(10);
+        assert_eq!(files(&dir), 0);
+        assert!(o.sees("editor-draft"), "and it says why");
+        assert!(o.cx.update(|_, cx| drafts::choose(Keep::Always, cx)));
+        o.rest();
+        o.wait(3);
+        assert_eq!(files(&dir), 1);
+    }
+
     /// One draft of `PATH` that a crash left. `base`: the checksum of the file then; the tests' server says none.
     fn crashed(cx: &mut TestAppContext, dir: &tempfile::TempDir, key: &str, base: &str) {
+        crashed_by(cx, dir, "jump", key, base);
+    }
+
+    fn crashed_by(
+        cx: &mut TestAppContext,
+        dir: &tempfile::TempDir,
+        via: &str,
+        key: &str,
+        base: &str,
+    ) {
         use myxterm_drafts::{About, Key, Store, Whose};
-        let key_of = Key::get_or_make(&*crate::sync_disk::secrets()).expect("key");
+        let key_of = Key::get_or_make(&*chain()).expect("key");
         let s = Store::open(&dir.path().join("drafts"), key_of).expect("opens");
         let about = About {
             whose: Whose::Server {
                 label: "ops@files.example".into(),
-                key: Some(key.into()),
-                way: "ops@files.example via jump".into(),
+                keys: Some(vec![key.into()]),
+                way: format!("ops@files.example via {via}"),
+                words: format!("ops@files.example via {via}"),
             },
             path: PATH.into(),
-            environment: None,
+            environment: Some("Test".into()),
             encoding: "UTF-8".into(),
             base: base.into(),
             at: drafts::now() - 60,
         };
         s.put(&s.id(), &about, "lost and found\n").expect("put");
         drop(s);
-        again(cx, Keep::NotProd, dir);
+        again(cx, Keep::Always, dir);
     }
 
     #[gpui::test]
@@ -927,8 +963,9 @@ mod drafts_kept {
         let mut o = open_at(cx, None, PATH, b"a\n");
         assert!(o.sees("editor-draft-card"));
         assert_eq!(o.text(), "a\n", "nothing by itself");
-        let lines = |o: &Open| o.v.read_with(o.cx, |v, _| v.draft_lines().map(|l| l.len()));
-        assert_eq!(lines(&o), Some(2));
+        let lines = o.v.read_with(o.cx, |v, _| v.draft_lines()).expect("a card");
+        assert_eq!(lines.len(), 3);
+        assert!(lines[1].contains("ops@files.example via jump") && lines[1].contains("Test"));
         o.click("editor-draft-in");
         assert_eq!(o.text(), "lost and found\n");
         assert!(o.unsaved() && !o.sees("editor-draft-card"));
@@ -949,9 +986,94 @@ mod drafts_kept {
     fn another_server_at_that_address_gets_no_offer(cx: &mut TestAppContext) {
         let dir = tempfile::tempdir().expect("dir");
         crashed(cx, &dir, "key-of-another", "");
+        {
+            let mut o = open_at(cx, None, PATH, b"a\n");
+            assert!(!o.sees("editor-draft-card"));
+        }
+        // Two machines of one image, each behind its own jump host.
+        crashed_by(cx, &dir, "another jump", "key-1", "");
         let mut o = open_at(cx, None, PATH, b"a\n");
         assert!(!o.sees("editor-draft-card"));
-        assert_eq!(files(&dir), 1);
+        assert_eq!(files(&dir), 2);
+    }
+
+    #[gpui::test]
+    fn a_put_in_text_that_becomes_a_secret_loses_its_draft(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "");
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.click("editor-draft-in");
+        o.wait(3);
+        assert_eq!(files(&dir), 2, "the old one and its own");
+        assert!(!o.sees("editor-draft"));
+        o.cx.simulate_input("-----BEGIN PRIVATE KEY-----");
+        o.wait(3);
+        assert_eq!(files(&dir), 1, "only the old one, without the key");
+        assert!(o.sees("editor-draft"), "and it says so");
+    }
+
+    fn has_key() -> bool {
+        let key = myxterm_drafts::Key::get(&*chain());
+        key.expect("keychain").is_some()
+    }
+
+    /// Settings that were damaged by the same power cut, reset, or come from another computer.
+    #[gpui::test]
+    fn a_start_with_never_deletes_nothing_by_itself(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "");
+        again(cx, Keep::Never, &dir);
+        assert_eq!((files(&dir), cx.update(|cx| drafts::told(cx))), (1, 1));
+        assert!(has_key());
+        let mut o = open_at(cx, None, PATH, b"a\n");
+        o.click("editor-draft-in");
+        assert_eq!(o.text(), "lost and found\n");
+        o.wait(10);
+        assert_eq!(files(&dir), 1, "no new ones are written");
+        o.save();
+        o.saved();
+        assert!(!dir.path().join("drafts").exists(), "the last one is gone");
+        assert!(!has_key());
+    }
+
+    #[gpui::test]
+    fn all_go_with_one_confirmed_press(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "");
+        cx.update(drafts::delete_all);
+        cx.run_until_parked();
+        assert!(!dir.path().join("drafts").exists() && !has_key());
+        assert_eq!(cx.update(|cx| drafts::keep(cx)), Keep::Never);
+    }
+
+    /// The settings may roam, the choice doesn't.
+    #[gpui::test]
+    fn settings_of_another_computer_turn_nothing_on(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        let at = dir.path().join("drafts");
+        let place = Some(at.clone());
+        cx.update(|cx| drafts::start_in(Keep::Always, place, chain, cx));
+        cx.run_until_parked();
+        assert!(!at.exists() && !has_key());
+        assert!(cx.update(|cx| drafts::note(cx).is_some()));
+        assert!(cx.update(|cx| drafts::choose(Keep::Always, cx)));
+        cx.run_until_parked();
+        assert!(at.exists() && cx.update(|cx| drafts::store(cx).is_some()));
+    }
+
+    #[gpui::test]
+    fn drafts_whose_key_is_lost_are_told(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("dir");
+        crashed(cx, &dir, "key-1", "");
+        myxterm_drafts::Key::forget(&*chain()).expect("gone");
+        again(cx, Keep::Always, &dir);
+        assert_eq!(cx.update(|cx| drafts::unread(cx)), 1);
+        assert!(!has_key(), "no new one over them");
+        assert!(cx.update(|cx| drafts::store(cx).is_none()));
+        cx.update(drafts::delete_unread);
+        cx.run_until_parked();
+        assert_eq!(files(&dir), 0);
+        assert!(has_key() && cx.update(|cx| drafts::store(cx).is_some()));
     }
 
     #[gpui::test]
@@ -963,7 +1085,7 @@ mod drafts_kept {
             let lines = o.v.read_with(o.cx, |v, _| v.draft_lines());
             assert_eq!(
                 lines.expect("a card").len(),
-                3,
+                4,
                 "it says that the file changed"
             );
             o.click("editor-draft-not");

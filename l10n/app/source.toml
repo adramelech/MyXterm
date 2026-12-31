@@ -596,6 +596,11 @@ kind = "plain"
 src = "MyXterm offered: {names}"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.04820b0cd52c96e1]
+kind = "safety"
+src = "The system’s ssh checked that server, so MyXterm doesn’t know its key. The address and the way there are the same."
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.0488bf157eb3a2d2]
 kind = "plain"
 src = "The team is full."
@@ -1498,6 +1503,12 @@ kind = "plain"
 src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe, an installed one in %APPDATA%\MobaXterm.'
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.0b8ba6d25c93367f]
+kind = "plain"
+src_one = "Delete {n} draft and switch off"
+src_other = "Delete all {n} drafts and switch off"
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.0b8c4f4c47911868]
 kind = "plain"
 src = "Download to your Downloads folder again"
@@ -1794,11 +1805,6 @@ kind = "plain"
 ctx = "drop-down terminal"
 src = "Copy command"
 files = ["apps/desktop/src/drop_terminal.rs"]
-
-[msg.0e2402b9614f25ad]
-kind = "plain"
-src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 14 days. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.0e2628f40d32e753]
 kind = "plain"
@@ -5365,6 +5371,11 @@ ctx = "identity strip"
 src = "certificate only"
 files = ["apps/desktop/src/strip_trust.rs"]
 
+[msg.2999a9b695f47eb4]
+kind = "plain"
+src = "It was typed in {file} on {place}"
+files = ["apps/desktop/src/editor_drafts.rs"]
+
 [msg.29af059806ec097d]
 kind = "plain"
 src = "Couldn't open this folder"
@@ -6133,11 +6144,6 @@ kind = "button"
 ctx = "files card"
 src = "Delete"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
-
-[msg.2f4fb2cd1a2523a9]
-kind = "plain"
-src = "The text is in the clipboard."
-files = ["apps/desktop/src/drafts.rs"]
 
 [msg.2f986dee29ad4b5d]
 kind = "safety"
@@ -7607,6 +7613,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Slowly"
 files = ["apps/desktop/src/type_text.rs"]
+
+[msg.3bb79e3d28953862]
+kind = "plain"
+src = "Your settings ask for drafts, but nobody turned them on on this computer. Choose it here if you want them."
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.3bdd7d1bdf6db093]
 kind = "safety"
@@ -12347,7 +12358,7 @@ files = ["apps/desktop/src/teams_words.rs"]
 [msg.5f7188e2b865423e]
 kind = "safety"
 src = "Press again: {discard}"
-files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_drafts.rs", "apps/desktop/src/editor_view.rs"]
+files = ["apps/desktop/src/drafts_ws.rs", "apps/desktop/src/edit_guard.rs", "apps/desktop/src/editor_drafts.rs", "apps/desktop/src/editor_view.rs"]
 
 [msg.5f7ccbf1d988c69b]
 kind = "plain"
@@ -13491,6 +13502,11 @@ files = ["apps/desktop/src/edit_copy.rs"]
 kind = "plain"
 src = "Edit in local editor works on the file selected in the Files panel of an SSH tab: open Files and select a file."
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.67ff98da3be42516]
+kind = "safety"
+src = "This text looks like a secret, or its server is or may be a production one. The clipboard shows it to other programs, and maybe to other computers. Press Copy again to copy it."
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.680a03d543a0c7f7]
 kind = "plain"
@@ -17417,6 +17433,11 @@ ctx = "commander bar"
 src = "New folder"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.86f88ae789bf7f5b]
+kind = "plain"
+src = "What you typed in an editor tab and didn't save is kept on this computer, so that a crash or a power cut doesn't lose it. It is encrypted, with the key in the system's keychain, and deleted when you save the file, close the tab or quit, and after 7 days. Not from PROD leaves out servers without an environment too. Files opened as root get none, and a file that looks like a secret only when you ask for it in its tab."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.870ded88bda094a5]
 kind = "plain"
 src = "tmux has gone over to another session. Choose one again in “tmux sessions of this host”."
@@ -18127,6 +18148,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.8d477231b51dcb78]
+kind = "plain"
+src = "The drafts can’t be read now: {why}"
+files = ["apps/desktop/src/drafts.rs"]
 
 [msg.8d48d002aee8ae4b]
 kind = "button"
@@ -19224,6 +19250,12 @@ kind = "plain"
 src = "Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.95b6adc3736a4eef]
+kind = "plain"
+src_one = "Delete {n} draft"
+src_other = "Delete all {n} drafts"
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.95bdcefa5791b7ce]
 kind = "plain"
 src = "Syncing…"
@@ -19411,6 +19443,12 @@ files = ["apps/desktop/src/teams_words.rs"]
 kind = "plain"
 src = "ZMODEM: Receiving… (waiting for the remote program)"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.974a17f03a564805]
+kind = "plain"
+src_one = "{n} draft can’t be read on this computer: its key is missing, or it is damaged."
+src_other = "{n} drafts can’t be read on this computer: their key is missing, or they are damaged."
+files = ["apps/desktop/src/drafts_ws.rs"]
 
 [msg.97739ce8b91ef71c]
 kind = "plain"
@@ -31129,6 +31167,11 @@ kind = "plain"
 src = "{why} Help > About this edition says more."
 files = ["apps/desktop/src/edition.rs"]
 
+[msg.ed63efeef0445e35]
+kind = "plain"
+src = "In the clipboard: the text of {file} from {place}"
+files = ["apps/desktop/src/drafts.rs"]
+
 [msg.ed722721e901acc8]
 kind = "plain"
 src = "Reconnect lost sessions automatically"
@@ -33344,6 +33387,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "MyXterm asks Proxmox over https only. Type the address without http://."
 files = ["apps/desktop/src/virt_view.rs"]
+
+[msg.fe71fed74ef02b3f]
+kind = "plain"
+src = "Nobody said which environment this server is, so it may be production: Settings > Files keeps drafts of its files only with Always. Give the session an environment to change that."
+files = ["apps/desktop/src/editor_drafts.rs"]
 
 [msg.fe7307237559f1d3]
 kind = "plain"

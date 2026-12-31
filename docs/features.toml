@@ -2850,13 +2850,14 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "none"
 source = "EDIT-001, 2026-12-31"
-notes = "2026-12-31: crates/drafts (XChaCha20-Poly1305, random key in the system's keychain, 14 days, 50 at most, run locks), offered in the tab of the same file on the same server (host key), listed in Settings > Files. Off by default; none for files as root, for PROD only with Always, for files that look like a secret only when asked in the tab; none in portable mode or without a keychain. Design: docs/design/EDITOR_DRAFTS.md. Security review before the merge. Unit and window tests on macOS; no real crash, Windows or Linux keychain tried by hand."
+notes = "2026-12-31: crates/drafts (XChaCha20-Poly1305, random key in the system's keychain, 7 days, 50 at most, run locks), offered in the tab of the same file on the same server (way and host keys), listed in Settings > Files. Off by default; none for files as root, for PROD and servers without an environment only with Always, for files that look like a secret only when asked in the tab; none in portable mode or without a keychain. Design: docs/design/EDITOR_DRAFTS.md. First security review 2026-12-31, second look before the merge. Unit and window tests on macOS; no real crash, Windows or Linux keychain tried by hand."
 acceptance = '''
 1. Off, which is the default, nothing is written and the keychain isn't touched. [all]
 2. No file on the disk has text, path or server in plain; the key is only in the system's keychain; without one there are no drafts. [all]
-3. After MyXterm was killed the text is offered in the tab of the same file on the same server (host key), and never for another server. [all]
-4. Saved, undone, closed, quit, switched off, or 14 days old: the draft is gone. [all]
-5. None for files opened as root; for PROD only with "Always"; for a file that looks like a secret only when asked in its tab. [all]
+3. After MyXterm was killed the text is offered in the tab of the same file on the same server (way and host keys), and never for another server. [all]
+4. Saved, undone, closed, quit, switched off, or 7 days old: the draft is gone. [all]
+5. None for files opened as root; for PROD and servers without an environment only with "Always"; for a file that looks like a secret only when asked in its tab. [all]
+6. A start deletes no text that can be read, also with drafts off; drafts of a MyXterm that is running are never deleted by another one. [all]
 '''
 
 [[feature]]

@@ -358,6 +358,12 @@ impl Layout {
         (self.edit.as_ref()).map(|e| e.with_file_name("edit-admin.noindex"))
     }
 
+    /// Encrypted drafts of the editor's unsaved text (EDIT-103), beside [`Self::edit_dir`] for the same reason: other people's
+    /// data stays on this computer.
+    pub fn drafts_dir(&self) -> Option<PathBuf> {
+        (self.edit.as_ref()).map(|e| e.with_file_name("drafts.noindex"))
+    }
+
     /// One line for About and the status bar: "Portable: <data dir>" or "Installed".
     pub fn summary(&self) -> String {
         match (&self.mode, &self.read_only) {
@@ -560,6 +566,11 @@ pub fn edit_dir() -> Option<PathBuf> {
 /// [`Layout::admin_edit_dir`] of this process.
 pub fn admin_edit_dir() -> Option<PathBuf> {
     layout().admin_edit_dir()
+}
+
+/// [`Layout::drafts_dir`] of this process.
+pub fn drafts_dir() -> Option<PathBuf> {
+    layout().drafts_dir()
 }
 
 /// [`Layout::home_dir`] of this process.
@@ -772,6 +783,10 @@ mod tests {
             Some(Path::new("/home/u/.local/state/myxterm/edit-admin.noindex")),
             "never among the other copies, which wait for the next start"
         );
+        assert_eq!(
+            linux.drafts_dir().as_deref(),
+            Some(Path::new("/home/u/.local/state/myxterm/drafts.noindex")),
+        );
         // "Absolute" is judged by the host's path rules (a drive letter on Windows).
         let root = if cfg!(windows) { r"C:\" } else { "/" };
         let (cfg, cache) = (format!("{root}cfg"), format!("{root}cache"));
@@ -826,6 +841,13 @@ mod tests {
                 win.edit_dir(),
                 Some(Path::new(r"C:\Users\u\AppData\Local\MyXterm\edit.noindex")),
                 "local, never the roaming profile"
+            );
+            assert_eq!(
+                win.drafts_dir().as_deref(),
+                Some(Path::new(
+                    r"C:\Users\u\AppData\Local\MyXterm\drafts.noindex"
+                )),
+                "never the roaming folder"
             );
             assert_eq!(win.home_dir(), Some(Path::new(r"C:\Users\u")));
         }

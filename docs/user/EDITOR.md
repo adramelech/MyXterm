@@ -59,13 +59,23 @@ Off at first. **Settings > Files > Keep drafts of unsaved text** has **Never**, 
   file only when you save. If the file has changed since, the card says that.
 - Drafts are encrypted. The key is in the system's keychain; without a keychain, and in portable mode, there are no drafts. Only
   your account on this computer can open their folder (on Windows, administrators too).
-- A draft is deleted when you save the file, undo your changes, close the tab or quit MyXterm, and after 14 days in any case.
-  **Never** deletes all of them and the key.
-- Files opened as root get none, files of production servers only with **Always**. A file that looks like a secret (a key, `.env`,
-  `shadow` and the like) gets none, and **no draft** above the text says so. Press it if you want one for this tab.
+- They stay on this computer: the folder doesn't roam with a Windows profile and isn't part of sync, teams or MyXterm's backups. The
+  choice counts for one computer. If your settings come along to another one, there are no drafts there until you choose it there.
+- A draft is deleted when you save the file, undo your changes, close the tab or quit MyXterm, and after 7 days in any case.
+- **Deleted means removed, not erased.** The disk may keep the encrypted blocks for a while, and a backup of the whole computer (Time
+  Machine, File History) may have a copy. Whoever has such a copy and can also open your keychain can read it until the key is gone.
+- **Never** deletes the drafts and the key. While texts from last time are listed it refuses: copy or delete them, or press **Delete all
+  and switch off** twice. If another MyXterm is running with drafts of its own, those and the key stay until it ends.
+- Files opened as root get none. **Not from PROD** keeps drafts of this computer's files and of servers that have an environment which
+  isn't production; a server without an environment may be one, so it needs **Always**. A file that looks like a secret (a key,
+  `.env`, `shadow`, a password's hash or a token in the text) gets none. **no draft** above the text says why; for a secret, press it
+  if you want one for this tab.
 - A password inside an ordinary configuration file isn't recognised. Its draft is encrypted like the others.
-- A draft is only offered for the same path on the same server: same address, account and host key. Settings lists all that are
-  left, with **Copy** and **Delete**, also for servers you can't reach any more.
+- A draft is only offered for the same path on the same server: same account and address, same jump hosts, same host keys on the way. The
+  card says where it was typed. Settings lists all that are left, with **Copy** and **Delete**, also for servers you can't reach any
+  more. **Copy** asks first for a text of a production server, of one without an environment, or with a secret in it.
+- **"… can't be read on this computer"** in Settings: the key isn't in the keychain any more, or a draft is damaged. No new drafts are
+  kept while the key is missing; **Delete** ends that.
 
 ## Big files
 
