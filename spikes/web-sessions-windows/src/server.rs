@@ -108,7 +108,17 @@ fn answer(path: &str, head: &str) -> (String, String, String) {
             html,
             page("#00c853", "<script>setTimeout(()=>{location.href='ssh://127.0.0.1'},200);setTimeout(()=>{window.open('/blue')},600);setTimeout(()=>{alert('spike')},900);setTimeout(()=>{print()},1300);setTimeout(()=>{ev('after','1')},1900)</script>"),
         ),
-        "/upload" => (ok, html, page("#00c853", "<input type=file style='top:20px'>")),
+        "/upload" => (ok, html, page("#00c853", "<input type=file style='top:20px' onchange=\"ev('file',this.files[0].name)\">")),
+        "/drag" => (
+            ok,
+            html,
+            page("#00c853", "<div draggable=true style='position:absolute;left:20px;top:20px;width:200px;height:100px;background:#ff6d00' ondragstart=\"event.dataTransfer.setData('text/plain','mxspikecanary');ev('drag','start')\" ondragend=\"ev('drag','end')\">drag</div>"),
+        ),
+        "/program" => (
+            ok,
+            html,
+            page("#00c853", "<script>setTimeout(()=>{location.href='mxspike:canary'},300);setTimeout(()=>{ev('after','1')},1500)</script>"),
+        ),
         "/pdf" => (ok, "Content-Type: application/pdf".into(), "%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>".into()),
         "/busy" => (
             ok,

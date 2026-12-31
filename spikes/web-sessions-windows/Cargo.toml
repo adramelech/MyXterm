@@ -10,12 +10,13 @@ license.workspace = true
 [target.'cfg(windows)'.dependencies]
 anyhow = "1"
 gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
-gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["font-kit", "runtime_shaders"] }
+gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["font-kit"] }
 gpui_windows = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
 image = { version = "0.25", default-features = false, features = ["png"] }
 raw-window-handle = "0.6"
 webview2-com = "0.39"
 windows = { version = "0.62", features = [
+    "Win32_Devices_Display",
     "Win32_Foundation",
     "Win32_Graphics_DirectComposition",
     "Win32_Graphics_Gdi",
@@ -35,6 +36,8 @@ rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"], optional = true }
 
 [features]
+# Only to check the code from a Mac: such a program finds its shaders on the machine it was built on alone.
+from-mac = ["gpui_platform/runtime_shaders"]
 tls = ["dep:rcgen", "dep:rustls"]
 
 [lints.rust]

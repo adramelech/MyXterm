@@ -9,6 +9,7 @@ use std::{
 };
 use windows::{
     Win32::{
+        Devices::Display::*,
         Foundation::*,
         Graphics::Gdi::*,
         System::{LibraryLoader::GetModuleHandleW, ProcessStatus::*, Threading::*},
@@ -348,10 +349,100 @@ pub fn cost(pid: u32) -> Option<(u64, u64)> {
         );
         let [mut a, mut b, mut k, mut u] = [FILETIME::default(); 4];
         let _ = GetProcessTimes(p, &mut a, &mut b, &mut k, &mut u);
+        // An ended process can be opened as long as somebody holds a handle to it.
+        let mut code = 0;
+        let ended = GetExitCodeProcess(p, &mut code).is_ok() && code != 259;
         let _ = CloseHandle(p);
         ok.ok()?;
+        if ended {
+            return None;
+        }
         let t =
             |f: FILETIME| (u64::from(f.dwHighDateTime) << 32 | u64::from(f.dwLowDateTime)) / 10_000;
         Some((m.PrivateUsage as u64 / 1_048_576, t(k) + t(u)))
+    }
+}
+
+/// Asks a window to close, as its close button does.
+pub fn close(h: isize) {
+    unsafe {
+        let _ = PostMessageW(Some(HWND(h as _)), WM_CLOSE, WPARAM(0), LPARAM(0));
+    }
+}
+
+pub fn owner(h: isize) -> isize {
+    unsafe { GetWindow(HWND(h as _), GW_OWNER) }.map_or(0, |h| h.0 as isize)
+}
+
+/// Only a machine that is thrown away after the run may be changed.
+pub fn throw_away_machine() -> bool {
+    std::env::var("RUNNER_ENVIRONMENT").is_ok_and(|v| v == "github-hosted")
+}
+
+/// A screen large enough for the window at a higher scale.
+pub fn screen_of(width: u32, height: u32) -> bool {
+    if !throw_away_machine() {
+        return false;
+    }
+    let mode = DEVMODEW {
+        dmSize: size_of::<DEVMODEW>() as u16,
+        dmFields: DM_PELSWIDTH | DM_PELSHEIGHT,
+        dmPelsWidth: width,
+        dmPelsHeight: height,
+        ..Default::default()
+    };
+    unsafe { ChangeDisplaySettingsW(Some(&mode), CDS_TYPE(0)) == DISP_CHANGE_SUCCESSFUL }
+}
+
+/// The scale of the first screen `steps` above the recommended one, at once, as the Settings app does it. Windows has no
+/// documented call for this; the packet is the one its own Settings app sends.
+pub fn scale_step(steps: i32) -> Result<(), String> {
+    #[repr(C)]
+    struct Set {
+        header: DISPLAYCONFIG_DEVICE_INFO_HEADER,
+        steps: i32,
+    }
+    if !throw_away_machine() {
+        return Err("not on this machine".into());
+    }
+    unsafe {
+        let (mut paths, mut modes) = (0, 0);
+        GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut paths, &mut modes)
+            .ok()
+            .map_err(|e| e.to_string())?;
+        let mut p = vec![DISPLAYCONFIG_PATH_INFO::default(); paths as usize];
+        let mut m = vec![DISPLAYCONFIG_MODE_INFO::default(); modes as usize];
+        QueryDisplayConfig(
+            QDC_ONLY_ACTIVE_PATHS,
+            &mut paths,
+            p.as_mut_ptr(),
+            &mut modes,
+            m.as_mut_ptr(),
+            None,
+        )
+        .ok()
+        .map_err(|e| e.to_string())?;
+        let first = p.first().ok_or("no screen")?.sourceInfo;
+        let set = Set {
+            header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                r#type: DISPLAYCONFIG_DEVICE_INFO_TYPE(-4),
+                size: size_of::<Set>() as u32,
+                adapterId: first.adapterId,
+                id: first.id,
+            },
+            steps,
+        };
+        match DisplayConfigSetDeviceInfo(&raw const set.header) {
+            0 => Ok(()),
+            e => Err(format!("error {e}")),
+        }
+    }
+}
+
+/// The keyboard layout of the thread whose window has the keyboard.
+pub fn layout_in_use() -> usize {
+    unsafe {
+        let thread = GetWindowThreadProcessId(HWND(keyboard_owner().0 as _), None);
+        GetKeyboardLayout(thread).0 as usize
     }
 }

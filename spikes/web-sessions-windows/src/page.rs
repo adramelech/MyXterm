@@ -318,6 +318,30 @@ impl Page {
                 &mut token,
             )?;
             let me = weak();
+            web.add_NavigationStarting(
+                &NavigationStartingEventHandler::create(Box::new(move |_, args| {
+                    if let (Some(me), Some(args)) = (me.upgrade(), args) {
+                        let uri = text(|p| args.Uri(p));
+                        if !uri.starts_with("http") {
+                            me.say("leaves", uri);
+                        }
+                    }
+                    Ok(())
+                })),
+                &mut token,
+            )?;
+            let me = weak();
+            web.cast::<ICoreWebView2_4>()?.add_DownloadStarting(
+                &DownloadStartingEventHandler::create(Box::new(move |_, args| {
+                    if let (Some(me), Some(args)) = (me.upgrade(), args) {
+                        me.say("download", "");
+                        args.SetCancel(true)?;
+                    }
+                    Ok(())
+                })),
+                &mut token,
+            )?;
+            let me = weak();
             web.add_ScriptDialogOpening(
                 &ScriptDialogOpeningEventHandler::create(Box::new(move |_, args| {
                     if let (Some(me), Some(args)) = (me.upgrade(), args) {
@@ -416,6 +440,61 @@ impl Page {
         if let Some(w) = web.and_then(|w| w.cast::<ICoreWebView2_14>().ok()) {
             let _ = unsafe { w.ClearServerCertificateErrorActions(&done) };
         }
+    }
+
+    /// Calls the engine's own debugging protocol from our side; says `devtools`.
+    pub fn devtools(self: &Rc<Self>, method: &'static str, json: &str) {
+        let me = Rc::downgrade(self);
+        let done = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(move |r, json| {
+            if let Some(me) = me.upgrade() {
+                me.say("devtools", format!("{method} {r:?} {json}"));
+            }
+            Ok(())
+        }));
+        let (m, j) = (wide(method), wide(json));
+        if let Some(w) = self.web.borrow().as_ref()
+            && let Err(e) = unsafe {
+                w.CallDevToolsProtocolMethod(PCWSTR(m.as_ptr()), PCWSTR(j.as_ptr()), &done)
+            }
+        {
+            self.say("error", e);
+        }
+    }
+
+    /// The page's file fields ask us (`chooser: {json}`) and open no dialog.
+    pub fn ask_us_for_files(self: &Rc<Self>) -> Result<()> {
+        let web = self.web.borrow().clone();
+        let Some(w) = web else { return Ok(()) };
+        let name = wide("Page.fileChooserOpened");
+        let me = Rc::downgrade(self);
+        let mut token = 0;
+        unsafe {
+            w.GetDevToolsProtocolEventReceiver(PCWSTR(name.as_ptr()))?
+                .add_DevToolsProtocolEventReceived(
+                    &DevToolsProtocolEventReceivedEventHandler::create(Box::new(move |_, args| {
+                        if let (Some(me), Some(args)) = (me.upgrade(), args) {
+                            me.say("chooser", text(|p| args.ParameterObjectAsJson(p)));
+                        }
+                        Ok(())
+                    })),
+                    &mut token,
+                )?;
+        }
+        self.devtools("Page.enable", "{}");
+        self.devtools("Page.setInterceptFileChooserDialog", "{\"enabled\":true}");
+        Ok(())
+    }
+
+    pub fn hide_pdf_toolbar(&self) -> Result<()> {
+        let web = self.web.borrow().clone();
+        if let Some(w) = web {
+            unsafe {
+                w.Settings()?
+                    .cast::<ICoreWebView2Settings7>()?
+                    .SetHiddenPdfToolbarItems(COREWEBVIEW2_PDF_TOOLBAR_ITEMS(0x7fff))?;
+            }
+        }
+        Ok(())
     }
 
     pub fn browser_process(&self) -> u32 {

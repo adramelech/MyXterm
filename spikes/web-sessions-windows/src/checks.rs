@@ -29,6 +29,9 @@ const GREEN: [u8; 3] = [0x00, 0xc8, 0x53];
 const BLUE: [u8; 3] = [0x29, 0x62, 0xff];
 const RED: [u8; 3] = [0xff, 0x17, 0x44];
 
+/// The width of the list beside the page.
+const PANEL: f32 = 200.;
+
 type Env = ICoreWebView2Environment;
 
 struct Run {
@@ -41,6 +44,8 @@ struct Run {
     port: u16,
     out: RefCell<std::fs::File>,
     failed: RefCell<Vec<String>>,
+    /// Before every name: under what the checks run.
+    under: RefCell<String>,
 }
 
 pub fn main() {
@@ -124,6 +129,7 @@ pub fn main() {
                         .expect("results.txt"),
                 ),
                 failed: RefCell::default(),
+                under: RefCell::default(),
             };
             r.wait(800).await;
             r.info("runtime", format!("{:?}", page::runtime()));
@@ -144,6 +150,21 @@ pub fn main() {
             }
             if wants("rules") {
                 r.rules().await;
+            }
+            if wants("more") {
+                r.more().await;
+            }
+            if wants("ime") {
+                r.ime().await;
+            }
+            if wants("scale") {
+                r.scales().await;
+            }
+            if wants("quiet") {
+                r.quiet().await;
+            }
+            if wants("policy") {
+                r.accounts("-policy").await;
             }
             if wants("numbers") {
                 r.numbers().await;
@@ -182,15 +203,17 @@ impl Run {
         let _ = writeln!(self.out.borrow_mut(), "{l}");
     }
     fn info(&self, name: &str, detail: impl std::fmt::Display) {
-        self.line(format!("INFO {name}: {detail}"));
+        let under = self.under.borrow().clone();
+        self.line(format!("INFO {under}{name}: {detail}"));
     }
     fn check(&self, name: &str, ok: bool, detail: impl std::fmt::Display) {
+        let under = self.under.borrow().clone();
         self.line(format!(
-            "{} {name}: {detail}",
+            "{} {under}{name}: {detail}",
             if ok { "PASS" } else { "FAIL" }
         ));
         if !ok {
-            self.failed.borrow_mut().push(name.to_owned());
+            self.failed.borrow_mut().push(format!("{under}{name}"));
         }
     }
     fn change<T>(
@@ -248,7 +271,8 @@ impl Run {
         r.left = r.left.max(0);
         r.top = r.top.max(0);
         if let Some(i) = win::screen(r) {
-            let _ = i.save(format!("{name}.png"));
+            let under = self.under.borrow().replace(' ', "-");
+            let _ = i.save(format!("{under}{name}.png"));
         }
     }
     /// Our window in front and active, the marker directly behind it.
@@ -752,7 +776,8 @@ impl Run {
 
     // ----------------------------------------------------------------------------------------------------- 3. rules
 
-    async fn rules(&self) {
+    /// Servers that ask for an account: does Windows' own go to them without a question? `with`: what else is set up.
+    async fn accounts(&self, with: &str) {
         for (name, private, arguments) in [
             ("private", true, ""),
             ("private-switch", true, "--auth-schemes=basic,digest"),
@@ -760,7 +785,7 @@ impl Run {
             ("regular-switch", false, "--auth-schemes=basic,digest"),
         ] {
             let Some(env) = self
-                .env(&Self::folder(&format!("auth-{name}")), arguments)
+                .env(&Self::folder(&format!("auth{with}-{name}")), arguments)
                 .await
             else {
                 continue;
@@ -795,7 +820,7 @@ impl Run {
                         .cloned()
                         .collect();
                     let detail = format!("sent by itself {sent:?}, asked {asked:?}");
-                    let name = format!("rules.account.{name}{path}@{host}");
+                    let name = format!("rules.account{with}.{name}{path}@{host}");
                     if private {
                         self.check(&name, sent.is_empty(), detail);
                     } else {
@@ -805,6 +830,10 @@ impl Run {
                 }
             }
         }
+    }
+
+    async fn rules(&self) {
+        self.accounts("").await;
 
         let folder = Self::folder("storage");
         let Some(env) = self.env(&folder, "").await else {
@@ -857,10 +886,11 @@ impl Run {
         self.picture("rules-print");
         let said = a.said.borrow().clone();
         let has = |k: &str| said.iter().any(|s| s.starts_with(k));
+        self.info("rules.address-without-a-program", format!("{said:?}"));
         self.check(
-            "rules.other-program",
-            has("program: ssh:"),
-            format!("{said:?}"),
+            "rules.address-without-a-program-is-seen",
+            has("leaves: ssh:") || has("program: ssh:"),
+            "",
         );
         self.check("rules.new-window", has("window:"), "");
         self.check("rules.script-dialog", has("dialog:"), "");
@@ -1066,6 +1096,300 @@ impl Run {
                 sum(&theirs) - b
             ),
         );
+    }
+
+    /// The picture and the keyboard again, with the screen at other scales while the window is open.
+    async fn scales(&self) {
+        let large = win::screen_of(1920, 1080);
+        self.info("scale.screen", format!("made larger {large}"));
+        self.wait(2_000).await;
+        for steps in [1, 2] {
+            let set = win::scale_step(steps);
+            self.wait(3_000).await;
+            let scale = self.scale();
+            let there = set.is_ok() && scale > 1.;
+            self.check(
+                "scale.set",
+                there,
+                format!("{steps} steps: {set:?}, the window has {scale}"),
+            );
+            if !there {
+                continue;
+            }
+            *self.under.borrow_mut() = format!("scale {scale} ");
+            self.front().await;
+            self.tree().await;
+            self.front().await;
+            self.focus().await;
+            self.under.borrow_mut().clear();
+        }
+        let _ = win::scale_step(0);
+    }
+
+    /// Chinese typed into the page's field. The machine has that input method as its first one.
+    async fn ime(&self) {
+        let Some(env) = self.env(&Self::folder("ime"), "").await else {
+            return;
+        };
+        let Some(p) = self.page(&env, "a", true, &self.url("/field")).await else {
+            return;
+        };
+        self.loaded(&p, 1).await;
+        self.wait(1_500).await;
+        self.press_at(40., 32.);
+        self.wait(1_000).await;
+        self.hits.clear();
+        self.keys();
+        let layout = win::layout_in_use();
+        for key in ["n", "i", "h", "a", "o"] {
+            win::typed(key);
+            self.wait(150).await;
+        }
+        self.wait(1_000).await;
+        self.picture("ime-choice");
+        let open: Vec<_> = win::windows()
+            .into_iter()
+            .filter(|w| w.1.contains("IME") || w.1.contains("Input") || w.1.contains("Candidate"))
+            .map(|w| (w.1, w.3.left, w.3.top, w.3.right, w.3.bottom))
+            .collect();
+        win::press(VK_SPACE);
+        self.wait(1_500).await;
+        self.picture("ime-done");
+        let done = self.hits.events("ime");
+        let text = self.hits.events("text");
+        // "%E4…": UTF-8 of Chinese characters, as the page reports them.
+        let chinese = |v: &[String]| v.iter().any(|t| t.contains("%E4") || t.contains("%E5"));
+        self.info(
+            "ime.setup",
+            format!(
+                "layout {layout:#x}, windows {open:?}, the field at {:?}",
+                self.at(PANEL + 20., STRIP + 44.)
+            ),
+        );
+        self.check(
+            "ime.chinese-into-the-page",
+            chinese(&done) && chinese(&text),
+            format!("done {done:?}, text {text:?}"),
+        );
+        let panel = self.keys();
+        self.check(
+            "ime.panel-got-nothing",
+            panel.is_empty(),
+            format!("{panel:?}"),
+        );
+
+        // The page is hidden in the middle of a word: nothing of it may land in the panel.
+        self.press_at(40., 32.);
+        for key in ["n", "i"] {
+            win::typed(key);
+            self.wait(150).await;
+        }
+        self.change(|v, _, _| v.slots.iter_mut().for_each(|s| s.shown = false));
+        self.panel_focus();
+        self.wait(1_000).await;
+        self.picture("ime-hidden");
+        let panel = self.keys();
+        self.check(
+            "ime.half-a-word-stays-out-of-the-panel",
+            panel.is_empty(),
+            format!("{panel:?}"),
+        );
+        self.drop_page(&p);
+    }
+
+    /// One page of our own server for a while, with nothing that needs the network.
+    async fn quiet(&self) {
+        let Some(env) = self.env(&Self::folder("quiet"), "").await else {
+            return;
+        };
+        let Some(p) = self.page(&env, "a", true, &self.url("/green")).await else {
+            return;
+        };
+        self.loaded(&p, 1).await;
+        let s = std::env::var("MXSPIKE_SECONDS").ok();
+        self.wait(s.and_then(|s| s.parse().ok()).unwrap_or(60_u64) * 1_000)
+            .await;
+        self.drop_page(&p);
+    }
+
+    fn new_windows(before: &[(isize, String, String, RECT, u32)]) -> Vec<(isize, String, String)> {
+        win::windows()
+            .into_iter()
+            .filter(|w| before.iter().all(|b| b.0 != w.0))
+            .map(|w| (w.0, w.1, w.2))
+            .collect()
+    }
+
+    fn press_at(&self, x: f32, y: f32) {
+        let (x, y) = self.at(PANEL + x, STRIP + y);
+        win::point_at(x, y);
+        win::button(true);
+        win::button(false);
+    }
+
+    /// Files, other programs, PDF and dragging.
+    async fn more(&self) {
+        let Some(env) = self.env(&Self::folder("more"), "").await else {
+            return;
+        };
+        let Some(p) = self.page(&env, "a", true, &self.url("/upload")).await else {
+            return;
+        };
+        self.loaded(&p, 1).await;
+        self.wait(1_000).await;
+
+        // Windows' dialog: whose is it, and does it go with the page's tab?
+        let dialogs = |before: &[_]| {
+            let mut v = Self::new_windows(before);
+            v.retain(|w| w.1 == "#32770");
+            v
+        };
+        let before = win::windows();
+        self.press_at(40., 32.);
+        let came = self
+            .until(8_000, || !dialogs(&before).is_empty())
+            .await
+            .is_some();
+        self.wait(500).await;
+        let d = dialogs(&before);
+        let ours = d.iter().map(|w| win::owner(w.0)).collect::<Vec<_>>();
+        self.picture("more-file-dialog");
+        self.check(
+            "more.file-dialog",
+            came && ours == [self.hwnd.0 as isize],
+            format!("{d:?}, owned by {ours:?}, ours is {}", self.hwnd.0 as isize),
+        );
+        self.change(|v, _, _| v.slots.iter_mut().for_each(|s| s.shown = false));
+        self.wait(1_000).await;
+        self.info(
+            "more.file-dialog-when-the-tab-is-hidden",
+            format!("{:?}", dialogs(&before)),
+        );
+        for w in dialogs(&before) {
+            win::close(w.0);
+        }
+        let closed = self.until(5_000, || dialogs(&before).is_empty()).await;
+        self.check(
+            "more.file-dialog-can-be-closed-by-us",
+            closed.is_some(),
+            format!("{closed:?} ms"),
+        );
+        self.change(|v, _, _| v.slots.iter_mut().for_each(|s| s.shown = true));
+        self.wait(500).await;
+
+        // The same without Windows' dialog: the page asks us.
+        if let Err(e) = p.ask_us_for_files() {
+            self.check("more.files-asked-of-us", false, e);
+        }
+        self.until(5_000, || p.heard("devtools") >= 2).await;
+        let before = win::windows();
+        self.press_at(40., 32.);
+        self.until(8_000, || p.heard("chooser") > 0).await;
+        self.wait(1_000).await;
+        let asked = p
+            .said
+            .borrow()
+            .iter()
+            .find_map(|s| s.strip_prefix("chooser: ").map(str::to_owned))
+            .unwrap_or_default();
+        self.check(
+            "more.files-asked-of-us",
+            asked.contains("backendNodeId") && dialogs(&before).is_empty(),
+            format!("{asked}, dialogs {:?}", dialogs(&before)),
+        );
+        let node: String = asked
+            .split("\"backendNodeId\":")
+            .nth(1)
+            .unwrap_or("")
+            .chars()
+            .take_while(char::is_ascii_digit)
+            .collect();
+        let file = std::env::current_dir()
+            .unwrap_or_default()
+            .join("given.txt");
+        let _ = std::fs::write(&file, "given");
+        let json = format!(
+            "{{\"files\":[\"{}\"],\"backendNodeId\":{}}}",
+            file.display().to_string().replace('\\', "\\\\"),
+            if node.is_empty() { "0" } else { &node }
+        );
+        p.devtools("DOM.setFileInputFiles", &json);
+        self.until(5_000, || !self.hits.events("file").is_empty())
+            .await;
+        self.check(
+            "more.file-given-by-us",
+            self.hits.events("file") == ["given.txt"],
+            format!("{:?} {:?}", self.hits.events("file"), p.said.borrow()),
+        );
+
+        // An address of a program that is there. The workflow registers `mxspike:`, which writes a file when it runs.
+        if let Ok(mark) = std::env::var("MXSPIKE_PROGRAM") {
+            p.said.borrow_mut().clear();
+            self.hits.clear();
+            p.go(&self.url("/program"));
+            self.until(10_000, || !self.hits.events("after").is_empty())
+                .await;
+            self.wait(3_000).await;
+            let said = p.said.borrow().clone();
+            self.check(
+                "more.other-program",
+                said.iter().any(|s| s.starts_with("program: mxspike:"))
+                    && !Path::new(&mark).exists(),
+                format!("started {}, {said:?}", Path::new(&mark).exists()),
+            );
+        }
+
+        for hidden in [false, true] {
+            if hidden && let Err(e) = p.hide_pdf_toolbar() {
+                self.info("more.pdf-toolbar", e);
+            }
+            p.said.borrow_mut().clear();
+            p.go(&self.url("/pdf"));
+            self.until(10_000, || p.heard("loaded") > 0).await;
+            self.wait(2_500).await;
+            self.picture(if hidden {
+                "more-pdf-hidden"
+            } else {
+                "more-pdf"
+            });
+            self.info(
+                "more.pdf",
+                format!("toolbar hidden {hidden}: {:?}", p.said.borrow()),
+            );
+        }
+
+        // Out of the page: the engine must not start the system's drag by itself.
+        p.said.borrow_mut().clear();
+        self.hits.clear();
+        p.go(&self.url("/drag"));
+        self.until(10_000, || p.heard("loaded") > 0).await;
+        self.wait(1_000).await;
+        let (x, y) = self.at(PANEL + 100., STRIP + 60.);
+        win::point_at(x, y);
+        win::button(true);
+        for i in 1..=20 {
+            win::point_at(x - i * 12, y + i * 6);
+            self.wait(30).await;
+        }
+        self.picture("more-drag");
+        win::button(false);
+        self.wait(1_000).await;
+        let said = p.said.borrow().clone();
+        let pages = self.hits.events("drag");
+        self.check(
+            "more.drag-out-is-ours",
+            said.iter().any(|s| s.starts_with("drag:")),
+            format!("{said:?}, page {pages:?}"),
+        );
+        self.hits.clear();
+        self.press_at(300., 300.);
+        self.wait(800).await;
+        self.check(
+            "more.page-works-after-a-drag",
+            !self.hits.events("down").is_empty(),
+            format!("{:?}", self.hits.events("down")),
+        );
+        self.drop_page(&p);
     }
 
     async fn numbers(&self) {

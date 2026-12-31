@@ -25,7 +25,7 @@ defaults:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,11 +55,99 @@ jobs:
         working-directory: out
         timeout-minutes: 10
         run: ./web-spike.exe rules
+      - name: Files, programs, PDF, drag
+        if: "!cancelled()"
+        working-directory: out
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          # A program for an address of its own, so that there is one to start. Only on this throw-away machine.
+          $mark = Join-Path $pwd 'program-started.txt'
+          $key = 'HKCU:\Software\Classes\mxspike'
+          New-Item "$key\shell\open\command" -Force | Out-Null
+          Set-ItemProperty $key '(default)' 'URL:mxspike'
+          Set-ItemProperty $key 'URL Protocol' ''
+          Set-ItemProperty "$key\shell\open\command" '(default)' "cmd.exe /c echo %1 > `"$mark`""
+          $env:MXSPIKE_PROGRAM = $mark
+          ./web-spike.exe more
+          exit $LASTEXITCODE
+      - name: Other scales
+        if: "!cancelled()"
+        working-directory: out
+        timeout-minutes: 8
+        run: ./web-spike.exe scale
+      - name: Whom the engine talks to
+        if: "!cancelled()"
+        working-directory: out
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          # Pages from 127.0.0.1 only: every other connection of the engine is its own.
+          pktmon filter remove | Out-Null
+          pktmon filter add dns -p 53 | Out-Null
+          pktmon start --capture --pkt-size 0 --file-name dns.etl | Out-Null
+          Clear-DnsClientCache
+          $env:MXSPIKE_SECONDS = '150'
+          $p = Start-Process ./web-spike.exe quiet -PassThru
+          $seen = @{}
+          while (-not $p.HasExited) {
+            $ids = (Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Id
+            if ($ids) {
+              Get-NetTCPConnection -OwningProcess $ids -ErrorAction SilentlyContinue |
+                Where-Object { $_.RemoteAddress -notin '127.0.0.1','::1','0.0.0.0','::' } |
+                ForEach-Object { $seen["$($_.RemoteAddress):$($_.RemotePort)"] = 1 }
+            }
+            Start-Sleep -Milliseconds 200
+          }
+          pktmon stop | Out-Null
+          pktmon etl2txt dns.etl -o dns.txt -v 3 | Out-Null
+          Remove-Item dns.etl
+          $names = @{}
+          Get-DnsClientCache | Where-Object Data | ForEach-Object { $names[$_.Data] = $_.Entry }
+          foreach ($a in $seen.Keys) {
+            $ip = $a.Substring(0, $a.LastIndexOf(':'))
+            Add-Content results.txt "INFO contacts: $a $($names[$ip])"
+          }
+          Add-Content results.txt "INFO contacts.count: $($seen.Count)"
+      - name: Accounts under an administrator's policy
+        if: "!cancelled()"
+        working-directory: out
+        timeout-minutes: 6
+        shell: pwsh
+        run: |
+          # The policies that send Windows' account to every server, in both places the engine may look.
+          foreach ($k in 'HKLM:\SOFTWARE\Policies\Microsoft\Edge', 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2') {
+            New-Item $k -Force | Out-Null
+            Set-ItemProperty $k AuthServerAllowlist '*'
+            Set-ItemProperty $k AuthNegotiateDelegateAllowlist '*'
+            Set-ItemProperty $k AmbientAuthenticationInPrivateModesEnabled 3 -Type DWord
+          }
+          ./web-spike.exe policy
+          $code = $LASTEXITCODE
+          Remove-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Recurse
+          exit $code
       - name: Numbers
         if: "!cancelled()"
         working-directory: out
         timeout-minutes: 8
         run: ./web-spike.exe numbers
+      # Last: from here on this machine types Chinese.
+      - name: Input method
+        if: "!cancelled()"
+        working-directory: out
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          Add-WindowsCapability -Online -Name Language.Basic~~~zh-CN~0.0.1.0
+          $l = New-WinUserLanguageList zh-CN
+          $l.Add('en-US')
+          Set-WinUserLanguageList $l -Force
+          Set-WinDefaultInputMethodOverride '0804:{81D4E9C9-1D3B-41BC-9E6C-4B40BF79E35E}{FA550B04-5AD7-411F-A5AC-CA038EC515D7}'
+          Start-Sleep 5
+          Start-Process ctfmon.exe
+          Start-Sleep 5
+          ./web-spike.exe ime
+          exit $LASTEXITCODE
       - name: What it wrote down
         if: "!cancelled()"
         run: cat out/results.txt; rm -rf out/browser
