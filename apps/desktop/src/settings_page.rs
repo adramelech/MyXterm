@@ -1401,7 +1401,7 @@ pub(crate) const SETTINGS: [SettingDef; 89] = [
         section: "Workspaces", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Restore last session on start").into()),
         help: Msg(|| {
-            tr!("Reopens the tabs you had open, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it.").into()
+            tr!("Reopens the tabs you had open, in their windows, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it.").into()
         }),
         synonyms: Syns(|| {
             tr!(

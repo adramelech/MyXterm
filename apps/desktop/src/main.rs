@@ -153,8 +153,8 @@ mod window_geometry;
 mod workspace;
 
 use gpui::{
-    App, Bounds, Menu, MenuItem, SystemMenuType, TitlebarOptions, WindowBounds, WindowOptions,
-    actions, point, prelude::*, px, size,
+    App, Menu, MenuItem, SystemMenuType, TitlebarOptions, WindowBounds, WindowOptions, actions,
+    prelude::*, px, size,
 };
 use myxterm_l10n::tr;
 use workspace::Workspace;
@@ -502,23 +502,7 @@ fn initial_window(cx: &App) -> (WindowBounds, Option<gpui::DisplayId>) {
     use window_geometry as wg;
     let requested = parse_window_size(std::env::var("MYXTERM_WINDOW").ok().as_deref());
     let displays = cx.displays();
-    let primary_id = cx.primary_display().map(|d| d.id());
-    let screens: Vec<wg::Screen> = displays
-        .iter()
-        .map(|d| {
-            let v = d.visible_bounds();
-            wg::Screen {
-                id: d.uuid().ok().map(|u| u.to_string()),
-                visible: wg::Rect {
-                    x: v.origin.x.as_f32(),
-                    y: v.origin.y.as_f32(),
-                    w: v.size.width.as_f32(),
-                    h: v.size.height.as_f32(),
-                },
-            }
-        })
-        .collect();
-    let primary = displays.iter().position(|d| Some(d.id()) == primary_id);
+    let (screens, primary) = wg::screens(cx);
     let saved = if requested.is_some() {
         None
     } else {
@@ -538,18 +522,9 @@ fn initial_window(cx: &App) -> (WindowBounds, Option<gpui::DisplayId>) {
         &screens,
         wg::Chrome::platform(),
     );
-    let b = Bounds::new(
-        point(px(p.bounds.x), px(p.bounds.y)),
-        size(px(p.bounds.w), px(p.bounds.h)),
-    );
     // X11: maximized / full screen is asked for once the window is mapped (see `window_geometry::open_mode`).
-    let (mode, later) = wg::open_mode(p.mode, cx.compositor_name() == "X11");
+    let (bounds, later) = wg::to_open(&p, cx);
     wg::defer(later);
-    let bounds = match mode {
-        wg::Mode::Normal => WindowBounds::Windowed(b),
-        wg::Mode::Maximized => WindowBounds::Maximized(b),
-        wg::Mode::Fullscreen => WindowBounds::Fullscreen(b),
-    };
     (bounds, p.screen.map(|i| displays[i].id()))
 }
 

@@ -140,7 +140,7 @@ impl From<SavedTab> for Closed {
 
 /// Leaves only the pinned tabs, which are in no group.
 fn keep_pinned(w: &mut SavedWorkspace) {
-    w.tabs.retain(|t| t.pinned);
+    w.retain_tabs(|t| t.pinned);
     w.groups.clear();
     w.active = 0;
 }
@@ -529,12 +529,13 @@ impl Workspace {
             _ => return None,
         };
         saved.pinned = self.groups.is_pinned(tab.key());
-        saved.group = None; // of the workspace it was opened from; `snapshot` numbers the groups anew
+        // Of the workspace it was opened from; `snapshot` numbers both anew.
+        (saved.group, saved.window) = (None, None);
         (!saved.panes.is_empty()).then_some(saved)
     }
 
-    /// The window's tabs as a workspace. `transient`: also local folders and the active tab (a saved workspace and the
-    /// last session); a template takes neither.
+    /// The open tabs as a workspace. `transient`: also local folders, the active tab and the windows (a saved workspace
+    /// and the last session); a template takes none of them.
     pub(super) fn snapshot(&self, transient: bool, cx: &App) -> SavedWorkspace {
         let mut tabs = Vec::new();
         let mut active = 0;
@@ -560,8 +561,14 @@ impl Workspace {
             if i == self.active_of(MAIN_STRIP) && transient {
                 active = tabs.len();
             }
-            tabs.push(saved);
+            tabs.push((i, saved));
         }
+        let windows = if transient {
+            self.windows_of(&mut tabs)
+        } else {
+            Vec::new()
+        };
+        let tabs = tabs.into_iter().map(|(_, t)| t).collect();
         let groups = (groups.into_iter())
             .filter_map(|id| self.groups.group(id))
             .map(|g| wsf::SavedGroup {
@@ -574,6 +581,7 @@ impl Workspace {
             active,
             tabs,
             groups,
+            windows,
             ..SavedWorkspace::default()
         }
     }
@@ -916,14 +924,15 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Vec<u64> {
-        // Saved tabs open in the main window (issue #342: cold tabs don't move to other windows yet).
         let mut keys = Vec::new();
         // Every new tab's key, also of those that aren't cold, and the groups by their place in the file.
         let mut all = Vec::new();
         let mut groups = std::collections::HashMap::new();
+        let mut made = window_restore::Windows::default();
+        let mut by_place = vec![None; w.tabs.len()];
         let counts: Vec<usize> = w.tabs.iter().map(|t| t.panes.len()).collect();
         let (order, shown) = cold::restore_order(&counts, w.active);
-        for t in order.iter().map(|&i| &w.tabs[i]) {
+        for (at, t) in order.iter().map(|&i| (i, &w.tabs[i])) {
             // A saved web session comes back as its own web tab, cold: it loads only on its Load page (W13).
             if let [p] = t.panes.as_slice()
                 && p.kind == PaneKind::Session
@@ -967,17 +976,23 @@ impl Workspace {
             keys.push(cold.uid);
             all.push(cold.uid);
             self.mark_restored(cold.uid, t, w, &mut groups);
-            self.push_tab(MAIN_STRIP, Tab::Cold(cold));
+            by_place[at] = Some(cold.uid);
+            let s = self.strip_back(t, w, &mut made);
+            self.push_tab(s, Tab::Cold(cold));
         }
         // In order again: a tab may have got its pin or group only after it was opened.
         self.settle(MAIN_STRIP);
+        self.open_windows_back(w, made, &by_place, window, cx);
         if all.is_empty() {
             return keys;
         }
         if !keys.is_empty() {
             self.wsp.bar = true;
         }
-        if activate && let Some(i) = all.get(shown).and_then(|k| self.tab_index(*k)) {
+        if activate
+            && let Some(i) = all.get(shown).and_then(|k| self.tab_index(*k))
+            && self.strip_of(i) == MAIN_STRIP
+        {
             self.activate(i, window, cx);
         }
         if queue {
@@ -1135,6 +1150,21 @@ impl Workspace {
     fn start_queued(&mut self, keys: Vec<u64>, window: &mut Window, cx: &mut Context<Self>) {
         for k in keys {
             match self.tab_index(k) {
+                // Issue #342: its panes start in the window that shows them.
+                Some(i)
+                    if matches!(self.tabs.get(i), Some(Tab::Cold(_)))
+                        && self.strip_of(i) != MAIN_STRIP =>
+                {
+                    let win = self.strips[self.strip_of(i)].win;
+                    self.in_strip(win, cx, move |ws, window, cx| {
+                        let started = (ws.tab_index(k))
+                            .is_some_and(|i| ws.connect_cold(i, Why::Queue, window, cx));
+                        if !started {
+                            ws.wsp.queue.release(k);
+                            ws.queue_event(window, cx);
+                        }
+                    });
+                }
                 Some(i) if matches!(self.tabs.get(i), Some(Tab::Cold(_))) => {
                     if !self.connect_cold(i, Why::Queue, window, cx) {
                         self.wsp.queue.release(k);
@@ -1320,6 +1350,30 @@ impl Workspace {
             return false;
         }
         let uid = t.uid;
+        // Issue #342: the session became one that only the main window shows (a desktop, files). It goes there first.
+        if self.strip_of(i) != MAIN_STRIP && !self.stays_beside(i) {
+            let tab = self.take_tab(i);
+            let at = self.push_tab(MAIN_STRIP, tab);
+            if why == Why::Asked {
+                self.set_active(MAIN_STRIP, at);
+            }
+            self.in_main(cx, move |ws, window, cx| {
+                let started =
+                    (ws.tab_index(uid)).is_some_and(|i| ws.connect_cold(i, why, window, cx));
+                if !started && why == Why::Queue {
+                    ws.wsp.queue.release(uid);
+                    ws.queue_event(window, cx);
+                }
+                if why == Why::Asked {
+                    window.activate_window();
+                }
+            });
+            cx.notify();
+            return true;
+        }
+        let Some(Tab::Cold(t)) = self.tabs.get(i) else {
+            return false;
+        };
         if why == Why::Asked {
             let ids: Vec<String> = (t.saved.panes.iter())
                 .filter_map(|p| p.session.clone())
@@ -2886,7 +2940,7 @@ impl Workspace {
             .filter(|t| self.groups.is_pinned(t.key()))
             .filter_map(|t| Some(self.saved_tab_of(t, true, cx)?.panes))
             .collect();
-        w.tabs.retain(|t| !here.contains(&t.panes));
+        w.retain_tabs(|t| !here.contains(&t.panes));
         if !w.tabs.is_empty() {
             self.add_cold_tabs(&w, false, self.connect_restored, window, cx);
         }

@@ -146,6 +146,8 @@ mod tab_split_drag;
 pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
+#[path = "window_restore.rs"]
+mod window_restore;
 pub(crate) use term_settings::colour_sample;
 pub(crate) use term_settings::{picture_fit_labels, picture_strength_labels};
 #[path = "add_many.rs"]

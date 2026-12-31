@@ -24,14 +24,17 @@ use std::path::{Path, PathBuf};
 
 /// The newest workspaces format this build writes. 2 added [`SavedPane::history`]; a file without one is still written
 /// as 1, so 0.1.5 and older keep working with it, and open one with it read-only. 3 added [`SavedTab::pinned`],
-/// [`SavedTab::group`] and [`SavedWorkspace::groups`] (APP-126), and is written only where one of them is used.
-pub const WORKSPACES_VERSION: u32 = 3;
+/// [`SavedTab::group`] and [`SavedWorkspace::groups`] (APP-126), 4 [`SavedTab::window`] and [`SavedWorkspace::windows`]
+/// (issue #342); each is written only where one of its fields is used.
+pub const WORKSPACES_VERSION: u32 = 4;
 /// At most this many saved workspaces (and as many templates).
 pub const MAX_WORKSPACES: usize = 200;
 /// At most this many tabs in one workspace.
 pub const MAX_TABS: usize = 100;
 /// At most this many panes in one tab (the app's split limit).
 pub const MAX_PANES: usize = 9;
+/// At most this many windows beside the main one in one workspace.
+pub const MAX_WINDOWS: usize = 32;
 /// Longest workspace name and tab title, in characters.
 pub const MAX_NAME: usize = 64;
 /// Longest name of a tab group, in characters (as the app's own limit).
@@ -99,12 +102,15 @@ pub fn is_history_id(s: &str) -> bool {
 fn version_for<'a>(all: impl IntoIterator<Item = &'a SavedWorkspace>) -> u32 {
     let mut version = 1;
     for w in all {
+        if !w.windows.is_empty() {
+            return 4;
+        }
         let marked = |t: &SavedTab| t.pinned || t.group.is_some();
         if !w.groups.is_empty() || w.tabs.iter().any(marked) {
-            return 3;
+            version = 3;
         }
         if (w.tabs.iter().flat_map(|t| &t.panes)).any(|p| p.history.is_some()) {
-            version = 2;
+            version = version.max(2);
         }
     }
     version
@@ -159,8 +165,47 @@ pub struct SavedTab {
     /// The tab's group: a place in [`SavedWorkspace::groups`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<usize>,
+    /// The window it was in: a place in [`SavedWorkspace::windows`]; `None` = the main one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window: Option<usize>,
     #[serde(default, rename = "pane")]
     pub panes: Vec<SavedPane>,
+}
+
+/// How a window was shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum WindowMode {
+    #[default]
+    Normal,
+    Maximized,
+    Fullscreen,
+}
+
+/// Where a window was, in whole logical pixels. Checked against the displays that are there before it is used.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SavedPlace {
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub height: i32,
+    #[serde(default)]
+    pub mode: WindowMode,
+    /// The display's stable id, if it had one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display: Option<String>,
+}
+
+/// A window beside the main one (issue #342).
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SavedWindow {
+    /// The tab it showed (index into `tabs`).
+    #[serde(default)]
+    pub active: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<SavedPlace>,
 }
 
 /// A named group of tabs (APP-126).
@@ -196,9 +241,43 @@ pub struct SavedWorkspace {
     /// The groups its tabs name by their place here.
     #[serde(default, rename = "group", skip_serializing_if = "Vec::is_empty")]
     pub groups: Vec<SavedGroup>,
+    /// The windows beside the main one, which its tabs name by their place here.
+    #[serde(default, rename = "window", skip_serializing_if = "Vec::is_empty")]
+    pub windows: Vec<SavedWindow>,
 }
 
 impl SavedWorkspace {
+    /// Keeps the tabs `keep` wants; the active tabs and the windows stay right.
+    pub fn retain_tabs(&mut self, mut keep: impl FnMut(&SavedTab) -> bool) {
+        let kept: Vec<bool> = self.tabs.iter().map(&mut keep).collect();
+        // The place of the first kept tab from `i` on, else of the last kept one.
+        let moved = |i: usize, among: &dyn Fn(usize) -> bool| {
+            let ok = |j: &usize| kept[*j] && among(*j);
+            let j = (i.min(kept.len())..kept.len())
+                .find(ok)
+                .or_else(|| (0..kept.len()).rev().find(ok))?;
+            Some(kept[..j].iter().filter(|k| **k).count())
+        };
+        let of: Vec<Option<usize>> = self.tabs.iter().map(|t| t.window).collect();
+        self.active = moved(self.active, &|j| of[j].is_none()).unwrap_or(0);
+        let mut place = Vec::new();
+        let mut left = Vec::new();
+        for (n, w) in std::mem::take(&mut self.windows).into_iter().enumerate() {
+            let active = moved(w.active, &|j| of[j] == Some(n));
+            place.push(active.map(|_| left.len()));
+            left.extend(active.map(|active| SavedWindow { active, ..w }));
+        }
+        self.windows = left;
+        let mut i = 0;
+        self.tabs.retain(|_| {
+            i += 1;
+            kept[i - 1]
+        });
+        for t in &mut self.tabs {
+            t.window = t.window.and_then(|n| place.get(n).copied().flatten());
+        }
+    }
+
     /// Number of panes in all tabs.
     pub fn pane_count(&self) -> usize {
         self.tabs.iter().map(|t| t.panes.len()).sum()
@@ -280,6 +359,8 @@ mod lenient {
         pub pinned: bool,
         #[serde(default)]
         pub group: Option<usize>,
+        #[serde(default)]
+        pub window: Option<usize>,
         #[serde(default, rename = "pane")]
         pub panes: Vec<Pane>,
     }
@@ -291,6 +372,11 @@ mod lenient {
         pub colour: String,
         #[serde(default)]
         pub folded: bool,
+    }
+    #[derive(Deserialize, Default)]
+    pub struct Window {
+        #[serde(default)]
+        pub active: usize,
     }
     #[derive(Deserialize, Default)]
     pub struct Workspace {
@@ -306,6 +392,8 @@ mod lenient {
         pub tabs: Vec<Tab>,
         #[serde(default, rename = "group")]
         pub groups: Vec<Group>,
+        #[serde(default, rename = "window")]
+        pub windows: Vec<Window>,
     }
     #[derive(Deserialize, Default)]
     pub struct File {
@@ -334,6 +422,13 @@ fn from_lenient(w: lenient::Workspace) -> SavedWorkspace {
                 folded: g.folded,
             })
             .collect(),
+        // Where a newer version puts its windows isn't known here: they open in the usual place.
+        windows: (w.windows.into_iter())
+            .map(|w| SavedWindow {
+                active: w.active,
+                place: None,
+            })
+            .collect(),
         tabs: w
             .tabs
             .into_iter()
@@ -347,6 +442,7 @@ fn from_lenient(w: lenient::Workspace) -> SavedWorkspace {
                 focused: t.focused,
                 pinned: t.pinned,
                 group: t.group,
+                window: t.window,
                 panes: t
                     .panes
                     .into_iter()
@@ -451,8 +547,18 @@ fn sanitize(w: &mut SavedWorkspace) {
         g.name = clean_text(&g.name, MAX_GROUP_NAME);
         g.colour = clean_text(&g.colour, 16);
     }
+    let windows = w.windows.len();
+    for win in &mut w.windows {
+        if win.active >= w.tabs.len() {
+            win.active = 0;
+        }
+        if let Some(p) = &mut win.place {
+            p.display = p.display.as_deref().map(|s| clean_text(s, MAX_NAME));
+        }
+    }
     let groups = w.groups.len();
     for t in &mut w.tabs {
+        t.window = t.window.filter(|n| *n < windows);
         // A pinned tab is in no group, and a group that isn't there is none.
         t.group = t.group.filter(|g| *g < groups && !t.pinned);
         t.title = t
@@ -504,6 +610,13 @@ fn over_cap(w: &SavedWorkspace) -> Option<String> {
             w.groups.len()
         ));
     }
+    if w.windows.len() > MAX_WINDOWS {
+        return Some(format!(
+            "\u{201c}{}\u{201d} has {} windows; at most {MAX_WINDOWS} are supported",
+            w.name,
+            w.windows.len()
+        ));
+    }
     if w.tabs.iter().any(|t| t.panes.len() > MAX_PANES) {
         return Some(format!(
             "\u{201c}{}\u{201d} has a tab with more than {MAX_PANES} panes",
@@ -535,7 +648,7 @@ pub fn now_secs() -> u64 {
 }
 
 /// What a template keeps of a workspace (R1 Q6): sessions and plain local shells, tab order, splits and the user's
-/// tab titles, pins and groups. Left out: folders, history files, the active tab and focused pane, and unsaved SSH destinations (a template is
+/// tab titles, pins and groups. Left out: folders, history files, windows, the active tab and focused pane, and unsaved SSH destinations (a template is
 /// sessions only and is the thing people share). Returns the template and how many panes were left out; a tab left
 /// with no pane is dropped.
 pub fn template_of(w: &SavedWorkspace, name: &str) -> (SavedWorkspace, usize) {
@@ -565,6 +678,7 @@ pub fn template_of(w: &SavedWorkspace, name: &str) -> (SavedWorkspace, usize) {
                 focused: 0,
                 pinned: t.pinned,
                 group: t.group,
+                window: None,
                 panes,
             })
         })
@@ -577,6 +691,7 @@ pub fn template_of(w: &SavedWorkspace, name: &str) -> (SavedWorkspace, usize) {
             active: 0,
             tabs,
             groups: w.groups.clone(),
+            windows: Vec::new(),
         },
         left_out,
     )
@@ -1035,14 +1150,16 @@ pub fn load_last(path: &Path) -> Result<Option<SavedWorkspace>, Error> {
     if let Some(w) = last.as_mut() {
         sanitize(w);
         // Over a cap: restore the first tabs only (this file is the app's own, rewritten on the next change).
-        w.tabs.truncate(MAX_TABS);
+        let mut n = 0;
+        w.retain_tabs(|t| {
+            n += 1;
+            n <= MAX_TABS && !t.panes.is_empty()
+        });
         for t in &mut w.tabs {
             t.panes.truncate(MAX_PANES);
+            t.window = t.window.filter(|n| *n < MAX_WINDOWS);
         }
-        w.tabs.retain(|t| !t.panes.is_empty());
-        if w.active >= w.tabs.len() {
-            w.active = 0;
-        }
+        w.windows.truncate(MAX_WINDOWS);
     }
     Ok(last.filter(|w| !w.tabs.is_empty()))
 }
@@ -1181,6 +1298,7 @@ mod tests {
             active: 1,
             tabs: sample(),
             groups: Vec::new(),
+            windows: Vec::new(),
         };
         let (t, left_out) = template_of(&w, "Rack");
         assert_eq!(left_out, 1, "the unsaved destination is left out");
@@ -1275,6 +1393,84 @@ mod tests {
     /// APP-126: pins and groups come back, only a file with one of them asks for format 3, and what makes no sense is
     /// left out.
     #[test]
+    fn windows_are_kept_with_their_tabs() {
+        let d = dir();
+        let path = d.join("last-session.toml");
+        let tab = |id: &str, window| SavedTab {
+            panes: vec![SavedPane::session(id, id, None)],
+            window,
+            ..SavedTab::default()
+        };
+        let place = SavedPlace {
+            x: -1200,
+            y: 40,
+            width: 900,
+            height: 600,
+            mode: WindowMode::Maximized,
+            display: Some("d-1".into()),
+        };
+        let w = SavedWorkspace {
+            active: 1,
+            tabs: vec![
+                tab("a", None),
+                tab("b", None),
+                tab("c", Some(0)),
+                tab("d", Some(1)),
+                tab("e", Some(1)),
+            ],
+            windows: vec![
+                SavedWindow {
+                    active: 2,
+                    place: Some(place.clone()),
+                },
+                SavedWindow {
+                    active: 4,
+                    place: None,
+                },
+            ],
+            ..SavedWorkspace::default()
+        };
+        save_last(&path, &w).unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains("version = 4\n"), "{text}");
+        assert_eq!(load_last(&path).unwrap().as_ref(), Some(&w));
+        // Without a second window the file stays one that older versions read.
+        assert_eq!(version_for([&SavedWorkspace::default()]), 1);
+
+        // Tabs taken out: what was shown stays shown, a window without tabs goes.
+        let mut some = w.clone();
+        some.retain_tabs(|t| {
+            !matches!(
+                t.panes[0].session.as_deref(),
+                Some("a") | Some("c") | Some("e")
+            )
+        });
+        assert_eq!((some.tabs.len(), some.active), (2, 0));
+        assert_eq!(some.tabs[1].window, Some(0));
+        assert_eq!(
+            some.windows,
+            [SavedWindow {
+                active: 1,
+                place: None
+            }]
+        );
+        let mut none = w.clone();
+        none.retain_tabs(|_| false);
+        assert!(none.tabs.is_empty() && none.windows.is_empty());
+
+        // A window that isn't in the file: the main one.
+        std::fs::write(&path, text.replace("window = 1", "window = 7")).unwrap();
+        let read = load_last(&path).unwrap().unwrap();
+        assert_eq!(read.tabs[3].window, None);
+        assert_eq!(read.tabs[2].window, Some(0));
+        // A newer file: read, its places unknown.
+        std::fs::write(&path, text.replace("version = 4", "version = 9")).unwrap();
+        let read = load_last(&path).unwrap().unwrap();
+        assert_eq!(read.windows.len(), 2);
+        assert!(read.windows.iter().all(|w| w.place.is_none()));
+    }
+
+    #[test]
     fn pins_and_groups_are_kept() {
         let d = dir();
         let path = d.join("workspaces.toml");
@@ -1345,7 +1541,7 @@ mod tests {
     fn a_newer_file_is_shown_read_only_and_never_written() {
         let d = dir();
         let p = d.join("workspaces.toml");
-        let text = "version = 4\n\n[[workspace]]\nid = \"w-1\"\nname = \"Future\"\nwindow = \"left\"\n\n[[workspace.tab]]\nlayout = \"spiral\"\n\n[[workspace.tab.pane]]\nkind = \"session\"\nsession = \"s-1\"\ncolour = \"red\"\n\n[[workspace.tab.pane]]\nkind = \"hologram\"\n";
+        let text = "version = 9\n\n[[workspace]]\nid = \"w-1\"\nname = \"Future\"\nwall = \"left\"\n\n[[workspace.tab]]\nlayout = \"spiral\"\n\n[[workspace.tab.pane]]\nkind = \"session\"\nsession = \"s-1\"\ncolour = \"red\"\n\n[[workspace.tab.pane]]\nkind = \"hologram\"\n";
         std::fs::write(&p, text).unwrap();
         let mut ws = Workspaces::load(&p).unwrap();
         assert!(ws.read_only().is_some());

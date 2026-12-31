@@ -19,7 +19,7 @@ use super::*;
 use gpui::AnyWindowHandle;
 
 /// A window's identity for the hub, stable while it is open (a strip's index changes when a window before it closes).
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Hash)]
 pub(crate) struct WinId(pub(super) u64);
 
 impl WinId {
@@ -97,6 +97,8 @@ pub(super) struct Strip {
     pub(super) seen_focus: Option<gpui::WeakFocusHandle>,
     /// Where the list of tabs at the side is scrolled to (tab_list.rs).
     pub(super) list_scroll: gpui::UniformListScrollHandle,
+    /// Where a detached window is, for the last session (window_restore.rs).
+    pub(super) place: crate::window_geometry::Tracker,
 }
 
 impl Strip {
@@ -110,6 +112,7 @@ impl Strip {
             title: String::new(),
             seen_focus: None,
             list_scroll: Default::default(),
+            place: crate::window_geometry::Tracker::beside(None, None),
         }
     }
 }
