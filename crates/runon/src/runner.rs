@@ -10,12 +10,13 @@
 //! cancellation closes running channels and reports them as "sent, outcome unknown" (closing a channel without a TTY
 //! usually does not stop the remote process).
 
+use crate::ledger::{Ledger, Pass, Stopped, uses};
 use crate::outcome::{Capture, Failure, HostResult, HostState, STREAM_CAP, StopTracker};
 use crate::plan::{AuthPlan, Endpoint, HopPlan, Target};
 use myxterm_ssh::{
-    AgentSource, Answer, AuthMethods, Broker, ChannelEvent, ConnectConfig, Connection,
-    Error as SshError, HopConfig, HopLabel, HostKeyStatus, Keepalive, Notice, Prompt, PromptKind,
-    Secret, connect,
+    AgentSource, Answer, AuthMethods, Broker, ChannelEvent, ConnectConfig, ConnectPhase,
+    Connection, Error as SshError, HopConfig, HopLabel, HostKeyStatus, Keepalive, Notice, Prompt,
+    PromptKind, Secret, connect,
 };
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -52,6 +53,8 @@ pub struct ExecSettings {
     pub concurrency: usize,
     /// TCP connect, key exchange and authentication, per hop.
     pub connect_timeout: Duration,
+    /// Authentication alone, when it may take longer than [`Self::connect_timeout`]; `None`: the engine's usual time.
+    pub sign_in_timeout: Option<Duration>,
     /// From the exec request to the exit status.
     pub exec_timeout: Duration,
     pub known_hosts: Vec<PathBuf>,
@@ -66,6 +69,7 @@ impl ExecSettings {
         ExecSettings {
             concurrency: crate::flow::DEFAULT_CONCURRENCY,
             connect_timeout: Duration::from_secs(15),
+            sign_in_timeout: None,
             exec_timeout: crate::flow::DEFAULT_TIMEOUT,
             known_hosts,
             agent: AgentSource::Env,
@@ -152,6 +156,9 @@ pub fn connect_config(t: &Target, s: &ExecSettings) -> ConnectConfig {
         AgentSource::Disabled
     };
     c.timeout = s.connect_timeout;
+    if let Some(t) = s.sign_in_timeout {
+        c.sign_in_timeout = t;
+    }
     c.keepalive = Some(Keepalive {
         interval: Duration::from_secs(15),
         max_missed: 2,
@@ -164,6 +171,9 @@ pub fn connect_config(t: &Target, s: &ExecSettings) -> ConnectConfig {
 /// Why a host whose replaced key nobody signed in to gets no saved password.
 const KEY_REPLACED: &str = "its key was replaced and nobody has signed in to it since, so the saved password wasn't sent. Sign in to this host from a tab first, then run again";
 
+/// A signature that an SSH agent holds longer than this waits for a person, as in an automatic reconnect.
+const UNATTENDED_AGENT_SIGN: Duration = Duration::from_secs(4);
+
 /// Answers every prompt without asking anyone (B5).
 struct RunBroker {
     endpoint: Endpoint,
@@ -172,12 +182,96 @@ struct RunBroker {
     auth: AuthPlan,
     secrets: Arc<dyn Secrets>,
     released: AtomicBool,
+    /// The saved password left this computer.
+    sent: AtomicBool,
     /// The saved password was held back because the host's key was replaced.
     key_replaced: AtomicBool,
     note: Mutex<Option<String>>,
+    gate: Option<Gate>,
+    /// The hosts on the way, nearest first.
+    jumps: Vec<HopPlan>,
+    /// What runs now, for the ledger.
+    at: Mutex<Under>,
+}
+
+/// What a sign-in without a run is held to.
+#[derive(Clone)]
+pub struct Gate {
+    pub ledger: Arc<Ledger>,
+    /// Whether the software that calls itself so is signed in to at all. Asked before anything is sent.
+    pub server: fn(&str) -> bool,
+}
+
+#[derive(Default)]
+enum Under {
+    /// Nothing of a sign-in has been sent to the hop that is connected to.
+    #[default]
+    Way,
+    /// A sign-in runs: to the target or to a host on the way.
+    SigningIn {
+        pass: Option<Pass>,
+        target: bool,
+        since: std::time::Instant,
+    },
+    Held(Stopped),
+    OtherServer,
+}
+
+/// Why [`sign_in`] gave no connection.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NotIn {
+    pub state: HostState,
+    /// It ended after a sign-in had begun, on the target or on the way: whatever the reason is called, trying again
+    /// means signing in again.
+    pub signing_in: bool,
+    /// Nothing was sent: what it would have used is stopped.
+    pub held: Option<Stopped>,
+    /// Nothing was sent: [`Gate::server`] said no.
+    pub other_server: bool,
 }
 
 impl RunBroker {
+    fn under(&self) -> std::sync::MutexGuard<'_, Under> {
+        self.at.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    /// The sign-in that ran has ended, and how the whole attempt did.
+    fn ended(&self, e: &SshError, state: HostState) -> NotIn {
+        let mut r = NotIn {
+            state,
+            signing_in: false,
+            held: None,
+            other_server: false,
+        };
+        match std::mem::take(&mut *self.under()) {
+            Under::Way => {}
+            Under::Held(s) => r.held = Some(s),
+            Under::OtherServer => r.other_server = true,
+            Under::SigningIn {
+                pass,
+                target,
+                since,
+            } => {
+                r.signing_in = true;
+                let waited = matches!(e, SshError::AgentWaiting { .. } | SshError::Timeout { .. });
+                self.settle(pass, target, since, waited);
+            }
+        }
+        r
+    }
+
+    /// Gives the pass of a sign-in back that wasn't taken: what may have gone out, or waits for somebody, is stopped.
+    fn settle(&self, pass: Option<Pass>, target: bool, since: std::time::Instant, waited: bool) {
+        let spent = match &self.auth {
+            AuthPlan::StoredPassword { .. } if target => self.sent.load(Ordering::SeqCst),
+            // A key that is refused says nothing about the agent; an agent that waits for somebody does.
+            _ => waited || since.elapsed() >= UNATTENDED_AGENT_SIGN,
+        };
+        if let Some(p) = pass.filter(|_| !spent) {
+            p.fine();
+        }
+    }
+
     fn note(&self, s: String) {
         if let Ok(mut n) = self.note.lock() {
             n.get_or_insert(s);
@@ -186,6 +280,21 @@ impl RunBroker {
 
     fn take_note(&self) -> Option<String> {
         self.note.lock().ok().and_then(|mut n| n.take())
+    }
+}
+
+/// The attempt was given up in the middle.
+impl Drop for RunBroker {
+    fn drop(&mut self) {
+        let at = self.at.get_mut().unwrap_or_else(|p| p.into_inner());
+        if let Under::SigningIn {
+            pass,
+            target,
+            since,
+        } = std::mem::take(at)
+        {
+            self.settle(pass, target, since, false);
+        }
     }
 }
 
@@ -257,7 +366,10 @@ impl Broker for RunBroker {
                 .ok()
                 .flatten();
                 match got {
-                    Some(s) => Answer::Secret(s),
+                    Some(s) => {
+                        self.sent.store(true, Ordering::SeqCst);
+                        Answer::Secret(s)
+                    }
                     None => {
                         self.note("the saved password isn't available (credential store locked, or not allowed for this host)".into());
                         Answer::Cancel
@@ -280,7 +392,43 @@ impl Broker for RunBroker {
         }
     }
 
-    fn notice(&self, _hop: &HopLabel, _notice: Notice) {}
+    fn notice(&self, _hop: &HopLabel, notice: Notice) {
+        // This hop took the sign-in: what it used is free for the next host.
+        if matches!(notice, Notice::Phase(ConnectPhase::Authenticated))
+            && let Under::SigningIn { pass: Some(p), .. } = std::mem::take(&mut *self.under())
+        {
+            p.fine();
+        }
+    }
+
+    async fn admit(&self, hop: &HopLabel, server: &str) -> bool {
+        let target = hop.is_target();
+        let mut pass = None;
+        if let Some(gate) = &self.gate {
+            // The hosts on the way only carry the connection: any SSH server does that.
+            if target && !(gate.server)(server) {
+                *self.under() = Under::OtherServer;
+                return false;
+            }
+            let plan = match self.jumps.get(hop.index).filter(|_| !target) {
+                Some(j) => uses(&j.auth, &j.endpoint),
+                None => uses(&self.auth, &self.endpoint),
+            };
+            match gate.ledger.enter(plan, self.endpoint.display()).await {
+                Ok(p) => pass = Some(p),
+                Err(s) => {
+                    *self.under() = Under::Held(s);
+                    return false;
+                }
+            }
+        }
+        *self.under() = Under::SigningIn {
+            pass,
+            target,
+            since: std::time::Instant::now(),
+        };
+        true
+    }
 }
 
 fn classify(e: &SshError, note: Option<String>) -> HostState {
@@ -339,28 +487,44 @@ impl AuthGate {
 /// Connects and signs in to one target with the rules of a run (only the planned method, no question to anybody, only a
 /// trusted host key, a saved password once and only to the target's own sign-in) and sends nothing. The state of a
 /// failure is [`HostState::NotStarted`] or [`HostState::TimedOut`]. Dropping the future ends the attempt.
+///
+/// With a `gate` nobody started this for one host by hand: only what needs nobody at the keyboard is used, one sign-in
+/// at a time with the same secret, and none with one that was refused before (see [`crate::ledger`]).
 pub async fn sign_in(
     t: &Target,
     s: &ExecSettings,
     secrets: Arc<dyn Secrets>,
-) -> Result<Connection, HostState> {
+    gate: Option<Gate>,
+) -> Result<Connection, NotIn> {
+    let mut config = connect_config(t, s);
+    if gate.is_some() {
+        // An agent that takes longer than a machine would is asking somebody. Unattended there would be no password.
+        config.agent_sign_timeout = UNATTENDED_AGENT_SIGN;
+        config.unattended = !matches!(t.auth, AuthPlan::StoredPassword { .. });
+    }
     let broker = Arc::new(RunBroker {
         endpoint: t.endpoint.clone(),
         prod: !matches!(t.env, crate::plan::Env::Other(_)),
         auth: t.auth.clone(),
         secrets,
         released: AtomicBool::new(false),
+        sent: AtomicBool::new(false),
         key_replaced: AtomicBool::new(false),
         note: Mutex::new(None),
+        gate,
+        jumps: t.jumps.clone(),
+        at: Mutex::default(),
     });
-    match connect(connect_config(t, s), broker.clone()).await {
-        Ok(c) => Ok(c),
-        // Nothing was sent and no sign-in failed: it doesn't count towards the stop after failed sign-ins.
-        Err(_) if broker.key_replaced.load(Ordering::SeqCst) => Err(HostState::NotStarted {
-            failure: Failure::HostKey(KEY_REPLACED.into()),
-        }),
-        Err(e) => Err(classify(&e, broker.take_note())),
-    }
+    connect(config, broker.clone()).await.map_err(|e| {
+        let state = match broker.key_replaced.load(Ordering::SeqCst) {
+            // Nothing was sent and no sign-in failed: it doesn't count towards the stop after failed sign-ins.
+            true => HostState::NotStarted {
+                failure: Failure::HostKey(KEY_REPLACED.into()),
+            },
+            false => classify(&e, broker.take_note()),
+        };
+        broker.ended(&e, state)
+    })
 }
 
 async fn run_host(
@@ -378,12 +542,12 @@ async fn run_host(
         r
     };
     let conn = tokio::select! {
-        r = sign_in(&t, &s, secrets) => r,
+        r = sign_in(&t, &s, secrets, None) => r,
         () = cancelled(cancel.clone()) => return done(HostResult::new(HostState::Cancelled { sent: false })),
     };
     let conn = match conn {
         Ok(c) => c,
-        Err(state) => return done(HostResult::new(state)),
+        Err(why) => return done(HostResult::new(why.state)),
     };
     gate.release(&signed_in);
     let mut result = HostResult::new(HostState::Running);
