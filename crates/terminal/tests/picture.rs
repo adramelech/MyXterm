@@ -116,6 +116,7 @@ fn glyphs(text: &str) -> Vec<(Glyph, std::iter::Empty<char>)> {
 
 const PLAIN: Modes = Modes {
     cursor: true,
+    app_cursor: false,
     focus: false,
     paste: false,
     mouse: Mouse::Off,
@@ -242,6 +243,7 @@ fn modes_title_bell_and_clipboard() {
     t.draw(|p| {
         p.modes(Modes {
             cursor: false,
+            app_cursor: true,
             focus: true,
             paste: true,
             mouse: Mouse::Drag,
@@ -249,7 +251,7 @@ fn modes_title_bell_and_clipboard() {
             utf8_mouse: false,
         });
     });
-    assert!(t.session.bracketed_paste() && t.session.wants_focus());
+    assert!(t.session.bracketed_paste() && t.session.wants_focus() && t.session.app_cursor());
     let mouse = format!("{:?}", t.session.mouse_mode());
     assert!(
         !t.session
@@ -262,6 +264,7 @@ fn modes_title_bell_and_clipboard() {
     t.draw(|p| {
         p.modes(Modes {
             cursor: false,
+            app_cursor: true,
             focus: true,
             paste: true,
             mouse: Mouse::Drag,

@@ -4190,6 +4190,7 @@ dependencies = [
  "myxterm-mcp",
  "myxterm-moba-secrets",
  "myxterm-monitor",
+ "myxterm-moshterm",
  "myxterm-net-servers",
  "myxterm-nettools",
  "myxterm-open-running",
@@ -4474,6 +4475,23 @@ dependencies = [
  "ocb3",
  "unicode-width",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-moshterm"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "myxterm-alloc-count",
+ "myxterm-mosh",
+ "myxterm-ssh",
+ "myxterm-sshterm",
+ "myxterm-terminal",
+ "russh",
+ "rustix",
+ "tempfile",
+ "tokio",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

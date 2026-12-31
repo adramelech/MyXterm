@@ -15,7 +15,7 @@ impl Frames {
     pub(crate) fn new(screen: &mut Screen) -> Frames {
         let mut f = Frames {
             kept: Vec::with_capacity(MAX_FRAMES + 1),
-            spare: Vec::with_capacity(MAX_FRAMES + 1),
+            spare: (0..=MAX_FRAMES).map(|_| Screen::frame()).collect(),
         };
         f.add(0, 0, screen);
         f
@@ -35,7 +35,7 @@ impl Frames {
     /// first; only what is left counts as too many. Then the second newest goes and the oldest stays: with it a needed
     /// one was lost in 8 of 5,024 steps at 10 % loss, and never at 0, 30 and 50 % (W 7).
     pub(crate) fn add(&mut self, number: u64, drop_before: u64, screen: &mut Screen) {
-        let mut frame = self.spare.pop().unwrap_or_default();
+        let mut frame = self.spare.pop().unwrap_or_else(Screen::frame);
         screen.keep(&mut frame);
         self.kept.push((number, frame));
         while self.kept.len() > 1 && self.kept[0].0 < drop_before {

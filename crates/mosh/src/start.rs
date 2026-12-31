@@ -12,6 +12,8 @@ use std::fmt;
 /// Most bytes of the answer worth reading.
 pub const MAX_ANSWER: usize = 64 * 1024;
 pub const PROGRAM: &str = "mosh-server";
+/// What stands before the port and the key.
+const CONNECT: &str = "MOSH CONNECT";
 
 /// UDP ports the server may take.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -165,23 +167,39 @@ fn lines(text: &[u8]) -> impl Iterator<Item = &[u8]> {
     text.split(|b| matches!(b, b'\n' | b'\r'))
 }
 
-/// What the host said, for a person: never a key, no control characters, at most 500 characters.
+/// What the host said, for a person: never a key, no control or invisible characters, at most 500 characters.
 pub fn shown(text: &[u8]) -> String {
+    // Cleaned first and looked at then: what a removed character splits would come together afterwards.
+    let unseen = |c: &char| {
+        c.is_control()
+            || matches!(c, '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}')
+    };
     let mut all = String::new();
     for line in lines(text) {
+        let line = String::from_utf8_lossy(line);
+        let clean: String = line
+            .chars()
+            .map(|c| if c == '\t' { ' ' } else { c })
+            .filter(|c| !unseen(c))
+            .collect();
         // Anywhere in the line: a prompt without a line end may stand before it.
-        if line.windows(12).any(|w| w == b"MOSH CONNECT") {
+        if clean.contains(CONNECT) {
             continue;
         }
-        let line = String::from_utf8_lossy(line);
-        let clean: String = line.chars().filter(|c| !c.is_control()).collect();
-        let clean = clean.trim();
-        if !clean.is_empty() {
+        for word in clean.split_whitespace() {
+            // Whatever stands around it.
+            if SessionKey::from_text(word.as_bytes()).is_ok() {
+                continue;
+            }
             if !all.is_empty() {
                 all.push(' ');
             }
-            all.push_str(clean);
+            all.push_str(word);
         }
+    }
+    // Put together from two lines: nothing a server says.
+    if all.contains(CONNECT) {
+        return String::new();
     }
     all.chars().take(500).collect()
 }
@@ -314,5 +332,11 @@ mod tests {
         let text = format!("a\nMOSH CONNECT 60001 {KEY}\nprompt$ MOSH CONNECT 1 {KEY}\r\nb");
         assert_eq!(shown(text.as_bytes()), "a b");
         assert_eq!(shown(&[b'x'; 9000]).len(), 500);
+        // Found by fuzzing: the line was looked at before the control characters went out of it.
+        for split in ["\0", "\u{1b}", "\u{200b}", "\n"] {
+            let text = format!("a MOSH CONN{split}ECT 60001 {KEY} b\nc {KEY}");
+            assert!(!shown(text.as_bytes()).contains(KEY), "{split:?}");
+        }
+        assert_eq!(shown("a\u{202e}b\tc".as_bytes()), "ab c");
     }
 }

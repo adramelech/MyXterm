@@ -53,6 +53,8 @@ pub(crate) struct Confirmed {
 
 #[derive(Default)]
 pub(crate) struct Input {
+    /// The last size that was asked for.
+    asked: Option<(u16, u16)>,
     keys: VecDeque<u8>,
     items: VecDeque<Item>,
     sent: VecDeque<Sent>,
@@ -100,8 +102,12 @@ impl Input {
         MAX_UNCONFIRMED - self.keys.len()
     }
 
-    /// A new window size. Of several in a row only the last is sent.
+    /// A new window size. Of several in a row only the last is sent, and none that the server has been told already: it
+    /// starts from a blank screen for each.
     pub(crate) fn size(&mut self, cols: u16, rows: u16) {
+        if self.asked.replace((cols, rows)) == Some((cols, rows)) {
+            return;
+        }
         let what = What::Size(cols, rows);
         match self.items.back_mut() {
             Some(Item {

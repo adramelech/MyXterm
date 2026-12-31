@@ -336,6 +336,15 @@ impl Screen {
         self.unknown
     }
 
+    /// An empty frame with room for the rows of any screen: a third or eighth one that is needed for the first time after
+    /// hours allocates nothing then.
+    pub(crate) fn frame() -> Frame {
+        Frame {
+            rows: Vec::with_capacity(usize::from(MAX_ROWS)),
+            ..Frame::default()
+        }
+    }
+
     /// Copies this screen into `into`, whose rows are used again.
     pub fn keep(&mut self, into: &mut Frame) {
         self.forget(into);
@@ -725,7 +734,8 @@ impl Screen {
         Arc::make_mut(&mut self.rows[y])
     }
 
-    /// From the pool, contents undefined. A new one has room for a few marks at once: else a row that gets its first
+    /// From the pool, contents undefined. It is empty when more rows are in use than ever before; all kept screens
+    /// together have a limit (`MAX_FRAME_BYTES`). A new one has room for a few marks at once: else a row that gets its first
     /// one after hours would allocate then.
     fn new_row(&mut self) -> Arc<Row> {
         let new = || {

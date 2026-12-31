@@ -1,0 +1,32 @@
+[package]
+name = "myxterm-moshterm"
+version = "0.1.0"
+publish = false
+description = "Tabs of the Mosh-compatible client (PROTO-112): the server started over the built-in SSH engine, UDP with a change of network and sleep, and its screen drawn into a terminal session. No UI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-mosh = { path = "../mosh" }
+myxterm-ssh = { path = "../ssh" }
+myxterm-sshterm = { path = "../sshterm" }
+myxterm-terminal = { path = "../terminal" }
+tokio = { version = "1.47", features = ["rt", "net", "time", "sync", "macros"] }
+
+# A clock that also runs in sleep (src/clock.rs). Versions already in the graph.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", default-features = false, features = ["std", "time"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_SystemInformation"] }
+
+[dev-dependencies]
+# The server's side, for tests only (`myxterm_mosh::FAKE_SERVER`).
+myxterm-mosh = { path = "../mosh", features = ["fake-server"] }
+# The in-process russh test server of crates/ssh (tests/support/mod.rs), included by path.
+myxterm-alloc-count = { path = "../alloc-count" }
+russh = "0.65.4"
+bytes = "1.7"
+tempfile = "3"
+tokio = { version = "1.47", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "process"] }

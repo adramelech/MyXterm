@@ -418,6 +418,51 @@ jobs:
         if: failure()
         run: tail -50 "$RUNNER_TEMP/sshd/sshd.log" || true
 
+  # PROTO-112: the Mosh client against real servers, each a program of its own on the runner. Loss and delay on UDP only.
+  mosh-interop:
+    name: mosh-interop (mosh-server 1.4.0 and 1.3.2, netem, ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install mold and mosh-server
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources  # packages.microsoft.com is not needed and its 403s break apt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends mold mosh vim tmux less htop
+          mosh-server --version | head -1
+      - name: The program never holds the server's side
+        run: |
+          ! cargo tree --locked -p myxterm-desktop -e features,normal -i myxterm-mosh | grep fake-server
+      - name: Build the test
+        run: cargo test --locked -p myxterm-moshterm --test ssh --no-run
+      - name: mosh-server 1.3.2 in a container
+        run: |
+          docker run -d --name mosh132 --network host ubuntu:20.04 sleep infinity
+          docker exec -e DEBIAN_FRONTEND=noninteractive mosh132 sh -c 'apt-get update -qq && apt-get install -y -qq --no-install-recommends mosh vim tmux less htop procps locales && locale-gen en_US.UTF-8' > /dev/null
+          docker exec mosh132 mosh-server --version | head -1
+          printf '#!/bin/sh\nexec docker exec -e SSH_CONNECTION -e MOSH_SERVER_NETWORK_TMOUT -e LANG=en_US.UTF-8 mosh132 mosh-server "$@"\n' > "$RUNNER_TEMP/mosh132"
+          chmod +x "$RUNNER_TEMP/mosh132"
+      - name: Real servers
+        env:
+          SSH_CONNECTION: 127.0.0.1 1 127.0.0.1 22
+        run: |
+          both() {
+            cargo test --locked -p myxterm-moshterm --test ssh -- --ignored --nocapture
+            MYXTERM_MOSH_SERVER="$RUNNER_TEMP/mosh132" MYXTERM_MOSH_ON="docker exec mosh132" \
+              cargo test --locked -p myxterm-moshterm --test ssh -- --ignored --nocapture
+          }
+          echo "== no loss"; both
+          sudo modprobe sch_netem || true
+          sudo tc qdisc add dev lo root handle 1: prio priomap 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+          sudo tc qdisc add dev lo parent 1:3 handle 30: netem delay 40ms 20ms loss 30%
+          sudo tc filter add dev lo protocol ip parent 1:0 prio 1 u32 match ip protocol 17 0xff flowid 1:3
+          echo "== 30 % loss each way, 40 ms +- 20 ms"; both
+          sudo tc -s qdisc show dev lo
+
   # UPD-001: a PR that changes what installed copies trust (the public keys, RELEASE_KEY_SEQ, the update source
   # constants) must carry the `update-keys` label, set by the owner (CODEOWNERS also requires the owner's review).
   update-keys-guard:

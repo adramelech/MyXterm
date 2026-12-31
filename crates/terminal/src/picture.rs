@@ -58,6 +58,8 @@ pub enum Mouse {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Modes {
     pub cursor: bool,
+    /// The form of the arrow keys that programs ask for (DECCKM).
+    pub app_cursor: bool,
     pub focus: bool,
     pub paste: bool,
     pub mouse: Mouse,
@@ -181,6 +183,7 @@ impl Picture<'_> {
         let has = |flag| self.term.mode().contains(flag);
         let set = [
             (N::ShowCursor, m.cursor, has(TermMode::SHOW_CURSOR)),
+            (N::CursorKeys, m.app_cursor, has(TermMode::APP_CURSOR)),
             (N::ReportFocusInOut, m.focus, has(TermMode::FOCUS_IN_OUT)),
             (N::BracketedPaste, m.paste, has(TermMode::BRACKETED_PASTE)),
             // Off before on: each kind of these is one of several, and switching one on takes the others away.
@@ -222,6 +225,7 @@ impl Picture<'_> {
     pub fn end(&mut self) {
         self.modes(Modes {
             cursor: true,
+            app_cursor: false,
             focus: false,
             paste: false,
             mouse: Mouse::Off,

@@ -3,6 +3,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
+use myxterm_mosh::SessionKey;
 use myxterm_mosh::start::{Ports, StartError, answer, shown};
 
 fuzz_target!(|data: &[u8]| {
@@ -11,6 +12,13 @@ fuzz_target!(|data: &[u8]| {
     for text in [shown(out), shown(err)] {
         assert!(!text.contains("MOSH CONNECT") && text.chars().count() <= 500);
         assert!(!text.contains(char::is_control));
+        // A longer word that was cut may look like a key.
+        assert!(
+            text.chars().count() == 500
+                || !text
+                    .split(' ')
+                    .any(|w| SessionKey::from_text(w.as_bytes()).is_ok())
+        );
     }
     if let Err(StartError::Failed(t) | StartError::NoUtf8(t)) =
         answer(out, err, Some(1), Ports::default())
