@@ -31,7 +31,8 @@ switch that off.
 
 While a page is open, the engine also asks Microsoft for updates of its own parts. That tells Microsoft the versions of the
 engine and of Windows, the language, the size of the memory, what the processor can do and whether the computer is in a
-domain. In our test, the address of the open page wasn't found in what the engine sent to Microsoft.
+domain, with ids of the request and of the engine's run. In our test, the address of the open page wasn't found in what the
+engine sent to Microsoft. MyXterm leaves these updates on: they may bring corrections for the security of the engine.
 
 If that isn't acceptable for you, switch web pages off.
 

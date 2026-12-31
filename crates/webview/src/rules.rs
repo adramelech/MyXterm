@@ -4,11 +4,6 @@
 use crate::Accepted;
 use crate::policy::Origin;
 
-/// Our only arguments for the engine: HTTP sign-ins with a password only. Don't count on it for the Windows account. In
-/// the spike an ordinary profile sent NTLM and Negotiate by itself even with this argument, and a private one sent
-/// nothing even without it. What keeps the account here is the private profile alone (`tests/windows_rules.rs`).
-pub const ARGUMENTS: &str = "--auth-schemes=basic,digest";
-
 /// The ports of the page's hosts whose certificate the store was asked about since the engine last forgot its answers.
 ///
 /// The engine remembers "always allow" for a host and a certificate, whatever the port. MyXterm pins host **and** port,

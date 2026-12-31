@@ -9259,6 +9259,11 @@ src = "Files are being transferred: let that finish, or cancel it, before restar
 tgt = "Триває передавання файлів: дочекайтеся його завершення або скасуйте перед перезапуском."
 draft = "machine"
 
+[msg.47fe1d03db80c5c9]
+src = "The engine asks Microsoft for updates of its parts. What we could read of it held versions, the language, the memory size, the processor's features, whether the computer is in a domain, and ids. The address of the page wasn't found in it."
+tgt = "Рушій запитує в Microsoft оновлення своїх частин. У тому, що нам вдалося прочитати, були версії, мова, обсяг пам’яті, можливості процесора, чи входить комп’ютер до домену, та ідентифікатори. Адреси сторінки там не знайдено."
+draft = "machine"
+
 [msg.48120db0f5d6358c]
 src = "Update the saved password “{label}” in the {store} (only after a successful sign-in)"
 tgt = "Оновити збережений пароль «{label}» у {store} (лише після успішного входу)"

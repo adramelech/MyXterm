@@ -387,10 +387,11 @@ impl Shared {
         sweep_once(&self.folders);
         let folder = Folder::new(&self.folders)?;
         let path = wide(&folder.path().to_string_lossy());
+        // No arguments of ours. What keeps the Windows account from servers is the private profile
+        // (`tests/windows_rules.rs`): `--auth-schemes` changed nothing in the spike.
         let options = CoreWebView2EnvironmentOptions::default();
         // SAFETY: plain setters of an object of ours that nobody else has yet.
         unsafe {
-            options.set_additional_browser_arguments(rules::ARGUMENTS.to_owned());
             options.set_exclusive_user_data_folder_access(true);
             options.set_is_custom_crash_reporting_enabled(true);
             options.set_allow_single_sign_on_using_os_primary_account(false);

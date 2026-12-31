@@ -1473,7 +1473,12 @@ pub(crate) const SETTINGS: [SettingDef; 86] = [
         section: "Security", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Web pages in tabs").into()),
         help: Msg(|| {
-            tr!("Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close.").into()
+            let what = tr!("Web sessions show their page with the web engine of this system: WebKit on macOS, Microsoft Edge WebView2 on Windows. Off: the engine never starts, and open pages close.");
+            if !cfg!(windows) {
+                return what.into();
+            }
+            // W-M11, as measured; more in docs/user/WEB_SESSIONS.md.
+            crate::lang::sentences(what, tr!("The engine asks Microsoft for updates of its parts. What we could read of it held versions, the language, the memory size, the processor's features, whether the computer is in a domain, and ids. The address of the page wasn't found in it.")).into()
         }),
         synonyms: Syns(|| {
             tr!(

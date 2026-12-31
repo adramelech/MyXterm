@@ -9259,6 +9259,11 @@ src = "Files are being transferred: let that finish, or cancel it, before restar
 tgt = "Des fichiers sont en cours de transfert : laissez-les finir, ou annulez, avant de redémarrer."
 draft = "machine"
 
+[msg.47fe1d03db80c5c9]
+src = "The engine asks Microsoft for updates of its parts. What we could read of it held versions, the language, the memory size, the processor's features, whether the computer is in a domain, and ids. The address of the page wasn't found in it."
+tgt = "Le moteur demande à Microsoft les mises à jour de ses composants. Ce que nous avons pu lire contenait des versions, la langue, la taille de la mémoire, les capacités du processeur, l’appartenance de l’ordinateur à un domaine et des identifiants. L’adresse de la page n’y a pas été trouvée."
+draft = "machine"
+
 [msg.48120db0f5d6358c]
 src = "Update the saved password “{label}” in the {store} (only after a successful sign-in)"
 tgt = "Mettre à jour le mot de passe enregistré « {label} » dans {store} (seulement après une connexion réussie)"

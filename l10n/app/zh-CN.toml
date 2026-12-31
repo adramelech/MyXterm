@@ -9063,6 +9063,11 @@ src = "Files are being transferred: let that finish, or cancel it, before restar
 tgt = "正在传输文件：请等待传输完成或将其取消，然后再重启。"
 draft = "machine"
 
+[msg.47fe1d03db80c5c9]
+src = "The engine asks Microsoft for updates of its parts. What we could read of it held versions, the language, the memory size, the processor's features, whether the computer is in a domain, and ids. The address of the page wasn't found in it."
+tgt = "引擎会向 Microsoft 请求其组件的更新。我们能读到的内容包括版本、语言、内存大小、处理器功能、计算机是否在域中以及一些标识符，其中没有发现页面的地址。"
+draft = "machine"
+
 [msg.48120db0f5d6358c]
 src = "Update the saved password “{label}” in the {store} (only after a successful sign-in)"
 tgt = "更新 {store} 中已保存的密码“{label}”（仅在成功登录后）"
