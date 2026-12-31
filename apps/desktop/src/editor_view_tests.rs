@@ -90,6 +90,12 @@ impl Open<'_> {
         self.keys("cmd-s", "ctrl-s");
     }
 
+    /// Saves, and agrees to what the card says.
+    fn save_agreed(&mut self) {
+        self.save();
+        self.click("editor-save-now");
+    }
+
     fn text(&self) -> String {
         self.v.read_with(self.cx, |v, _| {
             String::from_utf8(v.buffer().expect("open").bytes()).expect("UTF-8")
@@ -162,6 +168,12 @@ impl Open<'_> {
         self.rest();
     }
 
+    fn note(&self) -> String {
+        (self.v).read_with(self.cx, |v, _| {
+            v.note.as_ref().map(|n| n.0.clone()).unwrap_or_default()
+        })
+    }
+
     fn files(&self) -> Vec<PathBuf> {
         let mut all = Vec::new();
         let mut dirs = vec![self.dir.clone()];
@@ -211,68 +223,222 @@ fn typed_text_is_never_lost(cx: &mut TestAppContext) {
 }
 
 /// The connection ends in the middle of a save, or before one: the text stays, and saving works again over another
-/// connection to the same server only.
+/// connection to the same server. To the same address another way, or with another host key, it asks first, naming both.
 #[gpui::test]
 fn a_lost_connection_keeps_the_text(cx: &mut TestAppContext) {
-    let o = &mut open(cx, Some("lab"), b"a=1\n");
+    let o = &mut asking(cx, Some("lab"), false);
+    (o.conn()).update(o.cx, |c, _| c.way_for_test("jump-a", "SHA256:aaa"));
+    o.said(read_for_test(PATH, b"a=1\n"));
     o.cx.simulate_input("x");
     o.save();
     o.ends();
     assert!(o.sees("editor-note") && o.unsaved());
+    assert!(o.note().contains("touched"), "{}", o.note());
     o.save();
     assert_eq!((o.sent().len(), o.text()), (1, "xa=1\n".into()));
 
-    let other = |o: &mut Open, label: &str, env: Option<&str>| {
+    let other = |o: &mut Open, label: &str, env: Option<&str>, way: (&str, &str)| {
         let (label, env) = (label.to_owned(), env.map(str::to_owned));
         let root = o.dir.join("other");
-        (o.cx).new(|_| FileConn::for_test(&label, env, Conn::Ready, root))
+        o.cx.new(|_| {
+            let mut c = FileConn::for_test(&label, env, Conn::Ready, root);
+            c.way_for_test(way.0, way.1);
+            c
+        })
     };
     let fits = |o: &mut Open, fc: &Entity<FileConn>| {
         let fc = fc.clone();
         o.v.read_with(o.cx, |v, cx| v.goes_to(fc.read(cx)))
     };
-    let stranger = other(o, "ops@else.example", Some("lab"));
+    let own = ("jump-a", "SHA256:aaa");
+    let stranger = other(o, "ops@else.example", Some("lab"), own);
     assert!(!fits(o, &stranger), "another server");
-    let marked = other(o, "ops@files.example", Some("prod"));
+    let marked = other(o, "ops@files.example", Some("prod"), own);
     assert!(!fits(o, &marked), "another environment");
-    let same = other(o, "ops@files.example", Some("lab"));
-    assert!(fits(o, &same));
-    let fc = same.clone();
-    o.v.update(o.cx, |v, cx| v.moved_to(fc, cx));
-    o.fc = Some(same);
+
+    // The next save finds these, as the window gives them to it.
+    let offer = |o: &mut Open, all: Vec<Entity<FileConn>>| {
+        let subs = o.cx.update(|_, cx| {
+            cx.subscribe(&o.v, move |v, _: &TextEvent, cx| {
+                v.update(cx, |v, cx| v.offered(all.clone(), cx));
+            })
+        });
+        o.save();
+        drop(subs);
+    };
+    let address = "ops@files.example";
+    let elsewhere = other(o, address, Some("lab"), ("jump-b", "SHA256:bbb"));
+    offer(o, vec![elsewhere.clone()]);
+    let asked =
+        |c: &Entity<FileConn>, o: &Open| c.read_with(o.cx, |c, _| c.test_tabs.borrow().len());
+    assert!(o.sees("editor-save-now") && asked(&elsewhere, o) == 0);
+    let says = o.v.read_with(o.cx, |v, cx| {
+        v.before_lines(v.before.as_ref().expect("asks"), "h", cx)
+            .join("\n")
+    });
+    for part in [
+        "via jump-a",
+        "SHA256:aaa",
+        "via jump-b",
+        "SHA256:bbb",
+        "another machine",
+    ] {
+        assert!(says.contains(part), "{part}: {says}");
+    }
+    // Neither the same key again nor Enter (Cancel has the keyboard) goes on.
     o.save();
+    o.keys("enter", "enter");
+    assert!(!o.sees("editor-save-now") && asked(&elsewhere, o) == 0);
+
+    // What was agreed to is that way: it became another one meanwhile.
+    offer(o, vec![elsewhere.clone()]);
+    elsewhere.update(o.cx, |c, _| c.way_for_test("jump-c", "SHA256:ccc"));
+    o.click("editor-save-now");
+    assert_eq!(asked(&elsewhere, o), 0);
+
+    let same = other(o, address, Some("lab"), own);
+    offer(o, vec![elsewhere.clone(), same.clone()]);
+    o.fc = Some(same);
+    assert!(!o.sees("editor-save-now"));
     assert_eq!(o.sent(), [b"xa=1\n"]);
     o.saved();
     assert!(!o.unsaved());
+
+    // Agreed once: from then on that is the way.
+    o.cx.simulate_input("y");
+    o.ends();
+    offer(o, vec![elsewhere.clone()]);
+    o.click("editor-save-now");
+    o.fc = Some(elsewhere);
+    assert_eq!(o.sent(), [b"xya=1\n"]);
+    o.saved();
+    o.cx.simulate_input("z");
+    o.save();
+    assert_eq!(o.sent().len(), 2);
 }
 
-/// PROD, and a file that became empty: the first press of Save only asks, Esc takes it back.
+/// The connection ended after the save had reached the file: nothing is said about it before a look at it.
 #[gpui::test]
-fn production_and_an_emptied_file_take_a_second_press(cx: &mut TestAppContext) {
+fn after_a_lost_save_the_server_is_looked_at(cx: &mut TestAppContext) {
+    use myxterm_files::{EditFound, EditStep};
+    let o = &mut open(cx, None, b"a=1\n");
+    let back = |o: &mut Open| {
+        (o.conn()).update(o.cx, |c, cx| {
+            c.conn = Conn::Ready;
+            cx.notify();
+        });
+        o.rest();
+    };
+    let lost = |o: &mut Open, step: EditStep| {
+        o.save();
+        o.said(TabEdit::Begins(step));
+        o.ends();
+    };
+    let old = "/srv/app/.app.conf.old";
+    o.cx.simulate_input("x");
+    lost(o, EditStep::Aside(old.into()));
+    assert!(
+        o.note().contains(old) && o.note().contains("missing"),
+        "{}",
+        o.note()
+    );
+    assert!(o.unsaved());
+    back(o);
+    assert!(matches!(o.last(), TestTab::Look(Some(a)) if a == old));
+    let aside = Some(old.into());
+    o.said(TabEdit::Looked(EditFound::Missing { aside }));
+    assert!(o.sees("editor-aside") && o.unsaved());
+    let n = o.sent().len();
+    o.save();
+    assert_eq!(o.sent().len(), n, "the question first");
+    o.click("editor-put-back");
+    assert!(matches!(o.last(), TestTab::PutBack(a) if a == old));
+    o.said(TabEdit::Looked(EditFound::Old));
+    assert!(!o.sees("editor-aside") && o.unsaved());
+
+    // It had arrived: that is the file now, and the next save doesn't take it for somebody else's.
+    lost(o, EditStep::Replace);
+    o.cx.simulate_input("y");
+    back(o);
+    let TabEdit::Read(EditRead::Whole { baseline, .. }) = read_for_test(PATH, b"xa=1\n") else {
+        unreachable!()
+    };
+    o.said(TabEdit::Looked(EditFound::Ours(baseline)));
+    assert!(o.unsaved(), "y isn't there");
+    o.keys("cmd-z", "ctrl-z");
+    assert!(!o.unsaved());
+
+    // The look fails: the next save looks again before it writes.
+    o.cx.simulate_input("z");
+    lost(o, EditStep::InPlace);
+    assert!(o.note().contains("part old"), "{}", o.note());
+    back(o);
+    o.said(TabEdit::Failed("no".into()));
+    let n = o.sent().len();
+    o.save();
+    assert!(matches!(o.last(), TestTab::Look(None)));
+    o.said(TabEdit::Looked(EditFound::Other));
+    assert_eq!(o.sent().len(), n + 1);
+}
+
+/// PROD, and a file that became empty: saving only asks, and neither the same key again nor Enter goes on. The button does.
+#[gpui::test]
+fn production_and_an_emptied_file_take_the_button(cx: &mut TestAppContext) {
     let o = &mut open(cx, Some("prod"), b"a=1\n");
     o.cx.simulate_input("x");
     o.save();
     assert!(o.sees("editor-save-now") && o.sent().is_empty());
+    o.save();
+    assert!(o.sees("editor-save-now") && o.sent().is_empty());
+    o.keys("enter", "enter");
+    assert!(!o.sees("editor-save-now") && o.sent().is_empty());
+    o.save();
     o.keys("escape", "escape");
     assert!(!o.sees("editor-save-now"));
     o.save();
-    // Another key in between: asked again.
-    o.cx.simulate_input("y");
-    o.save();
-    assert!(o.sent().is_empty());
-    o.save();
+    o.keys("tab enter", "tab enter");
     assert_eq!(o.sent().len(), 1);
 }
 
 #[gpui::test]
-fn an_emptied_file_takes_a_second_press(cx: &mut TestAppContext) {
+fn an_emptied_file_takes_the_button(cx: &mut TestAppContext) {
     let o = &mut open(cx, None, b"a=1\n");
     o.keys("cmd-a backspace", "ctrl-a backspace");
     assert_eq!(o.text(), "");
     o.save();
     assert!(o.sees("editor-save-now") && o.sent().is_empty());
-    o.save();
+    o.click("editor-save-now");
     assert_eq!(o.sent(), [b""]);
+}
+
+/// What the server can't keep is said before anything is written, with the file itself as the other way.
+#[gpui::test]
+fn the_file_itself_is_the_other_way(cx: &mut TestAppContext) {
+    let o = &mut open(cx, Some("prod"), b"a=1\n");
+    o.cx.simulate_input("x");
+    o.save_agreed();
+    let ask = |o: &mut Open, kind: EditQuestionKind| {
+        o.said(TabEdit::Asks(EditAsk {
+            id: o.asked().pop().expect("asked").0,
+            kind,
+            path: PATH.into(),
+            detail: String::new(),
+        }));
+    };
+    ask(o, EditQuestionKind::TwoSteps);
+    assert!(o.sees("editor-go-on") && o.sees("editor-into"));
+    let n = o.asked().len();
+    // PROD: each button for itself.
+    o.click("editor-go-on");
+    o.click("editor-into");
+    assert_eq!(o.asked().len(), n);
+    o.click("editor-into");
+    assert!(matches!(o.last(), TestTab::Answer(EditAnswer::InPlace)));
+    o.saved();
+    o.cx.simulate_input("y");
+    o.save_agreed();
+    ask(o, EditQuestionKind::OnlyInPlace);
+    assert!(!o.sees("editor-go-on") && o.sees("editor-into"));
 }
 
 /// Somebody else changed the file: the tab asks, and Esc writes nothing. On PROD the answer takes a second press.
@@ -281,8 +447,7 @@ fn a_change_on_the_server_is_asked_in_the_tab(cx: &mut TestAppContext) {
     let o = &mut open(cx, Some("prod"), b"a=1\n");
     o.cx.simulate_input("x");
     let ask = |o: &mut Open| {
-        o.save();
-        o.save();
+        o.save_agreed();
         o.said(TabEdit::Asks(EditAsk {
             id: o.asked().pop().expect("asked").0,
             kind: EditQuestionKind::Missing,
@@ -318,12 +483,33 @@ fn a_file_in_another_encoding_stays_in_it(cx: &mut TestAppContext) {
     o.save();
     assert_eq!(o.sent(), [b"\xfccaf\xe9\n"]);
     o.saved();
+    // What it was read as was a guess: written as UTF-8 only when somebody has said that it is right.
+    o.cx.simulate_input("\u{436}");
+    o.rest();
+    assert!(!o.sees("editor-utf8") && o.sees("editor-encodings"));
+    o.click("editor-read-as-windows-1252");
     o.cx.simulate_input("\u{436}");
     o.rest();
     o.click("editor-utf8");
     o.cx.simulate_input("\u{436}");
     o.rest();
     assert_eq!(o.text(), "\u{fc}\u{436}caf\u{e9}\n");
+}
+
+/// One wrong byte in a UTF-8 file: read-only until somebody chose, and it stays that byte.
+#[gpui::test]
+fn a_wrong_byte_makes_it_read_only_first(cx: &mut TestAppContext) {
+    let data = b"# \xd0\x9f\xd1\x80\xd0\xb8 \xff\n";
+    let o = &mut open(cx, None, data);
+    assert!(o.sees("editor-wrong") && !o.sees("editor-save"));
+    o.cx.simulate_input("x");
+    o.rest();
+    assert!(!o.unsaved());
+    o.click("editor-wrong-edit");
+    o.cx.simulate_input("\u{436}");
+    o.rest();
+    o.save();
+    assert_eq!(o.sent(), [[&b"\xd0\xb6"[..], data].concat()]);
 }
 
 /// Another encoding is chosen from the list; not over unsaved changes.

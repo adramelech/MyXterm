@@ -410,7 +410,10 @@ impl AskKind {
             EditQuestionKind::AttributesLost { .. } => AskKind::Lost,
             EditQuestionKind::Missing => AskKind::Missing,
             EditQuestionKind::Retargeted { .. } => AskKind::Retargeted,
-            EditQuestionKind::OwnerChange { .. } => AskKind::Owner,
+            EditQuestionKind::OwnerChange { .. }
+            // Only an editor tab is asked these.
+            | EditQuestionKind::TwoSteps
+            | EditQuestionKind::OnlyInPlace => AskKind::Owner,
         }
     }
 }
@@ -2553,9 +2556,17 @@ pub(crate) struct ConflictLines {
     pub(crate) headline: String,
     pub(crate) existing: String,
     pub(crate) incoming: String,
+    /// What overwriting risks here.
+    pub(crate) risk: Option<&'static str>,
 }
 
 pub(crate) fn conflict_lines(card: &ConflictCard, host: &str, now: u64) -> ConflictLines {
+    let risk = card.two_steps.then(|| {
+        tr!(
+            safety,
+            "Overwrite takes two steps on this server: the old file is renamed, then the new one takes its place. If the connection ends between them, there is no file at this path."
+        )
+    });
     let side = |label: &str, (size, mtime): (u64, Option<u32>)| {
         let when = if mtime.is_some() {
             modified_label(mtime, now)
@@ -2586,6 +2597,7 @@ pub(crate) fn conflict_lines(card: &ConflictCard, host: &str, now: u64) -> Confl
                 card.remote,
             ),
             incoming: side(&tr!("Copying from {host}", host = from), card.local),
+            risk,
         }
     } else if card.upload {
         ConflictLines {
@@ -2600,6 +2612,7 @@ pub(crate) fn conflict_lines(card: &ConflictCard, host: &str, now: u64) -> Confl
                 card.remote,
             ),
             incoming: side(tr!("Uploading from this computer"), card.local),
+            risk,
         }
     } else {
         // S8.05: a download names the host it comes from, not only "your computer".
@@ -2612,6 +2625,7 @@ pub(crate) fn conflict_lines(card: &ConflictCard, host: &str, now: u64) -> Confl
             ),
             existing: side(tr!("On this computer"), card.local),
             incoming: side(&tr!("Downloading from {host}", host = host), card.remote),
+            risk,
         }
     }
 }
@@ -4700,6 +4714,12 @@ impl FilesPanel {
                     .text_color(c(color::TEXT_SECONDARY))
                     .child(lines.incoming),
             )
+            .children(lines.risk.map(|t| {
+                div()
+                    .text_size(px(11.0))
+                    .text_color(c(color::TEXT))
+                    .child(t)
+            }))
             .child(
                 div()
                     .pt(px(2.0))
@@ -5288,6 +5308,35 @@ pub(crate) fn edit_question_lines(
             v.push(tr!(safety, "Nothing is written yet.").into());
             v
         }
+        EditQuestionKind::TwoSteps => vec![
+            tr!(
+                safety,
+                "{host} can't replace \u{201c}{name}\u{201d} in one step",
+                host = host,
+                name = name
+            ),
+            path.to_string(),
+            tr!(
+                safety,
+                "The old file is renamed first, then yours takes its place. If the connection ends between the two, there is no file at this path until you put the old one back."
+            )
+            .into(),
+            tr!(safety, "Nothing is written yet.").into(),
+        ],
+        EditQuestionKind::OnlyInPlace => vec![
+            tr!(
+                safety,
+                "No new file can be made in the folder of \u{201c}{name}\u{201d} on {host}",
+                name = name,
+                host = host
+            ),
+            path.to_string(),
+            tr!(
+                safety,
+                "Your user may write into the file itself, though. Nothing is written yet."
+            )
+            .into(),
+        ],
         EditQuestionKind::OwnerChange { from, to } => {
             let id = |o: &(Option<u32>, Option<u32>)| {
                 let n = |v: Option<u32>| v.map_or_else(|| "?".to_string(), |v| v.to_string());
@@ -6283,6 +6332,7 @@ mod tests {
             remote: (10, None),
             folder: None,
             from: None,
+            two_steps: false,
         };
         let l = conflict_lines(&card, "root@web01:22", now);
         assert_eq!(l.headline, "“app.conf” already exists on root@web01:22");
@@ -6333,6 +6383,7 @@ mod tests {
             remote: (1, None),
             folder: None,
             from: None,
+            two_steps: false,
         };
         let l = conflict_lines(&card, "u@h:22", 0);
         assert!(!l.headline.contains('\u{202E}'), "{}", l.headline);
@@ -6351,6 +6402,7 @@ mod tests {
             remote: (1, None),
             folder: None,
             from: None,
+            two_steps: false,
         };
         // Fits: shown whole.
         assert_eq!(conflict_target_line(&card, 200), card.target);
@@ -6832,6 +6884,7 @@ mod edit_ui_tests {
                 remote: (2, None),
                 folder: None,
                 from: None,
+                two_steps: false,
             });
             cx.notify();
         });
@@ -7160,6 +7213,7 @@ mod edit_ui_tests {
                         remote: (2, None),
                         folder: None,
                         from: None,
+                        two_steps: false,
                     })
                     .collect();
                 // The card is in the transfers list, which shows while something is there.
@@ -8067,6 +8121,9 @@ mod edit_ui_tests {
         assert!(folder.is_dir(), "the other program copies from it now");
         assert!(crate::drag_out::from_elsewhere(vec![folder.join("a")]).is_empty());
         assert_eq!((os.armed.get(), os.begun.borrow().len()), (0, 0));
+        // The button goes up over the other program: that isn't a drag that failed.
+        o.cx.simulate_mouse_up(outside(), MouseButton::Left, Modifiers::none());
+        assert_eq!(notice(o), None);
 
         // Let go outside before they are here: nothing is handed over, and the notice says so.
         for (error, says) in [
@@ -8121,9 +8178,6 @@ mod edit_ui_tests {
         start_drag(o, 2);
         o.cx.simulate_mouse_move(outside(), MouseButton::Left, Modifiers::none());
         o.cx.run_until_parked();
-        // The button goes up over the other program: that isn't a drag that failed.
-        o.cx.simulate_mouse_up(outside(), MouseButton::Left, Modifiers::none());
-        assert_eq!(notice(o), None);
         o.fc.update(o.cx, |c, cx| {
             c.bump_epoch_for_test();
             cx.emit(ConnEvent::State);

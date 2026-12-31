@@ -8,7 +8,7 @@
 
 use crate::assets::icon;
 use crate::edit_copy::{EditAsk, Origin};
-use crate::file_conn::{Conn, ConnEvent, FileConn, TabEdit};
+use crate::file_conn::{Conn, ConnEvent, FileConn, TabEdit, Way};
 use crate::file_list::{display_name, human_size};
 use crate::files_panel::{edit_question_lines, tip};
 use crate::text_input::{InputEvent, TextInput};
@@ -22,12 +22,12 @@ use gpui::{
     Window, canvas, div, fill, point, prelude::*, px, uniform_list,
 };
 use myxterm_editor::{
-    Buffer, Cannot, Colours, Encoding, Ink, Language, Part, Pos, Query, Refused, Sel, Shown, Span,
-    TextId, Which,
+    Buffer, Cannot, Colours, Encoding, Hits, Ink, Language, Part, Pos, Query, Refused, Sel, Shown,
+    Span, TextId, Which,
 };
 use myxterm_files::{
-    Contents, EditAnswer, EditBaseline, EditQuestionKind, EditRead, LocalBaseline, LocalRead,
-    LocalSaved,
+    Contents, EditAnswer, EditBaseline, EditFound, EditQuestionKind, EditRead, EditStep,
+    LocalBaseline, LocalRead, LocalSave, LocalSaved,
 };
 use myxterm_l10n::{tr, trn};
 use std::ops::Range;
@@ -40,6 +40,8 @@ const PAD: f32 = 10.0;
 const CONTEXT: &str = "TextEditor";
 /// More places than this are counted as "more than".
 const MANY: usize = 10_000;
+/// So many bytes are gone through at a time behind a change, for colours and hits: well within a frame.
+const SLICE: usize = 256 << 10;
 /// The end of a file that grows meanwhile is looked for so many times.
 const CATCH_UP: u8 = 3;
 
@@ -218,7 +220,8 @@ pub(crate) fn name_of(path: &str, local: bool) -> &str {
 
 /// The file as it was read or last saved: what a save compares with.
 enum Base {
-    Remote(Box<EditBaseline>, Origin),
+    /// On which server, and how that was reached.
+    Remote(Box<EditBaseline>, Origin, Way),
     Local(LocalBaseline),
 }
 
@@ -232,6 +235,25 @@ enum Waits {
     Disk(u64),
     /// A save of this text; over the connection: its number there.
     Save(TextId, Option<u64>),
+    /// A look at what a save left behind; then the save goes on if that is `true`.
+    Look(u64, bool),
+}
+
+/// The text of the last save over a connection, until its end is known.
+struct Sent {
+    text: TextId,
+    contents: Contents,
+    /// The file itself was reached: from then on only a look tells what is there.
+    step: Option<EditStep>,
+    /// The look failed: the next save looks again.
+    tried: bool,
+}
+
+/// What is said before a save goes ahead.
+struct Before {
+    empty: bool,
+    /// Another connection than the one the file was read through, or that one leads another way now.
+    through: Option<(Entity<FileConn>, Way)>,
 }
 
 /// Which part of a big file is on the screen.
@@ -257,7 +279,7 @@ struct FindBar {
     what: Entity<TextInput>,
     with: Entity<TextInput>,
     case: bool,
-    found: usize,
+    hits: Option<Hits>,
     _subs: [gpui::Subscription; 2],
 }
 
@@ -298,17 +320,29 @@ pub(crate) struct EditorView {
     seeks: Option<Seeks>,
     colours: Option<Colours>,
     question: Option<EditAsk>,
-    /// For a file on this computer: the question that "go on" was said to.
-    approved: Option<EditQuestionKind>,
+    /// For a file on this computer: the question that was agreed to, and the text it was about.
+    approved: Vec<EditQuestionKind>,
+    kept: Option<(TextId, Contents)>,
     /// How the last save was checked.
     saved: Option<String>,
-    /// A save that needs a second press.
-    armed: bool,
-    /// The same for a question's dangerous button.
-    answer_armed: bool,
+    sent: Option<Sent>,
+    /// A save that waits for the button on its card.
+    before: Option<Before>,
+    /// A connection that could take over from the one that ended, but may lead elsewhere.
+    offer: Option<Entity<FileConn>>,
+    /// The save ended between its two steps: the old file is at this path.
+    aside: Option<String>,
+    /// A question's button that needs a second press.
+    answer_armed: Option<EditAnswer>,
     note: Option<(String, Note)>,
     /// A character was refused: offer UTF-8.
     offer_utf8: bool,
+    /// The encoding is only a guess, because the file isn't UTF-8.
+    guessed: bool,
+    /// The file has bytes that aren't UTF-8, the first at this place and in this line: read-only until somebody chose.
+    wrong: Option<(usize, usize)>,
+    /// Goes through what a change may have altered further down.
+    _behind: Option<gpui::Task<()>>,
     /// The list of encodings is open.
     encodings: bool,
     composing: Option<Composing>,
@@ -320,6 +354,7 @@ pub(crate) struct EditorView {
     buttons: FocusHandle,
     dragging: bool,
     _subs: Vec<gpui::Subscription>,
+    _ends: Option<[gpui::Subscription; 2]>,
 }
 
 impl Focusable for EditorView {
@@ -387,12 +422,19 @@ impl EditorView {
             seeks: None,
             colours: None,
             question: None,
-            approved: None,
+            approved: Vec::new(),
+            kept: None,
             saved: None,
-            armed: false,
-            answer_armed: false,
+            sent: None,
+            before: None,
+            offer: None,
+            aside: None,
+            answer_armed: None,
             note: None,
             offer_utf8: false,
+            guessed: false,
+            wrong: None,
+            _behind: None,
             encodings: false,
             composing: None,
             find: None,
@@ -402,7 +444,9 @@ impl EditorView {
             buttons: cx.focus_handle(),
             dragging: false,
             _subs: vec![cx.on_release(|v, cx| v.stop(cx))],
+            _ends: None,
         };
+        v._ends = Some(crate::before_end::watch(cx));
         v.set_place(place, cx);
         v.read(cx);
         v
@@ -481,6 +525,14 @@ impl EditorView {
         matches!(&self.state, State::Open(b) if b.dirty() && self.part.is_none())
     }
 
+    #[cfg(test)]
+    pub(crate) fn type_for_test(&mut self, text: &str, cx: &mut Context<Self>) {
+        if let State::Open(b) = &mut self.state {
+            b.type_text(text).expect("room");
+        }
+        cx.notify();
+    }
+
     /// What a close would lose, with what an input method still composes.
     pub(crate) fn unsaved_text(&mut self, cx: &mut Context<Self>) -> Option<TextId> {
         self.commit(cx);
@@ -490,13 +542,14 @@ impl EditorView {
     /// It is asked for to be edited, and was open to look at it.
     pub(crate) fn allow_edit(&mut self, cx: &mut Context<Self>) {
         self.look = false;
+        self.wrong = None;
         cx.notify();
     }
 
     /// `fc` can take over from the connection that ended.
     pub(crate) fn goes_to(&self, fc: &FileConn) -> bool {
         match (&self.base, &self.place) {
-            (Some(Base::Remote(_, origin)), Place::Remote(_)) => {
+            (Some(Base::Remote(_, origin, _)), Place::Remote(_)) => {
                 fc.takes_over(origin, self.from.as_deref())
             }
             _ => false,
@@ -512,7 +565,7 @@ impl EditorView {
 
     /// Nothing changes the text: it is only to be looked at, or a part of a bigger one.
     fn read_only(&self) -> bool {
-        self.look || self.part.is_some()
+        self.look || self.part.is_some() || self.wrong.is_some()
     }
 
     fn saving(&self) -> bool {
@@ -521,12 +574,13 @@ impl EditorView {
 
     fn failed(&mut self, why: String, cx: &mut Context<Self>) {
         self.waits = None;
-        self.state = State::Failed(why);
+        self.state = State::Failed(display_name(&why).into_owned());
         cx.notify();
     }
 
+    /// `text` may hold what a server said or a name from it.
     fn say(&mut self, text: String, note: Note) {
-        self.note = Some((text, note));
+        self.note = Some((display_name(&text).into_owned(), note));
     }
 
     /// Nobody waits any more for what is under way.
@@ -535,7 +589,7 @@ impl EditorView {
             return;
         };
         match self.waits.take() {
-            Some(Waits::Read(id) | Waits::Save(_, Some(id))) => {
+            Some(Waits::Read(id) | Waits::Save(_, Some(id)) | Waits::Look(id, _)) => {
                 fc.update(cx, |c, _| c.tab_stop(id));
             }
             Some(Waits::Part(n, ..)) => fc.read(cx).forget_preview(n),
@@ -589,7 +643,7 @@ impl EditorView {
         match ev {
             ConnEvent::TabEdit { id, what } => {
                 let mine = match self.waits {
-                    Some(Waits::Read(w) | Waits::Save(_, Some(w))) => w == *id,
+                    Some(Waits::Read(w) | Waits::Save(_, Some(w)) | Waits::Look(w, _)) => w == *id,
                     _ => false,
                 };
                 if mine {
@@ -620,6 +674,7 @@ impl EditorView {
             return;
         };
         let c = fc.read(cx);
+        let ready = c.conn == Conn::Ready;
         match &self.waits {
             Some(Waits::Read(id)) if !c.tab_waits(*id) => {
                 self.failed(
@@ -628,14 +683,26 @@ impl EditorView {
                 );
             }
             Some(Waits::Save(_, Some(id))) if !c.tab_waits(*id) => {
-                self.waits = None;
-                self.question = None;
-                self.say(
-                    tr!("The connection ended during the save: the server has the old text or yours. Yours is still here; reconnect and save again.").into(),
-                    Note::Error,
-                );
+                self.save_ended(None, cx);
             }
-            Some(Waits::Part(..)) if c.conn != Conn::Ready => {
+            Some(Waits::Look(id, _)) if !c.tab_waits(*id) => {
+                self.waits = None;
+                let host = self.host(cx);
+                self.say(self.unsure(&host), Note::Error);
+            }
+            None if self.sent.is_some() && !ready => {
+                if let Some(s) = &mut self.sent {
+                    s.tried = false;
+                }
+            }
+            // It is up again: what did the save leave behind? Reading only.
+            None if ready
+                && self.sent.as_ref().is_some_and(|s| !s.tried)
+                && matches!(&self.base, Some(Base::Remote(_, _, way)) if way.same(&c.way())) =>
+            {
+                self.look_after(false, cx);
+            }
+            Some(Waits::Part(..)) if !ready => {
                 self.part_failed(tr!("Files isn't connected").into(), cx);
             }
             _ => {}
@@ -650,9 +717,12 @@ impl EditorView {
             }) => {
                 self.waits = None;
                 let Some(fc) = self.connection() else { return };
-                let origin = fc.read(cx).origin();
-                self.path.clone_from(&baseline.path);
-                self.arrived(contents, Base::Remote(baseline, origin), cx);
+                let fc = fc.read(cx);
+                let base = Base::Remote(baseline, fc.origin(), fc.way());
+                if let Base::Remote(b, ..) = &base {
+                    self.path.clone_from(&b.path);
+                }
+                self.arrived(contents, base, cx);
             }
             TabEdit::Read(EditRead::TooLarge { path, size }) => {
                 self.waits = None;
@@ -660,28 +730,44 @@ impl EditorView {
                 self.too_big(size, cx);
             }
             TabEdit::Saved(baseline, check) => {
-                if let Some(Base::Remote(b, _)) = &mut self.base {
+                if let Some(Base::Remote(b, ..)) = &mut self.base {
                     *b = baseline;
                 }
                 self.is_saved(check, cx);
             }
+            TabEdit::Begins(step) => {
+                if let Some(s) = &mut self.sent {
+                    s.step = Some(step);
+                }
+                return;
+            }
+            TabEdit::Looked(found) => self.found(found, cx),
             TabEdit::Asks(ask) => {
-                self.answer_armed = false;
+                self.answer_armed = None;
                 self.question = Some(ask);
             }
             TabEdit::Kept => {
-                self.waits = None;
                 self.question = None;
-            }
-            TabEdit::Failed(why) => {
-                let read = matches!(self.waits, Some(Waits::Read(_)));
-                self.waits = None;
-                self.question = None;
-                match read {
-                    true => self.failed(why, cx),
-                    false => self.not_saved(&why),
+                if self.sent.as_ref().is_some_and(|s| s.step.is_some()) {
+                    self.save_ended(None, cx);
+                } else {
+                    self.waits = None;
+                    self.sent = None;
                 }
             }
+            TabEdit::Failed(why) => match self.waits {
+                Some(Waits::Read(_)) => {
+                    self.waits = None;
+                    self.failed(why, cx);
+                }
+                Some(Waits::Look(..)) => {
+                    self.waits = None;
+                    let host = self.host(cx);
+                    let says = format!("{}: {why}", self.unsure(&host).trim_end_matches('.'));
+                    self.say(says, Note::Error);
+                }
+                _ => self.save_ended(Some(why), cx),
+            },
         }
         cx.notify();
     }
@@ -732,6 +818,9 @@ impl EditorView {
     }
 
     fn show(&mut self, m: Made) {
+        self.guessed = m.buffer.encoding() == Encoding::western();
+        self.wrong = m.buffer.wrong_byte();
+        self._behind = None;
         self.widest = m.widest;
         self.colours = m.colours;
         self.state = State::Open(Box::new(m.buffer));
@@ -922,7 +1011,10 @@ impl EditorView {
         }
         let name = self.name().to_owned();
         let State::Open(b) = &self.state else { return };
-        if b.dirty() || self.saving() {
+        if self.guessed && encoding == b.encoding() {
+            // It was right.
+            (self.guessed, self.note) = (false, None);
+        } else if b.dirty() || self.waits.is_some() {
             self.say(
                 tr!(
                     "Save or undo your changes first: the file is read again in the other encoding."
@@ -931,21 +1023,47 @@ impl EditorView {
                 Note::Warning,
             );
         } else {
-            match Buffer::open_as(&b.bytes(), encoding) {
-                Ok(new) => {
-                    self.note = None;
-                    self.show(made(new, &name));
-                }
-                Err(_) => self.say(
-                    tr!(
-                        "This file can't be read as {encoding}.",
-                        encoding = encoding.name()
-                    ),
-                    Note::Warning,
-                ),
-            }
+            // Another number than any read under way.
+            self.reads += 1;
+            let n = self.reads;
+            self.waits = Some(Waits::Disk(n));
+            let bytes = b.bytes();
+            let work = cx.background_spawn(async move {
+                let new = match Buffer::open_as(&bytes, encoding) {
+                    Err(_) if encoding == Encoding::Utf8 => {
+                        Buffer::open_as(&bytes, Encoding::Utf8Broken)
+                    }
+                    new => new,
+                };
+                new.map(|b| made(b, &name))
+            });
+            cx.spawn(async move |v, cx| {
+                let new = work.await;
+                let _ = v.update(cx, |v, cx| {
+                    if !matches!(v.waits, Some(Waits::Disk(w)) if w == n) {
+                        return;
+                    }
+                    v.waits = None;
+                    match new {
+                        Ok(new) => {
+                            v.note = None;
+                            v.show(new);
+                            v.guessed = false;
+                            v.count_found(cx);
+                        }
+                        Err(_) => v.say(
+                            tr!(
+                                "This file can't be read as {encoding}.",
+                                encoding = encoding.name()
+                            ),
+                            Note::Warning,
+                        ),
+                    }
+                    cx.notify();
+                });
+            })
+            .detach();
         }
-        self.count_found(cx);
         cx.notify();
     }
 
@@ -959,7 +1077,10 @@ impl EditorView {
 
     fn is_saved(&mut self, check: String, cx: &mut Context<Self>) {
         self.question = None;
-        self.approved = None;
+        self.approved.clear();
+        self.kept = None;
+        self.sent = None;
+        self.aside = None;
         if let Some(Waits::Save(text, _)) = self.waits.take()
             && let State::Open(b) = &mut self.state
         {
@@ -979,41 +1100,242 @@ impl EditorView {
         );
     }
 
-    /// ⌘S. On PROD, and when the file would become empty, it takes a second press.
-    fn save(&mut self, cx: &mut Context<Self>) {
+    /// A save over the connection ended without its file: what is there now?
+    fn save_ended(&mut self, why: Option<String>, cx: &mut Context<Self>) {
+        self.waits = None;
+        self.question = None;
+        if self.sent.as_ref().is_none_or(|s| s.step.is_none()) {
+            self.sent = None;
+            let why = why.unwrap_or_else(|| tr!("the connection ended").into());
+            return self.say(
+                tr!(
+                    "Not saved: {why}. The file on the server wasn\u{2019}t touched, and your text is still here.",
+                    why = why.trim_end_matches('.')
+                ),
+                Note::Error,
+            );
+        }
+        let up = (self.connection()).is_some_and(|c| c.read(cx).conn == Conn::Ready);
+        if up {
+            return self.look_after(false, cx);
+        }
+        let host = self.host(cx);
+        self.say(self.unsure(&host), Note::Error);
+    }
+
+    /// What can be at the path after the last save, and that nobody knows yet.
+    fn unsure(&self, host: &str) -> String {
+        let path = display_name(&self.path);
+        match self.sent.as_ref().and_then(|s| s.step.as_ref()) {
+            Some(EditStep::Aside(aside)) => tr!(
+                "The save didn\u{2019}t end properly: {path} on {host} may be missing. The old file is then {aside}. Your text is still here; MyXterm looks when it is connected again.",
+                path = path,
+                host = host,
+                aside = display_name(aside)
+            ),
+            Some(EditStep::InPlace) => tr!(
+                "The save didn\u{2019}t end properly: {path} on {host} may be part old, part new. Your text is still here; MyXterm looks when it is connected again.",
+                path = path,
+                host = host
+            ),
+            _ => tr!(
+                "The save didn\u{2019}t end properly: {path} on {host} is the old file or yours. Your text is still here; MyXterm looks when it is connected again.",
+                path = path,
+                host = host
+            ),
+        }
+    }
+
+    /// Looks at the file that the last save may have left behind, and goes on with the save if it was asked for.
+    fn look_after(&mut self, then_save: bool, cx: &mut Context<Self>) {
+        let (Some(s), Some(Base::Remote(base, _, way)), Place::Remote(fc)) =
+            (&mut self.sent, &self.base, self.place.clone())
+        else {
+            return;
+        };
+        s.tried = true;
+        let aside = match &s.step {
+            Some(EditStep::Aside(a)) => Some(a.clone()),
+            _ => None,
+        };
+        let sent = s.contents.clone();
+        match fc.update(cx, |c, _| c.tab_look(base, sent, aside, way)) {
+            Ok(id) => self.waits = Some(Waits::Look(id, then_save)),
+            Err(why) => {
+                let host = self.host(cx);
+                let says = format!("{}: {why}", self.unsure(&host).trim_end_matches('.'));
+                self.say(says, Note::Error);
+            }
+        }
+        cx.notify();
+    }
+
+    fn found(&mut self, found: EditFound, cx: &mut Context<Self>) {
+        let then_save = matches!(self.waits, Some(Waits::Look(_, true)));
+        self.waits = None;
+        let sent = self.sent.take();
+        self.aside = None;
+        let (path, host) = (display_name(&self.path).into_owned(), self.host(cx));
+        match found {
+            EditFound::Ours(now) => {
+                if let Some(Base::Remote(b, ..)) = &mut self.base {
+                    *b = now;
+                }
+                if let (Some(s), State::Open(b)) = (sent, &mut self.state) {
+                    b.saved(s.text);
+                }
+                self.saved = Some(tr!("looked at again").into());
+                self.say(
+                    tr!("The save did arrive: {path} on {host} has the text that was sent.", path = path, host = host),
+                    Note::Said,
+                );
+            }
+            EditFound::Old => self.say(
+                tr!("{path} on {host} is the old file. Your text is still here, not saved.", path = path, host = host),
+                Note::Warning,
+            ),
+            EditFound::Other => self.say(
+                tr!("{path} on {host} is neither the old file nor your text now. Your text is still here: save it again to put it there.", path = path, host = host),
+                Note::Error,
+            ),
+            EditFound::Missing { aside: Some(aside) } => {
+                self.note = None;
+                self.answer_armed = None;
+                self.aside = Some(aside);
+                return cx.notify();
+            }
+            EditFound::Missing { aside: None } => self.say(
+                tr!("There is no {path} on {host} now. Your text is still here: save it to create the file again.", path = path, host = host),
+                Note::Error,
+            ),
+        }
+        if then_save && self.unsaved() {
+            self.write(cx);
+        }
+        cx.notify();
+    }
+
+    /// The old file gets its name again. On PROD it takes a second press.
+    fn put_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.is_prod(cx) && self.answer_armed.is_none() {
+            self.answer_armed = Some(EditAnswer::Proceed);
+            return cx.notify();
+        }
+        self.answer_armed = None;
+        window.focus(&self.focus, cx);
+        let Some(aside) = self.aside.take() else {
+            return;
+        };
+        if let (Some(Base::Remote(base, _, way)), Place::Remote(fc)) =
+            (&self.base, self.place.clone())
+        {
+            match fc.update(cx, |c, _| c.tab_put_back(base, aside, way)) {
+                Ok(id) => self.waits = Some(Waits::Look(id, false)),
+                Err(why) => self.say(why, Note::Error),
+            }
+        }
+        cx.notify();
+    }
+
+    /// ⌘S. What has to be said first is on a card then, and only its button goes on: another ⌘S doesn't.
+    fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit(cx);
         let Some(b) = self.buffer() else { return };
         if self.read_only() {
             return self.say(tr!("Read-only.").into(), Note::Said);
         }
-        if self.saving() {
+        if self.question.is_some() || self.aside.is_some() {
+            return self.say(
+                tr!("Not saved: answer the question above first.").into(),
+                Note::Said,
+            );
+        }
+        if self.waits.is_some() || self.before.is_some() {
             return;
         }
-        let empty = b.lines() == 1 && b.line(0).is_empty();
         if !b.dirty() {
-            self.armed = false;
             return self.say(
                 tr!("Nothing to save: the file has this text.").into(),
                 Note::Said,
             );
         }
-        if (self.is_prod(cx) || empty) && !self.armed {
-            self.armed = true;
-            return;
-        }
-        self.armed = false;
-        self.note = None;
         let ended = (self.connection()).is_some_and(|c| c.read(cx).conn != Conn::Ready);
         if ended {
-            // There is one at once, or not at all: then the save says why it can't.
+            // There is another one at once, or not at all: then the save says why it can't.
+            self.offer = None;
             cx.emit(TextEvent::WantsConnection);
-            let view = cx.weak_entity();
-            cx.defer(move |cx| {
-                let _ = view.update(cx, |v, cx| v.write(cx));
-            });
+            cx.defer_in(window, |v, w, cx| v.ready(w, cx));
             return;
         }
-        self.write(cx);
+        self.ready(window, cx);
+    }
+
+    fn ready(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let other = match (self.offer.take(), self.connection(), &self.base) {
+            (Some(fc), ..) => Some(fc),
+            (None, Some(fc), Some(Base::Remote(_, _, way)))
+                if fc.read(cx).conn == Conn::Ready && !way.same(&fc.read(cx).way()) =>
+            {
+                Some(fc.clone())
+            }
+            _ => None,
+        };
+        let through = other.map(|fc| {
+            let way = fc.read(cx).way();
+            (fc, way)
+        });
+        let up = (self.connection()).is_none_or(|c| c.read(cx).conn == Conn::Ready);
+        let empty = (self.buffer()).is_some_and(|b| b.lines() == 1 && b.line(0).is_empty());
+        if through.is_some() || up && (self.is_prod(cx) || empty) {
+            self.note = None;
+            self.before = Some(Before { empty, through });
+            window.focus(&self.buttons, cx);
+            return cx.notify();
+        }
+        self.go_on(cx);
+    }
+
+    /// The card's button.
+    fn agreed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(before) = self.before.take() else {
+            return;
+        };
+        if let Some((fc, way)) = before.through {
+            // Agreed was to that way, not to what it may have become since.
+            if !way.same(&fc.read(cx).way()) {
+                return self.save(window, cx);
+            }
+            if self.connection() != Some(&fc) {
+                self.moved_to(fc, cx);
+            }
+            if let Some(Base::Remote(_, _, now)) = &mut self.base {
+                *now = way;
+            }
+        }
+        window.focus(&self.focus, cx);
+        self.go_on(cx);
+    }
+
+    fn go_on(&mut self, cx: &mut Context<Self>) {
+        self.note = None;
+        match self.sent {
+            Some(_) => self.look_after(true, cx),
+            None => self.write(cx),
+        }
+    }
+
+    /// The connections to the same address, when the own one has ended.
+    pub(crate) fn offered(&mut self, all: Vec<Entity<FileConn>>, cx: &mut Context<Self>) {
+        let Some(Base::Remote(_, _, from)) = &self.base else {
+            return;
+        };
+        let same = |c: &&Entity<FileConn>| from.same(&c.read(cx).way());
+        if let Some(fc) = all.iter().find(same) {
+            return self.moved_to(fc.clone(), cx);
+        }
+        let known =
+            |c: &&Entity<FileConn>| from.key().is_some() && from.key() == c.read(cx).way().key();
+        self.offer = all.iter().find(known).or(all.first()).cloned();
     }
 
     /// Another connection to the server of this file.
@@ -1021,6 +1343,60 @@ impl EditorView {
         self.stop(cx);
         self.set_place(Place::Remote(fc), cx);
         cx.notify();
+    }
+
+    /// What the card before a save says.
+    fn before_lines(&self, before: &Before, host: &str, cx: &App) -> Vec<String> {
+        let path = display_name(&self.path).into_owned();
+        let mut lines = vec![match self.is_prod(cx) {
+            true => tr!(
+                safety,
+                "Save to production: {path} on {host}?",
+                path = path,
+                host = host
+            ),
+            false => tr!(safety, "Save {path} on {host}?", path = path, host = host),
+        }];
+        if let (Some((_, now)), Some(Base::Remote(_, _, then))) = (&before.through, &self.base) {
+            let named = |w: &Way| match w.key() {
+                Some(key) => tr!(
+                    safety,
+                    "{way} \u{b7} host key {key}",
+                    way = display_name(&w.words),
+                    key = key
+                ),
+                None => display_name(&w.words).into_owned(),
+            };
+            lines.push(tr!(safety, "Opened through: {way}", way = named(then)));
+            lines.push(tr!(safety, "Saved through: {way}", way = named(now)));
+            lines.push(
+                match (then.key(), now.key()) {
+                    (Some(a), Some(b)) if a == b => tr!(
+                        safety,
+                        "The host key is the same, but the way there isn\u{2019}t."
+                    ),
+                    (Some(_), Some(_)) => tr!(
+                        safety,
+                        "The host keys differ: this can be another machine with the same address."
+                    ),
+                    _ => tr!(
+                        safety,
+                        "MyXterm can\u{2019}t tell whether this is the same machine."
+                    ),
+                }
+                .into(),
+            );
+        }
+        if before.empty {
+            lines.push(
+                tr!(
+                    safety,
+                    "The file is now empty: uploading empties it on the server too."
+                )
+                .into(),
+            );
+        }
+        lines
     }
 
     fn write(&mut self, cx: &mut Context<Self>) {
@@ -1031,27 +1407,47 @@ impl EditorView {
         b.seal();
         let (text, contents) = (b.state(), Contents::new(b.bytes()));
         match (&self.base, self.place.clone()) {
-            (Some(Base::Remote(base, origin)), Place::Remote(fc)) => {
-                match fc.update(cx, |c, _| c.tab_save(contents, base, origin)) {
-                    Ok(id) => self.waits = Some(Waits::Save(text, Some(id))),
+            (Some(Base::Remote(base, _, way)), Place::Remote(fc)) => {
+                let sent = contents.clone();
+                match fc.update(cx, |c, _| c.tab_save(sent, base, way)) {
+                    Ok(id) => {
+                        self.waits = Some(Waits::Save(text, Some(id)));
+                        self.sent = Some(Sent {
+                            text,
+                            contents,
+                            step: None,
+                            tried: false,
+                        });
+                    }
                     Err(why) => self.not_saved(&why),
                 }
             }
-            (Some(Base::Local(base)), Place::Local) => {
-                self.waits = Some(Waits::Save(text, None));
-                let (base, approved) = (base.clone(), self.approved.take());
-                let work = cx.background_spawn(async move {
-                    myxterm_files::save_local(&contents, &base, approved.as_ref())
-                });
-                cx.spawn(async move |v, cx| {
-                    let done = work.await;
-                    let _ = v.update(cx, |v, cx| v.written(done, cx));
-                })
-                .detach();
-            }
+            (Some(Base::Local(_)), Place::Local) => self.write_here(text, contents, false, cx),
             _ => {}
         }
         cx.notify();
+    }
+
+    /// Onto the file on this computer; `into`: into the file itself.
+    fn write_here(&mut self, text: TextId, contents: Contents, into: bool, cx: &mut Context<Self>) {
+        let Some(Base::Local(base)) = &self.base else {
+            return;
+        };
+        self.waits = Some(Waits::Save(text, None));
+        self.kept = Some((text, contents.clone()));
+        let base = base.clone();
+        let how = LocalSave {
+            approved: self.approved.clone(),
+            into,
+            notes: crate::edit_copy::saving_notes(),
+        };
+        let work =
+            cx.background_spawn(async move { myxterm_files::save_local(&contents, &base, &how) });
+        cx.spawn(async move |v, cx| {
+            let done = work.await;
+            let _ = v.update(cx, |v, cx| v.written(done, cx));
+        })
+        .detach();
     }
 
     fn written(&mut self, done: Result<LocalSaved, String>, cx: &mut Context<Self>) {
@@ -1062,7 +1458,7 @@ impl EditorView {
             }
             Ok(LocalSaved::Asks(kind)) => {
                 self.waits = None;
-                self.answer_armed = false;
+                self.answer_armed = None;
                 self.question = Some(EditAsk {
                     id: 0,
                     kind,
@@ -1080,20 +1476,22 @@ impl EditorView {
 
     fn answer(&mut self, answer: EditAnswer, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ask) = &self.question else { return };
-        if answer == EditAnswer::Proceed && self.is_prod(cx) && !self.answer_armed {
-            self.answer_armed = true;
+        if answer != EditAnswer::Keep && self.is_prod(cx) && self.answer_armed != Some(answer) {
+            self.answer_armed = Some(answer);
             return cx.notify();
         }
-        self.answer_armed = false;
+        self.answer_armed = None;
         let (id, kind) = (ask.id, ask.kind.clone());
         self.question = None;
         match self.place.clone() {
             Place::Remote(fc) => fc.update(cx, |c, _| c.tab_answer(id, answer)),
-            Place::Local if answer == EditAnswer::Proceed => {
-                self.approved = Some(kind);
-                self.write(cx);
+            Place::Local if answer == EditAnswer::Keep => self.approved.clear(),
+            Place::Local => {
+                self.approved.push(kind);
+                if let Some((text, contents)) = self.kept.take() {
+                    self.write_here(text, contents, answer == EditAnswer::InPlace, cx);
+                }
             }
-            Place::Local => {}
         }
         window.focus(&self.focus, cx);
         cx.notify();
@@ -1103,15 +1501,10 @@ impl EditorView {
 
     /// Something was done to the text: `done` says whether it could be.
     fn changed(&mut self, done: Result<(), Cannot>, window: &mut Window, cx: &mut Context<Self>) {
-        self.armed = false;
+        self.before = None;
         self.offer_utf8 = false;
         self.note = None;
-        if let State::Open(b) = &mut self.state
-            && let Some(now) = b.take_changed()
-            && let Some(colours) = &mut self.colours
-        {
-            colours.changed(now, |l| b.line(l), b.lines());
-        }
+        self.follow(cx);
         match done {
             Ok(()) => {}
             Err(Cannot::File) => self.say(
@@ -1129,6 +1522,23 @@ impl EditorView {
                 ),
                 Note::Warning,
             ),
+            Err(Cannot::Zero) => self.say(
+                tr!("Not put in: it has a zero byte, which a text file can\u{2019}t have.").into(),
+                Note::Warning,
+            ),
+            // Its letters may be wrong already: they must not be written in another encoding.
+            Err(Cannot::Encoding(what)) if self.guessed => {
+                let encoding = self.buffer().map_or("", |b| b.encoding().name());
+                self.encodings = true;
+                self.say(
+                    tr!(
+                        "Not put in: {encoding}, a guess, has no \u{201c}{what}\u{201d}. Choose above what this file is in; after changes only undoing them allows another one.",
+                        encoding = encoding,
+                        what = what
+                    ),
+                    Note::Warning,
+                );
+            }
             Err(Cannot::Encoding(what)) => {
                 self.offer_utf8 = true;
                 let encoding = self.buffer().map_or("", |b| b.encoding().name());
@@ -1150,8 +1560,56 @@ impl EditorView {
                 self.widest = b.sel.head.line;
             }
         }
-        self.count_found(cx);
         self.show_cursor(window, cx);
+    }
+
+    /// The colours and the hits after a change. What it may have altered further down follows between the frames.
+    fn follow(&mut self, cx: &mut Context<Self>) {
+        let State::Open(b) = &mut self.state else {
+            return;
+        };
+        let Some(now) = b.take_changed() else { return };
+        let mut done = true;
+        if let Some(c) = &mut self.colours {
+            done &= c.changed(now, |l| b.line(l));
+        }
+        if let Some(h) = self.find.as_mut().and_then(|f| f.hits.as_mut()) {
+            h.changed(now, b);
+            done &= h.go_on(b, 0);
+        }
+        if !done {
+            self.behind(cx);
+        }
+    }
+
+    fn behind(&mut self, cx: &mut Context<Self>) {
+        self._behind = Some(cx.spawn(async move |v, cx| {
+            loop {
+                let pause = cx
+                    .background_executor()
+                    .timer(std::time::Duration::from_millis(1));
+                pause.await;
+                let done = v.update(cx, |v, cx| {
+                    let State::Open(b) = &v.state else {
+                        return true;
+                    };
+                    let mut done = true;
+                    if let Some(c) = &mut v.colours {
+                        done &= c.go_on(SLICE, |l| b.line(l));
+                    }
+                    if let Some(h) = v.find.as_mut().and_then(|f| f.hits.as_mut()) {
+                        done &= h.go_on(b, SLICE);
+                    }
+                    if done {
+                        cx.notify();
+                    }
+                    done
+                });
+                if !matches!(done, Ok(false)) {
+                    break;
+                }
+            }
+        }));
     }
 
     /// What is being composed goes into the text as it stands.
@@ -1160,9 +1618,7 @@ impl EditorView {
             && let State::Open(b) = &mut self.state
         {
             let _ = b.type_text(&made.text);
-            if let (Some(now), Some(colours)) = (b.take_changed(), &mut self.colours) {
-                colours.changed(now, |l| b.line(l), b.lines());
-            }
+            self.follow(cx);
             cx.notify();
         }
     }
@@ -1236,7 +1692,7 @@ impl EditorView {
                 return;
             }
             Do::Save => {
-                self.save(cx);
+                self.save(window, cx);
                 return cx.notify();
             }
             Do::Find => return self.open_find(window, cx),
@@ -1288,7 +1744,9 @@ impl EditorView {
             window.focus(&self.focus, cx);
             return cx.notify();
         }
-        if std::mem::take(&mut self.armed) || self.note.take().is_some() {
+        if self.before.take().is_some() || self.aside.take().is_some() || self.note.take().is_some()
+        {
+            self.answer_armed = None;
             self.offer_utf8 = false;
         } else {
             self.find = None;
@@ -1320,7 +1778,7 @@ impl EditorView {
                 what,
                 with,
                 case: false,
-                found: 0,
+                hits: None,
                 _subs: subs,
             });
         }
@@ -1340,14 +1798,15 @@ impl EditorView {
         Query::new(&f.what.read(cx).text(), f.case)
     }
 
-    fn count_found(&mut self, cx: &App) {
+    /// Starts to count what is looked for.
+    fn count_found(&mut self, cx: &mut Context<Self>) {
         let q = self.query(cx);
-        let n = match (&self.state, &q) {
-            (State::Open(b), Some(q)) => b.count(q, MANY + 1),
-            _ => 0,
+        let (State::Open(b), Some(f)) = (&self.state, &mut self.find) else {
+            return;
         };
-        if let Some(f) = &mut self.find {
-            f.found = n;
+        f.hits = q.map(Hits::new);
+        if f.hits.as_mut().is_some_and(|h| !h.go_on(b, SLICE)) {
+            self.behind(cx);
         }
     }
 
@@ -1577,8 +2036,8 @@ impl EditorView {
     // Drawing.
 
     fn row(&mut self, i: usize, focused: bool, window: &Window) -> AnyElement {
-        let spans = match (&mut self.colours, &self.state) {
-            (Some(colours), State::Open(b)) if i < b.lines() => colours.of(i, |l| b.line(l)),
+        let spans = match (&self.colours, &self.state) {
+            (Some(colours), State::Open(b)) if i < b.lines() => colours.of(i, b.line(i)),
             _ => Vec::new(),
         };
         let Some(b) = self.buffer() else {
@@ -1779,7 +2238,7 @@ impl EditorView {
         } else if self.part.is_some() {
             let says = tr!("read-only: too large to edit").to_string();
             (says, color::TEXT_SECONDARY)
-        } else if self.look {
+        } else if self.look || self.wrong.is_some() {
             (tr!("read-only").to_string(), color::TEXT_SECONDARY)
         } else if self.unsaved() {
             (tr!("not saved").to_string(), color::WARN)
@@ -1902,8 +2361,8 @@ impl EditorView {
                                 tr!("Writes the file, unless somebody changed it meanwhile: then it asks"),
                                 crate::platform::keys(&["\u{2318}S"], &["Ctrl+S"]),
                             ))
-                            .on_click(cx.listener(|v, _, _, cx| {
-                                v.save(cx);
+                            .on_click(cx.listener(|v, _, w, cx| {
+                                v.save(w, cx);
                                 cx.notify();
                             })),
                     )
@@ -1966,7 +2425,7 @@ impl EditorView {
         let name = display_name(self.name());
         let path = display_name(&q.path);
         let size = match &self.base {
-            Some(Base::Remote(b, _)) => b.size,
+            Some(Base::Remote(b, ..)) => b.size,
             Some(Base::Local(b)) => b.size,
             None => 0,
         };
@@ -2019,7 +2478,31 @@ impl EditorView {
                 )
                 .into(),
             ],
-            EditQuestionKind::OwnerChange { .. } | EditQuestionKind::AttributesLost { .. } => vec![
+            EditQuestionKind::AttributesLost { lost } => {
+                let mut v = vec![tr!(
+                    safety,
+                    "Saving \u{201c}{name}\u{201d} can\u{2019}t keep everything",
+                    name = name
+                )];
+                v.push(path.to_string());
+                v.extend(crate::files_panel::as_root::lost_lines(lost));
+                v.push(tr!(safety, "Nothing is written yet.").into());
+                v
+            }
+            EditQuestionKind::OnlyInPlace => vec![
+                tr!(
+                    safety,
+                    "No new file can be made in the folder of \u{201c}{name}\u{201d}",
+                    name = name
+                ),
+                path.to_string(),
+                tr!(
+                    safety,
+                    "Your user may write into the file itself, though. Nothing is written yet."
+                )
+                .into(),
+            ],
+            EditQuestionKind::OwnerChange { .. } | EditQuestionKind::TwoSteps => vec![
                 tr!(
                     safety,
                     "\u{201c}{name}\u{201d} belongs to another user of this computer",
@@ -2085,19 +2568,36 @@ impl EditorView {
                 .children(lines.map(|l| div().text_color(c(color::TEXT_SECONDARY)).child(l)))
         };
         let row = || div().flex().flex_wrap().items_center().gap_2().pt(px(2.0));
+        let again = |armed: bool, says: &'static str| match armed {
+            true => tr!(safety, "Press again: {discard}", discard = says),
+            false => says.into(),
+        };
         if let Some(q) = &self.question {
             let go = match q.kind {
                 EditQuestionKind::Changed { .. } => {
                     Some(tr!(button, ctx = "text editor", "Overwrite theirs"))
                 }
                 EditQuestionKind::Missing => Some(tr!(button, "Create it again")),
-                EditQuestionKind::Retargeted { .. } => None,
-                EditQuestionKind::OwnerChange { .. } | EditQuestionKind::AttributesLost { .. } => {
+                EditQuestionKind::Retargeted { .. } | EditQuestionKind::OnlyInPlace => None,
+                EditQuestionKind::OwnerChange { .. }
+                | EditQuestionKind::AttributesLost { .. }
+                | EditQuestionKind::TwoSteps => {
                     Some(tr!(button, ctx = "text editor", "Save anyway"))
                 }
             };
+            let into = (q.kind.takes_in_place()).then(|| tr!(button, "Write into the same file"));
+            let mut lines = self.question_lines(q, &host);
+            if into.is_some() {
+                lines.push(tr!(
+                    safety,
+                    "\u{201c}Write into the same file\u{201d} keeps everything the file has. If it is interrupted, the file is part old, part new."
+                ).into());
+            }
+            if go.is_some() || into.is_some() {
+                lines.push(tr!("What is written is the text as it was when you saved.").into());
+            }
             out.push(
-                card(self.question_lines(q, &host), color::WARN)
+                card(lines, color::WARN)
                     .debug_selector(|| "editor-question".into())
                     .child(
                         row()
@@ -2113,12 +2613,17 @@ impl EditorView {
                                 ),
                             )
                             .children(go.map(|says| {
-                                let says = match self.answer_armed {
-                                    true => tr!(safety, "Press again: {discard}", discard = says),
-                                    false => says.into(),
-                                };
+                                let says =
+                                    again(self.answer_armed == Some(EditAnswer::Proceed), says);
                                 button("editor-go-on", says, true).on_click(
                                     cx.listener(|v, _, w, cx| v.answer(EditAnswer::Proceed, w, cx)),
+                                )
+                            }))
+                            .children(into.map(|says| {
+                                let says =
+                                    again(self.answer_armed == Some(EditAnswer::InPlace), says);
+                                button("editor-into", says, true).on_click(
+                                    cx.listener(|v, _, w, cx| v.answer(EditAnswer::InPlace, w, cx)),
                                 )
                             }))
                             .child(
@@ -2129,29 +2634,52 @@ impl EditorView {
                     )
                     .into_any_element(),
             );
-        } else if self.armed {
-            let path = display_name(&self.path).into_owned();
-            let empty = self
-                .buffer()
-                .is_some_and(|b| b.lines() == 1 && b.line(0).is_empty());
-            let mut lines = vec![match prod {
-                true => tr!(
+        } else if let Some(aside) = &self.aside {
+            let says = again(
+                self.answer_armed.is_some(),
+                tr!(button, "Put the old file back"),
+            );
+            let lines = vec![
+                tr!(
                     safety,
-                    "Save to production: {path} on {host}?",
-                    path = path,
+                    "There is no {path} on {host} now: the save ended between its two steps",
+                    path = display_name(&self.path),
                     host = host
                 ),
-                false => tr!(safety, "Save {path} on {host}?", path = path, host = host),
-            }];
-            if empty {
-                lines.push(
-                    tr!(
-                        safety,
-                        "The file is now empty: uploading empties it on the server too."
+                tr!(
+                    safety,
+                    "The old file is {path}.",
+                    path = display_name(aside)
+                ),
+                tr!(
+                    safety,
+                    "Your text is still here. Put the old file back, then save again."
+                )
+                .into(),
+            ];
+            out.push(
+                card(lines, color::ERROR)
+                    .debug_selector(|| "editor-aside".into())
+                    .child(
+                        row()
+                            .child(
+                                button(
+                                    "editor-aside-not",
+                                    tr!(button, ctx = "text editor", "Not now").into(),
+                                    false,
+                                )
+                                .track_focus(&self.buttons)
+                                .on_click(cx.listener(|v, _, w, cx| v.escape(w, cx))),
+                            )
+                            .child(
+                                button("editor-put-back", says, true)
+                                    .on_click(cx.listener(|v, _, w, cx| v.put_back(w, cx))),
+                            ),
                     )
-                    .into(),
-                );
-            }
+                    .into_any_element(),
+            );
+        } else if let Some(before) = &self.before {
+            let lines = self.before_lines(before, &host, cx);
             out.push(
                 card(lines, if prod { color::PROD } else { color::WARN })
                     .child(
@@ -2173,14 +2701,50 @@ impl EditorView {
                                 )
                                 .on_click(cx.listener(
                                     |v, _, w, cx| {
-                                        v.save(cx);
-                                        w.focus(&v.focus, cx);
+                                        v.agreed(w, cx);
                                         cx.notify();
                                     },
                                 )),
                             ),
                     )
                     .into_any_element(),
+            );
+        }
+        if let Some((at, line)) = self.wrong {
+            out.push(
+                card(
+                    vec![
+                        tr!(
+                            safety,
+                            "Not all of this file is UTF-8: byte {n}, in line {line}, is the first that isn\u{2019}t",
+                            n = at,
+                            line = line
+                        ),
+                        tr!(
+                            safety,
+                            "It is read-only for now. If you edit it, those bytes (shown like <FF>) stay as they are."
+                        )
+                        .into(),
+                    ],
+                    color::WARN,
+                )
+                .debug_selector(|| "editor-wrong".into())
+                .child(
+                    row()
+                        .child(
+                            button("editor-wrong-as", tr!(button, "Read in another encoding").into(), false)
+                                .track_focus(&self.buttons)
+                                .on_click(cx.listener(|v, _, _, cx| {
+                                    v.encodings = true;
+                                    cx.notify();
+                                })),
+                        )
+                        .child(
+                            button("editor-wrong-edit", tr!(button, "Edit it as it is").into(), false)
+                                .on_click(cx.listener(|v, _, w, cx| v.edit(w, cx))),
+                        ),
+                )
+                .into_any_element(),
             );
         }
         if let Some((text, kind)) = &self.note {
@@ -2236,8 +2800,11 @@ impl EditorView {
         let field = |f: &Entity<TextInput>| {
             (div().key_context("TextInput").w(px(200.0)).min_w_0()).child(f.clone())
         };
-        let found = match f.found {
+        let whole = |h: &Hits| self.buffer().is_none_or(|b| h.counted(b));
+        let found = match f.hits.as_ref().map_or(0, Hits::total) {
             0 if f.what.read(cx).text().is_empty() => String::new(),
+            // Still counting.
+            n if n <= MANY && f.hits.as_ref().is_some_and(|h| !whole(h)) => "\u{2026}".into(),
             0 if self.part.is_some() => tr!("not in this part").into(),
             0 => tr!(ctx = "text editor", "Not found").into(),
             n if n > MANY => tr!("more than {n} found", n = MANY),

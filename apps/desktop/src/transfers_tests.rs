@@ -63,6 +63,7 @@ fn ask(fc: &Entity<FileConn>, id: u64, cx: &mut VisualTestContext) {
             remote: (2, None),
             folder: None,
             from: None,
+            two_steps: false,
         });
         cx.notify();
     });

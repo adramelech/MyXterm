@@ -17,6 +17,17 @@ pub(super) enum GuardThen {
     /// The tabs (by key).
     Close(Vec<u64>),
     Pane(Entity<TerminalView>),
+    /// Copies stay for the next start by themselves: only texts are asked about.
+    Restart(settings_restart::RestartFor),
+}
+
+/// What ends, for the title of the card.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Ends {
+    Tabs,
+    App,
+    /// And comes back.
+    Restarts,
 }
 
 /// At most this many file lines on the card; the rest are counted.
@@ -126,21 +137,26 @@ pub(super) fn guard_text(quit: bool, count: usize) -> (String, String, String, S
 }
 
 /// The same for texts of editor tabs that were not saved.
-pub(super) fn text_guard_text(quit: bool, count: usize) -> (String, String, String, String) {
-    let title = if quit {
-        trn!(
+pub(super) fn text_guard_text(ends: Ends, count: usize) -> (String, String, String, String) {
+    let title = match ends {
+        Ends::Restarts => trn!(
+            safety,
+            n = count,
+            one = "Restart with {n} file not saved?",
+            other = "Restart with {n} files not saved?"
+        ),
+        Ends::App => trn!(
             safety,
             n = count,
             one = "Quit with {n} file not saved?",
             other = "Quit with {n} files not saved?"
-        )
-    } else {
-        trn!(
+        ),
+        Ends::Tabs => trn!(
             safety,
             n = count,
             one = "Close with {n} file not saved?",
             other = "Close with {n} files not saved?"
-        )
+        ),
     };
     let body = tr!(
         safety,
@@ -352,6 +368,7 @@ impl Workspace {
                     None => Vec::new(),
                 }
             }
+            GuardThen::Restart(_) => Vec::new(),
         };
         let mut lines = Vec::new();
         let mut count = 0;
@@ -406,7 +423,7 @@ impl Workspace {
 
     /// The same for unsaved texts of the editor tabs that would close. They come first, on a card of their own: what
     /// saves them is another place than for copies.
-    fn texts_guard(
+    pub(super) fn texts_guard(
         &mut self,
         then: &GuardThen,
         window: &mut Window,
@@ -419,6 +436,7 @@ impl Workspace {
                 },
                 (0..self.tabs.len()).collect(),
             ),
+            GuardThen::Restart(what) => (GuardThen::Restart(*what), (0..self.tabs.len()).collect()),
             GuardThen::Close(keys) => (GuardThen::Close(keys.clone()), self.indices_of(keys)),
             // No editor is in a pane.
             GuardThen::Pane(_) => return false,
@@ -500,6 +518,7 @@ impl Workspace {
                 self.request_close(tabs, window, cx);
             }
             GuardThen::Pane(v) => self.request_close_pane(v, window, cx),
+            GuardThen::Restart(what) => self.restart_now(what, window, cx),
         }
         self.edits_guard_passed = false;
         if self.edits_guard.is_none() {
@@ -1084,16 +1103,17 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<impl IntoElement> {
         let g = self.edits_guard.as_ref().filter(|g| g.win == win)?;
-        let quit = matches!(
-            g.then,
+        let ends = match g.then {
             GuardThen::Quit {
-                window_close: false
-            }
-        );
+                window_close: false,
+            } => Ends::App,
+            GuardThen::Restart(_) => Ends::Restarts,
+            _ => Ends::Tabs,
+        };
         let m = myxterm_l10n::modal(|| {
             let (title, body, keep, discard) = match g.texts.is_empty() {
-                true => guard_text(quit, g.count),
-                false => text_guard_text(quit, g.count),
+                true => guard_text(ends != Ends::Tabs, g.count),
+                false => text_guard_text(ends, g.count),
             };
             let again = |i: usize, label: String| {
                 if g.armed && g.selected == i {

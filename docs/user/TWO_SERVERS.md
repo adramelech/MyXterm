@@ -26,7 +26,7 @@ A copy is in the transfer list of the server it goes to. The title row says whic
 
 - Only servers whose tab is open can be chosen: the Commander connects and signs in to nothing by itself. When that tab is closed or
   loses its connection, its half says so.
-- Both servers need SFTP. FTP, S3 and SCP, and *Files as root*, copy to and from this computer only.
+- Both servers need SFTP. FTP, S3 and SCP, and **Files as root**, copy to and from this computer only.
 - **Moving** from server to server isn't offered: copy, look at the result, then delete the originals.
 - A copy that was interrupted starts again from the beginning.
 - The rights of a file are copied; its owner is the user you are signed in as on the second server.

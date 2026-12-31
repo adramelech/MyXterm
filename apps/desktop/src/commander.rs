@@ -3919,6 +3919,11 @@ impl CommanderView {
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(lines.incoming),
                 )
+                .children(
+                    lines
+                        .risk
+                        .map(|t| div().text_color(c(color::TEXT)).child(t)),
+                )
                 .when(card.upload && s3, |d| {
                     d.child(
                         div()

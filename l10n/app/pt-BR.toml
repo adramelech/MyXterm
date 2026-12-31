@@ -75,6 +75,11 @@ src = "100% = one CPU"
 tgt = "100% = uma CPU"
 draft = "machine"
 
+[msg.00bacfa41cfb81e3]
+src = "The save did arrive: {path} on {host} has the text that was sent."
+tgt = "O salvamento chegou: {path} em {host} tem o texto enviado."
+draft = "machine"
+
 [msg.00c2915055fadd7d]
 ctx = "menu title"
 src = "Theme"
@@ -358,6 +363,11 @@ draft = "machine"
 ctx = "import summary"
 src = "{summary} Its saved passwords were not imported."
 tgt = "{summary} As senhas salvas dele não foram importadas."
+draft = "machine"
+
+[msg.030138087c307893]
+src = "{path} on {host} is the old file. Your text is still here, not saved."
+tgt = "{path} em {host} é o arquivo antigo. Seu texto ainda está aqui, não salvo."
 draft = "machine"
 
 [msg.0305ce776add6108]
@@ -1002,9 +1012,19 @@ src = "Key type"
 tgt = "Tipo de chave"
 draft = "machine"
 
+[msg.077d40932bd846f2]
+src = "What is written is the text as it was when you saved."
+tgt = "O que é gravado é o texto como estava quando você salvou."
+draft = "machine"
+
 [msg.077e19b940d52f7b]
 src = "Recently deleted sessions…"
 tgt = "Sessões excluídas recentemente…"
+draft = "machine"
+
+[msg.078713143d92273f]
+src = "Not put in: {encoding}, a guess, has no “{what}”. Choose above what this file is in; after changes only undoing them allows another one."
+tgt = "Não inserido: {encoding}, um palpite, não tem “{what}”. Escolha acima a codificação do arquivo; se já houver alterações, é preciso desfazê-las antes."
 draft = "machine"
 
 [msg.078860d32a677b4a]
@@ -4483,6 +4503,11 @@ src = "Verify chain"
 tgt = "Verificar cadeia"
 draft = "machine"
 
+[msg.22fc3df4aaf5edd5]
+src = "Edit it as it is"
+tgt = "Editar como está"
+draft = "machine"
+
 [msg.23041c044a7737e2]
 src = "Your name, as the team sees it"
 tgt = "Seu nome, como a equipe o vê"
@@ -4760,6 +4785,11 @@ src_other = "You're about to paste {n} lines into a PROD session."
 tgt_one = "Você está prestes a colar {n} linha em uma sessão PROD."
 tgt_many = "Você está prestes a colar {n} linhas em uma sessão PROD."
 tgt_other = "Você está prestes a colar {n} linhas em uma sessão PROD."
+draft = "machine"
+
+[msg.2498d9de10de24f0]
+src = "No new file can be made in the folder of “{name}” on {host}"
+tgt = "Não é possível criar um arquivo novo na pasta de “{name}” em {host}"
 draft = "machine"
 
 [msg.24a23680e788c1ae]
@@ -7193,6 +7223,11 @@ src = "SSH tunnel (connecting)"
 tgt = "Túnel SSH (conectando)"
 draft = "machine"
 
+[msg.38651d0bc6ba8ca7]
+src = "The save didn’t end properly: {path} on {host} is the old file or yours. Your text is still here; MyXterm looks when it is connected again."
+tgt = "O salvamento não terminou direito: {path} em {host} é o arquivo antigo ou o seu. Seu texto ainda está aqui; o MyXterm verifica quando se conectar de novo."
+draft = "machine"
+
 [msg.3867ccce5f6336c6]
 src = "Keep the server's file date"
 tgt = "Manter a data do arquivo no servidor"
@@ -7756,6 +7791,11 @@ src = "Rename to"
 tgt = "Renomear para"
 draft = "machine"
 
+[msg.3cd9303688b22151]
+src = "Your text is still here. Put the old file back, then save again."
+tgt = "Seu texto ainda está aqui. Coloque o arquivo antigo de volta e salve de novo."
+draft = "machine"
+
 [msg.3cda2d4859821d39]
 ctx = "bell"
 src = "Mark"
@@ -7795,6 +7835,11 @@ draft = "machine"
 [msg.3d331da344262456]
 src = "Labels on command bar buttons"
 tgt = "Rótulos nos botões da barra de comandos"
+draft = "machine"
+
+[msg.3d3ae06532de0a68]
+src = "Read in another encoding"
+tgt = "Ler em outra codificação"
 draft = "machine"
 
 [msg.3d3af1c5f064fa03]
@@ -8095,6 +8140,11 @@ src = "The stored password isn't sent in this tab: {why}. ssh asks for it in the
 tgt = "A senha armazenada não é enviada nesta aba: {why}. O ssh pede a senha no terminal. O motor SSH integrado (editor de sessão, Avançado) pode usar senhas armazenadas."
 draft = "machine"
 
+[msg.3f3d7426876763fa]
+src = "Saved through: {way}"
+tgt = "Salvo por: {way}"
+draft = "machine"
+
 [msg.3f435f0da9abcc86]
 src = "Cancel run"
 tgt = "Cancelar execução"
@@ -8391,6 +8441,11 @@ draft = "machine"
 [msg.40f6ed3cf95e52a0]
 src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 tgt = "as opções de ssh deste destino não podem ser compartilhadas com o auxiliar de login do MyXterm"
+draft = "machine"
+
+[msg.40fabbcd79ad93da]
+src = "There is no {path} on {host} now. Your text is still here: save it to create the file again."
+tgt = "{path} não existe agora em {host}. Seu texto ainda está aqui: salve-o para criar o arquivo de novo."
 draft = "machine"
 
 [msg.40fd8cf4b740f0d7]
@@ -9782,6 +9837,11 @@ src = "it connects through a proxy command"
 tgt = "ela se conecta por um comando de proxy"
 draft = "machine"
 
+[msg.4b33d0e1bd9ecea1]
+src = "Write into the same file"
+tgt = "Gravar no mesmo arquivo"
+draft = "machine"
+
 [msg.4b352b2e6119fd19]
 src = "Name of the team"
 tgt = "Nome da equipe"
@@ -10352,6 +10412,11 @@ draft = "machine"
 [msg.4f03fe044d25afd7]
 src = "user: at most 256 characters, no control or invisible characters"
 tgt = "usuário: no máximo 256 caracteres, sem caracteres de controle ou invisíveis"
+draft = "machine"
+
+[msg.4f086531891353e5]
+src = "Not saved: answer the question above first."
+tgt = "Não salvo: responda primeiro à pergunta acima."
 draft = "machine"
 
 [msg.4f0d8d1707529ebc]
@@ -11033,6 +11098,11 @@ src = "The program itself can't hold a variable."
 tgt = "O programa em si não pode conter uma variável."
 draft = "machine"
 
+[msg.54b1518aba5f3db2]
+src = "The old file is {path}."
+tgt = "O arquivo antigo é {path}."
+draft = "machine"
+
 [msg.54bbea253a3d184d]
 src = "Not sent: a paste is still running here (Esc stops it)"
 tgt = "Não enviado: ainda há uma colagem em andamento aqui (Esc a interrompe)"
@@ -11088,6 +11158,11 @@ draft = "machine"
 [msg.55239885a409d509]
 src = "The page says"
 tgt = "A página diz"
+draft = "machine"
+
+[msg.5530a9dce56c85c7]
+src = "There is no {path} on {host} now: the save ended between its two steps"
+tgt = "{path} não existe agora em {host}: o salvamento parou entre os dois passos"
 draft = "machine"
 
 [msg.5533b97dff295b55]
@@ -11261,6 +11336,11 @@ draft = "machine"
 [msg.564b67bcfc7503c2]
 src = "That terminal can't take input right now: nothing was inserted."
 tgt = "Esse terminal não pode receber entrada agora: nada foi inserido."
+draft = "machine"
+
+[msg.565f5084e36a2188]
+src = "The host key is the same, but the way there isn’t."
+tgt = "A chave do host é a mesma, mas o caminho não."
 draft = "machine"
 
 [msg.5669688c1e24f20d]
@@ -12084,6 +12164,11 @@ src = "nothing listens on port {port}"
 tgt = "nada escuta na porta {port}"
 draft = "machine"
 
+[msg.5c8566450173247d]
+src = "Put the old file back"
+tgt = "Colocar o arquivo antigo de volta"
+draft = "machine"
+
 [msg.5c9d8931df5e3270]
 src = "via {name}"
 tgt = "via {name}"
@@ -12103,6 +12188,11 @@ draft = "machine"
 ctx = "list"
 src = "{list}; {item}"
 tgt = "{list}; {item}"
+draft = "machine"
+
+[msg.5cb5f5ee73e6772b]
+src = "The save didn’t end properly: {path} on {host} may be missing. The old file is then {aside}. Your text is still here; MyXterm looks when it is connected again."
+tgt = "O salvamento não terminou direito: {path} pode estar faltando em {host}. Nesse caso o arquivo antigo é {aside}. Seu texto ainda está aqui; o MyXterm verifica quando se conectar de novo."
 draft = "machine"
 
 [msg.5cc4cea2aa237be0]
@@ -13793,6 +13883,11 @@ tgt_many = "mais {n} de linhas"
 tgt_other = "mais {n} linhas"
 draft = "machine"
 
+[msg.6a9e80f71b2f791c]
+src = "The host keys differ: this can be another machine with the same address."
+tgt = "As chaves de host são diferentes: pode ser outra máquina com o mesmo endereço."
+draft = "machine"
+
 [msg.6aab96da65140dee]
 src = "Find   {c} case   {r} regex"
 tgt = "Localizar   {c} maiúsculas   {r} regex"
@@ -14949,6 +15044,11 @@ draft = "machine"
 [msg.740c3f81afdb72fc]
 src = "Show the desktop on"
 tgt = "Mostrar a área de trabalho em"
+draft = "machine"
+
+[msg.7415527a9b98074a]
+src = "“Write into the same file” keeps everything the file has. If it is interrupted, the file is part old, part new."
+tgt = "“Gravar no mesmo arquivo” mantém tudo o que o arquivo tem. Se for interrompido, o arquivo fica em parte antigo, em parte novo."
 draft = "machine"
 
 [msg.742448347b10af19]
@@ -17302,11 +17402,6 @@ src = "(more results were not kept)"
 tgt = "(mais resultados não foram mantidos)"
 draft = "machine"
 
-[msg.85a9cc1b43500abf]
-src = "The connection ended during the save: the server has the old text or yours. Yours is still here; reconnect and save again."
-tgt = "A conexão terminou durante o salvamento: o servidor tem o texto antigo ou o seu. O seu continua aqui; reconecte e salve de novo."
-draft = "machine"
-
 [msg.85b2c862dc9df4b5]
 src = "Add a grant"
 tgt = "Adicionar uma permissão"
@@ -18205,6 +18300,11 @@ src = "The server's certificate is for another host: {names}."
 tgt = "O certificado do servidor é de outro host: {names}."
 draft = "machine"
 
+[msg.8d7bbca78b8e545a]
+src = "A file in an editor tab isn’t saved."
+tgt = "Um arquivo em uma aba do editor não está salvo."
+draft = "machine"
+
 [msg.8d868c8cb989bf84]
 src = "Theme: follow system, dark, graphite, light, high contrast"
 tgt = "Tema: seguir o sistema, escuro, grafite, claro, alto contraste"
@@ -18467,6 +18567,11 @@ src = "Count"
 tgt = "Quantidade"
 draft = "machine"
 
+[msg.9034fdbd534e514e]
+src = "Saving “{name}” can’t keep everything"
+tgt = "Salvar “{name}” não consegue manter tudo"
+draft = "machine"
+
 [msg.903c95eb531c0988]
 src = "name isn't valid text"
 tgt = "o nome não é um texto válido"
@@ -18680,6 +18785,11 @@ draft = "machine"
 [msg.918776449cd24cc5]
 src = "Nothing was sent: this pane is watch only. To unlock,"
 tgt = "Nada foi enviado: este painel é só para observar. Para desbloquear,"
+draft = "machine"
+
+[msg.91879998f4d15f74]
+src = "MyXterm can’t tell whether this is the same machine."
+tgt = "O MyXterm não consegue saber se esta é a mesma máquina."
 draft = "machine"
 
 [msg.918e50cd3bbf1cd1]
@@ -19435,6 +19545,11 @@ src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM: recebendo… (aguardando o programa remoto)"
 draft = "machine"
 
+[msg.97739ce8b91ef71c]
+src = "looked at again"
+tgt = "verificado de novo"
+draft = "machine"
+
 [msg.977dd59cee066c48]
 src = "Your ssh config couldn't be asked about this name, so it wasn't published."
 tgt = "Não foi possível consultar a sua configuração de SSH sobre este nome, por isso ela não foi publicada."
@@ -19583,6 +19698,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, directory, path, location"
 tgt = "log, diretório, caminho, local, directory, path, location"
+draft = "machine"
+
+[msg.98a7f2b117778dcd]
+src = "It is read-only for now. If you edit it, those bytes (shown like <FF>) stay as they are."
+tgt = "Por enquanto é somente leitura. Se você editar, esses bytes (mostrados como <FF>) ficam como estão."
 draft = "machine"
 
 [msg.98ac7ecd19b8dd2b]
@@ -19811,6 +19931,11 @@ draft = "machine"
 [msg.9a24bd24048647fc]
 src = "sent, {size}"
 tgt = "enviado, {size}"
+draft = "machine"
+
+[msg.9a2872cc91c59f41]
+src = "No new file can be made in the folder of “{name}”"
+tgt = "Não é possível criar um arquivo novo na pasta de “{name}”"
 draft = "machine"
 
 [msg.9a32e93a0869854b]
@@ -21025,6 +21150,14 @@ src = "Take it"
 tgt = "Aceitar"
 draft = "machine"
 
+[msg.a347ced8e755868a]
+src_one = "Restart with {n} file not saved?"
+src_other = "Restart with {n} files not saved?"
+tgt_one = "Reiniciar com {n} arquivo não salvo?"
+tgt_many = "Reiniciar com {n} de arquivos não salvos?"
+tgt_other = "Reiniciar com {n} arquivos não salvos?"
+draft = "machine"
+
 [msg.a34c0ba81617dc39]
 ctx = "external tools"
 src = "Change"
@@ -21125,6 +21258,11 @@ draft = "machine"
 ctx = "state of a connection"
 src = "connected"
 tgt = "conectado"
+draft = "machine"
+
+[msg.a43f616d4f55a18d]
+src = "Overwrite takes two steps on this server: the old file is renamed, then the new one takes its place. If the connection ends between them, there is no file at this path."
+tgt = "Neste servidor, sobrescrever leva dois passos: o arquivo antigo é renomeado e depois o novo toma o lugar dele. Se a conexão cair entre eles, não há arquivo neste caminho."
 draft = "machine"
 
 [msg.a4487cb96e9e9af0]
@@ -21407,6 +21545,11 @@ src = "Tint the background by environment"
 tgt = "Tingir o fundo conforme o ambiente"
 draft = "machine"
 
+[msg.a61b4a91337e411c]
+src = "{path} on {host} is neither the old file nor your text now. Your text is still here: save it again to put it there."
+tgt = "{path} em {host} agora não é nem o arquivo antigo nem o seu texto. Seu texto ainda está aqui: salve-o de novo para colocá-lo lá."
+draft = "machine"
+
 [msg.a627d3560fd94d5c]
 src = "The address has a query string: it is stored in plain text in sessions.toml, so keep tokens and passwords out of it."
 tgt = "O endereço tem uma query string: ela é salva em texto simples em sessions.toml, então não coloque tokens nem senhas nela."
@@ -21588,6 +21731,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
 tgt = "ssh config, openssh, hosts importados, ocultar grupo, barra lateral"
+draft = "machine"
+
+[msg.a74026e69290b374]
+src = "Not saved: {why}. The file on the server wasn’t touched, and your text is still here."
+tgt = "Não salvo: {why}. O arquivo no servidor não foi tocado e seu texto ainda está aqui."
 draft = "machine"
 
 [msg.a74a75dfe31d5d0c]
@@ -21944,6 +22092,11 @@ draft = "machine"
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING"
 tgt = "○ NÃO RECEBE"
+draft = "machine"
+
+[msg.aa4312a9fd929f5e]
+src = "There is no {path} on {host} now: the connection ended while it was replaced."
+tgt = "{path} não existe agora em {host}: a conexão caiu enquanto ele era substituído."
 draft = "machine"
 
 [msg.aa641e4fa69cbf4c]
@@ -23399,6 +23552,11 @@ src = "Press again: {label} on PROD"
 tgt = "Pressione novamente: {label} em PROD"
 draft = "machine"
 
+[msg.b4b9153b21d38b5e]
+src = "Opened through: {way}"
+tgt = "Aberto por: {way}"
+draft = "machine"
+
 [msg.b4bda1603a3e26b4]
 src = "Ctrl+click to open"
 tgt = "Ctrl+clique para abrir"
@@ -23668,6 +23826,11 @@ draft = "machine"
 [msg.b65974df1b4b47aa]
 src = 'Opened "{name}" in {client} through an SSH tunnel via "{via}" (127.0.0.1:{port}; it closes with the client, or when MyXterm quits).'
 tgt = "“{name}” aberto em {client} por um túnel SSH via “{via}” (127.0.0.1:{port}; ele fecha com o cliente ou quando o MyXterm sair)."
+draft = "machine"
+
+[msg.b66df3a41b8b4769]
+src = "The save didn’t end properly: {path} on {host} may be part old, part new. Your text is still here; MyXterm looks when it is connected again."
+tgt = "O salvamento não terminou direito: {path} em {host} pode estar em parte antigo, em parte novo. Seu texto ainda está aqui; o MyXterm verifica quando se conectar de novo."
 draft = "machine"
 
 [msg.b690e98d815501fc]
@@ -24366,6 +24529,11 @@ src_other = "{n} deleted sessions can't be brought back from this list any more.
 tgt_one = "{n} sessão excluída não poderá mais ser recuperada desta lista. Os backups que a contêm permanecem."
 tgt_many = "{n} sessões excluídas não poderão mais ser recuperadas desta lista. Os backups que as contêm permanecem."
 tgt_other = "{n} sessões excluídas não poderão mais ser recuperadas desta lista. Os backups que as contêm permanecem."
+draft = "machine"
+
+[msg.bc609413da0d43bb]
+src = "{way} · host key {key}"
+tgt = "{way} · chave de host {key}"
 draft = "machine"
 
 [msg.bc72a3f986d34489]
@@ -25143,6 +25311,11 @@ src = "Nothing matches the filter."
 tgt = "Nada corresponde ao filtro."
 draft = "machine"
 
+[msg.c23a8975007bb49d]
+src = "{host} can't replace “{name}” in one step"
+tgt = "{host} não consegue substituir “{name}” em um só passo"
+draft = "machine"
+
 [msg.c23d6d97fb774d4e]
 src = "Delete workspace “{name}”?"
 tgt = "Excluir o espaço de trabalho “{name}”?"
@@ -25799,6 +25972,12 @@ src = "Reports of crashes; they are never sent"
 tgt = "Relatórios de falhas; nunca são enviados"
 draft = "machine"
 
+[msg.c6c15c94dcfdd3a4]
+ctx = "text editor"
+src = "Not now"
+tgt = "Agora não"
+draft = "machine"
+
 [msg.c6c877b80e91485c]
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
 tgt = "Nunca só interrompe o início automático: Painel › Iniciar ou parar o registro em log continua funcionando e usa as configurações abaixo."
@@ -25965,6 +26144,11 @@ draft = "machine"
 [msg.c7f811b0d58dc6db]
 src = "Open in system VNC app"
 tgt = "Abrir no aplicativo VNC do sistema"
+draft = "machine"
+
+[msg.c7fd1b3a5d5133a7]
+src = "The new one is {path}."
+tgt = "O novo é {path}."
 draft = "machine"
 
 [msg.c7fda4a414b787cd]
@@ -27852,6 +28036,11 @@ src = "{path}: owner {from} → {to} (the server didn't let MyXterm keep it); a 
 tgt = "{path}: proprietário {from} → {to} (o servidor não deixou o MyXterm mantê-lo); um serviço que o lê pode parar de funcionar."
 draft = "machine"
 
+[msg.d514158f43858853]
+src = "Files as root aren't edited in a tab"
+tgt = "Arquivos como root não são editados em uma aba"
+draft = "machine"
+
 [msg.d5368d471a315a7c]
 src = "Tunnels you saved"
 tgt = "Túneis que você salvou"
@@ -28192,6 +28381,11 @@ src = "Waiting for you"
 tgt = "Aguardando você"
 draft = "machine"
 
+[msg.d7d5f64ee6d5042e]
+src = "{path} may be missing: then the old file is {old} and the new one {new}"
+tgt = "{path} pode estar faltando: nesse caso o arquivo antigo é {old} e o novo {new}"
+draft = "machine"
+
 [msg.d818284ae763f960]
 src = "Own icon"
 tgt = "Ícone próprio"
@@ -28255,6 +28449,11 @@ draft = "machine"
 [msg.d894931504177f24]
 src = "Split right: a new connection to {target}  {keys}"
 tgt = "Dividir à direita: uma nova conexão com {target}  {keys}"
+draft = "machine"
+
+[msg.d89df487c1650fe4]
+src = "Your user may write into the file itself, though. Nothing is written yet."
+tgt = "Mas seu usuário pode gravar no próprio arquivo. Nada foi gravado ainda."
 draft = "machine"
 
 [msg.d8a66a689dd8f113]
@@ -29455,6 +29654,11 @@ draft = "machine"
 [msg.e1ec08ff3f978b55]
 src = "its tab was closed"
 tgt = "a aba dele foi fechada"
+draft = "machine"
+
+[msg.e1f1aed72653f4b2]
+src = "The old file is renamed first, then yours takes its place. If the connection ends between the two, there is no file at this path until you put the old one back."
+tgt = "Primeiro o arquivo antigo é renomeado, depois o seu toma o lugar dele. Se a conexão cair entre os dois passos, não há arquivo neste caminho até você colocar o antigo de volta."
 draft = "machine"
 
 [msg.e1f7f60c593c466d]
@@ -30967,6 +31171,11 @@ draft = "machine"
 ctx = "session field"
 src = "Type"
 tgt = "Tipo"
+draft = "machine"
+
+[msg.ec0ee0984d7c88d6]
+src = "Not all of this file is UTF-8: byte {n}, in line {line}, is the first that isn’t"
+tgt = "Nem tudo neste arquivo é UTF-8: o byte {n}, na linha {line}, é o primeiro que não é"
 draft = "machine"
 
 [msg.ec1037f914cfdeed]
@@ -32860,6 +33069,11 @@ draft = "machine"
 [msg.fa4dbe3e032d8f29]
 src = "Check this address before opening it"
 tgt = "Confira este endereço antes de abri-lo"
+draft = "machine"
+
+[msg.fa55a16fd3058b42]
+src = "Not put in: it has a zero byte, which a text file can’t have."
+tgt = "Não inserido: contém um byte zero, que um arquivo de texto não pode ter."
 draft = "machine"
 
 [msg.fa5c3732e709997a]

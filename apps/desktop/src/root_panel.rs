@@ -29,7 +29,7 @@ fn only_edits_text() -> &'static str {
 }
 
 /// What saving would lose, one sentence each.
-pub(super) fn lost_lines(lost: &[Lost]) -> Vec<String> {
+pub(crate) fn lost_lines(lost: &[Lost]) -> Vec<String> {
     lost.iter()
         .map(|l| match l {
             Lost::Attributes => {

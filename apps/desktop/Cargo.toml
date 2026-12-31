@@ -25,7 +25,6 @@ update-checker = ["myxterm-update/checker"]
 # program started but MyXterm's own helpers, no private AppKit methods. macOS only, built with --no-default-features (the
 # App Store brings the updates). Without the feature nothing in the binary changes.
 mac-app-store = [
-    "dep:gpui_macos",
     "gpui_macos/public-api-only",
     "gpui_macos/no-programs",
     "dep:myxterm-mac-sandbox",
@@ -174,13 +173,16 @@ embed-resource = "3"
 # Joining the console of whoever typed `myxterm --session …`, to answer there (discussion #464).
 myxterm-agent-pipe = { path = "../../crates/agent-pipe" }
 myxterm-title-bar = { path = "../../crates/title-bar" }
+# GPUI's Windows backend by name: the question before a sign-out (third_party/gpui_windows/MYXTERM_PATCH.md, 6).
+gpui_windows = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
 raw-window-handle = "0.6"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-# Only with `mac-app-store`: files, clipboard and Trash through the system's own calls (no programs in the sandbox), and
-# GPUI's macOS backend by name, to turn on the switch of our copy (third_party/gpui_macos/MYXTERM_PATCH.md).
+# Only with `mac-app-store`: files, clipboard and Trash through the system's own calls (no programs in the sandbox).
 myxterm-mac-sandbox = { path = "../../crates/mac-sandbox", optional = true }
-gpui_macos = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", optional = true }
+# GPUI's macOS backend by name: the question before a log-out, and the switches that `mac-app-store` turns on in our copy
+# (third_party/gpui_macos/MYXTERM_PATCH.md).
+gpui_macos = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
 
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]

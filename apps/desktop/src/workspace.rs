@@ -5906,13 +5906,12 @@ impl Workspace {
         self.activate(at, window, cx);
     }
 
-    /// The connection of an editor tab has ended, and it wants to save: another tab's connection to the same server
-    /// takes over, when there is one.
+    /// The connection of an editor tab has ended, and it wants to save: the other connections to the same address are offered to
+    /// it. One that leads to the same server for certain takes over; for any other the tab asks.
     fn reconnect_editor(&mut self, v: &Entity<EditorView>, cx: &mut Context<Self>) {
-        let found = (self.all_file_conns(cx).into_iter()).find(|c| v.read(cx).goes_to(c.read(cx)));
-        if let Some(fc) = found {
-            v.update(cx, |v, cx| v.moved_to(fc, cx));
-        }
+        let mut found = self.all_file_conns(cx);
+        found.retain(|c| v.read(cx).goes_to(c.read(cx)));
+        v.update(cx, |v, cx| v.offered(found, cx));
     }
 
     /// "Open in Commander" (SFTP-005): a Commander tab over the SFTP connection of the SSH pane showing `view`, bound
@@ -9464,6 +9463,8 @@ impl Render for Workspace {
 fn quit_app(cx: &mut App) {
     #[cfg(test)]
     quit_tests::QUITS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    #[cfg(not(test))]
+    crate::before_end::goes();
     cx.quit();
 }
 

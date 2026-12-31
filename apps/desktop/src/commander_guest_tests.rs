@@ -212,6 +212,7 @@ fn a_question_is_answered_on_the_server_it_is_about(cx: &mut TestAppContext) {
         remote_size: 2,
         remote_mtime: None,
         folder: None,
+        two_steps: false,
     };
     for c in [t.left.clone(), t.right.clone()] {
         c.update(t.cx, |c, cx| {

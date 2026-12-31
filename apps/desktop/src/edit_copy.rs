@@ -627,11 +627,22 @@ pub(crate) fn sweep_root_files(root: &Path) {
 
 static LEFTOVERS: Mutex<Vec<Leftover>> = Mutex::new(Vec::new());
 
+/// Where saves of files on this computer note what they would leave behind ([`myxterm_files::sweep_local`]).
+pub(crate) fn saving_notes() -> Option<PathBuf> {
+    match cfg!(test) {
+        true => None,
+        false => myxterm_paths::edit_dir().map(|d| d.join("saving")),
+    }
+}
+
 /// Runs the start-up sweep (off the UI thread) and remembers what it kept for the Files area's one notice.
 pub(crate) fn sweep_at_start() {
     if let Some(root) = myxterm_paths::edit_dir() {
         let kept = sweep(&root);
         *LEFTOVERS.lock().unwrap_or_else(|e| e.into_inner()) = kept;
+    }
+    if let Some(notes) = saving_notes() {
+        myxterm_files::sweep_local(&notes);
     }
     if let Some(root) = myxterm_paths::admin_edit_dir() {
         sweep_root_files(&root);

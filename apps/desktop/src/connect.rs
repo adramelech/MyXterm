@@ -137,6 +137,23 @@ impl SshTarget {
         .into())
     }
 
+    /// Everything between this computer and the host, to tell one way from another: for a person, and in full.
+    pub(crate) fn way(&self) -> (String, String) {
+        let o = &self.options;
+        let mut words = self.label();
+        if let Some(jump) = &self.jump {
+            words = tr!("{target} via {jump}", target = words, jump = jump);
+        }
+        let proxy = (o.proxy.as_ref())
+            .map(|p| format!("{:?} {}:{}", p.kind, p.host, p.port))
+            .or_else(|| o.proxy_command.first().cloned());
+        if let Some(proxy) = proxy {
+            words = tr!("{target} via {jump}", target = words, jump = proxy);
+        }
+        let whole = (self.label(), &self.jump, &o.proxy, &o.proxy_command);
+        (words, format!("{whole:?}"))
+    }
+
     /// `user@host:port` for display (identity strip, tab title).
     pub fn label(&self) -> String {
         let mut s = String::new();

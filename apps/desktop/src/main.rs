@@ -43,6 +43,7 @@ mod assets;
 mod auth_card;
 mod auto_reconnect;
 mod backends;
+mod before_end;
 mod cert_replace;
 mod cli;
 mod close_sheet;
@@ -795,9 +796,11 @@ fn main() {
             cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
             // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
             cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
+            before_end::listen(cx);
             // One main window: closing it (after the live-session guard) quits, on every OS.
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {
+                    before_end::goes();
                     cx.quit();
                 }
             })

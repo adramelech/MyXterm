@@ -208,6 +208,8 @@ pub(crate) struct ConflictCard {
     pub folder: Option<u64>,
     /// The server the new file comes from, when that isn't this computer.
     pub from: Option<String>,
+    /// The server replaces it in two steps only: see [`Event::Conflict`].
+    pub two_steps: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -639,6 +641,7 @@ impl TransferModel {
                 remote_size,
                 remote_mtime,
                 folder,
+                two_steps,
             } => {
                 // Only for transfers started on this connection (bounded by `active`): a file of a folder transfer
                 // is known through its folder.
@@ -658,6 +661,7 @@ impl TransferModel {
                         remote: (*remote_size, *remote_mtime),
                         folder: *folder,
                         from,
+                        two_steps: *two_steps,
                     };
                     // Asked again: the file there changed since. The card shows what is there now, in its place.
                     match self.conflicts.iter_mut().find(|c| c.id == *id) {
@@ -923,6 +927,10 @@ pub(crate) enum ConnEvent {
 #[derive(Debug, Clone)]
 pub(crate) enum TabEdit {
     Read(myxterm_files::EditRead),
+    /// The save reaches the file itself now: see [`myxterm_files::Event::EditBegins`].
+    Begins(myxterm_files::EditStep),
+    /// The answer to [`FileConn::tab_look`] and [`FileConn::tab_put_back`].
+    Looked(myxterm_files::EditFound),
     /// The server's file is what was saved; how that was checked, in words.
     Saved(Box<myxterm_files::EditBaseline>, String),
     /// Nothing is written until [`FileConn::tab_answer`].
@@ -946,6 +954,10 @@ pub(crate) type TestRelay = (String, Vec<(String, String, u64)>, String);
 
 pub(crate) struct FileConn {
     source: Option<Source>,
+    /// This one among all of them, also after it was made anew.
+    number: u64,
+    /// See [`SshTarget::way`].
+    way: (String, String),
     /// The sign-in of a connection of its own.
     login: Option<myxterm_file_login::SignIn>,
     /// The built-in engine tab's connection.
@@ -1018,6 +1030,8 @@ pub(crate) struct FileConn {
     /// What editor tabs asked for while there was no engine, by its number (UI tests).
     #[cfg(test)]
     pub test_tabs: std::cell::RefCell<Vec<(u64, TestTab)>>,
+    #[cfg(test)]
+    test_keys: Option<Vec<String>>,
 }
 
 /// What an editor tab asked for in a UI test.
@@ -1026,6 +1040,9 @@ pub(crate) struct FileConn {
 pub(crate) enum TestTab {
     Read(String),
     Save(myxterm_files::Contents),
+    /// The old file's other path, if it has one.
+    Look(Option<String>),
+    PutBack(String),
     Answer(EditAnswer),
     /// Path, from, length.
     Part(String, u64, usize),
@@ -1039,6 +1056,41 @@ fn guard_after(so_far: Option<bool>, commit: Commit) -> Option<bool> {
         Commit::Object => Some(so_far.unwrap_or(true)),
         Commit::ObjectChecked => Some(false),
         _ => so_far,
+    }
+}
+
+fn next_number() -> u64 {
+    static LAST: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    LAST.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
+/// How a connection got to its server. `user@host:port` alone doesn't say which machine that is: behind another jump host
+/// the same address is another one.
+#[derive(Debug, Clone)]
+pub(crate) struct Way {
+    conn: u64,
+    /// For a person: `user@host:port`, and what lies before it.
+    pub words: String,
+    whole: String,
+    /// The host keys on the way, the server's last. `None`: the system's ssh checked them and doesn't say.
+    pub keys: Option<Vec<String>>,
+}
+
+impl Way {
+    /// `now` leads to the same server for certain: the same way, and the same host keys. Where the keys aren't known, only
+    /// the same tab's connection does.
+    pub(crate) fn same(&self, now: &Way) -> bool {
+        self.whole == now.whole
+            && match (&self.keys, &now.keys) {
+                (Some(then), Some(now)) => then == now,
+                (None, None) => self.conn == now.conn,
+                _ => false,
+            }
+    }
+
+    /// The server's own key.
+    pub(crate) fn key(&self) -> Option<&str> {
+        self.keys.as_ref()?.last().map(String::as_str)
     }
 }
 
@@ -1063,6 +1115,7 @@ impl FileConn {
         let source = Source::of(target, link.as_ref());
         let mut c = FileConn::blank(source, target.label(), environment, cx);
         c.files_only = target.files.is_some();
+        c.way = target.way();
         c.link = link.filter(|_| target.is_builtin());
         c.connect(cx);
         c
@@ -1077,6 +1130,8 @@ impl FileConn {
     ) -> FileConn {
         FileConn {
             source,
+            number: next_number(),
+            way: (label.clone(), label.clone()),
             login: None,
             link: None,
             root: None,
@@ -1116,6 +1171,8 @@ impl FileConn {
             test_previews: Default::default(),
             #[cfg(test)]
             test_tabs: Default::default(),
+            #[cfg(test)]
+            test_keys: None,
         }
     }
 
@@ -1129,6 +1186,8 @@ impl FileConn {
     ) -> FileConn {
         FileConn {
             source: None,
+            number: next_number(),
+            way: (label.into(), label.into()),
             login: None,
             link: None,
             root: None,
@@ -1166,6 +1225,8 @@ impl FileConn {
             test_previews: Default::default(),
             #[cfg(test)]
             test_tabs: Default::default(),
+            #[cfg(test)]
+            test_keys: None,
         }
     }
 
@@ -1185,6 +1246,7 @@ impl FileConn {
         self.source = Source::of(target, link.as_ref());
         self.link = link.filter(|_| target.is_builtin());
         self.label = target.label();
+        self.way = target.way();
         self.connect(cx);
     }
 
@@ -1437,6 +1499,25 @@ impl FileConn {
                 self.home = home;
                 cx.emit(ConnEvent::State);
             }
+            Event::ReplaceCut { target, old, new } => {
+                let shown = |p: &str| crate::file_list::display_name(p).into_owned();
+                let (path, host) = (shown(&target), self.label.clone());
+                let mut says = tr!(
+                    safety,
+                    "There is no {path} on {host} now: the connection ended while it was replaced.",
+                    path = path,
+                    host = host
+                );
+                if let Some(p) = old {
+                    let line = tr!(safety, "The old file is {path}.", path = shown(&p));
+                    says = format!("{says} {line}");
+                }
+                if let Some(p) = new {
+                    let line = tr!(safety, "The new one is {path}.", path = shown(&p));
+                    says = format!("{says} {line}");
+                }
+                cx.emit(ConnEvent::Notice(says));
+            }
             Event::RemoteHost { name } => {
                 self.remote_host = Some(name.clone());
                 cx.emit(ConnEvent::RemoteHost(name));
@@ -1446,7 +1527,20 @@ impl FileConn {
             Event::Unavailable { reason } => {
                 self.epoch += 1;
                 let staged = self.staged();
-                self.transfers.connection_lost(&reason, staged);
+                // Cut between the two steps of a replacement: the list says where the files are.
+                let mut why = reason.clone();
+                for [path, old, new] in self.kept.replacing() {
+                    let shown = |p: &str| crate::file_list::display_name(p).into_owned();
+                    let line = tr!(
+                        safety,
+                        "{path} may be missing: then the old file is {old} and the new one {new}",
+                        path = shown(&path),
+                        old = shown(&old),
+                        new = shown(&new)
+                    );
+                    why = format!("{why}. {line}");
+                }
+                self.transfers.connection_lost(&why, staged);
                 self.edits_connection_lost(&reason);
                 if self.in_place.len() + self.ops.len() > 0 {
                     self.transfers.last_end = Some(std::time::Instant::now());
@@ -2132,6 +2226,34 @@ impl FileConn {
 
     // ---- Edit in a local editor (SFTP-006, SFTP_EDIT_R1) ----
 
+    /// How it is connected now.
+    pub(crate) fn way(&self) -> Way {
+        #[cfg(test)]
+        if let Some(keys) = &self.test_keys {
+            let (words, whole) = self.way.clone();
+            return Way {
+                conn: self.number,
+                words,
+                whole,
+                keys: Some(keys.clone()),
+            };
+        }
+        Way {
+            conn: self.number,
+            words: self.way.0.clone(),
+            whole: self.way.1.clone(),
+            keys: self.link.as_ref().and_then(|l| l.host_keys()),
+        }
+    }
+
+    /// Another way to the same `user@host:port` (UI tests).
+    #[cfg(test)]
+    pub(crate) fn way_for_test(&mut self, via: &str, key: &str) {
+        let words = format!("{} via {via}", self.label);
+        self.way = (words.clone(), words);
+        self.test_keys = Some(vec![key.to_owned()]);
+    }
+
     pub(crate) fn origin(&self) -> Origin {
         Origin {
             host: self.label.clone(),
@@ -2158,16 +2280,14 @@ impl FileConn {
         Ok(id)
     }
 
-    /// Writes `contents` onto the file of `baseline`, which was read from the server `from`.
+    /// Writes `contents` onto the file of `baseline`, which belongs to the server at the end of `from`.
     pub(crate) fn tab_save(
         &mut self,
         contents: myxterm_files::Contents,
         baseline: &myxterm_files::EditBaseline,
-        from: &Origin,
+        from: &Way,
     ) -> Result<u64, String> {
-        if !same_server(from, &self.origin()) {
-            return Err(tr!("this isn't the server the file was opened on").into());
-        }
+        self.leads_to(from)?;
         #[cfg(test)]
         if let Some(id) = self.test_tab(|| TestTab::Save(contents.clone())) {
             return Ok(id);
@@ -2176,6 +2296,54 @@ impl FileConn {
         let id = client.save_edit(contents, baseline.clone());
         self.tab_edits.insert(id);
         Ok(id)
+    }
+
+    /// See [`Files::look_edit`].
+    pub(crate) fn tab_look(
+        &mut self,
+        baseline: &myxterm_files::EditBaseline,
+        sent: myxterm_files::Contents,
+        aside: Option<String>,
+        from: &Way,
+    ) -> Result<u64, String> {
+        self.leads_to(from)?;
+        #[cfg(test)]
+        if let Some(id) = self.test_tab(|| TestTab::Look(aside.clone())) {
+            return Ok(id);
+        }
+        let client = self.tab_client()?;
+        let id = client.look_edit(baseline.clone(), sent, aside);
+        self.tab_edits.insert(id);
+        Ok(id)
+    }
+
+    /// See [`Files::put_back`].
+    pub(crate) fn tab_put_back(
+        &mut self,
+        baseline: &myxterm_files::EditBaseline,
+        aside: String,
+        from: &Way,
+    ) -> Result<u64, String> {
+        self.leads_to(from)?;
+        #[cfg(test)]
+        if let Some(id) = self.test_tab(|| TestTab::PutBack(aside.clone())) {
+            return Ok(id);
+        }
+        let client = self.tab_client()?;
+        let id = client.put_back(baseline.clone(), aside);
+        self.tab_edits.insert(id);
+        Ok(id)
+    }
+
+    /// It is up, and at its end is the server that a file was read from by `from`.
+    fn leads_to(&self, from: &Way) -> Result<(), String> {
+        if let Some(why) = edit_blocked(&self.conn) {
+            return Err(why);
+        }
+        match from.same(&self.way()) {
+            true => Ok(()),
+            false => Err(tr!("this isn't the server the file was opened on").into()),
+        }
     }
 
     #[cfg(test)]
@@ -2193,7 +2361,7 @@ impl FileConn {
     /// The answer to one of [`FileConn::test_tabs`].
     #[cfg(test)]
     pub(crate) fn tab_said(&mut self, id: u64, what: TabEdit, cx: &mut Context<Self>) {
-        if !matches!(what, TabEdit::Asks(_)) {
+        if !matches!(what, TabEdit::Asks(_) | TabEdit::Begins(_)) {
             self.tab_edits.remove(&id);
         }
         cx.emit(ConnEvent::TabEdit { id, what });
@@ -2204,10 +2372,15 @@ impl FileConn {
         if let Some(why) = edit_blocked(&self.conn) {
             return Err(why);
         }
+        // Root's files are edited from "Files as root" only, which has questions of its own.
+        if self.is_root() {
+            return Err(tr!("Files as root aren't edited in a tab").into());
+        }
         (self.sftp_client()).ok_or_else(|| tr!("Files isn't connected").into())
     }
 
-    /// An editor tab whose connection ended can save over this one: it is up, and to the same server and environment.
+    /// An editor tab whose connection ended could save over this one: it is up, and to the same address and environment. Whether
+    /// that is the same machine, [`Way::same`] says.
     pub(crate) fn takes_over(&self, from: &Origin, environment: Option<&str>) -> bool {
         self.conn == Conn::Ready
             && !self.is_root()
@@ -2269,6 +2442,8 @@ impl FileConn {
     fn on_tab_edit(&mut self, e: Event, cx: &mut Context<Self>) -> Option<Event> {
         let (Event::EditRead { id, .. }
         | Event::EditUploaded { id, .. }
+        | Event::EditBegins { id, .. }
+        | Event::EditLooked { id, .. }
         | Event::EditQuestion { id, .. }
         | Event::TransferFailed { id, .. }
         | Event::TransferSkipped { id, .. }
@@ -2296,6 +2471,12 @@ impl FileConn {
                 cx.emit(ConnEvent::TabEdit { id, what });
                 return None;
             }
+            Event::EditBegins { step, .. } => {
+                let what = TabEdit::Begins(step);
+                cx.emit(ConnEvent::TabEdit { id, what });
+                return None;
+            }
+            Event::EditLooked { found, .. } => TabEdit::Looked(found),
             Event::EditRead { read, .. } => TabEdit::Read(read),
             Event::EditUploaded {
                 baseline, verified, ..
@@ -2584,7 +2765,8 @@ impl FileConn {
             c.answer_edit(q.id, answer);
         }
         t.state = match answer {
-            EditAnswer::Proceed => EditState::Uploading,
+            // The latter isn't offered for a file in another program.
+            EditAnswer::Proceed | EditAnswer::InPlace => EditState::Uploading,
             EditAnswer::Keep => EditState::Changed,
         };
         cx.notify();
@@ -2681,6 +2863,7 @@ mod tests {
             remote_size: 2,
             remote_mtime: None,
             folder,
+            two_steps: false,
         }
     }
 
@@ -2972,6 +3155,7 @@ mod tests {
             remote_size,
             remote_mtime: None,
             folder: None,
+            two_steps: false,
         };
         for id in 1..=3 {
             m.on_event(&ask(id, 10));
