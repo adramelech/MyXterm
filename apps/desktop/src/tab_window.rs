@@ -767,7 +767,7 @@ fn open_detached(
         display_id: display,
         titlebar: Some(gpui::TitlebarOptions {
             title: Some(title.into()),
-            appears_transparent: false,
+            appears_transparent: crate::platform::own_title_bar(),
             traffic_light_position: None,
         }),
         window_decorations: (!crate::platform::IS_MAC).then_some(gpui::WindowDecorations::Server),

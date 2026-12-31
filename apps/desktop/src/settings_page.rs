@@ -222,7 +222,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 87] = [
+pub(crate) const SETTINGS: [SettingDef; 88] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -282,6 +282,22 @@ pub(crate) const SETTINGS: [SettingDef; 87] = [
             )
         }),
         needs: Needs::Now,
+    },
+    // Windows only (`shown_in`).
+    SettingDef {
+        id: "own_title_bar",
+        section: "Appearance", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Slim title bar").into()),
+        help: Msg(|| {
+            tr!("Menus, buttons and the window's own buttons share one row, and the system's title bar goes. While MyXterm runs as administrator the system's title bar stays, because it says so.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "title bar, caption, window buttons, minimize, maximize, close, menu, one row, compact, height"
+            )
+        }),
+        needs: Needs::Restart,
     },
     SettingDef {
         id: "command_bar_labels",
@@ -1843,6 +1859,7 @@ impl Workspace {
             "show_ssh_config" => self.tree.show_ssh_config != d.show_ssh_config,
             "sidebar_right" => self.sidebar_right != d.sidebar_right,
             "files_left" => self.files_left != d.files_left,
+            "own_title_bar" => self.own_title_bar != d.own_title_bar,
             "prod_socks_proxy" => self.prod_socks_proxy != d.prod_socks_proxy,
             "rdp_client" => self.rdp_client != d.rdp_client,
             "vnc_client" => self.vnc_client != d.vnc_client,
@@ -2063,6 +2080,7 @@ impl Workspace {
             "show_ssh_config" => self.tree.show_ssh_config = d.show_ssh_config,
             "sidebar_right" => self.sidebar_right = d.sidebar_right,
             "files_left" => self.files_left = d.files_left,
+            "own_title_bar" => self.own_title_bar = d.own_title_bar,
             "prod_socks_proxy" => self.prod_socks_proxy = d.prod_socks_proxy,
             "lock_arrangement" => {
                 if self.tree.locked != d.lock_arrangement {
@@ -2360,6 +2378,19 @@ impl Workspace {
                     |ws, w, cx| {
                         w.dispatch_action(Box::new(ToggleCommandBar), cx);
                         let _ = ws;
+                    },
+                )
+                .into_any_element(),
+            "own_title_bar" => self
+                .switch(
+                    "set-own-title-bar",
+                    self.own_title_bar,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.own_title_bar = !ws.own_title_bar;
+                        ws.save_settings();
+                        cx.notify();
                     },
                 )
                 .into_any_element(),
@@ -4142,6 +4173,9 @@ pub(crate) fn shown_in(store: bool, d: &SettingDef) -> bool {
     if d.id == "agents_enabled" {
         return cfg!(feature = "agents");
     }
+    if d.id == "own_title_bar" {
+        return crate::platform::IS_WINDOWS;
+    }
     if d.id == "rdp_win_key" {
         return myxterm_win_key::SUPPORTED;
     }
@@ -4525,7 +4559,7 @@ mod tests {
             .filter(|d| d.needs == Needs::Restart)
             .map(|d| d.id)
             .collect();
-        assert_eq!(restart, ["ui_language", "ui_font"]);
+        assert_eq!(restart, ["ui_language", "own_title_bar", "ui_font"]);
     }
 
     /// Issue #362 (Fable M10.1, M10.6): the VNC viewer program is one app-wide row that policy can lock, and it is set

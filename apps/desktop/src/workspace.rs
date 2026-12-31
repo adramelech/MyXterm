@@ -1189,6 +1189,8 @@ pub struct Workspace {
     sidebar_right: bool,
     /// The Files panel is on the left of the tab (issue #448). Saved.
     files_left: bool,
+    /// "Slim title bar" as chosen; the running windows keep [`crate::platform::own_title_bar`].
+    own_title_bar: bool,
     /// The Commands panel under the session tree (issue #202).
     history: sidebar_history::HistoryPanel,
     /// Its other half: the load of the host in front (MON-001).
@@ -1855,6 +1857,7 @@ impl Workspace {
             sidebar_width: settings.sidebar_width.map(f32::from),
             sidebar_right: settings.sidebar_right,
             files_left: settings.files_left,
+            own_title_bar: settings.own_title_bar,
             monitor: sidebar_monitor::MonitorPanel::new(cx),
             tmux_pick: None,
             tmux: Vec::new(),
@@ -11743,6 +11746,7 @@ impl Workspace {
             commander_transfers_folded: commander.folded,
             sidebar_right: self.sidebar_right,
             files_left: self.files_left,
+            own_title_bar: self.own_title_bar,
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
             history_panel_height: self.history.height.map(|h| h.round() as u16),

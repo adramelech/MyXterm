@@ -393,6 +393,9 @@ pub struct Settings {
     /// The Files panel is on the left of the tab instead of the right, in every window (issue #448).
     #[serde(default)]
     pub files_left: bool,
+    /// Windows: the command bar is the title bar too, from the next start.
+    #[serde(default)]
+    pub own_title_bar: bool,
     /// Keyword highlighting of terminal output (TERM-015): errors, warnings, state changes, quiet timestamps.
     #[serde(default = "yes")]
     pub highlight_output: bool,
@@ -920,6 +923,7 @@ impl Default for Settings {
             monitor_bar: true,
             sidebar_right: false,
             files_left: false,
+            own_title_bar: false,
             highlight_output: true,
             highlight_rich: false,
             highlight_rules: Vec::new(),
@@ -1348,6 +1352,14 @@ pub fn saved_alert_notify() -> bool {
         .and_then(|p| std::fs::read_to_string(p).ok())
         .and_then(|t| t.parse::<toml::Table>().ok())
         .is_some_and(|t| lenient(&t).0.alert_notify)
+}
+
+/// "Slim title bar" as saved on disk: read before the first window. Off on any problem.
+pub fn saved_own_title_bar() -> bool {
+    path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|t| t.parse::<toml::Table>().ok())
+        .is_some_and(|t| lenient(&t).0.own_title_bar)
 }
 
 /// Writes `settings.toml` (see the module notes). A read-only portable folder saves nothing (the startup banner says so).
