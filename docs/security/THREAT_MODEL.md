@@ -317,8 +317,9 @@ suite") is **`planned`** in `features.toml`: parts exist, the suite that is mean
 
 A web session shows a device's own page in a MyXterm tab through the system engine (macOS: WebKit, `WKWebView`;
 `crates/webview`). The page is remote, untrusted code running inside the product's window. W1–W16 are the points of the
-feature's design review, M1–M11 those of its code review. Windows and Linux have no engine in this step: the tab says
-so and starts nothing (W12).
+feature's design review, M1–M11 those of its code review. Linux has no engine in this step: the tab says so and starts
+nothing (W12). Windows has one behind the build feature `windows-pages`, which no release has switched on (rows WW-1 to
+WW-9 below, on top of W-1 to W-9).
 
 | # | STRIDE | Threat | Mitigation | Status / residual |
 |---|---|---|---|---|
@@ -331,6 +332,21 @@ so and starts nothing (W12).
 | W-7 | E, D | A callback from the engine panics and unwinds into Objective-C (process abort: every tab lost). | Every callback runs inside `catch_unwind`, and every WebKit completion handler is held by one owner type whose drop answers "cancel" if it was never answered, so no path (panicking or not) destroys an unanswered handler; a panic marks the page crashed. | **tested**: engine test with a pin lookup that panics (load cancelled, page crashed, the process lives, the next page loads); unit tests of the trust verdict (no certificate: refused plainly and answered once; a panic: answered "cancel"; a late result: reaches nothing). |
 | W-8 | I | App Transport Security relaxed. | `NSAllowsArbitraryLoadsInWebContent` only (web content; the app's own connections are Rust code that ATS never covered). Without it, plain HTTP to a device **by name** and certificates our pin accepts fail. What a page may load stays decided by the tab's policy (W-2, W-3). Exposure: every web view of the app may load plain HTTP by any name and HTTPS below ATS's floor (protocol version, forward secrecy, key size); certificate validity is still ours (system trust, else the pin). On a page reached by "Open here", plain-HTTP parts from third hosts are subject only to WebKit's mixed-content rules. `NSAllowsArbitraryLoadsForMedia` is not set: plain-HTTP media by name may still fail. | **tested**: the engine test loads a public name for 127.0.0.1 over plain HTTP with the key (and fails if it doesn't); without the key the same load fails with -1022 (hand probe on macOS 26); `plutil` reads the key from the bundle's plist. In the signed bundle: hand run owed. |
 | W-9 | I | Safe Browsing lookups disclose device pages. | The engine's fraudulent-site warning is off (W10): no list lookups for device pages. Cost: a page reached through "Open here" gets no phishing warning either. Stated in the Privacy page. | **code**. The engine may still make the system's own requests (for example certificate revocation checks) that MyXterm does not control. |
+
+**Windows** (Microsoft's WebView2 runtime, `crates/webview/src/win.rs`; "engine test" is `engine_win.rs`, on the Windows
+build machine):
+
+| # | STRIDE | Threat | Mitigation | Status / residual |
+|---|---|---|---|---|
+| WW-1 | S | The engine remembers an allowed certificate for a host, whatever the port. Behind one address, a second device could be entered with the first one's certificate. | MyXterm notes which ports it judged. Before the page's top level goes to another port of such a host, the engine forgets its answers and the certificate is judged against that port's own pin. A form to another port isn't sent on. | **code**, engine test. Parts of a page from another port of the same host pass with the same certificate |
+| WW-2 | I | The engine signs in to a server with the Windows account. | Always a private profile, one place makes pages and a source test counts every other way; NTLM and Negotiate switched off by argument; single sign-on off. | **code**, engine test (both schemes); measured also under a policy that allows the account to every server |
+| WW-3 | I | Something of a page stays on the disk or reaches another page. | Each page has its own folder, its own browser process and a private profile; the folder goes when that process has ended, and what a crash leaves goes at the next start, never the folder of a MyXterm that runs. | **code**, engine test, unit tests of the lock. Until then the folder holds the engine's own files |
+| WW-4 | T | The environment or the registry steers the engine: other arguments (certificate errors off, a debugging port), another folder, a file for connection keys (`SSLKEYLOGFILE`). | The names are taken out of MyXterm's environment before the first start and given back to local shells. A policy with arguments outside a short list, or with another folder, means no page, and the tab names it. A runtime chosen by policy is shown in the strip. | **code**, unit tests. An administrator, or an attacker who already is the user, can change the runtime itself: out of scope as elsewhere |
+| WW-5 | I | A page sees or records what is beside it, or takes the keyboard. | Permissions of every kind are refused, screen capture is cancelled, nothing is dropped into or dragged out of a page. Focus stays where GPUI has it. A locked or hidden page is out of the window's tree. | **code**, engine test for the requests |
+| WW-6 | S | A see-through part of the window shows the desktop or another program. | The opening is drawn only over a page that is in the tree, which lies on an opaque colour. | **code**, tests of the tree in the vendored `gpui_windows` |
+| WW-7 | E | Microsoft's client library runs inside MyXterm's process. | Pages run in the engine's own sandboxed processes. Callbacks run in `catch_unwind`; the death of the engine ends pages, not MyXterm. | **code**, engine test (the engine is killed). The library's signature isn't checked by MyXterm |
+| WW-8 | T | A page fills the clipboard on a click, and the text is pasted into a terminal. | The paste rules of the terminal (line breaks, PROD) hold as for any text. | **open**: a page isn't named as the clipboard's source |
+| WW-9 | I | The runtime reports to Microsoft. | Address checks (SmartScreen) off, crash reports stay here, no extensions. | **measured on the build machine**, see the Privacy page; the runtime may send its own required diagnostic data and MyXterm can't switch that off |
 
 ### 5.11 The Mac App Store edition (MAS-001, ADR-0021)
 

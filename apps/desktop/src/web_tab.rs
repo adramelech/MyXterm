@@ -530,12 +530,23 @@ impl WebTab {
             return;
         };
         let pins: myxterm_webview::PinFn = Box::new(pin_lookup);
+        // Only Windows' engine writes there. Without a folder it doesn't start, rather than write elsewhere.
+        let folders = myxterm_paths::cache_dir()
+            .map(|c| c.join("web"))
+            .unwrap_or_default();
+        let shown = gpui::Rgba::from(c(color::SURFACE));
+        let behind = [shown.r, shown.g, shown.b].map(|v| (v * 255.0).round() as u8);
         #[cfg(not(test))]
-        let made =
-            WebView::new(myxterm_webview::Config { home, pins }).map(|(w, rx)| (w, Some(rx)));
+        let made = WebView::new(myxterm_webview::Config {
+            home,
+            pins,
+            folders,
+            behind,
+        })
+        .map(|(w, rx)| (w, Some(rx)));
         #[cfg(test)]
         let made: Result<_, myxterm_webview::Unsupported> = {
-            let _ = (home, pins);
+            let _ = (home, pins, folders, behind);
             let (w, log) = WebView::fake();
             self.log = Some(log);
             Ok((w, None::<futures::channel::mpsc::Receiver<Event>>))
@@ -543,15 +554,7 @@ impl WebTab {
         let (web, rx) = match made {
             Ok(m) => m,
             Err(e) => {
-                self.page = Page::Unsupported(match e {
-                    myxterm_webview::Unsupported::NoEngine => unsupported_text(),
-                    myxterm_webview::Unsupported::Failed(why) => {
-                        tr!(
-                            "This page can't be shown here: the web engine didn't start ({why}).",
-                            why = why
-                        )
-                    }
-                });
+                self.page = Page::Unsupported(no_page_text(&e));
                 cx.notify();
                 return;
             }
@@ -692,6 +695,15 @@ impl WebTab {
                     self.push_card(Card::Error { text });
                 }
             }
+            Event::NoEngine(why) => {
+                if let Some(e) = self.edited.take() {
+                    self.rebind(&e, cx);
+                }
+                self.cards.clear();
+                self.state = PageState::default();
+                self.title.clear();
+                self.page = Page::Unsupported(no_page_text(&why));
+            }
             Event::Stopped(stop) => match stop {
                 Stop::Scheme(s) => self.note(Note::Text(scheme_note(&s))),
                 Stop::Invalid => self.note(Note::Text(
@@ -708,7 +720,7 @@ impl WebTab {
                 // Only a user's click reaches us (script pop-ups are dropped by the engine): each is offered.
                 Stop::NewWindow { url, .. } => self.note(Note::Popup { url }),
             },
-            Event::Certificate { host, port, url, der, trust, reason } => {
+            Event::Certificate { host, port, url, der, trust, reason, why } => {
                 let damaged = (trust == Trust::Damaged).then(|| {
                     match crate::rdp_view::pins_path() {
                         Some(p) => crate::rdp_view::pin_in_scope(&p, PIN_SCOPE, &host, port)
@@ -717,7 +729,8 @@ impl WebTab {
                         None => String::new(),
                     }
                 });
-                let info = Box::new(myxterm_tlstrust::describe(&der, clean_text(&reason, 200)));
+                let reason = why.map_or_else(|| clean_text(&reason, 200), why_text);
+                let info = Box::new(myxterm_tlstrust::describe(&der, reason));
                 self.cards.retain(|c| !matches!(c, Card::Certificate { .. } | Card::Error { .. }));
                 self.push_card(Card::Certificate { host, port, url, info, trust, damaged });
             }
@@ -1176,7 +1189,63 @@ fn load_error_text(e: &LoadError, host: &str) -> String {
             host = host
         );
     }
-    clean_text(&e.text, 300)
+    e.why().map_or_else(|| clean_text(&e.text, 300), why_text)
+}
+
+/// What Windows' engine means by its numbers.
+fn why_text(why: myxterm_webview::Why) -> String {
+    use myxterm_webview::Why;
+    match why {
+        Why::OtherName => tr!("The certificate is for another name."),
+        Why::Expired => tr!("The certificate has expired or isn't valid yet."),
+        Why::Revoked => tr!("The certificate was revoked by its issuer. MyXterm doesn't load this page."),
+        Why::Untrusted => tr!("Windows doesn't know the certificate's issuer."),
+        Why::Unreadable => tr!("The server's certificate can't be read."),
+        Why::WantsClientCertificate => tr!("The server wants a client certificate, which web tabs don't send."),
+        Why::WantsSignIn => tr!("The server wants a kind of sign-in that web tabs don't do."),
+        Why::WantsProxySignIn => tr!("The proxy wants a sign-in, which web tabs don't do."),
+        Why::Unreachable => tr!("The server can't be reached."),
+        Why::Timeout => tr!("The server didn't answer in time."),
+        Why::NotAWebServer => tr!("The server's answer isn't a web page."),
+        Why::Closed => tr!("The server closed the connection."),
+        Why::NoNetwork => tr!("This computer has no network connection."),
+        Why::Refused => tr!("The server doesn't accept connections on this port."),
+        Why::NoSuchName => tr!("The server's name wasn't found."),
+        Why::Circle => tr!("The server sends the page round in a circle."),
+        Why::FormToAnotherPort => tr!(
+            "The page sends a form to another port of this device, whose certificate has to be checked first. Open that address by itself, then send the form again."
+        ),
+        Why::Other => tr!("The page couldn't be loaded."),
+    }
+    .into()
+}
+
+/// Why this computer shows no page, and what helps.
+fn no_page_text(why: &myxterm_webview::Unsupported) -> String {
+    use myxterm_webview::Unsupported;
+    match why {
+        Unsupported::NoEngine => unsupported_text(),
+        Unsupported::NoRuntime => tr!(
+            "Web pages need Microsoft Edge WebView2 Runtime, which isn't on this computer. MyXterm doesn't install it; Microsoft offers it on its site."
+        )
+        .into(),
+        Unsupported::TooOld => tr!(
+            "Microsoft Edge WebView2 Runtime on this computer is too old for MyXterm's rules for web pages. Windows Update brings a newer one."
+        )
+        .into(),
+        Unsupported::SwitchedOff => tr!(
+            "A policy of this computer switches Microsoft Edge WebView2 Runtime off, and with it web pages in tabs."
+        )
+        .into(),
+        Unsupported::Policy(name) => tr!(
+            "A policy of this computer changes how web pages are loaded ({name}, under Policies\\Microsoft\\Edge\\WebView2 in the registry). MyXterm can't vouch for such a page and doesn't load it. Whoever manages this computer can change the policy.",
+            name = clean_text(name, 120)
+        ),
+        Unsupported::Failed(why) => tr!(
+            "This page can't be shown here: the web engine didn't start ({why}).",
+            why = clean_text(why, 200)
+        ),
+    }
 }
 
 /// The pin of host:port in the web scope.
@@ -1311,6 +1380,14 @@ impl WebTab {
                         .flex_none()
                         .text_color(c(color::TEXT_TERTIARY))
                         .child(tr!("not loaded")),
+                )
+            })
+            .when(self.web().is_some_and(WebView::runtime_by_policy), |d| {
+                d.child(
+                    div()
+                        .flex_none()
+                        .text_color(c(color::WARN))
+                        .child(tr!("web engine set by a policy")),
                 )
             })
             // The page's own title, labelled as the page's (S12): it is remote text, never the identity.
@@ -2065,6 +2142,7 @@ mod tests {
             der: vec![1, 2, 3],
             trust,
             reason: "not trusted".into(),
+            why: None,
         }
     }
 

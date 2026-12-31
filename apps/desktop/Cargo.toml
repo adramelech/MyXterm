@@ -38,6 +38,8 @@ mac-app-store = [
     "myxterm-vault/mac-app-store",
     "myxterm-webview/public-api-only",
 ]
+# Web pages in a tab on Windows (PROTO-008): see the feature of the same name in crates/webview.
+windows-pages = ["myxterm-webview/windows-pages"]
 agents = ["dep:myxterm-mcp", "dep:myxterm-agent-policy", "dep:myxterm-agent-service"]
 
 [dependencies]

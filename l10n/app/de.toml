@@ -2550,6 +2550,11 @@ src = "Add key to PROD"
 tgt = "Schlüssel zu PROD hinzufügen"
 draft = "machine"
 
+[msg.14f13fc05ec0a924]
+src = "The server sends the page round in a circle."
+tgt = "Der Server leitet die Seite im Kreis um."
+draft = "machine"
+
 [msg.14f57ed69ddb5e2f]
 src = "Import Xshell sessions (.xsh or Sessions folder)"
 tgt = "Xshell-Sitzungen importieren (.xsh oder Sessions-Ordner)"
@@ -2750,6 +2755,11 @@ src = "key files"
 tgt = "Schlüsseldateien"
 draft = "machine"
 
+[msg.164c5363b8965ede]
+src = "Windows doesn't know the certificate's issuer."
+tgt = "Windows kennt den Aussteller des Zertifikats nicht."
+draft = "machine"
+
 [msg.16524a1b9dedbdc0]
 src = "VIEW ONLY · input off"
 tgt = "NUR ANSICHT · Eingabe aus"
@@ -2851,6 +2861,11 @@ draft = "machine"
 [msg.1716bef6d6029eb9]
 src = "On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH."
 tgt = "Unter Windows brauchen gespeicherte Passwörter die eingebaute SSH-Engine: aktivieren Sie sie unter Erweitertes SSH."
+draft = "machine"
+
+[msg.1740f885dad3ec55]
+src = "The server can't be reached."
+tgt = "Der Server ist nicht erreichbar."
 draft = "machine"
 
 [msg.17493c6db6d975a2]
@@ -4421,6 +4436,11 @@ draft = "machine"
 [msg.2365b5352468b137]
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 tgt = "Bis zu 30 Hops, 3 Probes pro Hop, 2 s Wartezeit, mit dem traceroute dieses Computers."
+draft = "machine"
+
+[msg.2371aa372e264eab]
+src = "The server didn't answer in time."
+tgt = "Der Server hat nicht rechtzeitig geantwortet."
 draft = "machine"
 
 [msg.2375462252324ec9]
@@ -6755,6 +6775,11 @@ src = "Copy user"
 tgt = "Benutzer kopieren"
 draft = "machine"
 
+[msg.36338d06b8819ee9]
+src = "This computer has no network connection."
+tgt = "Dieser Computer hat keine Netzwerkverbindung."
+draft = "machine"
+
 [msg.363bb45c73ccebe0]
 src = "Restore the backup of {date}?"
 tgt = "Sicherung vom {date} wiederherstellen?"
@@ -8679,6 +8704,11 @@ src = "{keys} does nothing here: another program has it. Choose another key, or 
 tgt = "{keys} wirkt hier nicht: Ein anderes Programm hat die Taste. Wählen Sie eine andere, oder schließen Sie das Programm und schalten Sie dies aus und wieder ein."
 draft = "machine"
 
+[msg.456855046aef8656]
+src = "The server's certificate can't be read."
+tgt = "Das Zertifikat des Servers lässt sich nicht lesen."
+draft = "machine"
+
 [msg.456fe9b7c8f36957]
 src = "This removes the stored password from the {store} for every session that uses it; they ask for it again."
 tgt = "Das entfernt das gespeicherte Passwort aus {store} für jede Sitzung, die es nutzt; sie fragen erneut danach."
@@ -9165,6 +9195,11 @@ draft = "machine"
 [msg.482aa01830d345b8]
 src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
 tgt = "Für den vorgelegten Schlüssel kommt eine Zeile hinzu. Die vorherige Datei bleibt daneben als {name} erhalten. An diesen Host wird kein gespeichertes Passwort von selbst gesendet, bis Sie eine Anmeldefrage für ihn beantwortet haben."
+draft = "machine"
+
+[msg.48312b9362176274]
+src = "Microsoft Edge WebView2 Runtime on this computer is too old for MyXterm's rules for web pages. Windows Update brings a newer one."
+tgt = "Die Microsoft Edge WebView2 Runtime auf diesem Computer ist zu alt für die Regeln, die MyXterm für Webseiten hat. Windows Update bringt eine neuere."
 draft = "machine"
 
 [msg.483ad28779fcccc9]
@@ -11107,6 +11142,11 @@ tgt_one = "{n} Team"
 tgt_other = "{n} Teams"
 draft = "machine"
 
+[msg.573303d03d063884]
+src = "The server closed the connection."
+tgt = "Der Server hat die Verbindung geschlossen."
+draft = "machine"
+
 [msg.5736dbd78e64bc0f]
 src = "CSV table"
 tgt = "CSV-Tabelle"
@@ -11848,6 +11888,11 @@ src = "Stopped: this computer was asleep, and may be in another network now."
 tgt = "Beendet: Dieser Computer war im Ruhezustand und ist jetzt vielleicht in einem anderen Netz."
 draft = "machine"
 
+[msg.5d239d03c48a67f4]
+src = "The server's name wasn't found."
+tgt = "Der Name des Servers wurde nicht gefunden."
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "Gespeicherte Passwörter liegen in: {store}, oder in Ihrer verschlüsselten Passwortdatei, falls Sie eine gewählt haben; nie in einer lesbaren Datei. Private SSH-Schlüssel bleiben, wo Sie sie aufbewahren."
@@ -11857,6 +11902,11 @@ draft = "machine"
 ctx = "messages of this run"
 src = "Notifications"
 tgt = "Benachrichtigungen"
+draft = "machine"
+
+[msg.5d47129cead02a55]
+src = "The page couldn't be loaded."
+tgt = "Die Seite konnte nicht geladen werden."
 draft = "machine"
 
 [msg.5d64b8b8da894393]
@@ -12958,6 +13008,11 @@ draft = "machine"
 [msg.6672775b690413b1]
 src = "It was found in the text; the program didn't mark it as a link. It opens in your browser:"
 tgt = "Es wurde im Text gefunden; das Programm hat es nicht als Link markiert. Es öffnet sich in Ihrem Browser:"
+draft = "machine"
+
+[msg.6673f2c27f695b40]
+src = "The certificate has expired or isn't valid yet."
+tgt = "Das Zertifikat ist abgelaufen oder noch nicht gültig."
 draft = "machine"
 
 [msg.66904848dc2919a4]
@@ -14187,6 +14242,11 @@ draft = "machine"
 ctx = "files menu"
 src = "Rename…"
 tgt = "Umbenennen…"
+draft = "machine"
+
+[msg.70d50934c1db5e6e]
+src = "The certificate is for another name."
+tgt = "Das Zertifikat gilt für einen anderen Namen."
 draft = "machine"
 
 [msg.70d648e2aa4fe177]
@@ -16424,6 +16484,11 @@ draft = "machine"
 [msg.8288956f2dab6f82]
 src = "Type the user name."
 tgt = "Geben Sie den Benutzernamen ein."
+draft = "machine"
+
+[msg.828c891c15f458f5]
+src = '''A policy of this computer changes how web pages are loaded ({name}, under Policies\Microsoft\Edge\WebView2 in the registry). MyXterm can't vouch for such a page and doesn't load it. Whoever manages this computer can change the policy.'''
+tgt = 'Eine Richtlinie dieses Computers ändert, wie Webseiten geladen werden ({name}, unter Policies\Microsoft\Edge\WebView2 in der Registrierung). MyXterm kann für eine solche Seite nicht einstehen und lädt sie nicht. Wer diesen Computer verwaltet, kann die Richtlinie ändern.'
 draft = "machine"
 
 [msg.829600d2bff15890]
@@ -21821,6 +21886,11 @@ src = "The saved password was sent unencrypted (plain FTP)."
 tgt = "Das gespeicherte Passwort wurde unverschlüsselt gesendet (einfaches FTP)."
 draft = "machine"
 
+[msg.ae289de27f1b42ed]
+src = "The proxy wants a sign-in, which web tabs don't do."
+tgt = "Der Proxy verlangt eine Anmeldung; das können Webtabs nicht."
+draft = "machine"
+
 [msg.ae2923d4c4697037]
 ctx = "session editor"
 src = "Choose…"
@@ -23711,6 +23781,11 @@ draft = "machine"
 [msg.bc73c86ab046844c]
 src = "“{name}” didn't reach the remote: files stay on the remote clipboard for {minutes} minutes. Copy it again."
 tgt = "„{name}“ ist nicht auf dem Remotecomputer angekommen: Dateien bleiben {minutes} Minuten in der Zwischenablage des Remotecomputers. Kopieren Sie sie erneut."
+draft = "machine"
+
+[msg.bc86d6609b35386a]
+src = "The server's answer isn't a web page."
+tgt = "Die Antwort des Servers ist keine Webseite."
 draft = "machine"
 
 [msg.bc9745b326a2fda2]
@@ -26289,6 +26364,11 @@ src = "Editor for a file type"
 tgt = "Editor für einen Dateityp"
 draft = "machine"
 
+[msg.cfdb498ebb054fd8]
+src = "A policy of this computer switches Microsoft Edge WebView2 Runtime off, and with it web pages in tabs."
+tgt = "Eine Richtlinie dieses Computers schaltet die Microsoft Edge WebView2 Runtime ab und damit Webseiten in Tabs."
+draft = "machine"
+
 [msg.cfeb2dfca6ba7d44]
 ctx = "cold tab"
 src = "Connect, shared input ready"
@@ -26793,6 +26873,11 @@ src = "closed"
 tgt = "geschlossen"
 draft = "machine"
 
+[msg.d31b7f7961073239]
+src = "The server wants a kind of sign-in that web tabs don't do."
+tgt = "Der Server verlangt eine Art der Anmeldung, die Webtabs nicht können."
+draft = "machine"
+
 [msg.d32d3c4956d78040]
 ctx = "connection step"
 src = "name lookup"
@@ -27161,6 +27246,11 @@ draft = "machine"
 [msg.d5b4f2b6540c36a8]
 src = "Your key for this team isn't in the keychain of this computer."
 tgt = "Ihr Schlüssel für dieses Team ist nicht im Schlüsselbund dieses Computers."
+draft = "machine"
+
+[msg.d5be6a85ffbb2508]
+src = "The page sends a form to another port of this device, whose certificate has to be checked first. Open that address by itself, then send the form again."
+tgt = "Die Seite sendet ein Formular an einen anderen Port dieses Geräts, dessen Zertifikat zuerst geprüft werden muss. Öffnen Sie diese Adresse für sich und senden Sie das Formular dann noch einmal."
 draft = "machine"
 
 [msg.d5d76079cff25639]
@@ -27736,6 +27826,11 @@ src = "Not enough room: a tab holds at most 9 panes"
 tgt = "Kein Platz: Ein Tab fasst höchstens 9 Bereiche"
 draft = "machine"
 
+[msg.daa3d8c5a602d8fd]
+src = "The certificate was revoked by its issuer. MyXterm doesn't load this page."
+tgt = "Das Zertifikat wurde vom Aussteller widerrufen. MyXterm lädt diese Seite nicht."
+draft = "machine"
+
 [msg.daac89fce7411c9c]
 src_one = "It lists {n} tab. Open tabs stay open; no session is deleted."
 src_other = "It lists {n} tabs. Open tabs stay open; no session is deleted."
@@ -28128,6 +28223,11 @@ draft = "machine"
 [msg.dd8d501837d7bd86]
 src = """This session's forwards run in the tab "{tab}"; this tab runs none."""
 tgt = "Die Weiterleitungen dieser Sitzung laufen im Tab „{tab}“; dieser Tab führt keine aus."
+draft = "machine"
+
+[msg.dd8eecb0f164d192]
+src = "The server wants a client certificate, which web tabs don't send."
+tgt = "Der Server verlangt ein Clientzertifikat; Webtabs senden keines."
 draft = "machine"
 
 [msg.dd91612e0742771a]
@@ -30063,6 +30163,11 @@ src = "Reopens the tabs you had open, without connecting: each waits for Connect
 tgt = "Öffnet die zuletzt offenen Tabs wieder, ohne zu verbinden: Jeder wartet auf „Verbinden“. Merkt sich offene Tabs, auch nicht gespeicherte Hosts und Ordner, in last-session.toml; beim Ausschalten wird sie gelöscht."
 draft = "machine"
 
+[msg.ebb79f5d1f69bde9]
+src = "web engine set by a policy"
+tgt = "Web-Engine durch Richtlinie festgelegt"
+draft = "machine"
+
 [msg.ebc3547744518729]
 src = "Right click"
 tgt = "Rechtsklick"
@@ -31809,6 +31914,11 @@ src = "Connect in a new tab"
 tgt = "In neuem Tab verbinden"
 draft = "machine"
 
+[msg.f8ffbebd8485bdc4]
+src = "Web pages need Microsoft Edge WebView2 Runtime, which isn't on this computer. MyXterm doesn't install it; Microsoft offers it on its site."
+tgt = "Webseiten brauchen die Microsoft Edge WebView2 Runtime, die auf diesem Computer fehlt. MyXterm installiert sie nicht; Microsoft bietet sie auf seiner Website an."
+draft = "machine"
+
 [msg.f9050f5b49c79970]
 ctx = "shell list"
 src = "Another shell"
@@ -32018,6 +32128,11 @@ draft = "machine"
 [msg.fa9b8c150be5ffad]
 src = "Delete template “{name}”?"
 tgt = "Vorlage „{name}“ löschen?"
+draft = "machine"
+
+[msg.fa9e4aec8129e26a]
+src = "The server doesn't accept connections on this port."
+tgt = "Der Server nimmt auf diesem Port keine Verbindungen an."
 draft = "machine"
 
 [msg.fab112af55a7b8a6]

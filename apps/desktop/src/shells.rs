@@ -221,11 +221,19 @@ pub fn session_command(
             program: Some(program),
             args,
             working_directory,
-            env: local_term_env(e, cfg!(windows)),
+            env: (local_term_env(e, cfg!(windows)).into_iter())
+                .chain(taken_from_the_environment())
+                .collect(),
         },
         name,
         notice,
     )
+}
+
+/// A web page's engine (Windows) must not see some names of this program's environment; the user's shells keep them.
+pub(crate) fn taken_from_the_environment() -> impl Iterator<Item = (String, String)> {
+    (myxterm_webview::taken_from_the_environment().iter())
+        .filter_map(|(n, v)| Some((n.to_str()?.to_string(), v.to_str()?.to_string())))
 }
 
 /// The `TERM` a saved local shell session sets (TERM-126). Nothing on Windows, where cmd, PowerShell and WSL (by

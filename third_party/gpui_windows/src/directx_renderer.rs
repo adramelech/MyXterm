@@ -1,3 +1,5 @@
+// Modified by the MyXterm project: the picture can lie above pages of another engine (PROTO-008), see
+// MYXTERM_PATCH.md.
 use std::{
     ops::Range,
     slice,

@@ -5044,14 +5044,21 @@ dependencies = [
 name = "myxterm-webview"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "block2 0.6.2",
  "futures-channel",
  "gpui",
+ "gpui_platform",
+ "gpui_windows",
  "myxterm-sessions",
  "objc2 0.6.5",
+ "raw-window-handle",
  "rcgen",
  "rustls",
+ "serde_json",
  "sha2 0.10.9",
+ "webview2-com",
+ "windows 0.62.2",
 ]
 
 [[package]]

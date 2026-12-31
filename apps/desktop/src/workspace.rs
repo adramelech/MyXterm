@@ -1364,7 +1364,7 @@ fn local_command(dir: Option<std::path::PathBuf>) -> Command {
         program: Some(program),
         args,
         working_directory: dir.or_else(crate::platform::home_dir),
-        ..Default::default()
+        env: crate::shells::taken_from_the_environment().collect(),
     }
 }
 

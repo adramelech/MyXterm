@@ -1088,6 +1088,7 @@ fn trust_answer(r: TrustResult) {
                 der,
                 trust: verdict,
                 reason: r.reason,
+                why: None,
             });
         }
         Some(_) => sh.note(Event::SubresourceCertificate { host }),

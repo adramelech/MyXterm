@@ -2507,6 +2507,11 @@ kind = "button"
 src = "Add key to PROD"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.14f13fc05ec0a924]
+kind = "plain"
+src = "The server sends the page round in a circle."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.14f57ed69ddb5e2f]
 kind = "plain"
 src = "Import Xshell sessions (.xsh or Sessions folder)"
@@ -2705,6 +2710,11 @@ kind = "plain"
 src = "key files"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.164c5363b8965ede]
+kind = "plain"
+src = "Windows doesn't know the certificate's issuer."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.16524a1b9dedbdc0]
 kind = "plain"
 src = "VIEW ONLY · input off"
@@ -2807,6 +2817,11 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "plain"
 src = "On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.1740f885dad3ec55]
+kind = "plain"
+src = "The server can't be reached."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.17493c6db6d975a2]
 kind = "plain"
@@ -4368,6 +4383,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.2371aa372e264eab]
+kind = "plain"
+src = "The server didn't answer in time."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.2375462252324ec9]
 kind = "plain"
@@ -6676,6 +6696,11 @@ kind = "plain"
 src = "Copy user"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.36338d06b8819ee9]
+kind = "plain"
+src = "This computer has no network connection."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.363bb45c73ccebe0]
 kind = "safety"
 src = "Restore the backup of {date}?"
@@ -8580,6 +8605,11 @@ kind = "plain"
 src = "{keys} does nothing here: another program has it. Choose another key, or close that program and turn this off and on."
 files = ["apps/desktop/src/drop_terminal.rs"]
 
+[msg.456855046aef8656]
+kind = "plain"
+src = "The server's certificate can't be read."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.456fe9b7c8f36957]
 kind = "plain"
 src = "This removes the stored password from the {store} for every session that uses it; they ask for it again."
@@ -9062,6 +9092,11 @@ files = ["apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/web_tab.rs"]
 kind = "safety"
 src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.48312b9362176274]
+kind = "plain"
+src = "Microsoft Edge WebView2 Runtime on this computer is too old for MyXterm's rules for web pages. Windows Update brings a newer one."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.483ad28779fcccc9]
 kind = "plain"
@@ -10987,6 +11022,11 @@ src_one = "{n} team"
 src_other = "{n} teams"
 files = ["apps/desktop/src/teams_page.rs"]
 
+[msg.573303d03d063884]
+kind = "plain"
+src = "The server closed the connection."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.5736dbd78e64bc0f]
 kind = "plain"
 src = "CSV table"
@@ -11721,6 +11761,11 @@ kind = "plain"
 src = "Stopped: this computer was asleep, and may be in another network now."
 files = ["apps/desktop/src/nettools_serve.rs"]
 
+[msg.5d239d03c48a67f4]
+kind = "plain"
+src = "The server's name wasn't found."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.5d2dc117b0181f2c]
 kind = "plain"
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
@@ -11731,6 +11776,11 @@ kind = "plain"
 ctx = "messages of this run"
 src = "Notifications"
 files = ["apps/desktop/src/notices.rs"]
+
+[msg.5d47129cead02a55]
+kind = "plain"
+src = "The page couldn't be loaded."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.5d64b8b8da894393]
 kind = "safety"
@@ -12821,6 +12871,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "safety"
 src = "It was found in the text; the program didn't mark it as a link. It opens in your browser:"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.6673f2c27f695b40]
+kind = "plain"
+src = "The certificate has expired or isn't valid yet."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.66904848dc2919a4]
 kind = "plain"
@@ -14034,6 +14089,11 @@ kind = "plain"
 ctx = "files menu"
 src = "Rename…"
 files = ["apps/desktop/src/files_menu.rs"]
+
+[msg.70d50934c1db5e6e]
+kind = "plain"
+src = "The certificate is for another name."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.70d648e2aa4fe177]
 kind = "plain"
@@ -16256,6 +16316,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Type the user name."
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs", "apps/desktop/src/who.rs"]
+
+[msg.828c891c15f458f5]
+kind = "plain"
+src = '''A policy of this computer changes how web pages are loaded ({name}, under Policies\Microsoft\Edge\WebView2 in the registry). MyXterm can't vouch for such a page and doesn't load it. Whoever manages this computer can change the policy.'''
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.829600d2bff15890]
 kind = "plain"
@@ -21605,6 +21670,11 @@ kind = "safety"
 src = "The saved password was sent unencrypted (plain FTP)."
 files = ["apps/desktop/src/ftp_conn.rs"]
 
+[msg.ae289de27f1b42ed]
+kind = "plain"
+src = "The proxy wants a sign-in, which web tabs don't do."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.ae2923d4c4697037]
 kind = "plain"
 ctx = "session editor"
@@ -23478,6 +23548,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "“{name}” didn't reach the remote: files stay on the remote clipboard for {minutes} minutes. Copy it again."
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.bc86d6609b35386a]
+kind = "plain"
+src = "The server's answer isn't a web page."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.bc9745b326a2fda2]
 kind = "plain"
@@ -26030,6 +26105,11 @@ kind = "plain"
 src = "Editor for a file type"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.cfdb498ebb054fd8]
+kind = "plain"
+src = "A policy of this computer switches Microsoft Edge WebView2 Runtime off, and with it web pages in tabs."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.cfeb2dfca6ba7d44]
 kind = "button"
 ctx = "cold tab"
@@ -26529,6 +26609,11 @@ ctx = "port state"
 src = "closed"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.d31b7f7961073239]
+kind = "plain"
+src = "The server wants a kind of sign-in that web tabs don't do."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.d32d3c4956d78040]
 kind = "plain"
 ctx = "connection step"
@@ -26894,6 +26979,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Your key for this team isn't in the keychain of this computer."
 files = ["apps/desktop/src/teams_disk.rs"]
+
+[msg.d5be6a85ffbb2508]
+kind = "plain"
+src = "The page sends a form to another port of this device, whose certificate has to be checked first. Open that address by itself, then send the form again."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.d5d76079cff25639]
 kind = "plain"
@@ -27462,6 +27552,11 @@ kind = "plain"
 src = "Not enough room: a tab holds at most 9 panes"
 files = ["apps/desktop/src/pane_move.rs"]
 
+[msg.daa3d8c5a602d8fd]
+kind = "plain"
+src = "The certificate was revoked by its issuer. MyXterm doesn't load this page."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.daac89fce7411c9c]
 kind = "safety"
 src_one = "It lists {n} tab. Open tabs stay open; no session is deleted."
@@ -27850,6 +27945,11 @@ files = ["apps/desktop/src/file_list.rs"]
 kind = "plain"
 src = """This session's forwards run in the tab "{tab}"; this tab runs none."""
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.dd8eecb0f164d192]
+kind = "plain"
+src = "The server wants a client certificate, which web tabs don't send."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.dd91612e0742771a]
 kind = "button"
@@ -29763,6 +29863,11 @@ kind = "plain"
 src = "Reopens the tabs you had open, without connecting: each waits for Connect. Remembers open tabs, including unsaved hosts and folders, in last-session.toml; turning this off deletes it."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.ebb79f5d1f69bde9]
+kind = "plain"
+src = "web engine set by a policy"
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.ebc3547744518729]
 kind = "plain"
 src = "Right click"
@@ -31491,6 +31596,11 @@ kind = "plain"
 src = "Connect in a new tab"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.f8ffbebd8485bdc4]
+kind = "plain"
+src = "Web pages need Microsoft Edge WebView2 Runtime, which isn't on this computer. MyXterm doesn't install it; Microsoft offers it on its site."
+files = ["apps/desktop/src/web_tab.rs"]
+
 [msg.f9050f5b49c79970]
 kind = "plain"
 ctx = "shell list"
@@ -31701,6 +31811,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "safety"
 src = "Delete template “{name}”?"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.fa9e4aec8129e26a]
+kind = "plain"
+src = "The server doesn't accept connections on this port."
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.fab112af55a7b8a6]
 kind = "safety"

@@ -1,3 +1,4 @@
+// Written by the MyXterm project, see MYXTERM_PATCH.md.
 //! Shows a page of another engine beneath a window's GPUI content (PROTO-008), as `gpui_macos` does with an `NSView`.
 //!
 //! While a page is on screen, the window's composition tree is a container with the page visuals, each clipped to its

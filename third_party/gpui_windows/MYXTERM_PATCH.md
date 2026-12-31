@@ -77,6 +77,16 @@ MyXterm project" line (Apache-2.0 section 4(b)).
    hexadecimal form (Alt and the keypad's +) is not covered. In an RDP or VNC tab the remote gets the character, not the
    digits. Unit test
    (`myxterm_alt_code_tests`, Windows CI): which presses count.
+6. **`src/myxterm_native_views.rs` (new), marked hooks in `src/window.rs`, `src/events.rs`, `src/directx_renderer.rs`
+   and `src/gpui_windows.rs`, one more feature of `windows` in `Cargo.toml`: a page of another engine beneath GPUI's own
+   picture** (PROTO-008, web pages in a tab). GPUI's `NativeView` exists upstream for macOS only. While a page is on
+   screen, the window's composition tree is a container with the pages, each on an opaque colour, below the picture of
+   GPUI, which leaves an opening over a page that is in the tree and nowhere else; with no page the tree is upstream's.
+   Mouse messages over a page go to it. GPUI's focus decides who has the keyboard, and a page that takes it by itself
+   loses it again. A lost graphics device gives every page a new place. Unit tests (`myxterm_native_views`, Windows CI):
+   the opening, the order, the pointer's captures; the whole of it with the real engine in `crates/webview`'s
+   `engine_win` test. Drop it once upstream has `NativeView` on Windows: every new GPUI revision costs a re-port of the
+   hooks until then.
 
 ## Re-vendoring
 

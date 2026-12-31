@@ -328,6 +328,8 @@ mod mac {
             let (view, rx) = WebView::new(Config {
                 home: Origin::of(home).expect("origin"),
                 pins,
+                folders: std::path::PathBuf::new(),
+                behind: [0; 3],
             })
             .expect("a web view on the main thread");
             Page {

@@ -2,8 +2,8 @@
 //! `docs/design/fable/FABLE_WEB_TAB_301_2026-12-19.md`, W1–W16).
 //!
 //! The page is the system's own engine, shown through `gpui::NativeView` (composited beneath GPUI, so menus, the
-//! palette, toasts and cards draw over it: W1). Only macOS has it in this step; [`WebView::new`] answers
-//! [`Unsupported`] elsewhere and the tab says so (W12). No other program is ever started.
+//! palette, toasts and cards draw over it: W1). macOS has it; Windows has it behind the feature `windows-pages`;
+//! elsewhere [`WebView::new`] answers [`Unsupported`] and the tab says so (W12). No other program is ever started.
 //!
 //! What the engine may do is decided here, not by the engine:
 //! - every navigation goes through [`policy::decide`] (W5): `http`/`https` only, the session's host (any port) and
@@ -19,20 +19,30 @@
 //! Text from the page (titles, dialog messages, file names) is remote and untrusted: pass it through
 //! [`policy::clean_text`] before showing it.
 
-// Only macOS has the engine in this step: elsewhere the WebView methods are stubs whose arguments go unused.
-#![cfg_attr(not(target_os = "macos"), allow(unused_variables))]
+// Linux has no engine: there the WebView methods are stubs whose arguments go unused.
+#![cfg_attr(not(any(target_os = "macos", windows)), allow(unused_variables))]
 #![deny(unsafe_code)]
 
+pub mod folder;
 pub mod policy;
+pub mod rules;
 
 #[cfg(target_os = "macos")]
 mod mac;
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod win;
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod win_policy;
 
 use futures_channel::mpsc;
 pub use policy::{LiveSet, MAX_LIVE, NavState, Origin, PinLookup, Stop, Trust};
+pub use rules::Why;
 
 /// Whether this build can show a web page in a tab.
-pub const SUPPORTED: bool = cfg!(target_os = "macos");
+pub const SUPPORTED: bool =
+    cfg!(target_os = "macos") || cfg!(all(windows, feature = "windows-pages"));
 
 /// How many page events wait for the tab at most. An event that needs an answer and finds the queue full is
 /// answered "cancel" at once; the others are dropped (CLAUDE.md §4: bounded everything). What the strip shows is
@@ -40,11 +50,31 @@ pub const SUPPORTED: bool = cfg!(target_os = "macos");
 /// M4), so a dropped event can't leave the strip on a page the engine has left.
 pub const EVENT_QUEUE: usize = 64;
 
+/// What the engine's start took out of this program's environment (Windows): a local shell gets it back.
+pub fn taken_from_the_environment() -> &'static [(std::ffi::OsString, std::ffi::OsString)] {
+    #[cfg(windows)]
+    {
+        win::taken()
+    }
+    #[cfg(not(windows))]
+    {
+        &[]
+    }
+}
+
 /// Why a page can't be shown here (tab review W12).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unsupported {
     /// No engine on this OS in this step (Windows, Linux).
     NoEngine,
+    /// Windows: Microsoft's WebView2 runtime isn't on this computer. MyXterm never installs it.
+    NoRuntime,
+    /// Windows: the runtime lacks something MyXterm's rules need.
+    TooOld,
+    /// Windows: a policy switches the runtime off.
+    SwitchedOff,
+    /// Windows: a policy would change MyXterm's rules for pages; the name of its value.
+    Policy(String),
     /// The engine couldn't be started (macOS: WebKit missing, or not on the main thread).
     Failed(String),
 }
@@ -78,6 +108,11 @@ impl LoadError {
     pub fn cancelled(&self) -> bool {
         (self.domain == "NSURLErrorDomain" && self.code == -999)
             || (self.domain == "WebKitErrorDomain" && self.code == 102)
+    }
+
+    /// Windows: what the engine's number means. macOS brings its own words in `text`.
+    pub fn why(&self) -> Option<Why> {
+        (self.domain == rules::WINDOWS).then(|| Why::of(self.code))
     }
 }
 
@@ -126,10 +161,12 @@ pub enum Event {
     /// The page's state changed: read [`WebView::state`]. At most one waits at a time.
     Changed,
     Failed(LoadError),
+    /// The engine didn't start after all (Windows finds that out only on the way).
+    NoEngine(Unsupported),
     /// A navigation the policy stopped.
     Stopped(Stop),
     /// A certificate the system doesn't trust, for the top-level host: the first-use card or the refusal. The
-    /// load was cancelled. `der` is the leaf certificate; `reason` the system's words.
+    /// load was cancelled. `der` is the leaf certificate; `reason` the system's words, or on Windows `why`.
     Certificate {
         host: String,
         port: u16,
@@ -138,6 +175,7 @@ pub enum Event {
         der: Vec<u8>,
         trust: Trust,
         reason: String,
+        why: Option<Why>,
     },
     /// A part of the page from another host was blocked: its certificate isn't trusted (pins cover the session's
     /// host only).
@@ -196,6 +234,10 @@ pub struct Config {
     /// The pin store for host:port (the tab's own scope). Called on the main thread when a certificate isn't
     /// system-trusted.
     pub pins: PinFn,
+    /// Windows: where the engine's folders go, one per page and each gone with its page.
+    pub folders: std::path::PathBuf,
+    /// What is seen until a page draws.
+    pub behind: [u8; 3],
 }
 
 /// The pin store's lookup for host:port.
@@ -209,6 +251,8 @@ pub struct WebView {
 enum Inner {
     #[cfg(target_os = "macos")]
     Mac(mac::Page),
+    #[cfg(windows)]
+    Win(win::Page),
     #[cfg(feature = "test-support")]
     Fake(std::rc::Rc<std::cell::RefCell<FakeLog>>),
 }
@@ -246,7 +290,21 @@ impl WebView {
                 rx,
             ))
         }
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
+        {
+            if !SUPPORTED {
+                return Err(Unsupported::NoEngine);
+            }
+            let (tx, rx) = mpsc::channel(EVENT_QUEUE);
+            let page = win::Page::new(config, tx)?;
+            Ok((
+                WebView {
+                    inner: Inner::Win(page),
+                },
+                rx,
+            ))
+        }
+        #[cfg(not(any(target_os = "macos", windows)))]
         {
             let _ = config;
             Err(Unsupported::NoEngine)
@@ -274,6 +332,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.attach(window, cx),
+            #[cfg(windows)]
+            Inner::Win(p) => p.attach(window, cx),
             #[cfg(feature = "test-support")]
             Inner::Fake(_) => fake_attach(window, cx),
             #[allow(unreachable_patterns)]
@@ -286,6 +346,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.load(url),
+            #[cfg(windows)]
+            Inner::Win(p) => p.load(url),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().loads.push(url.to_string()),
             #[allow(unreachable_patterns)]
@@ -298,6 +360,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.allow_host(host),
+            #[cfg(windows)]
+            Inner::Win(p) => p.allow_host(host),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().allowed.push(host.to_string()),
             #[allow(unreachable_patterns)]
@@ -309,6 +373,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.back(),
+            #[cfg(windows)]
+            Inner::Win(p) => p.back(),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().back += 1,
             #[allow(unreachable_patterns)]
@@ -320,6 +386,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.forward(),
+            #[cfg(windows)]
+            Inner::Win(p) => p.forward(),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().forward += 1,
             #[allow(unreachable_patterns)]
@@ -331,6 +399,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.reload(),
+            #[cfg(windows)]
+            Inner::Win(p) => p.reload(),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().reloads += 1,
             #[allow(unreachable_patterns)]
@@ -342,6 +412,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.stop(),
+            #[cfg(windows)]
+            Inner::Win(p) => p.stop(),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().stops += 1,
             #[allow(unreachable_patterns)]
@@ -354,10 +426,22 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.state(),
+            #[cfg(windows)]
+            Inner::Win(p) => p.state(),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow().state.clone(),
             #[allow(unreachable_patterns)]
             _ => PageState::default(),
+        }
+    }
+
+    /// Windows: a policy of this computer chose the engine's version, not MyXterm. The strip says so.
+    pub fn runtime_by_policy(&self) -> bool {
+        match &self.inner {
+            #[cfg(windows)]
+            Inner::Win(p) => p.runtime_by_policy(),
+            #[allow(unreachable_patterns)]
+            _ => false,
         }
     }
 
@@ -371,6 +455,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.mute_dialogs(),
+            #[cfg(windows)]
+            Inner::Win(p) => p.mute_dialogs(),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().muted = true,
             #[allow(unreachable_patterns)]
@@ -385,6 +471,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => Some(p.probe(menu_ids)),
+            #[cfg(windows)]
+            Inner::Win(p) => Some(p.probe(menu_ids)),
             #[allow(unreachable_patterns)]
             _ => {
                 let _ = menu_ids;
@@ -397,6 +485,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.answer_dialog(id, answer),
+            #[cfg(windows)]
+            Inner::Win(p) => p.answer_dialog(id, answer),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().dialogs.push((id, answer)),
             #[allow(unreachable_patterns)]
@@ -409,6 +499,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.answer_auth(id, answer),
+            #[cfg(windows)]
+            Inner::Win(p) => p.answer_auth(id, answer),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l
                 .borrow_mut()
@@ -424,6 +516,8 @@ impl WebView {
         match &self.inner {
             #[cfg(target_os = "macos")]
             Inner::Mac(p) => p.answer_files(id, files),
+            #[cfg(windows)]
+            Inner::Win(p) => p.answer_files(id, files),
             #[cfg(feature = "test-support")]
             Inner::Fake(l) => l.borrow_mut().files.push((id, files)),
             #[allow(unreachable_patterns)]
