@@ -35,7 +35,7 @@ jobs:
       - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-audit
-      - name: RustSec advisories for the vendored russh
+      - name: RustSec advisories for the vendored russh and russh-sftp
         run: scripts/vendor/russh-advisories.sh
       # A notice on pushes and pull requests; the weekly run fails, so a new upstream release is never missed (R3 S5).
       - name: Newer upstream russh release
@@ -46,6 +46,16 @@ jobs:
           latest=$(curl -sSf --retry 3 -A "myxterm-ci" https://index.crates.io/ru/ss/russh | jq -r 'select(.yanked == false) | .vers' | grep -vE -- '-(alpha|beta|rc)' | sort -V | tail -1 || true)
           if [ -n "$latest" ] && [ "$latest" != "$RUSSH_VERSION" ]; then
             echo "::warning title=russh $latest is out::third_party/russh is $RUSSH_VERSION. Re-vendor with scripts/vendor/russh.sh update (ADR-0004 point 5: within 14 days of a security release)."
+            if [ "$EVENT" = schedule ]; then exit 1; fi
+          fi
+      - name: Newer upstream russh-sftp release
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          source scripts/vendor/russh-sftp.env
+          latest=$(curl -sSf --retry 3 -A "myxterm-ci" https://index.crates.io/ru/ss/russh-sftp | jq -r 'select(.yanked == false) | .vers' | grep -vE -- '-(alpha|beta|rc)' | sort -V | tail -1 || true)
+          if [ -n "$latest" ] && [ "$latest" != "$RUSSH_SFTP_VERSION" ]; then
+            echo "::warning title=russh-sftp $latest is out::third_party/russh-sftp is $RUSSH_SFTP_VERSION. Re-vendor as third_party/russh-sftp/MYXTERM_PATCH.md says."
             if [ "$EVENT" = schedule ]; then exit 1; fi
           fi
 
@@ -64,6 +74,11 @@ jobs:
       # upstream repository but not in the published crate.
       - name: russh's own tests against the vendored copy (its own lockfile)
         run: cargo test --manifest-path third_party/russh/Cargo.toml --locked --target-dir target/russh --lib --tests
+      # The same for the SFTP client (XFER-001).
+      - name: The vendored russh-sftp is the published crate plus myxterm.patch
+        run: scripts/vendor/russh-sftp.sh check
+      - name: russh-sftp's own tests against the vendored copy (its own lockfile)
+        run: cargo test --manifest-path third_party/russh-sftp/Cargo.toml --locked --target-dir target/russh --lib
 
   # third_party/gpui_windows = Zed's crates/gpui_windows at the pinned gpui revision + myxterm.patch, file for file
   # (issue #277). Its tests run on the Windows runner in ci-desktop.yml (the crate is empty elsewhere). The same for

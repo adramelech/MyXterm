@@ -42,6 +42,9 @@ split-debuginfo = "unpacked"
 # (CI: `scripts/vendor/russh.sh check`). Keep the version equal to the one in Cargo.lock, or this patch is not used.
 [patch.crates-io]
 russh = { path = "third_party/russh" }
+# The same for the SFTP client (scripts/vendor/russh-sftp.sh check): one patch, File::set_read_ahead, so that a speed limit
+# can ask for less ahead (XFER-001).
+russh-sftp = { path = "third_party/russh-sftp" }
 
 # GPUI's Windows backend carried as a vendored, verifiable copy with one patch (issue #277: aliased glyphs when Windows
 # font smoothing is off): third_party/gpui_windows = crates/gpui_windows of Zed at the revision in

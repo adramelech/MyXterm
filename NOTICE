@@ -12,6 +12,11 @@ Copyright 2016 Pierre-Étienne Meunier and the russh contributors, licensed unde
 the Apache License, Version 2.0. The modifications are described in
 third_party/russh/MYXTERM_PATCH.md.
 
+This product includes a modified copy of russh-sftp
+(https://github.com/AspectUnk/russh-sftp), licensed under the Apache License,
+Version 2.0. The modifications are described in
+third_party/russh-sftp/MYXTERM_PATCH.md.
+
 This product includes modified copies of gpui_windows and gpui_macos, part of Zed
 (https://github.com/zed-industries/zed), Copyright 2022 - 2025 Zed Industries, Inc.,
 licensed under the Apache License, Version 2.0. The modifications are described in

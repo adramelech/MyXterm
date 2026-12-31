@@ -10,9 +10,11 @@ use tokio::time::Instant;
 
 /// Time that passed unused counts for so long: a timer that rings a little late costs no speed.
 const CREDIT: Duration = Duration::from_millis(100);
-/// Up to this limit a file is read from the server without reading ahead: what was asked for ahead arrives at full
-/// speed, up to 16 MiB for each of two files. Above it that is under 6 % of a minute.
-const ONE_AHEAD: u64 = 10 << 20;
+/// So much time of the limit is asked for ahead when a file is read from a server, for each file. What is asked for arrives at
+/// full speed, so it can't be much; but it has to last for a round trip, or a far server is slower than the limit.
+const AHEAD: Duration = Duration::from_millis(500);
+/// A longer wait than this has no meaning, and can't overflow.
+const LONGEST: f64 = 1e9;
 /// An upload is read in pieces of so much time.
 const PIECES_A_SECOND: u64 = 5;
 const SMALLEST: usize = 4 * 1024;
@@ -62,9 +64,12 @@ impl Limiter {
         }
     }
 
-    /// Nothing may be read ahead: the limit would only show much later.
-    pub(crate) fn one_ahead(&self) -> bool {
-        (1..=ONE_AHEAD).contains(&self.rate())
+    /// How many bytes of a file may be asked for ahead. `None`: as many as without a limit.
+    pub(crate) fn ahead(&self) -> Option<u64> {
+        match self.rate() {
+            0 => None,
+            rate => Some((rate as f64 * AHEAD.as_secs_f64()) as u64),
+        }
     }
 
     /// Waits until `bytes`, which were just moved, are paid for.
@@ -87,7 +92,8 @@ impl Limiter {
             let now = Instant::now();
             let from = now.checked_sub(CREDIT).unwrap_or(now);
             let from = free.map_or(now, |f| f.max(from));
-            let until = from + Duration::from_secs_f64(bytes as f64 / rate as f64);
+            let takes = (bytes as f64 / rate as f64).min(LONGEST);
+            let until = from + Duration::from_secs_f64(takes);
             *free = Some(until);
             until
         };
@@ -163,12 +169,32 @@ mod tests {
     #[test]
     fn pieces_and_reading_ahead_follow_the_limit() {
         let l = Limiter::new(0);
-        assert_eq!((l.piece(256 << 10), l.one_ahead()), (256 << 10, false));
+        assert_eq!((l.piece(256 << 10), l.ahead()), (256 << 10, None));
         l.set(100_000);
-        assert_eq!((l.piece(256 << 10), l.one_ahead()), (20_000, true));
+        assert_eq!((l.piece(256 << 10), l.ahead()), (20_000, Some(50_000)));
         l.set(10);
         assert_eq!(l.piece(256 << 10), SMALLEST);
         l.set(100 << 20);
-        assert_eq!((l.piece(256 << 10), l.one_ahead()), (256 << 10, false));
+        assert_eq!((l.piece(256 << 10), l.ahead()), (256 << 10, Some(50 << 20)));
+    }
+
+    /// Twenty debts of a limit that nobody can choose: no overflow, and a new limit still ends them.
+    #[test]
+    fn the_smallest_limit_overflows_nothing() {
+        run(async {
+            let l = Arc::new(Limiter::new(1));
+            let waits: Vec<_> = (0..20)
+                .map(|_| {
+                    let l = l.clone();
+                    tokio::spawn(async move { l.paid(usize::MAX).await })
+                })
+                .collect();
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            assert!(waits.iter().all(|w| !w.is_finished()));
+            l.set(0);
+            for w in waits {
+                w.await.expect("no panic");
+            }
+        });
     }
 }

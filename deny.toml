@@ -114,8 +114,8 @@ skip = []
 skip-tree = []
 
 [sources]
-# russh is a path package (`[patch.crates-io]`, vendored copy in third_party/russh, ADR-0004 point 5): no source to
-# allow here, and RustSec matching skips it; scripts/vendor/russh-advisories.sh keeps it under advisory checks.
+# russh and russh-sftp are path packages (`[patch.crates-io]`, vendored copies in third_party, ADR-0004 point 5): no source to
+# allow here, and RustSec matching skips them; scripts/vendor/russh-advisories.sh keeps them under advisory checks.
 # Only crates.io. A git dependency (for example GPUI, which is developed in the Zed
 # monorepo and whose crates.io release is from 2025-10-22) must be added to
 # `allow-git` below, pinned to a revision, by the ADR that accepts it.

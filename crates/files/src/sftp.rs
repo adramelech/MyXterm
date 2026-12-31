@@ -22,7 +22,7 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
 use std::time::Duration;
-use tokio::io::{AsyncRead, AsyncSeek, AsyncWriteExt, ReadBuf};
+use tokio::io::{AsyncRead, AsyncWriteExt, ReadBuf};
 
 /// How long an aborted upload waits for its writes in flight before the handle is dropped (closed without waiting).
 const ABORT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
@@ -262,11 +262,11 @@ impl SftpFs<'_> {
     }
 }
 
-/// A file being read. The SFTP client asks for up to 16 MiB ahead, which is what makes far servers fast. Under a low
-/// speed limit all of that would arrive at full speed before the limit is felt, so then one packet at a time is asked for.
+/// A file being read. The SFTP client asks for up to 16 MiB ahead, which is what makes far servers fast. Under a speed limit
+/// all of that would arrive at full speed before the limit is felt, so then it is only what the limit pays for in a moment
+/// ([`Limiter::ahead`]). What was asked for before a limit was set is read, and paid for, as it is.
 pub(crate) struct SftpReader {
     file: File,
-    at: u64,
     limiter: Option<Arc<Limiter>>,
 }
 
@@ -277,20 +277,10 @@ impl AsyncRead for SftpReader {
         buf: &mut ReadBuf<'_>,
     ) -> Poll<std::io::Result<()>> {
         let me = self.get_mut();
-        let before = buf.filled().len();
-        std::task::ready!(Pin::new(&mut me.file).poll_read(cx, buf))?;
-        let n = buf.filled().len() - before;
-        me.at += n as u64;
-        // Room left means that the packet was taken whole. A seek forgets what would be asked for next; it asks the
-        // server nothing.
-        if n > 0 && buf.remaining() > 0 && me.limiter.as_ref().is_some_and(|l| l.one_ahead()) {
-            let mut file = Pin::new(&mut me.file);
-            file.as_mut().start_seek(std::io::SeekFrom::Start(me.at))?;
-            if let Poll::Ready(r) = file.poll_complete(cx) {
-                r?;
-            }
-        }
-        Poll::Ready(Ok(()))
+        // The limit may be another one than at the last read.
+        me.file
+            .set_read_ahead(me.limiter.as_ref().and_then(|l| l.ahead()));
+        Pin::new(&mut me.file).poll_read(cx, buf)
     }
 }
 
@@ -364,7 +354,6 @@ impl RemoteFs for SftpFs<'_> {
         let file = self.asked(self.sftp.open(path)).await?;
         Ok(SftpReader {
             file,
-            at: 0,
             limiter: None,
         })
     }
@@ -375,7 +364,6 @@ impl RemoteFs for SftpFs<'_> {
         // Only sets where the next read starts; nothing is asked of the server.
         let at = reader.file.seek(std::io::SeekFrom::Start(offset)).await;
         at.map_err(|e| FsError::other(e.to_string()))?;
-        reader.at = offset;
         Ok(reader)
     }
 

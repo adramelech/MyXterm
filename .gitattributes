@@ -7,3 +7,5 @@
 # GitHub's language bar (Linguist): the website is documentation and marketing pages (hand-written English HTML plus
 # six generated translations of every page), not application code. Counted as code, its HTML outweighed the Rust.
 website/** linguist-documentation
+# Byte for byte as in the published crate, which has CRLF (scripts/vendor/russh-sftp.sh check).
+third_party/russh-sftp/** -text linguist-vendored

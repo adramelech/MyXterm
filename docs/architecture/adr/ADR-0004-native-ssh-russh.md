@@ -50,6 +50,8 @@ v0.1–v0.3 run the system `/usr/bin/ssh` as a ControlMaster (`apps/desktop/src/
      own test suite against the copy (the flag is off by default: "flag off behaves as upstream"). A public fork and
      an upstream proposal are the owner's decision (related upstream: issue #829, PRs #831 open and #730 closed
      unmerged); nothing has been filed.
+   - russh-sftp is carried in the same way since 2026-12-31 (`third_party/russh-sftp`, `scripts/vendor/russh-sftp.sh check`):
+     one method, `File::set_read_ahead`, for the speed limit of transfers (XFER-001).
    - **Patch** (client only, opt-in per connection, fixed at session start): `client::Config::consumer_window_adjust`.
      On data the window is only debited; `WindowCredit::consumed(bytes)` (per channel, from `Channel::window_credit()`)
      adds to an atomic counter and wakes the session loop, whose extra `select!` arm writes one `WINDOW_ADJUST` per
