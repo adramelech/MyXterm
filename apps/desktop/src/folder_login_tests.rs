@@ -526,7 +526,7 @@ fn one_engine(cx: &mut TestAppContext) {
     assert_ne!(user(&waits), "ops");
     agree(&ws, cx, &id);
     let agreed = tunnel(cx);
-    assert_eq!(agreed.unread_credentials(), [ops.clone()]);
+    assert_eq!(agreed.unread_credentials(), std::slice::from_ref(&ops));
     // With nobody there: the same plan, and what it makes takes no stored password (issue #327).
     let attempt = agreed.automatic()().expect("an attempt by itself");
     assert_eq!(attempt.target.hop.user, "ops");
