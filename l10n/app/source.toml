@@ -798,6 +798,12 @@ kind = "safety"
 src = "Your ssh config adds {line} to this host, which your team has chosen. Change the config, or set this session to the built-in engine."
 files = ["apps/desktop/src/teams_gate.rs"]
 
+[msg.05e9401696bb0327]
+kind = "plain"
+ctx = "panel title"
+src = "Details"
+files = ["apps/desktop/src/sidebar_history.rs"]
+
 [msg.06187dd75c40d536]
 kind = "plain"
 ctx = "setting search words"
@@ -1181,6 +1187,11 @@ files = ["apps/desktop/src/folder_menu.rs"]
 kind = "plain"
 src = "Couldn't start XQuartz: {e}"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.094464ca79675f60]
+kind = "plain"
+src = "Select a session to see its details here."
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.0944c093ada5c895]
 kind = "plain"
@@ -3738,6 +3749,12 @@ kind = "plain"
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.1ea383e6ec495ddb]
+kind = "plain"
+ctx = "session details"
+src = "Address"
+files = ["apps/desktop/src/session_details.rs"]
+
 [msg.1ea6a2f68ab1ca75]
 kind = "button"
 ctx = "snippet sheet"
@@ -5314,6 +5331,12 @@ files = ["apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/cert_replace
 kind = "plain"
 src = "is a hidden file"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.2add2fa490013b74]
+kind = "plain"
+ctx = "session details"
+src = "Sessions"
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.2ae535c54080a81d]
 kind = "plain"
@@ -10170,6 +10193,12 @@ ctx = "group of keyboard shortcuts"
 src = "Sessions sidebar"
 files = ["apps/desktop/src/keys_page.rs"]
 
+[msg.51722c64bb489dae]
+kind = "plain"
+ctx = "session details"
+src = "Port"
+files = ["apps/desktop/src/session_details.rs"]
+
 [msg.51749cb36b1725cf]
 kind = "button"
 ctx = "card button"
@@ -10563,6 +10592,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Add to favorites"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.54754f992a7da1fe]
+kind = "plain"
+ctx = "session details"
+src = "Name"
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.547691b58aec9379]
 kind = "plain"
@@ -12138,6 +12173,12 @@ files = ["apps/desktop/src/strip_trust.rs"]
 kind = "plain"
 src = "There are {n} tools, the most there can be."
 files = ["apps/desktop/src/external_tools.rs"]
+
+[msg.6149758a0bdd8f75]
+kind = "plain"
+ctx = "session details"
+src = "Folder"
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.615294d6a41db35c]
 kind = "plain"
@@ -14765,6 +14806,12 @@ kind = "plain"
 src = "Following the terminal folder (click to stop)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.76a499f10118174d]
+kind = "plain"
+ctx = "session details"
+src = "Protocol"
+files = ["apps/desktop/src/session_details.rs"]
+
 [msg.76c97f79553cb980]
 kind = "plain"
 src = "MyXterm will forget that this host and port used TLS and its trusted certificate: a server that now offers no TLS is no longer stopped as a downgrade. Only do this if the server was really reconfigured."
@@ -14860,6 +14907,11 @@ kind = "plain"
 ctx = "open all notes"
 src = "{all}."
 files = ["apps/desktop/src/cold.rs"]
+
+[msg.7794c95f686ba7bd]
+kind = "plain"
+src = "Session details"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.7797cca602231b1b]
 kind = "safety"
@@ -17479,6 +17531,12 @@ kind = "safety"
 src = "What changes in {path}:"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.8dc7d535a0e87199]
+kind = "plain"
+ctx = "session details"
+src = "Shell"
+files = ["apps/desktop/src/session_details.rs"]
+
 [msg.8dd00ab8c7d67d76]
 kind = "safety"
 src = "Security update {v} available, high severity"
@@ -19416,6 +19474,12 @@ kind = "plain"
 src = "Background tint"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.9d2e0aa5e532a7c7]
+kind = "plain"
+ctx = "session details"
+src = "Host"
+files = ["apps/desktop/src/session_details.rs"]
+
 [msg.9d37cea1f001d558]
 kind = "plain"
 src = "The shortcuts couldn't be saved: {e}"
@@ -20859,6 +20923,12 @@ files = ["apps/desktop/src/x_offer.rs"]
 kind = "plain"
 src = "“{name}”: {fields}"
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.a87351cc4bd25d65]
+kind = "plain"
+ctx = "session details"
+src = "Edit session"
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.a875355fd1b89c39]
 kind = "plain"
@@ -24834,6 +24904,12 @@ kind = "plain"
 src = "mosh isn't installed. Install it with Homebrew (brew install mosh) or MacPorts (sudo port install mosh)."
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.c7526fe52412e8dd]
+kind = "plain"
+ctx = "session details"
+src = "User name"
+files = ["apps/desktop/src/session_details.rs"]
+
 [msg.c7592e79ac5a622c]
 kind = "plain"
 src = "The chain is consistent: {records} records in {files} files."
@@ -25522,6 +25598,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Choose the SSH server that carries the tunnel."
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.cc8eaf0cbd64023c]
+kind = "plain"
+ctx = "session details"
+src = "Serial port"
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.ccaaede2a561029d]
 kind = "plain"
@@ -31351,6 +31433,12 @@ ctx = "tab menu"
 src = "{label} · failed: {e}"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.f8cd046267b9e5b1]
+kind = "plain"
+ctx = "session details"
+src = "Description"
+files = ["apps/desktop/src/session_details.rs"]
+
 [msg.f8d406618f2a81c9]
 kind = "plain"
 src = "Message from the gateway"
@@ -31650,6 +31738,12 @@ kind = "plain"
 ctx = "status bar figure, very short"
 src = "DISK"
 files = ["apps/desktop/src/status_monitor.rs"]
+
+[msg.fb30f7e8d469729e]
+kind = "plain"
+src_one = "{n} item selected"
+src_other = "{n} items selected"
+files = ["apps/desktop/src/session_details.rs"]
 
 [msg.fb40117a2c73c818]
 kind = "plain"
